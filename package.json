@@ -14,10 +14,6 @@
     "openHandlesTimeout": 2000
   },
   "scripts": {
-    "anchor": "cd anchor && anchor",
-    "anchor-build": "cd anchor && anchor build",
-    "anchor-localnet": "cd anchor && anchor localnet",
-    "anchor-test": "anchor test",
     "format": "prettier . --write",
     "format:check": "prettier . --check"
   },
