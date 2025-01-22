@@ -1,0 +1,21 @@
+import { PublicKey } from "@solana/web3.js";
+import { homedir } from "os";
+import { loadKeypair } from "./utils/keys";
+export const AUTHORITY_PATH = "/.config/solana/deploy-keypair.json";
+export const AUTHORITY_KEYPAIR = loadKeypair(homedir() + AUTHORITY_PATH);
+
+export const MULTISIG_AUTHORITY = new PublicKey(
+  "3SHcgiWakTgqbSR7GjvGjC1CmvEfDsreHRvvJjNCmW3E"
+);
+
+// DkYwuEdYbadFCgxbBBiRJWTidvKv5sfzjJpf8VR3wwAL = Mulstisig account
+// CfXdyjEe8uRwxYfuPbpYjUCRMENgxC67GFhGCKaiprnQ = multisig wallet (phil)
+// FJy77e8XftjGwczuXgHk9FfTmnx4RJkjEXcoaRY5WXzA = vault
+
+// Buffer: 7PrCDzm6uyd1wJKZQbS58QrvHmdmfYDjRwS78xzzdPMj
+
+export const CRNCH_TOKEN = new PublicKey(
+  "C4L4irVHGyuj9KvqaeuFwq6cVmkDw473RwGobM9cnfvC" // https://solana.fm/address/C4L4irVHGyuj9KvqaeuFwq6cVmkDw473RwGobM9cnfvC?cluster=devnet-alpha
+);
+
+export const RPC_NODE = "https://api.devnet.solana.com";

@@ -1,0 +1,264 @@
+import * as anchor from "@coral-xyz/anchor";
+import { IdlAccounts, Program } from "@coral-xyz/anchor";
+import { Keypair } from "@solana/web3.js";
+import { getAccount } from "@solana/spl-token/";
+
+import { Coordinator } from "../target/types/coordinator";
+import log from "../app/utils/logging";
+
+import { requestAirdrop } from "../app/utils/utils";
+import {
+  COORDINATOR_KEYPAIR,
+  CRNCH_TOKEN,
+  USDC_TOKEN,
+  USER_PUBKEY,
+} from "../app/constants_localnet";
+
+import {
+  CrunchServiceWithContext,
+  CrunchService,
+} from "../app/services/crunch.service";
+
+type LeaderboardEntry =
+  IdlAccounts<Coordinator>["leaderboard"]["entries"][number];
+
+describe("Crunch lifecycle", () => {
+  const slug = "mid-one-for-payout";
+  const DEPOSIT_AMOUNT = 5_000;
+  const DEPOSIT_AMOUNT_IN_LOWEST_DENOMINATION = DEPOSIT_AMOUNT * 10 ** 6;
+
+  let coordinatorProgram: Program<Coordinator>;
+  let crunchService: CrunchService;
+
+  const rewardFunction = (points: number) => points * 100;
+
+  beforeAll(async () => {
+    const provider = anchor.AnchorProvider.env();
+    anchor.setProvider(provider);
+    coordinatorProgram = anchor.workspace.Coordinator as Program<Coordinator>;
+
+    await requestAirdrop(
+      coordinatorProgram.provider.connection,
+      COORDINATOR_KEYPAIR.publicKey,
+      1
+    );
+
+    crunchService = CrunchServiceWithContext({
+      program: coordinatorProgram,
+      USDC_TOKEN,
+      COORDINATOR_KEYPAIR,
+    });
+  });
+
+  it("asserts an existing crunch config", async () => {
+    const config = await crunchService.getCoordinatorConfig();
+    log.info("coordinator config", config);
+    expect(config.usdcMint.toBase58()).toBe(USDC_TOKEN.toBase58());
+  });
+
+  it("creates a crunch with state created", async () => {
+    const crunch = await crunchService.createCrunch({
+      slug: slug,
+      name: "Mid One",
+      description: "Mid one crunch",
+    });
+
+    expect(crunch.slug).toBe(slug);
+    expect(crunch.state.created).not.toBeNull();
+  });
+
+  it("starts a crunch before the deposit is made, should fail", async () => {
+    await expect(
+      async () => await crunchService.startCrunch(slug)
+    ).rejects.toThrow("RewardVaultInsufficientFunds");
+  });
+
+  it("deposits usdc into the crunch", async () => {
+    const tx = await crunchService.depositRewardUsdc(slug, DEPOSIT_AMOUNT);
+    log.info("deposited usdc", tx);
+
+    const crunch = (await crunchService.getCrunch(slug)).crunch;
+
+    const vaultAccount = await getAccount(
+      coordinatorProgram.provider.connection,
+      crunch.rewardVault
+    );
+    expect(Number(vaultAccount.amount)).toBe(
+      DEPOSIT_AMOUNT_IN_LOWEST_DENOMINATION
+    );
+  });
+
+  it("errors when started without wrong authority", async () => {
+    const wrongAuthority = Keypair.generate();
+    await requestAirdrop(
+      coordinatorProgram.provider.connection,
+      wrongAuthority.publicKey,
+      1
+    );
+
+    const crunchServiceWithWrongAuthority = CrunchServiceWithContext({
+      program: coordinatorProgram,
+      USDC_TOKEN,
+      COORDINATOR_KEYPAIR: wrongAuthority,
+    });
+
+    await expect(
+      async () => await crunchServiceWithWrongAuthority.startCrunch(slug)
+    ).rejects.toThrow("OnlyAdminCanStartTheCrunch");
+  });
+
+  it("starts a crunch after the deposit is made", async () => {
+    const startTx = await crunchService.startCrunch(slug);
+    log.info("started crunch", startTx);
+
+    const crunch = (await crunchService.getCrunch(slug)).crunch;
+    log.info("started crunch", crunch, crunch.state.started);
+    log.info("started crunch state", crunch.state.started);
+    expect(crunch.state.started).not.toBeUndefined();
+  });
+
+  it("errors when withdraws usdc from the reward vault while the crunch is not ended", async () => {
+    await expect(
+      async () => await crunchService.withdrawUsdcFromCrunch(slug, 1000)
+    ).rejects.toThrow("CrunchNotDistributed");
+  });
+
+  it("errors when ended with wrong authority", async () => {
+    const wrongAuthority = Keypair.generate();
+    await requestAirdrop(
+      coordinatorProgram.provider.connection,
+      wrongAuthority.publicKey,
+      1
+    );
+
+    const crunchServiceWithWrongAuthority = CrunchServiceWithContext({
+      program: coordinatorProgram,
+      USDC_TOKEN,
+      COORDINATOR_KEYPAIR: wrongAuthority,
+    });
+
+    await expect(
+      async () => await crunchServiceWithWrongAuthority.endCrunch(slug)
+    ).rejects.toThrow("OnlyAdminCanEndTheCrunch");
+  });
+
+  it("ends a crunch", async () => {
+    const tx = await crunchService.endCrunch(slug);
+    log.info("ended crunch", tx);
+
+    const crunch = (await crunchService.getCrunch(slug)).crunch;
+    expect(crunch.state.ended).not.toBeUndefined();
+  });
+
+  it("uploads the leaderboard for a crunch", async () => {
+    const entries: LeaderboardEntry[] = [];
+    entries.push({
+      cruncher: COORDINATOR_KEYPAIR.publicKey,
+      position: 1,
+      model: "model1",
+      points: 100,
+      paidout: false,
+      reward: rewardFunction(100),
+    });
+
+    entries.push({
+      cruncher: USER_PUBKEY,
+      position: 2,
+      model: "model1",
+      points: 200,
+      paidout: false,
+      reward: rewardFunction(200),
+    });
+
+    const tx = await crunchService.uploadLeaderboard(slug, entries);
+    log.info("uploaded leaderboard", tx);
+
+    const crunch = (await crunchService.getCrunch(slug)).crunch;
+    expect(crunch.state.leaderboardUploaded).not.toBeUndefined();
+
+    const [leaderboardAddress, leaderboard] =
+      await crunchService.getLeaderboard(slug);
+    expect(leaderboard.entries.length).toBe(2);
+    expect(leaderboard.entries[0].cruncher.toBase58()).toBe(
+      COORDINATOR_KEYPAIR.publicKey.toBase58()
+    );
+    expect(leaderboard.entries[0].position).toBe(1);
+    expect(leaderboard.entries[0].model).toBe("model1");
+    expect(leaderboard.entries[0].points).toBe(100);
+    expect(leaderboard.entries[0].paidout).toBe(false);
+
+    expect(leaderboard.totalRewards).toBe(
+      rewardFunction(100) + rewardFunction(200)
+    );
+  });
+
+  it("payouts the rewards for a crunch with the wrong authority", async () => {
+    const wrongAuthority = Keypair.generate();
+    await requestAirdrop(
+      coordinatorProgram.provider.connection,
+      wrongAuthority.publicKey,
+      1
+    );
+
+    const crunchServiceWithWrongAuthority = CrunchServiceWithContext({
+      program: coordinatorProgram,
+      USDC_TOKEN,
+      COORDINATOR_KEYPAIR: wrongAuthority,
+    });
+
+    const crunch = (await crunchServiceWithWrongAuthority.getCrunch(slug))
+      .crunch;
+    log.info("crunch", crunch);
+    await expect(
+      async () => await crunchServiceWithWrongAuthority.payoutRewards(slug)
+    ).rejects.toThrow("OnlyAdminCanPayoutRewards");
+  });
+
+  it("payouts the rewards for a crunch", async () => {
+    let crunchWithAddress = await crunchService.getCrunch(slug);
+    log.info("crunch", crunchWithAddress.crunch);
+
+    const [rewards_paid_out, number_payouts] =
+      await crunchService.payoutRewards(slug);
+
+    log.info("payouted rewards", rewards_paid_out, number_payouts);
+
+    crunchWithAddress = await crunchService.getCrunch(slug);
+    expect(crunchWithAddress.crunch.state.distributed).not.toBeUndefined();
+
+    const [leaderboardAddress, leaderboard] =
+      await crunchService.getLeaderboard(slug);
+    expect(leaderboard.entries[0].paidout).toBe(true);
+    expect(leaderboard.entries[1].paidout).toBe(true);
+
+    log.info("leaderboard", leaderboard);
+
+    expect(leaderboard.distributedRewards).toBe(rewardFunction(300));
+    expect(rewards_paid_out).toBe(300);
+    expect(number_payouts).toBe(2);
+
+    const vaultAccount = await getAccount(
+      coordinatorProgram.provider.connection,
+      crunchWithAddress.crunch.rewardVault
+    );
+    expect(Number(vaultAccount.amount)).toBe(
+      DEPOSIT_AMOUNT_IN_LOWEST_DENOMINATION -
+        rewardFunction(100) -
+        rewardFunction(200)
+    );
+
+    crunchWithAddress = await crunchService.getCrunch(slug);
+    log.info("crunch", crunchWithAddress.crunch);
+    expect(crunchWithAddress.crunch.state.distributed).not.toBeUndefined();
+  });
+
+  it("payouts the rewards for a crunch again, should fail", async () => {
+    const crunchWithAddress = await crunchService.getCrunch(slug);
+    const crunch = crunchWithAddress.crunch;
+    log.info("crunch", crunch);
+    const result = await crunchService.payoutRewards(crunch.slug);
+    expect(result.length).toBe(2);
+    expect(result[0]).toBe(0);
+    expect(result[1]).toBe(0);
+  });
+});

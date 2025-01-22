@@ -1,0 +1,1611 @@
+{
+  "address": "GrsMm23wUGmA2QDMDLqYuYmcb3Tw3tZyKMKygCJ7Rdxz",
+  "metadata": {
+    "name": "coordinator",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Coordinator program for CrunchDAO"
+  },
+  "instructions": [
+    {
+      "name": "approve_coordinator",
+      "discriminator": [
+        178,
+        181,
+        209,
+        117,
+        58,
+        199,
+        93,
+        123
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "coordinator",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "coordinator_pubkey"
+              }
+            ]
+          }
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "coordinator_pubkey",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "create_aggregator",
+      "discriminator": [
+        161,
+        199,
+        227,
+        35,
+        46,
+        175,
+        246,
+        76
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "aggregator",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "arg",
+                "path": "slug"
+              }
+            ]
+          }
+        },
+        {
+          "name": "crunch",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "arg",
+                "path": "crunch_slug"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "crunch_slug",
+          "type": "string"
+        },
+        {
+          "name": "slug",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "description",
+          "type": "string"
+        },
+        {
+          "name": "function_type",
+          "type": {
+            "defined": {
+              "name": "FunctionType"
+            }
+          }
+        },
+        {
+          "name": "models",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "create_crunch",
+      "discriminator": [
+        96,
+        32,
+        216,
+        154,
+        159,
+        140,
+        229,
+        59
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "crunch",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "arg",
+                "path": "slug"
+              }
+            ]
+          }
+        },
+        {
+          "name": "reward_vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              }
+            ]
+          }
+        },
+        {
+          "name": "usdc_mint"
+        },
+        {
+          "name": "reward_vault_authority",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  95,
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              }
+            ]
+          }
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "slug",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "description",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "create_cruncher",
+      "discriminator": [
+        19,
+        121,
+        103,
+        195,
+        168,
+        103,
+        183,
+        221
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "cruncher",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "arg",
+                "path": "slug"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "slug",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "description",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "end_crunch",
+      "discriminator": [
+        238,
+        38,
+        65,
+        251,
+        204,
+        128,
+        177,
+        229
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "crunch",
+          "writable": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "init_config",
+      "discriminator": [
+        23,
+        235,
+        115,
+        232,
+        168,
+        96,
+        1,
+        231
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "config",
+          "type": {
+            "defined": {
+              "name": "CoordinatorConfig"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "payout_reward",
+      "discriminator": [
+        182,
+        50,
+        150,
+        214,
+        199,
+        37,
+        162,
+        176
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "crunch",
+          "writable": true
+        },
+        {
+          "name": "leaderboard",
+          "writable": true
+        },
+        {
+          "name": "cruncher_wallet",
+          "writable": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "cruncher_wallet_ata",
+          "writable": true
+        },
+        {
+          "name": "reward_vault",
+          "writable": true
+        },
+        {
+          "name": "reward_vault_authority",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  95,
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              }
+            ]
+          }
+        },
+        {
+          "name": "usdc_mint"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": [
+        {
+          "name": "leaderboard_entry_index",
+          "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "register_coordinator",
+      "discriminator": [
+        121,
+        226,
+        32,
+        53,
+        224,
+        85,
+        180,
+        163
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "coordinator",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "set_main_aggregation",
+      "discriminator": [
+        157,
+        186,
+        46,
+        193,
+        206,
+        229,
+        25,
+        122
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "crunch",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "arg",
+                "path": "crunch_seed"
+              }
+            ]
+          }
+        },
+        {
+          "name": "aggregator",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "arg",
+                "path": "aggregator_seed"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "crunch_crunch_seed",
+          "type": "string"
+        },
+        {
+          "name": "aggregator_seed",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "start_crunch",
+      "discriminator": [
+        156,
+        215,
+        54,
+        144,
+        94,
+        4,
+        59,
+        219
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "crunch",
+          "writable": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "reward_vault",
+          "writable": true
+        },
+        {
+          "name": "reward_vault_authority",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  95,
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              }
+            ]
+          }
+        },
+        {
+          "name": "usdc_mint"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "update_coordinator_authority",
+      "discriminator": [
+        143,
+        197,
+        240,
+        123,
+        235,
+        179,
+        241,
+        150
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "pub_key",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "update_leaderboard",
+      "discriminator": [
+        72,
+        95,
+        102,
+        32,
+        118,
+        158,
+        247,
+        34
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "leaderboard",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  108,
+                  101,
+                  97,
+                  100,
+                  101,
+                  114,
+                  98,
+                  111,
+                  97,
+                  114,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch.slug",
+                "account": "Crunch"
+              }
+            ]
+          }
+        },
+        {
+          "name": "crunch",
+          "writable": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "entries",
+          "type": {
+            "vec": {
+              "defined": {
+                "name": "LeaderboardEntry"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "withdraw_usdc_from_crunch",
+      "discriminator": [
+        235,
+        16,
+        183,
+        172,
+        107,
+        40,
+        171,
+        86
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "reward_vault",
+          "writable": true
+        },
+        {
+          "name": "reward_vault_authority",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  95,
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              }
+            ]
+          }
+        },
+        {
+          "name": "usdc_mint"
+        },
+        {
+          "name": "user_ata",
+          "writable": true
+        },
+        {
+          "name": "crunch"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u32"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Aggregator",
+      "discriminator": [
+        206,
+        139,
+        113,
+        148,
+        163,
+        34,
+        44,
+        187
+      ]
+    },
+    {
+      "name": "Coordinator",
+      "discriminator": [
+        234,
+        133,
+        61,
+        140,
+        173,
+        3,
+        10,
+        188
+      ]
+    },
+    {
+      "name": "CoordinatorConfig",
+      "discriminator": [
+        172,
+        64,
+        171,
+        72,
+        168,
+        230,
+        93,
+        208
+      ]
+    },
+    {
+      "name": "Crunch",
+      "discriminator": [
+        93,
+        242,
+        143,
+        57,
+        202,
+        120,
+        98,
+        39
+      ]
+    },
+    {
+      "name": "Cruncher",
+      "discriminator": [
+        11,
+        79,
+        234,
+        93,
+        197,
+        78,
+        203,
+        37
+      ]
+    },
+    {
+      "name": "Leaderboard",
+      "discriminator": [
+        247,
+        186,
+        238,
+        243,
+        194,
+        30,
+        9,
+        36
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "AggregatorAdded",
+      "discriminator": [
+        160,
+        62,
+        55,
+        181,
+        104,
+        97,
+        138,
+        56
+      ]
+    },
+    {
+      "name": "AggregatorPromoted",
+      "discriminator": [
+        28,
+        148,
+        42,
+        246,
+        187,
+        212,
+        225,
+        175
+      ]
+    },
+    {
+      "name": "CrunchEnded",
+      "discriminator": [
+        146,
+        22,
+        222,
+        11,
+        208,
+        215,
+        108,
+        102
+      ]
+    },
+    {
+      "name": "CrunchPaidout",
+      "discriminator": [
+        61,
+        117,
+        193,
+        27,
+        89,
+        13,
+        234,
+        28
+      ]
+    },
+    {
+      "name": "CrunchStarted",
+      "discriminator": [
+        139,
+        116,
+        227,
+        58,
+        40,
+        70,
+        113,
+        23
+      ]
+    },
+    {
+      "name": "CrunchUpdated",
+      "discriminator": [
+        115,
+        208,
+        67,
+        115,
+        153,
+        80,
+        230,
+        63
+      ]
+    },
+    {
+      "name": "CruncherWalletPaidout",
+      "discriminator": [
+        231,
+        32,
+        184,
+        83,
+        67,
+        121,
+        151,
+        95
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "CrunchNotDistributed",
+      "msg": "Crunch rewards are not distributed yet"
+    },
+    {
+      "code": 6001,
+      "name": "OnlyAdminCanWithdrawUsdcTheCrunch",
+      "msg": "Only Crunch Authority can withdraw USDC"
+    }
+  ],
+  "types": [
+    {
+      "name": "Aggregator",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "crunch",
+            "type": "pubkey"
+          },
+          {
+            "name": "slug",
+            "type": "string"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "description",
+            "type": "string"
+          },
+          {
+            "name": "function",
+            "type": {
+              "defined": {
+                "name": "FunctionType"
+              }
+            }
+          },
+          {
+            "name": "models",
+            "type": {
+              "array": [
+                {
+                  "array": [
+                    "u8",
+                    32
+                  ]
+                },
+                4
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "AggregatorAdded",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "crunch_pubkey",
+            "type": "pubkey"
+          },
+          {
+            "name": "aggregator_pubkey",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "AggregatorPromoted",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "crunch_pubkey",
+            "type": "pubkey"
+          },
+          {
+            "name": "aggregator_pubkey",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Coordinator",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "state",
+            "type": {
+              "defined": {
+                "name": "CoordinatorState"
+              }
+            }
+          },
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "leaderboard_authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "slug",
+            "type": "string"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "description",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CoordinatorConfig",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "coordinator_admin_authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "reward_program_authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "slash_custody",
+            "type": "pubkey"
+          },
+          {
+            "name": "usdc_mint",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CoordinatorState",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Pending"
+          },
+          {
+            "name": "Approved"
+          },
+          {
+            "name": "Rejected"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Crunch",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "reward_vault_authority_bump",
+            "type": "u8"
+          },
+          {
+            "name": "reward_vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "reward_vault_bump",
+            "type": "u8"
+          },
+          {
+            "name": "coordinator_node_ip",
+            "type": "string"
+          },
+          {
+            "name": "slug",
+            "type": "string"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "description",
+            "type": "string"
+          },
+          {
+            "name": "current_main",
+            "type": "pubkey"
+          },
+          {
+            "name": "state",
+            "type": {
+              "defined": {
+                "name": "CrunchState"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "CrunchEnded",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "crunch_pubkey",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CrunchPaidout",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "crunch_pubkey",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CrunchStarted",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "crunch_pubkey",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CrunchState",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Created"
+          },
+          {
+            "name": "Started"
+          },
+          {
+            "name": "Ended"
+          },
+          {
+            "name": "LeaderboardUploaded"
+          },
+          {
+            "name": "Distributed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CrunchUpdated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "crunchn_pubkey",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Cruncher",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "slug",
+            "type": "string"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "description",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CruncherWalletPaidout",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "cruncher_pubkey",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "FunctionType",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Median"
+          },
+          {
+            "name": "Average"
+          },
+          {
+            "name": "Max"
+          },
+          {
+            "name": "Min"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Leaderboard",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "entries",
+            "type": {
+              "vec": {
+                "defined": {
+                  "name": "LeaderboardEntry"
+                }
+              }
+            }
+          },
+          {
+            "name": "total_rewards",
+            "type": "u32"
+          },
+          {
+            "name": "distributed_rewards",
+            "type": "u32"
+          }
+        ]
+      }
+    },
+    {
+      "name": "LeaderboardEntry",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "cruncher",
+            "type": "pubkey"
+          },
+          {
+            "name": "position",
+            "type": "u8"
+          },
+          {
+            "name": "points",
+            "type": "u16"
+          },
+          {
+            "name": "reward",
+            "type": "u16"
+          },
+          {
+            "name": "paidout",
+            "type": "bool"
+          },
+          {
+            "name": "model",
+            "type": "string"
+          }
+        ]
+      }
+    }
+  ],
+  "constants": [
+    {
+      "name": "CONFIG_SEED",
+      "type": "string",
+      "value": "\"config\""
+    },
+    {
+      "name": "COORDINATOR_SEED",
+      "type": "string",
+      "value": "\"coordinator\""
+    },
+    {
+      "name": "CRUNCH_AUTHORITY_SEED",
+      "type": "string",
+      "value": "\"crunch_deposit_authority\""
+    },
+    {
+      "name": "CRUNCH_VAULT_SEED",
+      "type": "string",
+      "value": "\"crunch_vault\""
+    },
+    {
+      "name": "LEADERBOARD_SEED",
+      "type": "string",
+      "value": "\"leaderboard\""
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "types": ["jest", "node"],
+    "lib": ["es2015"],
+    "module": "commonjs",
+    "target": "es6",
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true
+  },
+  "paths": {
+    "@anchoridl/*": ["./target/idl/*"],
+    "@anchortypes/*": ["./target/types/*"],
+    "@/*": ["./src/*"]
+  },
+  "include": ["./app/*.ts", "./tests"],
+  "exclude": ["./docker", "./migrations"]
+}

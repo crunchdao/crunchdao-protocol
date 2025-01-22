@@ -1,0 +1,14 @@
+{
+  "pubkey": "DogvX5wYQtohA9aSUaLqBBn5L5Xn2JdqnKvDpa7nHBQL",
+  "account": {
+    "lamports": 2039280,
+    "data": [
+      "Z3jhSfDYfA57yXWCKyHzHPPAsolTKBdmgtLb00gDN5GKibnVMueoP2KllIg7bnxXXK0wbaFF8Mn8z5ZtnyOF2wAQpdToAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "base64"
+    ],
+    "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "executable": false,
+    "rentEpoch": 18446744073709551615,
+    "space": 165
+  }
+}

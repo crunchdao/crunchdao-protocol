@@ -1,0 +1,62 @@
+{
+  "name": "@crunchdao/crunchdao",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Crunch DAO SDK",
+  "files": [
+    "lib",
+    "target/idl",
+    "target/types"
+  ], 
+  "repository": "https://github.com/crunchdao/contracts",
+  "jest": {
+    "detectOpenHandles": true,
+    "openHandlesTimeout": 2000
+  },
+  "scripts": {
+    "anchor": "cd anchor && anchor",
+    "anchor-build": "cd anchor && anchor build",
+    "anchor-localnet": "cd anchor && anchor localnet",
+    "anchor-test": "anchor test",
+    "format": "prettier . --write",
+    "format:check": "prettier . --check"
+  },
+  "dependencies": {
+    "@coral-xyz/anchor": "^0.30.1",
+    "@actions/core": "^1.11.1",
+    "@marinade.finance/marinade-ts-sdk": "^5.0.15",
+    "@metaplex-foundation/js": "^0.20.1",
+    "@metaplex-foundation/mpl-token-metadata": "^2.13.0",
+    "@metaplex-foundation/umi-bundle-defaults": "^0.9.2",
+    "@solana-developers/helpers": "^2.5.6",
+    "@solana/actions": "^1.6.5",
+    "@solana/spl-governance": "^0.3.28",
+    "@solana/spl-token": "^0.4.9",
+    "@solana/wallet-adapter-base": "^0.9.23",
+    "@solana/web3.js": "1.98.0",
+    "@sqds/multisig": "^2.1.3",
+    "loglevel": "^1.9.2",
+    "prettier-plugin-rust": "^0.1.9",
+    "yargs": "^17.7.2"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.14",
+    "@types/node": "^20",
+    "@types/react": "^18",
+    "@types/react-dom": "^18",
+    "@typescript-eslint/eslint-plugin": "^8.20.0",
+    "eslint": "^8",
+    "eslint-config-next": "14.2.5",
+    "eslint-config-prettier": "^10.0.1",
+    "eslint-plugin-security": "^3.0.1",
+    "eslint-plugin-sonarjs": "^3.0.1",
+    "jest": "^29.0.3",
+    "postcss": "^8",
+    "prettier": "^3.4.2",
+    "prettier-eslint": "^16.3.0",
+    "tailwindcss": "^3.4.1",
+    "ts-jest": "^29.0.2",
+    "typescript": "^5"
+  },
+  "packageManager": "pnpm@9.7.0+sha512.dc09430156b427f5ecfc79888899e1c39d2d690f004be70e05230b72cb173d96839587545d09429b55ac3c429c801b4dc3c0e002f653830a420fa2dd4e3cf9cf"
+}

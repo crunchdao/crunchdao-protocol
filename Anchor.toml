@@ -1,0 +1,70 @@
+[toolchain]
+anchor_version = "0.30.1"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.devnet]
+coordinator = "GrsMm23wUGmA2QDMDLqYuYmcb3Tw3tZyKMKygCJ7Rdxz"
+staking = "H27C7y9p3rrotWJUULg6prrp8fCqxbFhNqdfeapHEvHc"
+
+[programs.localnet]
+coordinator = "GrsMm23wUGmA2QDMDLqYuYmcb3Tw3tZyKMKygCJ7Rdxz"
+staking = "H27C7y9p3rrotWJUULg6prrp8fCqxbFhNqdfeapHEvHc"
+
+[programs.mainnet]
+coordinator = "GrsMm23wUGmA2QDMDLqYuYmcb3Tw3tZyKMKygCJ7Rdxz"
+staking = "H27C7y9p3rrotWJUULg6prrp8fCqxbFhNqdfeapHEvHc"
+
+[registry]
+url = "https://anchor.projectserum.com"
+
+[provider]
+cluster = "Localnet"
+wallet = "./accounts/deploy-keypair.json"
+
+[scripts]
+test = "./node_modules/.bin/jest --preset ts-jest --detectOpenHandles --openHandlesTimeout 2000"
+
+[test]
+startup_wait = 5000
+shutdown_wait = 2000
+upgradeable = false
+
+[test.validator]
+bind_address = "127.0.0.1"
+url = "https://api.mainnet-beta.solana.com"
+ledger = ".anchor/test-ledger"
+rpc_port = 8899
+
+[[test.validator.account]]
+address = "7xuuBso1daCzwfLTLZXHconfRM5XrpdjnoqMGJABjZa8"
+filename = "./accounts/crunch_mint.json"
+
+[[test.validator.account]]
+address = "BDMcR8C3yXVJeW233RPmQarkND7XMcHU7RYunSc6b5w6"
+filename = "./accounts/coordinator_crunch_ata.json"
+
+[[test.validator.account]]
+address = "DogvX5wYQtohA9aSUaLqBBn5L5Xn2JdqnKvDpa7nHBQL"
+filename = "./accounts/user_crunch_ata.json"
+
+[[test.validator.account]]
+address = "2tZtnL8SK1S7FGhqbgc6SyMRSKeVxXypRzBSybEG79Et"
+filename = "./accounts/usdc_mint.json"
+
+[[test.validator.account]]
+address = "238ZwxE9xvMPdmauPXVDv2q7Q6aTF9k5y6rZvHhtoa7x"
+filename = "./accounts/coordinator_usdc_ata.json"
+
+[[test.validator.account]]
+address = "CG76tvgCnkbygy37Z1iuTSwZsLaqM7ckQ9aywWSiydR1"
+filename = "./accounts/user_usdc_ata.json"
+
+[[test.validator.account]]
+address = "8k6WHz25wVMx4GXZq2FF6a4JWY7H5xK7MPPJ3ZtbMsic"
+filename = "./accounts/coordinator_config.json"
+
+[[test.validator.clone]]
+address = "L2TExMFKdjpN9kozasaurPirfHy9P8sbXoAN1qA3S95"

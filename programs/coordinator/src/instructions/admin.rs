@@ -1,0 +1,69 @@
+use anchor_lang::prelude::*;
+
+use crate::state::CoordinatorConfig;
+use crate::constants::CONFIG_SEED;
+use crate::errors::ErrorCode;
+
+
+
+////////////////////////////////////////////////////////////
+/// Initialise Coordinator Authority
+/// 
+/// This instruction is used to initialise the coordinator authority
+////////////////////////////////////////////////////////////
+
+#[derive(Accounts)]
+pub struct InitConfig<'info> {
+    #[account(mut)]
+    pub signer: Signer<'info>,
+    #[account(
+        init, 
+        payer = signer, 
+        space = 8 + CoordinatorConfig::INIT_SPACE,
+        seeds = [CONFIG_SEED.as_bytes()], 
+        bump,
+    )]
+    pub config: Account<'info, CoordinatorConfig>,
+    pub system_program: Program<'info, System>,
+}
+
+pub fn init_config(ctx: Context<InitConfig>, config: CoordinatorConfig) -> Result<()> {
+  let config_account = &mut ctx.accounts.config;
+  config_account.bump = ctx.bumps.config;
+  config_account.coordinator_admin_authority = config.coordinator_admin_authority;
+  config_account.usdc_mint = config.usdc_mint;
+  Ok(())
+}
+
+
+////////////////////////////////////////////////////////////
+/// Update Coordinator Authority
+/// 
+/// This instruction is used to update the coordinator authority
+////////////////////////////////////////////////////////////
+
+#[derive(Accounts)]
+pub struct UpdateCoordinatorAuthority<'info> {
+    #[account(mut)]
+    pub signer: Signer<'info>,
+    #[account(
+        mut, 
+        seeds = [CONFIG_SEED.as_bytes()], 
+        bump = config.bump,
+    )]
+    pub config: Account<'info, CoordinatorConfig>,
+    pub system_program: Program<'info, System>,
+}
+
+pub fn update_coordinator_authority(ctx: Context<UpdateCoordinatorAuthority>, pub_key: Pubkey) -> Result<()> {
+  let config_account = &mut ctx.accounts.config;
+
+  // only the current admin can update the authority
+  msg!("signer:     {:?}", ctx.accounts.signer.key());
+  msg!("authority:  {:?}", config_account.coordinator_admin_authority);
+  msg!("is equal:   {:?}", *ctx.accounts.signer.key == config_account.coordinator_admin_authority);
+  require!(*ctx.accounts.signer.key == config_account.coordinator_admin_authority, ErrorCode::OnlyAdminCanUpdateAuthority);
+
+  config_account.coordinator_admin_authority = pub_key;
+  Ok(())
+}

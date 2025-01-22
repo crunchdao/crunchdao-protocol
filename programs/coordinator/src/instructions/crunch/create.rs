@@ -1,0 +1,71 @@
+use anchor_lang::prelude::*;
+use anchor_spl::token::{Mint, Token, TokenAccount};
+
+use crate::state::{Crunch, CoordinatorConfig, CrunchState};
+use crate::constants::*;
+
+
+#[derive(Accounts)]
+#[instruction(slug: String, name: String, description: String)]
+pub struct CreateCrunch<'info> {
+    #[account(mut)]
+    pub signer: Signer<'info>,
+
+    #[account(
+        seeds = [CONFIG_SEED.as_bytes()],
+        bump = config.bump,
+    )]
+    pub config: Account<'info, CoordinatorConfig>,
+
+    #[account(
+        init, 
+        payer = signer, 
+        space = 8 + Crunch::INIT_SPACE,
+        seeds = [slug.as_bytes()],
+        bump,
+    )]
+    pub crunch: Account<'info, Crunch>,
+
+    #[account( 
+        init,
+        seeds = [CRUNCH_VAULT_SEED.as_bytes(), crunch.key().as_ref()],
+        bump,
+        payer = signer,
+        token::mint = usdc_mint, 
+        token::authority = reward_vault_authority,
+    )]
+    pub reward_vault: Account<'info, TokenAccount>,
+
+    /// CHECK: This is the USDC mint
+    #[account(address = config.usdc_mint)]
+    pub usdc_mint: Account<'info, Mint>,
+
+    /// CHECK: This AccountInfo is safe because it's a checked PDA
+    #[account(seeds = [CRUNCH_AUTHORITY_SEED.as_bytes(), crunch.key().as_ref()], bump)]
+    pub reward_vault_authority: AccountInfo<'info>,
+
+    pub token_program: Program<'info, Token>,
+    pub system_program: Program<'info, System>
+}
+
+pub fn create_crunch(
+    ctx: Context<CreateCrunch>,
+    slug: String,
+    name: String,
+    description: String,
+) -> Result<()> {
+    let crunch = &mut ctx.accounts.crunch;
+    crunch.slug = slug;
+    crunch.name = name;
+    crunch.description = description;
+    crunch.authority = ctx.accounts.signer.key();
+    crunch.bump = ctx.bumps.crunch;
+    crunch.reward_vault_authority_bump = ctx.bumps.reward_vault_authority;
+    crunch.reward_vault_bump = ctx.bumps.reward_vault;
+    crunch.state = CrunchState::Created;
+    // Store the PDA of the reward vault in your Crunch
+    crunch.reward_vault = ctx.accounts.reward_vault.key();
+
+    msg!("Created Crunch: {}", crunch.name);
+    Ok(())
+}

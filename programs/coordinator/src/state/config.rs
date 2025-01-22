@@ -1,0 +1,13 @@
+use anchor_lang::prelude::*;
+
+#[account]
+#[derive(InitSpace)]
+pub struct CoordinatorConfig {
+    pub bump: u8,
+    pub coordinator_admin_authority: Pubkey,
+    pub reward_program_authority: Pubkey,
+    pub slash_custody: Pubkey,
+    pub usdc_mint: Pubkey
+}
+
+
