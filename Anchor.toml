@@ -25,7 +25,7 @@ cluster = "Localnet"
 wallet = "./accounts/deploy-keypair.json"
 
 [scripts]
-test = "./node_modules/.bin/jest --preset ts-jest --detectOpenHandles --openHandlesTimeout 2000"
+test = "./node_modules/.bin/jest --preset ts-jest --detectOpenHandles --openHandlesTimeout 2000 --bail"
 
 [test]
 startup_wait = 5000
@@ -65,6 +65,14 @@ filename = "./accounts/user_usdc_ata.json"
 [[test.validator.account]]
 address = "8k6WHz25wVMx4GXZq2FF6a4JWY7H5xK7MPPJ3ZtbMsic"
 filename = "./accounts/coordinator_config.json"
+
+[[test.validator.account]]
+address = "6husbvefXSmzxqF33S8hyJxRPBmeAGxyFXRq3gvTE8Wc"
+filename = "./accounts/staking_coordinator_crunch_ata.json"
+
+[[test.validator.account]]
+address = "GB2AG9CfAddCzSaomerK6jgoWUBLSUZbZAU1T7EJ9SQb"
+filename = "./accounts/staking_coordinator_usdc_ata.json"
 
 [[test.validator.clone]]
 address = "L2TExMFKdjpN9kozasaurPirfHy9P8sbXoAN1qA3S95"

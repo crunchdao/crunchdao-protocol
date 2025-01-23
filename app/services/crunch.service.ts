@@ -116,6 +116,12 @@ export const CrunchServiceWithContext = function (
     crunchSlug: string,
     amount: number
   ): Promise<string> {
+    log.info(
+      "depositing usdc",
+      crunchSlug,
+      amount,
+      COORDINATOR_KEYPAIR.publicKey.toBase58()
+    );
     const fromAta = await getAssociatedTokenAddress(
       USDC_TOKEN,
       COORDINATOR_KEYPAIR.publicKey

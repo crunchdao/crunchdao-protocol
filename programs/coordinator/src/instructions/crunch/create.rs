@@ -1,21 +1,23 @@
 use anchor_lang::prelude::*;
 use anchor_spl::token::{Mint, Token, TokenAccount};
 
-use crate::state::{Crunch, CoordinatorConfig, CrunchState};
-use crate::constants::*;
 
+use crate::state::{Crunch, CoordinatorConfig, CrunchState, Coordinator};
+use crate::{constants::*, CoordinatorState};
+use crate::errors::ErrorCode;
 
 #[derive(Accounts)]
 #[instruction(slug: String, name: String, description: String)]
 pub struct CreateCrunch<'info> {
+    
     #[account(mut)]
     pub signer: Signer<'info>,
 
     #[account(
-        seeds = [CONFIG_SEED.as_bytes()],
-        bump = config.bump,
+        seeds = [COORDINATOR_SEED.as_bytes(), signer.key().as_ref()],
+        bump,
     )]
-    pub config: Account<'info, CoordinatorConfig>,
+    pub coordinator: Account<'info, Coordinator>,
 
     #[account(
         init, 
@@ -36,6 +38,12 @@ pub struct CreateCrunch<'info> {
     )]
     pub reward_vault: Account<'info, TokenAccount>,
 
+    #[account(
+        seeds = [CONFIG_SEED.as_bytes()],
+        bump = config.bump,
+    )]
+    pub config: Account<'info, CoordinatorConfig>,
+
     /// CHECK: This is the USDC mint
     #[account(address = config.usdc_mint)]
     pub usdc_mint: Account<'info, Mint>,
@@ -54,11 +62,14 @@ pub fn create_crunch(
     name: String,
     description: String,
 ) -> Result<()> {
+    let coordinator = &mut ctx.accounts.coordinator;
+    require!(coordinator.state == CoordinatorState::Approved, ErrorCode::OnlyApprovedCoordinatorsCanCreateCrunch);
+    
     let crunch = &mut ctx.accounts.crunch;
     crunch.slug = slug;
     crunch.name = name;
     crunch.description = description;
-    crunch.authority = ctx.accounts.signer.key();
+    crunch.owner = ctx.accounts.signer.key();
     crunch.bump = ctx.bumps.crunch;
     crunch.reward_vault_authority_bump = ctx.bumps.reward_vault_authority;
     crunch.reward_vault_bump = ctx.bumps.reward_vault;

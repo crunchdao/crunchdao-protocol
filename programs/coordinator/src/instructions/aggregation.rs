@@ -82,8 +82,8 @@ pub fn set_main_aggregation(
 
   // Emit AggregatorPromoted 
   emit!(AggregatorPromoted {
-      crunch_pubkey: crunch.key(),
-      aggregator_pubkey: crunch.current_main,
+    crunch_pubkey: crunch.key(),
+    aggregator_pubkey: crunch.current_main,
   });
 
   Ok(())

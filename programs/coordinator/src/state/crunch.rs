@@ -12,7 +12,7 @@ pub enum CrunchState {
 #[account]
 #[derive(InitSpace)]
 pub struct Crunch {
-    pub authority: Pubkey,
+    pub owner: Pubkey,
     pub bump: u8,
     pub reward_vault_authority_bump: u8,
     pub reward_vault: Pubkey,

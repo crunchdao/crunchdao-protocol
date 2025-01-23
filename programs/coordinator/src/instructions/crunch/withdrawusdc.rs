@@ -62,7 +62,7 @@ pub fn withdraw_usdc_from_crunch(
         return Err(ErrorCode::CrunchNotDistributed.into());
     }
 
-    if ctx.accounts.signer.key() != ctx.accounts.crunch.authority {
+    if ctx.accounts.signer.key() != ctx.accounts.crunch.owner {
         return Err(ErrorCode::OnlyAdminCanWithdrawUsdcTheCrunch.into());
     }
 

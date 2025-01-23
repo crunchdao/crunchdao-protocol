@@ -63,7 +63,7 @@ pub fn payout_reward(
     leaderboard_entry_index: u8,
 ) -> Result<()> {
     
-    if ctx.accounts.signer.key() != ctx.accounts.crunch.authority {
+    if ctx.accounts.signer.key() != ctx.accounts.crunch.owner {
         return Err(ErrorCode::OnlyAdminCanPayoutRewards.into());
     }
 

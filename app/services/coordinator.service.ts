@@ -1,0 +1,51 @@
+import * as anchor from "@coral-xyz/anchor";
+import { PublicKey } from "@solana/web3.js";
+import { Coordinator } from "../../target/types/coordinator";
+
+import log from "../utils/logging";
+
+const COORDINATOR_SEED = "coordinator";
+
+export async function registerCoordinator(
+  coordinatorProgram: anchor.Program<Coordinator>,
+  keypair: anchor.web3.Keypair,
+  name: string
+): Promise<string> {
+  return await coordinatorProgram.methods
+    .registerCoordinator(name)
+    .accounts({
+      signer: keypair.publicKey,
+    })
+    .signers([keypair])
+    .rpc();
+}
+
+export async function approveCoordinator(
+  coordinatorProgram: anchor.Program<Coordinator>,
+  signer: PublicKey,
+  coordinatorPubkey: PublicKey
+): Promise<string> {
+  return await coordinatorProgram.methods
+    .approveCoordinator(coordinatorPubkey)
+    .accounts({ signer })
+    .rpc();
+}
+
+export const getCoordinatorAddress = (
+  program: anchor.Program<Coordinator>,
+  ownerKey: PublicKey
+) => {
+  return PublicKey.findProgramAddressSync(
+    [Buffer.from(COORDINATOR_SEED), ownerKey.toBuffer()],
+    program.programId
+  )[0];
+};
+
+export const getCoordinator = async (
+  program: anchor.Program<Coordinator>,
+  ownerKey: PublicKey
+) => {
+  const address = getCoordinatorAddress(program, ownerKey);
+  log.info("coordinatorAccount", address.toBase58());
+  return await program.account.coordinator.fetch(address);
+};

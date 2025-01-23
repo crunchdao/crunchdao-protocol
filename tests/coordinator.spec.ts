@@ -9,13 +9,15 @@ import { requestAirdrop } from "../app/utils/utils";
 import log from "../app/utils/logging";
 
 import { Coordinator } from "../target/types/coordinator";
-
+import {
+  approveCoordinator,
+  registerCoordinator,
+  getCoordinator,
+} from "../app/services/coordinator.service";
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const IDL = require("../target/idl/coordinator.json");
 
 const CONFIG_SEED = "config";
-const COORDINATOR_SEED = "coordinator";
-type CoordinatorConfig = IdlAccounts<Coordinator>["coordinatorConfig"];
 
 export const AUTHORITY_KEYPAIR = loadKeypair("./accounts/deploy-keypair.json");
 
@@ -40,18 +42,6 @@ const getActiveCoordinator = async (program: Program<Coordinator>) => {
   ]);
 };
 
-const getCoordinator = async (
-  program: Program<Coordinator>,
-  pubkey: PublicKey
-) => {
-  const [coordinatorAccount] = PublicKey.findProgramAddressSync(
-    [Buffer.from(COORDINATOR_SEED), pubkey.toBuffer()],
-    coordinatorAddress
-  );
-  log.info("coordinatorAccount", coordinatorAccount.toBase58());
-  return await program.account.coordinator.fetch(coordinatorAccount);
-};
-
 describe("coordinator", () => {
   let provider: anchor.AnchorProvider;
   anchor.setProvider(anchor.AnchorProvider.env());
@@ -62,10 +52,10 @@ describe("coordinator", () => {
     anchor.setProvider(provider);
     coordinatorProgram = new Program<Coordinator>(IDL, provider);
 
-    /* try {
+    /*try {
       const config: CoordinatorConfig = {
         bump: 255,
-        coordinatorAdminAuthority: provider.wallet.publicKey,
+        owner: provider.wallet.publicKey,
         rewardProgramAuthority: provider.wallet.publicKey,
         usdcMint: USDC_TOKEN,
         slashCustody: provider.wallet.publicKey,
@@ -81,13 +71,17 @@ describe("coordinator", () => {
 
   it("Setup Config", async () => {
     const config = await getConfig(coordinatorProgram);
-
+    log.info("config", config);
     expect(config.coordinatorAdminAuthority).toEqual(provider.wallet.publicKey);
     expect(config.usdcMint.toBase58()).toEqual(USDC_TOKEN.toBase58());
     //////////////////////////
     // Change Admin Authority
     //////////////////////////
 
+    log.info(
+      "calling updateCoordinatorAuthority",
+      provider.wallet.publicKey.toBase58()
+    );
     await coordinatorProgram.methods
       .updateCoordinatorAuthority(AUTHORITY_KEYPAIR.publicKey)
       .accounts({
@@ -116,7 +110,10 @@ describe("coordinator", () => {
     //////////////////////////
     // Change Admin Authority with right authority
     //////////////////////////
-
+    log.info(
+      "calling updateCoordinatorAuthority with right authority",
+      AUTHORITY_KEYPAIR.publicKey.toBase58()
+    );
     await coordinatorProgram.methods
       .updateCoordinatorAuthority(provider.wallet.publicKey)
       .accounts({
@@ -132,16 +129,21 @@ describe("coordinator", () => {
   });
 
   it("Create Coordinator", async () => {
-    expect(await getActiveCoordinator(coordinatorProgram)).toHaveLength(0);
+    const currentCoordinators = (await getActiveCoordinator(coordinatorProgram))
+      .length;
 
-    await coordinatorProgram.methods
-      .registerCoordinator("test")
-      .accounts({
-        signer: COORDINATOR_KEYPAIR.publicKey,
-      })
-      .signers([COORDINATOR_KEYPAIR])
-      .rpc();
+    log.info(
+      "calling registerCoordinator",
+      provider.wallet.publicKey.toBase58()
+    );
 
+    const tx = await registerCoordinator(
+      coordinatorProgram,
+      COORDINATOR_KEYPAIR,
+      "test"
+    );
+
+    log.info("registered coordinator tx", tx);
     const testCoordinator = await getCoordinator(
       coordinatorProgram,
       COORDINATOR_KEYPAIR.publicKey
@@ -156,12 +158,14 @@ describe("coordinator", () => {
     /////////////////////////
     // Test approveCoordinator
     //////////////////////////
-    await coordinatorProgram.methods
-      .approveCoordinator(COORDINATOR_KEYPAIR.publicKey)
-      .accounts({
-        signer: provider.wallet.publicKey,
-      })
-      .rpc();
+    log.info("approving coordinator tx", tx);
+
+    await approveCoordinator(
+      coordinatorProgram,
+      provider.wallet.publicKey,
+      COORDINATOR_KEYPAIR.publicKey
+    );
+    log.info("registered coordinator tx", tx);
 
     const approvedCoordinator = await getCoordinator(
       coordinatorProgram,
@@ -170,6 +174,6 @@ describe("coordinator", () => {
 
     expect(approvedCoordinator.state).toEqual({ approved: {} });
     const activeCoordinators = await getActiveCoordinator(coordinatorProgram);
-    expect(activeCoordinators).toHaveLength(1);
+    expect(activeCoordinators).toHaveLength(currentCoordinators + 1);
   });
 });

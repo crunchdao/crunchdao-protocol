@@ -20,11 +20,17 @@ pub struct RegisterCoordinator<'info> {
         bump,
     )]
     pub coordinator: Account<'info, Coordinator>,
+    #[account(
+        seeds = [CONFIG_SEED.as_bytes()],
+        bump = config.bump,
+    )]
+    pub config: Account<'info, CoordinatorConfig>,
     pub system_program: Program<'info, System>,
 }
 
 
 pub fn register_coordinator(ctx: Context<RegisterCoordinator>, name: String) -> Result<()> {
+    //The coordinator can register itself, so there is no owner to be checked here
     let coordinator = &mut ctx.accounts.coordinator;
     coordinator.bump = ctx.bumps.coordinator;
     coordinator.name = name;
@@ -60,8 +66,8 @@ pub struct ApproveCoordinator<'info> {
 }
 
 pub fn approve_coordinator(ctx: Context<ApproveCoordinator>, _coordinator_pubkey: Pubkey) -> Result<()> {
+    require!(ctx.accounts.signer.key() == ctx.accounts.config.coordinator_admin_authority, ErrorCode::OnlyOwnerCanApproveCoordinator);
     let coordinator = &mut ctx.accounts.coordinator;
-    require!(ctx.accounts.signer.key() == ctx.accounts.config.coordinator_admin_authority, ErrorCode::OnlyAdminApproveCoordinator);
     coordinator.state = CoordinatorState::Approved;
     Ok(())
 }

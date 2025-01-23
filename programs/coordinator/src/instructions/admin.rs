@@ -28,6 +28,7 @@ pub struct InitConfig<'info> {
 }
 
 pub fn init_config(ctx: Context<InitConfig>, config: CoordinatorConfig) -> Result<()> {
+  
   let config_account = &mut ctx.accounts.config;
   config_account.bump = ctx.bumps.config;
   config_account.coordinator_admin_authority = config.coordinator_admin_authority;
@@ -59,9 +60,6 @@ pub fn update_coordinator_authority(ctx: Context<UpdateCoordinatorAuthority>, pu
   let config_account = &mut ctx.accounts.config;
 
   // only the current admin can update the authority
-  msg!("signer:     {:?}", ctx.accounts.signer.key());
-  msg!("authority:  {:?}", config_account.coordinator_admin_authority);
-  msg!("is equal:   {:?}", *ctx.accounts.signer.key == config_account.coordinator_admin_authority);
   require!(*ctx.accounts.signer.key == config_account.coordinator_admin_authority, ErrorCode::OnlyAdminCanUpdateAuthority);
 
   config_account.coordinator_admin_authority = pub_key;

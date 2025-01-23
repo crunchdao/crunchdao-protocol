@@ -37,7 +37,7 @@ pub fn update_leaderboard(ctx: Context<UpdateLeaderboard>, entries: Vec<Leaderbo
       return Err(ErrorCode::InvalidCrunchState.into());
   }
 
-  if ctx.accounts.signer.key() != crunch.authority {
+  if ctx.accounts.signer.key() != crunch.owner {
       return Err(ErrorCode::OnlyAdminCanUploadLeaderboard.into());
   }
 

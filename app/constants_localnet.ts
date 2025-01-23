@@ -16,6 +16,10 @@ export const COORDINATOR_PUBKEY = new PublicKey(
 );
 export const COORDINATOR_KEYPAIR = loadKeypair("./accounts/coordinator.json");
 
+export const COORDINATOR_KEYPAIR_FOR_STAKING = loadKeypair(
+  "./accounts/staking_coordinator.json"
+);
+
 export const USER_PUBKEY = new PublicKey(
   "AKo4w2NtYWBH36DiWvduwLHvM3WvA7wNSmS4QJ3m9adG"
 );

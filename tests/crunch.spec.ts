@@ -1,15 +1,14 @@
 import * as anchor from "@coral-xyz/anchor";
 import { IdlAccounts, Program } from "@coral-xyz/anchor";
 import { Keypair } from "@solana/web3.js";
-import { getAccount } from "@solana/spl-token/";
+import { getAccount, getAssociatedTokenAddressSync } from "@solana/spl-token/";
 
 import { Coordinator } from "../target/types/coordinator";
 import log from "../app/utils/logging";
 
 import { requestAirdrop } from "../app/utils/utils";
 import {
-  COORDINATOR_KEYPAIR,
-  CRNCH_TOKEN,
+  COORDINATOR_KEYPAIR_FOR_STAKING as COORDINATOR_KEYPAIR_FOR_CRUNCH,
   USDC_TOKEN,
   USER_PUBKEY,
 } from "../app/constants_localnet";
@@ -18,6 +17,10 @@ import {
   CrunchServiceWithContext,
   CrunchService,
 } from "../app/services/crunch.service";
+import {
+  approveCoordinator,
+  registerCoordinator,
+} from "../app/services/coordinator.service";
 
 type LeaderboardEntry =
   IdlAccounts<Coordinator>["leaderboard"]["entries"][number];
@@ -39,24 +42,56 @@ describe("Crunch lifecycle", () => {
 
     await requestAirdrop(
       coordinatorProgram.provider.connection,
-      COORDINATOR_KEYPAIR.publicKey,
+      COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey,
       1
+    );
+
+    log.info(
+      "using coordinator keypair",
+      COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey.toBase58()
     );
 
     crunchService = CrunchServiceWithContext({
       program: coordinatorProgram,
       USDC_TOKEN,
-      COORDINATOR_KEYPAIR,
+      COORDINATOR_KEYPAIR: COORDINATOR_KEYPAIR_FOR_CRUNCH,
     });
   });
 
-  it("asserts an existing crunch config", async () => {
+  it("asserts an existing coordinator config and coordinator", async () => {
     const config = await crunchService.getCoordinatorConfig();
     log.info("coordinator config", config);
     expect(config.usdcMint.toBase58()).toBe(USDC_TOKEN.toBase58());
   });
 
-  it("creates a crunch with state created", async () => {
+  it("creates a registered coordinator and then fails to create a crunch because the coordinator is not approved", async () => {
+    const coordinator = await registerCoordinator(
+      coordinatorProgram,
+      COORDINATOR_KEYPAIR_FOR_CRUNCH,
+      "coordinator for crunch spec"
+    );
+
+    expect(coordinator).not.toBeNull();
+    log.info("coordinator", coordinator);
+
+    await expect(
+      async () =>
+        await crunchService.createCrunch({
+          slug: slug,
+          name: "Mid One",
+          description: "Mid one crunch",
+        })
+    ).rejects.toThrow("OnlyApprovedCoordinatorsCanCreateCrunch");
+  });
+
+  it("creates a crunch with state created after approval", async () => {
+    const approvedTx = await approveCoordinator(
+      coordinatorProgram,
+      (coordinatorProgram.provider as anchor.AnchorProvider).wallet.publicKey,
+      COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey
+    );
+    log.info("approved coordinator tx", approvedTx);
+
     const crunch = await crunchService.createCrunch({
       slug: slug,
       name: "Mid One",
@@ -74,8 +109,23 @@ describe("Crunch lifecycle", () => {
   });
 
   it("deposits usdc into the crunch", async () => {
+    const usdcTokenAccountAddress = await getAssociatedTokenAddressSync(
+      USDC_TOKEN,
+      COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey,
+      false
+    );
+
+    const usdcTokenAccount = await getAccount(
+      coordinatorProgram.provider.connection,
+      usdcTokenAccountAddress
+    );
+    expect(Number(usdcTokenAccount.amount)).toBe(1001000000000);
+
+    log.info("usdc token depositing", slug, DEPOSIT_AMOUNT);
     const tx = await crunchService.depositRewardUsdc(slug, DEPOSIT_AMOUNT);
     log.info("deposited usdc", tx);
+
+    log.info("usdc token account balance", usdcTokenAccount);
 
     const crunch = (await crunchService.getCrunch(slug)).crunch;
 
@@ -153,7 +203,7 @@ describe("Crunch lifecycle", () => {
   it("uploads the leaderboard for a crunch", async () => {
     const entries: LeaderboardEntry[] = [];
     entries.push({
-      cruncher: COORDINATOR_KEYPAIR.publicKey,
+      cruncher: COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey,
       position: 1,
       model: "model1",
       points: 100,
@@ -180,7 +230,7 @@ describe("Crunch lifecycle", () => {
       await crunchService.getLeaderboard(slug);
     expect(leaderboard.entries.length).toBe(2);
     expect(leaderboard.entries[0].cruncher.toBase58()).toBe(
-      COORDINATOR_KEYPAIR.publicKey.toBase58()
+      COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey.toBase58()
     );
     expect(leaderboard.entries[0].position).toBe(1);
     expect(leaderboard.entries[0].model).toBe("model1");

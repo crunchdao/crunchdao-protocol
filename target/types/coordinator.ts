@@ -185,7 +185,7 @@ export type Coordinator = {
           "signer": true
         },
         {
-          "name": "config",
+          "name": "coordinator",
           "pda": {
             "seeds": [
               {
@@ -193,11 +193,20 @@ export type Coordinator = {
                 "value": [
                   99,
                   111,
-                  110,
-                  102,
+                  111,
+                  114,
+                  100,
                   105,
-                  103
+                  110,
+                  97,
+                  116,
+                  111,
+                  114
                 ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
               }
             ]
           }
@@ -239,6 +248,24 @@ export type Coordinator = {
               {
                 "kind": "account",
                 "path": "crunch"
+              }
+            ]
+          }
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
               }
             ]
           }
@@ -599,6 +626,24 @@ export type Coordinator = {
               {
                 "kind": "account",
                 "path": "signer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
               }
             ]
           }
@@ -1351,7 +1396,7 @@ export type Coordinator = {
         "kind": "struct",
         "fields": [
           {
-            "name": "authority",
+            "name": "owner",
             "type": "pubkey"
           },
           {

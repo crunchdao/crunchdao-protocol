@@ -28,7 +28,7 @@ pub fn end_crunch(ctx: Context<EndCrunch>) -> Result<()> {
         return Err(ErrorCode::InvalidCrunchState.into());
     }
 
-    if ctx.accounts.signer.key() != crunch.authority {
+    if ctx.accounts.signer.key() != crunch.owner {
         return Err(ErrorCode::OnlyAdminCanEndTheCrunch.into());
     }
 

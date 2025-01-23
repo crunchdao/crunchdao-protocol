@@ -59,7 +59,7 @@ pub fn start_crunch(ctx: Context<StartCrunch>) -> Result<()> {
         return Err(ErrorCode::RewardVaultInsufficientFunds.into());
     }
 
-    if ctx.accounts.signer.key() != crunch.authority {
+    if ctx.accounts.signer.key() != crunch.owner {
         return Err(ErrorCode::OnlyAdminCanStartTheCrunch.into());
     }
     
