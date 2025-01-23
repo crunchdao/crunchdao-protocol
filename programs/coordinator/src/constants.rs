@@ -15,4 +15,7 @@ pub const CRUNCH_AUTHORITY_SEED: &str = "crunch_deposit_authority";
 #[constant]
 pub const CRUNCH_VAULT_SEED: &str = "crunch_vault";
 
+#[constant]
+pub const CRUNCHER_SEED: &str = "cruncher";
+
 pub const ANCHOR_DISCRIMINATOR: usize = 8;

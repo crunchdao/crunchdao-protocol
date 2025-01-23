@@ -15,3 +15,6 @@ pub use leaderboard::*;
 
 pub mod payoutreward;
 pub use payoutreward::*;
+
+pub mod register;
+pub use register::*;

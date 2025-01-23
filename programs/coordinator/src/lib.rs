@@ -73,11 +73,9 @@ pub mod coordinator {
 
     pub fn create_cruncher(
         ctx: Context<CreateCruncher>, 
-        slug: String,
         name: String,
-        description: String,
     ) -> Result<()>{
-        instructions::create_cruncher(ctx, slug, name, description)
+        instructions::create_cruncher(ctx, name)
     }
 
     pub fn create_crunch(
@@ -99,6 +97,12 @@ pub mod coordinator {
         ctx: Context<EndCrunch>
     ) -> Result<()> {
         instructions::end_crunch(ctx)
+    }
+
+    pub fn register_cruncher(
+        ctx: Context<RegisterCruncher>,
+    ) -> Result<()> {
+        instructions::register_cruncher(ctx)
     }
 
     pub fn update_leaderboard(

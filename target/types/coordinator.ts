@@ -361,8 +361,21 @@ export type Coordinator = {
           "pda": {
             "seeds": [
               {
-                "kind": "arg",
-                "path": "slug"
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
               }
             ]
           }
@@ -374,15 +387,7 @@ export type Coordinator = {
       ],
       "args": [
         {
-          "name": "slug",
-          "type": "string"
-        },
-        {
           "name": "name",
-          "type": "string"
-        },
-        {
-          "name": "description",
           "type": "string"
         }
       ]
@@ -659,6 +664,59 @@ export type Coordinator = {
           "type": "string"
         }
       ]
+    },
+    {
+      "name": "registerCruncher",
+      "discriminator": [
+        240,
+        148,
+        38,
+        204,
+        41,
+        66,
+        44,
+        67
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "cruncher",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "crunch",
+          "writable": true
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
     },
     {
       "name": "setMainAggregation",
@@ -1442,6 +1500,12 @@ export type Coordinator = {
                 "name": "crunchState"
               }
             }
+          },
+          {
+            "name": "crunchers",
+            "type": {
+              "vec": "pubkey"
+            }
           }
         ]
       }
@@ -1523,20 +1587,16 @@ export type Coordinator = {
         "kind": "struct",
         "fields": [
           {
-            "name": "authority",
+            "name": "owner",
             "type": "pubkey"
-          },
-          {
-            "name": "slug",
-            "type": "string"
           },
           {
             "name": "name",
             "type": "string"
           },
           {
-            "name": "description",
-            "type": "string"
+            "name": "bump",
+            "type": "u8"
           }
         ]
       }
@@ -1642,6 +1702,11 @@ export type Coordinator = {
       "name": "coordinatorSeed",
       "type": "string",
       "value": "\"coordinator\""
+    },
+    {
+      "name": "cruncherSeed",
+      "type": "string",
+      "value": "\"cruncher\""
     },
     {
       "name": "crunchAuthoritySeed",

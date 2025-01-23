@@ -27,4 +27,6 @@ pub struct Crunch {
     pub description: String,
     pub current_main: Pubkey,
     pub state: CrunchState,
+    #[max_len(100)]
+    pub crunchers: Vec<Pubkey>
 }

@@ -13,6 +13,7 @@ import log from "../utils/logging";
 
 type CoordinatorConfig = IdlAccounts<Coordinator>["coordinatorConfig"];
 type CrunchAccount = IdlAccounts<Coordinator>["crunch"];
+type CruncherAccount = IdlAccounts<Coordinator>["cruncher"];
 type LeaderboardEntry =
   IdlAccounts<Coordinator>["leaderboard"]["entries"][number];
 type Leaderboard = IdlAccounts<Coordinator>["leaderboard"];
@@ -28,12 +29,21 @@ type CrunchWithAddress = {
   crunch: CrunchAccount;
 };
 
+type AccountWithAddress<T> = {
+  address: PublicKey;
+  account: T;
+};
+
 export type CrunchService = {
   getCoordinatorConfig: () => Promise<CoordinatorConfig>;
   createCrunch: (crunchData: CrunchData) => Promise<CrunchAccount>;
   startCrunch: (crunchSlug: string) => Promise<string>;
   endCrunch: (crunchSlug: string) => Promise<string>;
   getCrunch: (crunchSlug: string) => Promise<CrunchWithAddress>;
+  getCruncher: (
+    wallet: PublicKey
+  ) => Promise<AccountWithAddress<CruncherAccount>>;
+  registerCruncher: (crunchSlug: string, name: string) => Promise<string>;
   uploadLeaderboard: (
     crunchSlug: string,
     entries: LeaderboardEntry[]
@@ -53,6 +63,10 @@ type CrunchContext = {
   COORDINATOR_KEYPAIR: Keypair;
 };
 
+const SEED_CONFIG = "config";
+const SEED_LEADERBOARD = "leaderboard";
+const SEED_CRUNCHER = "cruncher";
+
 export const CrunchServiceWithContext = function (
   context: CrunchContext
 ): CrunchService {
@@ -60,7 +74,7 @@ export const CrunchServiceWithContext = function (
 
   const getCoordinatorConfig = async () => {
     const [configAccount] = PublicKey.findProgramAddressSync(
-      [Buffer.from("config")],
+      [Buffer.from(SEED_CONFIG)],
       program.programId
     );
     return await program.account.coordinatorConfig.fetch(configAccount);
@@ -110,6 +124,40 @@ export const CrunchServiceWithContext = function (
 
     const crunchWithAddress = await getCrunch(crunchSlug);
     return crunchWithAddress.crunch;
+  }
+
+  async function getCruncher(
+    wallet: PublicKey
+  ): Promise<AccountWithAddress<CruncherAccount>> {
+    const [cruncherAddress] = PublicKey.findProgramAddressSync(
+      [Buffer.from(SEED_CRUNCHER), wallet.toBuffer()],
+      program.programId
+    );
+    const cruncher = await program.account.cruncher.fetch(cruncherAddress);
+    return {
+      address: cruncherAddress,
+      account: cruncher,
+    };
+  }
+
+  async function registerCruncher(
+    crunchSlug: string,
+    name: string
+  ): Promise<string> {
+    const crunchWithAddress = await getCrunch(crunchSlug);
+
+    const createCruncherTx = await program.methods.createCruncher(name).rpc();
+    log.info("created cruncher in tx", createCruncherTx);
+
+    const createRegisterTx = await program.methods
+      .registerCruncher()
+      .accounts({
+        crunch: crunchWithAddress.address,
+      })
+      .rpc();
+    log.info("registered cruncher in tx", createRegisterTx);
+
+    return createRegisterTx;
   }
 
   async function depositRewardUsdc(
@@ -292,6 +340,8 @@ export const CrunchServiceWithContext = function (
     createCrunch,
     startCrunch,
     endCrunch,
+    getCruncher,
+    registerCruncher,
     getCrunch,
     uploadLeaderboard,
     getLeaderboard,

@@ -102,6 +102,25 @@ describe("Crunch lifecycle", () => {
     expect(crunch.state.created).not.toBeNull();
   });
 
+  it("registers a cruncher", async () => {
+    const tx = await crunchService.registerCruncher(slug, "boris");
+    log.info("registered cruncher", tx);
+    const wallet = (coordinatorProgram.provider as anchor.AnchorProvider)
+      .wallet;
+
+    const crunch = await crunchService.getCrunch(slug);
+    const cruncher = await crunchService.getCruncher(wallet.publicKey);
+
+    log.info("crunch", crunch);
+    log.info("crunchers in crunch", crunch.crunch.crunchers);
+    log.info("cruncher", cruncher);
+    expect(crunch.crunch.crunchers.length).toBe(1);
+    expect(crunch.crunch.crunchers[0].toBase58()).toBe(
+      cruncher.address.toBase58()
+    );
+    expect(cruncher.account.name).toBe("boris");
+  });
+
   it("starts a crunch before the deposit is made, should fail", async () => {
     await expect(
       async () => await crunchService.startCrunch(slug)
