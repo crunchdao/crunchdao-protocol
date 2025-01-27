@@ -334,6 +334,10 @@ export type Coordinator = {
         {
           "name": "description",
           "type": "string"
+        },
+        {
+          "name": "payoutAmount",
+          "type": "u32"
         }
       ]
     },
@@ -473,6 +477,112 @@ export type Coordinator = {
           }
         }
       ]
+    },
+    {
+      "name": "payoutMargin",
+      "discriminator": [
+        144,
+        85,
+        135,
+        192,
+        182,
+        206,
+        90,
+        59
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "crunch",
+          "writable": true
+        },
+        {
+          "name": "foundationWalletAta",
+          "writable": true
+        },
+        {
+          "name": "burnWalletAta",
+          "writable": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "rewardVault",
+          "writable": true
+        },
+        {
+          "name": "rewardVaultAuthority",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  95,
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              }
+            ]
+          }
+        },
+        {
+          "name": "usdcMint"
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        },
+        {
+          "name": "tokenProgram",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": []
     },
     {
       "name": "payoutReward",
@@ -1255,6 +1365,19 @@ export type Coordinator = {
       ]
     },
     {
+      "name": "cruncherMarginsPaidout",
+      "discriminator": [
+        158,
+        184,
+        224,
+        242,
+        223,
+        147,
+        189,
+        46
+      ]
+    },
+    {
       "name": "cruncherWalletPaidout",
       "discriminator": [
         231,
@@ -1427,6 +1550,22 @@ export type Coordinator = {
           {
             "name": "usdcMint",
             "type": "pubkey"
+          },
+          {
+            "name": "burnMarginPercentage",
+            "type": "u8"
+          },
+          {
+            "name": "foundationMarginPercentage",
+            "type": "u8"
+          },
+          {
+            "name": "foundationWallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "burnWallet",
+            "type": "pubkey"
           }
         ]
       }
@@ -1474,6 +1613,22 @@ export type Coordinator = {
             "type": "u8"
           },
           {
+            "name": "currentMain",
+            "type": "pubkey"
+          },
+          {
+            "name": "state",
+            "type": {
+              "defined": {
+                "name": "crunchState"
+              }
+            }
+          },
+          {
+            "name": "payoutAmount",
+            "type": "u32"
+          },
+          {
             "name": "coordinatorNodeIp",
             "type": "string"
           },
@@ -1488,18 +1643,6 @@ export type Coordinator = {
           {
             "name": "description",
             "type": "string"
-          },
-          {
-            "name": "currentMain",
-            "type": "pubkey"
-          },
-          {
-            "name": "state",
-            "type": {
-              "defined": {
-                "name": "crunchState"
-              }
-            }
           },
           {
             "name": "crunchers",
@@ -1565,6 +1708,9 @@ export type Coordinator = {
           },
           {
             "name": "distributed"
+          },
+          {
+            "name": "marginPaidout"
           }
         ]
       }
@@ -1597,6 +1743,18 @@ export type Coordinator = {
           {
             "name": "bump",
             "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "cruncherMarginsPaidout",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "cruncherPubkey",
+            "type": "pubkey"
           }
         ]
       }

@@ -61,6 +61,7 @@ pub fn create_crunch(
     slug: String,
     name: String,
     description: String,
+    payout_amount: u32,
 ) -> Result<()> {
     let coordinator = &mut ctx.accounts.coordinator;
     require!(coordinator.state == CoordinatorState::Approved, ErrorCode::OnlyApprovedCoordinatorsCanCreateCrunch);
@@ -69,6 +70,7 @@ pub fn create_crunch(
     crunch.slug = slug;
     crunch.name = name;
     crunch.description = description;
+    crunch.payout_amount = payout_amount;
     crunch.owner = ctx.accounts.signer.key();
     crunch.bump = ctx.bumps.crunch;
     crunch.reward_vault_authority_bump = ctx.bumps.reward_vault_authority;

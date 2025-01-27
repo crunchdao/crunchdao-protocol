@@ -16,9 +16,6 @@ pub enum ErrorCode {
     RewardVaultInsufficientFunds,
 }
 
-//TODO some fake value to check if the reward vault has enough funds
-//real number will be put in the future
-const MIN_REWARD_VAULT_BALANCE: u64 = 1000;
 
 #[derive(Accounts)]
 pub struct StartCrunch<'info> {
@@ -54,8 +51,9 @@ pub fn start_crunch(ctx: Context<StartCrunch>) -> Result<()> {
         return Err(ErrorCode::InvalidCrunchState.into());
     }
     
+    let total_margins = crunch.calculate_total_margins(&ctx.accounts.config);
     let reward_vault = &ctx.accounts.reward_vault;
-    if reward_vault.amount < MIN_REWARD_VAULT_BALANCE {
+    if reward_vault.amount < total_margins as u64 {
         return Err(ErrorCode::RewardVaultInsufficientFunds.into());
     }
 

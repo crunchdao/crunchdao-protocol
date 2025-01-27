@@ -6,7 +6,7 @@ import {
   getAssociatedTokenAddress,
   getOrCreateAssociatedTokenAccount,
   TOKEN_PROGRAM_ID,
-} from "@solana/spl-token/";
+} from "@solana/spl-token";
 
 import { Coordinator } from "../../target/types/coordinator";
 import log from "../utils/logging";
@@ -22,6 +22,7 @@ type CrunchData = {
   slug: string;
   name: string;
   description: string;
+  payoutAmount: number;
 };
 
 type CrunchWithAddress = {
@@ -50,6 +51,10 @@ export type CrunchService = {
   ) => Promise<string>;
   getLeaderboard: (crunchSlug: string) => Promise<[PublicKey, Leaderboard]>;
   payoutRewards: (crunchSlug: string) => Promise<[number, number]>;
+  payoutMargin: (
+    crunchSlug: string,
+    authorityKeypair: Keypair
+  ) => Promise<string>;
   depositRewardUsdc: (crunchSlug: string, amount: number) => Promise<string>;
   withdrawUsdcFromCrunch: (
     crunchSlug: string,
@@ -114,7 +119,12 @@ export const CrunchServiceWithContext = function (
     const config = await getCoordinatorConfig();
 
     await program.methods
-      .createCrunch(crunchSlug, crunchData.name, crunchData.description)
+      .createCrunch(
+        crunchSlug,
+        crunchData.name,
+        crunchData.description,
+        crunchData.payoutAmount
+      )
       .accounts({
         signer: COORDINATOR_KEYPAIR.publicKey,
         usdcMint: config.usdcMint,
@@ -335,6 +345,61 @@ export const CrunchServiceWithContext = function (
     return tx;
   }
 
+  async function payoutMargin(
+    crunchSlug: string,
+    authorityKeypair: Keypair
+  ): Promise<string> {
+    const crunchWithAddress = await getCrunch(crunchSlug);
+    const config = await getCoordinatorConfig();
+
+    const foundationWalletAta = await getOrCreateAssociatedTokenAccount(
+      program.provider.connection,
+      authorityKeypair,
+      USDC_TOKEN,
+      config.foundationWallet,
+      false,
+      undefined,
+      undefined,
+      TOKEN_PROGRAM_ID,
+      ASSOCIATED_TOKEN_PROGRAM_ID
+    );
+
+    const burnWalletAta = await getOrCreateAssociatedTokenAccount(
+      program.provider.connection,
+      authorityKeypair,
+      USDC_TOKEN,
+      config.burnWallet,
+      false,
+      undefined,
+      undefined,
+      TOKEN_PROGRAM_ID,
+      ASSOCIATED_TOKEN_PROGRAM_ID
+    );
+
+    log.info(
+      "payout margin to wallets",
+      foundationWalletAta.address.toBase58(),
+      burnWalletAta.address.toBase58(),
+      config.foundationWallet.toBase58(),
+      config.burnWallet.toBase58()
+    );
+
+    const tx = await program.methods
+      .payoutMargin()
+      .accounts({
+        signer: authorityKeypair.publicKey,
+        crunch: crunchWithAddress.address,
+        usdcMint: config.usdcMint,
+        rewardVault: crunchWithAddress.crunch.rewardVault,
+        foundationWalletAta: foundationWalletAta.address,
+        burnWalletAta: burnWalletAta.address,
+      })
+      .signers([authorityKeypair])
+      .rpc();
+
+    return tx;
+  }
+
   return {
     getCoordinatorConfig,
     createCrunch,
@@ -346,6 +411,7 @@ export const CrunchServiceWithContext = function (
     uploadLeaderboard,
     getLeaderboard,
     payoutRewards,
+    payoutMargin,
     depositRewardUsdc,
     withdrawUsdcFromCrunch,
   };

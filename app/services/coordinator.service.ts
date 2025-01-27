@@ -1,10 +1,21 @@
 import * as anchor from "@coral-xyz/anchor";
+import { IdlAccounts } from "@coral-xyz/anchor";
+
 import { PublicKey } from "@solana/web3.js";
 import { Coordinator } from "../../target/types/coordinator";
+
+type CoordinatorConfig = IdlAccounts<Coordinator>["coordinatorConfig"];
 
 import log from "../utils/logging";
 
 const COORDINATOR_SEED = "coordinator";
+
+export async function createCoordinatorConfig(
+  coordinatorProgram: anchor.Program<Coordinator>,
+  config: CoordinatorConfig
+): Promise<string> {
+  return await coordinatorProgram.methods.initConfig(config).rpc();
+}
 
 export async function registerCoordinator(
   coordinatorProgram: anchor.Program<Coordinator>,

@@ -1,12 +1,15 @@
 use anchor_lang::prelude::*;
 
+use super::CoordinatorConfig;
+
 #[derive(InitSpace, AnchorSerialize, AnchorDeserialize, Clone, Debug, PartialEq, Eq)]
 pub enum CrunchState {
     Created,
     Started,
     Ended,
     LeaderboardUploaded,
-    Distributed
+    Distributed,
+    MarginPaidout
 }
 
 #[account]
@@ -17,6 +20,9 @@ pub struct Crunch {
     pub reward_vault_authority_bump: u8,
     pub reward_vault: Pubkey,
     pub reward_vault_bump: u8,
+    pub current_main: Pubkey,
+    pub state: CrunchState,
+    pub payout_amount: u32,
     #[max_len(45)]
     pub coordinator_node_ip: String, // using type safe didn't work, we need to validate the ip address when we store
     #[max_len(32)]
@@ -25,8 +31,42 @@ pub struct Crunch {
     pub name: String,
     #[max_len(64)]
     pub description: String,
-    pub current_main: Pubkey,
-    pub state: CrunchState,
     #[max_len(100)]
     pub crunchers: Vec<Pubkey>
 }
+
+impl Crunch {
+    pub fn calculate_burn_payout(&self, payout: u32, burn_margin_percentage: u8) -> u32 {
+        payout.checked_mul(burn_margin_percentage as u32).unwrap() / 100
+    }
+
+    pub fn calculate_foundation_payout(&self, payout: u32, foundation_margin_percentage: u8) -> u32 {
+        payout.checked_mul(foundation_margin_percentage as u32).unwrap() / 100
+    }
+
+    pub fn calculate_total_margins(&self, config: &CoordinatorConfig) -> u32 {
+        let burn_marging_percentage = config.burn_margin_percentage;
+        let foundation_marging_percentage = config.foundation_margin_percentage;
+        self.calculate_burn_payout(self.payout_amount, burn_marging_percentage) 
+            + self.calculate_foundation_payout(self.payout_amount, foundation_marging_percentage)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_calculate_burn_payout() {
+        let crunch = Crunch { payout_amount: 100, owner: Pubkey::default(), bump: 0, reward_vault_authority_bump: 0, reward_vault: Pubkey::default(), reward_vault_bump: 0, current_main: Pubkey::default(), state: CrunchState::Created, coordinator_node_ip: String::default(), slug: String::default(), name: String::default(), description: String::default(), crunchers: Vec::new() };
+        let burn_margin_percentage = 10;
+        assert_eq!(crunch.calculate_burn_payout(100, burn_margin_percentage), 10);
+    }
+
+    #[test]
+    fn test_calculate_foundation_payout() {
+        let crunch = Crunch { payout_amount: 100, owner: Pubkey::default(), bump: 0, reward_vault_authority_bump: 0, reward_vault: Pubkey::default(), reward_vault_bump: 0, current_main: Pubkey::default(), state: CrunchState::Created, coordinator_node_ip: String::default(), slug: String::default(), name: String::default(), description: String::default(), crunchers: Vec::new() };
+        let foundation_margin_percentage = 10;
+        assert_eq!(crunch.calculate_foundation_payout(100, foundation_margin_percentage), 10);
+    }
+}   

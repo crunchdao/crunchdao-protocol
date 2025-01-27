@@ -18,3 +18,6 @@ pub use payoutreward::*;
 
 pub mod register;
 pub use register::*;
+
+pub mod payoutmargin;
+pub use payoutmargin::*;

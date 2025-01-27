@@ -28,6 +28,11 @@ pub struct CruncherWalletPaidout {
 }
 
 #[event]
+pub struct CruncherMarginsPaidout {
+    pub cruncher_pubkey: Pubkey
+}
+
+#[event]
 pub struct AggregatorPromoted {
     pub crunch_pubkey: Pubkey,
     pub aggregator_pubkey: Pubkey,

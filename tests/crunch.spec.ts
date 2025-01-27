@@ -6,8 +6,9 @@ import { getAccount, getAssociatedTokenAddressSync } from "@solana/spl-token/";
 import { Coordinator } from "../target/types/coordinator";
 import log from "../app/utils/logging";
 
-import { requestAirdrop } from "../app/utils/utils";
+import { requestAirdrop, usdcInLowestDenomination } from "../app/utils/utils";
 import {
+  AUTHORITY_KEYPAIR,
   COORDINATOR_KEYPAIR_FOR_STAKING as COORDINATOR_KEYPAIR_FOR_CRUNCH,
   USDC_TOKEN,
   USER_PUBKEY,
@@ -80,6 +81,7 @@ describe("Crunch lifecycle", () => {
           slug: slug,
           name: "Mid One",
           description: "Mid one crunch",
+          payoutAmount: usdcInLowestDenomination(100),
         })
     ).rejects.toThrow("OnlyApprovedCoordinatorsCanCreateCrunch");
   });
@@ -92,10 +94,12 @@ describe("Crunch lifecycle", () => {
     );
     log.info("approved coordinator tx", approvedTx);
 
+    const payoutAmount = usdcInLowestDenomination(100);
     const crunch = await crunchService.createCrunch({
       slug: slug,
       name: "Mid One",
       description: "Mid one crunch",
+      payoutAmount,
     });
 
     expect(crunch.slug).toBe(slug);
@@ -122,6 +126,9 @@ describe("Crunch lifecycle", () => {
   });
 
   it("starts a crunch before the deposit is made, should fail", async () => {
+    const crunch = await crunchService.getCrunch(slug);
+    log.info("crunch start", crunch, crunch.crunch.payoutAmount);
+
     await expect(
       async () => await crunchService.startCrunch(slug)
     ).rejects.toThrow("RewardVaultInsufficientFunds");
@@ -329,5 +336,66 @@ describe("Crunch lifecycle", () => {
     expect(result.length).toBe(2);
     expect(result[0]).toBe(0);
     expect(result[1]).toBe(0);
+  });
+
+  it("distributes the margins for a crunch", async () => {
+    const config = await crunchService.getCoordinatorConfig();
+
+    const tx = await crunchService.payoutMargin(slug, AUTHORITY_KEYPAIR);
+    log.info("distributed margins", tx);
+
+    const crunchWithAddress = await crunchService.getCrunch(slug);
+    const crunch = crunchWithAddress.crunch;
+
+    log.info(
+      "fetching burn wallet token account for",
+      config.burnWallet.toBase58()
+    );
+
+    const burnWalletTokenAccountAddress = await getAssociatedTokenAddressSync(
+      USDC_TOKEN,
+      config.burnWallet,
+      false
+    );
+
+    const burnWalletTokenAccount = await getAccount(
+      coordinatorProgram.provider.connection,
+      burnWalletTokenAccountAddress
+    );
+
+    log.info(
+      "burn wallet token account",
+      burnWalletTokenAccountAddress.toBase58(),
+      burnWalletTokenAccount.amount
+    );
+    expect(Number(burnWalletTokenAccount.amount)).toBe(
+      (config.burnMarginPercentage * crunch.payoutAmount) / 100
+    );
+
+    log.info(
+      "fetching foundation wallet token account for",
+      config.foundationWallet.toBase58()
+    );
+
+    const foundationWalletTokenAccountAddress =
+      await getAssociatedTokenAddressSync(
+        USDC_TOKEN,
+        config.foundationWallet,
+        false
+      );
+
+    const foundationWalletTokenAccount = await getAccount(
+      coordinatorProgram.provider.connection,
+      foundationWalletTokenAccountAddress
+    );
+
+    log.info(
+      "foundation wallet token account",
+      foundationWalletTokenAccountAddress.toBase58(),
+      foundationWalletTokenAccount.amount
+    );
+    expect(Number(foundationWalletTokenAccount.amount)).toBe(
+      (config.foundationMarginPercentage * crunch.payoutAmount) / 100
+    );
   });
 });

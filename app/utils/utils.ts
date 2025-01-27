@@ -76,3 +76,6 @@ export const seedValueFromConstantName = (
   name: string
 ): string | undefined =>
   constants.find((constant) => constant.name === name)?.value;
+
+export const usdcInLowestDenomination = (payoutAmount: number) =>
+  payoutAmount * 10 ** 6;

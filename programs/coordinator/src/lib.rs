@@ -83,8 +83,9 @@ pub mod coordinator {
         slug: String,
         name: String,
         description: String,
+        payout_amount: u32,
     ) -> Result<()> {
-        instructions::create_crunch(ctx, slug, name, description)
+        instructions::create_crunch(ctx, slug, name, description, payout_amount)
     }
 
     pub fn start_crunch(
@@ -117,6 +118,12 @@ pub mod coordinator {
         leaderboard_entry_index: u8,
     ) -> Result<()> {
         instructions::payout_reward(ctx, leaderboard_entry_index)
+    }
+
+    pub fn payout_margin(
+        ctx: Context<PayoutMargin>,
+    ) -> Result<()>{
+        instructions::payout_margin(ctx)
     }
 
 }

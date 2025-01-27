@@ -7,7 +7,7 @@
     "lib",
     "target/idl",
     "target/types"
-  ], 
+  ],
   "repository": "https://github.com/crunchdao/contracts",
   "jest": {
     "detectOpenHandles": true,
@@ -18,8 +18,8 @@
     "format:check": "prettier . --check"
   },
   "dependencies": {
-    "@coral-xyz/anchor": "^0.30.1",
     "@actions/core": "^1.11.1",
+    "@coral-xyz/anchor": "^0.30.1",
     "@marinade.finance/marinade-ts-sdk": "^5.0.15",
     "@metaplex-foundation/js": "^0.20.1",
     "@metaplex-foundation/mpl-token-metadata": "^2.13.0",
@@ -31,6 +31,7 @@
     "@solana/wallet-adapter-base": "^0.9.23",
     "@solana/web3.js": "1.98.0",
     "@sqds/multisig": "^2.1.3",
+    "commander": "^13.1.0",
     "loglevel": "^1.9.2",
     "prettier-plugin-rust": "^0.1.9",
     "yargs": "^17.7.2"
