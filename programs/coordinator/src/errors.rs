@@ -13,5 +13,5 @@ pub enum ErrorCode {
     #[msg("Only Approved Coordinators Can Create Crunch")]
     OnlyApprovedCoordinatorsCanCreateCrunch,
     #[msg("Only Coordinator Can Create Crunch")]
-    OnlyCoordinatorCanCreateCrunch,
+    OnlyCoordinatorCanCreateCrunch
 }

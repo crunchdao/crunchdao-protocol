@@ -6,6 +6,7 @@ use crate::state::{Crunch, CoordinatorConfig, CrunchState, Coordinator};
 use crate::{constants::*, CoordinatorState};
 use crate::errors::ErrorCode;
 
+const MAX_MODELS_PER_CRUNCHER: u8 = 2;
 #[derive(Accounts)]
 #[instruction(slug: String, name: String, description: String)]
 pub struct CreateCrunch<'info> {
@@ -78,7 +79,8 @@ pub fn create_crunch(
     crunch.state = CrunchState::Created;
     // Store the PDA of the reward vault in your Crunch
     crunch.reward_vault = ctx.accounts.reward_vault.key();
-
+    crunch.max_models_per_cruncher = MAX_MODELS_PER_CRUNCHER;
+    crunch.crunchers = Vec::new();
     msg!("Created Crunch: {}", crunch.name);
     Ok(())
 }

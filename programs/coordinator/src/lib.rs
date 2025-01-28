@@ -14,6 +14,7 @@ declare_id!("GrsMm23wUGmA2QDMDLqYuYmcb3Tw3tZyKMKygCJ7Rdxz");
 
 #[program]
 pub mod coordinator {
+    
     use super::*;
 
     ////////////////////////////////////////////////////////////
@@ -44,26 +45,6 @@ pub mod coordinator {
         instructions::approve_coordinator(ctx, coordinator_pubkey)
     }
 
-    pub fn create_aggregator(
-        ctx: Context<CreateAggregator>, 
-        crunch_slug: String,
-        slug: String,
-        name: String,
-        description: String,
-        function_type: FunctionType,
-        models: String,
-    ) -> Result<()>{
-        instructions::create_aggregation(ctx, crunch_slug, slug, name, description, function_type, models)
-    }
-
-    pub fn set_main_aggregation(
-        ctx: Context<SetCurrenCrunchMain>, 
-        crunch_crunch_seed: String,
-        aggregator_seed: String,
-    ) -> Result<()> {
-        instructions::set_main_aggregation(ctx, crunch_crunch_seed, aggregator_seed)
-    }
-
     pub fn withdraw_usdc_from_crunch(
         ctx: Context<WithdrawUsdcFromCrunch>,
         amount: u32,
@@ -76,6 +57,15 @@ pub mod coordinator {
         name: String,
     ) -> Result<()>{
         instructions::create_cruncher(ctx, name)
+    }
+
+    pub fn add_model(
+        ctx: Context<AddModel>,
+        model_id: String, model_name: String, submission_id: String, resource_id: String, 
+        hardware_type: String, desired_state: String
+    ) -> Result<()>{
+        instructions::add_model(ctx, model_id, model_name, submission_id, resource_id, 
+        hardware_type, desired_state)
     }
 
     pub fn create_crunch(

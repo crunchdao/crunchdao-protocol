@@ -18,4 +18,11 @@ pub const CRUNCH_VAULT_SEED: &str = "crunch_vault";
 #[constant]
 pub const CRUNCHER_SEED: &str = "cruncher";
 
+#[constant]
+pub const CRUNCH_MODELS_SEED: &str = "crunch_models";
+
+#[constant]
+pub const MODEL_SEED: &str = "model";
+
+
 pub const ANCHOR_DISCRIMINATOR: usize = 8;

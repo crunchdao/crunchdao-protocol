@@ -51,21 +51,6 @@ describe("coordinator", () => {
     provider = anchor.AnchorProvider.env();
     anchor.setProvider(provider);
     coordinatorProgram = new Program<Coordinator>(IDL, provider);
-
-    /*try {
-      const config: CoordinatorConfig = {
-        bump: 255,
-        owner: provider.wallet.publicKey,
-        rewardProgramAuthority: provider.wallet.publicKey,
-        usdcMint: USDC_TOKEN,
-        slashCustody: provider.wallet.publicKey,
-      };
-      const tx = await coordinatorProgram.methods.initConfig(config).rpc();
-      log.info("created coordinator config", tx);
-    } catch (e) {
-      console.error("Other error caught:", e);
-    }*/
-
     await requestAirdrop(provider.connection, COORDINATOR_KEYPAIR.publicKey, 1);
   });
 

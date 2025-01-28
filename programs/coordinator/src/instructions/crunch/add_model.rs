@@ -1,0 +1,108 @@
+
+use std::str::FromStr;
+
+use anchor_lang::prelude::*;
+use staking::constants::DISCRIMINATOR;
+
+use crate::{constants::{CRUNCH_MODELS_SEED, MODEL_SEED}, state::ActiveModel, Crunch, CrunchModels, Cruncher, DesiredState, HardwareType, Model};
+
+#[error_code]
+pub enum ErrorCode {
+    #[msg("Cruncher Not Registered For Crunch")]
+    CruncherNotRegisteredForCrunch,
+    #[msg("Cruncher already has the maximum number of models")]
+    CruncherAlreadyHasMaxModels,
+    #[msg("Model index out of bounds")]
+    ModelIndexOutOfBounds
+}
+
+#[derive(Accounts)]
+#[instruction(model_id: String)]
+pub struct AddModel<'info> {
+    #[account(mut)]
+    pub signer: Signer<'info>,
+
+    #[account(mut)]
+    pub crunch: Account<'info, Crunch>,
+
+    #[account()]
+    pub cruncher: Account<'info, Cruncher>,
+
+    #[account(
+        init, 
+        payer = signer, 
+        space = DISCRIMINATOR + Model::INIT_SPACE,
+        seeds = [MODEL_SEED.as_bytes(), cruncher.key().as_ref(), model_id.as_bytes()],
+        bump,
+    )]
+    pub model: Account<'info, Model>,
+
+    #[account(
+        init_if_needed, 
+        payer = signer, 
+        space = DISCRIMINATOR + CrunchModels::INIT_SPACE,
+        seeds = [CRUNCH_MODELS_SEED.as_bytes(), crunch.key().as_ref()],
+        bump,
+    )]
+    pub crunch_models: Account<'info, CrunchModels>,
+
+    pub system_program: Program<'info, System>,
+}
+
+
+pub fn add_model(ctx: Context<AddModel>, model_id: String, model_name: String, code_submission_id: String, resource_id: String, hardware_type: String, 
+    desired_state: String) -> Result<()> {
+    
+    
+    let cruncher = & ctx.accounts.cruncher;
+    let crunch = & ctx.accounts.crunch;
+    
+    let model = &mut ctx.accounts.model;
+    let crunch_models = &mut ctx.accounts.crunch_models;
+
+    //find the index of the cruncher in the crunch
+    let index_of_cruncher_option = crunch.crunchers.iter().position(|&cruncher_key| cruncher_key == cruncher.key());
+    
+    if index_of_cruncher_option.is_none() {
+        return Err(ErrorCode::CruncherNotRegisteredForCrunch.into());
+    }
+
+    if !model.initialized {
+        model.initialized = true;
+        model.bump = ctx.bumps.model;
+        model.owner = cruncher.key();
+        model.hardware_type = HardwareType::from_str(&hardware_type).unwrap();
+        model.submission_id = code_submission_id;
+        model.resource_id = resource_id;
+        model.id = model_id;
+        model.model_name = model_name;
+    }
+
+    let index_of_cruncher = index_of_cruncher_option.unwrap();
+    
+    let crunch = &mut ctx.accounts.crunch; // Borrow as mutable here
+    
+    
+    if !crunch_models.initialized {
+        crunch_models.initialized = true;
+        crunch_models.crunch_id = crunch.key();
+        crunch_models.models = Vec::new();
+    }
+
+    //count the number of models in the crunch for this cruncher
+    let number_of_models_in_crunch_for_cruncher = crunch_models.models.iter().filter(|model| model.cruncher_index == index_of_cruncher as u16).count();
+
+    if number_of_models_in_crunch_for_cruncher >= crunch.max_models_per_cruncher.into() {
+        return Err(ErrorCode::CruncherAlreadyHasMaxModels.into());
+    }
+
+    let active_model = ActiveModel {
+        model_key: model.key(),
+        desired_state: DesiredState::from_str(&desired_state).unwrap(),
+        cruncher_index: index_of_cruncher as u16,
+    };
+
+    crunch_models.models.push(active_model);
+    
+    Ok(())
+}

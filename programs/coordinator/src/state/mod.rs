@@ -10,8 +10,8 @@ pub use config::*;
 pub mod crunch;
 pub use crunch::*;
 
-pub mod aggregator;
-pub use aggregator::*;
-
 pub mod cruncher;
 pub use cruncher::*;
+
+pub mod model;
+pub use model::*;

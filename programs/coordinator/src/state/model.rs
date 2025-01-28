@@ -1,0 +1,76 @@
+use std::str::FromStr;
+
+use anchor_lang::prelude::*;
+
+#[derive(InitSpace, AnchorSerialize, AnchorDeserialize, Clone, Debug, PartialEq, Eq)]
+pub enum HardwareType {
+    CPU,
+    GPU
+}
+
+impl FromStr for HardwareType {
+    type Err = String;
+
+    fn from_str(input: &str) -> std::result::Result<HardwareType, String> {
+        match input {
+            "GPU" => Ok(HardwareType::GPU),
+            "CPU" => Ok(HardwareType::CPU),
+            _ => Err(format!("'{}' is not a valid HardwareType", input)),
+        }
+    }
+}
+
+#[derive(InitSpace, AnchorSerialize, AnchorDeserialize, Clone, Debug, PartialEq, Eq)]
+pub enum DesiredState {
+    START,
+    STOP
+}
+
+impl FromStr for DesiredState {
+    type Err = String;
+
+    fn from_str(input: &str) -> std::result::Result<DesiredState, String> {
+        match input {
+            "START" => Ok(DesiredState::START),
+            "STOP" => Ok(DesiredState::STOP),
+            _ => Err(format!("'{}' is not a valid DesiredState", input)),
+        }
+    }
+}
+
+#[account]
+#[derive(InitSpace)]
+pub struct Model {
+    pub bump: u8,
+    pub initialized: bool,
+    pub owner: Pubkey, //the cruncher that added the model
+    pub hardware_type: HardwareType,
+    #[max_len(32)]
+    pub submission_id: String,
+    #[max_len(32)]
+    pub resource_id: String,
+    #[max_len(32)]
+    pub id: String,
+    #[max_len(32)]
+    pub model_name: String,
+}
+
+#[account]
+#[derive(InitSpace)]
+pub struct CrunchModels {
+    pub initialized: bool,
+    pub crunch_id: Pubkey,
+    //higher than 290 will cause the program to fail with the following error:
+    //Account data size realloc limited to 10240 in inner instructions
+    //which is almost consistent with 10240 = 1 (initialized) + 32 (crunch_id) + 290 * (32 + 1 + 2))
+    //there is some more overhead for the vec lenght and the discriminator
+    #[max_len(290)] 
+    pub models: Vec<ActiveModel>
+}
+
+#[derive(InitSpace, AnchorSerialize, AnchorDeserialize, Clone, Debug, PartialEq, Eq)]
+pub struct ActiveModel {
+    pub model_key: Pubkey,
+    pub desired_state: DesiredState,
+    pub cruncher_index: u16,
+}

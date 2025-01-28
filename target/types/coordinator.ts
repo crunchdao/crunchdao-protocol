@@ -14,6 +14,119 @@ export type Coordinator = {
   },
   "instructions": [
     {
+      "name": "addModel",
+      "discriminator": [
+        229,
+        104,
+        246,
+        12,
+        52,
+        255,
+        70,
+        192
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "crunch",
+          "writable": true
+        },
+        {
+          "name": "cruncher"
+        },
+        {
+          "name": "model",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  111,
+                  100,
+                  101,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "cruncher"
+              },
+              {
+                "kind": "arg",
+                "path": "modelId"
+              }
+            ]
+          }
+        },
+        {
+          "name": "crunchModels",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  109,
+                  111,
+                  100,
+                  101,
+                  108,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "modelId",
+          "type": "string"
+        },
+        {
+          "name": "modelName",
+          "type": "string"
+        },
+        {
+          "name": "submissionId",
+          "type": "string"
+        },
+        {
+          "name": "resourceId",
+          "type": "string"
+        },
+        {
+          "name": "hardwareType",
+          "type": "string"
+        },
+        {
+          "name": "desiredState",
+          "type": "string"
+        }
+      ]
+    },
+    {
       "name": "approveCoordinator",
       "discriminator": [
         178,
@@ -86,83 +199,6 @@ export type Coordinator = {
         {
           "name": "coordinatorPubkey",
           "type": "pubkey"
-        }
-      ]
-    },
-    {
-      "name": "createAggregator",
-      "discriminator": [
-        161,
-        199,
-        227,
-        35,
-        46,
-        175,
-        246,
-        76
-      ],
-      "accounts": [
-        {
-          "name": "signer",
-          "writable": true,
-          "signer": true
-        },
-        {
-          "name": "aggregator",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "arg",
-                "path": "slug"
-              }
-            ]
-          }
-        },
-        {
-          "name": "crunch",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "arg",
-                "path": "crunchSlug"
-              }
-            ]
-          }
-        },
-        {
-          "name": "systemProgram",
-          "address": "11111111111111111111111111111111"
-        }
-      ],
-      "args": [
-        {
-          "name": "crunchSlug",
-          "type": "string"
-        },
-        {
-          "name": "slug",
-          "type": "string"
-        },
-        {
-          "name": "name",
-          "type": "string"
-        },
-        {
-          "name": "description",
-          "type": "string"
-        },
-        {
-          "name": "functionType",
-          "type": {
-            "defined": {
-              "name": "functionType"
-            }
-          }
-        },
-        {
-          "name": "models",
-          "type": "string"
         }
       ]
     },
@@ -829,64 +865,6 @@ export type Coordinator = {
       "args": []
     },
     {
-      "name": "setMainAggregation",
-      "discriminator": [
-        157,
-        186,
-        46,
-        193,
-        206,
-        229,
-        25,
-        122
-      ],
-      "accounts": [
-        {
-          "name": "signer",
-          "writable": true,
-          "signer": true
-        },
-        {
-          "name": "crunch",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "arg",
-                "path": "crunchSeed"
-              }
-            ]
-          }
-        },
-        {
-          "name": "aggregator",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "arg",
-                "path": "aggregatorSeed"
-              }
-            ]
-          }
-        },
-        {
-          "name": "systemProgram",
-          "address": "11111111111111111111111111111111"
-        }
-      ],
-      "args": [
-        {
-          "name": "crunchCrunchSeed",
-          "type": "string"
-        },
-        {
-          "name": "aggregatorSeed",
-          "type": "string"
-        }
-      ]
-    },
-    {
       "name": "startCrunch",
       "discriminator": [
         156,
@@ -1207,19 +1185,6 @@ export type Coordinator = {
   ],
   "accounts": [
     {
-      "name": "aggregator",
-      "discriminator": [
-        206,
-        139,
-        113,
-        148,
-        163,
-        34,
-        44,
-        187
-      ]
-    },
-    {
       "name": "coordinator",
       "discriminator": [
         234,
@@ -1259,6 +1224,19 @@ export type Coordinator = {
       ]
     },
     {
+      "name": "crunchModels",
+      "discriminator": [
+        242,
+        169,
+        218,
+        113,
+        199,
+        15,
+        159,
+        109
+      ]
+    },
+    {
       "name": "cruncher",
       "discriminator": [
         11,
@@ -1283,35 +1261,22 @@ export type Coordinator = {
         9,
         36
       ]
+    },
+    {
+      "name": "model",
+      "discriminator": [
+        152,
+        221,
+        247,
+        122,
+        185,
+        125,
+        223,
+        151
+      ]
     }
   ],
   "events": [
-    {
-      "name": "aggregatorAdded",
-      "discriminator": [
-        160,
-        62,
-        55,
-        181,
-        104,
-        97,
-        138,
-        56
-      ]
-    },
-    {
-      "name": "aggregatorPromoted",
-      "discriminator": [
-        28,
-        148,
-        42,
-        246,
-        187,
-        212,
-        225,
-        175
-      ]
-    },
     {
       "name": "crunchEnded",
       "discriminator": [
@@ -1405,83 +1370,25 @@ export type Coordinator = {
   ],
   "types": [
     {
-      "name": "aggregator",
+      "name": "activeModel",
       "type": {
         "kind": "struct",
         "fields": [
           {
-            "name": "authority",
+            "name": "modelKey",
             "type": "pubkey"
           },
           {
-            "name": "crunch",
-            "type": "pubkey"
-          },
-          {
-            "name": "slug",
-            "type": "string"
-          },
-          {
-            "name": "name",
-            "type": "string"
-          },
-          {
-            "name": "description",
-            "type": "string"
-          },
-          {
-            "name": "function",
+            "name": "desiredState",
             "type": {
               "defined": {
-                "name": "functionType"
+                "name": "desiredState"
               }
             }
           },
           {
-            "name": "models",
-            "type": {
-              "array": [
-                {
-                  "array": [
-                    "u8",
-                    32
-                  ]
-                },
-                4
-              ]
-            }
-          }
-        ]
-      }
-    },
-    {
-      "name": "aggregatorAdded",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "crunchPubkey",
-            "type": "pubkey"
-          },
-          {
-            "name": "aggregatorPubkey",
-            "type": "pubkey"
-          }
-        ]
-      }
-    },
-    {
-      "name": "aggregatorPromoted",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "crunchPubkey",
-            "type": "pubkey"
-          },
-          {
-            "name": "aggregatorPubkey",
-            "type": "pubkey"
+            "name": "cruncherIndex",
+            "type": "u16"
           }
         ]
       }
@@ -1625,6 +1532,10 @@ export type Coordinator = {
             }
           },
           {
+            "name": "maxModelsPerCruncher",
+            "type": "u8"
+          },
+          {
             "name": "payoutAmount",
             "type": "u32"
           },
@@ -1661,6 +1572,32 @@ export type Coordinator = {
           {
             "name": "crunchPubkey",
             "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "crunchModels",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "initialized",
+            "type": "bool"
+          },
+          {
+            "name": "crunchId",
+            "type": "pubkey"
+          },
+          {
+            "name": "models",
+            "type": {
+              "vec": {
+                "defined": {
+                  "name": "activeModel"
+                }
+              }
+            }
           }
         ]
       }
@@ -1772,21 +1709,29 @@ export type Coordinator = {
       }
     },
     {
-      "name": "functionType",
+      "name": "desiredState",
       "type": {
         "kind": "enum",
         "variants": [
           {
-            "name": "median"
+            "name": "start"
           },
           {
-            "name": "average"
+            "name": "stop"
+          }
+        ]
+      }
+    },
+    {
+      "name": "hardwareType",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "cpu"
           },
           {
-            "name": "max"
-          },
-          {
-            "name": "min"
+            "name": "gpu"
           }
         ]
       }
@@ -1848,6 +1793,50 @@ export type Coordinator = {
           }
         ]
       }
+    },
+    {
+      "name": "model",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "initialized",
+            "type": "bool"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "hardwareType",
+            "type": {
+              "defined": {
+                "name": "hardwareType"
+              }
+            }
+          },
+          {
+            "name": "submissionId",
+            "type": "string"
+          },
+          {
+            "name": "resourceId",
+            "type": "string"
+          },
+          {
+            "name": "id",
+            "type": "string"
+          },
+          {
+            "name": "modelName",
+            "type": "string"
+          }
+        ]
+      }
     }
   ],
   "constants": [
@@ -1872,6 +1861,11 @@ export type Coordinator = {
       "value": "\"crunch_deposit_authority\""
     },
     {
+      "name": "crunchModelsSeed",
+      "type": "string",
+      "value": "\"crunch_models\""
+    },
+    {
       "name": "crunchVaultSeed",
       "type": "string",
       "value": "\"crunch_vault\""
@@ -1880,6 +1874,11 @@ export type Coordinator = {
       "name": "leaderboardSeed",
       "type": "string",
       "value": "\"leaderboard\""
+    },
+    {
+      "name": "modelSeed",
+      "type": "string",
+      "value": "\"model\""
     }
   ]
 };

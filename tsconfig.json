@@ -3,7 +3,7 @@
     "types": ["jest", "node"],
     "lib": ["es2015"],
     "module": "commonjs",
-    "target": "es6",
+    "target": "es2018",
     "esModuleInterop": true,
     "skipLibCheck": true,
     "resolveJsonModule": true

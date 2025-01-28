@@ -8,6 +8,119 @@
   },
   "instructions": [
     {
+      "name": "add_model",
+      "discriminator": [
+        229,
+        104,
+        246,
+        12,
+        52,
+        255,
+        70,
+        192
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "crunch",
+          "writable": true
+        },
+        {
+          "name": "cruncher"
+        },
+        {
+          "name": "model",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  111,
+                  100,
+                  101,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "cruncher"
+              },
+              {
+                "kind": "arg",
+                "path": "model_id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "crunch_models",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  109,
+                  111,
+                  100,
+                  101,
+                  108,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "model_id",
+          "type": "string"
+        },
+        {
+          "name": "model_name",
+          "type": "string"
+        },
+        {
+          "name": "submission_id",
+          "type": "string"
+        },
+        {
+          "name": "resource_id",
+          "type": "string"
+        },
+        {
+          "name": "hardware_type",
+          "type": "string"
+        },
+        {
+          "name": "desired_state",
+          "type": "string"
+        }
+      ]
+    },
+    {
       "name": "approve_coordinator",
       "discriminator": [
         178,
@@ -80,83 +193,6 @@
         {
           "name": "coordinator_pubkey",
           "type": "pubkey"
-        }
-      ]
-    },
-    {
-      "name": "create_aggregator",
-      "discriminator": [
-        161,
-        199,
-        227,
-        35,
-        46,
-        175,
-        246,
-        76
-      ],
-      "accounts": [
-        {
-          "name": "signer",
-          "writable": true,
-          "signer": true
-        },
-        {
-          "name": "aggregator",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "arg",
-                "path": "slug"
-              }
-            ]
-          }
-        },
-        {
-          "name": "crunch",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "arg",
-                "path": "crunch_slug"
-              }
-            ]
-          }
-        },
-        {
-          "name": "system_program",
-          "address": "11111111111111111111111111111111"
-        }
-      ],
-      "args": [
-        {
-          "name": "crunch_slug",
-          "type": "string"
-        },
-        {
-          "name": "slug",
-          "type": "string"
-        },
-        {
-          "name": "name",
-          "type": "string"
-        },
-        {
-          "name": "description",
-          "type": "string"
-        },
-        {
-          "name": "function_type",
-          "type": {
-            "defined": {
-              "name": "FunctionType"
-            }
-          }
-        },
-        {
-          "name": "models",
-          "type": "string"
         }
       ]
     },
@@ -823,64 +859,6 @@
       "args": []
     },
     {
-      "name": "set_main_aggregation",
-      "discriminator": [
-        157,
-        186,
-        46,
-        193,
-        206,
-        229,
-        25,
-        122
-      ],
-      "accounts": [
-        {
-          "name": "signer",
-          "writable": true,
-          "signer": true
-        },
-        {
-          "name": "crunch",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "arg",
-                "path": "crunch_seed"
-              }
-            ]
-          }
-        },
-        {
-          "name": "aggregator",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "arg",
-                "path": "aggregator_seed"
-              }
-            ]
-          }
-        },
-        {
-          "name": "system_program",
-          "address": "11111111111111111111111111111111"
-        }
-      ],
-      "args": [
-        {
-          "name": "crunch_crunch_seed",
-          "type": "string"
-        },
-        {
-          "name": "aggregator_seed",
-          "type": "string"
-        }
-      ]
-    },
-    {
       "name": "start_crunch",
       "discriminator": [
         156,
@@ -1201,19 +1179,6 @@
   ],
   "accounts": [
     {
-      "name": "Aggregator",
-      "discriminator": [
-        206,
-        139,
-        113,
-        148,
-        163,
-        34,
-        44,
-        187
-      ]
-    },
-    {
       "name": "Coordinator",
       "discriminator": [
         234,
@@ -1253,6 +1218,19 @@
       ]
     },
     {
+      "name": "CrunchModels",
+      "discriminator": [
+        242,
+        169,
+        218,
+        113,
+        199,
+        15,
+        159,
+        109
+      ]
+    },
+    {
       "name": "Cruncher",
       "discriminator": [
         11,
@@ -1277,35 +1255,22 @@
         9,
         36
       ]
+    },
+    {
+      "name": "Model",
+      "discriminator": [
+        152,
+        221,
+        247,
+        122,
+        185,
+        125,
+        223,
+        151
+      ]
     }
   ],
   "events": [
-    {
-      "name": "AggregatorAdded",
-      "discriminator": [
-        160,
-        62,
-        55,
-        181,
-        104,
-        97,
-        138,
-        56
-      ]
-    },
-    {
-      "name": "AggregatorPromoted",
-      "discriminator": [
-        28,
-        148,
-        42,
-        246,
-        187,
-        212,
-        225,
-        175
-      ]
-    },
     {
       "name": "CrunchEnded",
       "discriminator": [
@@ -1399,83 +1364,25 @@
   ],
   "types": [
     {
-      "name": "Aggregator",
+      "name": "ActiveModel",
       "type": {
         "kind": "struct",
         "fields": [
           {
-            "name": "authority",
+            "name": "model_key",
             "type": "pubkey"
           },
           {
-            "name": "crunch",
-            "type": "pubkey"
-          },
-          {
-            "name": "slug",
-            "type": "string"
-          },
-          {
-            "name": "name",
-            "type": "string"
-          },
-          {
-            "name": "description",
-            "type": "string"
-          },
-          {
-            "name": "function",
+            "name": "desired_state",
             "type": {
               "defined": {
-                "name": "FunctionType"
+                "name": "DesiredState"
               }
             }
           },
           {
-            "name": "models",
-            "type": {
-              "array": [
-                {
-                  "array": [
-                    "u8",
-                    32
-                  ]
-                },
-                4
-              ]
-            }
-          }
-        ]
-      }
-    },
-    {
-      "name": "AggregatorAdded",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "crunch_pubkey",
-            "type": "pubkey"
-          },
-          {
-            "name": "aggregator_pubkey",
-            "type": "pubkey"
-          }
-        ]
-      }
-    },
-    {
-      "name": "AggregatorPromoted",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "crunch_pubkey",
-            "type": "pubkey"
-          },
-          {
-            "name": "aggregator_pubkey",
-            "type": "pubkey"
+            "name": "cruncher_index",
+            "type": "u16"
           }
         ]
       }
@@ -1619,6 +1526,10 @@
             }
           },
           {
+            "name": "max_models_per_cruncher",
+            "type": "u8"
+          },
+          {
             "name": "payout_amount",
             "type": "u32"
           },
@@ -1655,6 +1566,32 @@
           {
             "name": "crunch_pubkey",
             "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CrunchModels",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "initialized",
+            "type": "bool"
+          },
+          {
+            "name": "crunch_id",
+            "type": "pubkey"
+          },
+          {
+            "name": "models",
+            "type": {
+              "vec": {
+                "defined": {
+                  "name": "ActiveModel"
+                }
+              }
+            }
           }
         ]
       }
@@ -1766,21 +1703,29 @@
       }
     },
     {
-      "name": "FunctionType",
+      "name": "DesiredState",
       "type": {
         "kind": "enum",
         "variants": [
           {
-            "name": "Median"
+            "name": "START"
           },
           {
-            "name": "Average"
+            "name": "STOP"
+          }
+        ]
+      }
+    },
+    {
+      "name": "HardwareType",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "CPU"
           },
           {
-            "name": "Max"
-          },
-          {
-            "name": "Min"
+            "name": "GPU"
           }
         ]
       }
@@ -1842,6 +1787,50 @@
           }
         ]
       }
+    },
+    {
+      "name": "Model",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "initialized",
+            "type": "bool"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "hardware_type",
+            "type": {
+              "defined": {
+                "name": "HardwareType"
+              }
+            }
+          },
+          {
+            "name": "submission_id",
+            "type": "string"
+          },
+          {
+            "name": "resource_id",
+            "type": "string"
+          },
+          {
+            "name": "id",
+            "type": "string"
+          },
+          {
+            "name": "model_name",
+            "type": "string"
+          }
+        ]
+      }
     }
   ],
   "constants": [
@@ -1866,6 +1855,11 @@
       "value": "\"crunch_deposit_authority\""
     },
     {
+      "name": "CRUNCH_MODELS_SEED",
+      "type": "string",
+      "value": "\"crunch_models\""
+    },
+    {
       "name": "CRUNCH_VAULT_SEED",
       "type": "string",
       "value": "\"crunch_vault\""
@@ -1874,6 +1868,11 @@
       "name": "LEADERBOARD_SEED",
       "type": "string",
       "value": "\"leaderboard\""
+    },
+    {
+      "name": "MODEL_SEED",
+      "type": "string",
+      "value": "\"model\""
     }
   ]
 }
