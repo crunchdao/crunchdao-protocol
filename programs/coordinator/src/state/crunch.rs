@@ -29,8 +29,6 @@ pub struct Crunch {
     #[max_len(45)]
     pub coordinator_node_ip: String, // using type safe didn't work, we need to validate the ip address when we store
     #[max_len(32)]
-    pub slug: String,
-    #[max_len(32)]
     pub name: String,
     #[max_len(64)]
     pub description: String,
@@ -61,14 +59,14 @@ mod tests {
 
     #[test]
     fn test_calculate_burn_payout() {
-        let crunch = Crunch { payout_amount: 100, owner: Pubkey::default(), bump: 0, reward_vault_authority_bump: 0, reward_vault: Pubkey::default(), reward_vault_bump: 0, current_main: Pubkey::default(), state: CrunchState::Created, coordinator_node_ip: String::default(), slug: String::default(), name: String::default(), description: String::default(), crunchers: Vec::new(), max_models_per_cruncher: 2 };
+        let crunch = Crunch { payout_amount: 100, owner: Pubkey::default(), bump: 0, reward_vault_authority_bump: 0, reward_vault: Pubkey::default(), reward_vault_bump: 0, current_main: Pubkey::default(), state: CrunchState::Created, coordinator_node_ip: String::default(),  name: String::default(), description: String::default(), crunchers: Vec::new(), max_models_per_cruncher: 2 };
         let burn_margin_percentage = 10;
         assert_eq!(crunch.calculate_burn_payout(100, burn_margin_percentage), 10);
     }
 
     #[test]
     fn test_calculate_foundation_payout() {
-        let crunch = Crunch { payout_amount: 100, owner: Pubkey::default(), bump: 0, reward_vault_authority_bump: 0, reward_vault: Pubkey::default(), reward_vault_bump: 0, current_main: Pubkey::default(), state: CrunchState::Created, coordinator_node_ip: String::default(), slug: String::default(), name: String::default(), description: String::default(), crunchers: Vec::new(), max_models_per_cruncher: 2 };
+        let crunch = Crunch { payout_amount: 100, owner: Pubkey::default(), bump: 0, reward_vault_authority_bump: 0, reward_vault: Pubkey::default(), reward_vault_bump: 0, current_main: Pubkey::default(), state: CrunchState::Created, coordinator_node_ip: String::default(), name: String::default(), description: String::default(), crunchers: Vec::new(), max_models_per_cruncher: 2 };
         let foundation_margin_percentage = 10;
         assert_eq!(crunch.calculate_foundation_payout(100, foundation_margin_percentage), 10);
     }

@@ -27,7 +27,6 @@ type LeaderboardEntry =
 type Leaderboard = IdlAccounts<Coordinator>["leaderboard"];
 
 type CrunchData = {
-  slug: string;
   name: string;
   description: string;
   payoutAmount: number;
@@ -36,9 +35,9 @@ type CrunchData = {
 export type CrunchService = {
   getCoordinatorConfig: () => Promise<CoordinatorConfig>;
   createCrunch: (crunchData: CrunchData) => Promise<CrunchAccount>;
-  startCrunch: (crunchSlug: string) => Promise<string>;
-  endCrunch: (crunchSlug: string) => Promise<string>;
-  getCrunch: (crunchSlug: string) => Promise<AccountWithAddress<CrunchAccount>>;
+  startCrunch: (crunchName: string) => Promise<string>;
+  endCrunch: (crunchName: string) => Promise<string>;
+  getCrunch: (crunchName: string) => Promise<AccountWithAddress<CrunchAccount>>;
   getModel: (
     cruncher: PublicKey,
     modelId: string
@@ -50,10 +49,10 @@ export type CrunchService = {
     wallet: PublicKey
   ) => Promise<AccountWithAddress<CruncherAccount>>;
   createCruncher: (name: string) => Promise<string>;
-  registerCruncher: (wallet: PublicKey, crunchSlug: string) => Promise<string>;
+  registerCruncher: (wallet: PublicKey, crunchName: string) => Promise<string>;
   addModel: (
     walletPublicKey: PublicKey,
-    crunchSlug: string,
+    crunchName: string,
     modelName: string,
     submissionId: string,
     resourceId: string,
@@ -63,18 +62,20 @@ export type CrunchService = {
     modelIndex?: number
   ) => Promise<string>;
   uploadLeaderboard: (
-    crunchSlug: string,
+    crunchName: string,
     entries: LeaderboardEntry[]
   ) => Promise<string>;
-  getLeaderboard: (crunchSlug: string) => Promise<[PublicKey, Leaderboard]>;
-  payoutRewards: (crunchSlug: string) => Promise<[number, number]>;
+  getLeaderboard: (
+    crunchAddress: PublicKey
+  ) => Promise<[PublicKey, Leaderboard]>;
+  payoutRewards: (crunchName: string) => Promise<[number, number]>;
   payoutMargin: (
     crunchSlug: string,
     authorityKeypair: Keypair
   ) => Promise<string>;
   depositRewardUsdc: (crunchSlug: string, amount: number) => Promise<string>;
   withdrawUsdcFromCrunch: (
-    crunchSlug: string,
+    crunchName: string,
     amount: number
   ) => Promise<string>;
 };
@@ -86,6 +87,7 @@ type CrunchContext = {
 };
 
 const SEED_CONFIG = "config";
+const SEED_CRUNCH = "crunch";
 const SEED_LEADERBOARD = "leaderboard";
 const SEED_CRUNCHER = "cruncher";
 const SEED_MODEL = "model";
@@ -122,17 +124,17 @@ export const CrunchServiceWithContext = function (
     return await program.account.coordinatorConfig.fetch(configAccount);
   };
 
-  function getCrunchAddress(slug: string): PublicKey {
+  function getCrunchAddress(name: string): PublicKey {
     return PublicKey.findProgramAddressSync(
-      [Buffer.from(slug)],
+      [Buffer.from(SEED_CRUNCH), Buffer.from(name)],
       program.programId
     )[0];
   }
 
   async function getCrunch(
-    slug: string
+    name: string
   ): Promise<AccountWithAddress<CrunchAccount>> {
-    const address = getCrunchAddress(slug);
+    const address = getCrunchAddress(name);
     return {
       address,
       account: await program.account.crunch.fetch(address),
@@ -140,10 +142,10 @@ export const CrunchServiceWithContext = function (
   }
 
   async function getLeaderboard(
-    slug: string
+    crunchAddress: PublicKey
   ): Promise<[PublicKey, Leaderboard]> {
     const [leaderboardAddress] = PublicKey.findProgramAddressSync(
-      [Buffer.from(SEED_LEADERBOARD), Buffer.from(slug)],
+      [Buffer.from(SEED_LEADERBOARD), crunchAddress.toBuffer()],
       program.programId
     );
     return [
@@ -153,13 +155,10 @@ export const CrunchServiceWithContext = function (
   }
 
   async function createCrunch(crunchData: CrunchData): Promise<CrunchAccount> {
-    const crunchSlug = crunchData.slug;
-
     const config = await getCoordinatorConfig();
 
     await program.methods
       .createCrunch(
-        crunchSlug,
         crunchData.name,
         crunchData.description,
         crunchData.payoutAmount
@@ -171,7 +170,7 @@ export const CrunchServiceWithContext = function (
       .signers([COORDINATOR_KEYPAIR])
       .rpc();
 
-    const crunchWithAddress = await getCrunch(crunchSlug);
+    const crunchWithAddress = await getCrunch(crunchData.name);
     return crunchWithAddress.account;
   }
 
@@ -202,19 +201,19 @@ export const CrunchServiceWithContext = function (
 
   async function getRegisteredCruncher(
     wallet: PublicKey,
-    crunchSlug: string
+    crunchName: string
   ): Promise<
     [AccountWithAddress<CruncherAccount>, AccountWithAddress<CrunchAccount>]
   > {
     const cruncher = await getCruncher(wallet);
-    const crunch = await getCrunch(crunchSlug);
+    const crunch = await getCrunch(crunchName);
 
     const cruncherKey = crunch.account.crunchers.find(
       (c) => cruncher.address.toBase58() == c.toBase58()
     );
     if (cruncherKey == undefined) {
       throw new CruncherNotRegisteredError(
-        `Cruncher not registered with key ${wallet.toBase58()} for crunch ${crunchSlug}, register with the crunch first`
+        `Cruncher not registered with key ${wallet.toBase58()} for crunch ${crunchName}, register with the crunch first`
       );
     }
     return [cruncher, crunch];
@@ -259,9 +258,9 @@ export const CrunchServiceWithContext = function (
 
   async function registerCruncher(
     wallet: PublicKey,
-    crunchSlug: string
+    crunchName: string
   ): Promise<string> {
-    const crunchWithAddress = await getCrunch(crunchSlug);
+    const crunchWithAddress = await getCrunch(crunchName);
 
     await getCruncher(wallet);
 
@@ -275,18 +274,17 @@ export const CrunchServiceWithContext = function (
 
   async function addModel(
     walletPublicKey: PublicKey,
-    crunchSlug: string,
+    crunchName: string,
     modelName: string,
     submissionId: string,
     resourceId: string,
     model_id: string,
     hardwareType: HardwareType,
-    desiredState: DesiredState,
-    modelIndex: number = 0
+    desiredState: DesiredState
   ): Promise<string> {
     const cruncherAndCrunch = await getRegisteredCruncher(
       walletPublicKey,
-      crunchSlug
+      crunchName
     );
 
     const cruncher = cruncherAndCrunch[0];
@@ -398,8 +396,10 @@ export const CrunchServiceWithContext = function (
     return tx;
   }
 
-  async function payoutRewards(crunchSlug: string): Promise<[number, number]> {
-    const [leaderboardAddress, leaderboard] = await getLeaderboard(crunchSlug);
+  async function payoutRewards(crunchName: string): Promise<[number, number]> {
+    const crunchAddress = getCrunchAddress(crunchName);
+    const [leaderboardAddress, leaderboard] =
+      await getLeaderboard(crunchAddress);
 
     const payouts = leaderboard.entries
       .filter((entry) => entry.paidout === false)
@@ -418,7 +418,7 @@ export const CrunchServiceWithContext = function (
 
     log.info("paying out number of payouts", payouts.length);
     const config = await getCoordinatorConfig();
-    const crunchWithAddress = await getCrunch(crunchSlug);
+    const crunchWithAddress = await getCrunch(crunchName);
 
     let rewards_paidout = 0;
     for (const [i, payout] of payouts.entries()) {

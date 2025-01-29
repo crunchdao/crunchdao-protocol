@@ -247,8 +247,19 @@
           "pda": {
             "seeds": [
               {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104
+                ]
+              },
+              {
                 "kind": "arg",
-                "path": "slug"
+                "path": "name"
               }
             ]
           }
@@ -353,10 +364,6 @@
         }
       ],
       "args": [
-        {
-          "name": "slug",
-          "type": "string"
-        },
         {
           "name": "name",
           "type": "string"
@@ -1042,8 +1049,7 @@
               },
               {
                 "kind": "account",
-                "path": "crunch.slug",
-                "account": "Crunch"
+                "path": "crunch"
               }
             ]
           }
@@ -1538,10 +1544,6 @@
             "type": "string"
           },
           {
-            "name": "slug",
-            "type": "string"
-          },
-          {
             "name": "name",
             "type": "string"
           },
@@ -1858,6 +1860,11 @@
       "name": "CRUNCH_MODELS_SEED",
       "type": "string",
       "value": "\"crunch_models\""
+    },
+    {
+      "name": "CRUNCH_SEED",
+      "type": "string",
+      "value": "\"crunch\""
     },
     {
       "name": "CRUNCH_VAULT_SEED",

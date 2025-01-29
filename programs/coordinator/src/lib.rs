@@ -70,12 +70,11 @@ pub mod coordinator {
 
     pub fn create_crunch(
         ctx: Context<CreateCrunch>,
-        slug: String,
         name: String,
         description: String,
         payout_amount: u32,
     ) -> Result<()> {
-        instructions::create_crunch(ctx, slug, name, description, payout_amount)
+        instructions::create_crunch(ctx, name, description, payout_amount)
     }
 
     pub fn start_crunch(

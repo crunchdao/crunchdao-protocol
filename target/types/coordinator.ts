@@ -253,8 +253,19 @@ export type Coordinator = {
           "pda": {
             "seeds": [
               {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104
+                ]
+              },
+              {
                 "kind": "arg",
-                "path": "slug"
+                "path": "name"
               }
             ]
           }
@@ -359,10 +370,6 @@ export type Coordinator = {
         }
       ],
       "args": [
-        {
-          "name": "slug",
-          "type": "string"
-        },
         {
           "name": "name",
           "type": "string"
@@ -1048,8 +1055,7 @@ export type Coordinator = {
               },
               {
                 "kind": "account",
-                "path": "crunch.slug",
-                "account": "crunch"
+                "path": "crunch"
               }
             ]
           }
@@ -1544,10 +1550,6 @@ export type Coordinator = {
             "type": "string"
           },
           {
-            "name": "slug",
-            "type": "string"
-          },
-          {
             "name": "name",
             "type": "string"
           },
@@ -1864,6 +1866,11 @@ export type Coordinator = {
       "name": "crunchModelsSeed",
       "type": "string",
       "value": "\"crunch_models\""
+    },
+    {
+      "name": "crunchSeed",
+      "type": "string",
+      "value": "\"crunch\""
     },
     {
       "name": "crunchVaultSeed",

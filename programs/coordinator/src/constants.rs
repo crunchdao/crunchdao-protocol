@@ -10,6 +10,9 @@ pub const LEADERBOARD_SEED: &str = "leaderboard";
 pub const CONFIG_SEED: &str = "config";
 
 #[constant]
+pub const CRUNCH_SEED: &str = "crunch";
+
+#[constant]
 pub const CRUNCH_AUTHORITY_SEED: &str = "crunch_deposit_authority";
 
 #[constant]

@@ -21,7 +21,7 @@ pub struct UpdateLeaderboard<'info> {
         init, 
         payer = signer, 
         space = 8 + Leaderboard::INIT_SPACE,
-        seeds = [LEADERBOARD_SEED.as_bytes(), crunch.slug.as_bytes()],
+        seeds = [LEADERBOARD_SEED.as_bytes(), crunch.key().as_ref()],
         bump,
     )]
     pub leaderboard: Account<'info, Leaderboard>,
