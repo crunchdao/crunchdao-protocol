@@ -1,0 +1,88 @@
+/* eslint-disable no-case-declarations */
+import { Command } from "commander";
+import * as anchor from "@coral-xyz/anchor";
+import { PublicKey } from "@solana/web3.js";
+import {
+  createStakingConfig,
+  createStakingPool,
+  getStakingConfig,
+  StakingServiceWithContext,
+} from "../app/services/staking.service";
+import log from "../app/utils/logging";
+import { Staking } from "../target/types/staking";
+import { createAnchorProvider } from "./utils";
+const program = new Command();
+
+program
+  .name("staking-cli")
+  .description("CLI to interact with the Staking service")
+  .option("-n, --network <network>", "Solana network to use", "localnet")
+  .option("-c, --command <command>", "Command to execute")
+  .option("-w, --wallet <wallet>", "Path to wallet keypair")
+  .argument("[args...]", "Arguments for the command")
+  .version("1.0.0");
+
+program.parse(process.argv);
+
+const { network, command, wallet } = program.opts();
+const args = program.args;
+
+async function main() {
+  log.info("Using options", { network, command, wallet });
+  const provider = createAnchorProvider(network, wallet);
+  anchor.setProvider(provider);
+
+  log.info("Anchor wallet", provider.wallet.publicKey.toBase58());
+
+  const stakingProgram = anchor.workspace.Staking as anchor.Program<Staking>;
+
+  switch (command) {
+    case "createConfig":
+      const [config] = args;
+      try {
+        const stakingConfigParsed = JSON.parse(config);
+        log.info("Creating staking config", config);
+
+        const tx = await createStakingConfig(
+          stakingProgram,
+          walletKeypair,
+          stakingConfigParsed
+        );
+        log.info("Staking config created with transaction:", tx);
+      } catch (error) {
+        log.error("Error creating staking config:", error);
+      }
+      break;
+
+    case "createPool":
+      const [stakingAccount] = args;
+      try {
+        const tx = await createStakingPool(
+          stakingProgram,
+          walletKeypair,
+          new PublicKey(stakingAccount)
+        );
+        log.info("Staking pool created with transaction:", tx);
+      } catch (error) {
+        log.error("Error creating staking pool:", error);
+      }
+      break;
+
+    case "getConfig":
+      try {
+        const config = await getStakingConfig(stakingProgram);
+        log.info("Staking config details:", config);
+      } catch (error) {
+        log.error("Error fetching staking config:", error);
+      }
+      break;
+
+    default:
+      log.error("Unknown command:", command);
+      break;
+  }
+}
+
+main().catch((error) => {
+  log.error("Error executing command:", error);
+});

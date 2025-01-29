@@ -12,6 +12,7 @@ import {
 import log from "../app/utils/logging";
 import { Coordinator } from "../target/types/coordinator";
 import { loadKeypair } from "../app/utils/keys";
+import { createAnchorProvider } from "./utils";
 
 import { USDC_TOKEN } from "../app/constants_localnet";
 type CoordinatorConfig = IdlAccounts<Coordinator>["coordinatorConfig"];
@@ -32,29 +33,9 @@ program.parse(process.argv);
 const { network, command, wallet } = program.opts();
 const args = program.args;
 
-// URLs for different networks
-const NETWORKS = {
-  localnet: "http://127.0.0.1:8899",
-  devnet: "https://api.devnet.solana.com",
-  mainnet: "https://api.mainnet-beta.solana.com",
-};
-
-const walletKeypair = loadKeypair(wallet);
-log.info("Wallet keypair", walletKeypair.publicKey.toBase58());
-
-// Create a provider for the specified network
-function createAnchorProvider() {
-  const connection = new Connection(NETWORKS[network], "confirmed");
-  const walletWrapper = new anchor.Wallet(walletKeypair);
-
-  return new AnchorProvider(connection, walletWrapper, {
-    preflightCommitment: "confirmed",
-  });
-}
-
 async function main() {
   log.info("Using options", { network, command, wallet });
-  const provider = createAnchorProvider();
+  const provider = createAnchorProvider(network, wallet);
   anchor.setProvider(provider);
 
   log.info("Anchor wallet", provider.wallet.publicKey.toBase58());

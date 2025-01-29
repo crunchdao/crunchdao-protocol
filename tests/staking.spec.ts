@@ -1,6 +1,11 @@
 //implement staking tests
 import * as anchor from "@coral-xyz/anchor";
-import { AnchorProvider, Program, Wallet } from "@coral-xyz/anchor";
+import {
+  AnchorProvider,
+  IdlAccounts,
+  Program,
+  Wallet,
+} from "@coral-xyz/anchor";
 import { getAccount, getAssociatedTokenAddressSync } from "@solana/spl-token/";
 import { LAMPORTS_PER_SOL } from "@solana/web3.js";
 
@@ -24,6 +29,7 @@ import {
 import { requestAirdrop } from "../app/utils/utils";
 
 import { Staking } from "../target/types/staking";
+type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const IDL = require("../target/idl/staking.json");
 
@@ -34,11 +40,20 @@ describe("Staking admin", () => {
     const provider = anchor.AnchorProvider.env();
     const stakingProgram = new Program<Staking>(IDL, provider);
 
-    const tx = await createStakingConfig(stakingProgram, AUTHORITY_KEYPAIR);
+    const config: StakingConfig = {
+      bump: 255,
+      crnchMint: CRNCH_TOKEN,
+    };
+
+    const tx = await createStakingConfig(
+      stakingProgram,
+      AUTHORITY_KEYPAIR,
+      config
+    );
     log.info("created staking config", tx);
 
-    const config = await getStakingConfig(stakingProgram);
-    expect(config.crnchMint.toBase58()).toBe(CRNCH_TOKEN.toBase58());
+    const configOnChain = await getStakingConfig(stakingProgram);
+    expect(configOnChain.crnchMint.toBase58()).toBe(CRNCH_TOKEN.toBase58());
   });
 });
 

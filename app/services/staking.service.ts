@@ -9,10 +9,9 @@ import {
   TokenAccountNotFoundError,
 } from "@solana/spl-token/";
 
-import { Staking } from "../../target/types/staking";
 import log from "../utils/logging";
-import { CRNCH_TOKEN } from "../constants_localnet";
 
+import { Staking } from "../../target/types/staking";
 type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
 type StakingPool = IdlAccounts<Staking>["stakingPool"];
 type StakingPositions = IdlAccounts<Staking>["stakingPositions"];
@@ -60,12 +59,9 @@ export class WalletTokenAccountDoesNotExistError extends Error {
 //different keypairs than the users wallet keypair
 export async function createStakingConfig(
   program: Program<Staking>,
-  signer: Keypair
+  signer: Keypair,
+  config: StakingConfig
 ): Promise<string> {
-  const config: StakingConfig = {
-    bump: 255,
-    crnchMint: CRNCH_TOKEN,
-  };
   log.info("createStakingConfig", config);
   return await program.methods
     .initConfig(config)

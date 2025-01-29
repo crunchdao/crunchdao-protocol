@@ -1,14 +1,15 @@
 /* eslint-disable no-case-declarations */
 import { Command } from "commander";
 import * as anchor from "@coral-xyz/anchor";
-import { Connection } from "@solana/web3.js";
-import { AnchorProvider, Wallet } from "@coral-xyz/anchor";
 import { CrunchServiceWithContext } from "../app/services/crunch.service";
 
-import { USDC_TOKEN } from "../app/constants_localnet";
+import {
+  USDC_TOKEN,
+  COORDINATOR_KEYPAIR as COORDINATOR_KEYPAIR_FOR_CRUNCH,
+} from "../app/constants_localnet";
 import log from "../app/utils/logging";
 import { Coordinator } from "../target/types/coordinator";
-import { loadKeypair } from "../app/utils/keys";
+import { createAnchorProvider } from "./utils";
 
 const program = new Command();
 
@@ -27,26 +28,10 @@ const command = program.opts().command;
 const wallet = program.opts().wallet;
 
 const args = program.args;
-// URLs for different networks
-const NETWORKS = {
-  localnet: "http://127.0.0.1:8899",
-  devnet: "https://api.devnet.solana.com",
-  mainnet: "https://api.mainnet-beta.solana.com",
-};
-
-// Create a provider for the specified network
-function createAnchorProvider(network = "devnet") {
-  const connection = new Connection(NETWORKS[network], "confirmed");
-  const walletWrapper = new Wallet(loadKeypair(wallet));
-
-  return new AnchorProvider(connection, walletWrapper, {
-    preflightCommitment: "confirmed",
-  });
-}
 
 async function main() {
   log.info("using options", { network, command, wallet });
-  const provider = createAnchorProvider(network);
+  const provider = createAnchorProvider(network, wallet);
   anchor.setProvider(provider);
   const coordinatorProgram = anchor.workspace
     .Coordinator as anchor.Program<Coordinator>;
