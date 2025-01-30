@@ -3,15 +3,7 @@ use anchor_lang::prelude::*;
 use crate::{state::{Crunch, CoordinatorConfig}, CrunchState};
 use anchor_spl::token::{self, Mint, Token, TokenAccount, TransferChecked};
 use crate::constants::*;
-
-
-#[error_code]
-pub enum ErrorCode {
-    #[msg("Crunch rewards are not distributed yet")]
-    CrunchNotDistributed,
-    #[msg("Only Crunch Authority can withdraw USDC")]
-    OnlyAdminCanWithdrawUsdcTheCrunch,
-}
+use crate::errors::ErrorCode;
 
 #[derive(Accounts)]
 pub struct WithdrawUsdcFromCrunch<'info> {

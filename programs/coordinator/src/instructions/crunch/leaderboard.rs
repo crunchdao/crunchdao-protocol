@@ -2,15 +2,7 @@ use anchor_lang::prelude::*;
 
 use crate::state::{Leaderboard, LeaderboardEntry, Crunch, CrunchState};
 use crate::constants::*;
-
-#[error_code]
-pub enum ErrorCode {
-    #[msg("Only Crunch Authority can upload the leaderboard")]
-    OnlyAdminCanUploadLeaderboard,
-    #[msg("Crunch is not in the ended state")]
-    InvalidCrunchState,
-}
-
+use crate::errors::ErrorCode;
 #[derive(Accounts)]
 pub struct UpdateLeaderboard<'info> {
     #[account(
@@ -34,7 +26,7 @@ pub fn update_leaderboard(ctx: Context<UpdateLeaderboard>, entries: Vec<Leaderbo
 
   let crunch = &mut ctx.accounts.crunch;
   if crunch.state != CrunchState::Ended {
-      return Err(ErrorCode::InvalidCrunchState.into());
+      return Err(ErrorCode::InvalidCrunchStateToUploadLeaderboard.into());
   }
 
   if ctx.accounts.signer.key() != crunch.owner {

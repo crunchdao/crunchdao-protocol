@@ -5,14 +5,7 @@ use crate::events::CruncherMarginsPaidout;
 use crate::state::Crunch;
 use crate::{CoordinatorConfig, CrunchState};
 use crate::constants::*;
-
-#[error_code]
-pub enum ErrorCode {
-    #[msg("Only Crunch Authority can payout the margin")]
-    OnlyAdminCanPayoutMargin,
-    #[msg("Crunch is not in the leaderboard uploaded state")]
-    InvalidCrunchState
-}
+use crate::errors::ErrorCode;
 
 #[derive(Accounts)]
 pub struct PayoutMargin<'info> {
@@ -73,7 +66,7 @@ pub fn payout_margin(
 ) -> Result<()> {
     
     if ctx.accounts.crunch.state != CrunchState::Distributed {
-        return Err(ErrorCode::InvalidCrunchState.into());
+        return Err(ErrorCode::InvalidCrunchStateToPayoutMargin.into());
     }
     
     let cruncher = &ctx.accounts.crunch;

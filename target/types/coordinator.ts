@@ -1414,11 +1414,121 @@ export type Coordinator = {
   "errors": [
     {
       "code": 6000,
+      "name": "onlyAdminCanUpdateAuthority",
+      "msg": "Only Admin Can Update Authority"
+    },
+    {
+      "code": 6001,
+      "name": "onlyOwnerCanSetMainAggregator",
+      "msg": "Only Owner Can Set Main Aggregator"
+    },
+    {
+      "code": 6002,
+      "name": "onlyOwnerCanApproveCoordinator",
+      "msg": "Only Admin Can Approve Coordinator"
+    },
+    {
+      "code": 6003,
+      "name": "onlyOwnerCanRegisterCoordinator",
+      "msg": "Only Owner Can Register Coordinator"
+    },
+    {
+      "code": 6004,
+      "name": "onlyApprovedCoordinatorsCanCreateCrunch",
+      "msg": "Only Approved Coordinators Can Create Crunch"
+    },
+    {
+      "code": 6005,
+      "name": "onlyCoordinatorCanCreateCrunch",
+      "msg": "Only Coordinator Can Create Crunch"
+    },
+    {
+      "code": 6006,
+      "name": "cruncherNotRegisteredForCrunch",
+      "msg": "Cruncher Not Registered For Crunch"
+    },
+    {
+      "code": 6007,
+      "name": "cruncherAlreadyHasMaxModels",
+      "msg": "Cruncher already has the maximum number of models"
+    },
+    {
+      "code": 6008,
+      "name": "modelIndexOutOfBounds",
+      "msg": "Model index out of bounds"
+    },
+    {
+      "code": 6009,
+      "name": "onlyAdminCanEndTheCrunch",
+      "msg": "Only Crunch Authority can end a crunch"
+    },
+    {
+      "code": 6010,
+      "name": "invalidCrunchStateToEnd",
+      "msg": "Crunch is not in the started state"
+    },
+    {
+      "code": 6011,
+      "name": "onlyAdminCanUploadLeaderboard",
+      "msg": "Only Crunch Authority can upload the leaderboard"
+    },
+    {
+      "code": 6012,
+      "name": "invalidCrunchStateToUploadLeaderboard",
+      "msg": "Crunch is not in the ended state"
+    },
+    {
+      "code": 6013,
+      "name": "onlyAdminCanPayoutMargin",
+      "msg": "Only Crunch Authority can payout the margin"
+    },
+    {
+      "code": 6014,
+      "name": "invalidCrunchStateToPayoutMargin",
+      "msg": "Crunch is not in the leaderboard uploaded state"
+    },
+    {
+      "code": 6015,
+      "name": "onlyAdminCanPayoutRewards",
+      "msg": "Only Crunch Authority can payout the rewards"
+    },
+    {
+      "code": 6016,
+      "name": "invalidCrunchStateToPayoutRewards",
+      "msg": "Crunch is not in the leaderboard uploaded state"
+    },
+    {
+      "code": 6017,
+      "name": "alreadyPaidout",
+      "msg": "Leaderboard entry has already been paid out"
+    },
+    {
+      "code": 6018,
+      "name": "invalidCruncherWallet",
+      "msg": "Invalid Cruncher Wallet"
+    },
+    {
+      "code": 6019,
+      "name": "onlyAdminCanStartTheCrunch",
+      "msg": "Only Crunch Authority can start a crunch"
+    },
+    {
+      "code": 6020,
+      "name": "invalidCrunchStateToStart",
+      "msg": "Crunch is not in the created state"
+    },
+    {
+      "code": 6021,
+      "name": "rewardVaultInsufficientFunds",
+      "msg": "Reward vault has insuccient funds"
+    },
+    {
+      "code": 6022,
       "name": "crunchNotDistributed",
       "msg": "Crunch rewards are not distributed yet"
     },
     {
-      "code": 6001,
+      "code": 6023,
       "name": "onlyAdminCanWithdrawUsdcTheCrunch",
       "msg": "Only Crunch Authority can withdraw USDC"
     }

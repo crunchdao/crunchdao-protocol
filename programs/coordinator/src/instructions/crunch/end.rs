@@ -3,14 +3,7 @@ use anchor_lang::prelude::*;
 use crate::events::CrunchEnded;
 use crate::state::Crunch;
 use crate::CrunchState;
-
-#[error_code]
-pub enum ErrorCode {
-    #[msg("Only Crunch Authority can end a crunch")]
-    OnlyAdminCanEndTheCrunch,
-    #[msg("Crunch is not in the started state")]
-    InvalidCrunchState,
-}
+use crate::errors::ErrorCode;
 
 #[derive(Accounts)]
 pub struct EndCrunch<'info> {
@@ -25,7 +18,7 @@ pub fn end_crunch(ctx: Context<EndCrunch>) -> Result<()> {
 
     let crunch = &mut ctx.accounts.crunch;
     if crunch.state != CrunchState::Started {
-        return Err(ErrorCode::InvalidCrunchState.into());
+        return Err(ErrorCode::InvalidCrunchStateToEnd.into());
     }
 
     if ctx.accounts.signer.key() != crunch.owner {

@@ -5,16 +5,7 @@ use anchor_lang::prelude::*;
 use staking::constants::DISCRIMINATOR;
 
 use crate::{constants::{CRUNCH_MODELS_SEED, MODEL_SEED}, state::ActiveModel, Crunch, CrunchModels, Cruncher, DesiredState, HardwareType, Model};
-
-#[error_code]
-pub enum ErrorCode {
-    #[msg("Cruncher Not Registered For Crunch")]
-    CruncherNotRegisteredForCrunch,
-    #[msg("Cruncher already has the maximum number of models")]
-    CruncherAlreadyHasMaxModels,
-    #[msg("Model index out of bounds")]
-    ModelIndexOutOfBounds
-}
+use crate::errors::ErrorCode;
 
 #[derive(Accounts)]
 #[instruction(model_id: String)]

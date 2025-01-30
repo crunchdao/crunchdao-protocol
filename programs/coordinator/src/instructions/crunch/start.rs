@@ -5,16 +5,7 @@ use crate::constants::{CRUNCH_AUTHORITY_SEED, CONFIG_SEED};
 use crate::events::CrunchStarted;
 use crate::state::Crunch;
 use crate::{CoordinatorConfig, CrunchState};
-
-#[error_code]
-pub enum ErrorCode {
-    #[msg("Only Crunch Authority can start a crunch")]
-    OnlyAdminCanStartTheCrunch,
-    #[msg("Crunch is not in the created state")]
-    InvalidCrunchState,
-    #[msg("Reward vault has insuccient funds")]
-    RewardVaultInsufficientFunds,
-}
+use crate::errors::ErrorCode;
 
 
 #[derive(Accounts)]
@@ -48,7 +39,7 @@ pub fn start_crunch(ctx: Context<StartCrunch>) -> Result<()> {
 
     let crunch = &mut ctx.accounts.crunch;
     if crunch.state != CrunchState::Created {
-        return Err(ErrorCode::InvalidCrunchState.into());
+        return Err(ErrorCode::InvalidCrunchStateToStart.into());
     }
     
     let total_margins = crunch.calculate_total_margins(&ctx.accounts.config);

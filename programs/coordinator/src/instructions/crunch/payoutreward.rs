@@ -5,18 +5,7 @@ use crate::events::{CrunchPaidout, CruncherWalletPaidout};
 use crate::state::{Crunch, Leaderboard};
 use crate::{CoordinatorConfig, CrunchState};
 use crate::constants::*;
-
-#[error_code]
-pub enum ErrorCode {
-    #[msg("Only Crunch Authority can payout the rewards")]
-    OnlyAdminCanPayoutRewards,
-    #[msg("Crunch is not in the leaderboard uploaded state")]
-    InvalidCrunchState,
-    #[msg("Leaderboard entry has already been paid out")]
-    AlreadyPaidout,
-    #[msg("Invalid Cruncher Wallet")]
-    InvalidCruncherWallet,
-}
+use crate::errors::ErrorCode;
 
 #[derive(Accounts)]
 pub struct PayoutReward<'info> {
@@ -68,7 +57,7 @@ pub fn payout_reward(
     }
 
     if ctx.accounts.crunch.state != CrunchState::LeaderboardUploaded {
-        return Err(ErrorCode::InvalidCrunchState.into());
+        return Err(ErrorCode::InvalidCrunchStateToPayoutRewards.into());
     }
     let leaderboard = &mut ctx.accounts.leaderboard;
     let leaderboard_entry = &mut leaderboard.entries[leaderboard_entry_index as usize];
