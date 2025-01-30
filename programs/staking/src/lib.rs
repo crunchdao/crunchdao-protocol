@@ -18,8 +18,13 @@ pub mod staking {
     use super::*;
 
     pub fn init_config(ctx: Context<InitStakingConfig>, config: StakingConfig) -> Result<()> {
-        instructions::admin::init_config(ctx, config)
+        instructions::inti_config::init_config(ctx, config)
     }
+
+    pub fn update_config(ctx: Context<UpdateConfig>, config: StakingConfig) -> Result<()> {
+        instructions::update_config::update_config(ctx, config)
+    }
+
     ////////////////////////////////////////////////////////////
     /// Pool Creation
     ////////////////////////////////////////////////////////////

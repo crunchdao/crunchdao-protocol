@@ -29,6 +29,7 @@ pub fn init_config(ctx: Context<InitStakingConfig>, config: StakingConfig) -> Re
   let staking_config = &mut ctx.accounts.config;
   staking_config.bump = ctx.bumps.config;
   staking_config.crnch_mint = config.crnch_mint;
+  staking_config.staking_admin_authority = config.staking_admin_authority;
   Ok(())
 }
 

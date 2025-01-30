@@ -51,7 +51,6 @@ export async function waitForConfirmation(
       (status.confirmationStatus === "confirmed" ||
         status.confirmationStatus === "finalized")
     ) {
-      log.info("Transaction confirmed:", status);
       return status;
     }
 

@@ -5,9 +5,6 @@ use anchor_lang::prelude::*;
 pub struct StakingConfig {
     pub bump: u8,
     pub crnch_mint: Pubkey,
-    //pub reward_vault: Pubkey,
-    //pub reward_vault_authority: Pubkey,
-
-    //pub reward_payout_ration: u8,
+    pub staking_admin_authority: Pubkey,
     //pub bonding_curve_coefficient: u64,
 }

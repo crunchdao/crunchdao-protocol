@@ -1,4 +1,5 @@
-import { AnchorProvider, Program, IdlAccounts, BN } from "@coral-xyz/anchor";
+import { AnchorProvider, Program, IdlAccounts } from "@coral-xyz/anchor";
+import * as anchor from "@coral-xyz/anchor"; // anchor.BN is the correct type, importing BN in statement above will cause type errors
 
 import { Keypair, PublicKey, Transaction } from "@solana/web3.js";
 import {
@@ -7,7 +8,7 @@ import {
   getAccount,
   getAssociatedTokenAddressSync,
   TokenAccountNotFoundError,
-} from "@solana/spl-token/";
+} from "@solana/spl-token";
 
 import log from "../utils/logging";
 
@@ -62,13 +63,21 @@ export async function createStakingConfig(
   signer: Keypair,
   config: StakingConfig
 ): Promise<string> {
-  log.info("createStakingConfig", config);
   return await program.methods
     .initConfig(config)
-    .accounts({
-      signer: signer.publicKey,
-    })
+    .accounts({ signer: signer.publicKey })
     .signers([signer])
+    .rpc();
+}
+
+export async function updateStakingConfig(
+  program: Program<Staking>,
+  signer: Keypair,
+  config: StakingConfig
+): Promise<string> {
+  return await program.methods
+    .updateConfig(config)
+    .accounts({ signer: signer.publicKey })
     .rpc();
 }
 
@@ -154,7 +163,7 @@ export const StakingServiceWithContext = function (
     } catch (e) {
       if (e instanceof TokenAccountNotFoundError) {
         const message = `TokenAccount not found for ${userDepositPDAAddress.toBase58()}, creating deposit account with ${walletPublicKey.toBase58()}`;
-        log.error(message);
+        //log.error(message);
 
         const tx = await program.methods
           .createStakeAccount()
@@ -221,7 +230,7 @@ export const StakingServiceWithContext = function (
     );
 
     return await program.methods
-      .withdraw(new BN(amount))
+      .withdraw(new anchor.BN(amount))
       .accounts({
         userWallet: toTokenAccountAddress,
         userDeposit: userDepositPDAAddress,
@@ -262,7 +271,7 @@ export const StakingServiceWithContext = function (
     const walletPublicKey = wallet.publicKey!;
     const stakingAccount = await getUserStakingAccount();
     return await program.methods
-      .stake(coordinator, new BN(amount_crnch))
+      .stake(coordinator, new anchor.BN(amount_crnch))
       .accounts({
         stakingAccount: stakingAccount,
         signer: walletPublicKey,
@@ -278,7 +287,7 @@ export const StakingServiceWithContext = function (
     const walletPublicKey = wallet.publicKey!;
     const stakingAccount = await getUserStakingAccount();
     return await program.methods
-      .unstake(coordinator, new BN(amount_shares))
+      .unstake(coordinator, new anchor.BN(amount_shares))
       .accounts({
         stakingAccount: stakingAccount,
         signer: walletPublicKey,

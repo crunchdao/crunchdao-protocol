@@ -7,7 +7,7 @@ import {
   Wallet,
 } from "@coral-xyz/anchor";
 import { getAccount, getAssociatedTokenAddressSync } from "@solana/spl-token/";
-import { LAMPORTS_PER_SOL } from "@solana/web3.js";
+import { LAMPORTS_PER_SOL, PublicKey } from "@solana/web3.js";
 
 import { waitForConfirmation } from "../app/utils/utils";
 import log from "../app/utils/logging";
@@ -23,6 +23,7 @@ import {
   StakingServiceWithContext,
   StakingService,
   createStakingConfig,
+  updateStakingConfig,
   getStakingConfig,
   createStakingPool,
 } from "../app/services/staking.service";
@@ -36,13 +37,20 @@ const IDL = require("../target/idl/staking.json");
 const INITIAL_DEPOSIT_AMOUNT = 5000;
 
 describe("Staking admin", () => {
-  it("creates a staking config", async () => {
-    const provider = anchor.AnchorProvider.env();
-    const stakingProgram = new Program<Staking>(IDL, provider);
+  let stakingProgram: Program<Staking>;
+  let stakingService: StakingService;
+  let provider: AnchorProvider;
 
+  beforeAll(async () => {
+    provider = anchor.AnchorProvider.env();
+    stakingProgram = new Program<Staking>(IDL, provider);
+  });
+
+  it("creates a staking config", async () => {
     const config: StakingConfig = {
       bump: 255,
       crnchMint: CRNCH_TOKEN,
+      stakingAdminAuthority: AUTHORITY_KEYPAIR.publicKey,
     };
 
     const tx = await createStakingConfig(
@@ -54,75 +62,81 @@ describe("Staking admin", () => {
 
     const configOnChain = await getStakingConfig(stakingProgram);
     expect(configOnChain.crnchMint.toBase58()).toBe(CRNCH_TOKEN.toBase58());
+    expect(configOnChain.stakingAdminAuthority.toBase58()).toBe(
+      AUTHORITY_KEYPAIR.publicKey.toBase58()
+    );
+
+    // reinitialize the config should not work
+    try {
+      await createStakingConfig(stakingProgram, AUTHORITY_KEYPAIR, config);
+      // if it does not throw, then the test should fail
+      expect(false).toBe(true);
+    } catch (error) {}
+
+    ////////////////////////////////////////////////////////////
+    // admin authority should be able to change the config
+    ////////////////////////////////////////////////////////////
+    const newMint = new PublicKey(
+      "H27C7y9p3rrotWJUULg6prrp8fCqxbFhNqdfeapHEvHc"
+    );
+    const config2: StakingConfig = {
+      bump: 255,
+      crnchMint: newMint,
+      stakingAdminAuthority: PublicKey.default,
+    };
+    try {
+      await updateStakingConfig(stakingProgram, AUTHORITY_KEYPAIR, config2);
+    } catch (error) {
+      log.info("error updating staking config", error);
+    }
+
+    const configUpdated = await getStakingConfig(stakingProgram);
+    expect(configUpdated.crnchMint.toBase58()).toBe(newMint.toBase58());
+    expect(configUpdated.stakingAdminAuthority.toBase58()).toBe(
+      AUTHORITY_KEYPAIR.publicKey.toBase58()
+    );
+
+    ////////////////////////////////////////////////////////////
+    // non-admin authority should not be able to change the config
+    ////////////////////////////////////////////////////////////
+    try {
+      await createStakingConfig(stakingProgram, USER_KEYPAIR, config);
+      expect(false).toBe(true);
+    } catch (error) {}
+
+    // set it back to the original, otherwise there will be side effects
+    await updateStakingConfig(stakingProgram, AUTHORITY_KEYPAIR, config);
+    const configOnChain2 = await getStakingConfig(stakingProgram);
+    expect(configOnChain2.crnchMint.toBase58()).toBe(CRNCH_TOKEN.toBase58());
+    expect(configOnChain2.stakingAdminAuthority.toBase58()).toBe(
+      AUTHORITY_KEYPAIR.publicKey.toBase58()
+    );
   });
 });
 
 describe("Staking User", () => {
   let stakingProgram: Program<Staking>;
   let stakingService: StakingService;
+  let provider: AnchorProvider;
 
   beforeAll(async () => {
-    const provider = anchor.AnchorProvider.env();
-
-    log.info("created staking config");
-
-    log.info("using keypair", USER_KEYPAIR.publicKey.toBase58());
-
-    const signature = await provider.connection.requestAirdrop(
-      USER_KEYPAIR.publicKey,
-      10 * LAMPORTS_PER_SOL
-    );
-    await waitForConfirmation(signature, provider.connection);
-    log.info("airdropped in transaction", signature);
-
+    provider = anchor.AnchorProvider.env();
     const wallet = new Wallet(USER_KEYPAIR);
-    log.info("wallet for custom provider", wallet.publicKey.toBase58());
-    // Create a new provider with the wallet
     const customProvider = new AnchorProvider(
       provider.connection,
       wallet,
       provider.opts
     );
-
     anchor.setProvider(customProvider);
     stakingProgram = anchor.workspace.Staking as Program<Staking>;
-
-    log.info(
-      "using wallet keypair",
-      (stakingProgram.provider as AnchorProvider).wallet.publicKey.toBase58()
-    );
-
-    log.info("stakingProgram", stakingProgram.programId.toBase58());
-
     stakingService = StakingServiceWithContext({
       program: stakingProgram,
       CRNCH_TOKEN,
     });
 
-    log.info("getting account", USER_KEYPAIR.publicKey.toBase58());
-    const account = await provider.connection.getAccountInfo(
-      USER_KEYPAIR.publicKey
-    );
-    if (!account) {
-      log.error("account not found");
-    } else {
-      log.info("keypair account lamports", account?.lamports);
-    }
-
-    const crunchTokenAccountAddress = await getAssociatedTokenAddressSync(
-      CRNCH_TOKEN,
+    await provider.connection.requestAirdrop(
       USER_KEYPAIR.publicKey,
-      false
-    );
-    const tokenAccount = await getAccount(
-      provider.connection,
-      crunchTokenAccountAddress
-    );
-
-    log.info(
-      "token account",
-      tokenAccount.amount,
-      tokenAccount.address.toBase58()
+      10 * LAMPORTS_PER_SOL
     );
 
     await requestAirdrop(provider.connection, COORDINATOR_KEYPAIR.publicKey, 1);

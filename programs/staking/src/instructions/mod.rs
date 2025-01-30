@@ -1,5 +1,5 @@
-pub mod admin;
-pub use admin::*;
+pub mod inti_config;
+pub use inti_config::*;
 
 pub mod deposit;
 pub use deposit::*;
@@ -15,3 +15,7 @@ pub use rewards::*;
 
 pub mod staking_pool;
 pub use staking_pool::*;
+
+
+pub mod update_config;
+pub use update_config::*;

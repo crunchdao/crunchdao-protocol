@@ -1,7 +1,8 @@
 /* eslint-disable no-case-declarations */
 import { Command } from "commander";
 import * as anchor from "@coral-xyz/anchor";
-import { PublicKey } from "@solana/web3.js";
+import { PublicKey, Connection } from "@solana/web3.js";
+import { AnchorProvider, IdlAccounts } from "@coral-xyz/anchor";
 import {
   createStakingConfig,
   createStakingPool,
@@ -10,7 +11,8 @@ import {
 } from "../app/services/staking.service";
 import log from "../app/utils/logging";
 import { Staking } from "../target/types/staking";
-import { createAnchorProvider } from "./utils";
+import { loadKeypair } from "../app/utils/keys";
+type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
 const program = new Command();
 
 program
@@ -27,11 +29,32 @@ program.parse(process.argv);
 const { network, command, wallet } = program.opts();
 const args = program.args;
 
+// URLs for different networks
+const NETWORKS = {
+  localnet: "http://127.0.0.1:8899",
+  devnet: "https://api.devnet.solana.com",
+  mainnet: "https://api.mainnet-beta.solana.com",
+};
+
+const walletKeypair = loadKeypair(wallet);
+
+// Create a provider for the specified network
+function createAnchorProvider() {
+  log.info("Creating anchor provider for network", NETWORKS[network], network);
+  const connection = new Connection(NETWORKS[network], "confirmed");
+  const walletWrapper = new anchor.Wallet(walletKeypair);
+
+  return new AnchorProvider(connection, walletWrapper, {
+    preflightCommitment: "confirmed",
+  });
+}
+
 async function main() {
   log.info("Using options", { network, command, wallet });
-  const provider = createAnchorProvider(network, wallet);
+  const provider = createAnchorProvider();
   anchor.setProvider(provider);
 
+  log.info("Anchor wallet", provider.wallet.publicKey.toBase58());
   log.info("Anchor wallet", provider.wallet.publicKey.toBase58());
 
   const stakingProgram = anchor.workspace.Staking as anchor.Program<Staking>;
@@ -40,7 +63,15 @@ async function main() {
     case "createConfig":
       const [config] = args;
       try {
-        const stakingConfigParsed = JSON.parse(config);
+        const configParsed = JSON.parse(config);
+        const stakingConfigParsed: StakingConfig = {
+          bump: 255,
+          crnchMint: new PublicKey(configParsed.crnchMint),
+          stakingAdminAuthority: new PublicKey(
+            configParsed.stakingAdminAuthority
+          ),
+        };
+
         log.info("Creating staking config", config);
 
         const tx = await createStakingConfig(
@@ -53,7 +84,6 @@ async function main() {
         log.error("Error creating staking config:", error);
       }
       break;
-
     case "createPool":
       const [stakingAccount] = args;
       try {
@@ -73,7 +103,7 @@ async function main() {
         const config = await getStakingConfig(stakingProgram);
         log.info("Staking config details:", config);
       } catch (error) {
-        log.error("Error fetching staking config:", error);
+        log.error("The Config is not set. Create the config first.");
       }
       break;
 

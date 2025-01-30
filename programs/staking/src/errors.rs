@@ -7,4 +7,7 @@ pub enum ErrorCode {
 
     #[msg("Insufficient Shares")]
     InsufficientShares,
+
+    #[msg("Only Admin Can Update Config")]
+    OnlyAdminCanUpdateConfig,
 }
