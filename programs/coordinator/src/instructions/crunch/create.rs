@@ -27,7 +27,7 @@ pub struct CreateCrunch<'info> {
         seeds = [CRUNCH_SEED.as_bytes(), name.as_bytes()],
         bump,
     )]
-    pub crunch: Account<'info, Crunch>,
+    pub crunch: Box<Account<'info, Crunch>>,
 
     #[account( 
         init,
