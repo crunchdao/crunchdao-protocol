@@ -12,9 +12,9 @@ import { Coordinator } from "../../target/types/coordinator";
 import log from "../utils/logging";
 import { AccountWithAddress } from "./types";
 
-type HardwareType = "GPU" | "CPU";
+export type HardwareType = "GPU" | "CPU";
 
-type DesiredState = "START" | "STOP";
+export type DesiredState = "START" | "STOP";
 
 type CoordinatorConfig = IdlAccounts<Coordinator>["coordinatorConfig"];
 type CrunchAccount = IdlAccounts<Coordinator>["crunch"];

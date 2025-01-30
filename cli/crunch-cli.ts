@@ -1,12 +1,19 @@
 /* eslint-disable no-case-declarations */
 import { Command } from "commander";
 import * as anchor from "@coral-xyz/anchor";
-import { CrunchServiceWithContext } from "../app/services/crunch.service";
+import { PublicKey } from "@solana/web3.js";
+import {
+  CrunchServiceWithContext,
+  DesiredState,
+  HardwareType,
+} from "../app/services/crunch.service";
 
 import {
-  USDC_TOKEN,
-  COORDINATOR_KEYPAIR as COORDINATOR_KEYPAIR_FOR_CRUNCH,
+  USDC_TOKEN as USDC_TOKEN_LOCALNET,
+  COORDINATOR_KEYPAIR,
 } from "../app/constants_localnet";
+import { USDC_TOKEN as USDC_TOKEN_DEVNET } from "../app/constants_devnet";
+
 import log from "../app/utils/logging";
 import { Coordinator } from "../target/types/coordinator";
 import { createAnchorProvider } from "./utils";
@@ -36,43 +43,115 @@ async function main() {
   const coordinatorProgram = anchor.workspace
     .Coordinator as anchor.Program<Coordinator>;
 
+  const USDC_TOKEN =
+    network === "localnet" ? USDC_TOKEN_LOCALNET : USDC_TOKEN_DEVNET;
+
   const crunchService = CrunchServiceWithContext({
     program: coordinatorProgram,
     USDC_TOKEN,
-    COORDINATOR_KEYPAIR: COORDINATOR_KEYPAIR_FOR_CRUNCH,
+    COORDINATOR_KEYPAIR: COORDINATOR_KEYPAIR,
   });
 
   switch (command) {
     case "create-crunch":
-      const [slug, name, description] = args;
+      const [name, description, payoutAmount] = args;
       await crunchService.createCrunch({
-        slug,
         name,
         description,
+        payoutAmount: parseInt(payoutAmount, 10),
       });
       break;
-    case "register-cruncher":
-      const [registerSlug, user] = args;
-      await crunchService.registerCruncher(registerSlug, user);
+    case "start-crunch": {
+      const [crunchAddress] = args;
+      const tx = await crunchService.startCrunch(new PublicKey(crunchAddress));
+      log.info("Started crunch", tx);
       break;
-    case "start-crunch":
-      const [startSlug] = args;
-      await crunchService.startCrunch(startSlug);
+    }
+    case "create-cruncher": {
+      const [name] = args;
+      const tx = await crunchService.createCruncher(name);
+      log.info("Created cruncher", tx);
       break;
-    case "deposit-reward":
-      const [depositSlug, amount] = args;
-      await crunchService.depositRewardUsdc(depositSlug, parseFloat(amount));
+    }
+    case "register-cruncher": {
+      const [crunchAddress] = args;
+      const anchorWallet = provider.wallet as anchor.Wallet;
+      const tx = await crunchService.registerCruncher(
+        anchorWallet.publicKey,
+        new PublicKey(crunchAddress)
+      );
+      log.info("Registered cruncher", tx);
       break;
-    case "end-crunch":
-      const [endSlug] = args;
-      await crunchService.endCrunch(endSlug);
+    }
+    case "add-model": {
+      const anchorWallet = provider.wallet as anchor.Wallet;
+      const [
+        crunchAddress,
+        model_id,
+        modelName,
+        submissionId,
+        resourceId,
+        hardwareType,
+        desiredState,
+      ] = args;
+
+      const tx = await crunchService.addModel(
+        anchorWallet.publicKey,
+        new PublicKey(crunchAddress),
+        modelName,
+        submissionId,
+        resourceId,
+        model_id,
+        hardwareType as HardwareType,
+        desiredState as DesiredState
+      );
+      log.info("Added model", tx);
+
+      const model = await crunchService.getModel(
+        new PublicKey(crunchAddress),
+        model_id
+      );
+      log.info("Model", model);
       break;
-    case "upload-leaderboard":
-      const [uploadSlug, model, pointsStr] = args;
+    }
+    case "get-model": {
+      const [modelId] = args;
+      const anchorWallet = provider.wallet as anchor.Wallet;
+      const cruncher = await crunchService.getCruncher(anchorWallet.publicKey);
+      const model = await crunchService.getModel(
+        new PublicKey(cruncher.address),
+        modelId
+      );
+      log.info("Model", model);
+      break;
+    }
+    case "get-crunch-models": {
+      const [crunchAddress] = args;
+      const crunchModels = await crunchService.getCrunchModels(
+        new PublicKey(crunchAddress)
+      );
+      log.info("Crunch models", crunchModels, crunchModels.account.models);
+      break;
+    }
+    case "deposit-reward": {
+      const [crunchAddress, amount] = args;
+      await crunchService.depositRewardUsdc(
+        new PublicKey(crunchAddress),
+        parseFloat(amount)
+      );
+      break;
+    }
+    case "end-crunch": {
+      const [crunchAddress] = args;
+      await crunchService.endCrunch(new PublicKey(crunchAddress));
+      break;
+    }
+    case "upload-leaderboard": {
+      const [crunchAddress, cruncherKey, model, pointsStr] = args.slice(1);
       const points = parseInt(pointsStr, 10);
       const entries = [
         {
-          cruncher: COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey,
+          cruncher: new PublicKey(cruncherKey),
           position: 1,
           model,
           points,
@@ -80,12 +159,17 @@ async function main() {
           reward: points * 100,
         },
       ];
-      await crunchService.uploadLeaderboard(uploadSlug, entries);
+      await crunchService.uploadLeaderboard(
+        new PublicKey(crunchAddress),
+        entries
+      );
       break;
-    case "payout-rewards":
-      const [payoutSlug] = args;
-      await crunchService.payoutRewards(payoutSlug);
+    }
+    case "payout-rewards": {
+      const [crunchAddress] = args;
+      await crunchService.payoutRewards(new PublicKey(crunchAddress));
       break;
+    }
     default:
       console.error("Unknown command");
   }

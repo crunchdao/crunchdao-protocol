@@ -9,12 +9,22 @@ type CoordinatorConfig = IdlAccounts<Coordinator>["coordinatorConfig"];
 import log from "../utils/logging";
 
 const COORDINATOR_SEED = "coordinator";
+const COORDINATOR_CONFIG_SEED = "config";
 
 export async function createCoordinatorConfig(
   coordinatorProgram: anchor.Program<Coordinator>,
   config: CoordinatorConfig
 ): Promise<string> {
   return await coordinatorProgram.methods.initConfig(config).rpc();
+}
+
+export async function updateCoordinatorUSDCMint(
+  coordinatorProgram: anchor.Program<Coordinator>,
+  usdcMint: PublicKey
+): Promise<string> {
+  return await coordinatorProgram.methods
+    .updateCoordinatorUsdcmint(usdcMint)
+    .rpc();
 }
 
 export async function registerCoordinator(
@@ -38,7 +48,9 @@ export async function approveCoordinator(
 ): Promise<string> {
   return await coordinatorProgram.methods
     .approveCoordinator(coordinatorPubkey)
-    .accounts({ signer })
+    .accounts({
+      signer,
+    })
     .rpc();
 }
 
@@ -59,4 +71,20 @@ export const getCoordinator = async (
   const address = getCoordinatorAddress(program, ownerKey);
   log.info("coordinatorAccount", address.toBase58());
   return await program.account.coordinator.fetch(address);
+};
+
+export const getCoordinatorConfigAddress = (
+  program: anchor.Program<Coordinator>
+) => {
+  return PublicKey.findProgramAddressSync(
+    [Buffer.from(COORDINATOR_CONFIG_SEED)],
+    program.programId
+  )[0];
+};
+
+export const getCoordinatorConfig = async (
+  program: anchor.Program<Coordinator>
+) => {
+  const address = getCoordinatorConfigAddress(program);
+  return await program.account.coordinatorConfig.fetch(address);
 };

@@ -8,3 +8,13 @@ npx esrun ./cli/coordinator-cli.ts -n localnet -w accounts/deploy-keypair.json -
 }'
 
 solana account 8k6WHz25wVMx4GXZq2FF6a4JWY7H5xK7MPPJ3ZtbMsic --output json > ./accounts/coordinator_config.json
+
+
+npx esrun ./cli/coordinator-cli.ts -n localnet -w accounts/deploy-keypair.json -c createConfig '{
+  "usdcMint": "BGa9fm6AzLwPBZEYEhZQa7gf58iCFhZHgA4snDXAxkvg",
+  "slashCustody": "6j7k8l9m0n1o2p3q4r5s6t7u8v9w0x1y2z3a4b5c6d7e8f9g0h1i2j3k4l5m6n7o",
+  "foundationMarginPercentage": 5,
+  "burnMarginPercentage": 5,
+  "foundationWallet": "./accounts/foundation_wallet.json",
+  "burnWallet": "./accounts/burn_wallet.json"
+}'

@@ -31,6 +31,14 @@ pub mod coordinator {
         instructions::update_coordinator_authority(ctx, pub_key)
     }
 
+    pub fn update_coordinator_usdcmint(
+        ctx: Context<UpdateCoordinatorUSDCMint>,
+        usdc_mint: Pubkey,
+    ) -> Result<()> {
+        instructions::update_coordinator_usdcmint(ctx, usdc_mint)
+    }
+
+
     ////////////////////////////////////////////////////////////
     // Coordinator Instructions
     ////////////////////////////////////////////////////////////

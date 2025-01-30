@@ -71,3 +71,22 @@ pub fn update_coordinator_authority(ctx: Context<UpdateCoordinatorAuthority>, pu
   config_account.coordinator_admin_authority = pub_key;
   Ok(())
 }
+
+#[derive(Accounts)]
+pub struct UpdateCoordinatorUSDCMint<'info> {
+    #[account(mut)]
+    pub signer: Signer<'info>,
+    #[account(
+        mut, 
+        seeds = [CONFIG_SEED.as_bytes()], 
+        bump = config.bump,
+    )]
+    pub config: Account<'info, CoordinatorConfig>,
+    pub system_program: Program<'info, System>,
+}
+
+pub fn update_coordinator_usdcmint(ctx: Context<UpdateCoordinatorUSDCMint>, usdc_mint: Pubkey) -> Result<()> {
+  let config_account = &mut ctx.accounts.config;
+  config_account.usdc_mint = usdc_mint;
+  Ok(())
+}

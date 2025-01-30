@@ -5,13 +5,14 @@ import {
   getKeypairFromEnvironment,
   getExplorerLink,
 } from "@solana-developers/helpers";
-import { AUTHORITY_KEYPAIR } from "../constants_devnet";
+
 import { Connection, clusterApiUrl, PublicKey } from "@solana/web3.js";
 import {
   createMint,
   mintTo,
   getOrCreateAssociatedTokenAccount,
 } from "@solana/spl-token";
+import { AUTHORITY_KEYPAIR } from "../constants_devnet";
 
 const coordinatorPublicKey = new PublicKey(
   "2VfSphzsSWQxSP29JMXUwqsbkbLdqqRPY5unziVkCko2"
