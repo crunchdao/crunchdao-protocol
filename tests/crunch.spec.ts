@@ -191,10 +191,10 @@ describe("Crunch lifecycle", () => {
     const addModel1tx = await crunchService.addModel(
       wallet.publicKey,
       crunchAddress,
+      model_id_1,
       "model1",
       "submission1",
       "resource1",
-      model_id_1,
       "GPU",
       "START"
     );
@@ -213,10 +213,10 @@ describe("Crunch lifecycle", () => {
     await crunchService.addModel(
       wallet.publicKey,
       crunchAddress,
+      model_id_2,
       "model2",
       "submission1",
       "resource1",
-      model_id_2,
       "GPU",
       "START"
     );
@@ -230,6 +230,44 @@ describe("Crunch lifecycle", () => {
     expect(crunchModels.account.models[1].modelKey.toBase58()).toBe(
       model_2.address.toBase58()
     );
+  });
+
+  it("update a models by model_id", async () => {
+    const wallet = (coordinatorProgram.provider as anchor.AnchorProvider)
+      .wallet;
+
+    const cruncher = await crunchService.getCruncher(wallet.publicKey);
+
+    const model_id_1 = "id_1";
+    const model_1 = await crunchService.getModel(cruncher.address, model_id_1);
+    log.info("model_1 is", model_1);
+    expect(model_1.account.resourceId).toBe("resource1");
+
+    let crunchModels = await crunchService.getCrunchModels(crunchAddress);
+    expect(crunchModels.account.models.length).toBe(2);
+    let activeModel = crunchModels.account.models[0];
+    expect(activeModel.desiredState.start).not.toBeUndefined();
+    expect(activeModel.desiredState.stop).toBeUndefined();
+
+    const tx = await crunchService.updateModel(
+      wallet.publicKey,
+      crunchAddress,
+      model_id_1,
+      "resource2",
+      null,
+      "STOP"
+    );
+    log.info("udpate model 1", tx);
+
+    const model = await crunchService.getModel(cruncher.address, model_id_1);
+    expect(model.account.resourceId).toBe("resource2");
+    expect(model.account.submissionId).toBe("submission1");
+
+    crunchModels = await crunchService.getCrunchModels(crunchAddress);
+    activeModel = crunchModels.account.models[0];
+    log.info("activeModel after update", activeModel);
+    expect(activeModel.desiredState.stop).not.toBeUndefined();
+    expect(activeModel.desiredState.start).toBeUndefined();
   });
 
   it("adds a models but the cruncher is already over the max amount of models, should fail", async () => {

@@ -87,7 +87,7 @@ async function main() {
       const anchorWallet = provider.wallet as anchor.Wallet;
       const [
         crunchAddress,
-        model_id,
+        modelId,
         modelName,
         submissionId,
         resourceId,
@@ -98,20 +98,29 @@ async function main() {
       const tx = await crunchService.addModel(
         anchorWallet.publicKey,
         new PublicKey(crunchAddress),
+        modelId,
         modelName,
         submissionId,
         resourceId,
-        model_id,
         hardwareType as HardwareType,
         desiredState as DesiredState
       );
       log.info("Added model", tx);
-
-      const model = await crunchService.getModel(
+      break;
+    }
+    case "update-model": {
+      const anchorWallet = provider.wallet as anchor.Wallet;
+      const [crunchAddress, model_id, valueToUpdate] = args;
+      const argsToUpdate = JSON.parse(valueToUpdate);
+      const tx = await crunchService.updateModel(
+        anchorWallet.publicKey,
         new PublicKey(crunchAddress),
-        model_id
+        model_id,
+        argsToUpdate.submissionId ?? null,
+        argsToUpdate.resourceId ?? null,
+        (argsToUpdate.desiredState as DesiredState | null) ?? null
       );
-      log.info("Model", model);
+      log.info("Updated model", tx);
       break;
     }
     case "get-model": {

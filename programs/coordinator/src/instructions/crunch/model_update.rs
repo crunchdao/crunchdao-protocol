@@ -1,0 +1,82 @@
+
+use std::str::FromStr;
+
+use anchor_lang::prelude::*;
+
+use crate::{constants::{CRUNCH_MODELS_SEED, MODEL_SEED}, Crunch, CrunchModels, Cruncher, DesiredState, Model};
+use crate::errors::ErrorCode;
+
+#[derive(Accounts)]
+#[instruction(model_id: String)]
+pub struct UpdateModel<'info> {
+    #[account(mut)]
+    pub signer: Signer<'info>,
+
+    #[account(mut)]
+    pub crunch: Account<'info, Crunch>,
+
+    #[account()]
+    pub cruncher: Account<'info, Cruncher>,
+
+    #[account(
+        mut,
+        seeds = [MODEL_SEED.as_bytes(), cruncher.key().as_ref(), model_id.as_bytes()],
+        bump,
+    )]
+    pub model: Account<'info, Model>,
+
+    #[account(
+        mut,
+        seeds = [CRUNCH_MODELS_SEED.as_bytes(), crunch.key().as_ref()],
+        bump,
+    )]
+    pub crunch_models: Account<'info, CrunchModels>,
+
+    pub system_program: Program<'info, System>,
+}
+
+
+pub fn update_model(ctx: Context<UpdateModel>, _model_id: String, resource_id: Option<String>, submission_id: Option<String>, desired_state: Option<String>) -> Result<()> {
+    
+    let cruncher = & ctx.accounts.cruncher;
+    let crunch = & ctx.accounts.crunch;
+    
+    let model = &mut ctx.accounts.model;
+    let crunch_models = &mut ctx.accounts.crunch_models;
+
+    //find the index of the cruncher in the crunch
+    let index_of_cruncher_option = crunch.crunchers.iter().position(|&cruncher_key| cruncher_key == cruncher.key());
+    
+    if index_of_cruncher_option.is_none() {
+        return Err(ErrorCode::CruncherNotRegisteredForCrunch.into());
+    }
+
+    
+    let index_of_cruncher = index_of_cruncher_option.unwrap();
+    
+    
+    //get the active model index by model_id
+    let model_by_model_id_index_option = crunch_models.models.iter().position(|active_model| active_model.cruncher_index == index_of_cruncher as u16 && active_model.model_key == model.key());
+
+    if model_by_model_id_index_option.is_none() {
+        return Err(ErrorCode::ModelToUpdateNotFound.into());
+    }
+
+    let model_by_model_id_index = model_by_model_id_index_option.unwrap();
+
+    if let Some(desired_state) = desired_state {
+        let active_model = &mut crunch_models.models[model_by_model_id_index];
+        active_model.desired_state = DesiredState::from_str(&desired_state).unwrap();
+    }
+    
+    if let Some(resource_id) = resource_id {
+        model.resource_id = resource_id;
+    }
+
+    if let Some(submission_id) = submission_id {
+        model.submission_id = submission_id;
+    }
+
+
+    Ok(())
+}

@@ -76,6 +76,13 @@ pub mod coordinator {
         hardware_type, desired_state)
     }
 
+    pub fn update_model(
+        ctx: Context<UpdateModel>,
+        model_id: String, resource_id: Option<String>, submission_id: Option<String>, desired_state: Option<String>
+    ) -> Result<()>{
+        instructions::update_model(ctx, model_id, resource_id, submission_id, desired_state)
+    }
+
     pub fn create_crunch(
         ctx: Context<CreateCrunch>,
         name: String,

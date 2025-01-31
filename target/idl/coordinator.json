@@ -1126,6 +1126,117 @@
       ]
     },
     {
+      "name": "update_model",
+      "discriminator": [
+        76,
+        230,
+        44,
+        16,
+        103,
+        83,
+        24,
+        73
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "crunch",
+          "writable": true
+        },
+        {
+          "name": "cruncher"
+        },
+        {
+          "name": "model",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  111,
+                  100,
+                  101,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "cruncher"
+              },
+              {
+                "kind": "arg",
+                "path": "model_id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "crunch_models",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  109,
+                  111,
+                  100,
+                  101,
+                  108,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "model_id",
+          "type": "string"
+        },
+        {
+          "name": "resource_id",
+          "type": {
+            "option": "string"
+          }
+        },
+        {
+          "name": "submission_id",
+          "type": {
+            "option": "string"
+          }
+        },
+        {
+          "name": "desired_state",
+          "type": {
+            "option": "string"
+          }
+        }
+      ]
+    },
+    {
       "name": "withdraw_usdc_from_crunch",
       "discriminator": [
         235,
@@ -1525,6 +1636,11 @@
       "code": 6023,
       "name": "OnlyAdminCanWithdrawUsdcTheCrunch",
       "msg": "Only Crunch Authority can withdraw USDC"
+    },
+    {
+      "code": 6024,
+      "name": "ModelToUpdateNotFound",
+      "msg": "Model to update not found"
     }
   ],
   "types": [

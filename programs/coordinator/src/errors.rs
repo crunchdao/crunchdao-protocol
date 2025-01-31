@@ -50,4 +50,6 @@ pub enum ErrorCode {
     CrunchNotDistributed,
     #[msg("Only Crunch Authority can withdraw USDC")]
     OnlyAdminCanWithdrawUsdcTheCrunch,
+    #[msg("Model to update not found")]
+    ModelToUpdateNotFound,
 }

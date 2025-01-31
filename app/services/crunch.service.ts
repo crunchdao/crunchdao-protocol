@@ -43,6 +43,14 @@ export type CrunchService = {
     cruncher: PublicKey,
     modelId: string
   ) => Promise<AccountWithAddress<ModelAccount>>;
+  updateModel: (
+    walletPublicKey: PublicKey,
+    crunchAddress: PublicKey,
+    modelId: string,
+    resourceId: string | null,
+    submissionId: string | null,
+    desiredState: DesiredState | null
+  ) => Promise<string>;
   getCrunchModels: (
     crunch: PublicKey
   ) => Promise<AccountWithAddress<CrunchModelsAccount>>;
@@ -57,10 +65,10 @@ export type CrunchService = {
   addModel: (
     walletPublicKey: PublicKey,
     crunchAddress: PublicKey,
+    modelId: string,
     modelName: string,
     submissionId: string,
     resourceId: string,
-    id: string,
     hardwareType: HardwareType,
     desiredState: DesiredState,
     modelIndex?: number
@@ -272,10 +280,10 @@ export const CrunchServiceWithContext = function (
   async function addModel(
     walletPublicKey: PublicKey,
     crunchAddress: PublicKey,
+    modelId: string,
     modelName: string,
     submissionId: string,
     resourceId: string,
-    model_id: string,
     hardwareType: HardwareType,
     desiredState: DesiredState
   ): Promise<string> {
@@ -292,13 +300,43 @@ export const CrunchServiceWithContext = function (
 
     return await program.methods
       .addModel(
-        model_id,
+        modelId,
         modelName,
         submissionId,
         resourceId,
         hardwareType,
         desiredState
       )
+      .accounts({
+        crunch: crunchAddress,
+        cruncher: cruncherWithAddress.address,
+      })
+      .rpc();
+  }
+
+  async function updateModel(
+    walletPublicKey: PublicKey,
+    crunchAddress: PublicKey,
+    modelId: string,
+    resourceId: string | null,
+    submissionId: string | null,
+    desiredState: DesiredState | null
+  ): Promise<string> {
+    const cruncherWithAddress = await getRegisteredCruncher(
+      walletPublicKey,
+      crunchAddress
+    );
+
+    log.info(
+      "addModel:: modelAddress",
+      crunchAddress.toBase58(),
+      cruncherWithAddress.address.toBase58()
+    );
+
+    log.info("updateModel:: ", modelId, resourceId, submissionId, desiredState);
+
+    return await program.methods
+      .updateModel(modelId, resourceId, submissionId, desiredState)
       .accounts({
         crunch: crunchAddress,
         cruncher: cruncherWithAddress.address,
@@ -547,6 +585,7 @@ export const CrunchServiceWithContext = function (
     getModel,
     getCrunchModels,
     addModel,
+    updateModel,
     getCrunch,
     uploadLeaderboard,
     getLeaderboard,

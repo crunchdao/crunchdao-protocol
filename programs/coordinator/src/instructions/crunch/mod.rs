@@ -19,8 +19,11 @@ pub use payoutreward::*;
 pub mod register;
 pub use register::*;
 
-pub mod add_model;
-pub use add_model::*;
+pub mod model_add;
+pub use model_add::*;
+
+pub mod model_update;
+pub use model_update::*;
 
 pub mod payoutmargin;
 pub use payoutmargin::*;

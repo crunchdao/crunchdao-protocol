@@ -1132,6 +1132,117 @@ export type Coordinator = {
       ]
     },
     {
+      "name": "updateModel",
+      "discriminator": [
+        76,
+        230,
+        44,
+        16,
+        103,
+        83,
+        24,
+        73
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "crunch",
+          "writable": true
+        },
+        {
+          "name": "cruncher"
+        },
+        {
+          "name": "model",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  111,
+                  100,
+                  101,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "cruncher"
+              },
+              {
+                "kind": "arg",
+                "path": "modelId"
+              }
+            ]
+          }
+        },
+        {
+          "name": "crunchModels",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  109,
+                  111,
+                  100,
+                  101,
+                  108,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "modelId",
+          "type": "string"
+        },
+        {
+          "name": "resourceId",
+          "type": {
+            "option": "string"
+          }
+        },
+        {
+          "name": "submissionId",
+          "type": {
+            "option": "string"
+          }
+        },
+        {
+          "name": "desiredState",
+          "type": {
+            "option": "string"
+          }
+        }
+      ]
+    },
+    {
       "name": "withdrawUsdcFromCrunch",
       "discriminator": [
         235,
@@ -1531,6 +1642,11 @@ export type Coordinator = {
       "code": 6023,
       "name": "onlyAdminCanWithdrawUsdcTheCrunch",
       "msg": "Only Crunch Authority can withdraw USDC"
+    },
+    {
+      "code": 6024,
+      "name": "modelToUpdateNotFound",
+      "msg": "Model to update not found"
     }
   ],
   "types": [
