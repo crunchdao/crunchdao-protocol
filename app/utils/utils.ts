@@ -6,7 +6,8 @@ import {
   SignatureStatus,
 } from "@solana/web3.js";
 
-import log from "./logging";
+import log from "../../lib/utils/logging";
+import { waitForConfirmation } from "../../lib/utils/utils";
 export async function getTargetAccount(
   programId: PublicKey
 ): Promise<PublicKey> {
@@ -33,37 +34,6 @@ export const requestAirdrop = async (
   await waitForConfirmation(signature, connection);
 };
 
-export async function waitForConfirmation(
-  signature: string,
-  connection: Connection,
-  timeout = 30000
-): Promise<SignatureStatus> {
-  const startTime = Date.now();
-
-  // eslint-disable-next-line no-constant-condition
-  while (true) {
-    // Fetch the signature status
-    const { value } = await connection.getSignatureStatuses([signature]);
-    const status = value[0];
-
-    if (
-      status &&
-      (status.confirmationStatus === "confirmed" ||
-        status.confirmationStatus === "finalized")
-    ) {
-      return status;
-    }
-
-    // Check for timeout
-    if (Date.now() - startTime > timeout) {
-      throw new Error("Transaction confirmation timed out");
-    }
-
-    // Delay before retrying
-    await new Promise((resolve) => setTimeout(resolve, 500));
-  }
-}
-
 type IdlConstant = {
   name: string;
   type: string;
@@ -75,6 +45,3 @@ export const seedValueFromConstantName = (
   name: string
 ): string | undefined =>
   constants.find((constant) => constant.name === name)?.value;
-
-export const usdcInLowestDenomination = (payoutAmount: number) =>
-  payoutAmount * 10 ** 6;

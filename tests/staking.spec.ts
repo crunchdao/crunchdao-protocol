@@ -6,11 +6,10 @@ import {
   Program,
   Wallet,
 } from "@coral-xyz/anchor";
-import { getAccount, getAssociatedTokenAddressSync } from "@solana/spl-token/";
 import { LAMPORTS_PER_SOL, PublicKey } from "@solana/web3.js";
 
-import { waitForConfirmation } from "../app/utils/utils";
-import log from "../app/utils/logging";
+import { waitForConfirmation } from "../lib/utils/utils";
+import log from "../lib/utils/logging";
 
 import {
   CRNCH_TOKEN,
@@ -26,7 +25,8 @@ import {
   updateStakingConfig,
   getStakingConfig,
   createStakingPool,
-} from "../app/services/staking.service";
+} from "../lib/services/staking.service";
+
 import { requestAirdrop } from "../app/utils/utils";
 
 import { Staking } from "../target/types/staking";

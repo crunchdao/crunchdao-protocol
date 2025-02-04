@@ -1,12 +1,15 @@
 {
-  "name": "@crunchdao/crunchdao",
-  "version": "0.1.0",
-  "private": true,
+  "name": "@crunchdao/crunch-client",
+  "version": "0.2.0",
+  "publishConfig": {
+    "access": "restricted"
+  },
   "description": "Crunch DAO SDK",
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
   "files": [
-    "lib",
-    "target/idl",
-    "target/types"
+    "dist"
   ],
   "repository": "https://github.com/crunchdao/contracts",
   "jest": {
@@ -15,7 +18,8 @@
   },
   "scripts": {
     "format": "prettier . --write",
-    "format:check": "prettier . --check"
+    "format:check": "prettier . --check",
+    "build": "tsup"
   },
   "dependencies": {
     "@actions/core": "^1.11.1",
@@ -37,6 +41,7 @@
     "yargs": "^17.7.2"
   },
   "devDependencies": {
+    "@changesets/cli": "^2.27.12",
     "@types/jest": "^29.5.14",
     "@types/node": "^20",
     "@types/react": "^18",
@@ -53,6 +58,7 @@
     "prettier-eslint": "^16.3.0",
     "tailwindcss": "^3.4.1",
     "ts-jest": "^29.0.2",
+    "tsup": "^8.3.6",
     "typescript": "^5"
   },
   "packageManager": "pnpm@9.7.0+sha512.dc09430156b427f5ecfc79888899e1c39d2d690f004be70e05230b72cb173d96839587545d09429b55ac3c429c801b4dc3c0e002f653830a420fa2dd4e3cf9cf"

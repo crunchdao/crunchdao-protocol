@@ -10,7 +10,7 @@ import {
   createCoordinatorConfig,
   updateCoordinatorUSDCMint,
   getCoordinatorConfig,
-} from "../app/services/coordinator.service";
+} from "../lib/services/coordinator.service";
 import log from "../app/utils/logging";
 import { Coordinator } from "../target/types/coordinator";
 import { loadKeypair } from "../app/utils/keys";
@@ -165,11 +165,7 @@ async function main() {
     case "register":
       const [name] = args;
       try {
-        const tx = await registerCoordinator(
-          coordinatorProgram,
-          walletKeypair,
-          name
-        );
+        const tx = await registerCoordinator(coordinatorProgram, name);
         log.info("Coordinator registered with transaction:", tx);
       } catch (error) {
         log.error("Error registering coordinator:", error);
@@ -182,7 +178,6 @@ async function main() {
       try {
         const tx = await approveCoordinator(
           coordinatorProgram,
-          new PublicKey(signer),
           new PublicKey(coordinator)
         );
         log.info("Coordinator approved with transaction:", tx);

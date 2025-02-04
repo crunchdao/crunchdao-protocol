@@ -1,11 +1,17 @@
-import { AnchorProvider, BN, IdlAccounts, Program } from "@coral-xyz/anchor";
+import { AnchorProvider, IdlAccounts, Program } from "@coral-xyz/anchor";
+
 import { Keypair, PublicKey, Transaction } from "@solana/web3.js";
 import {
+  Account,
   ASSOCIATED_TOKEN_PROGRAM_ID,
+  createAssociatedTokenAccountInstruction,
   createTransferInstruction,
+  getAccount,
   getAssociatedTokenAddress,
   getOrCreateAssociatedTokenAccount,
   TOKEN_PROGRAM_ID,
+  TokenAccountNotFoundError,
+  TokenInvalidAccountOwnerError,
 } from "@solana/spl-token";
 
 import { Coordinator } from "../../target/types/coordinator";
@@ -16,11 +22,11 @@ export type HardwareType = "GPU" | "CPU";
 
 export type DesiredState = "START" | "STOP";
 
-type CoordinatorConfig = IdlAccounts<Coordinator>["coordinatorConfig"];
-type CrunchAccount = IdlAccounts<Coordinator>["crunch"];
-type CruncherAccount = IdlAccounts<Coordinator>["cruncher"];
-type ModelAccount = IdlAccounts<Coordinator>["model"];
-type CrunchModelsAccount = IdlAccounts<Coordinator>["crunchModels"];
+export type CoordinatorConfig = IdlAccounts<Coordinator>["coordinatorConfig"];
+export type CrunchAccount = IdlAccounts<Coordinator>["crunch"];
+export type CruncherAccount = IdlAccounts<Coordinator>["cruncher"];
+export type ModelAccount = IdlAccounts<Coordinator>["model"];
+export type CrunchModelsAccount = IdlAccounts<Coordinator>["crunchModels"];
 
 type LeaderboardEntry =
   IdlAccounts<Coordinator>["leaderboard"]["entries"][number];
@@ -33,6 +39,7 @@ type CrunchData = {
 };
 
 export type CrunchService = {
+  getProgram: () => Program<Coordinator>;
   getCoordinatorConfig: () => Promise<CoordinatorConfig>;
   getCrunchAddress: (name: string) => PublicKey;
   createCrunch: (crunchData: CrunchData) => Promise<CrunchAccount>;
@@ -98,7 +105,6 @@ export type CrunchService = {
 type CrunchContext = {
   program: Program<Coordinator>;
   USDC_TOKEN: PublicKey;
-  COORDINATOR_KEYPAIR: Keypair;
 };
 
 const SEED_CONFIG = "config";
@@ -129,7 +135,12 @@ export class CruncherNotRegisteredError extends Error {
 export const CrunchServiceWithContext = function (
   context: CrunchContext
 ): CrunchService {
-  const { program, USDC_TOKEN, COORDINATOR_KEYPAIR } = context;
+  const { program, USDC_TOKEN } = context;
+
+  const WALLET_PUBLIC_KEY = (program.provider as AnchorProvider).wallet
+    .publicKey;
+
+  const getProgram = () => program;
 
   const getCoordinatorConfig = async () => {
     const [configAccount] = PublicKey.findProgramAddressSync(
@@ -173,10 +184,8 @@ export const CrunchServiceWithContext = function (
         crunchData.payoutAmount
       )
       .accounts({
-        signer: COORDINATOR_KEYPAIR.publicKey,
         usdcMint: config.usdcMint,
       })
-      .signers([COORDINATOR_KEYPAIR])
       .rpc();
 
     const crunchAddress = getCrunchAddress(crunchData.name);
@@ -230,13 +239,13 @@ export const CrunchServiceWithContext = function (
     cruncher: PublicKey,
     modelId: string
   ): Promise<AccountWithAddress<ModelAccount>> {
-    const [crunncModelAddress] = PublicKey.findProgramAddressSync(
+    const [crunchModelAddress] = PublicKey.findProgramAddressSync(
       [Buffer.from(SEED_MODEL), cruncher.toBuffer(), Buffer.from(modelId)],
       program.programId
     );
-    const model = await program.account.model.fetch(crunncModelAddress);
+    const model = await program.account.model.fetch(crunchModelAddress);
     return {
-      address: crunncModelAddress,
+      address: crunchModelAddress,
       account: model,
     };
   }
@@ -352,11 +361,11 @@ export const CrunchServiceWithContext = function (
       "depositing usdc",
       crunchAddress.toBase58(),
       amount,
-      COORDINATOR_KEYPAIR.publicKey.toBase58()
+      WALLET_PUBLIC_KEY.toBase58()
     );
     const fromAta = await getAssociatedTokenAddress(
       USDC_TOKEN,
-      COORDINATOR_KEYPAIR.publicKey
+      WALLET_PUBLIC_KEY
     );
 
     const crunch = await getCrunch(crunchAddress);
@@ -364,19 +373,24 @@ export const CrunchServiceWithContext = function (
     const ix = createTransferInstruction(
       fromAta,
       crunch.rewardVault,
-      COORDINATOR_KEYPAIR.publicKey, // user must be the signer
+      WALLET_PUBLIC_KEY, // user must be the signer
       amount * 10 ** 6 // amount in smallest units (e.g. 100 USDC = 100_000_000 if decimals=6)
     );
 
-    // send transaction with your user's Keypair as signer
-    const provider = program.provider as AnchorProvider;
-    if (!provider) {
-      throw new Error("Provider is not set");
-    }
+    const connection = program.provider.connection;
+    // Sign transaction, broadcast, and confirm
+    const blockhash = await connection.getLatestBlockhash();
 
-    return await provider.sendAndConfirm(new Transaction().add(ix), [
-      COORDINATOR_KEYPAIR,
-    ]);
+    const transaction = new Transaction().add(ix);
+    transaction.recentBlockhash = blockhash.blockhash;
+    transaction.feePayer = WALLET_PUBLIC_KEY;
+
+    const signed = await (
+      program.provider as AnchorProvider
+    ).wallet.signTransaction(transaction);
+    const signature = await connection.sendRawTransaction(signed.serialize());
+    log.debug("Transaction sent: ", signature);
+    return signature;
   }
 
   async function startCrunch(crunchAddress: PublicKey): Promise<string> {
@@ -385,12 +399,10 @@ export const CrunchServiceWithContext = function (
     const tx = await program.methods
       .startCrunch()
       .accounts({
-        signer: COORDINATOR_KEYPAIR.publicKey,
         crunch: crunchAddress,
         usdcMint: config.usdcMint,
         rewardVault: crunch.rewardVault,
       })
-      .signers([COORDINATOR_KEYPAIR])
       .rpc();
 
     return tx;
@@ -400,10 +412,8 @@ export const CrunchServiceWithContext = function (
     const tx = await program.methods
       .endCrunch()
       .accounts({
-        signer: COORDINATOR_KEYPAIR.publicKey,
         crunch: crunchAddress,
       })
-      .signers([COORDINATOR_KEYPAIR])
       .rpc();
 
     return tx;
@@ -418,13 +428,66 @@ export const CrunchServiceWithContext = function (
     const tx = await program.methods
       .updateLeaderboard(entries)
       .accounts({
-        signer: COORDINATOR_KEYPAIR.publicKey,
         crunch: crunchAddress,
       })
-      .signers([COORDINATOR_KEYPAIR])
       .rpc();
 
     return tx;
+  }
+
+  async function getOrCreateAssociatedTokenAccountWithWallet(
+    mint: PublicKey,
+    owner: PublicKey,
+    allowOwnerOffCurve: boolean,
+    programId: PublicKey,
+    associatedTokenProgramId: PublicKey
+  ) {
+    const connection = program.provider.connection;
+    const associatedToken = await getAssociatedTokenAddress(
+      mint,
+      owner,
+      allowOwnerOffCurve,
+      programId,
+      associatedTokenProgramId
+    );
+
+    let account: Account;
+    try {
+      account = await getAccount(connection, associatedToken);
+    } catch (error: unknown) {
+      if (
+        error instanceof TokenAccountNotFoundError ||
+        error instanceof TokenInvalidAccountOwnerError
+      ) {
+        try {
+          const transaction = new Transaction().add(
+            createAssociatedTokenAccountInstruction(
+              WALLET_PUBLIC_KEY,
+              associatedToken,
+              owner,
+              mint,
+              programId,
+              associatedTokenProgramId
+            )
+          );
+
+          const blockhash = await connection.getLatestBlockhash();
+          transaction.recentBlockhash = blockhash.blockhash;
+          transaction.feePayer = WALLET_PUBLIC_KEY;
+
+          const signed = await (
+            program.provider as AnchorProvider
+          ).wallet.signTransaction(transaction);
+          const signature = await connection.sendRawTransaction(
+            signed.serialize()
+          );
+        } catch (error: unknown) {}
+        account = await getAccount(connection, associatedToken);
+      } else {
+        throw error;
+      }
+    }
+    return account;
   }
 
   async function payoutRewards(
@@ -456,22 +519,18 @@ export const CrunchServiceWithContext = function (
       log.info("paying out leaderboard enrty", i, payout);
 
       // create a token account for the cruncher
-      const cruncherTokenAccount = await getOrCreateAssociatedTokenAccount(
-        program.provider.connection,
-        COORDINATOR_KEYPAIR,
-        USDC_TOKEN,
-        payout.destination,
-        false,
-        undefined,
-        undefined,
-        TOKEN_PROGRAM_ID,
-        ASSOCIATED_TOKEN_PROGRAM_ID
-      );
+      const cruncherTokenAccount =
+        await getOrCreateAssociatedTokenAccountWithWallet(
+          USDC_TOKEN,
+          payout.destination,
+          false,
+          TOKEN_PROGRAM_ID,
+          ASSOCIATED_TOKEN_PROGRAM_ID
+        );
 
       const tx = await program.methods
         .payoutReward(i)
         .accounts({
-          signer: COORDINATOR_KEYPAIR.publicKey,
           crunch: crunchAddress,
           leaderboard: leaderBoardWithAddress.address,
           usdcMint: config.usdcMint,
@@ -479,7 +538,6 @@ export const CrunchServiceWithContext = function (
           cruncherWalletAta: cruncherTokenAccount.address,
           rewardVault: crunch.rewardVault,
         })
-        .signers([COORDINATOR_KEYPAIR])
         .rpc();
 
       log.info("paid out", payout.amount, payout.destination.toBase58(), tx);
@@ -497,7 +555,7 @@ export const CrunchServiceWithContext = function (
 
     const fromAta = await getAssociatedTokenAddress(
       USDC_TOKEN,
-      COORDINATOR_KEYPAIR.publicKey
+      WALLET_PUBLIC_KEY
     );
 
     const crunch = await getCrunch(crunchAddress);
@@ -505,13 +563,11 @@ export const CrunchServiceWithContext = function (
     const tx = await program.methods
       .withdrawUsdcFromCrunch(amount)
       .accounts({
-        signer: COORDINATOR_KEYPAIR.publicKey,
         crunch: crunchAddress,
         usdcMint: config.usdcMint,
         rewardVault: crunch.rewardVault,
         userAta: fromAta,
       })
-      .signers([COORDINATOR_KEYPAIR])
       .rpc();
 
     return tx;
@@ -574,6 +630,7 @@ export const CrunchServiceWithContext = function (
   }
 
   return {
+    getProgram,
     getCoordinatorConfig,
     getCrunchAddress,
     createCrunch,

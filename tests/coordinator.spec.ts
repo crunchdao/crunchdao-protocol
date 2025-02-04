@@ -1,19 +1,23 @@
 import * as anchor from "@coral-xyz/anchor";
-import { Program, IdlAccounts } from "@coral-xyz/anchor";
+import { Program } from "@coral-xyz/anchor";
 import { PublicKey } from "@solana/web3.js";
 import { bs58 } from "@coral-xyz/anchor/dist/cjs/utils/bytes";
 
 import { COORDINATOR_KEYPAIR, USDC_TOKEN } from "../app/constants_localnet";
 import { loadKeypair } from "../app/utils/keys";
 import { requestAirdrop } from "../app/utils/utils";
-import log from "../app/utils/logging";
+import log, { setLevel } from "../lib/utils/logging";
 
 import { Coordinator } from "../target/types/coordinator";
 import {
   approveCoordinator,
   registerCoordinator,
   getCoordinator,
-} from "../app/services/coordinator.service";
+  getCoordinatorAddress,
+} from "../lib/services/coordinator.service";
+
+setLevel("debug");
+
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const IDL = require("../target/idl/coordinator.json");
 
@@ -122,22 +126,19 @@ describe("coordinator", () => {
       provider.wallet.publicKey.toBase58()
     );
 
-    const tx = await registerCoordinator(
-      coordinatorProgram,
-      COORDINATOR_KEYPAIR,
-      "test"
-    );
+    const tx = await registerCoordinator(coordinatorProgram, "test");
 
     log.info("registered coordinator tx", tx);
+
     const testCoordinator = await getCoordinator(
       coordinatorProgram,
-      COORDINATOR_KEYPAIR.publicKey
+      provider.wallet.publicKey
     );
 
     expect(testCoordinator.state).toEqual({ pending: {} });
     expect(testCoordinator.name).toEqual("test");
     expect(testCoordinator.description).toEqual("Default description");
-    expect(testCoordinator.authority).toEqual(COORDINATOR_KEYPAIR.publicKey);
+    expect(testCoordinator.authority).toEqual(AUTHORITY_KEYPAIR.publicKey);
     expect(testCoordinator.bump).not.toBeNull();
 
     /////////////////////////
@@ -145,16 +146,21 @@ describe("coordinator", () => {
     //////////////////////////
     log.info("approving coordinator tx", tx);
 
-    await approveCoordinator(
+    const coordinatorAddress = getCoordinatorAddress(
       coordinatorProgram,
-      provider.wallet.publicKey,
-      COORDINATOR_KEYPAIR.publicKey
+      provider.wallet.publicKey
     );
-    log.info("registered coordinator tx", tx);
+
+    log.info("approving coordinatorAddress", coordinatorAddress.toBase58());
+    const approveTx = await approveCoordinator(
+      coordinatorProgram,
+      provider.wallet.publicKey
+    );
+    log.info("approved coordinator tx", approveTx);
 
     const approvedCoordinator = await getCoordinator(
       coordinatorProgram,
-      COORDINATOR_KEYPAIR.publicKey
+      provider.wallet.publicKey
     );
 
     expect(approvedCoordinator.state).toEqual({ approved: {} });

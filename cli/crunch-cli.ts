@@ -6,7 +6,7 @@ import {
   CrunchServiceWithContext,
   DesiredState,
   HardwareType,
-} from "../app/services/crunch.service";
+} from "../lib/services/crunch.service";
 
 import {
   USDC_TOKEN as USDC_TOKEN_LOCALNET,
@@ -14,7 +14,7 @@ import {
 } from "../app/constants_localnet";
 import { USDC_TOKEN as USDC_TOKEN_DEVNET } from "../app/constants_devnet";
 
-import log from "../app/utils/logging";
+import log from "../lib/utils/logging";
 import { Coordinator } from "../target/types/coordinator";
 import { createAnchorProvider } from "./utils";
 
@@ -49,7 +49,6 @@ async function main() {
   const crunchService = CrunchServiceWithContext({
     program: coordinatorProgram,
     USDC_TOKEN,
-    COORDINATOR_KEYPAIR: COORDINATOR_KEYPAIR,
   });
 
   switch (command) {

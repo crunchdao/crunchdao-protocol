@@ -6,13 +6,13 @@
     "target": "es2018",
     "esModuleInterop": true,
     "skipLibCheck": true,
-    "resolveJsonModule": true
+    "resolveJsonModule": true,
+    "paths": {
+      "@anchoridl/*": ["./target/idl/*"],
+      "@anchortypes/*": ["./target/types/*"],
+      "@/*": ["./src/*"]
+    },
   },
-  "paths": {
-    "@anchoridl/*": ["./target/idl/*"],
-    "@anchortypes/*": ["./target/types/*"],
-    "@/*": ["./src/*"]
-  },
-  "include": ["./app/*.ts", "./tests"],
+  "include": ["./app/*.ts", "./tests", "lib/utils"],
   "exclude": ["./docker", "./migrations"]
 }

@@ -29,28 +29,17 @@ export async function updateCoordinatorUSDCMint(
 
 export async function registerCoordinator(
   coordinatorProgram: anchor.Program<Coordinator>,
-  keypair: anchor.web3.Keypair,
   name: string
 ): Promise<string> {
-  return await coordinatorProgram.methods
-    .registerCoordinator(name)
-    .accounts({
-      signer: keypair.publicKey,
-    })
-    .signers([keypair])
-    .rpc();
+  return await coordinatorProgram.methods.registerCoordinator(name).rpc();
 }
 
 export async function approveCoordinator(
   coordinatorProgram: anchor.Program<Coordinator>,
-  signer: PublicKey,
   coordinatorPubkey: PublicKey
 ): Promise<string> {
   return await coordinatorProgram.methods
     .approveCoordinator(coordinatorPubkey)
-    .accounts({
-      signer,
-    })
     .rpc();
 }
 

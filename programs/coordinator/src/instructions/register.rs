@@ -36,7 +36,7 @@ pub fn register_coordinator(ctx: Context<RegisterCoordinator>, name: String) -> 
     coordinator.name = name;
     coordinator.state = CoordinatorState::Pending;
     coordinator.description = "Default description".to_string();
-    coordinator.authority = ctx.accounts.signer.key(); // TODO we need to change this
+    coordinator.authority = ctx.accounts.config.coordinator_admin_authority.key(); 
     Ok(())
 }
 
