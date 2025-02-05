@@ -1,0 +1,4 @@
+branch = false
+contract_style = "anchor"
+# tests = ["integration"]
+output_types = ["lcov"]

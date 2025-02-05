@@ -2,9 +2,8 @@
 use std::str::FromStr;
 
 use anchor_lang::prelude::*;
-use staking::constants::DISCRIMINATOR;
 
-use crate::{constants::{CRUNCH_MODELS_SEED, MODEL_SEED}, state::ActiveModel, Crunch, CrunchModels, Cruncher, DesiredState, HardwareType, Model};
+use crate::{constants::{ANCHOR_DISCRIMINATOR, CRUNCH_MODELS_SEED, MODEL_SEED}, state::ActiveModel, Crunch, CrunchModels, Cruncher, DesiredState, HardwareType, Model};
 use crate::errors::ErrorCode;
 
 #[derive(Accounts)]
@@ -22,7 +21,7 @@ pub struct AddModel<'info> {
     #[account(
         init, 
         payer = signer, 
-        space = DISCRIMINATOR + Model::INIT_SPACE,
+        space = ANCHOR_DISCRIMINATOR + Model::INIT_SPACE,
         seeds = [MODEL_SEED.as_bytes(), cruncher.key().as_ref(), model_id.as_bytes()],
         bump,
     )]
@@ -31,7 +30,7 @@ pub struct AddModel<'info> {
     #[account(
         init_if_needed, 
         payer = signer, 
-        space = DISCRIMINATOR + CrunchModels::INIT_SPACE,
+        space = ANCHOR_DISCRIMINATOR + CrunchModels::INIT_SPACE,
         seeds = [CRUNCH_MODELS_SEED.as_bytes(), crunch.key().as_ref()],
         bump,
     )]
