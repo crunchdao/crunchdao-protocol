@@ -17,7 +17,7 @@ pub struct InitStakingConfig<'info> {
     #[account(
         init, 
         payer = signer, 
-        space = 8 + StakingConfig::INIT_SPACE,
+        space = DISCRIMINATOR + StakingConfig::INIT_SPACE,
         seeds = [STAKING_CONFIG_SEED.as_bytes()], 
         bump,
     )]

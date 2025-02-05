@@ -1,5 +1,5 @@
-pub mod inti_config;
-pub use inti_config::*;
+pub mod init_config;
+pub use init_config::*;
 
 pub mod deposit;
 pub use deposit::*;

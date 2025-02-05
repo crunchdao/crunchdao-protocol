@@ -90,7 +90,6 @@ pub fn stake(ctx: Context<Stake>, _coordinator: Pubkey, amount: u64) -> Result<(
     if staker_token_account.amount > (amount + staking_positions.total_crnch_staked) {
       return Err(ErrorCode::InsufficientCRNCHTokens.into());
     }
-
     let shares = staking_pool.add_stake(staking_account.key(), amount);
     staking_positions.add_stake(staking_pool.key(), amount, shares);
 
@@ -146,8 +145,6 @@ pub fn unstake(ctx: Context<Unstake>, _coordinator: Pubkey, amount_shares: u64) 
     let staking_account = &mut ctx.accounts.staking_account;
     let staking_positions = &mut ctx.accounts.staking_positions;
     let staking_pool = &mut ctx.accounts.staking_pool;
-    //let staker_token_account = &ctx.accounts.staker_token_account;
-
     let current_shares = staking_pool.get_shares_of_stake_account(staking_account.key());
     // check if the staker has enough funds. Let's error for now, but we could do a full liquidation 
     // instead of erroring
@@ -155,8 +152,8 @@ pub fn unstake(ctx: Context<Unstake>, _coordinator: Pubkey, amount_shares: u64) 
       return Err(ErrorCode::InsufficientShares.into());
     }
 
-    let crnch_freed = staking_pool.remove_stake(staking_account.key(), amount_shares);
-    let crnch_freed_from_positions = staking_positions.remove_stake(staking_pool.key(), amount_shares);
+    let crnch_freed = staking_pool.remove_stake(staking_account.key(), amount_shares)?;
+    let crnch_freed_from_positions = staking_positions.remove_stake(staking_pool.key(), amount_shares)?;
 
     // check if we need to pay or take some crnch form the staker
     if crnch_freed > crnch_freed_from_positions {

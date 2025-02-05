@@ -7,6 +7,7 @@ use magic_curves::{BondingCurve, OperationSide};
 const SQRT_BONDING_CURVE_SCALE: u64 = 50_000 * 10_u64.pow(8);
 // tolerance on 0.01 fluctiations because of lossfull operations
 const TOLERANCE: u64 = 1 * 10_u64.pow(6); 
+use crate::errors::ErrorCode;
 
 #[account]
 #[derive(InitSpace)]
@@ -56,7 +57,7 @@ impl StakingPositions {
         }
     }
 
-    pub fn remove_stake(&mut self, staking_pool_key: Pubkey, shares: u64) -> u64 {
+    pub fn remove_stake(&mut self, staking_pool_key: Pubkey, shares: u64) -> Result<u64> {
         if let Some(position_index) = self.get_index_of_position(staking_pool_key) {
             let position = &mut self.positions[position_index];
             let crnch_freed = (position.crnch_staked as f64 * (shares as f64 / position.shares_aquired as f64)).round() as u64;
@@ -66,9 +67,9 @@ impl StakingPositions {
             if position.shares_aquired <= 0 {
                 self.positions.remove(position_index);
             }
-            crnch_freed
+            Ok(crnch_freed)
         } else {
-            panic!("Staking pool not found in positions.");
+            Err(ErrorCode::StakingPoolPositionNotFound.into())
         }
     }
 }
@@ -128,9 +129,8 @@ impl StakingPool {
     }
 
     pub fn get_shares_of_stake_account(&self, staking_account: Pubkey) -> u64 {
-        let index = self.get_index_of_position(staking_account);
-        if index.is_some() {
-            return self.positions[index.unwrap()].shares;
+        if let Some(index) = self.get_index_of_position(staking_account) {
+            return self.positions[index].shares;
         }
         return 0;
     }
@@ -168,7 +168,7 @@ impl StakingPool {
         shares_bought
     }
 
-    pub fn sell_shares(&mut self, staking_account: Pubkey, amount_shares: u64) -> u64 {
+    pub fn sell_shares(&mut self, staking_account: Pubkey, amount_shares: u64) -> Result<u64> {
         if let Some(position_index) = self.get_index_of_position(staking_account) {
                 
             let bonding_curve = self.get_bonding_curve();
@@ -234,10 +234,10 @@ impl StakingPool {
                 position.shares -= amount_shares;
                 position.crnch_staked -= crnch_token_amount; // Adjust the amount of CRNCH tokens in the position
             }
-            crnch_token_amount
+            Ok(crnch_token_amount)
         } else {
             // Handle the case where the staking account is not found
-            panic!("Staking account not found in positions.");
+            Err(ErrorCode::StakingPoolNotFound.into())
         }
     }
 
@@ -245,7 +245,7 @@ impl StakingPool {
         self.buy_shares(staking_account, amount_crnch)
     }
 
-    pub fn remove_stake(&mut self, staking_account: Pubkey, amount_shares: u64) -> u64 {
+    pub fn remove_stake(&mut self, staking_account: Pubkey, amount_shares: u64) -> Result<u64> {
         self.sell_shares(staking_account, amount_shares)
     }
 }
@@ -291,21 +291,21 @@ mod tests {
 
         let amount_crunch4 = 50;
         let amount_crnch_bn4 = amount_crunch4 * 10_u64.pow(8);
-        staking_pool.remove_stake(user_staking_account, amount_crnch_bn4);
+        staking_pool.remove_stake(user_staking_account, amount_crnch_bn4).unwrap();
         assert_eq!(staking_pool.total_shares, 34999573350);
         assert_eq!(staking_pool.total_staked, 34999859172); // there is some loss. will change this to nor hardcode, but have lossful check
         assert_eq!(staking_pool.positions.len(), 2);
         assert_eq!(staking_pool.total_self_shares, 29999820003);
         assert_eq!(staking_pool.total_self_staked, amount_crnch_bn + amount_crnch_bn2);
 
-        staking_pool.remove_stake(user_staking_account, amount_crnch_bn4);
+        staking_pool.remove_stake(user_staking_account, amount_crnch_bn4).unwrap();
         assert_eq!(staking_pool.total_shares, 29999573350);
         assert_eq!(staking_pool.total_staked, 29999753343);
         assert_eq!(staking_pool.positions.len(), 1);
         assert_eq!(staking_pool.total_self_shares, 29999820003);
         assert_eq!(staking_pool.total_self_staked, amount_crnch_bn + amount_crnch_bn2);
 
-        staking_pool.remove_stake(coordinator_staking_account, amount_crnch_bn2 + amount_crnch_bn);
+        staking_pool.remove_stake(coordinator_staking_account, amount_crnch_bn2 + amount_crnch_bn).unwrap();
         assert_eq!(staking_pool.total_shares, 0);
         assert_eq!(staking_pool.total_staked, 0);
         assert_eq!(staking_pool.positions.len(), 0);
@@ -334,7 +334,7 @@ mod tests {
         assert_eq!(staking_positions.positions[1].crnch_staked, 200);
         assert_eq!(staking_positions.positions[1].shares_aquired, 200);
 
-        let crunch_freed1 = staking_positions.remove_stake(pool1, 50);
+        let crunch_freed1 = staking_positions.remove_stake(pool1, 50).unwrap();
         assert_eq!(crunch_freed1, 50); 
         assert_eq!(staking_positions.total_crnch_staked, 250);
         assert_eq!(staking_positions.positions.len(), 2);
@@ -343,14 +343,14 @@ mod tests {
         assert_eq!(staking_positions.positions[1].crnch_staked, 200);
         assert_eq!(staking_positions.positions[1].shares_aquired, 200);
 
-        let crunch_freed2 = staking_positions.remove_stake(pool1, 50);
+        let crunch_freed2 = staking_positions.remove_stake(pool1, 50).unwrap();
         assert_eq!(crunch_freed2, 50); 
         assert_eq!(staking_positions.total_crnch_staked, 200);
         assert_eq!(staking_positions.positions.len(), 1);
         assert_eq!(staking_positions.positions[0].crnch_staked, 200);
         assert_eq!(staking_positions.positions[0].shares_aquired, 200);
 
-        let crunch_freed3 = staking_positions.remove_stake(pool2, 200);
+        let crunch_freed3 = staking_positions.remove_stake(pool2, 200).unwrap();
         assert_eq!(crunch_freed3, 200); 
         assert_eq!(staking_positions.total_crnch_staked, 0);
         assert_eq!(staking_positions.positions.len(), 0);

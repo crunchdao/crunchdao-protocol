@@ -4,11 +4,6 @@ use anchor_spl::token::{self, Mint, Token, TokenAccount, TransferChecked};
 use crate::constants::*;
 use crate::state::*;
 
-#[error_code]
-pub enum WithdrawError {
-    #[msg("Insufficient funds deposited for withdrawal")]
-    InsufficientFunds,
-}
 
 pub fn withdraw(ctx: Context<Withdraw>, amount: u64) -> Result<()> {
     let payer_key = ctx.accounts.payer.key();
