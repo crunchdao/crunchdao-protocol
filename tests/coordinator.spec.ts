@@ -60,7 +60,6 @@ describe("coordinator", () => {
 
   it("Setup Config", async () => {
     const config = await getConfig(coordinatorProgram);
-    log.info("config", config);
     expect(config.coordinatorAdminAuthority).toEqual(provider.wallet.publicKey);
     expect(config.usdcMint.toBase58()).toEqual(USDC_TOKEN.toBase58());
     //////////////////////////

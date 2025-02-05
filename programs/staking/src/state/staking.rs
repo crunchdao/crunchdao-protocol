@@ -1,4 +1,12 @@
 use anchor_lang::prelude::*;
+use crate::sqrt_bonding_curve::SqrtBondingCurve;
+use magic_curves::{BondingCurve, OperationSide};
+
+// This parameter allows use to change the steepness of the bonding curve and is derived from the minimum stake amount
+// a coordinator needs to supply. 
+const SQRT_BONDING_CURVE_SCALE: u64 = 50_000 * 10_u64.pow(8);
+// tolerance on 0.01 fluctiations because of lossfull operations
+const TOLERANCE: u64 = 1 * 10_u64.pow(6); 
 
 #[account]
 #[derive(InitSpace)]
@@ -73,12 +81,12 @@ pub struct StakingPoolCrunchEndEvent {
     pub total_crnch_staked: u64,
 }
 
+
 #[account]
 #[derive(InitSpace)]
 pub struct StakingPool {
     pub coordinator: Pubkey,
     pub coordinator_staking_account: Pubkey,
-
     pub total_staked: u64,
     pub total_self_staked: u64,
     pub total_shares: u64,
@@ -111,10 +119,7 @@ impl StakingPool {
             bump: bump,
         }
     }
-    pub fn bonding_curve(&self, _x: u64) -> Result<u64> {
-        // TODO: Implement bonding curve, for now it is one share=1 crnch
-        Ok(1)
-    }
+
 
     pub fn get_index_of_position(&self, staking_account: Pubkey) -> Option<usize> {
         self.positions
@@ -130,48 +135,94 @@ impl StakingPool {
         return 0;
     }
 
-    pub fn add_stake(&mut self, staking_account: Pubkey, amount_crnch: u64) -> u64 {
-        // TODO: Implement bonding curve, for now it is one share=1 crnch
-        let shares = amount_crnch * self.bonding_curve(amount_crnch).unwrap();
-        self.total_shares += shares;
+    pub fn get_bonding_curve(&self) -> SqrtBondingCurve {
+        SqrtBondingCurve::new(SQRT_BONDING_CURVE_SCALE as f64)
+    }
+
+    pub fn buy_shares(&mut self, staking_account: Pubkey, amount_crnch: u64) -> u64 {
+        let bonding_curve = self.get_bonding_curve();
+        let shares_bought = bonding_curve.calculate_shares_for_tokens(self.total_shares as f64, amount_crnch);
+ 
+        self.total_shares += shares_bought;
         self.total_staked += amount_crnch;
 
         if staking_account == self.coordinator_staking_account {
             self.total_self_staked += amount_crnch;
-            self.total_self_shares += shares;
+            self.total_self_shares += shares_bought;
         }
 
         // Either create a new position or update an existing one
         if let Some(position_index) = self.get_index_of_position(staking_account) {
             // Update an existing position
             let position = &mut self.positions[position_index];
-            position.shares += shares;
+            position.shares += shares_bought;
             position.crnch_staked += amount_crnch;
         } else {
             self.positions.push(StakingPoolShares {
                 staking_account_key: staking_account,
-                shares: shares,
+                shares: shares_bought,
                 crnch_staked: amount_crnch,
             });
         }
 
-        shares
+        shares_bought
     }
 
-    pub fn remove_stake(&mut self, staking_account: Pubkey, amount_shares: u64) -> u64 {
+    pub fn sell_shares(&mut self, staking_account: Pubkey, amount_shares: u64) -> u64 {
         if let Some(position_index) = self.get_index_of_position(staking_account) {
-            // TODO: Implement bonding curve, for now it is one share=1 crnch
-            let crnch_token_amount = amount_shares * self.bonding_curve(amount_shares).unwrap();
-
+                
+            let bonding_curve = self.get_bonding_curve();
+            let crnch_token_amount = bonding_curve.calculate_price_many(self.total_shares, amount_shares, OperationSide::Remove ).round() as u64;
             let position = &mut self.positions[position_index];
 
             // Update total staking statistics
-            self.total_staked -= crnch_token_amount;
-            self.total_shares -= amount_shares;
+            self.total_staked = match self.total_staked.checked_sub(crnch_token_amount) {
+                Some(new_total) => new_total,
+                None => {
+                    let diff = crnch_token_amount - self.total_staked;
+                    if diff <= TOLERANCE {
+                        0
+                    } else {
+                        panic!("Underflow: subtraction of crnch from pool exceeds tolerance by {} tokens", diff);
+                    }
+                }
+            };
+
+            self.total_shares = match self.total_shares.checked_sub(amount_shares) {
+                Some(new_total) => new_total,
+                None => {
+                    let diff = amount_shares - self.total_shares;
+                    if diff <= TOLERANCE {
+                        0
+                    } else {
+                        panic!("Underflow: subtraction of shares from pool exceeds tolerance by {} tokens", diff);
+                    }
+                }
+            };
 
             if staking_account == self.coordinator_staking_account {
-                self.total_self_staked -= crnch_token_amount;
-                self.total_self_shares -= amount_shares;
+                self.total_self_staked = match self.total_self_staked.checked_sub(crnch_token_amount) {
+                    Some(new_total) => new_total,
+                    None => {
+                        let diff = crnch_token_amount - self.total_self_staked;
+                        if diff <= TOLERANCE {
+                            0
+                        } else {
+                            panic!("Underflow: subtraction of total_self_staked from pool exceeds tolerance by {} tokens", diff);
+                        }
+                    }
+                };
+                self.total_self_shares = match self.total_self_shares.checked_sub(amount_shares) {
+                    Some(new_total) => new_total,
+                    None => {
+                        let diff = amount_shares - self.total_self_shares;
+                        if diff <= TOLERANCE {
+                            0
+                        } else {
+                            panic!("Underflow: subtraction of total_self_shares from pool exceeds tolerance by {} tokens", diff);
+                        }
+                    }
+                };
             }
 
             // Check if all shares are being unstaked
@@ -189,6 +240,14 @@ impl StakingPool {
             panic!("Staking account not found in positions.");
         }
     }
+
+    pub fn add_stake(&mut self, staking_account: Pubkey, amount_crnch: u64) -> u64 {
+        self.buy_shares(staking_account, amount_crnch)
+    }
+
+    pub fn remove_stake(&mut self, staking_account: Pubkey, amount_shares: u64) -> u64 {
+        self.sell_shares(staking_account, amount_shares)
+    }
 }
 
 #[cfg(test)]
@@ -203,42 +262,50 @@ mod tests {
         let user_staking_account = Pubkey::new_unique();
         let mut staking_pool = StakingPool::new(coordinator_key, coordinator_staking_account, 0);
 
-        staking_pool.add_stake(coordinator_staking_account, 100);
-        assert_eq!(staking_pool.total_shares, 100);
-        assert_eq!(staking_pool.total_staked, 100);
+        let amount_crunch = 100;
+        let amount_crnch_bn = amount_crunch * 10_u64.pow(8);
+        staking_pool.add_stake(coordinator_staking_account, amount_crnch_bn);
+        assert_eq!(staking_pool.total_shares, 9999993333); // 99.999999999
+        assert_eq!(staking_pool.total_staked, amount_crnch_bn);
         assert_eq!(staking_pool.positions.len(), 1);
-        assert_eq!(staking_pool.total_self_shares, 100);
-        assert_eq!(staking_pool.total_self_staked, 100);
+        assert_eq!(staking_pool.total_self_shares, 9999993333);
+        assert_eq!(staking_pool.total_self_staked, amount_crnch_bn);
 
-        staking_pool.add_stake(coordinator_staking_account, 200);
-        assert_eq!(staking_pool.total_shares, 300);
-        assert_eq!(staking_pool.total_staked, 300);
+        let amount_crunch2 = 200;
+        let amount_crnch_bn2 = amount_crunch2 * 10_u64.pow(8);
+        staking_pool.add_stake(coordinator_staking_account, amount_crnch_bn2);
+        assert_eq!(staking_pool.total_shares, 29999820003); // 299.999999996
+        assert_eq!(staking_pool.total_staked, amount_crnch_bn + amount_crnch_bn2);
         assert_eq!(staking_pool.positions.len(), 1);
-        assert_eq!(staking_pool.total_self_shares, 300);
-        assert_eq!(staking_pool.total_self_staked, 300);
+        assert_eq!(staking_pool.total_self_shares, 29999820003);
+        assert_eq!(staking_pool.total_self_staked, amount_crnch_bn + amount_crnch_bn2);
 
-        staking_pool.add_stake(user_staking_account, 100);
-        assert_eq!(staking_pool.total_shares, 400);
-        assert_eq!(staking_pool.total_staked, 400);
+        let amount_crunch3 = 100;
+        let amount_crnch_bn3 = amount_crunch3 * 10_u64.pow(8);
+        staking_pool.add_stake(user_staking_account, amount_crnch_bn3);
+        assert_eq!(staking_pool.total_shares, 39999573350); // 399.99999997
+        assert_eq!(staking_pool.total_staked, amount_crnch_bn + amount_crnch_bn2 + amount_crnch_bn3);
         assert_eq!(staking_pool.positions.len(), 2);
-        assert_eq!(staking_pool.total_self_shares, 300);
-        assert_eq!(staking_pool.total_self_staked, 300);
+        assert_eq!(staking_pool.total_self_shares, 29999820003);
+        assert_eq!(staking_pool.total_self_staked, amount_crnch_bn + amount_crnch_bn2);
 
-        staking_pool.remove_stake(user_staking_account, 50);
-        assert_eq!(staking_pool.total_shares, 350);
-        assert_eq!(staking_pool.total_staked, 350);
+        let amount_crunch4 = 50;
+        let amount_crnch_bn4 = amount_crunch4 * 10_u64.pow(8);
+        staking_pool.remove_stake(user_staking_account, amount_crnch_bn4);
+        assert_eq!(staking_pool.total_shares, 34999573350);
+        assert_eq!(staking_pool.total_staked, 34999859172); // there is some loss. will change this to nor hardcode, but have lossful check
         assert_eq!(staking_pool.positions.len(), 2);
-        assert_eq!(staking_pool.total_self_shares, 300);
-        assert_eq!(staking_pool.total_self_staked, 300);
+        assert_eq!(staking_pool.total_self_shares, 29999820003);
+        assert_eq!(staking_pool.total_self_staked, amount_crnch_bn + amount_crnch_bn2);
 
-        staking_pool.remove_stake(user_staking_account, 50);
-        assert_eq!(staking_pool.total_shares, 300);
-        assert_eq!(staking_pool.total_staked, 300);
+        staking_pool.remove_stake(user_staking_account, amount_crnch_bn4);
+        assert_eq!(staking_pool.total_shares, 29999573350);
+        assert_eq!(staking_pool.total_staked, 29999753343);
         assert_eq!(staking_pool.positions.len(), 1);
-        assert_eq!(staking_pool.total_self_shares, 300);
-        assert_eq!(staking_pool.total_self_staked, 300);
+        assert_eq!(staking_pool.total_self_shares, 29999820003);
+        assert_eq!(staking_pool.total_self_staked, amount_crnch_bn + amount_crnch_bn2);
 
-        staking_pool.remove_stake(coordinator_staking_account, 300);
+        staking_pool.remove_stake(coordinator_staking_account, amount_crnch_bn2 + amount_crnch_bn);
         assert_eq!(staking_pool.total_shares, 0);
         assert_eq!(staking_pool.total_staked, 0);
         assert_eq!(staking_pool.positions.len(), 0);
@@ -288,4 +355,7 @@ mod tests {
         assert_eq!(staking_positions.total_crnch_staked, 0);
         assert_eq!(staking_positions.positions.len(), 0);
     }
+
+   
+
 }

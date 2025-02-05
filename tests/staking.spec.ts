@@ -189,7 +189,8 @@ describe("Staking User", () => {
   it("create stake pool test", async () => {
     const tx = await stakingService.stakeAmount(INITIAL_DEPOSIT_AMOUNT);
     const stakingAccount = await stakingService.getUserStakingAccount();
-
+    const stakeCrnchAmount = 50_000;
+    const stakeBNAmount = stakeCrnchAmount * 10 ** 8;
     const tx2 = await createStakingPool(
       stakingProgram,
       COORDINATOR_KEYPAIR,
@@ -215,28 +216,36 @@ describe("Staking User", () => {
     /////////////
     // Stake on yourself
     //////////////
-    await stakingService.addStakeToPool(COORDINATOR_KEYPAIR.publicKey, 10000);
+    let tx3 = await stakingService.addStakeToPool(
+      COORDINATOR_KEYPAIR.publicKey,
+      stakeBNAmount
+    );
 
     // check pool state
     stakingPool = await stakingService.getCoordinatorStakingPool(
       COORDINATOR_KEYPAIR.publicKey
     );
-    expect(stakingPool.totalStaked.toNumber()).toBe(10000);
-    expect(stakingPool.totalShares.toNumber()).toBe(10000);
+
+    expect(stakingPool.totalStaked.toNumber()).toBe(stakeBNAmount);
+    expect(stakingPool.totalShares.toNumber()).toBe(4463338855176);
     expect(stakingPool.positions.length).toBe(1);
-    expect(stakingPool.totalSelfShares.toNumber()).toBe(10000);
-    expect(stakingPool.totalSelfStaked.toNumber()).toBe(10000);
+    expect(stakingPool.totalSelfShares.toNumber()).toBe(4463338855176);
+    expect(stakingPool.totalSelfStaked.toNumber()).toBe(stakeBNAmount);
 
     // check staking account state
     let stakingPositions = await stakingService.getUserStakingPositions();
-    expect(stakingPositions.totalCrnchStaked.toNumber()).toBe(10000);
+    expect(stakingPositions.totalCrnchStaked.toNumber()).toBe(5000000000000);
     expect(stakingPositions.positions.length).toBe(1);
-    expect(stakingPositions.positions[0].crnchStaked.toNumber()).toBe(10000);
-    expect(stakingPositions.positions[0].sharesAquired.toNumber()).toBe(10000);
+    expect(stakingPositions.positions[0].crnchStaked.toNumber()).toBe(
+      5000000000000
+    );
+    expect(stakingPositions.positions[0].sharesAquired.toNumber()).toBe(
+      4463338855176
+    );
 
     await stakingService.removeStakeFromPool(
       COORDINATOR_KEYPAIR.publicKey,
-      10000
+      stakingPositions.positions[0].sharesAquired.toNumber()
     );
 
     // check pool state

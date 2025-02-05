@@ -1,7 +1,12 @@
 import { AnchorProvider, Program, IdlAccounts } from "@coral-xyz/anchor";
 import * as anchor from "@coral-xyz/anchor"; // anchor.BN is the correct type, importing BN in statement above will cause type errors
 
-import { Keypair, PublicKey, Transaction } from "@solana/web3.js";
+import {
+  ComputeBudgetProgram,
+  Keypair,
+  PublicKey,
+  Transaction,
+} from "@solana/web3.js";
 import {
   Account,
   createTransferInstruction,
@@ -270,12 +275,17 @@ export const StakingServiceWithContext = function (
     const wallet = requireWallet();
     const walletPublicKey = wallet.publicKey!;
     const stakingAccount = await getUserStakingAccount();
+    const additionalComputeBudgetInstruction =
+      ComputeBudgetProgram.setComputeUnitLimit({
+        units: 1_400_000,
+      });
     return await program.methods
       .stake(coordinator, new anchor.BN(amount_crnch))
       .accounts({
         stakingAccount: stakingAccount,
         signer: walletPublicKey,
       })
+      .preInstructions([additionalComputeBudgetInstruction])
       .rpc();
   }
 
