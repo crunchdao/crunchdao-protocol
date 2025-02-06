@@ -21,7 +21,7 @@ pub struct CreateStakeAccount<'info> {
 
     /// CHECK not used
     #[account(seeds = [
-        AUTHORITY_SEED.as_bytes(), payer.key().as_ref()],
+        DEPOSIT_AUTHORITY_SEED.as_bytes(), staking_account.key().as_ref()],
         bump)]
     pub deposit_authority: AccountInfo<'info>,
 

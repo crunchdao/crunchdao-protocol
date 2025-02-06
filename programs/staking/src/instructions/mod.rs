@@ -7,11 +7,11 @@ pub use deposit::*;
 pub mod withdraw;
 pub use withdraw::*;
 
-pub mod staking;
-pub use staking::*;
+pub mod stake;
+pub use stake::*;
 
-pub mod rewards;
-pub use rewards::*;
+pub mod advance_claim_record;
+pub use advance_claim_record::*;
 
 pub mod staking_pool;
 pub use staking_pool::*;
@@ -19,3 +19,12 @@ pub use staking_pool::*;
 
 pub mod update_config;
 pub use update_config::*;
+
+pub mod unstake;
+pub use unstake::*;
+
+pub mod set_coordinator_stake_account;
+pub use set_coordinator_stake_account::*;
+
+pub mod advance_staking_pool;
+pub use advance_staking_pool::*;

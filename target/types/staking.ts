@@ -96,6 +96,14 @@ export type Staking = {
               {
                 "kind": "const",
                 "value": [
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  95,
                   97,
                   117,
                   116,
@@ -109,7 +117,7 @@ export type Staking = {
               },
               {
                 "kind": "account",
-                "path": "payer"
+                "path": "stakingAccount"
               }
             ]
           }
@@ -679,7 +687,7 @@ export type Staking = {
           "signer": true
         },
         {
-          "name": "config",
+          "name": "stakingConfig",
           "pda": {
             "seeds": [
               {
@@ -717,6 +725,14 @@ export type Staking = {
               {
                 "kind": "const",
                 "value": [
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  95,
                   97,
                   117,
                   116,
@@ -730,7 +746,7 @@ export type Staking = {
               },
               {
                 "kind": "account",
-                "path": "payer"
+                "path": "stakingAccount"
               }
             ]
           }
@@ -744,7 +760,7 @@ export type Staking = {
           "writable": true
         },
         {
-          "name": "userDepositMetadata",
+          "name": "stakingAccount",
           "pda": {
             "seeds": [
               {
@@ -844,8 +860,28 @@ export type Staking = {
   "errors": [
     {
       "code": 6000,
-      "name": "insufficientFunds",
-      "msg": "Insufficient funds deposited for withdrawal"
+      "name": "insufficientCrnchTokens",
+      "msg": "Insufficient CRNCH Tokens"
+    },
+    {
+      "code": 6001,
+      "name": "insufficientShares",
+      "msg": "Insufficient Shares"
+    },
+    {
+      "code": 6002,
+      "name": "onlyAdminCanUpdateConfig",
+      "msg": "Only Admin Can Update Config"
+    },
+    {
+      "code": 6003,
+      "name": "stakingPoolNotFound",
+      "msg": "Staking Pool Not Found"
+    },
+    {
+      "code": 6004,
+      "name": "stakingPoolPositionNotFound",
+      "msg": "Staking Pool Position Not Found"
     }
   ],
   "types": [
@@ -1042,19 +1078,19 @@ export type Staking = {
   ],
   "constants": [
     {
-      "name": "authoritySeed",
+      "name": "depositAuthoritySeed",
       "type": "string",
-      "value": "\"authority\""
-    },
-    {
-      "name": "bondingCurveCoefficient",
-      "type": "u64",
-      "value": "100000"
+      "value": "\"deposit_authority\""
     },
     {
       "name": "depositSeed",
       "type": "string",
       "value": "\"deposit\""
+    },
+    {
+      "name": "sqrtBondingCurveScale",
+      "type": "u64",
+      "value": "5000000000000"
     },
     {
       "name": "stakingAccountSeed",
@@ -1075,6 +1111,11 @@ export type Staking = {
       "name": "stakingPositionsSeed",
       "type": "string",
       "value": "\"staking_positions\""
+    },
+    {
+      "name": "tolerance",
+      "type": "u64",
+      "value": "1000000"
     }
   ]
 };

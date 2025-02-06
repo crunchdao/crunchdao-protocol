@@ -37,7 +37,7 @@ pub mod staking {
         ctx: Context<SetCoordinatorStakeAccount>,
         coordinator_pda: Pubkey,
     ) -> Result<()> {
-        instructions::staking::set_coordinator_stake_account(ctx, coordinator_pda)
+        instructions::set_coordinator_stake_account::set_coordinator_stake_account(ctx, coordinator_pda)
     }
 
     ////////////////////////////////////////////////////////////
@@ -55,17 +55,17 @@ pub mod staking {
     /// Staking
     ////////////////////////////////////////////////////////////
     pub fn stake(ctx: Context<Stake>, coordinator: Pubkey, amount: u64) -> Result<()> {
-        instructions::staking::stake(ctx, coordinator, amount)
+        instructions::stake::stake(ctx, coordinator, amount)
     }
 
     pub fn unstake(ctx: Context<Unstake>, coordinator: Pubkey, amount: u64) -> Result<()> {
-        instructions::staking::unstake(ctx, coordinator, amount)
+        instructions::unstake::unstake(ctx, coordinator, amount)
     }
 
     /////////////////////////////////////////////////////////////
     /// Advance Staking Pool Record
     /////////////////////////////////////////////////////////////
     pub fn advance_staking_pool_record(ctx: Context<AdvanceStakingPool>) -> Result<()> {
-        instructions::staking_pool::advance_staking_pool(ctx)
+        instructions::advance_staking_pool::advance_staking_pool(ctx)
     }
 }

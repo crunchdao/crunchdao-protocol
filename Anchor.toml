@@ -25,7 +25,7 @@ cluster = "Localnet"
 wallet = "./accounts/deploy-keypair.json"
 
 [scripts]
-test = "./node_modules/.bin/jest --reporters=jest-junit --coverage --preset ts-jest --detectOpenHandles --openHandlesTimeout 2000 --bail"
+test = "./node_modules/.bin/jest --reporters=jest-junit  --reporters=default --coverage --preset ts-jest --detectOpenHandles --openHandlesTimeout 2000 --bail"
 
 [test]
 startup_wait = 5000

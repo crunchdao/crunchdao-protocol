@@ -4,7 +4,7 @@ use anchor_lang::prelude::*;
 pub const STAKING_CONFIG_SEED: &str = "staking_config";
 
 #[constant]
-pub const AUTHORITY_SEED: &str = "authority";
+pub const DEPOSIT_AUTHORITY_SEED: &str = "deposit_authority";
 
 #[constant]
 pub const DEPOSIT_SEED: &str = "deposit";
@@ -18,7 +18,13 @@ pub const STAKING_POSITIONS_SEED: &str = "staking_positions";
 #[constant]
 pub const STAKING_POOL_SEED: &str = "staking_pool";
 
-#[constant]
-pub const BONDING_CURVE_COEFFICIENT: u64 = 10_0000;
-
 pub const DISCRIMINATOR: usize = 8;
+
+// This parameter allows use to change the steepness of the bonding curve and is derived from the minimum stake amount
+// a coordinator needs to supply. 
+#[constant]
+pub const SQRT_BONDING_CURVE_SCALE: u64 = 50_000 * 10_u64.pow(8); // TODO: this should maybe be in the config
+
+// tolerance on 0.01 fluctiations because of lossfull operations
+#[constant]
+pub const TOLERANCE: u64 = 1 * 10_u64.pow(6);  // TODO: mode to constants

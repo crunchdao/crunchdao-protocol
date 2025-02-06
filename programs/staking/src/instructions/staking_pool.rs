@@ -24,6 +24,8 @@ pub struct CreateStakingPool<'info> {
     )]
     pub staking_pool: Account<'info, StakingPool>,
 
+    // TODO: add a token account for the staking pool
+
     #[account(mut)]
     pub signer: Signer<'info>,
 
@@ -46,22 +48,5 @@ pub fn create_staking_pool(ctx: Context<CreateStakingPool>, coordinator: Pubkey)
         staking_pool.key(),
         coordinator.key(),
     );
-    Ok(())
-}
-
-////////////////////////////////////////////////////////////
-/// Advance Staking Pool
-/// This is used when a crunch finishes and the rewards are distributed
-/// We might need a time delay function here that is TBD
-////////////////////////////////////////////////////////////
-#[derive(Accounts)]
-pub struct AdvanceStakingPool<'info> {
-    #[account(mut)]
-    pub staking_pool: Account<'info, StakingPool>,
-}
-
-pub fn advance_staking_pool(ctx: Context<AdvanceStakingPool>) -> Result<()> {
-    let staking_pool = &mut ctx.accounts.staking_pool;
-    staking_pool.total_staked += 1;
     Ok(())
 }
