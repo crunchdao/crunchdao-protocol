@@ -1,5 +1,12 @@
 # @crunchdao/crunchdao
 
+## 0.4.0
+
+### Minor Changes
+
+- Better export of new crunch account service
+- Add some methods (eg: updateModel)
+
 ## 0.3.0
 
 ### Minor Changes
