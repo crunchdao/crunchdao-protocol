@@ -9,10 +9,13 @@ export {
   CrunchServiceWithContext,
   CrunchService,
   CrunchAccount,
-  CrunchModelsAccount,
-  ModelAccount,
   DesiredState,
 } from "./services/crunch.service";
+
+export {
+  CrunchModelsAccount,
+  ModelAccount,
+} from "./services/crunch.account.service";
 
 export { AccountWithAddress } from "./services/types";
 

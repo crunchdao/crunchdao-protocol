@@ -23,7 +23,7 @@
   "scripts": {
     "format": "prettier . --write",
     "format:check": "prettier . --check",
-    "build": "tsup"
+    "build": "anchor build && tsup"
   },
   "dependencies": {
     "@actions/core": "^1.11.1",
