@@ -65,7 +65,7 @@ pub fn payout_margin(
     ctx: Context<PayoutMargin>
 ) -> Result<()> {
     
-    if ctx.accounts.crunch.state != CrunchState::Distributed {
+    if ctx.accounts.crunch.state != CrunchState::Ended {
         return Err(ErrorCode::InvalidCrunchStateToPayoutMargin.into());
     }
     

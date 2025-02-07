@@ -16,7 +16,7 @@ import {
   getCoordinatorAddress,
 } from "../lib/services/coordinator.service";
 
-setLevel("debug");
+// setLevel("debug");
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const IDL = require("../target/idl/coordinator.json");

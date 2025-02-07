@@ -21,8 +21,9 @@ pub struct Crunch {
     pub reward_vault_authority_bump: u8,
     pub reward_vault: Pubkey,
     pub reward_vault_bump: u8,
-    pub current_main: Pubkey,
+    pub current_main: Pubkey, //this field is unused, we should remove it later
     pub state: CrunchState,
+    pub last_payout_checkpoint_index: u16,
     pub max_models_per_cruncher: u8,
     pub payout_amount: u32,
 
@@ -59,14 +60,14 @@ mod tests {
 
     #[test]
     fn test_calculate_burn_payout() {
-        let crunch = Crunch { payout_amount: 100, owner: Pubkey::default(), bump: 0, reward_vault_authority_bump: 0, reward_vault: Pubkey::default(), reward_vault_bump: 0, current_main: Pubkey::default(), state: CrunchState::Created, coordinator_node_ip: String::default(),  name: String::default(), description: String::default(), crunchers: Vec::new(), max_models_per_cruncher: 2 };
+        let crunch = Crunch { payout_amount: 100, owner: Pubkey::default(), last_payout_checkpoint_index: 0, bump: 0, reward_vault_authority_bump: 0, reward_vault: Pubkey::default(), reward_vault_bump: 0, current_main: Pubkey::default(), state: CrunchState::Created, coordinator_node_ip: String::default(),  name: String::default(), description: String::default(), crunchers: Vec::new(), max_models_per_cruncher: 2 };
         let burn_margin_percentage = 10;
         assert_eq!(crunch.calculate_burn_payout(100, burn_margin_percentage), 10);
     }
 
     #[test]
     fn test_calculate_foundation_payout() {
-        let crunch = Crunch { payout_amount: 100, owner: Pubkey::default(), bump: 0, reward_vault_authority_bump: 0, reward_vault: Pubkey::default(), reward_vault_bump: 0, current_main: Pubkey::default(), state: CrunchState::Created, coordinator_node_ip: String::default(), name: String::default(), description: String::default(), crunchers: Vec::new(), max_models_per_cruncher: 2 };
+        let crunch = Crunch { payout_amount: 100, owner: Pubkey::default(), last_payout_checkpoint_index: 0, bump: 0, reward_vault_authority_bump: 0, reward_vault: Pubkey::default(), reward_vault_bump: 0, current_main: Pubkey::default(), state: CrunchState::Created, coordinator_node_ip: String::default(), name: String::default(), description: String::default(), crunchers: Vec::new(), max_models_per_cruncher: 2 };
         let foundation_margin_percentage = 10;
         assert_eq!(crunch.calculate_foundation_payout(100, foundation_margin_percentage), 10);
     }

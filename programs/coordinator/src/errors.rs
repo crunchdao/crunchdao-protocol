@@ -48,4 +48,19 @@ pub enum ErrorCode {
     OnlyAdminCanWithdrawUsdcTheCrunch,
     #[msg("Model to update not found")]
     ModelToUpdateNotFound,
+    #[msg("Only the crunch owner can manage a payout checkpoint")]
+    OnlyCrunchOwnerCanManagePayoutCheckpoint,
+    #[msg("Too many prizes")]
+    TooManyPrizes,
+    #[msg("Invalid checkpoint interval")]
+    InvalidCheckpointInterval,
+    #[msg("Invalid price index")]
+    InvalidPriceIndex,
+    #[msg("Invalid checkpoint status")]
+    InvalidCheckpointStatus,
+    #[msg("Prize already processed")]
+    PrizeAlreadyProcessed,
+    #[msg("Invalid model id")]
+    InvalidModelId,
+    
 }

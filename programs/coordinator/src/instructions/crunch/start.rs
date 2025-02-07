@@ -1,9 +1,9 @@
 use anchor_lang::prelude::*;
 use anchor_spl::token::{Mint, TokenAccount};
 
-use crate::constants::{CRUNCH_AUTHORITY_SEED, CONFIG_SEED};
+use crate::constants::{CRUNCH_AUTHORITY_SEED, CONFIG_SEED, COORDINATOR_SEED};
 use crate::events::CrunchStarted;
-use crate::state::Crunch;
+use crate::state::{Crunch, Coordinator};
 use crate::{CoordinatorConfig, CrunchState};
 use crate::errors::ErrorCode;
 
@@ -14,6 +14,12 @@ pub struct StartCrunch<'info> {
     pub signer: Signer<'info>,
     #[account(mut)]
     pub crunch: Account<'info, Crunch>,
+
+    #[account(
+    seeds = [COORDINATOR_SEED.as_bytes(), signer.key().as_ref()],
+    bump,
+    )]
+    pub coordinator: Account<'info, Coordinator>,
 
     //account to check the balance in the reward vault
     #[account(
@@ -48,7 +54,7 @@ pub fn start_crunch(ctx: Context<StartCrunch>) -> Result<()> {
         return Err(ErrorCode::RewardVaultInsufficientFunds.into());
     }
 
-    if ctx.accounts.signer.key() != crunch.owner {
+    if ctx.accounts.coordinator.key() != crunch.owner {
         return Err(ErrorCode::OnlyAdminCanStartTheCrunch.into());
     }
     

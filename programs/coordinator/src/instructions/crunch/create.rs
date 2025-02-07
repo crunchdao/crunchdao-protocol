@@ -70,7 +70,8 @@ pub fn create_crunch(
     crunch.name = name;
     crunch.description = description;
     crunch.payout_amount = payout_amount;
-    crunch.owner = ctx.accounts.signer.key();
+    crunch.last_payout_checkpoint_index = 0;
+    crunch.owner = ctx.accounts.coordinator.key();
     crunch.bump = ctx.bumps.crunch;
     crunch.reward_vault_authority_bump = ctx.bumps.reward_vault_authority;
     crunch.reward_vault_bump = ctx.bumps.reward_vault;

@@ -1,7 +1,8 @@
 use anchor_lang::prelude::*;
 
+use crate::constants::COORDINATOR_SEED;
 use crate::events::CrunchEnded;
-use crate::state::Crunch;
+use crate::state::{Coordinator, Crunch};
 use crate::CrunchState;
 use crate::errors::ErrorCode;
 
@@ -9,6 +10,13 @@ use crate::errors::ErrorCode;
 pub struct EndCrunch<'info> {
     #[account(mut)]
     pub signer: Signer<'info>,
+
+    #[account(
+    seeds = [COORDINATOR_SEED.as_bytes(), signer.key().as_ref()],
+    bump,
+    )]
+    pub coordinator: Account<'info, Coordinator>,
+
     #[account(mut)]
     pub crunch: Account<'info, Crunch>,
     pub system_program: Program<'info, System>
@@ -17,13 +25,8 @@ pub struct EndCrunch<'info> {
 pub fn end_crunch(ctx: Context<EndCrunch>) -> Result<()> {
 
     let crunch = &mut ctx.accounts.crunch;
-    if crunch.state != CrunchState::Started {
-        return Err(ErrorCode::InvalidCrunchStateToEnd.into());
-    }
-
-    if ctx.accounts.signer.key() != crunch.owner {
-        return Err(ErrorCode::OnlyAdminCanEndTheCrunch.into());
-    }
+    require!(crunch.state == CrunchState::Started, ErrorCode::InvalidCrunchStateToEnd);
+    require!(crunch.owner == ctx.accounts.coordinator.key(), ErrorCode::OnlyAdminCanEndTheCrunch);
 
     crunch.state = CrunchState::Ended;
 

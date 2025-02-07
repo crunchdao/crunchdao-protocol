@@ -1,0 +1,115 @@
+use anchor_lang::prelude::*;
+use anchor_spl::token::{self, Mint, Token, TokenAccount, TransferChecked};
+
+use crate::constants::{PAYOUT_CHECKPOINT_SEED, CRUNCH_AUTHORITY_SEED, CONFIG_SEED, MODEL_SEED};
+use crate::state::{PayoutCheckpoint, Crunch, Cruncher, Model, CheckpointStatus, CoordinatorConfig};
+use crate::errors::ErrorCode;
+
+
+#[derive(Accounts)]
+#[instruction(checkpoint_id: String, model_id: String)]
+pub struct PayoutCheckpointTransfer<'info> {
+
+    #[account(mut)]
+    pub signer: Signer<'info>,
+
+    #[account(mut)]
+    pub crunch: Account<'info, Crunch>,
+
+    #[account()]
+    pub cruncher: Account<'info, Cruncher>,
+
+    #[account(
+        mut,
+        seeds = [PAYOUT_CHECKPOINT_SEED.as_bytes(), crunch.key().as_ref(), checkpoint_id.to_string().as_bytes()],
+        bump,
+    )]
+    pub checkpoint: Account<'info, PayoutCheckpoint>,
+
+    #[account(
+        seeds = [MODEL_SEED.as_bytes(), cruncher.key().as_ref(), model_id.as_bytes()],
+        bump,
+    )]
+    pub model: Account<'info, Model>,
+    
+    #[account(mut)]
+    /// CHECK: This AccountInfo is safe, is not used
+    pub cruncher_wallet: AccountInfo<'info>,
+
+    //accounts for transfering the usdc
+    #[account( mut, token::mint = usdc_mint, token::authority = cruncher_wallet)]
+    pub cruncher_wallet_ata: Account<'info, TokenAccount>,
+
+    #[account( mut, token::mint = usdc_mint, token::authority = reward_vault_authority)]
+    pub reward_vault: Account<'info, TokenAccount>,
+    
+    /// CHECK: This AccountInfo is safe because it's a checked PDA
+    #[account(seeds = [CRUNCH_AUTHORITY_SEED.as_bytes(), crunch.key().as_ref()], bump = crunch.reward_vault_authority_bump)]
+    pub reward_vault_authority: AccountInfo<'info>,
+
+    #[account(seeds = [CONFIG_SEED.as_bytes()], bump = config.bump,)]
+    pub config: Account<'info, CoordinatorConfig>,
+
+    /// CHECK: This is the USDC mint
+    #[account(address = config.usdc_mint)]
+    pub usdc_mint: Account<'info, Mint>,
+
+    pub system_program: Program<'info, System>,
+    pub token_program: Program<'info, Token>
+}
+
+
+pub fn payout_checkpoint_transfer(ctx: Context<PayoutCheckpointTransfer>, _checkpoint_id: u16, _model_id: String, price_index: u16) -> Result<()> {
+    
+    let cruncher = & ctx.accounts.cruncher;
+    let crunch = & ctx.accounts.crunch;
+    require_eq!(crunch.owner, cruncher.key(), ErrorCode::OnlyCrunchOwnerCanManagePayoutCheckpoint);
+    
+    let checkpoint = &mut ctx.accounts.checkpoint;
+    require!(price_index < checkpoint.prizes.len() as u16, ErrorCode::InvalidPriceIndex);
+    require!(checkpoint.status != CheckpointStatus::Finished, ErrorCode::InvalidCheckpointStatus);
+    
+    let prize =& mut checkpoint.prizes[price_index as usize];
+    require!(prize.processed, ErrorCode::PrizeAlreadyProcessed);
+
+    //price.player is the model
+    //price.external_id is the model id
+    let model = & ctx.accounts.model;
+    require!(prize.player == model.key(), ErrorCode::InvalidModelId);
+
+    if checkpoint.status == CheckpointStatus::Initialized {
+        checkpoint.status = CheckpointStatus::Running;
+    }
+    
+    let crunch_key = crunch.key();
+    let seeds = &[
+        CRUNCH_AUTHORITY_SEED.as_bytes(), 
+        crunch_key.as_ref(), 
+        &[ctx.accounts.crunch.reward_vault_authority_bump]];
+    let signer = &[&seeds[..]];
+    let decimals = ctx.accounts.usdc_mint.decimals;
+    let cpi_program = ctx.accounts.token_program.to_account_info();
+    
+    let cpi_accounts = TransferChecked {
+        from: ctx.accounts.reward_vault.to_account_info(),
+        to: ctx.accounts.cruncher_wallet_ata.to_account_info(), // TODO: this needs to change to the coordinator wallet
+        authority: ctx.accounts.reward_vault_authority.to_account_info(),
+        mint: ctx.accounts.usdc_mint.to_account_info(),
+    };    
+    
+    let amount = checkpoint.prizes[price_index as usize].prize;
+    let cpi_ctx = CpiContext::new_with_signer(cpi_program, cpi_accounts, signer);
+    token::transfer_checked(cpi_ctx, amount as u64, decimals)?;
+
+    let prize = &mut checkpoint.prizes[price_index as usize];   
+    prize.processed = true;
+
+    let count_to_process = checkpoint.prizes.iter().filter(|prize| !prize.processed).count();
+    if count_to_process == 0 {
+        checkpoint.status = CheckpointStatus::Finished;
+    }
+
+    msg!("Transferred {} USDC to cruncer {}", amount, cruncher.key());
+
+    Ok(())
+}

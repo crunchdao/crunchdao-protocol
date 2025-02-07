@@ -27,5 +27,8 @@ pub const CRUNCH_MODELS_SEED: &str = "crunch_models";
 #[constant]
 pub const MODEL_SEED: &str = "model";
 
+#[constant]
+pub const PAYOUT_CHECKPOINT_SEED: &str = "payout_checkpoint";
+
 
 pub const ANCHOR_DISCRIMINATOR: usize = 8;

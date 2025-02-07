@@ -130,4 +130,20 @@ pub mod coordinator {
         instructions::payout_margin(ctx)
     }
 
+    pub fn payout_checkpoint_initialize(
+        ctx: Context<PayoutCheckpointInitialize>,
+        checkpoint_index: String,
+        start: u64,
+        end: u64,
+        prizes: Vec<CheckpointPrizeRequest>
+    ) -> Result<()>{
+        instructions::payout_checkpoint_initialize(ctx, checkpoint_index, start, end, prizes)
+    }
+
+    pub fn payout_checkpoint_transfer(
+        ctx: Context<PayoutCheckpointTransfer>,
+        checkpoint_index: u16, model_id: String, price_index: u16
+    ) -> Result<()>{
+        instructions::payout_checkpoint_transfer(ctx, checkpoint_index, model_id, price_index)
+    }
 }
