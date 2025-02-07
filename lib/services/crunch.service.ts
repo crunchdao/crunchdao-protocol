@@ -21,11 +21,10 @@ import {
   CrunchAccountService,
   CrunchAccountServiceWithContext,
   CruncherAccount,
+  CrunchAccount,
 } from "./crunch.account.service";
-export type CrunchAccount = IdlAccounts<Coordinator>["crunch"];
 
 export type HardwareType = "GPU" | "CPU";
-
 export type DesiredState = "START" | "STOP";
 
 type LeaderboardEntry =

@@ -8,13 +8,18 @@ import type { Coordinator } from "../target/types/coordinator";
 export {
   CrunchServiceWithContext,
   CrunchService,
-  CrunchAccount,
   DesiredState,
 } from "./services/crunch.service";
 
 export {
+  CrunchAccountServiceWithContext,
   CrunchModelsAccount,
   ModelAccount,
+  CrunchAccount,
+  CrunchAccountService,
+  CoordinatorConfig,
+  CruncherAccount,
+  PayoutCheckpoint,
 } from "./services/crunch.account.service";
 
 export { AccountWithAddress } from "./services/types";
