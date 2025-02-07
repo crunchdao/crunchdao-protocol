@@ -1,5 +1,11 @@
 # @crunchdao/crunchdao
 
+## 0.3.0
+
+### Minor Changes
+
+- Add some methods (eg: updateModel)
+
 ## 0.2.0
 
 ### Minor Changes

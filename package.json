@@ -1,6 +1,6 @@
 {
   "name": "@crunchdao/crunch-client",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "publishConfig": {
     "access": "restricted"
   },
@@ -23,7 +23,10 @@
   "scripts": {
     "format": "prettier . --write",
     "format:check": "prettier . --check",
-    "build": "anchor build && tsup"
+    "build": "anchor build && tsup",
+    "changeset": "changeset",
+    "version-packages": "changeset version",
+    "release": "pnpm build && changeset publish"
   },
   "dependencies": {
     "@actions/core": "^1.11.1",
