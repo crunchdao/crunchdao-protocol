@@ -28,7 +28,7 @@ pub fn create_cruncher(
     cruncher.bump = ctx.bumps.cruncher;
     cruncher.name = name;
     cruncher.owner = ctx.accounts.signer.key();
-
+    cruncher.wallet = ctx.accounts.signer.key();
     msg!("Created Cruncher: {}", cruncher.name);
     Ok(())
 }

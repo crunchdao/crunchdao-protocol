@@ -691,67 +691,38 @@ export type Coordinator = {
           "name": "cruncher"
         },
         {
-          "name": "checkpoint",
-          "writable": true,
+          "name": "coordinator",
           "pda": {
             "seeds": [
               {
                 "kind": "const",
                 "value": [
-                  112,
-                  97,
-                  121,
-                  111,
-                  117,
-                  116,
-                  95,
                   99,
-                  104,
-                  101,
-                  99,
-                  107,
-                  112,
                   111,
+                  111,
+                  114,
+                  100,
                   105,
                   110,
-                  116
+                  97,
+                  116,
+                  111,
+                  114
                 ]
               },
               {
                 "kind": "account",
-                "path": "crunch"
-              },
-              {
-                "kind": "arg",
-                "path": "checkpointId"
+                "path": "signer"
               }
             ]
           }
         },
         {
-          "name": "model",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  109,
-                  111,
-                  100,
-                  101,
-                  108
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "cruncher"
-              },
-              {
-                "kind": "arg",
-                "path": "modelId"
-              }
-            ]
-          }
+          "name": "checkpoint",
+          "writable": true
+        },
+        {
+          "name": "model"
         },
         {
           "name": "cruncherWallet",
@@ -838,10 +809,6 @@ export type Coordinator = {
       "args": [
         {
           "name": "checkpointIndex",
-          "type": "u16"
-        },
-        {
-          "name": "modelId",
           "type": "string"
         },
         {
@@ -2383,6 +2350,10 @@ export type Coordinator = {
         "fields": [
           {
             "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "wallet",
             "type": "pubkey"
           },
           {

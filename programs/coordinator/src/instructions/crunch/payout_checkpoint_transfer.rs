@@ -1,13 +1,13 @@
 use anchor_lang::prelude::*;
 use anchor_spl::token::{self, Mint, Token, TokenAccount, TransferChecked};
 
-use crate::constants::{PAYOUT_CHECKPOINT_SEED, CRUNCH_AUTHORITY_SEED, CONFIG_SEED, MODEL_SEED};
-use crate::state::{PayoutCheckpoint, Crunch, Cruncher, Model, CheckpointStatus, CoordinatorConfig};
+use crate::constants::{COORDINATOR_SEED, CRUNCH_AUTHORITY_SEED, CONFIG_SEED};
+use crate::state::{PayoutCheckpoint, Crunch, Cruncher, Model, CheckpointStatus, Coordinator, CoordinatorConfig};
 use crate::errors::ErrorCode;
 
 
 #[derive(Accounts)]
-#[instruction(checkpoint_id: String, model_id: String)]
+#[instruction(checkpoint_id: String)]
 pub struct PayoutCheckpointTransfer<'info> {
 
     #[account(mut)]
@@ -20,16 +20,15 @@ pub struct PayoutCheckpointTransfer<'info> {
     pub cruncher: Account<'info, Cruncher>,
 
     #[account(
-        mut,
-        seeds = [PAYOUT_CHECKPOINT_SEED.as_bytes(), crunch.key().as_ref(), checkpoint_id.to_string().as_bytes()],
-        bump,
+    seeds = [COORDINATOR_SEED.as_bytes(), signer.key().as_ref()],
+    bump
     )]
+    pub coordinator: Account<'info, Coordinator>,
+
+    #[account(mut)]
     pub checkpoint: Account<'info, PayoutCheckpoint>,
 
-    #[account(
-        seeds = [MODEL_SEED.as_bytes(), cruncher.key().as_ref(), model_id.as_bytes()],
-        bump,
-    )]
+    #[account()]
     pub model: Account<'info, Model>,
     
     #[account(mut)]
@@ -59,18 +58,21 @@ pub struct PayoutCheckpointTransfer<'info> {
 }
 
 
-pub fn payout_checkpoint_transfer(ctx: Context<PayoutCheckpointTransfer>, _checkpoint_id: u16, _model_id: String, price_index: u16) -> Result<()> {
+pub fn payout_checkpoint_transfer(ctx: Context<PayoutCheckpointTransfer>, _checkpoint_id: String, price_index: u16) -> Result<()> {
     
     let cruncher = & ctx.accounts.cruncher;
     let crunch = & ctx.accounts.crunch;
-    require_eq!(crunch.owner, cruncher.key(), ErrorCode::OnlyCrunchOwnerCanManagePayoutCheckpoint);
+    let coordinator = & ctx.accounts.coordinator;
+
+    require_eq!(crunch.owner, coordinator.key(), ErrorCode::OnlyCrunchOwnerCanManagePayoutCheckpoint);
     
     let checkpoint = &mut ctx.accounts.checkpoint;
     require!(price_index < checkpoint.prizes.len() as u16, ErrorCode::InvalidPriceIndex);
     require!(checkpoint.status != CheckpointStatus::Finished, ErrorCode::InvalidCheckpointStatus);
     
+    msg!("payout_checkpoint_transfer::price_index: {}", price_index);
     let prize =& mut checkpoint.prizes[price_index as usize];
-    require!(prize.processed, ErrorCode::PrizeAlreadyProcessed);
+    require!(!prize.processed, ErrorCode::PrizeAlreadyProcessed);
 
     //price.player is the model
     //price.external_id is the model id

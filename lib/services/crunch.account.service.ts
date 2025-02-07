@@ -12,7 +12,7 @@ const SEED_PAYOUT_CHECKPOINT = "payout_checkpoint";
 
 import log from "loglevel";
 import { setLevel } from "../utils/logging";
-//setLevel("debug");
+setLevel("silent");
 
 import { Coordinator } from "../../target/types/coordinator";
 import { AccountWithAddress } from "./types";
@@ -50,7 +50,7 @@ export type CrunchAccountService = {
   ) => PublicKey;
   getCurrentPayoutCheckpoint: (
     crunchAddress: PublicKey
-  ) => Promise<PayoutCheckpoint>;
+  ) => Promise<AccountWithAddress<PayoutCheckpoint>>;
 };
 
 export const CrunchAccountServiceWithContext = function (
@@ -147,7 +147,7 @@ export const CrunchAccountServiceWithContext = function (
 
   const getCurrentPayoutCheckpoint = async (
     crunchAddress: PublicKey
-  ): Promise<PayoutCheckpoint> => {
+  ): Promise<AccountWithAddress<PayoutCheckpoint>> => {
     const crunch = await getCrunch(crunchAddress);
     log.info(
       "getting current payout checkpoint by index",
@@ -157,7 +157,10 @@ export const CrunchAccountServiceWithContext = function (
       crunchAddress,
       crunch.lastPayoutCheckpointIndex
     );
-    return await program.account.payoutCheckpoint.fetch(checkpointAddress);
+    return {
+      address: checkpointAddress,
+      account: await program.account.payoutCheckpoint.fetch(checkpointAddress),
+    };
   };
 
   return {
