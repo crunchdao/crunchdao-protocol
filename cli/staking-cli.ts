@@ -125,6 +125,12 @@ async function main() {
       const checkpoints =
         await crunchService.getCheckpointsForStakingRewardProcessing(10);
       log.info("Checkpoints:", checkpoints);
+
+      // TODO: Get the emission parameters
+      // TODO: Get the payout events
+
+      // TODO: create the transaction to recalculate staking rewards and mark the checkpoint as processed
+
       break;
 
     default:

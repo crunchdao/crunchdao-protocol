@@ -578,7 +578,7 @@ export const CrunchServiceWithContext = function (
       {
         memcmp: {
           offset: 8, // Offset for the `status` field in the coordinator data
-          bytes: bs58.encode([3]), // status: CheckpointStatus.StakingRewardsProcessed
+          bytes: bs58.encode([2]), // status: CheckpointStatus.Finished
         },
       },
     ]);

@@ -674,11 +674,17 @@ describe("Crunch lifecycle", () => {
     );
   });
 
-  it("payouts the rewards for a crunch", async () => {
+  it("test getCheckpointsForStakingRewardProcessing", async () => {
+    const allCheckpoints = await crunchServiceWithCoordinatorWallet
+      .getProgram()
+      .account.payoutCheckpoint.all();
+    expect(allCheckpoints.length).toBe(1);
+    expect(allCheckpoints[0].account.status.finished).not.toBeUndefined();
     const checkpoints =
       await crunchServiceWithCoordinatorWallet.getCheckpointsForStakingRewardProcessing(
         10
       );
-    log.info("checkpoints", checkpoints);
+    expect(checkpoints.length).toBe(1);
+    expect(checkpoints[0].status.finished).not.toBeUndefined();
   });
 });
