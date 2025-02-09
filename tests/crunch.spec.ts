@@ -673,4 +673,12 @@ describe("Crunch lifecycle", () => {
       (config.foundationMarginPercentage * crunch.payoutAmount) / 100
     );
   });
+
+  it("payouts the rewards for a crunch", async () => {
+    const checkpoints =
+      await crunchServiceWithCoordinatorWallet.getCheckpointsForStakingRewardProcessing(
+        10
+      );
+    log.info("checkpoints", checkpoints);
+  });
 });

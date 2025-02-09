@@ -15,15 +15,15 @@ pub struct StakingPool {
     pub total_self_shares: u64,
     #[max_len(10)]
     pub positions: Vec<StakingPoolShares>,
-    #[max_len(10)]
-    pub events: Vec<StakingPoolCrunchEndEvent>,
+    #[max_len(52)]
+    pub payout_events: Vec<StakingPoolPayoutEvent>,
     pub bump: u8,
 }
 
 #[derive(InitSpace, AnchorSerialize, AnchorDeserialize, Clone)]
-pub struct StakingPoolCrunchEndEvent {
+pub struct StakingPoolPayoutEvent {
     pub crunch: Pubkey,    // The crunch that triggered the event
-    pub crunch_number: u8, // Sequence of number of the crunch
+    pub checkpoint_index: u8, // Sequence of number of the checkpoint
     pub total_crnch_distributed: u64,
     pub total_crnch_staked: u64,
 }
@@ -45,7 +45,7 @@ impl StakingPool {
             total_shares: 0,
             total_self_shares: 0,
             positions: vec![],
-            events: vec![],
+            payout_events: vec![],
             bump: bump,
         }
     }
@@ -68,7 +68,7 @@ impl StakingPool {
         SqrtBondingCurve::new(SQRT_BONDING_CURVE_SCALE as f64)
     }
 
-    pub fn buy_shares(&mut self, staking_account: Pubkey, amount_crnch: u64) -> u64 {
+    pub fn add_stake(&mut self, staking_account: Pubkey, amount_crnch: u64) -> u64 {
         let bonding_curve = self.get_bonding_curve();
         let shares_bought = bonding_curve.calculate_shares_for_tokens(self.total_shares as f64, amount_crnch);
  
@@ -97,7 +97,7 @@ impl StakingPool {
         shares_bought
     }
 
-    pub fn sell_shares(&mut self, staking_account: Pubkey, amount_shares: u64) -> Result<u64> {
+    pub fn remove_stake(&mut self, staking_account: Pubkey, amount_shares: u64) -> Result<u64> {
         if let Some(position_index) = self.get_index_of_position(staking_account) {
                 
             let bonding_curve = self.get_bonding_curve();
@@ -170,12 +170,15 @@ impl StakingPool {
         }
     }
 
-    pub fn add_stake(&mut self, staking_account: Pubkey, amount_crnch: u64) -> u64 {
-        self.buy_shares(staking_account, amount_crnch)
-    }
-
-    pub fn remove_stake(&mut self, staking_account: Pubkey, amount_shares: u64) -> Result<u64> {
-        self.sell_shares(staking_account, amount_shares)
+    pub fn add_reward_emissions(&mut self, crunch: Pubkey, checkpoint_index: u8, amount_crnch: u64) {
+        let payout_event = StakingPoolPayoutEvent {
+            crunch,
+            checkpoint_index,
+            total_crnch_distributed: amount_crnch,
+            total_crnch_staked: self.total_staked,
+        };
+        // TODO: we need to keep track of current share distribution to calulate individual claimables 
+        self.payout_events.push(payout_event);
     }
 }
 
@@ -242,4 +245,32 @@ mod tests {
         assert_eq!(staking_pool.total_self_shares, 0);
         assert_eq!(staking_pool.total_self_staked, 0);
     }
+
+     #[test]
+    fn test_get_shares_of_stake_account_existing() {
+        let coordinator_key = Pubkey::new_unique();
+        let coordinator_staking_account = Pubkey::new_unique();
+        let user_staking_account = Pubkey::new_unique();
+        let mut staking_pool = StakingPool::new(coordinator_key, coordinator_staking_account, 0);
+        let amount_crunch = 100;
+        let amount_crnch_bn = amount_crunch * 10_u64.pow(8);
+        staking_pool.add_stake(coordinator_staking_account, amount_crnch_bn);
+        assert_eq!(staking_pool.total_shares, 19999820003);
+        assert_eq!(staking_pool.positions.len(), 1);
+        assert_eq!(staking_pool.total_self_shares, 19999820003);
+
+        let amount_crunch2 = 50;
+        let amount_crnch_bn2 = amount_crunch2 * 10_u64.pow(8);
+        staking_pool.add_stake(user_staking_account, amount_crnch_bn2);
+        assert_eq!(staking_pool.total_shares, 24999753347);
+        assert_eq!(staking_pool.positions.len(), 2);
+
+        let shares = staking_pool.get_shares_of_stake_account(user_staking_account);
+        assert_eq!(shares, 4999933344);
+
+        staking_pool.add_reward_emissions(Pubkey::new_unique(), 1, 1000000000000000000);
+
+
+    }
+
   }

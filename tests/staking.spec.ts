@@ -27,6 +27,8 @@ import {
   createStakingPool,
 } from "../lib/services/staking.service";
 
+import { CrunchServiceWithContext } from "../lib/services/crunch.service";
+
 import { requestAirdrop } from "../app/utils/utils";
 
 import { Staking } from "../target/types/staking";
@@ -211,7 +213,7 @@ describe("Staking User", () => {
     expect(stakingPool.totalShares.toNumber()).toBe(0);
     expect(stakingPool.totalSelfShares.toNumber()).toBe(0);
     expect(stakingPool.positions.length).toBe(0);
-    expect(stakingPool.events.length).toBe(0);
+    expect(stakingPool.payoutEvents.length).toBe(0);
 
     /////////////
     // Stake on yourself

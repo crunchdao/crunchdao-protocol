@@ -2068,6 +2068,9 @@ export type Coordinator = {
           },
           {
             "name": "finished"
+          },
+          {
+            "name": "stakingRewardsProcessed"
           }
         ]
       }
@@ -2527,16 +2530,16 @@ export type Coordinator = {
         "kind": "struct",
         "fields": [
           {
-            "name": "bump",
-            "type": "u8"
-          },
-          {
             "name": "status",
             "type": {
               "defined": {
                 "name": "checkpointStatus"
               }
             }
+          },
+          {
+            "name": "bump",
+            "type": "u8"
           },
           {
             "name": "owner",

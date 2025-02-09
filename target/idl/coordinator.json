@@ -2062,6 +2062,9 @@
           },
           {
             "name": "Finished"
+          },
+          {
+            "name": "StakingRewardsProcessed"
           }
         ]
       }
@@ -2521,16 +2524,16 @@
         "kind": "struct",
         "fields": [
           {
-            "name": "bump",
-            "type": "u8"
-          },
-          {
             "name": "status",
             "type": {
               "defined": {
                 "name": "CheckpointStatus"
               }
             }
+          },
+          {
+            "name": "bump",
+            "type": "u8"
           },
           {
             "name": "owner",

@@ -7,13 +7,16 @@ import {
   createStakingConfig,
   createStakingPool,
   getStakingConfig,
-  StakingServiceWithContext,
-} from "../app/services/staking.service";
+} from "../lib/services/staking.service";
 import log from "../app/utils/logging";
 import { Staking } from "../target/types/staking";
 import { loadKeypair } from "../app/utils/keys";
 type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
 const program = new Command();
+import { Coordinator } from "../target/types/coordinator";
+import { CrunchServiceWithContext } from "../lib/services/crunch.service";
+import { USDC_TOKEN as USDC_TOKEN_DEVNET } from "../app/constants_devnet";
+import { USDC_TOKEN as USDC_TOKEN_LOCALNET } from "../app/constants_localnet";
 
 program
   .name("staking-cli")
@@ -58,6 +61,17 @@ async function main() {
   log.info("Anchor wallet", provider.wallet.publicKey.toBase58());
 
   const stakingProgram = anchor.workspace.Staking as anchor.Program<Staking>;
+
+  const coordinatorProgram = anchor.workspace
+    .Coordinator as anchor.Program<Coordinator>;
+
+  const USDC_TOKEN =
+    network === "localnet" ? USDC_TOKEN_LOCALNET : USDC_TOKEN_DEVNET;
+
+  const crunchService = CrunchServiceWithContext({
+    program: coordinatorProgram,
+    USDC_TOKEN,
+  });
 
   switch (command) {
     case "createConfig":
@@ -105,6 +119,12 @@ async function main() {
       } catch (error) {
         log.error("The Config is not set. Create the config first.");
       }
+      break;
+
+    case "distributeStakingRewards":
+      const checkpoints =
+        await crunchService.getCheckpointsForStakingRewardProcessing(10);
+      log.info("Checkpoints:", checkpoints);
       break;
 
     default:

@@ -18,6 +18,7 @@ import {
 import log from "loglevel";
 import { getOrCreateAssociatedTokenAccountWithWallet } from "./crunch.token.service";
 import { Coordinator } from "../../target/types/coordinator";
+import { bs58 } from "@coral-xyz/anchor/dist/cjs/utils/bytes";
 
 import { AccountWithAddress } from "./types";
 import {
@@ -36,6 +37,7 @@ export type DesiredState = "START" | "STOP";
 
 type LeaderboardEntry =
   IdlAccounts<Coordinator>["leaderboard"]["entries"][number];
+type PayoutCheckpoint = IdlAccounts<Coordinator>["payoutCheckpoint"];
 
 const PAYOUT_BATCH_SIZE = 10;
 
@@ -92,6 +94,9 @@ export type CrunchService = {
     crunchAddress: PublicKey,
     batchSize?: number
   ) => Promise<string>;
+  getCheckpointsForStakingRewardProcessing: (
+    limit: number
+  ) => Promise<PayoutCheckpoint[]>;
   payoutMargin: (
     crunchAddress: PublicKey,
     authorityKeypair: Keypair
@@ -566,6 +571,20 @@ export const CrunchServiceWithContext = function (
     return await program.provider.sendAndConfirm(transaction);
   }
 
+  async function getCheckpointsForStakingRewardProcessing(
+    limit: number
+  ): Promise<PayoutCheckpoint[]> {
+    const accounts = await program.account.payoutCheckpoint.all([
+      {
+        memcmp: {
+          offset: 8, // Offset for the `status` field in the coordinator data
+          bytes: bs58.encode([3]), // status: CheckpointStatus.StakingRewardsProcessed
+        },
+      },
+    ]);
+    return accounts.map((account) => account.account).slice(0, limit);
+  }
+
   async function withdrawUsdcFromCrunch(
     crunchAddress: PublicKey,
     amount: number
@@ -661,6 +680,7 @@ export const CrunchServiceWithContext = function (
     uploadLeaderboard,
     payoutCheckpointInitialize,
     payoutCheckpointTransfer,
+    getCheckpointsForStakingRewardProcessing,
     payoutMargin,
     depositRewardUsdc,
     withdrawUsdcFromCrunch,

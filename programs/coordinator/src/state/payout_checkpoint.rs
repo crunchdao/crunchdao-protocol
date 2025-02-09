@@ -7,19 +7,19 @@ pub enum CheckpointStatus {
     Initialized,
     Running,
     Finished,
+    StakingRewardsProcessed,
 }
 
 #[account]
 #[derive(InitSpace)]
 pub struct PayoutCheckpoint {
+    pub status: CheckpointStatus, // We filter on this, so keep it first
     pub bump: u8,
-    pub status: CheckpointStatus,
     pub owner: Pubkey,
     pub start_timestamp: u64,
     pub end_timestamp: u64,
     #[max_len(MAX_PRIZES)]
     pub prizes: Vec<PayoutCheckpointPrize>
-
 }
 
 #[derive(InitSpace, AnchorSerialize, AnchorDeserialize, Clone, Debug, PartialEq, Eq)]

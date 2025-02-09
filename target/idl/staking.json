@@ -959,11 +959,11 @@
             }
           },
           {
-            "name": "events",
+            "name": "payout_events",
             "type": {
               "vec": {
                 "defined": {
-                  "name": "StakingPoolCrunchEndEvent"
+                  "name": "StakingPoolPayoutEvent"
                 }
               }
             }
@@ -976,7 +976,7 @@
       }
     },
     {
-      "name": "StakingPoolCrunchEndEvent",
+      "name": "StakingPoolPayoutEvent",
       "type": {
         "kind": "struct",
         "fields": [
@@ -985,7 +985,7 @@
             "type": "pubkey"
           },
           {
-            "name": "crunch_number",
+            "name": "checkpoint_index",
             "type": "u8"
           },
           {

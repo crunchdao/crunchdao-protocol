@@ -965,11 +965,11 @@ export type Staking = {
             }
           },
           {
-            "name": "events",
+            "name": "payoutEvents",
             "type": {
               "vec": {
                 "defined": {
-                  "name": "stakingPoolCrunchEndEvent"
+                  "name": "stakingPoolPayoutEvent"
                 }
               }
             }
@@ -982,7 +982,7 @@ export type Staking = {
       }
     },
     {
-      "name": "stakingPoolCrunchEndEvent",
+      "name": "stakingPoolPayoutEvent",
       "type": {
         "kind": "struct",
         "fields": [
@@ -991,7 +991,7 @@ export type Staking = {
             "type": "pubkey"
           },
           {
-            "name": "crunchNumber",
+            "name": "checkpointIndex",
             "type": "u8"
           },
           {
