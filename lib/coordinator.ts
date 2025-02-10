@@ -8,7 +8,6 @@ import type { Coordinator } from "../target/types/coordinator";
 export {
   CrunchServiceWithContext,
   CrunchService,
-  CrunchAccount,
   DesiredState,
 } from "./services/crunch.service";
 

@@ -48,7 +48,10 @@ type CrunchData = {
 export type CrunchService = {
   getProgram: () => Program<Coordinator>;
   getAccountService: () => CrunchAccountService;
-
+  getRegisteredCruncher: (
+    wallet: PublicKey,
+    crunchAddress: PublicKey
+  ) => Promise<AccountWithAddress<CruncherAccount>>;
   createCrunch: (crunchData: CrunchData) => Promise<CrunchAccount>;
   startCrunch: (crunchAddress: PublicKey) => Promise<string>;
   endCrunch: (crunchAddress: PublicKey) => Promise<string>;
@@ -105,6 +108,8 @@ export type CrunchService = {
     crunchAddress: PublicKey,
     amount: number
   ) => Promise<string>;
+  CruncherDoesNotExistError: typeof CruncherDoesNotExistError;
+  CruncherNotRegisteredError: typeof CruncherNotRegisteredError;
 };
 
 type CrunchContext = {
@@ -670,6 +675,7 @@ export const CrunchServiceWithContext = function (
 
   return {
     getProgram,
+    getRegisteredCruncher,
     getAccountService,
     createCrunch,
     createCruncher,
@@ -685,5 +691,7 @@ export const CrunchServiceWithContext = function (
     payoutMargin,
     depositRewardUsdc,
     withdrawUsdcFromCrunch,
+    CruncherDoesNotExistError,
+    CruncherNotRegisteredError,
   };
 };

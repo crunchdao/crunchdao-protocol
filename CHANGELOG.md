@@ -1,5 +1,15 @@
 # @crunchdao/crunchdao
 
+## 0.5.0
+
+### Minor Changes
+
+- Better export of new crunch account service
+
+### Patch Changes
+
+- Add an export for getRegisteredCruncher
+
 ## 0.4.0
 
 ### Minor Changes
