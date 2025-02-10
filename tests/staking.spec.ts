@@ -145,36 +145,23 @@ describe("Staking User", () => {
   });
 
   it("Creates a user deposit account and after deposit, the user deposit account has the correct amount", async () => {
-    const crunchAccountBeforeDeposit =
-      await stakingService.getUserCrunchAccount();
-    log.info(
-      "crunch account before deposit",
-      crunchAccountBeforeDeposit.amount
+    const userCrnchATABeforeDeposit = await stakingService.getUserCrnchATA();
+    const walletBalanceBeforeDeposit = await Number(
+      userCrnchATABeforeDeposit.amount
     );
-    const balanceBeforeDeposit = await Number(
-      crunchAccountBeforeDeposit.amount
-    );
-
     const tx = await stakingService.stakeAmount(INITIAL_DEPOSIT_AMOUNT);
-    log.info("staked amount in transaction", tx);
     await waitForConfirmation(tx, stakingProgram.provider.connection);
 
-    const depositAccountAfterDeposit =
-      await stakingService.getDepositCrunchAccount();
-    log.info(
-      "deposit account after deposit",
-      depositAccountAfterDeposit.address.toBase58()
-    );
-    expect(Number(depositAccountAfterDeposit.amount)).toBe(
+    const userCrnchDepositAccountAfterDeposit =
+      await stakingService.getDepositCrnchAccount();
+    expect(Number(userCrnchDepositAccountAfterDeposit.amount)).toBe(
       INITIAL_DEPOSIT_AMOUNT
     );
 
-    const crunchAccountAfterDeposit = (
-      await stakingService.getUserCrunchAccount()
-    ).amount;
-
-    expect(Number(crunchAccountAfterDeposit)).toBe(
-      balanceBeforeDeposit - INITIAL_DEPOSIT_AMOUNT
+    const userCrnchATAAfterDeposit = (await stakingService.getUserCrnchATA())
+      .amount;
+    expect(Number(userCrnchATAAfterDeposit)).toBe(
+      walletBalanceBeforeDeposit - INITIAL_DEPOSIT_AMOUNT
     );
   });
 
@@ -182,10 +169,10 @@ describe("Staking User", () => {
     const tx = await stakingService.withdrawAmount(INITIAL_DEPOSIT_AMOUNT);
     await waitForConfirmation(tx, stakingProgram.provider.connection);
 
-    const depositAccountAfterWithdraw =
-      await stakingService.getDepositCrunchAccount();
+    const userCrunchDepositAccountAfterWithdraw =
+      await stakingService.getDepositCrnchAccount();
 
-    expect(Number(depositAccountAfterWithdraw.amount)).toBe(0);
+    expect(Number(userCrunchDepositAccountAfterWithdraw.amount)).toBe(0);
   });
 
   it("create stake pool test", async () => {

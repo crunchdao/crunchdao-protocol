@@ -6,9 +6,6 @@ use crate::state::*;
 use anchor_spl::token::{Token, TokenAccount};
 
 
-////////////////////////////////////////////////////////////
-/// Unstake
-////////////////////////////////////////////////////////////
 #[derive(Accounts)]
 #[instruction(coordinator: Pubkey)]
 pub struct Unstake<'info> {

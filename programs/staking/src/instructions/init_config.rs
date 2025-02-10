@@ -3,13 +3,6 @@ use anchor_lang::prelude::*;
 use crate::state::StakingConfig;
 use crate::constants::*;
 
-
-////////////////////////////////////////////////////////////
-/// Initialise Staking configuration
-/// 
-/// This instruction is used to initialise the staking configuration
-////////////////////////////////////////////////////////////
-
 #[derive(Accounts)]
 pub struct InitStakingConfig<'info> {
     #[account(mut)]

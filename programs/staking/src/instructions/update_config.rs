@@ -4,12 +4,6 @@ use crate::state::StakingConfig;
 use crate::constants::*;
 use crate::errors::ErrorCode;
 
-////////////////////////////////////////////////////////////
-/// Initialise Staking configuration
-/// 
-/// This instruction is used to initialise the staking configuration
-////////////////////////////////////////////////////////////
-
 #[derive(Accounts)]
 pub struct UpdateConfig<'info> {
     #[account(mut)]

@@ -22,12 +22,18 @@ type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
 type StakingPool = IdlAccounts<Staking>["stakingPool"];
 type StakingPositions = IdlAccounts<Staking>["stakingPositions"];
 
+const STAKING_CONFIG_SEED = "staking_config";
+const DEPOSIT_SEED = "deposit";
+const STAKING_ACCOUNT_SEED = "staking_account";
+const STAKING_POOL_SEED = "staking_pool";
+const STAKING_POSITIONS_SEED = "staking_positions";
+
 export type StakingService = {
-  getUserCrunchAccount: () => Promise<Account>;
-  getDepositCrunchAccount: () => Promise<Account>;
+  getUserCrnchATA: () => Promise<Account>;
+  getUserStakingAccount: () => Promise<PublicKey>;
+  getDepositCrnchAccount: () => Promise<Account>;
   stakeAmount: (amount: number) => Promise<string>;
   withdrawAmount: (amount: number) => Promise<string>;
-  getUserStakingAccount: () => Promise<PublicKey>;
   getCoordinatorStakingPool: (
     coordinatorPublicKey: PublicKey
   ) => Promise<StakingPool>;
@@ -47,11 +53,6 @@ type StakingContext = {
   CRNCH_TOKEN: PublicKey;
 };
 
-const SEED_STAKING_CONFIG = "staking_config";
-const SEED_DEPOSIT = "deposit";
-const STAKING_ACCOUNT_SEED = "staking_account";
-const STAKING_POOL_SEED = "staking_pool";
-const STAKING_POSITIONS_SEED = "staking_positions";
 // declare WalletTokenAccountDoesNotExistError
 export class WalletTokenAccountDoesNotExistError extends Error {
   constructor(message: string) {
@@ -86,6 +87,17 @@ export async function updateStakingConfig(
     .rpc();
 }
 
+export async function getStakingConfig(
+  program: Program<Staking>
+): Promise<StakingConfig> {
+  const [configAccount] = PublicKey.findProgramAddressSync(
+    [Buffer.from(STAKING_CONFIG_SEED)],
+    program.programId
+  );
+
+  return await program.account.stakingConfig.fetch(configAccount);
+}
+
 export async function createStakingPool(
   program: Program<Staking>,
   signer: Keypair,
@@ -101,23 +113,12 @@ export async function createStakingPool(
     .rpc();
 }
 
-export async function getStakingConfig(
-  program: Program<Staking>
-): Promise<StakingConfig> {
-  const [configAccount] = PublicKey.findProgramAddressSync(
-    [Buffer.from(SEED_STAKING_CONFIG)],
-    program.programId
-  );
-
-  return await program.account.stakingConfig.fetch(configAccount);
-}
-
 export const StakingServiceWithContext = function (
   context: StakingContext
 ): StakingService {
   const { program, CRNCH_TOKEN } = context;
 
-  const getUserCrunchAccount = async () => {
+  const getUserCrnchATA = async () => {
     const wallet = requireWallet();
     const walletPublicKey = wallet.publicKey!;
     const fromTokenAccount = await getAssociatedTokenAddressSync(
@@ -128,13 +129,12 @@ export const StakingServiceWithContext = function (
     return getAccount(program.provider.connection, fromTokenAccount);
   };
 
-  const getDepositCrunchAccount = async () => {
+  const getDepositCrnchAccount = async () => {
     const wallet = requireWallet();
-
     const walletPublicKey = wallet.publicKey!;
     const connection = program.provider.connection;
     const [userDepositPDAAddress] = getPDAForSeed(
-      SEED_DEPOSIT,
+      DEPOSIT_SEED,
       walletPublicKey
     );
     return await await getAccount(connection, userDepositPDAAddress);
@@ -143,33 +143,24 @@ export const StakingServiceWithContext = function (
   async function getUserStakingAccount(): Promise<PublicKey> {
     const wallet = requireWallet();
     const walletPublicKey = wallet.publicKey!;
-    const [userDepositPDAAddress] = getPDAForSeed(
+    const [userStakingAccountPDA] = getPDAForSeed(
       STAKING_ACCOUNT_SEED,
       walletPublicKey
     );
-    return userDepositPDAAddress;
+    return userStakingAccountPDA;
   }
 
   async function stakeAmount(amount: number): Promise<string> {
     const wallet = requireWallet();
-
     const walletPublicKey = wallet.publicKey!;
-
     const connection = program.provider.connection;
-
-    const [userDepositPDAAddress] = getPDAForSeed(
-      SEED_DEPOSIT,
-      walletPublicKey
-    );
+    const [userDepositCrnchPDA] = getPDAForSeed(DEPOSIT_SEED, walletPublicKey);
 
     try {
-      const toAccount = await getAccount(connection, userDepositPDAAddress);
+      const toAccount = await getAccount(connection, userDepositCrnchPDA);
       log.info(`User deposit account found ${toAccount.address.toBase58()}`);
     } catch (e) {
       if (e instanceof TokenAccountNotFoundError) {
-        const message = `TokenAccount not found for ${userDepositPDAAddress.toBase58()}, creating deposit account with ${walletPublicKey.toBase58()}`;
-        //log.error(message);
-
         const tx = await program.methods
           .createStakeAccount()
           .accounts({
@@ -177,7 +168,7 @@ export const StakingServiceWithContext = function (
             crunchMint: CRNCH_TOKEN,
           })
           .rpc();
-        log.debug("created deposit account", tx);
+        log.debug(`created a CRNCH deposit account for ${walletPublicKey}`);
       } else {
         throw e;
       }
@@ -192,14 +183,14 @@ export const StakingServiceWithContext = function (
       false
     );
     log.debug(
-      `fromTokenAccountAddress ${fromTokenAccount.toBase58()} toTokenAccountAddress ${userDepositPDAAddress.toBase58()} fetching account`
+      `fromTokenAccountAddress ${fromTokenAccount.toBase58()} toTokenAccountAddress ${userDepositCrnchPDA.toBase58()} fetching account`
     );
 
     // Add token transfer instructions to transaction
     const transaction = new Transaction().add(
       createTransferInstruction(
         fromTokenAccount,
-        userDepositPDAAddress,
+        userDepositCrnchPDA,
         walletPublicKey,
         amount
       )
@@ -222,7 +213,7 @@ export const StakingServiceWithContext = function (
 
     //the user's deposit PDA token account is the source account for the withdraw
     const [userDepositPDAAddress] = getPDAForSeed(
-      SEED_DEPOSIT,
+      DEPOSIT_SEED,
       walletPublicKey
     );
 
@@ -318,8 +309,8 @@ export const StakingServiceWithContext = function (
   }
 
   return {
-    getUserCrunchAccount,
-    getDepositCrunchAccount,
+    getUserCrnchATA,
+    getDepositCrnchAccount,
     stakeAmount,
     withdrawAmount,
     getUserStakingAccount,

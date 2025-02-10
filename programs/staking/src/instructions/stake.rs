@@ -5,9 +5,6 @@ use crate::errors::ErrorCode;
 use crate::state::*;
 use anchor_spl::token::{Token, TokenAccount};
 
-////////////////////////////////////////////////////////////
-/// Stake
-////////////////////////////////////////////////////////////
 #[derive(Accounts)]
 #[instruction(coordinator: Pubkey)]
 pub struct Stake<'info> {
