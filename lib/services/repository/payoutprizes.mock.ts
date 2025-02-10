@@ -14,7 +14,7 @@ export const getPrizes = async (from: string, to: string): Promise<Prize[]> => {
   const prizes: Prize[] = [];
   for (let i = 0; i < NUMBER_OF_PRIZES; i++) {
     prizes.push({
-      external_id: `prize_${i}`,
+      externalId: `prize_${i}`,
       player: PLAYER_IDS[Math.floor(Math.random() * PLAYER_IDS.length)],
       prize: Math.floor(Math.random() * 1000) + 1,
     });

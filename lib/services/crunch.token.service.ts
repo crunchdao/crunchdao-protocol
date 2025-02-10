@@ -59,6 +59,7 @@ export async function getOrCreateAssociatedTokenAccountWithWallet(
         const signature = await connection.sendRawTransaction(
           signed.serialize()
         );
+        // eslint-disable-next-line no-empty
       } catch (error: unknown) {}
       account = await getAccount(connection, associatedToken);
     } else {

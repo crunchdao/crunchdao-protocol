@@ -46,7 +46,7 @@ pub fn payout_checkpoint_initialize(ctx: Context<PayoutCheckpointInitialize>, ch
     
     //TODO need to check if earlier checkpoint is finished
     
-    require!(prizes.len() <= MAX_PRIZES as usize, ErrorCode::TooManyPrizes);
+    require!(prizes.len() < MAX_PRIZES as usize, ErrorCode::TooManyPrizes);
     require!(start < end, ErrorCode::InvalidCheckpointInterval);
     
     let coordinator = & ctx.accounts.coordinator;

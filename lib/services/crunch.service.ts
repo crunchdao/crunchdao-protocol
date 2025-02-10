@@ -28,10 +28,6 @@ import {
   CrunchAccount,
 } from "./crunch.account.service";
 
-import { setLevel } from "../utils/logging";
-
-setLevel("silent");
-
 export type HardwareType = "GPU" | "CPU";
 export type DesiredState = "START" | "STOP";
 
@@ -437,7 +433,7 @@ export const CrunchServiceWithContext = function (
       return {
         prize: new BN(prize.prize),
         player: modelAddress,
-        externalId: prize.external_id,
+        externalId: prize.externalId,
       };
     });
 
@@ -446,6 +442,11 @@ export const CrunchServiceWithContext = function (
         `Number of on-chain prizes does not match number of prizes: ${onChainPrizes.length} != ${prizes.length}`
       );
     }
+
+    log.info(
+      "payoutCheckpointInitialize::creating checkpoint len prices = ",
+      onChainPrizes.length
+    );
 
     const tx = await program.methods
       .payoutCheckpointInitialize(

@@ -1,5 +1,5 @@
 export type Prize = {
-  external_id: string;
+  externalId: string;
   player: string;
   prize: number;
 };

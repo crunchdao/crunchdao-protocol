@@ -1,6 +1,6 @@
 use anchor_lang::prelude::*;
 
-pub const MAX_PRIZES: u8 = 10;
+pub const MAX_PRIZES: u8 = 15;
 
 #[derive(InitSpace, AnchorSerialize, AnchorDeserialize, Clone, Debug, PartialEq, Eq)]
 pub enum CheckpointStatus {

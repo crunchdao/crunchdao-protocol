@@ -9,13 +9,9 @@ redis_client = redis.StrictRedis(host='localhost', port=6379, decode_responses=T
 # Stream name
 stream_name = "mock_prices"
 
-# Check if the stream exists (by checking its length)
-if not redis_client.exists(stream_name):
-    print(f"Stream '{stream_name}' does not exist. Creating it...")
-    redis_client.xadd(stream_name, {"player": "init", "prize": 0})
 
 # List of player names
-players = ["phil", "john", "mike", "anna", "sara"]
+players = ["model1"]
 
 # Function to publish random messages
 def publish_mock_prices():

@@ -14,6 +14,9 @@ import {
 import log from "../app/utils/logging";
 import { Coordinator } from "../target/types/coordinator";
 import { loadKeypair } from "../app/utils/keys";
+import { setLevel } from "../lib/utils/logging";
+
+setLevel("debug");
 
 type CoordinatorConfig = IdlAccounts<Coordinator>["coordinatorConfig"];
 
@@ -76,7 +79,7 @@ async function main() {
           walletKeypair.publicKey.toBase58(),
           coordinatorConfigParsed.foundationWallet,
           coordinatorConfigParsed.burnWallet,
-          coordinatorConfigParsed.usdcMint.toBase58()
+          coordinatorConfigParsed.usdcMint
         );
 
         if (
@@ -173,8 +176,8 @@ async function main() {
       break;
 
     case "approve":
-      const [signer, coordinator] = args;
-      log.info("Approving coordinator", signer, coordinator);
+      const [coordinator] = args;
+      log.info("Approving coordinator", coordinator);
       try {
         const tx = await approveCoordinator(
           coordinatorProgram,

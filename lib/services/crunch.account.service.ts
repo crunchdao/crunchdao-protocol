@@ -11,8 +11,6 @@ const SEED_CRUNCH_MODELS = "crunch_models";
 const SEED_PAYOUT_CHECKPOINT = "payout_checkpoint";
 
 import log from "loglevel";
-import { setLevel } from "../utils/logging";
-setLevel("silent");
 
 import { Coordinator } from "../../target/types/coordinator";
 import { AccountWithAddress } from "./types";
@@ -147,7 +145,7 @@ export const CrunchAccountServiceWithContext = function (
 
   const getCurrentPayoutCheckpoint = async (
     crunchAddress: PublicKey
-  ): Promise<AccountWithAddress<PayoutCheckpoint>> => {
+  ): Promise<AccountWithAddress<PayoutCheckpoint | null>> => {
     const crunch = await getCrunch(crunchAddress);
     log.info(
       "getting current payout checkpoint by index",
@@ -157,10 +155,20 @@ export const CrunchAccountServiceWithContext = function (
       crunchAddress,
       crunch.lastPayoutCheckpointIndex
     );
-    return {
-      address: checkpointAddress,
-      account: await program.account.payoutCheckpoint.fetch(checkpointAddress),
-    };
+    try {
+      return {
+        address: checkpointAddress,
+        account:
+          await program.account.payoutCheckpoint.fetch(checkpointAddress),
+      };
+    } catch (e) {
+      log.error("Error fetching payout checkpoint", e);
+      //assume the checkpoint does not exist
+      if (e instanceof Error && e.message.includes("Account does not exist")) {
+        return null;
+      }
+      throw e;
+    }
   };
 
   return {
