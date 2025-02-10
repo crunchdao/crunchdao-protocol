@@ -51,8 +51,6 @@ pub struct Model {
     pub resource_id: String,
     #[max_len(32)]
     pub id: String,
-    #[max_len(32)]
-    pub model_name: String,
 }
 
 #[account]

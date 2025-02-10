@@ -105,10 +105,6 @@ export type Coordinator = {
           "type": "string"
         },
         {
-          "name": "modelName",
-          "type": "string"
-        },
-        {
           "name": "submissionId",
           "type": "string"
         },
@@ -380,7 +376,7 @@ export type Coordinator = {
         },
         {
           "name": "payoutAmount",
-          "type": "u32"
+          "type": "u64"
         }
       ]
     },
@@ -1667,7 +1663,7 @@ export type Coordinator = {
       "args": [
         {
           "name": "amount",
-          "type": "u32"
+          "type": "u64"
         }
       ]
     }
@@ -2223,7 +2219,7 @@ export type Coordinator = {
           },
           {
             "name": "payoutAmount",
-            "type": "u32"
+            "type": "u64"
           },
           {
             "name": "coordinatorNodeIp",
@@ -2231,10 +2227,6 @@ export type Coordinator = {
           },
           {
             "name": "name",
-            "type": "string"
-          },
-          {
-            "name": "description",
             "type": "string"
           },
           {
@@ -2340,7 +2332,7 @@ export type Coordinator = {
         "kind": "struct",
         "fields": [
           {
-            "name": "crunchnPubkey",
+            "name": "crunchPubkey",
             "type": "pubkey"
           }
         ]
@@ -2515,10 +2507,6 @@ export type Coordinator = {
           },
           {
             "name": "id",
-            "type": "string"
-          },
-          {
-            "name": "modelName",
             "type": "string"
           }
         ]

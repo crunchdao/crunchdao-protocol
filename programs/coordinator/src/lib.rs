@@ -69,10 +69,10 @@ pub mod coordinator {
 
     pub fn add_model(
         ctx: Context<AddModel>,
-        model_id: String, model_name: String, submission_id: String, resource_id: String, 
+        model_id: String, submission_id: String, resource_id: String, 
         hardware_type: String, desired_state: String
     ) -> Result<()>{
-        instructions::add_model(ctx, model_id, model_name, submission_id, resource_id, 
+        instructions::add_model(ctx, model_id, submission_id, resource_id, 
         hardware_type, desired_state)
     }
 
@@ -86,10 +86,9 @@ pub mod coordinator {
     pub fn create_crunch(
         ctx: Context<CreateCrunch>,
         name: String,
-        description: String,
         payout_amount: u64,
     ) -> Result<()> {
-        instructions::create_crunch(ctx, name, description, payout_amount)
+        instructions::create_crunch(ctx, name, payout_amount)
     }
 
     pub fn start_crunch(

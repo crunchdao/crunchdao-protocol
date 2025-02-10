@@ -20,6 +20,10 @@ export const COORDINATOR_KEYPAIR_FOR_STAKING = loadKeypair(
   "./accounts/staking_coordinator.json"
 );
 
+export const COORDINATOR_HACKER_KEYPAIR = loadKeypair(
+  "./accounts/coordinator-hacker.json"
+);
+
 export const USER_PUBKEY = new PublicKey(
   "AKo4w2NtYWBH36DiWvduwLHvM3WvA7wNSmS4QJ3m9adG"
 );

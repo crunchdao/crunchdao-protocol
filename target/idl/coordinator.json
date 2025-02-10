@@ -99,10 +99,6 @@
           "type": "string"
         },
         {
-          "name": "model_name",
-          "type": "string"
-        },
-        {
           "name": "submission_id",
           "type": "string"
         },
@@ -369,12 +365,12 @@
           "type": "string"
         },
         {
-          "name": "description",
+          "name": "_description",
           "type": "string"
         },
         {
           "name": "payout_amount",
-          "type": "u32"
+          "type": "u64"
         }
       ]
     },
@@ -1661,7 +1657,7 @@
       "args": [
         {
           "name": "amount",
-          "type": "u32"
+          "type": "u64"
         }
       ]
     }
@@ -2217,7 +2213,7 @@
           },
           {
             "name": "payout_amount",
-            "type": "u32"
+            "type": "u64"
           },
           {
             "name": "coordinator_node_ip",
@@ -2225,10 +2221,6 @@
           },
           {
             "name": "name",
-            "type": "string"
-          },
-          {
-            "name": "description",
             "type": "string"
           },
           {
@@ -2334,7 +2326,7 @@
         "kind": "struct",
         "fields": [
           {
-            "name": "crunchn_pubkey",
+            "name": "crunch_pubkey",
             "type": "pubkey"
           }
         ]
@@ -2509,10 +2501,6 @@
           },
           {
             "name": "id",
-            "type": "string"
-          },
-          {
-            "name": "model_name",
             "type": "string"
           }
         ]

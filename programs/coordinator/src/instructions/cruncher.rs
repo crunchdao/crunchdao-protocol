@@ -1,6 +1,6 @@
 use anchor_lang::prelude::*;
 
-use crate::state::Cruncher;
+use crate::{constants::CRUNCHER_SEED, state::Cruncher};
 
 
 #[derive(Accounts)]
@@ -12,7 +12,7 @@ pub struct CreateCruncher<'info> {
         init,
         payer = signer, 
         space = 8 + Cruncher::INIT_SPACE,
-        seeds = ["cruncher".as_bytes(), signer.key().as_ref()],
+        seeds = [CRUNCHER_SEED.as_bytes(), signer.key().as_ref()],
         bump,
     )]
     pub cruncher: Account<'info, Cruncher>,

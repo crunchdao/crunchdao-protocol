@@ -8,7 +8,7 @@ use crate::errors::ErrorCode;
 
 const MAX_MODELS_PER_CRUNCHER: u8 = 2;
 #[derive(Accounts)]
-#[instruction(name: String, description: String)]
+#[instruction(name: String)]
 pub struct CreateCrunch<'info> {
     
     #[account(mut)]
@@ -60,7 +60,6 @@ pub struct CreateCrunch<'info> {
 pub fn create_crunch(
     ctx: Context<CreateCrunch>,
     name: String,
-    description: String,
     payout_amount: u64,
 ) -> Result<()> {
     let coordinator = &mut ctx.accounts.coordinator;
@@ -68,7 +67,6 @@ pub fn create_crunch(
     
     let crunch = &mut ctx.accounts.crunch;
     crunch.name = name;
-    crunch.description = description;
     crunch.payout_amount = payout_amount;
     crunch.last_payout_checkpoint_index = 0;
     crunch.owner = ctx.accounts.coordinator.key();

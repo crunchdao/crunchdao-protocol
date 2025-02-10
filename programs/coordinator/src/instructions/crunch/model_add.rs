@@ -40,7 +40,7 @@ pub struct AddModel<'info> {
 }
 
 
-pub fn add_model(ctx: Context<AddModel>, model_id: String, model_name: String, code_submission_id: String, resource_id: String, hardware_type: String, 
+pub fn add_model(ctx: Context<AddModel>, model_id: String, code_submission_id: String, resource_id: String, hardware_type: String, 
     desired_state: String) -> Result<()> {
     
     
@@ -65,7 +65,6 @@ pub fn add_model(ctx: Context<AddModel>, model_id: String, model_name: String, c
         model.submission_id = code_submission_id;
         model.resource_id = resource_id;
         model.id = model_id;
-        model.model_name = model_name;
     }
 
     let index_of_cruncher = index_of_cruncher_option.unwrap();

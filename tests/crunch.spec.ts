@@ -19,6 +19,7 @@ import {
 
 import {
   AUTHORITY_KEYPAIR,
+  COORDINATOR_HACKER_KEYPAIR,
   COORDINATOR_KEYPAIR_FOR_STAKING as COORDINATOR_KEYPAIR_FOR_CRUNCH,
   USDC_TOKEN,
   USER_KEYPAIR,
@@ -56,6 +57,7 @@ describe("Crunch lifecycle", () => {
   let crunchAddress: PublicKey;
 
   let crunchServiceWithCoordinatorWallet: CrunchService;
+  let crunchServiceWithCoordinatorHackerWallet: CrunchService;
   let crunchServiceWithAuthorityWallet: CrunchService;
   let crunchAccountService: CrunchAccountService;
 
@@ -83,6 +85,10 @@ describe("Crunch lifecycle", () => {
       coordinatorWallet.publicKey.toBase58()
     );
 
+    crunchServiceWithCoordinatorHackerWallet = CrunchServiceWithContext({
+      program: await setupProgram(COORDINATOR_HACKER_KEYPAIR),
+      USDC_TOKEN,
+    });
     // ***** SETUP AUTHORITY WALLET AND PROGRAM *****
 
     crunchServiceWithAuthorityWallet = CrunchServiceWithContext({
@@ -111,6 +117,10 @@ describe("Crunch lifecycle", () => {
       COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey,
       1
     );
+
+    await requestAirdrop(connection, USER_KEYPAIR.publicKey, 1);
+
+    await requestAirdrop(connection, COORDINATOR_HACKER_KEYPAIR.publicKey, 1);
 
     await requestAirdrop(connection, USER_KEYPAIR.publicKey, 1);
 
@@ -160,7 +170,6 @@ describe("Crunch lifecycle", () => {
       async () =>
         await crunchServiceWithCoordinatorWallet.createCrunch({
           name: crunchName,
-          description: "Mid one crunch",
           payoutAmount: usdcInLowestDenomination(100),
         })
     ).rejects.toThrow("OnlyApprovedCoordinatorsCanCreateCrunch");
@@ -182,12 +191,27 @@ describe("Crunch lifecycle", () => {
     const payoutAmount = usdcInLowestDenomination(100);
     const crunch = await crunchServiceWithCoordinatorWallet.createCrunch({
       name: crunchName,
-      description: "Mid one crunch",
       payoutAmount,
     });
 
     expect(crunch.name).toBe(crunchName);
     expect(crunch.state.created).not.toBeNull();
+  });
+
+  it("registers and approves a hacker coordinator", async () => {
+    const program = crunchServiceWithCoordinatorHackerWallet.getProgram();
+    const wallet = (program.provider as anchor.AnchorProvider).wallet;
+
+    const tx = await registerCoordinator(program, "hacker coordinator");
+
+    const approvedTx = await approveCoordinator(
+      crunchServiceWithAuthorityWallet.getProgram(),
+      wallet.publicKey
+    );
+    log.info("approved coordinator tx", approvedTx);
+
+    const coordinator = await getCoordinator(program, wallet.publicKey);
+    expect(coordinator.name).toBe("hacker coordinator");
   });
 
   it("adds a models by a cruncher that is not created yet, should fail", async () => {
@@ -196,10 +220,9 @@ describe("Crunch lifecycle", () => {
         await crunchServiceWithCoordinatorWallet.addModel(
           USER_KEYPAIR.publicKey,
           crunchAddress,
-          "model1",
+          "id1",
           "submission1",
           "resource1",
-          "id1",
           "GPU",
           "START"
         )
@@ -222,7 +245,7 @@ describe("Crunch lifecycle", () => {
     await expect(
       async () =>
         await programWithUserKeypair.methods
-          .addModel("model1", "submission1", "resource1", "id1", "GPU", "START")
+          .addModel("id1", "submission1", "resource1", "GPU", "START")
           .accounts({
             crunch: crunchAddress,
             cruncher: cruncherAddress,
@@ -241,10 +264,9 @@ describe("Crunch lifecycle", () => {
         await crunchServiceWithUserWallet.addModel(
           wallet.publicKey,
           crunchAddress,
-          "model1",
+          "id1",
           "submission1",
           "resource1",
-          "id1",
           "GPU",
           "START"
         )
@@ -288,7 +310,6 @@ describe("Crunch lifecycle", () => {
       wallet.publicKey,
       crunchAddress,
       model_id_1,
-      "model1",
       "submission1",
       "resource1",
       "GPU",
@@ -314,7 +335,6 @@ describe("Crunch lifecycle", () => {
       wallet.publicKey,
       crunchAddress,
       model_id_2,
-      "model2",
       "submission1",
       "resource1",
       "GPU",
@@ -392,10 +412,9 @@ describe("Crunch lifecycle", () => {
         await crunchServiceWithUserWallet.addModel(
           wallet.publicKey,
           crunchAddress,
-          "model3",
+          "id1",
           "submission1",
           "resource1",
-          "id1",
           "GPU",
           "START",
           -1
@@ -457,8 +476,10 @@ describe("Crunch lifecycle", () => {
     //and will throw an OnlyAdminCanStartTheCrunch error
     await expect(
       async () =>
-        await crunchServiceWithAuthorityWallet.startCrunch(crunchAddress)
-    ).rejects.toThrow("AccountNotInitialized");
+        await crunchServiceWithCoordinatorHackerWallet.startCrunch(
+          crunchAddress
+        )
+    ).rejects.toThrow("OnlyAdminCanStartTheCrunch");
   });
 
   it("starts a crunch after the deposit is made", async () => {
@@ -587,8 +608,8 @@ describe("Crunch lifecycle", () => {
   it("errors when ended with wrong authority", async () => {
     await expect(
       async () =>
-        await crunchServiceWithAuthorityWallet.endCrunch(crunchAddress)
-    ).rejects.toThrow("AccountNotInitialized");
+        await crunchServiceWithCoordinatorHackerWallet.endCrunch(crunchAddress)
+    ).rejects.toThrow("OnlyAdminCanEndTheCrunch");
   });
 
   it("ends a crunch", async () => {

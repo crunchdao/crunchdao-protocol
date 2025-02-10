@@ -3,7 +3,7 @@ use anchor_lang::prelude::*;
 
 #[event]
 pub struct CrunchUpdated {
-    pub crunchn_pubkey: Pubkey,
+    pub crunch_pubkey: Pubkey,
 }
 
 #[event]

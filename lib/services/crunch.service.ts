@@ -41,7 +41,6 @@ import { Prize } from "./repository/types";
 
 type CrunchData = {
   name: string;
-  description: string;
   payoutAmount: number;
 };
 
@@ -72,7 +71,6 @@ export type CrunchService = {
     walletPublicKey: PublicKey,
     crunchAddress: PublicKey,
     modelId: string,
-    modelName: string,
     submissionId: string,
     resourceId: string,
     hardwareType: HardwareType,
@@ -153,11 +151,7 @@ export const CrunchServiceWithContext = function (
     const config = await crunchAccountService.getCoordinatorConfig();
     log.info("creating crunch", crunchData.name);
     await program.methods
-      .createCrunch(
-        crunchData.name,
-        crunchData.description,
-        new BN(crunchData.payoutAmount)
-      )
+      .createCrunch(crunchData.name, new BN(crunchData.payoutAmount))
       .accounts({
         usdcMint: config.usdcMint,
       })
@@ -227,7 +221,6 @@ export const CrunchServiceWithContext = function (
     walletPublicKey: PublicKey,
     crunchAddress: PublicKey,
     modelId: string,
-    modelName: string,
     submissionId: string,
     resourceId: string,
     hardwareType: HardwareType,
@@ -245,14 +238,7 @@ export const CrunchServiceWithContext = function (
     );
 
     return await program.methods
-      .addModel(
-        modelId,
-        modelName,
-        submissionId,
-        resourceId,
-        hardwareType,
-        desiredState
-      )
+      .addModel(modelId, submissionId, resourceId, hardwareType, desiredState)
       .accounts({
         crunch: crunchAddress,
         cruncher: cruncherWithAddress.address,
