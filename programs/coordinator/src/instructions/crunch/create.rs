@@ -61,7 +61,7 @@ pub fn create_crunch(
     ctx: Context<CreateCrunch>,
     name: String,
     description: String,
-    payout_amount: u32,
+    payout_amount: u64,
 ) -> Result<()> {
     let coordinator = &mut ctx.accounts.coordinator;
     require!(coordinator.state == CoordinatorState::Approved, ErrorCode::OnlyApprovedCoordinatorsCanCreateCrunch);

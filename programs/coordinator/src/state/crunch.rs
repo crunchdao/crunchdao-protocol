@@ -25,7 +25,7 @@ pub struct Crunch {
     pub state: CrunchState,
     pub last_payout_checkpoint_index: u16,
     pub max_models_per_cruncher: u8,
-    pub payout_amount: u32,
+    pub payout_amount: u64,
 
     #[max_len(45)]
     pub coordinator_node_ip: String, // using type safe didn't work, we need to validate the ip address when we store
@@ -38,15 +38,15 @@ pub struct Crunch {
 }
 
 impl Crunch {
-    pub fn calculate_burn_payout(&self, payout: u32, burn_margin_percentage: u8) -> u32 {
-        payout.checked_mul(burn_margin_percentage as u32).unwrap() / 100
+    pub fn calculate_burn_payout(&self, payout: u64, burn_margin_percentage: u8) -> u64 {
+        payout.checked_mul(burn_margin_percentage as u64).unwrap() / 100
     }
 
-    pub fn calculate_foundation_payout(&self, payout: u32, foundation_margin_percentage: u8) -> u32 {
-        payout.checked_mul(foundation_margin_percentage as u32).unwrap() / 100
+    pub fn calculate_foundation_payout(&self, payout: u64, foundation_margin_percentage: u8) -> u64 {
+        payout.checked_mul(foundation_margin_percentage as u64).unwrap() / 100
     }
 
-    pub fn calculate_total_margins(&self, config: &CoordinatorConfig) -> u32 {
+    pub fn calculate_total_margins(&self, config: &CoordinatorConfig) -> u64 {
         let burn_marging_percentage = config.burn_margin_percentage;
         let foundation_marging_percentage = config.foundation_margin_percentage;
         self.calculate_burn_payout(self.payout_amount, burn_marging_percentage) 

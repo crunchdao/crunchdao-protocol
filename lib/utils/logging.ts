@@ -1,11 +1,9 @@
 import log from "loglevel";
 
-//log.disableAll();
+log.disableAll();
 
 export function setLevel(level: log.LogLevelDesc) {
-  log.setLevel("debug");
+  log.setLevel(level);
 }
-
-log.setLevel("debug");
 
 export default log;

@@ -45,7 +45,7 @@ pub struct WithdrawUsdcFromCrunch<'info> {
 
 pub fn withdraw_usdc_from_crunch(
     ctx: Context<WithdrawUsdcFromCrunch>,
-    amount: u32
+    amount: u64
 ) -> Result<()> {
     // Not all rewards might be payed out. Then there should be a way to withdraw the remaining rewards.
     // This should deposit back into the coodinators wallet
@@ -78,7 +78,7 @@ pub fn withdraw_usdc_from_crunch(
 
     let cpi_ctx = CpiContext::new_with_signer(cpi_program, cpi_accounts, signer);
 
-    token::transfer_checked(cpi_ctx, amount as u64, decimals)?;
+    token::transfer_checked(cpi_ctx, amount, decimals)?;
 
     Ok(())
 }

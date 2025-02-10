@@ -454,11 +454,11 @@ describe("Crunch lifecycle", () => {
 
   it("errors when started without wrong authority", async () => {
     //if the wallet is not the coordinator, it cannot find the coordinator account
-    //and will throw an AccountNotInitialized error
+    //and will throw an OnlyAdminCanStartTheCrunch error
     await expect(
       async () =>
         await crunchServiceWithAuthorityWallet.startCrunch(crunchAddress)
-    ).rejects.toThrow("AccountNotInitialized.");
+    ).rejects.toThrow("AccountNotInitialized");
   });
 
   it("starts a crunch after the deposit is made", async () => {
@@ -588,7 +588,7 @@ describe("Crunch lifecycle", () => {
     await expect(
       async () =>
         await crunchServiceWithAuthorityWallet.endCrunch(crunchAddress)
-    ).rejects.toThrow("AccountNotInitialized.");
+    ).rejects.toThrow("AccountNotInitialized");
   });
 
   it("ends a crunch", async () => {
@@ -641,7 +641,7 @@ describe("Crunch lifecycle", () => {
       burnWalletTokenAccount.amount
     );
     expect(Number(burnWalletTokenAccount.amount)).toBe(
-      (config.burnMarginPercentage * crunch.payoutAmount) / 100
+      (config.burnMarginPercentage * Number(crunch.payoutAmount)) / 100
     );
 
     log.info(
@@ -670,7 +670,7 @@ describe("Crunch lifecycle", () => {
       foundationWalletTokenAccount.amount
     );
     expect(Number(foundationWalletTokenAccount.amount)).toBe(
-      (config.foundationMarginPercentage * crunch.payoutAmount) / 100
+      (config.foundationMarginPercentage * Number(crunch.payoutAmount)) / 100
     );
   });
 

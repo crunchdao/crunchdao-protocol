@@ -16,9 +16,9 @@ import {
 } from "@solana/spl-token";
 
 import log from "loglevel";
+import { bs58 } from "@coral-xyz/anchor/dist/cjs/utils/bytes";
 import { getOrCreateAssociatedTokenAccountWithWallet } from "./crunch.token.service";
 import { Coordinator } from "../../target/types/coordinator";
-import { bs58 } from "@coral-xyz/anchor/dist/cjs/utils/bytes";
 
 import { AccountWithAddress } from "./types";
 import {
@@ -151,7 +151,7 @@ export const CrunchServiceWithContext = function (
       .createCrunch(
         crunchData.name,
         crunchData.description,
-        crunchData.payoutAmount
+        new BN(crunchData.payoutAmount)
       )
       .accounts({
         usdcMint: config.usdcMint,
@@ -600,7 +600,7 @@ export const CrunchServiceWithContext = function (
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
 
     const tx = await program.methods
-      .withdrawUsdcFromCrunch(amount)
+      .withdrawUsdcFromCrunch(new BN(amount))
       .accounts({
         crunch: crunchAddress,
         usdcMint: config.usdcMint,
