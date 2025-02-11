@@ -57,6 +57,7 @@ pub struct Model {
 #[derive(InitSpace)]
 pub struct CrunchModels {
     pub initialized: bool,
+    pub bump: u8,
     pub crunch_id: Pubkey,
     //higher than 290 will cause the program to fail with the following error:
     //Account data size realloc limited to 10240 in inner instructions

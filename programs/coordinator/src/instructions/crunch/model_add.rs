@@ -74,6 +74,7 @@ pub fn add_model(ctx: Context<AddModel>, model_id: String, code_submission_id: S
     
     if !crunch_models.initialized {
         crunch_models.initialized = true;
+        crunch_models.bump = ctx.bumps.crunch_models;
         crunch_models.crunch_id = crunch.key();
         crunch_models.models = Vec::new();
     }

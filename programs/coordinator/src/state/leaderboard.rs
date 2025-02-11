@@ -14,8 +14,10 @@ pub struct LeaderboardEntry {
 #[account]
 #[derive(InitSpace)]
 pub struct Leaderboard {
-    #[max_len(75)]
-    pub entries: Vec<LeaderboardEntry>, // Entire leaderboard
+    pub bump: u8,
     pub total_rewards: u32,       // Total reward pool
     pub distributed_rewards: u32, // Tracks rewards already paid out
+    #[max_len(75)]
+    pub entries: Vec<LeaderboardEntry>, // Entire leaderboard
+    
 }

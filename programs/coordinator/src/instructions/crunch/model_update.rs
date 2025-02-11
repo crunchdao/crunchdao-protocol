@@ -21,14 +21,14 @@ pub struct UpdateModel<'info> {
     #[account(
         mut,
         seeds = [MODEL_SEED.as_bytes(), cruncher.key().as_ref(), model_id.as_bytes()],
-        bump,
+        bump = model.bump,
     )]
     pub model: Account<'info, Model>,
 
     #[account(
         mut,
         seeds = [CRUNCH_MODELS_SEED.as_bytes(), crunch.key().as_ref()],
-        bump,
+        bump = crunch_models.bump,
     )]
     pub crunch_models: Account<'info, CrunchModels>,
 

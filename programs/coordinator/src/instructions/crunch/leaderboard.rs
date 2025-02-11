@@ -40,7 +40,7 @@ pub fn update_leaderboard(ctx: Context<UpdateLeaderboard>, entries: Vec<Leaderbo
   leaderboard.entries = entries;
   leaderboard.total_rewards = total_rewards;
   leaderboard.distributed_rewards = 0;
-
+  leaderboard.bump = ctx.bumps.leaderboard;
   ctx.accounts.crunch.state = CrunchState::LeaderboardUploaded;
   
   Ok(())

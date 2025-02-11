@@ -16,7 +16,7 @@ pub struct CreateCrunch<'info> {
 
     #[account(
         seeds = [COORDINATOR_SEED.as_bytes(), signer.key().as_ref()],
-        bump,
+        bump = coordinator.bump,
     )]
     pub coordinator: Account<'info, Coordinator>,
 
