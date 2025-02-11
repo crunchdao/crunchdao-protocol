@@ -16,7 +16,10 @@ export {
   ModelAccount,
 } from "./services/crunch.account.service";
 
-export { AccountWithAddress } from "./services/types";
+export {
+  AccountWithAddress,
+  CruncherModelWithDesiredState,
+} from "./services/types";
 
 export const getCoordinatorProgram = (provider: AnchorProvider) => {
   return new Program(CoordinatorIDL as Coordinator, provider);

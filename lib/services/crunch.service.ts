@@ -20,12 +20,13 @@ import { bs58 } from "@coral-xyz/anchor/dist/cjs/utils/bytes";
 import { getOrCreateAssociatedTokenAccountWithWallet } from "./crunch.token.service";
 import { Coordinator } from "../../target/types/coordinator";
 
-import { AccountWithAddress } from "./types";
+import { AccountWithAddress, CruncherModelWithDesiredState } from "./types";
 import {
   CrunchAccountService,
   CrunchAccountServiceWithContext,
   CruncherAccount,
   CrunchAccount,
+  ModelAccount,
 } from "./crunch.account.service";
 
 export type HardwareType = "GPU" | "CPU";
@@ -106,6 +107,10 @@ export type CrunchService = {
     crunchAddress: PublicKey,
     amount: number
   ) => Promise<string>;
+  getCruncherModels: (
+    wallet: PublicKey,
+    crunchAddress: PublicKey
+  ) => Promise<CruncherModelWithDesiredState[]>;
   CruncherDoesNotExistError: typeof CruncherDoesNotExistError;
   CruncherNotRegisteredError: typeof CruncherNotRegisteredError;
 };
@@ -161,6 +166,70 @@ export const CrunchServiceWithContext = function (
       crunchData.name
     );
     return await crunchAccountService.getCrunch(crunchAddress);
+  }
+
+  async function getCruncherModels(
+    wallet: PublicKey,
+    crunchAddress: PublicKey
+  ): Promise<CruncherModelWithDesiredState[]> {
+    const cruncherWithAddress = await getRegisteredCruncher(
+      wallet,
+      crunchAddress
+    );
+
+    const crunch = await getAccountService().getCrunch(crunchAddress);
+
+    const allCrunchers = crunch.crunchers;
+
+    const currentCruncherIndex = allCrunchers.findIndex((c) =>
+      c.equals(cruncherWithAddress.address)
+    );
+
+    if (currentCruncherIndex === -1) {
+      throw new Error("Cruncher not found in the list of crunchers");
+    }
+
+    const crunchModels =
+      await getAccountService().getCrunchModels(crunchAddress);
+
+    const cruncherModelForCruncher = crunchModels.account.models.filter(
+      (model) => {
+        return model.cruncherIndex === currentCruncherIndex;
+      }
+    );
+
+    const cruncherModelKeys = cruncherModelForCruncher.map(
+      (model) => model.modelKey
+    );
+
+    const cruncherModels =
+      await program.account.model.fetchMultiple(cruncherModelKeys);
+
+    const modelsDict: { [key: string]: any } = {};
+
+    cruncherModelKeys.forEach((key, index) => {
+      modelsDict[key.toBase58()] = cruncherModels[index];
+    });
+
+    const cruncherModelsWithState = cruncherModelForCruncher.map(
+      (crunchModel) => {
+        const modelKeyBase58 = crunchModel.modelKey.toBase58();
+        if (!modelsDict[modelKeyBase58]) {
+          throw new Error(`Model not found for key ${modelKeyBase58}`);
+        }
+        return {
+          ...modelsDict[modelKeyBase58],
+          hardwareType: Object.keys(modelsDict[modelKeyBase58].hardwareType)
+            .find((key) => modelsDict[modelKeyBase58].hardwareType[key])
+            ?.toUpperCase() as HardwareType,
+          desiredState: Object.keys(crunchModel.desiredState)
+            .find((key) => crunchModel.desiredState[key])
+            ?.toUpperCase() as DesiredState,
+        };
+      }
+    );
+
+    return cruncherModelsWithState;
   }
 
   async function getCruncher(
@@ -663,6 +732,7 @@ export const CrunchServiceWithContext = function (
     getProgram,
     getRegisteredCruncher,
     getAccountService,
+    getCruncherModels,
     createCrunch,
     createCruncher,
     registerCruncher,

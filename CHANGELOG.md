@@ -1,5 +1,50 @@
 # @crunchdao/crunchdao
 
+## 0.5.6
+
+### Patch Changes
+
+- Try remove getCruncherModels
+- getCruncherModels working
+- Fix the getCruncherModels
+
+## 0.5.5
+
+### Patch Changes
+
+- Try remove getCruncherModels
+- Fix the getCruncherModels
+
+## 0.5.4
+
+### Patch Changes
+
+- Fix the getCruncherModels
+
+## 0.5.3
+
+### Patch Changes
+
+- add getcrunchermodels
+- Add an export for getRegisteredCruncher
+- Add export for errors
+- Add getCruncherModels methods
+
+## 0.5.2
+
+### Patch Changes
+
+- add getcrunchermodels
+- Add an export for getRegisteredCruncher
+- Add export for errors
+
+## 0.5.1
+
+### Patch Changes
+
+- Add an export for getRegisteredCruncher
+- Add export for errors
+
 ## 0.5.0
 
 ### Minor Changes
