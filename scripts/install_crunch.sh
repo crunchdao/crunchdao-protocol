@@ -69,6 +69,6 @@ print_message "Registering the cruncher..."
 ts-node ./cli/crunch-cli.ts -n $NETWORK -w accounts/user.json -c register-cruncher $CRUNCH_ADDRESS
 
 print_message "Adding a model to the crunch..."
-ts-node ./cli/crunch-cli.ts -n $NETWORK -w accounts/user.json -c add-model $CRUNCH_ADDRESS "model1" "model1" "submission1" "resource1" "GPU" "START"
+ts-node ./cli/crunch-cli.ts -n $NETWORK -w accounts/user.json -c add-model $CRUNCH_ADDRESS "model1" "submission1" "resource1" "GPU" "START"
 
 

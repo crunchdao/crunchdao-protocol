@@ -371,10 +371,6 @@ export type Coordinator = {
           "type": "string"
         },
         {
-          "name": "description",
-          "type": "string"
-        },
-        {
           "name": "payoutAmount",
           "type": "u64"
         }
@@ -2260,6 +2256,10 @@ export type Coordinator = {
             "type": "bool"
           },
           {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
             "name": "crunchId",
             "type": "pubkey"
           },
@@ -2420,14 +2420,8 @@ export type Coordinator = {
         "kind": "struct",
         "fields": [
           {
-            "name": "entries",
-            "type": {
-              "vec": {
-                "defined": {
-                  "name": "leaderboardEntry"
-                }
-              }
-            }
+            "name": "bump",
+            "type": "u8"
           },
           {
             "name": "totalRewards",
@@ -2436,6 +2430,16 @@ export type Coordinator = {
           {
             "name": "distributedRewards",
             "type": "u32"
+          },
+          {
+            "name": "entries",
+            "type": {
+              "vec": {
+                "defined": {
+                  "name": "leaderboardEntry"
+                }
+              }
+            }
           }
         ]
       }

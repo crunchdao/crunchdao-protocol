@@ -365,10 +365,6 @@
           "type": "string"
         },
         {
-          "name": "_description",
-          "type": "string"
-        },
-        {
           "name": "payout_amount",
           "type": "u64"
         }
@@ -2254,6 +2250,10 @@
             "type": "bool"
           },
           {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
             "name": "crunch_id",
             "type": "pubkey"
           },
@@ -2414,14 +2414,8 @@
         "kind": "struct",
         "fields": [
           {
-            "name": "entries",
-            "type": {
-              "vec": {
-                "defined": {
-                  "name": "LeaderboardEntry"
-                }
-              }
-            }
+            "name": "bump",
+            "type": "u8"
           },
           {
             "name": "total_rewards",
@@ -2430,6 +2424,16 @@
           {
             "name": "distributed_rewards",
             "type": "u32"
+          },
+          {
+            "name": "entries",
+            "type": {
+              "vec": {
+                "defined": {
+                  "name": "LeaderboardEntry"
+                }
+              }
+            }
           }
         ]
       }
