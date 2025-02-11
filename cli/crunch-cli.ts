@@ -71,7 +71,6 @@ async function main() {
       log.info("Creating crunch", name, description, payoutAmount);
       const tx = await crunchService.createCrunch({
         name,
-        description,
         payoutAmount: parseInt(payoutAmount, 10),
       });
       const crunchAddress = crunchAccountService.getCrunchAddress(name);
@@ -104,7 +103,6 @@ async function main() {
       const [
         crunchAddress,
         modelId,
-        modelName,
         submissionId,
         resourceId,
         hardwareType,
@@ -115,7 +113,6 @@ async function main() {
         anchorWallet.publicKey,
         new PublicKey(crunchAddress),
         modelId,
-        modelName,
         submissionId,
         resourceId,
         hardwareType as HardwareType,
