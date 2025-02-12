@@ -108,7 +108,7 @@ export const CrunchAccountServiceWithContext = function (
     const modelAddress = getModelAddress(cruncher, modelId);
     return {
       address: modelAddress,
-      account: await program.account.model.fetch(modelAddress),
+      account: await program.account.model.fetchNullable(modelAddress),
     };
   };
 

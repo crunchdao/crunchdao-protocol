@@ -2194,10 +2194,6 @@ export type Coordinator = {
             "type": "u8"
           },
           {
-            "name": "currentMain",
-            "type": "pubkey"
-          },
-          {
             "name": "state",
             "type": {
               "defined": {

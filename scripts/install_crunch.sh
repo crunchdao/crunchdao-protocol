@@ -5,7 +5,7 @@ set -x
 # and prepares it for a payout checkpoint
 # point solana cli to localnet
 # > solana config set --url localnet
-# run localnet 
+# run localnet
 # > anchor localnet
 # run the init script from the crunchdao directory
 # sh scripts/install_crunch.sh
@@ -70,5 +70,3 @@ ts-node ./cli/crunch-cli.ts -n $NETWORK -w accounts/user.json -c register-crunch
 
 print_message "Adding a model to the crunch..."
 ts-node ./cli/crunch-cli.ts -n $NETWORK -w accounts/user.json -c add-model $CRUNCH_ADDRESS "model1" "submission1" "resource1" "GPU" "START"
-
-

@@ -68,6 +68,15 @@ export type CrunchService = {
     wallet: PublicKey,
     crunchAddress: PublicKey
   ) => Promise<string>;
+  addOrUpdateModel: (
+    walletPublicKey: PublicKey,
+    crunchAddress: PublicKey,
+    modelId: string,
+    submissionId: string,
+    resourceId: string,
+    hardwareType: HardwareType,
+    desiredState: DesiredState
+  ) => Promise<string>;
   addModel: (
     walletPublicKey: PublicKey,
     crunchAddress: PublicKey,
@@ -284,6 +293,40 @@ export const CrunchServiceWithContext = function (
         crunch: crunchAddress,
       })
       .rpc();
+  }
+
+  async function addOrUpdateModel(
+    walletPublicKey: PublicKey,
+    crunchAddress: PublicKey,
+    modelId: string,
+    resourceId: string,
+    submissionId: string,
+    hardwareType: HardwareType,
+    desiredState: DesiredState
+  ) {
+    // Todo: fix the getModel function to check if the model exists
+    const model = await getAccountService().getModel(crunchAddress, modelId);
+
+    if (model?.account) {
+      return await updateModel(
+        walletPublicKey,
+        crunchAddress,
+        modelId,
+        resourceId,
+        submissionId,
+        desiredState
+      );
+    } else {
+      return await addModel(
+        walletPublicKey,
+        crunchAddress,
+        modelId,
+        submissionId,
+        resourceId,
+        hardwareType,
+        desiredState
+      );
+    }
   }
 
   async function addModel(
@@ -735,6 +778,7 @@ export const CrunchServiceWithContext = function (
     getCruncherModels,
     createCrunch,
     createCruncher,
+    addOrUpdateModel,
     registerCruncher,
     startCrunch,
     endCrunch,

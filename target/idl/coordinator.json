@@ -2188,10 +2188,6 @@
             "type": "u8"
           },
           {
-            "name": "current_main",
-            "type": "pubkey"
-          },
-          {
             "name": "state",
             "type": {
               "defined": {

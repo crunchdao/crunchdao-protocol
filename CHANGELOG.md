@@ -1,5 +1,11 @@
 # @crunchdao/crunchdao
 
+## 0.5.7
+
+### Patch Changes
+
+- Implement addOrUpdateModel method
+
 ## 0.5.6
 
 ### Patch Changes
