@@ -6,15 +6,15 @@ resolution = true
 skip-lint = false
 
 [programs.devnet]
-coordinator = "GrsMm23wUGmA2QDMDLqYuYmcb3Tw3tZyKMKygCJ7Rdxz"
+coordinator = "H9SoxrGsTYonm2wsz2HTq39CVXVo3oQZFG87YGaSxnA3"
 staking = "H27C7y9p3rrotWJUULg6prrp8fCqxbFhNqdfeapHEvHc"
 
 [programs.localnet]
-coordinator = "GrsMm23wUGmA2QDMDLqYuYmcb3Tw3tZyKMKygCJ7Rdxz"
+coordinator = "H9SoxrGsTYonm2wsz2HTq39CVXVo3oQZFG87YGaSxnA3"
 staking = "H27C7y9p3rrotWJUULg6prrp8fCqxbFhNqdfeapHEvHc"
 
 [programs.mainnet]
-coordinator = "GrsMm23wUGmA2QDMDLqYuYmcb3Tw3tZyKMKygCJ7Rdxz"
+coordinator = "H9SoxrGsTYonm2wsz2HTq39CVXVo3oQZFG87YGaSxnA3"
 staking = "H27C7y9p3rrotWJUULg6prrp8fCqxbFhNqdfeapHEvHc"
 
 [registry]
@@ -63,7 +63,7 @@ address = "CG76tvgCnkbygy37Z1iuTSwZsLaqM7ckQ9aywWSiydR1"
 filename = "./accounts/user_usdc_ata.json"
 
 [[test.validator.account]]
-address = "8k6WHz25wVMx4GXZq2FF6a4JWY7H5xK7MPPJ3ZtbMsic"
+address = "8qCnjETeRNeRsDGkAaWks2aisph4dA54j8JDUPKiUf1m"
 filename = "./accounts/coordinator_config.json"
 
 [[test.validator.account]]

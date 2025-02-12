@@ -10,6 +10,7 @@ import {
   createCoordinatorConfig,
   updateCoordinatorUSDCMint,
   getCoordinatorConfig,
+  getCoordinatorConfigAddress,
 } from "../lib/services/coordinator.service";
 import log from "../app/utils/logging";
 import { Coordinator } from "../target/types/coordinator";
@@ -90,6 +91,8 @@ async function main() {
           return;
         }
 
+        log.info("usdcMint usdcMint", coordinatorConfigParsed.usdcMint);
+
         const coordinatorConfig: CoordinatorConfig = {
           bump: 0,
           coordinatorAdminAuthority: walletKeypair.publicKey,
@@ -105,11 +108,17 @@ async function main() {
           burnWallet: loadKeypair(coordinatorConfigParsed.burnWallet).publicKey,
         };
 
+        log.info("Coordinator config", coordinatorConfig);
+
         const tx = await createCoordinatorConfig(
           coordinatorProgram,
           coordinatorConfig
         );
         log.info("Coordinator config created with transaction:", tx);
+        log.info(
+          "Coordinator config created on address:",
+          getCoordinatorConfigAddress(coordinatorProgram).toBase58()
+        );
       } catch (error) {
         log.error("Error creating coordinator config:", error);
       }

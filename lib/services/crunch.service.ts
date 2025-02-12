@@ -396,8 +396,10 @@ export const CrunchServiceWithContext = function (
       "depositing usdc",
       crunchAddress.toBase58(),
       amount,
-      WALLET_PUBLIC_KEY.toBase58()
+      WALLET_PUBLIC_KEY.toBase58(),
+      USDC_TOKEN.toBase58()
     );
+
     const fromAta = await getAssociatedTokenAddress(
       USDC_TOKEN,
       WALLET_PUBLIC_KEY
@@ -405,6 +407,12 @@ export const CrunchServiceWithContext = function (
 
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
 
+    log.info(
+      "fromAta Address",
+      fromAta.toBase58(),
+      "to Address",
+      crunch.rewardVault.toBase58()
+    );
     const ix = createTransferInstruction(
       fromAta,
       crunch.rewardVault,

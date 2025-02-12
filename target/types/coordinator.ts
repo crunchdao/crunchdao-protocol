@@ -5,7 +5,7 @@
  * IDL can be found at `target/idl/coordinator.json`.
  */
 export type Coordinator = {
-  "address": "GrsMm23wUGmA2QDMDLqYuYmcb3Tw3tZyKMKygCJ7Rdxz",
+  "address": "H9SoxrGsTYonm2wsz2HTq39CVXVo3oQZFG87YGaSxnA3",
   "metadata": {
     "name": "coordinator",
     "version": "0.1.0",

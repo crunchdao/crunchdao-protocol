@@ -66,7 +66,7 @@ async function main() {
   });
 
   switch (command) {
-    case "create-crunch":
+    case "create-crunch": {
       const [name, description, payoutAmount] = args;
       log.info("Creating crunch", name, description, payoutAmount);
       const tx = await crunchService.createCrunch({
@@ -76,6 +76,16 @@ async function main() {
       const crunchAddress = crunchAccountService.getCrunchAddress(name);
       log.info("Created crunch on address", crunchAddress.toBase58());
       break;
+    }
+    case "address": {
+      const [name] = args;
+      const crunchAddress = crunchAccountService.getCrunchAddress(name);
+      const crunchModelsAddress =
+        crunchAccountService.getCrunchModelsAddress(crunchAddress);
+      log.info("Crunch address", crunchAddress.toBase58());
+      log.info("Crunch models address", crunchModelsAddress.toBase58());
+      break;
+    }
     case "start-crunch": {
       const [crunchAddress] = args;
       const tx = await crunchService.startCrunch(new PublicKey(crunchAddress));
