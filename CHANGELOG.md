@@ -1,5 +1,18 @@
 # @crunchdao/crunchdao
 
+## 0.5.9
+
+### Patch Changes
+
+- Rebuild after rebase master
+- Add an export for CrunchAccount
+
+## 0.5.8
+
+### Patch Changes
+
+- Add an export for CrunchAccount
+
 ## 0.5.7
 
 ### Patch Changes

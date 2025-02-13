@@ -2,4 +2,4 @@
 "@crunchdao/crunch-client": patch
 ---
 
-Implement addOrUpdateModel method
+Rebuild after rebase master

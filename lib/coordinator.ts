@@ -14,6 +14,7 @@ export {
 export {
   CrunchModelsAccount,
   ModelAccount,
+  CrunchAccount,
 } from "./services/crunch.account.service";
 
 export {
