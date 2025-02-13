@@ -40,16 +40,15 @@ pub struct AddModel<'info> {
 }
 
 
-pub fn add_model(ctx: Context<AddModel>, model_id: String, code_submission_id: String, resource_id: String, hardware_type: String, 
+pub fn add_model(ctx: Context<AddModel>, model_id: String, signature: String, code_submission_id: String, resource_id: String, hardware_type: String, 
     desired_state: String) -> Result<()> {
-    
     
     let cruncher = & ctx.accounts.cruncher;
     let crunch = & ctx.accounts.crunch;
     
     let model = &mut ctx.accounts.model;
     let crunch_models = &mut ctx.accounts.crunch_models;
-
+    
     //find the index of the cruncher in the crunch
     let index_of_cruncher_option = crunch.crunchers.iter().position(|&cruncher_key| cruncher_key == cruncher.key());
     
@@ -65,6 +64,7 @@ pub fn add_model(ctx: Context<AddModel>, model_id: String, code_submission_id: S
         model.submission_id = code_submission_id;
         model.resource_id = resource_id;
         model.id = model_id;
+        model.signature = signature;
     }
 
     let index_of_cruncher = index_of_cruncher_option.unwrap();

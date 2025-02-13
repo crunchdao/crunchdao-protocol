@@ -62,5 +62,6 @@ pub enum ErrorCode {
     PrizeAlreadyProcessed,
     #[msg("Invalid model id")]
     InvalidModelId,
-    
+    #[msg("Invalid models data")]
+    InvalidSignature,
 }

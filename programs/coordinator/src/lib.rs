@@ -69,18 +69,22 @@ pub mod coordinator {
 
     pub fn add_model(
         ctx: Context<AddModel>,
-        model_id: String, submission_id: String, resource_id: String, 
+        model_id: String,
+        signature: String,
+        submission_id: String, resource_id: String, 
         hardware_type: String, desired_state: String
     ) -> Result<()>{
-        instructions::add_model(ctx, model_id, submission_id, resource_id, 
+        instructions::add_model(ctx, model_id, signature, submission_id, resource_id, 
         hardware_type, desired_state)
     }
 
     pub fn update_model(
         ctx: Context<UpdateModel>,
-        model_id: String, resource_id: Option<String>, submission_id: Option<String>, desired_state: Option<String>
+        model_id: String,
+        signature: String,
+        resource_id: Option<String>, submission_id: Option<String>, desired_state: Option<String>
     ) -> Result<()>{
-        instructions::update_model(ctx, model_id, resource_id, submission_id, desired_state)
+        instructions::update_model(ctx, model_id, signature, submission_id, resource_id, desired_state)
     }
 
     pub fn create_crunch(

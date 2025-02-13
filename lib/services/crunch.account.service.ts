@@ -6,9 +6,9 @@ import { PublicKey } from "@solana/web3.js";
 const SEED_CONFIG = "config";
 const SEED_CRUNCH = "crunch";
 const SEED_CRUNCHER = "cruncher";
-const SEED_MODEL = "model";
-const SEED_CRUNCH_MODELS = "crunch_models";
-const SEED_PAYOUT_CHECKPOINT = "payout_checkpoint";
+export const SEED_MODEL = "model";
+export const SEED_CRUNCH_MODELS = "crunch_models";
+export const SEED_PAYOUT_CHECKPOINT = "payout_checkpoint";
 
 import log from "loglevel";
 

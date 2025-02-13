@@ -105,6 +105,10 @@ export type Coordinator = {
           "type": "string"
         },
         {
+          "name": "signature",
+          "type": "string"
+        },
+        {
           "name": "submissionId",
           "type": "string"
         },
@@ -1538,6 +1542,10 @@ export type Coordinator = {
           "type": "string"
         },
         {
+          "name": "signature",
+          "type": "string"
+        },
+        {
           "name": "resourceId",
           "type": {
             "option": "string"
@@ -2000,6 +2008,11 @@ export type Coordinator = {
       "code": 6029,
       "name": "invalidModelId",
       "msg": "Invalid model id"
+    },
+    {
+      "code": 6030,
+      "name": "invalidSignature",
+      "msg": "Invalid models data"
     }
   ],
   "types": [
@@ -2507,6 +2520,10 @@ export type Coordinator = {
           },
           {
             "name": "id",
+            "type": "string"
+          },
+          {
+            "name": "signature",
             "type": "string"
           }
         ]

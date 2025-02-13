@@ -41,12 +41,42 @@ import {
 } from "../lib/services/coordinator.service";
 import { CrunchAccountService } from "../lib/services/crunch.account.service";
 
+import { signModel } from "../lib/services/crunch.sign";
+
 import {
   getPrizes,
   getLastPrizeTimestamp,
 } from "../lib/services/repository/payoutprizes.mock";
 
 import { setupProgram } from "./spec.utils";
+import { loadKeypair } from "../app/utils/keys";
+
+const MODEL_SIGNER_KEYPAIR = loadKeypair(
+  "./accounts/api-data-siger-keypair.json"
+);
+
+type SignatureResult = {
+  publicKey: PublicKey;
+  signature: string;
+};
+
+const signModelWithApiDataSigner = (
+  cruncher_pubkey: PublicKey,
+  code_submission_id: string,
+  resource_id: string,
+  timestamp: number
+): SignatureResult => {
+  return {
+    publicKey: MODEL_SIGNER_KEYPAIR.publicKey,
+    signature: signModel(
+      MODEL_SIGNER_KEYPAIR,
+      cruncher_pubkey,
+      code_submission_id,
+      resource_id,
+      timestamp
+    ),
+  };
+};
 
 describe("Crunch lifecycle", () => {
   const crunchName = "mid-one-for-payout";
@@ -215,12 +245,20 @@ describe("Crunch lifecycle", () => {
   });
 
   it("adds a models by a cruncher that is not created yet, should fail", async () => {
+    const signatureResponse = await signModelWithApiDataSigner(
+      USER_KEYPAIR.publicKey,
+      "submission1",
+      "resource1",
+      Date.now()
+    );
+
     await expect(
       async () =>
         await crunchServiceWithCoordinatorWallet.addModel(
           USER_KEYPAIR.publicKey,
           crunchAddress,
           "id1",
+          signatureResponse.signature,
           "submission1",
           "resource1",
           "GPU",
@@ -242,10 +280,30 @@ describe("Crunch lifecycle", () => {
   it("fails to add a model by a direct call to the program because the cruncher is not registered", async () => {
     const cruncherAddress =
       crunchAccountService.getCruncherAddress(USER_PUBKEY);
+
+    const signatureResponse = signModelWithApiDataSigner(
+      cruncherAddress,
+      "submission1",
+      "resource1",
+      Date.now()
+    );
+
+    log.info(
+      "encrypted model",
+      signatureResponse.publicKey.toBase58(),
+      signatureResponse.signature
+    );
     await expect(
       async () =>
         await programWithUserKeypair.methods
-          .addModel("id1", "submission1", "resource1", "GPU", "START")
+          .addModel(
+            "id1",
+            signatureResponse.signature,
+            "submission1",
+            "resource1",
+            "GPU",
+            "START"
+          )
           .accounts({
             crunch: crunchAddress,
             cruncher: cruncherAddress,
@@ -259,12 +317,24 @@ describe("Crunch lifecycle", () => {
       crunchServiceWithUserWallet.getProgram().provider as anchor.AnchorProvider
     ).wallet;
 
+    const cruncherAddress = await crunchAccountService.getCruncherAddress(
+      wallet.publicKey
+    );
+
+    const signatureResponse = signModelWithApiDataSigner(
+      cruncherAddress,
+      "submission1",
+      "resource1",
+      Date.now()
+    );
+
     await expect(
       async () =>
         await crunchServiceWithUserWallet.addModel(
           wallet.publicKey,
           crunchAddress,
           "id1",
+          signatureResponse.signature,
           "submission1",
           "resource1",
           "GPU",
@@ -306,10 +376,17 @@ describe("Crunch lifecycle", () => {
 
     log.info("adding model 1");
     const model_id_1 = "id_1";
+    const signatureResponse = signModelWithApiDataSigner(
+      cruncher.address,
+      "submission1",
+      "resource1",
+      Date.now()
+    );
     const addModel1tx = await crunchServiceWithUserWallet.addModel(
       wallet.publicKey,
       crunchAddress,
       model_id_1,
+      signatureResponse.signature,
       "submission1",
       "resource1",
       "GPU",
@@ -331,10 +408,18 @@ describe("Crunch lifecycle", () => {
 
     const model_id_2 = "id_2";
     log.info("adding model 2", addModel1tx);
+    const signatureResponse2 = signModelWithApiDataSigner(
+      cruncher.address,
+      "submission1",
+      "resource1",
+      Date.now()
+    );
+
     await crunchServiceWithUserWallet.addModel(
       wallet.publicKey,
       crunchAddress,
       model_id_2,
+      signatureResponse2.signature,
       "submission1",
       "resource1",
       "GPU",
@@ -377,12 +462,20 @@ describe("Crunch lifecycle", () => {
     expect(activeModel.desiredState.start).not.toBeUndefined();
     expect(activeModel.desiredState.stop).toBeUndefined();
 
+    const signatureResponse2 = signModelWithApiDataSigner(
+      cruncher.address,
+      null,
+      "resource2",
+      Date.now()
+    );
+
     const tx = await crunchServiceWithUserWallet.updateModel(
       wallet.publicKey,
       crunchAddress,
       model_id_1,
-      "resource2",
+      signatureResponse2.signature,
       null,
+      "resource2",
       "STOP"
     );
     log.info("udpate model 1", tx);
@@ -406,18 +499,24 @@ describe("Crunch lifecycle", () => {
 
     const program = crunchServiceWithUserWallet.getProgram();
     const wallet = (program.provider as anchor.AnchorProvider).wallet;
-
+    const cruncher = await crunchAccountService.getCruncher(wallet.publicKey);
+    const signatureResponse = signModelWithApiDataSigner(
+      cruncher.address,
+      "submission1",
+      "resource1",
+      Date.now()
+    );
     await expect(
       async () =>
         await crunchServiceWithUserWallet.addModel(
           wallet.publicKey,
           crunchAddress,
           "id1",
+          signatureResponse.signature,
           "submission1",
           "resource1",
           "GPU",
-          "START",
-          -1
+          "START"
         )
     ).rejects.toThrow("CruncherAlreadyHasMaxModels");
   });

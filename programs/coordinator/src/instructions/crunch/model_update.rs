@@ -36,7 +36,7 @@ pub struct UpdateModel<'info> {
 }
 
 
-pub fn update_model(ctx: Context<UpdateModel>, _model_id: String, resource_id: Option<String>, submission_id: Option<String>, desired_state: Option<String>) -> Result<()> {
+pub fn update_model(ctx: Context<UpdateModel>, _model_id: String, signature: String, resource_id: Option<String>, submission_id: Option<String>, desired_state: Option<String>) -> Result<()> {
     
     let cruncher = & ctx.accounts.cruncher;
     let crunch = & ctx.accounts.crunch;
@@ -76,6 +76,8 @@ pub fn update_model(ctx: Context<UpdateModel>, _model_id: String, resource_id: O
     if let Some(submission_id) = submission_id {
         model.submission_id = submission_id;
     }
+
+    model.signature = signature;
 
 
     Ok(())

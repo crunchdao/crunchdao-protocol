@@ -99,6 +99,10 @@
           "type": "string"
         },
         {
+          "name": "signature",
+          "type": "string"
+        },
+        {
           "name": "submission_id",
           "type": "string"
         },
@@ -1532,6 +1536,10 @@
           "type": "string"
         },
         {
+          "name": "signature",
+          "type": "string"
+        },
+        {
           "name": "resource_id",
           "type": {
             "option": "string"
@@ -1994,6 +2002,11 @@
       "code": 6029,
       "name": "InvalidModelId",
       "msg": "Invalid model id"
+    },
+    {
+      "code": 6030,
+      "name": "InvalidSignature",
+      "msg": "Invalid models data"
     }
   ],
   "types": [
@@ -2501,6 +2514,10 @@
           },
           {
             "name": "id",
+            "type": "string"
+          },
+          {
+            "name": "signature",
             "type": "string"
           }
         ]

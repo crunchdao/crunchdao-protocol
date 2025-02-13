@@ -23,7 +23,8 @@ import {
   getLastPrizeTimestamp,
   getPrizes,
 } from "../lib/services/repository/payoutprizes.redis";
-
+import { signModel } from "../lib/services/crunch.sign";
+import { loadKeypair } from "../app/utils/keys";
 setLevel("debug");
 
 const MAX_PRIZES_BATCH_SIZE = 15;
@@ -119,10 +120,24 @@ async function main() {
         desiredState,
       ] = args;
 
+      const currentTimestampSeconds = Math.floor(Date.now() / 1000);
+
+      const cruncherAddress = crunchAccountService.getCruncherAddress(
+        anchorWallet.publicKey
+      );
+      const signature = await signModel(
+        loadKeypair("./accounts/api-data-signer-keypair.json"),
+        cruncherAddress,
+        submissionId,
+        resourceId,
+        currentTimestampSeconds
+      );
+
       const tx = await crunchService.addModel(
         anchorWallet.publicKey,
         new PublicKey(crunchAddress),
         modelId,
+        signature,
         submissionId,
         resourceId,
         hardwareType as HardwareType,
@@ -135,10 +150,27 @@ async function main() {
       const anchorWallet = provider.wallet as anchor.Wallet;
       const [crunchAddress, model_id, valueToUpdate] = args;
       const argsToUpdate = JSON.parse(valueToUpdate);
+
+      const cruncherAddress = crunchAccountService.getCruncherAddress(
+        anchorWallet.publicKey
+      );
+
+      const currentTimestampSeconds = Math.floor(Date.now() / 1000);
+      //not sure how we are going to manager the keypair for the api data signer in production
+      //for now it is not sensitive data because we are in test
+      const signature = await signModel(
+        loadKeypair("./accounts/api-data-signer-keypair.json"),
+        cruncherAddress,
+        argsToUpdate.submissionId ?? "",
+        argsToUpdate.resourceId ?? "",
+        currentTimestampSeconds
+      );
+
       const tx = await crunchService.updateModel(
         anchorWallet.publicKey,
         new PublicKey(crunchAddress),
         model_id,
+        signature,
         argsToUpdate.submissionId ?? null,
         argsToUpdate.resourceId ?? null,
         (argsToUpdate.desiredState as DesiredState | null) ?? null
