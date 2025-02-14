@@ -1223,6 +1223,7 @@
         },
         {
           "name": "cruncher",
+          "writable": true,
           "pda": {
             "seeds": [
               {
@@ -1254,7 +1255,12 @@
           "address": "11111111111111111111111111111111"
         }
       ],
-      "args": []
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ]
     },
     {
       "name": "start_crunch",
@@ -2451,6 +2457,14 @@
         "kind": "struct",
         "fields": [
           {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "initialized",
+            "type": "bool"
+          },
+          {
             "name": "owner",
             "type": "pubkey"
           },
@@ -2461,10 +2475,6 @@
           {
             "name": "name",
             "type": "string"
-          },
-          {
-            "name": "bump",
-            "type": "u8"
           }
         ]
       }

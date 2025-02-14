@@ -109,8 +109,9 @@ pub mod coordinator {
 
     pub fn register_cruncher(
         ctx: Context<RegisterCruncher>,
+        name: String,
     ) -> Result<()> {
-        instructions::register_cruncher(ctx)
+        instructions::register_cruncher(ctx, name)
     }
 
     pub fn update_leaderboard(

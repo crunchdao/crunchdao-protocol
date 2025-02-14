@@ -87,6 +87,18 @@ async function main() {
       log.info("Crunch models address", crunchModelsAddress.toBase58());
       break;
     }
+    case "cruncher-address": {
+      const [walletAddress] = args;
+      const crunchAddress = crunchAccountService.getCruncherAddress(
+        new PublicKey(walletAddress)
+      );
+      log.info("Cruncher address", crunchAddress.toBase58());
+      const cruncher = await crunchAccountService.getCruncher(
+        new PublicKey(walletAddress)
+      );
+      log.info("Cruncher", cruncher.account.name);
+      break;
+    }
     case "start-crunch": {
       const [crunchAddress] = args;
       const tx = await crunchService.startCrunch(new PublicKey(crunchAddress));

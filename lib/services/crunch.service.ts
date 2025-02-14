@@ -57,7 +57,8 @@ export type CrunchService = {
   createCruncher: (name: string) => Promise<string>;
   registerCruncher: (
     wallet: PublicKey,
-    crunchAddress: PublicKey
+    crunchAddress: PublicKey,
+    name: string
   ) => Promise<string>;
   addOrUpdateModel: (
     walletPublicKey: PublicKey,
@@ -285,12 +286,13 @@ export const CrunchServiceWithContext = function (
 
   async function registerCruncher(
     wallet: PublicKey,
-    crunchAddress: PublicKey
+    crunchAddress: PublicKey,
+    name: string
   ): Promise<string> {
     await getCruncher(wallet);
 
     return await program.methods
-      .registerCruncher()
+      .registerCruncher(name)
       .accounts({
         crunch: crunchAddress,
       })

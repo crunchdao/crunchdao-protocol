@@ -369,7 +369,8 @@ describe("Crunch lifecycle", () => {
 
     const tx = await crunchServiceWithUserWallet.registerCruncher(
       wallet.publicKey,
-      crunchAddress
+      crunchAddress,
+      "cruncher for crunch spec"
     );
     log.info("registered cruncher", tx);
 

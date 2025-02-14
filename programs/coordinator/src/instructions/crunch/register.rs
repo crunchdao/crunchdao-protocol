@@ -1,7 +1,7 @@
 
 use anchor_lang::prelude::*;
 
-use crate::{constants::CRUNCHER_SEED, Crunch, Cruncher};
+use crate::{constants::{ANCHOR_DISCRIMINATOR, CRUNCHER_SEED}, Crunch, Cruncher};
 
 #[derive(Accounts)]
 pub struct RegisterCruncher<'info> {
@@ -9,8 +9,11 @@ pub struct RegisterCruncher<'info> {
     pub signer: Signer<'info>,
 
     #[account(
+        init_if_needed,
+        payer = signer, 
+        space = ANCHOR_DISCRIMINATOR + Cruncher::INIT_SPACE,
         seeds = [CRUNCHER_SEED.as_bytes(), signer.key().as_ref()],
-        bump = cruncher.bump
+        bump,
     )]
     pub cruncher: Account<'info, Cruncher>,
 
@@ -20,11 +23,23 @@ pub struct RegisterCruncher<'info> {
     pub system_program: Program<'info, System>,
 }
 
-pub fn register_cruncher(ctx: Context<RegisterCruncher>) -> Result<()> {
+pub fn register_cruncher(ctx: Context<RegisterCruncher>,  name: String) -> Result<()> {
+    
     let cruncher = &mut ctx.accounts.cruncher;
     let crunch = &mut ctx.accounts.crunch;
+    
     if !crunch.crunchers.contains(&cruncher.key()) {
         crunch.crunchers.push(cruncher.key());
+        msg!("Registered Cruncher with crunch: {}", crunch.name);
+    }
+
+    if !cruncher.initialized {
+        cruncher.bump = ctx.bumps.cruncher;
+        cruncher.name = name;
+        cruncher.owner = ctx.accounts.signer.key();
+        cruncher.wallet = ctx.accounts.signer.key();
+        cruncher.initialized = true;
+        msg!("Created: {}", cruncher.name);
     }
     Ok(())
 }

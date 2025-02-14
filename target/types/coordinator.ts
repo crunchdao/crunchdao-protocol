@@ -1229,6 +1229,7 @@ export type Coordinator = {
         },
         {
           "name": "cruncher",
+          "writable": true,
           "pda": {
             "seeds": [
               {
@@ -1260,7 +1261,12 @@ export type Coordinator = {
           "address": "11111111111111111111111111111111"
         }
       ],
-      "args": []
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ]
     },
     {
       "name": "startCrunch",
@@ -2457,6 +2463,14 @@ export type Coordinator = {
         "kind": "struct",
         "fields": [
           {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "initialized",
+            "type": "bool"
+          },
+          {
             "name": "owner",
             "type": "pubkey"
           },
@@ -2467,10 +2481,6 @@ export type Coordinator = {
           {
             "name": "name",
             "type": "string"
-          },
-          {
-            "name": "bump",
-            "type": "u8"
           }
         ]
       }
