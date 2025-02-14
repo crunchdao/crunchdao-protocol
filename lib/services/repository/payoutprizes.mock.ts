@@ -12,12 +12,13 @@ export const getLastPrizeTimestamp = async (): Promise<number> =>
 export const getPrizes = async (
   from: string,
   to: string,
-  player?: string | null
+  player?: string | null,
+  length?: number
 ): Promise<Prize[]> => {
   //return a random list of N of prizes
-
+  const numberOfPrizes = length ?? NUMBER_OF_PRIZES;
   const prizes: Prize[] = [];
-  for (let i = 0; i < NUMBER_OF_PRIZES; i++) {
+  for (let i = 0; i < numberOfPrizes; i++) {
     prizes.push({
       externalId: `prize_${i}`,
       player: player ?? PLAYER_IDS[i % PLAYER_IDS.length],

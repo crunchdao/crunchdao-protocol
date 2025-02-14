@@ -17,6 +17,7 @@ pub struct PayoutMargin<'info> {
     
     #[account( mut, token::mint = usdc_mint, token::authority = config.foundation_wallet)]
     pub foundation_wallet_ata: Account<'info, TokenAccount>,
+
     #[account( mut, token::mint = usdc_mint, token::authority = config.burn_wallet)]
     /// CHECK: This AccountInfo is safe, is not used
     pub burn_wallet_ata: Account<'info, TokenAccount>,
@@ -65,14 +66,13 @@ pub fn payout_margin(
     ctx: Context<PayoutMargin>
 ) -> Result<()> {
     
-    if ctx.accounts.crunch.state != CrunchState::Ended {
-        return Err(ErrorCode::InvalidCrunchStateToPayoutMargin.into());
-    }
+    require!(ctx.accounts.crunch.state == CrunchState::Ended, ErrorCode::InvalidCrunchStateToPayoutMargin);
     
     let cruncher = &ctx.accounts.crunch;
     let config = &ctx.accounts.config;
-
     
+    require!(ctx.accounts.signer.key() == ctx.accounts.config.coordinator_admin_authority, ErrorCode::OnlyAdminCanPayoutMargin);
+
     let crunch_key = &ctx.accounts.crunch.key();
     let seeds = &[
         CRUNCH_AUTHORITY_SEED.as_bytes(), 

@@ -30,20 +30,23 @@ if __name__ == "__main__":
         "ModelIndexOutOfBounds",
         "OnlyAdminCanEndTheCrunch",
         "InvalidCrunchStateToEnd",
-        "OnlyAdminCanUploadLeaderboard",
-        "InvalidCrunchStateToUploadLeaderboard",
         "OnlyAdminCanPayoutMargin",
         "InvalidCrunchStateToPayoutMargin",
-        "OnlyAdminCanPayoutRewards",
-        "InvalidCrunchStateToPayoutRewards",
-        "AlreadyPaidout",
-        "InvalidCruncherWallet",
         "OnlyAdminCanStartTheCrunch",
         "InvalidCrunchStateToStart",
         "RewardVaultInsufficientFunds",
         "CrunchNotDistributed",
         "OnlyAdminCanWithdrawUsdcTheCrunch",
-        "ModelToUpdateNotFound"
+        "ModelToUpdateNotFound",
+        "OnlyCrunchOwnerCanManagePayoutCheckpoint",
+        "TooManyPrizes",
+        "InvalidCheckpointInterval",
+        "InvalidPriceIndex",
+        "InvalidCheckpointStatus",
+        "PrizeAlreadyProcessed",
+        "InvalidModelId",
+        "PreviousCheckpointNotFinished",
+        "InvalidPreviousCheckpointIndex"
     ]
     
     find_errors_in_ts_files(error_codes)

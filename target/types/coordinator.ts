@@ -1019,121 +1019,6 @@ export type Coordinator = {
       "args": []
     },
     {
-      "name": "payoutReward",
-      "discriminator": [
-        182,
-        50,
-        150,
-        214,
-        199,
-        37,
-        162,
-        176
-      ],
-      "accounts": [
-        {
-          "name": "signer",
-          "writable": true,
-          "signer": true
-        },
-        {
-          "name": "crunch",
-          "writable": true
-        },
-        {
-          "name": "leaderboard",
-          "writable": true
-        },
-        {
-          "name": "cruncherWallet",
-          "writable": true
-        },
-        {
-          "name": "config",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  110,
-                  102,
-                  105,
-                  103
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "cruncherWalletAta",
-          "writable": true
-        },
-        {
-          "name": "rewardVault",
-          "writable": true
-        },
-        {
-          "name": "rewardVaultAuthority",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  114,
-                  117,
-                  110,
-                  99,
-                  104,
-                  95,
-                  100,
-                  101,
-                  112,
-                  111,
-                  115,
-                  105,
-                  116,
-                  95,
-                  97,
-                  117,
-                  116,
-                  104,
-                  111,
-                  114,
-                  105,
-                  116,
-                  121
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "crunch"
-              }
-            ]
-          }
-        },
-        {
-          "name": "usdcMint"
-        },
-        {
-          "name": "systemProgram",
-          "address": "11111111111111111111111111111111"
-        },
-        {
-          "name": "tokenProgram",
-          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
-        }
-      ],
-      "args": [
-        {
-          "name": "leaderboardEntryIndex",
-          "type": "u8"
-        }
-      ]
-    },
-    {
       "name": "registerCoordinator",
       "discriminator": [
         121,
@@ -1488,74 +1373,6 @@ export type Coordinator = {
       ]
     },
     {
-      "name": "updateLeaderboard",
-      "discriminator": [
-        72,
-        95,
-        102,
-        32,
-        118,
-        158,
-        247,
-        34
-      ],
-      "accounts": [
-        {
-          "name": "signer",
-          "writable": true,
-          "signer": true
-        },
-        {
-          "name": "leaderboard",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  108,
-                  101,
-                  97,
-                  100,
-                  101,
-                  114,
-                  98,
-                  111,
-                  97,
-                  114,
-                  100
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "crunch"
-              }
-            ]
-          }
-        },
-        {
-          "name": "crunch",
-          "writable": true
-        },
-        {
-          "name": "systemProgram",
-          "address": "11111111111111111111111111111111"
-        }
-      ],
-      "args": [
-        {
-          "name": "entries",
-          "type": {
-            "vec": {
-              "defined": {
-                "name": "leaderboardEntry"
-              }
-            }
-          }
-        }
-      ]
-    },
-    {
       "name": "updateModel",
       "discriminator": [
         76,
@@ -1844,19 +1661,6 @@ export type Coordinator = {
       ]
     },
     {
-      "name": "leaderboard",
-      "discriminator": [
-        247,
-        186,
-        238,
-        243,
-        194,
-        30,
-        9,
-        36
-      ]
-    },
-    {
       "name": "model",
       "discriminator": [
         152,
@@ -2011,116 +1815,86 @@ export type Coordinator = {
     },
     {
       "code": 6009,
-      "name": "onlyAdminCanUploadLeaderboard",
-      "msg": "Only Crunch Authority can upload the leaderboard"
-    },
-    {
-      "code": 6010,
-      "name": "invalidCrunchStateToUploadLeaderboard",
-      "msg": "Crunch is not in the ended state"
-    },
-    {
-      "code": 6011,
       "name": "onlyAdminCanPayoutMargin",
       "msg": "Only Crunch Authority can payout the margin"
     },
     {
-      "code": 6012,
+      "code": 6010,
       "name": "invalidCrunchStateToPayoutMargin",
       "msg": "Crunch is not in the leaderboard uploaded state"
     },
     {
-      "code": 6013,
-      "name": "onlyAdminCanPayoutRewards",
-      "msg": "Only Crunch Authority can payout the rewards"
-    },
-    {
-      "code": 6014,
-      "name": "invalidCrunchStateToPayoutRewards",
-      "msg": "Crunch is not in the leaderboard uploaded state"
-    },
-    {
-      "code": 6015,
-      "name": "alreadyPaidout",
-      "msg": "Leaderboard entry has already been paid out"
-    },
-    {
-      "code": 6016,
-      "name": "invalidCruncherWallet",
-      "msg": "Invalid Cruncher Wallet"
-    },
-    {
-      "code": 6017,
+      "code": 6011,
       "name": "onlyAdminCanStartTheCrunch",
       "msg": "Only Crunch Authority can start a crunch"
     },
     {
-      "code": 6018,
+      "code": 6012,
       "name": "invalidCrunchStateToStart",
       "msg": "Crunch is not in the created state"
     },
     {
-      "code": 6019,
+      "code": 6013,
       "name": "rewardVaultInsufficientFunds",
       "msg": "Reward vault has insuccient funds"
     },
     {
-      "code": 6020,
+      "code": 6014,
       "name": "crunchNotDistributed",
       "msg": "Crunch rewards are not distributed yet"
     },
     {
-      "code": 6021,
+      "code": 6015,
       "name": "onlyAdminCanWithdrawUsdcTheCrunch",
       "msg": "Only Crunch Authority can withdraw USDC"
     },
     {
-      "code": 6022,
+      "code": 6016,
       "name": "modelToUpdateNotFound",
       "msg": "Model to update not found"
     },
     {
-      "code": 6023,
+      "code": 6017,
       "name": "onlyCrunchOwnerCanManagePayoutCheckpoint",
       "msg": "Only the crunch owner can manage a payout checkpoint"
     },
     {
-      "code": 6024,
+      "code": 6018,
       "name": "tooManyPrizes",
       "msg": "Too many prizes"
     },
     {
-      "code": 6025,
+      "code": 6019,
       "name": "invalidCheckpointInterval",
       "msg": "Invalid checkpoint interval"
     },
     {
-      "code": 6026,
+      "code": 6020,
       "name": "invalidPriceIndex",
       "msg": "Invalid price index"
     },
     {
-      "code": 6027,
+      "code": 6021,
       "name": "invalidCheckpointStatus",
       "msg": "Invalid checkpoint status"
     },
     {
-      "code": 6028,
+      "code": 6022,
       "name": "prizeAlreadyProcessed",
       "msg": "Prize already processed"
     },
     {
-      "code": 6029,
+      "code": 6023,
       "name": "invalidModelId",
       "msg": "Invalid model id"
     },
     {
-      "code": 6030,
+      "code": 6024,
       "name": "previousCheckpointNotFinished",
       "msg": "Previous checkpoint not finished"
     },
     {
-      "code": 6031,
+      "code": 6025,
       "name": "invalidPreviousCheckpointIndex",
       "msg": "Invalid previous checkpoint index"
     }
@@ -2533,68 +2307,6 @@ export type Coordinator = {
           },
           {
             "name": "gpu"
-          }
-        ]
-      }
-    },
-    {
-      "name": "leaderboard",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "bump",
-            "type": "u8"
-          },
-          {
-            "name": "totalRewards",
-            "type": "u32"
-          },
-          {
-            "name": "distributedRewards",
-            "type": "u32"
-          },
-          {
-            "name": "entries",
-            "type": {
-              "vec": {
-                "defined": {
-                  "name": "leaderboardEntry"
-                }
-              }
-            }
-          }
-        ]
-      }
-    },
-    {
-      "name": "leaderboardEntry",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "cruncher",
-            "type": "pubkey"
-          },
-          {
-            "name": "position",
-            "type": "u8"
-          },
-          {
-            "name": "points",
-            "type": "u16"
-          },
-          {
-            "name": "reward",
-            "type": "u16"
-          },
-          {
-            "name": "paidout",
-            "type": "bool"
-          },
-          {
-            "name": "model",
-            "type": "string"
           }
         ]
       }

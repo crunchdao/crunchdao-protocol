@@ -31,11 +31,10 @@ import {
 export type HardwareType = "GPU" | "CPU";
 export type DesiredState = "START" | "STOP";
 
-type LeaderboardEntry =
-  IdlAccounts<Coordinator>["leaderboard"]["entries"][number];
 type PayoutCheckpoint = IdlAccounts<Coordinator>["payoutCheckpoint"];
 
 const PAYOUT_BATCH_SIZE = 10;
+const MAX_CRUNCHER_NAME_LENGTH = 32;
 
 import { Prize } from "./repository/types";
 
@@ -88,10 +87,6 @@ export type CrunchService = {
     submissionId: string | null,
     resourceId: string | null,
     desiredState: DesiredState | null
-  ) => Promise<string>;
-  uploadLeaderboard: (
-    crunchAddress: PublicKey,
-    entries: LeaderboardEntry[]
   ) => Promise<string>;
   payoutCheckpointInitialize: (
     crunchAddress: PublicKey,
@@ -289,6 +284,10 @@ export const CrunchServiceWithContext = function (
     crunchAddress: PublicKey,
     name: string
   ): Promise<string> {
+    if (name.length > MAX_CRUNCHER_NAME_LENGTH) {
+      throw new Error("Name must have less than 32 characters");
+    }
+
     await getCruncher(wallet);
 
     return await program.methods
@@ -478,22 +477,6 @@ export const CrunchServiceWithContext = function (
   async function endCrunch(crunchAddress: PublicKey): Promise<string> {
     const tx = await program.methods
       .endCrunch()
-      .accounts({
-        crunch: crunchAddress,
-      })
-      .rpc();
-
-    return tx;
-  }
-
-  async function uploadLeaderboard(
-    crunchAddress: PublicKey,
-    entries: LeaderboardEntry[]
-  ): Promise<string> {
-    log.info("uploading leaderboard", crunchAddress.toBase58(), entries);
-
-    const tx = await program.methods
-      .updateLeaderboard(entries)
       .accounts({
         crunch: crunchAddress,
       })
@@ -798,14 +781,12 @@ export const CrunchServiceWithContext = function (
     const tx = await program.methods
       .payoutMargin()
       .accounts({
-        signer: authorityKeypair.publicKey,
         crunch: crunchAddress,
         usdcMint: config.usdcMint,
         rewardVault: crunch.rewardVault,
         foundationWalletAta: foundationWalletAta.address,
         burnWalletAta: burnWalletAta.address,
       })
-      .signers([authorityKeypair])
       .rpc();
 
     return tx;
@@ -824,7 +805,6 @@ export const CrunchServiceWithContext = function (
     endCrunch,
     addModel,
     updateModel,
-    uploadLeaderboard,
     payoutCheckpointInitialize,
     payoutCheckpointTransfer,
     getCheckpointsForStakingRewardProcessing,

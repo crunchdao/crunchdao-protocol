@@ -12,8 +12,8 @@ pub struct EndCrunch<'info> {
     pub signer: Signer<'info>,
 
     #[account(
-    seeds = [COORDINATOR_SEED.as_bytes(), signer.key().as_ref()],
-    bump = coordinator.bump,
+        seeds = [COORDINATOR_SEED.as_bytes(), signer.key().as_ref()],
+        bump = coordinator.bump,
     )]
     pub coordinator: Account<'info, Coordinator>,
 

@@ -20,22 +20,10 @@ pub enum ErrorCode {
     OnlyAdminCanEndTheCrunch,
     #[msg("Crunch is not in the started state")]
     InvalidCrunchStateToEnd,
-    #[msg("Only Crunch Authority can upload the leaderboard")]
-    OnlyAdminCanUploadLeaderboard,
-    #[msg("Crunch is not in the ended state")]
-    InvalidCrunchStateToUploadLeaderboard,
     #[msg("Only Crunch Authority can payout the margin")]
     OnlyAdminCanPayoutMargin,
     #[msg("Crunch is not in the leaderboard uploaded state")]
     InvalidCrunchStateToPayoutMargin,
-    #[msg("Only Crunch Authority can payout the rewards")]
-    OnlyAdminCanPayoutRewards,
-    #[msg("Crunch is not in the leaderboard uploaded state")]
-    InvalidCrunchStateToPayoutRewards,
-    #[msg("Leaderboard entry has already been paid out")]
-    AlreadyPaidout,
-    #[msg("Invalid Cruncher Wallet")]
-    InvalidCruncherWallet,
     #[msg("Only Crunch Authority can start a crunch")]
     OnlyAdminCanStartTheCrunch,
     #[msg("Crunch is not in the created state")]

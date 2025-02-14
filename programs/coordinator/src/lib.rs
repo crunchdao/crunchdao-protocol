@@ -114,20 +114,6 @@ pub mod coordinator {
         instructions::register_cruncher(ctx, name)
     }
 
-    pub fn update_leaderboard(
-        ctx: Context<UpdateLeaderboard>,
-        entries: Vec<LeaderboardEntry>,
-    ) -> Result<()> {
-        instructions::update_leaderboard(ctx, entries)
-    }
-
-    pub fn payout_reward(
-        ctx: Context<PayoutReward>,
-        leaderboard_entry_index: u8,
-    ) -> Result<()> {
-        instructions::payout_reward(ctx, leaderboard_entry_index)
-    }
-
     pub fn payout_margin(
         ctx: Context<PayoutMargin>,
     ) -> Result<()>{
