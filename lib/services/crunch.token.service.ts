@@ -10,6 +10,7 @@ import {
 } from "@solana/spl-token";
 
 import { Coordinator } from "../../target/types/coordinator";
+import { waitForConfirmation } from "../utils/utils";
 
 export async function getOrCreateAssociatedTokenAccountWithWallet(
   program: Program<Coordinator>,
@@ -49,6 +50,11 @@ export async function getOrCreateAssociatedTokenAccountWithWallet(
           )
         );
 
+        console.error(
+          "creating token account for ",
+          WALLET_PUBLIC_KEY.toBase58()
+        );
+
         const blockhash = await connection.getLatestBlockhash();
         transaction.recentBlockhash = blockhash.blockhash;
         transaction.feePayer = WALLET_PUBLIC_KEY;
@@ -59,6 +65,8 @@ export async function getOrCreateAssociatedTokenAccountWithWallet(
         const signature = await connection.sendRawTransaction(
           signed.serialize()
         );
+
+        await waitForConfirmation(signature, connection);
         // eslint-disable-next-line no-empty
       } catch (error: unknown) {}
       account = await getAccount(connection, associatedToken);

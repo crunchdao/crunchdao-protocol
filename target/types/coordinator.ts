@@ -545,6 +545,102 @@ export type Coordinator = {
       ]
     },
     {
+      "name": "payoutCheckpointBase",
+      "discriminator": [
+        6,
+        219,
+        179,
+        156,
+        203,
+        122,
+        187,
+        221
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "crunch",
+          "writable": true
+        },
+        {
+          "name": "coordinator",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "checkpoint",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  97,
+                  121,
+                  111,
+                  117,
+                  116,
+                  95,
+                  99,
+                  104,
+                  101,
+                  99,
+                  107,
+                  112,
+                  111,
+                  105,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  48
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "payoutCheckpointInitialize",
       "discriminator": [
         135,
@@ -592,6 +688,9 @@ export type Coordinator = {
               }
             ]
           }
+        },
+        {
+          "name": "previousCheckpoint"
         },
         {
           "name": "checkpoint",
@@ -2011,8 +2110,13 @@ export type Coordinator = {
     },
     {
       "code": 6030,
-      "name": "invalidSignature",
-      "msg": "Invalid models data"
+      "name": "previousCheckpointNotFinished",
+      "msg": "Previous checkpoint not finished"
+    },
+    {
+      "code": 6031,
+      "name": "invalidPreviousCheckpointIndex",
+      "msg": "Invalid previous checkpoint index"
     }
   ],
   "types": [
@@ -2549,6 +2653,10 @@ export type Coordinator = {
           {
             "name": "owner",
             "type": "pubkey"
+          },
+          {
+            "name": "index",
+            "type": "u16"
           },
           {
             "name": "startTimestamp",

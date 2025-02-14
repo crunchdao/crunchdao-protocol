@@ -3,7 +3,7 @@
 use anchor_lang::prelude::*;
 
 use crate::constants::{ANCHOR_DISCRIMINATOR, COORDINATOR_SEED, PAYOUT_CHECKPOINT_SEED};
-use crate::state::{PayoutCheckpointPrize, Crunch, Coordinator, PayoutCheckpoint, MAX_PRIZES};
+use crate::state::{PayoutCheckpointPrize, Crunch, Coordinator, PayoutCheckpoint, CheckpointStatus,MAX_PRIZES};
 use crate::errors::ErrorCode;
 
 
@@ -22,6 +22,9 @@ pub struct PayoutCheckpointInitialize<'info> {
         bump = coordinator.bump
     )]
     pub coordinator: Account<'info, Coordinator>,
+
+    #[account()]
+    pub previous_checkpoint: Account<'info, PayoutCheckpoint>,
 
     #[account(
         init, 
@@ -53,6 +56,16 @@ pub fn payout_checkpoint_initialize(ctx: Context<PayoutCheckpointInitialize>, ch
     let crunch = &mut ctx.accounts.crunch;
     require_eq!(crunch.owner, coordinator.key(), ErrorCode::OnlyCrunchOwnerCanManagePayoutCheckpoint);
     
+    let previous_checkpoint = &ctx.accounts.previous_checkpoint;
+    
+    let current_index = checkpoint_index.parse::<u16>().unwrap();
+    let previous_index = previous_checkpoint.index;
+    require!(current_index == previous_index + 1, ErrorCode::InvalidPreviousCheckpointIndex);
+
+    if previous_checkpoint.status != CheckpointStatus::Finished {
+        return Err(ErrorCode::PreviousCheckpointNotFinished.into());
+    }
+
     crunch.last_payout_checkpoint_index = checkpoint_index.parse::<u16>().unwrap();
 
     let checkpoint = &mut ctx.accounts.checkpoint;
@@ -61,6 +74,7 @@ pub fn payout_checkpoint_initialize(ctx: Context<PayoutCheckpointInitialize>, ch
     checkpoint.owner = coordinator.key();
     checkpoint.start_timestamp = start;
     checkpoint.end_timestamp = end;
+    checkpoint.index = current_index;
     checkpoint.prizes = prizes.into_iter().map(|p| PayoutCheckpointPrize{
         prize: p.prize,
         player: p.player,

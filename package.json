@@ -17,7 +17,8 @@
     "openHandlesTimeout": 2000,
     "coverageReporters": [
       "lcov",
-      "cobertura"
+      "cobertura",
+      "html"
     ]
   },
   "scripts": {

@@ -133,6 +133,12 @@ pub mod coordinator {
         instructions::payout_margin(ctx)
     }
 
+    pub fn payout_checkpoint_base(
+        ctx: Context<PayoutCheckpointBase>,
+    ) -> Result<()>{
+        instructions::payout_checkpoint_base(ctx)
+    }
+
     pub fn payout_checkpoint_initialize(
         ctx: Context<PayoutCheckpointInitialize>,
         checkpoint_index: String,

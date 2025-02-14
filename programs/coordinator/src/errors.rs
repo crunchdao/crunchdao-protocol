@@ -62,6 +62,8 @@ pub enum ErrorCode {
     PrizeAlreadyProcessed,
     #[msg("Invalid model id")]
     InvalidModelId,
-    #[msg("Invalid models data")]
-    InvalidSignature,
+    #[msg("Previous checkpoint not finished")]
+    PreviousCheckpointNotFinished,
+    #[msg("Invalid previous checkpoint index")]
+    InvalidPreviousCheckpointIndex,
 }

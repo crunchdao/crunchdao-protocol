@@ -467,6 +467,9 @@ export const CrunchServiceWithContext = function (
       })
       .rpc();
 
+    // Initialize the payout checkpoint
+    await payoutCheckpointBase(crunchAddress);
+
     return tx;
   }
 
@@ -494,6 +497,16 @@ export const CrunchServiceWithContext = function (
       })
       .rpc();
 
+    return tx;
+  }
+
+  async function payoutCheckpointBase(
+    crunchAddress: PublicKey
+  ): Promise<string> {
+    const tx = await program.methods
+      .payoutCheckpointBase()
+      .accounts({ crunch: crunchAddress })
+      .rpc();
     return tx;
   }
 
@@ -582,6 +595,9 @@ export const CrunchServiceWithContext = function (
       )
       .accounts({
         crunch: crunchAddress,
+        previousCheckpoint: crunchAccountService
+          .getPayoutCheckpointAddress(crunchAddress, lastCheckpointIndex)
+          .toBase58(),
       })
       .rpc();
 
