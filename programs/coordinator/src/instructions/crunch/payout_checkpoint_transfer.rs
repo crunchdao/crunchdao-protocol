@@ -78,6 +78,11 @@ pub fn payout_checkpoint_transfer(ctx: Context<PayoutCheckpointTransfer>, _check
     //price.external_id is the model id
     let model = & ctx.accounts.model;
     require!(prize.player == model.key(), ErrorCode::InvalidModelId);
+    let cruncher_wallet_ata = & ctx.accounts.cruncher_wallet_ata;
+    //check that the cruncher owns this model
+    require!(model.owner == cruncher.key(), ErrorCode::InvalidModelOwner);
+    //check that the cruncher owns the token account
+    require!(cruncher_wallet_ata.owner == cruncher.wallet, ErrorCode::InvalidWalletOwner);
 
     if checkpoint.status == CheckpointStatus::Initialized {
         checkpoint.status = CheckpointStatus::Running;
@@ -94,7 +99,7 @@ pub fn payout_checkpoint_transfer(ctx: Context<PayoutCheckpointTransfer>, _check
     
     let cpi_accounts = TransferChecked {
         from: ctx.accounts.reward_vault.to_account_info(),
-        to: ctx.accounts.cruncher_wallet_ata.to_account_info(), // TODO: this needs to change to the coordinator wallet
+        to: ctx.accounts.cruncher_wallet_ata.to_account_info(), 
         authority: ctx.accounts.reward_vault_authority.to_account_info(),
         mint: ctx.accounts.usdc_mint.to_account_info(),
     };    

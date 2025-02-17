@@ -3,7 +3,7 @@ use std::str::FromStr;
 
 use anchor_lang::prelude::*;
 
-use crate::{constants::{ANCHOR_DISCRIMINATOR, CRUNCH_MODELS_SEED, MODEL_SEED}, state::ActiveModel, Crunch, CrunchModels, Cruncher, DesiredState, HardwareType, Model};
+use crate::{constants::{ANCHOR_DISCRIMINATOR, CRUNCHER_SEED, CRUNCH_MODELS_SEED, MODEL_SEED}, state::{ActiveModel, CrunchState}, Crunch, CrunchModels, Cruncher, DesiredState, HardwareType, Model};
 use crate::errors::ErrorCode;
 
 #[derive(Accounts)]
@@ -15,7 +15,10 @@ pub struct AddModel<'info> {
     #[account(mut)]
     pub crunch: Account<'info, Crunch>,
 
-    #[account()]
+    #[account(
+        seeds = [CRUNCHER_SEED.as_bytes(), signer.key().as_ref()],
+        bump = cruncher.bump,
+    )]
     pub cruncher: Account<'info, Cruncher>,
 
     #[account(
@@ -43,9 +46,10 @@ pub struct AddModel<'info> {
 pub fn add_model(ctx: Context<AddModel>, model_id: String, signature: String, code_submission_id: String, resource_id: String, hardware_type: String, 
     desired_state: String) -> Result<()> {
     
-    let cruncher = & ctx.accounts.cruncher;
+    let cruncher = &ctx.accounts.cruncher;
     let crunch = & ctx.accounts.crunch;
-    
+    require!(crunch.state == CrunchState::Started, ErrorCode::CrunchMustBeStarted);
+
     let model = &mut ctx.accounts.model;
     let crunch_models = &mut ctx.accounts.crunch_models;
     

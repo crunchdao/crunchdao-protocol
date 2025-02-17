@@ -18,16 +18,15 @@ def find_errors_in_ts_files(error_codes):
     print("\nErrors not found in any file:")
     for error in unused_errors:
         print(error)
+    return len(unused_errors)
 
 if __name__ == "__main__":
     error_codes = [
         "OnlyAdminCanUpdateAuthority",
         "OnlyOwnerCanApproveCoordinator",
-        "OnlyOwnerCanRegisterCoordinator",
         "OnlyApprovedCoordinatorsCanCreateCrunch",
         "CruncherNotRegisteredForCrunch",
         "CruncherAlreadyHasMaxModels",
-        "ModelIndexOutOfBounds",
         "OnlyAdminCanEndTheCrunch",
         "InvalidCrunchStateToEnd",
         "OnlyAdminCanPayoutMargin",
@@ -35,7 +34,7 @@ if __name__ == "__main__":
         "OnlyAdminCanStartTheCrunch",
         "InvalidCrunchStateToStart",
         "RewardVaultInsufficientFunds",
-        "CrunchNotDistributed",
+        "CrunchMarginNotPaidout",
         "OnlyAdminCanWithdrawUsdcTheCrunch",
         "ModelToUpdateNotFound",
         "OnlyCrunchOwnerCanManagePayoutCheckpoint",
@@ -46,7 +45,12 @@ if __name__ == "__main__":
         "PrizeAlreadyProcessed",
         "InvalidModelId",
         "PreviousCheckpointNotFinished",
-        "InvalidPreviousCheckpointIndex"
+        "InvalidPreviousCheckpointIndex",
+        "InvalidModelOwner",
+        "InvalidWalletOwner",
+        "CrunchMustBeStarted"
     ]
     
-    find_errors_in_ts_files(error_codes)
+    uncovered_count = find_errors_in_ts_files(error_codes)
+
+    print(f"Coverage percentage: {100 - uncovered_count * 100 / len(error_codes)}%")

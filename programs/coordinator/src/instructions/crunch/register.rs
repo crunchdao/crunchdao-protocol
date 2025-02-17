@@ -1,7 +1,8 @@
 
 use anchor_lang::prelude::*;
 
-use crate::{constants::{ANCHOR_DISCRIMINATOR, CRUNCHER_SEED}, Crunch, Cruncher};
+use crate::{constants::{ANCHOR_DISCRIMINATOR, CRUNCHER_SEED}, state::CrunchState, Crunch, Cruncher};
+use crate::errors::ErrorCode;
 
 #[derive(Accounts)]
 pub struct RegisterCruncher<'info> {
@@ -27,6 +28,7 @@ pub fn register_cruncher(ctx: Context<RegisterCruncher>,  name: String) -> Resul
     
     let cruncher = &mut ctx.accounts.cruncher;
     let crunch = &mut ctx.accounts.crunch;
+    require!(crunch.state == CrunchState::Started, ErrorCode::CrunchMustBeStarted);
     
     if !crunch.crunchers.contains(&cruncher.key()) {
         crunch.crunchers.push(cruncher.key());

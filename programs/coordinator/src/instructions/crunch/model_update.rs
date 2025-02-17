@@ -3,7 +3,7 @@ use std::str::FromStr;
 
 use anchor_lang::prelude::*;
 
-use crate::{constants::{CRUNCH_MODELS_SEED, MODEL_SEED}, Crunch, CrunchModels, Cruncher, DesiredState, Model};
+use crate::{constants::{CRUNCH_MODELS_SEED, CRUNCHER_SEED, MODEL_SEED}, Crunch, CrunchModels, Cruncher, DesiredState, Model};
 use crate::errors::ErrorCode;
 
 #[derive(Accounts)]
@@ -15,7 +15,10 @@ pub struct UpdateModel<'info> {
     #[account(mut)]
     pub crunch: Account<'info, Crunch>,
 
-    #[account()]
+    #[account(
+        seeds = [CRUNCHER_SEED.as_bytes(), signer.key().as_ref()],
+        bump = cruncher.bump,
+    )]
     pub cruncher: Account<'info, Cruncher>,
 
     #[account(
@@ -50,17 +53,11 @@ pub fn update_model(ctx: Context<UpdateModel>, _model_id: String, signature: Str
     if index_of_cruncher_option.is_none() {
         return Err(ErrorCode::CruncherNotRegisteredForCrunch.into());
     }
-
-    
     let index_of_cruncher = index_of_cruncher_option.unwrap();
-    
-    
+
     //get the active model index by model_id
     let model_by_model_id_index_option = crunch_models.models.iter().position(|active_model| active_model.cruncher_index == index_of_cruncher as u16 && active_model.model_key == model.key());
-
-    if model_by_model_id_index_option.is_none() {
-        return Err(ErrorCode::ModelToUpdateNotFound.into());
-    }
+    require!(model_by_model_id_index_option.is_some(), ErrorCode::ModelToUpdateNotFound);
 
     let model_by_model_id_index = model_by_model_id_index_option.unwrap();
 

@@ -11,8 +11,6 @@ pub enum CrunchState {
     Created,
     Started,
     Ended,
-    LeaderboardUploaded,
-    Distributed,
     MarginPaidout
 }
 

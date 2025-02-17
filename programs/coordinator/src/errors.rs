@@ -6,16 +6,12 @@ pub enum ErrorCode {
     OnlyAdminCanUpdateAuthority,
     #[msg("Only Admin Can Approve Coordinator")]
     OnlyOwnerCanApproveCoordinator,
-    #[msg("Only Owner Can Register Coordinator")]
-    OnlyOwnerCanRegisterCoordinator,
     #[msg("Only Approved Coordinators Can Create Crunch")]
     OnlyApprovedCoordinatorsCanCreateCrunch,
     #[msg("Cruncher Not Registered For Crunch")]
     CruncherNotRegisteredForCrunch,
     #[msg("Cruncher already has the maximum number of models")]
     CruncherAlreadyHasMaxModels,
-    #[msg("Model index out of bounds")]
-    ModelIndexOutOfBounds,
     #[msg("Only Crunch Authority can end a crunch")]
     OnlyAdminCanEndTheCrunch,
     #[msg("Crunch is not in the started state")]
@@ -30,8 +26,8 @@ pub enum ErrorCode {
     InvalidCrunchStateToStart,
     #[msg("Reward vault has insuccient funds")]
     RewardVaultInsufficientFunds,
-    #[msg("Crunch rewards are not distributed yet")]
-    CrunchNotDistributed,
+    #[msg("Crunch margins are not paid out yet")]
+    CrunchMarginNotPaidout,
     #[msg("Only Crunch Authority can withdraw USDC")]
     OnlyAdminCanWithdrawUsdcTheCrunch,
     #[msg("Model to update not found")]
@@ -54,4 +50,10 @@ pub enum ErrorCode {
     PreviousCheckpointNotFinished,
     #[msg("Invalid previous checkpoint index")]
     InvalidPreviousCheckpointIndex,
+    #[msg("Invalid model owner")]
+    InvalidModelOwner,
+    #[msg("Invalid wallet owner")]
+    InvalidWalletOwner,
+    #[msg("Crunch must be started")]
+    CrunchMustBeStarted,
 }

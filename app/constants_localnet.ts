@@ -24,6 +24,10 @@ export const COORDINATOR_HACKER_KEYPAIR = loadKeypair(
   "./accounts/coordinator-hacker.json"
 );
 
+export const USER_HACKER_UNREGISTERED_KEYPAIR = loadKeypair(
+  "./accounts/user-unregistered.json"
+);
+
 export const USER_PUBKEY = new PublicKey(
   "AKo4w2NtYWBH36DiWvduwLHvM3WvA7wNSmS4QJ3m9adG"
 );

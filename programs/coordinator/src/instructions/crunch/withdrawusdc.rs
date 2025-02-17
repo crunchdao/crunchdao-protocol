@@ -50,13 +50,8 @@ pub fn withdraw_usdc_from_crunch(
     // Not all rewards might be payed out. Then there should be a way to withdraw the remaining rewards.
     // This should deposit back into the coodinators wallet
     let crunch = &ctx.accounts.crunch.key();
-    if ctx.accounts.crunch.state != CrunchState::Distributed {
-        return Err(ErrorCode::CrunchNotDistributed.into());
-    }
-
-    if ctx.accounts.signer.key() != ctx.accounts.crunch.owner {
-        return Err(ErrorCode::OnlyAdminCanWithdrawUsdcTheCrunch.into());
-    }
+    require!(ctx.accounts.crunch.state == CrunchState::MarginPaidout, ErrorCode::CrunchMarginNotPaidout);
+    require!(ctx.accounts.signer.key() == ctx.accounts.crunch.owner, ErrorCode::OnlyAdminCanWithdrawUsdcTheCrunch);
 
     let seeds = &[
         CRUNCH_AUTHORITY_SEED.as_bytes(), 

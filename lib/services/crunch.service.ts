@@ -54,13 +54,8 @@ export type CrunchService = {
   startCrunch: (crunchAddress: PublicKey) => Promise<string>;
   endCrunch: (crunchAddress: PublicKey) => Promise<string>;
   createCruncher: (name: string) => Promise<string>;
-  registerCruncher: (
-    wallet: PublicKey,
-    crunchAddress: PublicKey,
-    name: string
-  ) => Promise<string>;
+  registerCruncher: (crunchAddress: PublicKey, name: string) => Promise<string>;
   addOrUpdateModel: (
-    walletPublicKey: PublicKey,
     crunchAddress: PublicKey,
     modelId: string,
     signature: string,
@@ -70,7 +65,6 @@ export type CrunchService = {
     desiredState: DesiredState
   ) => Promise<string>;
   addModel: (
-    walletPublicKey: PublicKey,
     crunchAddress: PublicKey,
     modelId: string,
     signature: string,
@@ -80,7 +74,6 @@ export type CrunchService = {
     desiredState: DesiredState
   ) => Promise<string>;
   updateModel: (
-    walletPublicKey: PublicKey,
     crunchAddress: PublicKey,
     modelId: string,
     signature: string,
@@ -280,15 +273,12 @@ export const CrunchServiceWithContext = function (
   }
 
   async function registerCruncher(
-    wallet: PublicKey,
     crunchAddress: PublicKey,
     name: string
   ): Promise<string> {
     if (name.length > MAX_CRUNCHER_NAME_LENGTH) {
       throw new Error("Name must have less than 32 characters");
     }
-
-    await getCruncher(wallet);
 
     return await program.methods
       .registerCruncher(name)
@@ -299,7 +289,6 @@ export const CrunchServiceWithContext = function (
   }
 
   async function addOrUpdateModel(
-    walletPublicKey: PublicKey,
     crunchAddress: PublicKey,
     modelId: string,
     signature: string,
@@ -313,7 +302,6 @@ export const CrunchServiceWithContext = function (
 
     if (model?.account) {
       return await updateModel(
-        walletPublicKey,
         crunchAddress,
         modelId,
         signature,
@@ -323,7 +311,6 @@ export const CrunchServiceWithContext = function (
       );
     } else {
       return await addModel(
-        walletPublicKey,
         crunchAddress,
         modelId,
         signature,
@@ -336,7 +323,6 @@ export const CrunchServiceWithContext = function (
   }
 
   async function addModel(
-    walletPublicKey: PublicKey,
     crunchAddress: PublicKey,
     modelId: string,
     signature: string,
@@ -345,17 +331,6 @@ export const CrunchServiceWithContext = function (
     hardwareType: HardwareType,
     desiredState: DesiredState
   ): Promise<string> {
-    const cruncherWithAddress = await getRegisteredCruncher(
-      walletPublicKey,
-      crunchAddress
-    );
-
-    log.info(
-      "addModel:: modelAddress",
-      crunchAddress.toBase58(),
-      cruncherWithAddress.address.toBase58()
-    );
-
     return await program.methods
       .addModel(
         modelId,
@@ -367,13 +342,11 @@ export const CrunchServiceWithContext = function (
       )
       .accounts({
         crunch: crunchAddress,
-        cruncher: cruncherWithAddress.address,
       })
       .rpc();
   }
 
   async function updateModel(
-    walletPublicKey: PublicKey,
     crunchAddress: PublicKey,
     modelId: string,
     signature: string,
@@ -381,24 +354,12 @@ export const CrunchServiceWithContext = function (
     resourceId: string | null,
     desiredState: DesiredState | null
   ): Promise<string> {
-    const cruncherWithAddress = await getRegisteredCruncher(
-      walletPublicKey,
-      crunchAddress
-    );
-
-    log.info(
-      "addModel:: modelAddress",
-      crunchAddress.toBase58(),
-      cruncherWithAddress.address.toBase58()
-    );
-
     log.info("updateModel:: ", modelId, submissionId, resourceId, desiredState);
 
     return await program.methods
       .updateModel(modelId, signature, submissionId, resourceId, desiredState)
       .accounts({
         crunch: crunchAddress,
-        cruncher: cruncherWithAddress.address,
       })
       .rpc();
   }

@@ -36,7 +36,28 @@ export type Coordinator = {
           "writable": true
         },
         {
-          "name": "cruncher"
+          "name": "cruncher",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ]
+          }
         },
         {
           "name": "model",
@@ -1395,7 +1416,28 @@ export type Coordinator = {
           "writable": true
         },
         {
-          "name": "cruncher"
+          "name": "cruncher",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ]
+          }
         },
         {
           "name": "model",
@@ -1780,123 +1822,128 @@ export type Coordinator = {
     },
     {
       "code": 6002,
-      "name": "onlyOwnerCanRegisterCoordinator",
-      "msg": "Only Owner Can Register Coordinator"
-    },
-    {
-      "code": 6003,
       "name": "onlyApprovedCoordinatorsCanCreateCrunch",
       "msg": "Only Approved Coordinators Can Create Crunch"
     },
     {
-      "code": 6004,
+      "code": 6003,
       "name": "cruncherNotRegisteredForCrunch",
       "msg": "Cruncher Not Registered For Crunch"
     },
     {
-      "code": 6005,
+      "code": 6004,
       "name": "cruncherAlreadyHasMaxModels",
       "msg": "Cruncher already has the maximum number of models"
     },
     {
-      "code": 6006,
-      "name": "modelIndexOutOfBounds",
-      "msg": "Model index out of bounds"
-    },
-    {
-      "code": 6007,
+      "code": 6005,
       "name": "onlyAdminCanEndTheCrunch",
       "msg": "Only Crunch Authority can end a crunch"
     },
     {
-      "code": 6008,
+      "code": 6006,
       "name": "invalidCrunchStateToEnd",
       "msg": "Crunch is not in the started state"
     },
     {
-      "code": 6009,
+      "code": 6007,
       "name": "onlyAdminCanPayoutMargin",
       "msg": "Only Crunch Authority can payout the margin"
     },
     {
-      "code": 6010,
+      "code": 6008,
       "name": "invalidCrunchStateToPayoutMargin",
       "msg": "Crunch is not in the leaderboard uploaded state"
     },
     {
-      "code": 6011,
+      "code": 6009,
       "name": "onlyAdminCanStartTheCrunch",
       "msg": "Only Crunch Authority can start a crunch"
     },
     {
-      "code": 6012,
+      "code": 6010,
       "name": "invalidCrunchStateToStart",
       "msg": "Crunch is not in the created state"
     },
     {
-      "code": 6013,
+      "code": 6011,
       "name": "rewardVaultInsufficientFunds",
       "msg": "Reward vault has insuccient funds"
     },
     {
-      "code": 6014,
-      "name": "crunchNotDistributed",
-      "msg": "Crunch rewards are not distributed yet"
+      "code": 6012,
+      "name": "crunchMarginNotPaidout",
+      "msg": "Crunch margins are not paid out yet"
     },
     {
-      "code": 6015,
+      "code": 6013,
       "name": "onlyAdminCanWithdrawUsdcTheCrunch",
       "msg": "Only Crunch Authority can withdraw USDC"
     },
     {
-      "code": 6016,
+      "code": 6014,
       "name": "modelToUpdateNotFound",
       "msg": "Model to update not found"
     },
     {
-      "code": 6017,
+      "code": 6015,
       "name": "onlyCrunchOwnerCanManagePayoutCheckpoint",
       "msg": "Only the crunch owner can manage a payout checkpoint"
     },
     {
-      "code": 6018,
+      "code": 6016,
       "name": "tooManyPrizes",
       "msg": "Too many prizes"
     },
     {
-      "code": 6019,
+      "code": 6017,
       "name": "invalidCheckpointInterval",
       "msg": "Invalid checkpoint interval"
     },
     {
-      "code": 6020,
+      "code": 6018,
       "name": "invalidPriceIndex",
       "msg": "Invalid price index"
     },
     {
-      "code": 6021,
+      "code": 6019,
       "name": "invalidCheckpointStatus",
       "msg": "Invalid checkpoint status"
     },
     {
-      "code": 6022,
+      "code": 6020,
       "name": "prizeAlreadyProcessed",
       "msg": "Prize already processed"
     },
     {
-      "code": 6023,
+      "code": 6021,
       "name": "invalidModelId",
       "msg": "Invalid model id"
     },
     {
-      "code": 6024,
+      "code": 6022,
       "name": "previousCheckpointNotFinished",
       "msg": "Previous checkpoint not finished"
     },
     {
-      "code": 6025,
+      "code": 6023,
       "name": "invalidPreviousCheckpointIndex",
       "msg": "Invalid previous checkpoint index"
+    },
+    {
+      "code": 6024,
+      "name": "invalidModelOwner",
+      "msg": "Invalid model owner"
+    },
+    {
+      "code": 6025,
+      "name": "invalidWalletOwner",
+      "msg": "Invalid wallet owner"
+    },
+    {
+      "code": 6026,
+      "name": "crunchMustBeStarted",
+      "msg": "Crunch must be started"
     }
   ],
   "types": [
@@ -2206,12 +2253,6 @@ export type Coordinator = {
           },
           {
             "name": "ended"
-          },
-          {
-            "name": "leaderboardUploaded"
-          },
-          {
-            "name": "distributed"
           },
           {
             "name": "marginPaidout"

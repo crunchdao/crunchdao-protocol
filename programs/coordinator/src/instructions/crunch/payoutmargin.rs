@@ -107,6 +107,7 @@ pub fn payout_margin(
     )?;
     msg!("Transferred {} USDC to burn account {}", burn_margin_amount, cruncher.owner);
 
+    ctx.accounts.crunch.state = CrunchState::MarginPaidout;
 
     emit!(CruncherMarginsPaidout {
         cruncher_pubkey: ctx.accounts.crunch.key()

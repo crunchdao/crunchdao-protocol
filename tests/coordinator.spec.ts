@@ -15,6 +15,7 @@ import {
   getCoordinator,
   getCoordinatorAddress,
 } from "../lib/services/coordinator.service";
+import { setupProgram } from "./spec.utils";
 
 // setLevel("debug");
 
@@ -47,34 +48,40 @@ const getActiveCoordinator = async (program: Program<Coordinator>) => {
 };
 
 describe("coordinator", () => {
-  let provider: anchor.AnchorProvider;
-  anchor.setProvider(anchor.AnchorProvider.env());
-  let coordinatorProgram = anchor.workspace.Coordinator as Program<Coordinator>;
+  let coordinatorProgram;
+  let wallet;
 
   beforeAll(async () => {
-    provider = anchor.AnchorProvider.env();
-    anchor.setProvider(provider);
-    coordinatorProgram = new Program<Coordinator>(IDL, provider);
-    await requestAirdrop(provider.connection, COORDINATOR_KEYPAIR.publicKey, 1);
+    coordinatorProgram = await setupProgram(AUTHORITY_KEYPAIR);
+    wallet = (coordinatorProgram.provider as anchor.AnchorProvider).wallet;
+    await requestAirdrop(
+      coordinatorProgram.provider.connection,
+      COORDINATOR_KEYPAIR.publicKey,
+      1
+    );
   });
 
   it("Setup Config", async () => {
     const config = await getConfig(coordinatorProgram);
-    expect(config.coordinatorAdminAuthority).toEqual(provider.wallet.publicKey);
+    expect(config.coordinatorAdminAuthority).toEqual(wallet.publicKey);
     expect(config.usdcMint.toBase58()).toEqual(USDC_TOKEN.toBase58());
     //////////////////////////
     // Change Admin Authority
     //////////////////////////
 
-    log.info(
-      "calling updateCoordinatorAuthority",
-      provider.wallet.publicKey.toBase58()
-    );
+    const coordinatorProgramWithCoordinatorWallet =
+      await setupProgram(COORDINATOR_KEYPAIR);
+
+    await expect(
+      async () =>
+        await coordinatorProgramWithCoordinatorWallet.methods
+          .updateCoordinatorAuthority(AUTHORITY_KEYPAIR.publicKey)
+          .rpc()
+    ).rejects.toThrow("OnlyAdminCanUpdateAuthority");
+
+    log.info("calling updateCoordinatorAuthority", wallet.publicKey.toBase58());
     await coordinatorProgram.methods
       .updateCoordinatorAuthority(AUTHORITY_KEYPAIR.publicKey)
-      .accounts({
-        signer: provider.wallet.publicKey,
-      })
       .rpc();
 
     const configChanged = await getConfig(coordinatorProgram);
@@ -103,7 +110,7 @@ describe("coordinator", () => {
       AUTHORITY_KEYPAIR.publicKey.toBase58()
     );
     await coordinatorProgram.methods
-      .updateCoordinatorAuthority(provider.wallet.publicKey)
+      .updateCoordinatorAuthority(wallet.publicKey)
       .accounts({
         signer: AUTHORITY_KEYPAIR.publicKey,
       })
@@ -112,7 +119,7 @@ describe("coordinator", () => {
     const configChangedBack = await getConfig(coordinatorProgram);
 
     expect(configChangedBack.coordinatorAdminAuthority).toEqual(
-      provider.wallet.publicKey
+      wallet.publicKey
     );
   });
 
@@ -120,10 +127,7 @@ describe("coordinator", () => {
     const currentCoordinators = (await getActiveCoordinator(coordinatorProgram))
       .length;
 
-    log.info(
-      "calling registerCoordinator",
-      provider.wallet.publicKey.toBase58()
-    );
+    log.info("calling registerCoordinator", wallet.publicKey.toBase58());
 
     const tx = await registerCoordinator(coordinatorProgram, "test");
 
@@ -131,7 +135,7 @@ describe("coordinator", () => {
 
     const testCoordinator = await getCoordinator(
       coordinatorProgram,
-      provider.wallet.publicKey
+      wallet.publicKey
     );
 
     expect(testCoordinator.state).toEqual({ pending: {} });
@@ -147,19 +151,19 @@ describe("coordinator", () => {
 
     const coordinatorAddress = getCoordinatorAddress(
       coordinatorProgram,
-      provider.wallet.publicKey
+      wallet.publicKey
     );
 
     log.info("approving coordinatorAddress", coordinatorAddress.toBase58());
     const approveTx = await approveCoordinator(
       coordinatorProgram,
-      provider.wallet.publicKey
+      wallet.publicKey
     );
     log.info("approved coordinator tx", approveTx);
 
     const approvedCoordinator = await getCoordinator(
       coordinatorProgram,
-      provider.wallet.publicKey
+      wallet.publicKey
     );
 
     expect(approvedCoordinator.state).toEqual({ approved: {} });
