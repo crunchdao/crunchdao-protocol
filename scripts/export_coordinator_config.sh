@@ -1,22 +1,57 @@
-# when you redeploy the coordinator config you need to recreate the coordinator config.
-# because the programId changed the address wil change.
-# you need to use the usdcMint for the network you are deploying to
-# run localnet
-# create the config
-# find the address of the config
-# set set the address of the config file in the second command solana account 
-# update the addres of coordinator_config in the Anchor.toml file, line 66
-# run the first command to redeploy the coordinator config in devnet
+# run a full release
+
+# create a new program id
+solana-keygen grind --starts-with CR:1
+anchor keys sync
+anchor build
+
+# localnet
+# To get the tests running with a the local validator again
+
+1. start empty local validator, solana-test-validator
+2. fund the deploy account solana airdrop 5 4xnqERu669swTYSTn37XU5ou44Bn9B8HrKXt2XfjcDvj
+3. deploy the program to localnet, anchor deploy
+4. create the config
+  ts-node ./cli/coordinator-cli.ts -n localnet -w accounts/deploy-keypair.json -c createConfig '{
+    "usdcMint": "2tZtnL8SK1S7FGhqbgc6SyMRSKeVxXypRzBSybEG79Et",
+    "foundationMarginPercentage": 10,
+    "burnMarginPercentage": 10,
+    "foundationWallet": "./accounts/foundation_wallet.json",
+    "burnWallet": "./accounts/burn_wallet.json"
+  }'
+
+3. export the config account
+  solana account 8qCnjETeRNeRsDGkAaWks2aisph4dA54j8JDUPKiUf1m --output json > ./accounts/coordinator_config.json
+4. update the addres of coordinator_config in the Anchor.toml file, line 66
+
+# create a new release of the frontend library
+pnpm run changeset
+update the changeset file
+
+# merge the changes into the main branch
+# switch to the main branch
+# pull main branch
+# tag the branch with version number, use the same as the changeset version
+
+# deploy the program
+
+solana program write-buffer -u devnet ./target/deploy/coordinator.so --buffer-authority accounts/deploy-keypair.json --keypair accounts/deploy-keypair.json
+solana program deploy -u d --buffer FJvqwopsg9P4b74Pi7pxWdBaySw3PqPjkeimJ8TRFB5X --program-id target/deploy/coordinator-keypair.json --keypair accounts/deploy-keypair.json
+
+# generate the coordinator config in devnet
 
 ts-node ./cli/coordinator-cli.ts -n devnet -w accounts/deploy-keypair.json -c createConfig '{
-  "usdcMint": "B9yyYFe3S6i2LVrZeEpXtyVVMUr4vzrQquzzb7pLsNhy",
+ "usdcMint": "B9yyYFe3S6i2LVrZeEpXtyVVMUr4vzrQquzzb7pLsNhy",
   "foundationMarginPercentage": 10,
   "burnMarginPercentage": 10,
   "foundationWallet": "./accounts/foundation_wallet.json",
   "burnWallet": "./accounts/burn_wallet.json"
 }'
 
-solana account 8qCnjETeRNeRsDGkAaWks2aisph4dA54j8JDUPKiUf1m --output json > ./accounts/coordinator_config.json
+
+# create the and release the fe package
+changeset version
+pnpm run release
 
 
 
