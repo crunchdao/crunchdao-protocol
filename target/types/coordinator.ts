@@ -187,11 +187,14 @@ export type Coordinator = {
                 ]
               },
               {
-                "kind": "arg",
-                "path": "coordinatorPubkey"
+                "kind": "account",
+                "path": "coordinatorAuthority"
               }
             ]
           }
+        },
+        {
+          "name": "coordinatorAuthority"
         },
         {
           "name": "config",
@@ -216,12 +219,7 @@ export type Coordinator = {
           "address": "11111111111111111111111111111111"
         }
       ],
-      "args": [
-        {
-          "name": "coordinatorPubkey",
-          "type": "pubkey"
-        }
-      ]
+      "args": []
     },
     {
       "name": "createCrunch",
@@ -1296,6 +1294,104 @@ export type Coordinator = {
       "args": []
     },
     {
+      "name": "updateBurnMarginPercentage",
+      "discriminator": [
+        121,
+        118,
+        144,
+        172,
+        59,
+        244,
+        111,
+        65
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "burnMarginPercentage",
+          "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "updateBurnWallet",
+      "discriminator": [
+        118,
+        5,
+        254,
+        117,
+        118,
+        67,
+        107,
+        243
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "burnWallet",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
       "name": "updateCoordinatorAuthority",
       "discriminator": [
         143,
@@ -1345,16 +1441,16 @@ export type Coordinator = {
       ]
     },
     {
-      "name": "updateCoordinatorUsdcmint",
+      "name": "updateCoordinatorUsdcMint",
       "discriminator": [
-        44,
-        246,
-        85,
-        17,
-        35,
-        150,
-        32,
-        172
+        18,
+        54,
+        63,
+        255,
+        45,
+        98,
+        235,
+        36
       ],
       "accounts": [
         {
@@ -1389,6 +1485,104 @@ export type Coordinator = {
       "args": [
         {
           "name": "usdcMint",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "updateFoundationMarginPercentage",
+      "discriminator": [
+        83,
+        224,
+        145,
+        237,
+        45,
+        56,
+        136,
+        162
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "foundationMarginPercentage",
+          "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "updateFoundationWallet",
+      "discriminator": [
+        148,
+        197,
+        253,
+        104,
+        223,
+        0,
+        217,
+        175
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "foundationWallet",
           "type": "pubkey"
         }
       ]
@@ -1812,136 +2006,141 @@ export type Coordinator = {
   "errors": [
     {
       "code": 6000,
-      "name": "onlyAdminCanUpdateAuthority",
-      "msg": "Only Admin Can Update Authority"
+      "name": "onlyAdminAllowed",
+      "msg": "Only Admin Can Access This Functionality"
     },
     {
       "code": 6001,
-      "name": "onlyOwnerCanApproveCoordinator",
+      "name": "onlyAdminCanApproveCoordinator",
       "msg": "Only Admin Can Approve Coordinator"
     },
     {
       "code": 6002,
+      "name": "onlyOwnerCanRegisterCoordinator",
+      "msg": "Only Owner Can Register Coordinator"
+    },
+    {
+      "code": 6003,
       "name": "onlyApprovedCoordinatorsCanCreateCrunch",
       "msg": "Only Approved Coordinators Can Create Crunch"
     },
     {
-      "code": 6003,
+      "code": 6004,
       "name": "cruncherNotRegisteredForCrunch",
       "msg": "Cruncher Not Registered For Crunch"
     },
     {
-      "code": 6004,
+      "code": 6005,
       "name": "cruncherAlreadyHasMaxModels",
       "msg": "Cruncher already has the maximum number of models"
     },
     {
-      "code": 6005,
+      "code": 6006,
       "name": "onlyAdminCanEndTheCrunch",
       "msg": "Only Crunch Authority can end a crunch"
     },
     {
-      "code": 6006,
+      "code": 6007,
       "name": "invalidCrunchStateToEnd",
       "msg": "Crunch is not in the started state"
     },
     {
-      "code": 6007,
+      "code": 6008,
       "name": "onlyAdminCanPayoutMargin",
       "msg": "Only Crunch Authority can payout the margin"
     },
     {
-      "code": 6008,
+      "code": 6009,
       "name": "invalidCrunchStateToPayoutMargin",
       "msg": "Crunch is not in the leaderboard uploaded state"
     },
     {
-      "code": 6009,
+      "code": 6010,
       "name": "onlyAdminCanStartTheCrunch",
       "msg": "Only Crunch Authority can start a crunch"
     },
     {
-      "code": 6010,
+      "code": 6011,
       "name": "invalidCrunchStateToStart",
       "msg": "Crunch is not in the created state"
     },
     {
-      "code": 6011,
+      "code": 6012,
       "name": "rewardVaultInsufficientFunds",
       "msg": "Reward vault has insuccient funds"
     },
     {
-      "code": 6012,
+      "code": 6013,
       "name": "crunchMarginNotPaidout",
       "msg": "Crunch margins are not paid out yet"
     },
     {
-      "code": 6013,
+      "code": 6014,
       "name": "onlyAdminCanWithdrawUsdcTheCrunch",
       "msg": "Only Crunch Authority can withdraw USDC"
     },
     {
-      "code": 6014,
+      "code": 6015,
       "name": "modelToUpdateNotFound",
       "msg": "Model to update not found"
     },
     {
-      "code": 6015,
+      "code": 6016,
       "name": "onlyCrunchOwnerCanManagePayoutCheckpoint",
       "msg": "Only the crunch owner can manage a payout checkpoint"
     },
     {
-      "code": 6016,
+      "code": 6017,
       "name": "tooManyPrizes",
       "msg": "Too many prizes"
     },
     {
-      "code": 6017,
+      "code": 6018,
       "name": "invalidCheckpointInterval",
       "msg": "Invalid checkpoint interval"
     },
     {
-      "code": 6018,
+      "code": 6019,
       "name": "invalidPriceIndex",
       "msg": "Invalid price index"
     },
     {
-      "code": 6019,
+      "code": 6020,
       "name": "invalidCheckpointStatus",
       "msg": "Invalid checkpoint status"
     },
     {
-      "code": 6020,
+      "code": 6021,
       "name": "prizeAlreadyProcessed",
       "msg": "Prize already processed"
     },
     {
-      "code": 6021,
+      "code": 6022,
       "name": "invalidModelId",
       "msg": "Invalid model id"
     },
     {
-      "code": 6022,
+      "code": 6023,
       "name": "previousCheckpointNotFinished",
       "msg": "Previous checkpoint not finished"
     },
     {
-      "code": 6023,
+      "code": 6024,
       "name": "invalidPreviousCheckpointIndex",
       "msg": "Invalid previous checkpoint index"
     },
     {
-      "code": 6024,
+      "code": 6025,
       "name": "invalidModelOwner",
       "msg": "Invalid model owner"
     },
     {
-      "code": 6025,
+      "code": 6026,
       "name": "invalidWalletOwner",
       "msg": "Invalid wallet owner"
     },
     {
-      "code": 6026,
+      "code": 6027,
       "name": "crunchMustBeStarted",
       "msg": "Crunch must be started"
     }
@@ -2029,23 +2228,11 @@ export type Coordinator = {
             "type": "pubkey"
           },
           {
-            "name": "leaderboardAuthority",
-            "type": "pubkey"
-          },
-          {
             "name": "bump",
             "type": "u8"
           },
           {
-            "name": "slug",
-            "type": "string"
-          },
-          {
             "name": "name",
-            "type": "string"
-          },
-          {
-            "name": "description",
             "type": "string"
           }
         ]

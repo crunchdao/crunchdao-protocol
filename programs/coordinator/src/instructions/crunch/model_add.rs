@@ -60,16 +60,14 @@ pub fn add_model(ctx: Context<AddModel>, model_id: String, signature: String, co
         return Err(ErrorCode::CruncherNotRegisteredForCrunch.into());
     }
 
-    if !model.initialized {
-        model.initialized = true;
-        model.bump = ctx.bumps.model;
-        model.owner = cruncher.key();
-        model.hardware_type = HardwareType::from_str(&hardware_type).unwrap();
-        model.submission_id = code_submission_id;
-        model.resource_id = resource_id;
-        model.id = model_id;
-        model.signature = signature;
-    }
+    model.initialized = true;
+    model.bump = ctx.bumps.model;
+    model.owner = cruncher.key();
+    model.hardware_type = HardwareType::from_str(&hardware_type).unwrap();
+    model.submission_id = code_submission_id;
+    model.resource_id = resource_id;
+    model.id = model_id;
+    model.signature = signature;
 
     let index_of_cruncher = index_of_cruncher_option.unwrap();
     

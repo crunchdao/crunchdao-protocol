@@ -8,7 +8,7 @@ import {
   approveCoordinator,
   getCoordinator,
   createCoordinatorConfig,
-  updateCoordinatorUSDCMint,
+  updateCoordinatorUsdcMint,
   getCoordinatorConfig,
   getCoordinatorConfigAddress,
 } from "../lib/services/coordinator.service";
@@ -165,7 +165,7 @@ async function main() {
     case "updateUSDCMint":
       const [usdcMint] = args;
       try {
-        const tx = await updateCoordinatorUSDCMint(
+        const tx = await updateCoordinatorUsdcMint(
           coordinatorProgram,
           new PublicKey(usdcMint)
         );

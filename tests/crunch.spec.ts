@@ -265,7 +265,7 @@ describe("Crunch lifecycle", () => {
           crunchServiceWithCoordinatorHackerWallet.getProgram(),
           COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey
         )
-    ).rejects.toThrow("OnlyOwnerCanApproveCoordinator");
+    ).rejects.toThrow("OnlyAdminCanApproveCoordinator");
   });
 
   it("creates a crunch with state created after approval", async () => {

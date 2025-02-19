@@ -14,5 +14,3 @@ pub struct CoordinatorConfig {
     pub burn_wallet: Pubkey,
 }
 
-
-

@@ -3,6 +3,7 @@ import { IdlAccounts } from "@coral-xyz/anchor";
 
 import { PublicKey } from "@solana/web3.js";
 import { Coordinator } from "../../target/types/coordinator";
+import { bs58 } from "@coral-xyz/anchor/dist/cjs/utils/bytes";
 
 type CoordinatorConfig = IdlAccounts<Coordinator>["coordinatorConfig"];
 
@@ -18,12 +19,12 @@ export async function createCoordinatorConfig(
   return await coordinatorProgram.methods.initConfig(config).rpc();
 }
 
-export async function updateCoordinatorUSDCMint(
+export async function updateCoordinatorUsdcMint(
   coordinatorProgram: anchor.Program<Coordinator>,
   usdcMint: PublicKey
 ): Promise<string> {
   return await coordinatorProgram.methods
-    .updateCoordinatorUsdcmint(usdcMint)
+    .updateCoordinatorUsdcMint(usdcMint)
     .rpc();
 }
 
@@ -39,7 +40,10 @@ export async function approveCoordinator(
   coordinatorPubkey: PublicKey
 ): Promise<string> {
   return await coordinatorProgram.methods
-    .approveCoordinator(coordinatorPubkey)
+    .approveCoordinator()
+    .accounts({
+      coordinatorAuthority: coordinatorPubkey,
+    })
     .rpc();
 }
 
@@ -76,4 +80,17 @@ export const getCoordinatorConfig = async (
 ) => {
   const address = getCoordinatorConfigAddress(program);
   return await program.account.coordinatorConfig.fetch(address);
+};
+
+export const getActiveCoordinator = async (
+  program: anchor.Program<Coordinator>
+) => {
+  return await program.account.coordinator.all([
+    {
+      memcmp: {
+        offset: 8, // Offset for the `status` field in the coordinator data
+        bytes: bs58.encode([1]), // Active status as a single byte
+      },
+    },
+  ]);
 };

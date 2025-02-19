@@ -25,17 +25,45 @@ pub mod coordinator {
     }
 
     pub fn update_coordinator_authority(
-        ctx: Context<UpdateCoordinatorAuthority>,
+        ctx: Context<UpdateCoordinatorConfig>,
         pub_key: Pubkey,
     ) -> Result<()> {
         instructions::update_coordinator_authority(ctx, pub_key)
     }
 
-    pub fn update_coordinator_usdcmint(
-        ctx: Context<UpdateCoordinatorUSDCMint>,
+    pub fn update_coordinator_usdc_mint(
+        ctx: Context<UpdateCoordinatorConfig>,
         usdc_mint: Pubkey,
     ) -> Result<()> {
-        instructions::update_coordinator_usdcmint(ctx, usdc_mint)
+        instructions::update_coordinator_usdc_mint(ctx, usdc_mint)
+    }
+
+     pub fn update_burn_margin_percentage(
+        ctx: Context<UpdateCoordinatorConfig>,
+        burn_margin_percentage: u8,
+    ) -> Result<()> {
+        instructions::update_burn_margin_percentage(ctx, burn_margin_percentage)
+    }
+
+    pub fn update_foundation_margin_percentage(
+        ctx: Context<UpdateCoordinatorConfig>,
+        foundation_margin_percentage: u8,
+    ) -> Result<()> {
+        instructions::update_foundation_margin_percentage(ctx, foundation_margin_percentage)
+    }
+
+    pub fn update_foundation_wallet(
+        ctx: Context<UpdateCoordinatorConfig>,
+        foundation_wallet: Pubkey,
+    ) -> Result<()> {
+        instructions::update_foundation_wallet(ctx, foundation_wallet)
+    }
+
+    pub fn update_burn_wallet(
+        ctx: Context<UpdateCoordinatorConfig>,
+        burn_wallet: Pubkey,
+    ) -> Result<()> {
+        instructions::update_burn_wallet(ctx, burn_wallet)
     }
 
 
@@ -47,10 +75,9 @@ pub mod coordinator {
     }
 
     pub fn approve_coordinator(
-        ctx: Context<ApproveCoordinator>,
-        coordinator_pubkey: Pubkey,
+        ctx: Context<ApproveCoordinator>
     ) -> Result<()> {
-        instructions::approve_coordinator(ctx, coordinator_pubkey)
+        instructions::approve_coordinator(ctx)
     }
 
     pub fn withdraw_usdc_from_crunch(

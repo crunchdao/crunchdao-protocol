@@ -2,10 +2,12 @@ use anchor_lang::prelude::*;
 
 #[error_code]
 pub enum ErrorCode {
-    #[msg("Only Admin Can Update Authority")]
-    OnlyAdminCanUpdateAuthority,
+    #[msg("Only Admin Can Access This Functionality")]
+    OnlyAdminAllowed,
     #[msg("Only Admin Can Approve Coordinator")]
-    OnlyOwnerCanApproveCoordinator,
+    OnlyAdminCanApproveCoordinator,
+    #[msg("Only Owner Can Register Coordinator")]
+    OnlyOwnerCanRegisterCoordinator,
     #[msg("Only Approved Coordinators Can Create Crunch")]
     OnlyApprovedCoordinatorsCanCreateCrunch,
     #[msg("Cruncher Not Registered For Crunch")]
