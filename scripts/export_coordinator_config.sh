@@ -53,8 +53,6 @@ ts-node ./cli/coordinator-cli.ts -n devnet -w accounts/deploy-keypair.json -c cr
 changeset version
 pnpm run release
 
-
-
 # run checkpoint initialize
 # ts-node ./cli/crunch-cli.ts -n localnet -w accounts/coordinator.json -c "payout-checkpoint-initialize" "6jXxwH2ZJvhikUxRbhDJatCJXj2bEfJeHt6ezTCdwbLY" redis://localhost:6379 mock_prices
 
