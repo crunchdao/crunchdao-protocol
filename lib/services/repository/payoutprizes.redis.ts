@@ -1,3 +1,4 @@
+import { readFileSync } from "fs";
 import { createClient } from "redis";
 import { Prize } from "./types";
 
@@ -6,7 +7,17 @@ let redisClient;
 let redisStream;
 
 export const connectRedis = async (url: string, stream: string) => {
-  redisClient = createClient({ url });
+  const cert = readFileSync("./cli/certs/redis.cert");
+  console.log("connecting to redis", url, stream, cert);
+  redisClient = createClient({
+    url,
+    username: process.env.REDIS_USERNAME,
+    password: process.env.REDIS_PASSWORD,
+    socket: {
+      tls: true,
+      ca: cert,
+    },
+  });
   redisClient.on("error", (err) => console.log("Redis Client Error", err));
   redisStream = stream;
   await redisClient.connect();

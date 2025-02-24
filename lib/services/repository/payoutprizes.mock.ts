@@ -22,7 +22,7 @@ export const getPrizes = async (
     prizes.push({
       externalId: `prize_${i}`,
       player: player ?? PLAYER_IDS[i % PLAYER_IDS.length],
-      prize: Math.floor(Math.random() * 1000) + 1,
+      prize: Math.floor(Math.random() * 10) + 1,
     });
   }
   return prizes;

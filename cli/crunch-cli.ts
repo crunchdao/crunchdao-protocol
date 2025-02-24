@@ -37,6 +37,7 @@ program
   .option("-n, --network <network>", "Solana network to use", "localnet")
   .option("-c, --command <command>", "Command to execute")
   .option("-w, --wallet <wallet>", "Wallet keypair")
+  .option("-d, --dryrun", "Do not execute the transaction")
   .argument("[args...]", "Arguments for the command");
 
 program.parse(process.argv);
@@ -44,6 +45,7 @@ program.parse(process.argv);
 const network = program.opts().network;
 const command = program.opts().command;
 const wallet = program.opts().wallet;
+const dryrun = program.opts().dryrun ?? false;
 
 const args = program.args;
 
@@ -270,12 +272,12 @@ async function main() {
       const start = Number(checkpoint?.endTimestamp ?? 0) + 1;
 
       log.info("connecting to redis", redisHost, redisStream);
-      await connectRedis(redisHost, redisStream);
 
       try {
+        await connectRedis(redisHost, redisStream);
         const lastPrizeTimestamp = await getLastPrizeTimestamp();
         const prizes = await getPrizes(start.toString(), lastPrizeTimestamp);
-        //only take the first 5 prizes
+        //only take the first MAX_PRIZES_BATCH_SIZE prizes
         const prizesToPayout = prizes.slice(0, MAX_PRIZES_BATCH_SIZE);
         const lastPrizeIdToPayout =
           prizesToPayout[prizesToPayout.length - 1].externalId;
@@ -286,16 +288,22 @@ async function main() {
         log.info(
           "top initial new checkpoint",
           start,
-          Number(lastPrizeTimestamp)
+          Number(lastPrizeTimestamp),
+          dryrun
         );
-        const tx = await crunchService.payoutCheckpointInitialize(
-          new PublicKey(crunchAddress),
-          start,
-          lastPrizeTimestampToPayout,
-          prizesToPayout
-        );
-        log.info("payout checkpoint initialized", tx);
+        if (!dryrun) {
+          const tx = await crunchService.payoutCheckpointInitialize(
+            new PublicKey(crunchAddress),
+            start,
+            lastPrizeTimestampToPayout,
+            prizesToPayout
+          );
+          log.info("payout checkpoint initialized", tx);
+        } else {
+          log.info("payout checkpoint initialized (dryrun)");
+        }
       } finally {
+        log.info("disconnecting from redis");
         await disconnectRedis();
       }
       break;

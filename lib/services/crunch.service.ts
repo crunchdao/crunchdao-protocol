@@ -37,6 +37,7 @@ const PAYOUT_BATCH_SIZE = 10;
 const MAX_CRUNCHER_NAME_LENGTH = 32;
 
 import { Prize } from "./repository/types";
+import { usdcInLowestDenomination } from "../utils/utils";
 
 type CrunchData = {
   name: string;
@@ -515,7 +516,7 @@ export const CrunchServiceWithContext = function (
       );
 
       return {
-        prize: new BN(prize.prize),
+        prize: new BN(usdcInLowestDenomination(prize.prize)),
         player: modelAddress,
         externalId: prize.externalId,
       };
@@ -529,7 +530,9 @@ export const CrunchServiceWithContext = function (
 
     log.info(
       "payoutCheckpointInitialize::creating checkpoint len prices = ",
-      onChainPrizes.length
+      onChainPrizes.length,
+      start,
+      end
     );
 
     const tx = await program.methods

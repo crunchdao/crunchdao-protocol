@@ -837,7 +837,7 @@ describe("Crunch lifecycle", () => {
     setLevel("silent");
     const lastPrizeTimestamp = await getLastPrizeTimestamp();
     const prizes = await getPrizes("0", lastPrizeTimestamp.toString());
-    log.info("prizes", prizes);
+    log.info("prizes initializing payout checkpoint", prizes);
     const totalPrizeAmount = prizes.reduce(
       (acc, prize) => acc + Number(prize.prize),
       0
@@ -862,7 +862,9 @@ describe("Crunch lifecycle", () => {
       (acc, prize) => acc + Number(prize.prize),
       0
     );
-    expect(totalAmountInCheckpoint).toBe(totalPrizeAmount);
+    expect(totalAmountInCheckpoint).toBe(
+      usdcInLowestDenomination(totalPrizeAmount)
+    );
     setLevel("silent");
   });
 
@@ -878,7 +880,7 @@ describe("Crunch lifecycle", () => {
 
   it("tries to transfer a payout to the wrong cruncher, should fail", async () => {
     //create a usdc token account for the cruncher hacker
-    setLevel("silent");
+    setLevel("debug");
     log.info(
       "creating for hacker",
       USER_HACKER_UNREGISTERED_KEYPAIR.publicKey.toBase58()
@@ -988,7 +990,8 @@ describe("Crunch lifecycle", () => {
     expect(checkpoint.status.running).not.toBeUndefined();
 
     const cruncher1 = await crunchAccountService.getCruncher(wallet.publicKey);
-    setLevel("silent");
+
+    setLevel("debug");
     const model_id_1_address = await crunchAccountService.getModelAddress(
       cruncher1.address,
       "id_1"
@@ -1039,6 +1042,11 @@ describe("Crunch lifecycle", () => {
       usdcTokenAccountAddress
     );
 
+    setLevel("silent");
+
+    for (const prize of prices_for_wallet_1) {
+      log.info("prize_per_payout", Number(prize.prize));
+    }
     const totalAmountInCheckpointForWallet1 = prices_for_wallet_1.reduce(
       (acc, prize) => acc + Number(prize.prize),
       0
