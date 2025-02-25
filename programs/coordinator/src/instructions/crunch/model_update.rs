@@ -3,7 +3,7 @@ use std::str::FromStr;
 
 use anchor_lang::prelude::*;
 
-use crate::{constants::{CRUNCH_MODELS_SEED, CRUNCHER_SEED, MODEL_SEED}, Crunch, CrunchModels, Cruncher, DesiredState, Model};
+use crate::{constants::{CRUNCHER_SEED, CRUNCH_MODELS_SEED, MODEL_SEED}, state::HardwareType, Crunch, CrunchModels, Cruncher, DesiredState, Model};
 use crate::errors::ErrorCode;
 
 #[derive(Accounts)]
@@ -39,7 +39,7 @@ pub struct UpdateModel<'info> {
 }
 
 
-pub fn update_model(ctx: Context<UpdateModel>, _model_id: String, signature: String, resource_id: Option<String>, submission_id: Option<String>, desired_state: Option<String>) -> Result<()> {
+pub fn update_model(ctx: Context<UpdateModel>, _model_id: String, signature: String, submission_id: Option<String>, resource_id: Option<String>, hardware_type: Option<String>, desired_state: Option<String>) -> Result<()> {
     
     let cruncher = & ctx.accounts.cruncher;
     let crunch = & ctx.accounts.crunch;
@@ -49,10 +49,7 @@ pub fn update_model(ctx: Context<UpdateModel>, _model_id: String, signature: Str
 
     //find the index of the cruncher in the crunch
     let index_of_cruncher_option = crunch.crunchers.iter().position(|&cruncher_key| cruncher_key == cruncher.key());
-    
-    if index_of_cruncher_option.is_none() {
-        return Err(ErrorCode::CruncherNotRegisteredForCrunch.into());
-    }
+    require!(index_of_cruncher_option.is_some(), ErrorCode::CruncherNotRegisteredForCrunch);
     let index_of_cruncher = index_of_cruncher_option.unwrap();
 
     //get the active model index by model_id
@@ -72,6 +69,10 @@ pub fn update_model(ctx: Context<UpdateModel>, _model_id: String, signature: Str
 
     if let Some(submission_id) = submission_id {
         model.submission_id = submission_id;
+    }
+
+    if let Some(hardware_type) = hardware_type {
+        model.hardware_type = HardwareType::from_str(&hardware_type).unwrap();
     }
 
     model.signature = signature;

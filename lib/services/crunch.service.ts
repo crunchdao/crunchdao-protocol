@@ -69,18 +69,23 @@ export type CrunchService = {
     crunchAddress: PublicKey,
     modelId: string,
     signature: string,
-    submissionId: string,
-    resourceId: string,
-    hardwareType: HardwareType,
-    desiredState: DesiredState
+    createModelData: {
+      submissionId: string;
+      resourceId: string;
+      desiredState: DesiredState;
+      hardwareType: HardwareType;
+    }
   ) => Promise<string>;
   updateModel: (
     crunchAddress: PublicKey,
     modelId: string,
     signature: string,
-    submissionId: string | null,
-    resourceId: string | null,
-    desiredState: DesiredState | null
+    updateModelData: {
+      submissionId: string | null;
+      resourceId: string | null;
+      desiredState: DesiredState | null;
+      hardwareType: HardwareType | null;
+    }
   ) => Promise<string>;
   payoutCheckpointInitialize: (
     crunchAddress: PublicKey,
@@ -302,24 +307,19 @@ export const CrunchServiceWithContext = function (
     const model = await getAccountService().getModel(crunchAddress, modelId);
 
     if (model?.account) {
-      return await updateModel(
-        crunchAddress,
-        modelId,
-        signature,
+      return await updateModel(crunchAddress, modelId, signature, {
         submissionId,
         resourceId,
-        desiredState
-      );
-    } else {
-      return await addModel(
-        crunchAddress,
-        modelId,
-        signature,
-        submissionId,
-        resourceId,
+        desiredState,
         hardwareType,
-        desiredState
-      );
+      });
+    } else {
+      return await addModel(crunchAddress, modelId, signature, {
+        submissionId,
+        resourceId,
+        desiredState,
+        hardwareType,
+      });
     }
   }
 
@@ -327,11 +327,15 @@ export const CrunchServiceWithContext = function (
     crunchAddress: PublicKey,
     modelId: string,
     signature: string,
-    submissionId: string,
-    resourceId: string,
-    hardwareType: HardwareType,
-    desiredState: DesiredState
+    createModelData: {
+      submissionId: string;
+      resourceId: string;
+      desiredState: DesiredState;
+      hardwareType: HardwareType;
+    }
   ): Promise<string> {
+    const { submissionId, resourceId, desiredState, hardwareType } =
+      createModelData;
     return await program.methods
       .addModel(
         modelId,
@@ -351,14 +355,26 @@ export const CrunchServiceWithContext = function (
     crunchAddress: PublicKey,
     modelId: string,
     signature: string,
-    submissionId: string | null,
-    resourceId: string | null,
-    desiredState: DesiredState | null
+    updateModelData: {
+      submissionId: string | null;
+      resourceId: string | null;
+      desiredState: DesiredState | null;
+      hardwareType: HardwareType | null;
+    }
   ): Promise<string> {
+    const { submissionId, resourceId, desiredState, hardwareType } =
+      updateModelData;
     log.info("updateModel:: ", modelId, submissionId, resourceId, desiredState);
 
     return await program.methods
-      .updateModel(modelId, signature, submissionId, resourceId, desiredState)
+      .updateModel(
+        modelId,
+        signature,
+        submissionId,
+        resourceId,
+        hardwareType,
+        desiredState
+      )
       .accounts({
         crunch: crunchAddress,
       })

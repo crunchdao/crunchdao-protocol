@@ -1648,13 +1648,19 @@ export type Coordinator = {
           "type": "string"
         },
         {
+          "name": "submissionId",
+          "type": {
+            "option": "string"
+          }
+        },
+        {
           "name": "resourceId",
           "type": {
             "option": "string"
           }
         },
         {
-          "name": "submissionId",
+          "name": "hardwareType",
           "type": {
             "option": "string"
           }

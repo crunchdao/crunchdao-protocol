@@ -101,17 +101,17 @@ pub mod coordinator {
         submission_id: String, resource_id: String, 
         hardware_type: String, desired_state: String
     ) -> Result<()>{
-        instructions::add_model(ctx, model_id, signature, submission_id, resource_id, 
-        hardware_type, desired_state)
+        instructions::add_model(ctx, model_id, signature, submission_id, resource_id, hardware_type, desired_state)
     }
 
     pub fn update_model(
         ctx: Context<UpdateModel>,
         model_id: String,
         signature: String,
-        resource_id: Option<String>, submission_id: Option<String>, desired_state: Option<String>
+        submission_id: Option<String>, resource_id: Option<String>, 
+        hardware_type: Option<String>, desired_state: Option<String>
     ) -> Result<()>{
-        instructions::update_model(ctx, model_id, signature, submission_id, resource_id, desired_state)
+        instructions::update_model(ctx, model_id, signature, submission_id, resource_id, hardware_type, desired_state)
     }
 
     pub fn create_crunch(

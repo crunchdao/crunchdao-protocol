@@ -314,10 +314,12 @@ describe("Crunch lifecycle", () => {
           crunchAddress,
           "id1",
           signatureResponse.signature,
-          "submission1",
-          "resource1",
-          "GPU",
-          "START"
+          {
+            submissionId: "submission1",
+            resourceId: "resource1",
+            hardwareType: "GPU",
+            desiredState: "START",
+          }
         )
     ).rejects.toThrow("AccountNotInitialized");
   });
@@ -503,10 +505,12 @@ describe("Crunch lifecycle", () => {
           crunchAddress,
           "id1",
           signatureResponse.signature,
-          "submission1",
-          "resource1",
-          "GPU",
-          "START"
+          {
+            submissionId: "submission1",
+            resourceId: "resource1",
+            hardwareType: "GPU",
+            desiredState: "START",
+          }
         )
     ).rejects.toThrow("CruncherNotRegisteredForCrunch");
   });
@@ -570,10 +574,12 @@ describe("Crunch lifecycle", () => {
       crunchAddress,
       model_id_1,
       signatureResponse.signature,
-      "submission1",
-      "resource1",
-      "GPU",
-      "START"
+      {
+        submissionId: "submission1",
+        resourceId: "resource1",
+        hardwareType: "GPU",
+        desiredState: "START",
+      }
     );
     log.info("added model 1", addModel1tx);
     const model_1 = await crunchAccountService.getModel(
@@ -617,10 +623,12 @@ describe("Crunch lifecycle", () => {
       crunchAddress,
       model_id_2,
       signatureResponse2.signature,
-      "submission1",
-      "resource1",
-      "GPU",
-      "START"
+      {
+        submissionId: "submission1",
+        resourceId: "resource1",
+        hardwareType: "GPU",
+        desiredState: "START",
+      }
     );
     log.info("added model 2", addModel1tx);
 
@@ -668,9 +676,12 @@ describe("Crunch lifecycle", () => {
       crunchAddress,
       model_id_1,
       signatureResponse2.signature,
-      null,
-      "resource2",
-      "STOP"
+      {
+        submissionId: null,
+        resourceId: "resource2",
+        desiredState: "STOP",
+        hardwareType: null,
+      }
     );
     log.info("udpate model 1", tx);
 
@@ -695,10 +706,12 @@ describe("Crunch lifecycle", () => {
       crunchAddress2,
       model_id_1,
       "signature1",
-      "submission1",
-      "resource2",
-      "GPU",
-      "START"
+      {
+        submissionId: "submission1",
+        resourceId: "resource2",
+        hardwareType: "GPU",
+        desiredState: "START",
+      }
     );
 
     const wrong_model_id_1 = "id_1"; //this id is from a different crunch
@@ -708,9 +721,12 @@ describe("Crunch lifecycle", () => {
           crunchAddress2,
           wrong_model_id_1,
           "signature1",
-          null,
-          "resource2",
-          "STOP"
+          {
+            submissionId: null,
+            resourceId: "resource2",
+            desiredState: "STOP",
+            hardwareType: null,
+          }
         )
     ).rejects.toThrow("ModelToUpdateNotFound");
 
@@ -736,10 +752,12 @@ describe("Crunch lifecycle", () => {
       crunchAddress,
       "id2",
       signatureResponse.signature,
-      "submission1",
-      "resource1",
-      "GPU",
-      "START"
+      {
+        submissionId: "submission1",
+        resourceId: "resource1",
+        hardwareType: "GPU",
+        desiredState: "START",
+      }
     );
 
     await expect(
@@ -748,10 +766,12 @@ describe("Crunch lifecycle", () => {
           crunchAddress,
           "id1",
           signatureResponse.signature,
-          "submission1",
-          "resource1",
-          "GPU",
-          "START"
+          {
+            submissionId: "submission1",
+            resourceId: "resource1",
+            hardwareType: "GPU",
+            desiredState: "START",
+          }
         )
     ).rejects.toThrow("CruncherAlreadyHasMaxModels");
   });

@@ -1642,13 +1642,19 @@
           "type": "string"
         },
         {
+          "name": "submission_id",
+          "type": {
+            "option": "string"
+          }
+        },
+        {
           "name": "resource_id",
           "type": {
             "option": "string"
           }
         },
         {
-          "name": "submission_id",
+          "name": "hardware_type",
           "type": {
             "option": "string"
           }

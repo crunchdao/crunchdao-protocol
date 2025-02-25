@@ -145,10 +145,12 @@ async function main() {
         new PublicKey(crunchAddress),
         modelId,
         signature,
-        submissionId,
-        resourceId,
-        hardwareType as HardwareType,
-        desiredState as DesiredState
+        {
+          submissionId,
+          resourceId,
+          hardwareType: hardwareType as HardwareType,
+          desiredState: desiredState as DesiredState,
+        }
       );
       log.info("Added model", tx);
       break;
@@ -177,9 +179,12 @@ async function main() {
         new PublicKey(crunchAddress),
         model_id,
         signature,
-        argsToUpdate.submissionId ?? null,
-        argsToUpdate.resourceId ?? null,
-        (argsToUpdate.desiredState as DesiredState | null) ?? null
+        {
+          submissionId: argsToUpdate.submissionId ?? null,
+          resourceId: argsToUpdate.resourceId ?? null,
+          hardwareType: argsToUpdate.hardwareType as HardwareType,
+          desiredState: argsToUpdate.desiredState as DesiredState,
+        }
       );
       log.info("Updated model", tx);
       break;
