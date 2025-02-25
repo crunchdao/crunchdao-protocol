@@ -558,102 +558,6 @@
       ]
     },
     {
-      "name": "payout_checkpoint_base",
-      "discriminator": [
-        6,
-        219,
-        179,
-        156,
-        203,
-        122,
-        187,
-        221
-      ],
-      "accounts": [
-        {
-          "name": "signer",
-          "writable": true,
-          "signer": true
-        },
-        {
-          "name": "crunch",
-          "writable": true
-        },
-        {
-          "name": "coordinator",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  111,
-                  114,
-                  100,
-                  105,
-                  110,
-                  97,
-                  116,
-                  111,
-                  114
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "signer"
-              }
-            ]
-          }
-        },
-        {
-          "name": "checkpoint",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  112,
-                  97,
-                  121,
-                  111,
-                  117,
-                  116,
-                  95,
-                  99,
-                  104,
-                  101,
-                  99,
-                  107,
-                  112,
-                  111,
-                  105,
-                  110,
-                  116
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "crunch"
-              },
-              {
-                "kind": "const",
-                "value": [
-                  48
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "system_program",
-          "address": "11111111111111111111111111111111"
-        }
-      ],
-      "args": []
-    },
-    {
       "name": "payout_checkpoint_initialize",
       "discriminator": [
         135,
@@ -1236,6 +1140,46 @@
         {
           "name": "reward_vault",
           "writable": true
+        },
+        {
+          "name": "checkpoint",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  97,
+                  121,
+                  111,
+                  117,
+                  116,
+                  95,
+                  99,
+                  104,
+                  101,
+                  99,
+                  107,
+                  112,
+                  111,
+                  105,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  48
+                ]
+              }
+            ]
+          }
         },
         {
           "name": "reward_vault_authority",

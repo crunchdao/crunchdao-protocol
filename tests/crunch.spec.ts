@@ -440,6 +440,10 @@ describe("Crunch lifecycle", () => {
     log.info("started crunch state", crunch.state.started);
     expect(crunch.state.started).not.toBeUndefined();
 
+    const checkpoint =
+      await crunchAccountService.getCurrentPayoutCheckpoint(crunchAddress);
+    expect(checkpoint.account.status.finished).not.toBeUndefined();
+
     await crunchServiceWithCoordinatorWallet.startCrunch(crunchAddress2);
   });
 
@@ -756,7 +760,7 @@ describe("Crunch lifecycle", () => {
     await expect(
       async () =>
         await crunchServiceWithCoordinatorWallet.startCrunch(crunchAddress)
-    ).rejects.toThrow("InvalidCrunchStateToStart");
+    ).rejects.toThrow("already in use"); //base checkpoint address already in use
   });
 
   it("errors when withdraws usdc from the reward vault while the crunch is not ended", async () => {

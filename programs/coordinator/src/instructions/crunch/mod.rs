@@ -28,7 +28,5 @@ pub use payout_checkpoint_initialize::*;
 pub mod payout_checkpoint_transfer;
 pub use payout_checkpoint_transfer::*;    
 
-pub mod payout_checkpoint_base;
-pub use payout_checkpoint_base::*;
 
 
