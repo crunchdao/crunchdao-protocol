@@ -10,3 +10,10 @@ export type AccountWithAddress<T> = {
 export type CruncherModelWithDesiredState = ModelAccount & {
   desiredState: DesiredState;
 };
+
+export type Prize = {
+  prizeId: string;
+  timestamp: number;
+  player: string;
+  prize: number;
+};

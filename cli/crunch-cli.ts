@@ -2,6 +2,7 @@
 import { Command } from "commander";
 import * as anchor from "@coral-xyz/anchor";
 import { PublicKey } from "@solana/web3.js";
+
 import {
   CrunchServiceWithContext,
   DesiredState,
@@ -15,17 +16,10 @@ import log from "../lib/utils/logging";
 import { setLevel } from "../lib/utils/logging";
 
 import { Coordinator } from "../target/types/coordinator";
-import { createAnchorProvider } from "./utils";
+import { createAnchorProvider, readPrizeJsonFile } from "./utils";
 import { CrunchAccountServiceWithContext } from "../lib/services/crunch.account.service";
-import {
-  connectRedis,
-  disconnectRedis,
-  getLastPrizeTimestamp,
-  getPrizes,
-} from "../lib/services/repository/payoutprizes.redis";
 import { signModel } from "../lib/services/crunch.sign";
 import { loadKeypair } from "../app/utils/keys";
-setLevel("debug");
 
 const MAX_PRIZES_BATCH_SIZE = 15;
 
@@ -37,6 +31,7 @@ program
   .option("-n, --network <network>", "Solana network to use", "localnet")
   .option("-c, --command <command>", "Command to execute")
   .option("-w, --wallet <wallet>", "Wallet keypair")
+  .option("-l, --loglevel <loglevel>", "Log level for program output")
   .option("-d, --dryrun", "Do not execute the transaction")
   .argument("[args...]", "Arguments for the command");
 
@@ -46,6 +41,9 @@ const network = program.opts().network;
 const command = program.opts().command;
 const wallet = program.opts().wallet;
 const dryrun = program.opts().dryrun ?? false;
+const loglevel = program.opts().loglevel ?? "debug";
+
+setLevel(loglevel);
 
 const args = program.args;
 
@@ -83,10 +81,7 @@ async function main() {
     case "address": {
       const [name] = args;
       const crunchAddress = crunchAccountService.getCrunchAddress(name);
-      const crunchModelsAddress =
-        crunchAccountService.getCrunchModelsAddress(crunchAddress);
-      log.info("Crunch address", crunchAddress.toBase58());
-      log.info("Crunch models address", crunchModelsAddress.toBase58());
+      console.log(crunchAddress.toBase58());
       break;
     }
     case "cruncher-address": {
@@ -115,10 +110,9 @@ async function main() {
     }
     case "register-cruncher": {
       const [crunchAddress] = args;
-      const anchorWallet = provider.wallet as anchor.Wallet;
       const tx = await crunchService.registerCruncher(
-        anchorWallet.publicKey,
-        new PublicKey(crunchAddress)
+        new PublicKey(crunchAddress),
+        "boris"
       );
       log.info("Registered cruncher", tx);
       break;
@@ -148,7 +142,6 @@ async function main() {
       );
 
       const tx = await crunchService.addModel(
-        anchorWallet.publicKey,
         new PublicKey(crunchAddress),
         modelId,
         signature,
@@ -181,7 +174,6 @@ async function main() {
       );
 
       const tx = await crunchService.updateModel(
-        anchorWallet.publicKey,
         new PublicKey(crunchAddress),
         model_id,
         signature,
@@ -226,27 +218,8 @@ async function main() {
       await crunchService.endCrunch(new PublicKey(crunchAddress));
       break;
     }
-    case "upload-leaderboard": {
-      const [crunchAddress, cruncherKey, model, pointsStr] = args.slice(1);
-      const points = parseInt(pointsStr, 10);
-      const entries = [
-        {
-          cruncher: new PublicKey(cruncherKey),
-          position: 1,
-          model,
-          points,
-          paidout: false,
-          reward: points * 100,
-        },
-      ];
-      await crunchService.uploadLeaderboard(
-        new PublicKey(crunchAddress),
-        entries
-      );
-      break;
-    }
     case "payout-checkpoint-initialize": {
-      const [crunchAddress, redisHost, redisStream] = args;
+      const [crunchAddress, prize_file_name] = args;
 
       const currentCheckpointAccountAndAddress =
         await crunchAccountService.getCurrentPayoutCheckpoint(
@@ -265,46 +238,47 @@ async function main() {
         );
       }
 
-      //end of the last finished checkpoint is the start of the new checkpoint
-      //we need to add 1 to the end timestamp to start from the next prize
-      //because the XRANGE interval in redis is a closed interval
-      //it includes items in both the start and end timestamps
       const start = Number(checkpoint?.endTimestamp ?? 0) + 1;
 
-      log.info("connecting to redis", redisHost, redisStream);
+      log.info("reading prizes from", prize_file_name);
 
-      try {
-        await connectRedis(redisHost, redisStream);
-        const lastPrizeTimestamp = await getLastPrizeTimestamp();
-        const prizes = await getPrizes(start.toString(), lastPrizeTimestamp);
-        //only take the first MAX_PRIZES_BATCH_SIZE prizes
-        const prizesToPayout = prizes.slice(0, MAX_PRIZES_BATCH_SIZE);
-        const lastPrizeIdToPayout =
-          prizesToPayout[prizesToPayout.length - 1].externalId;
-        const lastPrizeTimestampToPayout = Number(
-          lastPrizeIdToPayout.split("-")[0]
+      // eslint-disable-next-line security/detect-non-literal-fs-filename
+      const prizes = readPrizeJsonFile(prize_file_name);
+
+      const firstPrizeTimestamp = prizes[0].timestamp;
+      const lastPrizeTimestamp = prizes[prizes.length - 1].timestamp;
+      if (firstPrizeTimestamp < start) {
+        throw new Error(
+          "First prize timestamp is less than the start timestamp. The prizes are not consecutive or these prizes already have been paid out"
         );
+      }
 
-        log.info(
-          "top initial new checkpoint",
+      if (firstPrizeTimestamp > lastPrizeTimestamp) {
+        throw new Error(
+          "First prize timestamp is greater than the last prize timestamp. The prizes are not in time order"
+        );
+      }
+
+      const prizesToPayout = prizes.slice(0, MAX_PRIZES_BATCH_SIZE);
+      const lastPrizeToPayout = prizesToPayout[prizesToPayout.length - 1];
+      const lastPrizeTimestampToPayout = lastPrizeToPayout.timestamp;
+
+      log.info(
+        "top initial new checkpoint",
+        start,
+        Number(lastPrizeTimestamp),
+        dryrun
+      );
+      if (!dryrun) {
+        const tx = await crunchService.payoutCheckpointInitialize(
+          new PublicKey(crunchAddress),
           start,
-          Number(lastPrizeTimestamp),
-          dryrun
+          lastPrizeTimestampToPayout,
+          prizesToPayout
         );
-        if (!dryrun) {
-          const tx = await crunchService.payoutCheckpointInitialize(
-            new PublicKey(crunchAddress),
-            start,
-            lastPrizeTimestampToPayout,
-            prizesToPayout
-          );
-          log.info("payout checkpoint initialized", tx);
-        } else {
-          log.info("payout checkpoint initialized (dryrun)");
-        }
-      } finally {
-        log.info("disconnecting from redis");
-        await disconnectRedis();
+        log.info("payout checkpoint initialized", tx);
+      } else {
+        log.info("payout checkpoint initialized (dryrun)");
       }
       break;
     }

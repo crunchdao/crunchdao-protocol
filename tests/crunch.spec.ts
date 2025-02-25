@@ -46,12 +46,7 @@ import { CrunchAccountService } from "../lib/services/crunch.account.service";
 
 import { signModel } from "../lib/services/crunch.sign";
 
-import {
-  getPrizes,
-  getLastPrizeTimestamp,
-} from "../lib/services/repository/payoutprizes.mock";
-
-import { setupProgram } from "./spec.utils";
+import { getLastPrizeTimestamp, getPrizes, setupProgram } from "./spec.utils";
 import { loadKeypair } from "../app/utils/keys";
 import {
   cruncherDataFromService,
@@ -63,7 +58,7 @@ export const USER_WITHTOKENACCOUNTS_KEYPAIR = loadKeypair(
 );
 
 const MODEL_SIGNER_KEYPAIR = loadKeypair(
-  "./accounts/api-data-siger-keypair.json"
+  "./accounts/api-data-signer-keypair.json"
 );
 
 type SignatureResult = {
@@ -110,8 +105,14 @@ describe("Crunch lifecycle", () => {
 
   beforeAll(async () => {
     // ***** SETUP COORDINATOR WALLET AND PROGRAM *****
+    const coordinatorProgram = await setupProgram(
+      COORDINATOR_KEYPAIR_FOR_CRUNCH
+    );
+
+    log.info("coordinator program", coordinatorProgram.programId.toBase58());
+
     crunchServiceWithCoordinatorWallet = CrunchServiceWithContext({
-      program: await setupProgram(COORDINATOR_KEYPAIR_FOR_CRUNCH),
+      program: coordinatorProgram,
       USDC_TOKEN,
     });
 
@@ -782,7 +783,7 @@ describe("Crunch lifecycle", () => {
 
   it("cannot initialize a payout checkpoint if the previous checkpoint is not finished", async () => {
     //make sure not to payout to player id_2 we need that one pristine for later tests
-    const prizes = await getPrizes("0", "1", "id_1");
+    const prizes = await getPrizes(0, 1, "id_1");
     await crunchServiceWithCoordinatorWallet.payoutCheckpointInitialize(
       crunchAddress,
       0,
@@ -820,7 +821,7 @@ describe("Crunch lifecycle", () => {
   });
 
   it("initializes a payout checkpoint with too many prizes, should fail", async () => {
-    const prizes = await getPrizes("0", "100", null, 16);
+    const prizes = await getPrizes(0, 100, null, 16);
 
     await expect(
       async () =>
@@ -836,7 +837,7 @@ describe("Crunch lifecycle", () => {
   it("initializes a payout checkpoint", async () => {
     setLevel("silent");
     const lastPrizeTimestamp = await getLastPrizeTimestamp();
-    const prizes = await getPrizes("0", lastPrizeTimestamp.toString());
+    const prizes = await getPrizes(0, lastPrizeTimestamp);
     log.info("prizes initializing payout checkpoint", prizes);
     const totalPrizeAmount = prizes.reduce(
       (acc, prize) => acc + Number(prize.prize),
@@ -895,7 +896,7 @@ describe("Crunch lifecycle", () => {
 
     log.info(
       "created usdc token account for cruncher hacker",
-      tokenAccount.address
+      tokenAccount.address.toBase58()
     );
 
     //test with the wrong cruncher address

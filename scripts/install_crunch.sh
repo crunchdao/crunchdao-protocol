@@ -28,7 +28,7 @@ print_message() {
 NETWORK=localnet
 CRUNCH_NAME="boris crunch"
 
-CRUNCH_ADDRESS=`ts-node ./cli/crunch-cli.ts -n $NETWORK -w accounts/coordinator.json -c address "Boris Coordinator"`
+CRUNCH_ADDRESS=`ts-node ./cli/crunch-cli.ts -n $NETWORK -w accounts/coordinator.json -c address $CRUNCH_NAME -l silent`
 echo "CRUNCH_ADDRESS: $CRUNCH_ADDRESS"
 
 print_message "Generating COORDINATOR_ADDRESS..."
@@ -60,14 +60,6 @@ solana airdrop 5  $USER_ADDRESS
 print_message "User Balance: "
 solana balance $USER_ADDRESS
 
-# print_message "Generating COORDINATOR_CONFIG_ADDRESS, the usdcMint is the value for devnet. only need to do this once..."
-# ts-node ./cli/coordinator-cli.ts -n devnet -w accounts/deploy-keypair.json -c createConfig '{
-#  "usdcMint": "B9yyYFe3S6i2LVrZeEpXtyVVMUr4vzrQquzzb7pLsNhy",
-#  "foundationMarginPercentage": 10,
-#  "burnMarginPercentage": 10,
-#  "foundationWallet": "./accounts/foundation_wallet.json",
-#  "burnWallet": "./accounts/burn_wallet.json"
-#}'
 
 print_message "Registering coordinator..."
 ts-node ./cli/coordinator-cli.ts -n $NETWORK -w accounts/coordinator.json -c register "Boris Coordinator"
@@ -91,4 +83,4 @@ print_message "Registering the cruncher..."
 ts-node ./cli/crunch-cli.ts -n $NETWORK -w accounts/user.json -c register-cruncher $CRUNCH_ADDRESS
 
 # print_message "Adding a model to the crunch..."
-#ts-node ./cli/crunch-cli.ts -n $NETWORK -w accounts/user.json -c add-model $CRUNCH_ADDRESS "model1" "submission1" "resource1" "GPU" "START"
+ts-node ./cli/crunch-cli.ts -n $NETWORK -w accounts/user.json -c add-model $CRUNCH_ADDRESS "model1" "submission1" "resource1" "GPU" "START"

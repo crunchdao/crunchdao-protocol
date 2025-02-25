@@ -46,7 +46,6 @@
     "commander": "^13.1.0",
     "loglevel": "^1.9.2",
     "prettier-plugin-rust": "^0.1.9",
-    "redis": "^4.7.0",
     "yargs": "^17.7.2"
   },
   "devDependencies": {
@@ -55,7 +54,6 @@
     "@types/node": "^20",
     "@types/react": "^18",
     "@types/react-dom": "^18",
-    "@types/redis": "^4.0.11",
     "@typescript-eslint/eslint-plugin": "^8.20.0",
     "eslint": "^8",
     "eslint-config-next": "14.2.5",

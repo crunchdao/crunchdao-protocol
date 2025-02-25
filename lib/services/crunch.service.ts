@@ -36,7 +36,7 @@ type PayoutCheckpoint = IdlAccounts<Coordinator>["payoutCheckpoint"];
 const PAYOUT_BATCH_SIZE = 10;
 const MAX_CRUNCHER_NAME_LENGTH = 32;
 
-import { Prize } from "./repository/types";
+import { Prize } from "./types";
 import { usdcInLowestDenomination } from "../utils/utils";
 
 type CrunchData = {
@@ -518,7 +518,7 @@ export const CrunchServiceWithContext = function (
       return {
         prize: new BN(usdcInLowestDenomination(prize.prize)),
         player: modelAddress,
-        externalId: prize.externalId,
+        externalId: prize.prizeId,
       };
     });
 

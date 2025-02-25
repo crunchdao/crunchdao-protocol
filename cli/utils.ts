@@ -1,7 +1,10 @@
+/* eslint-disable security/detect-non-literal-fs-filename */
+import * as fs from "fs";
 import log from "loglevel";
 import * as anchor from "@coral-xyz/anchor";
 import { Connection } from "@solana/web3.js";
 import { loadKeypair } from "../app/utils/keys";
+import { Prize } from "../lib/services/repository/types";
 
 // URLs for different networks
 export const NETWORKS = {
@@ -24,4 +27,15 @@ export function createAnchorProvider(
   return new anchor.AnchorProvider(connection, walletWrapper, {
     preflightCommitment: "confirmed",
   });
+}
+
+export function readPrizeJsonFile(prizeFileName: string): Prize[] {
+  const prizeFile = fs.readFileSync(prizeFileName, "utf8");
+  const prizes: Prize[] = [];
+  const lines = prizeFile.split("\n").filter((line) => line.trim() !== "");
+  for (const line of lines) {
+    const prize = JSON.parse(line);
+    prizes.push(prize);
+  }
+  return prizes;
 }
