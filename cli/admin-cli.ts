@@ -1,0 +1,138 @@
+/* eslint-disable no-case-declarations */
+import { Command } from "commander";
+import * as anchor from "@coral-xyz/anchor";
+import { PublicKey, Connection } from "@solana/web3.js";
+import { AnchorProvider, IdlAccounts } from "@coral-xyz/anchor";
+import {
+  approveCoordinator,
+  createCoordinatorConfig,
+  updateCoordinatorUsdcMint,
+  getCoordinatorConfig,
+  getCoordinatorConfigAddress,
+} from "../lib/services/coordinator.service";
+import log from "../app/utils/logging";
+import { Coordinator } from "../target/types/coordinator";
+import { loadKeypair } from "../app/utils/keys";
+import { setLevel } from "../lib/utils/logging";
+import { createAnchorProvider } from "./utils";
+
+setLevel("debug");
+
+type CoordinatorConfig = IdlAccounts<Coordinator>["coordinatorConfig"];
+
+const program = new Command();
+const { network, command, wallet } = program.opts();
+const args = program.args;
+
+program
+  .name("admin-cli")
+  .description("CLI to interact with the Coordinator service as an admin")
+  .option("-n, --network <network>", "Solana network to use", "localnet")
+  .option("-c, --command <command>", "Command to execute")
+  .option("-w, --wallet <wallet>", "Path to wallet keypair")
+  .argument("[args...]", "Arguments for the command")
+  .version("1.0.0");
+
+async function main() {
+  log.info("Using options", { network, command, wallet });
+  const provider = createAnchorProvider(network, wallet);
+
+  anchor.setProvider(provider);
+
+  log.info("Anchor wallet", provider.wallet.publicKey.toBase58());
+
+  const coordinatorProgram = anchor.workspace
+    .Coordinator as anchor.Program<Coordinator>;
+  log.info("Program address", coordinatorProgram.programId.toBase58());
+
+  switch (command) {
+    case "createConfig":
+      const [config] = args;
+      const walletKeypair = (coordinatorProgram.provider as AnchorProvider)
+        .wallet;
+      try {
+        const coordinatorConfigParsed = JSON.parse(config);
+        log.info(
+          "Creating coordinator config",
+          config,
+          walletKeypair.publicKey.toBase58(),
+          coordinatorConfigParsed.foundationWallet,
+          coordinatorConfigParsed.burnWallet,
+          coordinatorConfigParsed.usdcMint
+        );
+
+        if (
+          !coordinatorConfigParsed.foundationWallet ||
+          !coordinatorConfigParsed.burnWallet
+        ) {
+          log.error("Foundation wallet or burn wallet is not provided");
+          return;
+        }
+
+        log.info("usdcMint usdcMint", coordinatorConfigParsed.usdcMint);
+
+        const coordinatorConfig: CoordinatorConfig = {
+          bump: 0,
+          coordinatorAdminAuthority: walletKeypair.publicKey,
+          rewardProgramAuthority: walletKeypair.publicKey,
+          slashCustody: walletKeypair.publicKey,
+          usdcMint: new PublicKey(coordinatorConfigParsed.usdcMint),
+          burnMarginPercentage: coordinatorConfigParsed.burnMarginPercentage,
+          foundationMarginPercentage:
+            coordinatorConfigParsed.foundationMarginPercentage,
+          foundationWallet: loadKeypair(
+            coordinatorConfigParsed.foundationWallet
+          ).publicKey,
+          burnWallet: loadKeypair(coordinatorConfigParsed.burnWallet).publicKey,
+        };
+
+        log.info("Coordinator config", coordinatorConfig);
+
+        const tx = await createCoordinatorConfig(
+          coordinatorProgram,
+          coordinatorConfig
+        );
+        log.info("Coordinator config created with transaction:", tx);
+        log.info(
+          "Coordinator config created on address:",
+          getCoordinatorConfigAddress(coordinatorProgram).toBase58()
+        );
+      } catch (error) {
+        log.error("Error creating coordinator config:", error);
+      }
+      break;
+    case "updateUSDCMint":
+      const [usdcMint] = args;
+      try {
+        const tx = await updateCoordinatorUsdcMint(
+          coordinatorProgram,
+          new PublicKey(usdcMint)
+        );
+        log.info("Coordinator USDC mint updated with transaction:", tx);
+      } catch (error) {
+        log.error("Error updating coordinator USDC mint:", error);
+      }
+      break;
+    case "approve":
+      const [coordinator] = args;
+      log.info("Approving coordinator", coordinator);
+      try {
+        const tx = await approveCoordinator(
+          coordinatorProgram,
+          new PublicKey(coordinator)
+        );
+        log.info("Coordinator approved with transaction:", tx);
+      } catch (error) {
+        log.error("Error approving coordinator:", error);
+      }
+      break;
+
+    default:
+      log.error("Unknown command:", command);
+      break;
+  }
+}
+
+main().catch((error) => {
+  log.error("Error executing command:", error);
+});
