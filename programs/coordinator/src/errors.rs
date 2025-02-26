@@ -54,6 +54,8 @@ pub enum ErrorCode {
     InvalidPreviousCheckpointIndex,
     #[msg("Invalid model owner")]
     InvalidModelOwner,
+    #[msg("Only owner can update the model")]
+    OnlyOwnerCanUpdateModel,
     #[msg("Invalid wallet owner")]
     InvalidWalletOwner,
     #[msg("Crunch must be started")]

@@ -25,10 +25,19 @@ print_message() {
     read -p "Press [space] to continue..." -n1 -r -t 3
 }
 
-NETWORK=localnet
+NETWORK=devnet
 CRUNCH_NAME="boris crunch"
 
+if [ "$NETWORK" = "devnet" ]; then
+    solana config set --url https://api.devnet.solana.com
+fi
+
+if [ "$NETWORK" = "localnet" ]; then
+    solana config set --url http://127.0.0.1:8899
+fi
+
 CRUNCH_ADDRESS=`ts-node ./cli/crunch-cli.ts -n $NETWORK -w accounts/coordinator.json -c address $CRUNCH_NAME -l silent`
+
 echo "CRUNCH_ADDRESS: $CRUNCH_ADDRESS"
 
 print_message "Generating COORDINATOR_ADDRESS..."
