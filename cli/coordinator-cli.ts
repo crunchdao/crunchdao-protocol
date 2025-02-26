@@ -17,8 +17,6 @@ import { Coordinator } from "../target/types/coordinator";
 import { loadKeypair } from "../app/utils/keys";
 import { setLevel } from "../lib/utils/logging";
 
-setLevel("debug");
-
 type CoordinatorConfig = IdlAccounts<Coordinator>["coordinatorConfig"];
 
 const program = new Command();
@@ -29,13 +27,16 @@ program
   .option("-n, --network <network>", "Solana network to use", "localnet")
   .option("-c, --command <command>", "Command to execute")
   .option("-w, --wallet <wallet>", "Path to wallet keypair")
+  .option("-l, --loglevel <loglevel>", "Log level for program output")
   .argument("[args...]", "Arguments for the command")
   .version("1.0.0");
 
 program.parse(process.argv);
 
-const { network, command, wallet } = program.opts();
+const { network, command, wallet, loglevel } = program.opts();
 const args = program.args;
+
+setLevel(loglevel || "info");
 
 // URLs for different networks
 const NETWORKS = {
@@ -125,41 +126,18 @@ async function main() {
       break;
     case "getConfig":
       const coordinatorConfig = await getCoordinatorConfig(coordinatorProgram);
-      log.info("Coordinator config:", coordinatorConfig);
-      //log the fields
-      log.info("Coordinator config bump:", coordinatorConfig.bump);
-      log.info(
-        "Coordinator config coordinatorAdminAuthority:",
-        coordinatorConfig.coordinatorAdminAuthority.toBase58()
-      );
-      log.info(
-        "Coordinator config rewardProgramAuthority:",
-        coordinatorConfig.rewardProgramAuthority.toBase58()
-      );
-      log.info(
-        "Coordinator config slashCustody:",
-        coordinatorConfig.slashCustody.toBase58()
-      );
-      log.info(
-        "Coordinator config usdcMint:",
-        coordinatorConfig.usdcMint.toBase58()
-      );
-      log.info(
-        "Coordinator config burnMarginPercentage:",
-        coordinatorConfig.burnMarginPercentage
-      );
-      log.info(
-        "Coordinator config foundationMarginPercentage:",
-        coordinatorConfig.foundationMarginPercentage
-      );
-      log.info(
-        "Coordinator config foundationWallet:",
-        coordinatorConfig.foundationWallet.toBase58()
-      );
-      log.info(
-        "Coordinator config burnWallet:",
-        coordinatorConfig.burnWallet.toBase58()
-      );
+      const output = {
+        address: getCoordinatorConfigAddress(coordinatorProgram).toBase58(),
+        bump: coordinatorConfig.bump,
+        coordinatorAdminAuthority:
+          coordinatorConfig.coordinatorAdminAuthority.toBase58(),
+        rewardProgramAuthority:
+          coordinatorConfig.rewardProgramAuthority.toBase58(),
+        slashCustody: coordinatorConfig.slashCustody.toBase58(),
+        usdcMint: coordinatorConfig.usdcMint.toBase58(),
+        burnMarginPercentage: coordinatorConfig.burnMarginPercentage,
+      };
+      console.log(JSON.stringify(output, null, 2));
 
       break;
     case "updateUSDCMint":

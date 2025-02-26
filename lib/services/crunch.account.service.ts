@@ -26,6 +26,7 @@ type CrunchAccountServiceContext = {
 };
 
 export type CrunchAccountService = {
+  getCoordinatorConfigAddress: () => PublicKey;
   getCoordinatorConfig: () => Promise<CoordinatorConfig>;
   getCrunchAddress: (name: string) => PublicKey;
   getCrunch: (crunchAddress: PublicKey) => Promise<CrunchAccount>;
@@ -67,12 +68,16 @@ export const CrunchAccountServiceWithContext = function (
     return await program.account.crunch.fetch(crunchAddress);
   }
 
-  const getCoordinatorConfig = async () => {
-    const [configAccount] = PublicKey.findProgramAddressSync(
+  const getCoordinatorConfigAddress = (): PublicKey => {
+    return PublicKey.findProgramAddressSync(
       [Buffer.from(SEED_CONFIG)],
       program.programId
-    );
-    return await program.account.coordinatorConfig.fetch(configAccount);
+    )[0];
+  };
+
+  const getCoordinatorConfig = async () => {
+    const address = getCoordinatorConfigAddress();
+    return await program.account.coordinatorConfig.fetch(address);
   };
 
   const getCruncherAddress = (wallet: PublicKey): PublicKey => {
@@ -172,6 +177,7 @@ export const CrunchAccountServiceWithContext = function (
   };
 
   return {
+    getCoordinatorConfigAddress,
     getCrunchAddress,
     getCrunch,
     getCoordinatorConfig,
