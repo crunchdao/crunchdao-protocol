@@ -2168,7 +2168,7 @@
             }
           },
           {
-            "name": "authority",
+            "name": "owner",
             "type": "pubkey"
           },
           {

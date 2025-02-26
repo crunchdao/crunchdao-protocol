@@ -228,7 +228,7 @@ describe("Crunch lifecycle", () => {
       "coordinator registered",
       coordinatorAddress.toBase58(),
       coordinator.name,
-      coordinator.authority.toBase58()
+      coordinator.owner.toBase58()
     );
     expect(coordinator.name).toBe("coordinator for crunch spec");
   });

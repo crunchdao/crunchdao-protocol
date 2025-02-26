@@ -1,6 +1,6 @@
 use anchor_lang::prelude::*;
 
-use crate::{constants::CRUNCHER_SEED, state::Cruncher};
+use crate::{constants::{CRUNCHER_SEED, ANCHOR_DISCRIMINATOR}, state::Cruncher};
 
 
 #[derive(Accounts)]
@@ -11,7 +11,7 @@ pub struct CreateCruncher<'info> {
     #[account(
         init,
         payer = signer, 
-        space = 8 + Cruncher::INIT_SPACE,
+        space = ANCHOR_DISCRIMINATOR + Cruncher::INIT_SPACE,
         seeds = [CRUNCHER_SEED.as_bytes(), signer.key().as_ref()],
         bump,
     )]
@@ -23,7 +23,6 @@ pub fn create_cruncher(
     ctx: Context<CreateCruncher>,
     name: String,
 ) -> Result<()> {
-
     let cruncher = &mut ctx.accounts.cruncher;
     cruncher.bump = ctx.bumps.cruncher;
     cruncher.name = name;

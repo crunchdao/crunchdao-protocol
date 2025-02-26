@@ -47,8 +47,6 @@ pub struct CheckpointPrizeRequest {
 
 pub fn payout_checkpoint_initialize(ctx: Context<PayoutCheckpointInitialize>, checkpoint_index: String, start: u64, end: u64, prizes: Vec<CheckpointPrizeRequest>) -> Result<()> {
     
-    //TODO need to check if earlier checkpoint is finished
-    
     require!(prizes.len() < MAX_PRIZES as usize, ErrorCode::TooManyPrizes);
     require!(start < end, ErrorCode::InvalidCheckpointInterval);
     

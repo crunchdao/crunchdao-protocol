@@ -4,8 +4,8 @@ pub use admin::*;
 pub mod crunch;
 pub use crunch::*;
 
-pub mod cruncher;
-pub use cruncher::*;
+pub mod cruncher_register;
+pub use cruncher_register::*;
 
 pub mod coordinator_register;
 pub use coordinator_register::*;

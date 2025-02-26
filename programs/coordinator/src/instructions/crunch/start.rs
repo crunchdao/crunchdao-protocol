@@ -16,8 +16,8 @@ pub struct StartCrunch<'info> {
     pub crunch: Account<'info, Crunch>,
 
     #[account(
-    seeds = [COORDINATOR_SEED.as_bytes(), signer.key().as_ref()],
-    bump = coordinator.bump,
+        seeds = [COORDINATOR_SEED.as_bytes(), signer.key().as_ref()],
+        bump = coordinator.bump,
     )]
     pub coordinator: Account<'info, Coordinator>,
 
@@ -27,6 +27,7 @@ pub struct StartCrunch<'info> {
         bump = config.bump,
     )]
     pub config: Account<'info, CoordinatorConfig>,
+
     #[account( mut, token::mint = usdc_mint, token::authority = reward_vault_authority)]
     pub reward_vault: Account<'info, TokenAccount>,
     
@@ -64,7 +65,6 @@ pub fn start_crunch(ctx: Context<StartCrunch>) -> Result<()> {
     
     crunch.state = CrunchState::Started;
 
-    
     let checkpoint = &mut ctx.accounts.checkpoint;  
     checkpoint.bump = ctx.bumps.checkpoint;
     checkpoint.owner = coordinator.key();

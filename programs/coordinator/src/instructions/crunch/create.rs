@@ -1,12 +1,12 @@
 use anchor_lang::prelude::*;
 use anchor_spl::token::{Mint, Token, TokenAccount};
 
-
 use crate::state::{Crunch, CoordinatorConfig, CrunchState, Coordinator};
 use crate::{constants::*, CoordinatorState};
 use crate::errors::ErrorCode;
 
-const MAX_MODELS_PER_CRUNCHER: u8 = 2;
+const MAX_MODELS_PER_CRUNCHER: u8 = 2; // TODO: Make this dynamic
+
 #[derive(Accounts)]
 #[instruction(name: String)]
 pub struct CreateCrunch<'info> {
@@ -15,7 +15,7 @@ pub struct CreateCrunch<'info> {
     pub signer: Signer<'info>,
 
     #[account(
-        seeds = [COORDINATOR_SEED.as_bytes(), signer.key().as_ref()],
+        seeds = [COORDINATOR_SEED.as_bytes(), signer.key().as_ref()], 
         bump = coordinator.bump,
     )]
     pub coordinator: Account<'info, Coordinator>,
@@ -24,7 +24,7 @@ pub struct CreateCrunch<'info> {
         init, 
         payer = signer, 
         space = ANCHOR_DISCRIMINATOR + Crunch::INIT_SPACE,
-        seeds = [CRUNCH_SEED.as_bytes(), name.as_bytes()],
+        seeds = [CRUNCH_SEED.as_bytes(), name.as_bytes()], 
         bump,
     )]
     pub crunch: Box<Account<'info, Crunch>>,

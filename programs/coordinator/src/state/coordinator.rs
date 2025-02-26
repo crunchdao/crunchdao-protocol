@@ -11,8 +11,7 @@ pub enum CoordinatorState {
 #[derive(InitSpace)]
 pub struct Coordinator {
     pub state: CoordinatorState,
-    pub authority: Pubkey,
-    //pub leaderboard_authority: Pubkey, // reference to the leaderboard pubkey, privatekey is stored on the server
+    pub owner: Pubkey,
     pub bump: u8,
     #[max_len(32)]
     pub name: String,

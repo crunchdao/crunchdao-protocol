@@ -2174,7 +2174,7 @@ export type Coordinator = {
             }
           },
           {
-            "name": "authority",
+            "name": "owner",
             "type": "pubkey"
           },
           {

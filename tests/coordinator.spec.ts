@@ -229,7 +229,7 @@ describe("coordinator", () => {
 
     expect(testCoordinator.state).toEqual({ pending: {} });
     expect(testCoordinator.name).toEqual("test");
-    expect(testCoordinator.authority).toEqual(coordinatorOwnerKey);
+    expect(testCoordinator.owner).toEqual(coordinatorOwnerKey);
     expect(testCoordinator.bump).not.toBeNull();
     log.info("Coordinator info: ", testCoordinator);
 

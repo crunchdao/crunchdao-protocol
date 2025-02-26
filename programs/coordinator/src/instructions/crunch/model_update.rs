@@ -1,9 +1,11 @@
 
 use std::str::FromStr;
-
 use anchor_lang::prelude::*;
+use crate::{
+    constants::{CRUNCH_MODELS_SEED, CRUNCHER_SEED, MODEL_SEED},
+    state::{Crunch, CrunchModels, Cruncher, DesiredState, Model, HardwareType}
+};
 
-use crate::{constants::{CRUNCHER_SEED, CRUNCH_MODELS_SEED, MODEL_SEED}, state::HardwareType, Crunch, CrunchModels, Cruncher, DesiredState, Model};
 use crate::errors::ErrorCode;
 
 #[derive(Accounts)]

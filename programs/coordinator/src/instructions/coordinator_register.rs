@@ -13,7 +13,7 @@ pub struct RegisterCoordinator<'info> {
         init, 
         payer = signer, 
         space = ANCHOR_DISCRIMINATOR + Coordinator::INIT_SPACE,
-        seeds = [COORDINATOR_SEED.as_bytes(), signer.key().as_ref()], //TODO: maybe change this to a wallet address they can provide
+        seeds = [COORDINATOR_SEED.as_bytes(), signer.key().as_ref()], 
         bump,
     )]
     pub coordinator: Account<'info, Coordinator>,
@@ -33,6 +33,6 @@ pub fn register_coordinator(ctx: Context<RegisterCoordinator>, name: String) -> 
     coordinator.bump = ctx.bumps.coordinator;
     coordinator.name = name;
     coordinator.state = CoordinatorState::Pending;
-    coordinator.authority = ctx.accounts.signer.key(); 
+    coordinator.owner = ctx.accounts.signer.key(); 
     Ok(())
 }
