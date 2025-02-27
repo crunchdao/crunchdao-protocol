@@ -1,4 +1,4 @@
-name: Release
+name: Release Coordinator Client Library
 
 on:
   workflow_dispatch:
