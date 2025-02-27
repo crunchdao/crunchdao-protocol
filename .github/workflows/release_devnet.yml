@@ -24,18 +24,19 @@ jobs:
       DEVNET_SOLANA_DEPLOY_URL: ${{ secrets.DEVNET_SOLANA_DEPLOY_URL }}
       DEVNET_DEPLOYER_KEYPAIR: ${{ secrets.DEVNET_DEPLOYER_KEYPAIR }}
       PROGRAM_ADDRESS_KEYPAIR: ${{ secrets.PROGRAM_ADDRESS_KEYPAIR }}
-    
+
   tag_version:
+    needs: build
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0  # Required for tagging
+          fetch-depth: 0 # Required for tagging
 
       - name: Extract version
         id: get_version
-        run: echo "VERSION=$(grep '^version = ' programs/coordinator/Cargo.toml | sed 's/version = "\(.*\)"/\1/')" >> $GITHUB_ENV  # Adjust this as needed
+        run: echo "VERSION=$(grep '^version = ' programs/coordinator/Cargo.toml | sed 's/version = "\(.*\)"/\1/')" >> $GITHUB_ENV # Adjust this as needed
 
       - name: Create tag
         run: |
