@@ -1,13 +1,12 @@
 /* eslint-disable no-case-declarations */
 import { Command } from "commander";
 import * as anchor from "@coral-xyz/anchor";
-import { PublicKey, Connection } from "@solana/web3.js";
+import { PublicKey } from "@solana/web3.js";
 import { AnchorProvider, IdlAccounts } from "@coral-xyz/anchor";
 import {
   approveCoordinator,
   createCoordinatorConfig,
   updateCoordinatorUsdcMint,
-  getCoordinatorConfig,
   getCoordinatorConfigAddress,
 } from "../lib/services/coordinator.service";
 import log from "../app/utils/logging";
@@ -21,8 +20,6 @@ setLevel("debug");
 type CoordinatorConfig = IdlAccounts<Coordinator>["coordinatorConfig"];
 
 const program = new Command();
-const { network, command, wallet } = program.opts();
-const args = program.args;
 
 program
   .name("admin-cli")
@@ -30,11 +27,22 @@ program
   .option("-n, --network <network>", "Solana network to use", "localnet")
   .option("-c, --command <command>", "Command to execute")
   .option("-w, --wallet <wallet>", "Path to wallet keypair")
+  .option("-l, --loglevel <loglevel>", "Log level for program output", "silent")
   .argument("[args...]", "Arguments for the command")
   .version("1.0.0");
 
+program.parse(process.argv);
+
+const { network, command, wallet, loglevel } = program.opts();
+setLevel(loglevel);
+
+const args = program.args;
+
+const walletKeypair = loadKeypair(wallet);
+log.info("Wallet keypair", walletKeypair.publicKey.toBase58());
+
 async function main() {
-  log.info("Using options", { network, command, wallet });
+  log.info("Using options", network, command, wallet);
   const provider = createAnchorProvider(network, wallet);
 
   anchor.setProvider(provider);

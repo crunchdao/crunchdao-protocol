@@ -2,10 +2,12 @@
 import { Command } from "commander";
 import * as anchor from "@coral-xyz/anchor";
 import { PublicKey } from "@solana/web3.js";
+import { IdlAccounts } from "@coral-xyz/anchor";
 import {
   registerCoordinator,
   getCoordinator,
   getCoordinatorConfig,
+  getCoordinatorConfigAddress,
 } from "../lib/services/coordinator.service";
 import log from "../app/utils/logging";
 import { Coordinator } from "../target/types/coordinator";
@@ -14,7 +16,6 @@ import { setLevel } from "../lib/utils/logging";
 import { createAnchorProvider } from "./utils";
 
 setLevel("debug");
-type CoordinatorConfig = IdlAccounts<Coordinator>["coordinatorConfig"];
 
 const program = new Command();
 
@@ -24,13 +25,15 @@ program
   .option("-n, --network <network>", "Solana network to use", "localnet")
   .option("-c, --command <command>", "Command to execute")
   .option("-w, --wallet <wallet>", "Path to wallet keypair")
-  .option("-l, --loglevel <loglevel>", "Log level for program output")
+  .option("-l, --loglevel <loglevel>", "Log level for program output", "silent")
   .argument("[args...]", "Arguments for the command")
   .version("1.0.0");
 
 program.parse(process.argv);
 
 const { network, command, wallet, loglevel } = program.opts();
+setLevel(loglevel);
+
 const args = program.args;
 
 const walletKeypair = loadKeypair(wallet);
@@ -62,7 +65,6 @@ async function main() {
         burnMarginPercentage: coordinatorConfig.burnMarginPercentage,
       };
       console.log(JSON.stringify(output, null, 2));
-
       break;
     case "register":
       const [name] = args;

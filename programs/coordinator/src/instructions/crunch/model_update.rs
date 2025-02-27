@@ -45,7 +45,6 @@ pub fn update_model(ctx: Context<UpdateModel>, _model_id: String, signature: Str
     
     let cruncher = & ctx.accounts.cruncher;
     let crunch = & ctx.accounts.crunch;
-    let signer = & ctx.accounts.signer;
     
     let model = &mut ctx.accounts.model;
     require!(model.owner == cruncher.key(), ErrorCode::OnlyOwnerCanUpdateModel);

@@ -5,7 +5,7 @@
  * IDL can be found at `target/idl/coordinator.json`.
  */
 export type Coordinator = {
-  "address": "CRYU3sMo9LajAkBoyfBNZjQcL1j3pMjyN9vFvfRcBVhH",
+  "address": "CRN9ksz6dtE9nzUucSu5N1PnUPdqTLRZRxZ5ahh9vhXq",
   "metadata": {
     "name": "coordinator",
     "version": "0.1.0",
@@ -2086,11 +2086,16 @@ export type Coordinator = {
     },
     {
       "code": 6026,
+      "name": "onlyOwnerCanUpdateModel",
+      "msg": "Only owner can update the model"
+    },
+    {
+      "code": 6027,
       "name": "invalidWalletOwner",
       "msg": "Invalid wallet owner"
     },
     {
-      "code": 6027,
+      "code": 6028,
       "name": "crunchMustBeStarted",
       "msg": "Crunch must be started"
     }

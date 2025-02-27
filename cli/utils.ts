@@ -4,7 +4,7 @@ import log from "loglevel";
 import * as anchor from "@coral-xyz/anchor";
 import { Connection } from "@solana/web3.js";
 import { loadKeypair } from "../app/utils/keys";
-import { Prize } from "../lib/services/repository/types";
+import { Prize } from "../lib/services/types";
 
 // URLs for different networks
 export const NETWORKS = {

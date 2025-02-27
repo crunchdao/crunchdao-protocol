@@ -1,5 +1,8 @@
 #!/bin/bash
 
+set -e
+set -x
+
 solana-keygen grind --starts-with CR:1
 
 rm ./target/deploy/coordinator-keypair.json
@@ -40,7 +43,7 @@ solana airdrop 5 4xnqERu669swTYSTn37XU5ou44Bn9B8HrKXt2XfjcDvj --url http://127.0
 
 anchor deploy --program-keypair ./target/deploy/coordinator-keypair.json  --program-name coordinator
 
-ts-node ./cli/coordinator-cli.ts -n localnet -w accounts/deploy-keypair.json -c createConfig '{
+ts-node ./cli/admin-cli.ts -n localnet -w accounts/deploy-keypair.json -c createConfig '{
 "usdcMint": "2tZtnL8SK1S7FGhqbgc6SyMRSKeVxXypRzBSybEG79Et",
 "foundationMarginPercentage": 10,
 "burnMarginPercentage": 10,
