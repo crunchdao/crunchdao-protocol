@@ -30,7 +30,7 @@ jobs:
         with:
           publish: yarn release
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.PAT_SECRET }}
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: 🚩 Create Git Tag
@@ -40,4 +40,4 @@ jobs:
           git tag $version
           git push origin $version
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.PAT_SECRET }}
