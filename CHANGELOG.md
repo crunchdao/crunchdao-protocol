@@ -1,5 +1,20 @@
 # @crunchdao/crunchdao
 
+## 0.7.0
+
+### Minor Changes
+
+- c3fe629: release client library for coordinator CRYU3sMo9LajAkBoyfBNZjQcL1j3pMjyN9vFvfRcBVhH
+  added signature to the add_model and update_model functions
+  removed leaderboard from the client library
+- 588c2d5: Added optional updating of the model hardward type in update_model
+
+### Patch Changes
+
+- 9b165e5: Rebuild after rebase master
+- 588c2d5: update versions of vulnerable dependencies
+- 9b165e5: Add an export for CrunchAccount
+
 ## 0.6.0
 
 ### Minor Changes
