@@ -24,3 +24,10 @@ jobs:
     uses: solana-developers/github-workflows/.github/workflows/test.yaml@v0.2.5
     with:
       program: ${{ 'coordinator' }}
+
+  publish-results:
+    uses: EnricoMi/publish-unit-test-result-action@v2
+    if: always()
+    with:
+      files: |
+        ./junit.xml
