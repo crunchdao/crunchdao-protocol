@@ -1,6 +1,9 @@
 name: Anchor Tests
 
 on:
+  pull_request:
+    branches:
+      - main
   push:
     branches: [main]
     paths:
@@ -18,6 +21,6 @@ on:
 
 jobs:
   test:
-    uses: solana-developers/github-workflows/.github/workflows/test.yaml@v0.2.5
+    uses: ./.github/workflows/test.yml
     with:
       program: ${{ 'coordinator' }}
