@@ -34,12 +34,3 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.PAT_SECRET }}
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-
-      - name: 🚩 Create Git Tag
-        if: steps.changesets.outputs.published == 'true'
-        run: |
-          version=v$(yarn changeset version)-fe
-          git tag $version
-          git push origin $version
-        env:
-          GITHUB_TOKEN: ${{ secrets.PAT_SECRET }}
