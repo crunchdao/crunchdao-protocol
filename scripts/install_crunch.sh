@@ -1,7 +1,7 @@
 #!/bin/bash
 set -x
 
-# this script installs a crunch on the localnet
+# this script installs a crunch on the localnet/devnet
 # and prepares it for a payout checkpoint
 # point solana cli to localnet
 # > solana config set --url localnet
@@ -74,7 +74,7 @@ print_message "Registering coordinator..."
 ts-node ./cli/coordinator-cli.ts -n $NETWORK -w accounts/coordinator.json -c register "Boris Coordinator"
 
 print_message "Approving coordinator..."
-ts-node ./cli/coordinator-cli.ts -n $NETWORK -w accounts/deploy-keypair.json -c approve $COORDINATOR_ADDRESS
+ts-node ./cli/admin-cli.ts -n $NETWORK -w accounts/deploy-keypair.json -c approve $COORDINATOR_ADDRESS
 
 print_message "Creating crunch..."
 ts-node ./cli/crunch-cli.ts -n $NETWORK -w accounts/coordinator.json -c create-crunch $CRUNCH_NAME "first onchain crunch" 429496000
