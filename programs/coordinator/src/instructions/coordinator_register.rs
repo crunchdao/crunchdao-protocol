@@ -1,8 +1,8 @@
 use anchor_lang::prelude::*;
 
 use crate::state::{Coordinator, CoordinatorState, CoordinatorConfig};
-use crate::constants::{COORDINATOR_SEED, CONFIG_SEED, ANCHOR_DISCRIMINATOR};
-
+use crate::constants::{ANCHOR_DISCRIMINATOR, CONFIG_SEED, COORDINATOR_SEED, MAX_COORDINATOR_NAME_LENGTH};
+use crate::errors::ErrorCode;
 #[derive(Accounts)]
 #[instruction(name: String)]
 pub struct RegisterCoordinator<'info> {
@@ -29,6 +29,8 @@ pub struct RegisterCoordinator<'info> {
 
 pub fn register_coordinator(ctx: Context<RegisterCoordinator>, name: String) -> Result<()> {
     //The coordinator can register itself, so there is no owner to be checked here
+    require!(name.len() <= MAX_COORDINATOR_NAME_LENGTH as usize, ErrorCode::NameTooLong);
+    
     let coordinator = &mut ctx.accounts.coordinator;
     coordinator.bump = ctx.bumps.coordinator;
     coordinator.name = name;

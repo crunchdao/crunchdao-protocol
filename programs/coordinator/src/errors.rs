@@ -60,4 +60,8 @@ pub enum ErrorCode {
     InvalidWalletOwner,
     #[msg("Crunch must be started")]
     CrunchMustBeStarted,
+    #[msg("Name must be less than or equal to 32 characters")]
+    NameTooLong,
+    #[msg("External id must be less than or equal to 36 characters")]
+    ExternalIdTooLong,
 }

@@ -2,7 +2,7 @@
   "address": "CRN9ksz6dtE9nzUucSu5N1PnUPdqTLRZRxZ5ahh9vhXq",
   "metadata": {
     "name": "coordinator",
-    "version": "0.1.0",
+    "version": "0.7.0",
     "spec": "0.1.0",
     "description": "Coordinator program for CrunchDAO"
   },
@@ -2092,6 +2092,16 @@
       "code": 6028,
       "name": "CrunchMustBeStarted",
       "msg": "Crunch must be started"
+    },
+    {
+      "code": 6029,
+      "name": "NameTooLong",
+      "msg": "Name must be less than or equal to 32 characters"
+    },
+    {
+      "code": 6030,
+      "name": "ExternalIdTooLong",
+      "msg": "External id must be less than or equal to 36 characters"
     }
   ],
   "types": [
@@ -2643,6 +2653,31 @@
       "name": "LEADERBOARD_SEED",
       "type": "string",
       "value": "\"leaderboard\""
+    },
+    {
+      "name": "MAX_COORDINATOR_NAME_LENGTH",
+      "type": "u8",
+      "value": "32"
+    },
+    {
+      "name": "MAX_CRUNCHER_NAME_LENGTH",
+      "type": "u8",
+      "value": "32"
+    },
+    {
+      "name": "MAX_CRUNCH_NAME_LENGTH",
+      "type": "u8",
+      "value": "32"
+    },
+    {
+      "name": "MAX_EXTERNAL_ID_LENGTH",
+      "type": "u8",
+      "value": "36"
+    },
+    {
+      "name": "MAX_MODEL_FIELD_LENGTH",
+      "type": "u8",
+      "value": "32"
     },
     {
       "name": "MODEL_SEED",

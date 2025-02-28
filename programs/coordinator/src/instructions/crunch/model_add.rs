@@ -2,7 +2,7 @@
 use std::str::FromStr;
 use anchor_lang::prelude::*;
 use crate::{
-    constants::{ANCHOR_DISCRIMINATOR, CRUNCHER_SEED, CRUNCH_MODELS_SEED, MODEL_SEED}, 
+    constants::{ANCHOR_DISCRIMINATOR, CRUNCHER_SEED, CRUNCH_MODELS_SEED, MODEL_SEED, MAX_MODEL_FIELD_LENGTH}, 
     state::{ActiveModel, CrunchState, Crunch, CrunchModels, Cruncher, DesiredState, HardwareType, Model}
 };
 use crate::errors::ErrorCode;
@@ -47,6 +47,10 @@ pub struct AddModel<'info> {
 pub fn add_model(ctx: Context<AddModel>, model_id: String, signature: String, code_submission_id: String, resource_id: String, hardware_type: String, 
     desired_state: String) -> Result<()> {
     
+    require!(model_id.len() <= MAX_MODEL_FIELD_LENGTH as usize, ErrorCode::NameTooLong);
+    require!(code_submission_id.len() <= MAX_MODEL_FIELD_LENGTH as usize, ErrorCode::NameTooLong);
+    require!(resource_id.len() <= MAX_MODEL_FIELD_LENGTH as usize, ErrorCode::NameTooLong);
+
     let cruncher = &ctx.accounts.cruncher;
     let crunch = &ctx.accounts.crunch;
     require!(crunch.state == CrunchState::Started, ErrorCode::CrunchMustBeStarted);

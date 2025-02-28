@@ -2,7 +2,7 @@
 
 use anchor_lang::prelude::*;
 
-use crate::constants::{ANCHOR_DISCRIMINATOR, COORDINATOR_SEED, PAYOUT_CHECKPOINT_SEED};
+use crate::constants::{ANCHOR_DISCRIMINATOR, COORDINATOR_SEED, PAYOUT_CHECKPOINT_SEED, MAX_EXTERNAL_ID_LENGTH};
 use crate::state::{PayoutCheckpointPrize, Crunch, Coordinator, PayoutCheckpoint, CheckpointStatus,MAX_PRIZES};
 use crate::errors::ErrorCode;
 
@@ -49,7 +49,8 @@ pub fn payout_checkpoint_initialize(ctx: Context<PayoutCheckpointInitialize>, ch
     
     require!(prizes.len() < MAX_PRIZES as usize, ErrorCode::TooManyPrizes);
     require!(start < end, ErrorCode::InvalidCheckpointInterval);
-    
+    require!(prizes.iter().all(|p| p.external_id.len() <= MAX_EXTERNAL_ID_LENGTH as usize), ErrorCode::ExternalIdTooLong);
+
     let coordinator = & ctx.accounts.coordinator;
     let crunch = &mut ctx.accounts.crunch;
     require_eq!(crunch.owner, coordinator.key(), ErrorCode::OnlyCrunchOwnerCanManagePayoutCheckpoint);

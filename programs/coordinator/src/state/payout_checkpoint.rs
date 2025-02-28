@@ -1,5 +1,7 @@
 use anchor_lang::prelude::*;
 
+use crate::constants::MAX_EXTERNAL_ID_LENGTH;
+
 pub const MAX_PRIZES: u8 = 15;
 
 #[derive(InitSpace, AnchorSerialize, AnchorDeserialize, Clone, Debug, PartialEq, Eq)]
@@ -20,7 +22,7 @@ pub struct PayoutCheckpoint {
     pub start_timestamp: u64,
     pub end_timestamp: u64,
     #[max_len(MAX_PRIZES)]
-    pub prizes: Vec<PayoutCheckpointPrize>
+    pub prizes: Vec<PayoutCheckpointPrize>,
 }
 
 #[derive(InitSpace, AnchorSerialize, AnchorDeserialize, Clone, Debug, PartialEq, Eq)]
@@ -28,6 +30,6 @@ pub struct PayoutCheckpointPrize {
     pub prize: u64,
     pub player: Pubkey,
     pub processed: bool,
-    #[max_len(36)]
-    pub external_id: String
+    #[max_len(MAX_EXTERNAL_ID_LENGTH)]
+    pub external_id: String,
 }

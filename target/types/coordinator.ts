@@ -8,7 +8,7 @@ export type Coordinator = {
   "address": "CRN9ksz6dtE9nzUucSu5N1PnUPdqTLRZRxZ5ahh9vhXq",
   "metadata": {
     "name": "coordinator",
-    "version": "0.1.0",
+    "version": "0.7.0",
     "spec": "0.1.0",
     "description": "Coordinator program for CrunchDAO"
   },
@@ -2098,6 +2098,16 @@ export type Coordinator = {
       "code": 6028,
       "name": "crunchMustBeStarted",
       "msg": "Crunch must be started"
+    },
+    {
+      "code": 6029,
+      "name": "nameTooLong",
+      "msg": "Name must be less than or equal to 32 characters"
+    },
+    {
+      "code": 6030,
+      "name": "externalIdTooLong",
+      "msg": "External id must be less than or equal to 36 characters"
     }
   ],
   "types": [
@@ -2649,6 +2659,31 @@ export type Coordinator = {
       "name": "leaderboardSeed",
       "type": "string",
       "value": "\"leaderboard\""
+    },
+    {
+      "name": "maxCoordinatorNameLength",
+      "type": "u8",
+      "value": "32"
+    },
+    {
+      "name": "maxCruncherNameLength",
+      "type": "u8",
+      "value": "32"
+    },
+    {
+      "name": "maxCrunchNameLength",
+      "type": "u8",
+      "value": "32"
+    },
+    {
+      "name": "maxExternalIdLength",
+      "type": "u8",
+      "value": "36"
+    },
+    {
+      "name": "maxModelFieldLength",
+      "type": "u8",
+      "value": "32"
     },
     {
       "name": "modelSeed",
