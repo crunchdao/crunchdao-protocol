@@ -25,6 +25,9 @@ on:
         required: true
         default: "coordinator"
 
+env:
+  NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+
 jobs:
   test:
     uses: ./.github/workflows/test.yml
