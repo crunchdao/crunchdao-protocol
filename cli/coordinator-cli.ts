@@ -25,7 +25,7 @@ program
   .option("-n, --network <network>", "Solana network to use", "localnet")
   .option("-c, --command <command>", "Command to execute")
   .option("-w, --wallet <wallet>", "Path to wallet keypair")
-  .option("-l, --loglevel <loglevel>", "Log level for program output", "silent")
+  .option("-l, --loglevel <loglevel>", "Log level for program output", "info")
   .argument("[args...]", "Arguments for the command")
   .version("1.0.0");
 
@@ -80,7 +80,7 @@ async function main() {
       try {
         const coordinator = await getCoordinator(
           coordinatorProgram,
-          new PublicKey(owner)
+          new PublicKey(owner),
         );
         log.info("Coordinator details:", coordinator);
       } catch (error) {
