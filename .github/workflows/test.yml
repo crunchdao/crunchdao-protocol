@@ -29,6 +29,8 @@ jobs:
           node_version: 18
 
       - uses: solana-developers/github-actions/run-tests@v0.2.4
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
         with:
           program: ${{ inputs.program }}
 
