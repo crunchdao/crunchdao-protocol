@@ -28,7 +28,7 @@
     "changeset": "changeset",
     "version-packages": "changeset version",
     "release": "yarn build && changeset publish",
-    "prepare-release": "tsup"
+    "ci-release": "tsup && changeset publish"
   },
   "dependencies": {
     "@actions/core": "^1.11.1",
