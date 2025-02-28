@@ -28,7 +28,7 @@ jobs:
         id: changesets
         uses: changesets/action@v1
         with:
-          publish: yarn release
+          publish: yarn prepare-release
         env:
           GITHUB_TOKEN: ${{ secrets.PAT_SECRET }}
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}

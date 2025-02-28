@@ -27,7 +27,8 @@
     "build": "anchor build && tsup",
     "changeset": "changeset",
     "version-packages": "changeset version",
-    "release": "yarn build && changeset publish"
+    "release": "yarn build && changeset publish",
+    "prepare-release": "tsup"
   },
   "dependencies": {
     "@actions/core": "^1.11.1",
