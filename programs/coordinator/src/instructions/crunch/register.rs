@@ -1,7 +1,7 @@
 
 use anchor_lang::prelude::*;
 
-use crate::{constants::{ANCHOR_DISCRIMINATOR, CRUNCHER_SEED}, state::CrunchState, Crunch, Cruncher};
+use crate::{constants::{ANCHOR_DISCRIMINATOR, CRUNCHER_SEED, MAX_CRUNCHER_NAME_LENGTH}, state::CrunchState, Crunch, Cruncher};
 use crate::errors::ErrorCode;
 
 #[derive(Accounts)]
@@ -25,7 +25,8 @@ pub struct RegisterCruncher<'info> {
 }
 
 pub fn register_cruncher(ctx: Context<RegisterCruncher>,  name: String) -> Result<()> {
-    
+    require!(name.len() <= MAX_CRUNCHER_NAME_LENGTH as usize, ErrorCode::NameTooLong);
+
     let cruncher = &mut ctx.accounts.cruncher;
     let crunch = &mut ctx.accounts.crunch;
     require!(crunch.state == CrunchState::Started, ErrorCode::CrunchMustBeStarted);

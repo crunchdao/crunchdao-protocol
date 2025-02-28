@@ -2,10 +2,12 @@ use std::str::FromStr;
 
 use anchor_lang::prelude::*;
 
+use crate::constants::MAX_MODEL_FIELD_LENGTH;
+
 #[derive(InitSpace, AnchorSerialize, AnchorDeserialize, Clone, Debug, PartialEq, Eq)]
 pub enum HardwareType {
     CPU,
-    GPU
+    GPU,
 }
 
 impl FromStr for HardwareType {
@@ -23,7 +25,7 @@ impl FromStr for HardwareType {
 #[derive(InitSpace, AnchorSerialize, AnchorDeserialize, Clone, Debug, PartialEq, Eq)]
 pub enum DesiredState {
     START,
-    STOP
+    STOP,
 }
 
 impl FromStr for DesiredState {
@@ -45,11 +47,11 @@ pub struct Model {
     pub initialized: bool,
     pub owner: Pubkey, //the cruncher that added the model
     pub hardware_type: HardwareType,
-    #[max_len(32)]
+    #[max_len(MAX_MODEL_FIELD_LENGTH)]
     pub submission_id: String,
-    #[max_len(32)]
+    #[max_len(MAX_MODEL_FIELD_LENGTH)]
     pub resource_id: String,
-    #[max_len(32)]
+    #[max_len(MAX_MODEL_FIELD_LENGTH)]
     pub id: String,
     #[max_len(139)]
     pub signature: String,
@@ -65,8 +67,8 @@ pub struct CrunchModels {
     //Account data size realloc limited to 10240 in inner instructions
     //which is almost consistent with 10240 = 1 (initialized) + 32 (crunch_id) + 290 * (32 + 1 + 2))
     //there is some more overhead for the vec lenght and the discriminator
-    #[max_len(290)] 
-    pub models: Vec<ActiveModel>
+    #[max_len(290)]
+    pub models: Vec<ActiveModel>,
 }
 
 #[derive(InitSpace, AnchorSerialize, AnchorDeserialize, Clone, Debug, PartialEq, Eq)]

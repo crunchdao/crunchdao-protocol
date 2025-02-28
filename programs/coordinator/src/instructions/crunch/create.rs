@@ -62,6 +62,8 @@ pub fn create_crunch(
     name: String,
     payout_amount: u64,
 ) -> Result<()> {
+    require!(name.len() <= MAX_CRUNCH_NAME_LENGTH as usize, ErrorCode::NameTooLong);
+
     let coordinator = &mut ctx.accounts.coordinator;
     require!(coordinator.state == CoordinatorState::Approved, ErrorCode::OnlyApprovedCoordinatorsCanCreateCrunch);
     

@@ -30,5 +30,19 @@ pub const MODEL_SEED: &str = "model";
 #[constant]
 pub const PAYOUT_CHECKPOINT_SEED: &str = "payout_checkpoint";
 
+#[constant]
+pub const MAX_CRUNCH_NAME_LENGTH: u8 = 32;
+
+#[constant]
+pub const MAX_COORDINATOR_NAME_LENGTH: u8 = 32;
+
+#[constant]
+pub const MAX_CRUNCHER_NAME_LENGTH: u8 = 32;
+
+#[constant]
+pub const MAX_MODEL_FIELD_LENGTH: u8 = 32;
+
+#[constant]
+pub const MAX_EXTERNAL_ID_LENGTH: u8 = 36;
 
 pub const ANCHOR_DISCRIMINATOR: usize = 8;
