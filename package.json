@@ -11,7 +11,7 @@
   "files": [
     "dist"
   ],
-  "repository": "https://github.com/crunchdao/contracts",
+  "repository": "https://github.com/crunchdao/crunchdao-protocol",
   "jest": {
     "detectOpenHandles": true,
     "openHandlesTimeout": 2000,
