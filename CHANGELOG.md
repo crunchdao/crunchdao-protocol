@@ -1,5 +1,11 @@
 # @crunchdao/crunchdao
 
+## 0.7.1
+
+### Patch Changes
+
+- 8e9af74: Added string length validation everywhere
+
 ## 0.7.0
 
 ### Minor Changes
