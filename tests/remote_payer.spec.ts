@@ -7,7 +7,11 @@ import { getSimulationComputeUnits } from "@solana-developers/helpers";
 
 import { setupProgram } from "./spec.utils";
 
-import { COORDINATOR_KEYPAIR, USDC_TOKEN } from "../app/constants_localnet";
+import {
+  COORDINATOR_KEYPAIR,
+  AUTHORITY_KEYPAIR,
+  USDC_TOKEN,
+} from "../app/constants_localnet";
 import {
   getCoordinatorAddress,
   getCoordinatorConfig,
@@ -24,14 +28,17 @@ describe("remote backend payer", () => {
 
     const connection = coordinatorProgram.provider.connection;
 
-    await requestAirdrop(connection, COORDINATOR_KEYPAIR.publicKey, 1);
+    //await requestAirdrop(connection, COORDINATOR_KEYPAIR.publicKey, 1);
   });
 
   it("should pay with a wallet on the backend and sign with the FE wallet", async () => {
     const name = "test coordinator";
-
+    const authority = AUTHORITY_KEYPAIR.publicKey;
     const istrx = await coordinatorProgram.methods
       .registerCoordinator(name)
+      .accounts({
+        authority: authority,
+      })
       .instruction();
 
     const provider = coordinatorProgram.provider;

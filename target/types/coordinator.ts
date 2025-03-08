@@ -960,6 +960,11 @@ export type Coordinator = {
           "signer": true
         },
         {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
           "name": "coordinator",
           "writable": true,
           "pda": {

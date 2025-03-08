@@ -8,10 +8,13 @@ use crate::errors::ErrorCode;
 pub struct RegisterCoordinator<'info> {
     #[account(mut)]
     pub signer: Signer<'info>,
+
+    #[account(mut)]
+    pub authority: Signer<'info>,
     
     #[account(
         init, 
-        payer = signer, 
+        payer = authority, 
         space = ANCHOR_DISCRIMINATOR + Coordinator::INIT_SPACE,
         seeds = [COORDINATOR_SEED.as_bytes(), signer.key().as_ref()], 
         bump,
