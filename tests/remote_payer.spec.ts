@@ -5,7 +5,7 @@ import {
 } from "@solana/web3.js";
 import { getSimulationComputeUnits } from "@solana-developers/helpers";
 
-import { setupProgram } from "./spec.utils";
+import { setupProgram, signRemotePayer } from "./spec.utils";
 
 import {
   COORDINATOR_KEYPAIR,
@@ -56,15 +56,9 @@ describe("remote backend payer", () => {
 
     console.log("wireTransaction", wireTransaction.toString("base64"));
 
-    const response = await fetch("http://localhost:3000/transactions/sign-tx", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        transaction: wireTransaction.toString("base64"),
-      }),
-    });
+    const response = signRemotePayer(wireTransaction.toString("base64"));
 
-    const data = (await response.json()) as { signedTransaction: string };
+    const data = response as { signedTransaction: string };
     console.log("data", data);
 
     const txOut = Transaction.from(
