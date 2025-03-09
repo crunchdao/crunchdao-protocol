@@ -37,7 +37,7 @@ describe("remote backend payer", () => {
     const istrx = await coordinatorProgram.methods
       .registerCoordinator(name)
       .accounts({
-        authority: authority,
+        payer: authority,
       })
       .instruction();
 

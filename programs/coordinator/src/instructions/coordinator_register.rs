@@ -10,11 +10,11 @@ pub struct RegisterCoordinator<'info> {
     pub signer: Signer<'info>,
 
     #[account(mut)]
-    pub authority: Signer<'info>,
+    pub payer: Signer<'info>,
     
     #[account(
         init, 
-        payer = authority, 
+        payer = payer, 
         space = ANCHOR_DISCRIMINATOR + Coordinator::INIT_SPACE,
         seeds = [COORDINATOR_SEED.as_bytes(), signer.key().as_ref()], 
         bump,
