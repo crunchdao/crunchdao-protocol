@@ -2,10 +2,13 @@
 import * as anchor from "@coral-xyz/anchor";
 import { AnchorProvider, Program } from "@coral-xyz/anchor";
 import { PublicKey } from "@solana/web3.js";
+import { Account } from "@solana/spl-token";
+
 import {
   getAccount,
   getAssociatedTokenAddressSync,
   getOrCreateAssociatedTokenAccount,
+  TokenAccountNotFoundError,
 } from "@solana/spl-token/";
 
 import log, { setLevel } from "../lib/utils/logging";
@@ -45,12 +48,21 @@ import { CrunchAccountService } from "../lib/services/crunch.account.service";
 
 import { signModel } from "../lib/services/crunch.sign";
 
-import { getLastPrizeTimestamp, getPrizes, setupProgram } from "./spec.utils";
+import {
+  getLastPrizeTimestamp,
+  getPrizes,
+  setupProgram,
+  signRemotePayer,
+} from "./spec.utils";
 import { loadKeypair } from "../app/utils/keys";
 import {
   cruncherDataFromService,
   payoutCheckpointTransferForPriceIndex,
 } from "./crunch.spec.helpers";
+import {
+  CruncherService,
+  CruncherServiceWithContext,
+} from "../lib/services/cruncher.service";
 
 export const USER_WITHTOKENACCOUNTS_KEYPAIR = loadKeypair(
   "./accounts/user-without_atas-keypair.json",
@@ -95,12 +107,13 @@ describe("Crunch lifecycle", () => {
   let crunchServiceWithCoordinatorWallet: CrunchService;
   let crunchServiceWithCoordinatorHackerWallet: CrunchService;
   let crunchServiceWithAuthorityWallet: CrunchService;
-  let crunchServiceWithUserWithoutTokenAccountsWallet: CrunchService;
-  let crunchServiceWithUserUnregisteredWallet: CrunchService;
+  let cruncherServiceWithUserWithoutTokenAccountsWallet: CruncherService;
+  let cruncherServiceWithUserUnregisteredWallet: CruncherService;
 
   let crunchAccountService: CrunchAccountService;
-  let crunchServiceWithUserWallet: CrunchService;
   let programWithUserKeypair: Program<Coordinator>;
+
+  let cruncherServiceWithUserWallet: CruncherService;
 
   beforeAll(async () => {
     // ***** SETUP COORDINATOR WALLET AND PROGRAM *****
@@ -144,21 +157,25 @@ describe("Crunch lifecycle", () => {
 
     //SETUP USER PROGRAM
     programWithUserKeypair = await setupProgram(USER_KEYPAIR);
-    crunchServiceWithUserWallet = CrunchServiceWithContext({
+    cruncherServiceWithUserWallet = CruncherServiceWithContext({
       program: programWithUserKeypair,
-      USDC_TOKEN,
+      CRUNCH_DAO_WALLET: AUTHORITY_KEYPAIR.publicKey,
+      remoteSigner: signRemotePayer,
     });
 
     //SETUP USER WITHOUT TOKENACCOUNTS PROGRAM
-    crunchServiceWithUserWithoutTokenAccountsWallet = CrunchServiceWithContext({
-      program: await setupProgram(USER_WITHTOKENACCOUNTS_KEYPAIR),
-      USDC_TOKEN,
-    });
+    cruncherServiceWithUserWithoutTokenAccountsWallet =
+      CruncherServiceWithContext({
+        program: await setupProgram(USER_WITHTOKENACCOUNTS_KEYPAIR),
+        CRUNCH_DAO_WALLET: AUTHORITY_KEYPAIR.publicKey,
+        remoteSigner: signRemotePayer,
+      });
 
     //SETUP UNREGISTERED USER
-    crunchServiceWithUserUnregisteredWallet = CrunchServiceWithContext({
+    cruncherServiceWithUserUnregisteredWallet = CruncherServiceWithContext({
       program: await setupProgram(USER_HACKER_UNREGISTERED_KEYPAIR),
-      USDC_TOKEN,
+      CRUNCH_DAO_WALLET: AUTHORITY_KEYPAIR.publicKey,
+      remoteSigner: signRemotePayer,
     });
 
     // ***** SETUP CONNECTION *****
@@ -172,23 +189,14 @@ describe("Crunch lifecycle", () => {
       1,
     );
 
-    await requestAirdrop(connection, USER_KEYPAIR.publicKey, 1);
-
-    await requestAirdrop(connection, COORDINATOR_HACKER_KEYPAIR.publicKey, 1);
-
-    await requestAirdrop(connection, USER_KEYPAIR.publicKey, 1);
-
-    await requestAirdrop(
-      connection,
-      USER_WITHTOKENACCOUNTS_KEYPAIR.publicKey,
-      1,
-    );
-
+    //only this user needs to have some sol, otherwise cannot create a TokenAccount
     await requestAirdrop(
       connection,
       USER_HACKER_UNREGISTERED_KEYPAIR.publicKey,
       1,
     );
+
+    await requestAirdrop(connection, COORDINATOR_HACKER_KEYPAIR.publicKey, 1);
 
     log.info(
       "KEYPAIRS:: authority, coordinator, cruncher",
@@ -201,11 +209,9 @@ describe("Crunch lifecycle", () => {
   });
 
   it("asserts an existing coordinator config and coordinator", async () => {
-    setLevel("debug");
     const config = await crunchAccountService.getCoordinatorConfig();
     log.info("coordinator config", config);
     expect(config.usdcMint.toBase58()).toBe(USDC_TOKEN.toBase58());
-    setLevel("silent");
   });
 
   it("creates a registered coordinator", async () => {
@@ -311,7 +317,7 @@ describe("Crunch lifecycle", () => {
 
     await expect(
       async () =>
-        await crunchServiceWithUserWallet.addModel(
+        await cruncherServiceWithUserWallet.addModel(
           crunchAddress,
           "id1",
           signatureResponse.signature,
@@ -326,21 +332,23 @@ describe("Crunch lifecycle", () => {
   });
 
   it("create crunchers", async () => {
-    await crunchServiceWithUserWallet.createCruncher(CRUNCHER_NAME);
+    setLevel("silent");
+    await cruncherServiceWithUserWallet.createCruncher(CRUNCHER_NAME);
 
-    const program = crunchServiceWithUserWallet.getProgram();
+    const program = cruncherServiceWithUserWallet.getProgram();
     const wallet = (program.provider as anchor.AnchorProvider).wallet;
 
     const cruncher = await crunchAccountService.getCruncher(wallet.publicKey);
     expect(cruncher.account.name).toBe(CRUNCHER_NAME);
 
-    await crunchServiceWithUserWithoutTokenAccountsWallet.createCruncher(
+    await cruncherServiceWithUserWithoutTokenAccountsWallet.createCruncher(
       CRUNCHER_NAME + " without atas",
     );
 
-    await crunchServiceWithUserUnregisteredWallet.createCruncher(
+    await cruncherServiceWithUserUnregisteredWallet.createCruncher(
       CRUNCHER_NAME + " unregistered",
     );
+    setLevel("silent");
   });
 
   it("ends a crunch before is is started, should fail", async () => {
@@ -426,7 +434,7 @@ describe("Crunch lifecycle", () => {
   it("registers a cruncher before the crunch is started, should fail", async () => {
     await expect(
       async () =>
-        await crunchServiceWithCoordinatorWallet.registerCruncher(
+        await cruncherServiceWithUserWallet.registerCruncher(
           crunchAddress2,
           "cruncher for crunch spec",
         ),
@@ -468,25 +476,29 @@ describe("Crunch lifecycle", () => {
     );
     await expect(
       async () =>
-        await programWithUserKeypair.methods
-          .addModel(
-            "id1",
-            signatureResponse.signature,
-            "submission1",
-            "resource1",
-            "GPU",
-            "START",
-          )
-          .accounts({
-            crunch: crunchAddress,
-          })
-          .rpc(),
+        await cruncherServiceWithUserWallet.useCrunchDaoPayer(
+          await programWithUserKeypair.methods
+            .addModel(
+              "id1",
+              signatureResponse.signature,
+              "submission1",
+              "resource1",
+              "GPU",
+              "START",
+            )
+            .accounts({
+              crunch: crunchAddress,
+              payer: AUTHORITY_KEYPAIR.publicKey,
+            })
+            .transaction(),
+        ),
     ).rejects.toThrow("CruncherNotRegisteredForCrunch");
   });
 
   it("adds a models by a cruncher that is not registered yet, should fail", async () => {
     const wallet = (
-      crunchServiceWithUserWallet.getProgram().provider as anchor.AnchorProvider
+      cruncherServiceWithUserWallet.getProgram()
+        .provider as anchor.AnchorProvider
     ).wallet;
 
     const cruncherAddress = await crunchAccountService.getCruncherAddress(
@@ -502,7 +514,7 @@ describe("Crunch lifecycle", () => {
 
     await expect(
       async () =>
-        await crunchServiceWithUserWallet.addModel(
+        await cruncherServiceWithUserWallet.addModel(
           crunchAddress,
           "id1",
           signatureResponse.signature,
@@ -517,10 +529,10 @@ describe("Crunch lifecycle", () => {
   });
 
   it("registers a cruncher", async () => {
-    const program = crunchServiceWithUserWallet.getProgram();
+    const program = cruncherServiceWithUserWallet.getProgram();
     const wallet = (program.provider as anchor.AnchorProvider).wallet;
 
-    const tx = await crunchServiceWithUserWallet.registerCruncher(
+    const tx = await cruncherServiceWithUserWallet.registerCruncher(
       crunchAddress,
       "cruncher for crunch spec",
     );
@@ -536,30 +548,30 @@ describe("Crunch lifecycle", () => {
     expect(crunch.crunchers.length).toBe(1);
     expect(crunch.crunchers[0].toBase58()).toBe(cruncher.address.toBase58());
 
-    await crunchServiceWithUserWithoutTokenAccountsWallet.registerCruncher(
+    await cruncherServiceWithUserWithoutTokenAccountsWallet.registerCruncher(
       crunchAddress,
       "cruncher without atas",
     );
 
-    await crunchServiceWithUserWithoutTokenAccountsWallet.registerCruncher(
+    await cruncherServiceWithUserWithoutTokenAccountsWallet.registerCruncher(
       crunchAddress2,
       "cruncher without atas",
     );
 
-    await crunchServiceWithUserWallet.registerCruncher(
+    await cruncherServiceWithUserWallet.registerCruncher(
       crunchAddress2,
       "cruncher",
     );
   });
 
   it("adds a models by a cruncher that is registered for the crunch", async () => {
-    const program = crunchServiceWithUserWallet.getProgram();
+    const program = cruncherServiceWithUserWallet.getProgram();
     const models = await program.account.model.all();
     log.info("models", models);
     expect(models.length).toBe(0);
 
     const cruncherData = await cruncherDataFromService(
-      crunchServiceWithUserWallet,
+      cruncherServiceWithUserWallet,
     );
 
     const signatureResponse = signModelWithApiDataSigner(
@@ -571,7 +583,7 @@ describe("Crunch lifecycle", () => {
 
     log.info("adding model 1");
     const model_id_1 = "id_1";
-    const addModel1tx = await crunchServiceWithUserWallet.addModel(
+    const addModel1tx = await cruncherServiceWithUserWallet.addModel(
       crunchAddress,
       model_id_1,
       signatureResponse.signature,
@@ -598,7 +610,7 @@ describe("Crunch lifecycle", () => {
 
     expect(
       async () =>
-        await crunchServiceWithUserWallet.getCruncherModels(
+        await cruncherServiceWithUserWallet.getCruncherModels(
           (
             crunchServiceWithCoordinatorHackerWallet.getProgram()
               .provider as AnchorProvider
@@ -612,7 +624,7 @@ describe("Crunch lifecycle", () => {
     const model_id_2 = "id_2";
     log.info("adding model 2", addModel1tx);
     const cruncherWithTokenAccountData = await cruncherDataFromService(
-      crunchServiceWithUserWithoutTokenAccountsWallet,
+      cruncherServiceWithUserWithoutTokenAccountsWallet,
     );
 
     const signatureResponse2 = signModelWithApiDataSigner(
@@ -622,7 +634,7 @@ describe("Crunch lifecycle", () => {
       Date.now(),
     );
 
-    await crunchServiceWithUserWithoutTokenAccountsWallet.addModel(
+    await cruncherServiceWithUserWithoutTokenAccountsWallet.addModel(
       crunchAddress,
       model_id_2,
       signatureResponse2.signature,
@@ -650,7 +662,7 @@ describe("Crunch lifecycle", () => {
 
   it("updates a model by model_id", async () => {
     const cruncherData = await cruncherDataFromService(
-      crunchServiceWithUserWallet,
+      cruncherServiceWithUserWallet,
     );
 
     const model_id_1 = "id_1";
@@ -675,7 +687,7 @@ describe("Crunch lifecycle", () => {
       Date.now(),
     );
 
-    const tx = await crunchServiceWithUserWallet.updateModel(
+    const tx = await cruncherServiceWithUserWallet.updateModel(
       crunchAddress,
       model_id_1,
       signatureResponse2.signature,
@@ -705,7 +717,7 @@ describe("Crunch lifecycle", () => {
   it("updates a model by model_id, but the model id passed in is not in crunch2, but was added to crunch1, should fail", async () => {
     const model_id_1 = "id_6";
     //first add a model to the crunch but with a different model_id
-    await crunchServiceWithUserWallet.addModel(
+    await cruncherServiceWithUserWallet.addModel(
       crunchAddress2,
       model_id_1,
       "signature1",
@@ -720,7 +732,7 @@ describe("Crunch lifecycle", () => {
     const wrong_model_id_1 = "id_1"; //this id is from a different crunch
     await expect(
       async () =>
-        await crunchServiceWithUserWallet.updateModel(
+        await cruncherServiceWithUserWallet.updateModel(
           crunchAddress2,
           wrong_model_id_1,
           "signature1",
@@ -739,7 +751,7 @@ describe("Crunch lifecycle", () => {
   it("adds a models but the cruncher is already over the max amount of models, should fail", async () => {
     log.warn("adding model 3");
 
-    const program = crunchServiceWithUserWallet.getProgram();
+    const program = cruncherServiceWithUserWallet.getProgram();
     const wallet = (program.provider as anchor.AnchorProvider).wallet;
 
     const cruncher = await crunchAccountService.getCruncher(wallet.publicKey);
@@ -751,7 +763,7 @@ describe("Crunch lifecycle", () => {
     );
 
     //second model needs to be added for this cruncher
-    await crunchServiceWithUserWallet.addModel(
+    await cruncherServiceWithUserWallet.addModel(
       crunchAddress,
       "id2",
       signatureResponse.signature,
@@ -765,7 +777,7 @@ describe("Crunch lifecycle", () => {
 
     await expect(
       async () =>
-        await crunchServiceWithUserWallet.addModel(
+        await cruncherServiceWithUserWallet.addModel(
           crunchAddress,
           "id1",
           signatureResponse.signature,
@@ -908,23 +920,32 @@ describe("Crunch lifecycle", () => {
 
   it("tries to transfer a payout to the wrong cruncher, should fail", async () => {
     //create a usdc token account for the cruncher hacker
-    setLevel("debug");
+    setLevel("silent");
     log.info(
       "creating for hacker",
       USER_HACKER_UNREGISTERED_KEYPAIR.publicKey.toBase58(),
     );
-    const tokenAccount = await getOrCreateAssociatedTokenAccount(
-      crunchServiceWithUserUnregisteredWallet.getProgram().provider.connection,
-      USER_HACKER_UNREGISTERED_KEYPAIR,
-      USDC_TOKEN,
-      USER_HACKER_UNREGISTERED_KEYPAIR.publicKey,
-      false,
-    );
+    let tokenAccount: Account;
+    try {
+      tokenAccount = await getOrCreateAssociatedTokenAccount(
+        cruncherServiceWithUserUnregisteredWallet.getProgram().provider
+          .connection,
+        USER_HACKER_UNREGISTERED_KEYPAIR,
+        USDC_TOKEN,
+        USER_HACKER_UNREGISTERED_KEYPAIR.publicKey,
+        false,
+      );
 
-    log.info(
-      "created usdc token account for cruncher hacker",
-      tokenAccount.address.toBase58(),
-    );
+      log.info(
+        "created usdc token account for cruncher hacker",
+        tokenAccount.address.toBase58(),
+      );
+    } catch (e) {
+      if (e instanceof TokenAccountNotFoundError) {
+        log.error("token account not found");
+      }
+      throw e;
+    }
 
     //test with the wrong cruncher address
     const cruncherAddress = await crunchAccountService.getCruncherAddress(
@@ -963,7 +984,7 @@ describe("Crunch lifecycle", () => {
 
     const PAYOUT_BATCH_SIZE = 5;
 
-    const program = crunchServiceWithUserWallet.getProgram();
+    const program = cruncherServiceWithUserWallet.getProgram();
     const wallet = (program.provider as anchor.AnchorProvider).wallet;
     const usdcTokenAccountAddress = await getAssociatedTokenAddressSync(
       USDC_TOKEN,
@@ -977,7 +998,7 @@ describe("Crunch lifecycle", () => {
     const initialAmount = Number(usdcTokenAccount.amount);
 
     const wallet2 = (
-      crunchServiceWithUserWithoutTokenAccountsWallet.getProgram()
+      cruncherServiceWithUserWithoutTokenAccountsWallet.getProgram()
         .provider as AnchorProvider
     ).wallet;
 
@@ -1019,7 +1040,7 @@ describe("Crunch lifecycle", () => {
 
     const cruncher1 = await crunchAccountService.getCruncher(wallet.publicKey);
 
-    setLevel("debug");
+    setLevel("silent");
     const model_id_1_address = await crunchAccountService.getModelAddress(
       cruncher1.address,
       "id_1",
@@ -1117,7 +1138,7 @@ describe("Crunch lifecycle", () => {
     );
 
     return await getAccount(
-      crunchServiceWithUserWallet.getProgram().provider.connection,
+      cruncherServiceWithUserWallet.getProgram().provider.connection,
       tokenAccountAddress,
     );
   };

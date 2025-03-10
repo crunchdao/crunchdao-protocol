@@ -8,6 +8,8 @@ import { Prize } from "../lib/services/types";
 import * as base64 from "base64-js";
 import * as fs from "fs";
 
+import logger from "../lib/utils/logging";
+
 const IDL = require("../target/idl/coordinator.json");
 
 export async function setupProgram(walletKeypair: Keypair) {
@@ -59,15 +61,15 @@ export const signRemotePayer = (transaction: string) => {
   );
 
   // Decode and deserialize transaction
-  console.log("body.transaction", transaction);
+  logger.debug("body.transaction", transaction);
   const tx = Transaction.from(base64.toByteArray(transaction));
-  console.log("tx", tx);
-  console.log("backendSigner", backendSigner.publicKey.toBase58());
+  logger.debug("tx", tx);
+  logger.debug("backendSigner", backendSigner.publicKey.toBase58());
   // Overwrite fee payer with the backend's keypair
   tx.feePayer = backendSigner.publicKey;
   tx.partialSign(backendSigner);
-  console.log("tx", tx);
-  console.log("tx.signatures", tx.signatures);
+  logger.debug("tx", tx);
+  logger.debug("tx.signatures", tx.signatures);
 
   // Serialize the signed transaction
   const signedTx = tx.serialize({

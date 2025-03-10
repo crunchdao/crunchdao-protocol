@@ -2,7 +2,8 @@ import { AnchorProvider, Program } from "@coral-xyz/anchor";
 
 import { PublicKey, Transaction } from "@solana/web3.js";
 
-import log from "loglevel";
+import logger from "../utils/logging";
+
 import { Coordinator } from "../../target/types/coordinator";
 import {
   CrunchAccountService,
@@ -61,6 +62,7 @@ export type CruncherService = {
     wallet: PublicKey,
     crunchAddress: PublicKey,
   ) => Promise<CruncherModelWithDesiredState[]>;
+  useCrunchDaoPayer: (transaction: Transaction) => Promise<string>;
   CruncherServiceDoesNotExistError: typeof CruncherServiceDoesNotExistError;
   CruncherServiceNotRegisteredError: typeof CruncherServiceNotRegisteredError;
 };
@@ -172,7 +174,7 @@ export const CruncherServiceWithContext = function (
     try {
       return await crunchAccountService.getCruncher(wallet);
     } catch (e) {
-      log.error("cruncher not found", e);
+      logger.error("cruncher not found", e);
       if (e instanceof Error && e.message.includes("Account does not exist")) {
         throw new CruncherServiceDoesNotExistError(
           "Cruncher does not exist, create one first",
@@ -200,7 +202,32 @@ export const CruncherServiceWithContext = function (
     return cruncher;
   }
 
+  async function useCrunchDaoPayer(transaction: Transaction) {
+    const provider = getProgram().provider as AnchorProvider;
+    const { blockhash } = await provider.connection.getLatestBlockhash();
+    transaction.recentBlockhash = blockhash;
+    transaction.feePayer = CRUNCH_DAO_WALLET;
+    logger.debug("transaction before serialize", transaction);
+    const wireTransaction = transaction.serialize({
+      requireAllSignatures: false, // Allows unsigned transactions to be serialized
+      verifySignatures: false,
+    });
+
+    const response = remoteSigner(wireTransaction.toString("base64"));
+    const data = response as { signedTransaction: string };
+    logger.debug("data", data);
+
+    const txOut = Transaction.from(
+      Buffer.from(data.signedTransaction, "base64"),
+    );
+
+    return await provider.sendAndConfirm(txOut);
+  }
+
   async function createCruncher(name: string): Promise<string> {
+    if (!CRUNCH_DAO_WALLET) {
+      throw new Error("CRUNCH_DAO_WALLET is not set");
+    }
     const maxCruncherNameLength = getConstantIntValue(
       program,
       "maxCruncherNameLength",
@@ -210,44 +237,15 @@ export const CruncherServiceWithContext = function (
         `Cruncher name can be maximal ${maxCruncherNameLength} characters`,
       );
     }
-    log.info("createCruncher::", name);
-    let createCruncherTx;
-    if (CRUNCH_DAO_WALLET) {
-      const transaction = await program.methods
-        .createCruncher(name)
-        .accounts({
-          payer: CRUNCH_DAO_WALLET,
-        })
-        .transaction();
-      const provider = getProgram().provider as AnchorProvider;
-      const { blockhash } = await provider.connection.getLatestBlockhash();
-      transaction.recentBlockhash = blockhash;
-      transaction.feePayer = CRUNCH_DAO_WALLET;
+    logger.info("createCruncher::", name);
+    const transaction = await program.methods
+      .createCruncher(name)
+      .accounts({
+        payer: CRUNCH_DAO_WALLET,
+      })
+      .transaction();
 
-      const wireTransaction = transaction.serialize({
-        requireAllSignatures: false, // Allows unsigned transactions to be serialized
-        verifySignatures: false,
-      });
-
-      const response = remoteSigner(wireTransaction.toString("base64"));
-      const data = response as { signedTransaction: string };
-      console.log("data", data);
-
-      const txOut = Transaction.from(
-        Buffer.from(data.signedTransaction, "base64"),
-      );
-
-      createCruncherTx = await provider.sendAndConfirm(txOut);
-    } else {
-      createCruncherTx = await program.methods
-        .createCruncher(name)
-        .accounts({
-          payer: CRUNCH_DAO_WALLET,
-        })
-        .rpc();
-    }
-    log.info("created cruncher in tx", createCruncherTx);
-    return createCruncherTx;
+    return useCrunchDaoPayer(transaction);
   }
 
   async function registerCruncher(
@@ -263,44 +261,14 @@ export const CruncherServiceWithContext = function (
         `Cruncher name can be maximal ${maxCruncherNameLength} characters`,
       );
     }
-    let registerCruncherTx;
-    if (CRUNCH_DAO_WALLET) {
-      const transaction = await program.methods
-        .registerCruncher(name)
-        .accounts({
-          crunch: crunchAddress,
-        })
-        .transaction();
 
-      const provider = getProgram().provider as AnchorProvider;
-      const { blockhash } = await provider.connection.getLatestBlockhash();
-      transaction.recentBlockhash = blockhash;
-      transaction.feePayer = CRUNCH_DAO_WALLET;
-
-      const wireTransaction = transaction.serialize({
-        requireAllSignatures: false, // Allows unsigned transactions to be serialized
-        verifySignatures: false,
-      });
-
-      const response = remoteSigner(wireTransaction.toString("base64"));
-      const data = response as { signedTransaction: string };
-      console.log("data", data);
-
-      const txOut = Transaction.from(
-        Buffer.from(data.signedTransaction, "base64"),
-      );
-
-      registerCruncherTx = await provider.sendAndConfirm(txOut);
-    } else {
-      registerCruncherTx = await program.methods
-        .registerCruncher(name)
-        .accounts({
-          crunch: crunchAddress,
-        })
-        .rpc();
-    }
-
-    return registerCruncherTx;
+    const transaction = await program.methods
+      .registerCruncher(name)
+      .accounts({
+        crunch: crunchAddress,
+      })
+      .transaction();
+    return useCrunchDaoPayer(transaction);
   }
 
   async function addOrUpdateModel(
@@ -360,7 +328,7 @@ export const CruncherServiceWithContext = function (
 
     checkModelFieldsLength([modelId, resourceId, submissionId]);
 
-    return await program.methods
+    const transaction = await program.methods
       .addModel(
         modelId,
         signature,
@@ -371,8 +339,11 @@ export const CruncherServiceWithContext = function (
       )
       .accounts({
         crunch: crunchAddress,
+        payer: CRUNCH_DAO_WALLET,
       })
-      .rpc();
+      .transaction();
+
+    return useCrunchDaoPayer(transaction);
   }
 
   async function updateModel(
@@ -388,11 +359,17 @@ export const CruncherServiceWithContext = function (
   ): Promise<string> {
     const { submissionId, resourceId, desiredState, hardwareType } =
       updateModelData;
-    log.info("updateModel:: ", modelId, submissionId, resourceId, desiredState);
+    logger.info(
+      "updateModel:: ",
+      modelId,
+      submissionId,
+      resourceId,
+      desiredState,
+    );
 
     checkModelFieldsLength([resourceId, submissionId]);
 
-    return await program.methods
+    const transaction = await program.methods
       .updateModel(
         modelId,
         signature,
@@ -404,7 +381,9 @@ export const CruncherServiceWithContext = function (
       .accounts({
         crunch: crunchAddress,
       })
-      .rpc();
+      .transaction();
+
+    return useCrunchDaoPayer(transaction);
   }
 
   return {
@@ -419,5 +398,6 @@ export const CruncherServiceWithContext = function (
     updateModel,
     CruncherServiceDoesNotExistError,
     CruncherServiceNotRegisteredError,
+    useCrunchDaoPayer,
   };
 };
