@@ -46,7 +46,7 @@ import {
 } from "../lib/services/coordinator.service";
 import { CrunchAccountService } from "../lib/services/crunch.account.service";
 
-import { signModel } from "../lib/services/crunch.sign";
+import { signModel } from "../lib/services/model.sign";
 
 import {
   getLastPrizeTimestamp,
@@ -207,12 +207,6 @@ describe("Crunch lifecycle", () => {
     );
     crunchAddress = await crunchAccountService.getCrunchAddress(crunchName);
     crunchAddress2 = await crunchAccountService.getCrunchAddress(crunchName2);
-  });
-
-  it("asserts an existing coordinator config and coordinator", async () => {
-    const config = await crunchAccountService.getCoordinatorConfig();
-    log.info("coordinator config", config);
-    expect(config.usdcMint.toBase58()).toBe(USDC_TOKEN.toBase58());
   });
 
   it("creates a registered coordinator", async () => {

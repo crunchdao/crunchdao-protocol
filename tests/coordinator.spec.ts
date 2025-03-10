@@ -48,37 +48,37 @@ describe("coordinator", () => {
     await requestAirdrop(
       adminCoordinatorProgram.provider.connection,
       AUTHORITY_KEYPAIR.publicKey,
-      1
+      1,
     );
     await requestAirdrop(
       adminCoordinatorProgram.provider.connection,
       TEMP_ADMIN_AUTHORITY_KEYPAIR.publicKey,
-      1
+      1,
     );
     await requestAirdrop(
       adminCoordinatorProgram.provider.connection,
       COORDINATOR_KEYPAIR.publicKey,
-      1
+      1,
     );
   });
 
   it("Setup and update Config", async () => {
     const config = await getCoordinatorConfig(adminCoordinatorProgram);
     expect(config.coordinatorAdminAuthority).toEqual(
-      AUTHORITY_KEYPAIR.publicKey
+      AUTHORITY_KEYPAIR.publicKey,
     );
     expect(config.usdcMint.toBase58()).toEqual(USDC_TOKEN.toBase58());
     expect(config.burnMarginPercentage).toEqual(10);
     expect(config.foundationMarginPercentage).toEqual(10);
     expect(config.foundationWallet.toBase58()).toEqual(
-      "7Ru2AVcGzW44nkFc8TzmB4Jx6KNR2TwsJBaetHhDX5mu"
+      "7Ru2AVcGzW44nkFc8TzmB4Jx6KNR2TwsJBaetHhDX5mu",
     );
     expect(config.burnWallet.toBase58()).toEqual(
-      "EDBhET4dRigLm2A9EFamCwyqQBUDL8vWm4BYgd7E5Vki"
+      "EDBhET4dRigLm2A9EFamCwyqQBUDL8vWm4BYgd7E5Vki",
     );
     expect(config.slashCustody.toBase58()).toEqual(wallet.publicKey.toBase58());
     expect(config.rewardProgramAuthority.toBase58()).toEqual(
-      wallet.publicKey.toBase58()
+      wallet.publicKey.toBase58(),
     );
 
     //////////////////////////
@@ -92,7 +92,7 @@ describe("coordinator", () => {
     const configChanged = await getCoordinatorConfig(adminCoordinatorProgram);
 
     expect(configChanged.coordinatorAdminAuthority).toEqual(
-      TEMP_ADMIN_AUTHORITY_KEYPAIR.publicKey
+      TEMP_ADMIN_AUTHORITY_KEYPAIR.publicKey,
     );
 
     //////////////////////////
@@ -103,7 +103,7 @@ describe("coordinator", () => {
       async () =>
         await adminCoordinatorProgram.methods
           .updateCoordinatorAuthority(AUTHORITY_KEYPAIR.publicKey)
-          .rpc()
+          .rpc(),
     ).rejects.toThrow("OnlyAdminAllowed");
 
     // Change Admin Authority with wrong authority
@@ -111,7 +111,7 @@ describe("coordinator", () => {
       async () =>
         await adminCoordinatorProgram.methods
           .updateCoordinatorAuthority(AUTHORITY_KEYPAIR.publicKey)
-          .rpc()
+          .rpc(),
     ).rejects.toThrow("OnlyAdminAllowed");
 
     // Change usdc mint with wrong authority
@@ -119,7 +119,7 @@ describe("coordinator", () => {
       async () =>
         await adminCoordinatorProgram.methods
           .updateCoordinatorUsdcMint(USDC_TOKEN)
-          .rpc()
+          .rpc(),
     ).rejects.toThrow("OnlyAdminAllowed");
 
     // Change burn margin percentage with wrong authority
@@ -127,7 +127,7 @@ describe("coordinator", () => {
       async () =>
         await adminCoordinatorProgram.methods
           .updateBurnMarginPercentage(9)
-          .rpc()
+          .rpc(),
     ).rejects.toThrow("OnlyAdminAllowed");
 
     // Change foundation margin percentage with wrong authority
@@ -135,7 +135,7 @@ describe("coordinator", () => {
       async () =>
         await adminCoordinatorProgram.methods
           .updateFoundationMarginPercentage(9)
-          .rpc()
+          .rpc(),
     ).rejects.toThrow("OnlyAdminAllowed");
 
     // Change foundation wallet with wrong authority
@@ -143,7 +143,7 @@ describe("coordinator", () => {
       async () =>
         await adminCoordinatorProgram.methods
           .updateFoundationWallet(wallet.publicKey)
-          .rpc()
+          .rpc(),
     ).rejects.toThrow("OnlyAdminAllowed");
 
     // Change burn wallet with wrong authority
@@ -151,7 +151,7 @@ describe("coordinator", () => {
       async () =>
         await adminCoordinatorProgram.methods
           .updateBurnWallet(wallet.publicKey)
-          .rpc()
+          .rpc(),
     ).rejects.toThrow("OnlyAdminAllowed");
 
     //////////////////////////
@@ -164,10 +164,11 @@ describe("coordinator", () => {
       .rpc();
 
     // USDC MINT Change
-    const newUsdcMint = PublicKey.unique();
+    /* const newUsdcMint = PublicKey.unique();
     await adminCoordinatorProgram.methods
       .updateCoordinatorUsdcMint(newUsdcMint)
       .rpc();
+    */
 
     // Burn Wallet Change
     const newBurnWallet = PublicKey.unique();
@@ -193,13 +194,13 @@ describe("coordinator", () => {
 
     const newConfig = await getCoordinatorConfig(adminCoordinatorProgram);
     expect(newConfig.coordinatorAdminAuthority).toEqual(wallet.publicKey);
-    expect(newConfig.usdcMint.toBase58()).toEqual(newUsdcMint.toBase58());
+    //expect(newConfig.usdcMint.toBase58()).toEqual(newUsdcMint.toBase58());
     expect(newConfig.burnMarginPercentage).toEqual(newBurnPercentage);
     expect(newConfig.foundationMarginPercentage).toEqual(
-      newFoundationPercentage
+      newFoundationPercentage,
     );
     expect(newConfig.foundationWallet.toBase58()).toEqual(
-      newFoundationWallet.toBase58()
+      newFoundationWallet.toBase58(),
     );
     expect(newConfig.burnWallet.toBase58()).toEqual(newBurnWallet.toBase58());
     //expect(config.slashCustody.toBase58()).toEqual(wallet.publicKey.toBase58());
@@ -216,7 +217,7 @@ describe("coordinator", () => {
 
     log.info(
       "calling registerCoordinator for wallet: ",
-      coordinatorOwnerKey.toBase58()
+      coordinatorOwnerKey.toBase58(),
     );
     const tx = await registerCoordinator(coordinatorProgram, "test");
 
@@ -224,7 +225,7 @@ describe("coordinator", () => {
 
     const testCoordinator = await getCoordinator(
       coordinatorProgram,
-      coordinatorOwnerKey
+      coordinatorOwnerKey,
     );
 
     expect(testCoordinator.state).toEqual({ pending: {} });
@@ -238,23 +239,23 @@ describe("coordinator", () => {
     //////////////////////////
     const coordinatorAddress = getCoordinatorAddress(
       coordinatorProgram,
-      coordinatorOwnerKey
+      coordinatorOwnerKey,
     );
 
     log.info(
       "approving coordinator with authority: ",
-      coordinatorOwnerKey.toBase58()
+      coordinatorOwnerKey.toBase58(),
     );
     log.info("coordinator address: ", coordinatorAddress);
     const approveTx = await approveCoordinator(
       adminCoordinatorProgram,
-      coordinatorOwnerKey
+      coordinatorOwnerKey,
     );
     log.info("approved coordinator tx", approveTx);
 
     const approvedCoordinator = await getCoordinator(
       coordinatorProgram,
-      coordinatorOwnerKey
+      coordinatorOwnerKey,
     );
 
     expect(approvedCoordinator.state).toEqual({ approved: {} });

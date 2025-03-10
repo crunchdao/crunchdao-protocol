@@ -68,7 +68,9 @@ export type CruncherService = {
 type CruncherContext = {
   program: Program<Coordinator>;
   CRUNCH_DAO_WALLET: PublicKey;
-  remoteSigner: (tx: string) => { signedTransaction: string };
+  remoteSigner: (
+    tx: Buffer<ArrayBufferLike>,
+  ) => Promise<{ signedTransaction: string }>;
 };
 
 export class CruncherServiceDoesNotExistError extends Error {
@@ -211,7 +213,7 @@ export const CruncherServiceWithContext = function (
       verifySignatures: false,
     });
 
-    const response = remoteSigner(wireTransaction.toString("base64"));
+    const response = await remoteSigner(wireTransaction);
     const data = response as { signedTransaction: string };
     logger.debug("data", data);
 

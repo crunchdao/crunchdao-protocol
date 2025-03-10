@@ -48,21 +48,16 @@ export const getPrizes = async (
   return prizes;
 };
 
-export const signRemotePayer = (transaction: string) => {
+export const signRemotePayer = async (transaction: Buffer<ArrayBufferLike>) => {
   const backendSigner = Keypair.fromSecretKey(
     new Uint8Array(
-      JSON.parse(
-        fs.readFileSync(
-          "/Users/boris/projects/crunch/crunchdao-protocol/accounts/deploy-keypair.json",
-          "utf-8",
-        ),
-      ),
+      JSON.parse(fs.readFileSync("./accounts/deploy-keypair.json", "utf-8")),
     ),
   );
 
   // Decode and deserialize transaction
   logger.debug("body.transaction", transaction);
-  const tx = Transaction.from(base64.toByteArray(transaction));
+  const tx = Transaction.from(transaction);
   logger.debug("tx", tx);
   logger.debug("backendSigner", backendSigner.publicKey.toBase58());
   // Overwrite fee payer with the backend's keypair
