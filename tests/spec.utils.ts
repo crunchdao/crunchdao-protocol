@@ -1,9 +1,12 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
-import { Keypair } from "@solana/web3.js";
+import { Keypair, Transaction } from "@solana/web3.js";
 import { AnchorProvider, Program } from "@coral-xyz/anchor";
 import * as anchor from "@coral-xyz/anchor";
 import { Coordinator } from "../target/types/coordinator";
 import { Prize } from "../lib/services/types";
+
+import * as base64 from "base64-js";
+import * as fs from "fs";
 
 const IDL = require("../target/idl/coordinator.json");
 
@@ -27,7 +30,7 @@ export const getPrizes = async (
   from: number,
   to: number,
   player?: string | null,
-  length?: number
+  length?: number,
 ): Promise<Prize[]> => {
   //return a random list of N of prizes
   const numberOfPrizes = length ?? NUMBER_OF_PRIZES;
@@ -41,4 +44,35 @@ export const getPrizes = async (
     });
   }
   return prizes;
+};
+
+export const signRemotePayer = (transaction: string) => {
+  const backendSigner = Keypair.fromSecretKey(
+    new Uint8Array(
+      JSON.parse(
+        fs.readFileSync(
+          "/Users/boris/projects/crunch/crunchdao-protocol/accounts/deploy-keypair.json",
+          "utf-8",
+        ),
+      ),
+    ),
+  );
+
+  // Decode and deserialize transaction
+  console.log("body.transaction", transaction);
+  const tx = Transaction.from(base64.toByteArray(transaction));
+  console.log("tx", tx);
+  console.log("backendSigner", backendSigner.publicKey.toBase58());
+  // Overwrite fee payer with the backend's keypair
+  tx.feePayer = backendSigner.publicKey;
+  tx.partialSign(backendSigner);
+  console.log("tx", tx);
+  console.log("tx.signatures", tx.signatures);
+
+  // Serialize the signed transaction
+  const signedTx = tx.serialize({
+    requireAllSignatures: false, // Allows unsigned transactions to be serialized
+    verifySignatures: false,
+  });
+  return { signedTransaction: Buffer.from(signedTx).toString("base64") };
 };

@@ -26,6 +26,11 @@
           "signer": true
         },
         {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
           "name": "crunch",
           "writable": true
         },
@@ -408,6 +413,11 @@
       "accounts": [
         {
           "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "payer",
           "writable": true,
           "signer": true
         },
@@ -1026,6 +1036,11 @@
       "accounts": [
         {
           "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "payer",
           "writable": true,
           "signer": true
         },

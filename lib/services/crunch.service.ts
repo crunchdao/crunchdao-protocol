@@ -34,11 +34,15 @@ export type DesiredState = "START" | "STOP";
 type PayoutCheckpoint = IdlAccounts<Coordinator>["payoutCheckpoint"];
 
 const PAYOUT_BATCH_SIZE = 10;
-const MAX_CRUNCHER_NAME_LENGTH = 32;
 
 import { Prize } from "./types";
 import { usdcInLowestDenomination } from "../utils/utils";
 import { getConstantIntValue } from "../utils/idlutils";
+import {
+  CruncherServiceDoesNotExistError,
+  CruncherServiceNotRegisteredError,
+  CruncherServiceWithContext,
+} from "./cruncher.service";
 
 type CrunchData = {
   name: string;
@@ -117,37 +121,21 @@ export type CrunchService = {
     wallet: PublicKey,
     crunchAddress: PublicKey,
   ) => Promise<CruncherModelWithDesiredState[]>;
-  CruncherDoesNotExistError: typeof CruncherDoesNotExistError;
-  CruncherNotRegisteredError: typeof CruncherNotRegisteredError;
+  CruncherDoesNotExistError: typeof CruncherServiceDoesNotExistError;
+  CruncherNotRegisteredError: typeof CruncherServiceNotRegisteredError;
 };
 
 type CrunchContext = {
   program: Program<Coordinator>;
   USDC_TOKEN: PublicKey;
+  CRUNCH_DAO_WALLET?: PublicKey;
+  remoteSigner?: (tx: string) => { signedTransaction: string };
 };
-
-export class CruncherDoesNotExistError extends Error {
-  constructor(message: string) {
-    super(message); // Call the constructor of the base class `Error`
-    this.name = "CruncherDoesNotExistError"; // Set the error name to your custom error class name
-    // Set the prototype explicitly to maintain the correct prototype chain
-    Object.setPrototypeOf(this, CruncherDoesNotExistError.prototype);
-  }
-}
-
-export class CruncherNotRegisteredError extends Error {
-  constructor(message: string) {
-    super(message); // Call the constructor of the base class `Error`
-    this.name = "CruncherNotRegisteredError"; // Set the error name to your custom error class name
-    // Set the prototype explicitly to maintain the correct prototype chain
-    Object.setPrototypeOf(this, CruncherNotRegisteredError.prototype);
-  }
-}
 
 export const CrunchServiceWithContext = function (
   context: CrunchContext,
 ): CrunchService {
-  const { program, USDC_TOKEN } = context;
+  const { program, USDC_TOKEN, CRUNCH_DAO_WALLET, remoteSigner } = context;
 
   const crunchAccountService = CrunchAccountServiceWithContext({
     program,
@@ -158,6 +146,12 @@ export const CrunchServiceWithContext = function (
 
   const getProgram = () => program;
   const getAccountService = () => crunchAccountService;
+  const cruncherService = CruncherServiceWithContext({
+    program,
+    remoteSigner,
+    CRUNCH_DAO_WALLET,
+  });
+
   async function createCrunch(crunchData: CrunchData): Promise<CrunchAccount> {
     const maxCrunchNameLength = getConstantIntValue(
       program,
@@ -183,134 +177,23 @@ export const CrunchServiceWithContext = function (
     return await crunchAccountService.getCrunch(crunchAddress);
   }
 
-  async function getCruncherModels(
+  const getCruncherModels = async (
     wallet: PublicKey,
     crunchAddress: PublicKey,
-  ): Promise<CruncherModelWithDesiredState[]> {
-    const cruncherWithAddress = await getRegisteredCruncher(
-      wallet,
-      crunchAddress,
-    );
+  ) => await cruncherService.getCruncherModels(wallet, crunchAddress);
 
-    const crunch = await getAccountService().getCrunch(crunchAddress);
-
-    const allCrunchers = crunch.crunchers;
-
-    const currentCruncherIndex = allCrunchers.findIndex((c) =>
-      c.equals(cruncherWithAddress.address),
-    );
-
-    if (currentCruncherIndex === -1) {
-      throw new Error("Cruncher not found in the list of crunchers");
-    }
-
-    const crunchModels =
-      await getAccountService().getCrunchModels(crunchAddress);
-
-    const cruncherModelForCruncher = crunchModels.account.models.filter(
-      (model) => {
-        return model.cruncherIndex === currentCruncherIndex;
-      },
-    );
-
-    const cruncherModelKeys = cruncherModelForCruncher.map(
-      (model) => model.modelKey,
-    );
-
-    const cruncherModels =
-      await program.account.model.fetchMultiple(cruncherModelKeys);
-
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const modelsDict: { [key: string]: any } = {};
-
-    cruncherModelKeys.forEach((key, index) => {
-      modelsDict[key.toBase58()] = cruncherModels[index];
-    });
-
-    const cruncherModelsWithState = cruncherModelForCruncher.map(
-      (crunchModel) => {
-        const modelKeyBase58 = crunchModel.modelKey.toBase58();
-        if (!modelsDict[modelKeyBase58]) {
-          throw new Error(`Model not found for key ${modelKeyBase58}`);
-        }
-        return {
-          ...modelsDict[modelKeyBase58],
-          hardwareType: Object.keys(modelsDict[modelKeyBase58].hardwareType)
-            .find((key) => modelsDict[modelKeyBase58].hardwareType[key])
-            ?.toUpperCase() as HardwareType,
-          desiredState: Object.keys(crunchModel.desiredState)
-            .find((key) => crunchModel.desiredState[key])
-            ?.toUpperCase() as DesiredState,
-        };
-      },
-    );
-
-    return cruncherModelsWithState;
-  }
-
-  async function getCruncher(
-    wallet: PublicKey,
-  ): Promise<AccountWithAddress<CruncherAccount>> {
-    try {
-      return await crunchAccountService.getCruncher(wallet);
-    } catch (e) {
-      log.error("cruncher not found", e);
-      if (e instanceof Error && e.message.includes("Account does not exist")) {
-        throw new CruncherDoesNotExistError(
-          "Cruncher does not exist, create one first",
-        );
-      }
-      throw e;
-    }
-  }
-
-  async function getRegisteredCruncher(
+  const getRegisteredCruncher = async (
     wallet: PublicKey,
     crunchAddress: PublicKey,
-  ): Promise<AccountWithAddress<CruncherAccount>> {
-    const cruncher = await getCruncher(wallet);
-    const crunch = await crunchAccountService.getCrunch(crunchAddress);
+  ) => await cruncherService.getRegisteredCruncher(wallet, crunchAddress);
 
-    const cruncherKey = crunch.crunchers.find(
-      (c) => cruncher.address.toBase58() == c.toBase58(),
-    );
-    if (cruncherKey == undefined) {
-      throw new CruncherNotRegisteredError(
-        `Cruncher not registered with key ${wallet.toBase58()} for crunch ${crunchAddress.toBase58()}, register with the crunch first`,
-      );
-    }
-    return cruncher;
-  }
+  const createCruncher = async (name: string) =>
+    await cruncherService.createCruncher(name);
 
-  async function createCruncher(name: string): Promise<string> {
-    const createCruncherTx = await program.methods.createCruncher(name).rpc();
-    log.info("created cruncher in tx", createCruncherTx);
-    return createCruncherTx;
-  }
+  const registerCruncher = async (crunchAddress: PublicKey, name: string) =>
+    await cruncherService.registerCruncher(crunchAddress, name);
 
-  async function registerCruncher(
-    crunchAddress: PublicKey,
-    name: string,
-  ): Promise<string> {
-    const maxCruncherNameLength = getConstantIntValue(
-      program,
-      "maxCruncherNameLength",
-    );
-    if (name.length > maxCruncherNameLength) {
-      throw new Error(
-        `Cruncher name can be maximal ${maxCruncherNameLength} characters`,
-      );
-    }
-
-    return await program.methods
-      .registerCruncher(name)
-      .accounts({
-        crunch: crunchAddress,
-      })
-      .rpc();
-  }
-
-  async function addOrUpdateModel(
+  const addOrUpdateModel = async (
     crunchAddress: PublicKey,
     modelId: string,
     signature: string,
@@ -318,40 +201,18 @@ export const CrunchServiceWithContext = function (
     submissionId: string,
     hardwareType: HardwareType,
     desiredState: DesiredState,
-  ) {
-    // Todo: fix the getModel function to check if the model exists
-    const model = await getAccountService().getModel(crunchAddress, modelId);
-
-    if (model?.account) {
-      return await updateModel(crunchAddress, modelId, signature, {
-        submissionId,
-        resourceId,
-        desiredState,
-        hardwareType,
-      });
-    } else {
-      return await addModel(crunchAddress, modelId, signature, {
-        submissionId,
-        resourceId,
-        desiredState,
-        hardwareType,
-      });
-    }
-  }
-
-  const checkModelFieldsLength = (fields: string[]) => {
-    const maxModelFieldLength = getConstantIntValue(
-      program,
-      "maxModelFieldLength",
+  ) =>
+    await cruncherService.addOrUpdateModel(
+      crunchAddress,
+      modelId,
+      signature,
+      resourceId,
+      submissionId,
+      hardwareType,
+      desiredState,
     );
-    if (fields.some((field) => field && field.length > maxModelFieldLength)) {
-      throw new Error(
-        `Model field can be maximal ${maxModelFieldLength} characters`,
-      );
-    }
-  };
 
-  async function addModel(
+  const addModel = async (
     crunchAddress: PublicKey,
     modelId: string,
     signature: string,
@@ -361,28 +222,15 @@ export const CrunchServiceWithContext = function (
       desiredState: DesiredState;
       hardwareType: HardwareType;
     },
-  ): Promise<string> {
-    const { submissionId, resourceId, desiredState, hardwareType } =
-      createModelData;
+  ) =>
+    await cruncherService.addModel(
+      crunchAddress,
+      modelId,
+      signature,
+      createModelData,
+    );
 
-    checkModelFieldsLength([modelId, resourceId, submissionId]);
-
-    return await program.methods
-      .addModel(
-        modelId,
-        signature,
-        submissionId,
-        resourceId,
-        hardwareType,
-        desiredState,
-      )
-      .accounts({
-        crunch: crunchAddress,
-      })
-      .rpc();
-  }
-
-  async function updateModel(
+  const updateModel = async (
     crunchAddress: PublicKey,
     modelId: string,
     signature: string,
@@ -392,27 +240,13 @@ export const CrunchServiceWithContext = function (
       desiredState: DesiredState | null;
       hardwareType: HardwareType | null;
     },
-  ): Promise<string> {
-    const { submissionId, resourceId, desiredState, hardwareType } =
-      updateModelData;
-    log.info("updateModel:: ", modelId, submissionId, resourceId, desiredState);
-
-    checkModelFieldsLength([resourceId, submissionId]);
-
-    return await program.methods
-      .updateModel(
-        modelId,
-        signature,
-        submissionId,
-        resourceId,
-        hardwareType,
-        desiredState,
-      )
-      .accounts({
-        crunch: crunchAddress,
-      })
-      .rpc();
-  }
+  ) =>
+    await cruncherService.updateModel(
+      crunchAddress,
+      modelId,
+      signature,
+      updateModelData,
+    );
 
   async function depositRewardUsdc(
     crunchAddress: PublicKey,
@@ -821,7 +655,8 @@ export const CrunchServiceWithContext = function (
     payoutMargin,
     depositRewardUsdc,
     withdrawUsdcFromCrunch,
-    CruncherDoesNotExistError,
-    CruncherNotRegisteredError,
+    CruncherDoesNotExistError: cruncherService.CruncherServiceDoesNotExistError,
+    CruncherNotRegisteredError:
+      cruncherService.CruncherServiceNotRegisteredError,
   };
 };
