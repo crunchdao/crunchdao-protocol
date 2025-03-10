@@ -8,9 +8,13 @@ use crate::{constants::{CRUNCHER_SEED, ANCHOR_DISCRIMINATOR}, state::Cruncher};
 pub struct CreateCruncher<'info> {
     #[account(mut)]
     pub signer: Signer<'info>,
+    
+    #[account(mut)]
+    pub payer: Signer<'info>,
+    
     #[account(
         init,
-        payer = signer, 
+        payer = payer, 
         space = ANCHOR_DISCRIMINATOR + Cruncher::INIT_SPACE,
         seeds = [CRUNCHER_SEED.as_bytes(), signer.key().as_ref()],
         bump,

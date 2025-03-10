@@ -9,9 +9,12 @@ pub struct RegisterCruncher<'info> {
     #[account(mut)]
     pub signer: Signer<'info>,
 
+    #[account(mut)]
+    pub payer: Signer<'info>,
+
     #[account(
         init_if_needed,
-        payer = signer, 
+        payer = payer, 
         space = ANCHOR_DISCRIMINATOR + Cruncher::INIT_SPACE,
         seeds = [CRUNCHER_SEED.as_bytes(), signer.key().as_ref()],
         bump,
