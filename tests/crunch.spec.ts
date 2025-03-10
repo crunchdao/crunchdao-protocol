@@ -61,6 +61,7 @@ import {
 } from "./crunch.spec.helpers";
 import {
   CruncherService,
+  CruncherServiceDoesNotExistError,
   CruncherServiceWithContext,
 } from "../lib/services/cruncher.service";
 
@@ -617,9 +618,7 @@ describe("Crunch lifecycle", () => {
           ).wallet.publicKey,
           crunchAddress,
         ),
-    ).rejects.toThrow(
-      crunchServiceWithCoordinatorHackerWallet.CruncherDoesNotExistError,
-    );
+    ).rejects.toThrow(CruncherServiceDoesNotExistError);
 
     const model_id_2 = "id_2";
     log.info("adding model 2", addModel1tx);

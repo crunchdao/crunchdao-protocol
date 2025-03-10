@@ -63,8 +63,6 @@ export type CruncherService = {
     crunchAddress: PublicKey,
   ) => Promise<CruncherModelWithDesiredState[]>;
   useCrunchDaoPayer: (transaction: Transaction) => Promise<string>;
-  CruncherServiceDoesNotExistError: typeof CruncherServiceDoesNotExistError;
-  CruncherServiceNotRegisteredError: typeof CruncherServiceNotRegisteredError;
 };
 
 type CruncherContext = {
@@ -396,8 +394,6 @@ export const CruncherServiceWithContext = function (
     registerCruncher,
     addModel,
     updateModel,
-    CruncherServiceDoesNotExistError,
-    CruncherServiceNotRegisteredError,
     useCrunchDaoPayer,
   };
 };

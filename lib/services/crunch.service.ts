@@ -20,11 +20,9 @@ import { bs58 } from "@coral-xyz/anchor/dist/cjs/utils/bytes";
 import { getOrCreateAssociatedTokenAccountWithWallet } from "./crunch.token.service";
 import { Coordinator } from "../../target/types/coordinator";
 
-import { AccountWithAddress, CruncherModelWithDesiredState } from "./types";
 import {
   CrunchAccountService,
   CrunchAccountServiceWithContext,
-  CruncherAccount,
   CrunchAccount,
 } from "./crunch.account.service";
 
@@ -38,11 +36,7 @@ const PAYOUT_BATCH_SIZE = 10;
 import { Prize } from "./types";
 import { usdcInLowestDenomination } from "../utils/utils";
 import { getConstantIntValue } from "../utils/idlutils";
-import {
-  CruncherServiceDoesNotExistError,
-  CruncherServiceNotRegisteredError,
-  CruncherServiceWithContext,
-} from "./cruncher.service";
+import { CruncherServiceWithContext } from "./cruncher.service";
 
 type CrunchData = {
   name: string;
@@ -52,46 +46,9 @@ type CrunchData = {
 export type CrunchService = {
   getProgram: () => Program<Coordinator>;
   getAccountService: () => CrunchAccountService;
-  getRegisteredCruncher: (
-    wallet: PublicKey,
-    crunchAddress: PublicKey,
-  ) => Promise<AccountWithAddress<CruncherAccount>>;
   createCrunch: (crunchData: CrunchData) => Promise<CrunchAccount>;
   startCrunch: (crunchAddress: PublicKey) => Promise<string>;
   endCrunch: (crunchAddress: PublicKey) => Promise<string>;
-  createCruncher: (name: string) => Promise<string>;
-  registerCruncher: (crunchAddress: PublicKey, name: string) => Promise<string>;
-  addOrUpdateModel: (
-    crunchAddress: PublicKey,
-    modelId: string,
-    signature: string,
-    submissionId: string,
-    resourceId: string,
-    hardwareType: HardwareType,
-    desiredState: DesiredState,
-  ) => Promise<string>;
-  addModel: (
-    crunchAddress: PublicKey,
-    modelId: string,
-    signature: string,
-    createModelData: {
-      submissionId: string;
-      resourceId: string;
-      desiredState: DesiredState;
-      hardwareType: HardwareType;
-    },
-  ) => Promise<string>;
-  updateModel: (
-    crunchAddress: PublicKey,
-    modelId: string,
-    signature: string,
-    updateModelData: {
-      submissionId: string | null;
-      resourceId: string | null;
-      desiredState: DesiredState | null;
-      hardwareType: HardwareType | null;
-    },
-  ) => Promise<string>;
   payoutCheckpointInitialize: (
     crunchAddress: PublicKey,
     start: number,
@@ -117,12 +74,6 @@ export type CrunchService = {
     crunchAddress: PublicKey,
     amount: number,
   ) => Promise<string>;
-  getCruncherModels: (
-    wallet: PublicKey,
-    crunchAddress: PublicKey,
-  ) => Promise<CruncherModelWithDesiredState[]>;
-  CruncherDoesNotExistError: typeof CruncherServiceDoesNotExistError;
-  CruncherNotRegisteredError: typeof CruncherServiceNotRegisteredError;
 };
 
 type CrunchContext = {
@@ -135,7 +86,7 @@ type CrunchContext = {
 export const CrunchServiceWithContext = function (
   context: CrunchContext,
 ): CrunchService {
-  const { program, USDC_TOKEN, CRUNCH_DAO_WALLET, remoteSigner } = context;
+  const { program, USDC_TOKEN } = context;
 
   const crunchAccountService = CrunchAccountServiceWithContext({
     program,
@@ -146,11 +97,6 @@ export const CrunchServiceWithContext = function (
 
   const getProgram = () => program;
   const getAccountService = () => crunchAccountService;
-  const cruncherService = CruncherServiceWithContext({
-    program,
-    remoteSigner,
-    CRUNCH_DAO_WALLET,
-  });
 
   async function createCrunch(crunchData: CrunchData): Promise<CrunchAccount> {
     const maxCrunchNameLength = getConstantIntValue(
@@ -176,77 +122,6 @@ export const CrunchServiceWithContext = function (
     );
     return await crunchAccountService.getCrunch(crunchAddress);
   }
-
-  const getCruncherModels = async (
-    wallet: PublicKey,
-    crunchAddress: PublicKey,
-  ) => await cruncherService.getCruncherModels(wallet, crunchAddress);
-
-  const getRegisteredCruncher = async (
-    wallet: PublicKey,
-    crunchAddress: PublicKey,
-  ) => await cruncherService.getRegisteredCruncher(wallet, crunchAddress);
-
-  const createCruncher = async (name: string) =>
-    await cruncherService.createCruncher(name);
-
-  const registerCruncher = async (crunchAddress: PublicKey, name: string) =>
-    await cruncherService.registerCruncher(crunchAddress, name);
-
-  const addOrUpdateModel = async (
-    crunchAddress: PublicKey,
-    modelId: string,
-    signature: string,
-    resourceId: string,
-    submissionId: string,
-    hardwareType: HardwareType,
-    desiredState: DesiredState,
-  ) =>
-    await cruncherService.addOrUpdateModel(
-      crunchAddress,
-      modelId,
-      signature,
-      resourceId,
-      submissionId,
-      hardwareType,
-      desiredState,
-    );
-
-  const addModel = async (
-    crunchAddress: PublicKey,
-    modelId: string,
-    signature: string,
-    createModelData: {
-      submissionId: string;
-      resourceId: string;
-      desiredState: DesiredState;
-      hardwareType: HardwareType;
-    },
-  ) =>
-    await cruncherService.addModel(
-      crunchAddress,
-      modelId,
-      signature,
-      createModelData,
-    );
-
-  const updateModel = async (
-    crunchAddress: PublicKey,
-    modelId: string,
-    signature: string,
-    updateModelData: {
-      submissionId: string | null;
-      resourceId: string | null;
-      desiredState: DesiredState | null;
-      hardwareType: HardwareType | null;
-    },
-  ) =>
-    await cruncherService.updateModel(
-      crunchAddress,
-      modelId,
-      signature,
-      updateModelData,
-    );
 
   async function depositRewardUsdc(
     crunchAddress: PublicKey,
@@ -638,25 +513,15 @@ export const CrunchServiceWithContext = function (
 
   return {
     getProgram,
-    getRegisteredCruncher,
     getAccountService,
-    getCruncherModels,
     createCrunch,
-    createCruncher,
-    addOrUpdateModel,
-    registerCruncher,
     startCrunch,
     endCrunch,
-    addModel,
-    updateModel,
     payoutCheckpointInitialize,
     payoutCheckpointTransfer,
     getCheckpointsForStakingRewardProcessing,
     payoutMargin,
     depositRewardUsdc,
     withdrawUsdcFromCrunch,
-    CruncherDoesNotExistError: cruncherService.CruncherServiceDoesNotExistError,
-    CruncherNotRegisteredError:
-      cruncherService.CruncherServiceNotRegisteredError,
   };
 };

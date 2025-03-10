@@ -12,6 +12,11 @@ export {
 } from "./services/crunch.service";
 
 export {
+  CruncherServiceWithContext,
+  CruncherService,
+} from "./services/cruncher.service";
+
+export {
   CrunchModelsAccount,
   ModelAccount,
   CrunchAccount,
@@ -28,7 +33,7 @@ export const getCoordinatorProgram = (provider: AnchorProvider) => {
 
 export const fetchModel = async (
   program: Program<Coordinator>,
-  modelAddress: PublicKey
+  modelAddress: PublicKey,
 ) => {
   return await program.account.model.fetch(modelAddress);
 };
