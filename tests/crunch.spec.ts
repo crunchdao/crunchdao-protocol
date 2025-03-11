@@ -47,6 +47,7 @@ import {
 import { CrunchAccountService } from "../lib/services/crunch.account.service";
 
 import { signModel } from "../lib/services/model.sign";
+import { createRemoteSigner } from "../lib/services/transaction.remote.sign";
 
 import {
   getLastPrizeTimestamp,
@@ -156,12 +157,14 @@ describe("Crunch lifecycle", () => {
       crunchServiceWithAuthorityWallet.getProgram().provider as AnchorProvider
     ).wallet;
 
+    //let currentSignRemotePayer = createRemoteSigner("http://localhost:3000");
+    let currentSignRemotePayer = signRemotePayer;
     //SETUP USER PROGRAM
     programWithUserKeypair = await setupProgram(USER_KEYPAIR);
     cruncherServiceWithUserWallet = CruncherServiceWithContext({
       program: programWithUserKeypair,
       CRUNCH_FEE_RELAYER_WALLET: AUTHORITY_KEYPAIR.publicKey,
-      remoteSigner: signRemotePayer,
+      remoteSigner: currentSignRemotePayer,
     });
 
     //SETUP USER WITHOUT TOKENACCOUNTS PROGRAM
@@ -169,14 +172,14 @@ describe("Crunch lifecycle", () => {
       CruncherServiceWithContext({
         program: await setupProgram(USER_WITHTOKENACCOUNTS_KEYPAIR),
         CRUNCH_FEE_RELAYER_WALLET: AUTHORITY_KEYPAIR.publicKey,
-        remoteSigner: signRemotePayer,
+        remoteSigner: currentSignRemotePayer,
       });
 
     //SETUP UNREGISTERED USER
     cruncherServiceWithUserUnregisteredWallet = CruncherServiceWithContext({
       program: await setupProgram(USER_HACKER_UNREGISTERED_KEYPAIR),
       CRUNCH_FEE_RELAYER_WALLET: AUTHORITY_KEYPAIR.publicKey,
-      remoteSigner: signRemotePayer,
+      remoteSigner: currentSignRemotePayer,
     });
 
     // ***** SETUP CONNECTION *****
