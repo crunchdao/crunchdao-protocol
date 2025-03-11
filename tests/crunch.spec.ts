@@ -160,7 +160,7 @@ describe("Crunch lifecycle", () => {
     programWithUserKeypair = await setupProgram(USER_KEYPAIR);
     cruncherServiceWithUserWallet = CruncherServiceWithContext({
       program: programWithUserKeypair,
-      CRUNCH_DAO_WALLET: AUTHORITY_KEYPAIR.publicKey,
+      CRUNCH_FEE_RELAYER_WALLET: AUTHORITY_KEYPAIR.publicKey,
       remoteSigner: signRemotePayer,
     });
 
@@ -168,14 +168,14 @@ describe("Crunch lifecycle", () => {
     cruncherServiceWithUserWithoutTokenAccountsWallet =
       CruncherServiceWithContext({
         program: await setupProgram(USER_WITHTOKENACCOUNTS_KEYPAIR),
-        CRUNCH_DAO_WALLET: AUTHORITY_KEYPAIR.publicKey,
+        CRUNCH_FEE_RELAYER_WALLET: AUTHORITY_KEYPAIR.publicKey,
         remoteSigner: signRemotePayer,
       });
 
     //SETUP UNREGISTERED USER
     cruncherServiceWithUserUnregisteredWallet = CruncherServiceWithContext({
       program: await setupProgram(USER_HACKER_UNREGISTERED_KEYPAIR),
-      CRUNCH_DAO_WALLET: AUTHORITY_KEYPAIR.publicKey,
+      CRUNCH_FEE_RELAYER_WALLET: AUTHORITY_KEYPAIR.publicKey,
       remoteSigner: signRemotePayer,
     });
 
