@@ -7,6 +7,7 @@ import { CrunchService } from "../lib/services/crunch.service";
 import { CruncherAccount } from "../lib/services/crunch.account.service";
 
 import log from "../lib/utils/logging";
+import { CruncherService } from "../lib/services/cruncher.service";
 
 export type CruncherData = {
   program: Program<Coordinator>;
@@ -16,15 +17,15 @@ export type CruncherData = {
 };
 
 export const cruncherDataFromService = async (
-  crunchService: CrunchService
+  cruncherService: CruncherService,
 ): Promise<CruncherData> => {
-  const program = crunchService.getProgram();
+  const program = cruncherService.getProgram();
   const wallet = (program.provider as AnchorProvider).wallet;
-  const cruncherAddress = await crunchService
+  const cruncherAddress = await cruncherService
     .getAccountService()
     .getCruncherAddress(wallet.publicKey);
 
-  const cruncher = await crunchService
+  const cruncher = await cruncherService
     .getAccountService()
     .getCruncher(wallet.publicKey);
 
@@ -44,7 +45,7 @@ export const payoutCheckpointTransferForPriceIndex = async (
   tokenAccount: Account,
   cruncherAddress?: PublicKey,
   passInvalidModelAddress?: boolean,
-  priceIndexForHacker?: number
+  priceIndexForHacker?: number,
 ) => {
   const program = crunchService.getProgram();
 
@@ -70,13 +71,13 @@ export const payoutCheckpointTransferForPriceIndex = async (
   log.info(
     "payoutCheckpointTransferForPriceIndex:: modelAddress",
     price.player.toBase58(),
-    modelAddress.toBase58()
+    modelAddress.toBase58(),
   );
 
   return program.methods
     .payoutCheckpointTransfer(
       currentCheckpointIndex.toString(),
-      priceIndexForHacker ?? priceIndex
+      priceIndexForHacker ?? priceIndex,
     )
     .accounts({
       checkpoint: checkpointAccountWithAddress.address,
