@@ -17,5 +17,5 @@ https://github.com/crunchdao/crunchdao-protocol/actions/workflows/release_devnet
 
 1. https://github.com/crunchdao/crunchdao-protocol/actions/workflows/release_coordinator_client.yml
 2. A release version PR should have been created
-3. Merge if you link it
-4. run 1 again
+3. Merge if you like it
+4. run 1 again, it will release the package
