@@ -2211,14 +2211,6 @@
             "type": "pubkey"
           },
           {
-            "name": "reward_program_authority",
-            "type": "pubkey"
-          },
-          {
-            "name": "slash_custody",
-            "type": "pubkey"
-          },
-          {
             "name": "usdc_mint",
             "type": "pubkey"
           },

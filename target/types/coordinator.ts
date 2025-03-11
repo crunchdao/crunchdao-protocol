@@ -2217,14 +2217,6 @@ export type Coordinator = {
             "type": "pubkey"
           },
           {
-            "name": "rewardProgramAuthority",
-            "type": "pubkey"
-          },
-          {
-            "name": "slashCustody",
-            "type": "pubkey"
-          },
-          {
             "name": "usdcMint",
             "type": "pubkey"
           },

@@ -5,12 +5,9 @@ use anchor_lang::prelude::*;
 pub struct CoordinatorConfig {
     pub bump: u8,
     pub coordinator_admin_authority: Pubkey,
-    pub reward_program_authority: Pubkey,
-    pub slash_custody: Pubkey,
     pub usdc_mint: Pubkey,
     pub burn_margin_percentage: u8,
     pub foundation_margin_percentage: u8,
     pub foundation_wallet: Pubkey,
     pub burn_wallet: Pubkey,
 }
-
