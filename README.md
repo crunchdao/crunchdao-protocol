@@ -8,3 +8,12 @@ Local debugging of js package
  
  * yarn tsup: build js dist
  * yarn changeset: create a new js client changeset
+
+Release rust onchain coordinator program 
+https://github.com/crunchdao/crunchdao-protocol/actions/workflows/release_devnet.yml
+
+Release js package
+1. https://github.com/crunchdao/crunchdao-protocol/actions/workflows/release_coordinator_client.yml
+2. A release version PR should have been created
+3. Merge if you link it
+4. run 1 again
