@@ -12,6 +12,11 @@ export {
 } from "./services/crunch.service";
 
 export {
+  CruncherServiceWithContext,
+  CruncherService,
+} from "./services/cruncher.service";
+
+export {
   CrunchModelsAccount,
   ModelAccount,
   CrunchAccount,
@@ -22,13 +27,14 @@ export {
   CruncherModelWithDesiredState,
 } from "./services/types";
 
+export { createRemoteSigner } from "./services/transaction.remote.sign";
 export const getCoordinatorProgram = (provider: AnchorProvider) => {
   return new Program(CoordinatorIDL as Coordinator, provider);
 };
 
 export const fetchModel = async (
   program: Program<Coordinator>,
-  modelAddress: PublicKey
+  modelAddress: PublicKey,
 ) => {
   return await program.account.model.fetch(modelAddress);
 };

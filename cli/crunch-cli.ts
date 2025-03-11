@@ -18,7 +18,7 @@ import { setLevel } from "../lib/utils/logging";
 import { Coordinator } from "../target/types/coordinator";
 import { createAnchorProvider, readPrizeJsonFile } from "./utils";
 import { CrunchAccountServiceWithContext } from "../lib/services/crunch.account.service";
-import { signModel } from "../lib/services/crunch.sign";
+import { signModel } from "../lib/services/model.sign";
 import { loadKeypair } from "../app/utils/keys";
 
 const MAX_PRIZES_BATCH_SIZE = 15;

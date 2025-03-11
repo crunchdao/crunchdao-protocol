@@ -1,5 +1,16 @@
 # @crunchdao/crunchdao
 
+## 0.8.0
+
+### Minor Changes
+
+- d9b2570: Separated the payer from the signer for cruncher instructions, so CrunchDAO can be the payer for the crunchers transactions
+  Also the cruncher operations have been split up from the crunch.service to the cruncher.service
+
+### Patch Changes
+
+- a6c1e0c: export createRemoteSigner
+
 ## 0.7.1
 
 ### Patch Changes

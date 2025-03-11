@@ -14,6 +14,9 @@ pub struct AddModel<'info> {
     pub signer: Signer<'info>,
 
     #[account(mut)]
+    pub payer: Signer<'info>,
+
+    #[account(mut)]
     pub crunch: Account<'info, Crunch>,
 
     #[account(
@@ -24,7 +27,7 @@ pub struct AddModel<'info> {
 
     #[account(
         init, 
-        payer = signer, 
+        payer = payer, 
         space = ANCHOR_DISCRIMINATOR + Model::INIT_SPACE,
         seeds = [MODEL_SEED.as_bytes(), cruncher.key().as_ref(), model_id.as_bytes()],
         bump,
@@ -33,7 +36,7 @@ pub struct AddModel<'info> {
 
     #[account(
         init_if_needed, 
-        payer = signer, 
+        payer = payer, 
         space = ANCHOR_DISCRIMINATOR + CrunchModels::INIT_SPACE,
         seeds = [CRUNCH_MODELS_SEED.as_bytes(), crunch.key().as_ref()],
         bump,
