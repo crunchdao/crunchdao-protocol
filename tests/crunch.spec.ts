@@ -474,7 +474,7 @@ describe("Crunch lifecycle", () => {
     );
     await expect(
       async () =>
-        await cruncherServiceWithUserWallet.useCrunchDaoPayer(
+        await cruncherServiceWithUserWallet.useCrunchFeeRelayerWallet(
           await programWithUserKeypair.methods
             .addModel(
               "id1",
