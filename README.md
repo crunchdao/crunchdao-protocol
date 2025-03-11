@@ -1,4 +1,4 @@
-Local debugging of js package
+## Local debugging of js package
 
 1. in the root dir: npm link
 2. in the client root dir: npm link @crunchdao/crunch-client
@@ -9,10 +9,12 @@ Local debugging of js package
  * yarn tsup: build js dist
  * yarn changeset: create a new js client changeset
 
-Release rust onchain coordinator program 
+## Release rust onchain coordinator program 
+
 https://github.com/crunchdao/crunchdao-protocol/actions/workflows/release_devnet.yml
 
-Release js package
+## Release js package
+
 1. https://github.com/crunchdao/crunchdao-protocol/actions/workflows/release_coordinator_client.yml
 2. A release version PR should have been created
 3. Merge if you link it
