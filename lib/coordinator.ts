@@ -27,6 +27,7 @@ export {
   CruncherModelWithDesiredState,
 } from "./services/types";
 
+export { createRemoteSigner } from "./services/transaction.remote.sign";
 export const getCoordinatorProgram = (provider: AnchorProvider) => {
   return new Program(CoordinatorIDL as Coordinator, provider);
 };
