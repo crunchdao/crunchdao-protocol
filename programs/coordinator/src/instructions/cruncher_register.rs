@@ -1,6 +1,9 @@
 use anchor_lang::prelude::*;
 
-use crate::{constants::{CRUNCHER_SEED, ANCHOR_DISCRIMINATOR}, state::Cruncher};
+use crate::{
+    constants::{CRUNCHER_SEED, ANCHOR_DISCRIMINATOR, MAX_CRUNCHER_NAME_LENGTH}, 
+    state::Cruncher, errors::ErrorCode
+};
 
 
 #[derive(Accounts)]
@@ -27,6 +30,8 @@ pub fn create_cruncher(
     ctx: Context<CreateCruncher>,
     name: String,
 ) -> Result<()> {
+    require!(name.len() <= MAX_CRUNCHER_NAME_LENGTH as usize, ErrorCode::NameTooLong);
+    
     let cruncher = &mut ctx.accounts.cruncher;
     cruncher.bump = ctx.bumps.cruncher;
     cruncher.name = name;
