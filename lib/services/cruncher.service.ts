@@ -17,6 +17,7 @@ export type HardwareType = "GPU" | "CPU";
 export type DesiredState = "START" | "STOP";
 
 import { getConstantIntValue } from "../utils/idlutils";
+import { waitForConfirmation } from "../utils/utils";
 
 export type CruncherService = {
   getProgram: () => Program<Coordinator>;
@@ -62,7 +63,7 @@ export type CruncherService = {
     wallet: PublicKey,
     crunchAddress: PublicKey,
   ) => Promise<CruncherModelWithDesiredState[]>;
-  useCrunchDaoPayer: (transaction: Transaction) => Promise<string>;
+  useCrunchFeeRelayerWallet: (transaction: Transaction) => Promise<string>;
 };
 
 type CruncherContext = {
@@ -202,7 +203,7 @@ export const CruncherServiceWithContext = function (
     return cruncher;
   }
 
-  async function useCrunchDaoPayer(transaction: Transaction) {
+  async function useCrunchFeeRelayerWallet(transaction: Transaction) {
     const provider = getProgram().provider as AnchorProvider;
     const { blockhash } = await provider.connection.getLatestBlockhash();
     transaction.recentBlockhash = blockhash;
@@ -215,13 +216,20 @@ export const CruncherServiceWithContext = function (
 
     const response = await remoteSigner(wireTransaction);
     const data = response as { signedTransaction: string };
-    logger.debug("data", data);
 
     const txOut = Transaction.from(
       Buffer.from(data.signedTransaction, "base64"),
     );
 
-    return await provider.sendAndConfirm(txOut);
+    const signedTx = await provider.wallet.signTransaction(txOut);
+
+    const signature = await provider.connection.sendRawTransaction(
+      signedTx.serialize(),
+    );
+
+    await waitForConfirmation(signature, provider.connection);
+
+    return signature;
   }
 
   async function createCruncher(name: string): Promise<string> {
@@ -245,7 +253,7 @@ export const CruncherServiceWithContext = function (
       })
       .transaction();
 
-    return useCrunchDaoPayer(transaction);
+    return useCrunchFeeRelayerWallet(transaction);
   }
 
   async function registerCruncher(
@@ -266,9 +274,10 @@ export const CruncherServiceWithContext = function (
       .registerCruncher(name)
       .accounts({
         crunch: crunchAddress,
+        payer: CRUNCH_FEE_RELAYER_WALLET,
       })
       .transaction();
-    return useCrunchDaoPayer(transaction);
+    return useCrunchFeeRelayerWallet(transaction);
   }
 
   async function addOrUpdateModel(
@@ -343,7 +352,7 @@ export const CruncherServiceWithContext = function (
       })
       .transaction();
 
-    return useCrunchDaoPayer(transaction);
+    return useCrunchFeeRelayerWallet(transaction);
   }
 
   async function updateModel(
@@ -383,7 +392,7 @@ export const CruncherServiceWithContext = function (
       })
       .transaction();
 
-    return useCrunchDaoPayer(transaction);
+    return useCrunchFeeRelayerWallet(transaction);
   }
 
   return {
@@ -396,6 +405,6 @@ export const CruncherServiceWithContext = function (
     registerCruncher,
     addModel,
     updateModel,
-    useCrunchDaoPayer,
+    useCrunchFeeRelayerWallet,
   };
 };
