@@ -67,7 +67,7 @@ export type CruncherService = {
 
 type CruncherContext = {
   program: Program<Coordinator>;
-  CRUNCH_DAO_WALLET: PublicKey;
+  CRUNCH_FEE_RELAYER_WALLET: PublicKey;
   remoteSigner: (
     tx: Buffer<ArrayBufferLike>,
   ) => Promise<{ signedTransaction: string }>;
@@ -94,7 +94,7 @@ export class CruncherServiceNotRegisteredError extends Error {
 export const CruncherServiceWithContext = function (
   context: CruncherContext,
 ): CruncherService {
-  const { program, CRUNCH_DAO_WALLET, remoteSigner } = context;
+  const { program, CRUNCH_FEE_RELAYER_WALLET, remoteSigner } = context;
 
   const crunchAccountService = CrunchAccountServiceWithContext({
     program,
@@ -206,7 +206,7 @@ export const CruncherServiceWithContext = function (
     const provider = getProgram().provider as AnchorProvider;
     const { blockhash } = await provider.connection.getLatestBlockhash();
     transaction.recentBlockhash = blockhash;
-    transaction.feePayer = CRUNCH_DAO_WALLET;
+    transaction.feePayer = CRUNCH_FEE_RELAYER_WALLET;
     logger.debug("transaction before serialize", transaction);
     const wireTransaction = transaction.serialize({
       requireAllSignatures: false, // Allows unsigned transactions to be serialized
@@ -225,8 +225,8 @@ export const CruncherServiceWithContext = function (
   }
 
   async function createCruncher(name: string): Promise<string> {
-    if (!CRUNCH_DAO_WALLET) {
-      throw new Error("CRUNCH_DAO_WALLET is not set");
+    if (!CRUNCH_FEE_RELAYER_WALLET) {
+      throw new Error("CRUNCH_FEE_RELAYER_WALLET is not set");
     }
     const maxCruncherNameLength = getConstantIntValue(
       program,
@@ -241,7 +241,7 @@ export const CruncherServiceWithContext = function (
     const transaction = await program.methods
       .createCruncher(name)
       .accounts({
-        payer: CRUNCH_DAO_WALLET,
+        payer: CRUNCH_FEE_RELAYER_WALLET,
       })
       .transaction();
 
@@ -339,7 +339,7 @@ export const CruncherServiceWithContext = function (
       )
       .accounts({
         crunch: crunchAddress,
-        payer: CRUNCH_DAO_WALLET,
+        payer: CRUNCH_FEE_RELAYER_WALLET,
       })
       .transaction();
 

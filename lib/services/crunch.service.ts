@@ -79,8 +79,6 @@ export type CrunchService = {
 type CrunchContext = {
   program: Program<Coordinator>;
   USDC_TOKEN: PublicKey;
-  CRUNCH_DAO_WALLET?: PublicKey;
-  remoteSigner?: (tx: string) => { signedTransaction: string };
 };
 
 export const CrunchServiceWithContext = function (
