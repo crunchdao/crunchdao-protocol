@@ -1,5 +1,13 @@
 # @crunchdao/crunchdao
 
+## 0.8.1
+
+### Patch Changes
+
+- e27c785: Renamed CrunchDaoPayer to CrunchFeeRelayerWallet
+- e27c785: Added payer account to registerCruncher program call
+- e27c785: made useCrunchFeeRelayerWallet work with wallets by bypassing the wallet instructions and use lower level transaction handling
+
 ## 0.8.0
 
 ### Minor Changes
