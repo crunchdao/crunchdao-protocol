@@ -32,7 +32,7 @@ export const getPrizes = async (
   from: number,
   to: number,
   player?: string | null,
-  length?: number,
+  length?: number
 ): Promise<Prize[]> => {
   //return a random list of N of prizes
   const numberOfPrizes = length ?? NUMBER_OF_PRIZES;
@@ -51,8 +51,8 @@ export const getPrizes = async (
 export const signRemotePayer = async (transaction: Buffer<ArrayBufferLike>) => {
   const backendSigner = Keypair.fromSecretKey(
     new Uint8Array(
-      JSON.parse(fs.readFileSync("./accounts/deploy-keypair.json", "utf-8")),
-    ),
+      JSON.parse(fs.readFileSync("./accounts/deploy-keypair.json", "utf-8"))
+    )
   );
 
   // Decode and deserialize transaction

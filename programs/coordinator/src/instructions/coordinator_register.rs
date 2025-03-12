@@ -3,6 +3,7 @@ use anchor_lang::prelude::*;
 use crate::state::{Coordinator, CoordinatorState, CoordinatorConfig};
 use crate::constants::{ANCHOR_DISCRIMINATOR, CONFIG_SEED, COORDINATOR_SEED, MAX_COORDINATOR_NAME_LENGTH};
 use crate::errors::ErrorCode;
+
 #[derive(Accounts)]
 #[instruction(name: String)]
 pub struct RegisterCoordinator<'info> {
