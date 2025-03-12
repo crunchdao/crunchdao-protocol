@@ -15,14 +15,14 @@ const COORDINATOR_CONFIG_SEED = "config";
 
 export async function createCoordinatorConfig(
   coordinatorProgram: anchor.Program<Coordinator>,
-  config: CoordinatorConfig,
+  config: CoordinatorConfig
 ): Promise<string> {
   return await coordinatorProgram.methods.initConfig(config).rpc();
 }
 
 export async function updateCoordinatorUsdcMint(
   coordinatorProgram: anchor.Program<Coordinator>,
-  usdcMint: PublicKey,
+  usdcMint: PublicKey
 ): Promise<string> {
   return await coordinatorProgram.methods
     .updateCoordinatorUsdcMint(usdcMint)
@@ -31,15 +31,15 @@ export async function updateCoordinatorUsdcMint(
 
 export async function registerCoordinator(
   coordinatorProgram: anchor.Program<Coordinator>,
-  name: string,
+  name: string
 ): Promise<string> {
   const maxCoordinatorNameLength = getConstantIntValue(
     coordinatorProgram,
-    "maxCoordinatorNameLength",
+    "maxCoordinatorNameLength"
   );
   if (name.length > maxCoordinatorNameLength) {
     throw new Error(
-      `Coordinator name can be maximal ${maxCoordinatorNameLength} characters`,
+      `Coordinator name can be maximal ${maxCoordinatorNameLength} characters`
     );
   }
   return await coordinatorProgram.methods.registerCoordinator(name).rpc();
@@ -47,7 +47,7 @@ export async function registerCoordinator(
 
 export async function approveCoordinator(
   coordinatorProgram: anchor.Program<Coordinator>,
-  coordinatorPubkey: PublicKey,
+  coordinatorPubkey: PublicKey
 ): Promise<string> {
   return await coordinatorProgram.methods
     .approveCoordinator()
@@ -59,17 +59,17 @@ export async function approveCoordinator(
 
 export const getCoordinatorAddress = (
   program: anchor.Program<Coordinator>,
-  ownerKey: PublicKey,
+  ownerKey: PublicKey
 ) => {
   return PublicKey.findProgramAddressSync(
     [Buffer.from(COORDINATOR_SEED), ownerKey.toBuffer()],
-    program.programId,
+    program.programId
   )[0];
 };
 
 export const getCoordinator = async (
   program: anchor.Program<Coordinator>,
-  ownerKey: PublicKey,
+  ownerKey: PublicKey
 ) => {
   const address = getCoordinatorAddress(program, ownerKey);
   log.info("coordinatorAccount", address.toBase58());
@@ -77,23 +77,23 @@ export const getCoordinator = async (
 };
 
 export const getCoordinatorConfigAddress = (
-  program: anchor.Program<Coordinator>,
+  program: anchor.Program<Coordinator>
 ) => {
   return PublicKey.findProgramAddressSync(
     [Buffer.from(COORDINATOR_CONFIG_SEED)],
-    program.programId,
+    program.programId
   )[0];
 };
 
 export const getCoordinatorConfig = async (
-  program: anchor.Program<Coordinator>,
+  program: anchor.Program<Coordinator>
 ) => {
   const address = getCoordinatorConfigAddress(program);
   return await program.account.coordinatorConfig.fetch(address);
 };
 
 export const getActiveCoordinator = async (
-  program: anchor.Program<Coordinator>,
+  program: anchor.Program<Coordinator>
 ) => {
   return await program.account.coordinator.all([
     {

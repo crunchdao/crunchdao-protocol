@@ -28,7 +28,8 @@
       "options": {
         "tabWidth": 4,
         "endOfLine": "lf",
-        "parser": "rust"
+        "parser": "rust",
+        "printWidth": 120
       }
     }
   ]

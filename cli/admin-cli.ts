@@ -66,7 +66,7 @@ async function main() {
           walletKeypair.publicKey.toBase58(),
           coordinatorConfigParsed.foundationWallet,
           coordinatorConfigParsed.burnWallet,
-          coordinatorConfigParsed.usdcMint,
+          coordinatorConfigParsed.usdcMint
         );
 
         if (
@@ -89,7 +89,7 @@ async function main() {
           foundationMarginPercentage:
             coordinatorConfigParsed.foundationMarginPercentage,
           foundationWallet: loadKeypair(
-            coordinatorConfigParsed.foundationWallet,
+            coordinatorConfigParsed.foundationWallet
           ).publicKey,
           burnWallet: loadKeypair(coordinatorConfigParsed.burnWallet).publicKey,
         };
@@ -98,12 +98,12 @@ async function main() {
 
         const tx = await createCoordinatorConfig(
           coordinatorProgram,
-          coordinatorConfig,
+          coordinatorConfig
         );
         log.info("Coordinator config created with transaction:", tx);
         log.info(
           "Coordinator config created on address:",
-          getCoordinatorConfigAddress(coordinatorProgram).toBase58(),
+          getCoordinatorConfigAddress(coordinatorProgram).toBase58()
         );
       } catch (error) {
         log.error("Error creating coordinator config:", error);
@@ -114,7 +114,7 @@ async function main() {
       try {
         const tx = await updateCoordinatorUsdcMint(
           coordinatorProgram,
-          new PublicKey(usdcMint),
+          new PublicKey(usdcMint)
         );
         log.info("Coordinator USDC mint updated with transaction:", tx);
       } catch (error) {
@@ -127,7 +127,7 @@ async function main() {
       try {
         const tx = await approveCoordinator(
           coordinatorProgram,
-          new PublicKey(coordinator),
+          new PublicKey(coordinator)
         );
         log.info("Coordinator approved with transaction:", tx);
       } catch (error) {

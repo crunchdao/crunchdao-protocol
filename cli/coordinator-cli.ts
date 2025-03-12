@@ -80,7 +80,7 @@ async function main() {
       try {
         const coordinator = await getCoordinator(
           coordinatorProgram,
-          new PublicKey(owner),
+          new PublicKey(owner)
         );
         log.info("Coordinator details:", coordinator);
       } catch (error) {

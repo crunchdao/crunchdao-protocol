@@ -1,0 +1,14 @@
+max_width = 120
+
+[format]
+reorder_imports = true
+
+[style]
+line_width = 120
+
+[rules]
+use_camel_case_types = false
+use_snake_case = false
+use_snake_case_for_constants = false
+use_snake_case_for_fields = false
+use_snake_case_for_functions = false

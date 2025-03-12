@@ -3,9 +3,7 @@ use anchor_spl::token::{self, Mint, Token, TokenAccount, TransferChecked};
 
 use crate::constants::{CONFIG_SEED, COORDINATOR_SEED, CRUNCH_AUTHORITY_SEED};
 use crate::errors::ErrorCode;
-use crate::state::{
-    CheckpointStatus, Coordinator, CoordinatorConfig, Crunch, Cruncher, Model, PayoutCheckpoint,
-};
+use crate::state::{CheckpointStatus, Coordinator, CoordinatorConfig, Crunch, Cruncher, Model, PayoutCheckpoint};
 
 #[derive(Accounts)]
 #[instruction(checkpoint_id: String)]
@@ -127,11 +125,7 @@ pub fn payout_checkpoint_transfer(
     let prize = &mut checkpoint.prizes[price_index as usize];
     prize.processed = true;
 
-    let count_to_process = checkpoint
-        .prizes
-        .iter()
-        .filter(|prize| !prize.processed)
-        .count();
+    let count_to_process = checkpoint.prizes.iter().filter(|prize| !prize.processed).count();
     if count_to_process == 0 {
         checkpoint.status = CheckpointStatus::Finished;
     }
