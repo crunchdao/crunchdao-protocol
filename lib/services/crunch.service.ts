@@ -182,7 +182,6 @@ export const CrunchServiceWithContext = function (
       .accounts({
         crunch: crunchAddress,
         usdcMint: config.usdcMint,
-        rewardVault: crunch.rewardVault,
       })
       .rpc();
 
@@ -398,7 +397,6 @@ export const CrunchServiceWithContext = function (
           cruncher: model.owner,
           model: modelAddress,
           usdcMint: config.usdcMint,
-          rewardVault: crunch.rewardVault,
           cruncherWallet: cruncher.wallet,
           cruncherWalletAta: cruncherTokenAccount.address,
         })
@@ -500,7 +498,6 @@ export const CrunchServiceWithContext = function (
       .accounts({
         crunch: crunchAddress,
         usdcMint: config.usdcMint,
-        rewardVault: crunch.rewardVault,
         foundationWalletAta: foundationWalletAta.address,
         burnWalletAta: burnWalletAta.address,
       })

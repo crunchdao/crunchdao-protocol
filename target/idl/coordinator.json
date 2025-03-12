@@ -756,7 +756,10 @@
         },
         {
           "name": "reward_vault",
-          "writable": true
+          "writable": true,
+          "relations": [
+            "crunch"
+          ]
         },
         {
           "name": "reward_vault_authority",
@@ -889,7 +892,10 @@
         },
         {
           "name": "reward_vault",
-          "writable": true
+          "writable": true,
+          "relations": [
+            "crunch"
+          ]
         },
         {
           "name": "reward_vault_authority",
@@ -1154,7 +1160,10 @@
         },
         {
           "name": "reward_vault",
-          "writable": true
+          "writable": true,
+          "relations": [
+            "crunch"
+          ]
         },
         {
           "name": "checkpoint",

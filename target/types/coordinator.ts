@@ -762,7 +762,10 @@ export type Coordinator = {
         },
         {
           "name": "rewardVault",
-          "writable": true
+          "writable": true,
+          "relations": [
+            "crunch"
+          ]
         },
         {
           "name": "rewardVaultAuthority",
@@ -895,7 +898,10 @@ export type Coordinator = {
         },
         {
           "name": "rewardVault",
-          "writable": true
+          "writable": true,
+          "relations": [
+            "crunch"
+          ]
         },
         {
           "name": "rewardVaultAuthority",
@@ -1160,7 +1166,10 @@ export type Coordinator = {
         },
         {
           "name": "rewardVault",
-          "writable": true
+          "writable": true,
+          "relations": [
+            "crunch"
+          ]
         },
         {
           "name": "checkpoint",

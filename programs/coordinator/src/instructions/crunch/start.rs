@@ -10,9 +10,11 @@ use crate::errors::ErrorCode;
 
 #[derive(Accounts)]
 pub struct StartCrunch<'info> {
+
     #[account(mut)]
     pub signer: Signer<'info>,
-    #[account(mut)]
+
+    #[account(mut, has_one = reward_vault)]
     pub crunch: Account<'info, Crunch>,
 
     #[account(
