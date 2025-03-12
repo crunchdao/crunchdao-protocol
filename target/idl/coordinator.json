@@ -2062,7 +2062,7 @@
     {
       "code": 6012,
       "name": "RewardVaultInsufficientFunds",
-      "msg": "Reward vault has insuccient funds"
+      "msg": "Reward vault has insufficient funds"
     },
     {
       "code": 6013,
