@@ -75,11 +75,12 @@ async function main() {
 
   switch (command) {
     case "create-crunch": {
-      const [name, payoutAmount] = args;
+      const [name, payoutAmount, maxModelsPerCruncher] = args;
       log.info("Creating crunch", name, payoutAmount);
       const tx = await crunchService.createCrunch({
         name,
         payoutAmount: parseInt(payoutAmount, 10),
+        maxModelsPerCruncher: parseInt(maxModelsPerCruncher, 2),
       });
       const crunchAddress = crunchAccountService.getCrunchAddress(name);
       log.info("Created crunch on address", crunchAddress.toBase58());
