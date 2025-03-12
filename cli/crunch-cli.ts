@@ -18,8 +18,11 @@ import { setLevel } from "../lib/utils/logging";
 import { Coordinator } from "../target/types/coordinator";
 import { createAnchorProvider, readPrizeJsonFile } from "./utils";
 import { CrunchAccountServiceWithContext } from "../lib/services/crunch.account.service";
+import { CruncherServiceWithContext } from "../lib/services/cruncher.service";
 import { signModel } from "../lib/services/model.sign";
 import { loadKeypair } from "../app/utils/keys";
+import { signRemotePayer } from "../tests/spec.utils";
+import { getAccount, getAssociatedTokenAddress } from "@solana/spl-token";
 
 const MAX_PRIZES_BATCH_SIZE = 15;
 
@@ -66,10 +69,18 @@ async function main() {
     program: coordinatorProgram,
   });
 
+  const cruncherService = CruncherServiceWithContext({
+    program: coordinatorProgram,
+    CRUNCH_FEE_RELAYER_WALLET: new PublicKey(
+      "4xnqERu669swTYSTn37XU5ou44Bn9B8HrKXt2XfjcDvj",
+    ),
+    remoteSigner: signRemotePayer,
+  });
+
   switch (command) {
     case "create-crunch": {
-      const [name, description, payoutAmount] = args;
-      log.info("Creating crunch", name, description, payoutAmount);
+      const [name, payoutAmount] = args;
+      log.info("Creating crunch", name, payoutAmount);
       const tx = await crunchService.createCrunch({
         name,
         payoutAmount: parseInt(payoutAmount, 10),
@@ -104,15 +115,15 @@ async function main() {
     }
     case "create-cruncher": {
       const [name] = args;
-      const tx = await crunchService.createCruncher(name);
+      const tx = await cruncherService.createCruncher(name);
       log.info("Created cruncher", tx);
       break;
     }
     case "register-cruncher": {
-      const [crunchAddress] = args;
-      const tx = await crunchService.registerCruncher(
+      const [crunchAddress, cruncherName] = args;
+      const tx = await cruncherService.registerCruncher(
         new PublicKey(crunchAddress),
-        "boris",
+        cruncherName,
       );
       log.info("Registered cruncher", tx);
       break;
@@ -141,7 +152,7 @@ async function main() {
         currentTimestampSeconds,
       );
 
-      const tx = await crunchService.addModel(
+      const tx = await cruncherService.addModel(
         new PublicKey(crunchAddress),
         modelId,
         signature,
@@ -175,7 +186,7 @@ async function main() {
         currentTimestampSeconds,
       );
 
-      const tx = await crunchService.updateModel(
+      const tx = await cruncherService.updateModel(
         new PublicKey(crunchAddress),
         model_id,
         signature,
@@ -300,6 +311,40 @@ async function main() {
       await crunchService.payoutCheckpointTransfer(
         new PublicKey(crunchAddress),
       );
+      break;
+    }
+    case "payout_margin": {
+      const [crunchAddress] = args;
+      log.info("Paying out margin for crunch", crunchAddress);
+      const walletKeypair = loadKeypair(wallet);
+      const tx = await crunchService.payoutMargin(
+        new PublicKey(crunchAddress),
+        walletKeypair,
+      );
+      console.log("withdraw_usdc tx", tx);
+      break;
+    }
+    case "withdraw_usdc": {
+      const [crunchAddress] = args;
+      log.info("Paying out margin for crunch", crunchAddress);
+
+      const crunch = await crunchAccountService.getCrunch(
+        new PublicKey(crunchAddress),
+      );
+
+      const tokenAccount = await getAccount(
+        provider.connection,
+        crunch.rewardVault,
+      );
+
+      console.log("tokenAccount amount", tokenAccount.amount);
+
+      const tx = await crunchService.withdrawUsdcFromCrunch(
+        new PublicKey(crunchAddress),
+        tokenAccount.amount,
+      );
+
+      console.log("withdraw_usdc tx", tx);
       break;
     }
     default:
