@@ -1,3 +1,8 @@
+## Install
+
+Add Prettier and Prettier - Code formatter (Rust) to your IDE. 
+
+
 ## Local debugging of js package
 
 1. in the root dir: npm link
