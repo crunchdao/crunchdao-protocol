@@ -22,7 +22,7 @@ import { CruncherServiceWithContext } from "../lib/services/cruncher.service";
 import { signModel } from "../lib/services/model.sign";
 import { loadKeypair } from "../app/utils/keys";
 import { signRemotePayer } from "../tests/spec.utils";
-import { getAccount, getAssociatedTokenAddress } from "@solana/spl-token";
+import { getAccount} from "@solana/spl-token";
 
 const MAX_PRIZES_BATCH_SIZE = 15;
 
@@ -273,9 +273,9 @@ async function main() {
       console.log("withdraw_usdc tx", tx);
       break;
     }
-    case "withdraw_usdc": {
+    case "drain_usdc": {
       const [crunchAddress] = args;
-      log.info("Paying out margin for crunch", crunchAddress);
+      log.info("Draining usdc from crunch", crunchAddress);
 
       const crunch = await crunchAccountService.getCrunch(new PublicKey(crunchAddress));
 
@@ -283,12 +283,11 @@ async function main() {
 
       console.log("tokenAccount amount", tokenAccount.amount);
 
-      const tx = await crunchService.withdrawUsdcFromCrunch(
-        new PublicKey(crunchAddress),
-        tokenAccount.amount
+      const tx = await crunchService.drainUsdcFromCrunch(
+        new PublicKey(crunchAddress)
       );
 
-      console.log("withdraw_usdc tx", tx);
+      console.log("drain_usdc tx", tx);
       break;
     }
     default:

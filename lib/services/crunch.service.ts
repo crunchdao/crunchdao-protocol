@@ -55,7 +55,7 @@ export type CrunchService = {
   getCheckpointsForStakingRewardProcessing: (limit: number) => Promise<PayoutCheckpoint[]>;
   payoutMargin: (crunchAddress: PublicKey, authorityKeypair: Keypair) => Promise<string>;
   depositRewardUsdc: (crunchAddress: PublicKey, amount: number) => Promise<string>;
-  withdrawUsdcFromCrunch: (crunchAddress: PublicKey) => Promise<string>;
+  drainUsdcFromCrunch: (crunchAddress: PublicKey) => Promise<string>;
 };
 
 type CrunchContext = {
@@ -370,7 +370,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     return accounts.map((account) => account.account).slice(0, limit);
   }
 
-  async function withdrawUsdcFromCrunch(crunchAddress: PublicKey): Promise<string> {
+  async function drainUsdcFromCrunch(crunchAddress: PublicKey): Promise<string> {
     const config = await crunchAccountService.getCoordinatorConfig();
     const toAta = await getAssociatedTokenAddress(USDC_TOKEN, WALLET_PUBLIC_KEY);
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
@@ -455,6 +455,6 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     getCheckpointsForStakingRewardProcessing,
     payoutMargin,
     depositRewardUsdc,
-    withdrawUsdcFromCrunch,
+    drainUsdcFromCrunch,
   };
 };
