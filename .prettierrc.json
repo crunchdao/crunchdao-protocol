@@ -9,6 +9,7 @@
   "jsxBracketSameLine": false,
   "jsxSingleQuote": false,
   "printWidth": 100,
+  "editorconfig": false,
   "proseWrap": "preserve",
   "quoteProps": "as-needed",
   "requirePragma": false,

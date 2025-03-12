@@ -61,6 +61,7 @@ pub fn create_crunch(
     ctx: Context<CreateCrunch>,
     name: String,
     payout_amount: u64,
+    max_models_per_cruncher: u8,
 ) -> Result<()> {
     require!(name.len() <= MAX_CRUNCH_NAME_LENGTH as usize, ErrorCode::NameTooLong);
 
@@ -78,7 +79,7 @@ pub fn create_crunch(
     crunch.state = CrunchState::Created;
     // Store the PDA of the reward vault in your Crunch
     crunch.reward_vault = ctx.accounts.reward_vault.key();
-    crunch.max_models_per_cruncher = MAX_MODELS_PER_CRUNCHER;
+    crunch.max_models_per_cruncher = max_models_per_cruncher;
     crunch.crunchers = Vec::new();
     msg!("Created Crunch: {}", crunch.name);
     Ok(())
