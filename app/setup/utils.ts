@@ -1,10 +1,5 @@
 import { utils } from "@coral-xyz/anchor";
-import {
-  Keypair,
-  PublicKey,
-  LAMPORTS_PER_SOL,
-  Connection,
-} from "@solana/web3.js";
+import { Keypair, PublicKey, LAMPORTS_PER_SOL, Connection } from "@solana/web3.js";
 
 export const keypairFrom = (s: string, n?: string): Keypair => {
   try {
@@ -46,6 +41,4 @@ export const getIDLPDA = async (programId: PublicKey) => {
 
 const IDL_UPGRADE_INSTRUCTION_DISCRIMINATOR = "40f4bc78a7e9690a03";
 
-export const IDL_DISCRIMINATOR = utils.bytes.hex.decode(
-  `${IDL_UPGRADE_INSTRUCTION_DISCRIMINATOR}`
-);
+export const IDL_DISCRIMINATOR = utils.bytes.hex.decode(`${IDL_UPGRADE_INSTRUCTION_DISCRIMINATOR}`);

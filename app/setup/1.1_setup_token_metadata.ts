@@ -2,10 +2,7 @@
 import "dotenv/config";
 import yargs from "yargs";
 import { hideBin } from "yargs/helpers";
-import {
-  getKeypairFromEnvironment,
-  getExplorerLink,
-} from "@solana-developers/helpers";
+import { getKeypairFromEnvironment, getExplorerLink } from "@solana-developers/helpers";
 import { AUTHORITY_KEYPAIR, CRNCH_TOKEN } from "../constants_devnet";
 import {
   Connection,
@@ -43,9 +40,7 @@ async function main() {
     `🔑 We've loaded our keypair securely, using an env file! Our public key is: ${AUTHORITY_KEYPAIR.publicKey.toBase58()}`
   );
 
-  const TOKEN_METADATA_PROGRAM_ID = new PublicKey(
-    "metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s"
-  );
+  const TOKEN_METADATA_PROGRAM_ID = new PublicKey("metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s");
 
   const metadataData = {
     name: "Crunch",
@@ -58,11 +53,7 @@ async function main() {
   };
 
   const metadataPDAAndBump = PublicKey.findProgramAddressSync(
-    [
-      Buffer.from("metadata"),
-      TOKEN_METADATA_PROGRAM_ID.toBuffer(),
-      CRNCH_TOKEN.toBuffer(),
-    ],
+    [Buffer.from("metadata"), TOKEN_METADATA_PROGRAM_ID.toBuffer(), CRNCH_TOKEN.toBuffer()],
     TOKEN_METADATA_PROGRAM_ID
   );
 
@@ -70,45 +61,34 @@ async function main() {
 
   const transaction = new Transaction();
 
-  const createMetadataAccountInstruction =
-    createCreateMetadataAccountV3Instruction(
-      {
-        metadata: metadataPDA,
-        mint: CRNCH_TOKEN,
-        mintAuthority: AUTHORITY_KEYPAIR.publicKey,
-        payer: AUTHORITY_KEYPAIR.publicKey,
-        updateAuthority: AUTHORITY_KEYPAIR.publicKey,
+  const createMetadataAccountInstruction = createCreateMetadataAccountV3Instruction(
+    {
+      metadata: metadataPDA,
+      mint: CRNCH_TOKEN,
+      mintAuthority: AUTHORITY_KEYPAIR.publicKey,
+      payer: AUTHORITY_KEYPAIR.publicKey,
+      updateAuthority: AUTHORITY_KEYPAIR.publicKey,
+    },
+    {
+      createMetadataAccountArgsV3: {
+        collectionDetails: null,
+        data: metadataData,
+        isMutable: true,
       },
-      {
-        createMetadataAccountArgsV3: {
-          collectionDetails: null,
-          data: metadataData,
-          isMutable: true,
-        },
-      }
-    );
+    }
+  );
 
   transaction.add(createMetadataAccountInstruction);
 
-  const transactionSignature = await sendAndConfirmTransaction(
-    connection,
-    transaction,
-    [AUTHORITY_KEYPAIR]
-  );
+  const transactionSignature = await sendAndConfirmTransaction(connection, transaction, [
+    AUTHORITY_KEYPAIR,
+  ]);
 
-  const transactionLink = getExplorerLink(
-    "transaction",
-    transactionSignature,
-    TARGET_ENV
-  );
+  const transactionLink = getExplorerLink("transaction", transactionSignature, TARGET_ENV);
 
   console.log(`✅ Transaction confirmed, explorer link is: ${transactionLink}`);
 
-  const tokenMintLink = getExplorerLink(
-    "address",
-    CRNCH_TOKEN.toString(),
-    TARGET_ENV
-  );
+  const tokenMintLink = getExplorerLink("address", CRNCH_TOKEN.toString(), TARGET_ENV);
 
   console.log(`✅ Look at the token mint again: ${tokenMintLink}`);
 }

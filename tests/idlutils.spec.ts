@@ -10,10 +10,7 @@ describe("idlutils", () => {
   it("should get the max coordinator name length", () => {
     let provider = anchor.AnchorProvider.env();
     const program = new Program(IDL as Coordinator, provider);
-    const maxCoordinatorNameLength = getConstantIntValue(
-      program,
-      "maxCoordinatorNameLength",
-    );
+    const maxCoordinatorNameLength = getConstantIntValue(program, "maxCoordinatorNameLength");
     expect(maxCoordinatorNameLength).toBe(32);
   });
 });

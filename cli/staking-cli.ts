@@ -62,11 +62,9 @@ async function main() {
 
   const stakingProgram = anchor.workspace.Staking as anchor.Program<Staking>;
 
-  const coordinatorProgram = anchor.workspace
-    .Coordinator as anchor.Program<Coordinator>;
+  const coordinatorProgram = anchor.workspace.Coordinator as anchor.Program<Coordinator>;
 
-  const USDC_TOKEN =
-    network === "localnet" ? USDC_TOKEN_LOCALNET : USDC_TOKEN_DEVNET;
+  const USDC_TOKEN = network === "localnet" ? USDC_TOKEN_LOCALNET : USDC_TOKEN_DEVNET;
 
   const crunchService = CrunchServiceWithContext({
     program: coordinatorProgram,
@@ -81,18 +79,12 @@ async function main() {
         const stakingConfigParsed: StakingConfig = {
           bump: 255,
           crnchMint: new PublicKey(configParsed.crnchMint),
-          stakingAdminAuthority: new PublicKey(
-            configParsed.stakingAdminAuthority
-          ),
+          stakingAdminAuthority: new PublicKey(configParsed.stakingAdminAuthority),
         };
 
         log.info("Creating staking config", config);
 
-        const tx = await createStakingConfig(
-          stakingProgram,
-          walletKeypair,
-          stakingConfigParsed
-        );
+        const tx = await createStakingConfig(stakingProgram, walletKeypair, stakingConfigParsed);
         log.info("Staking config created with transaction:", tx);
       } catch (error) {
         log.error("Error creating staking config:", error);
@@ -122,8 +114,7 @@ async function main() {
       break;
 
     case "distributeStakingRewards":
-      const checkpoints =
-        await crunchService.getCheckpointsForStakingRewardProcessing(10);
+      const checkpoints = await crunchService.getCheckpointsForStakingRewardProcessing(10);
       log.info("Checkpoints:", checkpoints);
 
       // TODO: Get the emission parameters

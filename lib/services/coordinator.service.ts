@@ -24,9 +24,7 @@ export async function updateCoordinatorUsdcMint(
   coordinatorProgram: anchor.Program<Coordinator>,
   usdcMint: PublicKey
 ): Promise<string> {
-  return await coordinatorProgram.methods
-    .updateCoordinatorUsdcMint(usdcMint)
-    .rpc();
+  return await coordinatorProgram.methods.updateCoordinatorUsdcMint(usdcMint).rpc();
 }
 
 export async function registerCoordinator(
@@ -38,9 +36,7 @@ export async function registerCoordinator(
     "maxCoordinatorNameLength"
   );
   if (name.length > maxCoordinatorNameLength) {
-    throw new Error(
-      `Coordinator name can be maximal ${maxCoordinatorNameLength} characters`
-    );
+    throw new Error(`Coordinator name can be maximal ${maxCoordinatorNameLength} characters`);
   }
   return await coordinatorProgram.methods.registerCoordinator(name).rpc();
 }
@@ -67,34 +63,25 @@ export const getCoordinatorAddress = (
   )[0];
 };
 
-export const getCoordinator = async (
-  program: anchor.Program<Coordinator>,
-  ownerKey: PublicKey
-) => {
+export const getCoordinator = async (program: anchor.Program<Coordinator>, ownerKey: PublicKey) => {
   const address = getCoordinatorAddress(program, ownerKey);
   log.info("coordinatorAccount", address.toBase58());
   return await program.account.coordinator.fetch(address);
 };
 
-export const getCoordinatorConfigAddress = (
-  program: anchor.Program<Coordinator>
-) => {
+export const getCoordinatorConfigAddress = (program: anchor.Program<Coordinator>) => {
   return PublicKey.findProgramAddressSync(
     [Buffer.from(COORDINATOR_CONFIG_SEED)],
     program.programId
   )[0];
 };
 
-export const getCoordinatorConfig = async (
-  program: anchor.Program<Coordinator>
-) => {
+export const getCoordinatorConfig = async (program: anchor.Program<Coordinator>) => {
   const address = getCoordinatorConfigAddress(program);
   return await program.account.coordinatorConfig.fetch(address);
 };
 
-export const getActiveCoordinator = async (
-  program: anchor.Program<Coordinator>
-) => {
+export const getActiveCoordinator = async (program: anchor.Program<Coordinator>) => {
   return await program.account.coordinator.all([
     {
       memcmp: {

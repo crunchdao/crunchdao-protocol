@@ -15,8 +15,7 @@ export async function waitForConfirmation(
 
     if (
       status &&
-      (status.confirmationStatus === "confirmed" ||
-        status.confirmationStatus === "finalized")
+      (status.confirmationStatus === "confirmed" || status.confirmationStatus === "finalized")
     ) {
       return status;
     }
@@ -31,5 +30,4 @@ export async function waitForConfirmation(
   }
 }
 
-export const usdcInLowestDenomination = (payoutAmount: number) =>
-  payoutAmount * 10 ** 6;
+export const usdcInLowestDenomination = (payoutAmount: number) => payoutAmount * 10 ** 6;

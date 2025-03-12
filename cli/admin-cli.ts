@@ -49,15 +49,13 @@ async function main() {
 
   log.info("Anchor wallet", provider.wallet.publicKey.toBase58());
 
-  const coordinatorProgram = anchor.workspace
-    .Coordinator as anchor.Program<Coordinator>;
+  const coordinatorProgram = anchor.workspace.Coordinator as anchor.Program<Coordinator>;
   log.info("Program address", coordinatorProgram.programId.toBase58());
 
   switch (command) {
     case "createConfig":
       const [config] = args;
-      const walletKeypair = (coordinatorProgram.provider as AnchorProvider)
-        .wallet;
+      const walletKeypair = (coordinatorProgram.provider as AnchorProvider).wallet;
       try {
         const coordinatorConfigParsed = JSON.parse(config);
         log.info(
@@ -69,10 +67,7 @@ async function main() {
           coordinatorConfigParsed.usdcMint
         );
 
-        if (
-          !coordinatorConfigParsed.foundationWallet ||
-          !coordinatorConfigParsed.burnWallet
-        ) {
+        if (!coordinatorConfigParsed.foundationWallet || !coordinatorConfigParsed.burnWallet) {
           log.error("Foundation wallet or burn wallet is not provided");
           return;
         }
@@ -86,20 +81,14 @@ async function main() {
           slashCustody: walletKeypair.publicKey,
           usdcMint: new PublicKey(coordinatorConfigParsed.usdcMint),
           burnMarginPercentage: coordinatorConfigParsed.burnMarginPercentage,
-          foundationMarginPercentage:
-            coordinatorConfigParsed.foundationMarginPercentage,
-          foundationWallet: loadKeypair(
-            coordinatorConfigParsed.foundationWallet
-          ).publicKey,
+          foundationMarginPercentage: coordinatorConfigParsed.foundationMarginPercentage,
+          foundationWallet: loadKeypair(coordinatorConfigParsed.foundationWallet).publicKey,
           burnWallet: loadKeypair(coordinatorConfigParsed.burnWallet).publicKey,
         };
 
         log.info("Coordinator config", coordinatorConfig);
 
-        const tx = await createCoordinatorConfig(
-          coordinatorProgram,
-          coordinatorConfig
-        );
+        const tx = await createCoordinatorConfig(coordinatorProgram, coordinatorConfig);
         log.info("Coordinator config created with transaction:", tx);
         log.info(
           "Coordinator config created on address:",
@@ -112,10 +101,7 @@ async function main() {
     case "updateUSDCMint":
       const [usdcMint] = args;
       try {
-        const tx = await updateCoordinatorUsdcMint(
-          coordinatorProgram,
-          new PublicKey(usdcMint)
-        );
+        const tx = await updateCoordinatorUsdcMint(coordinatorProgram, new PublicKey(usdcMint));
         log.info("Coordinator USDC mint updated with transaction:", tx);
       } catch (error) {
         log.error("Error updating coordinator USDC mint:", error);
@@ -125,10 +111,7 @@ async function main() {
       const [coordinator] = args;
       log.info("Approving coordinator", coordinator);
       try {
-        const tx = await approveCoordinator(
-          coordinatorProgram,
-          new PublicKey(coordinator)
-        );
+        const tx = await approveCoordinator(coordinatorProgram, new PublicKey(coordinator));
         log.info("Coordinator approved with transaction:", tx);
       } catch (error) {
         log.error("Error approving coordinator:", error);

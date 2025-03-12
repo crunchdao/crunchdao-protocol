@@ -1,17 +1,10 @@
 import "dotenv/config";
 import yargs from "yargs";
 import { hideBin } from "yargs/helpers";
-import {
-  getKeypairFromEnvironment,
-  getExplorerLink,
-} from "@solana-developers/helpers";
+import { getKeypairFromEnvironment, getExplorerLink } from "@solana-developers/helpers";
 import { AUTHORITY_KEYPAIR, CRNCH_TOKEN } from "../constants_devnet";
 import { Connection, clusterApiUrl, PublicKey } from "@solana/web3.js";
-import {
-  createMint,
-  mintTo,
-  getOrCreateAssociatedTokenAccount,
-} from "@solana/spl-token";
+import { createMint, mintTo, getOrCreateAssociatedTokenAccount } from "@solana/spl-token";
 
 const crunchTeamWallets = [
   "9dpUgE7G18GKaiYhYEoQMcrUWA7oB7mbzKe3tkbL7aBo",
@@ -34,9 +27,7 @@ async function giveToken(
     recipient // Owner of the new token account
   );
 
-  console.log(
-    `Recipient Token Account: ${recipientTokenAccount.address.toBase58()}`
-  );
+  console.log(`Recipient Token Account: ${recipientTokenAccount.address.toBase58()}`);
 
   // 3. Mint tokens to the recipient account
   await mintTo(
@@ -85,12 +76,7 @@ async function main() {
   console.log(`💸 💸 💸 Distributing to teammates`);
 
   for (const wallet of crunchTeamWallets) {
-    await giveToken(
-      connection,
-      new PublicKey(wallet),
-      CRNCH_TOKEN,
-      10_000 * 10 ** 6
-    );
+    await giveToken(connection, new PublicKey(wallet), CRNCH_TOKEN, 10_000 * 10 ** 6);
   }
 }
 

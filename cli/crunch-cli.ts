@@ -54,11 +54,9 @@ async function main() {
   log.info("using options", { network, command, wallet });
   const provider = createAnchorProvider(network, wallet);
   anchor.setProvider(provider);
-  const coordinatorProgram = anchor.workspace
-    .Coordinator as anchor.Program<Coordinator>;
+  const coordinatorProgram = anchor.workspace.Coordinator as anchor.Program<Coordinator>;
 
-  const USDC_TOKEN =
-    network === "localnet" ? USDC_TOKEN_LOCALNET : USDC_TOKEN_DEVNET;
+  const USDC_TOKEN = network === "localnet" ? USDC_TOKEN_LOCALNET : USDC_TOKEN_DEVNET;
 
   const crunchService = CrunchServiceWithContext({
     program: coordinatorProgram,
@@ -71,9 +69,7 @@ async function main() {
 
   const cruncherService = CruncherServiceWithContext({
     program: coordinatorProgram,
-    CRUNCH_FEE_RELAYER_WALLET: new PublicKey(
-      "4xnqERu669swTYSTn37XU5ou44Bn9B8HrKXt2XfjcDvj"
-    ),
+    CRUNCH_FEE_RELAYER_WALLET: new PublicKey("4xnqERu669swTYSTn37XU5ou44Bn9B8HrKXt2XfjcDvj"),
     remoteSigner: signRemotePayer,
   });
 
@@ -97,13 +93,9 @@ async function main() {
     }
     case "cruncher-address": {
       const [walletAddress] = args;
-      const crunchAddress = crunchAccountService.getCruncherAddress(
-        new PublicKey(walletAddress)
-      );
+      const crunchAddress = crunchAccountService.getCruncherAddress(new PublicKey(walletAddress));
       log.info("Cruncher address", crunchAddress.toBase58());
-      const cruncher = await crunchAccountService.getCruncher(
-        new PublicKey(walletAddress)
-      );
+      const cruncher = await crunchAccountService.getCruncher(new PublicKey(walletAddress));
       log.info("Cruncher", cruncher.account.name);
       break;
     }
@@ -121,29 +113,17 @@ async function main() {
     }
     case "register-cruncher": {
       const [crunchAddress, cruncherName] = args;
-      const tx = await cruncherService.registerCruncher(
-        new PublicKey(crunchAddress),
-        cruncherName
-      );
+      const tx = await cruncherService.registerCruncher(new PublicKey(crunchAddress), cruncherName);
       log.info("Registered cruncher", tx);
       break;
     }
     case "add-model": {
       const anchorWallet = provider.wallet as anchor.Wallet;
-      const [
-        crunchAddress,
-        modelId,
-        submissionId,
-        resourceId,
-        hardwareType,
-        desiredState,
-      ] = args;
+      const [crunchAddress, modelId, submissionId, resourceId, hardwareType, desiredState] = args;
 
       const currentTimestampSeconds = Math.floor(Date.now() / 1000);
 
-      const cruncherAddress = crunchAccountService.getCruncherAddress(
-        anchorWallet.publicKey
-      );
+      const cruncherAddress = crunchAccountService.getCruncherAddress(anchorWallet.publicKey);
       const signature = await signModel(
         loadKeypair("./accounts/api-data-signer-keypair.json"),
         cruncherAddress,
@@ -152,17 +132,12 @@ async function main() {
         currentTimestampSeconds
       );
 
-      const tx = await cruncherService.addModel(
-        new PublicKey(crunchAddress),
-        modelId,
-        signature,
-        {
-          submissionId,
-          resourceId,
-          hardwareType: hardwareType as HardwareType,
-          desiredState: desiredState as DesiredState,
-        }
-      );
+      const tx = await cruncherService.addModel(new PublicKey(crunchAddress), modelId, signature, {
+        submissionId,
+        resourceId,
+        hardwareType: hardwareType as HardwareType,
+        desiredState: desiredState as DesiredState,
+      });
       log.info("Added model", tx);
       break;
     }
@@ -171,9 +146,7 @@ async function main() {
       const [crunchAddress, model_id, valueToUpdate] = args;
       const argsToUpdate = JSON.parse(valueToUpdate);
 
-      const cruncherAddress = crunchAccountService.getCruncherAddress(
-        anchorWallet.publicKey
-      );
+      const cruncherAddress = crunchAccountService.getCruncherAddress(anchorWallet.publicKey);
 
       const currentTimestampSeconds = Math.floor(Date.now() / 1000);
       //not sure how we are going to manager the keypair for the api data signer in production
@@ -203,30 +176,20 @@ async function main() {
     case "get-model": {
       const [modelId] = args;
       const anchorWallet = provider.wallet as anchor.Wallet;
-      const cruncher = await crunchAccountService.getCruncher(
-        anchorWallet.publicKey
-      );
-      const model = await crunchAccountService.getModel(
-        new PublicKey(cruncher.address),
-        modelId
-      );
+      const cruncher = await crunchAccountService.getCruncher(anchorWallet.publicKey);
+      const model = await crunchAccountService.getModel(new PublicKey(cruncher.address), modelId);
       log.info("Model", model);
       break;
     }
     case "get-crunch-models": {
       const [crunchAddress] = args;
-      const crunchModels = await crunchAccountService.getCrunchModels(
-        new PublicKey(crunchAddress)
-      );
+      const crunchModels = await crunchAccountService.getCrunchModels(new PublicKey(crunchAddress));
       log.info("Crunch models", crunchModels, crunchModels.account.models);
       break;
     }
     case "deposit-reward": {
       const [crunchAddress, amount] = args;
-      await crunchService.depositRewardUsdc(
-        new PublicKey(crunchAddress),
-        parseFloat(amount)
-      );
+      await crunchService.depositRewardUsdc(new PublicKey(crunchAddress), parseFloat(amount));
       break;
     }
     case "end-crunch": {
@@ -238,9 +201,7 @@ async function main() {
       const [crunchAddress, prize_file_name] = args;
 
       const currentCheckpointAccountAndAddress =
-        await crunchAccountService.getCurrentPayoutCheckpoint(
-          new PublicKey(crunchAddress)
-        );
+        await crunchAccountService.getCurrentPayoutCheckpoint(new PublicKey(crunchAddress));
 
       const checkpoint = currentCheckpointAccountAndAddress?.account;
       log.info(
@@ -249,9 +210,7 @@ async function main() {
         Number(checkpoint?.endTimestamp)
       );
       if (checkpoint && checkpoint.status.finished === undefined) {
-        throw new Error(
-          "Last checkpoint should be finished before running another one"
-        );
+        throw new Error("Last checkpoint should be finished before running another one");
       }
 
       const start = Number(checkpoint?.endTimestamp ?? 0) + 1;
@@ -279,12 +238,7 @@ async function main() {
       const lastPrizeToPayout = prizesToPayout[prizesToPayout.length - 1];
       const lastPrizeTimestampToPayout = lastPrizeToPayout.timestamp;
 
-      log.info(
-        "top initial new checkpoint",
-        start,
-        Number(lastPrizeTimestamp),
-        dryrun
-      );
+      log.info("top initial new checkpoint", start, Number(lastPrizeTimestamp), dryrun);
       if (!dryrun) {
         const tx = await crunchService.payoutCheckpointInitialize(
           new PublicKey(crunchAddress),
@@ -308,19 +262,14 @@ async function main() {
     }
     case "payout-checkpoint-transfer": {
       const [crunchAddress] = args;
-      await crunchService.payoutCheckpointTransfer(
-        new PublicKey(crunchAddress)
-      );
+      await crunchService.payoutCheckpointTransfer(new PublicKey(crunchAddress));
       break;
     }
     case "payout_margin": {
       const [crunchAddress] = args;
       log.info("Paying out margin for crunch", crunchAddress);
       const walletKeypair = loadKeypair(wallet);
-      const tx = await crunchService.payoutMargin(
-        new PublicKey(crunchAddress),
-        walletKeypair
-      );
+      const tx = await crunchService.payoutMargin(new PublicKey(crunchAddress), walletKeypair);
       console.log("withdraw_usdc tx", tx);
       break;
     }
@@ -328,14 +277,9 @@ async function main() {
       const [crunchAddress] = args;
       log.info("Paying out margin for crunch", crunchAddress);
 
-      const crunch = await crunchAccountService.getCrunch(
-        new PublicKey(crunchAddress)
-      );
+      const crunch = await crunchAccountService.getCrunch(new PublicKey(crunchAddress));
 
-      const tokenAccount = await getAccount(
-        provider.connection,
-        crunch.rewardVault
-      );
+      const tokenAccount = await getAccount(provider.connection, crunch.rewardVault);
 
       console.log("tokenAccount amount", tokenAccount.amount);
 

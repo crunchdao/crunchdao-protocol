@@ -50,21 +50,16 @@ export async function getOrCreateAssociatedTokenAccountWithWallet(
           )
         );
 
-        console.error(
-          "creating token account for ",
-          WALLET_PUBLIC_KEY.toBase58()
-        );
+        console.error("creating token account for ", WALLET_PUBLIC_KEY.toBase58());
 
         const blockhash = await connection.getLatestBlockhash();
         transaction.recentBlockhash = blockhash.blockhash;
         transaction.feePayer = WALLET_PUBLIC_KEY;
 
-        const signed = await (
-          program.provider as AnchorProvider
-        ).wallet.signTransaction(transaction);
-        const signature = await connection.sendRawTransaction(
-          signed.serialize()
+        const signed = await (program.provider as AnchorProvider).wallet.signTransaction(
+          transaction
         );
+        const signature = await connection.sendRawTransaction(signed.serialize());
 
         await waitForConfirmation(signature, connection);
         // eslint-disable-next-line no-empty

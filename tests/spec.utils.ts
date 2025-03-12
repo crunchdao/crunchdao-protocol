@@ -25,8 +25,7 @@ const NUMBER_OF_PRIZES = 10;
 
 const PLAYER_IDS = ["id_1", "id_2"];
 
-export const getLastPrizeTimestamp = async (): Promise<number> =>
-  LAST_PRIZE_TIMESTAMP;
+export const getLastPrizeTimestamp = async (): Promise<number> => LAST_PRIZE_TIMESTAMP;
 
 export const getPrizes = async (
   from: number,
@@ -50,9 +49,7 @@ export const getPrizes = async (
 
 export const signRemotePayer = async (transaction: Buffer<ArrayBufferLike>) => {
   const backendSigner = Keypair.fromSecretKey(
-    new Uint8Array(
-      JSON.parse(fs.readFileSync("./accounts/deploy-keypair.json", "utf-8"))
-    )
+    new Uint8Array(JSON.parse(fs.readFileSync("./accounts/deploy-keypair.json", "utf-8")))
   );
 
   // Decode and deserialize transaction

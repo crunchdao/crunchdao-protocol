@@ -1,11 +1,6 @@
 //implement staking tests
 import * as anchor from "@coral-xyz/anchor";
-import {
-  AnchorProvider,
-  IdlAccounts,
-  Program,
-  Wallet,
-} from "@coral-xyz/anchor";
+import { AnchorProvider, IdlAccounts, Program, Wallet } from "@coral-xyz/anchor";
 import { LAMPORTS_PER_SOL, PublicKey } from "@solana/web3.js";
 
 import { waitForConfirmation } from "../lib/utils/utils";
@@ -55,11 +50,7 @@ describe("Staking admin", () => {
       stakingAdminAuthority: AUTHORITY_KEYPAIR.publicKey,
     };
 
-    const tx = await createStakingConfig(
-      stakingProgram,
-      AUTHORITY_KEYPAIR,
-      config
-    );
+    const tx = await createStakingConfig(stakingProgram, AUTHORITY_KEYPAIR, config);
     log.info("created staking config", tx);
 
     const configOnChain = await getStakingConfig(stakingProgram);
@@ -78,9 +69,7 @@ describe("Staking admin", () => {
     ////////////////////////////////////////////////////////////
     // admin authority should be able to change the config
     ////////////////////////////////////////////////////////////
-    const newMint = new PublicKey(
-      "H27C7y9p3rrotWJUULg6prrp8fCqxbFhNqdfeapHEvHc"
-    );
+    const newMint = new PublicKey("H27C7y9p3rrotWJUULg6prrp8fCqxbFhNqdfeapHEvHc");
     const config2: StakingConfig = {
       bump: 255,
       crnchMint: newMint,
@@ -124,11 +113,7 @@ describe("Staking User", () => {
   beforeAll(async () => {
     provider = anchor.AnchorProvider.env();
     const wallet = new Wallet(USER_KEYPAIR);
-    const customProvider = new AnchorProvider(
-      provider.connection,
-      wallet,
-      provider.opts
-    );
+    const customProvider = new AnchorProvider(provider.connection, wallet, provider.opts);
     anchor.setProvider(customProvider);
     stakingProgram = anchor.workspace.Staking as Program<Staking>;
     stakingService = StakingServiceWithContext({
@@ -136,30 +121,21 @@ describe("Staking User", () => {
       CRNCH_TOKEN,
     });
 
-    await provider.connection.requestAirdrop(
-      USER_KEYPAIR.publicKey,
-      10 * LAMPORTS_PER_SOL
-    );
+    await provider.connection.requestAirdrop(USER_KEYPAIR.publicKey, 10 * LAMPORTS_PER_SOL);
 
     await requestAirdrop(provider.connection, COORDINATOR_KEYPAIR.publicKey, 1);
   });
 
   it("Creates a user deposit account and after deposit, the user deposit account has the correct amount", async () => {
     const userCrnchATABeforeDeposit = await stakingService.getUserCrnchATA();
-    const walletBalanceBeforeDeposit = await Number(
-      userCrnchATABeforeDeposit.amount
-    );
+    const walletBalanceBeforeDeposit = await Number(userCrnchATABeforeDeposit.amount);
     const tx = await stakingService.stakeAmount(INITIAL_DEPOSIT_AMOUNT);
     await waitForConfirmation(tx, stakingProgram.provider.connection);
 
-    const userCrnchDepositAccountAfterDeposit =
-      await stakingService.getDepositCrnchAccount();
-    expect(Number(userCrnchDepositAccountAfterDeposit.amount)).toBe(
-      INITIAL_DEPOSIT_AMOUNT
-    );
+    const userCrnchDepositAccountAfterDeposit = await stakingService.getDepositCrnchAccount();
+    expect(Number(userCrnchDepositAccountAfterDeposit.amount)).toBe(INITIAL_DEPOSIT_AMOUNT);
 
-    const userCrnchATAAfterDeposit = (await stakingService.getUserCrnchATA())
-      .amount;
+    const userCrnchATAAfterDeposit = (await stakingService.getUserCrnchATA()).amount;
     expect(Number(userCrnchATAAfterDeposit)).toBe(
       walletBalanceBeforeDeposit - INITIAL_DEPOSIT_AMOUNT
     );
@@ -169,8 +145,7 @@ describe("Staking User", () => {
     const tx = await stakingService.withdrawAmount(INITIAL_DEPOSIT_AMOUNT);
     await waitForConfirmation(tx, stakingProgram.provider.connection);
 
-    const userCrunchDepositAccountAfterWithdraw =
-      await stakingService.getDepositCrnchAccount();
+    const userCrunchDepositAccountAfterWithdraw = await stakingService.getDepositCrnchAccount();
 
     expect(Number(userCrunchDepositAccountAfterWithdraw.amount)).toBe(0);
   });
@@ -180,21 +155,11 @@ describe("Staking User", () => {
     const stakingAccount = await stakingService.getUserStakingAccount();
     const stakeCrnchAmount = 50_000;
     const stakeBNAmount = stakeCrnchAmount * 10 ** 8;
-    const tx2 = await createStakingPool(
-      stakingProgram,
-      COORDINATOR_KEYPAIR,
-      stakingAccount
-    );
-    let stakingPool = await stakingService.getCoordinatorStakingPool(
-      COORDINATOR_KEYPAIR.publicKey
-    );
+    const tx2 = await createStakingPool(stakingProgram, COORDINATOR_KEYPAIR, stakingAccount);
+    let stakingPool = await stakingService.getCoordinatorStakingPool(COORDINATOR_KEYPAIR.publicKey);
 
-    expect(stakingPool.coordinator.toBase58()).toBe(
-      COORDINATOR_KEYPAIR.publicKey.toBase58()
-    );
-    expect(stakingPool.coordinatorStakingAccount.toBase58()).toBe(
-      stakingAccount.toBase58()
-    );
+    expect(stakingPool.coordinator.toBase58()).toBe(COORDINATOR_KEYPAIR.publicKey.toBase58());
+    expect(stakingPool.coordinatorStakingAccount.toBase58()).toBe(stakingAccount.toBase58());
     expect(stakingPool.totalStaked.toNumber()).toBe(0);
     expect(stakingPool.totalSelfStaked.toNumber()).toBe(0);
     expect(stakingPool.totalShares.toNumber()).toBe(0);
@@ -205,15 +170,10 @@ describe("Staking User", () => {
     /////////////
     // Stake on yourself
     //////////////
-    let tx3 = await stakingService.addStakeToPool(
-      COORDINATOR_KEYPAIR.publicKey,
-      stakeBNAmount
-    );
+    let tx3 = await stakingService.addStakeToPool(COORDINATOR_KEYPAIR.publicKey, stakeBNAmount);
 
     // check pool state
-    stakingPool = await stakingService.getCoordinatorStakingPool(
-      COORDINATOR_KEYPAIR.publicKey
-    );
+    stakingPool = await stakingService.getCoordinatorStakingPool(COORDINATOR_KEYPAIR.publicKey);
 
     expect(stakingPool.totalStaked.toNumber()).toBe(stakeBNAmount);
     expect(stakingPool.totalShares.toNumber()).toBe(4463338855176);
@@ -225,12 +185,8 @@ describe("Staking User", () => {
     let stakingPositions = await stakingService.getUserStakingPositions();
     expect(stakingPositions.totalCrnchStaked.toNumber()).toBe(5000000000000);
     expect(stakingPositions.positions.length).toBe(1);
-    expect(stakingPositions.positions[0].crnchStaked.toNumber()).toBe(
-      5000000000000
-    );
-    expect(stakingPositions.positions[0].sharesAquired.toNumber()).toBe(
-      4463338855176
-    );
+    expect(stakingPositions.positions[0].crnchStaked.toNumber()).toBe(5000000000000);
+    expect(stakingPositions.positions[0].sharesAquired.toNumber()).toBe(4463338855176);
 
     await stakingService.removeStakeFromPool(
       COORDINATOR_KEYPAIR.publicKey,
@@ -238,9 +194,7 @@ describe("Staking User", () => {
     );
 
     // check pool state
-    stakingPool = await stakingService.getCoordinatorStakingPool(
-      COORDINATOR_KEYPAIR.publicKey
-    );
+    stakingPool = await stakingService.getCoordinatorStakingPool(COORDINATOR_KEYPAIR.publicKey);
     expect(stakingPool.totalStaked.toNumber()).toBe(0);
     expect(stakingPool.totalShares.toNumber()).toBe(0);
     expect(stakingPool.positions.length).toBe(0);

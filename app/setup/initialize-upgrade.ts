@@ -92,11 +92,10 @@ async function initialize() {
   const coreKeypair = keypairFrom(keypair, "keypair");
 
   console.log(`Getting multisig info`);
-  const multisigInfo =
-    await multisig.accounts.accountProviders.Multisig.fromAccountAddress(
-      connection,
-      new PublicKey(multisigPda)
-    );
+  const multisigInfo = await multisig.accounts.accountProviders.Multisig.fromAccountAddress(
+    connection,
+    new PublicKey(multisigPda)
+  );
 
   console.log(`Getting transaction message`);
   const transactionMessage = new TransactionMessage({

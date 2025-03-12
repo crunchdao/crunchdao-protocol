@@ -1,16 +1,8 @@
-import {
-  Keypair,
-  PublicKey,
-  LAMPORTS_PER_SOL,
-  Connection,
-  SignatureStatus,
-} from "@solana/web3.js";
+import { Keypair, PublicKey, LAMPORTS_PER_SOL, Connection, SignatureStatus } from "@solana/web3.js";
 
 import log from "../../lib/utils/logging";
 import { waitForConfirmation } from "../../lib/utils/utils";
-export async function getTargetAccount(
-  programId: PublicKey
-): Promise<PublicKey> {
+export async function getTargetAccount(programId: PublicKey): Promise<PublicKey> {
   return (
     await PublicKey.findProgramAddressSync(
       [
@@ -22,15 +14,8 @@ export async function getTargetAccount(
   )[0];
 }
 
-export const requestAirdrop = async (
-  connection: Connection,
-  pubkey: PublicKey,
-  amount: number
-) => {
-  const signature = await connection.requestAirdrop(
-    pubkey,
-    amount * LAMPORTS_PER_SOL
-  );
+export const requestAirdrop = async (connection: Connection, pubkey: PublicKey, amount: number) => {
+  const signature = await connection.requestAirdrop(pubkey, amount * LAMPORTS_PER_SOL);
   await waitForConfirmation(signature, connection);
 };
 
@@ -43,5 +28,4 @@ type IdlConstant = {
 export const seedValueFromConstantName = (
   constants: IdlConstant[],
   name: string
-): string | undefined =>
-  constants.find((constant) => constant.name === name)?.value;
+): string | undefined => constants.find((constant) => constant.name === name)?.value;

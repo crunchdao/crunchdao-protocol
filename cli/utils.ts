@@ -14,10 +14,7 @@ export const NETWORKS = {
 };
 
 // Create a provider for the specified network
-export function createAnchorProvider(
-  network: string,
-  walletKeypairPath: string
-) {
+export function createAnchorProvider(network: string, walletKeypairPath: string) {
   const walletKeypair = loadKeypair(walletKeypairPath);
   log.info("Wallet keypair", walletKeypair.publicKey.toBase58());
 

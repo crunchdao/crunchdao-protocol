@@ -1,25 +1,14 @@
 import "dotenv/config";
 import yargs from "yargs";
 import { hideBin } from "yargs/helpers";
-import {
-  getKeypairFromEnvironment,
-  getExplorerLink,
-} from "@solana-developers/helpers";
+import { getKeypairFromEnvironment, getExplorerLink } from "@solana-developers/helpers";
 
 import { Connection, clusterApiUrl, PublicKey } from "@solana/web3.js";
-import {
-  createMint,
-  mintTo,
-  getOrCreateAssociatedTokenAccount,
-} from "@solana/spl-token";
+import { createMint, mintTo, getOrCreateAssociatedTokenAccount } from "@solana/spl-token";
 import { AUTHORITY_KEYPAIR } from "../constants_devnet";
 
-const coordinatorPublicKey = new PublicKey(
-  "2VfSphzsSWQxSP29JMXUwqsbkbLdqqRPY5unziVkCko2"
-);
-const userPubkey = new PublicKey(
-  "AKo4w2NtYWBH36DiWvduwLHvM3WvA7wNSmS4QJ3m9adG"
-);
+const coordinatorPublicKey = new PublicKey("2VfSphzsSWQxSP29JMXUwqsbkbLdqqRPY5unziVkCko2");
+const userPubkey = new PublicKey("AKo4w2NtYWBH36DiWvduwLHvM3WvA7wNSmS4QJ3m9adG");
 
 async function giveToken(
   connection: Connection,
@@ -34,9 +23,7 @@ async function giveToken(
     recipient // Owner of the new token account
   );
 
-  console.log(
-    `Recipient Token Account: ${recipientTokenAccount.address.toBase58()}`
-  );
+  console.log(`Recipient Token Account: ${recipientTokenAccount.address.toBase58()}`);
 
   // 3. Mint tokens to the recipient account
   await mintTo(
@@ -84,9 +71,7 @@ async function main() {
     `🔑 We've loaded our keypair securely, using an env file! Our public key is: ${AUTHORITY_KEYPAIR.publicKey.toBase58()}`
   );
 
-  console.log(
-    `Creating the Crnch Token, with Auth Keypair: ${AUTHORITY_KEYPAIR.publicKey}`
-  );
+  console.log(`Creating the Crnch Token, with Auth Keypair: ${AUTHORITY_KEYPAIR.publicKey}`);
 
   ////////////////////////////////////////////
   // Create Crnch Token
@@ -109,12 +94,7 @@ async function main() {
     10_000 * crunchMultiplier
   );
   console.log(`Creating Crnch Token Accounts for User`);
-  await giveToken(
-    connection,
-    userPubkey,
-    crunchTokenMintAccount,
-    10_000 * crunchMultiplier
-  );
+  await giveToken(connection, userPubkey, crunchTokenMintAccount, 10_000 * crunchMultiplier);
 
   ////////////////////////////////////////////
   // Create USDC Token
@@ -130,19 +110,9 @@ async function main() {
   );
   console.log(`✅ Test USDC Token Created: ${usdcTokenMintAccount}`);
   console.log(`Creating USDC Token Accounts for Coordinator`);
-  await giveToken(
-    connection,
-    coordinatorPublicKey,
-    usdcTokenMintAccount,
-    10_000 * usdchMultiplier
-  );
+  await giveToken(connection, coordinatorPublicKey, usdcTokenMintAccount, 10_000 * usdchMultiplier);
   console.log(`Creating USDC Token Accounts for User`);
-  await giveToken(
-    connection,
-    userPubkey,
-    usdcTokenMintAccount,
-    10_000 * usdchMultiplier
-  );
+  await giveToken(connection, userPubkey, usdcTokenMintAccount, 10_000 * usdchMultiplier);
 }
 
 main().catch((error) => {

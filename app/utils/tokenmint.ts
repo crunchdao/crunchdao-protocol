@@ -29,13 +29,7 @@ export class TokenMint {
     mintAuthority: PublicKey | null = null
   ): Promise<TokenMint> {
     let signer = new Keypair();
-    let token = await createMint(
-      connection,
-      feePayer,
-      mintAuthority || signer.publicKey,
-      null,
-      6
-    );
+    let token = await createMint(connection, feePayer, mintAuthority || signer.publicKey, null, 6);
     return new TokenMint(token, signer, connection);
   }
 
@@ -49,18 +43,9 @@ export class TokenMint {
     wallet: PublicKey,
     allowOffcurse: boolean = false
   ): Promise<PublicKey> {
-    const ata = await getAssociatedTokenAddress(
-      this.token,
-      wallet,
-      allowOffcurse
-    );
+    const ata = await getAssociatedTokenAddress(this.token, wallet, allowOffcurse);
 
-    await createAssociatedTokenAccount(
-      this.connection,
-      this.signer,
-      this.token,
-      wallet
-    );
+    await createAssociatedTokenAccount(this.connection, this.signer, this.token, wallet);
     return ata;
   }
 

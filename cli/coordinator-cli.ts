@@ -46,8 +46,7 @@ async function main() {
 
   log.info("Anchor wallet", provider.wallet.publicKey.toBase58());
 
-  const coordinatorProgram = anchor.workspace
-    .Coordinator as anchor.Program<Coordinator>;
+  const coordinatorProgram = anchor.workspace.Coordinator as anchor.Program<Coordinator>;
   log.info("Program address", coordinatorProgram.programId.toBase58());
 
   switch (command) {
@@ -56,10 +55,8 @@ async function main() {
       const output = {
         address: getCoordinatorConfigAddress(coordinatorProgram).toBase58(),
         bump: coordinatorConfig.bump,
-        coordinatorAdminAuthority:
-          coordinatorConfig.coordinatorAdminAuthority.toBase58(),
-        rewardProgramAuthority:
-          coordinatorConfig.rewardProgramAuthority.toBase58(),
+        coordinatorAdminAuthority: coordinatorConfig.coordinatorAdminAuthority.toBase58(),
+        rewardProgramAuthority: coordinatorConfig.rewardProgramAuthority.toBase58(),
         slashCustody: coordinatorConfig.slashCustody.toBase58(),
         usdcMint: coordinatorConfig.usdcMint.toBase58(),
         burnMarginPercentage: coordinatorConfig.burnMarginPercentage,
@@ -78,10 +75,7 @@ async function main() {
     case "get":
       const [owner] = args;
       try {
-        const coordinator = await getCoordinator(
-          coordinatorProgram,
-          new PublicKey(owner)
-        );
+        const coordinator = await getCoordinator(coordinatorProgram, new PublicKey(owner));
         log.info("Coordinator details:", coordinator);
       } catch (error) {
         log.error("Error fetching coordinator:", error);
