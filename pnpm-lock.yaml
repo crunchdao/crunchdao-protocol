@@ -47,6 +47,9 @@ importers:
       commander:
         specifier: ^13.1.0
         version: 13.1.0
+      dotenv:
+        specifier: ^16.4.7
+        version: 16.4.7
       loglevel:
         specifier: ^1.9.2
         version: 1.9.2

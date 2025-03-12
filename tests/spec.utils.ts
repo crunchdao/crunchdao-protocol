@@ -5,7 +5,6 @@ import * as anchor from "@coral-xyz/anchor";
 import { Coordinator } from "../target/types/coordinator";
 import { Prize } from "../lib/services/types";
 
-import * as base64 from "base64-js";
 import * as fs from "fs";
 
 import logger from "../lib/utils/logging";
