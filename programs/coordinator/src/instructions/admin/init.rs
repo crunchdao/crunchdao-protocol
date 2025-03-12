@@ -1,7 +1,7 @@
 use anchor_lang::prelude::*;
 
 use crate::state::CoordinatorConfig;
-use crate::constants::CONFIG_SEED;
+use crate::constants::{CONFIG_SEED, ANCHOR_DISCRIMINATOR};
 
 #[derive(Accounts)]
 pub struct InitConfig<'info> {
@@ -10,7 +10,7 @@ pub struct InitConfig<'info> {
     #[account(
         init, 
         payer = signer, 
-        space = 8 + CoordinatorConfig::INIT_SPACE,
+        space = ANCHOR_DISCRIMINATOR + CoordinatorConfig::INIT_SPACE,
         seeds = [CONFIG_SEED.as_bytes()], 
         bump,
     )]

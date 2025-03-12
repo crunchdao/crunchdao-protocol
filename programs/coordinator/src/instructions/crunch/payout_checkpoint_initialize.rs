@@ -47,16 +47,18 @@ pub struct CheckpointPrizeRequest {
 
 pub fn payout_checkpoint_initialize(ctx: Context<PayoutCheckpointInitialize>, checkpoint_index: String, start: u64, end: u64, prizes: Vec<CheckpointPrizeRequest>) -> Result<()> {
     
+    // Validate the input
     require!(prizes.len() < MAX_PRIZES as usize, ErrorCode::TooManyPrizes);
     require!(start < end, ErrorCode::InvalidCheckpointInterval);
     require!(prizes.iter().all(|p| p.external_id.len() <= MAX_EXTERNAL_ID_LENGTH as usize), ErrorCode::ExternalIdTooLong);
 
+    // Validate ownership
     let coordinator = & ctx.accounts.coordinator;
     let crunch = &mut ctx.accounts.crunch;
     require_eq!(crunch.owner, coordinator.key(), ErrorCode::OnlyCrunchOwnerCanManagePayoutCheckpoint);
     
+    // Validate the previous checkpoint
     let previous_checkpoint = &ctx.accounts.previous_checkpoint;
-    
     let current_index = checkpoint_index.parse::<u16>().unwrap();
     let previous_index = previous_checkpoint.index;
     require!(current_index == previous_index + 1, ErrorCode::InvalidPreviousCheckpointIndex);
