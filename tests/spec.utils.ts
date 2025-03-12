@@ -5,7 +5,6 @@ import * as anchor from "@coral-xyz/anchor";
 import { Coordinator } from "../target/types/coordinator";
 import { Prize } from "../lib/services/types";
 
-import * as base64 from "base64-js";
 import * as fs from "fs";
 
 import logger from "../lib/utils/logging";
@@ -47,7 +46,7 @@ export const getPrizes = async (
   return prizes;
 };
 
-export const signRemotePayer = async (transaction: Buffer<ArrayBufferLike>) => {
+export const signRemotePayer = async (transaction: Buffer) => {
   const backendSigner = Keypair.fromSecretKey(
     new Uint8Array(JSON.parse(fs.readFileSync("./accounts/deploy-keypair.json", "utf-8")))
   );
