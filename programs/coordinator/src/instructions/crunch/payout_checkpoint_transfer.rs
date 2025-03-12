@@ -20,8 +20,8 @@ pub struct PayoutCheckpointTransfer<'info> {
     pub cruncher: Account<'info, Cruncher>,
 
     #[account(
-    seeds = [COORDINATOR_SEED.as_bytes(), signer.key().as_ref()],
-    bump = coordinator.bump
+        seeds = [COORDINATOR_SEED.as_bytes(), signer.key().as_ref()],
+        bump = coordinator.bump
     )]
     pub coordinator: Account<'info, Coordinator>,
 
@@ -82,7 +82,6 @@ pub fn payout_checkpoint_transfer(
         ErrorCode::InvalidCheckpointStatus
     );
 
-    msg!("payout_checkpoint_transfer::price_index: {}", price_index);
     let prize = &mut checkpoint.prizes[price_index as usize];
     require!(!prize.processed, ErrorCode::PrizeAlreadyProcessed);
 
@@ -90,6 +89,7 @@ pub fn payout_checkpoint_transfer(
     //price.external_id is the model id
     let model = &ctx.accounts.model;
     require!(prize.player == model.key(), ErrorCode::InvalidModelId);
+
     let cruncher_wallet_ata = &ctx.accounts.cruncher_wallet_ata;
     //check that the cruncher owns this model
     require!(model.owner == cruncher.key(), ErrorCode::InvalidModelOwner);
@@ -136,7 +136,7 @@ pub fn payout_checkpoint_transfer(
         checkpoint.status = CheckpointStatus::Finished;
     }
 
-    msg!("Transferred {} USDC to cruncer {}", amount, cruncher.key());
+    msg!("Transferred {} USDC to cruncher {}", amount, cruncher.key());
 
     Ok(())
 }
