@@ -72,7 +72,7 @@ async function main() {
   const cruncherService = CruncherServiceWithContext({
     program: coordinatorProgram,
     CRUNCH_FEE_RELAYER_WALLET: new PublicKey(
-      "4xnqERu669swTYSTn37XU5ou44Bn9B8HrKXt2XfjcDvj",
+      "4xnqERu669swTYSTn37XU5ou44Bn9B8HrKXt2XfjcDvj"
     ),
     remoteSigner: signRemotePayer,
   });
@@ -98,11 +98,11 @@ async function main() {
     case "cruncher-address": {
       const [walletAddress] = args;
       const crunchAddress = crunchAccountService.getCruncherAddress(
-        new PublicKey(walletAddress),
+        new PublicKey(walletAddress)
       );
       log.info("Cruncher address", crunchAddress.toBase58());
       const cruncher = await crunchAccountService.getCruncher(
-        new PublicKey(walletAddress),
+        new PublicKey(walletAddress)
       );
       log.info("Cruncher", cruncher.account.name);
       break;
@@ -123,7 +123,7 @@ async function main() {
       const [crunchAddress, cruncherName] = args;
       const tx = await cruncherService.registerCruncher(
         new PublicKey(crunchAddress),
-        cruncherName,
+        cruncherName
       );
       log.info("Registered cruncher", tx);
       break;
@@ -142,14 +142,14 @@ async function main() {
       const currentTimestampSeconds = Math.floor(Date.now() / 1000);
 
       const cruncherAddress = crunchAccountService.getCruncherAddress(
-        anchorWallet.publicKey,
+        anchorWallet.publicKey
       );
       const signature = await signModel(
         loadKeypair("./accounts/api-data-signer-keypair.json"),
         cruncherAddress,
         submissionId,
         resourceId,
-        currentTimestampSeconds,
+        currentTimestampSeconds
       );
 
       const tx = await cruncherService.addModel(
@@ -161,7 +161,7 @@ async function main() {
           resourceId,
           hardwareType: hardwareType as HardwareType,
           desiredState: desiredState as DesiredState,
-        },
+        }
       );
       log.info("Added model", tx);
       break;
@@ -172,7 +172,7 @@ async function main() {
       const argsToUpdate = JSON.parse(valueToUpdate);
 
       const cruncherAddress = crunchAccountService.getCruncherAddress(
-        anchorWallet.publicKey,
+        anchorWallet.publicKey
       );
 
       const currentTimestampSeconds = Math.floor(Date.now() / 1000);
@@ -183,7 +183,7 @@ async function main() {
         cruncherAddress,
         argsToUpdate.submissionId ?? "",
         argsToUpdate.resourceId ?? "",
-        currentTimestampSeconds,
+        currentTimestampSeconds
       );
 
       const tx = await cruncherService.updateModel(
@@ -195,7 +195,7 @@ async function main() {
           resourceId: argsToUpdate.resourceId ?? null,
           hardwareType: argsToUpdate.hardwareType as HardwareType,
           desiredState: argsToUpdate.desiredState as DesiredState,
-        },
+        }
       );
       log.info("Updated model", tx);
       break;
@@ -204,11 +204,11 @@ async function main() {
       const [modelId] = args;
       const anchorWallet = provider.wallet as anchor.Wallet;
       const cruncher = await crunchAccountService.getCruncher(
-        anchorWallet.publicKey,
+        anchorWallet.publicKey
       );
       const model = await crunchAccountService.getModel(
         new PublicKey(cruncher.address),
-        modelId,
+        modelId
       );
       log.info("Model", model);
       break;
@@ -216,7 +216,7 @@ async function main() {
     case "get-crunch-models": {
       const [crunchAddress] = args;
       const crunchModels = await crunchAccountService.getCrunchModels(
-        new PublicKey(crunchAddress),
+        new PublicKey(crunchAddress)
       );
       log.info("Crunch models", crunchModels, crunchModels.account.models);
       break;
@@ -225,7 +225,7 @@ async function main() {
       const [crunchAddress, amount] = args;
       await crunchService.depositRewardUsdc(
         new PublicKey(crunchAddress),
-        parseFloat(amount),
+        parseFloat(amount)
       );
       break;
     }
@@ -239,18 +239,18 @@ async function main() {
 
       const currentCheckpointAccountAndAddress =
         await crunchAccountService.getCurrentPayoutCheckpoint(
-          new PublicKey(crunchAddress),
+          new PublicKey(crunchAddress)
         );
 
       const checkpoint = currentCheckpointAccountAndAddress?.account;
       log.info(
         "current checkpoint",
         Number(checkpoint?.startTimestamp),
-        Number(checkpoint?.endTimestamp),
+        Number(checkpoint?.endTimestamp)
       );
       if (checkpoint && checkpoint.status.finished === undefined) {
         throw new Error(
-          "Last checkpoint should be finished before running another one",
+          "Last checkpoint should be finished before running another one"
         );
       }
 
@@ -265,13 +265,13 @@ async function main() {
       const lastPrizeTimestamp = prizes[prizes.length - 1].timestamp;
       if (firstPrizeTimestamp < start) {
         throw new Error(
-          "First prize timestamp is less than the start timestamp. The prizes are not consecutive or these prizes already have been paid out",
+          "First prize timestamp is less than the start timestamp. The prizes are not consecutive or these prizes already have been paid out"
         );
       }
 
       if (firstPrizeTimestamp > lastPrizeTimestamp) {
         throw new Error(
-          "First prize timestamp is greater than the last prize timestamp. The prizes are not in time order",
+          "First prize timestamp is greater than the last prize timestamp. The prizes are not in time order"
         );
       }
 
@@ -283,14 +283,14 @@ async function main() {
         "top initial new checkpoint",
         start,
         Number(lastPrizeTimestamp),
-        dryrun,
+        dryrun
       );
       if (!dryrun) {
         const tx = await crunchService.payoutCheckpointInitialize(
           new PublicKey(crunchAddress),
           start,
           lastPrizeTimestampToPayout,
-          prizesToPayout,
+          prizesToPayout
         );
         log.info("payout checkpoint initialized", tx);
       } else {
@@ -301,7 +301,7 @@ async function main() {
     case "current-checkpoint": {
       const [crunchAddress] = args;
       const checkpoint = await crunchAccountService.getCurrentPayoutCheckpoint(
-        new PublicKey(crunchAddress),
+        new PublicKey(crunchAddress)
       );
       console.log(JSON.stringify(checkpoint, null, 2));
       break;
@@ -309,7 +309,7 @@ async function main() {
     case "payout-checkpoint-transfer": {
       const [crunchAddress] = args;
       await crunchService.payoutCheckpointTransfer(
-        new PublicKey(crunchAddress),
+        new PublicKey(crunchAddress)
       );
       break;
     }
@@ -319,7 +319,7 @@ async function main() {
       const walletKeypair = loadKeypair(wallet);
       const tx = await crunchService.payoutMargin(
         new PublicKey(crunchAddress),
-        walletKeypair,
+        walletKeypair
       );
       console.log("withdraw_usdc tx", tx);
       break;
@@ -329,19 +329,19 @@ async function main() {
       log.info("Paying out margin for crunch", crunchAddress);
 
       const crunch = await crunchAccountService.getCrunch(
-        new PublicKey(crunchAddress),
+        new PublicKey(crunchAddress)
       );
 
       const tokenAccount = await getAccount(
         provider.connection,
-        crunch.rewardVault,
+        crunch.rewardVault
       );
 
       console.log("tokenAccount amount", tokenAccount.amount);
 
       const tx = await crunchService.withdrawUsdcFromCrunch(
         new PublicKey(crunchAddress),
-        tokenAccount.amount,
+        tokenAccount.amount
       );
 
       console.log("withdraw_usdc tx", tx);

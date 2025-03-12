@@ -32,35 +32,35 @@ export type CrunchAccountService = {
   getCrunch: (crunchAddress: PublicKey) => Promise<CrunchAccount>;
   getCruncherAddress: (wallet: PublicKey) => PublicKey;
   getCruncher: (
-    wallet: PublicKey,
+    wallet: PublicKey
   ) => Promise<AccountWithAddress<CruncherAccount>>;
   getModelAddress: (cruncher: PublicKey, modelId: string) => PublicKey;
   getModel: (
     cruncher: PublicKey,
-    modelId: string,
+    modelId: string
   ) => Promise<AccountWithAddress<ModelAccount>>;
   getCrunchModelsAddress: (crunch: PublicKey) => PublicKey;
   getCrunchModels: (
-    crunch: PublicKey,
+    crunch: PublicKey
   ) => Promise<AccountWithAddress<CrunchModelsAccount>>;
   getPayoutCheckpointAddress: (
     crunchAddress: PublicKey,
-    checkpointIndex: number,
+    checkpointIndex: number
   ) => PublicKey;
   getCurrentPayoutCheckpoint: (
-    crunchAddress: PublicKey,
+    crunchAddress: PublicKey
   ) => Promise<AccountWithAddress<PayoutCheckpoint>>;
 };
 
 export const CrunchAccountServiceWithContext = function (
-  context: CrunchAccountServiceContext,
+  context: CrunchAccountServiceContext
 ): CrunchAccountService {
   const program = context.program;
 
   const getCrunchAddress = (name: string): PublicKey => {
     return PublicKey.findProgramAddressSync(
       [Buffer.from(SEED_CRUNCH), Buffer.from(name)],
-      program.programId,
+      program.programId
     )[0];
   };
 
@@ -71,7 +71,7 @@ export const CrunchAccountServiceWithContext = function (
   const getCoordinatorConfigAddress = (): PublicKey => {
     return PublicKey.findProgramAddressSync(
       [Buffer.from(SEED_CONFIG)],
-      program.programId,
+      program.programId
     )[0];
   };
 
@@ -83,13 +83,13 @@ export const CrunchAccountServiceWithContext = function (
   const getCruncherAddress = (wallet: PublicKey): PublicKey => {
     const [cruncherAddress] = PublicKey.findProgramAddressSync(
       [Buffer.from(SEED_CRUNCHER), wallet.toBuffer()],
-      program.programId,
+      program.programId
     );
     return cruncherAddress;
   };
 
   const getCruncher = async (
-    wallet: PublicKey,
+    wallet: PublicKey
   ): Promise<AccountWithAddress<CruncherAccount>> => {
     const cruncherAddress = getCruncherAddress(wallet);
 
@@ -102,13 +102,13 @@ export const CrunchAccountServiceWithContext = function (
   const getModelAddress = (cruncher: PublicKey, modelId: string): PublicKey => {
     return PublicKey.findProgramAddressSync(
       [Buffer.from(SEED_MODEL), cruncher.toBuffer(), Buffer.from(modelId)],
-      program.programId,
+      program.programId
     )[0];
   };
 
   const getModel = async (
     cruncher: PublicKey,
-    modelId: string,
+    modelId: string
   ): Promise<AccountWithAddress<ModelAccount>> => {
     const modelAddress = getModelAddress(cruncher, modelId);
     return {
@@ -120,12 +120,12 @@ export const CrunchAccountServiceWithContext = function (
   const getCrunchModelsAddress = (crunch: PublicKey): PublicKey => {
     return PublicKey.findProgramAddressSync(
       [Buffer.from(SEED_CRUNCH_MODELS), crunch.toBuffer()],
-      program.programId,
+      program.programId
     )[0];
   };
 
   const getCrunchModels = async (
-    crunch: PublicKey,
+    crunch: PublicKey
   ): Promise<AccountWithAddress<CrunchModelsAccount>> => {
     const crunchModelsAddress = getCrunchModelsAddress(crunch);
     return {
@@ -136,7 +136,7 @@ export const CrunchAccountServiceWithContext = function (
 
   const getPayoutCheckpointAddress = (
     crunchAddress: PublicKey,
-    checkpointIndex: number,
+    checkpointIndex: number
   ): PublicKey => {
     return PublicKey.findProgramAddressSync(
       [
@@ -144,21 +144,21 @@ export const CrunchAccountServiceWithContext = function (
         crunchAddress.toBuffer(),
         Buffer.from(checkpointIndex.toString()),
       ],
-      program.programId,
+      program.programId
     )[0];
   };
 
   const getCurrentPayoutCheckpoint = async (
-    crunchAddress: PublicKey,
+    crunchAddress: PublicKey
   ): Promise<AccountWithAddress<PayoutCheckpoint | null>> => {
     const crunch = await getCrunch(crunchAddress);
     log.info(
       "getting current payout checkpoint by index",
-      crunch.lastPayoutCheckpointIndex,
+      crunch.lastPayoutCheckpointIndex
     );
     const checkpointAddress = getPayoutCheckpointAddress(
       crunchAddress,
-      crunch.lastPayoutCheckpointIndex,
+      crunch.lastPayoutCheckpointIndex
     );
     try {
       return {

@@ -224,7 +224,7 @@ export const CruncherServiceWithContext = function (
     const signedTx = await provider.wallet.signTransaction(txOut);
 
     const signature = await provider.connection.sendRawTransaction(
-      signedTx.serialize(),
+      signedTx.serialize()
     );
 
     await waitForConfirmation(signature, provider.connection);
