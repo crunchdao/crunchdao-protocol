@@ -28,6 +28,7 @@
       "options": {
         "tabWidth": 4,
         "endOfLine": "lf",
+        "printWidth": 100
       }
     }
   ]
