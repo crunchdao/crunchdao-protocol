@@ -401,6 +401,10 @@ export type Coordinator = {
         {
           "name": "payoutAmount",
           "type": "u64"
+        },
+        {
+          "name": "maxModelsPerCruncher",
+          "type": "u8"
         }
       ]
     },
