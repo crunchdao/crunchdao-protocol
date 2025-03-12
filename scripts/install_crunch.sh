@@ -25,7 +25,7 @@ print_message() {
     read -p "Press [space] to continue..." -n1 -r -t 3
 }
 
-NETWORK=devnet
+NETWORK=localnet
 CRUNCH_NAME="boris crunch"
 
 if [ "$NETWORK" = "devnet" ]; then

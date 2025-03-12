@@ -799,7 +799,7 @@ describe("Crunch lifecycle", () => {
       async () =>
         await crunchServiceWithCoordinatorWallet.withdrawUsdcFromCrunch(
           crunchAddress,
-          1000,
+          BigInt(1000),
         ),
     ).rejects.toThrow("CrunchMarginNotPaidout");
   });
@@ -1316,7 +1316,7 @@ describe("Crunch lifecycle", () => {
       async () =>
         await crunchServiceWithCoordinatorHackerWallet.withdrawUsdcFromCrunch(
           crunchAddress,
-          1000,
+          BigInt(1000),
         ),
     ).rejects.toThrow("OnlyAdminCanWithdrawUsdcTheCrunch");
   });

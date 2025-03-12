@@ -85,7 +85,6 @@ export const payoutCheckpointTransferForPriceIndex = async (
       cruncher: cruncherAddress ?? model.owner,
       model: modelAddress,
       usdcMint: config.usdcMint,
-      rewardVault: crunch.rewardVault,
       cruncherWallet: hackerWallet,
       cruncherWalletAta: tokenAccount.address,
     })

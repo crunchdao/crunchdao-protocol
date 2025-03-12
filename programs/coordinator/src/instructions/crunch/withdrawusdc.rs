@@ -1,6 +1,6 @@
 use anchor_lang::prelude::*;
 
-use crate::{state::{Crunch, CoordinatorConfig}, CrunchState};
+use crate::{state::{Crunch, CoordinatorConfig, Coordinator}, CrunchState};
 use anchor_spl::token::{self, Mint, Token, TokenAccount, TransferChecked};
 use crate::constants::*;
 use crate::errors::ErrorCode;
@@ -9,6 +9,12 @@ use crate::errors::ErrorCode;
 pub struct WithdrawUsdcFromCrunch<'info> {
     #[account(mut)]
     pub signer: Signer<'info>,
+
+    #[account(
+        seeds = [COORDINATOR_SEED.as_bytes(), signer.key().as_ref()],
+        bump = coordinator.bump,
+    )]
+    pub coordinator: Account<'info, Coordinator>,
 
     #[account(
         seeds = [CONFIG_SEED.as_bytes()],
@@ -51,7 +57,7 @@ pub fn withdraw_usdc_from_crunch(
     // This should deposit back into the coodinators wallet
     let crunch = &ctx.accounts.crunch.key();
     require!(ctx.accounts.crunch.state == CrunchState::MarginPaidout, ErrorCode::CrunchMarginNotPaidout);
-    require!(ctx.accounts.signer.key() == ctx.accounts.crunch.owner, ErrorCode::OnlyAdminCanWithdrawUsdcTheCrunch);
+    require!(ctx.accounts.coordinator.key() == ctx.accounts.crunch.owner, ErrorCode::OnlyAdminCanWithdrawUsdcTheCrunch);
 
     let seeds = &[
         CRUNCH_AUTHORITY_SEED.as_bytes(), 

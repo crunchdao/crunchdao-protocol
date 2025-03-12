@@ -72,7 +72,7 @@ export type CrunchService = {
   ) => Promise<string>;
   withdrawUsdcFromCrunch: (
     crunchAddress: PublicKey,
-    amount: number,
+    amount: bigint,
   ) => Promise<string>;
 };
 
@@ -182,7 +182,6 @@ export const CrunchServiceWithContext = function (
       .accounts({
         crunch: crunchAddress,
         usdcMint: config.usdcMint,
-        rewardVault: crunch.rewardVault,
       })
       .rpc();
 
@@ -398,7 +397,6 @@ export const CrunchServiceWithContext = function (
           cruncher: model.owner,
           model: modelAddress,
           usdcMint: config.usdcMint,
-          rewardVault: crunch.rewardVault,
           cruncherWallet: cruncher.wallet,
           cruncherWalletAta: cruncherTokenAccount.address,
         })
@@ -431,7 +429,7 @@ export const CrunchServiceWithContext = function (
 
   async function withdrawUsdcFromCrunch(
     crunchAddress: PublicKey,
-    amount: number,
+    amount: bigint,
   ): Promise<string> {
     const config = await crunchAccountService.getCoordinatorConfig();
 
@@ -443,7 +441,7 @@ export const CrunchServiceWithContext = function (
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
 
     const tx = await program.methods
-      .withdrawUsdcFromCrunch(new BN(amount))
+      .withdrawUsdcFromCrunch(new BN(amount.toString()))
       .accounts({
         crunch: crunchAddress,
         usdcMint: config.usdcMint,
@@ -500,7 +498,6 @@ export const CrunchServiceWithContext = function (
       .accounts({
         crunch: crunchAddress,
         usdcMint: config.usdcMint,
-        rewardVault: crunch.rewardVault,
         foundationWalletAta: foundationWalletAta.address,
         burnWalletAta: burnWalletAta.address,
       })

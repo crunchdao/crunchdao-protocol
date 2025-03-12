@@ -20,7 +20,7 @@ pub enum ErrorCode {
     InvalidCrunchStateToEnd,
     #[msg("Only Crunch Authority can payout the margin")]
     OnlyAdminCanPayoutMargin,
-    #[msg("Crunch is not in the leaderboard uploaded state")]
+    #[msg("Crunch is not in end state")]
     InvalidCrunchStateToPayoutMargin,
     #[msg("Only Crunch Authority can start a crunch")]
     OnlyAdminCanStartTheCrunch,

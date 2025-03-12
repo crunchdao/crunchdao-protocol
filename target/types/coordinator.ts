@@ -762,7 +762,10 @@ export type Coordinator = {
         },
         {
           "name": "rewardVault",
-          "writable": true
+          "writable": true,
+          "relations": [
+            "crunch"
+          ]
         },
         {
           "name": "rewardVaultAuthority",
@@ -895,7 +898,10 @@ export type Coordinator = {
         },
         {
           "name": "rewardVault",
-          "writable": true
+          "writable": true,
+          "relations": [
+            "crunch"
+          ]
         },
         {
           "name": "rewardVaultAuthority",
@@ -1160,7 +1166,10 @@ export type Coordinator = {
         },
         {
           "name": "rewardVault",
-          "writable": true
+          "writable": true,
+          "relations": [
+            "crunch"
+          ]
         },
         {
           "name": "checkpoint",
@@ -1707,6 +1716,33 @@ export type Coordinator = {
           "signer": true
         },
         {
+          "name": "coordinator",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ]
+          }
+        },
+        {
           "name": "config",
           "pda": {
             "seeds": [
@@ -2017,7 +2053,7 @@ export type Coordinator = {
     {
       "code": 6009,
       "name": "invalidCrunchStateToPayoutMargin",
-      "msg": "Crunch is not in the leaderboard uploaded state"
+      "msg": "Crunch is not in end state"
     },
     {
       "code": 6010,

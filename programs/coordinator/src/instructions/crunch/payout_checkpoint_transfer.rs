@@ -13,7 +13,7 @@ pub struct PayoutCheckpointTransfer<'info> {
     #[account(mut)]
     pub signer: Signer<'info>,
 
-    #[account(mut)]
+    #[account(mut, has_one = reward_vault)]
     pub crunch: Account<'info, Crunch>,
 
     #[account()]
