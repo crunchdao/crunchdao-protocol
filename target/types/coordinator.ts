@@ -717,7 +717,10 @@ export type Coordinator = {
         },
         {
           "name": "crunch",
-          "writable": true
+          "writable": true,
+          "relations": [
+            "checkpoint"
+          ]
         },
         {
           "name": "cruncher"
@@ -2096,71 +2099,76 @@ export type Coordinator = {
     },
     {
       "code": 6017,
+      "name": "invalidCheckpointCrunch",
+      "msg": "Invalid checkpoint crunch"
+    },
+    {
+      "code": 6018,
       "name": "tooManyPrizes",
       "msg": "Too many prizes"
     },
     {
-      "code": 6018,
+      "code": 6019,
       "name": "invalidCheckpointInterval",
       "msg": "Invalid checkpoint interval"
     },
     {
-      "code": 6019,
+      "code": 6020,
       "name": "invalidPriceIndex",
       "msg": "Invalid price index"
     },
     {
-      "code": 6020,
+      "code": 6021,
       "name": "invalidCheckpointStatus",
       "msg": "Invalid checkpoint status"
     },
     {
-      "code": 6021,
+      "code": 6022,
       "name": "prizeAlreadyProcessed",
       "msg": "Prize already processed"
     },
     {
-      "code": 6022,
+      "code": 6023,
       "name": "invalidModelId",
       "msg": "Invalid model id"
     },
     {
-      "code": 6023,
+      "code": 6024,
       "name": "previousCheckpointNotFinished",
       "msg": "Previous checkpoint not finished"
     },
     {
-      "code": 6024,
+      "code": 6025,
       "name": "invalidPreviousCheckpointIndex",
       "msg": "Invalid previous checkpoint index"
     },
     {
-      "code": 6025,
+      "code": 6026,
       "name": "invalidModelOwner",
       "msg": "Invalid model owner"
     },
     {
-      "code": 6026,
+      "code": 6027,
       "name": "onlyOwnerCanUpdateModel",
       "msg": "Only owner can update the model"
     },
     {
-      "code": 6027,
+      "code": 6028,
       "name": "invalidWalletOwner",
       "msg": "Invalid wallet owner"
     },
     {
-      "code": 6028,
+      "code": 6029,
       "name": "crunchMustBeStarted",
       "msg": "Crunch must be started"
     },
     {
-      "code": 6029,
+      "code": 6030,
       "name": "nameTooLong",
       "msg": "Name must be less than or equal to 32 characters"
     },
     {
-      "code": 6030,
+      "code": 6031,
       "name": "externalIdTooLong",
       "msg": "External id must be less than or equal to 36 characters"
     }
@@ -2622,6 +2630,10 @@ export type Coordinator = {
           },
           {
             "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "crunch",
             "type": "pubkey"
           },
           {

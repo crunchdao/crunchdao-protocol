@@ -70,6 +70,7 @@ pub fn start_crunch(ctx: Context<StartCrunch>) -> Result<()> {
     let checkpoint = &mut ctx.accounts.checkpoint;  
     checkpoint.bump = ctx.bumps.checkpoint;
     checkpoint.owner = coordinator.key();
+    checkpoint.crunch = crunch.key();
     checkpoint.index = 0;
     checkpoint.start_timestamp = 0;
     checkpoint.end_timestamp = 0;

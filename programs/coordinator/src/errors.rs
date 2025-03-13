@@ -36,6 +36,8 @@ pub enum ErrorCode {
     ModelToUpdateNotFound,
     #[msg("Only the crunch owner can manage a payout checkpoint")]
     OnlyCrunchOwnerCanManagePayoutCheckpoint,
+    #[msg("Invalid checkpoint crunch")]
+    InvalidCheckpointCrunch,
     #[msg("Too many prizes")]
     TooManyPrizes,
     #[msg("Invalid checkpoint interval")]
