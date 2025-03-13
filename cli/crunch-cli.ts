@@ -36,6 +36,7 @@ program
   .option("-w, --wallet <wallet>", "Wallet keypair")
   .option("-l, --loglevel <loglevel>", "Log level for program output")
   .option("-d, --dryrun", "Do not execute the transaction")
+  .option("-s, --solscan", "Show solscan links")
   .argument("[args...]", "Arguments for the command");
 
 program.parse(process.argv);
@@ -44,6 +45,7 @@ const network = program.opts().network;
 const command = program.opts().command;
 const wallet = program.opts().wallet;
 const dryrun = program.opts().dryrun ?? false;
+const showSolscan = program.opts().solscan ?? true;
 const loglevel = program.opts().loglevel ?? "debug";
 
 setLevel(loglevel);
@@ -286,13 +288,19 @@ async function main() {
 
       const tx = await crunchService.drainUsdcFromCrunch(new PublicKey(crunchAddress));
 
-      console.log("drain_usdc tx", tx);
+      console.log("drain_usdc on token account, tx", crunch.rewardVault.toBase58(), tx);
+      showSolscan && console.log("solscan transaction link", solScanTxLink(tx));
+      showSolscan && console.log("solscan token account link", solScanAddressLink(crunch.rewardVault.toBase58()));
       break;
     }
     default:
       console.error("Unknown command");
   }
 }
+
+const solScanTxLink = (tx: string) => `https://solscan.io/tx/${tx}?cluster=${network}`;
+const solScanAddressLink = (address: string) => `https://solscan.io/address/${address}?cluster=${network}`;
+
 
 main().catch((err) => {
   console.error(err);
