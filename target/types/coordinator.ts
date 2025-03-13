@@ -2181,6 +2181,11 @@ export type Coordinator = {
       "code": 6031,
       "name": "externalIdTooLong",
       "msg": "External id must be less than or equal to 36 characters"
+    },
+    {
+      "code": 6032,
+      "name": "metadataTooLong",
+      "msg": "Metadata must be less than or equal to 1000 bytes"
     }
   ],
   "types": [

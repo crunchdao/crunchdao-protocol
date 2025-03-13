@@ -432,7 +432,8 @@ describe("Crunch lifecycle", () => {
               "submission1",
               "resource1",
               "GPU",
-              "START"
+              "START",
+              Buffer.from([])
             )
             .accounts({
               crunch: crunchAddress,

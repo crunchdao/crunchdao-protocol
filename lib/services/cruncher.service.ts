@@ -294,7 +294,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     checkModelFieldsLength([modelId, resourceId, submissionId]);
 
     const transaction = await program.methods
-      .addModel(modelId, signature, submissionId, resourceId, hardwareType, desiredState)
+      .addModel(modelId, signature, submissionId, resourceId, hardwareType, desiredState, Buffer.from([]))
       .accounts({
         crunch: crunchAddress,
         payer: CRUNCH_FEE_RELAYER_WALLET,
@@ -321,7 +321,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     checkModelFieldsLength([resourceId, submissionId]);
 
     const transaction = await program.methods
-      .updateModel(modelId, signature, submissionId, resourceId, hardwareType, desiredState)
+      .updateModel(modelId, signature, submissionId, resourceId, hardwareType, desiredState, Buffer.from([]))
       .accounts({
         crunch: crunchAddress,
       })
