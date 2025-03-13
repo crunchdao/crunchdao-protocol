@@ -179,7 +179,7 @@ describe("coordinator", () => {
     //expect(config.rewardProgramAuthority.toBase58()).toEqual(
     //  wallet.publicKey.toBase58()
     //);
-  }, 1000000);
+  }, 10000);
 
   it("Create Coordinator", async () => {
     const currentCoordinators = (await getActiveCoordinator(coordinatorProgram)).length;
