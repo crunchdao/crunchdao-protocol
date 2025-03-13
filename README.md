@@ -1,3 +1,40 @@
+
+# CrunchDAO Protocol
+
+CrunchDAO Protocol enables decentralised coordination for data science competitions. The platform consists of two main components:
+
+1. **Coordinator Program**: Manages the registration and organization of "Crunches" (data science competitions). Coordinators can sign up to create and manage competitions on the platform.
+
+2. **Staking Program**: Handles staking pools and reward emissions, allowing participants to stake tokens and earn rewards based on their contributions and performance.
+
+The platform is built using:
+- Solana blockchain for decentralized execution
+- Anchor framework for smart contract development
+- React-based frontend for user interaction
+- CLI tools for administrative functions
+
+
+## Project Structure
+
+```root
+├── .github
+│   └── workflows: Contains GitHub Actions workflow configurations
+├── programs: Contains the Solana programs/smart contracts
+│   └── coordinator: Coordinator app to sign up coordinators and organise Crunches
+│   └── staking: Staking pools and reward emissions
+├── tests: Integration tests and e2e tests
+├── cli: Command-line interface tools
+│   ├── commands: CLI command implementations
+│   └── utils: CLI utility functions
+├── app: Frontend application code
+│   ├── setup: Setup scripts for provisioning contracts
+│   └── utils: Client side utility functions
+├── accounts: Canned accounts and keys used for testing and devneet
+├── scripts: Utility scripts
+└── target: Build output directory
+```
+
+
 ## Install
 
 ### Prerequisites
@@ -41,3 +78,5 @@ https://github.com/crunchdao/crunchdao-protocol/actions/workflows/release_devnet
 2. A release version PR should have been created
 3. Merge if you like it
 4. run 1 again, it will release the package
+
+
