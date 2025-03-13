@@ -1,7 +1,24 @@
 ## Install
 
-Add Prettier and Prettier - Code formatter (Rust) to your IDE. 
+### Prerequisites
+* Node v18.18.0 or higher
+* Rust v1.84.0 or higher
+* Anchor CLI 0.30.1 or higher
+* Solana CLI 2.1.16 or higher
+* Add Prettier and Prettier - Code formatter (Rust) to your IDE. 
+* PNPM ([install instructions](https://pnpm.io/installation))
 
+
+### Setup
+
+```shell
+pnpm install
+```
+
+### Running Tests
+```shell
+anchor test
+```
 
 ## Local debugging of js package
 
