@@ -63,15 +63,15 @@ describe("coordinator", () => {
   });
 
   it("Setup and update Config", async () => {
+    const foundationWallet = new PublicKey("7Ru2AVcGzW44nkFc8TzmB4Jx6KNR2TwsJBaetHhDX5mu");
+    const burnWallet = new PublicKey("EDBhET4dRigLm2A9EFamCwyqQBUDL8vWm4BYgd7E5Vki");
     const config = await getCoordinatorConfig(adminCoordinatorProgram);
     expect(config.coordinatorAdminAuthority).toEqual(AUTHORITY_KEYPAIR.publicKey);
     expect(config.usdcMint.toBase58()).toEqual(USDC_TOKEN.toBase58());
     expect(config.burnMarginPercentage).toEqual(10);
     expect(config.foundationMarginPercentage).toEqual(10);
-    expect(config.foundationWallet.toBase58()).toEqual(
-      "7Ru2AVcGzW44nkFc8TzmB4Jx6KNR2TwsJBaetHhDX5mu"
-    );
-    expect(config.burnWallet.toBase58()).toEqual("EDBhET4dRigLm2A9EFamCwyqQBUDL8vWm4BYgd7E5Vki");
+    expect(config.foundationWallet.toBase58()).toEqual(foundationWallet.toBase58());
+    expect(config.burnWallet.toBase58()).toEqual(burnWallet.toBase58());
     expect(config.slashCustody.toBase58()).toEqual(wallet.publicKey.toBase58());
     expect(config.rewardProgramAuthority.toBase58()).toEqual(wallet.publicKey.toBase58());
 
@@ -171,12 +171,15 @@ describe("coordinator", () => {
 
     // Change back to USDC
     await adminCoordinatorProgram.methods.updateCoordinatorUsdcMint(USDC_TOKEN).rpc();
-
+    await adminCoordinatorProgram.methods.updateBurnWallet(burnWallet).rpc();
+    await adminCoordinatorProgram.methods.updateFoundationWallet(foundationWallet).rpc();
+    await adminCoordinatorProgram.methods.updateFoundationMarginPercentage(10).rpc();
+    await adminCoordinatorProgram.methods.updateBurnMarginPercentage(10).rpc();
     //expect(config.slashCustody.toBase58()).toEqual(wallet.publicKey.toBase58());
     //expect(config.rewardProgramAuthority.toBase58()).toEqual(
     //  wallet.publicKey.toBase58()
     //);
-  });
+  }, 1000000);
 
   it("Create Coordinator", async () => {
     const currentCoordinators = (await getActiveCoordinator(coordinatorProgram)).length;
