@@ -146,7 +146,9 @@
         },
         {
           "name": "metadata",
-          "type": "bytes"
+          "type": {
+            "option": "bytes"
+          }
         }
       ]
     },

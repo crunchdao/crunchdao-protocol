@@ -152,7 +152,9 @@ export type Coordinator = {
         },
         {
           "name": "metadata",
-          "type": "bytes"
+          "type": {
+            "option": "bytes"
+          }
         }
       ]
     },

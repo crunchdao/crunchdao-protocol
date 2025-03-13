@@ -35,7 +35,8 @@ export type CruncherService = {
     submissionId: string,
     resourceId: string,
     hardwareType: HardwareType,
-    desiredState: DesiredState
+    desiredState: DesiredState,
+    metadata?: any | null
   ) => Promise<string>;
   addModel: (
     crunchAddress: PublicKey,
@@ -46,6 +47,7 @@ export type CruncherService = {
       resourceId: string;
       desiredState: DesiredState;
       hardwareType: HardwareType;
+      metadata?: any | null;
     }
   ) => Promise<string>;
   updateModel: (
@@ -57,6 +59,7 @@ export type CruncherService = {
       resourceId: string | null;
       desiredState: DesiredState | null;
       hardwareType: HardwareType | null;
+      metadata?: any | null;
     }
   ) => Promise<string>;
   getCruncherModels: (
@@ -249,7 +252,8 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     resourceId: string,
     submissionId: string,
     hardwareType: HardwareType,
-    desiredState: DesiredState
+    desiredState: DesiredState,
+    metadata?: any | null
   ) {
     // Todo: fix the getModel function to check if the model exists
     const model = await getAccountService().getModel(crunchAddress, modelId);
@@ -260,6 +264,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
         resourceId,
         desiredState,
         hardwareType,
+        metadata
       });
     } else {
       return await addModel(crunchAddress, modelId, signature, {
@@ -267,6 +272,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
         resourceId,
         desiredState,
         hardwareType,
+        metadata
       });
     }
   }
@@ -287,14 +293,15 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
       resourceId: string;
       desiredState: DesiredState;
       hardwareType: HardwareType;
+      metadata?: any | null;
     }
   ): Promise<string> {
-    const { submissionId, resourceId, desiredState, hardwareType } = createModelData;
+    const { submissionId, resourceId, desiredState, hardwareType, metadata } = createModelData;
 
     checkModelFieldsLength([modelId, resourceId, submissionId]);
 
     const transaction = await program.methods
-      .addModel(modelId, signature, submissionId, resourceId, hardwareType, desiredState, Buffer.from([]))
+      .addModel(modelId, signature, submissionId, resourceId, hardwareType, desiredState, metadata ? Buffer.from(JSON.stringify(metadata)) : null)
       .accounts({
         crunch: crunchAddress,
         payer: CRUNCH_FEE_RELAYER_WALLET,
@@ -313,15 +320,16 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
       resourceId: string | null;
       desiredState: DesiredState | null;
       hardwareType: HardwareType | null;
+      metadata?: any | null;
     }
   ): Promise<string> {
-    const { submissionId, resourceId, desiredState, hardwareType } = updateModelData;
+    const { submissionId, resourceId, desiredState, hardwareType, metadata } = updateModelData;
     logger.info("updateModel:: ", modelId, submissionId, resourceId, desiredState);
 
     checkModelFieldsLength([resourceId, submissionId]);
 
     const transaction = await program.methods
-      .updateModel(modelId, signature, submissionId, resourceId, hardwareType, desiredState, Buffer.from([]))
+      .updateModel(modelId, signature, submissionId, resourceId, hardwareType, desiredState, metadata ? Buffer.from(JSON.stringify(metadata)) : null)
       .accounts({
         crunch: crunchAddress,
       })
