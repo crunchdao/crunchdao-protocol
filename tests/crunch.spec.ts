@@ -432,7 +432,8 @@ describe("Crunch lifecycle", () => {
               "submission1",
               "resource1",
               "GPU",
-              "START"
+              "START",
+              Buffer.from([])
             )
             .accounts({
               crunch: crunchAddress,
@@ -522,6 +523,9 @@ describe("Crunch lifecycle", () => {
 
     log.info("adding model 1");
     const model_id_1 = "id_1";
+    const metadata = {
+      test: "test"
+    };
     const addModel1tx = await cruncherServiceWithUserWallet.addModel(
       crunchAddress,
       model_id_1,
@@ -530,12 +534,15 @@ describe("Crunch lifecycle", () => {
         submissionId: "submission1",
         resourceId: "resource1",
         hardwareType: "GPU",
-        desiredState: "START",
+        desiredState: "START",  
+        metadata
       }
     );
     log.info("added model 1", addModel1tx);
     const model_1 = await crunchAccountService.getModel(cruncherData.cruncherAddress, model_id_1);
     log.info("model_1 is", model_1);
+    const metadataString = model_1.account.metadata?.toString();
+    expect(JSON.parse(metadataString)).toEqual(metadata);
 
     let crunchModels = await crunchAccountService.getCrunchModels(crunchAddress);
     expect(crunchModels.account.models.length).toBe(1);

@@ -66,4 +66,6 @@ pub enum ErrorCode {
     NameTooLong,
     #[msg("External id must be less than or equal to 36 characters")]
     ExternalIdTooLong,
+    #[msg("Metadata must be less than or equal to 1000 bytes")]
+    MetadataTooLong,
 }

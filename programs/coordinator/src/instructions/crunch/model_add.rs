@@ -2,8 +2,8 @@
 use std::str::FromStr;
 use anchor_lang::prelude::*;
 use crate::{
-    constants::{ANCHOR_DISCRIMINATOR, CRUNCHER_SEED, CRUNCH_MODELS_SEED, MODEL_SEED, MAX_MODEL_FIELD_LENGTH}, 
-    state::{ActiveModel, CrunchState, Crunch, CrunchModels, Cruncher, DesiredState, HardwareType, Model}
+    constants::{ANCHOR_DISCRIMINATOR, CRUNCHER_SEED, CRUNCH_MODELS_SEED, MAX_METADATA_FIELD_LENGTH, MAX_MODEL_FIELD_LENGTH, MODEL_SEED}, 
+    state::{ActiveModel, Crunch, CrunchModels, CrunchState, Cruncher, DesiredState, HardwareType, Model}
 };
 use crate::errors::ErrorCode;
 
@@ -48,12 +48,12 @@ pub struct AddModel<'info> {
 
 
 pub fn add_model(ctx: Context<AddModel>, model_id: String, signature: String, code_submission_id: String, resource_id: String, hardware_type: String, 
-    desired_state: String) -> Result<()> {
+    desired_state: String, metadata: Option<Vec<u8>>) -> Result<()> {
     
     require!(model_id.len() <= MAX_MODEL_FIELD_LENGTH as usize, ErrorCode::NameTooLong);
     require!(code_submission_id.len() <= MAX_MODEL_FIELD_LENGTH as usize, ErrorCode::NameTooLong);
     require!(resource_id.len() <= MAX_MODEL_FIELD_LENGTH as usize, ErrorCode::NameTooLong);
-
+    
     let cruncher = &ctx.accounts.cruncher;
     let crunch = &ctx.accounts.crunch;
     require!(crunch.state == CrunchState::Started, ErrorCode::CrunchMustBeStarted);
@@ -76,6 +76,11 @@ pub fn add_model(ctx: Context<AddModel>, model_id: String, signature: String, co
     model.resource_id = resource_id;
     model.id = model_id;
     model.signature = signature;
+
+    if let Some(metadata) = metadata {
+        require!(metadata.len() <= MAX_METADATA_FIELD_LENGTH as usize, ErrorCode::MetadataTooLong);
+        model.metadata = metadata;
+    }
 
     let index_of_cruncher = index_of_cruncher_option.unwrap();
     

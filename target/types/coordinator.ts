@@ -149,6 +149,12 @@ export type Coordinator = {
         {
           "name": "desiredState",
           "type": "string"
+        },
+        {
+          "name": "metadata",
+          "type": {
+            "option": "bytes"
+          }
         }
       ]
     },
@@ -1701,6 +1707,12 @@ export type Coordinator = {
           "type": {
             "option": "string"
           }
+        },
+        {
+          "name": "metadata",
+          "type": {
+            "option": "bytes"
+          }
         }
       ]
     },
@@ -2171,6 +2183,11 @@ export type Coordinator = {
       "code": 6031,
       "name": "externalIdTooLong",
       "msg": "External id must be less than or equal to 36 characters"
+    },
+    {
+      "code": 6032,
+      "name": "metadataTooLong",
+      "msg": "Metadata must be less than or equal to 1000 bytes"
     }
   ],
   "types": [
@@ -2607,6 +2624,10 @@ export type Coordinator = {
           {
             "name": "signature",
             "type": "string"
+          },
+          {
+            "name": "metadata",
+            "type": "bytes"
           }
         ]
       }
@@ -2746,6 +2767,11 @@ export type Coordinator = {
       "name": "maxExternalIdLength",
       "type": "u8",
       "value": "36"
+    },
+    {
+      "name": "maxMetadataFieldLength",
+      "type": "u16",
+      "value": "1000"
     },
     {
       "name": "maxModelFieldLength",
