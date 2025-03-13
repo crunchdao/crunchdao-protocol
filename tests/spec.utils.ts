@@ -15,7 +15,7 @@ export async function setupProgram(walletKeypair: Keypair) {
   let provider = anchor.AnchorProvider.env();
   const walletWrapper = new anchor.Wallet(walletKeypair);
   provider = new AnchorProvider(provider.connection, walletWrapper);
-  return new Program(IDL as Coordinator, provider);
+  return new Program<Coordinator>(IDL, provider);
 }
 
 //set it to now

@@ -18,8 +18,9 @@ export {
 export { AccountWithAddress, CruncherModelWithDesiredState } from "./services/types";
 
 export { createRemoteSigner } from "./services/transaction.remote.sign";
+
 export const getCoordinatorProgram = (provider: AnchorProvider) => {
-  return new Program(CoordinatorIDL as Coordinator, provider);
+  return new Program<Coordinator>(CoordinatorIDL, provider);
 };
 
 export const fetchModel = async (program: Program<Coordinator>, modelAddress: PublicKey) => {
