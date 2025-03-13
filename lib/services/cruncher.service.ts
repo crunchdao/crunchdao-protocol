@@ -69,7 +69,7 @@ export type CruncherService = {
 type CruncherContext = {
   program: Program<Coordinator>;
   CRUNCH_FEE_RELAYER_WALLET: PublicKey;
-  remoteSigner: (tx: Buffer<ArrayBufferLike>) => Promise<{ signedTransaction: string }>;
+  remoteSigner: (tx: Buffer) => Promise<{ signedTransaction: string }>;
 };
 
 export class CruncherServiceDoesNotExistError extends Error {

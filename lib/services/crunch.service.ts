@@ -5,6 +5,7 @@ import { Keypair, PublicKey, Transaction, TransactionInstruction } from "@solana
 import {
   ASSOCIATED_TOKEN_PROGRAM_ID,
   createTransferInstruction,
+  getAccount,
   getAssociatedTokenAddress,
   getOrCreateAssociatedTokenAccount,
   TOKEN_PROGRAM_ID,
@@ -55,7 +56,7 @@ export type CrunchService = {
   getCheckpointsForStakingRewardProcessing: (limit: number) => Promise<PayoutCheckpoint[]>;
   payoutMargin: (crunchAddress: PublicKey, authorityKeypair: Keypair) => Promise<string>;
   depositRewardUsdc: (crunchAddress: PublicKey, amount: number) => Promise<string>;
-  withdrawUsdcFromCrunch: (crunchAddress: PublicKey, amount: bigint) => Promise<string>;
+  drainUsdcFromCrunch: (crunchAddress: PublicKey) => Promise<string>;
 };
 
 type CrunchContext = {
@@ -85,7 +86,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     await program.methods
       .createCrunch(
         crunchData.name,
-        new BN(crunchData.payoutAmount),
+        new BN(usdcInLowestDenomination(crunchData.payoutAmount)),
         crunchData.maxModelsPerCruncher
       )
       .accounts({
@@ -115,7 +116,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       fromAta,
       crunch.rewardVault,
       WALLET_PUBLIC_KEY, // user must be the signer
-      amount * 10 ** 6 // amount in smallest units (e.g. 100 USDC = 100_000_000 if decimals=6)
+      usdcInLowestDenomination(amount)
     );
 
     const connection = program.provider.connection;
@@ -374,20 +375,21 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     return accounts.map((account) => account.account).slice(0, limit);
   }
 
-  async function withdrawUsdcFromCrunch(crunchAddress: PublicKey, amount: bigint): Promise<string> {
+  async function drainUsdcFromCrunch(crunchAddress: PublicKey): Promise<string> {
     const config = await crunchAccountService.getCoordinatorConfig();
-
-    const fromAta = await getAssociatedTokenAddress(USDC_TOKEN, WALLET_PUBLIC_KEY);
-
+    const toAta = await getAssociatedTokenAddress(USDC_TOKEN, WALLET_PUBLIC_KEY);
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
 
+    const vaultAddress = crunch.rewardVault;
+    const vaultAccount = await getAccount(program.provider.connection, vaultAddress);
+
     const tx = await program.methods
-      .withdrawUsdcFromCrunch(new BN(amount.toString()))
+      .withdrawUsdcFromCrunch(new BN(vaultAccount.amount.toString()))
       .accounts({
         crunch: crunchAddress,
         usdcMint: config.usdcMint,
         rewardVault: crunch.rewardVault,
-        userAta: fromAta,
+        userAta: toAta,
       })
       .rpc();
 
@@ -458,6 +460,6 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     getCheckpointsForStakingRewardProcessing,
     payoutMargin,
     depositRewardUsdc,
-    withdrawUsdcFromCrunch,
+    drainUsdcFromCrunch,
   };
 };

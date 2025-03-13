@@ -259,7 +259,7 @@ describe("Crunch lifecycle", () => {
     );
     log.info("approved coordinator tx", approvedTx);
 
-    const payoutAmount = usdcInLowestDenomination(100);
+    const payoutAmount = 100;
     const crunch = await crunchServiceWithCoordinatorWallet.createCrunch({
       name: crunchName,
       payoutAmount,
@@ -712,8 +712,7 @@ describe("Crunch lifecycle", () => {
 
   it("errors when withdraws usdc from the reward vault while the crunch is not ended", async () => {
     await expect(
-      async () =>
-        await crunchServiceWithCoordinatorWallet.withdrawUsdcFromCrunch(crunchAddress, BigInt(1000))
+      async () => await crunchServiceWithCoordinatorWallet.drainUsdcFromCrunch(crunchAddress)
     ).rejects.toThrow("CrunchMarginNotPaidout");
   });
 
@@ -1147,8 +1146,8 @@ describe("Crunch lifecycle", () => {
     );
   });
 
-  it("withdraws usdc from the reward vault with the wrong coordinator, it fails", async () => {
-    const hackerTokenAccount = await getOrCreateAssociatedTokenAccount(
+  it("draining the usdc from the reward vault with the wrong coordinator, it fails", async () => {
+    await getOrCreateAssociatedTokenAccount(
       crunchServiceWithCoordinatorHackerWallet.getProgram().provider.connection,
       COORDINATOR_HACKER_KEYPAIR,
       USDC_TOKEN,
@@ -1156,12 +1155,21 @@ describe("Crunch lifecycle", () => {
       false
     );
     await expect(
-      async () =>
-        await crunchServiceWithCoordinatorHackerWallet.withdrawUsdcFromCrunch(
-          crunchAddress,
-          BigInt(1000)
-        )
+      async () => await crunchServiceWithCoordinatorHackerWallet.drainUsdcFromCrunch(crunchAddress)
     ).rejects.toThrow("OnlyAdminCanWithdrawUsdcTheCrunch");
+  });
+
+  it("draining the usdc from the reward vault set the reward vault to 0", async () => {
+    const crunch = await crunchAccountService.getCrunch(crunchAddress);
+    const connection = crunchServiceWithCoordinatorWallet.getProgram().provider.connection;
+
+    let vaultATA = await getAccount(connection, crunch.rewardVault);
+    expect(Number(vaultATA.amount)).toBeGreaterThan(0);
+
+    const tx = await crunchServiceWithCoordinatorWallet.drainUsdcFromCrunch(crunchAddress);
+
+    vaultATA = await getAccount(connection, crunch.rewardVault);
+    expect(Number(vaultATA.amount)).toBe(0);
   });
 
   it("test getCheckpointsForStakingRewardProcessing", async () => {
