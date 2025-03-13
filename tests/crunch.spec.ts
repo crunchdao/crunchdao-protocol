@@ -106,7 +106,7 @@ describe("Crunch lifecycle", () => {
 
   beforeAll(async () => {
     // ***** SETUP COORDINATOR WALLET AND PROGRAM *****
-    const coordinatorProgram: Program<Coordinator> = await setupProgram(COORDINATOR_KEYPAIR_FOR_CRUNCH);
+    const coordinatorProgram = await setupProgram(COORDINATOR_KEYPAIR_FOR_CRUNCH);
 
     log.info("coordinator program", coordinatorProgram.programId.toBase58());
 
