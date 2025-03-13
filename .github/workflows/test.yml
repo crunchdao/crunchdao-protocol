@@ -1,3 +1,5 @@
+# copied from https://github.com/solana-developers/github-workflows/blob/main/.github/workflows/test.yaml
+
 name: Test Program
 
 on:
