@@ -99,9 +99,10 @@ pub mod coordinator {
         model_id: String,
         signature: String,
         submission_id: String, resource_id: String, 
-        hardware_type: String, desired_state: String
+        hardware_type: String, desired_state: String,
+        metadata: Vec<u8>
     ) -> Result<()>{
-        instructions::add_model(ctx, model_id, signature, submission_id, resource_id, hardware_type, desired_state)
+        instructions::add_model(ctx, model_id, signature, submission_id, resource_id, hardware_type, desired_state, metadata)
     }
 
     pub fn update_model(
@@ -109,9 +110,10 @@ pub mod coordinator {
         model_id: String,
         signature: String,
         submission_id: Option<String>, resource_id: Option<String>, 
-        hardware_type: Option<String>, desired_state: Option<String>
+        hardware_type: Option<String>, desired_state: Option<String>,
+        metadata: Option<Vec<u8>>
     ) -> Result<()>{
-        instructions::update_model(ctx, model_id, signature, submission_id, resource_id, hardware_type, desired_state)
+        instructions::update_model(ctx, model_id, signature, submission_id, resource_id, hardware_type, desired_state, metadata)
     }
 
     pub fn create_crunch(

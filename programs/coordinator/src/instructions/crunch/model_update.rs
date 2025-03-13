@@ -1,5 +1,5 @@
 use crate::{
-    constants::{CRUNCHER_SEED, CRUNCH_MODELS_SEED, MAX_MODEL_FIELD_LENGTH, MODEL_SEED},
+    constants::{CRUNCHER_SEED, CRUNCH_MODELS_SEED, MAX_METADATA_FIELD_LENGTH, MAX_MODEL_FIELD_LENGTH, MODEL_SEED},
     state::{Crunch, CrunchModels, Cruncher, DesiredState, HardwareType, Model},
 };
 use anchor_lang::prelude::*;
@@ -47,6 +47,7 @@ pub fn update_model(
     resource_id: Option<String>,
     hardware_type: Option<String>,
     desired_state: Option<String>,
+    metadata: Option<Vec<u8>>,
 ) -> Result<()> {
     let cruncher = &ctx.accounts.cruncher;
     let crunch = &ctx.accounts.crunch;
@@ -106,6 +107,14 @@ pub fn update_model(
 
     if let Some(hardware_type) = hardware_type {
         model.hardware_type = HardwareType::from_str(&hardware_type).unwrap();
+    }
+
+    if let Some(metadata) = metadata {
+        require!(
+            metadata.len() <= MAX_METADATA_FIELD_LENGTH as usize,
+            ErrorCode::NameTooLong
+        );
+        model.metadata = metadata;
     }
 
     model.signature = signature;
