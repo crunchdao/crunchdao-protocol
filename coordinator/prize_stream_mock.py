@@ -19,7 +19,7 @@ def generate_prize():
     return {
         "timestamp": int(time.time() * 1000),
         "prizeId": str(uuid.uuid4()),
-        "player": "model1",
+        "model": "model1",
         "prize": random.randint(1, 5),
     }
 

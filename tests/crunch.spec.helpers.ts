@@ -60,13 +60,13 @@ export const payoutCheckpointTransferForPriceIndex = async (
   const price = checkpoint.prizes[priceIndex];
 
   const modelAddress = passInvalidModelAddress
-    ? checkpoint.prizes.filter((p) => p.player != price.player)[0].player
-    : price.player;
+    ? checkpoint.prizes.filter((p) => p.model != price.model)[0].model
+    : price.model;
   const model = await program.account.model.fetch(modelAddress);
 
   log.info(
     "payoutCheckpointTransferForPriceIndex:: modelAddress",
-    price.player.toBase58(),
+    price.model.toBase58(),
     modelAddress.toBase58()
   );
 

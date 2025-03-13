@@ -216,16 +216,16 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     const onChainPrizes = prizes.map((prize) => {
       log.info("payoutCheckpointInitialize::prize", prize);
 
-      const modelAddress = modelIdToModelKey.get(prize.player);
+      const modelAddress = modelIdToModelKey.get(prize.model);
       if (modelAddress == undefined) {
-        throw new Error(`Model address not found for modelId ${prize.player}`);
+        throw new Error(`Model address not found for modelId ${prize.model}`);
       }
 
       log.info("payoutCheckpointInitialize::modelAddress", modelAddress.toBase58());
 
       return {
         prize: new BN(usdcInLowestDenomination(prize.prize)),
-        player: modelAddress,
+        model: modelAddress,
         externalId: prize.prizeId,
       };
     });
@@ -304,7 +304,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
         log.info("payoutCheckpointTransfer:: skipping processed prize", price, i);
         continue;
       }
-      const modelAddress = price.player;
+      const modelAddress = price.model;
 
       const model = await program.account.model.fetch(modelAddress);
       const cruncher = await program.account.cruncher.fetch(model.owner);

@@ -89,7 +89,7 @@ pub fn payout_checkpoint_transfer(
     //price.player is the model
     //price.external_id is the model id
     let model = &ctx.accounts.model;
-    require!(prize.player == model.key(), ErrorCode::InvalidModelId);
+    require!(prize.model == model.key(), ErrorCode::InvalidModelId);
 
     let cruncher_wallet_ata = &ctx.accounts.cruncher_wallet_ata;
     //check that the cruncher owns this model

@@ -2202,7 +2202,7 @@
             "type": "u64"
           },
           {
-            "name": "player",
+            "name": "model",
             "type": "pubkey"
           },
           {
@@ -2665,7 +2665,7 @@
             "type": "u64"
           },
           {
-            "name": "player",
+            "name": "model",
             "type": "pubkey"
           },
           {
