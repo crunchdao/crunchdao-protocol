@@ -22,7 +22,7 @@ import { CruncherServiceWithContext } from "../lib/services/cruncher.service";
 import { signModel } from "../lib/services/model.sign";
 import { loadKeypair } from "../app/utils/keys";
 import { signRemotePayer } from "../tests/spec.utils";
-import { getAccount} from "@solana/spl-token";
+import { getAccount } from "@solana/spl-token";
 
 const MAX_PRIZES_BATCH_SIZE = 15;
 
@@ -283,9 +283,7 @@ async function main() {
 
       console.log("tokenAccount amount", tokenAccount.amount);
 
-      const tx = await crunchService.drainUsdcFromCrunch(
-        new PublicKey(crunchAddress)
-      );
+      const tx = await crunchService.drainUsdcFromCrunch(new PublicKey(crunchAddress));
 
       console.log("drain_usdc tx", tx);
       break;
