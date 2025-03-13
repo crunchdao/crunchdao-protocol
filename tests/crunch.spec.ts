@@ -914,7 +914,7 @@ describe("Crunch lifecycle", () => {
     log.info("model_id_address", model_id_1_address.toBase58());
     log.info("checkpoint.prizes", checkpoint.prizes);
     const prices_for_wallet_1 = checkpoint.prizes.filter(
-      (p) => p.player.toBase58() === model_id_1_address.toBase58()
+      (p) => p.model.toBase58() === model_id_1_address.toBase58()
     );
 
     const cruncher2 = await crunchAccountService.getCruncher(wallet2.publicKey);
@@ -924,7 +924,7 @@ describe("Crunch lifecycle", () => {
     );
 
     const prices_for_wallet_2 = checkpoint.prizes.filter(
-      (p) => p.player.toBase58() === model_id_2_address.toBase58()
+      (p) => p.model.toBase58() === model_id_2_address.toBase58()
     );
 
     //half of the prizes are for the first cruncher

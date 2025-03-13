@@ -14,7 +14,7 @@ def create_prize_from_redis(prize):
     return {
         "timestamp": int(timestamp),
         "prizeId": prize[0],
-        "player": prize[1]["player"],
+        "model": prize[1]["player"],
         "prize": prize_amount
     }
 

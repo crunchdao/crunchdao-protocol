@@ -14,6 +14,6 @@ export type CruncherModelWithDesiredState = ModelAccount & {
 export type Prize = {
   prizeId: string;
   timestamp: number;
-  player: string;
+  model: string;
   prize: number;
 };

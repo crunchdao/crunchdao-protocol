@@ -29,7 +29,7 @@ pub struct PayoutCheckpoint {
 #[derive(InitSpace, AnchorSerialize, AnchorDeserialize, Clone, Debug, PartialEq, Eq)]
 pub struct PayoutCheckpointPrize {
     pub prize: u64,
-    pub player: Pubkey,
+    pub model: Pubkey,
     pub processed: bool,
     #[max_len(MAX_EXTERNAL_ID_LENGTH)]
     pub external_id: String,

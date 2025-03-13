@@ -41,7 +41,7 @@ pub struct PayoutCheckpointInitialize<'info> {
 #[derive(AnchorSerialize, AnchorDeserialize, Clone)]
 pub struct CheckpointPrizeRequest {
     pub prize: u64,
-    pub player: Pubkey,
+    pub model: Pubkey,
     pub external_id: String,
 }
 
@@ -81,7 +81,7 @@ pub fn payout_checkpoint_initialize(ctx: Context<PayoutCheckpointInitialize>, ch
     checkpoint.index = current_index;
     checkpoint.prizes = prizes.into_iter().map(|p| PayoutCheckpointPrize{
         prize: p.prize,
-        player: p.player,
+        model: p.model,
         external_id: p.external_id,
         processed: false
     }).collect();

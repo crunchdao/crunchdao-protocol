@@ -2208,7 +2208,7 @@ export type Coordinator = {
             "type": "u64"
           },
           {
-            "name": "player",
+            "name": "model",
             "type": "pubkey"
           },
           {
@@ -2671,7 +2671,7 @@ export type Coordinator = {
             "type": "u64"
           },
           {
-            "name": "player",
+            "name": "model",
             "type": "pubkey"
           },
           {
