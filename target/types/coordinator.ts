@@ -149,6 +149,10 @@ export type Coordinator = {
         {
           "name": "desiredState",
           "type": "string"
+        },
+        {
+          "name": "metadata",
+          "type": "bytes"
         }
       ]
     },
@@ -1701,6 +1705,12 @@ export type Coordinator = {
           "type": {
             "option": "string"
           }
+        },
+        {
+          "name": "metadata",
+          "type": {
+            "option": "bytes"
+          }
         }
       ]
     },
@@ -2607,6 +2617,10 @@ export type Coordinator = {
           {
             "name": "signature",
             "type": "string"
+          },
+          {
+            "name": "metadata",
+            "type": "bytes"
           }
         ]
       }
@@ -2746,6 +2760,11 @@ export type Coordinator = {
       "name": "maxExternalIdLength",
       "type": "u8",
       "value": "36"
+    },
+    {
+      "name": "maxMetadataFieldLength",
+      "type": "u16",
+      "value": "1000"
     },
     {
       "name": "maxModelFieldLength",

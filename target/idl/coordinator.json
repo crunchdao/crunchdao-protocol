@@ -143,6 +143,10 @@
         {
           "name": "desired_state",
           "type": "string"
+        },
+        {
+          "name": "metadata",
+          "type": "bytes"
         }
       ]
     },
@@ -1695,6 +1699,12 @@
           "type": {
             "option": "string"
           }
+        },
+        {
+          "name": "metadata",
+          "type": {
+            "option": "bytes"
+          }
         }
       ]
     },
@@ -2601,6 +2611,10 @@
           {
             "name": "signature",
             "type": "string"
+          },
+          {
+            "name": "metadata",
+            "type": "bytes"
           }
         ]
       }
@@ -2740,6 +2754,11 @@
       "name": "MAX_EXTERNAL_ID_LENGTH",
       "type": "u8",
       "value": "36"
+    },
+    {
+      "name": "MAX_METADATA_FIELD_LENGTH",
+      "type": "u16",
+      "value": "1000"
     },
     {
       "name": "MAX_MODEL_FIELD_LENGTH",
