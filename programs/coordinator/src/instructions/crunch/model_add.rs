@@ -53,7 +53,7 @@ pub fn add_model(ctx: Context<AddModel>, model_id: String, signature: String, co
     require!(model_id.len() <= MAX_MODEL_FIELD_LENGTH as usize, ErrorCode::NameTooLong);
     require!(code_submission_id.len() <= MAX_MODEL_FIELD_LENGTH as usize, ErrorCode::NameTooLong);
     require!(resource_id.len() <= MAX_MODEL_FIELD_LENGTH as usize, ErrorCode::NameTooLong);
-    require!(metadata.len() <= MAX_METADATA_FIELD_LENGTH as usize, ErrorCode::NameTooLong);
+    require!(metadata.len() <= MAX_METADATA_FIELD_LENGTH as usize, ErrorCode::MetadataTooLong);
     
     let cruncher = &ctx.accounts.cruncher;
     let crunch = &ctx.accounts.crunch;
@@ -78,7 +78,7 @@ pub fn add_model(ctx: Context<AddModel>, model_id: String, signature: String, co
     model.id = model_id;
     model.signature = signature;
     model.metadata = metadata;
-    
+
     let index_of_cruncher = index_of_cruncher_option.unwrap();
     
     let crunch = &mut ctx.accounts.crunch; // Borrow as mutable here

@@ -112,7 +112,7 @@ pub fn update_model(
     if let Some(metadata) = metadata {
         require!(
             metadata.len() <= MAX_METADATA_FIELD_LENGTH as usize,
-            ErrorCode::NameTooLong
+            ErrorCode::MetadataTooLong
         );
         model.metadata = metadata;
     }
