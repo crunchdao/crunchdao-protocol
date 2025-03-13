@@ -2072,7 +2072,7 @@ export type Coordinator = {
     {
       "code": 6012,
       "name": "rewardVaultInsufficientFunds",
-      "msg": "Reward vault has insuccient funds"
+      "msg": "Reward vault has insufficient funds"
     },
     {
       "code": 6013,

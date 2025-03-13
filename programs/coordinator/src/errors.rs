@@ -26,7 +26,7 @@ pub enum ErrorCode {
     OnlyAdminCanStartTheCrunch,
     #[msg("Crunch is not in the created state")]
     InvalidCrunchStateToStart,
-    #[msg("Reward vault has insuccient funds")]
+    #[msg("Reward vault has insufficient funds")]
     RewardVaultInsufficientFunds,
     #[msg("Crunch margins are not paid out yet")]
     CrunchMarginNotPaidout,
