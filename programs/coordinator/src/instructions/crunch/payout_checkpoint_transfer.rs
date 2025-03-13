@@ -73,6 +73,7 @@ pub fn payout_checkpoint_transfer(
     );
 
     let checkpoint = &mut ctx.accounts.checkpoint;
+    require_eq!(checkpoint.crunch, crunch.key(), ErrorCode::InvalidCheckpointCrunch);
     require!(
         price_index < checkpoint.prizes.len() as u16,
         ErrorCode::InvalidPriceIndex
