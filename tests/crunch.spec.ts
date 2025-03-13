@@ -215,6 +215,7 @@ describe("Crunch lifecycle", () => {
         await crunchServiceWithCoordinatorWallet.createCrunch({
           name: crunchName,
           payoutAmount: usdcInLowestDenomination(100),
+          maxModelsPerCruncher: 2,
         })
     ).rejects.toThrow("OnlyApprovedCoordinatorsCanCreateCrunch");
   });
@@ -262,6 +263,7 @@ describe("Crunch lifecycle", () => {
     const crunch = await crunchServiceWithCoordinatorWallet.createCrunch({
       name: crunchName,
       payoutAmount,
+      maxModelsPerCruncher: 2,
     });
 
     expect(crunch.name).toBe(crunchName);
@@ -270,6 +272,7 @@ describe("Crunch lifecycle", () => {
     const crunch2 = await crunchServiceWithCoordinatorWallet.createCrunch({
       name: crunchName2,
       payoutAmount,
+      maxModelsPerCruncher: 2,
     });
 
     expect(crunch2.name).toBe(`${crunchName}_2`);
