@@ -118,8 +118,9 @@ pub mod coordinator {
         ctx: Context<CreateCrunch>,
         name: String,
         payout_amount: u64,
+        max_models_per_cruncher: u8,
     ) -> Result<()> {
-        instructions::create_crunch(ctx, name, payout_amount)
+        instructions::create_crunch(ctx, name, payout_amount, max_models_per_cruncher)
     }
 
     pub fn start_crunch(

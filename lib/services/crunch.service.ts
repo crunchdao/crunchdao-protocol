@@ -37,6 +37,7 @@ import { CruncherServiceWithContext } from "./cruncher.service";
 type CrunchData = {
   name: string;
   payoutAmount: number;
+  maxModelsPerCruncher: number;
 };
 
 export type CrunchService = {
@@ -83,7 +84,11 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     const config = await crunchAccountService.getCoordinatorConfig();
     log.info("creating crunch", crunchData.name);
     await program.methods
-      .createCrunch(crunchData.name, new BN(usdcInLowestDenomination(crunchData.payoutAmount)))
+      .createCrunch(
+        crunchData.name,
+        new BN(usdcInLowestDenomination(crunchData.payoutAmount)),
+        crunchData.maxModelsPerCruncher
+      )
       .accounts({
         usdcMint: config.usdcMint,
       })

@@ -395,6 +395,10 @@
         {
           "name": "payout_amount",
           "type": "u64"
+        },
+        {
+          "name": "max_models_per_cruncher",
+          "type": "u8"
         }
       ]
     },
