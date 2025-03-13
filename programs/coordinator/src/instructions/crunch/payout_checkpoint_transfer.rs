@@ -25,7 +25,7 @@ pub struct PayoutCheckpointTransfer<'info> {
     )]
     pub coordinator: Account<'info, Coordinator>,
 
-    #[account(mut)]
+    #[account(mut, has_one = crunch)]
     pub checkpoint: Account<'info, PayoutCheckpoint>,
 
     #[account()]

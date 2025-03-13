@@ -341,7 +341,6 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
         .payoutCheckpointTransfer(currentCheckpointIndex.toString(), i)
         .accounts({
           checkpoint: checkpointAccountWithAddress.address,
-          crunch: crunchAddress,
           cruncher: model.owner,
           model: modelAddress,
           usdcMint: config.usdcMint,

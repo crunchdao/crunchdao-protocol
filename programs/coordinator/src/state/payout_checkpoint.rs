@@ -18,6 +18,7 @@ pub struct PayoutCheckpoint {
     pub status: CheckpointStatus, // We filter on this, so keep it first
     pub bump: u8,
     pub owner: Pubkey,
+    pub crunch: Pubkey,
     pub index: u16,
     pub start_timestamp: u64,
     pub end_timestamp: u64,

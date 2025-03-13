@@ -31,7 +31,7 @@ pub struct PayoutCheckpointInitialize<'info> {
         payer = signer, 
         space = ANCHOR_DISCRIMINATOR + PayoutCheckpoint::INIT_SPACE,
         seeds = [PAYOUT_CHECKPOINT_SEED.as_bytes(), crunch.key().as_ref(), checkpoint_index.as_bytes()],
-        bump,
+        bump
     )]
     pub checkpoint: Account<'info, PayoutCheckpoint>,
 
@@ -59,6 +59,8 @@ pub fn payout_checkpoint_initialize(ctx: Context<PayoutCheckpointInitialize>, ch
     
     // Validate the previous checkpoint
     let previous_checkpoint = &ctx.accounts.previous_checkpoint;
+    require_eq!(previous_checkpoint.crunch, crunch.key(), ErrorCode::InvalidCheckpointCrunch);
+    
     let current_index = checkpoint_index.parse::<u16>().unwrap();
     let previous_index = previous_checkpoint.index;
     require!(current_index == previous_index + 1, ErrorCode::InvalidPreviousCheckpointIndex);
@@ -70,9 +72,10 @@ pub fn payout_checkpoint_initialize(ctx: Context<PayoutCheckpointInitialize>, ch
     crunch.last_payout_checkpoint_index = checkpoint_index.parse::<u16>().unwrap();
 
     let checkpoint = &mut ctx.accounts.checkpoint;
-
+    
     checkpoint.bump = ctx.bumps.checkpoint;
     checkpoint.owner = coordinator.key();
+    checkpoint.crunch = crunch.key();
     checkpoint.start_timestamp = start;
     checkpoint.end_timestamp = end;
     checkpoint.index = current_index;

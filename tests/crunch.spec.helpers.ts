@@ -74,7 +74,6 @@ export const payoutCheckpointTransferForPriceIndex = async (
     .payoutCheckpointTransfer(currentCheckpointIndex.toString(), priceIndexForHacker ?? priceIndex)
     .accounts({
       checkpoint: checkpointAccountWithAddress.address,
-      crunch: crunchAddress,
       cruncher: cruncherAddress ?? model.owner,
       model: modelAddress,
       usdcMint: config.usdcMint,
