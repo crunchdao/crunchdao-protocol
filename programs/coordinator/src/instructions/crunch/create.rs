@@ -5,8 +5,6 @@ use crate::state::{Crunch, CoordinatorConfig, CrunchState, Coordinator};
 use crate::{constants::*, CoordinatorState};
 use crate::errors::ErrorCode;
 
-const MAX_MODELS_PER_CRUNCHER: u8 = 2; // TODO: Make this dynamic
-
 #[derive(Accounts)]
 #[instruction(name: String)]
 pub struct CreateCrunch<'info> {
