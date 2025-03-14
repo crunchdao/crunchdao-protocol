@@ -84,6 +84,10 @@ const signModelWithApiDataSigner = (
   };
 };
 
+const TURNKEY_CRUNCH_FEE_RELAYER_WALLET = new PublicKey(
+  "GXvhJJR2z3AHzYmpPNnF6Vh1HEsFcrruzHLjixfQudiR"
+);
+
 describe("Crunch lifecycle", () => {
   const crunchName = "mid-one-for-payout";
   const crunchName2 = `${crunchName}_2`;
@@ -138,27 +142,30 @@ describe("Crunch lifecycle", () => {
       crunchServiceWithAuthorityWallet.getProgram().provider as AnchorProvider
     ).wallet;
 
-    //let currentSignRemotePayer = createRemoteSigner("http://localhost:3000");
-    let currentSignRemotePayer = signRemotePayer;
+    let currentSignRemotePayer = createRemoteSigner("http://localhost:3000");
+    //let currentSignRemotePayer = signRemotePayer;
     //SETUP USER PROGRAM
     programWithUserKeypair = await setupProgram(USER_KEYPAIR);
+
+    const CRUNCH_FEE_RELAYER_WALLET = new PublicKey("GXvhJJR2z3AHzYmpPNnF6Vh1HEsFcrruzHLjixfQudiR");
+
     cruncherServiceWithUserWallet = CruncherServiceWithContext({
       program: programWithUserKeypair,
-      CRUNCH_FEE_RELAYER_WALLET: AUTHORITY_KEYPAIR.publicKey,
+      CRUNCH_FEE_RELAYER_WALLET: CRUNCH_FEE_RELAYER_WALLET,
       remoteSigner: currentSignRemotePayer,
     });
 
     //SETUP USER WITHOUT TOKENACCOUNTS PROGRAM
     cruncherServiceWithUserWithoutTokenAccountsWallet = CruncherServiceWithContext({
       program: await setupProgram(USER_WITHTOKENACCOUNTS_KEYPAIR),
-      CRUNCH_FEE_RELAYER_WALLET: AUTHORITY_KEYPAIR.publicKey,
+      CRUNCH_FEE_RELAYER_WALLET: CRUNCH_FEE_RELAYER_WALLET,
       remoteSigner: currentSignRemotePayer,
     });
 
     //SETUP UNREGISTERED USER
     cruncherServiceWithUserUnregisteredWallet = CruncherServiceWithContext({
       program: await setupProgram(USER_HACKER_UNREGISTERED_KEYPAIR),
-      CRUNCH_FEE_RELAYER_WALLET: AUTHORITY_KEYPAIR.publicKey,
+      CRUNCH_FEE_RELAYER_WALLET: CRUNCH_FEE_RELAYER_WALLET,
       remoteSigner: currentSignRemotePayer,
     });
 
@@ -173,6 +180,7 @@ describe("Crunch lifecycle", () => {
 
     await requestAirdrop(connection, COORDINATOR_HACKER_KEYPAIR.publicKey, 1);
 
+    await requestAirdrop(connection, TURNKEY_CRUNCH_FEE_RELAYER_WALLET, 1);
     log.info(
       "KEYPAIRS:: authority, coordinator, cruncher",
       authorityWallet.publicKey.toBase58(),
@@ -524,7 +532,7 @@ describe("Crunch lifecycle", () => {
     log.info("adding model 1");
     const model_id_1 = "id_1";
     const metadata = {
-      test: "test"
+      test: "test",
     };
     const addModel1tx = await cruncherServiceWithUserWallet.addModel(
       crunchAddress,
@@ -534,8 +542,8 @@ describe("Crunch lifecycle", () => {
         submissionId: "submission1",
         resourceId: "resource1",
         hardwareType: "GPU",
-        desiredState: "START",  
-        metadata
+        desiredState: "START",
+        metadata,
       }
     );
     log.info("added model 1", addModel1tx);
