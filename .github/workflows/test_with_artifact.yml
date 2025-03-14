@@ -22,9 +22,10 @@ jobs:
     needs: test
     steps:
       - name: Download test results
-        uses: actions/download-artifact@v3
+        uses: actions/download-artifact@v4
         with:
           name: test-results
+
       - name: Publish unit test results
         uses: EnricoMi/publish-unit-test-result-action@v2
         with:
