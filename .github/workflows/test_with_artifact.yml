@@ -17,7 +17,7 @@ on:
 
 jobs:
   test:
-    uses: borisnieuwenhuis/.github/workflows/test.yaml@v1.0.0
+    uses: borisnieuwenhuis/github-workflows/.github/workflows/test.yaml@v1.0.0
     with:
       program: coordinator
       testresults: junit.xml
