@@ -1,20 +1,15 @@
 # copied from https://github.com/solana-developers/github-workflows/blob/main/.github/workflows/test.yaml
 
-name: Test Program
+name: Test Program with artifact upload
 
 on:
-  workflow_call:
+  workflow_dispatch:
     inputs:
       program:
         description: "Program to test"
         required: true
-        type: string
-      branch:
-        description: "Branch to test"
-        required: false
-        type: string
-        default: "*"
-
+        default: "coordinator"
+        
 jobs:
   test:
     uses: borisnieuwenhuis/github-workflows/.github/workflows/test.yaml@v1.0.0
