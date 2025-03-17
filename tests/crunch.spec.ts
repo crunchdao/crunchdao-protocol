@@ -430,26 +430,24 @@ describe("Crunch lifecycle", () => {
       signatureResponse.publicKey.toBase58(),
       signatureResponse.signature
     );
-    await expect(
-      async () =>
-        await cruncherServiceWithUserWallet.useCrunchFeeRelayerWallet(
-          await programWithUserKeypair.methods
-            .addModel(
-              "id1",
-              signatureResponse.signature,
-              "submission1",
-              "resource1",
-              "GPU",
-              "START",
-              Buffer.from([])
-            )
-            .accounts({
-              crunch: crunchAddress,
-              payer: AUTHORITY_KEYPAIR.publicKey,
-            })
-            .transaction()
+    await expect(async () => {
+      const tx = await programWithUserKeypair.methods
+        .addModel(
+          "id1",
+          signatureResponse.signature,
+          "submission1",
+          "resource1",
+          "GPU",
+          "START",
+          Buffer.from([])
         )
-    ).rejects.toThrow("CruncherNotRegisteredForCrunch");
+        .accounts({
+          crunch: crunchAddress,
+          payer: TURNKEY_CRUNCH_FEE_RELAYER_WALLET,
+        })
+        .transaction();
+      await cruncherServiceWithUserWallet.useCrunchFeeRelayerWallet(tx);
+    }).rejects.toThrow("CruncherNotRegisteredForCrunch");
   });
 
   it("adds a models by a cruncher that is not registered yet, should fail", async () => {
