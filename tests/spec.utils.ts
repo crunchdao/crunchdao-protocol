@@ -46,11 +46,7 @@ export const getPrizes = async (
   return prizes;
 };
 
-export const signRemotePayer = async (transaction: Buffer) => {
-  const backendSigner = Keypair.fromSecretKey(
-    new Uint8Array(JSON.parse(fs.readFileSync("./accounts/deploy-keypair.json", "utf-8")))
-  );
-
+export const signRemotePayer = (backendSigner: Keypair) => async (transaction: Buffer) => {
   // Decode and deserialize transaction
   logger.debug("body.transaction", transaction);
   const tx = Transaction.from(transaction);

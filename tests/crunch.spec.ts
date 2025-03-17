@@ -108,6 +108,7 @@ describe("Crunch lifecycle", () => {
 
   let cruncherServiceWithUserWallet: CruncherService;
 
+  let feeRelayerPublicKey: PublicKey;
   beforeAll(async () => {
     // ***** SETUP COORDINATOR WALLET AND PROGRAM *****
     const coordinatorProgram = await setupProgram(COORDINATOR_KEYPAIR_FOR_CRUNCH);
@@ -142,30 +143,37 @@ describe("Crunch lifecycle", () => {
       crunchServiceWithAuthorityWallet.getProgram().provider as AnchorProvider
     ).wallet;
 
+    /*
+    remote fee relayer setup
+    const CRUNCH_FEE_RELAYER_WALLET = new PublicKey("GXvhJJR2z3AHzYmpPNnF6Vh1HEsFcrruzHLjixfQudiR");
+    feeRelayerPublicKey = CRUNCH_FEE_RELAYER_WALLET;
     let currentSignRemotePayer = createRemoteSigner("http://localhost:3000");
-    //let currentSignRemotePayer = signRemotePayer;
+    */
+
+    //local fee relayer setup
+    feeRelayerPublicKey = AUTHORITY_KEYPAIR.publicKey;
+    let currentSignRemotePayer = signRemotePayer(AUTHORITY_KEYPAIR);
+
     //SETUP USER PROGRAM
     programWithUserKeypair = await setupProgram(USER_KEYPAIR);
 
-    const CRUNCH_FEE_RELAYER_WALLET = new PublicKey("GXvhJJR2z3AHzYmpPNnF6Vh1HEsFcrruzHLjixfQudiR");
-
     cruncherServiceWithUserWallet = CruncherServiceWithContext({
       program: programWithUserKeypair,
-      CRUNCH_FEE_RELAYER_WALLET: CRUNCH_FEE_RELAYER_WALLET,
+      CRUNCH_FEE_RELAYER_WALLET: feeRelayerPublicKey,
       remoteSigner: currentSignRemotePayer,
     });
 
     //SETUP USER WITHOUT TOKENACCOUNTS PROGRAM
     cruncherServiceWithUserWithoutTokenAccountsWallet = CruncherServiceWithContext({
       program: await setupProgram(USER_WITHTOKENACCOUNTS_KEYPAIR),
-      CRUNCH_FEE_RELAYER_WALLET: CRUNCH_FEE_RELAYER_WALLET,
+      CRUNCH_FEE_RELAYER_WALLET: feeRelayerPublicKey,
       remoteSigner: currentSignRemotePayer,
     });
 
     //SETUP UNREGISTERED USER
     cruncherServiceWithUserUnregisteredWallet = CruncherServiceWithContext({
       program: await setupProgram(USER_HACKER_UNREGISTERED_KEYPAIR),
-      CRUNCH_FEE_RELAYER_WALLET: CRUNCH_FEE_RELAYER_WALLET,
+      CRUNCH_FEE_RELAYER_WALLET: feeRelayerPublicKey,
       remoteSigner: currentSignRemotePayer,
     });
 
@@ -443,7 +451,7 @@ describe("Crunch lifecycle", () => {
         )
         .accounts({
           crunch: crunchAddress,
-          payer: TURNKEY_CRUNCH_FEE_RELAYER_WALLET,
+          payer: feeRelayerPublicKey,
         })
         .transaction();
       await cruncherServiceWithUserWallet.useCrunchFeeRelayerWallet(tx);
