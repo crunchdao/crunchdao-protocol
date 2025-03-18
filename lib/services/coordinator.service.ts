@@ -20,13 +20,6 @@ export async function createCoordinatorConfig(
   return await coordinatorProgram.methods.initConfig(config).rpc();
 }
 
-export async function updateCoordinatorUsdcMint(
-  coordinatorProgram: anchor.Program<Coordinator>,
-  usdcMint: PublicKey
-): Promise<string> {
-  return await coordinatorProgram.methods.updateCoordinatorUsdcMint(usdcMint).rpc();
-}
-
 export async function registerCoordinator(
   coordinatorProgram: anchor.Program<Coordinator>,
   name: string

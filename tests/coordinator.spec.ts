@@ -106,11 +106,6 @@ describe("coordinator", () => {
           .rpc()
     ).rejects.toThrow("OnlyAdminAllowed");
 
-    // Change usdc mint with wrong authority
-    await expect(
-      async () => await adminCoordinatorProgram.methods.updateCoordinatorUsdcMint(USDC_TOKEN).rpc()
-    ).rejects.toThrow("OnlyAdminAllowed");
-
     // Change burn margin percentage with wrong authority
     await expect(
       async () => await adminCoordinatorProgram.methods.updateBurnMarginPercentage(9).rpc()
@@ -139,10 +134,6 @@ describe("coordinator", () => {
 
     await tempAdminProgram.methods.updateCoordinatorAuthority(AUTHORITY_KEYPAIR.publicKey).rpc();
 
-    // USDC MINT Change
-    const newUsdcMint = PublicKey.unique();
-    await adminCoordinatorProgram.methods.updateCoordinatorUsdcMint(newUsdcMint).rpc();
-
     // Burn Wallet Change
     const newBurnWallet = PublicKey.unique();
     await adminCoordinatorProgram.methods.updateBurnWallet(newBurnWallet).rpc();
@@ -163,14 +154,11 @@ describe("coordinator", () => {
 
     const newConfig = await getCoordinatorConfig(adminCoordinatorProgram);
     expect(newConfig.coordinatorAdminAuthority).toEqual(wallet.publicKey);
-    expect(newConfig.usdcMint.toBase58()).toEqual(newUsdcMint.toBase58());
     expect(newConfig.burnMarginPercentage).toEqual(newBurnPercentage);
     expect(newConfig.foundationMarginPercentage).toEqual(newFoundationPercentage);
     expect(newConfig.foundationWallet.toBase58()).toEqual(newFoundationWallet.toBase58());
     expect(newConfig.burnWallet.toBase58()).toEqual(newBurnWallet.toBase58());
 
-    // Change back to USDC
-    await adminCoordinatorProgram.methods.updateCoordinatorUsdcMint(USDC_TOKEN).rpc();
     await adminCoordinatorProgram.methods.updateBurnWallet(burnWallet).rpc();
     await adminCoordinatorProgram.methods.updateFoundationWallet(foundationWallet).rpc();
     await adminCoordinatorProgram.methods.updateFoundationMarginPercentage(10).rpc();
