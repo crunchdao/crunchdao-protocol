@@ -21,4 +21,5 @@ anchor-lang = { workspace = true }
 anchor-spl = { workspace = true }
 time = "=0.3.37"
 borsh = "0.10.3"
+rustls-webpki = "0.102"
 staking = { path = "../staking", features = ["cpi"] }
