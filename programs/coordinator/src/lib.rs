@@ -80,6 +80,12 @@ pub mod coordinator {
         instructions::approve_coordinator(ctx)
     }
 
+    pub fn reject_coordinator(
+        ctx: Context<RejectCoordinator>
+    ) -> Result<()> {
+        instructions::reject_coordinator(ctx)
+    }
+
     pub fn withdraw_usdc_from_crunch(
         ctx: Context<WithdrawUsdcFromCrunch>,
         amount: u64,

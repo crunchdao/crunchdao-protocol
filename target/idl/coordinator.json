@@ -1105,6 +1105,80 @@
       ]
     },
     {
+      "name": "reject_coordinator",
+      "discriminator": [
+        15,
+        37,
+        115,
+        61,
+        138,
+        215,
+        196,
+        94
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "coordinator",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "coordinator_authority"
+              }
+            ]
+          }
+        },
+        {
+          "name": "coordinator_authority"
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "start_crunch",
       "discriminator": [
         156,
@@ -2025,8 +2099,8 @@
     },
     {
       "code": 6001,
-      "name": "OnlyAdminCanApproveCoordinator",
-      "msg": "Only Admin Can Approve Coordinator"
+      "name": "OnlyAdminCanManageCoordinator",
+      "msg": "Only Admin Can Manage Coordinator"
     },
     {
       "code": 6002,
@@ -2035,8 +2109,8 @@
     },
     {
       "code": 6003,
-      "name": "OnlyApprovedCoordinatorsCanCreateCrunch",
-      "msg": "Only Approved Coordinators Can Create Crunch"
+      "name": "OnlyApprovedCoordinatorsAllowed",
+      "msg": "Only Approved Coordinators are allowed"
     },
     {
       "code": 6004,

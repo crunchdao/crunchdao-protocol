@@ -2,7 +2,7 @@ use anchor_lang::prelude::*;
 
 use crate::constants::COORDINATOR_SEED;
 use crate::events::CrunchEnded;
-use crate::state::{Coordinator, Crunch};
+use crate::state::{Coordinator, CoordinatorState, Crunch};
 use crate::CrunchState;
 use crate::errors::ErrorCode;
 
@@ -25,9 +25,11 @@ pub struct EndCrunch<'info> {
 pub fn end_crunch(ctx: Context<EndCrunch>) -> Result<()> {
 
     let crunch = &mut ctx.accounts.crunch;
+    let coordinator = &ctx.accounts.coordinator;
     require!(crunch.state == CrunchState::Started, ErrorCode::InvalidCrunchStateToEnd);
-    require!(crunch.owner == ctx.accounts.coordinator.key(), ErrorCode::OnlyAdminCanEndTheCrunch);
-
+    require!(crunch.owner == coordinator.key(), ErrorCode::OnlyAdminCanEndTheCrunch);
+    require!(coordinator.state == CoordinatorState::Approved, ErrorCode::OnlyApprovedCoordinatorsAllowed);
+    
     crunch.state = CrunchState::Ended;
 
     emit!(CrunchEnded {

@@ -12,3 +12,6 @@ pub use coordinator_register::*;
 
 pub mod coordinator_approve;
 pub use coordinator_approve::*;
+
+pub mod coordinator_reject;
+pub use coordinator_reject::*;
