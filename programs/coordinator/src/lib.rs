@@ -126,7 +126,8 @@ pub mod coordinator {
     }
 
     pub fn end_crunch(
-        ctx: Context<EndCrunch>
+        ctx: Context<EndCrunch>,
+        _crunch_name: String,
     ) -> Result<()> {
         instructions::end_crunch(ctx)
     }

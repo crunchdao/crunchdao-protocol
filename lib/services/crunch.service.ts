@@ -45,7 +45,7 @@ export type CrunchService = {
   getAccountService: () => CrunchAccountService;
   createCrunch: (crunchData: CrunchData) => Promise<CrunchAccount>;
   startCrunch: (crunchName: string) => Promise<string>;
-  endCrunch: (crunchAddress: PublicKey) => Promise<string>;
+  endCrunch: (crunchName: string) => Promise<string>;
   payoutCheckpointInitialize: (
     crunchAddress: PublicKey,
     start: number,
@@ -150,13 +150,8 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     return tx;
   }
 
-  async function endCrunch(crunchAddress: PublicKey): Promise<string> {
-    const tx = await program.methods
-      .endCrunch()
-      .accounts({
-        crunch: crunchAddress,
-      })
-      .rpc();
+  async function endCrunch(crunchName: string): Promise<string> {
+    const tx = await program.methods.endCrunch(crunchName).rpc();
 
     return tx;
   }

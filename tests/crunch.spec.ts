@@ -322,11 +322,8 @@ describe("Crunch lifecycle", () => {
   });
 
   it("ends a crunch before is is started, should fail", async () => {
-    const crunch = await crunchAccountService.getCrunch(crunchAddress);
-    log.info("crunch end", crunch);
-
     await expect(
-      async () => await crunchServiceWithCoordinatorWallet.endCrunch(crunchAddress)
+      async () => await crunchServiceWithCoordinatorWallet.endCrunch(crunchName)
     ).rejects.toThrow("InvalidCrunchStateToEnd");
   });
 
@@ -1063,7 +1060,7 @@ describe("Crunch lifecycle", () => {
 
   it("errors when ended with wrong authority", async () => {
     await expect(
-      async () => await crunchServiceWithCoordinatorHackerWallet.endCrunch(crunchAddress)
+      async () => await crunchServiceWithCoordinatorHackerWallet.endCrunch(crunchName)
     ).rejects.toThrow("OnlyAdminCanEndTheCrunch");
   });
 
@@ -1078,7 +1075,7 @@ describe("Crunch lifecycle", () => {
   });
 
   it("ends a crunch", async () => {
-    const tx = await crunchServiceWithCoordinatorWallet.endCrunch(crunchAddress);
+    const tx = await crunchServiceWithCoordinatorWallet.endCrunch(crunchName);
     log.info("ended crunch", tx);
 
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
