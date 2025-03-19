@@ -6,7 +6,6 @@ import { AnchorProvider, IdlAccounts } from "@coral-xyz/anchor";
 import {
   approveCoordinator,
   createCoordinatorConfig,
-  updateCoordinatorUsdcMint,
   getCoordinatorConfigAddress,
 } from "../lib/services/coordinator.service";
 import log from "../app/utils/logging";
@@ -96,15 +95,6 @@ async function main() {
         );
       } catch (error) {
         log.error("Error creating coordinator config:", error);
-      }
-      break;
-    case "updateUSDCMint":
-      const [usdcMint] = args;
-      try {
-        const tx = await updateCoordinatorUsdcMint(coordinatorProgram, new PublicKey(usdcMint));
-        log.info("Coordinator USDC mint updated with transaction:", tx);
-      } catch (error) {
-        log.error("Error updating coordinator USDC mint:", error);
       }
       break;
     case "approve":

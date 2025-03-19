@@ -23,14 +23,6 @@ pub fn update_coordinator_authority(ctx: Context<UpdateCoordinatorConfig>, pub_k
   Ok(())
 }
 
-pub fn update_coordinator_usdc_mint(ctx: Context<UpdateCoordinatorConfig>, usdc_mint: Pubkey) -> Result<()> {
-  let config_account = &mut ctx.accounts.config;
-  // only the current admin can update the usdc mint
-  require!(*ctx.accounts.signer.key == config_account.coordinator_admin_authority, ErrorCode::OnlyAdminAllowed);
-  config_account.usdc_mint = usdc_mint;
-  Ok(())
-}
-
 pub fn update_burn_margin_percentage(ctx: Context<UpdateCoordinatorConfig>, burn_margin_percentage: u8) -> Result<()> {
   let config_account = &mut ctx.accounts.config;
   // only the current admin can update the usdc mint

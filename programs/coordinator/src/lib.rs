@@ -31,13 +31,6 @@ pub mod coordinator {
         instructions::update_coordinator_authority(ctx, pub_key)
     }
 
-    pub fn update_coordinator_usdc_mint(
-        ctx: Context<UpdateCoordinatorConfig>,
-        usdc_mint: Pubkey,
-    ) -> Result<()> {
-        instructions::update_coordinator_usdc_mint(ctx, usdc_mint)
-    }
-
      pub fn update_burn_margin_percentage(
         ctx: Context<UpdateCoordinatorConfig>,
         burn_margin_percentage: u8,
