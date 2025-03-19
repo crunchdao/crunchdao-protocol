@@ -179,8 +179,10 @@ describe("Crunch lifecycle", () => {
       COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey.toBase58(),
       USER_KEYPAIR.publicKey.toBase58()
     );
-    crunchAddress = await crunchAccountService.getCrunchAddress(crunchName);
-    crunchAddress2 = await crunchAccountService.getCrunchAddress(crunchName2);
+    const coordinatorKey = COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey;
+    const coordinatorAddress = crunchAccountService.getCoordinatorAddress(coordinatorKey);
+    crunchAddress = await crunchAccountService.getCrunchAddress(coordinatorAddress, crunchName);
+    crunchAddress2 = await crunchAccountService.getCrunchAddress(coordinatorAddress, crunchName2);
   });
 
   it("creates a registered coordinator", async () => {
@@ -524,7 +526,7 @@ describe("Crunch lifecycle", () => {
     log.info("adding model 1");
     const model_id_1 = "id_1";
     const metadata = {
-      test: "test"
+      test: "test",
     };
     const addModel1tx = await cruncherServiceWithUserWallet.addModel(
       crunchAddress,
@@ -534,8 +536,8 @@ describe("Crunch lifecycle", () => {
         submissionId: "submission1",
         resourceId: "resource1",
         hardwareType: "GPU",
-        desiredState: "START",  
-        metadata
+        desiredState: "START",
+        metadata,
       }
     );
     log.info("added model 1", addModel1tx);

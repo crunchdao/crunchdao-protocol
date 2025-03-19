@@ -294,6 +294,10 @@ export type Coordinator = {
                 ]
               },
               {
+                "kind": "account",
+                "path": "coordinator"
+              },
+              {
                 "kind": "arg",
                 "path": "name"
               }
@@ -1417,55 +1421,6 @@ export type Coordinator = {
       "args": [
         {
           "name": "pubKey",
-          "type": "pubkey"
-        }
-      ]
-    },
-    {
-      "name": "updateCoordinatorUsdcMint",
-      "discriminator": [
-        18,
-        54,
-        63,
-        255,
-        45,
-        98,
-        235,
-        36
-      ],
-      "accounts": [
-        {
-          "name": "signer",
-          "writable": true,
-          "signer": true
-        },
-        {
-          "name": "config",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  110,
-                  102,
-                  105,
-                  103
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "systemProgram",
-          "address": "11111111111111111111111111111111"
-        }
-      ],
-      "args": [
-        {
-          "name": "usdcMint",
           "type": "pubkey"
         }
       ]

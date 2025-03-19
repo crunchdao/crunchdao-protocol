@@ -6,6 +6,8 @@ import { PublicKey } from "@solana/web3.js";
 const SEED_CONFIG = "config";
 const SEED_CRUNCH = "crunch";
 const SEED_CRUNCHER = "cruncher";
+const SEED_COORDINATOR = "coordinator";
+
 export const SEED_MODEL = "model";
 export const SEED_CRUNCH_MODELS = "crunch_models";
 export const SEED_PAYOUT_CHECKPOINT = "payout_checkpoint";
@@ -28,9 +30,10 @@ type CrunchAccountServiceContext = {
 export type CrunchAccountService = {
   getCoordinatorConfigAddress: () => PublicKey;
   getCoordinatorConfig: () => Promise<CoordinatorConfig>;
-  getCrunchAddress: (name: string) => PublicKey;
+  getCrunchAddress: (coordinator: PublicKey, name: string) => PublicKey;
   getCrunch: (crunchAddress: PublicKey) => Promise<CrunchAccount>;
   getCruncherAddress: (wallet: PublicKey) => PublicKey;
+  getCoordinatorAddress: (wallet: PublicKey) => PublicKey;
   getCruncher: (wallet: PublicKey) => Promise<AccountWithAddress<CruncherAccount>>;
   getModelAddress: (cruncher: PublicKey, modelId: string) => PublicKey;
   getModel: (cruncher: PublicKey, modelId: string) => Promise<AccountWithAddress<ModelAccount>>;
@@ -47,9 +50,16 @@ export const CrunchAccountServiceWithContext = function (
 ): CrunchAccountService {
   const program = context.program;
 
-  const getCrunchAddress = (name: string): PublicKey => {
+  const getCrunchAddress = (coordinator: PublicKey, name: string): PublicKey => {
     return PublicKey.findProgramAddressSync(
-      [Buffer.from(SEED_CRUNCH), Buffer.from(name)],
+      [Buffer.from(SEED_CRUNCH), coordinator.toBuffer(), Buffer.from(name)],
+      program.programId
+    )[0];
+  };
+
+  const getCoordinatorAddress = (wallet: PublicKey): PublicKey => {
+    return PublicKey.findProgramAddressSync(
+      [Buffer.from(SEED_COORDINATOR), wallet.toBuffer()],
       program.programId
     )[0];
   };
@@ -158,6 +168,7 @@ export const CrunchAccountServiceWithContext = function (
   };
 
   return {
+    getCoordinatorAddress,
     getCoordinatorConfigAddress,
     getCrunchAddress,
     getCrunch,
