@@ -1146,7 +1146,7 @@ export type Coordinator = {
               },
               {
                 "kind": "arg",
-                "path": "name"
+                "path": "crunchName"
               }
             ]
           }
@@ -1293,7 +1293,7 @@ export type Coordinator = {
       ],
       "args": [
         {
-          "name": "name",
+          "name": "crunchName",
           "type": "string"
         }
       ]

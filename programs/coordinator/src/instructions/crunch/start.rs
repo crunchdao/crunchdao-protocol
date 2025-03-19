@@ -9,14 +9,14 @@ use crate::errors::ErrorCode;
 
 
 #[derive(Accounts)]
-#[instruction(name: String)]
+#[instruction(crunch_name: String)]
 pub struct StartCrunch<'info> {
 
     #[account(mut)]
     pub signer: Signer<'info>,
 
     #[account(mut, 
-        seeds = [CRUNCH_SEED.as_bytes(), name.as_bytes()], 
+        seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()], 
         bump = crunch.bump,
         has_one = reward_vault)]
     pub crunch: Account<'info, Crunch>,
