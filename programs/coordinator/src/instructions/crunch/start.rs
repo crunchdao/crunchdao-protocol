@@ -1,7 +1,7 @@
 use anchor_lang::prelude::*;
 use anchor_spl::token::{Mint, TokenAccount};
 
-use crate::constants::{ANCHOR_DISCRIMINATOR, CONFIG_SEED, COORDINATOR_SEED, CRUNCH_AUTHORITY_SEED, PAYOUT_CHECKPOINT_SEED};
+use crate::constants::{ANCHOR_DISCRIMINATOR, CONFIG_SEED, COORDINATOR_SEED, CRUNCH_AUTHORITY_SEED, CRUNCH_SEED, PAYOUT_CHECKPOINT_SEED};
 use crate::events::CrunchStarted;
 use crate::state::{CheckpointStatus, Coordinator, Crunch, PayoutCheckpoint};
 use crate::{CoordinatorConfig, CrunchState};
@@ -9,12 +9,16 @@ use crate::errors::ErrorCode;
 
 
 #[derive(Accounts)]
+#[instruction(name: String)]
 pub struct StartCrunch<'info> {
 
     #[account(mut)]
     pub signer: Signer<'info>,
 
-    #[account(mut, has_one = reward_vault)]
+    #[account(mut, 
+        seeds = [CRUNCH_SEED.as_bytes(), name.as_bytes()], 
+        bump = crunch.bump,
+        has_one = reward_vault)]
     pub crunch: Account<'info, Crunch>,
 
     #[account(
@@ -53,7 +57,7 @@ pub struct StartCrunch<'info> {
     pub system_program: Program<'info, System>
 }
 
-pub fn start_crunch(ctx: Context<StartCrunch>) -> Result<()> {
+pub fn start_crunch(ctx: Context<StartCrunch>, _crunch_name: String) -> Result<()> {
 
     let crunch = &mut ctx.accounts.crunch;
     require!(crunch.state == CrunchState::Created, ErrorCode::InvalidCrunchStateToStart);

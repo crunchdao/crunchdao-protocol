@@ -335,7 +335,7 @@ describe("Crunch lifecycle", () => {
     log.info("crunch start", crunch, crunch.payoutAmount);
 
     await expect(
-      async () => await crunchServiceWithCoordinatorWallet.startCrunch(crunchAddress)
+      async () => await crunchServiceWithCoordinatorWallet.startCrunch(crunchName)
     ).rejects.toThrow("RewardVaultInsufficientFunds");
   });
 
@@ -378,7 +378,7 @@ describe("Crunch lifecycle", () => {
     //if the wallet is not the coordinator, it cannot find the coordinator account
     //and will throw an OnlyAdminCanStartTheCrunch error
     await expect(
-      async () => await crunchServiceWithCoordinatorHackerWallet.startCrunch(crunchAddress)
+      async () => await crunchServiceWithCoordinatorHackerWallet.startCrunch(crunchName)
     ).rejects.toThrow("OnlyAdminCanStartTheCrunch");
   });
 
@@ -393,7 +393,7 @@ describe("Crunch lifecycle", () => {
   });
 
   it("starts a crunch after the deposit is made", async () => {
-    const startTx = await crunchServiceWithCoordinatorWallet.startCrunch(crunchAddress);
+    const startTx = await crunchServiceWithCoordinatorWallet.startCrunch(crunchName);
     log.info("started crunch in transaction", startTx);
 
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
@@ -404,7 +404,7 @@ describe("Crunch lifecycle", () => {
     const checkpoint = await crunchAccountService.getCurrentPayoutCheckpoint(crunchAddress);
     expect(checkpoint.account.status.finished).not.toBeUndefined();
 
-    await crunchServiceWithCoordinatorWallet.startCrunch(crunchAddress2);
+    await crunchServiceWithCoordinatorWallet.startCrunch(crunchName2);
   });
 
   it("fails to add a model by a direct call to the program because the cruncher is not registered", async () => {
@@ -524,7 +524,7 @@ describe("Crunch lifecycle", () => {
     log.info("adding model 1");
     const model_id_1 = "id_1";
     const metadata = {
-      test: "test"
+      test: "test",
     };
     const addModel1tx = await cruncherServiceWithUserWallet.addModel(
       crunchAddress,
@@ -534,8 +534,8 @@ describe("Crunch lifecycle", () => {
         submissionId: "submission1",
         resourceId: "resource1",
         hardwareType: "GPU",
-        desiredState: "START",  
-        metadata
+        desiredState: "START",
+        metadata,
       }
     );
     log.info("added model 1", addModel1tx);
@@ -713,7 +713,7 @@ describe("Crunch lifecycle", () => {
 
   it("starts a crunch when the crunch state is started, should fail`", async () => {
     await expect(
-      async () => await crunchServiceWithCoordinatorWallet.startCrunch(crunchAddress)
+      async () => await crunchServiceWithCoordinatorWallet.startCrunch(crunchName)
     ).rejects.toThrow("already in use"); //base checkpoint address already in use
   });
 

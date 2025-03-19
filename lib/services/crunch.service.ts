@@ -44,7 +44,7 @@ export type CrunchService = {
   getProgram: () => Program<Coordinator>;
   getAccountService: () => CrunchAccountService;
   createCrunch: (crunchData: CrunchData) => Promise<CrunchAccount>;
-  startCrunch: (crunchAddress: PublicKey) => Promise<string>;
+  startCrunch: (crunchName: string) => Promise<string>;
   endCrunch: (crunchAddress: PublicKey) => Promise<string>;
   payoutCheckpointInitialize: (
     crunchAddress: PublicKey,
@@ -133,18 +133,16 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     return signature;
   }
 
-  async function startCrunch(crunchAddress: PublicKey): Promise<string> {
+  async function startCrunch(crunchName: string): Promise<string> {
     log.info(
       "starting crunch",
-      crunchAddress.toBase58(),
+      crunchName,
       (program.provider as AnchorProvider).wallet.publicKey.toBase58()
     );
     const config = await crunchAccountService.getCoordinatorConfig();
-    const crunch = await crunchAccountService.getCrunch(crunchAddress);
     const tx = await program.methods
-      .startCrunch()
+      .startCrunch(crunchName)
       .accounts({
-        crunch: crunchAddress,
         usdcMint: config.usdcMint,
       })
       .rpc();
