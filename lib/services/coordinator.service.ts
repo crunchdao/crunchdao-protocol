@@ -53,6 +53,18 @@ export async function approveCoordinator(
     .rpc();
 }
 
+export async function rejectCoordinator(
+  coordinatorProgram: anchor.Program<Coordinator>,
+  coordinatorPubkey: PublicKey
+): Promise<string> {
+  return await coordinatorProgram.methods
+    .rejectCoordinator()
+    .accounts({
+      coordinatorAuthority: coordinatorPubkey,
+    })
+    .rpc();
+}
+
 export const getCoordinatorAddress = (
   program: anchor.Program<Coordinator>,
   ownerKey: PublicKey
