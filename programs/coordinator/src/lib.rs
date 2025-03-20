@@ -75,6 +75,7 @@ pub mod coordinator {
 
     pub fn withdraw_usdc_from_crunch(
         ctx: Context<WithdrawUsdcFromCrunch>,
+        _crunch_name: String,
         amount: u64,
     ) -> Result<()> {
         instructions::withdraw_usdc_from_crunch(ctx, amount)

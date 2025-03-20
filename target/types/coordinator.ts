@@ -1900,7 +1900,27 @@ export type Coordinator = {
           "writable": true
         },
         {
-          "name": "crunch"
+          "name": "crunch",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "crunchName"
+              }
+            ]
+          }
         },
         {
           "name": "systemProgram",
@@ -1912,6 +1932,10 @@ export type Coordinator = {
         }
       ],
       "args": [
+        {
+          "name": "crunchName",
+          "type": "string"
+        },
         {
           "name": "amount",
           "type": "u64"

@@ -716,7 +716,7 @@ describe("Crunch lifecycle", () => {
 
   it("errors when withdraws usdc from the reward vault while the crunch is not ended", async () => {
     await expect(
-      async () => await crunchServiceWithCoordinatorWallet.drainUsdcFromCrunch(crunchAddress)
+      async () => await crunchServiceWithCoordinatorWallet.drainUsdcFromCrunch(crunchName)
     ).rejects.toThrow("CrunchMarginNotPaidout");
   });
 
@@ -1145,7 +1145,7 @@ describe("Crunch lifecycle", () => {
       false
     );
     await expect(
-      async () => await crunchServiceWithCoordinatorHackerWallet.drainUsdcFromCrunch(crunchAddress)
+      async () => await crunchServiceWithCoordinatorHackerWallet.drainUsdcFromCrunch(crunchName)
     ).rejects.toThrow("OnlyAdminCanWithdrawUsdcTheCrunch");
   });
 
@@ -1156,7 +1156,7 @@ describe("Crunch lifecycle", () => {
     let vaultATA = await getAccount(connection, crunch.rewardVault);
     expect(Number(vaultATA.amount)).toBeGreaterThan(0);
 
-    const tx = await crunchServiceWithCoordinatorWallet.drainUsdcFromCrunch(crunchAddress);
+    const tx = await crunchServiceWithCoordinatorWallet.drainUsdcFromCrunch(crunchName);
 
     vaultATA = await getAccount(connection, crunch.rewardVault);
     expect(Number(vaultATA.amount)).toBe(0);

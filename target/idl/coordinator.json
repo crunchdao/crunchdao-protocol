@@ -1894,7 +1894,27 @@
           "writable": true
         },
         {
-          "name": "crunch"
+          "name": "crunch",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "crunch_name"
+              }
+            ]
+          }
         },
         {
           "name": "system_program",
@@ -1906,6 +1926,10 @@
         }
       ],
       "args": [
+        {
+          "name": "_crunch_name",
+          "type": "string"
+        },
         {
           "name": "amount",
           "type": "u64"
