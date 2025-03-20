@@ -1111,6 +1111,80 @@ export type Coordinator = {
       ]
     },
     {
+      "name": "rejectCoordinator",
+      "discriminator": [
+        15,
+        37,
+        115,
+        61,
+        138,
+        215,
+        196,
+        94
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "coordinator",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "coordinatorAuthority"
+              }
+            ]
+          }
+        },
+        {
+          "name": "coordinatorAuthority"
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "startCrunch",
       "discriminator": [
         156,
@@ -2031,8 +2105,8 @@ export type Coordinator = {
     },
     {
       "code": 6001,
-      "name": "onlyAdminCanApproveCoordinator",
-      "msg": "Only Admin Can Approve Coordinator"
+      "name": "onlyAdminCanManageCoordinator",
+      "msg": "Only Admin Can Manage Coordinator"
     },
     {
       "code": 6002,
@@ -2041,8 +2115,8 @@ export type Coordinator = {
     },
     {
       "code": 6003,
-      "name": "onlyApprovedCoordinatorsCanCreateCrunch",
-      "msg": "Only Approved Coordinators Can Create Crunch"
+      "name": "onlyApprovedCoordinatorsAllowed",
+      "msg": "Only Approved Coordinators are allowed"
     },
     {
       "code": 6004,

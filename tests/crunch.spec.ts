@@ -217,7 +217,7 @@ describe("Crunch lifecycle", () => {
           payoutAmount: usdcInLowestDenomination(100),
           maxModelsPerCruncher: 2,
         })
-    ).rejects.toThrow("OnlyApprovedCoordinatorsCanCreateCrunch");
+    ).rejects.toThrow("OnlyApprovedCoordinatorsAllowed");
   });
 
   it("registers and approves a hacker coordinator", async () => {
@@ -243,7 +243,7 @@ describe("Crunch lifecycle", () => {
           crunchServiceWithCoordinatorHackerWallet.getProgram(),
           COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey
         )
-    ).rejects.toThrow("OnlyAdminCanApproveCoordinator");
+    ).rejects.toThrow("OnlyAdminCanManageCoordinator");
   });
 
   it("creates a crunch with state created after approval", async () => {
@@ -524,7 +524,7 @@ describe("Crunch lifecycle", () => {
     log.info("adding model 1");
     const model_id_1 = "id_1";
     const metadata = {
-      test: "test"
+      test: "test",
     };
     const addModel1tx = await cruncherServiceWithUserWallet.addModel(
       crunchAddress,
@@ -534,8 +534,8 @@ describe("Crunch lifecycle", () => {
         submissionId: "submission1",
         resourceId: "resource1",
         hardwareType: "GPU",
-        desiredState: "START",  
-        metadata
+        desiredState: "START",
+        metadata,
       }
     );
     log.info("added model 1", addModel1tx);

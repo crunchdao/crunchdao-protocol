@@ -64,7 +64,7 @@ pub fn create_crunch(
     require!(name.len() <= MAX_CRUNCH_NAME_LENGTH as usize, ErrorCode::NameTooLong);
 
     let coordinator = &mut ctx.accounts.coordinator;
-    require!(coordinator.state == CoordinatorState::Approved, ErrorCode::OnlyApprovedCoordinatorsCanCreateCrunch);
+    require!(coordinator.state == CoordinatorState::Approved, ErrorCode::OnlyApprovedCoordinatorsAllowed);
     
     let crunch = &mut ctx.accounts.crunch;
     crunch.name = name;

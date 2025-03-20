@@ -31,7 +31,7 @@ pub struct ApproveCoordinator<'info> {
 pub fn approve_coordinator(ctx: Context<ApproveCoordinator>) -> Result<()> {
     require!(
         ctx.accounts.signer.key() == ctx.accounts.config.coordinator_admin_authority,
-        ErrorCode::OnlyAdminCanApproveCoordinator
+        ErrorCode::OnlyAdminCanManageCoordinator
     );
     let coordinator = &mut ctx.accounts.coordinator;
     coordinator.state = CoordinatorState::Approved;
