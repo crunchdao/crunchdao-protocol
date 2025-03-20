@@ -1,12 +1,13 @@
 use anchor_lang::prelude::*;
 
-use crate::constants::COORDINATOR_SEED;
+use crate::constants::{COORDINATOR_SEED, CRUNCH_SEED};
 use crate::events::CrunchEnded;
 use crate::state::{Coordinator, CoordinatorState, Crunch};
 use crate::CrunchState;
 use crate::errors::ErrorCode;
 
 #[derive(Accounts)]
+#[instruction(crunch_name: String)]
 pub struct EndCrunch<'info> {
     #[account(mut)]
     pub signer: Signer<'info>,
@@ -17,7 +18,9 @@ pub struct EndCrunch<'info> {
     )]
     pub coordinator: Account<'info, Coordinator>,
 
-    #[account(mut)]
+    #[account(mut, 
+        seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()], 
+        bump = crunch.bump)]
     pub crunch: Account<'info, Crunch>,
     pub system_program: Program<'info, System>
 }

@@ -36,7 +36,7 @@ export const cruncherDataFromService = async (
 };
 
 export const payoutCheckpointTransferForPriceIndex = async (
-  crunchAddress: PublicKey,
+  crunchName: string,
   crunchService: CrunchService,
   priceIndex: number,
   hackerWallet: PublicKey,
@@ -47,6 +47,7 @@ export const payoutCheckpointTransferForPriceIndex = async (
 ) => {
   const program = crunchService.getProgram();
 
+  const crunchAddress = crunchService.getAccountService().getCrunchAddress(crunchName);
   const crunch = await crunchService.getAccountService().getCrunch(crunchAddress);
   const currentCheckpointIndex = crunch.lastPayoutCheckpointIndex;
   const config = await crunchService.getAccountService().getCoordinatorConfig();
@@ -72,6 +73,7 @@ export const payoutCheckpointTransferForPriceIndex = async (
 
   return program.methods
     .payoutCheckpointTransfer(
+      crunchName,
       currentCheckpointIndex.toString(),
       model.id,
       priceIndexForHacker ?? priceIndex

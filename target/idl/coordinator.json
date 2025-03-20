@@ -515,14 +515,38 @@
         },
         {
           "name": "crunch",
-          "writable": true
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "crunch_name"
+              }
+            ]
+          }
         },
         {
           "name": "system_program",
           "address": "11111111111111111111111111111111"
         }
       ],
-      "args": []
+      "args": [
+        {
+          "name": "_crunch_name",
+          "type": "string"
+        }
+      ]
     },
     {
       "name": "init_config",
@@ -597,7 +621,26 @@
         },
         {
           "name": "crunch",
-          "writable": true
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "crunch_name"
+              }
+            ]
+          }
         },
         {
           "name": "coordinator",
@@ -674,6 +717,10 @@
       ],
       "args": [
         {
+          "name": "_crunch_name",
+          "type": "string"
+        },
+        {
           "name": "checkpoint_index",
           "type": "string"
         },
@@ -718,6 +765,25 @@
         {
           "name": "crunch",
           "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "crunch_name"
+              }
+            ]
+          },
           "relations": [
             "checkpoint"
           ]
@@ -869,6 +935,10 @@
       ],
       "args": [
         {
+          "name": "_crunch_name",
+          "type": "string"
+        },
+        {
           "name": "checkpoint_index",
           "type": "string"
         },
@@ -902,7 +972,26 @@
         },
         {
           "name": "crunch",
-          "writable": true
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "crunch_name"
+              }
+            ]
+          }
         },
         {
           "name": "foundation_wallet_ata",
@@ -989,7 +1078,12 @@
           "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
         }
       ],
-      "args": []
+      "args": [
+        {
+          "name": "_crunch_name",
+          "type": "string"
+        }
+      ]
     },
     {
       "name": "register_coordinator",
@@ -1225,7 +1319,26 @@
         },
         {
           "name": "crunch",
-          "writable": true
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "crunch_name"
+              }
+            ]
+          }
         },
         {
           "name": "coordinator",
@@ -1367,7 +1480,12 @@
           "address": "11111111111111111111111111111111"
         }
       ],
-      "args": []
+      "args": [
+        {
+          "name": "crunch_name",
+          "type": "string"
+        }
+      ]
     },
     {
       "name": "update_burn_margin_percentage",
@@ -1877,7 +1995,27 @@
           "writable": true
         },
         {
-          "name": "crunch"
+          "name": "crunch",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "crunch_name"
+              }
+            ]
+          }
         },
         {
           "name": "system_program",
@@ -1889,6 +2027,10 @@
         }
       ],
       "args": [
+        {
+          "name": "_crunch_name",
+          "type": "string"
+        },
         {
           "name": "amount",
           "type": "u64"

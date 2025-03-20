@@ -2,19 +2,22 @@
 
 use anchor_lang::prelude::*;
 
-use crate::constants::{ANCHOR_DISCRIMINATOR, COORDINATOR_SEED, PAYOUT_CHECKPOINT_SEED, MAX_EXTERNAL_ID_LENGTH};
+use crate::constants::{ANCHOR_DISCRIMINATOR, COORDINATOR_SEED, CRUNCH_SEED, MAX_EXTERNAL_ID_LENGTH, PAYOUT_CHECKPOINT_SEED};
 use crate::state::{CheckpointStatus, Coordinator, CoordinatorState, Crunch, PayoutCheckpoint, PayoutCheckpointPrize, MAX_PRIZES};
+
 use crate::errors::ErrorCode;
 
 
 #[derive(Accounts)]
-#[instruction(checkpoint_index: String)]
+#[instruction(crunch_name: String, checkpoint_index: String)]
 pub struct PayoutCheckpointInitialize<'info> {
 
     #[account(mut)]
     pub signer: Signer<'info>,
 
-    #[account(mut)]
+    #[account(mut, 
+        seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()], 
+        bump = crunch.bump)]
     pub crunch: Account<'info, Crunch>,
 
     #[account(
