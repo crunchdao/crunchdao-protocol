@@ -141,6 +141,7 @@ pub mod coordinator {
 
     pub fn payout_margin(
         ctx: Context<PayoutMargin>,
+        _crunch_name: String, //just here for the instructions in the Context<PayoutMargin>
     ) -> Result<()>{
         instructions::payout_margin(ctx)
     }

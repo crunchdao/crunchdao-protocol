@@ -951,7 +951,26 @@ export type Coordinator = {
         },
         {
           "name": "crunch",
-          "writable": true
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "crunchName"
+              }
+            ]
+          }
         },
         {
           "name": "foundationWalletAta",
@@ -1038,7 +1057,12 @@ export type Coordinator = {
           "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
         }
       ],
-      "args": []
+      "args": [
+        {
+          "name": "crunchName",
+          "type": "string"
+        }
+      ]
     },
     {
       "name": "registerCoordinator",

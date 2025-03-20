@@ -54,7 +54,7 @@ export type CrunchService = {
   ) => Promise<string>;
   payoutCheckpointTransfer: (crunchName: string, batchSize?: number) => Promise<string>;
   getCheckpointsForStakingRewardProcessing: (limit: number) => Promise<PayoutCheckpoint[]>;
-  payoutMargin: (crunchAddress: PublicKey, authorityKeypair: Keypair) => Promise<string>;
+  payoutMargin: (crunchName: string, authorityKeypair: Keypair) => Promise<string>;
   depositRewardUsdc: (crunchAddress: PublicKey, amount: number) => Promise<string>;
   drainUsdcFromCrunch: (crunchAddress: PublicKey) => Promise<string>;
 };
@@ -390,10 +390,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     return tx;
   }
 
-  async function payoutMargin(
-    crunchAddress: PublicKey,
-    authorityKeypair: Keypair
-  ): Promise<string> {
+  async function payoutMargin(crunchName: string, authorityKeypair: Keypair): Promise<string> {
     const config = await crunchAccountService.getCoordinatorConfig();
 
     const foundationWalletAta = await getOrCreateAssociatedTokenAccount(
@@ -428,12 +425,9 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       config.burnWallet.toBase58()
     );
 
-    const crunch = await crunchAccountService.getCrunch(crunchAddress);
-
     const tx = await program.methods
-      .payoutMargin()
+      .payoutMargin(crunchName)
       .accounts({
-        crunch: crunchAddress,
         usdcMint: config.usdcMint,
         foundationWalletAta: foundationWalletAta.address,
         burnWalletAta: burnWalletAta.address,

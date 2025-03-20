@@ -1062,10 +1062,7 @@ describe("Crunch lifecycle", () => {
   it("distributes the margins for a crunch before it is ended, it fails", async () => {
     await expect(
       async () =>
-        await crunchServiceWithCoordinatorHackerWallet.payoutMargin(
-          crunchAddress,
-          AUTHORITY_KEYPAIR
-        )
+        await crunchServiceWithCoordinatorHackerWallet.payoutMargin(crunchName, AUTHORITY_KEYPAIR)
     ).rejects.toThrow("InvalidCrunchStateToPayoutMargin");
   });
 
@@ -1082,20 +1079,14 @@ describe("Crunch lifecycle", () => {
   it("distributes the margins for a crunch with the wrong coordinator, it fails", async () => {
     await expect(
       async () =>
-        await crunchServiceWithCoordinatorHackerWallet.payoutMargin(
-          crunchAddress,
-          AUTHORITY_KEYPAIR
-        )
+        await crunchServiceWithCoordinatorHackerWallet.payoutMargin(crunchName, AUTHORITY_KEYPAIR)
     ).rejects.toThrow("OnlyAdminCanPayoutMargin");
   });
 
   it("distributes the margins for a crunch", async () => {
     const config = await crunchAccountService.getCoordinatorConfig();
 
-    const tx = await crunchServiceWithAuthorityWallet.payoutMargin(
-      crunchAddress,
-      AUTHORITY_KEYPAIR
-    );
+    const tx = await crunchServiceWithAuthorityWallet.payoutMargin(crunchName, AUTHORITY_KEYPAIR);
     log.info("distributed margins", tx);
 
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
