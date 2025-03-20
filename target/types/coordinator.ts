@@ -627,7 +627,26 @@ export type Coordinator = {
         },
         {
           "name": "crunch",
-          "writable": true
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "crunchName"
+              }
+            ]
+          }
         },
         {
           "name": "coordinator",
@@ -703,6 +722,10 @@ export type Coordinator = {
         }
       ],
       "args": [
+        {
+          "name": "crunchName",
+          "type": "string"
+        },
         {
           "name": "checkpointIndex",
           "type": "string"

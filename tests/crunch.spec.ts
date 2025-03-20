@@ -723,23 +723,18 @@ describe("Crunch lifecycle", () => {
   it("errors when getting a wrong interval for a payout checkpoint", async () => {
     await expect(
       async () =>
-        await crunchServiceWithCoordinatorWallet.payoutCheckpointInitialize(crunchAddress, 2, 1, [])
+        await crunchServiceWithCoordinatorWallet.payoutCheckpointInitialize(crunchName, 2, 1, [])
     ).rejects.toThrow("InvalidCheckpointInterval");
   });
 
   it("cannot initialize a payout checkpoint if the previous checkpoint is not finished", async () => {
     //make sure not to payout to player id_2 we need that one pristine for later tests
     const prizes = await getPrizes(0, 1, "id_1");
-    await crunchServiceWithCoordinatorWallet.payoutCheckpointInitialize(
-      crunchAddress,
-      0,
-      1,
-      prizes
-    );
+    await crunchServiceWithCoordinatorWallet.payoutCheckpointInitialize(crunchName, 0, 1, prizes);
 
     await expect(
       async () =>
-        await crunchServiceWithCoordinatorWallet.payoutCheckpointInitialize(crunchAddress, 1, 2, [])
+        await crunchServiceWithCoordinatorWallet.payoutCheckpointInitialize(crunchName, 1, 2, [])
     ).rejects.toThrow("PreviousCheckpointNotFinished");
 
     //finish the previous checkpoint for the next test
@@ -750,7 +745,7 @@ describe("Crunch lifecycle", () => {
     await expect(
       async () =>
         await crunchServiceWithCoordinatorHackerWallet.payoutCheckpointInitialize(
-          crunchAddress,
+          crunchName,
           0,
           1,
           []
@@ -764,7 +759,7 @@ describe("Crunch lifecycle", () => {
     await expect(
       async () =>
         await crunchServiceWithCoordinatorWallet.payoutCheckpointInitialize(
-          crunchAddress,
+          crunchName,
           0,
           1,
           prizes
@@ -780,7 +775,7 @@ describe("Crunch lifecycle", () => {
     const totalPrizeAmount = prizes.reduce((acc, prize) => acc + Number(prize.prize), 0);
     log.info("initializing payout checkpoint with prizes", prizes);
     const tx = await crunchServiceWithCoordinatorWallet.payoutCheckpointInitialize(
-      crunchAddress,
+      crunchName,
       0,
       lastPrizeTimestamp,
       prizes

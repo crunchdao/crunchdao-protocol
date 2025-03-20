@@ -147,6 +147,7 @@ pub mod coordinator {
 
     pub fn payout_checkpoint_initialize(
         ctx: Context<PayoutCheckpointInitialize>,
+        _crunch_name: String, //just here for the instructions in the Context<PayoutCheckpointInitialize>
         checkpoint_index: String,
         start: u64,
         end: u64,

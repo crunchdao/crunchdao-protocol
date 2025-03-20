@@ -47,7 +47,7 @@ export type CrunchService = {
   startCrunch: (crunchName: string) => Promise<string>;
   endCrunch: (crunchName: string) => Promise<string>;
   payoutCheckpointInitialize: (
-    crunchAddress: PublicKey,
+    crunchName: string,
     start: number,
     end: number,
     prizes: Prize[]
@@ -167,7 +167,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
   };
 
   async function payoutCheckpointInitialize(
-    crunchAddress: PublicKey,
+    crunchName: string,
     start: number,
     end: number,
     prizes: Prize[]
@@ -177,6 +177,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       throw new Error(`Prize externalId can be of maximal ${maxExternalIdLength} characters`);
     }
 
+    const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
 
     const lastCheckpointIndex = crunch.lastPayoutCheckpointIndex;
@@ -238,13 +239,13 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
 
     const tx = await program.methods
       .payoutCheckpointInitialize(
+        crunchName,
         (lastCheckpointIndex + 1).toString(),
         new BN(start),
         new BN(end),
         onChainPrizes
       )
       .accounts({
-        crunch: crunchAddress,
         previousCheckpoint: crunchAccountService
           .getPayoutCheckpointAddress(crunchAddress, lastCheckpointIndex)
           .toBase58(),
