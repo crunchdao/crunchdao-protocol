@@ -4,12 +4,12 @@ use anchor_lang::prelude::*;
 pub enum ErrorCode {
     #[msg("Only Admin Can Access This Functionality")]
     OnlyAdminAllowed,
-    #[msg("Only Admin Can Approve Coordinator")]
-    OnlyAdminCanApproveCoordinator,
+    #[msg("Only Admin Can Manage Coordinator")]
+    OnlyAdminCanManageCoordinator,
     #[msg("Only Owner Can Register Coordinator")]
     OnlyOwnerCanRegisterCoordinator,
-    #[msg("Only Approved Coordinators Can Create Crunch")]
-    OnlyApprovedCoordinatorsCanCreateCrunch,
+    #[msg("Only Approved Coordinators are allowed")]
+    OnlyApprovedCoordinatorsAllowed,
     #[msg("Cruncher Not Registered For Crunch")]
     CruncherNotRegisteredForCrunch,
     #[msg("Cruncher already has the maximum number of models")]

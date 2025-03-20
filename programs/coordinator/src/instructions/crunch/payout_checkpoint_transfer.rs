@@ -4,7 +4,7 @@ use anchor_spl::token::{self, Mint, Token, TokenAccount, TransferChecked};
 use crate::constants::{CONFIG_SEED, COORDINATOR_SEED, CRUNCH_AUTHORITY_SEED, CRUNCH_SEED};
 use crate::errors::ErrorCode;
 use crate::state::{
-    CheckpointStatus, Coordinator, CoordinatorConfig, Crunch, Cruncher, Model, PayoutCheckpoint,
+    CheckpointStatus, Coordinator, CoordinatorConfig, CoordinatorState, Crunch, Cruncher, Model, PayoutCheckpoint
 };
 
 #[derive(Accounts)]
@@ -74,6 +74,7 @@ pub fn payout_checkpoint_transfer(
         coordinator.key(),
         ErrorCode::OnlyCrunchOwnerCanManagePayoutCheckpoint
     );
+    require!(coordinator.state == CoordinatorState::Approved, ErrorCode::OnlyApprovedCoordinatorsAllowed);
 
     let checkpoint = &mut ctx.accounts.checkpoint;
     require_eq!(checkpoint.crunch, crunch.key(), ErrorCode::InvalidCheckpointCrunch);
