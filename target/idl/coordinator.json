@@ -765,6 +765,25 @@
         {
           "name": "crunch",
           "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "crunch_name"
+              }
+            ]
+          },
           "relations": [
             "checkpoint"
           ]
@@ -892,6 +911,10 @@
         }
       ],
       "args": [
+        {
+          "name": "_crunch_name",
+          "type": "string"
+        },
         {
           "name": "checkpoint_index",
           "type": "string"

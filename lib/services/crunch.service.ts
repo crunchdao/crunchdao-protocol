@@ -52,7 +52,7 @@ export type CrunchService = {
     end: number,
     prizes: Prize[]
   ) => Promise<string>;
-  payoutCheckpointTransfer: (crunchAddress: PublicKey, batchSize?: number) => Promise<string>;
+  payoutCheckpointTransfer: (crunchName: string, batchSize?: number) => Promise<string>;
   getCheckpointsForStakingRewardProcessing: (limit: number) => Promise<PayoutCheckpoint[]>;
   payoutMargin: (crunchAddress: PublicKey, authorityKeypair: Keypair) => Promise<string>;
   depositRewardUsdc: (crunchAddress: PublicKey, amount: number) => Promise<string>;
@@ -256,9 +256,10 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
   }
 
   async function payoutCheckpointTransfer(
-    crunchAddress: PublicKey,
+    crunchName: string,
     batchSize: number = PAYOUT_BATCH_SIZE
   ): Promise<string> {
+    const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
     log.info("payoutCheckpointTransfer: transferring payout checkpoint", crunchAddress.toBase58());
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
     const currentCheckpointIndex = crunch.lastPayoutCheckpointIndex;
@@ -332,11 +333,11 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       );
 
       const transferInstruction = await program.methods
-        .payoutCheckpointTransfer(currentCheckpointIndex.toString(), i)
+        .payoutCheckpointTransfer(crunchName, currentCheckpointIndex.toString(), i)
         .accounts({
           checkpoint: checkpointAccountWithAddress.address,
-          cruncher: model.owner,
           model: modelAddress,
+          cruncher: model.owner,
           usdcMint: config.usdcMint,
           cruncherWallet: cruncher.wallet,
           cruncherWalletAta: cruncherTokenAccount.address,

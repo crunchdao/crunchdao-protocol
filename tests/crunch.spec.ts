@@ -738,7 +738,7 @@ describe("Crunch lifecycle", () => {
     ).rejects.toThrow("PreviousCheckpointNotFinished");
 
     //finish the previous checkpoint for the next test
-    await crunchServiceWithCoordinatorWallet.payoutCheckpointTransfer(crunchAddress, 20);
+    await crunchServiceWithCoordinatorWallet.payoutCheckpointTransfer(crunchName, 20);
   });
 
   it("initializes a payout checkpoint with the wrong owner/authority", async () => {
@@ -799,7 +799,7 @@ describe("Crunch lifecycle", () => {
   it("transfers a payout checkpoint with the wrong owner/authority, should fail", async () => {
     await expect(
       async () =>
-        await crunchServiceWithCoordinatorHackerWallet.payoutCheckpointTransfer(crunchAddress, 5)
+        await crunchServiceWithCoordinatorHackerWallet.payoutCheckpointTransfer(crunchName, 5)
     ).rejects.toThrow("OnlyCrunchOwnerCanManagePayoutCheckpoint");
   });
 
@@ -832,7 +832,7 @@ describe("Crunch lifecycle", () => {
     await expect(
       async () =>
         await payoutCheckpointTransferForPriceIndex(
-          crunchAddress,
+          crunchName,
           crunchServiceWithCoordinatorWallet,
           2,
           USER_HACKER_UNREGISTERED_KEYPAIR.publicKey,
@@ -846,7 +846,7 @@ describe("Crunch lifecycle", () => {
     await expect(
       async () =>
         await payoutCheckpointTransferForPriceIndex(
-          crunchAddress,
+          crunchName,
           crunchServiceWithCoordinatorWallet,
           2,
           USER_HACKER_UNREGISTERED_KEYPAIR.publicKey,
@@ -891,7 +891,7 @@ describe("Crunch lifecycle", () => {
 
     //process 5 prizes of the 10 in total created
     const tx1 = await crunchServiceWithCoordinatorWallet.payoutCheckpointTransfer(
-      crunchAddress,
+      crunchName,
       PAYOUT_BATCH_SIZE
     );
     await waitForConfirmation(tx1, (program.provider as AnchorProvider).connection);
@@ -934,7 +934,7 @@ describe("Crunch lifecycle", () => {
     await run_tests_for_running_checkpoint(PAYOUT_BATCH_SIZE - 2);
 
     //process another 5 prizes of the 10 in total created, checkpoint should be finished
-    const tx2 = await crunchServiceWithCoordinatorWallet.payoutCheckpointTransfer(crunchAddress, 5);
+    const tx2 = await crunchServiceWithCoordinatorWallet.payoutCheckpointTransfer(crunchName, 5);
     log.info("payoutCheckpointTransfer:: tx2", tx2);
     await waitForConfirmation(tx2, (program.provider as AnchorProvider).connection);
 
@@ -1000,7 +1000,7 @@ describe("Crunch lifecycle", () => {
     await expect(
       async () =>
         await payoutCheckpointTransferForPriceIndex(
-          crunchAddress,
+          crunchName,
           crunchServiceWithCoordinatorWallet,
           prize_index_to_test,
           USER_KEYPAIR.publicKey,
@@ -1012,7 +1012,7 @@ describe("Crunch lifecycle", () => {
     await expect(
       async () =>
         await payoutCheckpointTransferForPriceIndex(
-          crunchAddress,
+          crunchName,
           crunchServiceWithCoordinatorWallet,
           prize_index_to_test,
           USER_KEYPAIR.publicKey,
@@ -1026,7 +1026,7 @@ describe("Crunch lifecycle", () => {
     await expect(
       async () =>
         await payoutCheckpointTransferForPriceIndex(
-          crunchAddress,
+          crunchName,
           crunchServiceWithCoordinatorWallet,
           7, //open prize to transfer
           USER_KEYPAIR.publicKey,
@@ -1044,7 +1044,7 @@ describe("Crunch lifecycle", () => {
     await expect(
       async () =>
         await payoutCheckpointTransferForPriceIndex(
-          crunchAddress,
+          crunchName,
           crunchServiceWithCoordinatorWallet,
           5,
           USER_KEYPAIR.publicKey,

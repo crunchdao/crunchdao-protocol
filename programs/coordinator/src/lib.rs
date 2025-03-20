@@ -158,6 +158,7 @@ pub mod coordinator {
 
     pub fn payout_checkpoint_transfer(
         ctx: Context<PayoutCheckpointTransfer>,
+        _crunch_name: String, //just here for the instructions in the Context<PayoutCheckpointTransfer>
         checkpoint_index: String, price_index: u16
     ) -> Result<()>{
         instructions::payout_checkpoint_transfer(ctx, checkpoint_index, price_index)
