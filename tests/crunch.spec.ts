@@ -847,7 +847,7 @@ describe("Crunch lifecycle", () => {
           tokenAccount,
           cruncherAddress
         )
-    ).rejects.toThrow("InvalidModelOwner");
+    ).rejects.toThrow("AccountNotInitialized.");
 
     //test with the wrong wallet address
 
@@ -1126,6 +1126,7 @@ describe("Crunch lifecycle", () => {
       burnWalletTokenAccountAddress.toBase58(),
       burnWalletTokenAccount.amount
     );
+
     expect(Number(burnWalletTokenAccount.amount)).toBe(
       (config.burnMarginPercentage * Number(crunch.payoutAmount)) / 100
     );

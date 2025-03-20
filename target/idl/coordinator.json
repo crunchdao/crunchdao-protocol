@@ -757,7 +757,30 @@
           "writable": true
         },
         {
-          "name": "model"
+          "name": "model",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  111,
+                  100,
+                  101,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "cruncher"
+              },
+              {
+                "kind": "arg",
+                "path": "model_id"
+              }
+            ]
+          }
         },
         {
           "name": "cruncher_wallet",
@@ -847,6 +870,10 @@
       "args": [
         {
           "name": "checkpoint_index",
+          "type": "string"
+        },
+        {
+          "name": "_model_id",
           "type": "string"
         },
         {
@@ -1485,55 +1512,6 @@
       "args": [
         {
           "name": "pub_key",
-          "type": "pubkey"
-        }
-      ]
-    },
-    {
-      "name": "update_coordinator_usdc_mint",
-      "discriminator": [
-        18,
-        54,
-        63,
-        255,
-        45,
-        98,
-        235,
-        36
-      ],
-      "accounts": [
-        {
-          "name": "signer",
-          "writable": true,
-          "signer": true
-        },
-        {
-          "name": "config",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  110,
-                  102,
-                  105,
-                  103
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "system_program",
-          "address": "11111111111111111111111111111111"
-        }
-      ],
-      "args": [
-        {
-          "name": "usdc_mint",
           "type": "pubkey"
         }
       ]
