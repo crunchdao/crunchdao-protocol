@@ -217,7 +217,7 @@ describe("Crunch lifecycle", () => {
           payoutAmount: usdcInLowestDenomination(100),
           maxModelsPerCruncher: 2,
         })
-    ).rejects.toThrow("OnlyApprovedCoordinatorsCanCreateCrunch");
+    ).rejects.toThrow("OnlyApprovedCoordinatorsAllowed");
   });
 
   it("registers and approves a hacker coordinator", async () => {
@@ -243,7 +243,7 @@ describe("Crunch lifecycle", () => {
           crunchServiceWithCoordinatorHackerWallet.getProgram(),
           COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey
         )
-    ).rejects.toThrow("OnlyAdminCanApproveCoordinator");
+    ).rejects.toThrow("OnlyAdminCanManageCoordinator");
   });
 
   it("creates a crunch with state created after approval", async () => {

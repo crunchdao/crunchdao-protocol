@@ -3,7 +3,7 @@ use anchor_spl::token::{Mint, TokenAccount};
 
 use crate::constants::{ANCHOR_DISCRIMINATOR, CONFIG_SEED, COORDINATOR_SEED, CRUNCH_AUTHORITY_SEED, CRUNCH_SEED, PAYOUT_CHECKPOINT_SEED};
 use crate::events::CrunchStarted;
-use crate::state::{CheckpointStatus, Coordinator, Crunch, PayoutCheckpoint};
+use crate::state::{CheckpointStatus, Coordinator, CoordinatorState, Crunch, PayoutCheckpoint};
 use crate::{CoordinatorConfig, CrunchState};
 use crate::errors::ErrorCode;
 
@@ -64,6 +64,7 @@ pub fn start_crunch(ctx: Context<StartCrunch>, _crunch_name: String) -> Result<(
 
     let coordinator = & ctx.accounts.coordinator;
     require_eq!(coordinator.key(), crunch.owner, ErrorCode::OnlyAdminCanStartTheCrunch);
+    require!(coordinator.state == CoordinatorState::Approved, ErrorCode::OnlyApprovedCoordinatorsAllowed);
     
     let total_margins = crunch.calculate_total_margins(&ctx.accounts.config);
     let reward_vault = &ctx.accounts.reward_vault;

@@ -3,7 +3,8 @@
 use anchor_lang::prelude::*;
 
 use crate::constants::{ANCHOR_DISCRIMINATOR, COORDINATOR_SEED, CRUNCH_SEED, MAX_EXTERNAL_ID_LENGTH, PAYOUT_CHECKPOINT_SEED};
-use crate::state::{PayoutCheckpointPrize, Crunch, Coordinator, PayoutCheckpoint, CheckpointStatus,MAX_PRIZES};
+use crate::state::{CheckpointStatus, Coordinator, CoordinatorState, Crunch, PayoutCheckpoint, PayoutCheckpointPrize, MAX_PRIZES};
+
 use crate::errors::ErrorCode;
 
 
@@ -58,6 +59,7 @@ pub fn payout_checkpoint_initialize(ctx: Context<PayoutCheckpointInitialize>, ch
     let coordinator = & ctx.accounts.coordinator;
     let crunch = &mut ctx.accounts.crunch;
     require_eq!(crunch.owner, coordinator.key(), ErrorCode::OnlyCrunchOwnerCanManagePayoutCheckpoint);
+    require!(coordinator.state == CoordinatorState::Approved, ErrorCode::OnlyApprovedCoordinatorsAllowed);
     
     // Validate the previous checkpoint
     let previous_checkpoint = &ctx.accounts.previous_checkpoint;

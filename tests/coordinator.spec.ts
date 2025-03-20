@@ -15,8 +15,11 @@ import {
   getCoordinatorAddress,
   getCoordinatorConfig,
   getActiveCoordinator,
+  rejectCoordinator,
 } from "../lib/services/coordinator.service";
 import { setupProgram } from "./spec.utils";
+import { CrunchServiceWithContext } from "../lib/services/crunch.service";
+import { usdcInLowestDenomination } from "../lib/utils/utils";
 
 //setLevel("info");
 
@@ -35,7 +38,8 @@ describe("coordinator", () => {
   let adminCoordinatorProgram;
   let tempAdminProgram;
   let wallet;
-
+  let crunchService;
+  let crunchServiceWithAuthorityWallet;
   beforeAll(async () => {
     // 4xnqER ...
     adminCoordinatorProgram = await setupProgram(AUTHORITY_KEYPAIR);
@@ -43,6 +47,16 @@ describe("coordinator", () => {
     tempAdminProgram = await setupProgram(TEMP_ADMIN_AUTHORITY_KEYPAIR);
     // 2VfSp ....
     coordinatorProgram = await setupProgram(COORDINATOR_KEYPAIR);
+
+    crunchService = CrunchServiceWithContext({
+      program: coordinatorProgram,
+      USDC_TOKEN,
+    });
+
+    crunchServiceWithAuthorityWallet = CrunchServiceWithContext({
+      program: adminCoordinatorProgram,
+      USDC_TOKEN,
+    });
 
     wallet = (adminCoordinatorProgram.provider as anchor.AnchorProvider).wallet;
     await requestAirdrop(
@@ -167,7 +181,7 @@ describe("coordinator", () => {
     //expect(config.rewardProgramAuthority.toBase58()).toEqual(
     //  wallet.publicKey.toBase58()
     //);
-  }, 10000);
+  }, 30000);
 
   it("Create Coordinator", async () => {
     const currentCoordinators = (await getActiveCoordinator(coordinatorProgram)).length;
@@ -202,5 +216,63 @@ describe("coordinator", () => {
     expect(approvedCoordinator.state).toEqual({ approved: {} });
     const activeCoordinators = await getActiveCoordinator(coordinatorProgram);
     expect(activeCoordinators).toHaveLength(currentCoordinators + 1);
-  });
+
+    const rejectTx = await rejectCoordinator(adminCoordinatorProgram, coordinatorOwnerKey);
+    const rejectedCoordinator = await getCoordinator(coordinatorProgram, coordinatorOwnerKey);
+
+    expect(rejectedCoordinator.state).toEqual({ rejected: {} });
+    const rejectedCoordinators = await getActiveCoordinator(coordinatorProgram);
+    expect(rejectedCoordinators).toHaveLength(currentCoordinators);
+
+    await expect(
+      async () =>
+        await crunchService.createCrunch({
+          name: "test",
+          payoutAmount: usdcInLowestDenomination(100),
+          maxModelsPerCruncher: 2,
+        })
+    ).rejects.toThrow("OnlyApprovedCoordinatorsAllowed");
+
+    await approveCoordinator(adminCoordinatorProgram, coordinatorOwnerKey);
+
+    const crunchName = "test coordinator rejection";
+    await crunchService.createCrunch({
+      name: crunchName,
+      payoutAmount: 100,
+      maxModelsPerCruncher: 2,
+    });
+
+    await rejectCoordinator(adminCoordinatorProgram, coordinatorOwnerKey);
+
+    const crunchAddress = await crunchService.getAccountService().getCrunchAddress(crunchName);
+    //native transfer instruction, rejected coordinator can do that
+    await crunchService.depositRewardUsdc(crunchAddress, 100);
+    await expect(async () => await crunchService.startCrunch(crunchAddress)).rejects.toThrow(
+      "OnlyApprovedCoordinatorsAllowed"
+    );
+
+    await approveCoordinator(adminCoordinatorProgram, coordinatorOwnerKey);
+    await crunchService.startCrunch(crunchAddress);
+    await rejectCoordinator(adminCoordinatorProgram, coordinatorOwnerKey);
+    await expect(
+      async () => await crunchService.payoutCheckpointInitialize(crunchAddress, 0, 100, [])
+    ).rejects.toThrow("OnlyApprovedCoordinatorsAllowed");
+
+    await approveCoordinator(adminCoordinatorProgram, coordinatorOwnerKey);
+    await crunchService.payoutCheckpointInitialize(crunchAddress, 0, 100, []);
+    await rejectCoordinator(adminCoordinatorProgram, coordinatorOwnerKey);
+
+    await expect(async () => await crunchService.endCrunch(crunchAddress)).rejects.toThrow(
+      "OnlyApprovedCoordinatorsAllowed"
+    );
+
+    await approveCoordinator(adminCoordinatorProgram, coordinatorOwnerKey);
+    await crunchService.endCrunch(crunchAddress);
+    await crunchServiceWithAuthorityWallet.payoutMargin(crunchAddress, AUTHORITY_KEYPAIR);
+
+    await rejectCoordinator(adminCoordinatorProgram, coordinatorOwnerKey);
+    await expect(
+      async () => await crunchService.drainUsdcFromCrunch(crunchAddress)
+    ).rejects.toThrow("OnlyApprovedCoordinatorsAllowed");
+  }, 10000);
 });
