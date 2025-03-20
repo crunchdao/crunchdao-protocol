@@ -1,19 +1,22 @@
 use anchor_lang::prelude::*;
 use anchor_spl::token::{self, Mint, Token, TokenAccount, TransferChecked};
 
-use crate::constants::{CONFIG_SEED, COORDINATOR_SEED, CRUNCH_AUTHORITY_SEED};
+use crate::constants::{CONFIG_SEED, COORDINATOR_SEED, CRUNCH_AUTHORITY_SEED, CRUNCH_SEED};
 use crate::errors::ErrorCode;
 use crate::state::{
     CheckpointStatus, Coordinator, CoordinatorConfig, CoordinatorState, Crunch, Cruncher, Model, PayoutCheckpoint
 };
 
 #[derive(Accounts)]
-#[instruction(checkpoint_id: String)]
+#[instruction(crunch_name: String, checkpoint_id: String)]
 pub struct PayoutCheckpointTransfer<'info> {
     #[account(mut)]
     pub signer: Signer<'info>,
 
-    #[account(mut, has_one = reward_vault)]
+    #[account(mut, 
+        seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()], 
+        bump = crunch.bump,
+        has_one = reward_vault)]
     pub crunch: Account<'info, Crunch>,
 
     #[account()]

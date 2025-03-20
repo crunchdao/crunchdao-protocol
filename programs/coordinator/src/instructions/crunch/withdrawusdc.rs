@@ -6,6 +6,7 @@ use crate::constants::*;
 use crate::errors::ErrorCode;
 
 #[derive(Accounts)]
+#[instruction(crunch_name: String)]
 pub struct WithdrawUsdcFromCrunch<'info> {
     #[account(mut)]
     pub signer: Signer<'info>,
@@ -42,7 +43,9 @@ pub struct WithdrawUsdcFromCrunch<'info> {
     )]
     pub user_ata: Account<'info, TokenAccount>, // TODO: this needs to change to the coordinator wallet
 
-    #[account()]
+    #[account(mut, 
+        seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()], 
+        bump = crunch.bump)]
     pub crunch: Account<'info, Crunch>,
     
     pub system_program: Program<'info, System>,

@@ -322,11 +322,8 @@ describe("Crunch lifecycle", () => {
   });
 
   it("ends a crunch before is is started, should fail", async () => {
-    const crunch = await crunchAccountService.getCrunch(crunchAddress);
-    log.info("crunch end", crunch);
-
     await expect(
-      async () => await crunchServiceWithCoordinatorWallet.endCrunch(crunchAddress)
+      async () => await crunchServiceWithCoordinatorWallet.endCrunch(crunchName)
     ).rejects.toThrow("InvalidCrunchStateToEnd");
   });
 
@@ -335,7 +332,7 @@ describe("Crunch lifecycle", () => {
     log.info("crunch start", crunch, crunch.payoutAmount);
 
     await expect(
-      async () => await crunchServiceWithCoordinatorWallet.startCrunch(crunchAddress)
+      async () => await crunchServiceWithCoordinatorWallet.startCrunch(crunchName)
     ).rejects.toThrow("RewardVaultInsufficientFunds");
   });
 
@@ -378,7 +375,7 @@ describe("Crunch lifecycle", () => {
     //if the wallet is not the coordinator, it cannot find the coordinator account
     //and will throw an OnlyAdminCanStartTheCrunch error
     await expect(
-      async () => await crunchServiceWithCoordinatorHackerWallet.startCrunch(crunchAddress)
+      async () => await crunchServiceWithCoordinatorHackerWallet.startCrunch(crunchName)
     ).rejects.toThrow("OnlyAdminCanStartTheCrunch");
   });
 
@@ -393,7 +390,7 @@ describe("Crunch lifecycle", () => {
   });
 
   it("starts a crunch after the deposit is made", async () => {
-    const startTx = await crunchServiceWithCoordinatorWallet.startCrunch(crunchAddress);
+    const startTx = await crunchServiceWithCoordinatorWallet.startCrunch(crunchName);
     log.info("started crunch in transaction", startTx);
 
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
@@ -404,7 +401,7 @@ describe("Crunch lifecycle", () => {
     const checkpoint = await crunchAccountService.getCurrentPayoutCheckpoint(crunchAddress);
     expect(checkpoint.account.status.finished).not.toBeUndefined();
 
-    await crunchServiceWithCoordinatorWallet.startCrunch(crunchAddress2);
+    await crunchServiceWithCoordinatorWallet.startCrunch(crunchName2);
   });
 
   it("fails to add a model by a direct call to the program because the cruncher is not registered", async () => {
@@ -713,47 +710,42 @@ describe("Crunch lifecycle", () => {
 
   it("starts a crunch when the crunch state is started, should fail`", async () => {
     await expect(
-      async () => await crunchServiceWithCoordinatorWallet.startCrunch(crunchAddress)
+      async () => await crunchServiceWithCoordinatorWallet.startCrunch(crunchName)
     ).rejects.toThrow("already in use"); //base checkpoint address already in use
   });
 
   it("errors when withdraws usdc from the reward vault while the crunch is not ended", async () => {
     await expect(
-      async () => await crunchServiceWithCoordinatorWallet.drainUsdcFromCrunch(crunchAddress)
+      async () => await crunchServiceWithCoordinatorWallet.drainUsdcFromCrunch(crunchName)
     ).rejects.toThrow("CrunchMarginNotPaidout");
   });
 
   it("errors when getting a wrong interval for a payout checkpoint", async () => {
     await expect(
       async () =>
-        await crunchServiceWithCoordinatorWallet.payoutCheckpointInitialize(crunchAddress, 2, 1, [])
+        await crunchServiceWithCoordinatorWallet.payoutCheckpointInitialize(crunchName, 2, 1, [])
     ).rejects.toThrow("InvalidCheckpointInterval");
   });
 
   it("cannot initialize a payout checkpoint if the previous checkpoint is not finished", async () => {
     //make sure not to payout to player id_2 we need that one pristine for later tests
     const prizes = await getPrizes(0, 1, "id_1");
-    await crunchServiceWithCoordinatorWallet.payoutCheckpointInitialize(
-      crunchAddress,
-      0,
-      1,
-      prizes
-    );
+    await crunchServiceWithCoordinatorWallet.payoutCheckpointInitialize(crunchName, 0, 1, prizes);
 
     await expect(
       async () =>
-        await crunchServiceWithCoordinatorWallet.payoutCheckpointInitialize(crunchAddress, 1, 2, [])
+        await crunchServiceWithCoordinatorWallet.payoutCheckpointInitialize(crunchName, 1, 2, [])
     ).rejects.toThrow("PreviousCheckpointNotFinished");
 
     //finish the previous checkpoint for the next test
-    await crunchServiceWithCoordinatorWallet.payoutCheckpointTransfer(crunchAddress, 20);
+    await crunchServiceWithCoordinatorWallet.payoutCheckpointTransfer(crunchName, 20);
   });
 
   it("initializes a payout checkpoint with the wrong owner/authority", async () => {
     await expect(
       async () =>
         await crunchServiceWithCoordinatorHackerWallet.payoutCheckpointInitialize(
-          crunchAddress,
+          crunchName,
           0,
           1,
           []
@@ -767,7 +759,7 @@ describe("Crunch lifecycle", () => {
     await expect(
       async () =>
         await crunchServiceWithCoordinatorWallet.payoutCheckpointInitialize(
-          crunchAddress,
+          crunchName,
           0,
           1,
           prizes
@@ -783,7 +775,7 @@ describe("Crunch lifecycle", () => {
     const totalPrizeAmount = prizes.reduce((acc, prize) => acc + Number(prize.prize), 0);
     log.info("initializing payout checkpoint with prizes", prizes);
     const tx = await crunchServiceWithCoordinatorWallet.payoutCheckpointInitialize(
-      crunchAddress,
+      crunchName,
       0,
       lastPrizeTimestamp,
       prizes
@@ -807,7 +799,7 @@ describe("Crunch lifecycle", () => {
   it("transfers a payout checkpoint with the wrong owner/authority, should fail", async () => {
     await expect(
       async () =>
-        await crunchServiceWithCoordinatorHackerWallet.payoutCheckpointTransfer(crunchAddress, 5)
+        await crunchServiceWithCoordinatorHackerWallet.payoutCheckpointTransfer(crunchName, 5)
     ).rejects.toThrow("OnlyCrunchOwnerCanManagePayoutCheckpoint");
   });
 
@@ -840,7 +832,7 @@ describe("Crunch lifecycle", () => {
     await expect(
       async () =>
         await payoutCheckpointTransferForPriceIndex(
-          crunchAddress,
+          crunchName,
           crunchServiceWithCoordinatorWallet,
           2,
           USER_HACKER_UNREGISTERED_KEYPAIR.publicKey,
@@ -854,7 +846,7 @@ describe("Crunch lifecycle", () => {
     await expect(
       async () =>
         await payoutCheckpointTransferForPriceIndex(
-          crunchAddress,
+          crunchName,
           crunchServiceWithCoordinatorWallet,
           2,
           USER_HACKER_UNREGISTERED_KEYPAIR.publicKey,
@@ -899,7 +891,7 @@ describe("Crunch lifecycle", () => {
 
     //process 5 prizes of the 10 in total created
     const tx1 = await crunchServiceWithCoordinatorWallet.payoutCheckpointTransfer(
-      crunchAddress,
+      crunchName,
       PAYOUT_BATCH_SIZE
     );
     await waitForConfirmation(tx1, (program.provider as AnchorProvider).connection);
@@ -942,7 +934,7 @@ describe("Crunch lifecycle", () => {
     await run_tests_for_running_checkpoint(PAYOUT_BATCH_SIZE - 2);
 
     //process another 5 prizes of the 10 in total created, checkpoint should be finished
-    const tx2 = await crunchServiceWithCoordinatorWallet.payoutCheckpointTransfer(crunchAddress, 5);
+    const tx2 = await crunchServiceWithCoordinatorWallet.payoutCheckpointTransfer(crunchName, 5);
     log.info("payoutCheckpointTransfer:: tx2", tx2);
     await waitForConfirmation(tx2, (program.provider as AnchorProvider).connection);
 
@@ -1008,7 +1000,7 @@ describe("Crunch lifecycle", () => {
     await expect(
       async () =>
         await payoutCheckpointTransferForPriceIndex(
-          crunchAddress,
+          crunchName,
           crunchServiceWithCoordinatorWallet,
           prize_index_to_test,
           USER_KEYPAIR.publicKey,
@@ -1020,7 +1012,7 @@ describe("Crunch lifecycle", () => {
     await expect(
       async () =>
         await payoutCheckpointTransferForPriceIndex(
-          crunchAddress,
+          crunchName,
           crunchServiceWithCoordinatorWallet,
           prize_index_to_test,
           USER_KEYPAIR.publicKey,
@@ -1034,7 +1026,7 @@ describe("Crunch lifecycle", () => {
     await expect(
       async () =>
         await payoutCheckpointTransferForPriceIndex(
-          crunchAddress,
+          crunchName,
           crunchServiceWithCoordinatorWallet,
           7, //open prize to transfer
           USER_KEYPAIR.publicKey,
@@ -1052,7 +1044,7 @@ describe("Crunch lifecycle", () => {
     await expect(
       async () =>
         await payoutCheckpointTransferForPriceIndex(
-          crunchAddress,
+          crunchName,
           crunchServiceWithCoordinatorWallet,
           5,
           USER_KEYPAIR.publicKey,
@@ -1063,22 +1055,19 @@ describe("Crunch lifecycle", () => {
 
   it("errors when ended with wrong authority", async () => {
     await expect(
-      async () => await crunchServiceWithCoordinatorHackerWallet.endCrunch(crunchAddress)
+      async () => await crunchServiceWithCoordinatorHackerWallet.endCrunch(crunchName)
     ).rejects.toThrow("OnlyAdminCanEndTheCrunch");
   });
 
   it("distributes the margins for a crunch before it is ended, it fails", async () => {
     await expect(
       async () =>
-        await crunchServiceWithCoordinatorHackerWallet.payoutMargin(
-          crunchAddress,
-          AUTHORITY_KEYPAIR
-        )
+        await crunchServiceWithCoordinatorHackerWallet.payoutMargin(crunchName, AUTHORITY_KEYPAIR)
     ).rejects.toThrow("InvalidCrunchStateToPayoutMargin");
   });
 
   it("ends a crunch", async () => {
-    const tx = await crunchServiceWithCoordinatorWallet.endCrunch(crunchAddress);
+    const tx = await crunchServiceWithCoordinatorWallet.endCrunch(crunchName);
     log.info("ended crunch", tx);
 
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
@@ -1090,20 +1079,14 @@ describe("Crunch lifecycle", () => {
   it("distributes the margins for a crunch with the wrong coordinator, it fails", async () => {
     await expect(
       async () =>
-        await crunchServiceWithCoordinatorHackerWallet.payoutMargin(
-          crunchAddress,
-          AUTHORITY_KEYPAIR
-        )
+        await crunchServiceWithCoordinatorHackerWallet.payoutMargin(crunchName, AUTHORITY_KEYPAIR)
     ).rejects.toThrow("OnlyAdminCanPayoutMargin");
   });
 
   it("distributes the margins for a crunch", async () => {
     const config = await crunchAccountService.getCoordinatorConfig();
 
-    const tx = await crunchServiceWithAuthorityWallet.payoutMargin(
-      crunchAddress,
-      AUTHORITY_KEYPAIR
-    );
+    const tx = await crunchServiceWithAuthorityWallet.payoutMargin(crunchName, AUTHORITY_KEYPAIR);
     log.info("distributed margins", tx);
 
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
@@ -1162,7 +1145,7 @@ describe("Crunch lifecycle", () => {
       false
     );
     await expect(
-      async () => await crunchServiceWithCoordinatorHackerWallet.drainUsdcFromCrunch(crunchAddress)
+      async () => await crunchServiceWithCoordinatorHackerWallet.drainUsdcFromCrunch(crunchName)
     ).rejects.toThrow("OnlyAdminCanWithdrawUsdcTheCrunch");
   });
 
@@ -1173,7 +1156,7 @@ describe("Crunch lifecycle", () => {
     let vaultATA = await getAccount(connection, crunch.rewardVault);
     expect(Number(vaultATA.amount)).toBeGreaterThan(0);
 
-    const tx = await crunchServiceWithCoordinatorWallet.drainUsdcFromCrunch(crunchAddress);
+    const tx = await crunchServiceWithCoordinatorWallet.drainUsdcFromCrunch(crunchName);
 
     vaultATA = await getAccount(connection, crunch.rewardVault);
     expect(Number(vaultATA.amount)).toBe(0);

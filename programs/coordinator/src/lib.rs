@@ -81,6 +81,7 @@ pub mod coordinator {
 
     pub fn withdraw_usdc_from_crunch(
         ctx: Context<WithdrawUsdcFromCrunch>,
+        _crunch_name: String,
         amount: u64,
     ) -> Result<()> {
         instructions::withdraw_usdc_from_crunch(ctx, amount)
@@ -125,13 +126,15 @@ pub mod coordinator {
     }
 
     pub fn start_crunch(
-        ctx: Context<StartCrunch>
+        ctx: Context<StartCrunch>,
+        crunch_name: String,
     ) -> Result<()> {
-        instructions::start_crunch(ctx)
+        instructions::start_crunch(ctx, crunch_name)
     }
 
     pub fn end_crunch(
-        ctx: Context<EndCrunch>
+        ctx: Context<EndCrunch>,
+        _crunch_name: String,
     ) -> Result<()> {
         instructions::end_crunch(ctx)
     }
@@ -145,12 +148,14 @@ pub mod coordinator {
 
     pub fn payout_margin(
         ctx: Context<PayoutMargin>,
+        _crunch_name: String, //just here for the instructions in the Context<PayoutMargin>
     ) -> Result<()>{
         instructions::payout_margin(ctx)
     }
 
     pub fn payout_checkpoint_initialize(
         ctx: Context<PayoutCheckpointInitialize>,
+        _crunch_name: String, //just here for the instructions in the Context<PayoutCheckpointInitialize>
         checkpoint_index: String,
         start: u64,
         end: u64,
@@ -161,6 +166,7 @@ pub mod coordinator {
 
     pub fn payout_checkpoint_transfer(
         ctx: Context<PayoutCheckpointTransfer>,
+        _crunch_name: String, //just here for the instructions in the Context<PayoutCheckpointTransfer>
         checkpoint_index: String, price_index: u16
     ) -> Result<()>{
         instructions::payout_checkpoint_transfer(ctx, checkpoint_index, price_index)

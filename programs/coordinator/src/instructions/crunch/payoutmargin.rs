@@ -8,11 +8,15 @@ use crate::state::Crunch;
 use crate::{CoordinatorConfig, CrunchState};
 
 #[derive(Accounts)]
+#[instruction(crunch_name: String)]
 pub struct PayoutMargin<'info> {
     #[account(mut)]
     pub signer: Signer<'info>,
 
-    #[account(mut, has_one = reward_vault)]
+    #[account(mut, 
+        seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()], 
+        bump = crunch.bump, 
+        has_one = reward_vault)]
     pub crunch: Account<'info, Crunch>,
 
     #[account( mut, token::mint = usdc_mint, token::authority = config.foundation_wallet)]

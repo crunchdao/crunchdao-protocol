@@ -44,19 +44,19 @@ export type CrunchService = {
   getProgram: () => Program<Coordinator>;
   getAccountService: () => CrunchAccountService;
   createCrunch: (crunchData: CrunchData) => Promise<CrunchAccount>;
-  startCrunch: (crunchAddress: PublicKey) => Promise<string>;
-  endCrunch: (crunchAddress: PublicKey) => Promise<string>;
+  startCrunch: (crunchName: string) => Promise<string>;
+  endCrunch: (crunchName: string) => Promise<string>;
   payoutCheckpointInitialize: (
-    crunchAddress: PublicKey,
+    crunchName: string,
     start: number,
     end: number,
     prizes: Prize[]
   ) => Promise<string>;
-  payoutCheckpointTransfer: (crunchAddress: PublicKey, batchSize?: number) => Promise<string>;
+  payoutCheckpointTransfer: (crunchName: string, batchSize?: number) => Promise<string>;
   getCheckpointsForStakingRewardProcessing: (limit: number) => Promise<PayoutCheckpoint[]>;
-  payoutMargin: (crunchAddress: PublicKey, authorityKeypair: Keypair) => Promise<string>;
+  payoutMargin: (crunchName: string, authorityKeypair: Keypair) => Promise<string>;
   depositRewardUsdc: (crunchAddress: PublicKey, amount: number) => Promise<string>;
-  drainUsdcFromCrunch: (crunchAddress: PublicKey) => Promise<string>;
+  drainUsdcFromCrunch: (crunchName: string) => Promise<string>;
 };
 
 type CrunchContext = {
@@ -133,18 +133,16 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     return signature;
   }
 
-  async function startCrunch(crunchAddress: PublicKey): Promise<string> {
+  async function startCrunch(crunchName: string): Promise<string> {
     log.info(
       "starting crunch",
-      crunchAddress.toBase58(),
+      crunchName,
       (program.provider as AnchorProvider).wallet.publicKey.toBase58()
     );
     const config = await crunchAccountService.getCoordinatorConfig();
-    const crunch = await crunchAccountService.getCrunch(crunchAddress);
     const tx = await program.methods
-      .startCrunch()
+      .startCrunch(crunchName)
       .accounts({
-        crunch: crunchAddress,
         usdcMint: config.usdcMint,
       })
       .rpc();
@@ -152,13 +150,8 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     return tx;
   }
 
-  async function endCrunch(crunchAddress: PublicKey): Promise<string> {
-    const tx = await program.methods
-      .endCrunch()
-      .accounts({
-        crunch: crunchAddress,
-      })
-      .rpc();
+  async function endCrunch(crunchName: string): Promise<string> {
+    const tx = await program.methods.endCrunch(crunchName).rpc();
 
     return tx;
   }
@@ -174,7 +167,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
   };
 
   async function payoutCheckpointInitialize(
-    crunchAddress: PublicKey,
+    crunchName: string,
     start: number,
     end: number,
     prizes: Prize[]
@@ -184,6 +177,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       throw new Error(`Prize externalId can be of maximal ${maxExternalIdLength} characters`);
     }
 
+    const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
 
     const lastCheckpointIndex = crunch.lastPayoutCheckpointIndex;
@@ -245,13 +239,13 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
 
     const tx = await program.methods
       .payoutCheckpointInitialize(
+        crunchName,
         (lastCheckpointIndex + 1).toString(),
         new BN(start),
         new BN(end),
         onChainPrizes
       )
       .accounts({
-        crunch: crunchAddress,
         previousCheckpoint: crunchAccountService
           .getPayoutCheckpointAddress(crunchAddress, lastCheckpointIndex)
           .toBase58(),
@@ -262,9 +256,10 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
   }
 
   async function payoutCheckpointTransfer(
-    crunchAddress: PublicKey,
+    crunchName: string,
     batchSize: number = PAYOUT_BATCH_SIZE
   ): Promise<string> {
+    const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
     log.info("payoutCheckpointTransfer: transferring payout checkpoint", crunchAddress.toBase58());
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
     const currentCheckpointIndex = crunch.lastPayoutCheckpointIndex;
@@ -338,11 +333,11 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       );
 
       const transferInstruction = await program.methods
-        .payoutCheckpointTransfer(currentCheckpointIndex.toString(), i)
+        .payoutCheckpointTransfer(crunchName, currentCheckpointIndex.toString(), i)
         .accounts({
           checkpoint: checkpointAccountWithAddress.address,
-          cruncher: model.owner,
           model: modelAddress,
+          cruncher: model.owner,
           usdcMint: config.usdcMint,
           cruncherWallet: cruncher.wallet,
           cruncherWalletAta: cruncherTokenAccount.address,
@@ -374,18 +369,18 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     return accounts.map((account) => account.account).slice(0, limit);
   }
 
-  async function drainUsdcFromCrunch(crunchAddress: PublicKey): Promise<string> {
+  async function drainUsdcFromCrunch(crunchName: string): Promise<string> {
     const config = await crunchAccountService.getCoordinatorConfig();
     const toAta = await getAssociatedTokenAddress(USDC_TOKEN, WALLET_PUBLIC_KEY);
+    const crunchAddress = await crunchAccountService.getCrunchAddress(crunchName);
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
 
     const vaultAddress = crunch.rewardVault;
     const vaultAccount = await getAccount(program.provider.connection, vaultAddress);
 
     const tx = await program.methods
-      .withdrawUsdcFromCrunch(new BN(vaultAccount.amount.toString()))
+      .withdrawUsdcFromCrunch(crunchName, new BN(vaultAccount.amount.toString()))
       .accounts({
-        crunch: crunchAddress,
         usdcMint: config.usdcMint,
         rewardVault: crunch.rewardVault,
         userAta: toAta,
@@ -395,10 +390,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     return tx;
   }
 
-  async function payoutMargin(
-    crunchAddress: PublicKey,
-    authorityKeypair: Keypair
-  ): Promise<string> {
+  async function payoutMargin(crunchName: string, authorityKeypair: Keypair): Promise<string> {
     const config = await crunchAccountService.getCoordinatorConfig();
 
     const foundationWalletAta = await getOrCreateAssociatedTokenAccount(
@@ -433,12 +425,9 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       config.burnWallet.toBase58()
     );
 
-    const crunch = await crunchAccountService.getCrunch(crunchAddress);
-
     const tx = await program.methods
-      .payoutMargin()
+      .payoutMargin(crunchName)
       .accounts({
-        crunch: crunchAddress,
         usdcMint: config.usdcMint,
         foundationWalletAta: foundationWalletAta.address,
         burnWalletAta: burnWalletAta.address,
