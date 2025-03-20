@@ -247,32 +247,32 @@ describe("coordinator", () => {
     const crunchAddress = await crunchService.getAccountService().getCrunchAddress(crunchName);
     //native transfer instruction, rejected coordinator can do that
     await crunchService.depositRewardUsdc(crunchAddress, 100);
-    await expect(async () => await crunchService.startCrunch(crunchAddress)).rejects.toThrow(
+    await expect(async () => await crunchService.startCrunch(crunchName)).rejects.toThrow(
       "OnlyApprovedCoordinatorsAllowed"
     );
 
     await approveCoordinator(adminCoordinatorProgram, coordinatorOwnerKey);
-    await crunchService.startCrunch(crunchAddress);
+    await crunchService.startCrunch(crunchName);
     await rejectCoordinator(adminCoordinatorProgram, coordinatorOwnerKey);
     await expect(
-      async () => await crunchService.payoutCheckpointInitialize(crunchAddress, 0, 100, [])
+      async () => await crunchService.payoutCheckpointInitialize(crunchName, 0, 100, [])
     ).rejects.toThrow("OnlyApprovedCoordinatorsAllowed");
 
     await approveCoordinator(adminCoordinatorProgram, coordinatorOwnerKey);
-    await crunchService.payoutCheckpointInitialize(crunchAddress, 0, 100, []);
+    await crunchService.payoutCheckpointInitialize(crunchName, 0, 100, []);
     await rejectCoordinator(adminCoordinatorProgram, coordinatorOwnerKey);
 
-    await expect(async () => await crunchService.endCrunch(crunchAddress)).rejects.toThrow(
+    await expect(async () => await crunchService.endCrunch(crunchName)).rejects.toThrow(
       "OnlyApprovedCoordinatorsAllowed"
     );
 
     await approveCoordinator(adminCoordinatorProgram, coordinatorOwnerKey);
-    await crunchService.endCrunch(crunchAddress);
-    await crunchServiceWithAuthorityWallet.payoutMargin(crunchAddress, AUTHORITY_KEYPAIR);
+    await crunchService.endCrunch(crunchName);
+    await crunchServiceWithAuthorityWallet.payoutMargin(crunchName, AUTHORITY_KEYPAIR);
 
     await rejectCoordinator(adminCoordinatorProgram, coordinatorOwnerKey);
-    await expect(
-      async () => await crunchService.drainUsdcFromCrunch(crunchAddress)
-    ).rejects.toThrow("OnlyApprovedCoordinatorsAllowed");
+    await expect(async () => await crunchService.drainUsdcFromCrunch(crunchName)).rejects.toThrow(
+      "OnlyApprovedCoordinatorsAllowed"
+    );
   }, 10000);
 });
