@@ -534,6 +534,10 @@
                 ]
               },
               {
+                "kind": "account",
+                "path": "coordinator"
+              },
+              {
                 "kind": "arg",
                 "path": "crunch_name"
               }
@@ -638,6 +642,10 @@
                   99,
                   104
                 ]
+              },
+              {
+                "kind": "account",
+                "path": "coordinator"
               },
               {
                 "kind": "arg",
@@ -781,6 +789,10 @@
                   99,
                   104
                 ]
+              },
+              {
+                "kind": "account",
+                "path": "coordinator"
               },
               {
                 "kind": "arg",
@@ -982,6 +994,33 @@
           "signer": true
         },
         {
+          "name": "coordinator",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ]
+          }
+        },
+        {
           "name": "crunch",
           "writable": true,
           "pda": {
@@ -996,6 +1035,10 @@
                   99,
                   104
                 ]
+              },
+              {
+                "kind": "account",
+                "path": "coordinator"
               },
               {
                 "kind": "arg",
@@ -1345,6 +1388,10 @@
                 ]
               },
               {
+                "kind": "account",
+                "path": "coordinator"
+              },
+              {
                 "kind": "arg",
                 "path": "crunch_name"
               }
@@ -1493,7 +1540,7 @@
       ],
       "args": [
         {
-          "name": "crunch_name",
+          "name": "_crunch_name",
           "type": "string"
         }
       ]
@@ -2020,6 +2067,10 @@
                   99,
                   104
                 ]
+              },
+              {
+                "kind": "account",
+                "path": "coordinator"
               },
               {
                 "kind": "arg",

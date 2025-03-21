@@ -4,8 +4,8 @@ use anchor_spl::token::{self, Mint, Token, TokenAccount, TransferChecked};
 use crate::constants::*;
 use crate::errors::ErrorCode;
 use crate::events::CruncherMarginsPaidout;
-use crate::state::Crunch;
-use crate::{CoordinatorConfig, CrunchState};
+use crate::state::{CoordinatorState, Crunch};
+use crate::{CoordinatorConfig, CrunchState, Coordinator};
 
 #[derive(Accounts)]
 #[instruction(crunch_name: String)]
@@ -13,8 +13,14 @@ pub struct PayoutMargin<'info> {
     #[account(mut)]
     pub signer: Signer<'info>,
 
+    #[account(
+        seeds = [COORDINATOR_SEED.as_bytes(), signer.key().as_ref()],
+        bump = coordinator.bump,
+    )]
+    pub coordinator: Account<'info, Coordinator>,
+
     #[account(mut, 
-        seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()], 
+        seeds = [CRUNCH_SEED.as_bytes(), coordinator.key().as_ref(), crunch_name.as_bytes()], 
         bump = crunch.bump, 
         has_one = reward_vault)]
     pub crunch: Account<'info, Crunch>,
@@ -73,14 +79,15 @@ pub fn payout_margin(ctx: Context<PayoutMargin>) -> Result<()> {
         ErrorCode::InvalidCrunchStateToPayoutMargin
     );
 
+    require!(
+        ctx.accounts.coordinator.state == CoordinatorState::Approved,
+        ErrorCode::OnlyApprovedCoordinatorsAllowed
+    );
+
     let cruncher = &ctx.accounts.crunch;
     let config = &ctx.accounts.config;
 
-    require!(
-        ctx.accounts.signer.key() == ctx.accounts.config.coordinator_admin_authority,
-        ErrorCode::OnlyAdminCanPayoutMargin
-    );
-
+    
     let crunch_key = &ctx.accounts.crunch.key();
     let seeds = &[
         CRUNCH_AUTHORITY_SEED.as_bytes(),

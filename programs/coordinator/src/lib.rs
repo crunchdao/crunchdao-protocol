@@ -127,9 +127,9 @@ pub mod coordinator {
 
     pub fn start_crunch(
         ctx: Context<StartCrunch>,
-        crunch_name: String,
+        _crunch_name: String,
     ) -> Result<()> {
-        instructions::start_crunch(ctx, crunch_name)
+        instructions::start_crunch(ctx)
     }
 
     pub fn end_crunch(
