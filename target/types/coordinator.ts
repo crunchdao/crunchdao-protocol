@@ -945,11 +945,11 @@ export type Coordinator = {
           "type": "string"
         },
         {
-          "name": "checkpointIndex",
+          "name": "modelId",
           "type": "string"
         },
         {
-          "name": "modelId",
+          "name": "checkpointIndex",
           "type": "string"
         },
         {

@@ -74,8 +74,8 @@ export const payoutCheckpointTransferForPriceIndex = async (
   return program.methods
     .payoutCheckpointTransfer(
       crunchName,
-      currentCheckpointIndex.toString(),
       model.id,
+      currentCheckpointIndex.toString(),
       priceIndexForHacker ?? priceIndex
     )
     .accounts({

@@ -939,11 +939,11 @@
           "type": "string"
         },
         {
-          "name": "checkpoint_index",
+          "name": "_model_id",
           "type": "string"
         },
         {
-          "name": "_model_id",
+          "name": "checkpoint_index",
           "type": "string"
         },
         {

@@ -333,7 +333,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       );
 
       const transferInstruction = await program.methods
-        .payoutCheckpointTransfer(crunchName, currentCheckpointIndex.toString(), model.id, i)
+        .payoutCheckpointTransfer(crunchName, model.id, currentCheckpointIndex.toString(), i)
         .accounts({
           checkpoint: checkpointAccountWithAddress.address,
           cruncher: model.owner,
