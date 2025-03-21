@@ -879,7 +879,30 @@ export type Coordinator = {
           }
         },
         {
-          "name": "model"
+          "name": "model",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  111,
+                  100,
+                  101,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "cruncher"
+              },
+              {
+                "kind": "arg",
+                "path": "modelId"
+              }
+            ]
+          }
         },
         {
           "name": "cruncherWallet",
@@ -969,6 +992,10 @@ export type Coordinator = {
       "args": [
         {
           "name": "crunchName",
+          "type": "string"
+        },
+        {
+          "name": "modelId",
           "type": "string"
         },
         {

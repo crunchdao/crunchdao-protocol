@@ -841,7 +841,7 @@ describe("Crunch lifecycle", () => {
           tokenAccount,
           cruncherAddress
         )
-    ).rejects.toThrow("InvalidModelOwner");
+    ).rejects.toThrow("AccountNotInitialized");
 
     //test with the wrong wallet address
 
