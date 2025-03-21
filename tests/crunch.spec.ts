@@ -2,7 +2,7 @@
 import * as anchor from "@coral-xyz/anchor";
 import { AnchorProvider, Program } from "@coral-xyz/anchor";
 import { PublicKey } from "@solana/web3.js";
-import { Account } from "@solana/spl-token";
+import { Account, ASSOCIATED_TOKEN_PROGRAM_ID, TOKEN_PROGRAM_ID } from "@solana/spl-token";
 
 import {
   getAccount,
@@ -374,11 +374,11 @@ describe("Crunch lifecycle", () => {
   });
 
   it("errors when started without wrong authority", async () => {
-    //if the wallet is not the coordinator, it cannot find the coordinator account
-    //and will throw an OnlyAdminCanStartTheCrunch error
+    //this errors because you cannot start the crunch, because the crunch is attached to the coordiantor
+    //the crunch cannot be found, the exact error depends on the account resolution so not specifying an error
     await expect(
       async () => await crunchServiceWithCoordinatorHackerWallet.startCrunch(crunchName)
-    ).rejects.toThrow("OnlyAdminCanStartTheCrunch");
+    ).rejects.toThrow();
   });
 
   it("registers a cruncher before the crunch is started, should fail", async () => {
@@ -752,7 +752,7 @@ describe("Crunch lifecycle", () => {
           1,
           []
         )
-    ).rejects.toThrow("OnlyCrunchOwnerCanManagePayoutCheckpoint.");
+    ).rejects.toThrow("Account does not exist");
   });
 
   it("initializes a payout checkpoint with too many prizes, should fail", async () => {
@@ -802,7 +802,7 @@ describe("Crunch lifecycle", () => {
     await expect(
       async () =>
         await crunchServiceWithCoordinatorHackerWallet.payoutCheckpointTransfer(crunchName, 5)
-    ).rejects.toThrow("OnlyCrunchOwnerCanManagePayoutCheckpoint");
+    ).rejects.toThrow("Account does not exist");
   });
 
   it("tries to transfer a payout to the wrong cruncher, should fail", async () => {
@@ -871,6 +871,7 @@ describe("Crunch lifecycle", () => {
       wallet.publicKey,
       false
     );
+    console.log("usdcTokenAccountAddress of user", usdcTokenAccountAddress.toBase58());
     let usdcTokenAccount = await getAccount(program.provider.connection, usdcTokenAccountAddress);
     const initialAmount = Number(usdcTokenAccount.amount);
 
@@ -886,10 +887,12 @@ describe("Crunch lifecycle", () => {
 
     log.info("usdcTokenAccountAddress2", usdcTokenAccountAddress2.toBase58());
 
-    //token account was created in the previous test
     //transfers a payout checkpoint with the wrong owner/authority, should fail
-    const tokenAccount2 = await getAccount(program.provider.connection, usdcTokenAccountAddress2);
-    expect(Number(tokenAccount2.amount)).toBe(0);
+    console.log("usdcTokenAccountAddress of user2", usdcTokenAccountAddress2.toBase58());
+
+    await expect(
+      async () => await getAccount(program.provider.connection, usdcTokenAccountAddress2)
+    ).rejects.toThrow();
 
     //process 5 prizes of the 10 in total created
     const tx1 = await crunchServiceWithCoordinatorWallet.payoutCheckpointTransfer(
@@ -1058,38 +1061,60 @@ describe("Crunch lifecycle", () => {
   it("errors when ended with wrong authority", async () => {
     await expect(
       async () => await crunchServiceWithCoordinatorHackerWallet.endCrunch(crunchName)
-    ).rejects.toThrow("OnlyAdminCanEndTheCrunch");
+    ).rejects.toThrow("AccountNotInitialized");
   });
 
   it("distributes the margins for a crunch before it is ended, it fails", async () => {
     await expect(
-      async () =>
-        await crunchServiceWithCoordinatorHackerWallet.payoutMargin(crunchName, AUTHORITY_KEYPAIR)
-    ).rejects.toThrow("InvalidCrunchStateToPayoutMargin");
+      async () => await crunchServiceWithCoordinatorHackerWallet.payoutMargin(crunchName)
+    ).rejects.toThrow("Unresolved accounts");
   });
 
   it("ends a crunch", async () => {
+    //make sure autority wallets are there
+    const program = crunchServiceWithCoordinatorWallet.getProgram();
+    const config = await crunchAccountService.getCoordinatorConfig();
+    await getOrCreateAssociatedTokenAccount(
+      program.provider.connection,
+      AUTHORITY_KEYPAIR,
+      USDC_TOKEN,
+      config.foundationWallet,
+      false,
+      undefined,
+      undefined,
+      TOKEN_PROGRAM_ID,
+      ASSOCIATED_TOKEN_PROGRAM_ID
+    );
+
+    await getOrCreateAssociatedTokenAccount(
+      program.provider.connection,
+      AUTHORITY_KEYPAIR,
+      USDC_TOKEN,
+      config.burnWallet,
+      false,
+      undefined,
+      undefined,
+      TOKEN_PROGRAM_ID,
+      ASSOCIATED_TOKEN_PROGRAM_ID
+    );
+
     const tx = await crunchServiceWithCoordinatorWallet.endCrunch(crunchName);
     log.info("ended crunch", tx);
 
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
-    expect(crunch.state.ended).not.toBeUndefined();
+    expect(crunch.state.marginPaidout).not.toBeUndefined();
   });
 
   xit("payouts the prices for a checkpoint again, should fail", async () => {});
 
   it("distributes the margins for a crunch with the wrong coordinator, it fails", async () => {
     await expect(
-      async () =>
-        await crunchServiceWithCoordinatorHackerWallet.payoutMargin(crunchName, AUTHORITY_KEYPAIR)
-    ).rejects.toThrow("OnlyAdminCanPayoutMargin");
+      async () => await crunchServiceWithCoordinatorHackerWallet.payoutMargin(crunchName)
+    ).rejects.toThrow("Unresolved accounts");
   });
 
-  it("distributes the margins for a crunch", async () => {
+  it("crunch ended check the margin distribution for a crunch", async () => {
     const config = await crunchAccountService.getCoordinatorConfig();
-
-    const tx = await crunchServiceWithAuthorityWallet.payoutMargin(crunchName, AUTHORITY_KEYPAIR);
-    log.info("distributed margins", tx);
 
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
 
@@ -1148,7 +1173,7 @@ describe("Crunch lifecycle", () => {
     );
     await expect(
       async () => await crunchServiceWithCoordinatorHackerWallet.drainUsdcFromCrunch(crunchName)
-    ).rejects.toThrow("OnlyAdminCanWithdrawUsdcTheCrunch");
+    ).rejects.toThrow("Account does not exist");
   });
 
   it("draining the usdc from the reward vault set the reward vault to 0", async () => {

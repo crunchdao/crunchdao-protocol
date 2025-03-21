@@ -18,8 +18,9 @@ import {
   rejectCoordinator,
 } from "../lib/services/coordinator.service";
 import { setupProgram } from "./spec.utils";
-import { CrunchServiceWithContext } from "../lib/services/crunch.service";
+import { CrunchService, CrunchServiceWithContext } from "../lib/services/crunch.service";
 import { usdcInLowestDenomination } from "../lib/utils/utils";
+import { getOrCreateAssociatedTokenAccount } from "@solana/spl-token";
 
 //setLevel("info");
 
@@ -38,7 +39,7 @@ describe("coordinator", () => {
   let adminCoordinatorProgram;
   let tempAdminProgram;
   let wallet;
-  let crunchService;
+  let crunchService: CrunchService;
   let crunchServiceWithAuthorityWallet;
   beforeAll(async () => {
     // 4xnqER ...
@@ -204,7 +205,10 @@ describe("coordinator", () => {
     /////////////////////////
     // Test approveCoordinator
     //////////////////////////
-    const coordinatorAddress = getCoordinatorAddress(coordinatorProgram, coordinatorOwnerKey);
+    const coordinatorAccountAddress = getCoordinatorAddress(
+      coordinatorProgram,
+      coordinatorOwnerKey
+    );
 
     log.info("approving coordinator with authority: ", coordinatorOwnerKey.toBase58());
     log.info("coordinator address: ", coordinatorAddress);
@@ -236,15 +240,20 @@ describe("coordinator", () => {
     await approveCoordinator(adminCoordinatorProgram, coordinatorOwnerKey);
 
     const crunchName = "test coordinator rejection";
-    await crunchService.createCrunch({
+    const txCreateCrunch = await crunchService.createCrunch({
       name: crunchName,
       payoutAmount: 100,
       maxModelsPerCruncher: 2,
     });
 
+    log.info("created crunch tx", txCreateCrunch);
+
     await rejectCoordinator(adminCoordinatorProgram, coordinatorOwnerKey);
 
-    const crunchAddress = await crunchService.getAccountService().getCrunchAddress(crunchName);
+    const crunchAddress = await crunchService
+      .getAccountService()
+      .getCrunchAddress(coordinatorAccountAddress, crunchName);
+
     //native transfer instruction, rejected coordinator can do that
     await crunchService.depositRewardUsdc(crunchAddress, 100);
     await expect(async () => await crunchService.startCrunch(crunchName)).rejects.toThrow(
@@ -267,8 +276,32 @@ describe("coordinator", () => {
     );
 
     await approveCoordinator(adminCoordinatorProgram, coordinatorOwnerKey);
+
+    //end crunch needs to have the margin wallets setup
+
+    const program = crunchService.getProgram();
+    const config = await crunchService.getAccountService().getCoordinatorConfig();
+    await getOrCreateAssociatedTokenAccount(
+      program.provider.connection,
+      AUTHORITY_KEYPAIR,
+      USDC_TOKEN,
+      config.foundationWallet,
+      false,
+      undefined,
+      undefined
+    );
+
+    await getOrCreateAssociatedTokenAccount(
+      program.provider.connection,
+      AUTHORITY_KEYPAIR,
+      USDC_TOKEN,
+      config.burnWallet,
+      false,
+      undefined,
+      undefined
+    );
+
     await crunchService.endCrunch(crunchName);
-    await crunchServiceWithAuthorityWallet.payoutMargin(crunchName, AUTHORITY_KEYPAIR);
 
     await rejectCoordinator(adminCoordinatorProgram, coordinatorOwnerKey);
     await expect(async () => await crunchService.drainUsdcFromCrunch(crunchName)).rejects.toThrow(

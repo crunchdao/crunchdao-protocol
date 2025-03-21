@@ -540,6 +540,10 @@ export type Coordinator = {
                 ]
               },
               {
+                "kind": "account",
+                "path": "coordinator"
+              },
+              {
                 "kind": "arg",
                 "path": "crunchName"
               }
@@ -644,6 +648,10 @@ export type Coordinator = {
                   99,
                   104
                 ]
+              },
+              {
+                "kind": "account",
+                "path": "coordinator"
               },
               {
                 "kind": "arg",
@@ -787,6 +795,10 @@ export type Coordinator = {
                   99,
                   104
                 ]
+              },
+              {
+                "kind": "account",
+                "path": "coordinator"
               },
               {
                 "kind": "arg",
@@ -988,6 +1000,33 @@ export type Coordinator = {
           "signer": true
         },
         {
+          "name": "coordinator",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ]
+          }
+        },
+        {
           "name": "crunch",
           "writable": true,
           "pda": {
@@ -1002,6 +1041,10 @@ export type Coordinator = {
                   99,
                   104
                 ]
+              },
+              {
+                "kind": "account",
+                "path": "coordinator"
               },
               {
                 "kind": "arg",
@@ -1349,6 +1392,10 @@ export type Coordinator = {
                   99,
                   104
                 ]
+              },
+              {
+                "kind": "account",
+                "path": "coordinator"
               },
               {
                 "kind": "arg",
@@ -2026,6 +2073,10 @@ export type Coordinator = {
                   99,
                   104
                 ]
+              },
+              {
+                "kind": "account",
+                "path": "coordinator"
               },
               {
                 "kind": "arg",
