@@ -22,7 +22,7 @@ pub struct CreateCrunch<'info> {
         init, 
         payer = signer, 
         space = ANCHOR_DISCRIMINATOR + Crunch::INIT_SPACE,
-        seeds = [CRUNCH_SEED.as_bytes(), name.as_bytes()], 
+        seeds = [CRUNCH_SEED.as_bytes(), coordinator.key().as_ref(), name.as_bytes()], 
         bump,
     )]
     pub crunch: Box<Account<'info, Crunch>>,

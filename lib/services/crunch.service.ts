@@ -93,7 +93,11 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       })
       .rpc();
 
-    const crunchAddress = crunchAccountService.getCrunchAddress(crunchData.name);
+    const coordinatorAddress = crunchAccountService.getCoordinatorAddress(WALLET_PUBLIC_KEY);
+    const crunchAddress = crunchAccountService.getCrunchAddress(
+      coordinatorAddress,
+      crunchData.name
+    );
     return await crunchAccountService.getCrunch(crunchAddress);
   }
 

@@ -294,6 +294,10 @@ export type Coordinator = {
                 ]
               },
               {
+                "kind": "account",
+                "path": "coordinator"
+              },
+              {
                 "kind": "arg",
                 "path": "name"
               }

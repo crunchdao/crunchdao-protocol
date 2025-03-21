@@ -288,6 +288,10 @@
                 ]
               },
               {
+                "kind": "account",
+                "path": "coordinator"
+              },
+              {
                 "kind": "arg",
                 "path": "name"
               }
