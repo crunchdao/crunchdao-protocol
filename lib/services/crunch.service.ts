@@ -32,7 +32,6 @@ const PAYOUT_BATCH_SIZE = 10;
 import { Prize } from "./types";
 import { usdcInLowestDenomination } from "../utils/utils";
 import { getConstantIntValue } from "../utils/idlutils";
-import { CruncherServiceWithContext } from "./cruncher.service";
 
 type CrunchData = {
   name: string;
@@ -280,7 +279,11 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
 
     const checkpoint = checkpointAccountWithAddress.account;
 
-    log.info("payoutCheckpointTransfer:: checkpoint status", checkpoint.status);
+    log.info(
+      "payoutCheckpointTransfer:: checkpoint status",
+      checkpointAccountWithAddress.address,
+      checkpoint.status
+    );
 
     if (checkpoint.status.finished != undefined) {
       throw new Error("Checkpoint has finished already");
@@ -332,10 +335,14 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
         price.prize
       );
 
+      const address = crunchAccountService.getPayoutCheckpointAddress(
+        crunchAddress,
+        currentCheckpointIndex
+      );
+      console.log("payoutCheckpointTransfer:: address", address.toBase58());
       const transferInstruction = await program.methods
         .payoutCheckpointTransfer(crunchName, currentCheckpointIndex.toString(), i)
         .accounts({
-          checkpoint: checkpointAccountWithAddress.address,
           model: modelAddress,
           cruncher: model.owner,
           usdcMint: config.usdcMint,
@@ -343,6 +350,8 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
           cruncherWalletAta: cruncherTokenAccount.address,
         })
         .instruction();
+
+      log.info("payoutCheckpointTransfer:: transfer instruction", transferInstruction);
       instructions.push(transferInstruction);
 
       if (instructions.length == batchSize) {

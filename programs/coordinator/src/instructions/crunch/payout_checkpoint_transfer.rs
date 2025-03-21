@@ -1,7 +1,7 @@
 use anchor_lang::prelude::*;
 use anchor_spl::token::{self, Mint, Token, TokenAccount, TransferChecked};
 
-use crate::constants::{CONFIG_SEED, COORDINATOR_SEED, CRUNCH_AUTHORITY_SEED, CRUNCH_SEED};
+use crate::constants::{CONFIG_SEED, COORDINATOR_SEED, CRUNCH_AUTHORITY_SEED, CRUNCH_SEED, PAYOUT_CHECKPOINT_SEED};
 use crate::errors::ErrorCode;
 use crate::state::{
     CheckpointStatus, Coordinator, CoordinatorConfig, CoordinatorState, Crunch, Cruncher, Model, PayoutCheckpoint
@@ -28,7 +28,10 @@ pub struct PayoutCheckpointTransfer<'info> {
     )]
     pub coordinator: Account<'info, Coordinator>,
 
-    #[account(mut, has_one = crunch)]
+    #[account(mut, 
+        seeds = [PAYOUT_CHECKPOINT_SEED.as_bytes(), crunch.key().as_ref(), checkpoint_id.as_bytes()],
+        bump = checkpoint.bump,
+        has_one = crunch)]
     pub checkpoint: Account<'info, PayoutCheckpoint>,
 
     #[account()]
@@ -62,7 +65,6 @@ pub struct PayoutCheckpointTransfer<'info> {
 
 pub fn payout_checkpoint_transfer(
     ctx: Context<PayoutCheckpointTransfer>,
-    _checkpoint_id: String,
     price_index: u16,
 ) -> Result<()> {
     let cruncher = &ctx.accounts.cruncher;
