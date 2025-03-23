@@ -873,7 +873,30 @@
           }
         },
         {
-          "name": "model"
+          "name": "model",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  111,
+                  100,
+                  101,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "cruncher"
+              },
+              {
+                "kind": "arg",
+                "path": "model_id"
+              }
+            ]
+          }
         },
         {
           "name": "cruncher_wallet",
@@ -963,6 +986,10 @@
       "args": [
         {
           "name": "_crunch_name",
+          "type": "string"
+        },
+        {
+          "name": "_model_id",
           "type": "string"
         },
         {

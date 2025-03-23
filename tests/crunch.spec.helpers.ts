@@ -79,12 +79,12 @@ export const payoutCheckpointTransferForPriceIndex = async (
   return program.methods
     .payoutCheckpointTransfer(
       crunchName,
+      model.id,
       currentCheckpointIndex.toString(),
       priceIndexForHacker ?? priceIndex
     )
     .accounts({
       cruncher: cruncherAddress ?? model.owner,
-      model: modelAddress,
       usdcMint: config.usdcMint,
       cruncherWallet: hackerWallet,
       cruncherWalletAta: tokenAccount.address,

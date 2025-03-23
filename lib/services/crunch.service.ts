@@ -349,9 +349,8 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       );
 
       const transferInstruction = await program.methods
-        .payoutCheckpointTransfer(crunchName, currentCheckpointIndex.toString(), i)
+        .payoutCheckpointTransfer(crunchName, model.id, currentCheckpointIndex.toString(), i)
         .accounts({
-          model: modelAddress,
           cruncher: model.owner,
           usdcMint: config.usdcMint,
           cruncherWallet: cruncher.wallet,
