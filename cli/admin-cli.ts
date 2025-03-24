@@ -76,6 +76,7 @@ async function main() {
         const coordinatorConfig: CoordinatorConfig = {
           bump: 0,
           coordinatorAdminAuthority: walletKeypair.publicKey,
+          proposedCoordinatorAdminAuthority: null,
           rewardProgramAuthority: walletKeypair.publicKey,
           slashCustody: walletKeypair.publicKey,
           usdcMint: new PublicKey(coordinatorConfigParsed.usdcMint),

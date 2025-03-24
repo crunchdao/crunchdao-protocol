@@ -5,6 +5,7 @@ use anchor_lang::prelude::*;
 pub struct CoordinatorConfig {
     pub bump: u8,
     pub coordinator_admin_authority: Pubkey,
+    pub proposed_coordinator_admin_authority: Option<Pubkey>,
     pub reward_program_authority: Pubkey, // unused for now
     pub slash_custody: Pubkey,            // unused for now
     pub usdc_mint: Pubkey,
