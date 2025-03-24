@@ -352,7 +352,6 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
         .accounts({
           cruncher: model.owner,
           usdcMint: config.usdcMint,
-          cruncherWallet: cruncher.wallet,
           cruncherWalletAta: cruncherTokenAccount.address,
         })
         .instruction();

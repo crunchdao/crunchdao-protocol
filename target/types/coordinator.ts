@@ -905,9 +905,6 @@ export type Coordinator = {
           }
         },
         {
-          "name": "cruncherWallet"
-        },
-        {
           "name": "cruncherWalletAta",
           "writable": true
         },

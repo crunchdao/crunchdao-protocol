@@ -48,14 +48,11 @@ pub struct PayoutCheckpointTransfer<'info> {
     )]
     pub model: Account<'info, Model>,
 
-    #[account()]
-    /// CHECK: This AccountInfo is safe, is not read
-    pub cruncher_wallet: AccountInfo<'info>,
-
+    
     //accounts for transfering the usdc
     #[account( mut, 
         token::mint = usdc_mint, 
-        token::authority = cruncher_wallet
+        token::authority = cruncher.wallet
     )]
     pub cruncher_wallet_ata: Account<'info, TokenAccount>,
 

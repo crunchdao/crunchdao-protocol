@@ -899,9 +899,6 @@
           }
         },
         {
-          "name": "cruncher_wallet"
-        },
-        {
           "name": "cruncher_wallet_ata",
           "writable": true
         },

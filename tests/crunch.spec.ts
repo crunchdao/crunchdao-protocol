@@ -839,7 +839,6 @@ describe("Crunch lifecycle", () => {
           crunchName,
           crunchServiceWithCoordinatorWallet,
           2,
-          USER_HACKER_UNREGISTERED_KEYPAIR.publicKey,
           tokenAccount,
           cruncherAddress
         )
@@ -853,7 +852,6 @@ describe("Crunch lifecycle", () => {
           crunchName,
           crunchServiceWithCoordinatorWallet,
           2,
-          USER_HACKER_UNREGISTERED_KEYPAIR.publicKey,
           tokenAccount
         )
     ).rejects.toThrow("InvalidWalletOwner");
@@ -1012,7 +1010,6 @@ describe("Crunch lifecycle", () => {
           crunchName,
           crunchServiceWithCoordinatorWallet,
           prize_index_to_test,
-          USER_KEYPAIR.publicKey,
           tokenAccount
         )
     ).rejects.toThrow("PrizeAlreadyProcessed");
@@ -1024,7 +1021,6 @@ describe("Crunch lifecycle", () => {
           crunchName,
           crunchServiceWithCoordinatorWallet,
           prize_index_to_test,
-          USER_KEYPAIR.publicKey,
           tokenAccount,
           null,
           null,
@@ -1038,7 +1034,6 @@ describe("Crunch lifecycle", () => {
           crunchName,
           crunchServiceWithCoordinatorWallet,
           7, //open prize to transfer
-          USER_KEYPAIR.publicKey,
           tokenAccount,
           null,
           true,
@@ -1056,7 +1051,6 @@ describe("Crunch lifecycle", () => {
           crunchName,
           crunchServiceWithCoordinatorWallet,
           0,
-          USER_KEYPAIR.publicKey,
           tokenAccount
         )
     ).rejects.toThrow("InvalidCheckpointStatus");
