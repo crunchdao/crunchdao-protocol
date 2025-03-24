@@ -192,9 +192,9 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     //TODO find a better way to do this
     const modelIdToModelKey = await getModelMap();
 
-    modelIdToModelKey.forEach((modelKey, modelId) => {
+    /* modelIdToModelKey.forEach((modelKey, modelId) => {
       log.info("modelIdToModelKey", modelId, modelKey.toBase58());
-    });
+    }); */
 
     log.info(
       "payoutCheckpointInitialize::",
