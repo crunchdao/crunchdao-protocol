@@ -740,7 +740,7 @@ describe("Crunch lifecycle", () => {
     ).rejects.toThrow("PreviousCheckpointNotFinished");
 
     //finish the previous checkpoint for the next test
-    setLevel("debug");
+    setLevel("silent");
     await crunchServiceWithCoordinatorWallet.payoutCheckpointTransfer(crunchName, 20);
     setLevel("silent");
   });
@@ -772,7 +772,7 @@ describe("Crunch lifecycle", () => {
   });
 
   it("initializes a payout checkpoint", async () => {
-    setLevel("debug");
+    setLevel("silent");
     const lastPrizeTimestamp = await getLastPrizeTimestamp();
     const prizes = await getPrizes(0, lastPrizeTimestamp);
     log.info("prizes initializing payout checkpoint", prizes);

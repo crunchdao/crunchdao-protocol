@@ -46,7 +46,9 @@ pub struct WithdrawUsdcFromCrunch<'info> {
 
     #[account(mut, 
         seeds = [CRUNCH_SEED.as_bytes(), coordinator.key().as_ref(), crunch_name.as_bytes()], 
-        bump = crunch.bump)]
+        bump = crunch.bump,
+        constraint = crunch.state == CrunchState::MarginPaidout @ ErrorCode::CrunchMarginNotPaidout
+    )]
     pub crunch: Account<'info, Crunch>,
     
     pub system_program: Program<'info, System>,
@@ -60,7 +62,7 @@ pub fn withdraw_usdc_from_crunch(
     // Not all rewards might be payed out. Then there should be a way to withdraw the remaining rewards.
     // This should deposit back into the coodinators wallet
     let crunch = &ctx.accounts.crunch.key();
-    require!(ctx.accounts.crunch.state == CrunchState::MarginPaidout, ErrorCode::CrunchMarginNotPaidout);
+    
     let coordinator = &ctx.accounts.coordinator;
     require!(coordinator.key() == ctx.accounts.crunch.owner, ErrorCode::OnlyAdminCanWithdrawUsdcTheCrunch);
     

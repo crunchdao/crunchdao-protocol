@@ -61,8 +61,7 @@ pub struct StartCrunch<'info> {
 pub fn start_crunch(ctx: Context<StartCrunch>) -> Result<()> {
 
     let crunch = &mut ctx.accounts.crunch;
-    require!(crunch.state == CrunchState::Created, ErrorCode::InvalidCrunchStateToStart);
-
+    
     let coordinator = & ctx.accounts.coordinator;
     require_eq!(coordinator.key(), crunch.owner, ErrorCode::OnlyAdminCanStartTheCrunch);
     

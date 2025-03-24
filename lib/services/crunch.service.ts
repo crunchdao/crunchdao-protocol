@@ -99,7 +99,6 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       coordinatorAddress,
       crunchData.name
     );
-    console.log("crunchAddress", WALLET_PUBLIC_KEY.toBase58(), crunchAddress.toBase58());
     return await crunchAccountService.getCrunch(crunchAddress);
   }
 

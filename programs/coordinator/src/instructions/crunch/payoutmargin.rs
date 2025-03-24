@@ -23,7 +23,9 @@ pub struct PayoutMargin<'info> {
     #[account(mut, 
         seeds = [CRUNCH_SEED.as_bytes(), coordinator.key().as_ref(), crunch_name.as_bytes()], 
         bump = crunch.bump, 
-        has_one = reward_vault)]
+        has_one = reward_vault,
+        constraint = crunch.state == CrunchState::Ended @ ErrorCode::InvalidCrunchStateToPayoutMargin
+    )]
     pub crunch: Account<'info, Crunch>,
 
     #[account( mut, token::mint = usdc_mint, token::authority = config.foundation_wallet)]
@@ -75,11 +77,7 @@ fn execute_payout<'info>(
 }
 
 pub fn payout_margin(ctx: Context<PayoutMargin>) -> Result<()> {
-    require!(
-        ctx.accounts.crunch.state == CrunchState::Ended,
-        ErrorCode::InvalidCrunchStateToPayoutMargin
-    );
-
+    
     let cruncher = &ctx.accounts.crunch;
     let config = &ctx.accounts.config;
 
