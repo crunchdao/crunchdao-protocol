@@ -15,6 +15,7 @@ pub struct EndCrunch<'info> {
     #[account(
         seeds = [COORDINATOR_SEED.as_bytes(), signer.key().as_ref()],
         bump = coordinator.bump,
+        constraint = coordinator.state == CoordinatorState::Approved @ ErrorCode::OnlyApprovedCoordinatorsAllowed
     )]
     pub coordinator: Account<'info, Coordinator>,
 
@@ -31,7 +32,6 @@ pub fn end_crunch(ctx: Context<EndCrunch>) -> Result<()> {
     let coordinator = &ctx.accounts.coordinator;
     require!(crunch.state == CrunchState::Started, ErrorCode::InvalidCrunchStateToEnd);
     require!(crunch.owner == coordinator.key(), ErrorCode::OnlyAdminCanEndTheCrunch);
-    require!(coordinator.state == CoordinatorState::Approved, ErrorCode::OnlyApprovedCoordinatorsAllowed);
     
     crunch.state = CrunchState::Ended;
 

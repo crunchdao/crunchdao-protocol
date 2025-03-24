@@ -14,6 +14,7 @@ pub struct WithdrawUsdcFromCrunch<'info> {
     #[account(
         seeds = [COORDINATOR_SEED.as_bytes(), signer.key().as_ref()],
         bump = coordinator.bump,
+        constraint = coordinator.state == CoordinatorState::Approved @ ErrorCode::OnlyApprovedCoordinatorsAllowed
     )]
     pub coordinator: Account<'info, Coordinator>,
 
@@ -62,7 +63,6 @@ pub fn withdraw_usdc_from_crunch(
     require!(ctx.accounts.crunch.state == CrunchState::MarginPaidout, ErrorCode::CrunchMarginNotPaidout);
     let coordinator = &ctx.accounts.coordinator;
     require!(coordinator.key() == ctx.accounts.crunch.owner, ErrorCode::OnlyAdminCanWithdrawUsdcTheCrunch);
-    require!(coordinator.state == CoordinatorState::Approved, ErrorCode::OnlyApprovedCoordinatorsAllowed);
     
     let seeds = &[
         CRUNCH_AUTHORITY_SEED.as_bytes(), 

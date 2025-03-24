@@ -15,6 +15,7 @@ pub struct CreateCrunch<'info> {
     #[account(
         seeds = [COORDINATOR_SEED.as_bytes(), signer.key().as_ref()], 
         bump = coordinator.bump,
+        constraint = coordinator.state == CoordinatorState::Approved @ ErrorCode::OnlyApprovedCoordinatorsAllowed
     )]
     pub coordinator: Account<'info, Coordinator>,
 
@@ -63,9 +64,6 @@ pub fn create_crunch(
 ) -> Result<()> {
     require!(name.len() <= MAX_CRUNCH_NAME_LENGTH as usize, ErrorCode::NameTooLong);
 
-    let coordinator = &mut ctx.accounts.coordinator;
-    require!(coordinator.state == CoordinatorState::Approved, ErrorCode::OnlyApprovedCoordinatorsAllowed);
-    
     let crunch = &mut ctx.accounts.crunch;
     crunch.name = name;
     crunch.payout_amount = payout_amount;

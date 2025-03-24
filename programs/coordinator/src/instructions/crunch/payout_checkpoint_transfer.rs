@@ -27,7 +27,8 @@ pub struct PayoutCheckpointTransfer<'info> {
 
     #[account(
         seeds = [COORDINATOR_SEED.as_bytes(), signer.key().as_ref()],
-        bump = coordinator.bump
+        bump = coordinator.bump,
+        constraint = coordinator.state == CoordinatorState::Approved @ ErrorCode::OnlyApprovedCoordinatorsAllowed
     )]
     pub coordinator: Account<'info, Coordinator>,
 
@@ -89,8 +90,7 @@ pub fn payout_checkpoint_transfer(
         coordinator.key(),
         ErrorCode::OnlyCrunchOwnerCanManagePayoutCheckpoint
     );
-    require!(coordinator.state == CoordinatorState::Approved, ErrorCode::OnlyApprovedCoordinatorsAllowed);
-
+    
     let checkpoint = &mut ctx.accounts.checkpoint;
     require_eq!(checkpoint.crunch, crunch.key(), ErrorCode::InvalidCheckpointCrunch);
     
@@ -101,14 +101,6 @@ pub fn payout_checkpoint_transfer(
     //price.external_id is the model id
     let model = &ctx.accounts.model;
     require!(prize.model == model.key(), ErrorCode::InvalidModelId);
-
-    let cruncher_wallet_ata = &ctx.accounts.cruncher_wallet_ata;
-   
-    //check that the cruncher owns the token account
-    require!(
-        cruncher_wallet_ata.owner == cruncher.wallet,
-        ErrorCode::InvalidWalletOwner
-    );
 
     if checkpoint.status == CheckpointStatus::Initialized {
         checkpoint.status = CheckpointStatus::Running;

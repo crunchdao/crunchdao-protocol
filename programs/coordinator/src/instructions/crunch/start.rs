@@ -24,6 +24,7 @@ pub struct StartCrunch<'info> {
     #[account(
         seeds = [COORDINATOR_SEED.as_bytes(), signer.key().as_ref()],
         bump = coordinator.bump,
+        constraint = coordinator.state == CoordinatorState::Approved @ ErrorCode::OnlyApprovedCoordinatorsAllowed
     )]
     pub coordinator: Account<'info, Coordinator>,
 
@@ -64,7 +65,6 @@ pub fn start_crunch(ctx: Context<StartCrunch>) -> Result<()> {
 
     let coordinator = & ctx.accounts.coordinator;
     require_eq!(coordinator.key(), crunch.owner, ErrorCode::OnlyAdminCanStartTheCrunch);
-    require!(coordinator.state == CoordinatorState::Approved, ErrorCode::OnlyApprovedCoordinatorsAllowed);
     
     let total_margins = crunch.calculate_total_margins(&ctx.accounts.config);
     let reward_vault = &ctx.accounts.reward_vault;

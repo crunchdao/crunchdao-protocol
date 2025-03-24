@@ -16,6 +16,7 @@ pub struct PayoutMargin<'info> {
     #[account(
         seeds = [COORDINATOR_SEED.as_bytes(), signer.key().as_ref()],
         bump = coordinator.bump,
+        constraint = coordinator.state == CoordinatorState::Approved @ ErrorCode::OnlyApprovedCoordinatorsAllowed
     )]
     pub coordinator: Account<'info, Coordinator>,
 
@@ -77,11 +78,6 @@ pub fn payout_margin(ctx: Context<PayoutMargin>) -> Result<()> {
     require!(
         ctx.accounts.crunch.state == CrunchState::Ended,
         ErrorCode::InvalidCrunchStateToPayoutMargin
-    );
-
-    require!(
-        ctx.accounts.coordinator.state == CoordinatorState::Approved,
-        ErrorCode::OnlyApprovedCoordinatorsAllowed
     );
 
     let cruncher = &ctx.accounts.crunch;
