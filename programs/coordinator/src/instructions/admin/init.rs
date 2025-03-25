@@ -1,7 +1,8 @@
 use anchor_lang::prelude::*;
 
 use crate::state::CoordinatorConfig;
-use crate::constants::{CONFIG_SEED, ANCHOR_DISCRIMINATOR};
+use crate::constants::{ANCHOR_DISCRIMINATOR, CONFIG_SEED, MAX_BURN_MARGIN_PERCENTAGE, MAX_FOUNDATION_MARGIN_PERCENTAGE};
+use crate::errors::ErrorCode;
 
 #[derive(Accounts)]
 pub struct InitConfig<'info> {
@@ -19,6 +20,10 @@ pub struct InitConfig<'info> {
 }
 
 pub fn init_config(ctx: Context<InitConfig>, config: CoordinatorConfig) -> Result<()> {
+  
+  require!(config.burn_margin_percentage <= MAX_BURN_MARGIN_PERCENTAGE, ErrorCode::InvalidBurnMarginPercentage);
+  require!(config.foundation_margin_percentage <= MAX_FOUNDATION_MARGIN_PERCENTAGE, ErrorCode::InvalidFoundationMarginPercentage);
+  
   let config_account = &mut ctx.accounts.config;
   config_account.bump = ctx.bumps.config;
   config_account.coordinator_admin_authority = config.coordinator_admin_authority;
