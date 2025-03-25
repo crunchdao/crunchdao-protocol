@@ -1,9 +1,6 @@
 pub mod create;
 pub use create::*;
 
-pub mod withdrawusdc;
-pub use withdrawusdc::*;
-
 pub mod start;
 pub use start::*;
 
@@ -27,6 +24,9 @@ pub use payout_checkpoint_initialize::*;
 
 pub mod payout_checkpoint_transfer;
 pub use payout_checkpoint_transfer::*;    
+
+pub mod drain_usdc;
+pub use drain_usdc::*;
 
 
 

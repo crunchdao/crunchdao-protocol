@@ -79,12 +79,11 @@ pub mod coordinator {
         instructions::reject_coordinator(ctx)
     }
 
-    pub fn withdraw_usdc_from_crunch(
-        ctx: Context<WithdrawUsdcFromCrunch>,
-        _crunch_name: String,
-        amount: u64,
+    pub fn drain_usdc(
+        ctx: Context<DrainUsdc>,
+        _crunch_name: String
     ) -> Result<()> {
-        instructions::withdraw_usdc_from_crunch(ctx, amount)
+        instructions::drain_usdc(ctx)
     }
 
     pub fn create_cruncher(
