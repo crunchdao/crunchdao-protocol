@@ -2465,6 +2465,16 @@
       "code": 6032,
       "name": "MetadataTooLong",
       "msg": "Metadata must be less than or equal to 1000 bytes"
+    },
+    {
+      "code": 6033,
+      "name": "InvalidBurnMarginPercentage",
+      "msg": "Invalid burn margin percentage"
+    },
+    {
+      "code": 6034,
+      "name": "InvalidFoundationMarginPercentage",
+      "msg": "Invalid foundation margin percentage"
     }
   ],
   "types": [
@@ -3026,6 +3036,11 @@
       "value": "\"leaderboard\""
     },
     {
+      "name": "MAX_BURN_MARGIN_PERCENTAGE",
+      "type": "u8",
+      "value": "10"
+    },
+    {
       "name": "MAX_COORDINATOR_NAME_LENGTH",
       "type": "u8",
       "value": "32"
@@ -3044,6 +3059,11 @@
       "name": "MAX_EXTERNAL_ID_LENGTH",
       "type": "u8",
       "value": "36"
+    },
+    {
+      "name": "MAX_FOUNDATION_MARGIN_PERCENTAGE",
+      "type": "u8",
+      "value": "10"
     },
     {
       "name": "MAX_METADATA_FIELD_LENGTH",

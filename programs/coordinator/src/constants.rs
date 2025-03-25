@@ -50,4 +50,12 @@ pub const MAX_METADATA_FIELD_LENGTH: u16 = 1000;
 #[constant]
 pub const MAX_EXTERNAL_ID_LENGTH: u8 = 36;
 
+#[constant]
+pub const MAX_BURN_MARGIN_PERCENTAGE: u8 = 10;
+
+#[constant]
+pub const MAX_FOUNDATION_MARGIN_PERCENTAGE: u8 = 10;
+
 pub const ANCHOR_DISCRIMINATOR: usize = 8;
+
+

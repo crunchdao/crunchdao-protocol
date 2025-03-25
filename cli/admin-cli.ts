@@ -13,6 +13,7 @@ import { Coordinator } from "../target/types/coordinator";
 import { loadKeypair } from "../app/utils/keys";
 import { setLevel } from "../lib/utils/logging";
 import { createAnchorProvider } from "./utils";
+import { getConstantIntValue } from "../lib/utils/idlutils";
 
 setLevel("debug");
 
@@ -68,6 +69,24 @@ async function main() {
 
         if (!coordinatorConfigParsed.foundationWallet || !coordinatorConfigParsed.burnWallet) {
           log.error("Foundation wallet or burn wallet is not provided");
+          return;
+        }
+
+        const maxBurnMarginPercentage = getConstantIntValue(
+          coordinatorProgram,
+          "maxBurnMarginPercentage"
+        );
+
+        const maxFoundationMarginPercentage = getConstantIntValue(
+          coordinatorProgram,
+          "maxFoundationMarginPercentage"
+        );
+
+        if (
+          coordinatorConfigParsed.burnMarginPercentage > maxBurnMarginPercentage ||
+          coordinatorConfigParsed.foundationMarginPercentage > maxFoundationMarginPercentage
+        ) {
+          log.error("Burn margin percentage or foundation margin percentage is too high");
           return;
         }
 
