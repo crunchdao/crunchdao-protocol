@@ -2467,6 +2467,16 @@ export type Coordinator = {
       "code": 6032,
       "name": "metadataTooLong",
       "msg": "Metadata must be less than or equal to 1000 bytes"
+    },
+    {
+      "code": 6033,
+      "name": "invalidBurnMarginPercentage",
+      "msg": "Invalid burn margin percentage"
+    },
+    {
+      "code": 6034,
+      "name": "invalidFoundationMarginPercentage",
+      "msg": "Invalid foundation margin percentage"
     }
   ],
   "types": [
@@ -3028,6 +3038,11 @@ export type Coordinator = {
       "value": "\"leaderboard\""
     },
     {
+      "name": "maxBurnMarginPercentage",
+      "type": "u8",
+      "value": "10"
+    },
+    {
       "name": "maxCoordinatorNameLength",
       "type": "u8",
       "value": "32"
@@ -3046,6 +3061,11 @@ export type Coordinator = {
       "name": "maxExternalIdLength",
       "type": "u8",
       "value": "36"
+    },
+    {
+      "name": "maxFoundationMarginPercentage",
+      "type": "u8",
+      "value": "10"
     },
     {
       "name": "maxMetadataFieldLength",
