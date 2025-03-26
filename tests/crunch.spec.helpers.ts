@@ -39,7 +39,6 @@ export const payoutCheckpointTransferForPriceIndex = async (
   crunchName: string,
   crunchService: CrunchService,
   priceIndex: number,
-  hackerWallet: PublicKey,
   tokenAccount: Account,
   cruncherAddress?: PublicKey,
   passInvalidModelAddress?: boolean,
@@ -86,7 +85,6 @@ export const payoutCheckpointTransferForPriceIndex = async (
     .accounts({
       cruncher: cruncherAddress ?? model.owner,
       usdcMint: config.usdcMint,
-      cruncherWallet: hackerWallet,
       cruncherWalletAta: tokenAccount.address,
     })
     .rpc();

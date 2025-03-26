@@ -16,7 +16,9 @@ pub struct AddModel<'info> {
     #[account(mut)]
     pub payer: Signer<'info>,
 
-    #[account(mut)]
+    #[account(mut,
+        constraint = crunch.state == CrunchState::Started @ ErrorCode::CrunchMustBeStarted
+    )]
     pub crunch: Account<'info, Crunch>,
 
     #[account(
@@ -55,12 +57,10 @@ pub fn add_model(ctx: Context<AddModel>, model_id: String, signature: String, co
     require!(resource_id.len() <= MAX_MODEL_FIELD_LENGTH as usize, ErrorCode::NameTooLong);
     
     let cruncher = &ctx.accounts.cruncher;
-    let crunch = &ctx.accounts.crunch;
-    require!(crunch.state == CrunchState::Started, ErrorCode::CrunchMustBeStarted);
-
     let model = &mut ctx.accounts.model;
     let crunch_models = &mut ctx.accounts.crunch_models;
     
+    let crunch = &ctx.accounts.crunch;
     //find the index of the cruncher in the crunch
     let index_of_cruncher_option = crunch.crunchers.iter().position(|&cruncher_key| cruncher_key == cruncher.key());
     

@@ -8,7 +8,7 @@ use crate::state::{
 };
 
 #[derive(Accounts)]
-#[instruction(crunch_name: String, model_id: String, checkpoint_id: String)]
+#[instruction(crunch_name: String, model_id: String, checkpoint_id: String, price_index: u16)]
 pub struct PayoutCheckpointTransfer<'info> {
     #[account(mut)]
     pub signer: Signer<'info>,
@@ -19,19 +19,26 @@ pub struct PayoutCheckpointTransfer<'info> {
         has_one = reward_vault)]
     pub crunch: Account<'info, Crunch>,
 
-    #[account()]
+    // require!(model.owner == cruncher.key(), ErrorCode::InvalidModelOwner); ,not sure why this is equivalent to the following
+    #[account(
+        constraint = cruncher.wallet == cruncher_wallet_ata.owner @ ErrorCode::InvalidWalletOwner,
+    )]
     pub cruncher: Account<'info, Cruncher>,
 
     #[account(
         seeds = [COORDINATOR_SEED.as_bytes(), signer.key().as_ref()],
-        bump = coordinator.bump
+        bump = coordinator.bump,
+        constraint = coordinator.state == CoordinatorState::Approved @ ErrorCode::OnlyApprovedCoordinatorsAllowed
     )]
     pub coordinator: Account<'info, Coordinator>,
 
     #[account(mut, 
         seeds = [PAYOUT_CHECKPOINT_SEED.as_bytes(), crunch.key().as_ref(), checkpoint_id.as_bytes()],
         bump = checkpoint.bump,
-        has_one = crunch)]
+        has_one = crunch,
+        constraint = (checkpoint.status == CheckpointStatus::Initialized || checkpoint.status == CheckpointStatus::Running ) @ ErrorCode::InvalidCheckpointStatus,
+        constraint = price_index < checkpoint.prizes.len() as u16 @ ErrorCode::InvalidPriceIndex
+    )]
     pub checkpoint: Account<'info, PayoutCheckpoint>,
 
     #[account(
@@ -41,12 +48,12 @@ pub struct PayoutCheckpointTransfer<'info> {
     )]
     pub model: Account<'info, Model>,
 
-    #[account(mut)]
-    /// CHECK: This AccountInfo is safe, is not used
-    pub cruncher_wallet: AccountInfo<'info>,
-
+    
     //accounts for transfering the usdc
-    #[account( mut, token::mint = usdc_mint, token::authority = cruncher_wallet)]
+    #[account( mut, 
+        token::mint = usdc_mint, 
+        token::authority = cruncher.wallet
+    )]
     pub cruncher_wallet_ata: Account<'info, TokenAccount>,
 
     #[account( mut, token::mint = usdc_mint, token::authority = reward_vault_authority)]
@@ -80,19 +87,10 @@ pub fn payout_checkpoint_transfer(
         coordinator.key(),
         ErrorCode::OnlyCrunchOwnerCanManagePayoutCheckpoint
     );
-    require!(coordinator.state == CoordinatorState::Approved, ErrorCode::OnlyApprovedCoordinatorsAllowed);
-
+    
     let checkpoint = &mut ctx.accounts.checkpoint;
     require_eq!(checkpoint.crunch, crunch.key(), ErrorCode::InvalidCheckpointCrunch);
-    require!(
-        price_index < checkpoint.prizes.len() as u16,
-        ErrorCode::InvalidPriceIndex
-    );
-    require!(
-        checkpoint.status != CheckpointStatus::Finished,
-        ErrorCode::InvalidCheckpointStatus
-    );
-
+    
     let prize = &mut checkpoint.prizes[price_index as usize];
     require!(!prize.processed, ErrorCode::PrizeAlreadyProcessed);
 
@@ -100,15 +98,6 @@ pub fn payout_checkpoint_transfer(
     //price.external_id is the model id
     let model = &ctx.accounts.model;
     require!(prize.model == model.key(), ErrorCode::InvalidModelId);
-
-    let cruncher_wallet_ata = &ctx.accounts.cruncher_wallet_ata;
-    //check that the cruncher owns this model
-    require!(model.owner == cruncher.key(), ErrorCode::InvalidModelOwner);
-    //check that the cruncher owns the token account
-    require!(
-        cruncher_wallet_ata.owner == cruncher.wallet,
-        ErrorCode::InvalidWalletOwner
-    );
 
     if checkpoint.status == CheckpointStatus::Initialized {
         checkpoint.status = CheckpointStatus::Running;
