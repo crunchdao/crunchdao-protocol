@@ -233,6 +233,290 @@ export type Coordinator = {
       "args": []
     },
     {
+      "name": "checkpointClaim",
+      "discriminator": [
+        21,
+        7,
+        15,
+        21,
+        40,
+        128,
+        72,
+        94
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "crunch",
+          "writable": true,
+          "relations": [
+            "checkpoint"
+          ]
+        },
+        {
+          "name": "cruncher",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "checkpoint",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  97,
+                  121,
+                  111,
+                  117,
+                  116,
+                  95,
+                  99,
+                  104,
+                  101,
+                  99,
+                  107,
+                  112,
+                  111,
+                  105,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              },
+              {
+                "kind": "arg",
+                "path": "checkpointId"
+              }
+            ]
+          }
+        },
+        {
+          "name": "payoutClaimRecord",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  97,
+                  121,
+                  111,
+                  117,
+                  116,
+                  95,
+                  99,
+                  104,
+                  101,
+                  99,
+                  107,
+                  112,
+                  111,
+                  105,
+                  110,
+                  116,
+                  95,
+                  99,
+                  108,
+                  97,
+                  105,
+                  109,
+                  95,
+                  114,
+                  101,
+                  99,
+                  111,
+                  114,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "cruncher"
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "checkpointIndex",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "checkpointInitialize",
+      "discriminator": [
+        241,
+        17,
+        110,
+        241,
+        179,
+        118,
+        1,
+        226
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "crunch",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "coordinator"
+              },
+              {
+                "kind": "arg",
+                "path": "crunchName"
+              }
+            ]
+          }
+        },
+        {
+          "name": "coordinator",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "checkpoint",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  97,
+                  121,
+                  111,
+                  117,
+                  116,
+                  95,
+                  99,
+                  104,
+                  101,
+                  99,
+                  107,
+                  112,
+                  111,
+                  105,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              },
+              {
+                "kind": "arg",
+                "path": "checkpointIndex"
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "crunchName",
+          "type": "string"
+        },
+        {
+          "name": "checkpointIndex",
+          "type": "string"
+        },
+        {
+          "name": "prizes",
+          "type": {
+            "vec": {
+              "defined": {
+                "name": "checkpointPrizeRequest"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "createCrunch",
       "discriminator": [
         96,
@@ -773,290 +1057,6 @@ export type Coordinator = {
       ]
     },
     {
-      "name": "payoutCheckpointClaim",
-      "discriminator": [
-        135,
-        65,
-        185,
-        35,
-        70,
-        21,
-        122,
-        183
-      ],
-      "accounts": [
-        {
-          "name": "signer",
-          "writable": true,
-          "signer": true
-        },
-        {
-          "name": "crunch",
-          "writable": true,
-          "relations": [
-            "checkpoint"
-          ]
-        },
-        {
-          "name": "cruncher",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  114,
-                  117,
-                  110,
-                  99,
-                  104,
-                  101,
-                  114
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "signer"
-              }
-            ]
-          }
-        },
-        {
-          "name": "checkpoint",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  112,
-                  97,
-                  121,
-                  111,
-                  117,
-                  116,
-                  95,
-                  99,
-                  104,
-                  101,
-                  99,
-                  107,
-                  112,
-                  111,
-                  105,
-                  110,
-                  116
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "crunch"
-              },
-              {
-                "kind": "arg",
-                "path": "checkpointId"
-              }
-            ]
-          }
-        },
-        {
-          "name": "payoutClaimRecord",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  112,
-                  97,
-                  121,
-                  111,
-                  117,
-                  116,
-                  95,
-                  99,
-                  104,
-                  101,
-                  99,
-                  107,
-                  112,
-                  111,
-                  105,
-                  110,
-                  116,
-                  95,
-                  99,
-                  108,
-                  97,
-                  105,
-                  109,
-                  95,
-                  114,
-                  101,
-                  99,
-                  111,
-                  114,
-                  100
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "cruncher"
-              },
-              {
-                "kind": "account",
-                "path": "crunch"
-              }
-            ]
-          }
-        },
-        {
-          "name": "systemProgram",
-          "address": "11111111111111111111111111111111"
-        }
-      ],
-      "args": [
-        {
-          "name": "checkpointIndex",
-          "type": "string"
-        }
-      ]
-    },
-    {
-      "name": "payoutCheckpointInitialize",
-      "discriminator": [
-        135,
-        198,
-        72,
-        10,
-        221,
-        188,
-        236,
-        21
-      ],
-      "accounts": [
-        {
-          "name": "signer",
-          "writable": true,
-          "signer": true
-        },
-        {
-          "name": "crunch",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  114,
-                  117,
-                  110,
-                  99,
-                  104
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "coordinator"
-              },
-              {
-                "kind": "arg",
-                "path": "crunchName"
-              }
-            ]
-          }
-        },
-        {
-          "name": "coordinator",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  111,
-                  114,
-                  100,
-                  105,
-                  110,
-                  97,
-                  116,
-                  111,
-                  114
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "signer"
-              }
-            ]
-          }
-        },
-        {
-          "name": "checkpoint",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  112,
-                  97,
-                  121,
-                  111,
-                  117,
-                  116,
-                  95,
-                  99,
-                  104,
-                  101,
-                  99,
-                  107,
-                  112,
-                  111,
-                  105,
-                  110,
-                  116
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "crunch"
-              },
-              {
-                "kind": "arg",
-                "path": "checkpointIndex"
-              }
-            ]
-          }
-        },
-        {
-          "name": "systemProgram",
-          "address": "11111111111111111111111111111111"
-        }
-      ],
-      "args": [
-        {
-          "name": "crunchName",
-          "type": "string"
-        },
-        {
-          "name": "checkpointIndex",
-          "type": "string"
-        },
-        {
-          "name": "prizes",
-          "type": {
-            "vec": {
-              "defined": {
-                "name": "checkpointPrizeRequest"
-              }
-            }
-          }
-        }
-      ]
-    },
-    {
       "name": "payoutMargin",
       "discriminator": [
         144,
@@ -1386,11 +1386,11 @@ export type Coordinator = {
               },
               {
                 "kind": "account",
-                "path": "cruncher"
+                "path": "crunch"
               },
               {
                 "kind": "account",
-                "path": "crunch"
+                "path": "cruncher"
               }
             ]
           }
@@ -2073,6 +2073,32 @@ export type Coordinator = {
   ],
   "accounts": [
     {
+      "name": "checkpoint",
+      "discriminator": [
+        199,
+        62,
+        186,
+        186,
+        98,
+        119,
+        211,
+        139
+      ]
+    },
+    {
+      "name": "checkpointClaimRecord",
+      "discriminator": [
+        238,
+        107,
+        71,
+        10,
+        67,
+        183,
+        122,
+        119
+      ]
+    },
+    {
       "name": "coordinator",
       "discriminator": [
         234,
@@ -2148,32 +2174,6 @@ export type Coordinator = {
         125,
         223,
         151
-      ]
-    },
-    {
-      "name": "payoutCheckpoint",
-      "discriminator": [
-        138,
-        219,
-        231,
-        182,
-        71,
-        101,
-        187,
-        90
-      ]
-    },
-    {
-      "name": "payoutClaimRecord",
-      "discriminator": [
-        163,
-        142,
-        62,
-        39,
-        187,
-        170,
-        67,
-        30
       ]
     }
   ],
@@ -2460,6 +2460,92 @@ export type Coordinator = {
       }
     },
     {
+      "name": "checkpoint",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "status",
+            "type": {
+              "defined": {
+                "name": "checkpointStatus"
+              }
+            }
+          },
+          {
+            "name": "crunch",
+            "type": "pubkey"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "index",
+            "type": "u16"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          },
+          {
+            "name": "prizes",
+            "type": {
+              "vec": {
+                "defined": {
+                  "name": "checkpointPrize"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "checkpointClaimRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "cruncherIndex",
+            "type": "u16"
+          },
+          {
+            "name": "crunch",
+            "type": "pubkey"
+          },
+          {
+            "name": "checkpointIndex",
+            "type": "u16"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "checkpointPrize",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "prize",
+            "type": "u64"
+          },
+          {
+            "name": "cruncherIndex",
+            "type": "u16"
+          }
+        ]
+      }
+    },
+    {
       "name": "checkpointPrizeRequest",
       "type": {
         "kind": "struct",
@@ -2469,16 +2555,8 @@ export type Coordinator = {
             "type": "u64"
           },
           {
-            "name": "model",
-            "type": "pubkey"
-          },
-          {
-            "name": "externalId",
-            "type": "string"
-          },
-          {
-            "name": "cruncher",
-            "type": "pubkey"
+            "name": "cruncherIndex",
+            "type": "u16"
           }
         ]
       }
@@ -2873,100 +2951,6 @@ export type Coordinator = {
           }
         ]
       }
-    },
-    {
-      "name": "payoutCheckpoint",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "status",
-            "type": {
-              "defined": {
-                "name": "checkpointStatus"
-              }
-            }
-          },
-          {
-            "name": "bump",
-            "type": "u8"
-          },
-          {
-            "name": "owner",
-            "type": "pubkey"
-          },
-          {
-            "name": "crunch",
-            "type": "pubkey"
-          },
-          {
-            "name": "index",
-            "type": "u16"
-          },
-          {
-            "name": "timestamp",
-            "type": "i64"
-          },
-          {
-            "name": "prizes",
-            "type": {
-              "vec": {
-                "defined": {
-                  "name": "payoutCheckpointPrize"
-                }
-              }
-            }
-          }
-        ]
-      }
-    },
-    {
-      "name": "payoutCheckpointPrize",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "prize",
-            "type": "u64"
-          },
-          {
-            "name": "model",
-            "type": "pubkey"
-          },
-          {
-            "name": "cruncher",
-            "type": "pubkey"
-          },
-          {
-            "name": "externalId",
-            "type": "string"
-          }
-        ]
-      }
-    },
-    {
-      "name": "payoutClaimRecord",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "bump",
-            "type": "u8"
-          },
-          {
-            "name": "cruncher",
-            "type": "pubkey"
-          },
-          {
-            "name": "crunch",
-            "type": "pubkey"
-          },
-          {
-            "name": "checkpointIndex",
-            "type": "u16"
-          }
-        ]
-      }
     }
   ],
   "constants": [
@@ -3029,11 +3013,6 @@ export type Coordinator = {
       "name": "maxCrunchNameLength",
       "type": "u8",
       "value": "32"
-    },
-    {
-      "name": "maxExternalIdLength",
-      "type": "u8",
-      "value": "36"
     },
     {
       "name": "maxFoundationMarginPercentage",

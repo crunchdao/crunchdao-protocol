@@ -2,15 +2,15 @@
 
 use anchor_lang::prelude::*;
 
-use crate::constants::{ANCHOR_DISCRIMINATOR, COORDINATOR_SEED, CRUNCH_SEED, MAX_EXTERNAL_ID_LENGTH, PAYOUT_CHECKPOINT_SEED};
-use crate::state::{CheckpointStatus, Coordinator, CoordinatorState, Crunch, PayoutCheckpoint, PayoutCheckpointPrize, MAX_PRIZES};
+use crate::constants::{ANCHOR_DISCRIMINATOR, COORDINATOR_SEED, CRUNCH_SEED, PAYOUT_CHECKPOINT_SEED};
+use crate::state::{CheckpointStatus, Coordinator, CoordinatorState, Crunch, Checkpoint, CheckpointPrize, MAX_PRIZES};
 
 use crate::errors::ErrorCode;
 
 
 #[derive(Accounts)]
 #[instruction(crunch_name: String, checkpoint_index: String)]
-pub struct PayoutCheckpointInitialize<'info> {
+pub struct CheckpointInitialize<'info> {
 
     #[account(mut)]
     pub signer: Signer<'info>,
@@ -29,11 +29,11 @@ pub struct PayoutCheckpointInitialize<'info> {
     #[account(
         init, 
         payer = signer, 
-        space = ANCHOR_DISCRIMINATOR + PayoutCheckpoint::INIT_SPACE,
+        space = ANCHOR_DISCRIMINATOR + Checkpoint::INIT_SPACE,
         seeds = [PAYOUT_CHECKPOINT_SEED.as_bytes(), crunch.key().as_ref(), checkpoint_index.as_bytes()],
         bump
     )]
-    pub checkpoint: Account<'info, PayoutCheckpoint>,
+    pub checkpoint: Account<'info, Checkpoint>,
 
     pub system_program: Program<'info, System>,
 }
@@ -41,17 +41,14 @@ pub struct PayoutCheckpointInitialize<'info> {
 #[derive(AnchorSerialize, AnchorDeserialize, Clone)]
 pub struct CheckpointPrizeRequest {
     pub prize: u64,
-    pub model: Pubkey,
-    pub external_id: String,
-    pub cruncher: Pubkey,
+    pub cruncher_index: u16,
 }
 
-pub fn payout_checkpoint_initialize(ctx: Context<PayoutCheckpointInitialize>, checkpoint_index: String, prizes: Vec<CheckpointPrizeRequest>) -> Result<()> {
+pub fn checkpoint_initialize(ctx: Context<CheckpointInitialize>, checkpoint_index: String, prizes: Vec<CheckpointPrizeRequest>) -> Result<()> {
     
     // Validate the input
     require!(prizes.len() < MAX_PRIZES as usize, ErrorCode::TooManyPrizes);
-    require!(prizes.iter().all(|p| p.external_id.len() <= MAX_EXTERNAL_ID_LENGTH as usize), ErrorCode::ExternalIdTooLong);
-
+    
     // Validate ownership
     let coordinator = & ctx.accounts.coordinator;
     let crunch = &mut ctx.accounts.crunch;
@@ -70,11 +67,9 @@ pub fn payout_checkpoint_initialize(ctx: Context<PayoutCheckpointInitialize>, ch
     checkpoint.crunch = crunch.key();
     checkpoint.timestamp = Clock::get()?.unix_timestamp;
     checkpoint.index = current_index;
-    checkpoint.prizes = prizes.into_iter().map(|p| PayoutCheckpointPrize{
+    checkpoint.prizes = prizes.into_iter().map(|p| CheckpointPrize{
         prize: p.prize,
-        model: p.model,
-        cruncher: p.cruncher,
-        external_id: p.external_id,
+        cruncher_index: p.cruncher_index
     }).collect();
     Ok(())
 }

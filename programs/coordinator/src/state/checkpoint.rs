@@ -1,8 +1,6 @@
 use anchor_lang::prelude::*;
 
-use crate::constants::MAX_EXTERNAL_ID_LENGTH;
-
-pub const MAX_PRIZES: u8 = 15;
+pub const MAX_PRIZES: u8 = 10;
 
 #[derive(InitSpace, AnchorSerialize, AnchorDeserialize, Clone, Debug, PartialEq, Eq)]
 pub enum CheckpointStatus {
@@ -12,7 +10,7 @@ pub enum CheckpointStatus {
 
 #[account]
 #[derive(InitSpace)]
-pub struct PayoutCheckpoint {
+pub struct Checkpoint {
     pub status: CheckpointStatus, // We filter on this, so keep it first
     pub crunch: Pubkey, // We filter on this, so keep it here
     pub bump: u8,
@@ -20,23 +18,20 @@ pub struct PayoutCheckpoint {
     pub index: u16,
     pub timestamp: i64,
     #[max_len(MAX_PRIZES)]
-    pub prizes: Vec<PayoutCheckpointPrize>,
+    pub prizes: Vec<CheckpointPrize>,
 }
 
 #[derive(InitSpace, AnchorSerialize, AnchorDeserialize, Clone, Debug, PartialEq, Eq)]
-pub struct PayoutCheckpointPrize {
+pub struct CheckpointPrize {
     pub prize: u64,
-    pub model: Pubkey,
-    pub cruncher: Pubkey,
-    #[max_len(MAX_EXTERNAL_ID_LENGTH)]
-    pub external_id: String,
+    pub cruncher_index: u16,
 }
 
 #[account]
 #[derive(InitSpace)]
-pub struct PayoutClaimRecord {
-    pub bump: u8,
-    pub cruncher: Pubkey,
+pub struct CheckpointClaimRecord {
+    pub cruncher_index: u16,
     pub crunch: Pubkey,
     pub checkpoint_index: u16,
+    pub bump: u8,
 }

@@ -21,6 +21,7 @@ import {
   CrunchAccountService,
   CrunchAccountServiceWithContext,
   CrunchAccount,
+  ModelAccount,
 } from "./crunch.account.service";
 
 export type HardwareType = "GPU" | "CPU";
@@ -30,7 +31,7 @@ type PayoutCheckpoint = IdlAccounts<Coordinator>["payoutCheckpoint"];
 
 const PAYOUT_BATCH_SIZE = 10;
 
-import { Prize } from "./types";
+import { AccountWithAddress, Prize } from "./types";
 import { usdcInLowestDenomination } from "../utils/utils";
 import { getConstantIntValue } from "../utils/idlutils";
 
@@ -157,19 +158,17 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
   const getModelMap = async () => {
     const allModels = await program.account.model.all();
     //create a map of modelId to modelKey
-    const modelIdToModelKey = new Map<string, PublicKey>();
+    const modelIdToModelKey = new Map<string, AccountWithAddress<ModelAccount>>();
     allModels.forEach((model) => {
-      modelIdToModelKey.set(model.account.id, model.publicKey);
+      modelIdToModelKey.set(model.account.id, {
+        account: model.account,
+        address: model.publicKey,
+      });
     });
     return modelIdToModelKey;
   };
 
   async function payoutCheckpointInitialize(crunchName: string, prizes: Prize[]): Promise<string> {
-    const maxExternalIdLength = getConstantIntValue(program, "maxExternalIdLength");
-    if (prizes.some((prize) => prize.prizeId.length > maxExternalIdLength)) {
-      throw new Error(`Prize externalId can be of maximal ${maxExternalIdLength} characters`);
-    }
-
     const coordinatorAddress = crunchAccountService.getCoordinatorAddress(WALLET_PUBLIC_KEY);
     const crunchAddress = crunchAccountService.getCrunchAddress(coordinatorAddress, crunchName);
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
@@ -180,8 +179,8 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     //TODO find a better way to do this
     const modelIdToModelKey = await getModelMap();
 
-    modelIdToModelKey.forEach((modelKey, modelId) => {
-      log.info("modelIdToModelKey", modelId, modelKey.toBase58());
+    modelIdToModelKey.forEach((modelWithAddress, modelId) => {
+      log.info("modelIdToModelKey", modelId, modelWithAddress.address.toBase58());
     });
 
     log.info(
@@ -202,17 +201,26 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     const onChainPrizes = prizes.map((prize) => {
       log.info("payoutCheckpointInitialize::prize", prize);
 
-      const modelAddress = modelIdToModelKey.get(prize.model);
-      if (modelAddress == undefined) {
+      const modelWithAddress = modelIdToModelKey.get(prize.model);
+      if (modelWithAddress == undefined) {
         throw new Error(`Model address not found for modelId ${prize.model}`);
       }
 
-      log.info("payoutCheckpointInitialize::modelAddress", modelAddress.toBase58());
-
+      log.info("payoutCheckpointInitialize::modelAddress", modelWithAddress.address.toBase58());
+      console.log(
+        "payoutCheckpointInitialize::modelAddress",
+        modelWithAddress.account.owner.toBase58(),
+        crunch.crunchers
+      );
+      let cruncher_index = crunch.crunchers.findIndex(
+        (cruncher) => cruncher.toBase58() === modelWithAddress.account.owner.toBase58()
+      );
+      if (cruncher_index == -1) {
+        throw new Error(`Cruncher not found for modelId ${prize.model}`);
+      }
       return {
         prize: new BN(usdcInLowestDenomination(prize.prize)),
-        model: modelAddress,
-        externalId: prize.prizeId,
+        cruncherIndex: cruncher_index,
       };
     });
 
@@ -222,7 +230,8 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       );
     }
 
-    log.info("payoutCheckpointInitialize::creating checkpoint len prices = ", onChainPrizes.length);
+    log.info("payoutCheckpointInitialize::creating checkpoint len prizes = ", onChainPrizes.length);
+    log.info("payoutCheckpointInitialize::creating checkpoint with prizes = ", onChainPrizes);
 
     const tx = await program.methods
       .payoutCheckpointInitialize(crunchName, (lastCheckpointIndex + 1).toString(), onChainPrizes)

@@ -13,5 +13,5 @@ pub use cruncher::*;
 pub mod model;
 pub use model::*;
 
-pub mod payout_checkpoint;
-pub use payout_checkpoint::*;
+pub mod checkpoint;
+pub use checkpoint::*;

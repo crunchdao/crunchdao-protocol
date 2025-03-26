@@ -724,12 +724,13 @@ describe("Crunch lifecycle", () => {
   });
 
   it("initializes a payout checkpoint with too many prizes, should fail", async () => {
-    const prizes = await getPrizes(0, 100, null, 16);
-
+    const prizes = await getPrizes(0, 100, null, 11);
+    setLevel("debug");
     await expect(
       async () =>
         await crunchServiceWithCoordinatorWallet.payoutCheckpointInitialize(crunchName, prizes)
     ).rejects.toThrow("TooManyPrizes");
+    setLevel("silent");
   });
 
   it("initializes a payout checkpoint", async () => {
@@ -739,10 +740,7 @@ describe("Crunch lifecycle", () => {
     log.info("prizes initializing payout checkpoint", prizes);
     const totalPrizeAmount = prizes.reduce((acc, prize) => acc + Number(prize.prize), 0);
     log.info("initializing payout checkpoint with prizes", prizes);
-    const tx = await crunchServiceWithCoordinatorWallet.payoutCheckpointInitialize(
-      crunchName,
-      prizes
-    );
+    const tx = await crunchServiceWithCoordinatorWallet.checkpointInitialize(crunchName, prizes);
     log.info("initialized payout checkpoint", tx);
 
     const checkpointAccountWithAddress =

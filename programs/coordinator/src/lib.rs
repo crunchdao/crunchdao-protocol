@@ -152,19 +152,19 @@ pub mod coordinator {
         instructions::payout_margin(ctx)
     }
 
-    pub fn payout_checkpoint_initialize(
-        ctx: Context<PayoutCheckpointInitialize>,
+    pub fn checkpoint_initialize(
+        ctx: Context<CheckpointInitialize>,
         _crunch_name: String, //just here for the instructions in the Context<PayoutCheckpointInitialize>
         checkpoint_index: String,
         prizes: Vec<CheckpointPrizeRequest>
     ) -> Result<()>{
-        instructions::payout_checkpoint_initialize(ctx, checkpoint_index, prizes)
+        instructions::checkpoint_initialize(ctx, checkpoint_index, prizes)
     }
 
-    pub fn payout_checkpoint_claim(
-        ctx: Context<PayoutCheckpointClaim>,
+    pub fn checkpoint_claim(
+        ctx: Context<CheckpointClaim>,
         checkpoint_index: String,
     ) -> Result<()>{
-        instructions::payout_checkpoint_claim(ctx, checkpoint_index)
+        instructions::checkpoint_claim(ctx, checkpoint_index)
     }
 }
