@@ -34,10 +34,7 @@ export type CruncherService = {
   ) => Promise<AccountWithAddress<CruncherAccount>>;
   createCruncher: (name: string) => Promise<string>;
   registerCruncher: (crunchAddress: PublicKey, name: string) => Promise<string>;
-  getClaimableCheckpoints(
-    crunchAddress: PublicKey,
-    cruncherAddress: PublicKey
-  ): Promise<ClaimableCheckpoint[]>;
+  getClaimableCheckpoints(crunchAddress: PublicKey): Promise<ClaimableCheckpoint[]>;
   claimCheckpoint: (claimableCheckpoint: ClaimableCheckpoint) => Promise<string>;
   addOrUpdateModel: (
     crunchAddress: PublicKey,
@@ -365,11 +362,12 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     return useCrunchFeeRelayerWallet(transaction);
   }
 
-  async function getClaimableCheckpoints(
-    crunchAddress: PublicKey,
-    cruncherAddress: PublicKey
-  ): Promise<ClaimableCheckpoint[]> {
+  async function getClaimableCheckpoints(crunchAddress: PublicKey): Promise<ClaimableCheckpoint[]> {
+    const provider = getProgram().provider as AnchorProvider;
+    const WALLET_PUBLIC_KEY = provider.wallet.publicKey;
+
     const checkpoints = await crunchAccountService.getCheckpointsForCrunch(crunchAddress);
+    const cruncherAddress = crunchAccountService.getCruncherAddress(WALLET_PUBLIC_KEY);
     const claimRecordAccountAndAddress = await crunchAccountService.getPayoutClaimRecordForCruncher(
       crunchAddress,
       cruncherAddress

@@ -186,8 +186,8 @@ export const CrunchAccountServiceWithContext = function (
   };
 
   const getPayoutClaimRecordAddress = (
-    cruncherAddress: PublicKey,
-    crunchAddress: PublicKey
+    crunchAddress: PublicKey,
+    cruncherAddress: PublicKey
   ): PublicKey => {
     return PublicKey.findProgramAddressSync(
       [
@@ -203,7 +203,7 @@ export const CrunchAccountServiceWithContext = function (
     crunchAddress: PublicKey,
     cruncherAddress: PublicKey
   ): Promise<AccountWithAddress<CheckpointClaimRecord>> => {
-    const claimRecordAddress = getPayoutClaimRecordAddress(cruncherAddress, crunchAddress);
+    const claimRecordAddress = getPayoutClaimRecordAddress(crunchAddress, cruncherAddress);
     return {
       address: claimRecordAddress,
       account: await program.account.checkpointClaimRecord.fetch(claimRecordAddress),

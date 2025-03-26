@@ -477,14 +477,19 @@ describe("Crunch lifecycle", () => {
     log.info("registered cruncher", tx);
 
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
-
     const cruncher = await crunchAccountService.getCruncher(wallet.publicKey);
+    const claimRecord = await crunchAccountService.getPayoutClaimRecordForCruncher(
+      crunchAddress,
+      cruncher.address
+    );
 
     log.info("crunch", crunch);
     log.info("crunchers in crunch", crunch.crunchers);
     log.info("cruncher", cruncher);
     expect(crunch.crunchers.length).toBe(1);
     expect(crunch.crunchers[0].toBase58()).toBe(cruncher.address.toBase58());
+    expect(claimRecord.account.checkpointIndex).toBe(0);
+    expect(claimRecord.account.cruncherIndex).toBe(0);
 
     await cruncherServiceWithUserWithoutTokenAccountsWallet.registerCruncher(
       crunchAddress,
@@ -763,6 +768,13 @@ describe("Crunch lifecycle", () => {
     await expect(
       async () => await crunchServiceWithCoordinatorHackerWallet.payoutMargin(crunchName)
     ).rejects.toThrow("Unresolved accounts");
+  });
+
+  it("returns claimable checkpoints", async () => {
+    const claimableCheckpoints =
+      await cruncherServiceWithUserWallet.getClaimableCheckpoints(crunchAddress);
+    log.info("claimable checkpoints", claimableCheckpoints);
+    expect(claimableCheckpoints.length).toBeGreaterThan(0);
   });
 
   it("ends a crunch", async () => {
