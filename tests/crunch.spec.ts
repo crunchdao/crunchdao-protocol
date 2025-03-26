@@ -719,24 +719,22 @@ describe("Crunch lifecycle", () => {
   it("initializes a payout checkpoint with the wrong owner/authority", async () => {
     await expect(
       async () =>
-        await crunchServiceWithCoordinatorHackerWallet.payoutCheckpointInitialize(crunchName, [])
+        await crunchServiceWithCoordinatorHackerWallet.checkpointInitialize(crunchName, [])
     ).rejects.toThrow("Account does not exist");
   });
 
   it("initializes a payout checkpoint with too many prizes, should fail", async () => {
-    const prizes = await getPrizes(0, 100, null, 11);
-    setLevel("debug");
+    const prizes = await getPrizes(null, 88);
+    setLevel("silent");
     await expect(
-      async () =>
-        await crunchServiceWithCoordinatorWallet.payoutCheckpointInitialize(crunchName, prizes)
+      async () => await crunchServiceWithCoordinatorWallet.checkpointInitialize(crunchName, prizes)
     ).rejects.toThrow("TooManyPrizes");
     setLevel("silent");
   });
 
   it("initializes a payout checkpoint", async () => {
     setLevel("silent");
-    const lastPrizeTimestamp = await getLastPrizeTimestamp();
-    const prizes = await getPrizes(0, lastPrizeTimestamp);
+    const prizes = await getPrizes();
     log.info("prizes initializing payout checkpoint", prizes);
     const totalPrizeAmount = prizes.reduce((acc, prize) => acc + Number(prize.prize), 0);
     log.info("initializing payout checkpoint with prizes", prizes);

@@ -62,7 +62,7 @@ pub fn checkpoint_initialize(ctx: Context<CheckpointInitialize>, checkpoint_inde
     let checkpoint = &mut ctx.accounts.checkpoint;
     
     checkpoint.bump = ctx.bumps.checkpoint;
-    checkpoint.status = CheckpointStatus::Initialized;
+    checkpoint.status = CheckpointStatus::LoadingPrizes;
     checkpoint.owner = coordinator.key();
     checkpoint.crunch = crunch.key();
     checkpoint.timestamp = Clock::get()?.unix_timestamp;

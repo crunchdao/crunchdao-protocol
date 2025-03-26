@@ -27,7 +27,7 @@ import {
 export type HardwareType = "GPU" | "CPU";
 export type DesiredState = "START" | "STOP";
 
-type PayoutCheckpoint = IdlAccounts<Coordinator>["payoutCheckpoint"];
+type PayoutCheckpoint = IdlAccounts<Coordinator>["checkpoint"];
 
 const PAYOUT_BATCH_SIZE = 10;
 
@@ -47,7 +47,7 @@ export type CrunchService = {
   createCrunch: (crunchData: CrunchData) => Promise<CrunchAccount>;
   startCrunch: (crunchName: string) => Promise<string>;
   endCrunch: (crunchName: string) => Promise<string>;
-  payoutCheckpointInitialize: (crunchName: string, prizes: Prize[]) => Promise<string>;
+  checkpointInitialize: (crunchName: string, prizes: Prize[]) => Promise<string>;
   getCheckpointsForStakingRewardProcessing: (limit: number) => Promise<PayoutCheckpoint[]>;
   payoutMargin: (crunchName: string) => Promise<string>;
   depositRewardUsdc: (crunchAddress: PublicKey, amount: number) => Promise<string>;
@@ -168,7 +168,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     return modelIdToModelKey;
   };
 
-  async function payoutCheckpointInitialize(crunchName: string, prizes: Prize[]): Promise<string> {
+  async function checkpointInitialize(crunchName: string, prizes: Prize[]): Promise<string> {
     const coordinatorAddress = crunchAccountService.getCoordinatorAddress(WALLET_PUBLIC_KEY);
     const crunchAddress = crunchAccountService.getCrunchAddress(coordinatorAddress, crunchName);
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
@@ -207,11 +207,6 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       }
 
       log.info("payoutCheckpointInitialize::modelAddress", modelWithAddress.address.toBase58());
-      console.log(
-        "payoutCheckpointInitialize::modelAddress",
-        modelWithAddress.account.owner.toBase58(),
-        crunch.crunchers
-      );
       let cruncher_index = crunch.crunchers.findIndex(
         (cruncher) => cruncher.toBase58() === modelWithAddress.account.owner.toBase58()
       );
@@ -234,7 +229,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     log.info("payoutCheckpointInitialize::creating checkpoint with prizes = ", onChainPrizes);
 
     const tx = await program.methods
-      .payoutCheckpointInitialize(crunchName, (lastCheckpointIndex + 1).toString(), onChainPrizes)
+      .checkpointInitialize(crunchName, (lastCheckpointIndex + 1).toString(), onChainPrizes)
       .rpc();
 
     return tx;
@@ -243,7 +238,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
   async function getCheckpointsForStakingRewardProcessing(
     limit: number
   ): Promise<PayoutCheckpoint[]> {
-    const accounts = await program.account.payoutCheckpoint.all([
+    const accounts = await program.account.checkpoint.all([
       {
         memcmp: {
           offset: 8, // Offset for the `status` field in the coordinator data
@@ -309,7 +304,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     createCrunch,
     startCrunch,
     endCrunch,
-    payoutCheckpointInitialize,
+    checkpointInitialize,
     getCheckpointsForStakingRewardProcessing,
     payoutMargin,
     depositRewardUsdc,

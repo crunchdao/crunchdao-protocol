@@ -2567,7 +2567,10 @@ export type Coordinator = {
         "kind": "enum",
         "variants": [
           {
-            "name": "initialized"
+            "name": "loadingPrizes"
+          },
+          {
+            "name": "loadedPrizes"
           },
           {
             "name": "fullyClaimed"

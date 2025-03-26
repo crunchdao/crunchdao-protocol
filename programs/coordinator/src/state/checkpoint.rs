@@ -1,10 +1,14 @@
 use anchor_lang::prelude::*;
 
-pub const MAX_PRIZES: u8 = 10;
+//the cutoff for transaction size is around 80
+//over that you get the error
+//Transaction too large: 1242 > 1232
+pub const MAX_PRIZES: u8 = 80;
 
 #[derive(InitSpace, AnchorSerialize, AnchorDeserialize, Clone, Debug, PartialEq, Eq)]
 pub enum CheckpointStatus {
-    Initialized,
+    LoadingPrizes,
+    LoadedPrizes,
     FullyClaimed
 }
 

@@ -2561,7 +2561,10 @@
         "kind": "enum",
         "variants": [
           {
-            "name": "Initialized"
+            "name": "LoadingPrizes"
+          },
+          {
+            "name": "LoadedPrizes"
           },
           {
             "name": "FullyClaimed"

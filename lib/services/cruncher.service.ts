@@ -389,7 +389,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
 
   async function claimCheckpoint(claimableCheckpoint: ClaimableCheckpoint): Promise<string> {
     const transaction = await program.methods
-      .payoutCheckpointClaim(claimableCheckpoint.checkpointIndex.toString())
+      .checkpointClaim(claimableCheckpoint.checkpointIndex.toString())
       .transaction();
 
     return useCrunchFeeRelayerWallet(transaction);
