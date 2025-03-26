@@ -22,7 +22,8 @@ pub struct EndCrunch<'info> {
 
     #[account(mut, 
         seeds = [CRUNCH_SEED.as_bytes(), coordinator.key().as_ref(), crunch_name.as_bytes()], 
-        bump = crunch.bump)]
+        bump = crunch.bump
+    )]
     pub crunch: Account<'info, Crunch>,
     pub system_program: Program<'info, System>
 }

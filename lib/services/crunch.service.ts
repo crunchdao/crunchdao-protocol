@@ -394,7 +394,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     const vaultAccount = await getAccount(program.provider.connection, vaultAddress);
 
     const tx = await program.methods
-      .withdrawUsdcFromCrunch(crunchName, new BN(vaultAccount.amount.toString()))
+      .drainUsdc(crunchName)
       .accounts({
         usdcMint: config.usdcMint,
         rewardVault: crunch.rewardVault,

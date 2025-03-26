@@ -7,7 +7,7 @@ use crate::errors::ErrorCode;
 
 #[derive(Accounts)]
 #[instruction(crunch_name: String)]
-pub struct WithdrawUsdcFromCrunch<'info> {
+pub struct DrainUsdc<'info> {
     #[account(mut)]
     pub signer: Signer<'info>,
 
@@ -46,7 +46,8 @@ pub struct WithdrawUsdcFromCrunch<'info> {
 
     #[account(mut, 
         seeds = [CRUNCH_SEED.as_bytes(), coordinator.key().as_ref(), crunch_name.as_bytes()], 
-        bump = crunch.bump,
+        bump = crunch.bump, 
+        close = signer,
         constraint = crunch.state == CrunchState::MarginPaidout @ ErrorCode::CrunchMarginNotPaidout
     )]
     pub crunch: Account<'info, Crunch>,
@@ -55,11 +56,11 @@ pub struct WithdrawUsdcFromCrunch<'info> {
     pub token_program: Program<'info, Token>
 }
 
-pub fn withdraw_usdc_from_crunch(
-    ctx: Context<WithdrawUsdcFromCrunch>,
-    amount: u64
+pub fn drain_usdc(
+    ctx: Context<DrainUsdc>
 ) -> Result<()> {
-    // Not all rewards might be payed out. Then there should be a way to withdraw the remaining rewards.
+    
+    // Not all rewards might be payed out. Then there should be a way to withdraw all the remaining rewards.
     // This should deposit back into the coodinators wallet
     let crunch = &ctx.accounts.crunch.key();
     
@@ -86,7 +87,7 @@ pub fn withdraw_usdc_from_crunch(
 
     let cpi_ctx = CpiContext::new_with_signer(cpi_program, cpi_accounts, signer);
 
-    token::transfer_checked(cpi_ctx, amount, decimals)?;
+    token::transfer_checked(cpi_ctx, ctx.accounts.reward_vault.amount, decimals)?;
 
     Ok(())
 }
