@@ -60,6 +60,10 @@ async function main() {
         slashCustody: coordinatorConfig.slashCustody.toBase58(),
         usdcMint: coordinatorConfig.usdcMint.toBase58(),
         burnMarginPercentage: coordinatorConfig.burnMarginPercentage,
+        foundationMarginPercentage: coordinatorConfig.foundationMarginPercentage,
+        foundationWallet: coordinatorConfig.foundationWallet.toBase58(),
+        proposedCoordinatorAdminAuthority:
+          coordinatorConfig.proposedCoordinatorAdminAuthority?.toBase58(),
       };
       console.log(JSON.stringify(output, null, 2));
       break;

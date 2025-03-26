@@ -22,7 +22,8 @@ pub struct CheckpointInitialize<'info> {
 
     #[account(
         seeds = [COORDINATOR_SEED.as_bytes(), signer.key().as_ref()],
-        bump = coordinator.bump
+        bump = coordinator.bump,
+        constraint = coordinator.state == CoordinatorState::Approved @ ErrorCode::OnlyApprovedCoordinatorsAllowed
     )]
     pub coordinator: Account<'info, Coordinator>,
 
@@ -53,7 +54,6 @@ pub fn checkpoint_initialize(ctx: Context<CheckpointInitialize>, checkpoint_inde
     let coordinator = & ctx.accounts.coordinator;
     let crunch = &mut ctx.accounts.crunch;
     require_eq!(crunch.owner, coordinator.key(), ErrorCode::OnlyCrunchOwnerCanManagePayoutCheckpoint);
-    require!(coordinator.state == CoordinatorState::Approved, ErrorCode::OnlyApprovedCoordinatorsAllowed);
     
     
     let current_index = checkpoint_index.parse::<u16>().unwrap();

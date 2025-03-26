@@ -30,7 +30,9 @@ pub struct RegisterCruncher<'info> {
     )]
     pub payout_claim_record: Account<'info, CheckpointClaimRecord>,
 
-    #[account(mut)]
+    #[account(mut,
+        constraint = crunch.state == CrunchState::Started @ ErrorCode::CrunchMustBeStarted
+    )]
     pub crunch: Account<'info, Crunch>,
     
     pub system_program: Program<'info, System>,
@@ -41,7 +43,6 @@ pub fn register_cruncher(ctx: Context<RegisterCruncher>,  name: String) -> Resul
 
     let cruncher = &mut ctx.accounts.cruncher;
     let crunch = &mut ctx.accounts.crunch;
-    require!(crunch.state == CrunchState::Started, ErrorCode::CrunchMustBeStarted);
     
     if !crunch.crunchers.contains(&cruncher.key()) {
         crunch.crunchers.push(cruncher.key());

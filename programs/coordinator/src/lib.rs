@@ -24,11 +24,17 @@ pub mod coordinator {
         instructions::init_config(ctx, config)
     }
 
-    pub fn update_coordinator_authority(
+    pub fn propose_coordinator_authority(
         ctx: Context<UpdateCoordinatorConfig>,
         pub_key: Pubkey,
     ) -> Result<()> {
-        instructions::update_coordinator_authority(ctx, pub_key)
+        instructions::propose_coordinator_authority(ctx, pub_key)
+    }
+
+    pub fn accept_coordinator_authority(
+        ctx: Context<UpdateCoordinatorConfig>
+    ) -> Result<()> {
+        instructions::accept_coordinator_authority(ctx)
     }
 
      pub fn update_burn_margin_percentage(

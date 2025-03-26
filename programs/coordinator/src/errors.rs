@@ -66,6 +66,10 @@ pub enum ErrorCode {
     ExternalIdTooLong,
     #[msg("Metadata must be less than or equal to 1000 bytes")]
     MetadataTooLong,
+    #[msg("No proposed admin")]
+    NoProposedAdmin,
+    #[msg("Only proposed admin can accept")]
+    OnlyProposedAdminCanAccept,
     #[msg("Invalid burn margin percentage")]
     InvalidBurnMarginPercentage,
     #[msg("Invalid foundation margin percentage")]

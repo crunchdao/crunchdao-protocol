@@ -14,6 +14,7 @@ pub struct DrainUsdc<'info> {
     #[account(
         seeds = [COORDINATOR_SEED.as_bytes(), signer.key().as_ref()],
         bump = coordinator.bump,
+        constraint = coordinator.state == CoordinatorState::Approved @ ErrorCode::OnlyApprovedCoordinatorsAllowed
     )]
     pub coordinator: Account<'info, Coordinator>,
 
@@ -45,7 +46,10 @@ pub struct DrainUsdc<'info> {
 
     #[account(mut, 
         seeds = [CRUNCH_SEED.as_bytes(), coordinator.key().as_ref(), crunch_name.as_bytes()], 
-        bump = crunch.bump, close = signer)]
+        bump = crunch.bump, 
+        close = signer,
+        constraint = crunch.state == CrunchState::MarginPaidout @ ErrorCode::CrunchMarginNotPaidout
+    )]
     pub crunch: Account<'info, Crunch>,
     
     pub system_program: Program<'info, System>,
@@ -59,10 +63,9 @@ pub fn drain_usdc(
     // Not all rewards might be payed out. Then there should be a way to withdraw all the remaining rewards.
     // This should deposit back into the coodinators wallet
     let crunch = &ctx.accounts.crunch.key();
-    require!(ctx.accounts.crunch.state == CrunchState::MarginPaidout, ErrorCode::CrunchMarginNotPaidout);
+    
     let coordinator = &ctx.accounts.coordinator;
     require!(coordinator.key() == ctx.accounts.crunch.owner, ErrorCode::OnlyAdminCanWithdrawUsdcTheCrunch);
-    require!(coordinator.state == CoordinatorState::Approved, ErrorCode::OnlyApprovedCoordinatorsAllowed);
     
     let seeds = &[
         CRUNCH_AUTHORITY_SEED.as_bytes(), 
