@@ -156,20 +156,9 @@ pub mod coordinator {
         ctx: Context<PayoutCheckpointInitialize>,
         _crunch_name: String, //just here for the instructions in the Context<PayoutCheckpointInitialize>
         checkpoint_index: String,
-        start: u64,
-        end: u64,
         prizes: Vec<CheckpointPrizeRequest>
     ) -> Result<()>{
-        instructions::payout_checkpoint_initialize(ctx, checkpoint_index, start, end, prizes)
+        instructions::payout_checkpoint_initialize(ctx, checkpoint_index, prizes)
     }
 
-    pub fn payout_checkpoint_transfer(
-        ctx: Context<PayoutCheckpointTransfer>,
-        _crunch_name: String, //just here for the instructions in the Context<PayoutCheckpointTransfer>
-        _model_id: String, 
-        _checkpoint_id: String, //just here for the instructions in the Context<PayoutCheckpointTransfer>
-        price_index: u16
-    ) -> Result<()>{
-        instructions::payout_checkpoint_transfer(ctx, price_index)
-    }
 }

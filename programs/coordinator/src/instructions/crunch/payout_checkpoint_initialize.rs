@@ -26,9 +26,6 @@ pub struct PayoutCheckpointInitialize<'info> {
     )]
     pub coordinator: Account<'info, Coordinator>,
 
-    #[account()]
-    pub previous_checkpoint: Account<'info, PayoutCheckpoint>,
-
     #[account(
         init, 
         payer = signer, 
@@ -48,11 +45,10 @@ pub struct CheckpointPrizeRequest {
     pub external_id: String,
 }
 
-pub fn payout_checkpoint_initialize(ctx: Context<PayoutCheckpointInitialize>, checkpoint_index: String, start: u64, end: u64, prizes: Vec<CheckpointPrizeRequest>) -> Result<()> {
+pub fn payout_checkpoint_initialize(ctx: Context<PayoutCheckpointInitialize>, checkpoint_index: String, prizes: Vec<CheckpointPrizeRequest>) -> Result<()> {
     
     // Validate the input
     require!(prizes.len() < MAX_PRIZES as usize, ErrorCode::TooManyPrizes);
-    require!(start < end, ErrorCode::InvalidCheckpointInterval);
     require!(prizes.iter().all(|p| p.external_id.len() <= MAX_EXTERNAL_ID_LENGTH as usize), ErrorCode::ExternalIdTooLong);
 
     // Validate ownership
@@ -61,33 +57,22 @@ pub fn payout_checkpoint_initialize(ctx: Context<PayoutCheckpointInitialize>, ch
     require_eq!(crunch.owner, coordinator.key(), ErrorCode::OnlyCrunchOwnerCanManagePayoutCheckpoint);
     require!(coordinator.state == CoordinatorState::Approved, ErrorCode::OnlyApprovedCoordinatorsAllowed);
     
-    // Validate the previous checkpoint
-    let previous_checkpoint = &ctx.accounts.previous_checkpoint;
-    require_eq!(previous_checkpoint.crunch, crunch.key(), ErrorCode::InvalidCheckpointCrunch);
     
     let current_index = checkpoint_index.parse::<u16>().unwrap();
-    let previous_index = previous_checkpoint.index;
-    require!(current_index == previous_index + 1, ErrorCode::InvalidPreviousCheckpointIndex);
-
-    if previous_checkpoint.status != CheckpointStatus::Finished {
-        return Err(ErrorCode::PreviousCheckpointNotFinished.into());
-    }
-
-    crunch.last_payout_checkpoint_index = checkpoint_index.parse::<u16>().unwrap();
+    crunch.last_payout_checkpoint_index = current_index;
 
     let checkpoint = &mut ctx.accounts.checkpoint;
     
     checkpoint.bump = ctx.bumps.checkpoint;
+    checkpoint.status = CheckpointStatus::Initialized;
     checkpoint.owner = coordinator.key();
     checkpoint.crunch = crunch.key();
-    checkpoint.start_timestamp = start;
-    checkpoint.end_timestamp = end;
+    checkpoint.timestamp = Clock::get()?.unix_timestamp;
     checkpoint.index = current_index;
     checkpoint.prizes = prizes.into_iter().map(|p| PayoutCheckpointPrize{
         prize: p.prize,
         model: p.model,
         external_id: p.external_id,
-        processed: false
     }).collect();
     Ok(())
 }

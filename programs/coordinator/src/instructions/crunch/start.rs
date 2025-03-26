@@ -3,7 +3,7 @@ use anchor_spl::token::{Mint, TokenAccount};
 
 use crate::constants::{ANCHOR_DISCRIMINATOR, CONFIG_SEED, COORDINATOR_SEED, CRUNCH_AUTHORITY_SEED, CRUNCH_SEED, PAYOUT_CHECKPOINT_SEED};
 use crate::events::CrunchStarted;
-use crate::state::{CheckpointStatus, Coordinator, CoordinatorState, Crunch, PayoutCheckpoint};
+use crate::state::{Coordinator, CoordinatorState, Crunch, PayoutCheckpoint};
 use crate::{CoordinatorConfig, CrunchState};
 use crate::errors::ErrorCode;
 
@@ -71,15 +71,6 @@ pub fn start_crunch(ctx: Context<StartCrunch>) -> Result<()> {
     require!(reward_vault.amount >= total_margins as u64, ErrorCode::RewardVaultInsufficientFunds);
     
     crunch.state = CrunchState::Started;
-
-    let checkpoint = &mut ctx.accounts.checkpoint;  
-    checkpoint.bump = ctx.bumps.checkpoint;
-    checkpoint.owner = coordinator.key();
-    checkpoint.crunch = crunch.key();
-    checkpoint.index = 0;
-    checkpoint.start_timestamp = 0;
-    checkpoint.end_timestamp = 0;
-    checkpoint.status = CheckpointStatus::Finished;
 
     emit!(CrunchStarted {
         crunch_pubkey: crunch.key()

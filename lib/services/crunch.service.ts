@@ -46,13 +46,7 @@ export type CrunchService = {
   createCrunch: (crunchData: CrunchData) => Promise<CrunchAccount>;
   startCrunch: (crunchName: string) => Promise<string>;
   endCrunch: (crunchName: string) => Promise<string>;
-  payoutCheckpointInitialize: (
-    crunchName: string,
-    start: number,
-    end: number,
-    prizes: Prize[]
-  ) => Promise<string>;
-  payoutCheckpointTransfer: (crunchName: string, batchSize?: number) => Promise<string>;
+  payoutCheckpointInitialize: (crunchName: string, prizes: Prize[]) => Promise<string>;
   getCheckpointsForStakingRewardProcessing: (limit: number) => Promise<PayoutCheckpoint[]>;
   payoutMargin: (crunchName: string) => Promise<string>;
   depositRewardUsdc: (crunchAddress: PublicKey, amount: number) => Promise<string>;
@@ -99,7 +93,6 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       coordinatorAddress,
       crunchData.name
     );
-    console.log("crunchAddress", WALLET_PUBLIC_KEY.toBase58(), crunchAddress.toBase58());
     return await crunchAccountService.getCrunch(crunchAddress);
   }
 
@@ -171,12 +164,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     return modelIdToModelKey;
   };
 
-  async function payoutCheckpointInitialize(
-    crunchName: string,
-    start: number,
-    end: number,
-    prizes: Prize[]
-  ): Promise<string> {
+  async function payoutCheckpointInitialize(crunchName: string, prizes: Prize[]): Promise<string> {
     const maxExternalIdLength = getConstantIntValue(program, "maxExternalIdLength");
     if (prizes.some((prize) => prize.prizeId.length > maxExternalIdLength)) {
       throw new Error(`Prize externalId can be of maximal ${maxExternalIdLength} characters`);
@@ -199,8 +187,6 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     log.info(
       "payoutCheckpointInitialize::",
       lastCheckpointIndex,
-      start,
-      end,
       prizes,
       crunchAccountService
         .getPayoutCheckpointAddress(crunchAddress, lastCheckpointIndex)
@@ -236,139 +222,13 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       );
     }
 
-    log.info(
-      "payoutCheckpointInitialize::creating checkpoint len prices = ",
-      onChainPrizes.length,
-      start,
-      end
-    );
+    log.info("payoutCheckpointInitialize::creating checkpoint len prices = ", onChainPrizes.length);
 
     const tx = await program.methods
-      .payoutCheckpointInitialize(
-        crunchName,
-        (lastCheckpointIndex + 1).toString(),
-        new BN(start),
-        new BN(end),
-        onChainPrizes
-      )
-      .accounts({
-        previousCheckpoint: crunchAccountService
-          .getPayoutCheckpointAddress(crunchAddress, lastCheckpointIndex)
-          .toBase58(),
-      })
+      .payoutCheckpointInitialize(crunchName, (lastCheckpointIndex + 1).toString(), onChainPrizes)
       .rpc();
 
     return tx;
-  }
-
-  async function payoutCheckpointTransfer(
-    crunchName: string,
-    batchSize: number = PAYOUT_BATCH_SIZE
-  ): Promise<string> {
-    const coordinatorAddress = crunchAccountService.getCoordinatorAddress(WALLET_PUBLIC_KEY);
-    const crunchAddress = crunchAccountService.getCrunchAddress(coordinatorAddress, crunchName);
-    log.info("payoutCheckpointTransfer: transferring payout checkpoint", crunchAddress.toBase58());
-    const crunch = await crunchAccountService.getCrunch(crunchAddress);
-    const currentCheckpointIndex = crunch.lastPayoutCheckpointIndex;
-    const config = await crunchAccountService.getCoordinatorConfig();
-
-    log.info(
-      "payoutCheckpointTransfer:: getting last checkpoint account",
-      crunchAddress.toBase58()
-    );
-
-    const checkpointAccountWithAddress =
-      await crunchAccountService.getCurrentPayoutCheckpoint(crunchAddress);
-
-    log.info(
-      "payoutCheckpointTransfer:: found last checkpoint account",
-      checkpointAccountWithAddress.account
-    );
-
-    const checkpoint = checkpointAccountWithAddress.account;
-
-    log.info(
-      "payoutCheckpointTransfer:: checkpoint status",
-      checkpointAccountWithAddress.address,
-      checkpoint.status
-    );
-
-    if (checkpoint.status.finished != undefined) {
-      throw new Error("Checkpoint has finished already");
-    }
-
-    log.info(
-      "payoutCheckpointTransfer:: checkpoint prizes",
-      checkpoint.prizes.length,
-      checkpoint.prizes.filter((p) => p.processed).length
-    );
-
-    const instructions: TransactionInstruction[] = [];
-    for (let i = 0; i < checkpoint.prizes.length; i++) {
-      const price = checkpoint.prizes[i];
-      if (price.processed) {
-        log.info("payoutCheckpointTransfer:: skipping processed prize", price, i);
-        continue;
-      }
-      const modelAddress = price.model;
-
-      const model = await program.account.model.fetch(modelAddress);
-      const cruncher = await program.account.cruncher.fetch(model.owner);
-
-      // create a token account for the cruncher
-      const cruncherTokenAccount = await getOrCreateAssociatedTokenAccountWithWallet(
-        program,
-        WALLET_PUBLIC_KEY,
-        USDC_TOKEN,
-        cruncher.wallet,
-        false,
-        TOKEN_PROGRAM_ID,
-        ASSOCIATED_TOKEN_PROGRAM_ID
-      );
-
-      log.info(
-        "transferring payout:: current checkpont:",
-        currentCheckpointIndex.toString(),
-        "price index:",
-        i,
-        "model address:",
-        modelAddress.toBase58(),
-        "cruncher wallet:",
-        cruncher.wallet.toBase58(),
-        "cruncher address:",
-        model.owner.toBase58(),
-        "cruncher token account:",
-        cruncherTokenAccount.address.toBase58(),
-        "price",
-        price.prize
-      );
-
-      const address = crunchAccountService.getPayoutCheckpointAddress(
-        crunchAddress,
-        currentCheckpointIndex
-      );
-
-      const transferInstruction = await program.methods
-        .payoutCheckpointTransfer(crunchName, model.id, currentCheckpointIndex.toString(), i)
-        .accounts({
-          cruncher: model.owner,
-          usdcMint: config.usdcMint,
-          cruncherWallet: cruncher.wallet,
-          cruncherWalletAta: cruncherTokenAccount.address,
-        })
-        .instruction();
-
-      log.info("payoutCheckpointTransfer:: transfer instruction", transferInstruction);
-      instructions.push(transferInstruction);
-
-      if (instructions.length == batchSize) {
-        break;
-      }
-    }
-
-    const transaction = new Transaction().add(...instructions);
-
-    return await program.provider.sendAndConfirm(transaction);
   }
 
   async function getCheckpointsForStakingRewardProcessing(
@@ -441,7 +301,6 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     startCrunch,
     endCrunch,
     payoutCheckpointInitialize,
-    payoutCheckpointTransfer,
     getCheckpointsForStakingRewardProcessing,
     payoutMargin,
     depositRewardUsdc,

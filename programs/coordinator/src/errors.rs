@@ -40,8 +40,6 @@ pub enum ErrorCode {
     InvalidCheckpointCrunch,
     #[msg("Too many prizes")]
     TooManyPrizes,
-    #[msg("Invalid checkpoint interval")]
-    InvalidCheckpointInterval,
     #[msg("Invalid price index")]
     InvalidPriceIndex,
     #[msg("Invalid checkpoint status")]

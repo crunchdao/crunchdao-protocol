@@ -845,9 +845,6 @@ export type Coordinator = {
           }
         },
         {
-          "name": "previousCheckpoint"
-        },
-        {
           "name": "checkpoint",
           "writable": true,
           "pda": {
@@ -900,14 +897,6 @@ export type Coordinator = {
           "type": "string"
         },
         {
-          "name": "start",
-          "type": "u64"
-        },
-        {
-          "name": "end",
-          "type": "u64"
-        },
-        {
           "name": "prizes",
           "type": {
             "vec": {
@@ -916,252 +905,6 @@ export type Coordinator = {
               }
             }
           }
-        }
-      ]
-    },
-    {
-      "name": "payoutCheckpointTransfer",
-      "discriminator": [
-        128,
-        95,
-        233,
-        211,
-        15,
-        132,
-        64,
-        65
-      ],
-      "accounts": [
-        {
-          "name": "signer",
-          "writable": true,
-          "signer": true
-        },
-        {
-          "name": "crunch",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  114,
-                  117,
-                  110,
-                  99,
-                  104
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "coordinator"
-              },
-              {
-                "kind": "arg",
-                "path": "crunchName"
-              }
-            ]
-          },
-          "relations": [
-            "checkpoint"
-          ]
-        },
-        {
-          "name": "cruncher"
-        },
-        {
-          "name": "coordinator",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  111,
-                  114,
-                  100,
-                  105,
-                  110,
-                  97,
-                  116,
-                  111,
-                  114
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "signer"
-              }
-            ]
-          }
-        },
-        {
-          "name": "checkpoint",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  112,
-                  97,
-                  121,
-                  111,
-                  117,
-                  116,
-                  95,
-                  99,
-                  104,
-                  101,
-                  99,
-                  107,
-                  112,
-                  111,
-                  105,
-                  110,
-                  116
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "crunch"
-              },
-              {
-                "kind": "arg",
-                "path": "checkpointId"
-              }
-            ]
-          }
-        },
-        {
-          "name": "model",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  109,
-                  111,
-                  100,
-                  101,
-                  108
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "cruncher"
-              },
-              {
-                "kind": "arg",
-                "path": "modelId"
-              }
-            ]
-          }
-        },
-        {
-          "name": "cruncherWallet",
-          "writable": true
-        },
-        {
-          "name": "cruncherWalletAta",
-          "writable": true
-        },
-        {
-          "name": "rewardVault",
-          "writable": true,
-          "relations": [
-            "crunch"
-          ]
-        },
-        {
-          "name": "rewardVaultAuthority",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  114,
-                  117,
-                  110,
-                  99,
-                  104,
-                  95,
-                  100,
-                  101,
-                  112,
-                  111,
-                  115,
-                  105,
-                  116,
-                  95,
-                  97,
-                  117,
-                  116,
-                  104,
-                  111,
-                  114,
-                  105,
-                  116,
-                  121
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "crunch"
-              }
-            ]
-          }
-        },
-        {
-          "name": "config",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  110,
-                  102,
-                  105,
-                  103
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "usdcMint"
-        },
-        {
-          "name": "systemProgram",
-          "address": "11111111111111111111111111111111"
-        },
-        {
-          "name": "tokenProgram",
-          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
-        }
-      ],
-      "args": [
-        {
-          "name": "crunchName",
-          "type": "string"
-        },
-        {
-          "name": "modelId",
-          "type": "string"
-        },
-        {
-          "name": "checkpointId",
-          "type": "string"
-        },
-        {
-          "name": "priceIndex",
-          "type": "u16"
         }
       ]
     },
@@ -2400,81 +2143,76 @@ export type Coordinator = {
     },
     {
       "code": 6019,
-      "name": "invalidCheckpointInterval",
-      "msg": "Invalid checkpoint interval"
-    },
-    {
-      "code": 6020,
       "name": "invalidPriceIndex",
       "msg": "Invalid price index"
     },
     {
-      "code": 6021,
+      "code": 6020,
       "name": "invalidCheckpointStatus",
       "msg": "Invalid checkpoint status"
     },
     {
-      "code": 6022,
+      "code": 6021,
       "name": "prizeAlreadyProcessed",
       "msg": "Prize already processed"
     },
     {
-      "code": 6023,
+      "code": 6022,
       "name": "invalidModelId",
       "msg": "Invalid model id"
     },
     {
-      "code": 6024,
+      "code": 6023,
       "name": "previousCheckpointNotFinished",
       "msg": "Previous checkpoint not finished"
     },
     {
-      "code": 6025,
+      "code": 6024,
       "name": "invalidPreviousCheckpointIndex",
       "msg": "Invalid previous checkpoint index"
     },
     {
-      "code": 6026,
+      "code": 6025,
       "name": "invalidModelOwner",
       "msg": "Invalid model owner"
     },
     {
-      "code": 6027,
+      "code": 6026,
       "name": "onlyOwnerCanUpdateModel",
       "msg": "Only owner can update the model"
     },
     {
-      "code": 6028,
+      "code": 6027,
       "name": "invalidWalletOwner",
       "msg": "Invalid wallet owner"
     },
     {
-      "code": 6029,
+      "code": 6028,
       "name": "crunchMustBeStarted",
       "msg": "Crunch must be started"
     },
     {
-      "code": 6030,
+      "code": 6029,
       "name": "nameTooLong",
       "msg": "Name must be less than or equal to 32 characters"
     },
     {
-      "code": 6031,
+      "code": 6030,
       "name": "externalIdTooLong",
       "msg": "External id must be less than or equal to 36 characters"
     },
     {
-      "code": 6032,
+      "code": 6031,
       "name": "metadataTooLong",
       "msg": "Metadata must be less than or equal to 1000 bytes"
     },
     {
-      "code": 6033,
+      "code": 6032,
       "name": "invalidBurnMarginPercentage",
       "msg": "Invalid burn margin percentage"
     },
     {
-      "code": 6034,
+      "code": 6033,
       "name": "invalidFoundationMarginPercentage",
       "msg": "Invalid foundation margin percentage"
     }
@@ -2951,12 +2689,8 @@ export type Coordinator = {
             "type": "u16"
           },
           {
-            "name": "startTimestamp",
-            "type": "u64"
-          },
-          {
-            "name": "endTimestamp",
-            "type": "u64"
+            "name": "timestamp",
+            "type": "i64"
           },
           {
             "name": "prizes",
@@ -2983,10 +2717,6 @@ export type Coordinator = {
           {
             "name": "model",
             "type": "pubkey"
-          },
-          {
-            "name": "processed",
-            "type": "bool"
           },
           {
             "name": "externalId",

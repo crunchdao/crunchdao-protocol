@@ -45,10 +45,7 @@ import { createRemoteSigner } from "../lib/services/transaction.remote.sign";
 
 import { getLastPrizeTimestamp, getPrizes, setupProgram, signRemotePayer } from "./spec.utils";
 import { loadKeypair } from "../app/utils/keys";
-import {
-  cruncherDataFromService,
-  payoutCheckpointTransferForPriceIndex,
-} from "./crunch.spec.helpers";
+import { cruncherDataFromService } from "./crunch.spec.helpers";
 import {
   CruncherService,
   CruncherServiceDoesNotExistError,
@@ -400,9 +397,6 @@ describe("Crunch lifecycle", () => {
     log.info("started crunch state", crunch.state.started);
     expect(crunch.state.started).not.toBeUndefined();
 
-    const checkpoint = await crunchAccountService.getCurrentPayoutCheckpoint(crunchAddress);
-    expect(checkpoint.account.status.finished).not.toBeUndefined();
-
     await crunchServiceWithCoordinatorWallet.startCrunch(crunchName2);
   });
 
@@ -722,36 +716,10 @@ describe("Crunch lifecycle", () => {
     ).rejects.toThrow("CrunchMarginNotPaidout");
   });
 
-  it("errors when getting a wrong interval for a payout checkpoint", async () => {
-    await expect(
-      async () =>
-        await crunchServiceWithCoordinatorWallet.payoutCheckpointInitialize(crunchName, 2, 1, [])
-    ).rejects.toThrow("InvalidCheckpointInterval");
-  });
-
-  it("cannot initialize a payout checkpoint if the previous checkpoint is not finished", async () => {
-    //make sure not to payout to player id_2 we need that one pristine for later tests
-    const prizes = await getPrizes(0, 1, "id_1");
-    await crunchServiceWithCoordinatorWallet.payoutCheckpointInitialize(crunchName, 0, 1, prizes);
-
-    await expect(
-      async () =>
-        await crunchServiceWithCoordinatorWallet.payoutCheckpointInitialize(crunchName, 1, 2, [])
-    ).rejects.toThrow("PreviousCheckpointNotFinished");
-
-    //finish the previous checkpoint for the next test
-    await crunchServiceWithCoordinatorWallet.payoutCheckpointTransfer(crunchName, 20);
-  });
-
   it("initializes a payout checkpoint with the wrong owner/authority", async () => {
     await expect(
       async () =>
-        await crunchServiceWithCoordinatorHackerWallet.payoutCheckpointInitialize(
-          crunchName,
-          0,
-          1,
-          []
-        )
+        await crunchServiceWithCoordinatorHackerWallet.payoutCheckpointInitialize(crunchName, [])
     ).rejects.toThrow("Account does not exist");
   });
 
@@ -760,12 +728,7 @@ describe("Crunch lifecycle", () => {
 
     await expect(
       async () =>
-        await crunchServiceWithCoordinatorWallet.payoutCheckpointInitialize(
-          crunchName,
-          0,
-          1,
-          prizes
-        )
+        await crunchServiceWithCoordinatorWallet.payoutCheckpointInitialize(crunchName, prizes)
     ).rejects.toThrow("TooManyPrizes");
   });
 
@@ -778,8 +741,6 @@ describe("Crunch lifecycle", () => {
     log.info("initializing payout checkpoint with prizes", prizes);
     const tx = await crunchServiceWithCoordinatorWallet.payoutCheckpointInitialize(
       crunchName,
-      0,
-      lastPrizeTimestamp,
       prizes
     );
     log.info("initialized payout checkpoint", tx);
@@ -788,274 +749,12 @@ describe("Crunch lifecycle", () => {
       await crunchAccountService.getCurrentPayoutCheckpoint(crunchAddress);
     const checkpoint = checkpointAccountWithAddress.account;
     expect(checkpoint.prizes.length).toBe(prizes.length);
-    expect(Number(checkpoint.startTimestamp)).toBe(0);
-    expect(Number(checkpoint.endTimestamp)).toBe(lastPrizeTimestamp);
     const totalAmountInCheckpoint = checkpoint.prizes.reduce(
       (acc, prize) => acc + Number(prize.prize),
       0
     );
     expect(totalAmountInCheckpoint).toBe(usdcInLowestDenomination(totalPrizeAmount));
     setLevel("silent");
-  });
-
-  it("transfers a payout checkpoint with the wrong owner/authority, should fail", async () => {
-    await expect(
-      async () =>
-        await crunchServiceWithCoordinatorHackerWallet.payoutCheckpointTransfer(crunchName, 5)
-    ).rejects.toThrow("Account does not exist");
-  });
-
-  it("tries to transfer a payout to the wrong cruncher, should fail", async () => {
-    //create a usdc token account for the cruncher hacker
-    setLevel("silent");
-    log.info("creating for hacker", USER_HACKER_UNREGISTERED_KEYPAIR.publicKey.toBase58());
-    let tokenAccount: Account;
-    try {
-      tokenAccount = await getOrCreateAssociatedTokenAccount(
-        cruncherServiceWithUserUnregisteredWallet.getProgram().provider.connection,
-        USER_HACKER_UNREGISTERED_KEYPAIR,
-        USDC_TOKEN,
-        USER_HACKER_UNREGISTERED_KEYPAIR.publicKey,
-        false
-      );
-
-      log.info("created usdc token account for cruncher hacker", tokenAccount.address.toBase58());
-    } catch (e) {
-      if (e instanceof TokenAccountNotFoundError) {
-        log.error("token account not found");
-      }
-      throw e;
-    }
-
-    //test with the wrong cruncher address
-    const cruncherAddress = await crunchAccountService.getCruncherAddress(
-      USER_HACKER_UNREGISTERED_KEYPAIR.publicKey
-    );
-    await expect(
-      async () =>
-        await payoutCheckpointTransferForPriceIndex(
-          crunchName,
-          crunchServiceWithCoordinatorWallet,
-          2,
-          USER_HACKER_UNREGISTERED_KEYPAIR.publicKey,
-          tokenAccount,
-          cruncherAddress
-        )
-    ).rejects.toThrow("AccountNotInitialized");
-
-    //test with the wrong wallet address
-
-    await expect(
-      async () =>
-        await payoutCheckpointTransferForPriceIndex(
-          crunchName,
-          crunchServiceWithCoordinatorWallet,
-          2,
-          USER_HACKER_UNREGISTERED_KEYPAIR.publicKey,
-          tokenAccount
-        )
-    ).rejects.toThrow("InvalidWalletOwner");
-
-    setLevel("silent");
-  });
-
-  it("transfers a payout checkpoint", async () => {
-    //there is one the one user in the crunch, get the associated token account
-
-    const PAYOUT_BATCH_SIZE = 5;
-
-    const program = cruncherServiceWithUserWallet.getProgram();
-    const wallet = (program.provider as anchor.AnchorProvider).wallet;
-    const usdcTokenAccountAddress = await getAssociatedTokenAddressSync(
-      USDC_TOKEN,
-      wallet.publicKey,
-      false
-    );
-    console.log("usdcTokenAccountAddress of user", usdcTokenAccountAddress.toBase58());
-    let usdcTokenAccount = await getAccount(program.provider.connection, usdcTokenAccountAddress);
-    const initialAmount = Number(usdcTokenAccount.amount);
-
-    const wallet2 = (
-      cruncherServiceWithUserWithoutTokenAccountsWallet.getProgram().provider as AnchorProvider
-    ).wallet;
-
-    const usdcTokenAccountAddress2 = await getAssociatedTokenAddressSync(
-      USDC_TOKEN,
-      wallet2.publicKey,
-      false
-    );
-
-    log.info("usdcTokenAccountAddress2", usdcTokenAccountAddress2.toBase58());
-
-    //transfers a payout checkpoint with the wrong owner/authority, should fail
-    console.log("usdcTokenAccountAddress of user2", usdcTokenAccountAddress2.toBase58());
-
-    await expect(
-      async () => await getAccount(program.provider.connection, usdcTokenAccountAddress2)
-    ).rejects.toThrow();
-
-    //process 5 prizes of the 10 in total created
-    const tx1 = await crunchServiceWithCoordinatorWallet.payoutCheckpointTransfer(
-      crunchName,
-      PAYOUT_BATCH_SIZE
-    );
-    await waitForConfirmation(tx1, (program.provider as AnchorProvider).connection);
-
-    log.info("payoutCheckpointTransfer:: tx1", tx1);
-    const checkpointAccountWithAddress =
-      await crunchAccountService.getCurrentPayoutCheckpoint(crunchAddress);
-    const checkpoint = checkpointAccountWithAddress.account;
-    expect(checkpoint.prizes.filter((p) => p.processed).length).toBe(PAYOUT_BATCH_SIZE);
-    expect(checkpoint.status.running).not.toBeUndefined();
-
-    const cruncher1 = await crunchAccountService.getCruncher(wallet.publicKey);
-
-    setLevel("silent");
-    const model_id_1_address = await crunchAccountService.getModelAddress(
-      cruncher1.address,
-      "id_1"
-    );
-    log.info("model_id_address", model_id_1_address.toBase58());
-    log.info("checkpoint.prizes", checkpoint.prizes);
-    const prices_for_wallet_1 = checkpoint.prizes.filter(
-      (p) => p.model.toBase58() === model_id_1_address.toBase58()
-    );
-
-    const cruncher2 = await crunchAccountService.getCruncher(wallet2.publicKey);
-    const model_id_2_address = await crunchAccountService.getModelAddress(
-      cruncher2.address,
-      "id_2"
-    );
-
-    const prices_for_wallet_2 = checkpoint.prizes.filter(
-      (p) => p.model.toBase58() === model_id_2_address.toBase58()
-    );
-
-    //half of the prizes are for the first cruncher
-    expect(prices_for_wallet_1.length).toBe(PAYOUT_BATCH_SIZE);
-    expect(prices_for_wallet_2.length).toBe(PAYOUT_BATCH_SIZE);
-
-    //run some tests while the checkpoint is running
-    await run_tests_for_running_checkpoint(PAYOUT_BATCH_SIZE - 2);
-
-    //process another 5 prizes of the 10 in total created, checkpoint should be finished
-    const tx2 = await crunchServiceWithCoordinatorWallet.payoutCheckpointTransfer(crunchName, 5);
-    log.info("payoutCheckpointTransfer:: tx2", tx2);
-    await waitForConfirmation(tx2, (program.provider as AnchorProvider).connection);
-
-    const checkpointAccountWithAddress2 =
-      await crunchAccountService.getCurrentPayoutCheckpoint(crunchAddress);
-    const checkpoint2 = checkpointAccountWithAddress2.account;
-    expect(checkpoint2.prizes.filter((p) => p.processed).length).toBe(10);
-    expect(checkpoint2.status.finished).not.toBeUndefined();
-
-    usdcTokenAccount = await getAccount(program.provider.connection, usdcTokenAccountAddress);
-
-    setLevel("silent");
-
-    for (const prize of prices_for_wallet_1) {
-      log.info("prize_per_payout", Number(prize.prize));
-    }
-    const totalAmountInCheckpointForWallet1 = prices_for_wallet_1.reduce(
-      (acc, prize) => acc + Number(prize.prize),
-      0
-    );
-
-    log.info(
-      "payoutCheckpointTransfer:: Amounts involved",
-      initialAmount,
-      totalAmountInCheckpointForWallet1,
-      Number(usdcTokenAccount.amount)
-    );
-
-    expect(Number(usdcTokenAccount.amount)).toBe(initialAmount + totalAmountInCheckpointForWallet1);
-
-    const totalAmountInCheckpointForWallet2 = prices_for_wallet_2.reduce(
-      (acc, prize) => acc + Number(prize.prize),
-      0
-    );
-
-    const usdcTokenAccount2 = await getAccount(
-      program.provider.connection,
-      usdcTokenAccountAddress2
-    );
-
-    //this is a new token account, so there was no initial amount
-    expect(Number(usdcTokenAccount2.amount)).toBe(totalAmountInCheckpointForWallet2);
-
-    setLevel("silent");
-  });
-
-  const get_token_account_for_user = async () => {
-    const tokenAccountAddress = await getAssociatedTokenAddressSync(
-      USDC_TOKEN,
-      USER_KEYPAIR.publicKey,
-      false
-    );
-
-    return await getAccount(
-      cruncherServiceWithUserWallet.getProgram().provider.connection,
-      tokenAccountAddress
-    );
-  };
-
-  const run_tests_for_running_checkpoint = async (prize_index_to_test: number) => {
-    const tokenAccount = await get_token_account_for_user();
-
-    await expect(
-      async () =>
-        await payoutCheckpointTransferForPriceIndex(
-          crunchName,
-          crunchServiceWithCoordinatorWallet,
-          prize_index_to_test,
-          USER_KEYPAIR.publicKey,
-          tokenAccount
-        )
-    ).rejects.toThrow("PrizeAlreadyProcessed");
-
-    setLevel("silent");
-    await expect(
-      async () =>
-        await payoutCheckpointTransferForPriceIndex(
-          crunchName,
-          crunchServiceWithCoordinatorWallet,
-          prize_index_to_test,
-          USER_KEYPAIR.publicKey,
-          tokenAccount,
-          null,
-          null,
-          100
-        )
-    ).rejects.toThrow("InvalidPriceIndex");
-
-    await expect(
-      async () =>
-        await payoutCheckpointTransferForPriceIndex(
-          crunchName,
-          crunchServiceWithCoordinatorWallet,
-          7, //open prize to transfer
-          USER_KEYPAIR.publicKey,
-          tokenAccount,
-          null,
-          true,
-          null
-        )
-    ).rejects.toThrow("InvalidModelId");
-    setLevel("silent");
-  };
-
-  it("errors when transferring a payout checkpoint that is already processed, should fail", async () => {
-    const tokenAccount = await get_token_account_for_user();
-    await expect(
-      async () =>
-        await payoutCheckpointTransferForPriceIndex(
-          crunchName,
-          crunchServiceWithCoordinatorWallet,
-          5,
-          USER_KEYPAIR.publicKey,
-          tokenAccount
-        )
-    ).rejects.toThrow("InvalidCheckpointStatus");
   });
 
   it("errors when ended with wrong authority", async () => {
@@ -1104,8 +803,6 @@ describe("Crunch lifecycle", () => {
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
     expect(crunch.state.marginPaidout).not.toBeUndefined();
   });
-
-  xit("payouts the prices for a checkpoint again, should fail", async () => {});
 
   it("distributes the margins for a crunch with the wrong coordinator, it fails", async () => {
     await expect(
@@ -1187,17 +884,5 @@ describe("Crunch lifecycle", () => {
 
     vaultATA = await getAccount(connection, crunch.rewardVault);
     expect(Number(vaultATA.amount)).toBe(0);
-  });
-
-  it("test getCheckpointsForStakingRewardProcessing", async () => {
-    const allCheckpoints = await crunchServiceWithCoordinatorWallet
-      .getProgram()
-      .account.payoutCheckpoint.all();
-    expect(allCheckpoints.length).toBe(4);
-    expect(allCheckpoints[0].account.status.finished).not.toBeUndefined();
-    const checkpoints =
-      await crunchServiceWithCoordinatorWallet.getCheckpointsForStakingRewardProcessing(10);
-    expect(checkpoints.length).toBe(4);
-    expect(checkpoints[0].status.finished).not.toBeUndefined();
   });
 });

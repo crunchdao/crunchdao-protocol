@@ -20,8 +20,7 @@ pub struct PayoutCheckpoint {
     pub owner: Pubkey,
     pub crunch: Pubkey,
     pub index: u16,
-    pub start_timestamp: u64,
-    pub end_timestamp: u64,
+    pub timestamp: i64,
     #[max_len(MAX_PRIZES)]
     pub prizes: Vec<PayoutCheckpointPrize>,
 }
@@ -30,7 +29,14 @@ pub struct PayoutCheckpoint {
 pub struct PayoutCheckpointPrize {
     pub prize: u64,
     pub model: Pubkey,
-    pub processed: bool,
     #[max_len(MAX_EXTERNAL_ID_LENGTH)]
     pub external_id: String,
+}
+
+#[account]
+#[derive(InitSpace)]
+pub struct ClaimRecord {
+    pub cruncher: Pubkey,
+    pub crunch: Pubkey,
+    pub checkpoint_index: u16,
 }
