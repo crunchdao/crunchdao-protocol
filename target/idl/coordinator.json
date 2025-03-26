@@ -517,6 +517,163 @@
       ]
     },
     {
+      "name": "drain_usdc",
+      "discriminator": [
+        28,
+        238,
+        28,
+        152,
+        4,
+        223,
+        68,
+        146
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "coordinator",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "reward_vault",
+          "writable": true
+        },
+        {
+          "name": "reward_vault_authority",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  95,
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              }
+            ]
+          }
+        },
+        {
+          "name": "usdc_mint"
+        },
+        {
+          "name": "user_ata",
+          "writable": true
+        },
+        {
+          "name": "crunch",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "coordinator"
+              },
+              {
+                "kind": "arg",
+                "path": "crunch_name"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": [
+        {
+          "name": "_crunch_name",
+          "type": "string"
+        }
+      ]
+    },
+    {
       "name": "end_crunch",
       "discriminator": [
         238,
@@ -2008,167 +2165,6 @@
           }
         }
       ]
-    },
-    {
-      "name": "withdraw_usdc_from_crunch",
-      "discriminator": [
-        235,
-        16,
-        183,
-        172,
-        107,
-        40,
-        171,
-        86
-      ],
-      "accounts": [
-        {
-          "name": "signer",
-          "writable": true,
-          "signer": true
-        },
-        {
-          "name": "coordinator",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  111,
-                  114,
-                  100,
-                  105,
-                  110,
-                  97,
-                  116,
-                  111,
-                  114
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "signer"
-              }
-            ]
-          }
-        },
-        {
-          "name": "config",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  110,
-                  102,
-                  105,
-                  103
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "reward_vault",
-          "writable": true
-        },
-        {
-          "name": "reward_vault_authority",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  114,
-                  117,
-                  110,
-                  99,
-                  104,
-                  95,
-                  100,
-                  101,
-                  112,
-                  111,
-                  115,
-                  105,
-                  116,
-                  95,
-                  97,
-                  117,
-                  116,
-                  104,
-                  111,
-                  114,
-                  105,
-                  116,
-                  121
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "crunch"
-              }
-            ]
-          }
-        },
-        {
-          "name": "usdc_mint"
-        },
-        {
-          "name": "user_ata",
-          "writable": true
-        },
-        {
-          "name": "crunch",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  114,
-                  117,
-                  110,
-                  99,
-                  104
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "coordinator"
-              },
-              {
-                "kind": "arg",
-                "path": "crunch_name"
-              }
-            ]
-          }
-        },
-        {
-          "name": "system_program",
-          "address": "11111111111111111111111111111111"
-        },
-        {
-          "name": "token_program",
-          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
-        }
-      ],
-      "args": [
-        {
-          "name": "_crunch_name",
-          "type": "string"
-        },
-        {
-          "name": "amount",
-          "type": "u64"
-        }
-      ]
     }
   ],
   "accounts": [
@@ -2519,6 +2515,16 @@
       "code": 6034,
       "name": "OnlyProposedAdminCanAccept",
       "msg": "Only proposed admin can accept"
+    },
+    {
+      "code": 6035,
+      "name": "InvalidBurnMarginPercentage",
+      "msg": "Invalid burn margin percentage"
+    },
+    {
+      "code": 6036,
+      "name": "InvalidFoundationMarginPercentage",
+      "msg": "Invalid foundation margin percentage"
     }
   ],
   "types": [
@@ -3086,6 +3092,11 @@
       "value": "\"leaderboard\""
     },
     {
+      "name": "MAX_BURN_MARGIN_PERCENTAGE",
+      "type": "u8",
+      "value": "10"
+    },
+    {
       "name": "MAX_COORDINATOR_NAME_LENGTH",
       "type": "u8",
       "value": "32"
@@ -3104,6 +3115,11 @@
       "name": "MAX_EXTERNAL_ID_LENGTH",
       "type": "u8",
       "value": "36"
+    },
+    {
+      "name": "MAX_FOUNDATION_MARGIN_PERCENTAGE",
+      "type": "u8",
+      "value": "10"
     },
     {
       "name": "MAX_METADATA_FIELD_LENGTH",

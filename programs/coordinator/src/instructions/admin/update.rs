@@ -1,5 +1,5 @@
 use anchor_lang::prelude::*;
-use crate::constants::CONFIG_SEED;
+use crate::constants::{CONFIG_SEED, MAX_BURN_MARGIN_PERCENTAGE, MAX_FOUNDATION_MARGIN_PERCENTAGE};
 use crate::errors::ErrorCode; 
 use crate::state::CoordinatorConfig;
 
@@ -40,6 +40,8 @@ pub fn accept_coordinator_authority(ctx: Context<UpdateCoordinatorConfig>) -> Re
 
 
 pub fn update_burn_margin_percentage(ctx: Context<UpdateCoordinatorConfig>, burn_margin_percentage: u8) -> Result<()> {
+  require!(burn_margin_percentage <= MAX_BURN_MARGIN_PERCENTAGE, ErrorCode::InvalidBurnMarginPercentage);
+  
   let config_account = &mut ctx.accounts.config;
   // only the current admin can update the usdc mint
   require!(*ctx.accounts.signer.key == config_account.coordinator_admin_authority, ErrorCode::OnlyAdminAllowed);
@@ -48,6 +50,8 @@ pub fn update_burn_margin_percentage(ctx: Context<UpdateCoordinatorConfig>, burn
 }
 
 pub fn update_foundation_margin_percentage(ctx: Context<UpdateCoordinatorConfig>, foundation_margin_percentage: u8) -> Result<()> {
+  require!(foundation_margin_percentage <= MAX_FOUNDATION_MARGIN_PERCENTAGE, ErrorCode::InvalidFoundationMarginPercentage);
+
   let config_account = &mut ctx.accounts.config;
   // only the current admin can update the usdc mint
   require!(*ctx.accounts.signer.key == config_account.coordinator_admin_authority, ErrorCode::OnlyAdminAllowed);

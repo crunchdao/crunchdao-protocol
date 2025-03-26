@@ -72,4 +72,8 @@ pub enum ErrorCode {
     NoProposedAdmin,
     #[msg("Only proposed admin can accept")]
     OnlyProposedAdminCanAccept,
+    #[msg("Invalid burn margin percentage")]
+    InvalidBurnMarginPercentage,
+    #[msg("Invalid foundation margin percentage")]
+    InvalidFoundationMarginPercentage,
 }

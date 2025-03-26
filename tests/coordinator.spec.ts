@@ -170,9 +170,17 @@ describe("coordinator", () => {
       .updateFoundationMarginPercentage(newFoundationPercentage)
       .rpc();
 
+    await expect(
+      async () => await adminCoordinatorProgram.methods.updateFoundationMarginPercentage(11).rpc()
+    ).rejects.toThrow("InvalidFoundationMarginPercentage");
+
     // Burn Margin Percentage Change
-    const newBurnPercentage = 16;
+    const newBurnPercentage = 3;
     await adminCoordinatorProgram.methods.updateBurnMarginPercentage(newBurnPercentage).rpc();
+
+    await expect(
+      async () => await adminCoordinatorProgram.methods.updateBurnMarginPercentage(11).rpc()
+    ).rejects.toThrow("InvalidBurnMarginPercentage");
 
     const newConfig = await getCoordinatorConfig(adminCoordinatorProgram);
     expect(newConfig.coordinatorAdminAuthority).toEqual(wallet.publicKey);
