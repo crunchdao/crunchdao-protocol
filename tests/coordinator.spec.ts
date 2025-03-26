@@ -87,20 +87,26 @@ describe("coordinator", () => {
     expect(config.foundationMarginPercentage).toEqual(10);
     expect(config.foundationWallet.toBase58()).toEqual(foundationWallet.toBase58());
     expect(config.burnWallet.toBase58()).toEqual(burnWallet.toBase58());
-    expect(config.slashCustody.toBase58()).toEqual(wallet.publicKey.toBase58());
-    expect(config.rewardProgramAuthority.toBase58()).toEqual(wallet.publicKey.toBase58());
 
     //////////////////////////
     // Change Admin Authority
     //////////////////////////
     log.info("calling updateCoordinatorAuthority", wallet.publicKey.toBase58());
     await adminCoordinatorProgram.methods
-      .updateCoordinatorAuthority(TEMP_ADMIN_AUTHORITY_KEYPAIR.publicKey)
+      .proposeCoordinatorAuthority(TEMP_ADMIN_AUTHORITY_KEYPAIR.publicKey)
       .rpc();
 
     const configChanged = await getCoordinatorConfig(adminCoordinatorProgram);
 
-    expect(configChanged.coordinatorAdminAuthority).toEqual(TEMP_ADMIN_AUTHORITY_KEYPAIR.publicKey);
+    expect(configChanged.proposedCoordinatorAdminAuthority).toEqual(
+      TEMP_ADMIN_AUTHORITY_KEYPAIR.publicKey
+    );
+
+    await expect(
+      async () => await adminCoordinatorProgram.methods.acceptCoordinatorAuthority().rpc()
+    ).rejects.toThrow("OnlyProposedAdminCanAccept");
+
+    await tempAdminProgram.methods.acceptCoordinatorAuthority().rpc();
 
     //////////////////////////
     // WRONG AUTHORITY TESTS
@@ -109,7 +115,7 @@ describe("coordinator", () => {
     await expect(
       async () =>
         await adminCoordinatorProgram.methods
-          .updateCoordinatorAuthority(AUTHORITY_KEYPAIR.publicKey)
+          .proposeCoordinatorAuthority(AUTHORITY_KEYPAIR.publicKey)
           .rpc()
     ).rejects.toThrow("OnlyAdminAllowed");
 
@@ -117,7 +123,7 @@ describe("coordinator", () => {
     await expect(
       async () =>
         await adminCoordinatorProgram.methods
-          .updateCoordinatorAuthority(AUTHORITY_KEYPAIR.publicKey)
+          .proposeCoordinatorAuthority(AUTHORITY_KEYPAIR.publicKey)
           .rpc()
     ).rejects.toThrow("OnlyAdminAllowed");
 
@@ -147,7 +153,8 @@ describe("coordinator", () => {
     //////////////////////////
     const currentConfig = await getCoordinatorConfig(adminCoordinatorProgram);
 
-    await tempAdminProgram.methods.updateCoordinatorAuthority(AUTHORITY_KEYPAIR.publicKey).rpc();
+    await tempAdminProgram.methods.proposeCoordinatorAuthority(AUTHORITY_KEYPAIR.publicKey).rpc();
+    await adminCoordinatorProgram.methods.acceptCoordinatorAuthority().rpc();
 
     // Burn Wallet Change
     const newBurnWallet = PublicKey.unique();

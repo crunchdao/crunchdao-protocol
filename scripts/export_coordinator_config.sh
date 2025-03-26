@@ -12,7 +12,7 @@ anchor build
 2. fund the deploy account solana airdrop 5 4xnqERu669swTYSTn37XU5ou44Bn9B8HrKXt2XfjcDvj
 3. deploy the program to localnet, anchor deploy
 4. create the config
-  ts-node ./cli/coordinator-cli.ts -n localnet -w accounts/deploy-keypair.json -c createConfig '{
+  ts-node ./cli/admin-cli.ts -n localnet -w accounts/deploy-keypair.json -c createConfig '{
     "usdcMint": "2tZtnL8SK1S7FGhqbgc6SyMRSKeVxXypRzBSybEG79Et",
     "foundationMarginPercentage": 10,
     "burnMarginPercentage": 10,
@@ -21,7 +21,7 @@ anchor build
   }'
 
 3. export the config account
-  solana account 8qCnjETeRNeRsDGkAaWks2aisph4dA54j8JDUPKiUf1m --output json > ./accounts/coordinator_config.json
+  solana account 4PpqtKgJQAXaf3nxgStGWCm4RUQSLNwG2w4hrcysBEtH --output json > ./accounts/coordinator_config.json
 4. update the addres of coordinator_config in the Anchor.toml file, line 66
 
 # create a new release of the frontend library

@@ -14,6 +14,50 @@ export type Coordinator = {
   },
   "instructions": [
     {
+      "name": "acceptCoordinatorAuthority",
+      "discriminator": [
+        236,
+        35,
+        149,
+        237,
+        106,
+        67,
+        58,
+        219
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "addModel",
       "discriminator": [
         229,
@@ -1330,6 +1374,55 @@ export type Coordinator = {
       ]
     },
     {
+      "name": "proposeCoordinatorAuthority",
+      "discriminator": [
+        200,
+        31,
+        76,
+        98,
+        228,
+        240,
+        175,
+        1
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "pubKey",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
       "name": "registerCoordinator",
       "discriminator": [
         121,
@@ -1829,55 +1922,6 @@ export type Coordinator = {
       "args": [
         {
           "name": "burnWallet",
-          "type": "pubkey"
-        }
-      ]
-    },
-    {
-      "name": "updateCoordinatorAuthority",
-      "discriminator": [
-        143,
-        197,
-        240,
-        123,
-        235,
-        179,
-        241,
-        150
-      ],
-      "accounts": [
-        {
-          "name": "signer",
-          "writable": true,
-          "signer": true
-        },
-        {
-          "name": "config",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  110,
-                  102,
-                  105,
-                  103
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "systemProgram",
-          "address": "11111111111111111111111111111111"
-        }
-      ],
-      "args": [
-        {
-          "name": "pubKey",
           "type": "pubkey"
         }
       ]
@@ -2470,11 +2514,21 @@ export type Coordinator = {
     },
     {
       "code": 6033,
+      "name": "noProposedAdmin",
+      "msg": "No proposed admin"
+    },
+    {
+      "code": 6034,
+      "name": "onlyProposedAdminCanAccept",
+      "msg": "Only proposed admin can accept"
+    },
+    {
+      "code": 6035,
       "name": "invalidBurnMarginPercentage",
       "msg": "Invalid burn margin percentage"
     },
     {
-      "code": 6034,
+      "code": 6036,
       "name": "invalidFoundationMarginPercentage",
       "msg": "Invalid foundation margin percentage"
     }
@@ -2584,6 +2638,12 @@ export type Coordinator = {
           {
             "name": "coordinatorAdminAuthority",
             "type": "pubkey"
+          },
+          {
+            "name": "proposedCoordinatorAdminAuthority",
+            "type": {
+              "option": "pubkey"
+            }
           },
           {
             "name": "rewardProgramAuthority",
