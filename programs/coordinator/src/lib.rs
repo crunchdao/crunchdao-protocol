@@ -161,4 +161,10 @@ pub mod coordinator {
         instructions::payout_checkpoint_initialize(ctx, checkpoint_index, prizes)
     }
 
+    pub fn payout_checkpoint_claim(
+        ctx: Context<PayoutCheckpointClaim>,
+        checkpoint_index: String,
+    ) -> Result<()>{
+        instructions::payout_checkpoint_claim(ctx, checkpoint_index)
+    }
 }

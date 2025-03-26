@@ -22,6 +22,9 @@ pub use payoutmargin::*;
 pub mod payout_checkpoint_initialize;
 pub use payout_checkpoint_initialize::*;
 
+pub mod payout_checkpoint_claim;
+pub use payout_checkpoint_claim::*;
+
 pub mod drain_usdc;
 pub use drain_usdc::*;
 

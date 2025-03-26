@@ -70,4 +70,6 @@ pub enum ErrorCode {
     InvalidBurnMarginPercentage,
     #[msg("Invalid foundation margin percentage")]
     InvalidFoundationMarginPercentage,
+    #[msg("Should claim in order")]
+    ShouldClaimInOrder,
 }

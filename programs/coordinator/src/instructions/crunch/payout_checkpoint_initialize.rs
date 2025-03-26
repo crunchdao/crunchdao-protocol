@@ -43,6 +43,7 @@ pub struct CheckpointPrizeRequest {
     pub prize: u64,
     pub model: Pubkey,
     pub external_id: String,
+    pub cruncher: Pubkey,
 }
 
 pub fn payout_checkpoint_initialize(ctx: Context<PayoutCheckpointInitialize>, checkpoint_index: String, prizes: Vec<CheckpointPrizeRequest>) -> Result<()> {
@@ -72,6 +73,7 @@ pub fn payout_checkpoint_initialize(ctx: Context<PayoutCheckpointInitialize>, ch
     checkpoint.prizes = prizes.into_iter().map(|p| PayoutCheckpointPrize{
         prize: p.prize,
         model: p.model,
+        cruncher: p.cruncher,
         external_id: p.external_id,
     }).collect();
     Ok(())

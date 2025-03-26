@@ -767,6 +767,154 @@
       ]
     },
     {
+      "name": "payout_checkpoint_claim",
+      "discriminator": [
+        135,
+        65,
+        185,
+        35,
+        70,
+        21,
+        122,
+        183
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "crunch",
+          "writable": true,
+          "relations": [
+            "checkpoint"
+          ]
+        },
+        {
+          "name": "cruncher",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "checkpoint",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  97,
+                  121,
+                  111,
+                  117,
+                  116,
+                  95,
+                  99,
+                  104,
+                  101,
+                  99,
+                  107,
+                  112,
+                  111,
+                  105,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              },
+              {
+                "kind": "arg",
+                "path": "checkpoint_id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "payout_claim_record",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  97,
+                  121,
+                  111,
+                  117,
+                  116,
+                  95,
+                  99,
+                  104,
+                  101,
+                  99,
+                  107,
+                  112,
+                  111,
+                  105,
+                  110,
+                  116,
+                  95,
+                  99,
+                  108,
+                  97,
+                  105,
+                  109,
+                  95,
+                  114,
+                  101,
+                  99,
+                  111,
+                  114,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "cruncher"
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "checkpoint_index",
+          "type": "string"
+        }
+      ]
+    },
+    {
       "name": "payout_checkpoint_initialize",
       "discriminator": [
         135,
@@ -1186,6 +1334,57 @@
               {
                 "kind": "account",
                 "path": "signer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "payout_claim_record",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  97,
+                  121,
+                  111,
+                  117,
+                  116,
+                  95,
+                  99,
+                  104,
+                  101,
+                  99,
+                  107,
+                  112,
+                  111,
+                  105,
+                  110,
+                  116,
+                  95,
+                  99,
+                  108,
+                  97,
+                  105,
+                  109,
+                  95,
+                  114,
+                  101,
+                  99,
+                  111,
+                  114,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "cruncher"
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
               }
             ]
           }
@@ -1957,6 +2156,19 @@
         187,
         90
       ]
+    },
+    {
+      "name": "PayoutClaimRecord",
+      "discriminator": [
+        163,
+        142,
+        62,
+        39,
+        187,
+        170,
+        67,
+        30
+      ]
     }
   ],
   "events": [
@@ -2209,6 +2421,11 @@
       "code": 6033,
       "name": "InvalidFoundationMarginPercentage",
       "msg": "Invalid foundation margin percentage"
+    },
+    {
+      "code": 6034,
+      "name": "ShouldClaimInOrder",
+      "msg": "Should claim in order"
     }
   ],
   "types": [
@@ -2252,6 +2469,10 @@
           {
             "name": "external_id",
             "type": "string"
+          },
+          {
+            "name": "cruncher",
+            "type": "pubkey"
           }
         ]
       }
@@ -2265,13 +2486,7 @@
             "name": "Initialized"
           },
           {
-            "name": "Running"
-          },
-          {
-            "name": "Finished"
-          },
-          {
-            "name": "StakingRewardsProcessed"
+            "name": "FullyClaimed"
           }
         ]
       }
@@ -2713,8 +2928,36 @@
             "type": "pubkey"
           },
           {
+            "name": "cruncher",
+            "type": "pubkey"
+          },
+          {
             "name": "external_id",
             "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PayoutClaimRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "cruncher",
+            "type": "pubkey"
+          },
+          {
+            "name": "crunch",
+            "type": "pubkey"
+          },
+          {
+            "name": "checkpoint_index",
+            "type": "u16"
           }
         ]
       }
@@ -2805,6 +3048,11 @@
       "name": "MODEL_SEED",
       "type": "string",
       "value": "\"model\""
+    },
+    {
+      "name": "PAYOUT_CHECKPOINT_CLAIM_RECORD_SEED",
+      "type": "string",
+      "value": "\"payout_checkpoint_claim_record\""
     },
     {
       "name": "PAYOUT_CHECKPOINT_SEED",

@@ -773,6 +773,154 @@ export type Coordinator = {
       ]
     },
     {
+      "name": "payoutCheckpointClaim",
+      "discriminator": [
+        135,
+        65,
+        185,
+        35,
+        70,
+        21,
+        122,
+        183
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "crunch",
+          "writable": true,
+          "relations": [
+            "checkpoint"
+          ]
+        },
+        {
+          "name": "cruncher",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "checkpoint",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  97,
+                  121,
+                  111,
+                  117,
+                  116,
+                  95,
+                  99,
+                  104,
+                  101,
+                  99,
+                  107,
+                  112,
+                  111,
+                  105,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              },
+              {
+                "kind": "arg",
+                "path": "checkpointId"
+              }
+            ]
+          }
+        },
+        {
+          "name": "payoutClaimRecord",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  97,
+                  121,
+                  111,
+                  117,
+                  116,
+                  95,
+                  99,
+                  104,
+                  101,
+                  99,
+                  107,
+                  112,
+                  111,
+                  105,
+                  110,
+                  116,
+                  95,
+                  99,
+                  108,
+                  97,
+                  105,
+                  109,
+                  95,
+                  114,
+                  101,
+                  99,
+                  111,
+                  114,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "cruncher"
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "checkpointIndex",
+          "type": "string"
+        }
+      ]
+    },
+    {
       "name": "payoutCheckpointInitialize",
       "discriminator": [
         135,
@@ -1192,6 +1340,57 @@ export type Coordinator = {
               {
                 "kind": "account",
                 "path": "signer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "payoutClaimRecord",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  97,
+                  121,
+                  111,
+                  117,
+                  116,
+                  95,
+                  99,
+                  104,
+                  101,
+                  99,
+                  107,
+                  112,
+                  111,
+                  105,
+                  110,
+                  116,
+                  95,
+                  99,
+                  108,
+                  97,
+                  105,
+                  109,
+                  95,
+                  114,
+                  101,
+                  99,
+                  111,
+                  114,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "cruncher"
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
               }
             ]
           }
@@ -1963,6 +2162,19 @@ export type Coordinator = {
         187,
         90
       ]
+    },
+    {
+      "name": "payoutClaimRecord",
+      "discriminator": [
+        163,
+        142,
+        62,
+        39,
+        187,
+        170,
+        67,
+        30
+      ]
     }
   ],
   "events": [
@@ -2215,6 +2427,11 @@ export type Coordinator = {
       "code": 6033,
       "name": "invalidFoundationMarginPercentage",
       "msg": "Invalid foundation margin percentage"
+    },
+    {
+      "code": 6034,
+      "name": "shouldClaimInOrder",
+      "msg": "Should claim in order"
     }
   ],
   "types": [
@@ -2258,6 +2475,10 @@ export type Coordinator = {
           {
             "name": "externalId",
             "type": "string"
+          },
+          {
+            "name": "cruncher",
+            "type": "pubkey"
           }
         ]
       }
@@ -2271,13 +2492,7 @@ export type Coordinator = {
             "name": "initialized"
           },
           {
-            "name": "running"
-          },
-          {
-            "name": "finished"
-          },
-          {
-            "name": "stakingRewardsProcessed"
+            "name": "fullyClaimed"
           }
         ]
       }
@@ -2719,8 +2934,36 @@ export type Coordinator = {
             "type": "pubkey"
           },
           {
+            "name": "cruncher",
+            "type": "pubkey"
+          },
+          {
             "name": "externalId",
             "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "payoutClaimRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "cruncher",
+            "type": "pubkey"
+          },
+          {
+            "name": "crunch",
+            "type": "pubkey"
+          },
+          {
+            "name": "checkpointIndex",
+            "type": "u16"
           }
         ]
       }
@@ -2811,6 +3054,11 @@ export type Coordinator = {
       "name": "modelSeed",
       "type": "string",
       "value": "\"model\""
+    },
+    {
+      "name": "payoutCheckpointClaimRecordSeed",
+      "type": "string",
+      "value": "\"payout_checkpoint_claim_record\""
     },
     {
       "name": "payoutCheckpointSeed",

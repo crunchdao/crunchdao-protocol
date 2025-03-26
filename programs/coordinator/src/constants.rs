@@ -33,6 +33,9 @@ pub const MODEL_SEED: &str = "model";
 pub const PAYOUT_CHECKPOINT_SEED: &str = "payout_checkpoint";
 
 #[constant]
+pub const PAYOUT_CHECKPOINT_CLAIM_RECORD_SEED: &str = "payout_checkpoint_claim_record";
+
+#[constant]
 pub const MAX_CRUNCH_NAME_LENGTH: u8 = 32;
 
 #[constant]
