@@ -279,11 +279,11 @@ describe("coordinator", () => {
     await crunchService.startCrunch(crunchName);
     await rejectCoordinator(adminCoordinatorProgram, coordinatorOwnerKey);
     await expect(
-      async () => await crunchService.payoutCheckpointInitialize(crunchName, [])
+      async () => await crunchService.checkpointInitialize(crunchName, [])
     ).rejects.toThrow("OnlyApprovedCoordinatorsAllowed");
 
     await approveCoordinator(adminCoordinatorProgram, coordinatorOwnerKey);
-    await crunchService.payoutCheckpointInitialize(crunchName, []);
+    await crunchService.checkpointInitialize(crunchName, []);
     await rejectCoordinator(adminCoordinatorProgram, coordinatorOwnerKey);
 
     await expect(async () => await crunchService.endCrunch(crunchName)).rejects.toThrow(

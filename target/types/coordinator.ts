@@ -2464,16 +2464,26 @@ export type Coordinator = {
     },
     {
       "code": 6032,
+      "name": "noProposedAdmin",
+      "msg": "No proposed admin"
+    },
+    {
+      "code": 6033,
+      "name": "onlyProposedAdminCanAccept",
+      "msg": "Only proposed admin can accept"
+    },
+    {
+      "code": 6034,
       "name": "invalidBurnMarginPercentage",
       "msg": "Invalid burn margin percentage"
     },
     {
-      "code": 6033,
+      "code": 6035,
       "name": "invalidFoundationMarginPercentage",
       "msg": "Invalid foundation margin percentage"
     },
     {
-      "code": 6034,
+      "code": 6036,
       "name": "shouldClaimInOrder",
       "msg": "Should claim in order"
     }
