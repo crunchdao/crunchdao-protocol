@@ -729,7 +729,7 @@ describe("Crunch lifecycle", () => {
   });
 
   it("initializes a payout checkpoint with too many prizes, should fail", async () => {
-    const prizes = await getPrizes(null, 88);
+    const prizes = await getPrizes({ length: 88 });
     setLevel("silent");
     await expect(
       async () => await crunchServiceWithCoordinatorWallet.checkpointInitialize(crunchName, prizes)
@@ -739,7 +739,7 @@ describe("Crunch lifecycle", () => {
 
   it("initializes a payout checkpoint", async () => {
     setLevel("silent");
-    const prizes = await getPrizes();
+    const prizes = await getPrizes({});
     log.info("prizes initializing payout checkpoint", prizes);
     const totalPrizeAmount = prizes.reduce((acc, prize) => acc + Number(prize.prize), 0);
     log.info("initializing payout checkpoint with prizes", prizes);
@@ -755,6 +755,15 @@ describe("Crunch lifecycle", () => {
       0
     );
     expect(totalAmountInCheckpoint).toBe(usdcInLowestDenomination(totalPrizeAmount));
+    setLevel("silent");
+  });
+
+  it("initializes another payout checkpoint", async () => {
+    setLevel("silent");
+    const prizes = await getPrizes({ prizeMultiplier: 2 });
+    log.info("initializing payout checkpoint with prizes", prizes);
+    const tx = await crunchServiceWithCoordinatorWallet.checkpointInitialize(crunchName, prizes);
+    log.info("initialized payout checkpoint", tx);
     setLevel("silent");
   });
 
@@ -774,7 +783,12 @@ describe("Crunch lifecycle", () => {
     const claimableCheckpoints =
       await cruncherServiceWithUserWallet.getClaimableCheckpoints(crunchAddress);
     log.info("claimable checkpoints", claimableCheckpoints);
-    expect(claimableCheckpoints.length).toBeGreaterThan(0);
+    //there is 1 claimable checkpoint
+    expect(claimableCheckpoints.length).toBe(2);
+    const amountForCruncher1 = usdcInLowestDenomination(1 + 3 + 5 + 7 + 9);
+    expect(claimableCheckpoints[0].amount).toBe(amountForCruncher1);
+    //checkpoint 2 has 2x the prize amount
+    expect(claimableCheckpoints[1].amount).toBe(2 * amountForCruncher1);
   });
 
   it("ends a crunch", async () => {

@@ -49,6 +49,7 @@ export type CrunchAccountService = {
     crunchAddress: PublicKey,
     cruncherAddress: PublicKey
   ) => Promise<AccountWithAddress<CheckpointClaimRecord>>;
+  getCruncherIndexInCrunch: (crunch: CrunchAccount, cruncherAddress: PublicKey) => number;
 };
 
 export const CrunchAccountServiceWithContext = function (
@@ -210,6 +211,14 @@ export const CrunchAccountServiceWithContext = function (
     };
   };
 
+  const getCruncherIndexInCrunch = (crunch: CrunchAccount, cruncherAddress: PublicKey): number => {
+    let cruncher_index = crunch.crunchers.findIndex(
+      (cruncher) => cruncher.toBase58() === cruncherAddress.toBase58()
+    );
+
+    return cruncher_index;
+  };
+
   return {
     getCheckpointsForCrunch,
     getCoordinatorAddress,
@@ -226,5 +235,6 @@ export const CrunchAccountServiceWithContext = function (
     getPayoutCheckpointAddress,
     getCurrentPayoutCheckpoint,
     getPayoutClaimRecordForCruncher,
+    getCruncherIndexInCrunch,
   };
 };

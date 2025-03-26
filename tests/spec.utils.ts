@@ -26,7 +26,17 @@ const MODELS_IDS = ["id_1", "id_2"];
 
 export const getLastPrizeTimestamp = async (): Promise<number> => LAST_PRIZE_TIMESTAMP;
 
-export const getPrizes = async (model?: string | null, length?: number): Promise<Prize[]> => {
+type PrizeOptions = {
+  model?: string | null;
+  length?: number;
+  prizeMultiplier?: number;
+};
+
+export const getPrizes = async ({
+  model,
+  length,
+  prizeMultiplier,
+}: PrizeOptions): Promise<Prize[]> => {
   //return a random list of N of prizes
   const numberOfPrizes = length ?? NUMBER_OF_PRIZES;
   const prizes: Prize[] = [];
@@ -34,7 +44,7 @@ export const getPrizes = async (model?: string | null, length?: number): Promise
     prizes.push({
       prizeId: `prize_${i}`,
       model: model ?? MODELS_IDS[i % MODELS_IDS.length],
-      prize: Math.floor(Math.random() * 10) + 1,
+      prize: (i + 1) * (prizeMultiplier ?? 1),
       timestamp: Date.now(),
     });
   }

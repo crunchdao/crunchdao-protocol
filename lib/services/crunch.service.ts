@@ -207,9 +207,11 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       }
 
       log.info("payoutCheckpointInitialize::modelAddress", modelWithAddress.address.toBase58());
-      let cruncher_index = crunch.crunchers.findIndex(
-        (cruncher) => cruncher.toBase58() === modelWithAddress.account.owner.toBase58()
+      const cruncher_index = crunchAccountService.getCruncherIndexInCrunch(
+        crunch,
+        modelWithAddress.account.owner
       );
+
       if (cruncher_index == -1) {
         throw new Error(`Cruncher not found for modelId ${prize.model}`);
       }
