@@ -1,7 +1,7 @@
 
 use anchor_lang::prelude::*;
 
-use crate::{constants::{ANCHOR_DISCRIMINATOR, CRUNCHER_SEED, MAX_CRUNCHER_NAME_LENGTH, PAYOUT_CHECKPOINT_CLAIM_RECORD_SEED}, state::{CrunchState, CheckpointClaimRecord}, Crunch, Cruncher};
+use crate::{constants::{ANCHOR_DISCRIMINATOR, CRUNCHER_SEED, MAX_CRUNCHER_NAME_LENGTH, CHECKPOINT_CLAIM_RECORD_SEED}, state::{CrunchState, CheckpointClaimRecord}, Crunch, Cruncher};
 use crate::errors::ErrorCode;
 
 #[derive(Accounts)]
@@ -25,7 +25,7 @@ pub struct RegisterCruncher<'info> {
         init, 
         payer = payer, 
         space = ANCHOR_DISCRIMINATOR + CheckpointClaimRecord::INIT_SPACE,
-        seeds = [PAYOUT_CHECKPOINT_CLAIM_RECORD_SEED.as_bytes(), crunch.key().as_ref(), cruncher.key().as_ref()],
+        seeds = [CHECKPOINT_CLAIM_RECORD_SEED.as_bytes(), crunch.key().as_ref(), cruncher.key().as_ref()],
         bump,
     )]
     pub payout_claim_record: Account<'info, CheckpointClaimRecord>,

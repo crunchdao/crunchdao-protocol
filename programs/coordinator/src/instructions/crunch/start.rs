@@ -1,7 +1,7 @@
 use anchor_lang::prelude::*;
 use anchor_spl::token::{Mint, TokenAccount};
 
-use crate::constants::{ANCHOR_DISCRIMINATOR, CONFIG_SEED, COORDINATOR_SEED, CRUNCH_AUTHORITY_SEED, CRUNCH_SEED, PAYOUT_CHECKPOINT_SEED};
+use crate::constants::{ANCHOR_DISCRIMINATOR, CONFIG_SEED, COORDINATOR_SEED, CRUNCH_AUTHORITY_SEED, CRUNCH_SEED, CHECKPOINT_SEED};
 use crate::events::CrunchStarted;
 use crate::state::{Coordinator, CoordinatorState, Crunch, Checkpoint};
 use crate::{CoordinatorConfig, CrunchState};
@@ -42,7 +42,7 @@ pub struct StartCrunch<'info> {
         init, 
         payer = signer, 
         space = ANCHOR_DISCRIMINATOR + Checkpoint::INIT_SPACE,
-        seeds = [PAYOUT_CHECKPOINT_SEED.as_bytes(), crunch.key().as_ref(), "0".as_bytes()],
+        seeds = [CHECKPOINT_SEED.as_bytes(), crunch.key().as_ref(), "0".as_bytes()],
         bump,
     )]
     pub checkpoint: Account<'info, Checkpoint>,

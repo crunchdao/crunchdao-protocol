@@ -3095,6 +3095,16 @@
   ],
   "constants": [
     {
+      "name": "CHECKPOINT_CLAIM_RECORD_SEED",
+      "type": "string",
+      "value": "\"payout_checkpoint_claim_record\""
+    },
+    {
+      "name": "CHECKPOINT_SEED",
+      "type": "string",
+      "value": "\"payout_checkpoint\""
+    },
+    {
       "name": "CONFIG_SEED",
       "type": "string",
       "value": "\"config\""
@@ -3173,16 +3183,6 @@
       "name": "MODEL_SEED",
       "type": "string",
       "value": "\"model\""
-    },
-    {
-      "name": "PAYOUT_CHECKPOINT_CLAIM_RECORD_SEED",
-      "type": "string",
-      "value": "\"payout_checkpoint_claim_record\""
-    },
-    {
-      "name": "PAYOUT_CHECKPOINT_SEED",
-      "type": "string",
-      "value": "\"payout_checkpoint\""
     }
   ]
 }

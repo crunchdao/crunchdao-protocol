@@ -30,10 +30,10 @@ pub const CRUNCH_MODELS_SEED: &str = "crunch_models";
 pub const MODEL_SEED: &str = "model";
 
 #[constant]
-pub const PAYOUT_CHECKPOINT_SEED: &str = "payout_checkpoint";
+pub const CHECKPOINT_SEED: &str = "payout_checkpoint";
 
 #[constant]
-pub const PAYOUT_CHECKPOINT_CLAIM_RECORD_SEED: &str = "payout_checkpoint_claim_record";
+pub const CHECKPOINT_CLAIM_RECORD_SEED: &str = "payout_checkpoint_claim_record";
 
 #[constant]
 pub const MAX_CRUNCH_NAME_LENGTH: u8 = 32;

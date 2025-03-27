@@ -3101,6 +3101,16 @@ export type Coordinator = {
   ],
   "constants": [
     {
+      "name": "checkpointClaimRecordSeed",
+      "type": "string",
+      "value": "\"payout_checkpoint_claim_record\""
+    },
+    {
+      "name": "checkpointSeed",
+      "type": "string",
+      "value": "\"payout_checkpoint\""
+    },
+    {
       "name": "configSeed",
       "type": "string",
       "value": "\"config\""
@@ -3179,16 +3189,6 @@ export type Coordinator = {
       "name": "modelSeed",
       "type": "string",
       "value": "\"model\""
-    },
-    {
-      "name": "payoutCheckpointClaimRecordSeed",
-      "type": "string",
-      "value": "\"payout_checkpoint_claim_record\""
-    },
-    {
-      "name": "payoutCheckpointSeed",
-      "type": "string",
-      "value": "\"payout_checkpoint\""
     }
   ]
 };

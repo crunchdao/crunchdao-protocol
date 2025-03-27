@@ -2,7 +2,7 @@
 
 use anchor_lang::prelude::*;
 
-use crate::constants::{ANCHOR_DISCRIMINATOR, COORDINATOR_SEED, CRUNCH_SEED, PAYOUT_CHECKPOINT_SEED};
+use crate::constants::{ANCHOR_DISCRIMINATOR, COORDINATOR_SEED, CRUNCH_SEED, CHECKPOINT_SEED};
 use crate::state::{CheckpointStatus, Coordinator, CoordinatorState, Crunch, Checkpoint, CheckpointPrize, MAX_PRIZES};
 
 use crate::errors::ErrorCode;
@@ -31,7 +31,7 @@ pub struct CheckpointInitialize<'info> {
         init, 
         payer = signer, 
         space = ANCHOR_DISCRIMINATOR + Checkpoint::INIT_SPACE,
-        seeds = [PAYOUT_CHECKPOINT_SEED.as_bytes(), crunch.key().as_ref(), checkpoint_index.as_bytes()],
+        seeds = [CHECKPOINT_SEED.as_bytes(), crunch.key().as_ref(), checkpoint_index.as_bytes()],
         bump
     )]
     pub checkpoint: Account<'info, Checkpoint>,

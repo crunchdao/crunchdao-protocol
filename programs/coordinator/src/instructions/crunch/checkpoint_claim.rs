@@ -3,7 +3,7 @@
 use anchor_lang::prelude::*;
 use anchor_spl::token::{self, Mint, Token, TokenAccount, TransferChecked};
 
-use crate::constants::{CONFIG_SEED, CRUNCHER_SEED, CRUNCH_AUTHORITY_SEED, PAYOUT_CHECKPOINT_CLAIM_RECORD_SEED, PAYOUT_CHECKPOINT_SEED};
+use crate::constants::{CONFIG_SEED, CRUNCHER_SEED, CRUNCH_AUTHORITY_SEED, CHECKPOINT_CLAIM_RECORD_SEED, CHECKPOINT_SEED};
 use crate::state::{ Checkpoint, CheckpointClaimRecord, CoordinatorConfig, Crunch, Cruncher};
 
 use crate::errors::ErrorCode;
@@ -30,13 +30,13 @@ pub struct CheckpointClaim<'info> {
     pub cruncher: Account<'info, Cruncher>,
 
     #[account( 
-        seeds = [PAYOUT_CHECKPOINT_SEED.as_bytes(), crunch.key().as_ref(), checkpoint_index.as_bytes()],
+        seeds = [CHECKPOINT_SEED.as_bytes(), crunch.key().as_ref(), checkpoint_index.as_bytes()],
         bump = checkpoint.bump)]
     pub checkpoint: Account<'info, Checkpoint>,
 
     #[account(
         mut,
-        seeds = [PAYOUT_CHECKPOINT_CLAIM_RECORD_SEED.as_bytes(), crunch.key().as_ref(), cruncher.key().as_ref()],
+        seeds = [CHECKPOINT_CLAIM_RECORD_SEED.as_bytes(), crunch.key().as_ref(), cruncher.key().as_ref()],
         bump = payout_claim_record.bump,
     )]
     pub payout_claim_record: Account<'info, CheckpointClaimRecord>,
