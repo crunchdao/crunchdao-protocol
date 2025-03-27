@@ -300,8 +300,7 @@ export type Coordinator = {
           "signer": true
         },
         {
-          "name": "crunch",
-          "writable": true
+          "name": "crunch"
         },
         {
           "name": "cruncher",

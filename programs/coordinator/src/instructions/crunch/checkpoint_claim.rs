@@ -20,7 +20,6 @@ pub struct CheckpointClaim<'info> {
     pub payer: Signer<'info>,
 
     #[account(
-        mut,
         has_one = reward_vault)]
     pub crunch: Account<'info, Crunch>,
 

@@ -399,7 +399,6 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
   }
 
   async function claimCheckpoint(claimableCheckpoint: ClaimableCheckpoint): Promise<string> {
-    setLevel("debug");
     const config = await crunchAccountService.getCoordinatorConfig();
     const checkpointAddress = crunchAccountService.getPayoutCheckpointAddress(
       claimableCheckpoint.crunchAddress,
