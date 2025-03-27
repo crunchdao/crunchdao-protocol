@@ -162,9 +162,20 @@ pub mod coordinator {
         ctx: Context<CheckpointInitialize>,
         _crunch_name: String, //just here for the instructions in the Context<PayoutCheckpointInitialize>
         checkpoint_index: String,
-        prizes: Vec<CheckpointPrizeRequest>
+        prizes: Vec<CheckpointPrizeRequest>,
+        is_last_batch: bool
     ) -> Result<()>{
-        instructions::checkpoint_initialize(ctx, checkpoint_index, prizes)
+        instructions::checkpoint_initialize(ctx, checkpoint_index, prizes, is_last_batch)
+    }
+
+    pub fn checkpoint_add_prizes(
+        ctx: Context<CheckpointAddPrizes>,
+        _crunch_name: String, //just here for the instructions in the Context<PayoutCheckpointInitialize>
+        _checkpoint_index: String,
+        prizes: Vec<CheckpointPrizeRequest>,
+        is_last_batch: bool
+    ) -> Result<()>{
+        instructions::checkpoint_add_prizes(ctx, prizes, is_last_batch)
     }
 
     pub fn checkpoint_claim(

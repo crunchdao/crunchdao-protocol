@@ -2,10 +2,12 @@
 
 use anchor_lang::prelude::*;
 
-use crate::constants::{ANCHOR_DISCRIMINATOR, COORDINATOR_SEED, CRUNCH_SEED, CHECKPOINT_SEED};
-use crate::state::{CheckpointStatus, Coordinator, CoordinatorState, Crunch, Checkpoint, CheckpointPrize, MAX_PRIZES};
+use crate::constants::{ANCHOR_DISCRIMINATOR, CHECKPOINT_SEED, COORDINATOR_SEED, CRUNCH_SEED, MAX_PRIZES_IN_BATCH};
+use crate::state::{CheckpointStatus, Coordinator, CoordinatorState, Crunch, Checkpoint, CheckpointPrize};
 
 use crate::errors::ErrorCode;
+
+use super::checkpoint_util::CheckpointPrizeRequest;
 
 
 #[derive(Accounts)]
@@ -39,16 +41,12 @@ pub struct CheckpointInitialize<'info> {
     pub system_program: Program<'info, System>,
 }
 
-#[derive(AnchorSerialize, AnchorDeserialize, Clone)]
-pub struct CheckpointPrizeRequest {
-    pub prize: u64,
-    pub cruncher_index: u16,
-}
 
-pub fn checkpoint_initialize(ctx: Context<CheckpointInitialize>, checkpoint_index: String, prizes: Vec<CheckpointPrizeRequest>) -> Result<()> {
+
+pub fn checkpoint_initialize(ctx: Context<CheckpointInitialize>, checkpoint_index: String, prizes: Vec<CheckpointPrizeRequest>, is_last_batch: bool) -> Result<()> {
     
     // Validate the input
-    require!(prizes.len() < MAX_PRIZES as usize, ErrorCode::TooManyPrizes);
+    require!(prizes.len() <= MAX_PRIZES_IN_BATCH as usize, ErrorCode::TooManyPrizes);
     
     // Validate ownership
     let coordinator = & ctx.accounts.coordinator;
@@ -62,7 +60,11 @@ pub fn checkpoint_initialize(ctx: Context<CheckpointInitialize>, checkpoint_inde
     let checkpoint = &mut ctx.accounts.checkpoint;
     
     checkpoint.bump = ctx.bumps.checkpoint;
-    checkpoint.status = CheckpointStatus::LoadingPrizes;
+    checkpoint.status = if is_last_batch {
+        CheckpointStatus::LoadedPrizes
+    } else {
+        CheckpointStatus::LoadingPrizes
+    };
     checkpoint.owner = coordinator.key();
     checkpoint.crunch = crunch.key();
     checkpoint.timestamp = Clock::get()?.unix_timestamp;

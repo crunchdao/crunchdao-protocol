@@ -57,6 +57,15 @@ pub const MAX_BURN_MARGIN_PERCENTAGE: u8 = 10;
 #[constant]
 pub const MAX_FOUNDATION_MARGIN_PERCENTAGE: u8 = 10;
 
+//the cutoff for transaction size is around 80
+//over that you get the error
+//Transaction too large: 1242 > 1232
+#[constant]
+pub const MAX_PRIZES_IN_BATCH: u8 = 80;
+
+#[constant]
+pub const MAX_PRIZES_IN_CHECKPOINT: u16 = 1000;
+
 pub const ANCHOR_DISCRIMINATOR: usize = 8;
 
 

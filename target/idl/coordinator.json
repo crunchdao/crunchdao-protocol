@@ -271,6 +271,146 @@
       "args": []
     },
     {
+      "name": "checkpoint_add_prizes",
+      "discriminator": [
+        67,
+        1,
+        67,
+        58,
+        228,
+        237,
+        100,
+        91
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "crunch",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "coordinator"
+              },
+              {
+                "kind": "arg",
+                "path": "crunch_name"
+              }
+            ]
+          }
+        },
+        {
+          "name": "coordinator",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "checkpoint",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  97,
+                  121,
+                  111,
+                  117,
+                  116,
+                  95,
+                  99,
+                  104,
+                  101,
+                  99,
+                  107,
+                  112,
+                  111,
+                  105,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              },
+              {
+                "kind": "arg",
+                "path": "checkpoint_index"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "_crunch_name",
+          "type": "string"
+        },
+        {
+          "name": "_checkpoint_index",
+          "type": "string"
+        },
+        {
+          "name": "prizes",
+          "type": {
+            "vec": {
+              "defined": {
+                "name": "CheckpointPrizeRequest"
+              }
+            }
+          }
+        },
+        {
+          "name": "is_last_batch",
+          "type": "bool"
+        }
+      ]
+    },
+    {
       "name": "checkpoint_claim",
       "discriminator": [
         21,
@@ -629,6 +769,10 @@
               }
             }
           }
+        },
+        {
+          "name": "is_last_batch",
+          "type": "bool"
         }
       ]
     },
@@ -3178,6 +3322,16 @@
       "name": "MAX_MODEL_FIELD_LENGTH",
       "type": "u8",
       "value": "32"
+    },
+    {
+      "name": "MAX_PRIZES_IN_BATCH",
+      "type": "u8",
+      "value": "80"
+    },
+    {
+      "name": "MAX_PRIZES_IN_CHECKPOINT",
+      "type": "u16",
+      "value": "1000"
     },
     {
       "name": "MODEL_SEED",

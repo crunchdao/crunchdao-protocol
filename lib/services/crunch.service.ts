@@ -1,6 +1,6 @@
 import { AnchorProvider, BN, IdlAccounts, Program } from "@coral-xyz/anchor";
 
-import { Keypair, PublicKey, Transaction, TransactionInstruction } from "@solana/web3.js";
+import { PublicKey, Transaction } from "@solana/web3.js";
 
 import {
   ASSOCIATED_TOKEN_PROGRAM_ID,
@@ -8,7 +8,6 @@ import {
   getAccount,
   getAssociatedTokenAddress,
   getAssociatedTokenAddressSync,
-  getOrCreateAssociatedTokenAccount,
   TOKEN_PROGRAM_ID,
 } from "@solana/spl-token";
 
@@ -29,8 +28,6 @@ export type DesiredState = "START" | "STOP";
 
 type PayoutCheckpoint = IdlAccounts<Coordinator>["checkpoint"];
 
-const PAYOUT_BATCH_SIZE = 10;
-
 import { AccountWithAddress, Prize } from "./types";
 import { usdcInLowestDenomination } from "../utils/utils";
 import { getConstantIntValue } from "../utils/idlutils";
@@ -41,13 +38,21 @@ type CrunchData = {
   maxModelsPerCruncher: number;
 };
 
+type PayoutCheckpointInitializeOptions = {
+  groupPrizesByCruncherIndex: boolean;
+};
+
 export type CrunchService = {
   getProgram: () => Program<Coordinator>;
   getAccountService: () => CrunchAccountService;
   createCrunch: (crunchData: CrunchData) => Promise<CrunchAccount>;
   startCrunch: (crunchName: string) => Promise<string>;
   endCrunch: (crunchName: string) => Promise<string>;
-  checkpointInitialize: (crunchName: string, prizes: Prize[]) => Promise<string>;
+  checkpointInitialize: (
+    crunchName: string,
+    prizes: Prize[],
+    options?: PayoutCheckpointInitializeOptions
+  ) => Promise<string>;
   getCheckpointsForStakingRewardProcessing: (limit: number) => Promise<PayoutCheckpoint[]>;
   payoutMargin: (crunchName: string) => Promise<string>;
   depositRewardUsdc: (crunchAddress: PublicKey, amount: number) => Promise<string>;
@@ -169,41 +174,50 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     return modelIdToModelKey;
   };
 
-  async function checkpointInitialize(crunchName: string, prizes: Prize[]): Promise<string> {
+  async function checkpointInitialize(
+    crunchName: string,
+    prizes: Prize[],
+    options?: PayoutCheckpointInitializeOptions
+  ): Promise<string> {
+    const groupPrizesByCruncherIndex = options?.groupPrizesByCruncherIndex ?? true;
+
     const coordinatorAddress = crunchAccountService.getCoordinatorAddress(WALLET_PUBLIC_KEY);
     const crunchAddress = crunchAccountService.getCrunchAddress(coordinatorAddress, crunchName);
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
     const config = await crunchAccountService.getCoordinatorConfig();
 
     const lastCheckpointIndex = crunch.lastPayoutCheckpointIndex;
+    const maxPrizesInCheckpoint = getConstantIntValue(program, "maxPrizesInCheckpoint");
+
+    if (prizes.length > maxPrizesInCheckpoint) {
+      throw new Error(`Too many prizes: ${prizes.length} > ${maxPrizesInCheckpoint}`);
+    }
 
     //there is no direct access from modelId to modelKey, so we need to iterate over all models
     //TODO find a better way to do this
     const modelIdToModelKey = await getModelMap();
 
     log.info(
-      "payoutCheckpointInitialize::",
+      "payoutCheckpointInitialize::lastCheckpointIndex::length",
       lastCheckpointIndex,
-      prizes,
-      crunchAccountService
-        .getPayoutCheckpointAddress(crunchAddress, lastCheckpointIndex)
-        .toBase58(),
-      crunchAccountService
-        .getPayoutCheckpointAddress(crunchAddress, lastCheckpointIndex + 1)
-        .toBase58(),
-      crunchAccountService
-        .getPayoutCheckpointAddress(crunchAddress, lastCheckpointIndex + 2)
-        .toBase58()
+      prizes.length
     );
+
+    const tokenAccountCache = new Set<PublicKey>();
 
     //initialize the token accounts for all crunchers that are in the prizes
     //do it here because then the coordinator will pay for the account creation
     prizes.forEach(async (prize) => {
       const modelWithAddress = modelIdToModelKey.get(prize.model);
-
       const cruncherAddress = modelWithAddress.account.owner;
+
+      if (tokenAccountCache.has(cruncherAddress)) {
+        return;
+      }
+
       const cruncher = await program.account.cruncher.fetch(cruncherAddress);
-      const cruncherTokenAccount = await getOrCreateAssociatedTokenAccountWithWallet(
+
+      await getOrCreateAssociatedTokenAccountWithWallet(
         program,
         WALLET_PUBLIC_KEY,
         config.usdcMint,
@@ -213,23 +227,18 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
         ASSOCIATED_TOKEN_PROGRAM_ID
       );
 
-      log.info(
-        "payoutCheckpointInitialize::cruncherTokenAccount created token account",
-        cruncherTokenAccount.address.toBase58(),
-        cruncherAddress.toBase58(),
-        USDC_TOKEN.toBase58()
-      );
+      tokenAccountCache.add(cruncherAddress);
     });
 
     const onChainPrizes = prizes.map((prize) => {
-      log.info("payoutCheckpointInitialize::prize", prize);
+      log.debug("payoutCheckpointInitialize::prize", prize);
 
       const modelWithAddress = modelIdToModelKey.get(prize.model);
       if (modelWithAddress == undefined) {
         throw new Error(`Model address not found for modelId ${prize.model}`);
       }
 
-      log.info("payoutCheckpointInitialize::modelAddress", modelWithAddress.address.toBase58());
+      log.debug("payoutCheckpointInitialize::modelAddress", modelWithAddress.address.toBase58());
       const cruncher_index = crunchAccountService.getCruncherIndexInCrunch(
         crunch,
         modelWithAddress.account.owner
@@ -253,37 +262,57 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       {} as Record<number, number>
     );
 
-    const onChainPrizesWithSummedAmounts = Object.entries(prizesSummedByCruncherIndex).map(
-      ([cruncherIndex, prize]) => ({
-        prize: new BN(prize),
-        cruncherIndex: parseInt(cruncherIndex),
-      })
-    );
-
-    if (onChainPrizesWithSummedAmounts.length > prizes.length) {
-      //grouping did not work, so we need to use the original prizes
-      throw new Error(
-        `Number of on-chain prizes does not match number of prizes: ${onChainPrizesWithSummedAmounts.length} != ${prizes.length}`
-      );
-    }
+    const onChainPrizesWithSummedAmounts = groupPrizesByCruncherIndex
+      ? Object.entries(prizesSummedByCruncherIndex).map(([cruncherIndex, prize]) => ({
+          prize: new BN(prize),
+          cruncherIndex: parseInt(cruncherIndex),
+        }))
+      : onChainPrizes.map((prize) => ({
+          prize: new BN(prize.prize),
+          cruncherIndex: prize.cruncherIndex,
+        }));
 
     log.info(
       "payoutCheckpointInitialize::creating checkpoint len prizes = ",
       onChainPrizesWithSummedAmounts.length
     );
-    log.info(
-      "payoutCheckpointInitialize::creating checkpoint with prizes = ",
-      onChainPrizesWithSummedAmounts
-    );
+
+    const maxPrizesInBatch = getConstantIntValue(program, "maxPrizesInBatch");
+
+    //slice the prizes into batches of maxPrizesInCheckpoint
+    const batches = [];
+    for (let i = 0; i < onChainPrizesWithSummedAmounts.length; i += maxPrizesInBatch) {
+      batches.push(onChainPrizesWithSummedAmounts.slice(i, i + maxPrizesInBatch));
+    }
+
+    log.info("payoutCheckpointInitialize::batches", batches.length);
 
     const tx = await program.methods
       .checkpointInitialize(
         crunchName,
         (lastCheckpointIndex + 1).toString(),
-        onChainPrizesWithSummedAmounts
+        batches[0],
+        batches.length == 1
       )
       .rpc();
 
+    log.info("payoutCheckpointInitialize::batches:initialize", batches[0].length);
+    for (let i = 1; i < batches.length; i++) {
+      log.info("payoutCheckpointInitialize::batches:adding", batches[i].length);
+
+      await program.methods
+        .checkpointAddPrizes(
+          crunchName,
+          (lastCheckpointIndex + 1).toString(),
+          batches[i],
+          i == batches.length - 1
+        )
+        .rpc();
+
+      log.info("payoutCheckpointInitialize::batches:added", batches[i].length);
+    }
+
+    log.info("payoutCheckpointInitialize::batches:all", batches.length);
     return tx;
   }
 

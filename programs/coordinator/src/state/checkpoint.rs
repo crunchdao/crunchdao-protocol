@@ -1,9 +1,7 @@
 use anchor_lang::prelude::*;
 
-//the cutoff for transaction size is around 80
-//over that you get the error
-//Transaction too large: 1242 > 1232
-pub const MAX_PRIZES: u8 = 80;
+use crate::constants::MAX_PRIZES_IN_CHECKPOINT;
+
 
 #[derive(InitSpace, AnchorSerialize, AnchorDeserialize, Clone, Debug, PartialEq, Eq)]
 pub enum CheckpointStatus {
@@ -21,7 +19,7 @@ pub struct Checkpoint {
     pub owner: Pubkey,
     pub index: u16,
     pub timestamp: i64,
-    #[max_len(MAX_PRIZES)]
+    #[max_len(MAX_PRIZES_IN_CHECKPOINT)]
     pub prizes: Vec<CheckpointPrize>,
 }
 

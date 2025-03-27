@@ -2,13 +2,12 @@
 import * as anchor from "@coral-xyz/anchor";
 import { AnchorProvider, Program } from "@coral-xyz/anchor";
 import { PublicKey } from "@solana/web3.js";
-import { Account, ASSOCIATED_TOKEN_PROGRAM_ID, TOKEN_PROGRAM_ID } from "@solana/spl-token";
+import { ASSOCIATED_TOKEN_PROGRAM_ID, TOKEN_PROGRAM_ID } from "@solana/spl-token";
 
 import {
   getAccount,
   getAssociatedTokenAddressSync,
   getOrCreateAssociatedTokenAccount,
-  TokenAccountNotFoundError,
 } from "@solana/spl-token/";
 
 import log, { setLevel } from "../lib/utils/logging";
@@ -30,6 +29,7 @@ import {
   USER_PUBKEY,
 } from "../app/constants_localnet";
 
+import { getConstantIntValue } from "../lib/utils/idlutils";
 import { CrunchServiceWithContext, CrunchService } from "../lib/services/crunch.service";
 
 import {
@@ -43,7 +43,7 @@ import { CrunchAccountService } from "../lib/services/crunch.account.service";
 import { signModel } from "../lib/services/model.sign";
 import { createRemoteSigner } from "../lib/services/transaction.remote.sign";
 
-import { getLastPrizeTimestamp, getPrizes, setupProgram, signRemotePayer } from "./spec.utils";
+import { getPrizes, setupProgram, signRemotePayer } from "./spec.utils";
 import { loadKeypair } from "../app/utils/keys";
 import { cruncherDataFromService } from "./crunch.spec.helpers";
 import {
@@ -734,7 +734,10 @@ describe("Crunch lifecycle", () => {
     const prizes = await getPrizes({ length: 88 });
     setLevel("silent");
     await expect(
-      async () => await crunchServiceWithCoordinatorWallet.checkpointInitialize(crunchName, prizes)
+      async () =>
+        await crunchServiceWithCoordinatorWallet.checkpointInitialize(crunchName, prizes, {
+          groupPrizesByCruncherIndex: false,
+        })
     ).rejects.toThrow("TooManyPrizes");
     setLevel("silent");
   });
@@ -771,6 +774,23 @@ describe("Crunch lifecycle", () => {
     setLevel("silent");
   });
 
+  it("initializes a payout checkpoint with many prizes", async () => {
+    const maxPrizesInCheckpoint = getConstantIntValue(
+      crunchServiceWithCoordinatorWallet.getProgram(),
+      "maxPrizesInCheckpoint"
+    );
+    const prizes = await getPrizes({ length: maxPrizesInCheckpoint });
+    setLevel("silent");
+    await crunchServiceWithCoordinatorWallet.checkpointInitialize(crunchName, prizes, {
+      groupPrizesByCruncherIndex: false,
+    });
+
+    const checkpoint = await crunchAccountService.getCurrentPayoutCheckpoint(crunchAddress);
+    expect(checkpoint.account.prizes.length).toBe(maxPrizesInCheckpoint);
+    expect(checkpoint.account.status.loadedPrizes).toBeDefined();
+    setLevel("silent");
+  }, 100000);
+
   it("errors when ended with wrong authority", async () => {
     await expect(
       async () => await crunchServiceWithCoordinatorHackerWallet.endCrunch(crunchName)
@@ -788,7 +808,7 @@ describe("Crunch lifecycle", () => {
       await cruncherServiceWithUserWallet.getClaimableCheckpoints(crunchAddress);
     log.info("claimable checkpoints", claimableCheckpoints);
     //there is 1 claimable checkpoint
-    expect(claimableCheckpoints.length).toBe(2);
+    expect(claimableCheckpoints.length).toBe(3);
     const amountForCruncher1 = usdcInLowestDenomination(1 + 3 + 5 + 7 + 9);
     expect(claimableCheckpoints[0].amount).toBe(amountForCruncher1);
     //checkpoint 2 has 2x the prize amount
