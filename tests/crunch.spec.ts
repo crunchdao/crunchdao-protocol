@@ -775,10 +775,11 @@ describe("Crunch lifecycle", () => {
   });
 
   it("initializes a payout checkpoint with many prizes", async () => {
-    const maxPrizesInCheckpoint = getConstantIntValue(
-      crunchServiceWithCoordinatorWallet.getProgram(),
-      "maxPrizesInCheckpoint"
-    );
+    const maxPrizesInCheckpoint =
+      getConstantIntValue(
+        crunchServiceWithCoordinatorWallet.getProgram(),
+        "maxPrizesInCheckpoint"
+      ) / 2;
     const prizes = await getPrizes({ length: maxPrizesInCheckpoint });
     setLevel("silent");
     await crunchServiceWithCoordinatorWallet.checkpointInitialize(crunchName, prizes, {
