@@ -239,22 +239,49 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
         throw new Error(`Cruncher not found for modelId ${prize.model}`);
       }
       return {
-        prize: new BN(usdcInLowestDenomination(prize.prize)),
+        prize: usdcInLowestDenomination(prize.prize),
         cruncherIndex: cruncher_index,
       };
     });
 
-    if (onChainPrizes.length != prizes.length) {
+    //group the prizes by cruncherIndex and sum the prize amounts
+    const prizesSummedByCruncherIndex = onChainPrizes.reduce(
+      (acc, prize) => {
+        acc[prize.cruncherIndex] = (acc[prize.cruncherIndex] || 0) + prize.prize;
+        return acc;
+      },
+      {} as Record<number, number>
+    );
+
+    const onChainPrizesWithSummedAmounts = Object.entries(prizesSummedByCruncherIndex).map(
+      ([cruncherIndex, prize]) => ({
+        prize: new BN(prize),
+        cruncherIndex: parseInt(cruncherIndex),
+      })
+    );
+
+    if (onChainPrizesWithSummedAmounts.length > prizes.length) {
+      //grouping did not work, so we need to use the original prizes
       throw new Error(
-        `Number of on-chain prizes does not match number of prizes: ${onChainPrizes.length} != ${prizes.length}`
+        `Number of on-chain prizes does not match number of prizes: ${onChainPrizesWithSummedAmounts.length} != ${prizes.length}`
       );
     }
 
-    log.info("payoutCheckpointInitialize::creating checkpoint len prizes = ", onChainPrizes.length);
-    log.info("payoutCheckpointInitialize::creating checkpoint with prizes = ", onChainPrizes);
+    log.info(
+      "payoutCheckpointInitialize::creating checkpoint len prizes = ",
+      onChainPrizesWithSummedAmounts.length
+    );
+    log.info(
+      "payoutCheckpointInitialize::creating checkpoint with prizes = ",
+      onChainPrizesWithSummedAmounts
+    );
 
     const tx = await program.methods
-      .checkpointInitialize(crunchName, (lastCheckpointIndex + 1).toString(), onChainPrizes)
+      .checkpointInitialize(
+        crunchName,
+        (lastCheckpointIndex + 1).toString(),
+        onChainPrizesWithSummedAmounts
+      )
       .rpc();
 
     return tx;
