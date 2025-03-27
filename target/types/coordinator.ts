@@ -295,11 +295,13 @@ export type Coordinator = {
           "signer": true
         },
         {
-          "name": "crunch",
+          "name": "payer",
           "writable": true,
-          "relations": [
-            "checkpoint"
-          ]
+          "signer": true
+        },
+        {
+          "name": "crunch",
+          "writable": true
         },
         {
           "name": "cruncher",
@@ -357,13 +359,14 @@ export type Coordinator = {
               },
               {
                 "kind": "arg",
-                "path": "checkpointId"
+                "path": "checkpointIndex"
               }
             ]
           }
         },
         {
           "name": "payoutClaimRecord",
+          "writable": true,
           "pda": {
             "seeds": [
               {
@@ -403,7 +406,58 @@ export type Coordinator = {
               },
               {
                 "kind": "account",
+                "path": "crunch"
+              },
+              {
+                "kind": "account",
                 "path": "cruncher"
+              }
+            ]
+          }
+        },
+        {
+          "name": "cruncherWalletAta",
+          "writable": true
+        },
+        {
+          "name": "rewardVault",
+          "writable": true,
+          "relations": [
+            "crunch"
+          ]
+        },
+        {
+          "name": "rewardVaultAuthority",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  95,
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121
+                ]
               },
               {
                 "kind": "account",
@@ -411,6 +465,31 @@ export type Coordinator = {
               }
             ]
           }
+        },
+        {
+          "name": "usdcMint"
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "tokenProgram",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
         },
         {
           "name": "systemProgram",
@@ -2486,6 +2565,11 @@ export type Coordinator = {
       "code": 6036,
       "name": "shouldClaimInOrder",
       "msg": "Should claim in order"
+    },
+    {
+      "code": 6037,
+      "name": "checkpointAlreadyClaimed",
+      "msg": "Checkpoint already claimed"
     }
   ],
   "types": [

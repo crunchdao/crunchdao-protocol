@@ -50,8 +50,6 @@ export async function getOrCreateAssociatedTokenAccountWithWallet(
           )
         );
 
-        console.error("creating token account for ", WALLET_PUBLIC_KEY.toBase58());
-
         const blockhash = await connection.getLatestBlockhash();
         transaction.recentBlockhash = blockhash.blockhash;
         transaction.feePayer = WALLET_PUBLIC_KEY;

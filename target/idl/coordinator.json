@@ -289,11 +289,13 @@
           "signer": true
         },
         {
-          "name": "crunch",
+          "name": "payer",
           "writable": true,
-          "relations": [
-            "checkpoint"
-          ]
+          "signer": true
+        },
+        {
+          "name": "crunch",
+          "writable": true
         },
         {
           "name": "cruncher",
@@ -351,13 +353,14 @@
               },
               {
                 "kind": "arg",
-                "path": "checkpoint_id"
+                "path": "checkpoint_index"
               }
             ]
           }
         },
         {
           "name": "payout_claim_record",
+          "writable": true,
           "pda": {
             "seeds": [
               {
@@ -397,7 +400,58 @@
               },
               {
                 "kind": "account",
+                "path": "crunch"
+              },
+              {
+                "kind": "account",
                 "path": "cruncher"
+              }
+            ]
+          }
+        },
+        {
+          "name": "cruncher_wallet_ata",
+          "writable": true
+        },
+        {
+          "name": "reward_vault",
+          "writable": true,
+          "relations": [
+            "crunch"
+          ]
+        },
+        {
+          "name": "reward_vault_authority",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  95,
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121
+                ]
               },
               {
                 "kind": "account",
@@ -405,6 +459,31 @@
               }
             ]
           }
+        },
+        {
+          "name": "usdc_mint"
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
         },
         {
           "name": "system_program",
@@ -2480,6 +2559,11 @@
       "code": 6036,
       "name": "ShouldClaimInOrder",
       "msg": "Should claim in order"
+    },
+    {
+      "code": 6037,
+      "name": "CheckpointAlreadyClaimed",
+      "msg": "Checkpoint already claimed"
     }
   ],
   "types": [

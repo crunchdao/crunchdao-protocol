@@ -98,15 +98,16 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
   }
 
   async function depositRewardUsdc(crunchAddress: PublicKey, amount: number): Promise<string> {
+    const config = await crunchAccountService.getCoordinatorConfig();
     log.info(
       "depositing usdc",
       crunchAddress.toBase58(),
       amount,
       WALLET_PUBLIC_KEY.toBase58(),
-      USDC_TOKEN.toBase58()
+      config.usdcMint.toBase58()
     );
 
-    const fromAta = await getAssociatedTokenAddress(USDC_TOKEN, WALLET_PUBLIC_KEY);
+    const fromAta = await getAssociatedTokenAddress(config.usdcMint, WALLET_PUBLIC_KEY);
 
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
 
@@ -172,6 +173,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     const coordinatorAddress = crunchAccountService.getCoordinatorAddress(WALLET_PUBLIC_KEY);
     const crunchAddress = crunchAccountService.getCrunchAddress(coordinatorAddress, crunchName);
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
+    const config = await crunchAccountService.getCoordinatorConfig();
 
     const lastCheckpointIndex = crunch.lastPayoutCheckpointIndex;
 
@@ -193,6 +195,31 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
         .getPayoutCheckpointAddress(crunchAddress, lastCheckpointIndex + 2)
         .toBase58()
     );
+
+    //initialize the token accounts for all crunchers that are in the prizes
+    //do it here because then the coordinator will pay for the account creation
+    prizes.forEach(async (prize) => {
+      const modelWithAddress = modelIdToModelKey.get(prize.model);
+
+      const cruncherAddress = modelWithAddress.account.owner;
+      const cruncher = await program.account.cruncher.fetch(cruncherAddress);
+      const cruncherTokenAccount = await getOrCreateAssociatedTokenAccountWithWallet(
+        program,
+        WALLET_PUBLIC_KEY,
+        config.usdcMint,
+        cruncher.wallet,
+        true,
+        TOKEN_PROGRAM_ID,
+        ASSOCIATED_TOKEN_PROGRAM_ID
+      );
+
+      log.info(
+        "payoutCheckpointInitialize::cruncherTokenAccount created token account",
+        cruncherTokenAccount.address.toBase58(),
+        cruncherAddress.toBase58(),
+        USDC_TOKEN.toBase58()
+      );
+    });
 
     const onChainPrizes = prizes.map((prize) => {
       log.info("payoutCheckpointInitialize::prize", prize);
@@ -249,7 +276,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
 
   async function drainUsdcFromCrunch(crunchName: string): Promise<string> {
     const config = await crunchAccountService.getCoordinatorConfig();
-    const toAta = await getAssociatedTokenAddress(USDC_TOKEN, WALLET_PUBLIC_KEY);
+    const toAta = await getAssociatedTokenAddress(config.usdcMint, WALLET_PUBLIC_KEY);
     const coordinatorAddress = crunchAccountService.getCoordinatorAddress(WALLET_PUBLIC_KEY);
     const crunchAddress = crunchAccountService.getCrunchAddress(coordinatorAddress, crunchName);
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
@@ -272,9 +299,12 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
   async function payoutMargin(crunchName: string): Promise<string> {
     const config = await crunchAccountService.getCoordinatorConfig();
 
-    const foundationWalletAta = getAssociatedTokenAddressSync(USDC_TOKEN, config.foundationWallet);
+    const foundationWalletAta = getAssociatedTokenAddressSync(
+      config.usdcMint,
+      config.foundationWallet
+    );
 
-    const burnWalletAta = getAssociatedTokenAddressSync(USDC_TOKEN, config.burnWallet);
+    const burnWalletAta = getAssociatedTokenAddressSync(config.usdcMint, config.burnWallet);
 
     log.info(
       "payout margin to wallets",

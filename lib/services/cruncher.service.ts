@@ -2,7 +2,7 @@ import { AnchorProvider, Program } from "@coral-xyz/anchor";
 
 import { PublicKey, Transaction } from "@solana/web3.js";
 
-import logger from "../utils/logging";
+import logger, { setLevel } from "../utils/logging";
 
 import { Coordinator } from "../../target/types/coordinator";
 import {
@@ -18,11 +18,17 @@ export type DesiredState = "START" | "STOP";
 
 import { getConstantIntValue } from "../utils/idlutils";
 import { waitForConfirmation } from "../utils/utils";
+import {
+  getAssociatedTokenAddressSync,
+  TOKEN_PROGRAM_ID,
+  ASSOCIATED_TOKEN_PROGRAM_ID,
+} from "@solana/spl-token";
 
 type ClaimableCheckpoint = {
   amount: number;
   timestamp: number;
   checkpointIndex: number;
+  crunchAddress: PublicKey;
 };
 
 export type CruncherService = {
@@ -388,12 +394,48 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
         .reduce((acc, prize) => acc + Number(prize.prize), 0),
       timestamp: Number(checkpoint.timestamp.toNumber()),
       checkpointIndex: Number(checkpoint.index),
+      crunchAddress,
     }));
   }
 
   async function claimCheckpoint(claimableCheckpoint: ClaimableCheckpoint): Promise<string> {
+    setLevel("debug");
+    const config = await crunchAccountService.getCoordinatorConfig();
+    const checkpointAddress = crunchAccountService.getPayoutCheckpointAddress(
+      claimableCheckpoint.crunchAddress,
+      claimableCheckpoint.checkpointIndex
+    );
+    logger.info("checkpointAddress:: ", checkpointAddress.toBase58());
+
+    const wallet = getProgram().provider.wallet;
+
+    logger.info("claimCheckpoint:: ", claimableCheckpoint);
+
+    const cruncher = await getCruncher(wallet.publicKey);
+    // get the token account for the cruncher that is already created in the payout checkpoint initialize
+    const cruncherTokenAccountAddress = await getAssociatedTokenAddressSync(
+      config.usdcMint,
+      cruncher.account.wallet,
+      true,
+      TOKEN_PROGRAM_ID,
+      ASSOCIATED_TOKEN_PROGRAM_ID
+    );
+
+    logger.info(
+      "claimCheckpoint:: cruncherTokenAccountAddress",
+      cruncher.address.toBase58(),
+      cruncherTokenAccountAddress.toBase58(),
+      config.usdcMint.toBase58()
+    );
+
     const transaction = await program.methods
       .checkpointClaim(claimableCheckpoint.checkpointIndex.toString())
+      .accounts({
+        payer: CRUNCH_FEE_RELAYER_WALLET,
+        crunch: claimableCheckpoint.crunchAddress,
+        cruncherWalletAta: cruncherTokenAccountAddress,
+        usdcMint: config.usdcMint,
+      })
       .transaction();
 
     return useCrunchFeeRelayerWallet(transaction);

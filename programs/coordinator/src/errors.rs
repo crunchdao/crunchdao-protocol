@@ -76,4 +76,6 @@ pub enum ErrorCode {
     InvalidFoundationMarginPercentage,
     #[msg("Should claim in order")]
     ShouldClaimInOrder,
+    #[msg("Checkpoint already claimed")]
+    CheckpointAlreadyClaimed,
 }

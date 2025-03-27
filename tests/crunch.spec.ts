@@ -791,6 +791,40 @@ describe("Crunch lifecycle", () => {
     expect(claimableCheckpoints[1].amount).toBe(2 * amountForCruncher1);
   });
 
+  it("claims a checkpoint", async () => {
+    setLevel("silent");
+    const program = cruncherServiceWithUserWallet.getProgram();
+    const wallet = (program.provider as anchor.AnchorProvider).wallet;
+    const usdcTokenAccountAddress = await getAssociatedTokenAddressSync(
+      USDC_TOKEN,
+      wallet.publicKey,
+      false
+    );
+    let usdcTokenAccount = await getAccount(program.provider.connection, usdcTokenAccountAddress);
+    const initialAmount = Number(usdcTokenAccount.amount);
+
+    const claimableCheckpoints =
+      await cruncherServiceWithUserWallet.getClaimableCheckpoints(crunchAddress);
+
+    const cruncher = await crunchAccountService.getCruncher(wallet.publicKey);
+    log.info("claiming checkpoint", cruncher.address.toBase58(), claimableCheckpoints[0]);
+
+    const tx = await cruncherServiceWithUserWallet.claimCheckpoint(claimableCheckpoints[0]);
+    await waitForConfirmation(tx, (program.provider as AnchorProvider).connection);
+
+    log.info("claimed checkpoint", tx);
+
+    const amountForCruncher1 = usdcInLowestDenomination(1 + 3 + 5 + 7 + 9);
+    usdcTokenAccount = await getAccount(program.provider.connection, usdcTokenAccountAddress);
+    expect(Number(usdcTokenAccount.amount)).toBe(initialAmount + amountForCruncher1);
+
+    const claimRecord = await crunchAccountService.getPayoutClaimRecordForCruncher(
+      crunchAddress,
+      cruncher.address
+    );
+    expect(claimRecord.account.checkpointIndex).toBe(1);
+  });
+
   it("ends a crunch", async () => {
     //make sure autority wallets are there
     const program = crunchServiceWithCoordinatorWallet.getProgram();
