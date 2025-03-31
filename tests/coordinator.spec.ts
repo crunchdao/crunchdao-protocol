@@ -1,5 +1,4 @@
 import * as anchor from "@coral-xyz/anchor";
-import { Program } from "@coral-xyz/anchor";
 import { PublicKey } from "@solana/web3.js";
 
 import { COORDINATOR_KEYPAIR, USDC_TOKEN, USER_KEYPAIR } from "../app/constants_localnet";
@@ -7,7 +6,6 @@ import { loadKeypair } from "../app/utils/keys";
 import { requestAirdrop } from "../app/utils/utils";
 import log, { setLevel } from "../lib/utils/logging";
 
-import { Coordinator } from "../target/types/coordinator";
 import {
   approveCoordinator,
   registerCoordinator,
@@ -27,8 +25,6 @@ import { CruncherService, CruncherServiceWithContext } from "../lib/services/cru
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const IDL = require("../target/idl/coordinator.json");
-
-const CONFIG_SEED = "config";
 
 export const AUTHORITY_KEYPAIR = loadKeypair("./accounts/deploy-keypair.json");
 export const TEMP_ADMIN_AUTHORITY_KEYPAIR = loadKeypair("./accounts/user.json");
@@ -54,12 +50,10 @@ describe("coordinator", () => {
 
     crunchService = CrunchServiceWithContext({
       program: coordinatorProgram,
-      USDC_TOKEN,
     });
 
     crunchServiceWithAuthorityWallet = CrunchServiceWithContext({
       program: adminCoordinatorProgram,
-      USDC_TOKEN,
     });
 
     let currentSignRemotePayer = signRemotePayer;
@@ -314,7 +308,7 @@ describe("coordinator", () => {
     await getOrCreateAssociatedTokenAccount(
       program.provider.connection,
       AUTHORITY_KEYPAIR,
-      USDC_TOKEN,
+      config.usdcMint,
       config.foundationWallet,
       false,
       undefined,
@@ -324,7 +318,7 @@ describe("coordinator", () => {
     await getOrCreateAssociatedTokenAccount(
       program.provider.connection,
       AUTHORITY_KEYPAIR,
-      USDC_TOKEN,
+      config.usdcMint,
       config.burnWallet,
       false,
       undefined,

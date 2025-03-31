@@ -61,11 +61,10 @@ export type CrunchService = {
 
 type CrunchContext = {
   program: Program<Coordinator>;
-  USDC_TOKEN: PublicKey;
 };
 
 export const CrunchServiceWithContext = function (context: CrunchContext): CrunchService {
-  const { program, USDC_TOKEN } = context;
+  const { program } = context;
 
   const crunchAccountService = CrunchAccountServiceWithContext({
     program,

@@ -23,7 +23,6 @@ import {
   AUTHORITY_KEYPAIR,
   COORDINATOR_HACKER_KEYPAIR,
   COORDINATOR_KEYPAIR_FOR_STAKING as COORDINATOR_KEYPAIR_FOR_CRUNCH,
-  USDC_TOKEN,
   USER_KEYPAIR,
   USER_HACKER_UNREGISTERED_KEYPAIR,
   USER_PUBKEY,
@@ -109,7 +108,6 @@ describe("Crunch lifecycle", () => {
 
     crunchServiceWithCoordinatorWallet = CrunchServiceWithContext({
       program: coordinatorProgram,
-      USDC_TOKEN,
     });
 
     crunchAccountService = crunchServiceWithCoordinatorWallet.getAccountService();
@@ -122,13 +120,11 @@ describe("Crunch lifecycle", () => {
 
     crunchServiceWithCoordinatorHackerWallet = CrunchServiceWithContext({
       program: await setupProgram(COORDINATOR_HACKER_KEYPAIR),
-      USDC_TOKEN,
     });
     // ***** SETUP AUTHORITY WALLET AND PROGRAM *****
 
     crunchServiceWithAuthorityWallet = CrunchServiceWithContext({
       program: await setupProgram(AUTHORITY_KEYPAIR),
-      USDC_TOKEN,
     });
 
     const authorityWallet = (
@@ -336,8 +332,9 @@ describe("Crunch lifecycle", () => {
   });
 
   it("deposits usdc into the crunch", async () => {
+    const config = await crunchAccountService.getCoordinatorConfig();
     const usdcTokenAccountAddress = await getAssociatedTokenAddressSync(
-      USDC_TOKEN,
+      config.usdcMint,
       COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey,
       false
     );
@@ -821,8 +818,9 @@ describe("Crunch lifecycle", () => {
     setLevel("silent");
     const program = cruncherServiceWithUserWallet.getProgram();
     const wallet = (program.provider as anchor.AnchorProvider).wallet;
+    const config = await crunchAccountService.getCoordinatorConfig();
     const usdcTokenAccountAddress = await getAssociatedTokenAddressSync(
-      USDC_TOKEN,
+      config.usdcMint,
       wallet.publicKey,
       false
     );
@@ -858,7 +856,7 @@ describe("Crunch lifecycle", () => {
     await getOrCreateAssociatedTokenAccount(
       program.provider.connection,
       AUTHORITY_KEYPAIR,
-      USDC_TOKEN,
+      config.usdcMint,
       config.foundationWallet,
       false,
       undefined,
@@ -870,7 +868,7 @@ describe("Crunch lifecycle", () => {
     await getOrCreateAssociatedTokenAccount(
       program.provider.connection,
       AUTHORITY_KEYPAIR,
-      USDC_TOKEN,
+      config.usdcMint,
       config.burnWallet,
       false,
       undefined,
@@ -900,7 +898,7 @@ describe("Crunch lifecycle", () => {
     log.info("fetching burn wallet token account for", config.burnWallet.toBase58());
 
     const burnWalletTokenAccountAddress = await getAssociatedTokenAddressSync(
-      USDC_TOKEN,
+      config.usdcMint,
       config.burnWallet,
       false
     );
@@ -922,7 +920,7 @@ describe("Crunch lifecycle", () => {
     log.info("fetching foundation wallet token account for", config.foundationWallet.toBase58());
 
     const foundationWalletTokenAccountAddress = await getAssociatedTokenAddressSync(
-      USDC_TOKEN,
+      config.usdcMint,
       config.foundationWallet,
       false
     );
@@ -943,10 +941,11 @@ describe("Crunch lifecycle", () => {
   });
 
   it("draining the usdc from the reward vault with the wrong coordinator, it fails", async () => {
+    const config = await crunchAccountService.getCoordinatorConfig();
     await getOrCreateAssociatedTokenAccount(
       crunchServiceWithCoordinatorHackerWallet.getProgram().provider.connection,
       COORDINATOR_HACKER_KEYPAIR,
-      USDC_TOKEN,
+      config.usdcMint,
       COORDINATOR_HACKER_KEYPAIR.publicKey,
       false
     );
