@@ -226,8 +226,8 @@ export const CrunchAccountServiceWithContext = function (
     getModel,
     getCrunchModelsAddress,
     getCrunchModels,
-    getCheckpointAddress: getCheckpointAddress,
-    getCurrentCheckpoint: getCurrentCheckpoint,
+    getCheckpointAddress,
+    getCurrentCheckpoint,
     getPayoutClaimRecordForCruncher,
     getCruncherIndexInCrunch,
   };
