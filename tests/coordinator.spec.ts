@@ -2,7 +2,7 @@ import * as anchor from "@coral-xyz/anchor";
 import { Program } from "@coral-xyz/anchor";
 import { PublicKey } from "@solana/web3.js";
 
-import { COORDINATOR_KEYPAIR, USDC_TOKEN } from "../app/constants_localnet";
+import { COORDINATOR_KEYPAIR, USDC_TOKEN, USER_KEYPAIR } from "../app/constants_localnet";
 import { loadKeypair } from "../app/utils/keys";
 import { requestAirdrop } from "../app/utils/utils";
 import log, { setLevel } from "../lib/utils/logging";
@@ -17,10 +17,11 @@ import {
   getActiveCoordinator,
   rejectCoordinator,
 } from "../lib/services/coordinator.service";
-import { setupProgram } from "./spec.utils";
+import { getPrizes, setupProgram, signRemotePayer } from "./spec.utils";
 import { CrunchService, CrunchServiceWithContext } from "../lib/services/crunch.service";
 import { usdcInLowestDenomination } from "../lib/utils/utils";
 import { getOrCreateAssociatedTokenAccount } from "@solana/spl-token";
+import { CruncherService, CruncherServiceWithContext } from "../lib/services/cruncher.service";
 
 //setLevel("info");
 
@@ -41,6 +42,8 @@ describe("coordinator", () => {
   let wallet;
   let crunchService: CrunchService;
   let crunchServiceWithAuthorityWallet;
+  let cruncherServiceWithUserWallet: CruncherService;
+
   beforeAll(async () => {
     // 4xnqER ...
     adminCoordinatorProgram = await setupProgram(AUTHORITY_KEYPAIR);
@@ -57,6 +60,14 @@ describe("coordinator", () => {
     crunchServiceWithAuthorityWallet = CrunchServiceWithContext({
       program: adminCoordinatorProgram,
       USDC_TOKEN,
+    });
+
+    let currentSignRemotePayer = signRemotePayer;
+    const programWithUserKeypair = await setupProgram(USER_KEYPAIR);
+    cruncherServiceWithUserWallet = CruncherServiceWithContext({
+      program: programWithUserKeypair,
+      CRUNCH_FEE_RELAYER_WALLET: AUTHORITY_KEYPAIR.publicKey,
+      remoteSigner: currentSignRemotePayer,
     });
 
     wallet = (adminCoordinatorProgram.provider as anchor.AnchorProvider).wallet;
@@ -277,13 +288,17 @@ describe("coordinator", () => {
 
     await approveCoordinator(adminCoordinatorProgram, coordinatorOwnerKey);
     await crunchService.startCrunch(crunchName);
-    await rejectCoordinator(adminCoordinatorProgram, coordinatorOwnerKey);
-    await expect(
-      async () => await crunchService.checkpointInitialize(crunchName, [])
-    ).rejects.toThrow("OnlyApprovedCoordinatorsAllowed");
+    await await rejectCoordinator(adminCoordinatorProgram, coordinatorOwnerKey);
+    setLevel("silent");
 
+    const prizes = await getPrizes({ length: 1 });
+    await cruncherServiceWithUserWallet.registerCruncher(crunchAddress, "test user cruncher");
+    await expect(
+      async () => await crunchService.checkpointInitialize(crunchName, prizes)
+    ).rejects.toThrow("OnlyApprovedCoordinatorsAllowed");
+    setLevel("silent");
     await approveCoordinator(adminCoordinatorProgram, coordinatorOwnerKey);
-    await crunchService.checkpointInitialize(crunchName, []);
+    await crunchService.checkpointInitialize(crunchName, prizes);
     await rejectCoordinator(adminCoordinatorProgram, coordinatorOwnerKey);
 
     await expect(async () => await crunchService.endCrunch(crunchName)).rejects.toThrow(

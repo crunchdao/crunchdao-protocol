@@ -722,9 +722,10 @@ describe("Crunch lifecycle", () => {
   });
 
   it("initializes a payout checkpoint with the wrong owner/authority", async () => {
+    const prizes = await getPrizes({ length: 1 });
     await expect(
       async () =>
-        await crunchServiceWithCoordinatorHackerWallet.checkpointInitialize(crunchName, [])
+        await crunchServiceWithCoordinatorHackerWallet.checkpointInitialize(crunchName, prizes)
     ).rejects.toThrow("Account does not exist");
   });
 

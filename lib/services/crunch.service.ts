@@ -179,6 +179,10 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     prizes: Prize[],
     options?: PayoutCheckpointInitializeOptions
   ): Promise<string> {
+    if (prizes.length == 0) {
+      throw new Error("No prizes provided");
+    }
+
     const groupPrizesByCruncherIndex = options?.groupPrizesByCruncherIndex ?? true;
 
     const coordinatorAddress = crunchAccountService.getCoordinatorAddress(WALLET_PUBLIC_KEY);
