@@ -1892,46 +1892,6 @@
           ]
         },
         {
-          "name": "checkpoint",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  112,
-                  97,
-                  121,
-                  111,
-                  117,
-                  116,
-                  95,
-                  99,
-                  104,
-                  101,
-                  99,
-                  107,
-                  112,
-                  111,
-                  105,
-                  110,
-                  116
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "crunch"
-              },
-              {
-                "kind": "const",
-                "value": [
-                  48
-                ]
-              }
-            ]
-          }
-        },
-        {
           "name": "reward_vault_authority",
           "pda": {
             "seeds": [
@@ -2982,7 +2942,7 @@
             }
           },
           {
-            "name": "last_payout_checkpoint_index",
+            "name": "last_checkpoint_index",
             "type": "u16"
           },
           {

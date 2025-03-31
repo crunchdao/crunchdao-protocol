@@ -25,7 +25,7 @@ pub struct Crunch {
     pub reward_vault: Pubkey,
     pub reward_vault_bump: u8,
     pub state: CrunchState,
-    pub last_payout_checkpoint_index: u16,
+    pub last_checkpoint_index: u16,
     pub max_models_per_cruncher: u8,
     pub payout_amount: u64,
 
@@ -70,7 +70,7 @@ mod tests {
         let crunch = Crunch {
             payout_amount: 100,
             owner: Pubkey::default(),
-            last_payout_checkpoint_index: 0,
+            last_checkpoint_index: 0,
             bump: 0,
             reward_vault_authority_bump: 0,
             reward_vault: Pubkey::default(),
@@ -93,7 +93,7 @@ mod tests {
         let crunch = Crunch {
             payout_amount: 100,
             owner: Pubkey::default(),
-            last_payout_checkpoint_index: 0,
+            last_checkpoint_index: 0,
             bump: 0,
             reward_vault_authority_bump: 0,
             reward_vault: Pubkey::default(),

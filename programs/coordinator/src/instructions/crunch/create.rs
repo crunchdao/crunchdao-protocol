@@ -67,7 +67,7 @@ pub fn create_crunch(
     let crunch = &mut ctx.accounts.crunch;
     crunch.name = name;
     crunch.payout_amount = payout_amount;
-    crunch.last_payout_checkpoint_index = 0;
+    crunch.last_checkpoint_index = 0;
     crunch.owner = ctx.accounts.coordinator.key();
     crunch.bump = ctx.bumps.crunch;
     crunch.reward_vault_authority_bump = ctx.bumps.reward_vault_authority;

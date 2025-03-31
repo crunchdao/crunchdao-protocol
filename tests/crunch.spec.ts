@@ -706,12 +706,6 @@ describe("Crunch lifecycle", () => {
     ).rejects.toThrow("CruncherAlreadyHasMaxModels");
   });
 
-  it("starts a crunch when the crunch state is started, should fail`", async () => {
-    await expect(
-      async () => await crunchServiceWithCoordinatorWallet.startCrunch(crunchName)
-    ).rejects.toThrow("already in use"); //base checkpoint address already in use
-  });
-
   it("errors when withdraws usdc from the reward vault while the crunch is not ended", async () => {
     await expect(
       async () => await crunchServiceWithCoordinatorWallet.drainUsdcFromCrunch(crunchName)
@@ -750,7 +744,7 @@ describe("Crunch lifecycle", () => {
     log.info("initialized payout checkpoint", tx);
 
     const checkpointAccountWithAddress =
-      await crunchAccountService.getCurrentPayoutCheckpoint(crunchAddress);
+      await crunchAccountService.getCurrentCheckpoint(crunchAddress);
     const checkpoint = checkpointAccountWithAddress.account;
     //count the uniquer models in the prizes
     const uniqueModels = new Set(prizes.map((prize) => prize.model));
@@ -784,7 +778,7 @@ describe("Crunch lifecycle", () => {
       groupPrizesByCruncherIndex: false,
     });
 
-    const checkpoint = await crunchAccountService.getCurrentPayoutCheckpoint(crunchAddress);
+    const checkpoint = await crunchAccountService.getCurrentCheckpoint(crunchAddress);
     expect(checkpoint.account.prizes.length).toBe(maxPrizesInCheckpoint);
     expect(checkpoint.account.status.loadedPrizes).toBeDefined();
     setLevel("silent");
@@ -847,6 +841,12 @@ describe("Crunch lifecycle", () => {
       cruncher.address
     );
     expect(claimRecord.account.checkpointIndex).toBe(1);
+  });
+
+  it("start the crunch while started, created, it fails", async () => {
+    await expect(
+      async () => await crunchServiceWithCoordinatorWallet.startCrunch(crunchName)
+    ).rejects.toThrow("InvalidCrunchStateToStart");
   });
 
   it("ends a crunch", async () => {
