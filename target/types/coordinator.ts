@@ -1898,46 +1898,6 @@ export type Coordinator = {
           ]
         },
         {
-          "name": "checkpoint",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  112,
-                  97,
-                  121,
-                  111,
-                  117,
-                  116,
-                  95,
-                  99,
-                  104,
-                  101,
-                  99,
-                  107,
-                  112,
-                  111,
-                  105,
-                  110,
-                  116
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "crunch"
-              },
-              {
-                "kind": "const",
-                "value": [
-                  48
-                ]
-              }
-            ]
-          }
-        },
-        {
           "name": "rewardVaultAuthority",
           "pda": {
             "seeds": [
@@ -2988,7 +2948,7 @@ export type Coordinator = {
             }
           },
           {
-            "name": "lastPayoutCheckpointIndex",
+            "name": "lastCheckpointIndex",
             "type": "u16"
           },
           {

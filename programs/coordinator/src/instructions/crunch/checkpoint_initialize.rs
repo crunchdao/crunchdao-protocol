@@ -25,7 +25,8 @@ pub struct CheckpointInitialize<'info> {
     #[account(
         seeds = [COORDINATOR_SEED.as_bytes(), signer.key().as_ref()],
         bump = coordinator.bump,
-        constraint = coordinator.state == CoordinatorState::Approved @ ErrorCode::OnlyApprovedCoordinatorsAllowed
+        constraint = coordinator.state == CoordinatorState::Approved @ ErrorCode::OnlyApprovedCoordinatorsAllowed,
+        constraint = coordinator.key() == crunch.owner @ ErrorCode::OnlyCrunchOwnerCanManagePayoutCheckpoint
     )]
     pub coordinator: Account<'info, Coordinator>,
 
@@ -48,17 +49,13 @@ pub fn checkpoint_initialize(ctx: Context<CheckpointInitialize>, checkpoint_inde
     // Validate the input
     require!(prizes.len() <= MAX_PRIZES_IN_BATCH as usize, ErrorCode::TooManyPrizes);
     
-    // Validate ownership
-    let coordinator = & ctx.accounts.coordinator;
     let crunch = &mut ctx.accounts.crunch;
-    require_eq!(crunch.owner, coordinator.key(), ErrorCode::OnlyCrunchOwnerCanManagePayoutCheckpoint);
-    
-    
     let current_index = checkpoint_index.parse::<u16>().unwrap();
-    crunch.last_payout_checkpoint_index = current_index;
-
+    let coordinator = & ctx.accounts.coordinator;
     let checkpoint = &mut ctx.accounts.checkpoint;
-    
+
+    crunch.last_checkpoint_index = current_index;
+
     checkpoint.bump = ctx.bumps.checkpoint;
     checkpoint.status = if is_last_batch {
         CheckpointStatus::LoadedPrizes

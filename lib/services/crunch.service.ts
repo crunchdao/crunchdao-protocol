@@ -189,7 +189,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
     const config = await crunchAccountService.getCoordinatorConfig();
 
-    const lastCheckpointIndex = crunch.lastPayoutCheckpointIndex;
+    const lastCheckpointIndex = crunch.lastCheckpointIndex;
     const maxPrizesInCheckpoint = getConstantIntValue(program, "maxPrizesInCheckpoint");
 
     if (prizes.length > maxPrizesInCheckpoint) {

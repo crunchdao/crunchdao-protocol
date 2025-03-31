@@ -1,9 +1,9 @@
 use anchor_lang::prelude::*;
 use anchor_spl::token::{Mint, TokenAccount};
 
-use crate::constants::{ANCHOR_DISCRIMINATOR, CONFIG_SEED, COORDINATOR_SEED, CRUNCH_AUTHORITY_SEED, CRUNCH_SEED, CHECKPOINT_SEED};
+use crate::constants::{CONFIG_SEED, COORDINATOR_SEED, CRUNCH_AUTHORITY_SEED, CRUNCH_SEED};
 use crate::events::CrunchStarted;
-use crate::state::{Coordinator, CoordinatorState, Crunch, Checkpoint};
+use crate::state::{Coordinator, CoordinatorState, Crunch};
 use crate::{CoordinatorConfig, CrunchState};
 use crate::errors::ErrorCode;
 
@@ -38,15 +38,6 @@ pub struct StartCrunch<'info> {
     #[account( mut, token::mint = usdc_mint, token::authority = reward_vault_authority)]
     pub reward_vault: Account<'info, TokenAccount>,
     
-    #[account(
-        init, 
-        payer = signer, 
-        space = ANCHOR_DISCRIMINATOR + Checkpoint::INIT_SPACE,
-        seeds = [CHECKPOINT_SEED.as_bytes(), crunch.key().as_ref(), "0".as_bytes()],
-        bump,
-    )]
-    pub checkpoint: Account<'info, Checkpoint>,
-    
     /// CHECK: This AccountInfo is safe because it's a checked PDA
     #[account(seeds = [CRUNCH_AUTHORITY_SEED.as_bytes(), crunch.key().as_ref()], bump = crunch.reward_vault_authority_bump)]
     pub reward_vault_authority: AccountInfo<'info>,
@@ -61,6 +52,7 @@ pub struct StartCrunch<'info> {
 pub fn start_crunch(ctx: Context<StartCrunch>) -> Result<()> {
 
     let crunch = &mut ctx.accounts.crunch;
+    require!(crunch.state == CrunchState::Created, ErrorCode::InvalidCrunchStateToStart);
     
     let coordinator = & ctx.accounts.coordinator;
     require_eq!(coordinator.key(), crunch.owner, ErrorCode::OnlyAdminCanStartTheCrunch);
