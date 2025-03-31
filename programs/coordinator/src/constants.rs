@@ -30,7 +30,10 @@ pub const CRUNCH_MODELS_SEED: &str = "crunch_models";
 pub const MODEL_SEED: &str = "model";
 
 #[constant]
-pub const PAYOUT_CHECKPOINT_SEED: &str = "payout_checkpoint";
+pub const CHECKPOINT_SEED: &str = "payout_checkpoint";
+
+#[constant]
+pub const CHECKPOINT_CLAIM_RECORD_SEED: &str = "payout_checkpoint_claim_record";
 
 #[constant]
 pub const MAX_CRUNCH_NAME_LENGTH: u8 = 32;
@@ -47,14 +50,21 @@ pub const MAX_MODEL_FIELD_LENGTH: u8 = 32;
 #[constant]
 pub const MAX_METADATA_FIELD_LENGTH: u16 = 1000;
 
-#[constant]
-pub const MAX_EXTERNAL_ID_LENGTH: u8 = 36;
 
 #[constant]
 pub const MAX_BURN_MARGIN_PERCENTAGE: u8 = 10;
 
 #[constant]
 pub const MAX_FOUNDATION_MARGIN_PERCENTAGE: u8 = 10;
+
+//the cutoff for transaction size is around 80
+//over that you get the error
+//Transaction too large: 1242 > 1232
+#[constant]
+pub const MAX_PRIZES_IN_BATCH: u8 = 80;
+
+#[constant]
+pub const MAX_PRIZES_IN_CHECKPOINT: u16 = 1000;
 
 pub const ANCHOR_DISCRIMINATOR: usize = 8;
 

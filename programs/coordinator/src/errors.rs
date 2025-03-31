@@ -40,8 +40,6 @@ pub enum ErrorCode {
     InvalidCheckpointCrunch,
     #[msg("Too many prizes")]
     TooManyPrizes,
-    #[msg("Invalid checkpoint interval")]
-    InvalidCheckpointInterval,
     #[msg("Invalid price index")]
     InvalidPriceIndex,
     #[msg("Invalid checkpoint status")]
@@ -76,4 +74,8 @@ pub enum ErrorCode {
     InvalidBurnMarginPercentage,
     #[msg("Invalid foundation margin percentage")]
     InvalidFoundationMarginPercentage,
+    #[msg("Should claim in order")]
+    ShouldClaimInOrder,
+    #[msg("Checkpoint already claimed")]
+    CheckpointAlreadyClaimed,
 }

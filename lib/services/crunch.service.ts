@@ -1,6 +1,6 @@
 import { AnchorProvider, BN, IdlAccounts, Program } from "@coral-xyz/anchor";
 
-import { Keypair, PublicKey, Transaction, TransactionInstruction } from "@solana/web3.js";
+import { PublicKey, Transaction } from "@solana/web3.js";
 
 import {
   ASSOCIATED_TOKEN_PROGRAM_ID,
@@ -8,7 +8,6 @@ import {
   getAccount,
   getAssociatedTokenAddress,
   getAssociatedTokenAddressSync,
-  getOrCreateAssociatedTokenAccount,
   TOKEN_PROGRAM_ID,
 } from "@solana/spl-token";
 
@@ -21,16 +20,15 @@ import {
   CrunchAccountService,
   CrunchAccountServiceWithContext,
   CrunchAccount,
+  ModelAccount,
 } from "./crunch.account.service";
 
 export type HardwareType = "GPU" | "CPU";
 export type DesiredState = "START" | "STOP";
 
-type PayoutCheckpoint = IdlAccounts<Coordinator>["payoutCheckpoint"];
+type PayoutCheckpoint = IdlAccounts<Coordinator>["checkpoint"];
 
-const PAYOUT_BATCH_SIZE = 10;
-
-import { Prize } from "./types";
+import { AccountWithAddress, Prize } from "./types";
 import { usdcInLowestDenomination } from "../utils/utils";
 import { getConstantIntValue } from "../utils/idlutils";
 
@@ -40,19 +38,21 @@ type CrunchData = {
   maxModelsPerCruncher: number;
 };
 
+type PayoutCheckpointInitializeOptions = {
+  groupPrizesByCruncherIndex: boolean;
+};
+
 export type CrunchService = {
   getProgram: () => Program<Coordinator>;
   getAccountService: () => CrunchAccountService;
   createCrunch: (crunchData: CrunchData) => Promise<CrunchAccount>;
   startCrunch: (crunchName: string) => Promise<string>;
   endCrunch: (crunchName: string) => Promise<string>;
-  payoutCheckpointInitialize: (
+  checkpointInitialize: (
     crunchName: string,
-    start: number,
-    end: number,
-    prizes: Prize[]
+    prizes: Prize[],
+    options?: PayoutCheckpointInitializeOptions
   ) => Promise<string>;
-  payoutCheckpointTransfer: (crunchName: string, batchSize?: number) => Promise<string>;
   getCheckpointsForStakingRewardProcessing: (limit: number) => Promise<PayoutCheckpoint[]>;
   payoutMargin: (crunchName: string) => Promise<string>;
   depositRewardUsdc: (crunchAddress: PublicKey, amount: number) => Promise<string>;
@@ -61,11 +61,10 @@ export type CrunchService = {
 
 type CrunchContext = {
   program: Program<Coordinator>;
-  USDC_TOKEN: PublicKey;
 };
 
 export const CrunchServiceWithContext = function (context: CrunchContext): CrunchService {
-  const { program, USDC_TOKEN } = context;
+  const { program } = context;
 
   const crunchAccountService = CrunchAccountServiceWithContext({
     program,
@@ -103,15 +102,16 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
   }
 
   async function depositRewardUsdc(crunchAddress: PublicKey, amount: number): Promise<string> {
+    const config = await crunchAccountService.getCoordinatorConfig();
     log.info(
       "depositing usdc",
       crunchAddress.toBase58(),
       amount,
       WALLET_PUBLIC_KEY.toBase58(),
-      USDC_TOKEN.toBase58()
+      config.usdcMint.toBase58()
     );
 
-    const fromAta = await getAssociatedTokenAddress(USDC_TOKEN, WALLET_PUBLIC_KEY);
+    const fromAta = await getAssociatedTokenAddress(config.usdcMint, WALLET_PUBLIC_KEY);
 
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
 
@@ -163,216 +163,166 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
   const getModelMap = async () => {
     const allModels = await program.account.model.all();
     //create a map of modelId to modelKey
-    const modelIdToModelKey = new Map<string, PublicKey>();
+    const modelIdToModelKey = new Map<string, AccountWithAddress<ModelAccount>>();
     allModels.forEach((model) => {
-      modelIdToModelKey.set(model.account.id, model.publicKey);
+      modelIdToModelKey.set(model.account.id, {
+        account: model.account,
+        address: model.publicKey,
+      });
     });
     return modelIdToModelKey;
   };
 
-  async function payoutCheckpointInitialize(
+  async function checkpointInitialize(
     crunchName: string,
-    start: number,
-    end: number,
-    prizes: Prize[]
+    prizes: Prize[],
+    options?: PayoutCheckpointInitializeOptions
   ): Promise<string> {
-    const maxExternalIdLength = getConstantIntValue(program, "maxExternalIdLength");
-    if (prizes.some((prize) => prize.prizeId.length > maxExternalIdLength)) {
-      throw new Error(`Prize externalId can be of maximal ${maxExternalIdLength} characters`);
+    if (prizes.length == 0) {
+      throw new Error("No prizes provided");
     }
+
+    const groupPrizesByCruncherIndex = options?.groupPrizesByCruncherIndex ?? true;
 
     const coordinatorAddress = crunchAccountService.getCoordinatorAddress(WALLET_PUBLIC_KEY);
     const crunchAddress = crunchAccountService.getCrunchAddress(coordinatorAddress, crunchName);
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
+    const config = await crunchAccountService.getCoordinatorConfig();
 
     const lastCheckpointIndex = crunch.lastPayoutCheckpointIndex;
+    const maxPrizesInCheckpoint = getConstantIntValue(program, "maxPrizesInCheckpoint");
+
+    if (prizes.length > maxPrizesInCheckpoint) {
+      throw new Error(`Too many prizes: ${prizes.length} > ${maxPrizesInCheckpoint}`);
+    }
 
     //there is no direct access from modelId to modelKey, so we need to iterate over all models
     //TODO find a better way to do this
     const modelIdToModelKey = await getModelMap();
 
-    /* modelIdToModelKey.forEach((modelKey, modelId) => {
-      log.info("modelIdToModelKey", modelId, modelKey.toBase58());
-    }); */
-
     log.info(
-      "payoutCheckpointInitialize::",
+      "payoutCheckpointInitialize::lastCheckpointIndex::length",
       lastCheckpointIndex,
-      start,
-      end,
-      prizes,
-      crunchAccountService
-        .getPayoutCheckpointAddress(crunchAddress, lastCheckpointIndex)
-        .toBase58(),
-      crunchAccountService
-        .getPayoutCheckpointAddress(crunchAddress, lastCheckpointIndex + 1)
-        .toBase58(),
-      crunchAccountService
-        .getPayoutCheckpointAddress(crunchAddress, lastCheckpointIndex + 2)
-        .toBase58()
+      prizes.length
     );
 
-    const onChainPrizes = prizes.map((prize) => {
-      log.info("payoutCheckpointInitialize::prize", prize);
+    const tokenAccountCache = new Set<PublicKey>();
 
-      const modelAddress = modelIdToModelKey.get(prize.model);
-      if (modelAddress == undefined) {
-        throw new Error(`Model address not found for modelId ${prize.model}`);
+    //initialize the token accounts for all crunchers that are in the prizes
+    //do it here because then the coordinator will pay for the account creation
+    prizes.forEach(async (prize) => {
+      const modelWithAddress = modelIdToModelKey.get(prize.model);
+      const cruncherAddress = modelWithAddress.account.owner;
+
+      if (tokenAccountCache.has(cruncherAddress)) {
+        return;
       }
 
-      log.info("payoutCheckpointInitialize::modelAddress", modelAddress.toBase58());
+      const cruncher = await program.account.cruncher.fetch(cruncherAddress);
 
-      return {
-        prize: new BN(usdcInLowestDenomination(prize.prize)),
-        model: modelAddress,
-        externalId: prize.prizeId,
-      };
-    });
-
-    if (onChainPrizes.length != prizes.length) {
-      throw new Error(
-        `Number of on-chain prizes does not match number of prizes: ${onChainPrizes.length} != ${prizes.length}`
-      );
-    }
-
-    log.info(
-      "payoutCheckpointInitialize::creating checkpoint len prices = ",
-      onChainPrizes.length,
-      start,
-      end
-    );
-
-    const tx = await program.methods
-      .payoutCheckpointInitialize(
-        crunchName,
-        (lastCheckpointIndex + 1).toString(),
-        new BN(start),
-        new BN(end),
-        onChainPrizes
-      )
-      .accounts({
-        previousCheckpoint: crunchAccountService
-          .getPayoutCheckpointAddress(crunchAddress, lastCheckpointIndex)
-          .toBase58(),
-      })
-      .rpc();
-
-    return tx;
-  }
-
-  async function payoutCheckpointTransfer(
-    crunchName: string,
-    batchSize: number = PAYOUT_BATCH_SIZE
-  ): Promise<string> {
-    const coordinatorAddress = crunchAccountService.getCoordinatorAddress(WALLET_PUBLIC_KEY);
-    const crunchAddress = crunchAccountService.getCrunchAddress(coordinatorAddress, crunchName);
-    log.info("payoutCheckpointTransfer: transferring payout checkpoint", crunchAddress.toBase58());
-    const crunch = await crunchAccountService.getCrunch(crunchAddress);
-    const currentCheckpointIndex = crunch.lastPayoutCheckpointIndex;
-    const config = await crunchAccountService.getCoordinatorConfig();
-
-    log.info(
-      "payoutCheckpointTransfer:: getting last checkpoint account",
-      crunchAddress.toBase58()
-    );
-
-    const checkpointAccountWithAddress =
-      await crunchAccountService.getCurrentPayoutCheckpoint(crunchAddress);
-
-    log.info(
-      "payoutCheckpointTransfer:: found last checkpoint account",
-      checkpointAccountWithAddress.account
-    );
-
-    const checkpoint = checkpointAccountWithAddress.account;
-
-    log.info(
-      "payoutCheckpointTransfer:: checkpoint status",
-      checkpointAccountWithAddress.address,
-      checkpoint.status
-    );
-
-    if (checkpoint.status.finished != undefined) {
-      throw new Error("Checkpoint has finished already");
-    }
-
-    log.info(
-      "payoutCheckpointTransfer:: checkpoint prizes",
-      checkpoint.prizes.length,
-      checkpoint.prizes.filter((p) => p.processed).length
-    );
-
-    const instructions: TransactionInstruction[] = [];
-    for (let i = 0; i < checkpoint.prizes.length; i++) {
-      const price = checkpoint.prizes[i];
-      if (price.processed) {
-        log.info("payoutCheckpointTransfer:: skipping processed prize", price, i);
-        continue;
-      }
-      const modelAddress = price.model;
-
-      const model = await program.account.model.fetch(modelAddress);
-      const cruncher = await program.account.cruncher.fetch(model.owner);
-
-      // create a token account for the cruncher
-      const cruncherTokenAccount = await getOrCreateAssociatedTokenAccountWithWallet(
+      await getOrCreateAssociatedTokenAccountWithWallet(
         program,
         WALLET_PUBLIC_KEY,
-        USDC_TOKEN,
+        config.usdcMint,
         cruncher.wallet,
-        false,
+        true,
         TOKEN_PROGRAM_ID,
         ASSOCIATED_TOKEN_PROGRAM_ID
       );
 
-      log.info(
-        "transferring payout:: current checkpont:",
-        currentCheckpointIndex.toString(),
-        "price index:",
-        i,
-        "model address:",
-        modelAddress.toBase58(),
-        "cruncher wallet:",
-        cruncher.wallet.toBase58(),
-        "cruncher address:",
-        model.owner.toBase58(),
-        "cruncher token account:",
-        cruncherTokenAccount.address.toBase58(),
-        "price",
-        price.prize
-      );
+      tokenAccountCache.add(cruncherAddress);
+    });
 
-      const address = crunchAccountService.getPayoutCheckpointAddress(
-        crunchAddress,
-        currentCheckpointIndex
-      );
+    const onChainPrizes = prizes.map((prize) => {
+      log.debug("payoutCheckpointInitialize::prize", prize);
 
-      const transferInstruction = await program.methods
-        .payoutCheckpointTransfer(crunchName, model.id, currentCheckpointIndex.toString(), i)
-        .accounts({
-          cruncher: model.owner,
-          usdcMint: config.usdcMint,
-          cruncherWalletAta: cruncherTokenAccount.address,
-        })
-        .instruction();
-
-      log.info("payoutCheckpointTransfer:: transfer instruction", transferInstruction);
-      instructions.push(transferInstruction);
-
-      if (instructions.length == batchSize) {
-        break;
+      const modelWithAddress = modelIdToModelKey.get(prize.model);
+      if (modelWithAddress == undefined) {
+        throw new Error(`Model address not found for modelId ${prize.model}`);
       }
+
+      log.debug("payoutCheckpointInitialize::modelAddress", modelWithAddress.address.toBase58());
+      const cruncher_index = crunchAccountService.getCruncherIndexInCrunch(
+        crunch,
+        modelWithAddress.account.owner
+      );
+
+      if (cruncher_index == -1) {
+        throw new Error(`Cruncher not found for modelId ${prize.model}`);
+      }
+      return {
+        prize: usdcInLowestDenomination(prize.prize),
+        cruncherIndex: cruncher_index,
+      };
+    });
+
+    //group the prizes by cruncherIndex and sum the prize amounts
+    const prizesSummedByCruncherIndex = onChainPrizes.reduce(
+      (acc, prize) => {
+        acc[prize.cruncherIndex] = (acc[prize.cruncherIndex] || 0) + prize.prize;
+        return acc;
+      },
+      {} as Record<number, number>
+    );
+
+    const onChainPrizesWithSummedAmounts = groupPrizesByCruncherIndex
+      ? Object.entries(prizesSummedByCruncherIndex).map(([cruncherIndex, prize]) => ({
+          prize: new BN(prize),
+          cruncherIndex: parseInt(cruncherIndex),
+        }))
+      : onChainPrizes.map((prize) => ({
+          prize: new BN(prize.prize),
+          cruncherIndex: prize.cruncherIndex,
+        }));
+
+    log.info(
+      "payoutCheckpointInitialize::creating checkpoint len prizes = ",
+      onChainPrizesWithSummedAmounts.length
+    );
+
+    const maxPrizesInBatch = getConstantIntValue(program, "maxPrizesInBatch");
+
+    //slice the prizes into batches of maxPrizesInCheckpoint
+    const batches = [];
+    for (let i = 0; i < onChainPrizesWithSummedAmounts.length; i += maxPrizesInBatch) {
+      batches.push(onChainPrizesWithSummedAmounts.slice(i, i + maxPrizesInBatch));
     }
 
-    const transaction = new Transaction().add(...instructions);
+    log.info("payoutCheckpointInitialize::batches", batches.length);
 
-    return await program.provider.sendAndConfirm(transaction);
+    const tx = await program.methods
+      .checkpointInitialize(
+        crunchName,
+        (lastCheckpointIndex + 1).toString(),
+        batches[0],
+        batches.length == 1
+      )
+      .rpc();
+
+    log.info("payoutCheckpointInitialize::batches:initialize", batches[0].length);
+    for (let i = 1; i < batches.length; i++) {
+      log.info("payoutCheckpointInitialize::batches:adding", batches[i].length);
+
+      await program.methods
+        .checkpointAddPrizes(
+          crunchName,
+          (lastCheckpointIndex + 1).toString(),
+          batches[i],
+          i == batches.length - 1
+        )
+        .rpc();
+
+      log.info("payoutCheckpointInitialize::batches:added", batches[i].length);
+    }
+
+    log.info("payoutCheckpointInitialize::batches:all", batches.length);
+    return tx;
   }
 
   async function getCheckpointsForStakingRewardProcessing(
     limit: number
   ): Promise<PayoutCheckpoint[]> {
-    const accounts = await program.account.payoutCheckpoint.all([
+    const accounts = await program.account.checkpoint.all([
       {
         memcmp: {
           offset: 8, // Offset for the `status` field in the coordinator data
@@ -385,7 +335,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
 
   async function drainUsdcFromCrunch(crunchName: string): Promise<string> {
     const config = await crunchAccountService.getCoordinatorConfig();
-    const toAta = await getAssociatedTokenAddress(USDC_TOKEN, WALLET_PUBLIC_KEY);
+    const toAta = await getAssociatedTokenAddress(config.usdcMint, WALLET_PUBLIC_KEY);
     const coordinatorAddress = crunchAccountService.getCoordinatorAddress(WALLET_PUBLIC_KEY);
     const crunchAddress = crunchAccountService.getCrunchAddress(coordinatorAddress, crunchName);
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
@@ -408,9 +358,12 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
   async function payoutMargin(crunchName: string): Promise<string> {
     const config = await crunchAccountService.getCoordinatorConfig();
 
-    const foundationWalletAta = getAssociatedTokenAddressSync(USDC_TOKEN, config.foundationWallet);
+    const foundationWalletAta = getAssociatedTokenAddressSync(
+      config.usdcMint,
+      config.foundationWallet
+    );
 
-    const burnWalletAta = getAssociatedTokenAddressSync(USDC_TOKEN, config.burnWallet);
+    const burnWalletAta = getAssociatedTokenAddressSync(config.usdcMint, config.burnWallet);
 
     log.info(
       "payout margin to wallets",
@@ -438,8 +391,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     createCrunch,
     startCrunch,
     endCrunch,
-    payoutCheckpointInitialize,
-    payoutCheckpointTransfer,
+    checkpointInitialize,
     getCheckpointsForStakingRewardProcessing,
     payoutMargin,
     depositRewardUsdc,

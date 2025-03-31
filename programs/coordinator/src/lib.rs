@@ -158,24 +158,30 @@ pub mod coordinator {
         instructions::payout_margin(ctx)
     }
 
-    pub fn payout_checkpoint_initialize(
-        ctx: Context<PayoutCheckpointInitialize>,
+    pub fn checkpoint_initialize(
+        ctx: Context<CheckpointInitialize>,
         _crunch_name: String, //just here for the instructions in the Context<PayoutCheckpointInitialize>
         checkpoint_index: String,
-        start: u64,
-        end: u64,
-        prizes: Vec<CheckpointPrizeRequest>
+        prizes: Vec<CheckpointPrizeRequest>,
+        is_last_batch: bool
     ) -> Result<()>{
-        instructions::payout_checkpoint_initialize(ctx, checkpoint_index, start, end, prizes)
+        instructions::checkpoint_initialize(ctx, checkpoint_index, prizes, is_last_batch)
     }
 
-    pub fn payout_checkpoint_transfer(
-        ctx: Context<PayoutCheckpointTransfer>,
-        _crunch_name: String, //just here for the instructions in the Context<PayoutCheckpointTransfer>
-        _model_id: String, 
-        _checkpoint_id: String, //just here for the instructions in the Context<PayoutCheckpointTransfer>
-        price_index: u16
+    pub fn checkpoint_add_prizes(
+        ctx: Context<CheckpointAddPrizes>,
+        _crunch_name: String, //just here for the instructions in the Context<PayoutCheckpointInitialize>
+        _checkpoint_index: String,
+        prizes: Vec<CheckpointPrizeRequest>,
+        is_last_batch: bool
     ) -> Result<()>{
-        instructions::payout_checkpoint_transfer(ctx, price_index)
+        instructions::checkpoint_add_prizes(ctx, prizes, is_last_batch)
+    }
+
+    pub fn checkpoint_claim(
+        ctx: Context<CheckpointClaim>,
+        checkpoint_index: String,
+    ) -> Result<()>{
+        instructions::checkpoint_claim(ctx, checkpoint_index)
     }
 }

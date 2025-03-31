@@ -1,7 +1,7 @@
 
 use anchor_lang::prelude::*;
 
-use crate::{constants::{ANCHOR_DISCRIMINATOR, CRUNCHER_SEED, MAX_CRUNCHER_NAME_LENGTH}, state::CrunchState, Crunch, Cruncher};
+use crate::{constants::{ANCHOR_DISCRIMINATOR, CRUNCHER_SEED, MAX_CRUNCHER_NAME_LENGTH, CHECKPOINT_CLAIM_RECORD_SEED}, state::{CrunchState, CheckpointClaimRecord}, Crunch, Cruncher};
 use crate::errors::ErrorCode;
 
 #[derive(Accounts)]
@@ -21,6 +21,15 @@ pub struct RegisterCruncher<'info> {
     )]
     pub cruncher: Account<'info, Cruncher>,
 
+    #[account(
+        init, 
+        payer = payer, 
+        space = ANCHOR_DISCRIMINATOR + CheckpointClaimRecord::INIT_SPACE,
+        seeds = [CHECKPOINT_CLAIM_RECORD_SEED.as_bytes(), crunch.key().as_ref(), cruncher.key().as_ref()],
+        bump,
+    )]
+    pub payout_claim_record: Account<'info, CheckpointClaimRecord>,
+
     #[account(mut,
         constraint = crunch.state == CrunchState::Started @ ErrorCode::CrunchMustBeStarted
     )]
@@ -38,6 +47,14 @@ pub fn register_cruncher(ctx: Context<RegisterCruncher>,  name: String) -> Resul
     if !crunch.crunchers.contains(&cruncher.key()) {
         crunch.crunchers.push(cruncher.key());
         msg!("Registered Cruncher with crunch: {}", crunch.name);
+
+        let index_of_cruncher = crunch.crunchers.len() - 1;
+
+        let payout_claim_record = &mut ctx.accounts.payout_claim_record;
+        payout_claim_record.bump = ctx.bumps.payout_claim_record;
+        payout_claim_record.crunch = crunch.key();
+        payout_claim_record.cruncher_index = index_of_cruncher as u16;
+        payout_claim_record.checkpoint_index = 0;
     }
 
     if !cruncher.initialized {

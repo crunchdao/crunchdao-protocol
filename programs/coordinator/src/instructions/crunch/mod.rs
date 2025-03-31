@@ -19,14 +19,19 @@ pub use model_update::*;
 pub mod payoutmargin;
 pub use payoutmargin::*;
 
-pub mod payout_checkpoint_initialize;
-pub use payout_checkpoint_initialize::*;
+pub mod checkpoint_initialize;
+pub use checkpoint_initialize::*;
 
-pub mod payout_checkpoint_transfer;
-pub use payout_checkpoint_transfer::*;    
+pub mod checkpoint_add_prizes;
+pub use checkpoint_add_prizes::*;
+
+pub mod checkpoint_claim;
+pub use checkpoint_claim::*;
 
 pub mod drain_usdc;
 pub use drain_usdc::*;
 
+pub mod checkpoint_util;
+pub use checkpoint_util::*;
 
 
