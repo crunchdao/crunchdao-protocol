@@ -311,10 +311,6 @@ export type Coordinator = {
                 ]
               },
               {
-                "kind": "account",
-                "path": "coordinator"
-              },
-              {
                 "kind": "arg",
                 "path": "crunchName"
               }
@@ -346,7 +342,10 @@ export type Coordinator = {
                 "path": "signer"
               }
             ]
-          }
+          },
+          "relations": [
+            "crunch"
+          ]
         },
         {
           "name": "checkpoint",
@@ -677,10 +676,6 @@ export type Coordinator = {
                 ]
               },
               {
-                "kind": "account",
-                "path": "coordinator"
-              },
-              {
                 "kind": "arg",
                 "path": "crunchName"
               }
@@ -712,7 +707,10 @@ export type Coordinator = {
                 "path": "signer"
               }
             ]
-          }
+          },
+          "relations": [
+            "crunch"
+          ]
         },
         {
           "name": "checkpoint",
@@ -842,10 +840,6 @@ export type Coordinator = {
                   99,
                   104
                 ]
-              },
-              {
-                "kind": "account",
-                "path": "coordinator"
               },
               {
                 "kind": "arg",
@@ -1071,7 +1065,10 @@ export type Coordinator = {
                 "path": "signer"
               }
             ]
-          }
+          },
+          "relations": [
+            "crunch"
+          ]
         },
         {
           "name": "config",
@@ -1159,10 +1156,6 @@ export type Coordinator = {
                 ]
               },
               {
-                "kind": "account",
-                "path": "coordinator"
-              },
-              {
                 "kind": "arg",
                 "path": "crunchName"
               }
@@ -1228,7 +1221,10 @@ export type Coordinator = {
                 "path": "signer"
               }
             ]
-          }
+          },
+          "relations": [
+            "crunch"
+          ]
         },
         {
           "name": "crunch",
@@ -1245,10 +1241,6 @@ export type Coordinator = {
                   99,
                   104
                 ]
-              },
-              {
-                "kind": "account",
-                "path": "coordinator"
               },
               {
                 "kind": "arg",
@@ -1365,7 +1357,10 @@ export type Coordinator = {
                 "path": "signer"
               }
             ]
-          }
+          },
+          "relations": [
+            "crunch"
+          ]
         },
         {
           "name": "crunch",
@@ -1382,10 +1377,6 @@ export type Coordinator = {
                   99,
                   104
                 ]
-              },
-              {
-                "kind": "account",
-                "path": "coordinator"
               },
               {
                 "kind": "arg",
@@ -1835,10 +1826,6 @@ export type Coordinator = {
                 ]
               },
               {
-                "kind": "account",
-                "path": "coordinator"
-              },
-              {
                 "kind": "arg",
                 "path": "crunchName"
               }
@@ -1870,7 +1857,10 @@ export type Coordinator = {
                 "path": "signer"
               }
             ]
-          }
+          },
+          "relations": [
+            "crunch"
+          ]
         },
         {
           "name": "config",
@@ -2722,7 +2712,7 @@ export type Coordinator = {
             "type": "u8"
           },
           {
-            "name": "owner",
+            "name": "coordinator",
             "type": "pubkey"
           },
           {
@@ -2920,7 +2910,7 @@ export type Coordinator = {
         "kind": "struct",
         "fields": [
           {
-            "name": "owner",
+            "name": "coordinator",
             "type": "pubkey"
           },
           {

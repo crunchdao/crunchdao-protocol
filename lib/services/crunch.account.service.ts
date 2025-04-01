@@ -33,7 +33,7 @@ type CrunchAccountServiceContext = {
 export type CrunchAccountService = {
   getCoordinatorConfigAddress: () => PublicKey;
   getCoordinatorConfig: () => Promise<CoordinatorConfig>;
-  getCrunchAddress: (coordinator: PublicKey, name: string) => PublicKey;
+  getCrunchAddress: (name: string) => PublicKey;
   getCrunch: (crunchAddress: PublicKey) => Promise<CrunchAccount>;
   getCruncherAddress: (wallet: PublicKey) => PublicKey;
   getCoordinatorAddress: (wallet: PublicKey) => PublicKey;
@@ -57,9 +57,9 @@ export const CrunchAccountServiceWithContext = function (
 ): CrunchAccountService {
   const program = context.program;
 
-  const getCrunchAddress = (coordinator: PublicKey, name: string): PublicKey => {
+  const getCrunchAddress = (name: string): PublicKey => {
     return PublicKey.findProgramAddressSync(
-      [Buffer.from(SEED_CRUNCH), coordinator.toBuffer(), Buffer.from(name)],
+      [Buffer.from(SEED_CRUNCH), Buffer.from(name)],
       program.programId
     )[0];
   };

@@ -270,9 +270,7 @@ describe("coordinator", () => {
 
     await rejectCoordinator(adminCoordinatorProgram, coordinatorOwnerKey);
 
-    const crunchAddress = await crunchService
-      .getAccountService()
-      .getCrunchAddress(coordinatorAccountAddress, crunchName);
+    const crunchAddress = await crunchService.getAccountService().getCrunchAddress(crunchName);
 
     //native transfer instruction, rejected coordinator can do that
     await crunchService.depositRewardUsdc(crunchAddress, 100);

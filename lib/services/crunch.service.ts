@@ -93,11 +93,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       })
       .rpc();
 
-    const coordinatorAddress = crunchAccountService.getCoordinatorAddress(WALLET_PUBLIC_KEY);
-    const crunchAddress = crunchAccountService.getCrunchAddress(
-      coordinatorAddress,
-      crunchData.name
-    );
+    const crunchAddress = crunchAccountService.getCrunchAddress(crunchData.name);
     return await crunchAccountService.getCrunch(crunchAddress);
   }
 
@@ -184,8 +180,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
 
     const groupPrizesByCruncherIndex = options?.groupPrizesByCruncherIndex ?? true;
 
-    const coordinatorAddress = crunchAccountService.getCoordinatorAddress(WALLET_PUBLIC_KEY);
-    const crunchAddress = crunchAccountService.getCrunchAddress(coordinatorAddress, crunchName);
+    const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
     const config = await crunchAccountService.getCoordinatorConfig();
 
@@ -336,12 +331,11 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
   async function drainUsdcFromCrunch(crunchName: string): Promise<string> {
     const config = await crunchAccountService.getCoordinatorConfig();
     const toAta = await getAssociatedTokenAddress(config.usdcMint, WALLET_PUBLIC_KEY);
-    const coordinatorAddress = crunchAccountService.getCoordinatorAddress(WALLET_PUBLIC_KEY);
-    const crunchAddress = crunchAccountService.getCrunchAddress(coordinatorAddress, crunchName);
+    const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
 
     const vaultAddress = crunch.rewardVault;
-    const vaultAccount = await getAccount(program.provider.connection, vaultAddress);
+    await getAccount(program.provider.connection, vaultAddress);
 
     const tx = await program.methods
       .drainUsdc(crunchName)

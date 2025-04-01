@@ -21,9 +21,10 @@ pub struct PayoutMargin<'info> {
     pub coordinator: Account<'info, Coordinator>,
 
     #[account(mut, 
-        seeds = [CRUNCH_SEED.as_bytes(), coordinator.key().as_ref(), crunch_name.as_bytes()], 
+        seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()], 
         bump = crunch.bump, 
         has_one = reward_vault,
+        has_one = coordinator,
         constraint = crunch.state == CrunchState::Ended @ ErrorCode::InvalidCrunchStateToPayoutMargin
     )]
     pub crunch: Account<'info, Crunch>,
@@ -91,6 +92,7 @@ pub fn payout_margin(ctx: Context<PayoutMargin>) -> Result<()> {
     let signer = &[&seeds[..]];
     let decimals = ctx.accounts.usdc_mint.decimals;
 
+    let foundation_wallet = &ctx.accounts.foundation_wallet_ata;
     let foundation_margin_amount = cruncher
         .calculate_foundation_payout(cruncher.payout_amount, config.foundation_margin_percentage);
     execute_payout(
@@ -98,7 +100,7 @@ pub fn payout_margin(ctx: Context<PayoutMargin>) -> Result<()> {
         &ctx.accounts.reward_vault,
         &ctx.accounts.reward_vault_authority,
         &ctx.accounts.usdc_mint,
-        &ctx.accounts.foundation_wallet_ata,
+        foundation_wallet,
         foundation_margin_amount as u64,
         decimals,
         signer,
@@ -106,9 +108,9 @@ pub fn payout_margin(ctx: Context<PayoutMargin>) -> Result<()> {
     msg!(
         "Transferred {} USDC to foundation account {}",
         foundation_margin_amount,
-        cruncher.owner
+        foundation_wallet.key()
     );
-
+    let burn_wallet = &ctx.accounts.burn_wallet_ata;
     let burn_margin_amount =
         cruncher.calculate_burn_payout(cruncher.payout_amount, config.burn_margin_percentage);
     execute_payout(
@@ -116,7 +118,7 @@ pub fn payout_margin(ctx: Context<PayoutMargin>) -> Result<()> {
         &ctx.accounts.reward_vault,
         &ctx.accounts.reward_vault_authority,
         &ctx.accounts.usdc_mint,
-        &ctx.accounts.burn_wallet_ata,
+        burn_wallet,
         burn_margin_amount as u64,
         decimals,
         signer,
@@ -124,7 +126,7 @@ pub fn payout_margin(ctx: Context<PayoutMargin>) -> Result<()> {
     msg!(
         "Transferred {} USDC to burn account {}",
         burn_margin_amount,
-        cruncher.owner
+        burn_wallet.key()
     );
 
     ctx.accounts.crunch.state = CrunchState::MarginPaidout;

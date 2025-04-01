@@ -305,10 +305,6 @@
                 ]
               },
               {
-                "kind": "account",
-                "path": "coordinator"
-              },
-              {
                 "kind": "arg",
                 "path": "crunch_name"
               }
@@ -340,7 +336,10 @@
                 "path": "signer"
               }
             ]
-          }
+          },
+          "relations": [
+            "crunch"
+          ]
         },
         {
           "name": "checkpoint",
@@ -671,10 +670,6 @@
                 ]
               },
               {
-                "kind": "account",
-                "path": "coordinator"
-              },
-              {
                 "kind": "arg",
                 "path": "crunch_name"
               }
@@ -706,7 +701,10 @@
                 "path": "signer"
               }
             ]
-          }
+          },
+          "relations": [
+            "crunch"
+          ]
         },
         {
           "name": "checkpoint",
@@ -836,10 +834,6 @@
                   99,
                   104
                 ]
-              },
-              {
-                "kind": "account",
-                "path": "coordinator"
               },
               {
                 "kind": "arg",
@@ -1065,7 +1059,10 @@
                 "path": "signer"
               }
             ]
-          }
+          },
+          "relations": [
+            "crunch"
+          ]
         },
         {
           "name": "config",
@@ -1153,10 +1150,6 @@
                 ]
               },
               {
-                "kind": "account",
-                "path": "coordinator"
-              },
-              {
                 "kind": "arg",
                 "path": "crunch_name"
               }
@@ -1222,7 +1215,10 @@
                 "path": "signer"
               }
             ]
-          }
+          },
+          "relations": [
+            "crunch"
+          ]
         },
         {
           "name": "crunch",
@@ -1239,10 +1235,6 @@
                   99,
                   104
                 ]
-              },
-              {
-                "kind": "account",
-                "path": "coordinator"
               },
               {
                 "kind": "arg",
@@ -1359,7 +1351,10 @@
                 "path": "signer"
               }
             ]
-          }
+          },
+          "relations": [
+            "crunch"
+          ]
         },
         {
           "name": "crunch",
@@ -1376,10 +1371,6 @@
                   99,
                   104
                 ]
-              },
-              {
-                "kind": "account",
-                "path": "coordinator"
               },
               {
                 "kind": "arg",
@@ -1829,10 +1820,6 @@
                 ]
               },
               {
-                "kind": "account",
-                "path": "coordinator"
-              },
-              {
                 "kind": "arg",
                 "path": "crunch_name"
               }
@@ -1864,7 +1851,10 @@
                 "path": "signer"
               }
             ]
-          }
+          },
+          "relations": [
+            "crunch"
+          ]
         },
         {
           "name": "config",
@@ -2716,7 +2706,7 @@
             "type": "u8"
           },
           {
-            "name": "owner",
+            "name": "coordinator",
             "type": "pubkey"
           },
           {
@@ -2914,7 +2904,7 @@
         "kind": "struct",
         "fields": [
           {
-            "name": "owner",
+            "name": "coordinator",
             "type": "pubkey"
           },
           {

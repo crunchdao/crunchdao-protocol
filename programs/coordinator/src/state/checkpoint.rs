@@ -16,7 +16,7 @@ pub struct Checkpoint {
     pub status: CheckpointStatus, // We filter on this, so keep it first
     pub crunch: Pubkey, // We filter on this, so keep it here
     pub bump: u8,
-    pub owner: Pubkey,
+    pub coordinator: Pubkey,
     pub index: u16,
     pub timestamp: i64,
     #[max_len(MAX_PRIZES_IN_CHECKPOINT)]
