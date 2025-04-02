@@ -207,6 +207,10 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     //do it here because then the coordinator will pay for the account creation
     prizes.forEach(async (prize) => {
       const modelWithAddress = modelIdToModelKey.get(prize.model);
+      if (!modelWithAddress) {
+        throw new Error(`Model address not found for modelId ${prize.model}`);
+      }
+
       const cruncherAddress = modelWithAddress.account.owner;
 
       if (tokenAccountCache.has(cruncherAddress)) {

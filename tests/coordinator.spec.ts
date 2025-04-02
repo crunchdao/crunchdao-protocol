@@ -285,6 +285,12 @@ describe("coordinator", () => {
 
     const prizes = await getPrizes({ length: 1 });
     await cruncherServiceWithUserWallet.registerCruncher(crunchAddress, "test user cruncher");
+    await cruncherServiceWithUserWallet.addModel(crunchAddress, "id_1", "fakesignature", {
+      submissionId: "test user cruncher",
+      resourceId: "test user cruncher",
+      hardwareType: "GPU",
+      desiredState: "START",
+    });
     await expect(
       async () => await crunchService.checkpointInitialize(crunchName, prizes)
     ).rejects.toThrow("OnlyApprovedCoordinatorsAllowed");
