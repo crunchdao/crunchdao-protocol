@@ -741,12 +741,12 @@ describe("Crunch lifecycle", () => {
     ).rejects.toThrow("CrunchMarginNotPaidout");
   });
 
-  xit("initializes a payout checkpoint with the wrong owner/authority", async () => {
+  it("initializes a payout checkpoint with the wrong owner/authority", async () => {
     const prizes = await getPrizes({ length: 1 });
     await expect(
       async () =>
         await crunchServiceWithCoordinatorHackerWallet.checkpointInitialize(crunchName, prizes)
-    ).rejects.toThrow("Account does not exist");
+    ).rejects.toThrow("ConstraintSeeds");
   });
 
   //skip for now, the grouping in generate now will need to provide 88 prizes for different crunchers
@@ -764,7 +764,7 @@ describe("Crunch lifecycle", () => {
   });
 
   it("initializes a payout checkpoint", async () => {
-    setLevel("debug");
+    setLevel("silent");
     const prizes = await getPrizes({});
     log.info("prizes initializing payout checkpoint", prizes);
     const totalPrizeAmount = prizes.reduce((acc, prize) => acc + Number(prize.prize), 0);
@@ -826,11 +826,11 @@ describe("Crunch lifecycle", () => {
   });
 
   it("returns claimable checkpoints", async () => {
-    setLevel("info");
+    setLevel("silent");
     const claimableCheckpoints =
       await cruncherServiceWithUserWallet.getClaimableCheckpoints(crunchAddress);
     log.info("claimable checkpoints", claimableCheckpoints);
-    setLevel("debug");
+    setLevel("silent");
     //there is 1 claimable checkpoint
     expect(claimableCheckpoints.length).toBe(3);
     const amountForCruncher1 = usdcInLowestDenomination(1 + 3 + 5 + 7 + 9);
