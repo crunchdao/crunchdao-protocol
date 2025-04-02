@@ -251,7 +251,6 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     }
 
     const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
-    console.log("registerCruncher:: crunchAddress", crunchAddress.toBase58());
 
     const transaction = await program.methods
       .registerCruncher(crunchName, name)

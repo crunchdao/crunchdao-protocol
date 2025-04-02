@@ -814,9 +814,9 @@ describe("Crunch lifecycle", () => {
     ).rejects.toThrow("Error Code: ConstraintHasOne");
   });
 
-  it("distributes the margins for a crunch before it is ended, it fails", async () => {
+  it("distributes the margins for a crunch before after it is ended and margins have been paid out, it fails", async () => {
     await expect(
-      async () => await crunchServiceWithCoordinatorHackerWallet.payoutMargin(crunchName)
+      async () => await crunchServiceWithCoordinatorWallet.payoutMargin(crunchName)
     ).rejects.toThrow("InvalidCrunchStateToPayoutMargin");
   });
 
@@ -913,7 +913,7 @@ describe("Crunch lifecycle", () => {
   it("distributes the margins for a crunch with the wrong coordinator, it fails", async () => {
     await expect(
       async () => await crunchServiceWithCoordinatorHackerWallet.payoutMargin(crunchName)
-    ).rejects.toThrow("InvalidCrunchStateToPayoutMargin");
+    ).rejects.toThrow("ConstraintHasOne");
   });
 
   it("crunch ended check the margin distribution for a crunch", async () => {
