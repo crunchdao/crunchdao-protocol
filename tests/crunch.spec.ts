@@ -723,7 +723,7 @@ describe("Crunch lifecycle", () => {
   //skip for now, the grouping in generate now will need to provide 88 prizes for different crunchers
   //otherwise the grouping will condense the prizes into the number of unique cruncher indexes
   xit("initializes a payout checkpoint with too many prizes, should fail", async () => {
-    const prizes = await getPrizes({ length: 200 });
+    const prizes = await getPrizes({ length: 60 });
     setLevel("silent");
     await expect(
       async () =>
