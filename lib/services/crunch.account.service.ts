@@ -177,7 +177,7 @@ export const CrunchAccountServiceWithContext = function (
         },
       },
     ]);
-    return checkpoints.map((checkpoint) => checkpoint.account);
+    return checkpoints.map((checkpoint) => checkpoint.account).sort((a, b) => a.index - b.index);
   };
 
   const getPayoutClaimRecordAddress = (

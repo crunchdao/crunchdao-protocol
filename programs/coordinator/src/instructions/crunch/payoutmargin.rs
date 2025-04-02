@@ -24,7 +24,6 @@ pub struct PayoutMargin<'info> {
         seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()], 
         bump = crunch.bump, 
         has_one = reward_vault,
-        has_one = coordinator,
         constraint = crunch.state == CrunchState::Ended @ ErrorCode::InvalidCrunchStateToPayoutMargin
     )]
     pub crunch: Account<'info, Crunch>,

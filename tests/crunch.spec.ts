@@ -174,6 +174,33 @@ describe("Crunch lifecycle", () => {
     );
     crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
     crunchAddress2 = crunchAccountService.getCrunchAddress(crunchName2);
+
+    //setup the ATAs for foundation and burn wallets
+    const program = crunchServiceWithCoordinatorWallet.getProgram();
+    const config = await crunchAccountService.getCoordinatorConfig();
+    await getOrCreateAssociatedTokenAccount(
+      program.provider.connection,
+      AUTHORITY_KEYPAIR,
+      config.usdcMint,
+      config.foundationWallet,
+      false,
+      undefined,
+      undefined,
+      TOKEN_PROGRAM_ID,
+      ASSOCIATED_TOKEN_PROGRAM_ID
+    );
+
+    await getOrCreateAssociatedTokenAccount(
+      program.provider.connection,
+      AUTHORITY_KEYPAIR,
+      config.usdcMint,
+      config.burnWallet,
+      false,
+      undefined,
+      undefined,
+      TOKEN_PROGRAM_ID,
+      ASSOCIATED_TOKEN_PROGRAM_ID
+    );
   });
 
   it("creates a registered coordinator", async () => {
@@ -737,7 +764,7 @@ describe("Crunch lifecycle", () => {
   });
 
   it("initializes a payout checkpoint", async () => {
-    setLevel("silent");
+    setLevel("debug");
     const prizes = await getPrizes({});
     log.info("prizes initializing payout checkpoint", prizes);
     const totalPrizeAmount = prizes.reduce((acc, prize) => acc + Number(prize.prize), 0);
@@ -795,13 +822,15 @@ describe("Crunch lifecycle", () => {
   it("distributes the margins for a crunch before it is ended, it fails", async () => {
     await expect(
       async () => await crunchServiceWithCoordinatorHackerWallet.payoutMargin(crunchName)
-    ).rejects.toThrow("Unresolved accounts");
+    ).rejects.toThrow("InvalidCrunchStateToPayoutMargin");
   });
 
   it("returns claimable checkpoints", async () => {
+    setLevel("info");
     const claimableCheckpoints =
       await cruncherServiceWithUserWallet.getClaimableCheckpoints(crunchAddress);
     log.info("claimable checkpoints", claimableCheckpoints);
+    setLevel("debug");
     //there is 1 claimable checkpoint
     expect(claimableCheckpoints.length).toBe(3);
     const amountForCruncher1 = usdcInLowestDenomination(1 + 3 + 5 + 7 + 9);
@@ -889,7 +918,7 @@ describe("Crunch lifecycle", () => {
   it("distributes the margins for a crunch with the wrong coordinator, it fails", async () => {
     await expect(
       async () => await crunchServiceWithCoordinatorHackerWallet.payoutMargin(crunchName)
-    ).rejects.toThrow("Unresolved accounts");
+    ).rejects.toThrow("InvalidCrunchStateToPayoutMargin");
   });
 
   it("crunch ended check the margin distribution for a crunch", async () => {
@@ -953,7 +982,7 @@ describe("Crunch lifecycle", () => {
     );
     await expect(
       async () => await crunchServiceWithCoordinatorHackerWallet.drainUsdcFromCrunch(crunchName)
-    ).rejects.toThrow("Account does not exist");
+    ).rejects.toThrow("ConstraintHasOne");
   });
 
   it("draining the usdc from the reward vault set the reward vault to 0", async () => {

@@ -1357,10 +1357,7 @@ export type Coordinator = {
                 "path": "signer"
               }
             ]
-          },
-          "relations": [
-            "crunch"
-          ]
+          }
         },
         {
           "name": "crunch",

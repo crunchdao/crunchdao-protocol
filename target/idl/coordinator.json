@@ -1351,10 +1351,7 @@
                 "path": "signer"
               }
             ]
-          },
-          "relations": [
-            "crunch"
-          ]
+          }
         },
         {
           "name": "crunch",
