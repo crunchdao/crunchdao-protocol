@@ -7,9 +7,6 @@ pub use start::*;
 pub mod end;
 pub use end::*;
 
-pub mod register;
-pub use register::*;
-
 pub mod model_add;
 pub use model_add::*;
 
@@ -33,5 +30,8 @@ pub use drain_usdc::*;
 
 pub mod checkpoint_util;
 pub use checkpoint_util::*;
+
+pub mod register_cruncher;
+pub use register_cruncher::*;
 
 

@@ -101,6 +101,7 @@ pub mod coordinator {
 
     pub fn add_model(
         ctx: Context<AddModel>,
+        _crunch_name: String, //just here for the instructions in the Context<AddModel>
         model_id: String,
         signature: String,
         submission_id: String, resource_id: String, 
@@ -112,6 +113,7 @@ pub mod coordinator {
 
     pub fn update_model(
         ctx: Context<UpdateModel>,
+        _crunch_name: String, //just here for the instructions in the Context<UpdateModel>
         model_id: String,
         signature: String,
         submission_id: Option<String>, resource_id: Option<String>, 
@@ -146,6 +148,7 @@ pub mod coordinator {
 
     pub fn register_cruncher(
         ctx: Context<RegisterCruncher>,
+        _crunch_name: String,
         name: String,
     ) -> Result<()> {
         instructions::register_cruncher(ctx, name)

@@ -314,7 +314,7 @@ describe("Crunch lifecycle", () => {
     await expect(
       async () =>
         await cruncherServiceWithUserWallet.addModel(
-          crunchAddress,
+          crunchName,
           "id1",
           signatureResponse.signature,
           {
@@ -408,7 +408,7 @@ describe("Crunch lifecycle", () => {
     await expect(
       async () =>
         await cruncherServiceWithUserWallet.registerCruncher(
-          crunchAddress2,
+          crunchName2,
           "cruncher for crunch spec"
         )
     ).rejects.toThrow("CrunchMustBeStarted");
@@ -446,6 +446,7 @@ describe("Crunch lifecycle", () => {
         await cruncherServiceWithUserWallet.useCrunchFeeRelayerWallet(
           await programWithUserKeypair.methods
             .addModel(
+              crunchName,
               "id1",
               signatureResponse.signature,
               "submission1",
@@ -455,7 +456,6 @@ describe("Crunch lifecycle", () => {
               Buffer.from([])
             )
             .accounts({
-              crunch: crunchAddress,
               payer: AUTHORITY_KEYPAIR.publicKey,
             })
             .transaction()
@@ -479,7 +479,7 @@ describe("Crunch lifecycle", () => {
     await expect(
       async () =>
         await cruncherServiceWithUserWallet.addModel(
-          crunchAddress,
+          crunchName,
           "id1",
           signatureResponse.signature,
           {
@@ -497,7 +497,7 @@ describe("Crunch lifecycle", () => {
     const wallet = (program.provider as anchor.AnchorProvider).wallet;
 
     const tx = await cruncherServiceWithUserWallet.registerCruncher(
-      crunchAddress,
+      crunchName,
       "cruncher for crunch spec"
     );
     log.info("registered cruncher", tx);
@@ -518,16 +518,16 @@ describe("Crunch lifecycle", () => {
     expect(claimRecord.account.cruncherIndex).toBe(0);
 
     await cruncherServiceWithUserWithoutTokenAccountsWallet.registerCruncher(
-      crunchAddress,
+      crunchName,
       "cruncher without atas"
     );
 
     await cruncherServiceWithUserWithoutTokenAccountsWallet.registerCruncher(
-      crunchAddress2,
+      crunchName2,
       "cruncher without atas"
     );
 
-    await cruncherServiceWithUserWallet.registerCruncher(crunchAddress2, "cruncher");
+    await cruncherServiceWithUserWallet.registerCruncher(crunchName2, "cruncher");
   });
 
   it("adds a models by a cruncher that is registered for the crunch", async () => {
@@ -551,7 +551,7 @@ describe("Crunch lifecycle", () => {
       test: "test",
     };
     const addModel1tx = await cruncherServiceWithUserWallet.addModel(
-      crunchAddress,
+      crunchName,
       model_id_1,
       signatureResponse.signature,
       {
@@ -595,7 +595,7 @@ describe("Crunch lifecycle", () => {
     );
 
     await cruncherServiceWithUserWithoutTokenAccountsWallet.addModel(
-      crunchAddress,
+      crunchName,
       model_id_2,
       signatureResponse2.signature,
       {
@@ -640,7 +640,7 @@ describe("Crunch lifecycle", () => {
     );
 
     const tx = await cruncherServiceWithUserWallet.updateModel(
-      crunchAddress,
+      crunchName,
       model_id_1,
       signatureResponse2.signature,
       {
@@ -666,7 +666,7 @@ describe("Crunch lifecycle", () => {
   it("updates a model by model_id, but the model id passed in is not in crunch2, but was added to crunch1, should fail", async () => {
     const model_id_1 = "id_6";
     //first add a model to the crunch but with a different model_id
-    await cruncherServiceWithUserWallet.addModel(crunchAddress2, model_id_1, "signature1", {
+    await cruncherServiceWithUserWallet.addModel(crunchName2, model_id_1, "signature1", {
       submissionId: "submission1",
       resourceId: "resource2",
       hardwareType: "GPU",
@@ -677,7 +677,7 @@ describe("Crunch lifecycle", () => {
     await expect(
       async () =>
         await cruncherServiceWithUserWallet.updateModel(
-          crunchAddress2,
+          crunchName2,
           wrong_model_id_1,
           "signature1",
           {
@@ -707,22 +707,17 @@ describe("Crunch lifecycle", () => {
     );
 
     //second model needs to be added for this cruncher
-    await cruncherServiceWithUserWallet.addModel(
-      crunchAddress,
-      "id2",
-      signatureResponse.signature,
-      {
-        submissionId: "submission1",
-        resourceId: "resource1",
-        hardwareType: "GPU",
-        desiredState: "START",
-      }
-    );
+    await cruncherServiceWithUserWallet.addModel(crunchName, "id2", signatureResponse.signature, {
+      submissionId: "submission1",
+      resourceId: "resource1",
+      hardwareType: "GPU",
+      desiredState: "START",
+    });
 
     await expect(
       async () =>
         await cruncherServiceWithUserWallet.addModel(
-          crunchAddress,
+          crunchName,
           "id1",
           signatureResponse.signature,
           {

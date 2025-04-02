@@ -1,6 +1,6 @@
 use crate::{
-    constants::{CRUNCHER_SEED, CRUNCH_MODELS_SEED, MAX_METADATA_FIELD_LENGTH, MAX_MODEL_FIELD_LENGTH, MODEL_SEED},
-    state::{Crunch, CrunchModels, Cruncher, DesiredState, HardwareType, Model},
+    constants::{CRUNCHER_SEED, CRUNCH_MODELS_SEED, CRUNCH_SEED, MAX_METADATA_FIELD_LENGTH, MAX_MODEL_FIELD_LENGTH, MODEL_SEED},
+    state::{Crunch, CrunchModels, CrunchState, Cruncher, DesiredState, HardwareType, Model},
 };
 use anchor_lang::prelude::*;
 use std::str::FromStr;
@@ -8,12 +8,15 @@ use std::str::FromStr;
 use crate::errors::ErrorCode;
 
 #[derive(Accounts)]
-#[instruction(model_id: String)]
+#[instruction(crunch_name: String, model_id: String)]
 pub struct UpdateModel<'info> {
     #[account(mut)]
     pub signer: Signer<'info>,
 
-    #[account(mut)]
+    #[account(mut,
+        seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()], 
+        bump = crunch.bump,
+        constraint = crunch.state == CrunchState::Started @ ErrorCode::CrunchMustBeStarted)]
     pub crunch: Account<'info, Crunch>,
 
     #[account(

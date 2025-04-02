@@ -1,10 +1,11 @@
 
 use anchor_lang::prelude::*;
 
-use crate::{constants::{ANCHOR_DISCRIMINATOR, CRUNCHER_SEED, MAX_CRUNCHER_NAME_LENGTH, CHECKPOINT_CLAIM_RECORD_SEED}, state::{CrunchState, CheckpointClaimRecord}, Crunch, Cruncher};
+use crate::{constants::{ANCHOR_DISCRIMINATOR, CHECKPOINT_CLAIM_RECORD_SEED, CRUNCHER_SEED, CRUNCH_SEED, MAX_CRUNCHER_NAME_LENGTH}, state::{CheckpointClaimRecord, CrunchState}, Crunch, Cruncher};
 use crate::errors::ErrorCode;
 
 #[derive(Accounts)]
+#[instruction(crunch_name: String)]
 pub struct RegisterCruncher<'info> {
     #[account(mut)]
     pub signer: Signer<'info>,
@@ -31,6 +32,8 @@ pub struct RegisterCruncher<'info> {
     pub payout_claim_record: Account<'info, CheckpointClaimRecord>,
 
     #[account(mut,
+        seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()], 
+        bump = crunch.bump, 
         constraint = crunch.state == CrunchState::Started @ ErrorCode::CrunchMustBeStarted
     )]
     pub crunch: Account<'info, Crunch>,
