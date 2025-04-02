@@ -29,6 +29,7 @@ type ClaimableCheckpoint = {
   timestamp: number;
   checkpointIndex: number;
   crunchAddress: PublicKey;
+  crunchName: string;
 };
 
 export type CruncherService = {
@@ -40,7 +41,7 @@ export type CruncherService = {
   ) => Promise<AccountWithAddress<CruncherAccount>>;
   createCruncher: (name: string) => Promise<string>;
   registerCruncher: (crunchAddress: PublicKey, name: string) => Promise<string>;
-  getClaimableCheckpoints(crunchAddress: PublicKey): Promise<ClaimableCheckpoint[]>;
+  getClaimableCheckpoints: (crunchName: string) => Promise<ClaimableCheckpoint[]>;
   claimCheckpoint: (claimableCheckpoint: ClaimableCheckpoint) => Promise<string>;
   addOrUpdateModel: (
     crunchAddress: PublicKey,
@@ -368,10 +369,10 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     return useCrunchFeeRelayerWallet(transaction);
   }
 
-  async function getClaimableCheckpoints(crunchAddress: PublicKey): Promise<ClaimableCheckpoint[]> {
+  async function getClaimableCheckpoints(crunchName: string): Promise<ClaimableCheckpoint[]> {
     const provider = getProgram().provider as AnchorProvider;
     const WALLET_PUBLIC_KEY = provider.wallet.publicKey;
-
+    const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
     const checkpoints = await crunchAccountService.getCheckpointsForCrunch(crunchAddress);
     const cruncherAddress = crunchAccountService.getCruncherAddress(WALLET_PUBLIC_KEY);
     const claimRecordAccountAndAddress = await crunchAccountService.getPayoutClaimRecordForCruncher(
@@ -395,6 +396,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
       timestamp: Number(checkpoint.timestamp.toNumber()),
       checkpointIndex: Number(checkpoint.index),
       crunchAddress,
+      crunchName,
     }));
   }
 
@@ -428,10 +430,12 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     );
 
     const transaction = await program.methods
-      .checkpointClaim(claimableCheckpoint.checkpointIndex.toString())
+      .checkpointClaim(
+        claimableCheckpoint.crunchName,
+        claimableCheckpoint.checkpointIndex.toString()
+      )
       .accounts({
         payer: CRUNCH_FEE_RELAYER_WALLET,
-        crunch: claimableCheckpoint.crunchAddress,
         cruncherWalletAta: cruncherTokenAccountAddress,
         usdcMint: config.usdcMint,
       })

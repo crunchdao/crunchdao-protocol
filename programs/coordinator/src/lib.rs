@@ -180,6 +180,7 @@ pub mod coordinator {
 
     pub fn checkpoint_claim(
         ctx: Context<CheckpointClaim>,
+        _crunch_name: String, //just here for the instructions in the Context<PayoutCheckpointInitialize>
         checkpoint_index: String,
     ) -> Result<()>{
         instructions::checkpoint_claim(ctx, checkpoint_index)

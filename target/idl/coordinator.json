@@ -433,7 +433,26 @@
           "signer": true
         },
         {
-          "name": "crunch"
+          "name": "crunch",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "crunch_name"
+              }
+            ]
+          }
         },
         {
           "name": "cruncher",
@@ -629,6 +648,10 @@
         }
       ],
       "args": [
+        {
+          "name": "_crunch_name",
+          "type": "string"
+        },
         {
           "name": "checkpoint_index",
           "type": "string"

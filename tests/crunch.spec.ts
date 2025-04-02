@@ -828,7 +828,7 @@ describe("Crunch lifecycle", () => {
   it("returns claimable checkpoints", async () => {
     setLevel("silent");
     const claimableCheckpoints =
-      await cruncherServiceWithUserWallet.getClaimableCheckpoints(crunchAddress);
+      await cruncherServiceWithUserWallet.getClaimableCheckpoints(crunchName);
     log.info("claimable checkpoints", claimableCheckpoints);
     setLevel("silent");
     //there is 1 claimable checkpoint
@@ -853,7 +853,7 @@ describe("Crunch lifecycle", () => {
     const initialAmount = Number(usdcTokenAccount.amount);
 
     const claimableCheckpoints =
-      await cruncherServiceWithUserWallet.getClaimableCheckpoints(crunchAddress);
+      await cruncherServiceWithUserWallet.getClaimableCheckpoints(crunchName);
 
     const cruncher = await crunchAccountService.getCruncher(wallet.publicKey);
     log.info("claiming checkpoint", cruncher.address.toBase58(), claimableCheckpoints[0]);
