@@ -270,9 +270,7 @@ describe("coordinator", () => {
 
     await rejectCoordinator(adminCoordinatorProgram, coordinatorOwnerKey);
 
-    const crunchAddress = await crunchService
-      .getAccountService()
-      .getCrunchAddress(coordinatorAccountAddress, crunchName);
+    const crunchAddress = await crunchService.getAccountService().getCrunchAddress(crunchName);
 
     //native transfer instruction, rejected coordinator can do that
     await crunchService.depositRewardUsdc(crunchAddress, 100);
@@ -286,7 +284,14 @@ describe("coordinator", () => {
     setLevel("silent");
 
     const prizes = await getPrizes({ length: 1 });
-    await cruncherServiceWithUserWallet.registerCruncher(crunchAddress, "test user cruncher");
+    await cruncherServiceWithUserWallet.registerCruncher(crunchName, "test user cruncher");
+    await cruncherServiceWithUserWallet.addModel(crunchName, "id_1", "fakesignature", {
+      submissionId: "test user cruncher",
+      resourceId: "test user cruncher",
+      hardwareType: "GPU",
+      desiredState: "START",
+    });
+
     await expect(
       async () => await crunchService.checkpointInitialize(crunchName, prizes)
     ).rejects.toThrow("OnlyApprovedCoordinatorsAllowed");

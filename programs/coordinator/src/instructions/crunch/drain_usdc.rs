@@ -45,9 +45,10 @@ pub struct DrainUsdc<'info> {
     pub user_ata: Account<'info, TokenAccount>, // TODO: this needs to change to the coordinator wallet
 
     #[account(mut, 
-        seeds = [CRUNCH_SEED.as_bytes(), coordinator.key().as_ref(), crunch_name.as_bytes()], 
+        seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()], 
         bump = crunch.bump, 
         close = signer,
+        has_one = coordinator,
         constraint = crunch.state == CrunchState::MarginPaidout @ ErrorCode::CrunchMarginNotPaidout
     )]
     pub crunch: Account<'info, Crunch>,
@@ -65,7 +66,7 @@ pub fn drain_usdc(
     let crunch = &ctx.accounts.crunch.key();
     
     let coordinator = &ctx.accounts.coordinator;
-    require!(coordinator.key() == ctx.accounts.crunch.owner, ErrorCode::OnlyAdminCanWithdrawUsdcTheCrunch);
+    require!(coordinator.key() == ctx.accounts.crunch.coordinator, ErrorCode::OnlyAdminCanWithdrawUsdcTheCrunch);
     
     let seeds = &[
         CRUNCH_AUTHORITY_SEED.as_bytes(), 

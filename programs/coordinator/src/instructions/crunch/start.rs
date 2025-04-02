@@ -16,8 +16,9 @@ pub struct StartCrunch<'info> {
     pub signer: Signer<'info>,
 
     #[account(mut, 
-        seeds = [CRUNCH_SEED.as_bytes(), coordinator.key().as_ref(), crunch_name.as_bytes()], 
+        seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()], 
         bump = crunch.bump,
+        has_one = coordinator,
         has_one = reward_vault)]
     pub crunch: Account<'info, Crunch>,
 
@@ -55,7 +56,7 @@ pub fn start_crunch(ctx: Context<StartCrunch>) -> Result<()> {
     require!(crunch.state == CrunchState::Created, ErrorCode::InvalidCrunchStateToStart);
     
     let coordinator = & ctx.accounts.coordinator;
-    require_eq!(coordinator.key(), crunch.owner, ErrorCode::OnlyAdminCanStartTheCrunch);
+    require_eq!(coordinator.key(), crunch.coordinator, ErrorCode::OnlyAdminCanStartTheCrunch);
     
     let total_margins = crunch.calculate_total_margins(&ctx.accounts.config);
     let reward_vault = &ctx.accounts.reward_vault;

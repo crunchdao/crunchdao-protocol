@@ -18,15 +18,16 @@ pub struct CheckpointInitialize<'info> {
     pub signer: Signer<'info>,
 
     #[account(mut, 
-        seeds = [CRUNCH_SEED.as_bytes(), coordinator.key().as_ref(), crunch_name.as_bytes()], 
-        bump = crunch.bump)]
+        seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()], 
+        bump = crunch.bump,
+        has_one = coordinator
+    )]
     pub crunch: Account<'info, Crunch>,
 
     #[account(
         seeds = [COORDINATOR_SEED.as_bytes(), signer.key().as_ref()],
         bump = coordinator.bump,
-        constraint = coordinator.state == CoordinatorState::Approved @ ErrorCode::OnlyApprovedCoordinatorsAllowed,
-        constraint = coordinator.key() == crunch.owner @ ErrorCode::OnlyCrunchOwnerCanManagePayoutCheckpoint
+        constraint = coordinator.state == CoordinatorState::Approved @ ErrorCode::OnlyApprovedCoordinatorsAllowed
     )]
     pub coordinator: Account<'info, Coordinator>,
 
@@ -41,8 +42,6 @@ pub struct CheckpointInitialize<'info> {
 
     pub system_program: Program<'info, System>,
 }
-
-
 
 pub fn checkpoint_initialize(ctx: Context<CheckpointInitialize>, checkpoint_index: String, prizes: Vec<CheckpointPrizeRequest>, is_last_batch: bool) -> Result<()> {
     
@@ -62,7 +61,7 @@ pub fn checkpoint_initialize(ctx: Context<CheckpointInitialize>, checkpoint_inde
     } else {
         CheckpointStatus::LoadingPrizes
     };
-    checkpoint.owner = coordinator.key();
+    checkpoint.coordinator = coordinator.key();
     checkpoint.crunch = crunch.key();
     checkpoint.timestamp = Clock::get()?.unix_timestamp;
     checkpoint.index = current_index;

@@ -23,8 +23,8 @@ pub struct CreateCrunch<'info> {
         init, 
         payer = signer, 
         space = ANCHOR_DISCRIMINATOR + Crunch::INIT_SPACE,
-        seeds = [CRUNCH_SEED.as_bytes(), coordinator.key().as_ref(), name.as_bytes()], 
-        bump,
+        seeds = [CRUNCH_SEED.as_bytes(), name.as_bytes()], 
+        bump
     )]
     pub crunch: Box<Account<'info, Crunch>>,
 
@@ -68,7 +68,7 @@ pub fn create_crunch(
     crunch.name = name;
     crunch.payout_amount = payout_amount;
     crunch.last_checkpoint_index = 0;
-    crunch.owner = ctx.accounts.coordinator.key();
+    crunch.coordinator = ctx.accounts.coordinator.key();
     crunch.bump = ctx.bumps.crunch;
     crunch.reward_vault_authority_bump = ctx.bumps.reward_vault_authority;
     crunch.reward_vault_bump = ctx.bumps.reward_vault;

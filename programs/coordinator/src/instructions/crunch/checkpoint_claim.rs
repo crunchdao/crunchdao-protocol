@@ -3,14 +3,14 @@
 use anchor_lang::prelude::*;
 use anchor_spl::token::{self, Mint, Token, TokenAccount, TransferChecked};
 
-use crate::constants::{CONFIG_SEED, CRUNCHER_SEED, CRUNCH_AUTHORITY_SEED, CHECKPOINT_CLAIM_RECORD_SEED, CHECKPOINT_SEED};
+use crate::constants::{CHECKPOINT_CLAIM_RECORD_SEED, CHECKPOINT_SEED, CONFIG_SEED, CRUNCHER_SEED, CRUNCH_AUTHORITY_SEED, CRUNCH_SEED};
 use crate::state::{ Checkpoint, CheckpointClaimRecord, CoordinatorConfig, Crunch, Cruncher};
 
 use crate::errors::ErrorCode;
 
 
 #[derive(Accounts)]
-#[instruction(checkpoint_index: String)]
+#[instruction(crunch_name: String, checkpoint_index: String)]
 pub struct CheckpointClaim<'info> {
 
     #[account(mut)]
@@ -20,6 +20,8 @@ pub struct CheckpointClaim<'info> {
     pub payer: Signer<'info>,
 
     #[account(
+        seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()], 
+        bump = crunch.bump,
         has_one = reward_vault)]
     pub crunch: Account<'info, Crunch>,
 
@@ -66,7 +68,7 @@ pub struct CheckpointClaim<'info> {
     pub system_program: Program<'info, System>,
 }
 
-pub fn checkpoint_claim(ctx: Context<CheckpointClaim>, checkpoint_index: String) -> Result<()> {
+pub fn checkpoint_claim(ctx: Context<CheckpointClaim>,  checkpoint_index: String) -> Result<()> {
     
     let checkpoint =& ctx.accounts.checkpoint;
     let payout_claim_record = &mut ctx.accounts.payout_claim_record;

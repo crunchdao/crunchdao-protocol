@@ -18,8 +18,10 @@ pub struct CheckpointAddPrizes<'info> {
     pub signer: Signer<'info>,
 
     #[account(mut, 
-        seeds = [CRUNCH_SEED.as_bytes(), coordinator.key().as_ref(), crunch_name.as_bytes()], 
-        bump = crunch.bump)]
+        seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()], 
+        bump = crunch.bump,
+        has_one = coordinator
+    )]
     pub crunch: Account<'info, Crunch>,
 
     #[account(
@@ -47,7 +49,7 @@ pub fn checkpoint_add_prizes(ctx: Context<CheckpointAddPrizes>, prizes: Vec<Chec
     // Validate ownership
     let coordinator = & ctx.accounts.coordinator;
     let crunch = &mut ctx.accounts.crunch;
-    require_eq!(crunch.owner, coordinator.key(), ErrorCode::OnlyCrunchOwnerCanManagePayoutCheckpoint);
+    require_eq!(crunch.coordinator, coordinator.key(), ErrorCode::OnlyCrunchOwnerCanManagePayoutCheckpoint);
     
     let checkpoint = &mut ctx.accounts.checkpoint;
     

@@ -19,7 +19,7 @@ pub enum CrunchState {
 #[account]
 #[derive(InitSpace)]
 pub struct Crunch {
-    pub owner: Pubkey,
+    pub coordinator: Pubkey,
     pub bump: u8,
     pub reward_vault_authority_bump: u8,
     pub reward_vault: Pubkey,
@@ -69,7 +69,7 @@ mod tests {
     fn test_calculate_burn_payout() {
         let crunch = Crunch {
             payout_amount: 100,
-            owner: Pubkey::default(),
+            coordinator: Pubkey::default(),
             last_checkpoint_index: 0,
             bump: 0,
             reward_vault_authority_bump: 0,
@@ -92,7 +92,7 @@ mod tests {
     fn test_calculate_foundation_payout() {
         let crunch = Crunch {
             payout_amount: 100,
-            owner: Pubkey::default(),
+            coordinator: Pubkey::default(),
             last_checkpoint_index: 0,
             bump: 0,
             reward_vault_authority_bump: 0,

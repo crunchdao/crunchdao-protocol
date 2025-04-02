@@ -2,13 +2,13 @@
 use std::str::FromStr;
 use anchor_lang::prelude::*;
 use crate::{
-    constants::{ANCHOR_DISCRIMINATOR, CRUNCHER_SEED, CRUNCH_MODELS_SEED, MAX_METADATA_FIELD_LENGTH, MAX_MODEL_FIELD_LENGTH, MODEL_SEED}, 
+    constants::{ANCHOR_DISCRIMINATOR, CRUNCHER_SEED, CRUNCH_MODELS_SEED, CRUNCH_SEED, MAX_METADATA_FIELD_LENGTH, MAX_MODEL_FIELD_LENGTH, MODEL_SEED}, 
     state::{ActiveModel, Crunch, CrunchModels, CrunchState, Cruncher, DesiredState, HardwareType, Model}
 };
 use crate::errors::ErrorCode;
 
 #[derive(Accounts)]
-#[instruction(model_id: String)]
+#[instruction(crunch_name: String, model_id: String)]
 pub struct AddModel<'info> {
     #[account(mut)]
     pub signer: Signer<'info>,
@@ -17,6 +17,8 @@ pub struct AddModel<'info> {
     pub payer: Signer<'info>,
 
     #[account(mut,
+        seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()], 
+        bump = crunch.bump,
         constraint = crunch.state == CrunchState::Started @ ErrorCode::CrunchMustBeStarted
     )]
     pub crunch: Account<'info, Crunch>,
@@ -28,7 +30,7 @@ pub struct AddModel<'info> {
     pub cruncher: Account<'info, Cruncher>,
 
     #[account(
-        init, 
+        init_if_needed, 
         payer = payer, 
         space = ANCHOR_DISCRIMINATOR + Model::INIT_SPACE,
         seeds = [MODEL_SEED.as_bytes(), cruncher.key().as_ref(), model_id.as_bytes()],
@@ -68,14 +70,16 @@ pub fn add_model(ctx: Context<AddModel>, model_id: String, signature: String, co
         return Err(ErrorCode::CruncherNotRegisteredForCrunch.into());
     }
 
-    model.initialized = true;
-    model.bump = ctx.bumps.model;
-    model.owner = cruncher.key();
-    model.hardware_type = HardwareType::from_str(&hardware_type).unwrap();
-    model.submission_id = code_submission_id;
-    model.resource_id = resource_id;
-    model.id = model_id;
-    model.signature = signature;
+    if !model.initialized {
+        model.initialized = true;
+        model.bump = ctx.bumps.model;
+        model.owner = cruncher.key();
+        model.hardware_type = HardwareType::from_str(&hardware_type).unwrap();
+        model.submission_id = code_submission_id;
+        model.resource_id = resource_id;
+        model.id = model_id;
+        model.signature = signature;
+    }
 
     if let Some(metadata) = metadata {
         require!(metadata.len() <= MAX_METADATA_FIELD_LENGTH as usize, ErrorCode::MetadataTooLong);

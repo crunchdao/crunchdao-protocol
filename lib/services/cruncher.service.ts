@@ -29,6 +29,7 @@ type ClaimableCheckpoint = {
   timestamp: number;
   checkpointIndex: number;
   crunchAddress: PublicKey;
+  crunchName: string;
 };
 
 export type CruncherService = {
@@ -39,11 +40,11 @@ export type CruncherService = {
     crunchAddress: PublicKey
   ) => Promise<AccountWithAddress<CruncherAccount>>;
   createCruncher: (name: string) => Promise<string>;
-  registerCruncher: (crunchAddress: PublicKey, name: string) => Promise<string>;
-  getClaimableCheckpoints(crunchAddress: PublicKey): Promise<ClaimableCheckpoint[]>;
+  registerCruncher: (crunchName: string, name: string) => Promise<string>;
+  getClaimableCheckpoints: (crunchName: string) => Promise<ClaimableCheckpoint[]>;
   claimCheckpoint: (claimableCheckpoint: ClaimableCheckpoint) => Promise<string>;
   addOrUpdateModel: (
-    crunchAddress: PublicKey,
+    crunchName: string,
     modelId: string,
     signature: string,
     submissionId: string,
@@ -53,7 +54,7 @@ export type CruncherService = {
     metadata?: any | null
   ) => Promise<string>;
   addModel: (
-    crunchAddress: PublicKey,
+    crunchName: string,
     modelId: string,
     signature: string,
     createModelData: {
@@ -65,7 +66,7 @@ export type CruncherService = {
     }
   ) => Promise<string>;
   updateModel: (
-    crunchAddress: PublicKey,
+    crunchName: string,
     modelId: string,
     signature: string,
     updateModelData: {
@@ -243,16 +244,17 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     return useCrunchFeeRelayerWallet(transaction);
   }
 
-  async function registerCruncher(crunchAddress: PublicKey, name: string): Promise<string> {
+  async function registerCruncher(crunchName: string, name: string): Promise<string> {
     const maxCruncherNameLength = getConstantIntValue(program, "maxCruncherNameLength");
     if (name.length > maxCruncherNameLength) {
       throw new Error(`Cruncher name can be maximal ${maxCruncherNameLength} characters`);
     }
 
+    const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
+
     const transaction = await program.methods
-      .registerCruncher(name)
+      .registerCruncher(crunchName, name)
       .accounts({
-        crunch: crunchAddress,
         payer: CRUNCH_FEE_RELAYER_WALLET,
       })
       .transaction();
@@ -260,7 +262,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
   }
 
   async function addOrUpdateModel(
-    crunchAddress: PublicKey,
+    crunchName: string,
     modelId: string,
     signature: string,
     resourceId: string,
@@ -269,11 +271,13 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     desiredState: DesiredState,
     metadata?: any | null
   ) {
+    const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
     // Todo: fix the getModel function to check if the model exists
+    // This is not correct the first argument should be the cruncher address
     const model = await getAccountService().getModel(crunchAddress, modelId);
 
     if (model?.account) {
-      return await updateModel(crunchAddress, modelId, signature, {
+      return await updateModel(crunchName, modelId, signature, {
         submissionId,
         resourceId,
         desiredState,
@@ -281,7 +285,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
         metadata,
       });
     } else {
-      return await addModel(crunchAddress, modelId, signature, {
+      return await addModel(crunchName, modelId, signature, {
         submissionId,
         resourceId,
         desiredState,
@@ -299,7 +303,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
   };
 
   async function addModel(
-    crunchAddress: PublicKey,
+    crunchName: string,
     modelId: string,
     signature: string,
     createModelData: {
@@ -316,6 +320,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
 
     const transaction = await program.methods
       .addModel(
+        crunchName,
         modelId,
         signature,
         submissionId,
@@ -325,7 +330,6 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
         metadata ? Buffer.from(JSON.stringify(metadata)) : null
       )
       .accounts({
-        crunch: crunchAddress,
         payer: CRUNCH_FEE_RELAYER_WALLET,
       })
       .transaction();
@@ -334,7 +338,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
   }
 
   async function updateModel(
-    crunchAddress: PublicKey,
+    crunchName: string,
     modelId: string,
     signature: string,
     updateModelData: {
@@ -352,6 +356,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
 
     const transaction = await program.methods
       .updateModel(
+        crunchName,
         modelId,
         signature,
         submissionId,
@@ -360,18 +365,15 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
         desiredState,
         metadata ? Buffer.from(JSON.stringify(metadata)) : null
       )
-      .accounts({
-        crunch: crunchAddress,
-      })
       .transaction();
 
     return useCrunchFeeRelayerWallet(transaction);
   }
 
-  async function getClaimableCheckpoints(crunchAddress: PublicKey): Promise<ClaimableCheckpoint[]> {
+  async function getClaimableCheckpoints(crunchName: string): Promise<ClaimableCheckpoint[]> {
     const provider = getProgram().provider as AnchorProvider;
     const WALLET_PUBLIC_KEY = provider.wallet.publicKey;
-
+    const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
     const checkpoints = await crunchAccountService.getCheckpointsForCrunch(crunchAddress);
     const cruncherAddress = crunchAccountService.getCruncherAddress(WALLET_PUBLIC_KEY);
     const claimRecordAccountAndAddress = await crunchAccountService.getPayoutClaimRecordForCruncher(
@@ -395,6 +397,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
       timestamp: Number(checkpoint.timestamp.toNumber()),
       checkpointIndex: Number(checkpoint.index),
       crunchAddress,
+      crunchName,
     }));
   }
 
@@ -428,10 +431,12 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     );
 
     const transaction = await program.methods
-      .checkpointClaim(claimableCheckpoint.checkpointIndex.toString())
+      .checkpointClaim(
+        claimableCheckpoint.crunchName,
+        claimableCheckpoint.checkpointIndex.toString()
+      )
       .accounts({
         payer: CRUNCH_FEE_RELAYER_WALLET,
-        crunch: claimableCheckpoint.crunchAddress,
         cruncherWalletAta: cruncherTokenAccountAddress,
         usdcMint: config.usdcMint,
       })
