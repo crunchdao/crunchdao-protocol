@@ -1,5 +1,18 @@
 # @crunchdao/crunchdao
 
+## 0.9.0
+
+### Minor Changes
+
+- 63a658e: Switch from crunchAddress to crunchName in crunch.service methods
+
+### Patch Changes
+
+- b75cd21: Use whole amounts in all api calls that take an amount
+- 6aa8511: Upgrade anchor to 0.31.0
+- ab17c6d: Add commitment argument to fetch account methods
+- b75cd21: Renamed withdrawUsdcFromCrunch to drainUsdcFromCrunch
+
 ## 0.8.1
 
 ### Patch Changes
