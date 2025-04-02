@@ -1,7 +1,7 @@
 //contains all accounts/pdas for the crunch program
 import { Program, IdlAccounts } from "@coral-xyz/anchor";
 
-import { PublicKey } from "@solana/web3.js";
+import { Commitment, PublicKey } from "@solana/web3.js";
 
 const SEED_CONFIG = "config";
 const SEED_CRUNCH = "crunch";
@@ -34,20 +34,34 @@ export type CrunchAccountService = {
   getCoordinatorConfigAddress: () => PublicKey;
   getCoordinatorConfig: () => Promise<CoordinatorConfig>;
   getCrunchAddress: (name: string) => PublicKey;
-  getCrunch: (crunchAddress: PublicKey) => Promise<CrunchAccount>;
+  getCrunch: (crunchAddress: PublicKey, commitment?: Commitment) => Promise<CrunchAccount>;
   getCruncherAddress: (wallet: PublicKey) => PublicKey;
   getCoordinatorAddress: (wallet: PublicKey) => PublicKey;
-  getCruncher: (wallet: PublicKey) => Promise<AccountWithAddress<CruncherAccount>>;
+  getCruncher: (
+    wallet: PublicKey,
+    commitment?: Commitment
+  ) => Promise<AccountWithAddress<CruncherAccount>>;
   getModelAddress: (cruncher: PublicKey, modelId: string) => PublicKey;
-  getModel: (cruncher: PublicKey, modelId: string) => Promise<AccountWithAddress<ModelAccount>>;
+  getModel: (
+    cruncher: PublicKey,
+    modelId: string,
+    commitment?: Commitment
+  ) => Promise<AccountWithAddress<ModelAccount>>;
   getCrunchModelsAddress: (crunch: PublicKey) => PublicKey;
-  getCrunchModels: (crunch: PublicKey) => Promise<AccountWithAddress<CrunchModelsAccount>>;
+  getCrunchModels: (
+    crunch: PublicKey,
+    commitment?: Commitment
+  ) => Promise<AccountWithAddress<CrunchModelsAccount>>;
   getCheckpointAddress: (crunchAddress: PublicKey, checkpointIndex: number) => PublicKey;
   getCheckpointsForCrunch: (crunchAddress: PublicKey) => Promise<Checkpoint[]>;
-  getCurrentCheckpoint: (crunchAddress: PublicKey) => Promise<AccountWithAddress<Checkpoint>>;
+  getCurrentCheckpoint: (
+    crunchAddress: PublicKey,
+    commitment?: Commitment
+  ) => Promise<AccountWithAddress<Checkpoint>>;
   getPayoutClaimRecordForCruncher: (
     crunchAddress: PublicKey,
-    cruncherAddress: PublicKey
+    cruncherAddress: PublicKey,
+    commitment?: Commitment
   ) => Promise<AccountWithAddress<CheckpointClaimRecord>>;
   getCruncherIndexInCrunch: (crunch: CrunchAccount, cruncherAddress: PublicKey) => number;
 };
@@ -71,15 +85,18 @@ export const CrunchAccountServiceWithContext = function (
     )[0];
   };
 
-  async function getCrunch(crunchAddress: PublicKey): Promise<CrunchAccount> {
-    return await program.account.crunch.fetch(crunchAddress);
+  async function getCrunch(
+    crunchAddress: PublicKey,
+    commitment?: Commitment
+  ): Promise<CrunchAccount> {
+    return await program.account.crunch.fetch(crunchAddress, commitment);
   }
 
   const getCoordinatorConfigAddress = (): PublicKey => {
     return PublicKey.findProgramAddressSync([Buffer.from(SEED_CONFIG)], program.programId)[0];
   };
 
-  const getCoordinatorConfig = async () => {
+  const getCoordinatorConfig = async (): Promise<CoordinatorConfig> => {
     const address = getCoordinatorConfigAddress();
     return await program.account.coordinatorConfig.fetch(address);
   };
@@ -92,12 +109,15 @@ export const CrunchAccountServiceWithContext = function (
     return cruncherAddress;
   };
 
-  const getCruncher = async (wallet: PublicKey): Promise<AccountWithAddress<CruncherAccount>> => {
+  const getCruncher = async (
+    wallet: PublicKey,
+    commitment?: Commitment
+  ): Promise<AccountWithAddress<CruncherAccount>> => {
     const cruncherAddress = getCruncherAddress(wallet);
 
     return {
       address: cruncherAddress,
-      account: await program.account.cruncher.fetch(cruncherAddress),
+      account: await program.account.cruncher.fetch(cruncherAddress, commitment),
     };
   };
 
@@ -110,12 +130,13 @@ export const CrunchAccountServiceWithContext = function (
 
   const getModel = async (
     cruncher: PublicKey,
-    modelId: string
+    modelId: string,
+    commitment?: Commitment
   ): Promise<AccountWithAddress<ModelAccount>> => {
     const modelAddress = getModelAddress(cruncher, modelId);
     return {
       address: modelAddress,
-      account: await program.account.model.fetchNullable(modelAddress),
+      account: await program.account.model.fetchNullable(modelAddress, commitment),
     };
   };
 
@@ -127,12 +148,13 @@ export const CrunchAccountServiceWithContext = function (
   };
 
   const getCrunchModels = async (
-    crunch: PublicKey
+    crunch: PublicKey,
+    commitment?: Commitment
   ): Promise<AccountWithAddress<CrunchModelsAccount>> => {
     const crunchModelsAddress = getCrunchModelsAddress(crunch);
     return {
       address: crunchModelsAddress,
-      account: await program.account.crunchModels.fetch(crunchModelsAddress),
+      account: await program.account.crunchModels.fetch(crunchModelsAddress, commitment),
     };
   };
 
@@ -148,15 +170,16 @@ export const CrunchAccountServiceWithContext = function (
   };
 
   const getCurrentCheckpoint = async (
-    crunchAddress: PublicKey
+    crunchAddress: PublicKey,
+    commitment?: Commitment
   ): Promise<AccountWithAddress<Checkpoint | null>> => {
-    const crunch = await getCrunch(crunchAddress);
+    const crunch = await getCrunch(crunchAddress, commitment);
     log.info("getting current payout checkpoint by index", crunch.lastCheckpointIndex);
     const checkpointAddress = getCheckpointAddress(crunchAddress, crunch.lastCheckpointIndex);
     try {
       return {
         address: checkpointAddress,
-        account: await program.account.checkpoint.fetch(checkpointAddress),
+        account: await program.account.checkpoint.fetch(checkpointAddress, commitment),
       };
     } catch (e) {
       log.error("Error fetching payout checkpoint", e);
@@ -196,12 +219,13 @@ export const CrunchAccountServiceWithContext = function (
 
   const getPayoutClaimRecordForCruncher = async (
     crunchAddress: PublicKey,
-    cruncherAddress: PublicKey
+    cruncherAddress: PublicKey,
+    commitment?: Commitment
   ): Promise<AccountWithAddress<CheckpointClaimRecord>> => {
     const claimRecordAddress = getPayoutClaimRecordAddress(crunchAddress, cruncherAddress);
     return {
       address: claimRecordAddress,
-      account: await program.account.checkpointClaimRecord.fetch(claimRecordAddress),
+      account: await program.account.checkpointClaimRecord.fetch(claimRecordAddress, commitment),
     };
   };
 

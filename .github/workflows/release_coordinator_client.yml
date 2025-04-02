@@ -33,5 +33,5 @@ jobs:
         with:
           publish: yarn ci-release
         env:
-          GITHUB_TOKEN: ${{ secrets.PAT_SECRET }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
