@@ -10,11 +10,13 @@ on:
       - "Anchor.toml"
       - "Cargo.toml"
       - "Cargo.lock"
+      - "lib/**"
   push:
     branches: [main]
     paths:
       - "programs/**"
       - "tests/**"
+      - "lib/**"
       - "Anchor.toml"
       - "Cargo.toml"
       - "Cargo.lock"
