@@ -9,7 +9,7 @@ type CoordinatorConfig = IdlAccounts<Coordinator>["coordinatorConfig"];
 
 import log from "../utils/logging";
 import { getConstantIntValue } from "../utils/idlutils";
-
+import { CrunchAccount } from "./crunch.account.service";
 const COORDINATOR_SEED = "coordinator";
 const COORDINATOR_CONFIG_SEED = "config";
 
@@ -18,6 +18,21 @@ export async function createCoordinatorConfig(
   config: CoordinatorConfig
 ): Promise<string> {
   return await coordinatorProgram.methods.initConfig(config).rpc();
+}
+
+export async function getCrunchesForCoordinator(
+  coordinatorProgram: anchor.Program<Coordinator>,
+  coordinatorAddress: PublicKey
+): Promise<CrunchAccount[]> {
+  const crunches = await coordinatorProgram.account.crunch.all([
+    {
+      memcmp: {
+        offset: 8, // Offset for the `coordinator` field in the Crunch data, it is the first field so only 8 bytes for the discriminator
+        bytes: bs58.encode(Buffer.from(coordinatorAddress.toBuffer())), // coordinator: coordinatorAddress
+      },
+    },
+  ]);
+  return crunches.map((crunch) => crunch.account);
 }
 
 export async function registerCoordinator(
@@ -48,14 +63,37 @@ export async function approveCoordinator(
 
 export async function rejectCoordinator(
   coordinatorProgram: anchor.Program<Coordinator>,
-  coordinatorPubkey: PublicKey
+  coordinatorWalletPubkey: PublicKey
 ): Promise<string> {
-  return await coordinatorProgram.methods
+  const coordinatorPubkey = getCoordinatorAddress(coordinatorProgram, coordinatorWalletPubkey);
+  const crunches = await getCrunchesForCoordinator(coordinatorProgram, coordinatorPubkey);
+  log.info("found crunches for coordinator", crunches.length);
+
+  const rejectCoordinatorInstruction = await coordinatorProgram.methods
     .rejectCoordinator()
     .accounts({
-      coordinatorAuthority: coordinatorPubkey,
+      coordinatorAuthority: coordinatorWalletPubkey,
     })
-    .rpc();
+    .instruction();
+
+  const tx = new anchor.web3.Transaction();
+
+  tx.add(rejectCoordinatorInstruction);
+  for (const crunch of crunches) {
+    //not sure what the max amount of slash instructions I can add to a single tx
+    log.info("slashCoordinator", crunch.name);
+    const slashCoordinatorInstruction = await coordinatorProgram.methods
+      .slashCoordinator(crunch.name)
+      .instruction();
+    tx.add(slashCoordinatorInstruction);
+  }
+
+  const txSignature = await anchor.web3.sendAndConfirmTransaction(
+    coordinatorProgram.provider.connection,
+    tx,
+    [coordinatorProgram.provider.wallet.payer]
+  );
+  return txSignature;
 }
 
 export const getCoordinatorAddress = (

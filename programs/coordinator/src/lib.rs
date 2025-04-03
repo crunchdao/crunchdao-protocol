@@ -85,6 +85,13 @@ pub mod coordinator {
         instructions::reject_coordinator(ctx)
     }
 
+    pub fn slash_coordinator(
+        ctx: Context<SlashCoordinator>,
+        _crunch_name: String
+    ) -> Result<()> {
+        instructions::slash_coordinator(ctx)
+    }
+
     pub fn drain_usdc(
         ctx: Context<DrainUsdc>,
         _crunch_name: String
