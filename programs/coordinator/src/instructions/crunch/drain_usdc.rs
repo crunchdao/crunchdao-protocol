@@ -1,13 +1,15 @@
 use anchor_lang::prelude::*;
 
-use crate::{state::{Coordinator, CoordinatorConfig, CoordinatorState, Crunch}, CrunchState};
+use crate::{state::{Checkpoint, Coordinator, CoordinatorConfig, CoordinatorState, Crunch}, CrunchState};
 use anchor_spl::token::{self, Mint, Token, TokenAccount, TransferChecked};
 use crate::constants::*;
 use crate::errors::ErrorCode;
 
+const MIN_CHECKPOINT_AGE: i64 = 1000 * 60 * 60 * 24 * 7; // 1 week
 #[derive(Accounts)]
-#[instruction(crunch_name: String)]
+#[instruction(crunch_name: String, checkpoint_index: String)]
 pub struct DrainUsdc<'info> {
+
     #[account(mut)]
     pub signer: Signer<'info>,
 
@@ -53,6 +55,12 @@ pub struct DrainUsdc<'info> {
     )]
     pub crunch: Account<'info, Crunch>,
     
+    #[account( 
+        seeds = [CHECKPOINT_SEED.as_bytes(), crunch.key().as_ref(),  checkpoint_index.as_bytes()],
+        bump = checkpoint.bump
+    )]
+    pub checkpoint: Account<'info, Checkpoint>,
+
     pub system_program: Program<'info, System>,
     pub token_program: Program<'info, Token>
 }
@@ -68,6 +76,9 @@ pub fn drain_usdc(
     let coordinator = &ctx.accounts.coordinator;
     require!(coordinator.key() == ctx.accounts.crunch.coordinator, ErrorCode::OnlyAdminCanWithdrawUsdcTheCrunch);
     
+    let checkpoint_age = Clock::get()?.unix_timestamp - ctx.accounts.checkpoint.timestamp;
+    require!(checkpoint_age >= MIN_CHECKPOINT_AGE, ErrorCode::CheckpointTooYoung);
+
     let seeds = &[
         CRUNCH_AUTHORITY_SEED.as_bytes(), 
         crunch.as_ref(), 

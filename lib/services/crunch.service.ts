@@ -342,7 +342,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     await getAccount(program.provider.connection, vaultAddress);
 
     const tx = await program.methods
-      .drainUsdc(crunchName)
+      .drainUsdc(crunchName, crunch.lastCheckpointIndex.toString())
       .accounts({
         usdcMint: config.usdcMint,
         rewardVault: crunch.rewardVault,

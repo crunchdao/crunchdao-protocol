@@ -1203,6 +1203,43 @@
           }
         },
         {
+          "name": "checkpoint",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  97,
+                  121,
+                  111,
+                  117,
+                  116,
+                  95,
+                  99,
+                  104,
+                  101,
+                  99,
+                  107,
+                  112,
+                  111,
+                  105,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              },
+              {
+                "kind": "arg",
+                "path": "checkpoint_index"
+              }
+            ]
+          }
+        },
+        {
           "name": "system_program",
           "address": "11111111111111111111111111111111"
         },
@@ -1214,6 +1251,10 @@
       "args": [
         {
           "name": "_crunch_name",
+          "type": "string"
+        },
+        {
+          "name": "_checkpoint_index",
           "type": "string"
         }
       ]
@@ -2749,6 +2790,11 @@
       "code": 6037,
       "name": "CheckpointAlreadyClaimed",
       "msg": "Checkpoint already claimed"
+    },
+    {
+      "code": 6038,
+      "name": "CheckpointTooYoung",
+      "msg": "Checkpoint too young"
     }
   ],
   "types": [

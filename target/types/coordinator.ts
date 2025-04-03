@@ -1209,6 +1209,43 @@ export type Coordinator = {
           }
         },
         {
+          "name": "checkpoint",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  97,
+                  121,
+                  111,
+                  117,
+                  116,
+                  95,
+                  99,
+                  104,
+                  101,
+                  99,
+                  107,
+                  112,
+                  111,
+                  105,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              },
+              {
+                "kind": "arg",
+                "path": "checkpointIndex"
+              }
+            ]
+          }
+        },
+        {
           "name": "systemProgram",
           "address": "11111111111111111111111111111111"
         },
@@ -1220,6 +1257,10 @@ export type Coordinator = {
       "args": [
         {
           "name": "crunchName",
+          "type": "string"
+        },
+        {
+          "name": "checkpointIndex",
           "type": "string"
         }
       ]
@@ -2755,6 +2796,11 @@ export type Coordinator = {
       "code": 6037,
       "name": "checkpointAlreadyClaimed",
       "msg": "Checkpoint already claimed"
+    },
+    {
+      "code": 6038,
+      "name": "checkpointTooYoung",
+      "msg": "Checkpoint too young"
     }
   ],
   "types": [

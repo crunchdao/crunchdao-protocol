@@ -87,7 +87,8 @@ pub mod coordinator {
 
     pub fn drain_usdc(
         ctx: Context<DrainUsdc>,
-        _crunch_name: String
+        _crunch_name: String,
+        _checkpoint_index: String
     ) -> Result<()> {
         instructions::drain_usdc(ctx)
     }

@@ -730,12 +730,6 @@ describe("Crunch lifecycle", () => {
     ).rejects.toThrow("CruncherAlreadyHasMaxModels");
   });
 
-  it("errors when withdraws usdc from the reward vault while the crunch is not ended", async () => {
-    await expect(
-      async () => await crunchServiceWithCoordinatorWallet.drainUsdcFromCrunch(crunchName)
-    ).rejects.toThrow("CrunchMarginNotPaidout");
-  });
-
   it("initializes a payout checkpoint with the wrong owner/authority", async () => {
     const prizes = await getPrizes({ length: 1 });
     await expect(
@@ -765,6 +759,10 @@ describe("Crunch lifecycle", () => {
     const totalPrizeAmount = prizes.reduce((acc, prize) => acc + Number(prize.prize), 0);
     log.info("initializing payout checkpoint with prizes", prizes);
     const tx = await crunchServiceWithCoordinatorWallet.checkpointInitialize(crunchName, prizes);
+    await waitForConfirmation(
+      tx,
+      (crunchServiceWithCoordinatorWallet.getProgram().provider as AnchorProvider).connection
+    );
     log.info("initialized payout checkpoint", tx);
 
     const checkpointAccountWithAddress =
@@ -778,7 +776,33 @@ describe("Crunch lifecycle", () => {
       0
     );
     expect(totalAmountInCheckpoint).toBe(usdcInLowestDenomination(totalPrizeAmount));
+    const crunch = await crunchAccountService.getCrunch(crunchAddress);
+    expect(crunch.lastCheckpointIndex).toBe(checkpoint.index);
     setLevel("silent");
+  });
+
+  it("errors when withdraws usdc from the reward vault while the crunch is not ended", async () => {
+    const checkpoint = await crunchAccountService.getCurrentCheckpoint(crunchAddress);
+    const crunch = await crunchAccountService.getCrunch(crunchAddress);
+    console.log("crunch", crunch.lastCheckpointIndex);
+    console.log("checkpoint", checkpoint.account.index);
+    const checkpointAddress = await crunchAccountService.getCheckpointAddress(
+      crunchAddress,
+      crunch.lastCheckpointIndex
+    );
+    console.log("crunch address", crunchAddress.toBase58());
+    console.log("checkpoint address", checkpointAddress.toBase58());
+    const connection = crunchServiceWithCoordinatorWallet.getProgram().provider.connection;
+    const checkpointAccount = await connection.getAccountInfo(checkpointAddress);
+    console.log("checkpointAccount", checkpointAccount);
+    console.log(
+      "crunch name",
+      crunchName,
+      crunchAccountService.getCrunchAddress(crunchName).toBase58()
+    );
+    await expect(
+      async () => await crunchServiceWithCoordinatorWallet.drainUsdcFromCrunch(crunchName)
+    ).rejects.toThrow("CrunchMarginNotPaidout");
   });
 
   it("initializes another payout checkpoint", async () => {
@@ -980,7 +1004,7 @@ describe("Crunch lifecycle", () => {
     ).rejects.toThrow("ConstraintHasOne");
   });
 
-  it("draining the usdc from the reward vault set the reward vault to 0", async () => {
+  xit("draining the usdc from the reward vault set the reward vault to 0, because it can only succeed after the claim expiry time", async () => {
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
     const connection = crunchServiceWithCoordinatorWallet.getProgram().provider.connection;
 
@@ -991,5 +1015,17 @@ describe("Crunch lifecycle", () => {
 
     vaultATA = await getAccount(connection, crunch.rewardVault);
     expect(Number(vaultATA.amount)).toBe(0);
+  });
+
+  it("draining the usdc from the reward vault set the reward vault to 0", async () => {
+    const crunch = await crunchAccountService.getCrunch(crunchAddress);
+    const connection = crunchServiceWithCoordinatorWallet.getProgram().provider.connection;
+
+    let vaultATA = await getAccount(connection, crunch.rewardVault);
+    expect(Number(vaultATA.amount)).toBeGreaterThan(0);
+
+    await expect(
+      async () => await crunchServiceWithCoordinatorWallet.drainUsdcFromCrunch(crunchName)
+    ).rejects.toThrow("CheckpointTooYoung.");
   });
 });
