@@ -11,11 +11,18 @@ use super::checkpoint_util::CheckpointPrizeRequest;
 
 
 #[derive(Accounts)]
-#[instruction(crunch_name: String, checkpoint_index: String)]
+#[instruction(crunch_name: String)]
 pub struct CheckpointInitialize<'info> {
 
     #[account(mut)]
     pub signer: Signer<'info>,
+
+    #[account(
+        seeds = [COORDINATOR_SEED.as_bytes(), signer.key().as_ref()],
+        bump = coordinator.bump,
+        constraint = coordinator.state == CoordinatorState::Approved @ ErrorCode::OnlyApprovedCoordinatorsAllowed
+    )]
+    pub coordinator: Account<'info, Coordinator>,
 
     #[account(mut, 
         seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()], 
@@ -25,17 +32,10 @@ pub struct CheckpointInitialize<'info> {
     pub crunch: Account<'info, Crunch>,
 
     #[account(
-        seeds = [COORDINATOR_SEED.as_bytes(), signer.key().as_ref()],
-        bump = coordinator.bump,
-        constraint = coordinator.state == CoordinatorState::Approved @ ErrorCode::OnlyApprovedCoordinatorsAllowed
-    )]
-    pub coordinator: Account<'info, Coordinator>,
-
-    #[account(
         init, 
         payer = signer, 
         space = ANCHOR_DISCRIMINATOR + Checkpoint::INIT_SPACE,
-        seeds = [CHECKPOINT_SEED.as_bytes(), crunch.key().as_ref(), checkpoint_index.as_bytes()],
+        seeds = [CHECKPOINT_SEED.as_bytes(), crunch.key().as_ref(), &((crunch.last_checkpoint_index + 1).to_le_bytes())],
         bump
     )]
     pub checkpoint: Account<'info, Checkpoint>,
@@ -43,17 +43,19 @@ pub struct CheckpointInitialize<'info> {
     pub system_program: Program<'info, System>,
 }
 
-pub fn checkpoint_initialize(ctx: Context<CheckpointInitialize>, checkpoint_index: String, prizes: Vec<CheckpointPrizeRequest>, is_last_batch: bool) -> Result<()> {
+pub fn checkpoint_initialize(ctx: Context<CheckpointInitialize>, prizes: Vec<CheckpointPrizeRequest>, is_last_batch: bool) -> Result<()> {
     
     // Validate the input
     require!(prizes.len() <= MAX_PRIZES_IN_BATCH as usize, ErrorCode::TooManyPrizes);
     
     let crunch = &mut ctx.accounts.crunch;
-    let current_index = checkpoint_index.parse::<u16>().unwrap();
+    let current_index = crunch.last_checkpoint_index;
+    let new_checkpoint_index = current_index + 1;
+
     let coordinator = & ctx.accounts.coordinator;
     let checkpoint = &mut ctx.accounts.checkpoint;
 
-    crunch.last_checkpoint_index = current_index;
+    crunch.last_checkpoint_index = new_checkpoint_index;
 
     checkpoint.bump = ctx.bumps.checkpoint;
     checkpoint.status = if is_last_batch {

@@ -33,7 +33,7 @@ pub struct CheckpointAddPrizes<'info> {
 
     #[account(
         mut,
-        seeds = [CHECKPOINT_SEED.as_bytes(), crunch.key().as_ref(), checkpoint_index.as_bytes()],
+        seeds = [CHECKPOINT_SEED.as_bytes(), crunch.key().as_ref(), &crunch.last_checkpoint_index.to_le_bytes()],
         bump
     )]
     pub checkpoint: Account<'info, Checkpoint>,

@@ -159,12 +159,11 @@ export const CrunchAccountServiceWithContext = function (
   };
 
   const getCheckpointAddress = (crunchAddress: PublicKey, checkpointIndex: number): PublicKey => {
+    const checkpointIndexBytes = Buffer.alloc(2);
+    checkpointIndexBytes.writeUInt16LE(checkpointIndex, 0);
+
     return PublicKey.findProgramAddressSync(
-      [
-        Buffer.from(SEED_PAYOUT_CHECKPOINT),
-        crunchAddress.toBuffer(),
-        Buffer.from(checkpointIndex.toString()),
-      ],
+      [Buffer.from(SEED_PAYOUT_CHECKPOINT), crunchAddress.toBuffer(), checkpointIndexBytes],
       program.programId
     )[0];
   };

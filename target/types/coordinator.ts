@@ -402,8 +402,9 @@ export type Coordinator = {
                 "path": "crunch"
               },
               {
-                "kind": "arg",
-                "path": "checkpointIndex"
+                "kind": "account",
+                "path": "crunch.last_checkpoint_index",
+                "account": "crunch"
               }
             ]
           }
@@ -538,8 +539,9 @@ export type Coordinator = {
                 "path": "crunch"
               },
               {
-                "kind": "arg",
-                "path": "checkpointIndex"
+                "kind": "account",
+                "path": "crunch.last_checkpoint_index",
+                "account": "crunch"
               }
             ]
           }
@@ -706,29 +708,6 @@ export type Coordinator = {
           "signer": true
         },
         {
-          "name": "crunch",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  114,
-                  117,
-                  110,
-                  99,
-                  104
-                ]
-              },
-              {
-                "kind": "arg",
-                "path": "crunchName"
-              }
-            ]
-          }
-        },
-        {
           "name": "coordinator",
           "pda": {
             "seeds": [
@@ -759,42 +738,31 @@ export type Coordinator = {
           ]
         },
         {
-          "name": "checkpoint",
+          "name": "crunch",
           "writable": true,
           "pda": {
             "seeds": [
               {
                 "kind": "const",
                 "value": [
-                  112,
-                  97,
-                  121,
-                  111,
+                  99,
+                  114,
                   117,
-                  116,
-                  95,
-                  99,
-                  104,
-                  101,
-                  99,
-                  107,
-                  112,
-                  111,
-                  105,
                   110,
-                  116
+                  99,
+                  104
                 ]
               },
               {
-                "kind": "account",
-                "path": "crunch"
-              },
-              {
                 "kind": "arg",
-                "path": "checkpointIndex"
+                "path": "crunchName"
               }
             ]
           }
+        },
+        {
+          "name": "checkpoint",
+          "writable": true
         },
         {
           "name": "systemProgram",
@@ -804,10 +772,6 @@ export type Coordinator = {
       "args": [
         {
           "name": "crunchName",
-          "type": "string"
-        },
-        {
-          "name": "checkpointIndex",
           "type": "string"
         },
         {

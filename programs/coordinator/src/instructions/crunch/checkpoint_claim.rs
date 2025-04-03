@@ -32,7 +32,7 @@ pub struct CheckpointClaim<'info> {
     pub cruncher: Account<'info, Cruncher>,
 
     #[account( 
-        seeds = [CHECKPOINT_SEED.as_bytes(), crunch.key().as_ref(), checkpoint_index.as_bytes()],
+        seeds = [CHECKPOINT_SEED.as_bytes(), crunch.key().as_ref(), &crunch.last_checkpoint_index.to_le_bytes()],
         bump = checkpoint.bump)]
     pub checkpoint: Account<'info, Checkpoint>,
 

@@ -56,7 +56,7 @@ pub struct DrainUsdc<'info> {
     pub crunch: Account<'info, Crunch>,
     
     #[account( 
-        seeds = [CHECKPOINT_SEED.as_bytes(), crunch.key().as_ref(),  checkpoint_index.as_bytes()],
+        seeds = [CHECKPOINT_SEED.as_bytes(), crunch.key().as_ref(), checkpoint_index.as_bytes()],
         bump = checkpoint.bump
     )]
     pub checkpoint: Account<'info, Checkpoint>,
