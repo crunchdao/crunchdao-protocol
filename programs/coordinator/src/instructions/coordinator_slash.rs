@@ -11,8 +11,6 @@ pub struct SlashCoordinator<'info> {
     #[account(mut)]
     pub signer: Signer<'info>,
 
-
-    /// CHECK: This is the authority of the coordinator, we don't need to load it
     #[account(
         mut,
         seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()], 
