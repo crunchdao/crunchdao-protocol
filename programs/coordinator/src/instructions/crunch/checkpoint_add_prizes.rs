@@ -11,7 +11,7 @@ use super::checkpoint_util::CheckpointPrizeRequest;
 
 
 #[derive(Accounts)]
-#[instruction(crunch_name: String, checkpoint_index: String)]
+#[instruction(crunch_name: String)]
 pub struct CheckpointAddPrizes<'info> {
 
     #[account(mut)]

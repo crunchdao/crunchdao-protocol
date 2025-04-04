@@ -87,8 +87,7 @@ pub mod coordinator {
 
     pub fn drain_usdc(
         ctx: Context<DrainUsdc>,
-        _crunch_name: String,
-        _checkpoint_index: String
+        _crunch_name: String
     ) -> Result<()> {
         instructions::drain_usdc(ctx)
     }
@@ -174,7 +173,6 @@ pub mod coordinator {
     pub fn checkpoint_add_prizes(
         ctx: Context<CheckpointAddPrizes>,
         _crunch_name: String, //just here for the instructions in the Context<PayoutCheckpointInitialize>
-        _checkpoint_index: String,
         prizes: Vec<CheckpointPrizeRequest>,
         is_last_batch: bool
     ) -> Result<()>{
@@ -184,7 +182,6 @@ pub mod coordinator {
     pub fn checkpoint_claim(
         ctx: Context<CheckpointClaim>,
         _crunch_name: String, //just here for the instructions in the Context<PayoutCheckpointInitialize>
-        checkpoint_index: String,
     ) -> Result<()>{
         instructions::checkpoint_claim(ctx)
     }

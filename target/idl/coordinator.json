@@ -414,10 +414,6 @@
           "type": "string"
         },
         {
-          "name": "_checkpoint_index",
-          "type": "string"
-        },
-        {
           "name": "prizes",
           "type": {
             "vec": {
@@ -640,10 +636,6 @@
       "args": [
         {
           "name": "_crunch_name",
-          "type": "string"
-        },
-        {
-          "name": "checkpoint_index",
           "type": "string"
         }
       ]
@@ -1181,10 +1173,6 @@
       "args": [
         {
           "name": "_crunch_name",
-          "type": "string"
-        },
-        {
-          "name": "_checkpoint_index",
           "type": "string"
         }
       ]

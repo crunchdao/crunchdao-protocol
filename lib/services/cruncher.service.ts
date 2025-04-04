@@ -451,10 +451,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     );
 
     const transaction = await program.methods
-      .checkpointClaim(
-        claimableCheckpoint.crunchName,
-        claimableCheckpoint.checkpointIndex.toString()
-      )
+      .checkpointClaim(claimableCheckpoint.crunchName)
       .accounts({
         payer: CRUNCH_FEE_RELAYER_WALLET,
         cruncherWalletAta: cruncherTokenAccountAddress,

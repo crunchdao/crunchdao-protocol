@@ -6,6 +6,7 @@ use crate::constants::*;
 use crate::errors::ErrorCode;
 
 const MIN_CHECKPOINT_AGE: i64 = 1000 * 60 * 60 * 24 * 7; // 1 week
+
 #[derive(Accounts)]
 #[instruction(crunch_name: String)]
 pub struct DrainUsdc<'info> {

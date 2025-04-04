@@ -420,10 +420,6 @@ export type Coordinator = {
           "type": "string"
         },
         {
-          "name": "checkpointIndex",
-          "type": "string"
-        },
-        {
           "name": "prizes",
           "type": {
             "vec": {
@@ -646,10 +642,6 @@ export type Coordinator = {
       "args": [
         {
           "name": "crunchName",
-          "type": "string"
-        },
-        {
-          "name": "checkpointIndex",
           "type": "string"
         }
       ]
@@ -1187,10 +1179,6 @@ export type Coordinator = {
       "args": [
         {
           "name": "crunchName",
-          "type": "string"
-        },
-        {
-          "name": "checkpointIndex",
           "type": "string"
         }
       ]

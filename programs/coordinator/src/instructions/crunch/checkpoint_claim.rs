@@ -6,8 +6,6 @@ use anchor_spl::token::{self, Mint, Token, TokenAccount, TransferChecked};
 use crate::constants::{CHECKPOINT_CLAIM_RECORD_SEED, CHECKPOINT_SEED, CONFIG_SEED, CRUNCHER_SEED, CRUNCH_AUTHORITY_SEED, CRUNCH_SEED};
 use crate::state::{ Checkpoint, CheckpointClaimRecord, CoordinatorConfig, Crunch, Cruncher};
 
-use crate::errors::ErrorCode;
-
 
 #[derive(Accounts)]
 #[instruction(crunch_name: String)]

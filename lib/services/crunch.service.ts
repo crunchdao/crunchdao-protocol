@@ -305,12 +305,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       log.info("payoutCheckpointInitialize::batches:adding", batches[i].length);
 
       await program.methods
-        .checkpointAddPrizes(
-          crunchName,
-          (lastCheckpointIndex + 1).toString(),
-          batches[i],
-          i == batches.length - 1
-        )
+        .checkpointAddPrizes(crunchName, batches[i], i == batches.length - 1)
         .rpc();
 
       log.info("payoutCheckpointInitialize::batches:added", batches[i].length);
@@ -344,7 +339,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     await getAccount(program.provider.connection, vaultAddress);
 
     const tx = await program.methods
-      .drainUsdc(crunchName, crunch.lastCheckpointIndex.toString())
+      .drainUsdc(crunchName)
       .accounts({
         usdcMint: config.usdcMint,
         rewardVault: crunch.rewardVault,
