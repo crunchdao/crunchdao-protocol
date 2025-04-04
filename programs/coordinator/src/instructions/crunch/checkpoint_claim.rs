@@ -10,7 +10,7 @@ use crate::errors::ErrorCode;
 
 
 #[derive(Accounts)]
-#[instruction(crunch_name: String, checkpoint_index: String)]
+#[instruction(crunch_name: String)]
 pub struct CheckpointClaim<'info> {
 
     #[account(mut)]
@@ -32,7 +32,7 @@ pub struct CheckpointClaim<'info> {
     pub cruncher: Account<'info, Cruncher>,
 
     #[account( 
-        seeds = [CHECKPOINT_SEED.as_bytes(), crunch.key().as_ref(), &crunch.last_checkpoint_index.to_le_bytes()],
+        seeds = [CHECKPOINT_SEED.as_bytes(), crunch.key().as_ref(), &(payout_claim_record.checkpoint_index + 1).to_le_bytes()],
         bump = checkpoint.bump)]
     pub checkpoint: Account<'info, Checkpoint>,
 
@@ -68,21 +68,15 @@ pub struct CheckpointClaim<'info> {
     pub system_program: Program<'info, System>,
 }
 
-pub fn checkpoint_claim(ctx: Context<CheckpointClaim>,  checkpoint_index: String) -> Result<()> {
+pub fn checkpoint_claim(ctx: Context<CheckpointClaim>) -> Result<()> {
     
     let checkpoint =& ctx.accounts.checkpoint;
     let payout_claim_record = &mut ctx.accounts.payout_claim_record;
 
-    let last_checkpoint_index = payout_claim_record.checkpoint_index;
-    let checkpoint_to_claim_index = checkpoint_index.parse::<u16>().unwrap();
-    require!(checkpoint_to_claim_index > last_checkpoint_index, ErrorCode::CheckpointAlreadyClaimed);
-    require!(checkpoint_to_claim_index == last_checkpoint_index + 1, ErrorCode::ShouldClaimInOrder);
-    
     let cruncher_index = payout_claim_record.cruncher_index;
-    
     let amount_to_claim:u64 = checkpoint.prizes.iter().filter(|p| p.cruncher_index == cruncher_index as u16).map(|p| p.prize).sum();
 
-    payout_claim_record.checkpoint_index = checkpoint_to_claim_index;
+    payout_claim_record.checkpoint_index = checkpoint.index;
     
     let crunch_key = ctx.accounts.crunch.key();
     let seeds = &[

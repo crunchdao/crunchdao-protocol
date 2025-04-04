@@ -24,7 +24,8 @@ pub struct CheckpointInitialize<'info> {
     )]
     pub coordinator: Account<'info, Coordinator>,
 
-    #[account(mut, 
+    #[account(
+        mut, 
         seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()], 
         bump = crunch.bump,
         has_one = coordinator
@@ -35,7 +36,7 @@ pub struct CheckpointInitialize<'info> {
         init, 
         payer = signer, 
         space = ANCHOR_DISCRIMINATOR + Checkpoint::INIT_SPACE,
-        seeds = [CHECKPOINT_SEED.as_bytes(), crunch.key().as_ref(), &((crunch.last_checkpoint_index + 1).to_le_bytes())],
+        seeds = [CHECKPOINT_SEED.as_bytes(), crunch.key().as_ref(), &(crunch.last_checkpoint_index + 1).to_le_bytes()],
         bump
     )]
     pub checkpoint: Account<'info, Checkpoint>,
@@ -49,6 +50,7 @@ pub fn checkpoint_initialize(ctx: Context<CheckpointInitialize>, prizes: Vec<Che
     require!(prizes.len() <= MAX_PRIZES_IN_BATCH as usize, ErrorCode::TooManyPrizes);
     
     let crunch = &mut ctx.accounts.crunch;
+
     let current_index = crunch.last_checkpoint_index;
     let new_checkpoint_index = current_index + 1;
 
@@ -66,7 +68,7 @@ pub fn checkpoint_initialize(ctx: Context<CheckpointInitialize>, prizes: Vec<Che
     checkpoint.coordinator = coordinator.key();
     checkpoint.crunch = crunch.key();
     checkpoint.timestamp = Clock::get()?.unix_timestamp;
-    checkpoint.index = current_index;
+    checkpoint.index = new_checkpoint_index;
     checkpoint.prizes = prizes.into_iter().map(|p| CheckpointPrize{
         prize: p.prize,
         cruncher_index: p.cruncher_index

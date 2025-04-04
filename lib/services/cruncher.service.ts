@@ -22,6 +22,7 @@ import {
   getAssociatedTokenAddressSync,
   TOKEN_PROGRAM_ID,
   ASSOCIATED_TOKEN_PROGRAM_ID,
+  getAccount,
 } from "@solana/spl-token";
 
 type ClaimableCheckpoint = {
@@ -407,13 +408,27 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
       claimableCheckpoint.crunchAddress,
       claimableCheckpoint.checkpointIndex
     );
-    logger.info("checkpointAddress:: ", checkpointAddress.toBase58());
-
+    const checkpoint = await crunchAccountService.getCheckpoint(checkpointAddress);
+    const crunch = await crunchAccountService.getCrunch(claimableCheckpoint.crunchAddress);
     const wallet = getProgram().provider.wallet;
-
-    logger.info("claimCheckpoint:: ", claimableCheckpoint);
-
     const cruncher = await getCruncher(wallet.publicKey);
+    const cruncherAddress = cruncher.address;
+
+    logger.info("checkpointAddress:: ", checkpointAddress.toBase58(), checkpoint);
+    const cruncherIndex = crunchAccountService.getCruncherIndexInCrunch(crunch, cruncherAddress);
+    const prizesInCheckpoint = checkpoint.prizes.filter(
+      (prize) => prize.cruncherIndex === cruncherIndex
+    );
+
+    const amountToClaim = prizesInCheckpoint.reduce((acc, prize) => acc + Number(prize.prize), 0);
+    const rewardVault = await getAccount(program.provider.connection, crunch.rewardVault);
+    logger.info("rewardVault and toClaim:: ", rewardVault.amount, amountToClaim);
+    if (amountToClaim > Number(rewardVault.amount)) {
+      throw new Error(
+        `Reward vault does not have enough funds, amountToClaim: ${amountToClaim}, rewardVault: ${rewardVault.amount}`
+      );
+    }
+
     // get the token account for the cruncher that is already created in the payout checkpoint initialize
     const cruncherTokenAccountAddress = await getAssociatedTokenAddressSync(
       config.usdcMint,
@@ -430,6 +445,11 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
       config.usdcMint.toBase58()
     );
 
+    const checkpointPda = crunchAccountService.getCheckpointAddress(
+      claimableCheckpoint.crunchAddress,
+      claimableCheckpoint.checkpointIndex
+    );
+
     const transaction = await program.methods
       .checkpointClaim(
         claimableCheckpoint.crunchName,
@@ -439,6 +459,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
         payer: CRUNCH_FEE_RELAYER_WALLET,
         cruncherWalletAta: cruncherTokenAccountAddress,
         usdcMint: config.usdcMint,
+        checkpoint: checkpointPda,
       })
       .transaction();
 

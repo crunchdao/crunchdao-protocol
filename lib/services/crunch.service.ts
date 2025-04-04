@@ -289,8 +289,15 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
 
     log.info("payoutCheckpointInitialize::batches", batches.length);
 
+    const checkPointPda = crunchAccountService.getCheckpointAddress(
+      crunchAddress,
+      crunch.lastCheckpointIndex + 1
+    );
     const tx = await program.methods
       .checkpointInitialize(crunchName, batches[0], batches.length == 1)
+      .accounts({
+        checkpoint: checkPointPda,
+      })
       .rpc();
 
     log.info("payoutCheckpointInitialize::batches:initialize", batches[0].length);

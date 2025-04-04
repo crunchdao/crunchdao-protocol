@@ -7,7 +7,7 @@ use crate::errors::ErrorCode;
 
 const MIN_CHECKPOINT_AGE: i64 = 1000 * 60 * 60 * 24 * 7; // 1 week
 #[derive(Accounts)]
-#[instruction(crunch_name: String, checkpoint_index: String)]
+#[instruction(crunch_name: String)]
 pub struct DrainUsdc<'info> {
 
     #[account(mut)]
@@ -56,7 +56,7 @@ pub struct DrainUsdc<'info> {
     pub crunch: Account<'info, Crunch>,
     
     #[account( 
-        seeds = [CHECKPOINT_SEED.as_bytes(), crunch.key().as_ref(), checkpoint_index.as_bytes()],
+        seeds = [CHECKPOINT_SEED.as_bytes(), crunch.key().as_ref(), &crunch.last_checkpoint_index.to_le_bytes()],
         bump = checkpoint.bump
     )]
     pub checkpoint: Account<'info, Checkpoint>,
