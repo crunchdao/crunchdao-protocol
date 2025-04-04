@@ -5,7 +5,7 @@ use anchor_spl::token::{self, Mint, Token, TokenAccount, TransferChecked};
 use crate::constants::*;
 use crate::errors::ErrorCode;
 
-const MIN_CHECKPOINT_AGE: i64 = 1000 * 60 * 60 * 24 * 7; // 1 week
+const MIN_CHECKPOINT_AGE: i64 =  60 * 60 * 24 * 7; // 1 week in seconds
 
 #[derive(Accounts)]
 #[instruction(crunch_name: String)]
