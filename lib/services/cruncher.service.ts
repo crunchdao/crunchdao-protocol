@@ -1,6 +1,6 @@
 import { AnchorProvider, Program } from "@coral-xyz/anchor";
 
-import { PublicKey, Transaction } from "@solana/web3.js";
+import { ComputeBudgetProgram, PublicKey, SystemProgram, Transaction } from "@solana/web3.js";
 
 import logger, { setLevel } from "../utils/logging";
 
@@ -88,6 +88,7 @@ type CruncherContext = {
   program: Program<Coordinator>;
   CRUNCH_FEE_RELAYER_WALLET: PublicKey;
   remoteSigner: (tx: Buffer) => Promise<{ signedTransaction: string }>;
+  getPriorityFee: (tx: Transaction) => Promise<number>;
 };
 
 export class CruncherServiceDoesNotExistError extends Error {
@@ -206,6 +207,15 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     transaction.recentBlockhash = blockhash;
     transaction.feePayer = CRUNCH_FEE_RELAYER_WALLET;
     logger.debug("transaction before serialize", transaction);
+
+    if (context.getPriorityFee) {
+      transaction.add(
+        ComputeBudgetProgram.setComputeUnitPrice({
+          microLamports: await context.getPriorityFee(transaction),
+        })
+      );
+    }
+
     const wireTransaction = transaction.serialize({
       requireAllSignatures: false, // Allows unsigned transactions to be serialized
       verifySignatures: false,
