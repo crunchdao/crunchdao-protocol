@@ -70,7 +70,7 @@ pub mod coordinator {
         claim_expiry_seconds: u32,
     ) -> Result<()> {
         instructions::update_claim_expiry_seconds(ctx, claim_expiry_seconds)
-
+    }
 
     ////////////////////////////////////////////////////////////
     // Coordinator Instructions

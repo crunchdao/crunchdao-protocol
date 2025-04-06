@@ -2069,6 +2069,55 @@ export type Coordinator = {
       ]
     },
     {
+      "name": "updateClaimExpirySeconds",
+      "discriminator": [
+        237,
+        91,
+        212,
+        109,
+        217,
+        2,
+        12,
+        116
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "claimExpirySeconds",
+          "type": "u32"
+        }
+      ]
+    },
+    {
       "name": "updateFoundationMarginPercentage",
       "discriminator": [
         83,

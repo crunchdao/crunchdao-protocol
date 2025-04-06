@@ -2063,6 +2063,55 @@
       ]
     },
     {
+      "name": "update_claim_expiry_seconds",
+      "discriminator": [
+        237,
+        91,
+        212,
+        109,
+        217,
+        2,
+        12,
+        116
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "claim_expiry_seconds",
+          "type": "u32"
+        }
+      ]
+    },
+    {
       "name": "update_foundation_margin_percentage",
       "discriminator": [
         83,
