@@ -17,7 +17,8 @@ anchor build
     "foundationMarginPercentage": 10,
     "burnMarginPercentage": 10,
     "foundationWallet": "./accounts/foundation_wallet.json",
-    "burnWallet": "./accounts/burn_wallet.json"
+    "burnWallet": "./accounts/burn_wallet.json",
+    "claimExpirySeconds": 60 * 60 * 24 * 30 // 30 days
   }'
 
 3. export the config account

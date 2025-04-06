@@ -2939,6 +2939,10 @@ export type Coordinator = {
           {
             "name": "burnWallet",
             "type": "pubkey"
+          },
+          {
+            "name": "claimExpirySeconds",
+            "type": "u32"
           }
         ]
       }

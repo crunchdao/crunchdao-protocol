@@ -2933,6 +2933,10 @@
           {
             "name": "burn_wallet",
             "type": "pubkey"
+          },
+          {
+            "name": "claim_expiry_seconds",
+            "type": "u32"
           }
         ]
       }
