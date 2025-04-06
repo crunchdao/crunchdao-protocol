@@ -6,7 +6,7 @@ use crate::state::{Coordinator, CoordinatorConfig, Crunch};
 
 #[derive(Accounts)]
 #[instruction(crunch_name: String)]
-pub struct SlashCoordinator<'info> {
+pub struct CoordinatorFoundationTakeover<'info> {
 
     #[account(mut)]
     pub signer: Signer<'info>,
@@ -33,7 +33,7 @@ pub struct SlashCoordinator<'info> {
     pub system_program: Program<'info, System>,
 }
 
-pub fn slash_coordinator(ctx: Context<SlashCoordinator>) -> Result<()> {
+pub fn coordinator_foundation_takeover(ctx: Context<CoordinatorFoundationTakeover>) -> Result<()> {
     require!(
         ctx.accounts.signer.key() == ctx.accounts.config.coordinator_admin_authority,
         ErrorCode::OnlyAdminCanManageCoordinator

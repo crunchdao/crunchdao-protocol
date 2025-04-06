@@ -85,11 +85,11 @@ pub mod coordinator {
         instructions::reject_coordinator(ctx)
     }
 
-    pub fn slash_coordinator(
-        ctx: Context<SlashCoordinator>,
+    pub fn coordinator_foundation_takeover(
+        ctx: Context<CoordinatorFoundationTakeover>,
         _crunch_name: String
     ) -> Result<()> {
-        instructions::slash_coordinator(ctx)
+        instructions::coordinator_foundation_takeover(ctx)
     }
 
     pub fn drain_usdc(

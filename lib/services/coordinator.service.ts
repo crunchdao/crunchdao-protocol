@@ -83,7 +83,7 @@ export async function rejectCoordinator(
     //not sure what the max amount of slash instructions I can add to a single tx
     log.info("slashCoordinator", crunch.name);
     const slashCoordinatorInstruction = await coordinatorProgram.methods
-      .slashCoordinator(crunch.name)
+      .coordinatorFoundationTakeover(crunch.name)
       .instruction();
     tx.add(slashCoordinatorInstruction);
   }
