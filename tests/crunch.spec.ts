@@ -36,6 +36,7 @@ import {
   registerCoordinator,
   getCoordinator,
   getCoordinatorAddress,
+  updateClaimExpirySeconds,
 } from "../lib/services/coordinator.service";
 import { CrunchAccountService } from "../lib/services/crunch.account.service";
 
@@ -1026,7 +1027,28 @@ describe("Crunch lifecycle", () => {
     ).rejects.toThrow("ConstraintHasOne");
   });
 
-  xit("draining the usdc from the reward vault set the reward vault to 0, because it can only succeed after the claim expiry time", async () => {
+  it("draining the usdc from the reward vault set the reward vault to 0, it fails because the checkpoint is too young", async () => {
+    const crunch = await crunchAccountService.getCrunch(crunchAddress);
+    const connection = crunchServiceWithCoordinatorWallet.getProgram().provider.connection;
+
+    const config = await crunchAccountService.getCoordinatorConfig();
+    expect(config.claimExpirySeconds).toBeGreaterThan(0);
+
+    let vaultATA = await getAccount(connection, crunch.rewardVault);
+    expect(Number(vaultATA.amount)).toBeGreaterThan(0);
+
+    await expect(
+      async () => await crunchServiceWithCoordinatorWallet.drainUsdcFromCrunch(crunchName)
+    ).rejects.toThrow("CheckpointTooYoung.");
+  });
+
+  it("updates the claim expiry seconds to 0, disable the checkpoint age check", async () => {
+    await updateClaimExpirySeconds(crunchServiceWithAuthorityWallet.getProgram(), 0);
+    const config = await crunchAccountService.getCoordinatorConfig();
+    expect(config.claimExpirySeconds).toBe(0);
+  });
+
+  it("draining the usdc from the reward vault set the reward vault to 0, works now because the claim expiry time is 0", async () => {
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
     const connection = crunchServiceWithCoordinatorWallet.getProgram().provider.connection;
 
@@ -1037,17 +1059,5 @@ describe("Crunch lifecycle", () => {
 
     vaultATA = await getAccount(connection, crunch.rewardVault);
     expect(Number(vaultATA.amount)).toBe(0);
-  });
-
-  it("draining the usdc from the reward vault set the reward vault to 0", async () => {
-    const crunch = await crunchAccountService.getCrunch(crunchAddress);
-    const connection = crunchServiceWithCoordinatorWallet.getProgram().provider.connection;
-
-    let vaultATA = await getAccount(connection, crunch.rewardVault);
-    expect(Number(vaultATA.amount)).toBeGreaterThan(0);
-
-    await expect(
-      async () => await crunchServiceWithCoordinatorWallet.drainUsdcFromCrunch(crunchName)
-    ).rejects.toThrow("CheckpointTooYoung.");
   });
 });
