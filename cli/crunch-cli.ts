@@ -58,11 +58,8 @@ async function main() {
   anchor.setProvider(provider);
   const coordinatorProgram = anchor.workspace.Coordinator as anchor.Program<Coordinator>;
 
-  const USDC_TOKEN = network === "localnet" ? USDC_TOKEN_LOCALNET : USDC_TOKEN_DEVNET;
-
   const crunchService = CrunchServiceWithContext({
     program: coordinatorProgram,
-    USDC_TOKEN,
   });
 
   const crunchAccountService = CrunchAccountServiceWithContext({
@@ -78,12 +75,13 @@ async function main() {
   switch (command) {
     case "create-crunch": {
       const [name, payoutAmount, maxModelsPerCruncher] = args;
-      log.info("Creating crunch", name, payoutAmount);
-      const tx = await crunchService.createCrunch({
+      const crunchData = {
         name,
-        payoutAmount: parseInt(payoutAmount, 10),
-        maxModelsPerCruncher: parseInt(maxModelsPerCruncher, 2),
-      });
+        payoutAmount: parseInt(payoutAmount) || 10,
+        maxModelsPerCruncher: parseInt(maxModelsPerCruncher) || 2,
+      };
+      log.info("Creating crunch", crunchData);
+      const tx = await crunchService.createCrunch(crunchData);
       const crunchAddress = crunchAccountService.getCrunchAddress(name);
       log.info("Created crunch on address", crunchAddress.toBase58());
       break;
@@ -103,8 +101,8 @@ async function main() {
       break;
     }
     case "start-crunch": {
-      const [crunchAddress] = args;
-      const tx = await crunchService.startCrunch(new PublicKey(crunchAddress));
+      const [crunchName] = args;
+      const tx = await crunchService.startCrunch(crunchName);
       log.info("Started crunch", tx);
       break;
     }
@@ -115,14 +113,14 @@ async function main() {
       break;
     }
     case "register-cruncher": {
-      const [crunchAddress, cruncherName] = args;
-      const tx = await cruncherService.registerCruncher(new PublicKey(crunchAddress), cruncherName);
+      const [crunchName, cruncherName] = args;
+      const tx = await cruncherService.registerCruncher(crunchName, cruncherName);
       log.info("Registered cruncher", tx);
       break;
     }
     case "add-model": {
       const anchorWallet = provider.wallet as anchor.Wallet;
-      const [crunchAddress, modelId, submissionId, resourceId, hardwareType, desiredState] = args;
+      const [crunchName, modelId, submissionId, resourceId, hardwareType, desiredState] = args;
 
       const currentTimestampSeconds = Math.floor(Date.now() / 1000);
 
@@ -135,7 +133,7 @@ async function main() {
         currentTimestampSeconds
       );
 
-      const tx = await cruncherService.addModel(new PublicKey(crunchAddress), modelId, signature, {
+      const tx = await cruncherService.addModel(crunchName, modelId, signature, {
         submissionId,
         resourceId,
         hardwareType: hardwareType as HardwareType,
@@ -146,7 +144,7 @@ async function main() {
     }
     case "update-model": {
       const anchorWallet = provider.wallet as anchor.Wallet;
-      const [crunchAddress, model_id, valueToUpdate] = args;
+      const [crunchName, model_id, valueToUpdate] = args;
       const argsToUpdate = JSON.parse(valueToUpdate);
 
       const cruncherAddress = crunchAccountService.getCruncherAddress(anchorWallet.publicKey);
@@ -162,17 +160,12 @@ async function main() {
         currentTimestampSeconds
       );
 
-      const tx = await cruncherService.updateModel(
-        new PublicKey(crunchAddress),
-        model_id,
-        signature,
-        {
-          submissionId: argsToUpdate.submissionId ?? null,
-          resourceId: argsToUpdate.resourceId ?? null,
-          hardwareType: argsToUpdate.hardwareType as HardwareType,
-          desiredState: argsToUpdate.desiredState as DesiredState,
-        }
-      );
+      const tx = await cruncherService.updateModel(crunchName, model_id, signature, {
+        submissionId: argsToUpdate.submissionId ?? null,
+        resourceId: argsToUpdate.resourceId ?? null,
+        hardwareType: argsToUpdate.hardwareType as HardwareType,
+        desiredState: argsToUpdate.desiredState as DesiredState,
+      });
       log.info("Updated model", tx);
       break;
     }
@@ -196,59 +189,29 @@ async function main() {
       break;
     }
     case "end-crunch": {
-      const [crunchAddress] = args;
-      await crunchService.endCrunch(new PublicKey(crunchAddress));
+      const [crunchName] = args;
+      await crunchService.endCrunch(crunchName);
       break;
     }
-    case "payout-checkpoint-initialize": {
-      const [crunchAddress, prize_file_name] = args;
+    case "checkpoint-initialize": {
+      const [crunchName, prize_file_name] = args;
+      const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
+      const crunch = await crunchAccountService.getCrunch(crunchAddress);
+      if (crunch.lastCheckpointIndex > 0) {
+        const currentCheckpointAccountAndAddress =
+          await crunchAccountService.getCurrentCheckpoint(crunchAddress);
 
-      const currentCheckpointAccountAndAddress =
-        await crunchAccountService.getCurrentPayoutCheckpoint(new PublicKey(crunchAddress));
-
-      const checkpoint = currentCheckpointAccountAndAddress?.account;
-      log.info(
-        "current checkpoint",
-        Number(checkpoint?.startTimestamp),
-        Number(checkpoint?.endTimestamp)
-      );
-      if (checkpoint && checkpoint.status.finished === undefined) {
-        throw new Error("Last checkpoint should be finished before running another one");
+        const checkpoint = currentCheckpointAccountAndAddress?.account;
+        log.info("current checkpoint", Number(checkpoint?.index));
       }
-
-      const start = Number(checkpoint?.endTimestamp ?? 0) + 1;
-
-      log.info("reading prizes from", prize_file_name);
 
       // eslint-disable-next-line security/detect-non-literal-fs-filename
       const prizes = readPrizeJsonFile(prize_file_name);
 
-      const firstPrizeTimestamp = prizes[0].timestamp;
-      const lastPrizeTimestamp = prizes[prizes.length - 1].timestamp;
-      if (firstPrizeTimestamp < start) {
-        throw new Error(
-          "First prize timestamp is less than the start timestamp. The prizes are not consecutive or these prizes already have been paid out"
-        );
-      }
-
-      if (firstPrizeTimestamp > lastPrizeTimestamp) {
-        throw new Error(
-          "First prize timestamp is greater than the last prize timestamp. The prizes are not in time order"
-        );
-      }
-
       const prizesToPayout = prizes.slice(0, MAX_PRIZES_BATCH_SIZE);
-      const lastPrizeToPayout = prizesToPayout[prizesToPayout.length - 1];
-      const lastPrizeTimestampToPayout = lastPrizeToPayout.timestamp;
 
-      log.info("top initial new checkpoint", start, Number(lastPrizeTimestamp), dryrun);
       if (!dryrun) {
-        const tx = await crunchService.payoutCheckpointInitialize(
-          new PublicKey(crunchAddress),
-          start,
-          lastPrizeTimestampToPayout,
-          prizesToPayout
-        );
+        const tx = await crunchService.checkpointInitialize(crunchName, prizesToPayout);
         log.info("payout checkpoint initialized", tx);
       } else {
         log.info("payout checkpoint initialized (dryrun)");
@@ -256,41 +219,51 @@ async function main() {
       break;
     }
     case "current-checkpoint": {
-      const [crunchAddress] = args;
-      const checkpoint = await crunchAccountService.getCurrentPayoutCheckpoint(
-        new PublicKey(crunchAddress)
-      );
+      const [crunchName] = args;
+      const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
+      const checkpoint = await crunchAccountService.getCurrentCheckpoint(crunchAddress);
       console.log(JSON.stringify(checkpoint, null, 2));
       break;
     }
-    case "payout-checkpoint-transfer": {
-      const [crunchAddress] = args;
-      await crunchService.payoutCheckpointTransfer(new PublicKey(crunchAddress));
+    case "get-claimable-checkpoints": {
+      const [crunchName] = args;
+      const checkpoints = await cruncherService.getClaimableCheckpoints(crunchName);
+      console.log(JSON.stringify(checkpoints, null, 2));
+      break;
+    }
+    case "claim-checkpoints": {
+      const [crunchName] = args;
+      const checkpoints = await cruncherService.claimCheckpoints(crunchName);
+      console.log(JSON.stringify(checkpoints, null, 2));
       break;
     }
     case "payout_margin": {
-      const [crunchAddress] = args;
-      log.info("Paying out margin for crunch", crunchAddress);
-      const walletKeypair = loadKeypair(wallet);
-      const tx = await crunchService.payoutMargin(new PublicKey(crunchAddress), walletKeypair);
+      const [crunchName] = args;
+      log.info("Paying out margin for crunch", crunchName);
+      const tx = await crunchService.payoutMargin(crunchName);
       console.log("withdraw_usdc tx", tx);
       break;
     }
     case "drain_usdc": {
-      const [crunchAddress] = args;
-      log.info("Draining usdc from crunch", crunchAddress);
+      const [crunchName] = args;
+      log.info("Draining usdc from crunch", crunchName);
 
-      const crunch = await crunchAccountService.getCrunch(new PublicKey(crunchAddress));
+      const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
+      const crunch = await crunchAccountService.getCrunch(crunchAddress);
 
       const tokenAccount = await getAccount(provider.connection, crunch.rewardVault);
 
       console.log("tokenAccount amount", tokenAccount.amount);
 
-      const tx = await crunchService.drainUsdcFromCrunch(new PublicKey(crunchAddress));
+      const tx = await crunchService.drainUsdcFromCrunch(crunchName);
 
       console.log("drain_usdc on token account, tx", crunch.rewardVault.toBase58(), tx);
       showSolscan && console.log("solscan transaction link", solScanTxLink(tx));
-      showSolscan && console.log("solscan token account link", solScanAddressLink(crunch.rewardVault.toBase58()));
+      showSolscan &&
+        console.log(
+          "solscan token account link",
+          solScanAddressLink(crunch.rewardVault.toBase58())
+        );
       break;
     }
     default:
@@ -299,8 +272,8 @@ async function main() {
 }
 
 const solScanTxLink = (tx: string) => `https://solscan.io/tx/${tx}?cluster=${network}`;
-const solScanAddressLink = (address: string) => `https://solscan.io/address/${address}?cluster=${network}`;
-
+const solScanAddressLink = (address: string) =>
+  `https://solscan.io/address/${address}?cluster=${network}`;
 
 main().catch((err) => {
   console.error(err);

@@ -80,6 +80,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     if (crunchData.name.length > maxCrunchNameLength) {
       throw new Error(`Crunch name can be maximal ${maxCrunchNameLength} characters`);
     }
+
     const config = await crunchAccountService.getCoordinatorConfig();
     log.info("creating crunch", crunchData.name);
     await program.methods
@@ -139,7 +140,12 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       crunchName,
       (program.provider as AnchorProvider).wallet.publicKey.toBase58()
     );
+    const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
+    const crunch = await crunchAccountService.getCrunch(crunchAddress);
+    log.info("crunch", crunch);
+
     const config = await crunchAccountService.getCoordinatorConfig();
+
     const tx = await program.methods
       .startCrunch(crunchName)
       .accounts({
