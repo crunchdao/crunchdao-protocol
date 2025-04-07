@@ -40,20 +40,8 @@ pub enum ErrorCode {
     InvalidCheckpointCrunch,
     #[msg("Too many prizes")]
     TooManyPrizes,
-    #[msg("Invalid price index")]
-    InvalidPriceIndex,
-    #[msg("Invalid checkpoint status")]
-    InvalidCheckpointStatus,
-    #[msg("Prize already processed")]
-    PrizeAlreadyProcessed,
-    #[msg("Invalid model id")]
-    InvalidModelId,
-    #[msg("Previous checkpoint not finished")]
-    PreviousCheckpointNotFinished,
-    #[msg("Invalid previous checkpoint index")]
-    InvalidPreviousCheckpointIndex,
-    #[msg("Invalid model owner")]
-    InvalidModelOwner,
+    #[msg("No prizes")]
+    NoPrizes,
     #[msg("Only owner can update the model")]
     OnlyOwnerCanUpdateModel,
     #[msg("Invalid wallet owner")]
