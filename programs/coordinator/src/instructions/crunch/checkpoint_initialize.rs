@@ -46,8 +46,10 @@ pub struct CheckpointInitialize<'info> {
 pub fn checkpoint_initialize(ctx: Context<CheckpointInitialize>, checkpoint_index: String, prizes: Vec<CheckpointPrizeRequest>, is_last_batch: bool) -> Result<()> {
     
     // Validate the input
-    require!(prizes.len() <= MAX_PRIZES_IN_BATCH as usize, ErrorCode::TooManyPrizes);
-    
+    require!(ctx.accounts.checkpoint.status != CheckpointStatus::LoadedPrizes, ErrorCode::PrizesAlreadyLoaded);
+    require_gte!(MAX_PRIZES_IN_BATCH, prizes.len() as u8, ErrorCode::TooManyPrizes);
+    require_gt!(prizes.len(), 0, ErrorCode::NoPrizes);
+
     let crunch = &mut ctx.accounts.crunch;
     let current_index = checkpoint_index.parse::<u16>().unwrap();
     let coordinator = & ctx.accounts.coordinator;

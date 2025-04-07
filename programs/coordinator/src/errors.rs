@@ -64,4 +64,6 @@ pub enum ErrorCode {
     ShouldClaimInOrder,
     #[msg("Checkpoint already claimed")]
     CheckpointAlreadyClaimed,
+    #[msg("Prizes already loaded")]
+    PrizesAlreadyLoaded,
 }

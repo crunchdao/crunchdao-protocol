@@ -42,10 +42,11 @@ pub struct CheckpointAddPrizes<'info> {
 }
 
 pub fn checkpoint_add_prizes(ctx: Context<CheckpointAddPrizes>, prizes: Vec<CheckpointPrizeRequest>, is_last_batch: bool) -> Result<()> {
-    
     // Validate the input
-    require!(prizes.len() <= MAX_PRIZES_IN_BATCH as usize, ErrorCode::TooManyPrizes);
-    
+    require!(ctx.accounts.checkpoint.status != CheckpointStatus::LoadedPrizes, ErrorCode::PrizesAlreadyLoaded);
+    require_gte!(MAX_PRIZES_IN_BATCH, prizes.len() as u8, ErrorCode::TooManyPrizes);
+    require_gt!(prizes.len(), 0, ErrorCode::NoPrizes);
+
     // Validate ownership
     let coordinator = & ctx.accounts.coordinator;
     let crunch = &mut ctx.accounts.crunch;
