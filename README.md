@@ -82,9 +82,12 @@ https://github.com/crunchdao/crunchdao-protocol/actions/workflows/release_devnet
 ## Release a new coordinator programId
 
 1. create a branch/pr
-2. run
+2.
 ```
 sh scripts/new_coordinator_programId.sh
 ```
+3. update CHANGELOG.coordinator.md
+4. update version in programs/coordinator/Cargo.toml
+
 
 
