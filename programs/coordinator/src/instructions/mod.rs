@@ -15,3 +15,6 @@ pub use coordinator_approve::*;
 
 pub mod coordinator_reject;
 pub use coordinator_reject::*;
+
+pub mod coordinator_foundation_takeover;
+pub use coordinator_foundation_takeover::*;

@@ -91,6 +91,13 @@ pub mod coordinator {
         instructions::reject_coordinator(ctx)
     }
 
+    pub fn coordinator_foundation_takeover(
+        ctx: Context<CoordinatorFoundationTakeover>,
+        _crunch_name: String
+    ) -> Result<()> {
+        instructions::coordinator_foundation_takeover(ctx)
+    }
+
     pub fn drain_usdc(
         ctx: Context<DrainUsdc>,
         _crunch_name: String

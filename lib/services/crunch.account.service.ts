@@ -17,6 +17,7 @@ import log from "loglevel";
 import { Coordinator } from "../../target/types/coordinator";
 import { AccountWithAddress } from "./types";
 import { bs58 } from "@coral-xyz/anchor/dist/cjs/utils/bytes";
+import { Crunch } from "../../app/crunch-exports";
 
 export type CoordinatorConfig = IdlAccounts<Coordinator>["coordinatorConfig"];
 export type CrunchAccount = IdlAccounts<Coordinator>["crunch"];
@@ -204,7 +205,7 @@ export const CrunchAccountServiceWithContext = function (
     const checkpoints = await program.account.checkpoint.all([
       {
         memcmp: {
-          offset: 8 + 1, // Offset for the `crunch` field in the Checkpoint data
+          offset: 8 + 1, // Offset for the `crunch` field in the Checkpoint data, is 8 bytes for the discriminator and 1 byte for the status
           bytes: bs58.encode(Buffer.from(crunchAddress.toBuffer())), // crunch: crunchAddress
         },
       },
