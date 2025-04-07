@@ -7,22 +7,22 @@ resolution = true
 skip-lint = false
 
 [programs.devnet]
-coordinator = "CRN9ksz6dtE9nzUucSu5N1PnUPdqTLRZRxZ5ahh9vhXq"
+coordinator = "CRodwzSkAtuFaMt7axw9QW3Umb6RtXf7X73fqHBFYW8b"
 staking = "H27C7y9p3rrotWJUULg6prrp8fCqxbFhNqdfeapHEvHc"
 
 [programs.localnet]
-coordinator = "CRN9ksz6dtE9nzUucSu5N1PnUPdqTLRZRxZ5ahh9vhXq"
+coordinator = "CRodwzSkAtuFaMt7axw9QW3Umb6RtXf7X73fqHBFYW8b"
 staking = "H27C7y9p3rrotWJUULg6prrp8fCqxbFhNqdfeapHEvHc"
 
 [programs.mainnet]
-coordinator = "CRN9ksz6dtE9nzUucSu5N1PnUPdqTLRZRxZ5ahh9vhXq"
+coordinator = "CRodwzSkAtuFaMt7axw9QW3Umb6RtXf7X73fqHBFYW8b"
 staking = "H27C7y9p3rrotWJUULg6prrp8fCqxbFhNqdfeapHEvHc"
 
 [registry]
 url = "https://anchor.projectserum.com"
 
 [provider]
-cluster = "Localnet"
+cluster = "localnet"
 wallet = "./accounts/deploy-keypair.json"
 
 [scripts]
@@ -64,7 +64,7 @@ address = "CG76tvgCnkbygy37Z1iuTSwZsLaqM7ckQ9aywWSiydR1"
 filename = "./accounts/user_usdc_ata.json"
 
 [[test.validator.account]]
-address = "4PpqtKgJQAXaf3nxgStGWCm4RUQSLNwG2w4hrcysBEtH"
+address = "EV7E1g7GMGLAYuzvYzS9AMLvFnJ3ANSmMgsfrPnY3BLk"
 filename = "./accounts/coordinator_config.json"
 
 [[test.validator.account]]

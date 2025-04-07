@@ -11,7 +11,6 @@
 
 - Split out the payer and signer in cruncher instruction, to be able to work with a fee relayer
 
-
 ## 0.7.1
 
 ### Patch Changes

@@ -79,4 +79,12 @@ https://github.com/crunchdao/crunchdao-protocol/actions/workflows/release_devnet
 3. Merge if you like it
 4. run 1 again, it will release the package
 
+## Release a new coordinator programId
+
+1. create a branch/pr
+2. run
+```
+sh scripts/new_coordinator_programId.sh
+```
+
 

@@ -1,5 +1,5 @@
 {
-  "address": "CRN9ksz6dtE9nzUucSu5N1PnUPdqTLRZRxZ5ahh9vhXq",
+  "address": "CRodwzSkAtuFaMt7axw9QW3Umb6RtXf7X73fqHBFYW8b",
   "metadata": {
     "name": "coordinator",
     "version": "0.8.1",
@@ -2680,186 +2680,121 @@
     },
     {
       "code": 6002,
-      "name": "OnlyOwnerCanRegisterCoordinator",
-      "msg": "Only Owner Can Register Coordinator"
-    },
-    {
-      "code": 6003,
       "name": "OnlyApprovedCoordinatorsAllowed",
       "msg": "Only Approved Coordinators are allowed"
     },
     {
-      "code": 6004,
+      "code": 6003,
       "name": "CruncherNotRegisteredForCrunch",
       "msg": "Cruncher Not Registered For Crunch"
     },
     {
-      "code": 6005,
+      "code": 6004,
       "name": "CruncherAlreadyHasMaxModels",
       "msg": "Cruncher already has the maximum number of models"
     },
     {
-      "code": 6006,
-      "name": "OnlyAdminCanEndTheCrunch",
-      "msg": "Only Crunch Authority can end a crunch"
-    },
-    {
-      "code": 6007,
+      "code": 6005,
       "name": "InvalidCrunchStateToEnd",
       "msg": "Crunch is not in the started state"
     },
     {
-      "code": 6008,
-      "name": "OnlyAdminCanPayoutMargin",
-      "msg": "Only Crunch Authority can payout the margin"
-    },
-    {
-      "code": 6009,
+      "code": 6006,
       "name": "InvalidCrunchStateToPayoutMargin",
       "msg": "Crunch is not in end state"
     },
     {
-      "code": 6010,
+      "code": 6007,
       "name": "OnlyAdminCanStartTheCrunch",
       "msg": "Only Crunch Authority can start a crunch"
     },
     {
-      "code": 6011,
+      "code": 6008,
       "name": "InvalidCrunchStateToStart",
       "msg": "Crunch is not in the created state"
     },
     {
-      "code": 6012,
+      "code": 6009,
       "name": "RewardVaultInsufficientFunds",
       "msg": "Reward vault has insufficient funds"
     },
     {
-      "code": 6013,
+      "code": 6010,
       "name": "CrunchMarginNotPaidout",
       "msg": "Crunch margins are not paid out yet"
     },
     {
-      "code": 6014,
+      "code": 6011,
       "name": "OnlyAdminCanWithdrawUsdcTheCrunch",
       "msg": "Only Crunch Authority can withdraw USDC"
     },
     {
-      "code": 6015,
+      "code": 6012,
       "name": "ModelToUpdateNotFound",
       "msg": "Model to update not found"
     },
     {
-      "code": 6016,
+      "code": 6013,
       "name": "OnlyCrunchOwnerCanManagePayoutCheckpoint",
       "msg": "Only the crunch owner can manage a payout checkpoint"
     },
     {
-      "code": 6017,
-      "name": "InvalidCheckpointCrunch",
-      "msg": "Invalid checkpoint crunch"
-    },
-    {
-      "code": 6018,
+      "code": 6014,
       "name": "TooManyPrizes",
       "msg": "Too many prizes"
     },
     {
-      "code": 6019,
-      "name": "InvalidPriceIndex",
-      "msg": "Invalid price index"
+      "code": 6015,
+      "name": "NoPrizes",
+      "msg": "No prizes"
     },
     {
-      "code": 6020,
-      "name": "InvalidCheckpointStatus",
-      "msg": "Invalid checkpoint status"
-    },
-    {
-      "code": 6021,
-      "name": "PrizeAlreadyProcessed",
-      "msg": "Prize already processed"
-    },
-    {
-      "code": 6022,
-      "name": "InvalidModelId",
-      "msg": "Invalid model id"
-    },
-    {
-      "code": 6023,
-      "name": "PreviousCheckpointNotFinished",
-      "msg": "Previous checkpoint not finished"
-    },
-    {
-      "code": 6024,
-      "name": "InvalidPreviousCheckpointIndex",
-      "msg": "Invalid previous checkpoint index"
-    },
-    {
-      "code": 6025,
-      "name": "InvalidModelOwner",
-      "msg": "Invalid model owner"
-    },
-    {
-      "code": 6026,
+      "code": 6016,
       "name": "OnlyOwnerCanUpdateModel",
       "msg": "Only owner can update the model"
     },
     {
-      "code": 6027,
-      "name": "InvalidWalletOwner",
-      "msg": "Invalid wallet owner"
-    },
-    {
-      "code": 6028,
+      "code": 6017,
       "name": "CrunchMustBeStarted",
       "msg": "Crunch must be started"
     },
     {
-      "code": 6029,
+      "code": 6018,
       "name": "NameTooLong",
       "msg": "Name must be less than or equal to 32 characters"
     },
     {
-      "code": 6030,
-      "name": "ExternalIdTooLong",
-      "msg": "External id must be less than or equal to 36 characters"
-    },
-    {
-      "code": 6031,
+      "code": 6019,
       "name": "MetadataTooLong",
       "msg": "Metadata must be less than or equal to 1000 bytes"
     },
     {
-      "code": 6032,
+      "code": 6020,
       "name": "NoProposedAdmin",
       "msg": "No proposed admin"
     },
     {
-      "code": 6033,
+      "code": 6021,
       "name": "OnlyProposedAdminCanAccept",
       "msg": "Only proposed admin can accept"
     },
     {
-      "code": 6034,
+      "code": 6022,
       "name": "InvalidBurnMarginPercentage",
       "msg": "Invalid burn margin percentage"
     },
     {
-      "code": 6035,
+      "code": 6023,
       "name": "InvalidFoundationMarginPercentage",
       "msg": "Invalid foundation margin percentage"
     },
     {
-      "code": 6036,
-      "name": "ShouldClaimInOrder",
-      "msg": "Should claim in order"
+      "code": 6024,
+      "name": "PrizesAlreadyLoaded",
+      "msg": "Prizes already loaded"
     },
     {
-      "code": 6037,
-      "name": "CheckpointAlreadyClaimed",
-      "msg": "Checkpoint already claimed"
-    },
-    {
-      "code": 6038,
+      "code": 6025,
       "name": "CheckpointTooYoung",
       "msg": "Checkpoint too young"
     }

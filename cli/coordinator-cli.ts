@@ -62,6 +62,7 @@ async function main() {
         usdcMint: coordinatorConfig.usdcMint.toBase58(),
         burnMarginPercentage: coordinatorConfig.burnMarginPercentage,
         foundationMarginPercentage: coordinatorConfig.foundationMarginPercentage,
+        claimExpirySeconds: coordinatorConfig.claimExpirySeconds,
         foundationWallet: coordinatorConfig.foundationWallet.toBase58(),
         proposedCoordinatorAdminAuthority:
           coordinatorConfig.proposedCoordinatorAdminAuthority?.toBase58(),

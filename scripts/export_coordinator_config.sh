@@ -41,12 +41,13 @@ solana program deploy -u d --buffer FJvqwopsg9P4b74Pi7pxWdBaySw3PqPjkeimJ8TRFB5X
 
 # generate the coordinator config in devnet
 
-ts-node ./cli/coordinator-cli.ts -n devnet -w accounts/deploy-keypair.json -c createConfig '{
+ts-node ./cli/admin-cli.ts -n devnet -w accounts/deploy-keypair.json -c createConfig '{
  "usdcMint": "B9yyYFe3S6i2LVrZeEpXtyVVMUr4vzrQquzzb7pLsNhy",
   "foundationMarginPercentage": 10,
   "burnMarginPercentage": 10,
   "foundationWallet": "./accounts/foundation_wallet.json",
-  "burnWallet": "./accounts/burn_wallet.json"
+  "burnWallet": "./accounts/burn_wallet.json",
+  "claimExpirySeconds": 2419200
 }'
 
 
