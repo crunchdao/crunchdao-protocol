@@ -8,6 +8,7 @@ import {
   getCoordinator,
   getCoordinatorConfig,
   getCoordinatorConfigAddress,
+  getCoordinatorAddress,
 } from "../lib/services/coordinator.service";
 import log from "../app/utils/logging";
 import { Coordinator } from "../target/types/coordinator";

@@ -890,7 +890,7 @@ describe("Crunch lifecycle", () => {
     const cruncher = await crunchAccountService.getCruncher(wallet.publicKey);
     log.info("claiming checkpoint", cruncher.address.toBase58(), claimableCheckpoints[0]);
 
-    const tx = await cruncherServiceWithUserWallet.claimCheckpoints(crunchAddress);
+    const tx = await cruncherServiceWithUserWallet.claimCheckpoints(crunchName);
     if (tx) {
       await waitForConfirmation(tx, (program.provider as AnchorProvider).connection);
     }

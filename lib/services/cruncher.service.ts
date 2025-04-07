@@ -44,7 +44,7 @@ export type CruncherService = {
   createCruncher: (name: string) => Promise<string>;
   registerCruncher: (crunchName: string, name: string) => Promise<string>;
   getClaimableCheckpoints: (crunchName: string) => Promise<ClaimableCheckpoint[]>;
-  claimCheckpoints: (crunchAddress: PublicKey) => Promise<string>;
+  claimCheckpoints: (crunchName: string) => Promise<string>;
   addOrUpdateModel: (
     crunchName: string,
     modelId: string,
@@ -376,10 +376,10 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
 
   async function getClaimableCheckpoints(crunchName: string): Promise<ClaimableCheckpoint[]> {
     const provider = getProgram().provider as AnchorProvider;
-    const WALLET_PUBLIC_KEY = provider.wallet.publicKey;
+    const walletPublicKey = provider.wallet.publicKey;
+    const cruncherAddress = crunchAccountService.getCruncherAddress(walletPublicKey);
     const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
     const checkpoints = await crunchAccountService.getCheckpointsForCrunch(crunchAddress);
-    const cruncherAddress = crunchAccountService.getCruncherAddress(WALLET_PUBLIC_KEY);
     const claimRecordAccountAndAddress = await crunchAccountService.getPayoutClaimRecordForCruncher(
       crunchAddress,
       cruncherAddress
@@ -405,12 +405,13 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     }));
   }
 
-  async function claimCheckpoints(crunchAddress: PublicKey): Promise<string> {
+  async function claimCheckpoints(crunchName: string): Promise<string> {
     const provider = getProgram().provider as AnchorProvider;
-    const WALLET_PUBLIC_KEY = provider.wallet.publicKey;
-    const cruncherAddress = crunchAccountService.getCruncherAddress(WALLET_PUBLIC_KEY);
-    const cruncher = await getCruncher(WALLET_PUBLIC_KEY);
-    const crunch = await crunchAccountService.getCrunch(crunchAddress);
+    const walletPublicKey = provider.wallet.publicKey;
+    const cruncherAddress = crunchAccountService.getCruncherAddress(walletPublicKey);
+    const cruncher = await getCruncher(walletPublicKey);
+
+    const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
     const config = await crunchAccountService.getCoordinatorConfig();
 
     const claimRecordAccountAndAddress = await crunchAccountService.getPayoutClaimRecordForCruncher(
@@ -453,7 +454,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
 
       tx.add(
         await program.methods
-          .checkpointClaim(crunch.name)
+          .checkpointClaim(crunchName)
           .accounts({
             payer: CRUNCH_FEE_RELAYER_WALLET,
             cruncherWalletAta: cruncherTokenAccountAddress,
