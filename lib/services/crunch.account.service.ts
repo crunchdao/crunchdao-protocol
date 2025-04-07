@@ -54,6 +54,7 @@ export type CrunchAccountService = {
   ) => Promise<AccountWithAddress<CrunchModelsAccount>>;
   getCheckpointAddress: (crunchAddress: PublicKey, checkpointIndex: number) => PublicKey;
   getCheckpointsForCrunch: (crunchAddress: PublicKey) => Promise<Checkpoint[]>;
+  getCheckpoint: (checkpointAddress: PublicKey, commitment?: Commitment) => Promise<Checkpoint>;
   getCurrentCheckpoint: (
     crunchAddress: PublicKey,
     commitment?: Commitment
@@ -159,14 +160,20 @@ export const CrunchAccountServiceWithContext = function (
   };
 
   const getCheckpointAddress = (crunchAddress: PublicKey, checkpointIndex: number): PublicKey => {
+    const checkpointIndexBytes = Buffer.alloc(2);
+    checkpointIndexBytes.writeUInt16LE(checkpointIndex, 0);
+
     return PublicKey.findProgramAddressSync(
-      [
-        Buffer.from(SEED_PAYOUT_CHECKPOINT),
-        crunchAddress.toBuffer(),
-        Buffer.from(checkpointIndex.toString()),
-      ],
+      [Buffer.from(SEED_PAYOUT_CHECKPOINT), crunchAddress.toBuffer(), checkpointIndexBytes],
       program.programId
     )[0];
+  };
+
+  const getCheckpoint = async (
+    checkpointAddress: PublicKey,
+    commitment?: Commitment
+  ): Promise<Checkpoint> => {
+    return await program.account.checkpoint.fetch(checkpointAddress, commitment);
   };
 
   const getCurrentCheckpoint = async (
@@ -175,6 +182,8 @@ export const CrunchAccountServiceWithContext = function (
   ): Promise<AccountWithAddress<Checkpoint | null>> => {
     const crunch = await getCrunch(crunchAddress, commitment);
     log.info("getting current payout checkpoint by index", crunch.lastCheckpointIndex);
+    log.info("crunch in service", crunchAddress.toBase58(), crunch);
+
     const checkpointAddress = getCheckpointAddress(crunchAddress, crunch.lastCheckpointIndex);
     try {
       return {
@@ -252,6 +261,7 @@ export const CrunchAccountServiceWithContext = function (
     getCrunchModels,
     getCheckpointAddress,
     getCurrentCheckpoint,
+    getCheckpoint,
     getPayoutClaimRecordForCruncher,
     getCruncherIndexInCrunch,
   };

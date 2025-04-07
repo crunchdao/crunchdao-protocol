@@ -78,4 +78,6 @@ pub enum ErrorCode {
     ShouldClaimInOrder,
     #[msg("Checkpoint already claimed")]
     CheckpointAlreadyClaimed,
+    #[msg("Checkpoint too young")]
+    CheckpointTooYoung,
 }

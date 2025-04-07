@@ -58,6 +58,13 @@ export async function rejectCoordinator(
     .rpc();
 }
 
+export async function updateClaimExpirySeconds(
+  coordinatorProgram: anchor.Program<Coordinator>,
+  claimExpirySeconds: number
+): Promise<string> {
+  return await coordinatorProgram.methods.updateClaimExpirySeconds(claimExpirySeconds).rpc();
+}
+
 export const getCoordinatorAddress = (
   program: anchor.Program<Coordinator>,
   ownerKey: PublicKey
