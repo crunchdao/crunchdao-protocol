@@ -62,8 +62,6 @@ pub enum ErrorCode {
     CrunchMustBeStarted,
     #[msg("Name must be less than or equal to 32 characters")]
     NameTooLong,
-    #[msg("External id must be less than or equal to 36 characters")]
-    ExternalIdTooLong,
     #[msg("Metadata must be less than or equal to 1000 bytes")]
     MetadataTooLong,
     #[msg("No proposed admin")]
