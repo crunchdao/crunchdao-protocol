@@ -402,8 +402,9 @@ export type Coordinator = {
                 "path": "crunch"
               },
               {
-                "kind": "arg",
-                "path": "checkpointIndex"
+                "kind": "account",
+                "path": "crunch.last_checkpoint_index",
+                "account": "crunch"
               }
             ]
           }
@@ -416,10 +417,6 @@ export type Coordinator = {
       "args": [
         {
           "name": "crunchName",
-          "type": "string"
-        },
-        {
-          "name": "checkpointIndex",
           "type": "string"
         },
         {
@@ -508,41 +505,7 @@ export type Coordinator = {
           }
         },
         {
-          "name": "checkpoint",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  112,
-                  97,
-                  121,
-                  111,
-                  117,
-                  116,
-                  95,
-                  99,
-                  104,
-                  101,
-                  99,
-                  107,
-                  112,
-                  111,
-                  105,
-                  110,
-                  116
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "crunch"
-              },
-              {
-                "kind": "arg",
-                "path": "checkpointIndex"
-              }
-            ]
-          }
+          "name": "checkpoint"
         },
         {
           "name": "payoutClaimRecord",
@@ -680,10 +643,6 @@ export type Coordinator = {
         {
           "name": "crunchName",
           "type": "string"
-        },
-        {
-          "name": "checkpointIndex",
-          "type": "string"
         }
       ]
     },
@@ -704,29 +663,6 @@ export type Coordinator = {
           "name": "signer",
           "writable": true,
           "signer": true
-        },
-        {
-          "name": "crunch",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  114,
-                  117,
-                  110,
-                  99,
-                  104
-                ]
-              },
-              {
-                "kind": "arg",
-                "path": "crunchName"
-              }
-            ]
-          }
         },
         {
           "name": "coordinator",
@@ -759,42 +695,31 @@ export type Coordinator = {
           ]
         },
         {
-          "name": "checkpoint",
+          "name": "crunch",
           "writable": true,
           "pda": {
             "seeds": [
               {
                 "kind": "const",
                 "value": [
-                  112,
-                  97,
-                  121,
-                  111,
+                  99,
+                  114,
                   117,
-                  116,
-                  95,
-                  99,
-                  104,
-                  101,
-                  99,
-                  107,
-                  112,
-                  111,
-                  105,
                   110,
-                  116
+                  99,
+                  104
                 ]
               },
               {
-                "kind": "account",
-                "path": "crunch"
-              },
-              {
                 "kind": "arg",
-                "path": "checkpointIndex"
+                "path": "crunchName"
               }
             ]
           }
+        },
+        {
+          "name": "checkpoint",
+          "writable": true
         },
         {
           "name": "systemProgram",
@@ -804,10 +729,6 @@ export type Coordinator = {
       "args": [
         {
           "name": "crunchName",
-          "type": "string"
-        },
-        {
-          "name": "checkpointIndex",
           "type": "string"
         },
         {
@@ -1304,6 +1225,44 @@ export type Coordinator = {
               {
                 "kind": "arg",
                 "path": "crunchName"
+              }
+            ]
+          }
+        },
+        {
+          "name": "checkpoint",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  97,
+                  121,
+                  111,
+                  117,
+                  116,
+                  95,
+                  99,
+                  104,
+                  101,
+                  99,
+                  107,
+                  112,
+                  111,
+                  105,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              },
+              {
+                "kind": "account",
+                "path": "crunch.last_checkpoint_index",
+                "account": "crunch"
               }
             ]
           }
@@ -2210,6 +2169,55 @@ export type Coordinator = {
       ]
     },
     {
+      "name": "updateClaimExpirySeconds",
+      "discriminator": [
+        237,
+        91,
+        212,
+        109,
+        217,
+        2,
+        12,
+        116
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "claimExpirySeconds",
+          "type": "u32"
+        }
+      ]
+    },
+    {
       "name": "updateFoundationMarginPercentage",
       "discriminator": [
         83,
@@ -2855,6 +2863,11 @@ export type Coordinator = {
       "code": 6037,
       "name": "checkpointAlreadyClaimed",
       "msg": "Checkpoint already claimed"
+    },
+    {
+      "code": 6038,
+      "name": "checkpointTooYoung",
+      "msg": "Checkpoint too young"
     }
   ],
   "types": [
@@ -3075,6 +3088,10 @@ export type Coordinator = {
           {
             "name": "burnWallet",
             "type": "pubkey"
+          },
+          {
+            "name": "claimExpirySeconds",
+            "type": "u32"
           }
         ]
       }

@@ -36,7 +36,11 @@ pub struct StartCrunch<'info> {
     )]
     pub config: Account<'info, CoordinatorConfig>,
 
-    #[account( mut, token::mint = usdc_mint, token::authority = reward_vault_authority)]
+    #[account( mut, 
+        token::mint = usdc_mint, 
+        token::authority = reward_vault_authority,
+        constraint = reward_vault.key() == crunch.reward_vault
+    )]
     pub reward_vault: Account<'info, TokenAccount>,
     
     /// CHECK: This AccountInfo is safe because it's a checked PDA

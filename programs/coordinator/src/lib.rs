@@ -65,6 +65,12 @@ pub mod coordinator {
         instructions::update_burn_wallet(ctx, burn_wallet)
     }
 
+    pub fn update_claim_expiry_seconds(
+        ctx: Context<UpdateCoordinatorConfig>,
+        claim_expiry_seconds: u32,
+    ) -> Result<()> {
+        instructions::update_claim_expiry_seconds(ctx, claim_expiry_seconds)
+    }
 
     ////////////////////////////////////////////////////////////
     // Coordinator Instructions
@@ -171,17 +177,15 @@ pub mod coordinator {
     pub fn checkpoint_initialize(
         ctx: Context<CheckpointInitialize>,
         _crunch_name: String, //just here for the instructions in the Context<PayoutCheckpointInitialize>
-        checkpoint_index: String,
         prizes: Vec<CheckpointPrizeRequest>,
         is_last_batch: bool
     ) -> Result<()>{
-        instructions::checkpoint_initialize(ctx, checkpoint_index, prizes, is_last_batch)
+        instructions::checkpoint_initialize(ctx, prizes, is_last_batch)
     }
 
     pub fn checkpoint_add_prizes(
         ctx: Context<CheckpointAddPrizes>,
         _crunch_name: String, //just here for the instructions in the Context<PayoutCheckpointInitialize>
-        _checkpoint_index: String,
         prizes: Vec<CheckpointPrizeRequest>,
         is_last_batch: bool
     ) -> Result<()>{
@@ -191,8 +195,7 @@ pub mod coordinator {
     pub fn checkpoint_claim(
         ctx: Context<CheckpointClaim>,
         _crunch_name: String, //just here for the instructions in the Context<PayoutCheckpointInitialize>
-        checkpoint_index: String,
     ) -> Result<()>{
-        instructions::checkpoint_claim(ctx, checkpoint_index)
+        instructions::checkpoint_claim(ctx)
     }
 }

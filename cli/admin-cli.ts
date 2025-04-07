@@ -64,7 +64,8 @@ async function main() {
           walletKeypair.publicKey.toBase58(),
           coordinatorConfigParsed.foundationWallet,
           coordinatorConfigParsed.burnWallet,
-          coordinatorConfigParsed.usdcMint
+          coordinatorConfigParsed.usdcMint,
+          coordinatorConfigParsed.claimExpirySeconds
         );
 
         if (!coordinatorConfigParsed.foundationWallet || !coordinatorConfigParsed.burnWallet) {
@@ -103,6 +104,7 @@ async function main() {
           foundationMarginPercentage: coordinatorConfigParsed.foundationMarginPercentage,
           foundationWallet: loadKeypair(coordinatorConfigParsed.foundationWallet).publicKey,
           burnWallet: loadKeypair(coordinatorConfigParsed.burnWallet).publicKey,
+          claimExpirySeconds: coordinatorConfigParsed.claimExpirySeconds,
         };
 
         log.info("Coordinator config", coordinatorConfig);

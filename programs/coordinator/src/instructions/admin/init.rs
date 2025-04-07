@@ -32,5 +32,6 @@ pub fn init_config(ctx: Context<InitConfig>, config: CoordinatorConfig) -> Resul
   config_account.burn_margin_percentage = config.burn_margin_percentage;
   config_account.foundation_wallet = config.foundation_wallet;
   config_account.burn_wallet = config.burn_wallet;
+  config_account.claim_expiry_seconds = config.claim_expiry_seconds;
   Ok(())
 }
