@@ -2,7 +2,7 @@
 
 ## 0.9.0
 
-Fixes for Halbord audit
+Fixes for Halborn audit
 
 - Make checkpoint index an int and make it internal(i.e. onchain only). No passing in the index from the client
 - New instruction coordinator_foundation_takeover
