@@ -80,7 +80,7 @@ sh scripts/new_coordinator_programId.sh
 3. update CHANGELOG.coordinator.md
 4. update version in programs/coordinator/Cargo.toml
 5. merge pr
-6 run github action, https://github.com/crunchdao/crunchdao-protocol/actions/workflows/release_devnet.yml
+6. run github action, https://github.com/crunchdao/crunchdao-protocol/actions/workflows/release_devnet.yml
 
 ## Release a new coordinator programId
 
