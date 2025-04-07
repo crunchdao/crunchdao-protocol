@@ -289,13 +289,15 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
 
     log.info("payoutCheckpointInitialize::batches", batches.length);
 
+    const checkPointPda = crunchAccountService.getCheckpointAddress(
+      crunchAddress,
+      crunch.lastCheckpointIndex + 1
+    );
     const tx = await program.methods
-      .checkpointInitialize(
-        crunchName,
-        (lastCheckpointIndex + 1).toString(),
-        batches[0],
-        batches.length == 1
-      )
+      .checkpointInitialize(crunchName, batches[0], batches.length == 1)
+      .accounts({
+        checkpoint: checkPointPda,
+      })
       .rpc();
 
     log.info("payoutCheckpointInitialize::batches:initialize", batches[0].length);
@@ -303,12 +305,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       log.info("payoutCheckpointInitialize::batches:adding", batches[i].length);
 
       await program.methods
-        .checkpointAddPrizes(
-          crunchName,
-          (lastCheckpointIndex + 1).toString(),
-          batches[i],
-          i == batches.length - 1
-        )
+        .checkpointAddPrizes(crunchName, batches[i], i == batches.length - 1)
         .rpc();
 
       log.info("payoutCheckpointInitialize::batches:added", batches[i].length);

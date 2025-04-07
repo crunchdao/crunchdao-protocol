@@ -66,4 +66,6 @@ pub enum ErrorCode {
     CheckpointAlreadyClaimed,
     #[msg("Prizes already loaded")]
     PrizesAlreadyLoaded,
+    #[msg("Checkpoint too young")]
+    CheckpointTooYoung,
 }

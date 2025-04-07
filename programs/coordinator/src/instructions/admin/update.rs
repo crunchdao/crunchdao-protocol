@@ -74,3 +74,11 @@ pub fn update_burn_wallet(ctx: Context<UpdateCoordinatorConfig>, burn_wallet: Pu
   config_account.burn_wallet = burn_wallet;
   Ok(())
 }
+
+pub fn update_claim_expiry_seconds(ctx: Context<UpdateCoordinatorConfig>, claim_expiry_seconds: u32) -> Result<()> {
+  let config_account = &mut ctx.accounts.config;
+  // only the current admin can update the usdc mint
+  require!(*ctx.accounts.signer.key == config_account.coordinator_admin_authority, ErrorCode::OnlyAdminAllowed);
+  config_account.claim_expiry_seconds = claim_expiry_seconds;
+  Ok(())
+}
