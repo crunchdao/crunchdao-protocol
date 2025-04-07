@@ -81,11 +81,11 @@ export async function rejectCoordinator(
   tx.add(rejectCoordinatorInstruction);
   for (const crunch of crunches) {
     //not sure what the max amount of slash instructions I can add to a single tx
-    log.info("slashCoordinator", crunch.name);
-    const slashCoordinatorInstruction = await coordinatorProgram.methods
+    log.info("Foundation takeover coordinator for crunch", crunch.name);
+    const takeoverInstruction = await coordinatorProgram.methods
       .coordinatorFoundationTakeover(crunch.name)
       .instruction();
-    tx.add(slashCoordinatorInstruction);
+    tx.add(takeoverInstruction);
   }
 
   const txSignature = await anchor.web3.sendAndConfirmTransaction(
