@@ -1,7 +1,7 @@
 import { AnchorProvider, Program } from "@coral-xyz/anchor";
 import * as anchor from "@coral-xyz/anchor";
 
-import { PublicKey, Transaction } from "@solana/web3.js";
+import { ComputeBudgetProgram, PublicKey, Transaction } from "@solana/web3.js";
 
 import logger, { setLevel } from "../utils/logging";
 
@@ -83,6 +83,7 @@ export type CruncherService = {
     wallet: PublicKey,
     crunchAddress: PublicKey
   ) => Promise<CruncherModelWithDesiredState[]>;
+
   useCrunchFeeRelayerWallet: (transaction: Transaction) => Promise<string>;
 };
 
@@ -90,6 +91,7 @@ type CruncherContext = {
   program: Program<Coordinator>;
   CRUNCH_FEE_RELAYER_WALLET: PublicKey;
   remoteSigner: (tx: Buffer) => Promise<{ signedTransaction: string }>;
+  getPriorityFee: (program: Program<Coordinator>, tx: Transaction) => Promise<number>;
 };
 
 export class CruncherServiceDoesNotExistError extends Error {
@@ -205,6 +207,18 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
   }
 
   async function useCrunchFeeRelayerWallet(transaction: Transaction) {
+    if (context.getPriorityFee) {
+      //add the compute budget program instruction to the beginning of the transaction
+      const priorityFee = await context.getPriorityFee(program, transaction);
+      if (priorityFee > 0) {
+        transaction.instructions.unshift(
+          ComputeBudgetProgram.setComputeUnitPrice({
+            microLamports: priorityFee,
+          })
+        );
+      }
+    }
+
     const provider = getProgram().provider as AnchorProvider;
     const { blockhash } = await provider.connection.getLatestBlockhash();
     transaction.recentBlockhash = blockhash;
