@@ -193,6 +193,12 @@ async function main() {
       await crunchService.endCrunch(crunchName);
       break;
     }
+    case "payout-margin": {
+      const [crunchName] = args;
+      await crunchService.setupMarginATAs();
+      await crunchService.payoutMargin(crunchName);
+      break;
+    }
     case "checkpoint-initialize": {
       const [crunchName, prize_file_name] = args;
       const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
@@ -235,6 +241,12 @@ async function main() {
       const [crunchName] = args;
       const checkpoints = await cruncherService.claimCheckpoints(crunchName);
       console.log(JSON.stringify(checkpoints, null, 2));
+      break;
+    }
+    case "setup-margin-atas": {
+      log.info("Setting up margin atas");
+      const tx = await crunchService.setupMarginATAs();
+      console.log("setup_margin_atas tx", tx);
       break;
     }
     case "payout_margin": {

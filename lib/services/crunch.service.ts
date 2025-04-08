@@ -1,6 +1,6 @@
 import { AnchorProvider, BN, IdlAccounts, Program } from "@coral-xyz/anchor";
 
-import { PublicKey, Transaction } from "@solana/web3.js";
+import { Connection, Keypair, PublicKey, Transaction } from "@solana/web3.js";
 
 import {
   ASSOCIATED_TOKEN_PROGRAM_ID,

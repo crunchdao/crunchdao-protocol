@@ -10,6 +10,9 @@ type CoordinatorConfig = IdlAccounts<Coordinator>["coordinatorConfig"];
 import log from "../utils/logging";
 import { getConstantIntValue } from "../utils/idlutils";
 import { CrunchAccount } from "./crunch.account.service";
+import { ASSOCIATED_TOKEN_PROGRAM_ID } from "@solana/spl-token";
+import { getOrCreateAssociatedTokenAccountWithWallet } from "./crunch.token.service";
+import { TOKEN_PROGRAM_ID } from "@solana/spl-token";
 const COORDINATOR_SEED = "coordinator";
 const COORDINATOR_CONFIG_SEED = "config";
 
@@ -129,6 +132,33 @@ export const getCoordinatorConfigAddress = (program: anchor.Program<Coordinator>
 export const getCoordinatorConfig = async (program: anchor.Program<Coordinator>) => {
   const address = getCoordinatorConfigAddress(program);
   return await program.account.coordinatorConfig.fetch(address);
+};
+
+export const setupMarginATAs = async (program: anchor.Program<Coordinator>) => {
+  const config = await getCoordinatorConfig(program);
+  const wallet = program.provider.wallet;
+  const foundationWalletAta = await getOrCreateAssociatedTokenAccountWithWallet(
+    program,
+    wallet.publicKey,
+    config.usdcMint,
+    config.foundationWallet,
+    true,
+    TOKEN_PROGRAM_ID,
+    ASSOCIATED_TOKEN_PROGRAM_ID
+  );
+
+  log.info("foundationWalletAta", foundationWalletAta.address.toBase58());
+
+  const burnWalletAta = await getOrCreateAssociatedTokenAccountWithWallet(
+    program,
+    wallet.publicKey,
+    config.usdcMint,
+    config.burnWallet,
+    true,
+    TOKEN_PROGRAM_ID,
+    ASSOCIATED_TOKEN_PROGRAM_ID
+  );
+  log.info("burnWalletAta", burnWalletAta.address.toBase58());
 };
 
 export const getActiveCoordinator = async (program: anchor.Program<Coordinator>) => {
