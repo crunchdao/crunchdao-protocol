@@ -18,5 +18,7 @@ export const getPriorityFeeMedian = async (program: Program<Coordinator>, tx: Tr
   if (priorityFees.length === 0) {
     return 0;
   }
-  return median(priorityFees.map((fee) => fee.prioritizationFee));
+  const median_fee = median(priorityFees.map((fee) => fee.prioritizationFee));
+  //return 10% above the median fee
+  return median_fee * 1.1;
 };
