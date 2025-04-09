@@ -1,18 +1,22 @@
 import { Program } from "@coral-xyz/anchor";
 
 import { AnchorProvider } from "@coral-xyz/anchor";
-import { PublicKey } from "@solana/web3.js";
 import CoordinatorIDL from "../target/idl/coordinator.json";
 import type { Coordinator } from "../target/types/coordinator";
 
 export { CrunchServiceWithContext, CrunchService, DesiredState } from "./services/crunch.service";
-
 export { CruncherServiceWithContext, CruncherService } from "./services/cruncher.service";
 
 export {
-  CrunchModelsAccount,
-  ModelAccount,
+  CoordinatorConfig,
   CrunchAccount,
+  CruncherAccount,
+  ModelAccount,
+  CrunchModelsAccount,
+  Checkpoint,
+  CheckpointClaimRecord,
+  CrunchAccountServiceWithContext,
+  CrunchAccountService,
 } from "./services/crunch.account.service";
 
 export { AccountWithAddress, CruncherModelWithDesiredState } from "./services/types";
@@ -23,6 +27,4 @@ export const getCoordinatorProgram = (provider: AnchorProvider) => {
   return new Program<Coordinator>(CoordinatorIDL, provider);
 };
 
-export const fetchModel = async (program: Program<Coordinator>, modelAddress: PublicKey) => {
-  return await program.account.model.fetch(modelAddress);
-};
+export { getPriorityFeeMedian } from "./services/priorityfee";
