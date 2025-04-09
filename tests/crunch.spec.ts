@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
 import * as anchor from "@coral-xyz/anchor";
 import { AnchorProvider, Program } from "@coral-xyz/anchor";
-import { PublicKey } from "@solana/web3.js";
+import { PublicKey, Transaction } from "@solana/web3.js";
 import { ASSOCIATED_TOKEN_PROGRAM_ID, TOKEN_PROGRAM_ID } from "@solana/spl-token";
 
 import {
@@ -51,6 +51,7 @@ import {
   CruncherServiceDoesNotExistError,
   CruncherServiceWithContext,
 } from "../lib/services/cruncher.service";
+import { getPriorityFeeMedian } from "../lib/services/priorityfee";
 
 export const USER_WITHTOKENACCOUNTS_KEYPAIR = loadKeypair(
   "./accounts/user-without_atas-keypair.json"
@@ -134,12 +135,16 @@ describe("Crunch lifecycle", () => {
 
     //let currentSignRemotePayer = createRemoteSigner("http://localhost:3000");
     let currentSignRemotePayer = signRemotePayer;
+
+    const getPriorityFee = getPriorityFeeMedian;
+
     //SETUP USER PROGRAM
     programWithUserKeypair = await setupProgram(USER_KEYPAIR);
     cruncherServiceWithUserWallet = CruncherServiceWithContext({
       program: programWithUserKeypair,
       CRUNCH_FEE_RELAYER_WALLET: AUTHORITY_KEYPAIR.publicKey,
       remoteSigner: currentSignRemotePayer,
+      getPriorityFee: getPriorityFee,
     });
 
     //SETUP USER WITHOUT TOKENACCOUNTS PROGRAM
@@ -147,6 +152,7 @@ describe("Crunch lifecycle", () => {
       program: await setupProgram(USER_WITHTOKENACCOUNTS_KEYPAIR),
       CRUNCH_FEE_RELAYER_WALLET: AUTHORITY_KEYPAIR.publicKey,
       remoteSigner: currentSignRemotePayer,
+      getPriorityFee: getPriorityFee,
     });
 
     //SETUP UNREGISTERED USER
@@ -154,6 +160,7 @@ describe("Crunch lifecycle", () => {
       program: await setupProgram(USER_HACKER_UNREGISTERED_KEYPAIR),
       CRUNCH_FEE_RELAYER_WALLET: AUTHORITY_KEYPAIR.publicKey,
       remoteSigner: currentSignRemotePayer,
+      getPriorityFee: getPriorityFee,
     });
 
     // ***** SETUP CONNECTION *****

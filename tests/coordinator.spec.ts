@@ -20,6 +20,7 @@ import { CrunchService, CrunchServiceWithContext } from "../lib/services/crunch.
 import { usdcInLowestDenomination, waitForConfirmation } from "../lib/utils/utils";
 import { getOrCreateAssociatedTokenAccount } from "@solana/spl-token";
 import { CruncherService, CruncherServiceWithContext } from "../lib/services/cruncher.service";
+import { Coordinator } from "@anchortypes/coordinator";
 
 //setLevel("info");
 
@@ -62,6 +63,9 @@ describe("coordinator", () => {
       program: programWithUserKeypair,
       CRUNCH_FEE_RELAYER_WALLET: AUTHORITY_KEYPAIR.publicKey,
       remoteSigner: currentSignRemotePayer,
+      getPriorityFee: async (program: anchor.Program<Coordinator>, tx: anchor.web3.Transaction) => {
+        return 0;
+      },
     });
 
     wallet = (adminCoordinatorProgram.provider as anchor.AnchorProvider).wallet;
