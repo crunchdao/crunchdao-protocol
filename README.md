@@ -68,7 +68,7 @@ anchor test
  * yarn tsup: build js dist
  * yarn changeset: create a new js client changeset
 
-## Release rust onchain coordinator program 
+## Release rust onchain coordinator program on devnet
 
 If you want a new programId run step 2 and step 6
 
@@ -90,7 +90,11 @@ sh scripts/new_coordinator_programId.sh
 4. update version in programs/coordinator/Cargo.toml
 5. merge pr
 6. potentially update PROGRAM_ADDRESS_KEYPAIR github secret, see warning
-6. run github action, https://github.com/crunchdao/crunchdao-protocol/actions/workflows/release_devnet.yml
+7. airdrop on the the deploy keypar
+```
+solana airdrop 5 4xnqERu669swTYSTn37XU5ou44Bn9B8HrKXt2XfjcDvj
+```
+8. run github action, https://github.com/crunchdao/crunchdao-protocol/actions/workflows/release_devnet.yml
 
 
 ## Release js package
