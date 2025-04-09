@@ -1,5 +1,5 @@
 //contains all accounts/pdas for the crunch program
-import { Program, IdlAccounts } from "@coral-xyz/anchor";
+import { Program, IdlAccounts, Address } from "@coral-xyz/anchor";
 
 import { Commitment, PublicKey } from "@solana/web3.js";
 
@@ -17,7 +17,6 @@ import log from "loglevel";
 import { Coordinator } from "../../target/types/coordinator";
 import { AccountWithAddress } from "./types";
 import { bs58 } from "@coral-xyz/anchor/dist/cjs/utils/bytes";
-import { Crunch } from "../../app/crunch-exports";
 
 export type CoordinatorConfig = IdlAccounts<Coordinator>["coordinatorConfig"];
 export type CrunchAccount = IdlAccounts<Coordinator>["crunch"];
@@ -43,6 +42,10 @@ export type CrunchAccountService = {
     commitment?: Commitment
   ) => Promise<AccountWithAddress<CruncherAccount>>;
   getModelAddress: (cruncher: PublicKey, modelId: string) => PublicKey;
+  getModelByAddress: (
+    modelAddress: Address,
+    commitment?: Commitment
+  ) => Promise<ModelAccount | null>;
   getModel: (
     cruncher: PublicKey,
     modelId: string,
@@ -130,6 +133,13 @@ export const CrunchAccountServiceWithContext = function (
     )[0];
   };
 
+  const getModelByAddress = async (
+    modelAddress: Address,
+    commitment?: Commitment
+  ): Promise<ModelAccount | null> => {
+    return await program.account.model.fetchNullable(modelAddress, commitment);
+  };
+
   const getModel = async (
     cruncher: PublicKey,
     modelId: string,
@@ -138,7 +148,7 @@ export const CrunchAccountServiceWithContext = function (
     const modelAddress = getModelAddress(cruncher, modelId);
     return {
       address: modelAddress,
-      account: await program.account.model.fetchNullable(modelAddress, commitment),
+      account: await getModelByAddress(modelAddress, commitment),
     };
   };
 
@@ -257,6 +267,7 @@ export const CrunchAccountServiceWithContext = function (
     getCruncherAddress,
     getCruncher,
     getModelAddress,
+    getModelByAddress,
     getModel,
     getCrunchModelsAddress,
     getCrunchModels,
