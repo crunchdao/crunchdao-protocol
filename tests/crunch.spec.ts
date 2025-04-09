@@ -870,7 +870,7 @@ describe("Crunch lifecycle", () => {
   });
 
   it("claims a checkpoint", async () => {
-    setLevel("debug");
+    setLevel("silent");
     const program = cruncherServiceWithUserWallet.getProgram();
     const wallet = (program.provider as anchor.AnchorProvider).wallet;
     const config = await crunchAccountService.getCoordinatorConfig();
