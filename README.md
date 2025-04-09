@@ -70,7 +70,15 @@ anchor test
 
 ## Release rust onchain coordinator program 
 
-If you want a new programId run step 2
+If you want a new programId run step 2 and step 6
+
+> [!WARNING] 
+>
+> When deploying with a new program id, update the github secret containing the keypair of the program, 
+> PROGRAM_ADDRESS_KEYPAIR here https://github.com/crunchdao/crunchdao-protocol/settings/secrets/actions
+> otherwise https://github.com/solana-developers/github-workflows/issues/2
+
+
 
 1. create a branch/pr
 2.
@@ -80,9 +88,8 @@ sh scripts/new_coordinator_programId.sh
 3. update CHANGELOG.coordinator.md
 4. update version in programs/coordinator/Cargo.toml
 5. merge pr
+6. potentially update PROGRAM_ADDRESS_KEYPAIR github secret
 6. run github action, https://github.com/crunchdao/crunchdao-protocol/actions/workflows/release_devnet.yml
-
-## Release a new coordinator programId
 
 
 ## Release js package
