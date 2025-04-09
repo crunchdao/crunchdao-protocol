@@ -7,6 +7,8 @@ import {
   approveCoordinator,
   createCoordinatorConfig,
   getCoordinatorConfigAddress,
+  setupMarginATAs,
+  updateClaimExpirySeconds,
 } from "../lib/services/coordinator.service";
 import log from "../app/utils/logging";
 import { Coordinator } from "../target/types/coordinator";
@@ -127,6 +129,25 @@ async function main() {
         log.info("Coordinator approved with transaction:", tx);
       } catch (error) {
         log.error("Error approving coordinator:", error);
+      }
+      break;
+    case "setup-margin-atas":
+      log.info("Setting up margin atas");
+      try {
+        const tx = await setupMarginATAs(coordinatorProgram);
+        log.info("Margin atas setup");
+      } catch (error) {
+        log.error("Error setting up margin atas:", error);
+      }
+      break;
+    case "update-claim-expiry":
+      const [expiry] = args;
+      log.info("Updating config claim expiry", expiry);
+      try {
+        const tx = await updateClaimExpirySeconds(coordinatorProgram, parseInt(expiry));
+        log.info("Coordinator claim expiry updated with transaction:", tx);
+      } catch (error) {
+        log.error("Error updating coordinator claim expiry:", error);
       }
       break;
 
