@@ -66,10 +66,13 @@ async function main() {
     program: coordinatorProgram,
   });
 
+  const getPriorityFee = async () => 0;
+
   const cruncherService = CruncherServiceWithContext({
     program: coordinatorProgram,
     CRUNCH_FEE_RELAYER_WALLET: new PublicKey("4xnqERu669swTYSTn37XU5ou44Bn9B8HrKXt2XfjcDvj"),
     remoteSigner: signRemotePayer,
+    getPriorityFee: getPriorityFee,
   });
 
   switch (command) {
