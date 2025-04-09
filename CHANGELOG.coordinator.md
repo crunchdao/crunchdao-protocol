@@ -1,5 +1,19 @@
 # Coordinator program
 
+## 0.9.0
+
+Fixes for Halborn audit
+
+- Make checkpoint index an int and make it internal(i.e. onchain only). No passing in the index from the client
+- New instruction coordinator_foundation_takeover
+- New instructions for 2 step approval of coordinator authority 
+- Changed checkpoint_initialize to support cruncher claiming
+- New instructions for cruncher claiming, checkpoint_claim
+- Introduced expiry of claiming in config.claim_expiry_seconds
+- Added check for last_checkpoint.timestamp to be after config.claim_expiry_seconds in drain_usdc
+- Removed checkpoint payout by coordinator
+- Misc cleanup
+
 ## 0.8.1
 
 ### Patch Changes
@@ -10,7 +24,6 @@
 ## 0.8.0
 
 - Split out the payer and signer in cruncher instruction, to be able to work with a fee relayer
-
 
 ## 0.7.1
 

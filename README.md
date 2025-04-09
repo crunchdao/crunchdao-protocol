@@ -70,7 +70,28 @@ anchor test
 
 ## Release rust onchain coordinator program 
 
-https://github.com/crunchdao/crunchdao-protocol/actions/workflows/release_devnet.yml
+If you want a new programId run step 2 and step 6
+
+> [!WARNING] 
+>
+> When deploying with a new program id, update the github secret containing the keypair of the program, 
+> PROGRAM_ADDRESS_KEYPAIR here https://github.com/crunchdao/crunchdao-protocol/settings/secrets/actions
+> 
+> see https://github.com/solana-developers/github-workflows/issues/2
+
+
+
+1. create a branch/pr
+2.
+```
+sh scripts/new_coordinator_programId.sh
+```
+3. update CHANGELOG.coordinator.md
+4. update version in programs/coordinator/Cargo.toml
+5. merge pr
+6. potentially update PROGRAM_ADDRESS_KEYPAIR github secret, see warning
+6. run github action, https://github.com/crunchdao/crunchdao-protocol/actions/workflows/release_devnet.yml
+
 
 ## Release js package
 
@@ -78,5 +99,8 @@ https://github.com/crunchdao/crunchdao-protocol/actions/workflows/release_devnet
 2. A release version PR should have been created
 3. Merge if you like it
 4. run 1 again, it will release the package
+
+
+
 
 
