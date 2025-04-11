@@ -1,5 +1,12 @@
 # @crunchdao/crunchdao
 
+## 0.9.3
+
+### Patch Changes
+
+- 6ad5c89: return currency info in claimablecheckpoint
+- bdc3766: Add method that claim all open checkpoints over all crunches the cruncher is registered for
+
 ## 0.9.2
 
 ### Patch Changes
