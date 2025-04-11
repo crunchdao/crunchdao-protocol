@@ -100,5 +100,6 @@ pub fn drain_usdc(
 
     token::transfer_checked(cpi_ctx, ctx.accounts.reward_vault.amount, decimals)?;
 
+    ctx.accounts.crunch.state = CrunchState::Drained;
     Ok(())
 }

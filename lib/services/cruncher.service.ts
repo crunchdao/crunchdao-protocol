@@ -496,8 +496,8 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
         cruncherAddress
       );
 
-      if (crunch.account.state.marginPaidout != undefined) {
-        //crunch is margin paid out, money is gone
+      if (crunch.account.state.drained != undefined) {
+        //crunch is drained, money is gone
         continue;
       }
 
