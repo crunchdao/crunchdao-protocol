@@ -875,10 +875,10 @@ describe("Crunch lifecycle", () => {
     const claimableCheckpoints = await cruncherServiceWithUserWallet.getAllClaimableCheckpoints();
     log.info("claimable checkpoints", claimableCheckpoints);
     setLevel("silent");
-    console.log("claimable checkpoints", claimableCheckpoints);
     //there is 1 claimable checkpoint
-    expect(Array.from(claimableCheckpoints.keys()).length).toBe(1);
+    expect(Array.from(claimableCheckpoints.keys()).length).toBe(2);
     expect(claimableCheckpoints.get(crunchName).length).toBe(2);
+    expect(claimableCheckpoints.get(crunchName2).length).toBe(0);
   });
 
   it("claims a checkpoint", async () => {
