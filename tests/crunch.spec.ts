@@ -861,7 +861,6 @@ describe("Crunch lifecycle", () => {
       await cruncherServiceWithUserWallet.getClaimableCheckpoints(crunchName);
     log.info("claimable checkpoints", claimableCheckpoints);
     setLevel("silent");
-    console.log("claimableCheckpoints", claimableCheckpoints);
     //there is 1 claimable checkpoint
     expect(claimableCheckpoints.length).toBe(2);
     const amountForCruncher1 = usdcInLowestDenomination(1 + 3 + 5 + 7 + 9);
