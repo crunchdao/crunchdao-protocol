@@ -1,5 +1,11 @@
 # @crunchdao/crunchdao
 
+## 0.9.2
+
+### Patch Changes
+
+- 80e8af0: Export coordinator type from crunchdao package
+
 ## 0.9.1
 
 ### Patch Changes
