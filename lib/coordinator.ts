@@ -2,7 +2,9 @@ import { Program } from "@coral-xyz/anchor";
 
 import { AnchorProvider } from "@coral-xyz/anchor";
 import CoordinatorIDL from "../target/idl/coordinator.json";
-import type { Coordinator } from "../target/types/coordinator";
+import { Coordinator } from "../target/types/coordinator";
+
+export { Coordinator };
 
 export { CrunchServiceWithContext, CrunchService, DesiredState } from "./services/crunch.service";
 export { CruncherServiceWithContext, CruncherService } from "./services/cruncher.service";
