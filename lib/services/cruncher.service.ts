@@ -45,6 +45,7 @@ export type CruncherService = {
   getClaimableCheckpoints: (crunchName: string) => Promise<ClaimableCheckpoint[]>;
   claimCheckpoints: (crunchName: string) => Promise<string>;
   claimAllCheckpoints: () => Promise<Map<string, string>>;
+  getAllClaimableCheckpoints: () => Promise<Map<string, ClaimableCheckpoint[]>>;
   addOrUpdateModel: (
     crunchName: string,
     modelId: string,
@@ -482,14 +483,16 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     return useCrunchFeeRelayerWallet(tx);
   }
 
-  async function claimAllCheckpoints(): Promise<Map<string, string>> {
+  async function iterateOverAllClaimableCrunches(
+    callback: (crunchName: string) => Promise<any>
+  ): Promise<Map<string, any>> {
     const provider = getProgram().provider as AnchorProvider;
     const walletPublicKey = provider.wallet.publicKey;
     const cruncherAddress = crunchAccountService.getCruncherAddress(walletPublicKey);
 
     const crunches = await getProgram().account.crunch.all();
 
-    const claimTransactions = new Map<string, string>();
+    const crunchResults = new Map<string, any>();
     for (const crunch of crunches) {
       const cruncherIndex = crunchAccountService.getCruncherIndexInCrunch(
         crunch.account,
@@ -506,11 +509,22 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
         continue;
       }
 
-      const tx = await claimCheckpoints(crunch.account.name);
-      claimTransactions.set(crunch.account.name, tx);
+      crunchResults.set(crunch.account.name, await callback(crunch.account.name));
     }
 
-    return claimTransactions;
+    return crunchResults;
+  }
+
+  async function getAllClaimableCheckpoints(): Promise<Map<string, ClaimableCheckpoint[]>> {
+    return await iterateOverAllClaimableCrunches(async (crunchName) => {
+      return await getClaimableCheckpoints(crunchName);
+    });
+  }
+
+  async function claimAllCheckpoints(): Promise<Map<string, string>> {
+    return await iterateOverAllClaimableCrunches(async (crunchName) => {
+      return await claimCheckpoints(crunchName);
+    });
   }
 
   return {
@@ -527,5 +541,6 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     getClaimableCheckpoints,
     claimCheckpoints,
     claimAllCheckpoints,
+    getAllClaimableCheckpoints,
   };
 };
