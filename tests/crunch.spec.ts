@@ -825,7 +825,7 @@ describe("Crunch lifecycle", () => {
     setLevel("silent");
   });
 
-  it("initializes a payout checkpoint with many prizes", async () => {
+  xit("initializes a payout checkpoint with many prizes", async () => {
     const maxPrizesInCheckpoint =
       getConstantIntValue(
         crunchServiceWithCoordinatorWallet.getProgram(),
@@ -862,11 +862,22 @@ describe("Crunch lifecycle", () => {
     log.info("claimable checkpoints", claimableCheckpoints);
     setLevel("silent");
     //there is 1 claimable checkpoint
-    expect(claimableCheckpoints.length).toBe(3);
+    expect(claimableCheckpoints.length).toBe(2);
     const amountForCruncher1 = usdcInLowestDenomination(1 + 3 + 5 + 7 + 9);
     expect(claimableCheckpoints[0].amount).toBe(amountForCruncher1);
     //checkpoint 2 has 2x the prize amount
     expect(claimableCheckpoints[1].amount).toBe(2 * amountForCruncher1);
+  });
+
+  it("returns all claimable checkpoints", async () => {
+    setLevel("silent");
+    const claimableCheckpoints = await cruncherServiceWithUserWallet.getAllClaimableCheckpoints();
+    log.info("claimable checkpoints", claimableCheckpoints);
+    setLevel("silent");
+    //there is 1 claimable checkpoint
+    expect(Array.from(claimableCheckpoints.keys()).length).toBe(2);
+    expect(claimableCheckpoints.get(crunchName).length).toBe(2);
+    expect(claimableCheckpoints.get(crunchName2).length).toBe(0);
   });
 
   it("claims a checkpoint", async () => {

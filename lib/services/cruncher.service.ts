@@ -23,7 +23,6 @@ import {
   getAssociatedTokenAddressSync,
   TOKEN_PROGRAM_ID,
   ASSOCIATED_TOKEN_PROGRAM_ID,
-  getAccount,
 } from "@solana/spl-token";
 
 type ClaimableCheckpoint = {
@@ -45,6 +44,8 @@ export type CruncherService = {
   registerCruncher: (crunchName: string, name: string) => Promise<string>;
   getClaimableCheckpoints: (crunchName: string) => Promise<ClaimableCheckpoint[]>;
   claimCheckpoints: (crunchName: string) => Promise<string>;
+  claimAllCheckpoints: () => Promise<Map<string, string>>;
+  getAllClaimableCheckpoints: () => Promise<Map<string, ClaimableCheckpoint[]>>;
   addOrUpdateModel: (
     crunchName: string,
     modelId: string,
@@ -482,6 +483,50 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     return useCrunchFeeRelayerWallet(tx);
   }
 
+  async function iterateOverAllClaimableCrunches(
+    callback: (crunchName: string) => Promise<any>
+  ): Promise<Map<string, any>> {
+    const provider = getProgram().provider as AnchorProvider;
+    const walletPublicKey = provider.wallet.publicKey;
+    const cruncherAddress = crunchAccountService.getCruncherAddress(walletPublicKey);
+
+    const crunches = await getProgram().account.crunch.all();
+
+    const crunchResults = new Map<string, any>();
+    for (const crunch of crunches) {
+      const cruncherIndex = crunchAccountService.getCruncherIndexInCrunch(
+        crunch.account,
+        cruncherAddress
+      );
+
+      if (crunch.account.state.drained != undefined) {
+        //crunch is drained, money is gone
+        continue;
+      }
+
+      if (cruncherIndex === -1) {
+        //user is not registered for this crunch
+        continue;
+      }
+
+      crunchResults.set(crunch.account.name, await callback(crunch.account.name));
+    }
+
+    return crunchResults;
+  }
+
+  async function getAllClaimableCheckpoints(): Promise<Map<string, ClaimableCheckpoint[]>> {
+    return await iterateOverAllClaimableCrunches(async (crunchName) => {
+      return await getClaimableCheckpoints(crunchName);
+    });
+  }
+
+  async function claimAllCheckpoints(): Promise<Map<string, string>> {
+    return await iterateOverAllClaimableCrunches(async (crunchName) => {
+      return await claimCheckpoints(crunchName);
+    });
+  }
+
   return {
     getProgram,
     getRegisteredCruncher,
@@ -495,5 +540,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     useCrunchFeeRelayerWallet,
     getClaimableCheckpoints,
     claimCheckpoints,
+    claimAllCheckpoints,
+    getAllClaimableCheckpoints,
   };
 };

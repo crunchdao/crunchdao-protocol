@@ -14,6 +14,7 @@ pub enum CrunchState {
     Started,
     Ended,
     MarginPaidout,
+    Drained,
 }
 
 #[account]

@@ -3192,6 +3192,9 @@ export type Coordinator = {
           },
           {
             "name": "marginPaidout"
+          },
+          {
+            "name": "drained"
           }
         ]
       }
