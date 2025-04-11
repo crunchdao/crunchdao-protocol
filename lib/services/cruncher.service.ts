@@ -27,8 +27,10 @@ import {
 
 type ClaimableCheckpoint = {
   amount: number;
+  currency: string;
   timestamp: number;
   checkpointIndex: number;
+  checkpointAddress: PublicKey;
   crunchAddress: PublicKey;
   crunchName: string;
 };
@@ -404,17 +406,19 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
 
     const claimableCheckpoints = checkpoints.filter(
-      (checkpoint) => checkpoint.index > claimRecord.checkpointIndex
+      (checkpoint) => checkpoint.account.index > claimRecord.checkpointIndex
     );
 
     const cruncherIndex = crunchAccountService.getCruncherIndexInCrunch(crunch, cruncherAddress);
 
     return claimableCheckpoints.map((checkpoint) => ({
-      amount: checkpoint.prizes
+      amount: checkpoint.account.prizes
         .filter((prize) => prize.cruncherIndex === cruncherIndex)
         .reduce((acc, prize) => acc + Number(prize.prize), 0),
-      timestamp: Number(checkpoint.timestamp.toNumber()),
-      checkpointIndex: Number(checkpoint.index),
+      currency: "USDC",
+      timestamp: Number(checkpoint.account.timestamp.toNumber()),
+      checkpointIndex: Number(checkpoint.account.index),
+      checkpointAddress: checkpoint.address,
       crunchAddress,
       crunchName,
     }));

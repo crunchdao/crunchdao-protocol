@@ -57,7 +57,7 @@ export type CrunchAccountService = {
     commitment?: Commitment
   ) => Promise<AccountWithAddress<CrunchModelsAccount>>;
   getCheckpointAddress: (crunchAddress: PublicKey, checkpointIndex: number) => PublicKey;
-  getCheckpointsForCrunch: (crunchAddress: PublicKey) => Promise<Checkpoint[]>;
+  getCheckpointsForCrunch: (crunchAddress: PublicKey) => Promise<AccountWithAddress<Checkpoint>[]>;
   getCheckpoint: (checkpointAddress: PublicKey, commitment?: Commitment) => Promise<Checkpoint>;
   getCurrentCheckpoint: (
     crunchAddress: PublicKey,
@@ -211,7 +211,9 @@ export const CrunchAccountServiceWithContext = function (
     }
   };
 
-  const getCheckpointsForCrunch = async (crunchAddress: PublicKey): Promise<Checkpoint[]> => {
+  const getCheckpointsForCrunch = async (
+    crunchAddress: PublicKey
+  ): Promise<AccountWithAddress<Checkpoint>[]> => {
     const checkpoints = await program.account.checkpoint.all([
       {
         memcmp: {
@@ -220,7 +222,12 @@ export const CrunchAccountServiceWithContext = function (
         },
       },
     ]);
-    return checkpoints.map((checkpoint) => checkpoint.account).sort((a, b) => a.index - b.index);
+    return checkpoints
+      .map((checkpoint) => ({
+        address: checkpoint.publicKey,
+        account: checkpoint.account,
+      }))
+      .sort((a, b) => a.account.index - b.account.index);
   };
 
   const getPayoutClaimRecordAddress = (
