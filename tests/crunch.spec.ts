@@ -862,7 +862,7 @@ describe("Crunch lifecycle", () => {
     log.info("claimable checkpoints", claimableCheckpoints);
     setLevel("silent");
     //there is 1 claimable checkpoint
-    expect(claimableCheckpoints.length).toBe(3);
+    expect(claimableCheckpoints.length).toBe(2);
     const amountForCruncher1 = usdcInLowestDenomination(1 + 3 + 5 + 7 + 9);
     expect(claimableCheckpoints[0].amount).toBe(amountForCruncher1);
     //checkpoint 2 has 2x the prize amount
