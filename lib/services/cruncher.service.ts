@@ -30,6 +30,7 @@ type ClaimableCheckpoint = {
   currency: string;
   timestamp: number;
   checkpointIndex: number;
+  checkpointAddress: PublicKey;
   crunchAddress: PublicKey;
   crunchName: string;
 };
