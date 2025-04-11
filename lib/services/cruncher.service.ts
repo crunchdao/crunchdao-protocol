@@ -23,7 +23,6 @@ import {
   getAssociatedTokenAddressSync,
   TOKEN_PROGRAM_ID,
   ASSOCIATED_TOKEN_PROGRAM_ID,
-  getAccount,
 } from "@solana/spl-token";
 
 type ClaimableCheckpoint = {
@@ -45,6 +44,7 @@ export type CruncherService = {
   registerCruncher: (crunchName: string, name: string) => Promise<string>;
   getClaimableCheckpoints: (crunchName: string) => Promise<ClaimableCheckpoint[]>;
   claimCheckpoints: (crunchName: string) => Promise<string>;
+  claimAllCheckpoints: () => Promise<string[]>;
   addOrUpdateModel: (
     crunchName: string,
     modelId: string,
@@ -482,6 +482,31 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     return useCrunchFeeRelayerWallet(tx);
   }
 
+  async function claimAllCheckpoints(): Promise<string[]> {
+    const provider = getProgram().provider as AnchorProvider;
+    const walletPublicKey = provider.wallet.publicKey;
+    const cruncherAddress = crunchAccountService.getCruncherAddress(walletPublicKey);
+
+    const crunches = await getProgram().account.crunch.all();
+
+    const claimTransactions = [];
+    for (const crunch of crunches) {
+      const cruncherIndex = crunchAccountService.getCruncherIndexInCrunch(
+        crunch.account,
+        cruncherAddress
+      );
+      if (cruncherIndex === -1) {
+        //user is not registered for this crunch
+        continue;
+      }
+
+      const tx = await claimCheckpoints(crunch.account.name);
+      claimTransactions.push(tx);
+    }
+
+    return claimTransactions;
+  }
+
   return {
     getProgram,
     getRegisteredCruncher,
@@ -495,5 +520,6 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     useCrunchFeeRelayerWallet,
     getClaimableCheckpoints,
     claimCheckpoints,
+    claimAllCheckpoints,
   };
 };
