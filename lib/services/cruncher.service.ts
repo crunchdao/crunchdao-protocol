@@ -44,7 +44,7 @@ export type CruncherService = {
   registerCruncher: (crunchName: string, name: string) => Promise<string>;
   getClaimableCheckpoints: (crunchName: string) => Promise<ClaimableCheckpoint[]>;
   claimCheckpoints: (crunchName: string) => Promise<string>;
-  claimAllCheckpoints: () => Promise<string[]>;
+  claimAllCheckpoints: () => Promise<Map<string, string>>;
   addOrUpdateModel: (
     crunchName: string,
     modelId: string,
@@ -482,26 +482,32 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     return useCrunchFeeRelayerWallet(tx);
   }
 
-  async function claimAllCheckpoints(): Promise<string[]> {
+  async function claimAllCheckpoints(): Promise<Map<string, string>> {
     const provider = getProgram().provider as AnchorProvider;
     const walletPublicKey = provider.wallet.publicKey;
     const cruncherAddress = crunchAccountService.getCruncherAddress(walletPublicKey);
 
     const crunches = await getProgram().account.crunch.all();
 
-    const claimTransactions = [];
+    const claimTransactions = new Map<string, string>();
     for (const crunch of crunches) {
       const cruncherIndex = crunchAccountService.getCruncherIndexInCrunch(
         crunch.account,
         cruncherAddress
       );
+
+      if (crunch.account.state.marginPaidout != undefined) {
+        //crunch is margin paid out, money is gone
+        continue;
+      }
+
       if (cruncherIndex === -1) {
         //user is not registered for this crunch
         continue;
       }
 
       const tx = await claimCheckpoints(crunch.account.name);
-      claimTransactions.push(tx);
+      claimTransactions.set(crunch.account.name, tx);
     }
 
     return claimTransactions;
