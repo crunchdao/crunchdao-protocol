@@ -4,8 +4,9 @@ use anchor_lang::prelude::*;
 use anchor_spl::token::{self, Mint, Token, TokenAccount, TransferChecked};
 
 use crate::constants::{CHECKPOINT_CLAIM_RECORD_SEED, CHECKPOINT_SEED, CONFIG_SEED, CRUNCHER_SEED, CRUNCH_AUTHORITY_SEED, CRUNCH_SEED};
-use crate::state::{ Checkpoint, CheckpointClaimRecord, CoordinatorConfig, Crunch, Cruncher};
+use crate::state::{ Checkpoint, CheckpointClaimRecord, CheckpointStatus, CoordinatorConfig, Crunch, Cruncher};
 
+use crate::errors::ErrorCode;
 
 #[derive(Accounts)]
 #[instruction(crunch_name: String)]
@@ -30,6 +31,7 @@ pub struct CheckpointClaim<'info> {
     pub cruncher: Account<'info, Cruncher>,
 
     #[account( 
+        mut,
         seeds = [CHECKPOINT_SEED.as_bytes(), crunch.key().as_ref(), &(payout_claim_record.checkpoint_index + 1).to_le_bytes()],
         bump = checkpoint.bump)]
     pub checkpoint: Account<'info, Checkpoint>,
@@ -68,11 +70,12 @@ pub struct CheckpointClaim<'info> {
 
 pub fn checkpoint_claim(ctx: Context<CheckpointClaim>) -> Result<()> {
     
-    let checkpoint =& ctx.accounts.checkpoint;
+    let checkpoint = &mut ctx.accounts.checkpoint;
     let payout_claim_record = &mut ctx.accounts.payout_claim_record;
 
     let cruncher_index = payout_claim_record.cruncher_index;
-    let amount_to_claim:u64 = checkpoint.prizes.iter().filter(|p| p.cruncher_index == cruncher_index as u16).map(|p| p.prize).sum();
+    let prizes_to_claim_count = checkpoint.prizes.iter().filter(|p| !p.claimed && p.cruncher_index == cruncher_index as u16).count();
+    require!(prizes_to_claim_count == 1, ErrorCode::OneClaimablePrizePerCheckpointPerCruncher);
 
     payout_claim_record.checkpoint_index = checkpoint.index;
     
@@ -93,9 +96,18 @@ pub fn checkpoint_claim(ctx: Context<CheckpointClaim>) -> Result<()> {
         mint: ctx.accounts.usdc_mint.to_account_info(),
     };
 
+    let prize_to_claim = &mut checkpoint.prizes.iter_mut().filter(|p| !p.claimed && p.cruncher_index == cruncher_index as u16).next().unwrap();
+    prize_to_claim.claimed = true;
+
+    let amount_to_claim:u64 = prize_to_claim.prize;
+
     let cpi_ctx = CpiContext::new_with_signer(cpi_program, cpi_accounts, signer);
     token::transfer_checked(cpi_ctx, amount_to_claim as u64, decimals)?;
 
+    let all_claimed = checkpoint.prizes.iter().all(|p| p.claimed);
+    if all_claimed {
+        checkpoint.status = CheckpointStatus::FullyClaimed;
+    }
     let cruncher_key = ctx.accounts.cruncher.key();
     msg!("Amount claimed: {} by {}", amount_to_claim, cruncher_key);
 

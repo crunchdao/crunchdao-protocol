@@ -499,7 +499,8 @@
           }
         },
         {
-          "name": "checkpoint"
+          "name": "checkpoint",
+          "writable": true
         },
         {
           "name": "payout_claim_record",
@@ -2797,6 +2798,11 @@
       "code": 6025,
       "name": "CheckpointTooYoung",
       "msg": "Checkpoint too young"
+    },
+    {
+      "code": 6026,
+      "name": "OneClaimablePrizePerCheckpointPerCruncher",
+      "msg": "One claimable prize per checkpoint per cruncher"
     }
   ],
   "types": [
