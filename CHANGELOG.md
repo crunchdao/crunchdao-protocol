@@ -1,5 +1,11 @@
 # @crunchdao/crunchdao
 
+## 0.9.4
+
+### Patch Changes
+
+- b2d60d5: export programId from coordinator program
+
 ## 0.9.3
 
 ### Patch Changes
