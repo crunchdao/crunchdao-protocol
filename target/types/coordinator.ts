@@ -8,7 +8,7 @@ export type Coordinator = {
   "address": "CRodwzSkAtuFaMt7axw9QW3Umb6RtXf7X73fqHBFYW8b",
   "metadata": {
     "name": "coordinator",
-    "version": "0.9.0",
+    "version": "0.9.1",
     "spec": "0.1.0",
     "description": "Coordinator program for CrunchDAO"
   },

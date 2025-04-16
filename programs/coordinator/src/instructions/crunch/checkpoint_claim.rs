@@ -74,9 +74,10 @@ pub fn checkpoint_claim(ctx: Context<CheckpointClaim>) -> Result<()> {
     let cruncher_index = payout_claim_record.cruncher_index;
     let amount_to_claim:u64 = checkpoint.prizes.iter().filter(|p| p.cruncher_index == cruncher_index as u16).map(|p| p.prize).sum();
 
+    payout_claim_record.checkpoint_index = checkpoint.index;
+        
     if amount_to_claim == 0 {
-        payout_claim_record.checkpoint_index = checkpoint.index;
-        msg!("No prizes to claim for cruncher {}", cruncher_index);
+        msg!("No prizes to claim for cruncher skipping {} for cruncher {}", checkpoint.index, cruncher_index);
         return Ok(());
     }
     
