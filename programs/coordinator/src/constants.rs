@@ -64,7 +64,7 @@ pub const MAX_FOUNDATION_MARGIN_PERCENTAGE: u8 = 10;
 pub const MAX_PRIZES_IN_BATCH: u8 = 80;
 
 #[constant]
-pub const MAX_PRIZES_IN_CHECKPOINT: u16 = 1000;
+pub const MAX_PRIZES_IN_CHECKPOINT: u16 = 920;
 
 pub const ANCHOR_DISCRIMINATOR: usize = 8;
 

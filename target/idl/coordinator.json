@@ -2906,6 +2906,10 @@
           {
             "name": "cruncher_index",
             "type": "u16"
+          },
+          {
+            "name": "claimed",
+            "type": "bool"
           }
         ]
       }
@@ -3428,7 +3432,7 @@
     {
       "name": "MAX_PRIZES_IN_CHECKPOINT",
       "type": "u16",
-      "value": "1000"
+      "value": "920"
     },
     {
       "name": "MODEL_SEED",

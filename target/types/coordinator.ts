@@ -2912,6 +2912,10 @@ export type Coordinator = {
           {
             "name": "cruncherIndex",
             "type": "u16"
+          },
+          {
+            "name": "claimed",
+            "type": "bool"
           }
         ]
       }
@@ -3434,7 +3438,7 @@ export type Coordinator = {
     {
       "name": "maxPrizesInCheckpoint",
       "type": "u16",
-      "value": "1000"
+      "value": "920"
     },
     {
       "name": "modelSeed",
