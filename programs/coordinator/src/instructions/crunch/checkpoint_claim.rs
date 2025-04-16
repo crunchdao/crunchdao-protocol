@@ -75,8 +75,15 @@ pub fn checkpoint_claim(ctx: Context<CheckpointClaim>) -> Result<()> {
 
     let cruncher_index = payout_claim_record.cruncher_index;
     let prizes_to_claim_count = checkpoint.prizes.iter().filter(|p| !p.claimed && p.cruncher_index == cruncher_index as u16).count();
-    require!(prizes_to_claim_count == 1, ErrorCode::OneClaimablePrizePerCheckpointPerCruncher);
 
+    
+    if prizes_to_claim_count == 0 {
+        payout_claim_record.checkpoint_index = checkpoint.index;
+        msg!("No prizes to claim for cruncher {}", cruncher_index);
+        return Ok(());
+    }
+    
+    require!(prizes_to_claim_count == 1, ErrorCode::OneClaimablePrizePerCheckpointPerCruncher);
     payout_claim_record.checkpoint_index = checkpoint.index;
     
     let crunch_key = ctx.accounts.crunch.key();
