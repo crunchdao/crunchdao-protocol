@@ -883,10 +883,16 @@ describe("Crunch lifecycle", () => {
 
   it("claims the next checkpoint", async () => {
     setLevel("silent");
-    const result = await cruncherServiceWithUserWallet.claimNextCheckpoint(crunchName);
+    const mockCallback = jest.fn();
+    const result = await cruncherServiceWithUserWallet.claimNextCheckpoint(crunchName, mockCallback);
     log.info("claimed next checkpoint", result);
     expect(result.checkpointIndex).toBe(1);
     expect(result.lastCheckpointIndex).toBe(2);
+
+    expect(mockCallback).toHaveBeenCalledWith('finalized');
+    expect(mockCallback).toHaveBeenCalledWith('confirmed');
+    expect(mockCallback).toHaveBeenCalledWith('processed');
+    
     setLevel("silent");
   }, 100000);
 

@@ -27,6 +27,8 @@ import {
 
 const MOST_STRICT_COMMITMENT = 'finalized';
 
+const COMMITMENT_PROGRESS = ['processed', 'confirmed', 'finalized'];
+
 type ClaimableCheckpoint = {
   amount: number;
   currency: string;
@@ -49,7 +51,7 @@ export type CruncherService = {
   getClaimableCheckpoints: (crunchName: string) => Promise<ClaimableCheckpoint[]>;
   claimCheckpoints: (crunchName: string) => Promise<string>;
   claimAllCheckpoints: () => Promise<Map<string, string>>;
-  claimNextCheckpoint: (crunchName: string) => Promise<{checkpointIndex: number, lastCheckpointIndex: number, signature: string}>;
+  claimNextCheckpoint: (crunchName: string, claimProgress: (commitment: Commitment) => void) => Promise<{checkpointIndex: number, lastCheckpointIndex: number, signature: string}>;
   getAllClaimableCheckpoints: () => Promise<Map<string, ClaimableCheckpoint[]>>;
   addOrUpdateModel: (
     crunchName: string,
@@ -490,7 +492,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     return useCrunchFeeRelayerWallet(tx);
   }
 
-  async function claimNextCheckpoint(crunchName: string): Promise<{checkpointIndex: number, lastCheckpointIndex: number, signature: string}> {
+  async function claimNextCheckpoint(crunchName: string, claimProgress: (commitment: Commitment) => void): Promise<{checkpointIndex: number, lastCheckpointIndex: number, signature: string}> {
     const provider = getProgram().provider as AnchorProvider;
     const walletPublicKey = provider.wallet.publicKey;
     const cruncherAddress = crunchAccountService.getCruncherAddress(walletPublicKey);
@@ -530,7 +532,17 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
         })
         .transaction();
 
-    const signature = await useCrunchFeeRelayerWallet(tx, MOST_STRICT_COMMITMENT);
+    const signature = await useCrunchFeeRelayerWallet(tx, COMMITMENT_PROGRESS[0] as Commitment);
+    claimProgress(COMMITMENT_PROGRESS[0] as Commitment);
+    for (const commitment of COMMITMENT_PROGRESS.slice(1)) {
+      try {
+        await waitForConfirmation(signature, (program.provider as AnchorProvider).connection, 60000, commitment as Commitment);
+        claimProgress(commitment as Commitment);
+      } catch (e) {
+        logger.error("error confirming transaction on level", commitment, e);
+      }
+    }
+
     const currentCheckpointIndex = await crunchAccountService.getCurrentCheckpoint(crunchAddress);
 
     return {
