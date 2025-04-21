@@ -1,9 +1,10 @@
-import { Connection, SignatureStatus } from "@solana/web3.js";
+import { Commitment, Connection, SignatureStatus } from "@solana/web3.js";
 
 export async function waitForConfirmation(
   signature: string,
   connection: Connection,
-  timeout = 30000
+  timeout = 30000,
+  commitment?: Commitment
 ): Promise<SignatureStatus> {
   const startTime = Date.now();
 
@@ -12,10 +13,10 @@ export async function waitForConfirmation(
     // Fetch the signature status
     const { value } = await connection.getSignatureStatuses([signature]);
     const status = value[0];
-
+    
     if (
       status &&
-      (status.confirmationStatus === "confirmed" || status.confirmationStatus === "finalized")
+      (commitment ? status.confirmationStatus === commitment : (status.confirmationStatus === "confirmed" || status.confirmationStatus === "finalized"))
     ) {
       return status;
     }
