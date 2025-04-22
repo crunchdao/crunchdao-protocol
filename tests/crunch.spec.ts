@@ -509,6 +509,7 @@ describe("Crunch lifecycle", () => {
       crunchName,
       "cruncher for crunch spec"
     );
+    await waitForConfirmation(tx, (program.provider as AnchorProvider).connection, 60000, "finalized");
     log.info("registered cruncher", tx);
 
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
@@ -537,7 +538,7 @@ describe("Crunch lifecycle", () => {
     );
 
     await cruncherServiceWithUserWallet.registerCruncher(crunchName2, "cruncher");
-  });
+  }, 60000);
 
   it("adds a models by a cruncher that is registered for the crunch", async () => {
     const program = cruncherServiceWithUserWallet.getProgram();
@@ -887,6 +888,21 @@ describe("Crunch lifecycle", () => {
     expect(claimableCheckpoints.get(crunchName2).length).toBe(0);
   });
 
+  it("claims the next checkpoint", async () => {
+    setLevel("silent");
+    const mockCallback = jest.fn();
+    const result = await cruncherServiceWithUserWallet.claimNextCheckpoint(crunchName, mockCallback);
+    log.info("claimed next checkpoint", result);
+    expect(result.checkpointIndex).toBe(1);
+    expect(result.lastCheckpointIndex).toBe(2);
+
+    expect(mockCallback).toHaveBeenCalledWith('finalized');
+    expect(mockCallback).toHaveBeenCalledWith('confirmed');
+    expect(mockCallback).toHaveBeenCalledWith('processed');
+    
+    setLevel("silent");
+  }, 100000);
+
   it("claims all checkpoints", async () => {
     setLevel("silent");
     const program = cruncherServiceWithUserWallet.getProgram();
@@ -933,7 +949,8 @@ describe("Crunch lifecycle", () => {
       crunchAddress,
       cruncher.address
     );
-    expect(claimRecord.account.checkpointIndex).toBe(claimableCheckpoints.length);
+    
+    expect(claimRecord.account.checkpointIndex).toBe(claimableCheckpoints.length + 1); //one was already claimed in the previous test
     setLevel("silent");
 
     const checkpoints = await crunchAccountService.getCheckpointsForCrunch(crunchAddress);
