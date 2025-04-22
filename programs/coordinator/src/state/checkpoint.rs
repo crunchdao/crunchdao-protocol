@@ -27,6 +27,7 @@ pub struct Checkpoint {
 pub struct CheckpointPrize {
     pub prize: u64,
     pub cruncher_index: u16,
+    pub claimed: bool,
 }
 
 #[account]

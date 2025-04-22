@@ -54,4 +54,6 @@ pub enum ErrorCode {
     PrizesAlreadyLoaded,
     #[msg("Checkpoint too young")]
     CheckpointTooYoung,
+    #[msg("One claimable prize per checkpoint per cruncher")]
+    OneClaimablePrizePerCheckpointPerCruncher,
 }

@@ -505,7 +505,8 @@ export type Coordinator = {
           }
         },
         {
-          "name": "checkpoint"
+          "name": "checkpoint",
+          "writable": true
         },
         {
           "name": "payoutClaimRecord",
@@ -2803,6 +2804,11 @@ export type Coordinator = {
       "code": 6025,
       "name": "checkpointTooYoung",
       "msg": "Checkpoint too young"
+    },
+    {
+      "code": 6026,
+      "name": "oneClaimablePrizePerCheckpointPerCruncher",
+      "msg": "One claimable prize per checkpoint per cruncher"
     }
   ],
   "types": [
@@ -2912,6 +2918,10 @@ export type Coordinator = {
           {
             "name": "cruncherIndex",
             "type": "u16"
+          },
+          {
+            "name": "claimed",
+            "type": "bool"
           }
         ]
       }
@@ -3434,7 +3444,7 @@ export type Coordinator = {
     {
       "name": "maxPrizesInCheckpoint",
       "type": "u16",
-      "value": "1000"
+      "value": "920"
     },
     {
       "name": "modelSeed",

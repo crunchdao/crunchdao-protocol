@@ -56,7 +56,8 @@ pub fn checkpoint_add_prizes(ctx: Context<CheckpointAddPrizes>, prizes: Vec<Chec
     
     checkpoint.prizes.extend(prizes.into_iter().map(|p| CheckpointPrize{
         prize: p.prize,
-        cruncher_index: p.cruncher_index
+        cruncher_index: p.cruncher_index,
+        claimed: false
     }));
 
     if is_last_batch {
