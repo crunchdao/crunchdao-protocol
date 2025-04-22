@@ -270,7 +270,7 @@ async function main() {
       break;
     }
     default:
-      console.error("Unknown command");
+      console.error(`Unknown command?: ${command}`);
   }
 }
 
