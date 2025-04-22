@@ -535,12 +535,8 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     const signature = await useCrunchFeeRelayerWallet(tx, COMMITMENT_PROGRESS[0] as Commitment);
     claimProgress(COMMITMENT_PROGRESS[0] as Commitment);
     for (const commitment of COMMITMENT_PROGRESS.slice(1)) {
-      try {
-        await waitForConfirmation(signature, (program.provider as AnchorProvider).connection, 60000, commitment as Commitment);
-        claimProgress(commitment as Commitment);
-      } catch (e) {
-        logger.error("error confirming transaction on level", commitment, e);
-      }
+      await waitForConfirmation(signature, (program.provider as AnchorProvider).connection, 60000, commitment as Commitment);
+      claimProgress(commitment as Commitment);
     }
 
     const currentCheckpointIndex = await crunchAccountService.getCurrentCheckpoint(crunchAddress);
