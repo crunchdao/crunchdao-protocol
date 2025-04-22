@@ -870,6 +870,13 @@ describe("Crunch lifecycle", () => {
     expect(claimableCheckpoints[1].amount).toBe(2 * amountForCruncher1);
   });
 
+  it("sets another checkpoint with one prize, to check if it gets fully claimed", async () => {
+    setLevel("silent");
+    const prizes = await getPrizes({ length: 1 });
+    await crunchServiceWithCoordinatorWallet.checkpointInitialize(crunchName, prizes);
+    setLevel("silent");
+  });
+
   it("returns all claimable checkpoints", async () => {
     setLevel("silent");
     const claimableCheckpoints = await cruncherServiceWithUserWallet.getAllClaimableCheckpoints();
@@ -877,7 +884,7 @@ describe("Crunch lifecycle", () => {
     setLevel("silent");
     //there is 1 claimable checkpoint
     expect(Array.from(claimableCheckpoints.keys()).length).toBe(2);
-    expect(claimableCheckpoints.get(crunchName).length).toBe(2);
+    expect(claimableCheckpoints.get(crunchName).length).toBe(3);
     expect(claimableCheckpoints.get(crunchName2).length).toBe(0);
   });
 
@@ -896,7 +903,7 @@ describe("Crunch lifecycle", () => {
     setLevel("silent");
   }, 100000);
 
-  it("claims a checkpoint", async () => {
+  it("claims all checkpoints", async () => {
     setLevel("silent");
     const program = cruncherServiceWithUserWallet.getProgram();
     const wallet = (program.provider as anchor.AnchorProvider).wallet;
@@ -945,6 +952,14 @@ describe("Crunch lifecycle", () => {
     
     expect(claimRecord.account.checkpointIndex).toBe(claimableCheckpoints.length + 1); //one was already claimed in the previous test
     setLevel("silent");
+
+    const checkpoints = await crunchAccountService.getCheckpointsForCrunch(crunchAddress);
+    const firstCheckpoint = checkpoints[0];
+    expect(firstCheckpoint.account.status.fullyClaimed).toBeUndefined();
+    
+    //last checkpoint should be fully claimed, becuase there is only one prize in it
+    const lastCheckpoint = checkpoints[checkpoints.length - 1];
+    expect(lastCheckpoint.account.status.fullyClaimed).not.toBeUndefined();
   });
 
   it("start the crunch while started, created, it fails", async () => {

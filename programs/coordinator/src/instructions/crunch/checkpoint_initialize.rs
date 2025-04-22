@@ -71,9 +71,10 @@ pub fn checkpoint_initialize(ctx: Context<CheckpointInitialize>, prizes: Vec<Che
     checkpoint.crunch = crunch.key();
     checkpoint.timestamp = Clock::get()?.unix_timestamp;
     checkpoint.index = new_checkpoint_index;
-    checkpoint.prizes = prizes.into_iter().map(|p| CheckpointPrize{
+    checkpoint.prizes = prizes.into_iter().map(|p| CheckpointPrize {
         prize: p.prize,
-        cruncher_index: p.cruncher_index
+        cruncher_index: p.cruncher_index,
+        claimed: false
     }).collect();
     Ok(())
 }
