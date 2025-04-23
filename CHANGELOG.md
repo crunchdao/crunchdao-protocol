@@ -1,5 +1,23 @@
 # @crunchdao/crunchdao
 
+## 0.9.8
+
+### Patch Changes
+
+- return prizeAmount from claimNextCheckpoint
+
+## 0.9.7
+
+### Patch Changes
+
+- read recent blockhash with finalized commitment
+
+## 0.9.6
+
+### Patch Changes
+
+- rereleas without fully claimed prizes where a bool field was added onchain to CheckpointPrize
+
 ## 0.9.3
 
 ### Patch Changes
