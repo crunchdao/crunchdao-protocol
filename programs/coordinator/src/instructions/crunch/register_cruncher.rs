@@ -57,7 +57,7 @@ pub fn register_cruncher(ctx: Context<RegisterCruncher>,  name: String) -> Resul
         payout_claim_record.bump = ctx.bumps.payout_claim_record;
         payout_claim_record.crunch = crunch.key();
         payout_claim_record.cruncher_index = index_of_cruncher as u16;
-        payout_claim_record.checkpoint_index = 0;
+        payout_claim_record.checkpoint_index = crunch.last_checkpoint_index;
     }
 
     if !cruncher.initialized {
