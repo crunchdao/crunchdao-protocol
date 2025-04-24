@@ -234,6 +234,13 @@ async function main() {
       console.log(JSON.stringify(checkpoints, null, 2));
       break;
     }
+    case "checkpoint-address": {
+      const [crunchName, checkpointIndex] = args;
+      const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
+      const checkpointAddress = crunchAccountService.getCheckpointAddress(crunchAddress, Number(checkpointIndex));
+      console.log(checkpointAddress.toBase58());
+      break;
+    }
     case "claim-checkpoints": {
       const [crunchName] = args;
       const checkpoints = await cruncherService.claimCheckpoints(crunchName);

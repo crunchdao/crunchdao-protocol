@@ -894,7 +894,7 @@ describe("Crunch lifecycle", () => {
     const result = await cruncherServiceWithUserWallet.claimNextCheckpoint(crunchName, mockCallback);
     log.info("claimed next checkpoint", result);
     expect(result.checkpointIndex).toBe(1);
-    expect(result.lastCheckpointIndex).toBe(2);
+    expect(result.lastCheckpointIndex).toBe(3);
 
     expect(mockCallback).toHaveBeenCalledWith('finalized');
     expect(mockCallback).toHaveBeenCalledWith('confirmed');

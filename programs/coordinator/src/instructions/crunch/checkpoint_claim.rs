@@ -32,16 +32,16 @@ pub struct CheckpointClaim<'info> {
 
     #[account( 
         mut,
-        seeds = [CHECKPOINT_SEED.as_bytes(), crunch.key().as_ref(), &(payout_claim_record.checkpoint_index + 1).to_le_bytes()],
+        seeds = [CHECKPOINT_SEED.as_bytes(), crunch.key().as_ref(), &(checkpoint_claim_record.checkpoint_index + 1).to_le_bytes()],
         bump = checkpoint.bump)]
     pub checkpoint: Account<'info, Checkpoint>,
 
     #[account(
         mut,
         seeds = [CHECKPOINT_CLAIM_RECORD_SEED.as_bytes(), crunch.key().as_ref(), cruncher.key().as_ref()],
-        bump = payout_claim_record.bump,
+        bump = checkpoint_claim_record.bump,
     )]
-    pub payout_claim_record: Account<'info, CheckpointClaimRecord>,
+    pub checkpoint_claim_record: Account<'info, CheckpointClaimRecord>,
 
     //accounts for transfering the usdc
     #[account( mut, 
@@ -71,26 +71,23 @@ pub struct CheckpointClaim<'info> {
 pub fn checkpoint_claim(ctx: Context<CheckpointClaim>) -> Result<()> {
     
     let checkpoint = &mut ctx.accounts.checkpoint;
-    let payout_claim_record = &mut ctx.accounts.payout_claim_record;
+    let checkpoint_claim_record = &mut ctx.accounts.checkpoint_claim_record;
 
-    let cruncher_index = payout_claim_record.cruncher_index;
+    let cruncher_index = checkpoint_claim_record.cruncher_index;
     let prizes_to_claim_count = checkpoint.prizes.iter().filter(|p| !p.claimed && p.cruncher_index == cruncher_index as u16).count();
 
-    
     if prizes_to_claim_count == 0 {
-        payout_claim_record.checkpoint_index = checkpoint.index;
+        checkpoint_claim_record.checkpoint_index = checkpoint.index;
         msg!("No prizes to claim for cruncher {}", cruncher_index);
         return Ok(());
     }
     
     require!(prizes_to_claim_count == 1, ErrorCode::OneClaimablePrizePerCheckpointPerCruncher);
-    payout_claim_record.checkpoint_index = checkpoint.index;
-        
-    if amount_to_claim == 0 {
-        msg!("No prizes to claim for cruncher skipping {} for cruncher {}", checkpoint.index, cruncher_index);
-        return Ok(());
-    }
+    checkpoint_claim_record.checkpoint_index = checkpoint.index;
+
+    let prize_to_claim = checkpoint.prizes.iter_mut().filter(|p| !p.claimed && p.cruncher_index == cruncher_index as u16).next().unwrap();
     
+    let amount_to_claim = prize_to_claim.prize;
     let crunch_key = ctx.accounts.crunch.key();
     let seeds = &[
         CRUNCH_AUTHORITY_SEED.as_bytes(),
@@ -108,10 +105,7 @@ pub fn checkpoint_claim(ctx: Context<CheckpointClaim>) -> Result<()> {
         mint: ctx.accounts.usdc_mint.to_account_info(),
     };
 
-    let prize_to_claim = &mut checkpoint.prizes.iter_mut().filter(|p| !p.claimed && p.cruncher_index == cruncher_index as u16).next().unwrap();
     prize_to_claim.claimed = true;
-
-    let amount_to_claim:u64 = prize_to_claim.prize;
 
     let cpi_ctx = CpiContext::new_with_signer(cpi_program, cpi_accounts, signer);
     token::transfer_checked(cpi_ctx, amount_to_claim as u64, decimals)?;
@@ -122,6 +116,6 @@ pub fn checkpoint_claim(ctx: Context<CheckpointClaim>) -> Result<()> {
     }
     let cruncher_key = ctx.accounts.cruncher.key();
     msg!("Amount claimed: {} by {}", amount_to_claim, cruncher_key);
-
+        
     Ok(())
 }
