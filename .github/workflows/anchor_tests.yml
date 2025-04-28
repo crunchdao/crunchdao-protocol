@@ -11,6 +11,7 @@ on:
       - "Cargo.toml"
       - "Cargo.lock"
       - "lib/**"
+      - "package.json"
   push:
     branches: [main]
     paths:
