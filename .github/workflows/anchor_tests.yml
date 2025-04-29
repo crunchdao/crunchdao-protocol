@@ -11,6 +11,7 @@ on:
       - "Cargo.toml"
       - "Cargo.lock"
       - "lib/**"
+      - "package.json"
   push:
     branches: [main]
     paths:
@@ -20,6 +21,7 @@ on:
       - "Anchor.toml"
       - "Cargo.toml"
       - "Cargo.lock"
+      - "package.json"
   workflow_dispatch:
     inputs:
       program:

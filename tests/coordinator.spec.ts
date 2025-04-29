@@ -23,7 +23,6 @@ import { CruncherService, CruncherServiceWithContext } from "../lib/services/cru
 import { Coordinator } from "@anchortypes/coordinator";
 
 //setLevel("info");
-
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const IDL = require("../target/idl/coordinator.json");
 

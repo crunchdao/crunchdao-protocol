@@ -9,6 +9,7 @@ on:
       - "Anchor.toml"
       - "Cargo.toml"
       - "Cargo.lock"
+      - "package.json"
   workflow_dispatch:
     inputs:
       program:
@@ -18,6 +19,6 @@ on:
 
 jobs:
   test:
-    uses: solana-developers/github-workflows/.github/workflows/test.yaml@v0.2.5
+    uses: solana-developers/github-workflows/.github/workflows/test.yaml@v0.2.7
     with:
       program: ${{ 'coordinator' }}

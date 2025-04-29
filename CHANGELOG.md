@@ -17,6 +17,19 @@
 ### Patch Changes
 
 - rereleas without fully claimed prizes where a bool field was added onchain to CheckpointPrize
+=======
+## 0.9.5
+
+### Patch Changes
+
+- b0e7af3: Added claimNextCheckpoint methond in cruncher service.
+  Can be used by the FE to report on progress to the user, when claiming checkpoints.
+
+## 0.9.4
+
+### Patch Changes
+
+- b2d60d5: export programId from coordinator program
 
 ## 0.9.3
 
