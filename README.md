@@ -189,7 +189,9 @@ DELETE FROM `tournament_staging_competition_service`.`participants` WHERE `compe
 Web-to-3 needs an updated address, to poll the correct accounts.
 Read [here](https://github.com/crunchdao/web-to-3?tab=readme-ov-file#run-on-the-server) how to do it.
 
+## Inform Beta testers
 
+Send a message to the beta testers in the birdgame test Discord channel
 
 
 
