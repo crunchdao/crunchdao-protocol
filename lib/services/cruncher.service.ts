@@ -492,7 +492,9 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     return useCrunchFeeRelayerWallet(tx);
   }
 
-  async function claimNextCheckpoint(crunchName: string, claimProgress: (commitment: Commitment) => void): Promise<{prizeAmount: number, checkpointIndex: number, lastCheckpointIndex: number, signature: string}> {
+  async function claimNextCheckpoint(crunchName: string, claimProgress: (commitment: Commitment, {
+    prizeAmount
+  }) => void): Promise<{prizeAmount: number, checkpointIndex: number, lastCheckpointIndex: number, signature: string}> {
     const provider = getProgram().provider as AnchorProvider;
     const walletPublicKey = provider.wallet.publicKey;
     const cruncherAddress = crunchAccountService.getCruncherAddress(walletPublicKey);
@@ -530,22 +532,25 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
           usdcMint: config.usdcMint,
           checkpoint: checkpointPda,
         })
-        .transaction();
+        .transaction(); 
+
+    const checkpoint = await crunchAccountService.getCheckpoint(checkpointPda);
+    const cruncherIndex = crunchAccountService.getCruncherIndexInCrunch(crunch, cruncherAddress);
+    const prizeAmount = Number(checkpoint.prizes.find((prize) => prize.cruncherIndex === cruncherIndex)?.prize);
 
     const signature = await useCrunchFeeRelayerWallet(tx, COMMITMENT_PROGRESS[0] as Commitment);
-    claimProgress(COMMITMENT_PROGRESS[0] as Commitment);
+    claimProgress(COMMITMENT_PROGRESS[0] as Commitment, {prizeAmount});
     for (const commitment of COMMITMENT_PROGRESS.slice(1)) {
       await waitForConfirmation(signature, (program.provider as AnchorProvider).connection, 60000, commitment as Commitment);
-      claimProgress(commitment as Commitment);
+      claimProgress(commitment as Commitment, {prizeAmount});
     }
 
     const currentCheckpoint = await crunchAccountService.getCurrentCheckpoint(crunchAddress);
-    const cruncherIndex = crunchAccountService.getCruncherIndexInCrunch(crunch, cruncherAddress);
-
+    
     return {
       checkpointIndex: claimRecord.checkpointIndex + 1,
       lastCheckpointIndex: currentCheckpoint.account.index,
-      prizeAmount: Number(currentCheckpoint.account.prizes.find((prize) => prize.cruncherIndex === cruncherIndex)?.prize),
+      prizeAmount: prizeAmount,
       signature,
     };
   }
