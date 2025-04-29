@@ -51,7 +51,7 @@ export type CruncherService = {
   getClaimableCheckpoints: (crunchName: string) => Promise<ClaimableCheckpoint[]>;
   claimCheckpoints: (crunchName: string) => Promise<string>;
   claimAllCheckpoints: () => Promise<Map<string, string>>;
-  claimNextCheckpoint: (crunchName: string, claimProgress: (commitment: Commitment) => void) => Promise<{checkpointIndex: number, lastCheckpointIndex: number, signature: string}>;
+  claimNextCheckpoint: (crunchName: string, claimProgress: (commitment: Commitment) => void) => Promise<{prizeAmount: number, checkpointIndex: number, lastCheckpointIndex: number, signature: string}>;
   getAllClaimableCheckpoints: () => Promise<Map<string, ClaimableCheckpoint[]>>;
   addOrUpdateModel: (
     crunchName: string,
@@ -228,7 +228,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     }
 
     const provider = getProgram().provider as AnchorProvider;
-    const { blockhash } = await provider.connection.getLatestBlockhash(commitment);
+    const { blockhash } = await provider.connection.getLatestBlockhash("finalized");
     transaction.recentBlockhash = blockhash;
     transaction.feePayer = CRUNCH_FEE_RELAYER_WALLET;
     logger.debug("transaction before serialize", transaction);
@@ -492,7 +492,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     return useCrunchFeeRelayerWallet(tx);
   }
 
-  async function claimNextCheckpoint(crunchName: string, claimProgress: (commitment: Commitment) => void): Promise<{checkpointIndex: number, lastCheckpointIndex: number, signature: string}> {
+  async function claimNextCheckpoint(crunchName: string, claimProgress: (commitment: Commitment) => void): Promise<{prizeAmount: number, checkpointIndex: number, lastCheckpointIndex: number, signature: string}> {
     const provider = getProgram().provider as AnchorProvider;
     const walletPublicKey = provider.wallet.publicKey;
     const cruncherAddress = crunchAccountService.getCruncherAddress(walletPublicKey);
@@ -500,7 +500,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
 
     const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
     const config = await crunchAccountService.getCoordinatorConfig();
-
+    const crunch = await crunchAccountService.getCrunch(crunchAddress);
     const claimRecordAccountAndAddress = await crunchAccountService.getPayoutClaimRecordForCruncher(
       crunchAddress,
       cruncherAddress,
@@ -539,11 +539,13 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
       claimProgress(commitment as Commitment);
     }
 
-    const currentCheckpointIndex = await crunchAccountService.getCurrentCheckpoint(crunchAddress);
+    const currentCheckpoint = await crunchAccountService.getCurrentCheckpoint(crunchAddress);
+    const cruncherIndex = crunchAccountService.getCruncherIndexInCrunch(crunch, cruncherAddress);
 
     return {
       checkpointIndex: claimRecord.checkpointIndex + 1,
-      lastCheckpointIndex: currentCheckpointIndex.account.index,
+      lastCheckpointIndex: currentCheckpoint.account.index,
+      prizeAmount: Number(currentCheckpoint.account.prizes.find((prize) => prize.cruncherIndex === cruncherIndex)?.prize),
       signature,
     };
   }
