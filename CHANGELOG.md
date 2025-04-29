@@ -1,5 +1,17 @@
 # @crunchdao/crunchdao
 
+## 0.10.0
+
+### Minor Changes
+
+- f33474f: Upgrade to coordinator program id CR663njpPNg8FN4G3ouqw5Sj3Kg3JV5UpCdSiaXVJwDi
+
+### Patch Changes
+
+- cb24d39: Added claimNextCheckpoint methond in cruncher service.
+  Can be used by the FE to report on progress to the user, when claiming checkpoints.
+- e335479: Add prizeAmount in claimProgress callback in claimNextCheckpoint
+
 ## 0.9.8
 
 ### Patch Changes
@@ -16,8 +28,8 @@
 
 ### Patch Changes
 
-- rereleas without fully claimed prizes where a bool field was added onchain to CheckpointPrize
-=======
+- # rereleas without fully claimed prizes where a bool field was added onchain to CheckpointPrize
+
 ## 0.9.5
 
 ### Patch Changes
