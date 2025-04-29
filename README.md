@@ -104,6 +104,100 @@ solana airdrop 5 4xnqERu669swTYSTn37XU5ou44Bn9B8HrKXt2XfjcDvj
 3. Merge if you like it
 4. run 1 again, it will release the package
 
+# After releasing a new programId
+
+
+## Setup the game onchain
+
+1. set env vars
+```
+NETWORK=devnet
+CRUNCH_NAME=bird-game
+```
+
+2. create the crunch config, run
+```
+ts-node ./cli/admin-cli.ts -n $NETWORK -w accounts/deploy-keypair.json -c createConfig '{
+  "usdcMint": "B9yyYFe3S6i2LVrZeEpXtyVVMUr4vzrQquzzb7pLsNhy",
+  "foundationMarginPercentage": 10,
+  "burnMarginPercentage": 10,
+  "foundationWallet": "./accounts/foundation_wallet.json",
+  "burnWallet": "./accounts/burn_wallet.json",
+  "claimExpirySeconds": 2419200
+}'
+```
+
+3. get the crunch address
+```
+ts-node ./cli/crunch-cli.ts -n $NETWORK -w accounts/coordinator.json -c address $CRUNCH_NAME -l silent
+```
+
+4. set the coordinator address
+```
+COORDINATOR_ADDRESS=$(solana-keygen pubkey ./accounts/coordinator.json)
+```
+
+5. airdrop on the coordinator
+```
+solana airdrop 5  $COORDINATOR_ADDRESS
+```
+
+6. register as coordinator
+```
+ts-node ./cli/coordinator-cli.ts -n $NETWORK -w accounts/coordinator.json -c register "Bird game Coordinator"
+```
+
+7. Approve coordinator
+```
+ts-node ./cli/admin-cli.ts -n $NETWORK -w accounts/deploy-keypair.json -c approve $COORDINATOR_ADDRESS
+```
+
+8. Create crunch
+```
+ts-node ./cli/crunch-cli.ts -n $NETWORK -w accounts/coordinator.json -c create-crunch $CRUNCH_NAME 10000
+```
+
+9. Deposit USDC
+```
+ts-node ./cli/crunch-cli.ts -n $NETWORK -w accounts/coordinator.json -c deposit-reward $CRUNCH_ADDRESS 15000
+```
+
+10. Start the crunch
+```
+ts-node ./cli/crunch-cli.ts -n $NETWORK -w accounts/coordinator.json -c start-crunch $CRUNCH_NAME
+```
+
+## Setup the tournament site
+
+1. Deploy the tournament hub with the updated package version of @crunchdao/crunch-client
+
+2. Update competion.onchain_id
+```
+update `tournament_staging_competition_service`.`participants` 
+set `on_chain_id`=<CRUNCH_ADDRESS>
+```
+
+3. Reset all user registrations in the tournament database
+
+Unregister everybody
+```
+DELETE FROM `tournament_staging_competition_service`.`participants` WHERE `competition_id` = (SELECT id FROM `competitions` where name = 'bird-game');
+```
+
+## Setup web-to-3
+
+Web-to-3 needs an updated address, to poll the correct accounts.
+Read [here](https://github.com/crunchdao/web-to-3?tab=readme-ov-file#run-on-the-server) how to do it.
+
+
+
+
+
+
+
+
+
+
 
 
 
