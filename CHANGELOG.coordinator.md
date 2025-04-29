@@ -1,5 +1,10 @@
 # Coordinator program
 
+## 0.10.0
+
+- Added claimed bool to CheckpointPrize
+- Transfer Checkpoint to FullyClaimed when all prizes are claimed
+
 ## 0.9.0
 
 Fixes for Halborn audit
