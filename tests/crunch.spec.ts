@@ -896,9 +896,9 @@ describe("Crunch lifecycle", () => {
     expect(result.checkpointIndex).toBe(1);
     expect(result.lastCheckpointIndex).toBe(3);
 
-    expect(mockCallback).toHaveBeenCalledWith('finalized');
-    expect(mockCallback).toHaveBeenCalledWith('confirmed');
-    expect(mockCallback).toHaveBeenCalledWith('processed');
+    expect(mockCallback).toHaveBeenCalledWith('finalized', {"prizeAmount": 25000000});
+    expect(mockCallback).toHaveBeenCalledWith('confirmed', {"prizeAmount": 25000000});
+    expect(mockCallback).toHaveBeenCalledWith('processed', {"prizeAmount": 25000000});
     
     setLevel("silent");
   }, 100000);
