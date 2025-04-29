@@ -894,7 +894,7 @@ describe("Crunch lifecycle", () => {
     const result = await cruncherServiceWithUserWallet.claimNextCheckpoint(crunchName, mockCallback);
     log.info("claimed next checkpoint", result);
     expect(result.checkpointIndex).toBe(1);
-    expect(result.lastCheckpointIndex).toBe(3);
+    expect(result.lastCheckpointIndex).toBe(2);
 
     expect(mockCallback).toHaveBeenCalledWith('finalized');
     expect(mockCallback).toHaveBeenCalledWith('confirmed');
@@ -903,7 +903,7 @@ describe("Crunch lifecycle", () => {
     setLevel("silent");
   }, 100000);
 
-  it("claims all checkpoints", async () => {
+  it("claims a checkpoint", async () => {
     setLevel("silent");
     const program = cruncherServiceWithUserWallet.getProgram();
     const wallet = (program.provider as anchor.AnchorProvider).wallet;

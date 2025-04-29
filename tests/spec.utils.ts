@@ -14,7 +14,10 @@ const IDL = require("../target/idl/coordinator.json");
 export async function setupProgram(walletKeypair: Keypair) {
   let provider = anchor.AnchorProvider.env();
   const walletWrapper = new anchor.Wallet(walletKeypair);
-  provider = new AnchorProvider(provider.connection, walletWrapper);
+  provider = new AnchorProvider(provider.connection, walletWrapper, {
+    commitment: "confirmed",
+    preflightCommitment: "confirmed",
+  });
   return new Program<Coordinator>(IDL, provider);
 }
 
