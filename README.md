@@ -184,6 +184,13 @@ Unregister everybody
 DELETE FROM `tournament_staging_competition_service`.`participants` WHERE `competition_id` = (SELECT id FROM `competitions` where name = 'bird-game');
 ```
 
+4. Delete all the payouts from deprecated checkpoints
+```
+delete FROM payouts where type = 'checkpoint' and competition_id = 14;
+delete from payout_recipients where payout_id not in (select id from payouts);
+DELETE FROM payout_details WHERE recipient_id NOT in (select id from payout_recipients)
+```
+
 ## Setup web-to-3
 
 Web-to-3 needs an updated address, to poll the correct accounts.
