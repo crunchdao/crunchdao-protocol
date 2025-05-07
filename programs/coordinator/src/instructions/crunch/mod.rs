@@ -10,6 +10,9 @@ pub use end::*;
 pub mod model_add;
 pub use model_add::*;
 
+pub mod model_phala_add;
+pub use model_phala_add::*;
+
 pub mod model_update;
 pub use model_update::*;
 

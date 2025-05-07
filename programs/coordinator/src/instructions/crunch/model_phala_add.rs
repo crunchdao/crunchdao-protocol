@@ -1,0 +1,111 @@
+
+use anchor_lang::prelude::*;
+use crate::{
+    constants::{ANCHOR_DISCRIMINATOR, CRUNCHER_SEED, CRUNCH_MODELS_SEED, CRUNCH_SEED, MAX_METADATA_FIELD_LENGTH, MODEL_PHALA_SEED, PHALA_MODEL_ID_LENGTH}, 
+    state::{ActiveModel, Crunch, CrunchModels, CrunchState, Cruncher, DesiredState, ModelPhala, ModelPhalaState}
+};
+use crate::errors::ErrorCode;
+
+#[derive(Accounts)]
+#[instruction(crunch_name: String, model_id: String)]
+pub struct AddPhalaModel<'info> {
+    
+    #[account(mut)]
+    pub signer: Signer<'info>,
+
+    #[account(mut)]
+    pub payer: Signer<'info>,
+
+    #[account(mut,
+        seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()], 
+        bump = crunch.bump,
+        constraint = crunch.state == CrunchState::Started @ ErrorCode::CrunchMustBeStarted
+    )]
+    pub crunch: Account<'info, Crunch>,
+
+    #[account(
+        seeds = [CRUNCHER_SEED.as_bytes(), signer.key().as_ref()],
+        bump = cruncher.bump,
+    )]
+    pub cruncher: Account<'info, Cruncher>,
+
+    #[account(
+        init_if_needed, 
+        payer = payer, 
+        space = ANCHOR_DISCRIMINATOR + ModelPhala::INIT_SPACE,
+        seeds = [MODEL_PHALA_SEED.as_bytes(), cruncher.key().as_ref(), model_id.as_bytes()],
+        bump,
+    )]
+    pub model_phala: Account<'info, ModelPhala>,
+
+    #[account(
+        init_if_needed, 
+        payer = payer, 
+        space = ANCHOR_DISCRIMINATOR + CrunchModels::INIT_SPACE,
+        seeds = [CRUNCH_MODELS_SEED.as_bytes(), crunch.key().as_ref()],
+        bump,
+    )]
+    pub crunch_models: Account<'info, CrunchModels>,
+
+    pub system_program: Program<'info, System>,
+}
+
+
+pub fn add_model_phala(ctx: Context<AddPhalaModel>, model_id: String, metadata: Option<Vec<u8>>) -> Result<()> {
+    
+    require!(model_id.len() == PHALA_MODEL_ID_LENGTH as usize, ErrorCode::NameTooLong);
+    
+    let cruncher = &ctx.accounts.cruncher;
+    let model = &mut ctx.accounts.model_phala;
+    let crunch_models = &mut ctx.accounts.crunch_models;
+    
+    let crunch = &ctx.accounts.crunch;
+    //find the index of the cruncher in the crunch
+    let index_of_cruncher_option = crunch.crunchers.iter().position(|&cruncher_key| cruncher_key == cruncher.key());
+    
+    if index_of_cruncher_option.is_none() {
+        return Err(ErrorCode::CruncherNotRegisteredForCrunch.into());
+    }
+
+    if !model.initialized {
+        model.initialized = true;
+        model.bump = ctx.bumps.model_phala;
+        model.owner = cruncher.key();
+        model.id = model_id;
+        model.state = ModelPhalaState::STARTED;
+    }
+
+    if let Some(metadata) = metadata {
+        require!(metadata.len() <= MAX_METADATA_FIELD_LENGTH as usize, ErrorCode::MetadataTooLong);
+        model.metadata = metadata;
+    }
+
+    let index_of_cruncher = index_of_cruncher_option.unwrap();
+    
+    let crunch = &mut ctx.accounts.crunch; // Borrow as mutable here
+    
+    
+    if !crunch_models.initialized {
+        crunch_models.initialized = true;
+        crunch_models.bump = ctx.bumps.crunch_models;
+        crunch_models.crunch_id = crunch.key();
+        crunch_models.models = Vec::new();
+    }
+
+    //count the number of models in the crunch for this cruncher
+    let number_of_models_in_crunch_for_cruncher = crunch_models.models.iter().filter(|model| model.cruncher_index == index_of_cruncher as u16).count();
+
+    if number_of_models_in_crunch_for_cruncher >= crunch.max_models_per_cruncher.into() {
+        return Err(ErrorCode::CruncherAlreadyHasMaxModels.into());
+    }
+
+    let active_model = ActiveModel {
+        model_key: model.key(),
+        desired_state: DesiredState::START,
+        cruncher_index: index_of_cruncher as u16,
+    };
+
+    crunch_models.models.push(active_model);
+    
+    Ok(())
+}

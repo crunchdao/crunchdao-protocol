@@ -124,6 +124,15 @@ pub mod coordinator {
         instructions::add_model(ctx, model_id, signature, submission_id, resource_id, hardware_type, desired_state, metadata)
     }
 
+    pub fn add_model_phala(
+        ctx: Context<AddPhalaModel>,
+        _crunch_name: String, //just here for the instructions in the Context<AddPhalaModel>
+        model_id: String,
+        metadata: Option<Vec<u8>>
+    ) -> Result<()>{
+        instructions::add_model_phala(ctx, model_id, metadata)
+    }
+
     pub fn update_model(
         ctx: Context<UpdateModel>,
         _crunch_name: String, //just here for the instructions in the Context<UpdateModel>

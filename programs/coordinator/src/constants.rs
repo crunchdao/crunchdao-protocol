@@ -30,6 +30,9 @@ pub const CRUNCH_MODELS_SEED: &str = "crunch_models";
 pub const MODEL_SEED: &str = "model";
 
 #[constant]
+pub const MODEL_PHALA_SEED: &str = "model_phala";
+
+#[constant]
 pub const CHECKPOINT_SEED: &str = "payout_checkpoint";
 
 #[constant]
@@ -48,7 +51,7 @@ pub const MAX_CRUNCHER_NAME_LENGTH: u8 = 32;
 pub const MAX_MODEL_FIELD_LENGTH: u8 = 32;
 
 #[constant]
-pub const SECRET_MODEL_ID_LENGTH: u8 = 40;
+pub const PHALA_MODEL_ID_LENGTH: u8 = 40;
 
 #[constant]
 pub const MAX_METADATA_FIELD_LENGTH: u16 = 1000;

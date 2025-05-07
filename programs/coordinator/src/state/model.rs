@@ -2,7 +2,7 @@ use std::str::FromStr;
 
 use anchor_lang::prelude::*;
 
-use crate::constants::{MAX_METADATA_FIELD_LENGTH, MAX_MODEL_FIELD_LENGTH, SECRET_MODEL_ID_LENGTH};
+use crate::constants::{MAX_METADATA_FIELD_LENGTH, MAX_MODEL_FIELD_LENGTH, PHALA_MODEL_ID_LENGTH};
 
 #[derive(InitSpace, AnchorSerialize, AnchorDeserialize, Clone, Debug, PartialEq, Eq)]
 pub enum HardwareType {
@@ -61,18 +61,19 @@ pub struct Model {
 
 
 #[derive(InitSpace, AnchorSerialize, AnchorDeserialize, Clone, Debug, PartialEq, Eq)]
-pub enum SecretPhalaModelState {
+pub enum ModelPhalaState {
     STARTED,
     STOPPED,
 }
 
 #[account]
 #[derive(InitSpace)]
-pub struct SecretPhalaModel {
+pub struct ModelPhala {
     pub bump: u8,
+    pub initialized: bool,
     pub owner: Pubkey, //the cruncher that added the model
-    pub state: SecretPhalaModelState,
-    #[max_len(SECRET_MODEL_ID_LENGTH)]
+    pub state: ModelPhalaState,
+    #[max_len(PHALA_MODEL_ID_LENGTH)]
     pub id: String,
     #[max_len(MAX_METADATA_FIELD_LENGTH)]
     pub metadata: Vec<u8>,
