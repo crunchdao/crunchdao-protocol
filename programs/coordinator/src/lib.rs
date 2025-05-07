@@ -121,7 +121,16 @@ pub mod coordinator {
         hardware_type: String, desired_state: String,
         metadata: Option<Vec<u8>>
     ) -> Result<()>{
-        instructions::add_model(ctx, model_id, signature, submission_id, resource_id, hardware_type, desired_state, metadata)
+        instructions::add_model(ctx, model_id, signature, submission_id, resource_id, hardware_type, desired_state, ModelHost::AWSECS, metadata)
+    }
+
+    pub fn add_model_phala(
+        ctx: Context<AddModel>,
+        _crunch_name: String, //just here for the instructions in the Context<AddModel>
+        model_id: String,
+        metadata: Option<Vec<u8>>
+    ) -> Result<()>{
+        instructions::add_model(ctx, model_id, "".to_string(), "".to_string(), "".to_string(), "CPU".to_string(), "START".to_string(), ModelHost::PHALA, metadata)
     }
 
     pub fn update_model(

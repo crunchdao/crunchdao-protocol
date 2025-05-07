@@ -220,6 +220,154 @@
       ]
     },
     {
+      "name": "add_model_phala",
+      "discriminator": [
+        11,
+        69,
+        245,
+        157,
+        102,
+        254,
+        18,
+        217
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "crunch",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "crunch_name"
+              }
+            ]
+          }
+        },
+        {
+          "name": "cruncher",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "model",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  111,
+                  100,
+                  101,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "cruncher"
+              },
+              {
+                "kind": "arg",
+                "path": "model_id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "crunch_models",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  109,
+                  111,
+                  100,
+                  101,
+                  108,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "_crunch_name",
+          "type": "string"
+        },
+        {
+          "name": "model_id",
+          "type": "string"
+        },
+        {
+          "name": "metadata",
+          "type": {
+            "option": "bytes"
+          }
+        }
+      ]
+    },
+    {
       "name": "approve_coordinator",
       "discriminator": [
         178,
@@ -3313,6 +3461,14 @@
             "type": "pubkey"
           },
           {
+            "name": "model_host",
+            "type": {
+              "defined": {
+                "name": "ModelHost"
+              }
+            }
+          },
+          {
             "name": "hardware_type",
             "type": {
               "defined": {
@@ -3339,6 +3495,20 @@
           {
             "name": "metadata",
             "type": "bytes"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ModelHost",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "PHALA"
+          },
+          {
+            "name": "AWSECS"
           }
         ]
       }
@@ -3428,7 +3598,7 @@
     {
       "name": "MAX_MODEL_FIELD_LENGTH",
       "type": "u8",
-      "value": "32"
+      "value": "40"
     },
     {
       "name": "MAX_PRIZES_IN_BATCH",

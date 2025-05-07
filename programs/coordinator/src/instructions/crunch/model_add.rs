@@ -3,7 +3,7 @@ use std::str::FromStr;
 use anchor_lang::prelude::*;
 use crate::{
     constants::{ANCHOR_DISCRIMINATOR, CRUNCHER_SEED, CRUNCH_MODELS_SEED, CRUNCH_SEED, MAX_METADATA_FIELD_LENGTH, MAX_MODEL_FIELD_LENGTH, MODEL_SEED}, 
-    state::{ActiveModel, Crunch, CrunchModels, CrunchState, Cruncher, DesiredState, HardwareType, Model}
+    state::{ActiveModel, Crunch, CrunchModels, CrunchState, Cruncher, DesiredState, HardwareType, Model, ModelHost}
 };
 use crate::errors::ErrorCode;
 
@@ -52,7 +52,7 @@ pub struct AddModel<'info> {
 
 
 pub fn add_model(ctx: Context<AddModel>, model_id: String, signature: String, code_submission_id: String, resource_id: String, hardware_type: String, 
-    desired_state: String, metadata: Option<Vec<u8>>) -> Result<()> {
+    desired_state: String, model_host: ModelHost, metadata: Option<Vec<u8>>) -> Result<()> {
     
     require!(model_id.len() <= MAX_MODEL_FIELD_LENGTH as usize, ErrorCode::NameTooLong);
     require!(code_submission_id.len() <= MAX_MODEL_FIELD_LENGTH as usize, ErrorCode::NameTooLong);
@@ -74,6 +74,7 @@ pub fn add_model(ctx: Context<AddModel>, model_id: String, signature: String, co
         model.initialized = true;
         model.bump = ctx.bumps.model;
         model.owner = cruncher.key();
+        model.model_host = model_host;
         model.hardware_type = HardwareType::from_str(&hardware_type).unwrap();
         model.submission_id = code_submission_id;
         model.resource_id = resource_id;
