@@ -632,7 +632,7 @@ describe("Crunch lifecycle", () => {
 
   it("adds a phala external model", async () => {
     const cruncherData = await cruncherDataFromService(cruncherServiceWithUserWallet);
-    const app_id = "65cadacd7b7a62c591e0ccd216e8a708b01cc1fc";
+    const app_id = "app_id";
     const tx = await cruncherServiceWithUserWallet.addModelPhala(crunchName, app_id, {
       metadata: "test",
     });
@@ -644,7 +644,8 @@ describe("Crunch lifecycle", () => {
     );
     log.info("model_phala is", model_phala);
     const modelPhalaAccount = model_phala.account;
-    expect(modelPhalaAccount.modelHost).toBe({"phala": {}});
+    //console.log("modelPhalaAccount", modelPhalaAccount);
+    expect(modelPhalaAccount.modelHost["phala"]).toBeDefined();
     expect(modelPhalaAccount.id).toBe(app_id);
     expect(modelPhalaAccount.metadata?.toString()).toBe(JSON.stringify({
       metadata: "test",
@@ -740,13 +741,8 @@ describe("Crunch lifecycle", () => {
       Date.now()
     );
 
-    //second model needs to be added for this cruncher
-    await cruncherServiceWithUserWallet.addModel(crunchName, "id2", signatureResponse.signature, {
-      submissionId: "submission1",
-      resourceId: "resource1",
-      hardwareType: "GPU",
-      desiredState: "START",
-    });
+   
+    //phala model is also added for this cruncher in previous test
 
     await expect(
       async () =>
