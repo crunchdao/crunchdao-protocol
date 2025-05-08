@@ -1,5 +1,9 @@
 # Coordinator program
 
+## 0.11.0
+
+- Added instruction add_model_phala to create external models(Phala)
+
 ## 0.10.0
 
 - Added claimed bool to CheckpointPrize

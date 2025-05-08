@@ -10,7 +10,7 @@ use anchor_lang::prelude::*;
 use crate::instructions::*;
 use crate::state::*;
 
-declare_id!("CR663njpPNg8FN4G3ouqw5Sj3Kg3JV5UpCdSiaXVJwDi");
+declare_id!("CRGhjZGv6ttKt8AiqEZd2ZBW7Kp14zXUKjUykoR29LbN");
 
 #[program]
 pub mod coordinator {

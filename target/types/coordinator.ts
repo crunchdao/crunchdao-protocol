@@ -5,10 +5,10 @@
  * IDL can be found at `target/idl/coordinator.json`.
  */
 export type Coordinator = {
-  "address": "CR663njpPNg8FN4G3ouqw5Sj3Kg3JV5UpCdSiaXVJwDi",
+  "address": "CRGhjZGv6ttKt8AiqEZd2ZBW7Kp14zXUKjUykoR29LbN",
   "metadata": {
     "name": "coordinator",
-    "version": "0.10.0",
+    "version": "0.11.0",
     "spec": "0.1.0",
     "description": "Coordinator program for CrunchDAO"
   },
