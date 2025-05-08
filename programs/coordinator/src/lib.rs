@@ -124,6 +124,10 @@ pub mod coordinator {
         instructions::add_model(ctx, model_id, signature, submission_id, resource_id, hardware_type, desired_state, ModelHost::AWSECS, metadata)
     }
 
+    // The `add_model_phala` function uses empty strings for `signature`, `submission_id`, and `resource_id`
+    // because these fields are not applicable for models hosted on the PHALA platform. These placeholders
+    // are used to satisfy the function signature of `add_model` while maintaining compatibility with
+    // the broader system design.
     pub fn add_model_phala(
         ctx: Context<AddModel>,
         _crunch_name: String, //just here for the instructions in the Context<AddModel>
