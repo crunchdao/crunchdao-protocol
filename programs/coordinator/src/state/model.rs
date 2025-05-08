@@ -28,6 +28,12 @@ pub enum DesiredState {
     STOP,
 }
 
+#[derive(InitSpace, AnchorSerialize, AnchorDeserialize, Clone, Debug, PartialEq, Eq)]
+pub enum ModelHost {
+    PHALA,
+    AWSECS,
+}
+
 impl FromStr for DesiredState {
     type Err = String;
 
@@ -46,6 +52,7 @@ pub struct Model {
     pub bump: u8,
     pub initialized: bool,
     pub owner: Pubkey, //the cruncher that added the model
+    pub model_host: ModelHost,
     pub hardware_type: HardwareType,
     #[max_len(MAX_MODEL_FIELD_LENGTH)]
     pub submission_id: String,

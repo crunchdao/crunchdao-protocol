@@ -167,6 +167,8 @@ describe("Crunch lifecycle", () => {
 
     const connection = crunchServiceWithCoordinatorWallet.getProgram().provider.connection;
 
+    await requestAirdrop(connection, AUTHORITY_KEYPAIR.publicKey, 100);
+
     await requestAirdrop(connection, COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey, 1);
 
     //only this user needs to have some sol, otherwise cannot create a TokenAccount
@@ -628,6 +630,29 @@ describe("Crunch lifecycle", () => {
     expect(crunchModels.account.models[1].modelKey.toBase58()).toBe(model_2.address.toBase58());
   });
 
+  it("adds a phala external model", async () => {
+    const cruncherData = await cruncherDataFromService(cruncherServiceWithUserWallet);
+    const app_id = "app_id";
+    const tx = await cruncherServiceWithUserWallet.addModelPhala(crunchName, app_id, {
+      metadata: "test",
+    });
+    log.info("added phala external model", tx);
+
+    const model_phala = await crunchAccountService.getModel(
+      cruncherData.cruncherAddress,
+      app_id
+    );
+    log.info("model_phala is", model_phala);
+    const modelPhalaAccount = model_phala.account;
+    //console.log("modelPhalaAccount", modelPhalaAccount);
+    expect(modelPhalaAccount.modelHost["phala"]).toBeDefined();
+    expect(modelPhalaAccount.id).toBe(app_id);
+    expect(modelPhalaAccount.metadata?.toString()).toBe(JSON.stringify({
+      metadata: "test",
+    }));
+
+  });
+
   it("updates a model by model_id", async () => {
     const cruncherData = await cruncherDataFromService(cruncherServiceWithUserWallet);
 
@@ -637,7 +662,7 @@ describe("Crunch lifecycle", () => {
     expect(model_1.account.resourceId).toBe("resource1");
 
     let crunchModels = await crunchAccountService.getCrunchModels(crunchAddress);
-    expect(crunchModels.account.models.length).toBe(2);
+    expect(crunchModels.account.models.length).toBe(3);
     let activeModel = crunchModels.account.models[0];
     expect(activeModel.desiredState.start).not.toBeUndefined();
     expect(activeModel.desiredState.stop).toBeUndefined();
@@ -716,13 +741,8 @@ describe("Crunch lifecycle", () => {
       Date.now()
     );
 
-    //second model needs to be added for this cruncher
-    await cruncherServiceWithUserWallet.addModel(crunchName, "id2", signatureResponse.signature, {
-      submissionId: "submission1",
-      resourceId: "resource1",
-      hardwareType: "GPU",
-      desiredState: "START",
-    });
+   
+    //phala model is also added for this cruncher in previous test
 
     await expect(
       async () =>

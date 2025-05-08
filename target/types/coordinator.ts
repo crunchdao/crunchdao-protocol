@@ -226,6 +226,154 @@ export type Coordinator = {
       ]
     },
     {
+      "name": "addModelPhala",
+      "discriminator": [
+        11,
+        69,
+        245,
+        157,
+        102,
+        254,
+        18,
+        217
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "crunch",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "crunchName"
+              }
+            ]
+          }
+        },
+        {
+          "name": "cruncher",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "model",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  111,
+                  100,
+                  101,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "cruncher"
+              },
+              {
+                "kind": "arg",
+                "path": "modelId"
+              }
+            ]
+          }
+        },
+        {
+          "name": "crunchModels",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  109,
+                  111,
+                  100,
+                  101,
+                  108,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "crunchName",
+          "type": "string"
+        },
+        {
+          "name": "modelId",
+          "type": "string"
+        },
+        {
+          "name": "metadata",
+          "type": {
+            "option": "bytes"
+          }
+        }
+      ]
+    },
+    {
       "name": "approveCoordinator",
       "discriminator": [
         178,
@@ -3319,6 +3467,14 @@ export type Coordinator = {
             "type": "pubkey"
           },
           {
+            "name": "modelHost",
+            "type": {
+              "defined": {
+                "name": "modelHost"
+              }
+            }
+          },
+          {
             "name": "hardwareType",
             "type": {
               "defined": {
@@ -3345,6 +3501,20 @@ export type Coordinator = {
           {
             "name": "metadata",
             "type": "bytes"
+          }
+        ]
+      }
+    },
+    {
+      "name": "modelHost",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "phala"
+          },
+          {
+            "name": "awsecs"
           }
         ]
       }
@@ -3434,7 +3604,7 @@ export type Coordinator = {
     {
       "name": "maxModelFieldLength",
       "type": "u8",
-      "value": "32"
+      "value": "40"
     },
     {
       "name": "maxPrizesInBatch",

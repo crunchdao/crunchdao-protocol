@@ -75,6 +75,13 @@ export type CruncherService = {
       metadata?: any | null;
     }
   ) => Promise<string>;
+  addModelPhala: (
+    crunchName: string,
+    appId: string,
+    createModelData: {
+      metadata?: any | null;
+    }
+  ) => Promise<string>;
   updateModel: (
     crunchName: string,
     modelId: string,
@@ -363,6 +370,27 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     return useCrunchFeeRelayerWallet(transaction);
   }
 
+  async function addModelPhala(
+    crunchName: string,
+    appId: string,
+    metadata?: any | null
+  ): Promise<string> {
+
+    const transaction = await program.methods
+      .addModelPhala(
+        crunchName,
+        appId,
+        metadata ? Buffer.from(JSON.stringify(metadata)) : null
+      )
+      .accounts({
+        payer: CRUNCH_FEE_RELAYER_WALLET,
+      })
+      .transaction(); 
+
+    return useCrunchFeeRelayerWallet(transaction);
+  }
+
+
   async function updateModel(
     crunchName: string,
     modelId: string,
@@ -395,6 +423,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
 
     return useCrunchFeeRelayerWallet(transaction);
   }
+
 
   async function getClaimableCheckpoints(crunchName: string): Promise<ClaimableCheckpoint[]> {
     const provider = getProgram().provider as AnchorProvider;
@@ -608,6 +637,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     addOrUpdateModel,
     registerCruncher,
     addModel,
+    addModelPhala,
     updateModel,
     useCrunchFeeRelayerWallet,
     getClaimableCheckpoints,

@@ -45,7 +45,7 @@ pub const MAX_COORDINATOR_NAME_LENGTH: u8 = 32;
 pub const MAX_CRUNCHER_NAME_LENGTH: u8 = 32;
 
 #[constant]
-pub const MAX_MODEL_FIELD_LENGTH: u8 = 32;
+pub const MAX_MODEL_FIELD_LENGTH: u8 = 40;
 
 #[constant]
 pub const MAX_METADATA_FIELD_LENGTH: u16 = 1000;
