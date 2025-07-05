@@ -49,15 +49,15 @@ Use any CLI to set global configuration values:
 
 ```bash
 # Set network
-crunch-admin config --set network devnet
-crunch-coordinator config --set network devnet
-crunch-crunch config --set network devnet
+crunch-admin config set network devnet
+crunch-coordinator config set network devnet
+crunch-crunch config set network devnet
 
 # Set wallet path
-crunch-admin config --set wallet accounts/my-keypair.json
+crunch-admin config set wallet accounts/my-keypair.json
 
 # Set log level
-crunch-admin config --set loglevel debug
+crunch-admin config set loglevel debug
 ```
 
 ### Viewing Configuration
@@ -65,9 +65,9 @@ crunch-admin config --set loglevel debug
 Display current configuration from any CLI:
 
 ```bash
-crunch-admin config --show
-crunch-coordinator config --show
-crunch-crunch config --show
+crunch-admin config show
+crunch-coordinator config show
+crunch-crunch config show
 ```
 
 **Output:**
@@ -124,13 +124,13 @@ Switch to a profile from any CLI:
 
 ```bash
 # Switch to staging environment
-crunch-admin config --use-profile staging
+crunch-admin config use-profile staging
 
 # Switch to production environment
-crunch-coordinator config --use-profile production
+crunch-coordinator config use-profile production
 
 # Switch to testing environment
-crunch-crunch config --use-profile testing
+crunch-crunch config use-profile testing
 ```
 
 When you switch profiles, the active configuration is updated with the profile's values.
@@ -247,7 +247,7 @@ Always verify you're on the intended network:
 
 ```bash
 # Check current configuration before critical operations
-crunch-admin config --show
+crunch-admin config show
 
 # Use network override for safety
 crunch-admin approve <coordinator> --network devnet
@@ -268,7 +268,7 @@ chmod 600 ~/.crunch/config.json
 1. **"Wallet file not found"**
    ```bash
    # Check wallet path
-   crunch-admin config --show
+   crunch-admin config show
    
    # Verify file exists
    ls -la accounts/my-keypair.json
@@ -277,7 +277,7 @@ chmod 600 ~/.crunch/config.json
 2. **"Network connection failed"**
    ```bash
    # Check network setting
-   crunch-admin config --show
+   crunch-admin config show
    
    # Test with explicit network
    crunch-admin get-config --network devnet
@@ -298,10 +298,10 @@ Enable debug logging to troubleshoot configuration issues:
 
 ```bash
 # Temporary debug mode
-crunch-admin config --show --loglevel debug
+crunch-admin config show --loglevel debug
 
 # Permanent debug mode
-crunch-admin config --set loglevel debug
+crunch-admin config set loglevel debug
 ```
 
 ## Migration from Legacy CLIs
@@ -319,8 +319,8 @@ crunch-admin config --set loglevel debug
 
 1. **Set global configuration:**
    ```bash
-   crunch-admin config --set network devnet
-   crunch-admin config --set wallet accounts/admin-keypair.json
+   crunch-admin config set network devnet
+   crunch-admin config set wallet accounts/admin-keypair.json
    ```
 
 2. **Create environment profiles:**
@@ -330,7 +330,7 @@ crunch-admin config --set loglevel debug
 
 3. **Test configuration:**
    ```bash
-   crunch-admin config --show
+   crunch-admin config show
    crunch-coordinator get-config
    ```
 
@@ -347,7 +347,7 @@ Use profiles for batch operations across environments:
 ```bash
 # Process across multiple environments
 for env in dev staging prod; do
-  crunch-admin config --use-profile $env
+  crunch-admin config use-profile $env
   crunch-admin get-config
 done
 ```

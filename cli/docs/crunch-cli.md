@@ -369,10 +369,10 @@ crunch-crunch config [options]
 **Examples:**
 ```bash
 # Set network to devnet
-crunch-crunch config --set network devnet
+crunch-crunch config set network devnet
 
 # Show current configuration
-crunch-crunch config --show
+crunch-crunch config show
 ```
 
 ## Common Workflows

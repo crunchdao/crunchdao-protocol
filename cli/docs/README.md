@@ -48,11 +48,11 @@ All CLI packages share a global configuration file at `~/.crunch/config.json`:
 
 ```bash
 # Set network and wallet globally
-crunch-admin config --set network devnet
-crunch-admin config --set wallet accounts/my-keypair.json
+crunch-admin config set network devnet
+crunch-admin config set wallet accounts/my-keypair.json
 
 # View current configuration
-crunch-admin config --show
+crunch-admin config show
 ```
 
 ## Migration from Legacy CLIs

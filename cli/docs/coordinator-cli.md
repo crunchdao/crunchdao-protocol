@@ -149,16 +149,16 @@ crunch-coordinator config [options]
 **Examples:**
 ```bash
 # Set network to devnet
-crunch-coordinator config --set network devnet
+crunch-coordinator config set network devnet
 
 # Set default wallet
-crunch-coordinator config --set wallet accounts/coordinator-keypair.json
+crunch-coordinator config set wallet accounts/coordinator-keypair.json
 
 # Show current configuration
-crunch-coordinator config --show
+crunch-coordinator config show
 
 # Use staging profile
-crunch-coordinator config --use-profile staging
+crunch-coordinator config use-profile staging
 ```
 
 ## Configuration File

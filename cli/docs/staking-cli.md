@@ -174,16 +174,16 @@ crunch-staking config [options]
 **Examples:**
 ```bash
 # Set network to devnet
-crunch-staking config --set network devnet
+crunch-staking config set network devnet
 
 # Set default wallet
-crunch-staking config --set wallet accounts/staking-admin.json
+crunch-staking config set wallet accounts/staking-admin.json
 
 # Show current configuration
-crunch-staking config --show
+crunch-staking config show
 
 # Use staging profile
-crunch-staking config --use-profile staging
+crunch-staking config use-profile staging
 ```
 
 ## Configuration File

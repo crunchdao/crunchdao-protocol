@@ -29,7 +29,7 @@
     "format": "prettier . --write",
     "format:check": "prettier . --check",
     "build": "anchor build && tsup",
-    "build:cli": "yarn workspace @crunchdao/admin-cli build && yarn workspace @crunchdao/coordinator-cli build && yarn workspace @crunchdao/crunch-cli build",
+    "build:cli": "yarn workspace @crunchdao/admin-cli build && yarn workspace @crunchdao/coordinator-cli build && yarn workspace @crunchdao/crunch-cli build && yarn workspace @crunchdao/staking-cli build",
     "changeset": "changeset",
     "version-packages": "changeset version",
     "release": "yarn build && changeset publish",

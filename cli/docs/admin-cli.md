@@ -153,16 +153,16 @@ crunch-admin config [options]
 **Examples:**
 ```bash
 # Set network to devnet
-crunch-admin config --set network devnet
+crunch-admin config set network devnet
 
 # Set default wallet
-crunch-admin config --set wallet accounts/admin-keypair.json
+crunch-admin config set wallet accounts/admin-keypair.json
 
 # Show current configuration
-crunch-admin config --show
+crunch-admin config show
 
 # Use staging profile
-crunch-admin config --use-profile staging
+crunch-admin config use-profile staging
 ```
 
 ## Configuration File

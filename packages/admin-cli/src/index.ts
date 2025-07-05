@@ -56,23 +56,34 @@ program
     await cmd.execute(expiry);
   });
 
-program
+const configCmd = program
   .command("config")
-  .description("Manage configuration")
-  .option("--set <key> <value>", "Set configuration value")
-  .option("--show", "Show current configuration")
-  .option("--use-profile <profile>", "Use configuration profile")
-  .action(async (options) => {
-    if (options.set) {
-      const [key, value] = options.set;
-      config.set(key, value);
-      console.log(`Set ${key} = ${value}`);
-    } else if (options.show) {
-      console.log(JSON.stringify(config.load(), null, 2));
-    } else if (options.useProfile) {
-      config.useProfile(options.useProfile);
-      console.log(`Using profile: ${options.useProfile}`);
-    }
+  .description("Manage configuration");
+
+configCmd
+  .command("set")
+  .description("Set configuration value")
+  .argument("<key>", "Configuration key")
+  .argument("<value>", "Configuration value")
+  .action(async (key, value) => {
+    config.set(key, value);
+    console.log(`Set ${key} = ${value}`);
+  });
+
+configCmd
+  .command("show")
+  .description("Show current configuration")
+  .action(async () => {
+    console.log(JSON.stringify(config.load(), null, 2));
+  });
+
+configCmd
+  .command("use-profile")
+  .description("Use configuration profile")
+  .argument("<profile>", "Profile name")
+  .action(async (profile) => {
+    config.useProfile(profile);
+    console.log(`Using profile: ${profile}`);
   });
 
 program.parse(process.argv);
