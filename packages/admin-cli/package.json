@@ -1,0 +1,32 @@
+{
+  "name": "@crunchdao/admin-cli",
+  "version": "1.0.0",
+  "description": "CrunchDAO Admin CLI",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "crunch-admin": "./bin/crunch-admin"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "prepublishOnly": "npm run build"
+  },
+  "dependencies": {
+    "@coral-xyz/anchor": "^0.31.1",
+    "@solana/web3.js": "^1.95.0",
+    "@solana/spl-token": "^0.4.8",
+    "commander": "^11.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "typescript": "^5.0.0"
+  },
+  "files": [
+    "dist/",
+    "bin/"
+  ],
+  "keywords": ["crunchdao", "solana", "cli", "admin"],
+  "author": "CrunchDAO",
+  "license": "MIT"
+}
