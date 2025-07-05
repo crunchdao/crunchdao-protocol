@@ -1,6 +1,7 @@
 {
   "name": "@crunchdao/crunch-client",
   "version": "0.10.0",
+  "private": true,
   "publishConfig": {
     "access": "restricted"
   },
