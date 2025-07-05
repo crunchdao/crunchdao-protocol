@@ -2,7 +2,7 @@ import * as anchor from "@coral-xyz/anchor";
 import { Coordinator } from "../../../../target/types/coordinator";
 import { createAnchorProvider } from "./provider";
 import { ConfigManager } from "./config";
-import { setLevel } from "../../../../lib/utils/logging";
+import log, { setLevel } from "../../../../lib/utils/logging";
 
 export class BaseCommand {
   protected config: ConfigManager;
@@ -17,7 +17,7 @@ export class BaseCommand {
     const wallet = options.wallet || globalConfig.wallet;
     const loglevel = options.loglevel || globalConfig.loglevel;
     
-    setLevel(loglevel);
+    setLevel(loglevel as any);
     
     this.provider = createAnchorProvider(network, wallet);
     anchor.setProvider(this.provider);

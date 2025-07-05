@@ -17,7 +17,7 @@ export class BaseCommand {
     const wallet = options.wallet || globalConfig.wallet;
     const loglevel = options.loglevel || globalConfig.loglevel;
     
-    setLevel(loglevel);
+    setLevel(loglevel as any);
     
     this.provider = createAnchorProvider(network, wallet);
     anchor.setProvider(this.provider);

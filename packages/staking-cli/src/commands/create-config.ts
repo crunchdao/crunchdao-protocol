@@ -20,7 +20,7 @@ export class CreateConfigCommand extends BaseCommand {
 
       log.info("Creating staking config", configData);
 
-      const walletKeypair = loadKeypair(this.provider.wallet.publicKey.toString());
+      const walletKeypair = (this.provider.wallet as any).payer;
       const tx = await createStakingConfig(this.program, walletKeypair, stakingConfigParsed);
       log.info("Staking config created with transaction:", tx);
     } catch (error) {

@@ -7,7 +7,7 @@ import { BaseCommand } from "../lib/base-command";
 export class CreatePoolCommand extends BaseCommand {
   async execute(stakingAccount: string): Promise<void> {
     try {
-      const walletKeypair = loadKeypair(this.provider.wallet.publicKey.toString());
+      const walletKeypair = (this.provider.wallet as any).payer;
       const tx = await createStakingPool(
         this.program,
         walletKeypair,
