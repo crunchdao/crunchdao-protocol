@@ -1,0 +1,37 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "commonjs",
+    "lib": ["ES2020"],
+    "outDir": "./dist",
+    "rootDir": "../../../",
+    "strict": false,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "resolveJsonModule": true,
+    "baseUrl": "../../../",
+    "paths": {
+      "@/*": ["*"]
+    }
+  },
+  "include": [
+    "src/**/*",
+    "../../../lib/services/crunch.service.ts",
+    "../../../lib/services/crunch.account.service.ts",
+    "../../../lib/services/cruncher.service.ts",
+    "../../../lib/services/types.ts",
+    "../../../lib/utils/logging.ts",
+    "../../../app/utils/keys.ts",
+    "../../../target/types/coordinator.ts"
+  ],
+  "exclude": [
+    "node_modules", 
+    "dist",
+    "../../../app/setup/**/*",
+    "../../../app/index.ts"
+  ]
+}
