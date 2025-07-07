@@ -240,10 +240,16 @@ crunch-cli checkpoint initialize "Q4 2024 Trading Challenge" prizes.json
 
 **Prize File Format:**
 ```json
-{"participant": "address1", "amount": 1000, "rank": 1}
-{"participant": "address2", "amount": 500, "rank": 2}
-{"participant": "address3", "amount": 250, "rank": 3}
+{"timestamp": 1840417288969, "prizeId": "482f2c19-d45b-4147-8950-9238c43c4fd8", "model": "model1", "prize": 23}
+{"timestamp": 1840417288969, "prizeId": "fa1b7556-8a00-4c78-a182-df43bfdf0c63", "model": "model1", "prize": 3}
+{"timestamp": 1840417288969, "model": "model2", "prize": 5}
 ```
+
+**Prize File Fields:**
+- `timestamp` - Unix timestamp in milliseconds (required)
+- `model` - Model identifier receiving the prize (required)
+- `prize` - Prize amount in USDC (required)
+- `prizeId` - Unique identifier for the prize (optional)
 
 **Description:**
 Creates a new checkpoint with prize distribution data. Processes up to 15 prizes per batch. Can be run at any time during the competition, allowing for interim payouts or multiple distribution rounds throughout the competition lifecycle.
