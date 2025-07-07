@@ -15,3 +15,9 @@ junit.xml
 coverage
 dist
 .env
+
+# TypeScript compilation artifacts
+lib/**/*.js
+lib/**/*.d.ts
+lib/**/*.js.map
+lib/**/*.d.ts.map
