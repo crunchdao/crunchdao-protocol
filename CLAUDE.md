@@ -84,20 +84,27 @@ lib/
 
 ## Working with CLI Tools
 
-The project includes comprehensive CLI tools for all operations:
+The project includes comprehensive CLI tools for all operations via published npm packages:
 
 ```bash
+# Install CLI packages globally
+npm install -g @crunchdao/admin-cli@latest
+npm install -g @crunchdao/coordinator-cli@latest  
+npm install -g @crunchdao/crunch-cli@latest
+
 # Admin operations (multisig required for most)
-ts-node ./cli/admin-cli.ts [command]
+crunch-admin [command]
 
 # Coordinator management
-ts-node ./cli/coordinator-cli.ts [command]
+crunch-coordinator [command]
 
 # Crunch competition management
-ts-node ./cli/crunch-cli.ts [command]
+crunch-crunch [command]
 
-# Staking operations
-ts-node ./cli/staking-cli.ts [command]
+# Configuration management (available in all packages)
+crunch-admin config set network devnet
+crunch-coordinator config show
+crunch-crunch config use-profile production
 ```
 
 ## Important Considerations
