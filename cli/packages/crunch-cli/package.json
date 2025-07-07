@@ -4,6 +4,13 @@
   "description": "CrunchDAO Crunch Management CLI",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/crunchdao/crunchdao-protocol.git"
+  },
+  "publishConfig": {
+    "access": "restricted"
+  },
   "bin": {
     "crunch-crunch": "./bin/crunch-crunch"
   },
@@ -16,7 +23,7 @@
     "@coral-xyz/anchor": "^0.31.1",
     "@solana/web3.js": "^1.95.0",
     "@solana/spl-token": "^0.4.8",
-    "commander": "^11.0.0"
+    "commander": "^13.1.0"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
