@@ -28,3 +28,7 @@ lib/**/*.js
 lib/**/*.d.ts
 lib/**/*.js.map
 lib/**/*.d.ts.map
+app/**/*.js
+app/**/*.d.ts
+app/**/*.js.map
+app/**/*.d.ts.map
