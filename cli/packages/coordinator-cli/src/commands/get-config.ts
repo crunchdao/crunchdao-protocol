@@ -1,5 +1,5 @@
 import { getCoordinatorConfig, getCoordinatorConfigAddress } from "../../../../../lib/services/coordinator.service";
-import { BaseCommand } from "../../../shared";
+import { BaseCommand } from "../../../../shared/index";
 
 export class GetConfigCommand extends BaseCommand {
   async execute(): Promise<void> {

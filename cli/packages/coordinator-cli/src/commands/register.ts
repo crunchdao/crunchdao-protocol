@@ -1,6 +1,6 @@
 import { registerCoordinator } from "../../../../../lib/services/coordinator.service";
 import log from "../../../../../lib/utils/logging";
-import { BaseCommand } from "../../../shared";
+import { BaseCommand } from "../../../../shared/index";
 
 export class RegisterCommand extends BaseCommand {
   async execute(name: string): Promise<void> {
