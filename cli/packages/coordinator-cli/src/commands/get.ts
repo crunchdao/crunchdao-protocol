@@ -1,9 +1,9 @@
 import { PublicKey } from "@solana/web3.js";
 import { getCoordinator } from "../../../../../lib/services/coordinator.service";
 import log from "../../../../../lib/utils/logging";
-import { CoordinatorBaseCommand } from "../../../shared";
+import { BaseCommand } from "../../../shared";
 
-export class GetCommand extends CoordinatorBaseCommand {
+export class GetCommand extends BaseCommand {
   async execute(owner: string): Promise<void> {
     try {
       const coordinator = await getCoordinator(this.program, new PublicKey(owner));

@@ -3,7 +3,7 @@ export { ConfigManager } from './config';
 export type { CrunchConfig } from './config';
 
 // Command exports
-export { BaseCommand, CoordinatorBaseCommand, addConfigCommands } from './commands';
+export { BaseCommand, addConfigCommands } from './commands';
 
 // Provider exports
 export { createAnchorProvider, NETWORKS } from './providers';
