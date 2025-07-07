@@ -23,6 +23,9 @@ export class ConfigManager {
     } catch (error) {
       console.warn('Failed to load config, using defaults');
     }
+    
+    // Auto-create config file on first run (as documented)
+    this.initializeIfNeeded();
     return this.defaultConfig;
   }
 
@@ -39,6 +42,21 @@ export class ConfigManager {
   }
 
   set(key: string, value: string): void {
+    const validKeys = ['network', 'wallet', 'loglevel'];
+    if (!validKeys.includes(key)) {
+      throw new Error(`Invalid configuration key: ${key}. Valid keys: ${validKeys.join(', ')}`);
+    }
+    
+    // Validate network values
+    if (key === 'network' && !['localnet', 'devnet', 'mainnet'].includes(value)) {
+      throw new Error(`Invalid network: ${value}. Valid networks: localnet, devnet, mainnet`);
+    }
+    
+    // Validate loglevel values  
+    if (key === 'loglevel' && !['debug', 'info', 'warn', 'error'].includes(value)) {
+      throw new Error(`Invalid loglevel: ${value}. Valid levels: debug, info, warn, error`);
+    }
+    
     const config = this.load();
     (config as any)[key] = value;
     this.save(config);
@@ -48,11 +66,21 @@ export class ConfigManager {
     const config = this.load();
     const profile = config.profiles[profileName];
     if (profile) {
-      Object.assign(config, profile);
-      this.save(config);
+      // Apply profile settings to active config, preserving profiles
+      const updatedConfig = { ...config };
+      Object.assign(updatedConfig, profile);
+      // Preserve the original profiles object
+      updatedConfig.profiles = config.profiles;
+      this.save(updatedConfig);
     } else {
       throw new Error(`Profile '${profileName}' not found`);
     }
+  }
+
+  // List available profiles
+  listProfiles(): string[] {
+    const config = this.load();
+    return Object.keys(config.profiles);
   }
 
   // Initialize config file with defaults if it doesn't exist

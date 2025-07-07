@@ -22,8 +22,13 @@ export function addConfigCommands(program: Command) {
     .argument("<value>", "Configuration value")
     .action((key: string, value: string) => {
       const config = new ConfigManager();
-      config.set(key, value);
-      console.log(`Set ${key} = ${value}`);
+      try {
+        config.set(key, value);
+        console.log(`Set ${key} = ${value}`);
+      } catch (error) {
+        console.error(error instanceof Error ? error.message : 'Unknown error');
+        process.exit(1);
+      }
     });
 
   configCmd
@@ -38,6 +43,20 @@ export function addConfigCommands(program: Command) {
       } catch (error) {
         console.error(error instanceof Error ? error.message : 'Unknown error');
         process.exit(1);
+      }
+    });
+
+  configCmd
+    .command("list-profiles")
+    .description("List available configuration profiles")
+    .action(() => {
+      const config = new ConfigManager();
+      const profiles = config.listProfiles();
+      if (profiles.length === 0) {
+        console.log("No profiles configured");
+      } else {
+        console.log("Available profiles:");
+        profiles.forEach(profile => console.log(`  - ${profile}`));
       }
     });
 
