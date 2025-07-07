@@ -5,7 +5,7 @@ import { createCoordinatorConfig, getCoordinatorConfigAddress } from "../../../.
 import { loadKeypair } from "../../../../../app/utils/keys";
 import { getConstantIntValue } from "../../../../../lib/utils/idlutils";
 import log from "../../../../../lib/utils/logging";
-import { BaseCommand } from "../lib/base-command";
+import { BaseCommand } from "../../../../shared/commands/base-command";
 
 type CoordinatorConfig = IdlAccounts<Coordinator>["coordinatorConfig"];
 

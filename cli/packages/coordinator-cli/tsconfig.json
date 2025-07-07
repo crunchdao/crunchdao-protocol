@@ -25,7 +25,8 @@
     "../../../lib/services/coordinator.service.ts",
     "../../../lib/utils/logging.ts",
     "../../../app/utils/keys.ts",
-    "../../../target/types/coordinator.ts"
+    "../../../target/types/coordinator.ts",
+    "target/**/*"
   ],
   "exclude": [
     "node_modules", 

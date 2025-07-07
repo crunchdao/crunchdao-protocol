@@ -3,6 +3,7 @@ import { ConfigManager } from "../config";
 import { createAnchorProvider } from "../providers";
 import { setLevel } from "../../../lib/utils/logging";
 import { Coordinator } from "../../../target/types/coordinator";
+import CoordinatorIDL from "../../../target/idl/coordinator.json";
 
 export abstract class BaseCommand {
   protected config: ConfigManager;
@@ -22,6 +23,7 @@ export abstract class BaseCommand {
     this.provider = createAnchorProvider(network, wallet);
     anchor.setProvider(this.provider);
     
-    this.program = anchor.workspace.Coordinator as anchor.Program<Coordinator>;
+    // Create program using imported IDL (will be inlined by tsup)
+    this.program = new anchor.Program<Coordinator>(CoordinatorIDL, this.provider);
   }
 }

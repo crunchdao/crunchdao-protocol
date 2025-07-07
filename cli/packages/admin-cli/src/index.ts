@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 import { Command } from "commander";
-import { ConfigManager } from "./lib/config";
+import { ConfigManager } from "../../../shared/config";
 import { CreateConfigCommand } from "./commands/create-config";
 import { ApproveCommand } from "./commands/approve";
 import { SetupMarginAtasCommand } from "./commands/setup-margin-atas";
 import { UpdateClaimExpiryCommand } from "./commands/update-claim-expiry";
+import packageJson from "../package.json";
 
 const program = new Command();
 const config = new ConfigManager();
@@ -12,7 +13,7 @@ const config = new ConfigManager();
 program
   .name("crunch-admin")
   .description("CrunchDAO Admin CLI")
-  .version("1.0.0")
+  .version(packageJson.version)
   .option("-n, --network <network>", "Solana network to use")
   .option("-w, --wallet <wallet>", "Path to wallet keypair")
   .option("-l, --loglevel <loglevel>", "Log level for program output");

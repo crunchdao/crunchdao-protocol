@@ -1,6 +1,6 @@
 import { updateClaimExpirySeconds } from "../../../../../lib/services/coordinator.service";
 import log from "../../../../../lib/utils/logging";
-import { BaseCommand } from "../lib/base-command";
+import { BaseCommand } from "../../../../shared/commands/base-command";
 
 export class UpdateClaimExpiryCommand extends BaseCommand {
   async execute(expiry: string): Promise<void> {

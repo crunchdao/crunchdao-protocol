@@ -1,7 +1,7 @@
 import { PublicKey } from "@solana/web3.js";
 import { approveCoordinator } from "../../../../../lib/services/coordinator.service";
 import log from "../../../../../lib/utils/logging";
-import { BaseCommand } from "../lib/base-command";
+import { BaseCommand } from "../../../../shared/commands/base-command";
 
 export class ApproveCommand extends BaseCommand {
   async execute(coordinatorAddress: string): Promise<void> {
