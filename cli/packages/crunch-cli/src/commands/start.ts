@@ -1,6 +1,6 @@
 import { CrunchServiceWithContext } from "../../../../../lib/services/crunch.service";
 import log from "../../../../../lib/utils/logging";
-import { BaseCommand } from "../lib/base-command";
+import { BaseCommand } from "../../../../shared/index";
 
 export class StartCommand extends BaseCommand {
   async execute(crunchName: string): Promise<void> {

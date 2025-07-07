@@ -1,120 +1,251 @@
 #!/usr/bin/env node
 import { Command } from "commander";
-import { ConfigManager } from "./lib/config";
+import { addConfigCommands } from "../../../shared/index";
 import { CreateCommand } from "./commands/create";
 import { StartCommand } from "./commands/start";
 import { AddressCommand } from "./commands/address";
 import { CheckpointCommand } from "./commands/checkpoint";
+import { CruncherCommand } from "./commands/cruncher";
+import { ModelCommand } from "./commands/model";
+import { RewardCommand } from "./commands/reward";
+import { ClaimCommand } from "./commands/claim";
+import { EndCommand } from "./commands/end";
+import { DrainCommand } from "./commands/drain";
+import { MarginCommand } from "./commands/margin";
 
 const program = new Command();
-const config = new ConfigManager();
 
 program
-  .name("crunch-crunch")
+  .name("crunch-cli")
   .description("CrunchDAO Crunch Management CLI")
   .version("1.0.0")
   .option("-n, --network <network>", "Solana network to use")
   .option("-w, --wallet <wallet>", "Path to wallet keypair")
-  .option("-l, --loglevel <loglevel>", "Log level for program output")
-  .option("-d, --dryrun", "Do not execute the transaction")
-  .option("-s, --solscan", "Show solscan links");
+  .option("-l, --loglevel <loglevel>", "Log level for program output");
 
+// Add shared config commands
+addConfigCommands(program);
+
+// Add create command
 program
   .command("create")
   .description("Create a new crunch")
-  .argument("<name>", "Crunch name")
-  .argument("<payout-amount>", "Payout amount")
-  .argument("<max-models>", "Max models per cruncher")
-  .action(async (name, payoutAmount, maxModels) => {
-    const opts = program.opts();
-    const cmd = new CreateCommand(opts);
-    await cmd.execute(name, payoutAmount, maxModels);
+  .argument("<name>", "Name of the crunch")
+  .argument("<payoutAmount>", "Payout amount")
+  .argument("<maxModelsPerCruncher>", "Maximum models per cruncher")
+  .action(async (name, payoutAmount, maxModelsPerCruncher) => {
+    const cmd = new CreateCommand(program.opts());
+    await cmd.execute(name, payoutAmount, maxModelsPerCruncher);
   });
 
+// Add start command
 program
   .command("start")
   .description("Start a crunch")
-  .argument("<crunch-name>", "Crunch name")
+  .argument("<crunchName>", "Name of the crunch to start")
   .action(async (crunchName) => {
-    const opts = program.opts();
-    const cmd = new StartCommand(opts);
+    const cmd = new StartCommand(program.opts());
     await cmd.execute(crunchName);
   });
 
+// Add address command
 program
   .command("address")
   .description("Get crunch address")
-  .argument("<name>", "Crunch name")
+  .argument("<name>", "Name of the crunch")
   .action(async (name) => {
-    const opts = program.opts();
-    const cmd = new AddressCommand(opts);
+    const cmd = new AddressCommand(program.opts());
     await cmd.execute(name);
   });
 
-const checkpointCmd = program
+// Add checkpoint commands
+const checkpointCommand = program
   .command("checkpoint")
   .description("Checkpoint operations");
 
-checkpointCmd
+checkpointCommand
   .command("initialize")
-  .description("Initialize checkpoint")
-  .argument("<crunch-name>", "Crunch name")
-  .argument("<prize-file>", "Prize file path")
-  .action(async (crunchName, prizeFile) => {
-    const opts = program.opts();
-    const cmd = new CheckpointCommand(opts);
-    await cmd.initialize(crunchName, prizeFile, opts.dryrun);
+  .description("Initialize a checkpoint")
+  .argument("<crunchName>", "Name of the crunch")
+  .argument("<prizeFileName>", "Prize file name")
+  .option("--dryrun", "Dry run mode")
+  .action(async (crunchName, prizeFileName, options) => {
+    const cmd = new CheckpointCommand(program.opts());
+    await cmd.initialize(crunchName, prizeFileName, options.dryrun);
   });
 
-checkpointCmd
-  .command("current")
+checkpointCommand
+  .command("get-current")
   .description("Get current checkpoint")
-  .argument("<crunch-name>", "Crunch name")
+  .argument("<crunchName>", "Name of the crunch")
   .action(async (crunchName) => {
-    const opts = program.opts();
-    const cmd = new CheckpointCommand(opts);
+    const cmd = new CheckpointCommand(program.opts());
     await cmd.getCurrent(crunchName);
   });
 
-checkpointCmd
-  .command("address")
+checkpointCommand
+  .command("get-address")
   .description("Get checkpoint address")
-  .argument("<crunch-name>", "Crunch name")
-  .argument("<checkpoint-index>", "Checkpoint index")
+  .argument("<crunchName>", "Name of the crunch")
+  .argument("<checkpointIndex>", "Checkpoint index")
   .action(async (crunchName, checkpointIndex) => {
-    const opts = program.opts();
-    const cmd = new CheckpointCommand(opts);
+    const cmd = new CheckpointCommand(program.opts());
     await cmd.getAddress(crunchName, checkpointIndex);
   });
 
-const configCmd = program
-  .command("config")
-  .description("Manage configuration");
+// Add cruncher commands
+const cruncherCommand = program
+  .command("cruncher")
+  .description("Cruncher operations");
 
-configCmd
-  .command("set")
-  .description("Set configuration value")
-  .argument("<key>", "Configuration key")
-  .argument("<value>", "Configuration value")
-  .action(async (key, value) => {
-    config.set(key, value);
-    console.log(`Set ${key} = ${value}`);
+cruncherCommand
+  .command("create")
+  .description("Create a cruncher")
+  .argument("<name>", "Name of the cruncher")
+  .action(async (name) => {
+    const cmd = new CruncherCommand(program.opts());
+    await cmd.create(name);
   });
 
-configCmd
-  .command("show")
-  .description("Show current configuration")
-  .action(async () => {
-    console.log(JSON.stringify(config.load(), null, 2));
+cruncherCommand
+  .command("register")
+  .description("Register as a cruncher")
+  .argument("<crunchName>", "Name of the crunch")
+  .action(async (crunchName) => {
+    const cmd = new CruncherCommand(program.opts());
+    await cmd.register(crunchName);
   });
 
-configCmd
-  .command("use-profile")
-  .description("Use configuration profile")
-  .argument("<profile>", "Profile name")
-  .action(async (profile) => {
-    config.useProfile(profile);
-    console.log(`Using profile: ${profile}`);
+cruncherCommand
+  .command("get-address")
+  .description("Get cruncher address")
+  .argument("<name>", "Name of the cruncher")
+  .action(async (name) => {
+    const cmd = new CruncherCommand(program.opts());
+    await cmd.getAddress(name);
+  });
+
+cruncherCommand
+  .command("get")
+  .description("Get cruncher info")
+  .argument("<crunchName>", "Name of the crunch")
+  .argument("<cruncherName>", "Name of the cruncher")
+  .action(async (crunchName, cruncherName) => {
+    const cmd = new CruncherCommand(program.opts());
+    await cmd.get(crunchName, cruncherName);
+  });
+
+cruncherCommand
+  .command("list")
+  .description("List crunchers")
+  .argument("<crunchName>", "Name of the crunch")
+  .action(async (crunchName) => {
+    const cmd = new CruncherCommand(program.opts());
+    await cmd.list(crunchName);
+  });
+
+// Add model commands
+const modelCommand = program
+  .command("model")
+  .description("Model operations");
+
+modelCommand
+  .command("add")
+  .description("Add a model")
+  .argument("<crunchName>", "Name of the crunch")
+  .argument("<modelId>", "Model ID")
+  .argument("<submissionId>", "Submission ID")
+  .argument("<resourceId>", "Resource ID")
+  .argument("<hardwareType>", "Hardware type")
+  .argument("<desiredState>", "Desired state")
+  .action(async (crunchName, modelId, submissionId, resourceId, hardwareType, desiredState) => {
+    const cmd = new ModelCommand(program.opts());
+    await cmd.add(crunchName, modelId, submissionId, resourceId, hardwareType, desiredState);
+  });
+
+modelCommand
+  .command("update")
+  .description("Update model results")
+  .argument("<crunchName>", "Name of the crunch")
+  .argument("<modelId>", "Model ID")
+  .argument("<updateData>", "Update data as JSON string")
+  .action(async (crunchName, modelId, updateData) => {
+    const cmd = new ModelCommand(program.opts());
+    await cmd.update(crunchName, modelId, updateData);
+  });
+
+modelCommand
+  .command("get")
+  .description("Get model info")
+  .argument("<modelId>", "Model ID")
+  .action(async (modelId) => {
+    const cmd = new ModelCommand(program.opts());
+    await cmd.get(modelId);
+  });
+
+modelCommand
+  .command("get-crunch-models")
+  .description("Get all models for a crunch")
+  .argument("<crunchName>", "Name of the crunch")
+  .action(async (crunchName) => {
+    const cmd = new ModelCommand(program.opts());
+    await cmd.getCrunchModels(crunchName);
+  });
+
+// Add reward command
+program
+  .command("deposit-reward")
+  .description("Deposit reward for a crunch")
+  .argument("<crunchName>", "Name of the crunch")
+  .argument("<amount>", "Amount to deposit")
+  .action(async (crunchName, amount) => {
+    const cmd = new RewardCommand(program.opts());
+    await cmd.deposit(crunchName, amount);
+  });
+
+// Add claim command
+program
+  .command("claim")
+  .description("Claim prize")
+  .argument("<crunchName>", "Name of the crunch")
+  .argument("<checkpointIndex>", "Checkpoint index")
+  .action(async (crunchName, checkpointIndex) => {
+    const cmd = new ClaimCommand(program.opts());
+    await cmd.execute(crunchName, checkpointIndex);
+  });
+
+// Add end command
+program
+  .command("end")
+  .description("End a crunch")
+  .argument("<crunchName>", "Name of the crunch")
+  .action(async (crunchName) => {
+    const cmd = new EndCommand(program.opts());
+    await cmd.execute(crunchName);
+  });
+
+// Add drain command
+program
+  .command("drain")
+  .description("Drain USDC from crunch")
+  .argument("<crunchName>", "Name of the crunch")
+  .action(async (crunchName) => {
+    const cmd = new DrainCommand(program.opts());
+    await cmd.execute(crunchName);
+  });
+
+// Add margin commands
+const marginCommand = program
+  .command("margin")
+  .description("Margin operations");
+
+marginCommand
+  .command("payout")
+  .description("Payout margin")
+  .argument("<crunchName>", "Name of the crunch")
+  .action(async (crunchName) => {
+    const cmd = new MarginCommand(program.opts());
+    await cmd.payout(crunchName);
   });
 
 program.parse(process.argv);

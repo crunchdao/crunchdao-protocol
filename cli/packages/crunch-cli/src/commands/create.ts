@@ -1,7 +1,7 @@
 import { CrunchServiceWithContext } from "../../../../../lib/services/crunch.service";
 import { CrunchAccountServiceWithContext } from "../../../../../lib/services/crunch.account.service";
 import log from "../../../../../lib/utils/logging";
-import { BaseCommand } from "../lib/base-command";
+import { BaseCommand } from "../../../../shared/index";
 
 export class CreateCommand extends BaseCommand {
   async execute(name: string, payoutAmount: string, maxModelsPerCruncher: string): Promise<void> {

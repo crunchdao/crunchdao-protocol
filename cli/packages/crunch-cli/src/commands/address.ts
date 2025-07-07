@@ -1,5 +1,5 @@
 import { CrunchAccountServiceWithContext } from "../../../../../lib/services/crunch.account.service";
-import { BaseCommand } from "../lib/base-command";
+import { BaseCommand } from "../../../../shared/index";
 
 export class AddressCommand extends BaseCommand {
   async execute(name: string): Promise<void> {

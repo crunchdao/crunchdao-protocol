@@ -1,8 +1,8 @@
 import { CrunchServiceWithContext } from "../../../../../lib/services/crunch.service";
 import { CrunchAccountServiceWithContext } from "../../../../../lib/services/crunch.account.service";
-import { readPrizeJsonFile } from "../lib/utils";
+import { readPrizeJsonFile } from "../../../../../cli/utils";
 import log from "../../../../../lib/utils/logging";
-import { BaseCommand } from "../lib/base-command";
+import { BaseCommand } from "../../../../shared/index";
 
 const MAX_PRIZES_BATCH_SIZE = 15;
 
