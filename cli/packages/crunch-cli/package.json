@@ -1,6 +1,6 @@
 {
   "name": "@crunchdao/crunch-cli",
-  "version": "1.0.0",
+  "version": "1.0.6",
   "description": "CrunchDAO Crunch Management CLI",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -15,19 +15,21 @@
     "crunch-crunch": "./bin/crunch-crunch"
   },
   "scripts": {
-    "build": "tsc",
-    "dev": "tsc --watch",
+    "build": "tsup",
+    "dev": "tsup --watch",
     "prepublishOnly": "npm run build"
   },
   "dependencies": {
     "@coral-xyz/anchor": "^0.31.1",
     "@solana/web3.js": "^1.95.0",
     "@solana/spl-token": "^0.4.8",
-    "commander": "^13.1.0"
+    "commander": "^13.1.0",
+    "loglevel": "^1.9.2"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
-    "typescript": "^5.0.0"
+    "typescript": "^5.0.0",
+    "tsup": "^8.3.6"
   },
   "files": [
     "dist/",

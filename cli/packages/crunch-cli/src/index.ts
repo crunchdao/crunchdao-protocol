@@ -12,13 +12,14 @@ import { ClaimCommand } from "./commands/claim";
 import { EndCommand } from "./commands/end";
 import { DrainCommand } from "./commands/drain";
 import { MarginCommand } from "./commands/margin";
+import packageJson from "../package.json";
 
 const program = new Command();
 
 program
   .name("crunch-cli")
   .description("CrunchDAO Crunch Management CLI")
-  .version("1.0.0")
+  .version(packageJson.version)
   .option("-n, --network <network>", "Solana network to use")
   .option("-w, --wallet <wallet>", "Path to wallet keypair")
   .option("-l, --loglevel <loglevel>", "Log level for program output");

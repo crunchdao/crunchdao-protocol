@@ -28,7 +28,8 @@
     "../../../lib/utils/logging.ts",
     "../../../app/utils/keys.ts",
     "../../../target/types/coordinator.ts",
-    "../../utils.ts"
+    "../../utils.ts",
+    "target/**/*"
   ],
   "exclude": [
     "node_modules", 
