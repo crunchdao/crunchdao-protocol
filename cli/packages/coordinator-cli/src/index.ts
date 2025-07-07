@@ -1,12 +1,11 @@
 #!/usr/bin/env node
 import { Command } from "commander";
-import { ConfigManager } from "./lib/config";
+import { addConfigCommands } from "@shared";
 import { RegisterCommand } from "./commands/register";
 import { GetCommand } from "./commands/get";
 import { GetConfigCommand } from "./commands/get-config";
 
 const program = new Command();
-const config = new ConfigManager();
 
 program
   .name("crunch-coordinator")
@@ -45,35 +44,8 @@ program
     await cmd.execute();
   });
 
-const configCmd = program
-  .command("config")
-  .description("Manage configuration");
-
-configCmd
-  .command("set")
-  .description("Set configuration value")
-  .argument("<key>", "Configuration key")
-  .argument("<value>", "Configuration value")
-  .action(async (key, value) => {
-    config.set(key, value);
-    console.log(`Set ${key} = ${value}`);
-  });
-
-configCmd
-  .command("show")
-  .description("Show current configuration")
-  .action(async () => {
-    console.log(JSON.stringify(config.load(), null, 2));
-  });
-
-configCmd
-  .command("use-profile")
-  .description("Use configuration profile")
-  .argument("<profile>", "Profile name")
-  .action(async (profile) => {
-    config.useProfile(profile);
-    console.log(`Using profile: ${profile}`);
-  });
+// Add shared config commands
+addConfigCommands(program);
 
 program.parse(process.argv);
 

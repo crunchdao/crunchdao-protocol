@@ -1,7 +1,7 @@
 import { getCoordinatorConfig, getCoordinatorConfigAddress } from "../../../../../lib/services/coordinator.service";
-import { BaseCommand } from "../lib/base-command";
+import { CoordinatorBaseCommand } from "../../../shared";
 
-export class GetConfigCommand extends BaseCommand {
+export class GetConfigCommand extends CoordinatorBaseCommand {
   async execute(): Promise<void> {
     const coordinatorConfig = await getCoordinatorConfig(this.program);
     const output = {

@@ -1,6 +1,6 @@
 import * as anchor from "@coral-xyz/anchor";
 import { Connection } from "@solana/web3.js";
-import { loadKeypair } from "../../../../../app/utils/keys";
+import { loadKeypair } from "../../../app/utils/keys";
 
 export const NETWORKS = {
   localnet: "http://127.0.0.1:8899",

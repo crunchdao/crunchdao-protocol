@@ -9,6 +9,7 @@ CrunchDAO Protocol is a decentralized platform for data science competitions on 
 - **Staking Program**: Handles staking pools, reward emissions, and bonding curves
 
 ## Development Commands
+use anchor localnet to start local net, it loads the correct acccounts
 
 ### Building
 ```bash

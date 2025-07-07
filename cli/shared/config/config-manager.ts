@@ -1,13 +1,7 @@
 import os from 'os';
 import path from 'path';
 import fs from 'fs';
-
-export interface CrunchConfig {
-  network: string;
-  wallet: string;
-  loglevel: string;
-  profiles: Record<string, Partial<CrunchConfig>>;
-}
+import { CrunchConfig } from './types';
 
 export class ConfigManager {
   private configPath = path.join(os.homedir(), '.crunch', 'config.json');
@@ -58,6 +52,13 @@ export class ConfigManager {
       this.save(config);
     } else {
       throw new Error(`Profile '${profileName}' not found`);
+    }
+  }
+
+  // Initialize config file with defaults if it doesn't exist
+  initializeIfNeeded(): void {
+    if (!fs.existsSync(this.configPath)) {
+      this.save(this.defaultConfig);
     }
   }
 }

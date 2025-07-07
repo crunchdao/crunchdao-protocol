@@ -15,11 +15,13 @@
     "resolveJsonModule": true,
     "baseUrl": "../../../",
     "paths": {
-      "@/*": ["*"]
+      "@/*": ["*"],
+      "@shared/*": ["cli/shared/*"]
     }
   },
   "include": [
     "src/**/*",
+    "../../shared/**/*",
     "../../../lib/services/coordinator.service.ts",
     "../../../lib/utils/logging.ts",
     "../../../app/utils/keys.ts",
