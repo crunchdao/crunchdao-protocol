@@ -207,12 +207,11 @@ program
 // Add claim command
 program
   .command("claim")
-  .description("Claim prize")
+  .description("Claim open checkpoints")
   .argument("<crunchName>", "Name of the crunch")
-  .argument("<checkpointIndex>", "Checkpoint index")
-  .action(async (crunchName, checkpointIndex) => {
+  .action(async (crunchName) => {
     const cmd = new ClaimCommand(program.opts());
-    await cmd.execute(crunchName, checkpointIndex);
+    await cmd.claimCheckpoints(crunchName);
   });
 
 // Add end command

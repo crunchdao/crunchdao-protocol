@@ -122,24 +122,23 @@ Deposits additional USDC into the competition's reward vault.
 
 ### `claim`
 
-Claim prize from a checkpoint.
+Claim open checkpoints for a competition.
 
 **Usage:**
 ```bash
-crunch-cli claim <crunchName> <checkpointIndex>
+crunch-cli claim <crunchName>
 ```
 
 **Arguments:**
 - `crunchName` - Name of the crunch
-- `checkpointIndex` - Checkpoint index to claim from
 
 **Example:**
 ```bash
-crunch-cli claim "Q4 2024 Trading Challenge" 0
+crunch-cli claim "Q4 2024 Trading Challenge"
 ```
 
 **Description:**
-Claims prizes for the specified checkpoint index in the competition.
+Claims prizes from all open checkpoints in the competition. Automatically processes all available checkpoints that the current cruncher is eligible to claim from.
 
 ---
 

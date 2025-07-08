@@ -7,4 +7,4 @@
 
 ## Open
 
-- [] Create a publish action in package.json of the clis that pusblishes the package to npm
+- [] Create a publish action in package.json of the clis that publishes the package to npm

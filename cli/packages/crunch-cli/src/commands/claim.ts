@@ -34,17 +34,4 @@ export class ClaimCommand extends BaseCommand {
       log.error("Error claiming checkpoints:", error);
     }
   }
-
-  async execute(crunchName: string, checkpointIndex: string): Promise<void> {
-    try {
-      const cruncherService = this.getCruncherService();
-      
-      log.info("Claiming prize for checkpoint", checkpointIndex, "in crunch", crunchName);
-      const tx = await cruncherService.claimCheckpoints(crunchName);
-      
-      console.log("claim_prize tx", tx);
-    } catch (error) {
-      log.error("Error claiming prize:", error);
-    }
-  }
 }
