@@ -1,11 +1,18 @@
 .anchor
 .DS_Store
 target/debug
-target/deploy
 target/release
 target/sbf-solana-solana
 target/test-ledger
+target/rust-analyzer
 target/.rustc_info.json
+# Keep target/deploy/*.json (program addresses) but ignore *.so files  
+target/deploy/*.so
+# Keep target/idl/*.json but ignore everything else
+# Keep target/types/*.ts but ignore compiled artifacts
+target/types/*.js
+target/types/*.d.ts
+target/types/*.map
 **/*.rs.bk
 node_modules
 test-ledger
@@ -15,3 +22,13 @@ junit.xml
 coverage
 dist
 .env
+
+# TypeScript compilation artifacts
+lib/**/*.js
+lib/**/*.d.ts
+lib/**/*.js.map
+lib/**/*.d.ts.map
+app/**/*.js
+app/**/*.d.ts
+app/**/*.js.map
+app/**/*.d.ts.map
