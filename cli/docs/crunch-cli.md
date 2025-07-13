@@ -1,0 +1,776 @@
+# Crunch CLI Documentation
+
+The Crunch CLI (`@crunchdao/crunch-cli`) provides comprehensive competition lifecycle management for the CrunchDAO Protocol. This includes creating competitions, managing participants, handling payouts, and checkpoint operations.
+
+## Installation
+
+```bash
+npm install -g @crunchdao/crunch-cli
+```
+
+## Usage
+
+```bash
+crunch-cli <command> [options] [arguments]
+```
+
+## Global Options
+
+All commands support these global options:
+
+- `-n, --network <network>` - Solana network to use (localnet, devnet, mainnet)
+- `-w, --wallet <wallet>` - Path to wallet keypair file
+- `-l, --loglevel <loglevel>` - Log level for program output (debug, info, warn, error)
+
+## Core Commands
+
+### `create`
+
+Create a new competition (crunch).
+
+**Usage:**
+```bash
+crunch-cli create <name> <payoutAmount> <maxModelsPerCruncher>
+```
+
+**Arguments:**
+- `name` - Name of the crunch
+- `payoutAmount` - Payout amount in USDC
+- `maxModelsPerCruncher` - Maximum models per cruncher
+
+**Example:**
+```bash
+crunch-cli create "Q4 2024 Trading Challenge" 10000 5
+```
+
+**Description:**
+Creates a new competition with the specified parameters. The creator must be an approved coordinator.
+
+---
+
+### `start`
+
+Start an existing competition.
+
+**Usage:**
+```bash
+crunch-cli start <crunchName>
+```
+
+**Arguments:**
+- `crunchName` - Name of the crunch to start
+
+**Example:**
+```bash
+crunch-cli start "Q4 2024 Trading Challenge"
+```
+
+**Description:**
+Transitions a competition from "created" to "active" state, allowing participants to submit models and compete.
+
+---
+
+### `address`
+
+Get the on-chain address of a competition.
+
+**Usage:**
+```bash
+crunch-cli address <name>
+```
+
+**Arguments:**
+- `name` - Name of the crunch
+
+**Example:**
+```bash
+crunch-cli address "Q4 2024 Trading Challenge"
+```
+
+**Output:**
+```
+9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM
+```
+
+**Description:**
+Returns the Solana public key address where the competition data is stored on-chain.
+
+---
+
+### `deposit-reward`
+
+Deposit additional USDC rewards into a competition.
+
+**Usage:**
+```bash
+crunch-cli deposit-reward <crunchName> <amount>
+```
+
+**Arguments:**
+- `crunchName` - Name of the crunch
+- `amount` - Amount of USDC to deposit
+
+**Example:**
+```bash
+crunch-cli deposit-reward "Q4 2024 Trading Challenge" 5000
+```
+
+**Description:**
+Deposits additional USDC into the competition's reward vault.
+
+---
+
+### `claim`
+
+Claim open checkpoints for a competition.
+
+**Usage:**
+```bash
+crunch-cli claim <crunchName>
+```
+
+**Arguments:**
+- `crunchName` - Name of the crunch
+
+**Example:**
+```bash
+crunch-cli claim "Q4 2024 Trading Challenge"
+```
+
+**Description:**
+Claims prizes from all open checkpoints in the competition. Automatically processes all available checkpoints that the current cruncher is eligible to claim from.
+
+---
+
+### `end`
+
+End a competition and finalize results.
+
+**Usage:**
+```bash
+crunch-cli end <crunchName>
+```
+
+**Arguments:**
+- `crunchName` - Name of the crunch
+
+**Example:**
+```bash
+crunch-cli end "Q4 2024 Trading Challenge"
+```
+
+**Description:**
+Transitions competition from "started" to "ended" state and prepares for final payout processing.
+
+**Note:** After ending a crunch, you must run `margin payout` before the crunch can be fully finalized.
+
+---
+
+### `margin payout`
+
+Process margin payouts for a competition.
+
+**Usage:**
+```bash
+crunch-cli margin payout <crunchName>
+```
+
+**Arguments:**
+- `crunchName` - Name of the crunch
+
+**Example:**
+```bash
+crunch-cli margin payout "Q4 2024 Trading Challenge"
+```
+
+**Description:**
+Distributes margin fees to foundation and burn wallets according to protocol configuration. This must be run after ending a crunch and before draining remaining funds.
+
+**Prerequisites:** The crunch must be in "ended" state (run `end` command first).
+
+---
+
+### `drain`
+
+Drain remaining USDC from a competition.
+
+**Usage:**
+```bash
+crunch-cli drain <crunchName>
+```
+
+**Arguments:**
+- `crunchName` - Name of the crunch
+
+**Example:**
+```bash
+crunch-cli drain "Q4 2024 Trading Challenge"
+```
+
+**Description:**
+Withdraws any remaining USDC from the competition vault back to the coordinator.
+
+---
+
+## Checkpoint Commands
+
+Checkpoints manage the payout process for competitions. Checkpoints can be created and managed at any time during the competition lifecycle, including while the competition is actively running. Multiple checkpoints can exist for a single competition to handle interim payouts and final distributions.
+
+### `checkpoint initialize`
+
+Initialize a new payout checkpoint.
+
+**Usage:**
+```bash
+crunch-cli checkpoint initialize <crunchName> <prizeFileName> [--dryrun]
+```
+
+**Arguments:**
+- `crunchName` - Name of the crunch
+- `prizeFileName` - Prize file name
+
+**Options:**
+- `--dryrun` - Dry run mode
+
+**Example:**
+```bash
+crunch-cli checkpoint initialize "Q4 2024 Trading Challenge" prizes.json
+```
+
+**Prize File Format:**
+```json
+{"timestamp": 1840417288969, "prizeId": "482f2c19-d45b-4147-8950-9238c43c4fd8", "model": "model1", "prize": 23}
+{"timestamp": 1840417288969, "prizeId": "fa1b7556-8a00-4c78-a182-df43bfdf0c63", "model": "model1", "prize": 3}
+{"timestamp": 1840417288969, "model": "model2", "prize": 5}
+```
+
+**Prize File Fields:**
+- `timestamp` - Unix timestamp in milliseconds (required)
+- `model` - Model identifier receiving the prize (required)
+- `prize` - Prize amount in USDC (required)
+- `prizeId` - Unique identifier for the prize (optional)
+
+**Description:**
+Creates a new checkpoint with prize distribution data. Processes up to 15 prizes per batch. Can be run at any time during the competition, allowing for interim payouts or multiple distribution rounds throughout the competition lifecycle.
+
+---
+
+### `checkpoint get-current`
+
+Get the current checkpoint information.
+
+**Usage:**
+```bash
+crunch-cli checkpoint get-current <crunchName>
+```
+
+**Arguments:**
+- `crunchName` - Name of the crunch
+
+**Example:**
+```bash
+crunch-cli checkpoint get-current "Q4 2024 Trading Challenge"
+```
+
+**Output Example:**
+```json
+{
+  "address": "8mKv...",
+  "account": {
+    "index": 1,
+    "crunch": "9WzD...",
+    "totalPrizes": 15,
+    "processedPrizes": 15,
+    "totalAmount": 5000,
+    "bump": 254
+  }
+}
+```
+
+---
+
+### `checkpoint get-address`
+
+Get the address of a specific checkpoint.
+
+**Usage:**
+```bash
+crunch-cli checkpoint get-address <crunchName> <checkpointIndex>
+```
+
+**Arguments:**
+- `crunchName` - Name of the crunch
+- `checkpointIndex` - Checkpoint index
+
+**Example:**
+```bash
+crunch-cli checkpoint get-address "Q4 2024 Trading Challenge" 0
+```
+
+**Output:**
+```
+8mKvXwFY3L2RqUbN7oQ9Zt4BdGcPeJ5rAmNvH6qK9xWs
+```
+
+---
+
+## Cruncher Commands
+
+Manage competition participants (crunchers).
+
+### `cruncher create`
+
+Create a participant account.
+
+**Usage:**
+```bash
+crunch-cli cruncher create <name>
+```
+
+**Arguments:**
+- `name` - Name of the cruncher
+
+**Example:**
+```bash
+crunch-cli cruncher create "DataScientist123"
+```
+
+**Description:**
+Creates a new cruncher account for participating in competitions.
+
+---
+
+### `cruncher register`
+
+Register as a cruncher for a specific competition.
+
+**Usage:**
+```bash
+crunch-cli cruncher register <crunchName>
+```
+
+**Arguments:**
+- `crunchName` - Name of the crunch
+
+**Example:**
+```bash
+crunch-cli cruncher register "Q4 2024 Trading Challenge"
+```
+
+**Description:**
+Registers the current wallet as a cruncher for the specified competition.
+
+---
+
+### `cruncher get-address`
+
+Get cruncher address.
+
+**Usage:**
+```bash
+crunch-cli cruncher get-address <name>
+```
+
+**Arguments:**
+- `name` - Name of the cruncher
+
+**Example:**
+```bash
+crunch-cli cruncher get-address "DataScientist123"
+```
+
+**Description:**
+Returns the on-chain address of the specified cruncher account.
+
+---
+
+### `cruncher get`
+
+Get cruncher information.
+
+**Usage:**
+```bash
+crunch-cli cruncher get <crunchName> <cruncherName>
+```
+
+**Arguments:**
+- `crunchName` - Name of the crunch
+- `cruncherName` - Name of the cruncher
+
+**Example:**
+```bash
+crunch-cli cruncher get "Q4 2024 Trading Challenge" "DataScientist123"
+```
+
+**Description:**
+Retrieves detailed information about a specific cruncher in a competition.
+
+---
+
+### `cruncher list`
+
+List crunchers in a competition.
+
+**Usage:**
+```bash
+crunch-cli cruncher list <crunchName>
+```
+
+**Arguments:**
+- `crunchName` - Name of the crunch
+
+**Example:**
+```bash
+crunch-cli cruncher list "Q4 2024 Trading Challenge"
+```
+
+**Description:**
+Lists all crunchers registered for the specified competition.
+
+---
+
+## Model Commands
+
+Manage model submissions for competitions.
+
+### `model add`
+
+Submit a model to a competition.
+
+**Usage:**
+```bash
+crunch-cli model add <crunchName> <modelId> <submissionId> <resourceId> <hardwareType> <desiredState>
+```
+
+**Arguments:**
+- `crunchName` - Name of the crunch
+- `modelId` - Model ID
+- `submissionId` - Submission ID
+- `resourceId` - Resource ID
+- `hardwareType` - Hardware type
+- `desiredState` - Desired state
+
+**Example:**
+```bash
+crunch-cli model add "Q4 2024 Trading Challenge" "model_v1" "sub_001" "res_001" "GPU" "RUNNING"
+```
+
+**Description:**
+Submits a new model to the specified competition with execution requirements.
+
+---
+
+### `model update`
+
+Update model results.
+
+**Usage:**
+```bash
+crunch-cli model update <crunchName> <modelId> <updateData>
+```
+
+**Arguments:**
+- `crunchName` - Name of the crunch
+- `modelId` - Model ID
+- `updateData` - Update data as JSON string
+
+**Example:**
+```bash
+crunch-cli model update "Q4 2024 Trading Challenge" "model_v1" '{"accuracy": 0.95}'
+```
+
+**Description:**
+Updates the results or metadata for an existing model submission.
+
+---
+
+### `model get`
+
+Get model information.
+
+**Usage:**
+```bash
+crunch-cli model get <modelId>
+```
+
+**Arguments:**
+- `modelId` - Model ID
+
+**Example:**
+```bash
+crunch-cli model get "model_v1"
+```
+
+**Description:**
+Retrieves detailed information about a specific model.
+
+---
+
+### `model get-crunch-models`
+
+Get all models for a competition.
+
+**Usage:**
+```bash
+crunch-cli model get-crunch-models <crunchName>
+```
+
+**Arguments:**
+- `crunchName` - Name of the crunch
+
+**Example:**
+```bash
+crunch-cli model get-crunch-models "Q4 2024 Trading Challenge"
+```
+
+**Description:**
+Retrieves all models submitted to the specified competition.
+
+---
+
+## Configuration Commands
+
+Manage CLI global configuration.
+
+### `config show`
+
+Show current configuration.
+
+**Usage:**
+```bash
+crunch-cli config show
+```
+
+**Example:**
+```bash
+crunch-cli config show
+```
+
+**Output Example:**
+```json
+{
+  "network": "devnet",
+  "wallet": "/path/to/keypair.json",
+  "loglevel": "info"
+}
+```
+
+**Description:**
+Displays the current CLI configuration settings.
+
+---
+
+### `config set`
+
+Set configuration value.
+
+**Usage:**
+```bash
+crunch-cli config set <key> <value>
+```
+
+**Arguments:**
+- `key` - Configuration key (network, wallet, loglevel)
+- `value` - Configuration value
+
+**Examples:**
+```bash
+# Set network to devnet
+crunch-cli config set network devnet
+
+# Set wallet path
+crunch-cli config set wallet /path/to/keypair.json
+
+# Set log level
+crunch-cli config set loglevel debug
+```
+
+**Description:**
+Sets a specific configuration key to the provided value.
+
+---
+
+### `config use-profile`
+
+Switch to a configuration profile.
+
+**Usage:**
+```bash
+crunch-cli config use-profile <profile>
+```
+
+**Arguments:**
+- `profile` - Profile name
+
+**Example:**
+```bash
+crunch-cli config use-profile devnet
+```
+
+**Description:**
+Switches to the specified configuration profile.
+
+---
+
+### `config list-profiles`
+
+List available configuration profiles.
+
+**Usage:**
+```bash
+crunch-cli config list-profiles
+```
+
+**Example:**
+```bash
+crunch-cli config list-profiles
+```
+
+**Description:**
+Lists all available configuration profiles.
+
+---
+
+### `config init`
+
+Initialize configuration file with defaults.
+
+**Usage:**
+```bash
+crunch-cli config init
+```
+
+**Example:**
+```bash
+crunch-cli config init
+```
+
+**Description:**
+Creates initial configuration file at ~/.crunch/config.json with default settings.
+
+---
+
+## Common Workflows
+
+### Complete Competition Lifecycle
+
+1. **Create competition:**
+   ```bash
+   crunch-cli create "My Competition" 10000 5
+   ```
+
+2. **Start competition:**
+   ```bash
+   crunch-cli start "My Competition"
+   ```
+
+3. **Allow participants to register and submit models** (external process)
+
+4. **Create interim checkpoints** (optional, can be done multiple times):
+   ```bash
+   crunch-cli checkpoint initialize "My Competition" interim_prizes.json
+   ```
+
+5. **End competition:**
+   ```bash
+   crunch-cli end "My Competition"
+   ```
+
+6. **Process margins:**
+   ```bash
+   crunch-cli margin payout "My Competition"
+   ```
+
+7. **Initialize final payout:**
+   ```bash
+   crunch-cli checkpoint initialize "My Competition" final_prizes.json
+   ```
+
+8. **Drain remaining funds:**
+   ```bash
+   crunch-cli drain "My Competition"
+   ```
+
+### Managing Participants
+
+```bash
+# Create participant account
+crunch-cli cruncher create "Participant1"
+
+# Register for competition
+crunch-cli cruncher register "My Competition"
+
+# Submit model
+crunch-cli model add "My Competition" "model1" "sub1" "res1" "GPU" "RUNNING"
+
+# Check model status
+crunch-cli model get "model1"
+```
+
+### Configuration Setup
+
+```bash
+# Initialize configuration
+crunch-cli config init
+
+# Set network to devnet
+crunch-cli config set network devnet
+
+# Set wallet path
+crunch-cli config set wallet ~/.config/solana/id.json
+
+# Verify configuration
+crunch-cli config show
+```
+
+### Managing Checkpoints
+
+Checkpoints can be created throughout the competition lifecycle:
+
+```bash
+# Create interim checkpoint during active competition
+crunch-cli checkpoint initialize "My Competition" week1_prizes.json
+
+# Check current checkpoint status
+crunch-cli checkpoint get-current "My Competition"
+
+# Create another checkpoint later
+crunch-cli checkpoint initialize "My Competition" week2_prizes.json
+
+# Get specific checkpoint address
+crunch-cli checkpoint get-address "My Competition" 0
+
+# Create final checkpoint after competition ends
+crunch-cli checkpoint initialize "My Competition" final_prizes.json
+```
+
+**Key Points:**
+- Checkpoints can be created while the competition is running
+- Multiple checkpoints can exist for a single competition
+- Each checkpoint gets an incremental index (0, 1, 2, etc.)
+- Useful for interim payouts, bonuses, or phased distributions
+
+## Error Handling
+
+Common errors and solutions:
+
+- **"Competition name already exists"** - Use a unique competition name
+- **"Coordinator not approved"** - Ensure coordinator approval before creating competitions
+- **"Insufficient USDC balance"** - Check USDC balance for deposits and payouts
+- **"Invalid prize file format"** - Verify JSON format and required fields
+- **"Invalid checkpoint index"** - Use `checkpoint get-current` to verify existing checkpoint indices
+- **"Configuration file not found"** - Run `crunch-cli config init` to create initial configuration
+
+## Command Reference Summary
+
+| Command Category | Commands |
+|---|---|
+| **Core** | create, start, address, deposit-reward, claim, end, margin payout, drain |
+| **Checkpoint** | checkpoint initialize, checkpoint get-current, checkpoint get-address |
+| **Cruncher** | cruncher create, cruncher register, cruncher get-address, cruncher get, cruncher list |
+| **Model** | model add, model update, model get, model get-crunch-models |
+| **Configuration** | config show, config set, config use-profile, config list-profiles, config init |
+
+## Input Consistency Note
+
+All commands that interact with competitions consistently use **crunch names** (human-readable strings) rather than addresses. The CLI automatically resolves names to on-chain addresses internally, providing a user-friendly interface while maintaining compatibility with the underlying Solana programs.

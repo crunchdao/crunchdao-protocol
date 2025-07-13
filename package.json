@@ -1,6 +1,7 @@
 {
   "name": "@crunchdao/crunch-client",
   "version": "0.10.0",
+  "private": true,
   "publishConfig": {
     "access": "restricted"
   },
@@ -12,6 +13,9 @@
     "dist"
   ],
   "repository": "https://github.com/crunchdao/crunchdao-protocol",
+  "workspaces": [
+    "cli/packages/*"
+  ],
   "jest": {
     "detectOpenHandles": true,
     "openHandlesTimeout": 2000,
@@ -25,6 +29,7 @@
     "format": "prettier . --write",
     "format:check": "prettier . --check",
     "build": "anchor build && tsup",
+    "build:cli": "yarn workspace @crunchdao/admin-cli build && yarn workspace @crunchdao/coordinator-cli build && yarn workspace @crunchdao/crunch-cli build",
     "changeset": "changeset",
     "version-packages": "changeset version",
     "release": "yarn build && changeset publish",
