@@ -1,6 +1,6 @@
 {
   "name": "@crunchdao/admin-cli",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "description": "CrunchDAO Admin CLI",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -35,7 +35,12 @@
     "dist/",
     "bin/"
   ],
-  "keywords": ["crunchdao", "solana", "cli", "admin"],
+  "keywords": [
+    "crunchdao",
+    "solana",
+    "cli",
+    "admin"
+  ],
   "author": "CrunchDAO",
   "license": "MIT"
 }
