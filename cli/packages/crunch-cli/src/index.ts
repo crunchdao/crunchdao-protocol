@@ -12,6 +12,7 @@ import { ClaimCommand } from "./commands/claim";
 import { EndCommand } from "./commands/end";
 import { DrainCommand } from "./commands/drain";
 import { MarginCommand } from "./commands/margin";
+import { GetCommand } from "./commands/get";
 import packageJson from "../package.json";
 
 const program = new Command();
@@ -56,6 +57,16 @@ program
   .argument("<name>", "Name of the crunch")
   .action(async (name) => {
     const cmd = new AddressCommand(program.opts());
+    await cmd.execute(name);
+  });
+
+// Add get command
+program
+  .command("get")
+  .description("Get crunch account details")
+  .argument("<name>", "Name of the crunch")
+  .action(async (name) => {
+    const cmd = new GetCommand(program.opts());
     await cmd.execute(name);
   });
 

@@ -7,4 +7,4 @@
 
 ## Open
 
-- [] Create a publish action in package.json of the clis that publishes the package to npm
+- [ ] Create a get command on the crunch package that will get the crunch account by name - Command Interface: `crunch-crunch get <name>` - CLI command that takes a crunch name as a required argument. Output Format: Returns JSON format of the complete crunch account details. Error Handling: Return 404 error when crunch with given name doesn't exist, Return 400 error when name parameter is missing. Functionality: Use existing `getCrunchAddress(name)` to get the address, then fetch the full account data from the blockchain. Implementation: 1) Create GetCommand class in `/cli/packages/crunch-cli/src/commands/get.ts` extending BaseCommand, use CrunchAccountServiceWithContext, use existing `getCrunchAddress(name)` and `getCrunch(address)` methods, handle errors with proper HTTP status codes, return JSON.stringify of account data. 2) Update CLI registration in `/cli/packages/crunch-cli/src/index.ts` by importing GetCommand and adding `.command("get")` with argument and action handler following AddressCommand pattern.
