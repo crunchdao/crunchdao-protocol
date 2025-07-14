@@ -16,12 +16,7 @@ export class GetCommand extends BaseCommand {
       const crunchAddress = crunchAccountService.getCrunchAddress(name);
       const crunchAccount = await crunchAccountService.getCrunch(crunchAddress);
       
-      const result = {
-        address: crunchAddress.toBase58(),
-        account: crunchAccount,
-      };
-      
-      console.log(JSON.stringify(result, null, 2));
+      console.log(JSON.stringify(crunchAccount, null, 2));
     } catch (error) {
       if (error instanceof Error && error.message.includes("Account does not exist")) {
         console.error("Error: Crunch not found");
