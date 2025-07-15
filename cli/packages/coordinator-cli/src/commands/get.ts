@@ -9,7 +9,7 @@ export class GetCommand extends BaseCommand {
       const coordinator = await getCoordinator(this.program, new PublicKey(owner));
       log.info("Coordinator details:", coordinator);
     } catch (error) {
-      log.error("Error fetching coordinator:", error);
+      this.handleError(error);
     }
   }
 }

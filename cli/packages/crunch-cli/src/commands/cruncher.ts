@@ -28,7 +28,7 @@ export class CruncherCommand extends BaseCommand {
       const tx = await cruncherService.createCruncher(name);
       log.info("Created cruncher", tx);
     } catch (error) {
-      log.error("Error creating cruncher:", error);
+      this.handleError(error);
     }
   }
 
@@ -38,7 +38,7 @@ export class CruncherCommand extends BaseCommand {
       const tx = await cruncherService.registerCruncher(crunchName, "default-cruncher");
       log.info("Registered cruncher", tx);
     } catch (error) {
-      log.error("Error registering cruncher:", error);
+      this.handleError(error);
     }
   }
 
@@ -51,7 +51,7 @@ export class CruncherCommand extends BaseCommand {
       const cruncher = await crunchAccountService.getCruncher(new PublicKey(walletAddress));
       log.info("Cruncher", cruncher.account.name);
     } catch (error) {
-      log.error("Error getting cruncher address:", error);
+      this.handleError(error);
     }
   }
 
@@ -61,7 +61,7 @@ export class CruncherCommand extends BaseCommand {
       const checkpoints = await cruncherService.getClaimableCheckpoints(crunchName);
       console.log(JSON.stringify(checkpoints, null, 2));
     } catch (error) {
-      log.error("Error getting claimable checkpoints:", error);
+      this.handleError(error);
     }
   }
 
@@ -71,7 +71,7 @@ export class CruncherCommand extends BaseCommand {
       const checkpoints = await cruncherService.claimCheckpoints(crunchName);
       console.log(JSON.stringify(checkpoints, null, 2));
     } catch (error) {
-      log.error("Error claiming checkpoints:", error);
+      this.handleError(error);
     }
   }
 
@@ -84,7 +84,7 @@ export class CruncherCommand extends BaseCommand {
       
       console.log(JSON.stringify(cruncher, null, 2));
     } catch (error) {
-      log.error("Error getting cruncher:", error);
+      this.handleError(error);
     }
   }
 
@@ -98,7 +98,7 @@ export class CruncherCommand extends BaseCommand {
       // log.info("Total crunchers:", crunch.cruncherCount);
       console.log(JSON.stringify(crunch, null, 2));
     } catch (error) {
-      log.error("Error listing crunchers:", error);
+      this.handleError(error);
     }
   }
 }

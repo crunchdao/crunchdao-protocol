@@ -15,6 +15,20 @@ import { MarginCommand } from "./commands/margin";
 import { GetCommand } from "./commands/get";
 import packageJson from "../package.json";
 
+// Helper function to handle async command execution with proper exit codes
+function handleAsyncCommand<T extends any[]>(
+  commandFn: (...args: T) => Promise<void>
+) {
+  return async (...args: T) => {
+    try {
+      await commandFn(...args);
+    } catch (error) {
+      console.error("Error:", error);
+      process.exit(1);
+    }
+  };
+}
+
 const program = new Command();
 
 program
@@ -35,40 +49,40 @@ program
   .argument("<name>", "Name of the crunch")
   .argument("<payoutAmount>", "Payout amount")
   .argument("<maxModelsPerCruncher>", "Maximum models per cruncher")
-  .action(async (name, payoutAmount, maxModelsPerCruncher) => {
+  .action(handleAsyncCommand(async (name, payoutAmount, maxModelsPerCruncher) => {
     const cmd = new CreateCommand(program.opts());
     await cmd.execute(name, payoutAmount, maxModelsPerCruncher);
-  });
+  }));
 
 // Add start command
 program
   .command("start")
   .description("Start a crunch")
   .argument("<crunchName>", "Name of the crunch to start")
-  .action(async (crunchName) => {
+  .action(handleAsyncCommand(async (crunchName) => {
     const cmd = new StartCommand(program.opts());
     await cmd.execute(crunchName);
-  });
+  }));
 
 // Add address command
 program
   .command("address")
   .description("Get crunch address")
   .argument("<name>", "Name of the crunch")
-  .action(async (name) => {
+  .action(handleAsyncCommand(async (name) => {
     const cmd = new AddressCommand(program.opts());
     await cmd.execute(name);
-  });
+  }));
 
 // Add get command
 program
   .command("get")
   .description("Get crunch account details")
   .argument("<name>", "Name of the crunch")
-  .action(async (name) => {
+  .action(handleAsyncCommand(async (name) => {
     const cmd = new GetCommand(program.opts());
     await cmd.execute(name);
-  });
+  }));
 
 // Add checkpoint commands
 const checkpointCommand = program
@@ -190,10 +204,10 @@ modelCommand
   .command("get")
   .description("Get model info")
   .argument("<modelId>", "Model ID")
-  .action(async (modelId) => {
+  .action(handleAsyncCommand(async (modelId) => {
     const cmd = new ModelCommand(program.opts());
     await cmd.get(modelId);
-  });
+  }));
 
 modelCommand
   .command("get-crunch-models")
@@ -258,6 +272,17 @@ marginCommand
     const cmd = new MarginCommand(program.opts());
     await cmd.payout(crunchName);
   });
+
+// Global error handlers
+process.on('uncaughtException', (error) => {
+  console.error('Uncaught exception:', error);
+  process.exit(1);
+});
+
+process.on('unhandledRejection', (reason) => {
+  console.error('Unhandled rejection:', reason);
+  process.exit(1);
+});
 
 program.parse(process.argv);
 

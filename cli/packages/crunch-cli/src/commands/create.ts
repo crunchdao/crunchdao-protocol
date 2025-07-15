@@ -27,7 +27,7 @@ export class CreateCommand extends BaseCommand {
       log.info("Created crunch on address", crunchAddress.toBase58());
       log.info("Transaction:", tx);
     } catch (error) {
-      log.error("Error creating crunch:", error);
+      this.handleError(error);
     }
   }
 }

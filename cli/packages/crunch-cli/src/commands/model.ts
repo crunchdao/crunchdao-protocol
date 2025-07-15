@@ -90,7 +90,7 @@ export class ModelCommand extends BaseCommand {
       
       log.info("Updated model", tx);
     } catch (error) {
-      log.error("Error updating model:", error);
+      this.handleError(error);
     }
   }
 
@@ -104,7 +104,7 @@ export class ModelCommand extends BaseCommand {
       
       log.info("Model", model);
     } catch (error) {
-      log.error("Error getting model:", error);
+      this.handleError(error);
     }
   }
 
@@ -116,7 +116,7 @@ export class ModelCommand extends BaseCommand {
       
       log.info("Crunch models", crunchModels, crunchModels.account.models);
     } catch (error) {
-      log.error("Error getting crunch models:", error);
+      this.handleError(error);
     }
   }
 }

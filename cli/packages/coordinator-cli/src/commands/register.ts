@@ -8,7 +8,7 @@ export class RegisterCommand extends BaseCommand {
       const tx = await registerCoordinator(this.program, name);
       log.info("Coordinator registered with transaction:", tx);
     } catch (error) {
-      log.error("Error registering coordinator:", error);
+      this.handleError(error);
     }
   }
 }
