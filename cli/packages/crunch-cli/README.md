@@ -21,6 +21,7 @@ All commands support these global options:
 - `-n, --network <network>` - Solana network to use (localnet, devnet, mainnet)
 - `-w, --wallet <wallet>` - Path to wallet keypair file
 - `-l, --loglevel <loglevel>` - Log level for program output (debug, info, warn, error)
+- `-c, --cruncher-fee-payer <path>` - Path to cruncher fee payer keypair file
 
 ## Core Commands
 
@@ -607,7 +608,7 @@ crunch-crunch config set <key> <value>
 ```
 
 **Arguments:**
-- `key` - Configuration key (network, wallet, loglevel)
+- `key` - Configuration key (network, wallet, loglevel, cruncherFeePayer)
 - `value` - Configuration value
 
 **Examples:**
@@ -620,6 +621,9 @@ crunch-crunch config set wallet /path/to/keypair.json
 
 # Set log level
 crunch-crunch config set loglevel debug
+
+# Set cruncher fee payer keypair path
+crunch-crunch config set cruncherFeePayer /path/to/deploy-keypair.json
 ```
 
 **Description:**

@@ -37,7 +37,8 @@ program
   .version(packageJson.version)
   .option("-n, --network <network>", "Solana network to use")
   .option("-w, --wallet <wallet>", "Path to wallet keypair")
-  .option("-l, --loglevel <loglevel>", "Log level for program output");
+  .option("-l, --loglevel <loglevel>", "Log level for program output")
+  .option("-c, --cruncher-fee-payer <path>", "Path to cruncher fee payer keypair");
 
 // Add shared config commands
 addConfigCommands(program);

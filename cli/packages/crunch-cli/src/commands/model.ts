@@ -5,7 +5,6 @@ import { CruncherServiceWithContext } from "../../../../../lib/services/cruncher
 import { CrunchAccountServiceWithContext } from "../../../../../lib/services/crunch.account.service";
 import { DesiredState, HardwareType } from "../../../../../lib/services/crunch.service";
 import { signModel } from "../../../../../lib/services/model.sign";
-import { signRemotePayer } from "../../../../../tests/spec.utils";
 import { loadKeypair } from "../../../../../app/utils/keys";
 import log from "../../../../../lib/utils/logging";
 
@@ -14,8 +13,8 @@ export class ModelCommand extends BaseCommand {
     const getPriorityFee = async () => 0;
     return CruncherServiceWithContext({
       program: this.program,
-      CRUNCH_FEE_RELAYER_WALLET: new PublicKey("4xnqERu669swTYSTn37XU5ou44Bn9B8HrKXt2XfjcDvj"),
-      remoteSigner: signRemotePayer,
+      CRUNCH_FEE_RELAYER_WALLET: this.cruncherFeePayerPublicKey,
+      remoteSigner: this.createSignRemotePayer(),
       getPriorityFee: getPriorityFee,
     });
   }

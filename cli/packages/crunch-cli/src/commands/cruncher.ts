@@ -2,7 +2,6 @@ import { PublicKey } from "@solana/web3.js";
 import { BaseCommand } from "../../../../shared/index";
 import { CruncherServiceWithContext } from "../../../../../lib/services/cruncher.service";
 import { CrunchAccountServiceWithContext } from "../../../../../lib/services/crunch.account.service";
-import { signRemotePayer } from "../../../../../tests/spec.utils";
 import log from "../../../../../lib/utils/logging";
 
 export class CruncherCommand extends BaseCommand {
@@ -10,8 +9,8 @@ export class CruncherCommand extends BaseCommand {
     const getPriorityFee = async () => 0;
     return CruncherServiceWithContext({
       program: this.program,
-      CRUNCH_FEE_RELAYER_WALLET: new PublicKey("4xnqERu669swTYSTn37XU5ou44Bn9B8HrKXt2XfjcDvj"),
-      remoteSigner: signRemotePayer,
+      CRUNCH_FEE_RELAYER_WALLET: this.cruncherFeePayerPublicKey,
+      remoteSigner: this.createSignRemotePayer(),
       getPriorityFee: getPriorityFee,
     });
   }
