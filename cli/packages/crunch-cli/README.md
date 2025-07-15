@@ -382,19 +382,20 @@ Register as a cruncher for a specific competition.
 
 **Usage:**
 ```bash
-crunch-crunch cruncher register <crunchName>
+crunch-crunch cruncher register <crunchName> <cruncherName>
 ```
 
 **Arguments:**
 - `crunchName` - Name of the crunch
+- `cruncherName` - Name of the cruncher
 
 **Example:**
 ```bash
-crunch-crunch cruncher register "Q4 2024 Trading Challenge"
+crunch-crunch cruncher register "Q4 2024 Trading Challenge" "DataScientist123"
 ```
 
 **Description:**
-Registers the current wallet as a cruncher for the specified competition.
+Registers the current wallet as a cruncher for the specified competition with the given cruncher name.
 
 ---
 
@@ -734,7 +735,7 @@ Creates initial configuration file at ~/.crunch/config.json with default setting
 crunch-crunch cruncher create "Participant1"
 
 # Register for competition
-crunch-crunch cruncher register "My Competition"
+crunch-crunch cruncher register "My Competition" "Participant1"
 
 # Submit model
 crunch-crunch model add "My Competition" "model1" "sub1" "res1" "GPU" "RUNNING"

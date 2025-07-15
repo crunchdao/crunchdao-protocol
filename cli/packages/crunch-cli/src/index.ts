@@ -137,9 +137,10 @@ cruncherCommand
   .command("register")
   .description("Register as a cruncher")
   .argument("<crunchName>", "Name of the crunch")
-  .action(async (crunchName) => {
+  .argument("<cruncherName>", "Name of the cruncher")
+  .action(async (crunchName, cruncherName) => {
     const cmd = new CruncherCommand(program.opts());
-    await cmd.register(crunchName);
+    await cmd.register(crunchName, cruncherName);
   });
 
 cruncherCommand
