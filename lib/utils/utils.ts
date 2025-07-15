@@ -37,3 +37,5 @@ export async function waitForConfirmation(
 }
 
 export const usdcInLowestDenomination = (payoutAmount: number) => payoutAmount * 10 ** 6;
+
+export const usdcInLowestDenominationToNumber = (payoutAmount: number) => payoutAmount / 10 ** 6;

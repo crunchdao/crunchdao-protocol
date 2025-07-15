@@ -111,27 +111,20 @@ crunch-crunch get <name>
 
 **Example:**
 ```bash
-crunch-crunch get "Q4 2024 Trading Challenge"
+crunch-crunch get "iris_classifier"
 ```
 
 **Output:**
 ```json
 {
-  "coordinator": "4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi",
-  "bump": 254,
-  "rewardVaultAuthorityBump": 255,
-  "rewardVault": "8CvRVLLJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi",
-  "rewardVaultBump": 253,
-  "state": { "created": {} },
+  "name": "iris_classifier",
+  "rewardVault": "FMu69kswA96mHMyvuqQvKZjnKGYeXG9evRxPor4RgK59",
+  "state": {
+    "created": {}
+  },
   "lastCheckpointIndex": 0,
-  "maxModelsPerCruncher": 5,
-  "payoutAmount": "1000000000",
-  "coordinatorNodeIp": "192.168.1.100",
-  "name": "Q4 2024 Trading Challenge",
-  "crunchers": [
-    "6vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi",
-    "7vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi"
-  ]
+  "maxModelsPerCruncher": 1,
+  "payoutAmount": 10000
 }
 ```
 

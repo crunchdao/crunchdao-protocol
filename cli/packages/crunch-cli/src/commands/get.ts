@@ -1,7 +1,15 @@
+import { CrunchServiceWithContext } from "../../../../../lib/services/crunch.service";
 import { CrunchAccountServiceWithContext } from "../../../../../lib/services/crunch.account.service";
 import { BaseCommand } from "../../../../shared/index";
 
 export class GetCommand extends BaseCommand {
+
+  private getCrunchService() {
+    return CrunchServiceWithContext({
+      program: this.program,
+    });
+  }
+
   async execute(name: string): Promise<void> {
     if (!name) {
       console.error("Error: Name parameter is required");
@@ -13,10 +21,9 @@ export class GetCommand extends BaseCommand {
     });
 
     try {
-      const crunchAddress = crunchAccountService.getCrunchAddress(name);
-      const crunchAccount = await crunchAccountService.getCrunch(crunchAddress);
-      
-      console.log(JSON.stringify(crunchAccount, null, 2));
+      const crunchService = this.getCrunchService();
+      const crunch = await crunchService.getCrunch(name);
+      console.log(JSON.stringify(crunch, null, 2));
     } catch (error) {
       if (error instanceof Error && error.message.includes("Account does not exist")) {
         console.error("Error: Crunch not found");

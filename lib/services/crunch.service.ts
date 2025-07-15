@@ -29,7 +29,7 @@ export type DesiredState = "START" | "STOP";
 type PayoutCheckpoint = IdlAccounts<Coordinator>["checkpoint"];
 
 import { AccountWithAddress, Prize } from "./types";
-import { usdcInLowestDenomination } from "../utils/utils";
+import { usdcInLowestDenomination, usdcInLowestDenominationToNumber } from "../utils/utils";
 import { getConstantIntValue } from "../utils/idlutils";
 
 type CrunchData = {
@@ -37,6 +37,16 @@ type CrunchData = {
   payoutAmount: number;
   maxModelsPerCruncher: number;
 };
+
+type CrunchGetData = {
+  name: string;
+  rewardVault: PublicKey;
+  state: any;
+  lastCheckpointIndex: number;
+  maxModelsPerCruncher: number;
+  payoutAmount: number;
+};
+
 
 type PayoutCheckpointInitializeOptions = {
   groupPrizesByCruncherIndex: boolean;
@@ -57,6 +67,7 @@ export type CrunchService = {
   payoutMargin: (crunchName: string) => Promise<string>;
   depositRewardUsdc: (crunchAddress: PublicKey, amount: number) => Promise<string>;
   drainUsdcFromCrunch: (crunchName: string) => Promise<string>;
+  getCrunch: (crunchName: string) => Promise<CrunchGetData>;
 };
 
 type CrunchContext = {
@@ -132,6 +143,21 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     const signature = await connection.sendRawTransaction(signed.serialize());
     log.debug("Transaction sent: ", signature);
     return signature;
+  }
+
+  async function getCrunch(crunchName: string): Promise<CrunchGetData> {
+
+    const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
+    const crunch = await crunchAccountService.getCrunch(crunchAddress);
+
+    return {
+      name: crunch.name,
+      rewardVault: crunch.rewardVault,
+      state: crunch.state,
+      lastCheckpointIndex: crunch.lastCheckpointIndex,
+      maxModelsPerCruncher: crunch.maxModelsPerCruncher,
+      payoutAmount:  usdcInLowestDenominationToNumber(Number(crunch.payoutAmount)),
+    };
   }
 
   async function startCrunch(crunchName: string): Promise<string> {
@@ -397,5 +423,6 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     payoutMargin,
     depositRewardUsdc,
     drainUsdcFromCrunch,
+    getCrunch,
   };
 };
