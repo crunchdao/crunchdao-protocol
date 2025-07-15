@@ -46,10 +46,20 @@ export class CruncherCommand extends BaseCommand {
     try {
       const crunchAccountService = this.getCrunchAccountService();
       const cruncherAddress = crunchAccountService.getCruncherAddress(new PublicKey(walletAddress));
-      log.info("Cruncher address", cruncherAddress.toBase58());
+      console.log(cruncherAddress.toBase58());
+    } catch (error) {
+      this.handleError(error);
+    }
+  }
+
+  async get(crunchName: string, cruncherName: string): Promise<void> {
+    try {
+      const crunchAccountService = this.getCrunchAccountService();
       
-      const cruncher = await crunchAccountService.getCruncher(new PublicKey(walletAddress));
-      log.info("Cruncher", cruncher.account.name);
+      const cruncherAddress = crunchAccountService.getCruncherAddress(new PublicKey(cruncherName));
+      const cruncher = await crunchAccountService.getCruncher(cruncherAddress);
+      
+      console.log(JSON.stringify(cruncher, null, 2));
     } catch (error) {
       this.handleError(error);
     }
@@ -75,18 +85,7 @@ export class CruncherCommand extends BaseCommand {
     }
   }
 
-  async get(crunchName: string, cruncherName: string): Promise<void> {
-    try {
-      const crunchAccountService = this.getCrunchAccountService();
-      
-      const cruncherAddress = crunchAccountService.getCruncherAddress(new PublicKey(cruncherName));
-      const cruncher = await crunchAccountService.getCruncher(cruncherAddress);
-      
-      console.log(JSON.stringify(cruncher, null, 2));
-    } catch (error) {
-      this.handleError(error);
-    }
-  }
+  
 
   async list(crunchName: string): Promise<void> {
     try {

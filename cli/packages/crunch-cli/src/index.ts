@@ -185,9 +185,10 @@ modelCommand
   .argument("<resourceId>", "Resource ID")
   .argument("<hardwareType>", "Hardware type")
   .argument("<desiredState>", "Desired state")
-  .action(async (crunchName, modelId, submissionId, resourceId, hardwareType, desiredState) => {
+  .option("--skip-signature", "Skip model signing")
+  .action(async (crunchName, modelId, submissionId, resourceId, hardwareType, desiredState, options) => {
     const cmd = new ModelCommand(program.opts());
-    await cmd.add(crunchName, modelId, submissionId, resourceId, hardwareType, desiredState);
+    await cmd.add(crunchName, modelId, submissionId, resourceId, hardwareType, desiredState, options.skipSignature || false);
   });
 
 modelCommand
@@ -196,9 +197,10 @@ modelCommand
   .argument("<crunchName>", "Name of the crunch")
   .argument("<modelId>", "Model ID")
   .argument("<updateData>", "Update data as JSON string")
-  .action(async (crunchName, modelId, updateData) => {
+  .option("--skip-signature", "Skip model signing")
+  .action(async (crunchName, modelId, updateData, options) => {
     const cmd = new ModelCommand(program.opts());
-    await cmd.update(crunchName, modelId, updateData);
+    await cmd.update(crunchName, modelId, updateData, options.skipSignature || false);
   });
 
 modelCommand

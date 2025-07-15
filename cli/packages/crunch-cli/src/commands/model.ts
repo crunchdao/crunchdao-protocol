@@ -32,7 +32,8 @@ export class ModelCommand extends BaseCommand {
     submissionId: string, 
     resourceId: string, 
     hardwareType: string, 
-    desiredState: string
+    desiredState: string,
+    skipSignature: boolean = false
   ): Promise<void> {
     try {
       const anchorWallet = this.provider.wallet as anchor.Wallet;
@@ -42,13 +43,16 @@ export class ModelCommand extends BaseCommand {
       const currentTimestampSeconds = Math.floor(Date.now() / 1000);
       const cruncherAddress = crunchAccountService.getCruncherAddress(anchorWallet.publicKey);
       
-      const signature = await signModel(
-        loadKeypair("./accounts/api-data-signer-keypair.json"),
-        cruncherAddress,
-        submissionId,
-        resourceId,
-        currentTimestampSeconds
-      );
+      let signature = "";
+      if (!skipSignature) {
+        signature = await signModel(
+          loadKeypair("./accounts/api-data-signer-keypair.json"),
+          cruncherAddress,
+          submissionId,
+          resourceId,
+          currentTimestampSeconds
+        );
+      }
 
       const tx = await cruncherService.addModel(crunchName, modelId, signature, {
         submissionId,
@@ -63,7 +67,7 @@ export class ModelCommand extends BaseCommand {
     }
   }
 
-  async update(crunchName: string, modelId: string, updateData: string): Promise<void> {
+  async update(crunchName: string, modelId: string, updateData: string, skipSignature: boolean = false): Promise<void> {
     try {
       const anchorWallet = this.provider.wallet as anchor.Wallet;
       const crunchAccountService = this.getCrunchAccountService();
@@ -73,13 +77,16 @@ export class ModelCommand extends BaseCommand {
       const cruncherAddress = crunchAccountService.getCruncherAddress(anchorWallet.publicKey);
       const currentTimestampSeconds = Math.floor(Date.now() / 1000);
       
-      const signature = await signModel(
-        loadKeypair("./accounts/api-data-signer-keypair.json"),
-        cruncherAddress,
-        argsToUpdate.submissionId ?? "",
-        argsToUpdate.resourceId ?? "",
-        currentTimestampSeconds
-      );
+      let signature = "";
+      if (!skipSignature) {
+        signature = await signModel(
+          loadKeypair("./accounts/api-data-signer-keypair.json"),
+          cruncherAddress,
+          argsToUpdate.submissionId ?? "",
+          argsToUpdate.resourceId ?? "",
+          currentTimestampSeconds
+        );
+      }
 
       const tx = await cruncherService.updateModel(crunchName, modelId, signature, {
         submissionId: argsToUpdate.submissionId ?? null,
