@@ -428,16 +428,16 @@ Get cruncher information.
 
 **Usage:**
 ```bash
-crunch-crunch cruncher get <crunchName> <cruncherName>
+crunch-crunch cruncher get <crunchName> <walletAddress>
 ```
 
 **Arguments:**
 - `crunchName` - Name of the crunch
-- `cruncherName` - Name of the cruncher
+- `walletAddress` - Wallet address of the cruncher
 
 **Example:**
 ```bash
-crunch-crunch cruncher get "Q4 2024 Trading Challenge" "DataScientist123"
+crunch-crunch cruncher get "Q4 2024 Trading Challenge" "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM"
 ```
 
 **Description:**

@@ -51,11 +51,11 @@ export class CruncherCommand extends BaseCommand {
     }
   }
 
-  async get(crunchName: string, cruncherName: string): Promise<void> {
+  async get(crunchName: string, walletAddress: string): Promise<void> {
     try {
       const crunchAccountService = this.getCrunchAccountService();
       
-      const cruncherAddress = crunchAccountService.getCruncherAddress(new PublicKey(cruncherName));
+      const cruncherAddress = crunchAccountService.getCruncherAddress(new PublicKey(walletAddress));
       const cruncher = await crunchAccountService.getCruncher(cruncherAddress);
       
       console.log(JSON.stringify(cruncher, null, 2));

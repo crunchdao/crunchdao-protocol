@@ -157,10 +157,10 @@ cruncherCommand
   .command("get")
   .description("Get cruncher info")
   .argument("<crunchName>", "Name of the crunch")
-  .argument("<cruncherName>", "Name of the cruncher")
-  .action(async (crunchName, cruncherName) => {
+  .argument("<walletAddress>", "Wallet address of the cruncher")
+  .action(async (crunchName, walletAddress) => {
     const cmd = new CruncherCommand(program.opts());
-    await cmd.get(crunchName, cruncherName);
+    await cmd.get(crunchName, walletAddress);
   });
 
 cruncherCommand
