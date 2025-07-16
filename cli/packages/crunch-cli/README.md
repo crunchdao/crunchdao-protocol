@@ -466,6 +466,42 @@ Lists all crunchers registered for the specified competition.
 
 ---
 
+### `cruncher get-claim-record`
+
+Get claim record for a cruncher in a competition.
+
+**Usage:**
+```bash
+crunch-crunch cruncher get-claim-record <crunchName> <cruncherWalletAddress>
+```
+
+**Arguments:**
+- `crunchName` - Name of the crunch
+- `cruncherWalletAddress` - Wallet address of the cruncher
+
+**Example:**
+```bash
+crunch-crunch cruncher get-claim-record "Q4 2024 Trading Challenge" "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM"
+```
+
+**Output Example:**
+```json
+{
+  "address": "8mKv...",
+  "account": {
+    "checkpointIndex": 2,
+    "crunch": "9WzD...",
+    "cruncher": "7nXp...",
+    "bump": 254
+  }
+}
+```
+
+**Description:**
+Retrieves the payout claim record for a specific cruncher in a competition, showing their current claiming status including the last checkpoint index they have claimed from.
+
+---
+
 ## Model Commands
 
 Manage model submissions for competitions.
@@ -815,7 +851,7 @@ Common errors and solutions:
 |---|---|
 | **Core** | create, start, address, get, deposit-reward, claim, end, margin payout, drain |
 | **Checkpoint** | checkpoint initialize, checkpoint get-current, checkpoint get-address |
-| **Cruncher** | cruncher create, cruncher register, cruncher get-address, cruncher get, cruncher list |
+| **Cruncher** | cruncher create, cruncher register, cruncher get-address, cruncher get, cruncher list, cruncher get-claim-record |
 | **Model** | model add, model update, model get, model get-crunch-models |
 | **Configuration** | config show, config set, config use-profile, config list-profiles, config init |
 

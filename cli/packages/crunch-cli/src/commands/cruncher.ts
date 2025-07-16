@@ -54,9 +54,9 @@ export class CruncherCommand extends BaseCommand {
   async get(walletAddress: string): Promise<void> {
     try {
       const crunchAccountService = this.getCrunchAccountService();
-      
+
       const cruncher = await crunchAccountService.getCruncher(new PublicKey(walletAddress));
-      
+
       console.log(JSON.stringify(cruncher, null, 2));
     } catch (error) {
       if (error.message.includes("Account does not exist")) {
@@ -87,19 +87,38 @@ export class CruncherCommand extends BaseCommand {
     }
   }
 
-  
-
   async list(crunchName: string): Promise<void> {
     try {
       const crunchAccountService = this.getCrunchAccountService();
-      
+
       const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
       const crunch = await crunchAccountService.getCrunch(crunchAddress);
-      
+
       // log.info("Total crunchers:", crunch.cruncherCount);
       console.log(JSON.stringify(crunch, null, 2));
     } catch (error) {
       this.handleError(error);
+    }
+  }
+
+  async getClaimRecord(crunchName: string, cruncherWalletAddress: string): Promise<void> {
+    try {
+      const crunchAccountService = this.getCrunchAccountService();
+      const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
+      const cruncherAddress = crunchAccountService.getCruncherAddress(
+        new PublicKey(cruncherWalletAddress)
+      );
+      const claimRecord = await crunchAccountService.getPayoutClaimRecordForCruncher(
+        crunchAddress,
+        cruncherAddress
+      );
+      console.log(JSON.stringify(claimRecord, null, 2));
+    } catch (error) {
+      if (error.message.includes("Account does not exist")) {
+        this.handleError(error, 2);
+      } else {
+        this.handleError(error);
+      }
     }
   }
 }
