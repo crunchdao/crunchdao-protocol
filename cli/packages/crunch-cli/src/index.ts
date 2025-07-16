@@ -183,6 +183,15 @@ cruncherCommand
     await cmd.getClaimRecord(crunchName, cruncherWalletAddress);
   });
 
+cruncherCommand
+  .command("get-claimable-checkpoints")
+  .description("Get claimable checkpoints for cruncher")
+  .argument("<crunchName>", "Name of the crunch")
+  .action(async (crunchName) => {
+    const cmd = new CruncherCommand(program.opts());
+    await cmd.getClaimableCheckpoints(crunchName);
+  });
+
 // Add model commands
 const modelCommand = program.command("model").description("Model operations");
 

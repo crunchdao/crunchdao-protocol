@@ -502,6 +502,52 @@ Retrieves the payout claim record for a specific cruncher in a competition, show
 
 ---
 
+### `cruncher get-claimable-checkpoints`
+
+Get claimable checkpoints for the current wallet holder.
+
+**Usage:**
+```bash
+crunch-crunch cruncher get-claimable-checkpoints <crunchName>
+```
+
+**Arguments:**
+- `crunchName` - Name of the crunch
+
+**Example:**
+```bash
+crunch-crunch cruncher get-claimable-checkpoints "Q4 2024 Trading Challenge"
+```
+
+**Output Example:**
+```json
+[
+  {
+    "amount": 1500,
+    "currency": "USDC",
+    "timestamp": 1640995200,
+    "checkpointIndex": 3,
+    "checkpointAddress": "8mKv...",
+    "crunchAddress": "9WzD...",
+    "crunchName": "Q4 2024 Trading Challenge"
+  },
+  {
+    "amount": 2000,
+    "currency": "USDC",
+    "timestamp": 1641081600,
+    "checkpointIndex": 4,
+    "checkpointAddress": "7nXp...",
+    "crunchAddress": "9WzD...",
+    "crunchName": "Q4 2024 Trading Challenge"
+  }
+]
+```
+
+**Description:**
+Retrieves all claimable checkpoints for the current wallet holder in a specific competition, showing checkpoint details including amounts, timestamps, and indices. This helps users see what prizes they can claim.
+
+---
+
 ## Model Commands
 
 Manage model submissions for competitions.
@@ -851,7 +897,7 @@ Common errors and solutions:
 |---|---|
 | **Core** | create, start, address, get, deposit-reward, claim, end, margin payout, drain |
 | **Checkpoint** | checkpoint initialize, checkpoint get-current, checkpoint get-address |
-| **Cruncher** | cruncher create, cruncher register, cruncher get-address, cruncher get, cruncher list, cruncher get-claim-record |
+| **Cruncher** | cruncher create, cruncher register, cruncher get-address, cruncher get, cruncher list, cruncher get-claim-record, cruncher get-claimable-checkpoints |
 | **Model** | model add, model update, model get, model get-crunch-models |
 | **Configuration** | config show, config set, config use-profile, config list-profiles, config init |
 
