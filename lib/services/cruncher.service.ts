@@ -430,7 +430,9 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     const walletPublicKey = provider.wallet.publicKey;
     const cruncherAddress = crunchAccountService.getCruncherAddress(walletPublicKey);
     const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
+    
     const checkpoints = await crunchAccountService.getCheckpointsForCrunch(crunchAddress);
+
     const claimRecordAccountAndAddress = await crunchAccountService.getPayoutClaimRecordForCruncher(
       crunchAddress,
       cruncherAddress

@@ -298,11 +298,11 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
 
     const onChainPrizesWithSummedAmounts = groupPrizesByCruncherIndex
       ? Object.entries(prizesSummedByCruncherIndex).map(([cruncherIndex, prize]) => ({
-          prize: new BN(usdcInLowestDenomination(prize)),
+          prize: new BN(prize),
           cruncherIndex: parseInt(cruncherIndex),
         }))
       : onChainPrizes.map((prize) => ({
-          prize: new BN(usdcInLowestDenomination(prize.prize)),
+          prize: new BN(prize.prize),
           cruncherIndex: prize.cruncherIndex,
         }));
 
@@ -325,6 +325,11 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       crunchAddress,
       crunch.lastCheckpointIndex + 1
     );
+
+    batches[0].forEach((prize) => {
+      console.log("sending prize, cruncherIndex, microUsdc", prize.cruncherIndex, Number(prize.prize));
+    });
+
     const tx = await program.methods
       .checkpointInitialize(crunchName, batches[0], batches.length == 1)
       .accounts({
@@ -335,7 +340,10 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     log.info("payoutCheckpointInitialize::batches:initialize", batches[0].length);
     for (let i = 1; i < batches.length; i++) {
       log.info("payoutCheckpointInitialize::batches:adding", batches[i].length);
-
+      batches[i].forEach((prize) => {
+        console.log("sending prize, cruncherIndex, microUsdc", prize.cruncherIndex, Number(prize.prize));
+      });
+  
       await program.methods
         .checkpointAddPrizes(crunchName, batches[i], i == batches.length - 1)
         .rpc();
