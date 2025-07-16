@@ -428,20 +428,19 @@ Get cruncher information.
 
 **Usage:**
 ```bash
-crunch-crunch cruncher get <crunchName> <walletAddress>
+crunch-crunch cruncher get <walletAddress>
 ```
 
 **Arguments:**
-- `crunchName` - Name of the crunch
 - `walletAddress` - Wallet address of the cruncher
 
 **Example:**
 ```bash
-crunch-crunch cruncher get "Q4 2024 Trading Challenge" "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM"
+crunch-crunch cruncher get "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM"
 ```
 
 **Description:**
-Retrieves detailed information about a specific cruncher in a competition.
+Retrieves detailed information about a specific cruncher account.
 
 ---
 

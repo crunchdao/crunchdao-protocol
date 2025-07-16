@@ -51,7 +51,7 @@ export class CruncherCommand extends BaseCommand {
     }
   }
 
-  async get(crunchName: string, walletAddress: string): Promise<void> {
+  async get(walletAddress: string): Promise<void> {
     try {
       const crunchAccountService = this.getCrunchAccountService();
       
