@@ -108,7 +108,7 @@ export class ModelCommand extends BaseCommand {
       const cruncher = await crunchAccountService.getCruncher(anchorWallet.publicKey);
       const model = await crunchAccountService.getModel(new PublicKey(cruncher.address), modelId);
       
-      log.info("Model", model);
+      console.log(JSON.stringify(model, null, 2));
     } catch (error) {
       this.handleError(error);
     }
