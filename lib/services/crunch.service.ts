@@ -298,11 +298,11 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
 
     const onChainPrizesWithSummedAmounts = groupPrizesByCruncherIndex
       ? Object.entries(prizesSummedByCruncherIndex).map(([cruncherIndex, prize]) => ({
-          prize: new BN(prize),
+          prize: new BN(usdcInLowestDenomination(prize)),
           cruncherIndex: parseInt(cruncherIndex),
         }))
       : onChainPrizes.map((prize) => ({
-          prize: new BN(prize.prize),
+          prize: new BN(usdcInLowestDenomination(prize.prize)),
           cruncherIndex: prize.cruncherIndex,
         }));
 
