@@ -62,7 +62,7 @@ export class ModelCommand extends BaseCommand {
       
       log.info("Added model", tx);
     } catch (error) {
-      log.error("Error adding model:", error);
+      this.handleError(error);
     }
   }
 
