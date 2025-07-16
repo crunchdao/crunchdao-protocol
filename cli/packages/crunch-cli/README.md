@@ -476,7 +476,7 @@ Submit a model to a competition.
 
 **Usage:**
 ```bash
-crunch-crunch model add <crunchName> <modelId> <submissionId> <resourceId> <hardwareType> <desiredState>
+crunch-crunch model add <crunchName> <modelId> <submissionId> <resourceId> <hardwareType> <desiredState> [--skip-signature]
 ```
 
 **Arguments:**
@@ -487,9 +487,13 @@ crunch-crunch model add <crunchName> <modelId> <submissionId> <resourceId> <hard
 - `hardwareType` - Hardware type
 - `desiredState` - Desired state
 
+**Options:**
+- `--skip-signature` - Skip model signing
+
 **Example:**
 ```bash
 crunch-crunch model add "Q4 2024 Trading Challenge" "model_v1" "sub_001" "res_001" "GPU" "RUNNING"
+crunch-crunch model add "Q4 2024 Trading Challenge" "model_v1" "sub_001" "res_001" "GPU" "RUNNING" --skip-signature
 ```
 
 **Description:**
@@ -503,7 +507,7 @@ Update model results.
 
 **Usage:**
 ```bash
-crunch-crunch model update <crunchName> <modelId> <updateData>
+crunch-crunch model update <crunchName> <modelId> <updateData> [--skip-signature]
 ```
 
 **Arguments:**
@@ -511,9 +515,13 @@ crunch-crunch model update <crunchName> <modelId> <updateData>
 - `modelId` - Model ID
 - `updateData` - Update data as JSON string
 
+**Options:**
+- `--skip-signature` - Skip model signing
+
 **Example:**
 ```bash
 crunch-crunch model update "Q4 2024 Trading Challenge" "model_v1" '{"accuracy": 0.95}'
+crunch-crunch model update "Q4 2024 Trading Challenge" "model_v1" '{"accuracy": 0.95}' --skip-signature
 ```
 
 **Description:**

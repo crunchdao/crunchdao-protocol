@@ -55,12 +55,15 @@ export class CruncherCommand extends BaseCommand {
     try {
       const crunchAccountService = this.getCrunchAccountService();
       
-      const cruncherAddress = crunchAccountService.getCruncherAddress(new PublicKey(walletAddress));
-      const cruncher = await crunchAccountService.getCruncher(cruncherAddress);
+      const cruncher = await crunchAccountService.getCruncher(new PublicKey(walletAddress));
       
       console.log(JSON.stringify(cruncher, null, 2));
     } catch (error) {
-      this.handleError(error);
+      if (error.message.includes("Account does not exist")) {
+        this.handleError(error, 2);
+      } else {
+        this.handleError(error);
+      }
     }
   }
 
