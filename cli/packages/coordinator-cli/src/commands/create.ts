@@ -20,7 +20,7 @@ export class CreateCommand extends BaseCommand {
     };
 
     log.info("Creating crunch", crunchData);
-    
+
     try {
       const tx = await crunchService.createCrunch(crunchData);
       const crunchAddress = crunchAccountService.getCrunchAddress(name);

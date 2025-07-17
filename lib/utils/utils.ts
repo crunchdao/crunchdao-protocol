@@ -1,6 +1,6 @@
 import { Commitment, Connection, SignatureStatus } from "@solana/web3.js";
 
-const COMMITMENT_PROGRESS = ['processed', 'confirmed', 'finalized'];
+const COMMITMENT_PROGRESS = ["processed", "confirmed", "finalized"];
 
 export async function waitForConfirmation(
   signature: string,
@@ -17,7 +17,7 @@ export async function waitForConfirmation(
   while (true) {
     // Fetch the signature status
     const { value } = await connection.getSignatureStatuses([signature]);
-    
+
     const status = value[0];
     if (status) {
       const currentCommitmentIndex = COMMITMENT_PROGRESS.indexOf(status.confirmationStatus);
@@ -25,7 +25,7 @@ export async function waitForConfirmation(
         return status;
       }
     }
-    
+
     // Check for timeout
     if (Date.now() - startTime > timeout) {
       throw new Error(`Transaction confirmation timed out waiting for ${commitment} confirmation`);

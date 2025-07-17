@@ -20,10 +20,10 @@ export class RewardCommand extends BaseCommand {
     try {
       const crunchService = this.getCrunchService();
       const crunchAccountService = this.getCrunchAccountService();
-      
+
       const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
       await crunchService.depositRewardUsdc(crunchAddress, parseFloat(amount));
-      
+
       log.info("Deposited reward", { crunchName, crunchAddress: crunchAddress.toBase58(), amount });
     } catch (error) {
       log.error("Error depositing reward:", error);

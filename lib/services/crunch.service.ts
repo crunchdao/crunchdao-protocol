@@ -47,7 +47,6 @@ type CrunchGetData = {
   payoutAmount: number;
 };
 
-
 type PayoutCheckpointInitializeOptions = {
   groupPrizesByCruncherIndex: boolean;
 };
@@ -146,7 +145,6 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
   }
 
   async function getCrunch(crunchName: string): Promise<CrunchGetData> {
-
     const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
 
@@ -156,7 +154,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       state: crunch.state,
       lastCheckpointIndex: crunch.lastCheckpointIndex,
       maxModelsPerCruncher: crunch.maxModelsPerCruncher,
-      payoutAmount:  usdcInLowestDenominationToNumber(Number(crunch.payoutAmount)),
+      payoutAmount: usdcInLowestDenominationToNumber(Number(crunch.payoutAmount)),
     };
   }
 
@@ -327,7 +325,11 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     );
 
     batches[0].forEach((prize) => {
-      console.log("sending prize, cruncherIndex, microUsdc", prize.cruncherIndex, Number(prize.prize));
+      console.log(
+        "sending prize, cruncherIndex, microUsdc",
+        prize.cruncherIndex,
+        Number(prize.prize)
+      );
     });
 
     const tx = await program.methods
@@ -341,9 +343,13 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     for (let i = 1; i < batches.length; i++) {
       log.info("payoutCheckpointInitialize::batches:adding", batches[i].length);
       batches[i].forEach((prize) => {
-        console.log("sending prize, cruncherIndex, microUsdc", prize.cruncherIndex, Number(prize.prize));
+        console.log(
+          "sending prize, cruncherIndex, microUsdc",
+          prize.cruncherIndex,
+          Number(prize.prize)
+        );
       });
-  
+
       await program.methods
         .checkpointAddPrizes(crunchName, batches[i], i == batches.length - 1)
         .rpc();

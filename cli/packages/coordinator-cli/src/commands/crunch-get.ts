@@ -2,8 +2,7 @@ import { CrunchServiceWithContext } from "../../../../../lib/services/crunch.ser
 import { CrunchAccountServiceWithContext } from "../../../../../lib/services/crunch.account.service";
 import { BaseCommand } from "../../../../shared/index";
 
-export class GetCommand extends BaseCommand {
-
+export class CrunchGetCommand extends BaseCommand {
   private getCrunchService() {
     return CrunchServiceWithContext({
       program: this.program,

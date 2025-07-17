@@ -21,7 +21,7 @@ export class DrainCommand extends BaseCommand {
     try {
       const crunchService = this.getCrunchService();
       const crunchAccountService = this.getCrunchAccountService();
-      
+
       log.info("Draining usdc from crunch", crunchName);
 
       const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
@@ -33,13 +33,17 @@ export class DrainCommand extends BaseCommand {
       const tx = await crunchService.drainUsdcFromCrunch(crunchName);
 
       console.log("drain_usdc on token account, tx", crunch.rewardVault.toBase58(), tx);
-      
+
       if (showSolscan) {
         const solScanTxLink = (tx: string) => `https://solscan.io/tx/${tx}?cluster=${network}`;
-        const solScanAddressLink = (address: string) => `https://solscan.io/address/${address}?cluster=${network}`;
-        
+        const solScanAddressLink = (address: string) =>
+          `https://solscan.io/address/${address}?cluster=${network}`;
+
         console.log("solscan transaction link", solScanTxLink(tx));
-        console.log("solscan token account link", solScanAddressLink(crunch.rewardVault.toBase58()));
+        console.log(
+          "solscan token account link",
+          solScanAddressLink(crunch.rewardVault.toBase58())
+        );
       }
     } catch (error) {
       log.error("Error draining USDC:", error);

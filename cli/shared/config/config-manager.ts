@@ -1,30 +1,30 @@
-import os from 'os';
-import path from 'path';
-import fs from 'fs';
-import { CrunchConfig } from './types';
+import os from "os";
+import path from "path";
+import fs from "fs";
+import { CrunchConfig } from "./types";
 
 export class ConfigManager {
-  private configPath = path.join(os.homedir(), '.crunch', 'config.json');
-  
+  private configPath = path.join(os.homedir(), ".crunch", "config.json");
+
   private defaultConfig: CrunchConfig = {
-    network: 'localnet',
-    wallet: '~/.config/solana/id.json',
-    loglevel: 'info',
-    cruncherFeePayer: './accounts/deploy-keypair.json',
-    profiles: {}
+    network: "localnet",
+    wallet: "~/.config/solana/id.json",
+    loglevel: "info",
+    cruncherFeePayer: "./accounts/deploy-keypair.json",
+    profiles: {},
   };
 
   load(): CrunchConfig {
     try {
       if (fs.existsSync(this.configPath)) {
-        const configData = fs.readFileSync(this.configPath, 'utf8');
+        const configData = fs.readFileSync(this.configPath, "utf8");
         const config = JSON.parse(configData);
         return { ...this.defaultConfig, ...config };
       }
     } catch (error) {
-      console.warn('Failed to load config, using defaults');
+      console.warn("Failed to load config, using defaults");
     }
-    
+
     // Auto-create config file on first run (as documented)
     this.initializeIfNeeded();
     return this.defaultConfig;
@@ -38,26 +38,26 @@ export class ConfigManager {
       }
       fs.writeFileSync(this.configPath, JSON.stringify(config, null, 2));
     } catch (error) {
-      console.error('Failed to save config:', error);
+      console.error("Failed to save config:", error);
     }
   }
 
   set(key: string, value: string): void {
-    const validKeys = ['network', 'wallet', 'loglevel', 'cruncherFeePayer'];
+    const validKeys = ["network", "wallet", "loglevel", "cruncherFeePayer"];
     if (!validKeys.includes(key)) {
-      throw new Error(`Invalid configuration key: ${key}. Valid keys: ${validKeys.join(', ')}`);
+      throw new Error(`Invalid configuration key: ${key}. Valid keys: ${validKeys.join(", ")}`);
     }
-    
+
     // Validate network values
-    if (key === 'network' && !['localnet', 'devnet', 'mainnet'].includes(value)) {
+    if (key === "network" && !["localnet", "devnet", "mainnet"].includes(value)) {
       throw new Error(`Invalid network: ${value}. Valid networks: localnet, devnet, mainnet`);
     }
-    
-    // Validate loglevel values  
-    if (key === 'loglevel' && !['debug', 'info', 'warn', 'error'].includes(value)) {
+
+    // Validate loglevel values
+    if (key === "loglevel" && !["debug", "info", "warn", "error"].includes(value)) {
       throw new Error(`Invalid loglevel: ${value}. Valid levels: debug, info, warn, error`);
     }
-    
+
     const config = this.load();
     (config as any)[key] = value;
     this.save(config);

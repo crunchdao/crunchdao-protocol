@@ -12,10 +12,10 @@ export class MarginCommand extends BaseCommand {
   async payout(crunchName: string): Promise<void> {
     try {
       const crunchService = this.getCrunchService();
-      
+
       log.info("Paying out margin for crunch", crunchName);
       const tx = await crunchService.payoutMargin(crunchName);
-      
+
       console.log("withdraw_usdc tx", tx);
     } catch (error) {
       log.error("Error paying out margin:", error);

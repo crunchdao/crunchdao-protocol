@@ -1,7 +1,10 @@
 import { PublicKey } from "@solana/web3.js";
 import { AnchorProvider, IdlAccounts } from "@coral-xyz/anchor";
 import { Coordinator } from "../../../../../target/types/coordinator";
-import { createCoordinatorConfig, getCoordinatorConfigAddress } from "../../../../../lib/services/coordinator.service";
+import {
+  createCoordinatorConfig,
+  getCoordinatorConfigAddress,
+} from "../../../../../lib/services/coordinator.service";
 import { loadKeypair } from "../../../../../app/utils/keys";
 import { getConstantIntValue } from "../../../../../lib/utils/idlutils";
 import log from "../../../../../lib/utils/logging";
@@ -12,10 +15,10 @@ type CoordinatorConfig = IdlAccounts<Coordinator>["coordinatorConfig"];
 export class CreateConfigCommand extends BaseCommand {
   async execute(configData: string): Promise<void> {
     const walletKeypair = (this.program.provider as AnchorProvider).wallet;
-    
+
     try {
       const coordinatorConfigParsed = JSON.parse(configData);
-      
+
       log.info(
         "Creating coordinator config",
         configData,
@@ -31,10 +34,7 @@ export class CreateConfigCommand extends BaseCommand {
         return;
       }
 
-      const maxBurnMarginPercentage = getConstantIntValue(
-        this.program,
-        "maxBurnMarginPercentage"
-      );
+      const maxBurnMarginPercentage = getConstantIntValue(this.program, "maxBurnMarginPercentage");
 
       const maxFoundationMarginPercentage = getConstantIntValue(
         this.program,

@@ -511,7 +511,12 @@ describe("Crunch lifecycle", () => {
       crunchName,
       "cruncher for crunch spec"
     );
-    await waitForConfirmation(tx, (program.provider as AnchorProvider).connection, 60000, "finalized");
+    await waitForConfirmation(
+      tx,
+      (program.provider as AnchorProvider).connection,
+      60000,
+      "finalized"
+    );
     log.info("registered cruncher", tx);
 
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
@@ -638,19 +643,17 @@ describe("Crunch lifecycle", () => {
     });
     log.info("added phala external model", tx);
 
-    const model_phala = await crunchAccountService.getModel(
-      cruncherData.cruncherAddress,
-      app_id
-    );
+    const model_phala = await crunchAccountService.getModel(cruncherData.cruncherAddress, app_id);
     log.info("model_phala is", model_phala);
     const modelPhalaAccount = model_phala.account;
     //console.log("modelPhalaAccount", modelPhalaAccount);
     expect(modelPhalaAccount.modelHost["phala"]).toBeDefined();
     expect(modelPhalaAccount.id).toBe(app_id);
-    expect(modelPhalaAccount.metadata?.toString()).toBe(JSON.stringify({
-      metadata: "test",
-    }));
-
+    expect(modelPhalaAccount.metadata?.toString()).toBe(
+      JSON.stringify({
+        metadata: "test",
+      })
+    );
   });
 
   it("updates a model by model_id", async () => {
@@ -741,7 +744,6 @@ describe("Crunch lifecycle", () => {
       Date.now()
     );
 
-   
     //phala model is also added for this cruncher in previous test
 
     await expect(
@@ -911,15 +913,18 @@ describe("Crunch lifecycle", () => {
   it("claims the next checkpoint", async () => {
     setLevel("silent");
     const mockCallback = jest.fn();
-    const result = await cruncherServiceWithUserWallet.claimNextCheckpoint(crunchName, mockCallback);
+    const result = await cruncherServiceWithUserWallet.claimNextCheckpoint(
+      crunchName,
+      mockCallback
+    );
     log.info("claimed next checkpoint", result);
     expect(result.checkpointIndex).toBe(1);
     expect(result.lastCheckpointIndex).toBe(3);
 
-    expect(mockCallback).toHaveBeenCalledWith('finalized', {"prizeAmount": 25000000});
-    expect(mockCallback).toHaveBeenCalledWith('confirmed', {"prizeAmount": 25000000});
-    expect(mockCallback).toHaveBeenCalledWith('processed', {"prizeAmount": 25000000});
-    
+    expect(mockCallback).toHaveBeenCalledWith("finalized", { prizeAmount: 25000000 });
+    expect(mockCallback).toHaveBeenCalledWith("confirmed", { prizeAmount: 25000000 });
+    expect(mockCallback).toHaveBeenCalledWith("processed", { prizeAmount: 25000000 });
+
     setLevel("silent");
   }, 100000);
 
@@ -969,14 +974,14 @@ describe("Crunch lifecycle", () => {
       crunchAddress,
       cruncher.address
     );
-    
+
     expect(claimRecord.account.checkpointIndex).toBe(claimableCheckpoints.length + 1); //one was already claimed in the previous test
     setLevel("silent");
 
     const checkpoints = await crunchAccountService.getCheckpointsForCrunch(crunchAddress);
     const firstCheckpoint = checkpoints[0];
     expect(firstCheckpoint.account.status.fullyClaimed).toBeUndefined();
-    
+
     //last checkpoint should be fully claimed, becuase there is only one prize in it
     const lastCheckpoint = checkpoints[checkpoints.length - 1];
     expect(lastCheckpoint.account.status.fullyClaimed).not.toBeUndefined();

@@ -7,7 +7,11 @@ import { BaseCommand } from "../../../../shared/index";
 const MAX_PRIZES_BATCH_SIZE = 15;
 
 export class CheckpointCommand extends BaseCommand {
-  async initialize(crunchName: string, prizeFileName: string, dryrun: boolean = false): Promise<void> {
+  async initialize(
+    crunchName: string,
+    prizeFileName: string,
+    dryrun: boolean = false
+  ): Promise<void> {
     const crunchService = CrunchServiceWithContext({
       program: this.program,
     });
@@ -18,7 +22,7 @@ export class CheckpointCommand extends BaseCommand {
 
     const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
-    
+
     if (crunch.lastCheckpointIndex > 0) {
       const currentCheckpointAccountAndAddress =
         await crunchAccountService.getCurrentCheckpoint(crunchAddress);
@@ -57,7 +61,10 @@ export class CheckpointCommand extends BaseCommand {
     });
 
     const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
-    const checkpointAddress = crunchAccountService.getCheckpointAddress(crunchAddress, Number(checkpointIndex));
+    const checkpointAddress = crunchAccountService.getCheckpointAddress(
+      crunchAddress,
+      Number(checkpointIndex)
+    );
     console.log(checkpointAddress.toBase58());
   }
 }

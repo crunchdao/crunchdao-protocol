@@ -5,7 +5,7 @@ import { BaseCommand } from "../../../../shared/commands/base-command";
 export class UpdateClaimExpiryCommand extends BaseCommand {
   async execute(expiry: string): Promise<void> {
     log.info("Updating config claim expiry", expiry);
-    
+
     try {
       const tx = await updateClaimExpirySeconds(this.program, parseInt(expiry));
       log.info("Coordinator claim expiry updated with transaction:", tx);

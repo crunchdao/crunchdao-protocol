@@ -2,9 +2,7 @@ import { Command } from "commander";
 import { ConfigManager } from "../config";
 
 export function addConfigCommands(program: Command) {
-  const configCmd = program
-    .command("config")
-    .description("Manage CLI configuration");
+  const configCmd = program.command("config").description("Manage CLI configuration");
 
   configCmd
     .command("show")
@@ -26,7 +24,7 @@ export function addConfigCommands(program: Command) {
         config.set(key, value);
         console.log(`Set ${key} = ${value}`);
       } catch (error) {
-        console.error(error instanceof Error ? error.message : 'Unknown error');
+        console.error(error instanceof Error ? error.message : "Unknown error");
         process.exit(1);
       }
     });
@@ -41,7 +39,7 @@ export function addConfigCommands(program: Command) {
         config.useProfile(profile);
         console.log(`Switched to profile: ${profile}`);
       } catch (error) {
-        console.error(error instanceof Error ? error.message : 'Unknown error');
+        console.error(error instanceof Error ? error.message : "Unknown error");
         process.exit(1);
       }
     });
@@ -56,7 +54,7 @@ export function addConfigCommands(program: Command) {
         console.log("No profiles configured");
       } else {
         console.log("Available profiles:");
-        profiles.forEach(profile => console.log(`  - ${profile}`));
+        profiles.forEach((profile) => console.log(`  - ${profile}`));
       }
     });
 

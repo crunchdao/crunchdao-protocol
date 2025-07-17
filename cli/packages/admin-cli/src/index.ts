@@ -57,9 +57,7 @@ program
     await cmd.execute(expiry);
   });
 
-const configCmd = program
-  .command("config")
-  .description("Manage configuration");
+const configCmd = program.command("config").description("Manage configuration");
 
 configCmd
   .command("set")

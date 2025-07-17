@@ -1,4 +1,7 @@
-import { getCoordinatorConfig, getCoordinatorConfigAddress } from "../../../../../lib/services/coordinator.service";
+import {
+  getCoordinatorConfig,
+  getCoordinatorConfigAddress,
+} from "../../../../../lib/services/coordinator.service";
 import { BaseCommand } from "../../../../shared/index";
 
 export class GetConfigCommand extends BaseCommand {
