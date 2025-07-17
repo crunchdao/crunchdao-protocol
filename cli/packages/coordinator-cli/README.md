@@ -1,6 +1,8 @@
 # Coordinator CLI Documentation
 
-The Coordinator CLI (`@crunchdao/coordinator-cli`) provides operations for coordinator management within the CrunchDAO Protocol. Coordinators are entities that manage competitions and handle participant interactions.
+The Coordinator CLI (`@crunchdao/coordinator-cli`) provides competition management operations for the CrunchDAO Protocol. This includes coordinator registration, competition lifecycle management (creating, starting, ending competitions), reward distribution, and checkpoint operations.
+
+For participant operations (cruncher registration, model submission, claiming rewards), see [`@crunchdao/crunch-cli`](../crunch-cli/README.md).
 
 ## Installation
 
@@ -22,7 +24,7 @@ All commands support these global options:
 - `-w, --wallet <wallet>` - Path to wallet keypair file
 - `-l, --loglevel <level>` - Log level (debug, info, warn, error)
 
-## Commands
+## Coordinator Management Commands
 
 ### `register`
 
@@ -53,47 +55,29 @@ Registers the wallet as a coordinator with the given name. The coordinator must 
 
 ### `get`
 
-Retrieve coordinator details by owner address.
+Get coordinator details by owner address.
 
 **Usage:**
 ```bash
-crunch-coordinator get <owner_address>
+crunch-coordinator get <owner>
 ```
 
 **Arguments:**
-- `owner_address` - Public key of the coordinator owner
+- `owner` - Owner address of the coordinator
 
 **Example:**
 ```bash
-crunch-coordinator get 9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM
-```
-
-**Output Example:**
-```json
-{
-  "address": "C7xQ...",
-  "account": {
-    "owner": "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM",
-    "name": "AI Research Lab",
-    "approved": true,
-    "bump": 254
-  }
-}
+crunch-coordinator get "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM"
 ```
 
 **Description:**
-Fetches and displays detailed information about a coordinator, including:
-- Coordinator account address
-- Owner public key
-- Coordinator name
-- Approval status
-- Account bump seed
+Retrieves detailed information about a coordinator including registration status and metadata.
 
 ---
 
 ### `get-config`
 
-Display the current coordinator configuration.
+Get coordinator configuration from the protocol.
 
 **Usage:**
 ```bash
@@ -105,158 +89,366 @@ crunch-coordinator get-config
 crunch-coordinator get-config
 ```
 
-**Output Example:**
+**Description:**
+Displays the current coordinator configuration including protocol parameters and settings.
+
+---
+
+## Competition Lifecycle Management
+
+### `create`
+
+Create a new competition (crunch).
+
+**Usage:**
+```bash
+crunch-coordinator create <name> [payoutAmount] [maxModelsPerCruncher]
+```
+
+**Arguments:**
+- `name` - Name of the crunch
+- `payoutAmount` - Payout amount in USDC (default: 10)
+- `maxModelsPerCruncher` - Maximum models per cruncher (default: 2)
+
+**Example:**
+```bash
+crunch-coordinator create "Q4 2024 Trading Challenge" 10000 5
+```
+
+**Description:**
+Creates a new competition with the specified parameters. The creator must be an approved coordinator.
+
+**Requirements:**
+- Must be an approved coordinator
+- Competition name must be unique
+- Must have sufficient SOL for account creation
+
+---
+
+### `start`
+
+Start a competition.
+
+**Usage:**
+```bash
+crunch-coordinator start <crunchName>
+```
+
+**Arguments:**
+- `crunchName` - Name of the crunch to start
+
+**Example:**
+```bash
+crunch-coordinator start "Q4 2024 Trading Challenge"
+```
+
+**Description:**
+Transitions a competition from created state to active state, allowing crunchers to register and submit models.
+
+**Requirements:**
+- Competition must be in created state
+- Must be the coordinator who created the competition
+
+---
+
+### `address`
+
+Get the account address for a competition.
+
+**Usage:**
+```bash
+crunch-coordinator address <crunchName>
+```
+
+**Arguments:**
+- `crunchName` - Name of the crunch
+
+**Example:**
+```bash
+crunch-coordinator address "Q4 2024 Trading Challenge"
+```
+
+**Description:**
+Returns the Solana public key address of the specified competition account.
+
+---
+
+### `get-crunch`
+
+Get detailed information about a competition.
+
+**Usage:**
+```bash
+crunch-coordinator get-crunch <name>
+```
+
+**Arguments:**
+- `name` - Name of the crunch
+
+**Example:**
+```bash
+crunch-coordinator get-crunch "Q4 2024 Trading Challenge"
+```
+
+**Description:**
+Retrieves comprehensive information about a competition including its state, configuration, participants, and financial details.
+
+---
+
+### `end`
+
+End a competition.
+
+**Usage:**
+```bash
+crunch-coordinator end <crunchName>
+```
+
+**Arguments:**
+- `crunchName` - Name of the crunch to end
+
+**Example:**
+```bash
+crunch-coordinator end "Q4 2024 Trading Challenge"
+```
+
+**Description:**
+Transitions a competition to ended state, preventing new registrations and model submissions.
+
+**Requirements:**
+- Competition must be in active state
+- Must be the coordinator who created the competition
+
+---
+
+## Reward and Financial Management
+
+### `deposit-reward`
+
+Deposit reward USDC to a competition.
+
+**Usage:**
+```bash
+crunch-coordinator deposit-reward <crunchName> <amount>
+```
+
+**Arguments:**
+- `crunchName` - Name of the crunch
+- `amount` - Amount in USDC to deposit
+
+**Example:**
+```bash
+crunch-coordinator deposit-reward "Q4 2024 Trading Challenge" 5000
+```
+
+**Description:**
+Deposits USDC tokens to fund the reward pool for the specified competition.
+
+**Requirements:**
+- Must have sufficient USDC balance
+- Competition must exist
+
+---
+
+### `margin`
+
+Execute margin payout for a competition.
+
+**Usage:**
+```bash
+crunch-coordinator margin <crunchName>
+```
+
+**Arguments:**
+- `crunchName` - Name of the crunch
+
+**Example:**
+```bash
+crunch-coordinator margin "Q4 2024 Trading Challenge"
+```
+
+**Description:**
+Processes margin-based payouts for competition participants based on their performance.
+
+---
+
+### `drain`
+
+Drain USDC from a competition.
+
+**Usage:**
+```bash
+crunch-coordinator drain <crunchName> [--show-solscan]
+```
+
+**Arguments:**
+- `crunchName` - Name of the crunch
+
+**Options:**
+- `--show-solscan` - Show Solscan links for transactions
+
+**Example:**
+```bash
+crunch-coordinator drain "Q4 2024 Trading Challenge" --show-solscan
+```
+
+**Description:**
+Withdraws remaining USDC from a competition's reward pool back to the coordinator.
+
+---
+
+## Checkpoint Management
+
+### `checkpoint-initialize`
+
+Initialize a checkpoint for payout distribution.
+
+**Usage:**
+```bash
+crunch-coordinator checkpoint-initialize <crunchName> <prizeFileName> [--dryrun]
+```
+
+**Arguments:**
+- `crunchName` - Name of the crunch
+- `prizeFileName` - Path to prize JSON file containing payout distribution
+
+**Options:**
+- `--dryrun` - Perform a dry run without executing transactions
+
+**Example:**
+```bash
+crunch-coordinator checkpoint-initialize "Q4 2024 Trading Challenge" "./prizes.json"
+```
+
+**Prize File Format:**
 ```json
 {
-  "address": "4xH2...",
-  "bump": 255,
-  "coordinatorAdminAuthority": "8mKv...",
-  "rewardProgramAuthority": "8mKv...",
-  "slashCustody": "8mKv...",
-  "usdcMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-  "burnMarginPercentage": 500,
-  "foundationMarginPercentage": 1000,
-  "claimExpirySeconds": 2592000,
-  "foundationWallet": "9mN8...",
-  "proposedCoordinatorAdminAuthority": null
+  "crunchers": [
+    {
+      "wallet": "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM",
+      "amount": 1000
+    }
+  ]
 }
 ```
 
 **Description:**
-Retrieves and displays the global coordinator configuration, including:
-- Administrative authorities
-- USDC mint configuration
-- Margin percentages
-- Claim expiry settings
-- Foundation wallet address
+Creates a new checkpoint with specified prize distribution, enabling participants to claim their rewards.
 
 ---
 
-### `config`
+### `checkpoint-get-current`
 
-Manage global CLI configuration.
+Get the current checkpoint information.
 
 **Usage:**
 ```bash
-crunch-coordinator config [options]
+crunch-coordinator checkpoint-get-current <crunchName>
 ```
 
-**Options:**
-- `--set <key> <value>` - Set a configuration value
-- `--show` - Display current configuration
-- `--use-profile <profile>` - Switch to a configuration profile
+**Arguments:**
+- `crunchName` - Name of the crunch
 
-**Examples:**
+**Example:**
 ```bash
-# Set network to devnet
-crunch-coordinator config set network devnet
+crunch-coordinator checkpoint-get-current "Q4 2024 Trading Challenge"
+```
 
-# Set default wallet
-crunch-coordinator config set wallet accounts/coordinator-keypair.json
+**Description:**
+Retrieves information about the current active checkpoint including total amount and distribution details.
+
+---
+
+### `checkpoint-get-address`
+
+Get the address of a specific checkpoint.
+
+**Usage:**
+```bash
+crunch-coordinator checkpoint-get-address <crunchName> <checkpointIndex>
+```
+
+**Arguments:**
+- `crunchName` - Name of the crunch
+- `checkpointIndex` - Index of the checkpoint
+
+**Example:**
+```bash
+crunch-coordinator checkpoint-get-address "Q4 2024 Trading Challenge" 1
+```
+
+**Description:**
+Returns the Solana public key address of the specified checkpoint account.
+
+---
+
+## Configuration
+
+The CLI uses a configuration system for managing settings. Use the `config` commands to manage your configuration:
+
+```bash
+# Set configuration values
+crunch-coordinator config set <key> <value>
 
 # Show current configuration
 crunch-coordinator config show
 
-# Use staging profile
-crunch-coordinator config use-profile staging
+# Use a specific profile
+crunch-coordinator config use-profile <profile>
 ```
 
-## Configuration File
+### Configuration Options
 
-The Coordinator CLI uses a global configuration file at `~/.crunch/config.json`:
+- `network` (string) - Solana network (localnet, devnet, mainnet)
+- `wallet` (string) - Path to wallet keypair file
+- `loglevel` (string) - Log level (debug, info, warn, error)
+
+### Default Configuration
 
 ```json
 {
   "network": "localnet",
-  "wallet": "accounts/coordinator-keypair.json",
-  "loglevel": "info",
-  "profiles": {
-    "staging": {
-      "network": "devnet",
-      "wallet": "accounts/staging-coordinator.json"
-    },
-    "production": {
-      "network": "mainnet",
-      "wallet": "accounts/prod-coordinator.json"
-    }
-  }
+  "wallet": "./accounts/coordinator.json",
+  "loglevel": "info"
 }
 ```
 
-## Common Workflows
+## Command Reference Summary
 
-### Becoming a Coordinator
+| Category | Command | Description |
+|----------|---------|-------------|
+| **Coordinator Management** | `register` | Register as a coordinator |
+| | `get` | Get coordinator details |
+| | `get-config` | Get coordinator configuration |
+| **Competition Lifecycle** | `create` | Create a new competition |
+| | `start` | Start a competition |
+| | `address` | Get competition address |
+| | `get-crunch` | Get competition details |
+| | `end` | End a competition |
+| **Financial Management** | `deposit-reward` | Deposit USDC rewards |
+| | `margin` | Execute margin payout |
+| | `drain` | Withdraw remaining USDC |
+| **Checkpoint Management** | `checkpoint-initialize` | Initialize reward checkpoint |
+| | `checkpoint-get-current` | Get current checkpoint |
+| | `checkpoint-get-address` | Get checkpoint address |
+| **Configuration** | `config` | Configuration management |
 
-1. **Register as coordinator:**
-   ```bash
-   crunch-coordinator register "Your Organization Name"
-   ```
+## Competition Workflow
 
-2. **Check registration status:**
-   ```bash
-   crunch-coordinator get <your-wallet-address>
-   ```
+1. **Setup**: Register as coordinator using `register`
+2. **Create**: Create competition using `create`
+3. **Fund**: Deposit rewards using `deposit-reward`
+4. **Launch**: Start competition using `start`
+5. **Monitor**: Check status using `get-crunch`
+6. **Distribute**: Create checkpoints using `checkpoint-initialize`
+7. **Complete**: End competition using `end`
+8. **Cleanup**: Drain remaining funds using `drain`
 
-3. **Wait for admin approval** (external process)
+## Related Packages
 
-4. **Verify approval status:**
-   ```bash
-   crunch-coordinator get <your-wallet-address>
-   ```
+- [`@crunchdao/crunch-cli`](../crunch-cli/README.md) - Participant operations (cruncher registration, model submission, claiming rewards)
+- [`@crunchdao/admin-cli`](../admin-cli/README.md) - Administrative operations
 
-### Monitoring Protocol Configuration
+## Support
 
-```bash
-# Check current protocol settings
-crunch-coordinator get-config
-
-# Monitor your coordinator status
-crunch-coordinator get <your-address>
-```
-
-## Coordinator States
-
-Coordinators can be in different states:
-
-- **Registered**: Coordinator is registered but not yet approved
-- **Approved**: Coordinator can create and manage competitions
-- **Suspended**: Coordinator approval has been revoked (requires admin action)
-
-## Error Handling
-
-Common errors and solutions:
-
-- **"Coordinator name already exists"** - Choose a different, unique name
-- **"Insufficient SOL for transaction"** - Ensure wallet has enough SOL for fees
-- **"Coordinator not found"** - Verify the owner address is correct
-- **"Network connection failed"** - Check network configuration
-
-## Integration with Other CLIs
-
-After becoming an approved coordinator, you can use other CLI tools:
-
-```bash
-# Create competitions (requires coordinator approval)
-crunch-crunch create "Competition Name" 1000 5
-
-# Manage competition lifecycle
-crunch-crunch start "Competition Name"
-```
-
-## Legacy Migration
-
-Migrating from legacy coordinator CLI:
-
-| Legacy Command | New Command |
-|---|---|
-| `ts-node ./cli/coordinator-cli.ts -n devnet -w coord.json -c register <name>` | `crunch-coordinator register <name>` |
-| `ts-node ./cli/coordinator-cli.ts -n devnet -w coord.json -c get <addr>` | `crunch-coordinator get <addr>` |
-| `ts-node ./cli/coordinator-cli.ts -n devnet -w coord.json -c getConfig` | `crunch-coordinator get-config` |
-
-## Best Practices
-
-1. **Professional Names**: Use clear, professional coordinator names
-2. **Secure Wallets**: Keep coordinator wallet keys secure
-3. **Regular Monitoring**: Check coordinator status regularly
-4. **Network Consistency**: Always verify you're on the correct network
-5. **Backup Keys**: Maintain secure backups of coordinator keypairs
+For issues and questions, please refer to the main repository documentation or create an issue in the project repository.

@@ -7,7 +7,6 @@ This directory contains comprehensive documentation for all CrunchDAO CLI packag
 - **[Admin CLI](./admin-cli.md)** - Administrative operations for CrunchDAO Protocol
 - **[Coordinator CLI](./coordinator-cli.md)** - Coordinator management operations  
 - **[Crunch CLI](./crunch-cli.md)** - Competition lifecycle management
-- **[Staking CLI](./staking-cli.md)** - Staking pool operations
 - **[Configuration Guide](./configuration.md)** - Global configuration management
 
 ## Quick Start
@@ -18,10 +17,9 @@ This directory contains comprehensive documentation for all CrunchDAO CLI packag
 npm install -g @crunchdao/admin-cli
 npm install -g @crunchdao/coordinator-cli
 npm install -g @crunchdao/crunch-cli
-npm install -g @crunchdao/staking-cli
 
 # Or install all at once
-npm install -g @crunchdao/admin-cli @crunchdao/coordinator-cli @crunchdao/crunch-cli @crunchdao/staking-cli
+npm install -g @crunchdao/admin-cli @crunchdao/coordinator-cli @crunchdao/crunch-cli
 ```
 
 ### Basic Usage
