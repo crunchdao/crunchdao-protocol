@@ -69,7 +69,9 @@ program
   }));
 
 // Crunch management commands
-program
+const crunchCommand = program.command("crunch").description("Crunch competition management");
+
+crunchCommand
   .command("create")
   .description("Create a new crunch competition")
   .argument("<name>", "Name of the crunch")
@@ -81,7 +83,7 @@ program
     await cmd.execute(name, payoutAmount, maxModelsPerCruncher);
   }));
 
-program
+crunchCommand
   .command("start")
   .description("Start a crunch competition")
   .argument("<crunchName>", "Name of the crunch to start")
@@ -91,7 +93,7 @@ program
     await cmd.execute(crunchName);
   }));
 
-program
+crunchCommand
   .command("address")
   .description("Get crunch account address")
   .argument("<crunchName>", "Name of the crunch")
@@ -101,8 +103,8 @@ program
     await cmd.execute(crunchName);
   }));
 
-program
-  .command("get-crunch")
+crunchCommand
+  .command("get")
   .description("Get crunch competition details")
   .argument("<name>", "Name of the crunch")
   .action(handleAsyncCommand(async (name) => {
@@ -111,7 +113,7 @@ program
     await cmd.execute(name);
   }));
 
-program
+crunchCommand
   .command("deposit-reward")
   .description("Deposit reward USDC to a crunch")
   .argument("<crunchName>", "Name of the crunch")
@@ -122,7 +124,7 @@ program
     await cmd.deposit(crunchName, amount);
   }));
 
-program
+crunchCommand
   .command("end")
   .description("End a crunch competition")
   .argument("<crunchName>", "Name of the crunch to end")
@@ -132,7 +134,7 @@ program
     await cmd.execute(crunchName);
   }));
 
-program
+crunchCommand
   .command("margin")
   .description("Payout margin for a crunch")
   .argument("<crunchName>", "Name of the crunch")
@@ -142,7 +144,7 @@ program
     await cmd.payout(crunchName);
   }));
 
-program
+crunchCommand
   .command("drain")
   .description("Drain USDC from a crunch")
   .argument("<crunchName>", "Name of the crunch")
@@ -153,8 +155,7 @@ program
     await cmd.execute(crunchName, opts.network, options.showSolscan);
   }));
 
-// Checkpoint management commands
-program
+crunchCommand
   .command("checkpoint-initialize")
   .description("Initialize a checkpoint for payout")
   .argument("<crunchName>", "Name of the crunch")
@@ -166,7 +167,7 @@ program
     await cmd.initialize(crunchName, prizeFileName, options.dryrun);
   }));
 
-program
+crunchCommand
   .command("checkpoint-get-current")
   .description("Get current checkpoint")
   .argument("<crunchName>", "Name of the crunch")
@@ -176,7 +177,7 @@ program
     await cmd.getCurrent(crunchName);
   }));
 
-program
+crunchCommand
   .command("checkpoint-get-address")
   .description("Get checkpoint address")
   .argument("<crunchName>", "Name of the crunch")

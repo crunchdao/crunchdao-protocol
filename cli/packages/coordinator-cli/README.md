@@ -14,6 +14,7 @@ npm install -g @crunchdao/coordinator-cli
 
 ```bash
 crunch-coordinator <command> [options] [arguments]
+crunch-coordinator crunch <subcommand> [options] [arguments]
 ```
 
 ## Global Options
@@ -94,15 +95,17 @@ Displays the current coordinator configuration including protocol parameters and
 
 ---
 
-## Competition Lifecycle Management
+## Competition Management Commands
 
-### `create`
+All competition management commands are grouped under the `crunch` subcommand:
+
+### `crunch create`
 
 Create a new competition (crunch).
 
 **Usage:**
 ```bash
-crunch-coordinator create <name> [payoutAmount] [maxModelsPerCruncher]
+crunch-coordinator crunch create <name> [payoutAmount] [maxModelsPerCruncher]
 ```
 
 **Arguments:**
@@ -112,7 +115,7 @@ crunch-coordinator create <name> [payoutAmount] [maxModelsPerCruncher]
 
 **Example:**
 ```bash
-crunch-coordinator create "Q4 2024 Trading Challenge" 10000 5
+crunch-coordinator crunch create "Q4 2024 Trading Challenge" 10000 5
 ```
 
 **Description:**
@@ -125,13 +128,13 @@ Creates a new competition with the specified parameters. The creator must be an 
 
 ---
 
-### `start`
+### `crunch start`
 
 Start a competition.
 
 **Usage:**
 ```bash
-crunch-coordinator start <crunchName>
+crunch-coordinator crunch start <crunchName>
 ```
 
 **Arguments:**
@@ -139,7 +142,7 @@ crunch-coordinator start <crunchName>
 
 **Example:**
 ```bash
-crunch-coordinator start "Q4 2024 Trading Challenge"
+crunch-coordinator crunch start "Q4 2024 Trading Challenge"
 ```
 
 **Description:**
@@ -151,13 +154,13 @@ Transitions a competition from created state to active state, allowing crunchers
 
 ---
 
-### `address`
+### `crunch address`
 
 Get the account address for a competition.
 
 **Usage:**
 ```bash
-crunch-coordinator address <crunchName>
+crunch-coordinator crunch address <crunchName>
 ```
 
 **Arguments:**
@@ -165,7 +168,7 @@ crunch-coordinator address <crunchName>
 
 **Example:**
 ```bash
-crunch-coordinator address "Q4 2024 Trading Challenge"
+crunch-coordinator crunch address "Q4 2024 Trading Challenge"
 ```
 
 **Description:**
@@ -173,13 +176,13 @@ Returns the Solana public key address of the specified competition account.
 
 ---
 
-### `get-crunch`
+### `crunch get`
 
 Get detailed information about a competition.
 
 **Usage:**
 ```bash
-crunch-coordinator get-crunch <name>
+crunch-coordinator crunch get <name>
 ```
 
 **Arguments:**
@@ -187,7 +190,7 @@ crunch-coordinator get-crunch <name>
 
 **Example:**
 ```bash
-crunch-coordinator get-crunch "Q4 2024 Trading Challenge"
+crunch-coordinator crunch get "Q4 2024 Trading Challenge"
 ```
 
 **Description:**
@@ -195,13 +198,13 @@ Retrieves comprehensive information about a competition including its state, con
 
 ---
 
-### `end`
+### `crunch end`
 
 End a competition.
 
 **Usage:**
 ```bash
-crunch-coordinator end <crunchName>
+crunch-coordinator crunch end <crunchName>
 ```
 
 **Arguments:**
@@ -209,7 +212,7 @@ crunch-coordinator end <crunchName>
 
 **Example:**
 ```bash
-crunch-coordinator end "Q4 2024 Trading Challenge"
+crunch-coordinator crunch end "Q4 2024 Trading Challenge"
 ```
 
 **Description:**
@@ -223,13 +226,13 @@ Transitions a competition to ended state, preventing new registrations and model
 
 ## Reward and Financial Management
 
-### `deposit-reward`
+### `crunch deposit-reward`
 
 Deposit reward USDC to a competition.
 
 **Usage:**
 ```bash
-crunch-coordinator deposit-reward <crunchName> <amount>
+crunch-coordinator crunch deposit-reward <crunchName> <amount>
 ```
 
 **Arguments:**
@@ -238,7 +241,7 @@ crunch-coordinator deposit-reward <crunchName> <amount>
 
 **Example:**
 ```bash
-crunch-coordinator deposit-reward "Q4 2024 Trading Challenge" 5000
+crunch-coordinator crunch deposit-reward "Q4 2024 Trading Challenge" 5000
 ```
 
 **Description:**
@@ -250,13 +253,13 @@ Deposits USDC tokens to fund the reward pool for the specified competition.
 
 ---
 
-### `margin`
+### `crunch margin`
 
 Execute margin payout for a competition.
 
 **Usage:**
 ```bash
-crunch-coordinator margin <crunchName>
+crunch-coordinator crunch margin <crunchName>
 ```
 
 **Arguments:**
@@ -264,7 +267,7 @@ crunch-coordinator margin <crunchName>
 
 **Example:**
 ```bash
-crunch-coordinator margin "Q4 2024 Trading Challenge"
+crunch-coordinator crunch margin "Q4 2024 Trading Challenge"
 ```
 
 **Description:**
@@ -272,13 +275,13 @@ Processes margin-based payouts for competition participants based on their perfo
 
 ---
 
-### `drain`
+### `crunch drain`
 
 Drain USDC from a competition.
 
 **Usage:**
 ```bash
-crunch-coordinator drain <crunchName> [--show-solscan]
+crunch-coordinator crunch drain <crunchName> [--show-solscan]
 ```
 
 **Arguments:**
@@ -289,7 +292,7 @@ crunch-coordinator drain <crunchName> [--show-solscan]
 
 **Example:**
 ```bash
-crunch-coordinator drain "Q4 2024 Trading Challenge" --show-solscan
+crunch-coordinator crunch drain "Q4 2024 Trading Challenge" --show-solscan
 ```
 
 **Description:**
@@ -299,13 +302,13 @@ Withdraws remaining USDC from a competition's reward pool back to the coordinato
 
 ## Checkpoint Management
 
-### `checkpoint-initialize`
+### `crunch checkpoint-initialize`
 
 Initialize a checkpoint for payout distribution.
 
 **Usage:**
 ```bash
-crunch-coordinator checkpoint-initialize <crunchName> <prizeFileName> [--dryrun]
+crunch-coordinator crunch checkpoint-initialize <crunchName> <prizeFileName> [--dryrun]
 ```
 
 **Arguments:**
@@ -317,7 +320,7 @@ crunch-coordinator checkpoint-initialize <crunchName> <prizeFileName> [--dryrun]
 
 **Example:**
 ```bash
-crunch-coordinator checkpoint-initialize "Q4 2024 Trading Challenge" "./prizes.json"
+crunch-coordinator crunch checkpoint-initialize "Q4 2024 Trading Challenge" "./prizes.json"
 ```
 
 **Prize File Format:**
@@ -337,13 +340,13 @@ Creates a new checkpoint with specified prize distribution, enabling participant
 
 ---
 
-### `checkpoint-get-current`
+### `crunch checkpoint-get-current`
 
 Get the current checkpoint information.
 
 **Usage:**
 ```bash
-crunch-coordinator checkpoint-get-current <crunchName>
+crunch-coordinator crunch checkpoint-get-current <crunchName>
 ```
 
 **Arguments:**
@@ -351,7 +354,7 @@ crunch-coordinator checkpoint-get-current <crunchName>
 
 **Example:**
 ```bash
-crunch-coordinator checkpoint-get-current "Q4 2024 Trading Challenge"
+crunch-coordinator crunch checkpoint-get-current "Q4 2024 Trading Challenge"
 ```
 
 **Description:**
@@ -359,13 +362,13 @@ Retrieves information about the current active checkpoint including total amount
 
 ---
 
-### `checkpoint-get-address`
+### `crunch checkpoint-get-address`
 
 Get the address of a specific checkpoint.
 
 **Usage:**
 ```bash
-crunch-coordinator checkpoint-get-address <crunchName> <checkpointIndex>
+crunch-coordinator crunch checkpoint-get-address <crunchName> <checkpointIndex>
 ```
 
 **Arguments:**
@@ -374,7 +377,7 @@ crunch-coordinator checkpoint-get-address <crunchName> <checkpointIndex>
 
 **Example:**
 ```bash
-crunch-coordinator checkpoint-get-address "Q4 2024 Trading Challenge" 1
+crunch-coordinator crunch checkpoint-get-address "Q4 2024 Trading Challenge" 1
 ```
 
 **Description:**
@@ -420,29 +423,29 @@ crunch-coordinator config use-profile <profile>
 | **Coordinator Management** | `register` | Register as a coordinator |
 | | `get` | Get coordinator details |
 | | `get-config` | Get coordinator configuration |
-| **Competition Lifecycle** | `create` | Create a new competition |
-| | `start` | Start a competition |
-| | `address` | Get competition address |
-| | `get-crunch` | Get competition details |
-| | `end` | End a competition |
-| **Financial Management** | `deposit-reward` | Deposit USDC rewards |
-| | `margin` | Execute margin payout |
-| | `drain` | Withdraw remaining USDC |
-| **Checkpoint Management** | `checkpoint-initialize` | Initialize reward checkpoint |
-| | `checkpoint-get-current` | Get current checkpoint |
-| | `checkpoint-get-address` | Get checkpoint address |
+| **Competition Lifecycle** | `crunch create` | Create a new competition |
+| | `crunch start` | Start a competition |
+| | `crunch address` | Get competition address |
+| | `crunch get` | Get competition details |
+| | `crunch end` | End a competition |
+| **Financial Management** | `crunch deposit-reward` | Deposit USDC rewards |
+| | `crunch margin` | Execute margin payout |
+| | `crunch drain` | Withdraw remaining USDC |
+| **Checkpoint Management** | `crunch checkpoint-initialize` | Initialize reward checkpoint |
+| | `crunch checkpoint-get-current` | Get current checkpoint |
+| | `crunch checkpoint-get-address` | Get checkpoint address |
 | **Configuration** | `config` | Configuration management |
 
 ## Competition Workflow
 
 1. **Setup**: Register as coordinator using `register`
-2. **Create**: Create competition using `create`
-3. **Fund**: Deposit rewards using `deposit-reward`
-4. **Launch**: Start competition using `start`
-5. **Monitor**: Check status using `get-crunch`
-6. **Distribute**: Create checkpoints using `checkpoint-initialize`
-7. **Complete**: End competition using `end`
-8. **Cleanup**: Drain remaining funds using `drain`
+2. **Create**: Create competition using `crunch create`
+3. **Fund**: Deposit rewards using `crunch deposit-reward`
+4. **Launch**: Start competition using `crunch start`
+5. **Monitor**: Check status using `crunch get`
+6. **Distribute**: Create checkpoints using `crunch checkpoint-initialize`
+7. **Complete**: End competition using `crunch end`
+8. **Cleanup**: Drain remaining funds using `crunch drain`
 
 ## Related Packages
 
