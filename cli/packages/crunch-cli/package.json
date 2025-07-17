@@ -1,7 +1,7 @@
 {
   "name": "@crunchdao/crunch-cli",
-  "version": "1.0.18",
-  "description": "CrunchDAO Crunch Management CLI",
+  "version": "2.0.0",
+  "description": "CrunchDAO Cruncher Participation CLI - Model submission and claim operations",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "repository": {

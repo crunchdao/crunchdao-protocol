@@ -1,7 +1,7 @@
 {
   "name": "@crunchdao/coordinator-cli",
-  "version": "1.0.7",
-  "description": "CrunchDAO Coordinator CLI",
+  "version": "2.0.0",
+  "description": "CrunchDAO Coordinator Management CLI - Competition lifecycle management",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "repository": {

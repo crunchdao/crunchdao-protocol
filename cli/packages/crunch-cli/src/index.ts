@@ -1,17 +1,9 @@
 #!/usr/bin/env node
 import { Command } from "commander";
 import { addConfigCommands } from "../../../shared/index";
-import { CreateCommand } from "./commands/create";
-import { StartCommand } from "./commands/start";
-import { AddressCommand } from "./commands/address";
-import { CheckpointCommand } from "./commands/checkpoint";
 import { CruncherCommand } from "./commands/cruncher";
 import { ModelCommand } from "./commands/model";
-import { RewardCommand } from "./commands/reward";
 import { ClaimCommand } from "./commands/claim";
-import { EndCommand } from "./commands/end";
-import { DrainCommand } from "./commands/drain";
-import { MarginCommand } from "./commands/margin";
 import { GetCommand } from "./commands/get";
 import packageJson from "../package.json";
 
@@ -31,7 +23,7 @@ const program = new Command();
 
 program
   .name("crunch-cli")
-  .description("CrunchDAO Crunch Management CLI")
+  .description("CrunchDAO Cruncher Participation CLI")
   .version(packageJson.version)
   .option("-n, --network <network>", "Solana network to use")
   .option("-w, --wallet <wallet>", "Path to wallet keypair")
@@ -41,43 +33,6 @@ program
 // Add shared config commands
 addConfigCommands(program);
 
-// Add create command
-program
-  .command("create")
-  .description("Create a new crunch")
-  .argument("<name>", "Name of the crunch")
-  .argument("<payoutAmount>", "Payout amount")
-  .argument("<maxModelsPerCruncher>", "Maximum models per cruncher")
-  .action(
-    handleAsyncCommand(async (name, payoutAmount, maxModelsPerCruncher) => {
-      const cmd = new CreateCommand(program.opts());
-      await cmd.execute(name, payoutAmount, maxModelsPerCruncher);
-    })
-  );
-
-// Add start command
-program
-  .command("start")
-  .description("Start a crunch")
-  .argument("<crunchName>", "Name of the crunch to start")
-  .action(
-    handleAsyncCommand(async (crunchName) => {
-      const cmd = new StartCommand(program.opts());
-      await cmd.execute(crunchName);
-    })
-  );
-
-// Add address command
-program
-  .command("address")
-  .description("Get crunch address")
-  .argument("<name>", "Name of the crunch")
-  .action(
-    handleAsyncCommand(async (name) => {
-      const cmd = new AddressCommand(program.opts());
-      await cmd.execute(name);
-    })
-  );
 
 // Add get command
 program
@@ -91,38 +46,6 @@ program
     })
   );
 
-// Add checkpoint commands
-const checkpointCommand = program.command("checkpoint").description("Checkpoint operations");
-
-checkpointCommand
-  .command("initialize")
-  .description("Initialize a checkpoint")
-  .argument("<crunchName>", "Name of the crunch")
-  .argument("<prizeFileName>", "Prize file name")
-  .option("--dryrun", "Dry run mode")
-  .action(async (crunchName, prizeFileName, options) => {
-    const cmd = new CheckpointCommand(program.opts());
-    await cmd.initialize(crunchName, prizeFileName, options.dryrun);
-  });
-
-checkpointCommand
-  .command("get-current")
-  .description("Get current checkpoint")
-  .argument("<crunchName>", "Name of the crunch")
-  .action(async (crunchName) => {
-    const cmd = new CheckpointCommand(program.opts());
-    await cmd.getCurrent(crunchName);
-  });
-
-checkpointCommand
-  .command("get-address")
-  .description("Get checkpoint address")
-  .argument("<crunchName>", "Name of the crunch")
-  .argument("<checkpointIndex>", "Checkpoint index")
-  .action(async (crunchName, checkpointIndex) => {
-    const cmd = new CheckpointCommand(program.opts());
-    await cmd.getAddress(crunchName, checkpointIndex);
-  });
 
 // Add cruncher commands
 const cruncherCommand = program.command("cruncher").description("Cruncher operations");
@@ -252,16 +175,6 @@ modelCommand
     await cmd.getCrunchModels(crunchName);
   });
 
-// Add reward command
-program
-  .command("deposit-reward")
-  .description("Deposit reward for a crunch")
-  .argument("<crunchName>", "Name of the crunch")
-  .argument("<amount>", "Amount to deposit")
-  .action(async (crunchName, amount) => {
-    const cmd = new RewardCommand(program.opts());
-    await cmd.deposit(crunchName, amount);
-  });
 
 // Add claim command
 program
@@ -273,37 +186,6 @@ program
     await cmd.claimCheckpoints(crunchName);
   });
 
-// Add end command
-program
-  .command("end")
-  .description("End a crunch")
-  .argument("<crunchName>", "Name of the crunch")
-  .action(async (crunchName) => {
-    const cmd = new EndCommand(program.opts());
-    await cmd.execute(crunchName);
-  });
-
-// Add drain command
-program
-  .command("drain")
-  .description("Drain USDC from crunch")
-  .argument("<crunchName>", "Name of the crunch")
-  .action(async (crunchName) => {
-    const cmd = new DrainCommand(program.opts());
-    await cmd.execute(crunchName);
-  });
-
-// Add margin commands
-const marginCommand = program.command("margin").description("Margin operations");
-
-marginCommand
-  .command("payout")
-  .description("Payout margin")
-  .argument("<crunchName>", "Name of the crunch")
-  .action(async (crunchName) => {
-    const cmd = new MarginCommand(program.opts());
-    await cmd.payout(crunchName);
-  });
 
 // Global error handlers
 process.on("uncaughtException", (error) => {

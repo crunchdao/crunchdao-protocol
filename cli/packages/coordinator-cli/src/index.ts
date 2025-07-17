@@ -4,6 +4,15 @@ import { addConfigCommands } from "../../../shared/index";
 import { RegisterCommand } from "./commands/register";
 import { GetCommand } from "./commands/get";
 import { GetConfigCommand } from "./commands/get-config";
+import { CreateCommand } from "./commands/create";
+import { StartCommand } from "./commands/start";
+import { AddressCommand } from "./commands/address";
+import { GetCrunchCommand } from "./commands/get-crunch";
+import { RewardCommand } from "./commands/reward";
+import { EndCommand } from "./commands/end";
+import { MarginCommand } from "./commands/margin";
+import { DrainCommand } from "./commands/drain";
+import { CheckpointCommand } from "./commands/checkpoint";
 import packageJson from "../package.json";
 
 // Helper function to handle async command execution with proper exit codes
@@ -57,6 +66,125 @@ program
     const opts = program.opts();
     const cmd = new GetConfigCommand(opts);
     await cmd.execute();
+  }));
+
+// Crunch management commands
+program
+  .command("create")
+  .description("Create a new crunch competition")
+  .argument("<name>", "Name of the crunch")
+  .argument("[payoutAmount]", "Payout amount in USDC", "10")
+  .argument("[maxModelsPerCruncher]", "Maximum models per cruncher", "2")
+  .action(handleAsyncCommand(async (name, payoutAmount, maxModelsPerCruncher) => {
+    const opts = program.opts();
+    const cmd = new CreateCommand(opts);
+    await cmd.execute(name, payoutAmount, maxModelsPerCruncher);
+  }));
+
+program
+  .command("start")
+  .description("Start a crunch competition")
+  .argument("<crunchName>", "Name of the crunch to start")
+  .action(handleAsyncCommand(async (crunchName) => {
+    const opts = program.opts();
+    const cmd = new StartCommand(opts);
+    await cmd.execute(crunchName);
+  }));
+
+program
+  .command("address")
+  .description("Get crunch account address")
+  .argument("<crunchName>", "Name of the crunch")
+  .action(handleAsyncCommand(async (crunchName) => {
+    const opts = program.opts();
+    const cmd = new AddressCommand(opts);
+    await cmd.execute(crunchName);
+  }));
+
+program
+  .command("get-crunch")
+  .description("Get crunch competition details")
+  .argument("<name>", "Name of the crunch")
+  .action(handleAsyncCommand(async (name) => {
+    const opts = program.opts();
+    const cmd = new GetCrunchCommand(opts);
+    await cmd.execute(name);
+  }));
+
+program
+  .command("deposit-reward")
+  .description("Deposit reward USDC to a crunch")
+  .argument("<crunchName>", "Name of the crunch")
+  .argument("<amount>", "Amount in USDC to deposit")
+  .action(handleAsyncCommand(async (crunchName, amount) => {
+    const opts = program.opts();
+    const cmd = new RewardCommand(opts);
+    await cmd.deposit(crunchName, amount);
+  }));
+
+program
+  .command("end")
+  .description("End a crunch competition")
+  .argument("<crunchName>", "Name of the crunch to end")
+  .action(handleAsyncCommand(async (crunchName) => {
+    const opts = program.opts();
+    const cmd = new EndCommand(opts);
+    await cmd.execute(crunchName);
+  }));
+
+program
+  .command("margin")
+  .description("Payout margin for a crunch")
+  .argument("<crunchName>", "Name of the crunch")
+  .action(handleAsyncCommand(async (crunchName) => {
+    const opts = program.opts();
+    const cmd = new MarginCommand(opts);
+    await cmd.payout(crunchName);
+  }));
+
+program
+  .command("drain")
+  .description("Drain USDC from a crunch")
+  .argument("<crunchName>", "Name of the crunch")
+  .option("--show-solscan", "Show Solscan links")
+  .action(handleAsyncCommand(async (crunchName, options) => {
+    const opts = program.opts();
+    const cmd = new DrainCommand(opts);
+    await cmd.execute(crunchName, opts.network, options.showSolscan);
+  }));
+
+// Checkpoint management commands
+program
+  .command("checkpoint-initialize")
+  .description("Initialize a checkpoint for payout")
+  .argument("<crunchName>", "Name of the crunch")
+  .argument("<prizeFileName>", "Path to prize JSON file")
+  .option("--dryrun", "Perform a dry run without executing")
+  .action(handleAsyncCommand(async (crunchName, prizeFileName, options) => {
+    const opts = program.opts();
+    const cmd = new CheckpointCommand(opts);
+    await cmd.initialize(crunchName, prizeFileName, options.dryrun);
+  }));
+
+program
+  .command("checkpoint-get-current")
+  .description("Get current checkpoint")
+  .argument("<crunchName>", "Name of the crunch")
+  .action(handleAsyncCommand(async (crunchName) => {
+    const opts = program.opts();
+    const cmd = new CheckpointCommand(opts);
+    await cmd.getCurrent(crunchName);
+  }));
+
+program
+  .command("checkpoint-get-address")
+  .description("Get checkpoint address")
+  .argument("<crunchName>", "Name of the crunch")
+  .argument("<checkpointIndex>", "Checkpoint index")
+  .action(handleAsyncCommand(async (crunchName, checkpointIndex) => {
+    const opts = program.opts();
+    const cmd = new CheckpointCommand(opts);
+    await cmd.getAddress(crunchName, checkpointIndex);
   }));
 
 // Add shared config commands
