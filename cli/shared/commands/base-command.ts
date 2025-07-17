@@ -47,6 +47,10 @@ export abstract class BaseCommand {
     process.exit(exitCode);
   }
 
+  protected output(data: any) {
+    console.log(JSON.stringify(data, null, 2));
+  }
+
   /**
    * Load keypair from file path
    * @param keypairPath Path to the keypair file

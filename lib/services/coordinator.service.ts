@@ -118,7 +118,7 @@ export const getCoordinatorAddress = (
 
 export const getCoordinator = async (program: anchor.Program<Coordinator>, ownerKey: PublicKey) => {
   const address = getCoordinatorAddress(program, ownerKey);
-  log.info("coordinatorAccount", address.toBase58());
+  log.debug("coordinatorAccount", address.toBase58());
   return await program.account.coordinator.fetch(address);
 };
 

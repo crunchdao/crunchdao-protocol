@@ -7,7 +7,7 @@ export class GetCommand extends BaseCommand {
   async execute(owner: string): Promise<void> {
     try {
       const coordinator = await getCoordinator(this.program, new PublicKey(owner));
-      log.info("Coordinator details:", coordinator);
+      this.output(coordinator);
     } catch (error) {
       this.handleError(error);
     }
