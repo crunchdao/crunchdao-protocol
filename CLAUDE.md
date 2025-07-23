@@ -91,7 +91,7 @@ The project includes comprehensive CLI tools for all operations via published np
 # Install CLI packages globally
 npm install -g @crunchdao/admin-cli@latest
 npm install -g @crunchdao/coordinator-cli@latest  
-npm install -g @crunchdao/crunch-cli@latest
+npm install -g @crunchdao/cruncher-cli@latest
 
 # Admin operations (multisig required for most)
 crunch-admin [command]
@@ -99,13 +99,13 @@ crunch-admin [command]
 # Coordinator management
 crunch-coordinator [command]
 
-# Crunch competition management
-crunch-crunch [command]
+# Cruncher competition management
+crunch-cruncher [command]
 
 # Configuration management (available in all packages)
 crunch-admin config set network devnet
 crunch-coordinator config show
-crunch-crunch config use-profile production
+crunch-cruncher config use-profile production
 ```
 
 ## Important Considerations

@@ -1,13 +1,15 @@
 ### TODO
-- [ ] Rename CLI command from `checkpoint-initialize` to `checkpoint-create` throughout the codebase for better semantic clarity. This is a pure rename operation with no functional changes.
+- [ ] Rename the crunch-cli package to cruncher-cli and change the binary from crunch-crunch to crunch-cruncher for better semantic consistency. This is a breaking change that requires major version bump and comprehensive documentation updates.
 
 **Implementation Plan:**
-1. **CLI Command Registration** (`/cli/packages/coordinator-cli/src/index.ts`): Change `.command("checkpoint-initialize")` to `.command("checkpoint-create")`, update description from "Initialize a checkpoint for payout" to "Create a checkpoint for payout", update action handler from `cmd.initialize(...)` to `cmd.create(...)`
-2. **Method Implementation** (`/cli/packages/coordinator-cli/src/commands/checkpoint.ts:10`): Rename method from `async initialize(...)` to `async create(...)`, update internal log messages from "initialized" to "created"
-3. **README Documentation** (`/cli/packages/coordinator-cli/README.md`): Change section header from `### \`crunch checkpoint-initialize\`` to `### \`crunch checkpoint-create\``, update all usage examples and command reference table entries
-4. **Script References** (`/scripts/export_coordinator_config.sh`): Update comments and command references from `checkpoint-initialize` to `checkpoint-create`
+1. **Package Rename** (`/cli/packages/crunch-cli/package.json`): Change `"name": "@crunchdao/crunch-cli"` to `"name": "@crunchdao/cruncher-cli"`, change `"bin": {"crunch-crunch": "./bin/crunch-crunch"}` to `"bin": {"crunch-cruncher": "./bin/crunch-cruncher"}`, bump version to `3.0.0` (breaking change)
+2. **Binary File Rename** (`/cli/packages/crunch-cli/bin/`): Rename `crunch-crunch` file to `crunch-cruncher`
+3. **Root Package.json Updates** (`/package.json`): Update `build:cli` script from `@crunchdao/crunch-cli` to `@crunchdao/cruncher-cli`
+4. **Package Directory Rename**: Rename `/cli/packages/crunch-cli/` to `/cli/packages/cruncher-cli/`
+5. **Cross-Reference Updates**: Update coordinator-cli README references from `@crunchdao/crunch-cli` to `@crunchdao/cruncher-cli`, update all documentation references from `crunch-crunch` to `crunch-cruncher`, update CLAUDE.md references, update other documentation files
+6. **Workspace Path References**: Update any imports or relative paths that reference the old package directory
 
-**Expected Result:** Users will use `crunch-coordinator crunch checkpoint-create` instead of `crunch-coordinator crunch checkpoint-initialize` with identical functionality.
+**Expected Result:** Users will install `@crunchdao/cruncher-cli` and use `crunch-cruncher` binary instead of `@crunchdao/crunch-cli` and `crunch-crunch`. All documentation will reflect the new naming convention for better semantic clarity.
 
 ## Completed
 

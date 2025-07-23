@@ -37,22 +37,22 @@ crunch-coordinator get-config
 crunch-coordinator config --show
 ```
 
-### @crunchdao/crunch-cli
-Competition lifecycle management.
+### @crunchdao/cruncher-cli
+Participant operations (cruncher registration, model submission, claiming).
 
 **Installation:**
 ```bash
-npm install -g @crunchdao/crunch-cli
+npm install -g @crunchdao/cruncher-cli
 ```
 
 **Commands:**
 ```bash
-crunch-crunch create <name> <payout_amount> <max_models>
-crunch-crunch start <crunch_name>
-crunch-crunch address <name>
-crunch-crunch checkpoint initialize <crunch_name> <prize_file>
-crunch-crunch checkpoint current <crunch_name>
-crunch-crunch config --show
+crunch-cruncher create <name> <payout_amount> <max_models>
+crunch-cruncher start <crunch_name>
+crunch-cruncher address <name>
+crunch-cruncher checkpoint initialize <crunch_name> <prize_file>
+crunch-cruncher checkpoint current <crunch_name>
+crunch-cruncher config --show
 ```
 
 ## Global Configuration
@@ -76,7 +76,7 @@ crunch-admin config --set network devnet
 crunch-coordinator config --set wallet accounts/my-keypair.json
 
 # Show current configuration
-crunch-crunch config --show
+crunch-cruncher config --show
 
 # Create and use profiles
 crunch-admin config --use-profile staging
@@ -93,7 +93,7 @@ yarn build:cli
 ```bash
 yarn workspace @crunchdao/admin-cli build
 yarn workspace @crunchdao/coordinator-cli build
-yarn workspace @crunchdao/crunch-cli build
+yarn workspace @crunchdao/cruncher-cli build
 ```
 
 **Development mode:**
@@ -124,4 +124,4 @@ The legacy CLI files in the `cli/` directory are deprecated. Use the new persona
 
 - `cli/admin-cli.ts` → `@crunchdao/admin-cli`
 - `cli/coordinator-cli.ts` → `@crunchdao/coordinator-cli`
-- `cli/crunch-cli.ts` → `@crunchdao/crunch-cli`
+- `cli/cruncher-cli.ts` → `@crunchdao/cruncher-cli`

@@ -36,7 +36,7 @@ if [ "$NETWORK" = "localnet" ]; then
     solana config set --url http://127.0.0.1:8899
 fi
 
-CRUNCH_ADDRESS=`ts-node ./cli/crunch-cli.ts -n $NETWORK -w accounts/coordinator.json -c address $CRUNCH_NAME -l silent`
+CRUNCH_ADDRESS=`ts-node ./cli/cruncher-cli.ts -n $NETWORK -w accounts/coordinator.json -c address $CRUNCH_NAME -l silent`
 
 echo "CRUNCH_ADDRESS: $CRUNCH_ADDRESS"
 
@@ -77,19 +77,19 @@ print_message "Approving coordinator..."
 ts-node ./cli/admin-cli.ts -n $NETWORK -w accounts/deploy-keypair.json -c approve $COORDINATOR_ADDRESS
 
 print_message "Creating crunch..."
-ts-node ./cli/crunch-cli.ts -n $NETWORK -w accounts/coordinator.json -c create-crunch $CRUNCH_NAME "first onchain crunch" 429496000
+ts-node ./cli/cruncher-cli.ts -n $NETWORK -w accounts/coordinator.json -c create-crunch $CRUNCH_NAME "first onchain crunch" 429496000
 
 print_message "Depositing Reward USDC to crunch..."
-ts-node ./cli/crunch-cli.ts -n $NETWORK -w accounts/coordinator.json -c deposit-reward $CRUNCH_ADDRESS 1000
+ts-node ./cli/cruncher-cli.ts -n $NETWORK -w accounts/coordinator.json -c deposit-reward $CRUNCH_ADDRESS 1000
 
 print_message "Starting crunch..."
-ts-node ./cli/crunch-cli.ts -n $NETWORK -w accounts/coordinator.json -c start-crunch $CRUNCH_ADDRESS
+ts-node ./cli/cruncher-cli.ts -n $NETWORK -w accounts/coordinator.json -c start-crunch $CRUNCH_ADDRESS
 
 print_message "Registering a cruncher..."
-ts-node ./cli/crunch-cli.ts -n $NETWORK -w accounts/user.json -c create-cruncher "boris cruncher"
+ts-node ./cli/cruncher-cli.ts -n $NETWORK -w accounts/user.json -c create-cruncher "boris cruncher"
 
 print_message "Registering the cruncher..."
-ts-node ./cli/crunch-cli.ts -n $NETWORK -w accounts/user.json -c register-cruncher $CRUNCH_ADDRESS
+ts-node ./cli/cruncher-cli.ts -n $NETWORK -w accounts/user.json -c register-cruncher $CRUNCH_ADDRESS
 
 # print_message "Adding a model to the crunch..."
-ts-node ./cli/crunch-cli.ts -n $NETWORK -w accounts/user.json -c add-model $CRUNCH_ADDRESS "model1" "submission1" "resource1" "GPU" "START"
+ts-node ./cli/cruncher-cli.ts -n $NETWORK -w accounts/user.json -c add-model $CRUNCH_ADDRESS "model1" "submission1" "resource1" "GPU" "START"

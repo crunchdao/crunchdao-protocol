@@ -6,7 +6,7 @@ This directory contains comprehensive documentation for all CrunchDAO CLI packag
 
 - **[Admin CLI](./admin-cli.md)** - Administrative operations for CrunchDAO Protocol
 - **[Coordinator CLI](./coordinator-cli.md)** - Coordinator management operations  
-- **[Crunch CLI](./crunch-cli.md)** - Competition lifecycle management
+- **[Cruncher CLI](./cruncher-cli.md)** - Participant operations
 - **[Configuration Guide](./configuration.md)** - Global configuration management
 
 ## Quick Start
@@ -16,7 +16,7 @@ This directory contains comprehensive documentation for all CrunchDAO CLI packag
 # Install specific CLI packages
 npm install -g @crunchdao/admin-cli
 npm install -g @crunchdao/coordinator-cli
-npm install -g @crunchdao/crunch-cli
+npm install -g @crunchdao/cruncher-cli
 
 # Or install all at once
 npm install -g @crunchdao/admin-cli @crunchdao/coordinator-cli @crunchdao/crunch-cli
@@ -33,8 +33,8 @@ crunch-coordinator register <name>
 crunch-coordinator get-config
 
 # Crunch management
-crunch-crunch create <name> <payout> <max_models>
-crunch-crunch start <crunch_name>
+crunch-cruncher create <name> <payout> <max_models>
+crunch-cruncher start <crunch_name>
 
 # Staking operations
 crunch-staking create-config <config.json>
@@ -61,7 +61,7 @@ The new persona-based CLIs replace the verbose legacy commands:
 |---|---|
 | `ts-node ./cli/admin-cli.ts -n devnet -w wallet.json -c approve <addr>` | `crunch-admin approve <addr>` |
 | `ts-node ./cli/coordinator-cli.ts -n devnet -w wallet.json -c register <name>` | `crunch-coordinator register <name>` |
-| `ts-node ./cli/crunch-cli.ts -n devnet -w wallet.json -c create-crunch <name> 10 2` | `crunch-crunch create <name> 10 2` |
+| `ts-node ./cli/crunch-cli.ts -n devnet -w wallet.json -c create-crunch <name> 10 2` | `crunch-cruncher create <name> 10 2` |
 
 ## Development
 
