@@ -325,14 +325,9 @@ crunch-coordinator crunch checkpoint-create "Q4 2024 Trading Challenge" "./prize
 
 **Prize File Format:**
 ```json
-{
-  "crunchers": [
-    {
-      "wallet": "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM",
-      "amount": 1000
-    }
-  ]
-}
+{"timestamp": 1840417288969, "model": "model_1", "prize": 456.78}
+{"timestamp": 1840417288969, "model": "model_2", "prize": 412.34}
+{"timestamp": 1840417288969, "model": "model_3", "prize": 130.88}
 ```
 
 **Description:**
