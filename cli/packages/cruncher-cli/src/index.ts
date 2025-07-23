@@ -4,7 +4,6 @@ import { addConfigCommands } from "../../../shared/index";
 import { CruncherCommand } from "./commands/cruncher";
 import { ModelCommand } from "./commands/model";
 import { ClaimCommand } from "./commands/claim";
-import { GetCommand } from "./commands/get";
 import packageJson from "../package.json";
 
 // Helper function to handle async command execution with proper exit codes
@@ -32,19 +31,6 @@ program
 
 // Add shared config commands
 addConfigCommands(program);
-
-
-// Add get command
-program
-  .command("get")
-  .description("Get crunch account details")
-  .argument("<name>", "Name of the crunch")
-  .action(
-    handleAsyncCommand(async (name) => {
-      const cmd = new GetCommand(program.opts());
-      await cmd.execute(name);
-    })
-  );
 
 
 // Add cruncher commands

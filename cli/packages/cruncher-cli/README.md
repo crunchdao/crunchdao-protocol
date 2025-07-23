@@ -25,33 +25,6 @@ All commands support these global options:
 - `-l, --loglevel <loglevel>` - Log level for program output (debug, info, warn, error)
 - `-c, --cruncher-fee-payer <path>` - Path to cruncher fee payer keypair file
 
-## Core Commands
-
-### `get`
-
-Get crunch account details by name.
-
-**Usage:**
-```bash
-crunch-cruncher get <name>
-```
-
-**Arguments:**
-- `name` - Name of the crunch
-
-**Example:**
-```bash
-crunch-cruncher get "Q4 2024 Trading Challenge"
-```
-
-**Output:**
-Returns JSON format of the complete crunch account details.
-
-**Description:**
-Retrieves detailed information about a specific crunch competition including its configuration, state, and metadata.
-
----
-
 ## Cruncher Commands
 
 ### `cruncher create`
