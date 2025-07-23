@@ -23,7 +23,10 @@ function handleAsyncCommand<T extends any[]>(
     try {
       await commandFn(...args);
     } catch (error) {
-      console.error("Error:", error);
+      console.error({
+        message: "An error occurred while executing the command",
+        error: error instanceof Error ? error.message : String(error),
+      });
       process.exit(1);
     }
   };
