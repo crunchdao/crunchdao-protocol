@@ -88,15 +88,6 @@ cruncherCommand
   });
 
 cruncherCommand
-  .command("list")
-  .description("List crunchers")
-  .argument("<crunchName>", "Name of the crunch")
-  .action(async (crunchName) => {
-    const cmd = new CruncherCommand(program.opts());
-    await cmd.list(crunchName);
-  });
-
-cruncherCommand
   .command("get-claim-record")
   .description("Get claim record for cruncher")
   .argument("<crunchName>", "Name of the crunch")

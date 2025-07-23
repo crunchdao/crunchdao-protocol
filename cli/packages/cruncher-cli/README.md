@@ -143,28 +143,6 @@ Retrieves detailed information about a cruncher using their wallet address.
 
 ---
 
-### `cruncher list`
-
-List all crunchers for a specific competition.
-
-**Usage:**
-```bash
-crunch-cruncher cruncher list <crunchName>
-```
-
-**Arguments:**
-- `crunchName` - Name of the crunch competition
-
-**Example:**
-```bash
-crunch-cruncher cruncher list "Q4 2024 Trading Challenge"
-```
-
-**Description:**
-Returns a list of all registered crunchers for the specified competition.
-
----
-
 ### `cruncher get-claim-record`
 
 Get claim record for a specific cruncher in a competition.
