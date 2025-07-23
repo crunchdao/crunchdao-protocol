@@ -51,9 +51,10 @@ type CheckpointCreateResult = {
   transaction: string;
   checkpointAddress: PublicKey;
   checkpointIndex: number;
-  prizes: {
+  paidoutPrizes: {
     prize: number;
     cruncherAddress: PublicKey;
+    cruncherName: string;
   }[];
 };
 
@@ -214,6 +215,15 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     return modelIdToModelKey;
   };
 
+  async function getCruncherAddressToNameMap(cruncherAddresses: PublicKey[]): Promise<Map<PublicKey, string>> {
+    const crunchers = await program.account.cruncher.fetchMultiple(cruncherAddresses);
+    const cruncherNameMap = new Map<PublicKey, string>();
+    crunchers.forEach((cruncher, index) => {
+      cruncherNameMap.set(cruncherAddresses[index], cruncher.name);
+    });
+    return cruncherNameMap;
+  };
+  
   async function checkpointInitialize(
     crunchName: string,
     prizes: Prize[],
@@ -277,6 +287,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
 
     const prizeResult = {};
 
+    const cruncherIndexMap = new Map<number, PublicKey>();
     const onChainPrizes = prizes.map((prize) => {
       log.debug("payoutCheckpointInitialize::prize", prize);
 
@@ -294,6 +305,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       if (cruncher_index == -1) {
         throw new Error(`Cruncher not found for modelId ${prize.model}`);
       }
+      cruncherIndexMap.set(cruncher_index, model.owner);
       return {
         prize: usdcInLowestDenomination(prize.prize),
         cruncherIndex: cruncher_index,
@@ -310,7 +322,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       {} as Record<number, number>
     );
 
-    console.debug("payoutCheckpointInitialize::prizesSummedByCruncherIndex", prizesSummedByCruncherIndex);
+    log.debug("payoutCheckpointInitialize::prizesSummedByCruncherIndex", prizesSummedByCruncherIndex);
 
     const onChainPrizesWithSummedAmounts = groupPrizesByCruncherIndex
       ? Object.entries(prizesSummedByCruncherIndex).map(([cruncherIndex, prize]) => ({
@@ -342,6 +354,11 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       crunch.lastCheckpointIndex + 1
     );
 
+    const paidoutPrizes = batches[0].map((prize) => ({
+      prize: usdcInLowestDenominationToNumber(Number(prize.prize)),
+      cruncherAddress: cruncherIndexMap.get(prize.cruncherIndex) || PublicKey.default,
+    }));
+
     batches[0].forEach((prize) => {
       log.debug("sending prize, cruncherIndex, microUsdc", prize.cruncherIndex, Number(prize.prize));
     });
@@ -358,6 +375,10 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       log.debug("payoutCheckpointInitialize::batches:adding", batches[i].length);
       batches[i].forEach((prize) => {
         log.debug("sending prize, cruncherIndex, microUsdc", prize.cruncherIndex, Number(prize.prize));
+        paidoutPrizes.push({
+          prize: usdcInLowestDenominationToNumber(Number(prize.prize)),
+          cruncherAddress: cruncherIndexMap.get(prize.cruncherIndex) || PublicKey.default,
+        });
       });
   
       await program.methods
@@ -367,15 +388,17 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       log.debug("payoutCheckpointInitialize::batches:added", batches[i].length);
     }
 
+    const cruncherAddressed = paidoutPrizes.map((p) => p.cruncherAddress);
+    const cruncherNameMap = await getCruncherAddressToNameMap(cruncherAddressed);
+    paidoutPrizes.forEach((p) => {
+      p.cruncherName = cruncherNameMap.get(p.cruncherAddress) || "Unknown";
+    });
     log.debug("payoutCheckpointInitialize::batches:all", batches.length);
     return {
       transaction: tx,
       checkpointAddress: checkPointPda,
       checkpointIndex: lastCheckpointIndex + 1,
-      prizes: batches[0].map((prize) => ({
-        prize: usdcInLowestDenominationToNumber(Number(prize.prize)),
-        cruncherAddress: prize.cruncherAddress,
-      })),
+      paidoutPrizes: paidoutPrizes,
     };
   }
 

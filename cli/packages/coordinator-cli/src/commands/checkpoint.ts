@@ -47,8 +47,8 @@ export class CheckpointCommand extends BaseCommand {
 
     if (!dryrun) {
       try {
-        const tx = await crunchService.checkpointInitialize(crunchName, prizesToPayout);
-        log.debug("payout checkpoint created", tx);
+        const output = await crunchService.checkpointInitialize(crunchName, prizesToPayout);
+        console.log(JSON.stringify(output, null, 2));
       } catch (error) {
         log.debug("Error creating checkpoint:", error);
         throw new CheckpointError(`Failed to create checkpoint for crunch "${crunchName}": ${error.message}`);
