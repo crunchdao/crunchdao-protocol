@@ -302,13 +302,13 @@ Withdraws remaining USDC from a competition's reward pool back to the coordinato
 
 ## Checkpoint Management
 
-### `crunch checkpoint-initialize`
+### `crunch checkpoint-create`
 
-Initialize a checkpoint for payout distribution.
+Create a checkpoint for payout distribution.
 
 **Usage:**
 ```bash
-crunch-coordinator crunch checkpoint-initialize <crunchName> <prizeFileName> [--dryrun]
+crunch-coordinator crunch checkpoint-create <crunchName> <prizeFileName> [--dryrun]
 ```
 
 **Arguments:**
@@ -320,7 +320,7 @@ crunch-coordinator crunch checkpoint-initialize <crunchName> <prizeFileName> [--
 
 **Example:**
 ```bash
-crunch-coordinator crunch checkpoint-initialize "Q4 2024 Trading Challenge" "./prizes.json"
+crunch-coordinator crunch checkpoint-create "Q4 2024 Trading Challenge" "./prizes.json"
 ```
 
 **Prize File Format:**
@@ -431,7 +431,7 @@ crunch-coordinator config use-profile <profile>
 | **Financial Management** | `crunch deposit-reward` | Deposit USDC rewards |
 | | `crunch margin` | Execute margin payout |
 | | `crunch drain` | Withdraw remaining USDC |
-| **Checkpoint Management** | `crunch checkpoint-initialize` | Initialize reward checkpoint |
+| **Checkpoint Management** | `crunch checkpoint-create` | Create reward checkpoint |
 | | `crunch checkpoint-get-current` | Get current checkpoint |
 | | `crunch checkpoint-get-address` | Get checkpoint address |
 | **Configuration** | `config` | Configuration management |
@@ -443,7 +443,7 @@ crunch-coordinator config use-profile <profile>
 3. **Fund**: Deposit rewards using `crunch deposit-reward`
 4. **Launch**: Start competition using `crunch start`
 5. **Monitor**: Check status using `crunch get`
-6. **Distribute**: Create checkpoints using `crunch checkpoint-initialize`
+6. **Distribute**: Create checkpoints using `crunch checkpoint-create`
 7. **Complete**: End competition using `crunch end`
 8. **Cleanup**: Drain remaining funds using `crunch drain`
 

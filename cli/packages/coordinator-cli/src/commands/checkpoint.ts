@@ -7,7 +7,7 @@ import { BaseCommand } from "../../../../shared/index";
 const MAX_PRIZES_BATCH_SIZE = 15;
 
 export class CheckpointCommand extends BaseCommand {
-  async initialize(crunchName: string, prizeFileName: string, dryrun: boolean = false): Promise<void> {
+  async create(crunchName: string, prizeFileName: string, dryrun: boolean = false): Promise<void> {
     const crunchService = CrunchServiceWithContext({
       program: this.program,
     });
@@ -32,12 +32,12 @@ export class CheckpointCommand extends BaseCommand {
     if (!dryrun) {
       try {
         const tx = await crunchService.checkpointInitialize(crunchName, prizesToPayout);
-        log.info("payout checkpoint initialized", tx);
+        log.info("payout checkpoint created", tx);
       } catch (error) {
-        log.error("Error initializing checkpoint:", error);
+        log.error("Error creating checkpoint:", error);
       }
     } else {
-      log.info("payout checkpoint initialized (dryrun)");
+      log.info("payout checkpoint created (dryrun)");
     }
   }
 
