@@ -285,8 +285,6 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       tokenAccountCache.add(cruncherAddress);
     });
 
-    const prizeResult = {};
-
     const cruncherIndexMap = new Map<number, PublicKey>();
     const onChainPrizes = prizes.map((prize) => {
       log.debug("payoutCheckpointInitialize::prize", prize);
