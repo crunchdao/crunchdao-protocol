@@ -47,6 +47,16 @@ type CrunchGetData = {
   payoutAmount: number;
 };
 
+type CheckpointCreateResult = {
+  transaction: string;
+  checkpointAddress: PublicKey;
+  checkpointIndex: number;
+  paidoutPrizes: {
+    prize: number;
+    cruncherAddress: PublicKey;
+    cruncherName: string;
+  }[];
+};
 
 type PayoutCheckpointInitializeOptions = {
   groupPrizesByCruncherIndex: boolean;
@@ -62,7 +72,7 @@ export type CrunchService = {
     crunchName: string,
     prizes: Prize[],
     options?: PayoutCheckpointInitializeOptions
-  ) => Promise<string>;
+  ) => Promise<CheckpointCreateResult>;
   getCheckpointsForStakingRewardProcessing: (limit: number) => Promise<PayoutCheckpoint[]>;
   payoutMargin: (crunchName: string) => Promise<string>;
   depositRewardUsdc: (crunchAddress: PublicKey, amount: number) => Promise<string>;
@@ -188,24 +198,37 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     return endCrunchTx;
   }
 
-  const getModelMap = async () => {
-    const allModels = await program.account.model.all();
+  const getModelMap = async (crunchAddress: PublicKey) => {
+    const crunchModelsAddress = crunchAccountService.getCrunchModelsAddress(crunchAddress);
+    const crunchModels = await program.account.crunchModels.fetch(crunchModelsAddress);
+
+    const modelAddresses = crunchModels.models.map((model) => model.modelKey);
+    log.debug("crunch models addresses", modelAddresses.map((a) => a.toBase58()));
+
+    const allModels = await program.account.model.fetchMultiple(modelAddresses);
     //create a map of modelId to modelKey
-    const modelIdToModelKey = new Map<string, AccountWithAddress<ModelAccount>>();
+    const modelIdToModelKey = new Map<string, ModelAccount>();
+    
     allModels.forEach((model) => {
-      modelIdToModelKey.set(model.account.id, {
-        account: model.account,
-        address: model.publicKey,
-      });
+      modelIdToModelKey.set(model.id, model);
     });
     return modelIdToModelKey;
   };
 
+  async function getCruncherAddressToNameMap(cruncherAddresses: PublicKey[]): Promise<Map<PublicKey, string>> {
+    const crunchers = await program.account.cruncher.fetchMultiple(cruncherAddresses);
+    const cruncherNameMap = new Map<PublicKey, string>();
+    crunchers.forEach((cruncher, index) => {
+      cruncherNameMap.set(cruncherAddresses[index], cruncher.name);
+    });
+    return cruncherNameMap;
+  };
+  
   async function checkpointInitialize(
     crunchName: string,
     prizes: Prize[],
     options?: PayoutCheckpointInitializeOptions
-  ): Promise<string> {
+  ): Promise<CheckpointCreateResult> {
     if (prizes.length == 0) {
       throw new Error("No prizes provided");
     }
@@ -223,11 +246,9 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       throw new Error(`Too many prizes: ${prizes.length} > ${maxPrizesInCheckpoint}`);
     }
 
-    //there is no direct access from modelId to modelKey, so we need to iterate over all models
-    //TODO find a better way to do this
-    const modelIdToModelKey = await getModelMap();
+    const modelIdToModelKey = await getModelMap(crunchAddress);
 
-    log.info(
+    log.debug(
       "payoutCheckpointInitialize::lastCheckpointIndex::length",
       lastCheckpointIndex,
       prizes.length
@@ -238,12 +259,12 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     //initialize the token accounts for all crunchers that are in the prizes
     //do it here because then the coordinator will pay for the account creation
     prizes.forEach(async (prize) => {
-      const modelWithAddress = modelIdToModelKey.get(prize.model);
-      if (!modelWithAddress) {
+      const model = modelIdToModelKey.get(prize.model);
+      if (!model) {
         throw new Error(`Model address not found for modelId ${prize.model}`);
       }
 
-      const cruncherAddress = modelWithAddress.account.owner;
+      const cruncherAddress = model.owner;
 
       if (tokenAccountCache.has(cruncherAddress)) {
         return;
@@ -264,26 +285,29 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       tokenAccountCache.add(cruncherAddress);
     });
 
+    const cruncherIndexMap = new Map<number, PublicKey>();
     const onChainPrizes = prizes.map((prize) => {
       log.debug("payoutCheckpointInitialize::prize", prize);
 
-      const modelWithAddress = modelIdToModelKey.get(prize.model);
-      if (modelWithAddress == undefined) {
+      const model = modelIdToModelKey.get(prize.model);
+      if (model == undefined) {
         throw new Error(`Model address not found for modelId ${prize.model}`);
       }
 
-      log.debug("payoutCheckpointInitialize::modelAddress", modelWithAddress.address.toBase58());
+      log.debug("payoutCheckpointInitialize::modelAddress", model.id);
       const cruncher_index = crunchAccountService.getCruncherIndexInCrunch(
         crunch,
-        modelWithAddress.account.owner
+        model.owner
       );
 
       if (cruncher_index == -1) {
         throw new Error(`Cruncher not found for modelId ${prize.model}`);
       }
+      cruncherIndexMap.set(cruncher_index, model.owner);
       return {
         prize: usdcInLowestDenomination(prize.prize),
         cruncherIndex: cruncher_index,
+        cruncherAddress: model.owner,
       };
     });
 
@@ -296,6 +320,8 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       {} as Record<number, number>
     );
 
+    log.debug("payoutCheckpointInitialize::prizesSummedByCruncherIndex", prizesSummedByCruncherIndex);
+
     const onChainPrizesWithSummedAmounts = groupPrizesByCruncherIndex
       ? Object.entries(prizesSummedByCruncherIndex).map(([cruncherIndex, prize]) => ({
           prize: new BN(prize),
@@ -303,10 +329,10 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
         }))
       : onChainPrizes.map((prize) => ({
           prize: new BN(prize.prize),
-          cruncherIndex: prize.cruncherIndex,
+          cruncherIndex: prize.cruncherIndex
         }));
 
-    log.info(
+    log.debug(
       "payoutCheckpointInitialize::creating checkpoint len prizes = ",
       onChainPrizesWithSummedAmounts.length
     );
@@ -319,15 +345,20 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       batches.push(onChainPrizesWithSummedAmounts.slice(i, i + maxPrizesInBatch));
     }
 
-    log.info("payoutCheckpointInitialize::batches", batches.length);
+    log.debug("payoutCheckpointInitialize::batches", batches.length);
 
     const checkPointPda = crunchAccountService.getCheckpointAddress(
       crunchAddress,
       crunch.lastCheckpointIndex + 1
     );
 
+    const paidoutPrizes = batches[0].map((prize) => ({
+      prize: usdcInLowestDenominationToNumber(Number(prize.prize)),
+      cruncherAddress: cruncherIndexMap.get(prize.cruncherIndex) || PublicKey.default,
+    }));
+
     batches[0].forEach((prize) => {
-      console.log("sending prize, cruncherIndex, microUsdc", prize.cruncherIndex, Number(prize.prize));
+      log.debug("sending prize, cruncherIndex, microUsdc", prize.cruncherIndex, Number(prize.prize));
     });
 
     const tx = await program.methods
@@ -337,22 +368,36 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       })
       .rpc();
 
-    log.info("payoutCheckpointInitialize::batches:initialize", batches[0].length);
+    log.debug("payoutCheckpointInitialize::batches:initialize", batches[0].length);
     for (let i = 1; i < batches.length; i++) {
-      log.info("payoutCheckpointInitialize::batches:adding", batches[i].length);
+      log.debug("payoutCheckpointInitialize::batches:adding", batches[i].length);
       batches[i].forEach((prize) => {
-        console.log("sending prize, cruncherIndex, microUsdc", prize.cruncherIndex, Number(prize.prize));
+        log.debug("sending prize, cruncherIndex, microUsdc", prize.cruncherIndex, Number(prize.prize));
+        paidoutPrizes.push({
+          prize: usdcInLowestDenominationToNumber(Number(prize.prize)),
+          cruncherAddress: cruncherIndexMap.get(prize.cruncherIndex) || PublicKey.default,
+        });
       });
   
       await program.methods
         .checkpointAddPrizes(crunchName, batches[i], i == batches.length - 1)
         .rpc();
 
-      log.info("payoutCheckpointInitialize::batches:added", batches[i].length);
+      log.debug("payoutCheckpointInitialize::batches:added", batches[i].length);
     }
 
-    log.info("payoutCheckpointInitialize::batches:all", batches.length);
-    return tx;
+    const cruncherAddressed = paidoutPrizes.map((p) => p.cruncherAddress);
+    const cruncherNameMap = await getCruncherAddressToNameMap(cruncherAddressed);
+    paidoutPrizes.forEach((p) => {
+      p.cruncherName = cruncherNameMap.get(p.cruncherAddress) || "Unknown";
+    });
+    log.debug("payoutCheckpointInitialize::batches:all", batches.length);
+    return {
+      transaction: tx,
+      checkpointAddress: checkPointPda,
+      checkpointIndex: lastCheckpointIndex + 1,
+      paidoutPrizes: paidoutPrizes,
+    };
   }
 
   async function getCheckpointsForStakingRewardProcessing(

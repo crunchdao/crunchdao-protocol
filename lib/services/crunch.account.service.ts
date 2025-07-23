@@ -192,8 +192,8 @@ export const CrunchAccountServiceWithContext = function (
     commitment?: Commitment
   ): Promise<AccountWithAddress<Checkpoint | null>> => {
     const crunch = await getCrunch(crunchAddress, commitment);
-    log.info("getting current payout checkpoint by index", crunch.lastCheckpointIndex);
-    log.info("crunch in service", crunchAddress.toBase58(), crunch);
+    log.debug("getting current payout checkpoint by index", crunch.lastCheckpointIndex);
+    log.debug("crunch in service", crunchAddress.toBase58(), crunch);
 
     const checkpointAddress = getCheckpointAddress(crunchAddress, crunch.lastCheckpointIndex);
     try {
