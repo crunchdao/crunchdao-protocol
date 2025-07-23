@@ -55,7 +55,7 @@ program
 program
   .command("get")
   .description("Get coordinator details")
-  .argument("<owner>", "Owner address")
+  .argument("[owner]", "Owner address (optional, defaults to current wallet)")
   .action(handleAsyncCommand(async (owner) => {
     const opts = program.opts();
     const cmd = new GetCommand(opts);

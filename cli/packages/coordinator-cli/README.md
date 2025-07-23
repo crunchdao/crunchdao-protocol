@@ -60,15 +60,19 @@ Get coordinator details by owner address.
 
 **Usage:**
 ```bash
-crunch-coordinator get <owner>
+crunch-coordinator get [owner]
 ```
 
 **Arguments:**
-- `owner` - Owner address of the coordinator
+- `owner` - Owner address of the coordinator (optional, defaults to current wallet)
 
-**Example:**
+**Examples:**
 ```bash
+# Get coordinator details for a specific address
 crunch-coordinator get "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM"
+
+# Get coordinator details for current wallet
+crunch-coordinator get
 ```
 
 **Description:**

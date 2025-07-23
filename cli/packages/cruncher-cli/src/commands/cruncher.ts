@@ -51,11 +51,12 @@ export class CruncherCommand extends BaseCommand {
     }
   }
 
-  async get(walletAddress: string): Promise<void> {
+  async get(walletAddress?: string): Promise<void> {
     try {
       const crunchAccountService = this.getCrunchAccountService();
+      const address = walletAddress ? walletAddress : this.provider.wallet.publicKey.toBase58();
 
-      const cruncher = await crunchAccountService.getCruncher(new PublicKey(walletAddress));
+      const cruncher = await crunchAccountService.getCruncher(new PublicKey(address));
 
       console.log(JSON.stringify(cruncher, null, 2));
     } catch (error) {
