@@ -1,5 +1,13 @@
 ### TODO
-- [ ] Group the crunch commands in the coordinator CLI under a 'crunch' subcommand and update README: 1) Restructure coordinator CLI (`/cli/packages/coordinator-cli/src/index.ts`) to group competition management commands under `crunch` subcommand - keep coordinator management commands (register, get, get-config) at top level, move competition lifecycle commands under `crunch` subcommand: create→crunch create, start→crunch start, address→crunch address, get-crunch→crunch get (rename for consistency), deposit-reward→crunch deposit-reward, end→crunch end, margin→crunch margin, drain→crunch drain, move checkpoint commands under `crunch` subcommand: checkpoint-initialize→crunch checkpoint-initialize, checkpoint-get-current→crunch checkpoint-get-current, checkpoint-get-address→crunch checkpoint-get-address, maintain all existing functionality, arguments, and options. 2) Update coordinator README (`/cli/packages/coordinator-cli/README.md`) to reflect new command structure with examples showing `crunch-coordinator crunch create` instead of `crunch-coordinator create`, update command reference table and all usage examples throughout documentation.
+- [ ] Rename CLI command from `checkpoint-initialize` to `checkpoint-create` throughout the codebase for better semantic clarity. This is a pure rename operation with no functional changes.
+
+**Implementation Plan:**
+1. **CLI Command Registration** (`/cli/packages/coordinator-cli/src/index.ts`): Change `.command("checkpoint-initialize")` to `.command("checkpoint-create")`, update description from "Initialize a checkpoint for payout" to "Create a checkpoint for payout", update action handler from `cmd.initialize(...)` to `cmd.create(...)`
+2. **Method Implementation** (`/cli/packages/coordinator-cli/src/commands/checkpoint.ts:10`): Rename method from `async initialize(...)` to `async create(...)`, update internal log messages from "initialized" to "created"
+3. **README Documentation** (`/cli/packages/coordinator-cli/README.md`): Change section header from `### \`crunch checkpoint-initialize\`` to `### \`crunch checkpoint-create\``, update all usage examples and command reference table entries
+4. **Script References** (`/scripts/export_coordinator_config.sh`): Update comments and command references from `checkpoint-initialize` to `checkpoint-create`
+
+**Expected Result:** Users will use `crunch-coordinator crunch checkpoint-create` instead of `crunch-coordinator crunch checkpoint-initialize` with identical functionality.
 
 ## Completed
 

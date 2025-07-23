@@ -156,15 +156,15 @@ crunchCommand
   }));
 
 crunchCommand
-  .command("checkpoint-initialize")
-  .description("Initialize a checkpoint for payout")
+  .command("checkpoint-create")
+  .description("Create a checkpoint for payout")
   .argument("<crunchName>", "Name of the crunch")
   .argument("<prizeFileName>", "Path to prize JSON file")
   .option("--dryrun", "Perform a dry run without executing")
   .action(handleAsyncCommand(async (crunchName, prizeFileName, options) => {
     const opts = program.opts();
     const cmd = new CheckpointCommand(opts);
-    await cmd.initialize(crunchName, prizeFileName, options.dryrun);
+    await cmd.create(crunchName, prizeFileName, options.dryrun);
   }));
 
 crunchCommand
