@@ -13,7 +13,7 @@ npm install -g @crunchdao/cruncher-cli
 ## Usage
 
 ```bash
-crunch-cruncherer <command> [options] [arguments]
+crunch-cruncher <command> [options] [arguments]
 ```
 
 ## Global Options
@@ -25,15 +25,15 @@ All commands support these global options:
 - `-l, --loglevel <loglevel>` - Log level for program output (debug, info, warn, error)
 - `-c, --cruncher-fee-payer <path>` - Path to cruncher fee payer keypair file
 
-## Cruncher Commands
+## Commands
 
-### `cruncher create`
+### `create`
 
 Create a new cruncher profile.
 
 **Usage:**
 ```bash
-crunch-cruncher cruncher create <name>
+crunch-cruncher create <name>
 ```
 
 **Arguments:**
@@ -41,7 +41,7 @@ crunch-cruncher cruncher create <name>
 
 **Example:**
 ```bash
-crunch-cruncher cruncher create "MyDataScienceTeam"
+crunch-cruncher create "MyDataScienceTeam"
 ```
 
 **Description:**
@@ -49,13 +49,13 @@ Creates a new cruncher profile with the specified name.
 
 ---
 
-### `cruncher register`
+### `register`
 
 Register as a cruncher for a specific competition.
 
 **Usage:**
 ```bash
-crunch-cruncher cruncher register <crunchName> <cruncherName>
+crunch-cruncher register <crunchName> <cruncherName>
 ```
 
 **Arguments:**
@@ -64,7 +64,7 @@ crunch-cruncher cruncher register <crunchName> <cruncherName>
 
 **Example:**
 ```bash
-crunch-cruncher cruncher register "Q4 2024 Trading Challenge" "MyDataScienceTeam"
+crunch-cruncher register "Q4 2024 Trading Challenge" "MyDataScienceTeam"
 ```
 
 **Description:**
@@ -72,13 +72,13 @@ Registers the current wallet as a cruncher for the specified competition with th
 
 ---
 
-### `cruncher get-address`
+### `get-address`
 
 Get the address of a cruncher by name.
 
 **Usage:**
 ```bash
-crunch-cruncher cruncher get-address <name>
+crunch-cruncher get-address <name>
 ```
 
 **Arguments:**
@@ -86,7 +86,7 @@ crunch-cruncher cruncher get-address <name>
 
 **Example:**
 ```bash
-crunch-cruncher cruncher get-address "MyDataScienceTeam"
+crunch-cruncher get-address "MyDataScienceTeam"
 ```
 
 **Description:**
@@ -94,21 +94,23 @@ Returns the Solana public key address associated with the specified cruncher nam
 
 ---
 
-### `cruncher get`
+### `get`
 
 Get cruncher information by wallet address.
 
 **Usage:**
 ```bash
-crunch-cruncher cruncher get <walletAddress>
+crunch-cruncher get [walletAddress]
 ```
 
 **Arguments:**
-- `walletAddress` - Wallet address of the cruncher
+- `walletAddress` - Wallet address of the cruncher (optional, defaults to current wallet)
 
 **Example:**
 ```bash
-crunch-cruncher cruncher get "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM"
+crunch-cruncher get "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM"
+# Or get your own cruncher info:
+crunch-cruncher get
 ```
 
 **Description:**
@@ -116,13 +118,13 @@ Retrieves detailed information about a cruncher using their wallet address.
 
 ---
 
-### `cruncher get-claim-record`
+### `get-claim-record`
 
 Get claim record for a specific cruncher in a competition.
 
 **Usage:**
 ```bash
-crunch-cruncher cruncher get-claim-record <crunchName> <cruncherWalletAddress>
+crunch-cruncher get-claim-record <crunchName> <cruncherWalletAddress>
 ```
 
 **Arguments:**
@@ -131,7 +133,7 @@ crunch-cruncher cruncher get-claim-record <crunchName> <cruncherWalletAddress>
 
 **Example:**
 ```bash
-crunch-cruncher cruncher get-claim-record "Q4 2024 Trading Challenge" "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM"
+crunch-cruncher get-claim-record "Q4 2024 Trading Challenge" "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM"
 ```
 
 **Description:**
@@ -139,13 +141,13 @@ Retrieves the claim record showing what rewards have been claimed by the specifi
 
 ---
 
-### `cruncher get-claimable-checkpoints`
+### `get-claimable-checkpoints`
 
 Get claimable checkpoints for the current wallet holder.
 
 **Usage:**
 ```bash
-crunch-cruncher cruncher get-claimable-checkpoints <crunchName>
+crunch-cruncher get-claimable-checkpoints <crunchName>
 ```
 
 **Arguments:**
@@ -153,7 +155,7 @@ crunch-cruncher cruncher get-claimable-checkpoints <crunchName>
 
 **Example:**
 ```bash
-crunch-cruncher cruncher get-claimable-checkpoints "Q4 2024 Trading Challenge"
+crunch-cruncher get-claimable-checkpoints "Q4 2024 Trading Challenge"
 ```
 
 **Output Example:**
@@ -338,14 +340,12 @@ crunch-cruncher config use-profile <profile>
 
 | Command | Description |
 |---------|-------------|
-| `get` | Get crunch account details |
-| `cruncher create` | Create a cruncher profile |
-| `cruncher register` | Register as a cruncher for a competition |
-| `cruncher get-address` | Get cruncher address by name |
-| `cruncher get` | Get cruncher info by wallet address |
-| `cruncher list` | List crunchers for a competition |
-| `cruncher get-claim-record` | Get claim record for a cruncher |
-| `cruncher get-claimable-checkpoints` | Get claimable checkpoints |
+| `create` | Create a cruncher profile |
+| `register` | Register as a cruncher for a competition |
+| `get-address` | Get cruncher address by name |
+| `get` | Get cruncher info by wallet address |
+| `get-claim-record` | Get claim record for a cruncher |
+| `get-claimable-checkpoints` | Get claimable checkpoints |
 | `model add` | Submit a new model |
 | `model update` | Update model results |
 | `model get` | Get model information |

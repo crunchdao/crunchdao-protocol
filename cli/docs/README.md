@@ -32,9 +32,9 @@ crunch-admin approve <coordinator_address>
 crunch-coordinator register <name>
 crunch-coordinator get-config
 
-# Crunch management
-crunch-cruncher create <name> <payout> <max_models>
-crunch-cruncher start <crunch_name>
+# Cruncher operations
+crunch-cruncher create <name>
+crunch-cruncher register <crunch_name> <cruncher_name>
 
 # Staking operations
 crunch-staking create-config <config.json>
@@ -61,7 +61,7 @@ The new persona-based CLIs replace the verbose legacy commands:
 |---|---|
 | `ts-node ./cli/admin-cli.ts -n devnet -w wallet.json -c approve <addr>` | `crunch-admin approve <addr>` |
 | `ts-node ./cli/coordinator-cli.ts -n devnet -w wallet.json -c register <name>` | `crunch-coordinator register <name>` |
-| `ts-node ./cli/crunch-cli.ts -n devnet -w wallet.json -c create-crunch <name> 10 2` | `crunch-cruncher create <name> 10 2` |
+| `ts-node ./cli/crunch-cli.ts -n devnet -w wallet.json -c cruncher create <name>` | `crunch-cruncher create <name>` |
 
 ## Development
 

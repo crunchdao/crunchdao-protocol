@@ -47,11 +47,12 @@ npm install -g @crunchdao/cruncher-cli
 
 **Commands:**
 ```bash
-crunch-cruncher create <name> <payout_amount> <max_models>
-crunch-cruncher start <crunch_name>
-crunch-cruncher address <name>
-crunch-cruncher checkpoint initialize <crunch_name> <prize_file>
-crunch-cruncher checkpoint current <crunch_name>
+crunch-cruncher create <name>
+crunch-cruncher register <crunch_name> <cruncher_name>
+crunch-cruncher get-address <name>
+crunch-cruncher get [wallet_address]
+crunch-cruncher model add <crunch_name> <model_id> <submission_id> <resource_id> <hardware_type> <desired_state>
+crunch-cruncher claim <crunch_name>
 crunch-cruncher config --show
 ```
 
