@@ -33,10 +33,8 @@ program
 addConfigCommands(program);
 
 
-// Add cruncher commands
-const cruncherCommand = program.command("cruncher").description("Cruncher operations");
-
-cruncherCommand
+// Add cruncher commands (flattened from subcommand structure)
+program
   .command("create")
   .description("Create a cruncher")
   .argument("<name>", "Name of the cruncher")
@@ -45,7 +43,7 @@ cruncherCommand
     await cmd.create(name);
   });
 
-cruncherCommand
+program
   .command("register")
   .description("Register as a cruncher")
   .argument("<crunchName>", "Name of the crunch")
@@ -55,7 +53,7 @@ cruncherCommand
     await cmd.register(crunchName, cruncherName);
   });
 
-cruncherCommand
+program
   .command("get-address")
   .description("Get cruncher address")
   .argument("<name>", "Name of the cruncher")
@@ -64,16 +62,16 @@ cruncherCommand
     await cmd.getAddress(name);
   });
 
-cruncherCommand
+program
   .command("get")
   .description("Get cruncher info")
-  .argument("<walletAddress>", "Wallet address of the cruncher")
+  .argument("[walletAddress]", "Wallet address of the cruncher (optional, defaults to current wallet)")
   .action(async (walletAddress) => {
     const cmd = new CruncherCommand(program.opts());
     await cmd.get(walletAddress);
   });
 
-cruncherCommand
+program
   .command("get-claim-record")
   .description("Get claim record for cruncher")
   .argument("<crunchName>", "Name of the crunch")
@@ -83,7 +81,7 @@ cruncherCommand
     await cmd.getClaimRecord(crunchName, cruncherWalletAddress);
   });
 
-cruncherCommand
+program
   .command("get-claimable-checkpoints")
   .description("Get claimable checkpoints for cruncher")
   .argument("<crunchName>", "Name of the crunch")
