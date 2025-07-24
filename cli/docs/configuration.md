@@ -51,7 +51,7 @@ Use any CLI to set global configuration values:
 # Set network
 crunch-admin config set network devnet
 crunch-coordinator config set network devnet
-crunch-crunch config set network devnet
+crunch-cruncher config set network devnet
 
 # Set wallet path
 crunch-admin config set wallet accounts/my-keypair.json
@@ -67,7 +67,7 @@ Display current configuration from any CLI:
 ```bash
 crunch-admin config show
 crunch-coordinator config show
-crunch-crunch config show
+crunch-cruncher config show
 ```
 
 **Output:**
@@ -130,7 +130,7 @@ crunch-admin config use-profile staging
 crunch-coordinator config use-profile production
 
 # Switch to testing environment
-crunch-crunch config use-profile testing
+crunch-cruncher config use-profile testing
 ```
 
 When you switch profiles, the active configuration is updated with the profile's values.
@@ -147,7 +147,7 @@ crunch-admin create-config <config> --network mainnet
 crunch-coordinator register "My Coordinator" --wallet accounts/special-keypair.json
 
 # Override multiple options
-crunch-crunch create "Test Competition" 1000 5 --network devnet --loglevel debug
+crunch-cruncher create "Test Competition" 1000 5 --network devnet --loglevel debug
 ```
 
 ## Configuration Precedence

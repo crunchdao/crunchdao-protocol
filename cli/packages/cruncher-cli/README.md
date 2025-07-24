@@ -1,19 +1,19 @@
-# Crunch CLI Documentation
+# Cruncher CLI Documentation
 
-The Crunch CLI (`@crunchdao/crunch-cli`) provides participant operations for the CrunchDAO Protocol. This includes cruncher registration, model submission, claim operations, and crunch information retrieval.
+The Cruncher CLI (`@crunchdao/cruncher-cli`) provides participant operations for the CrunchDAO Protocol. This includes cruncher registration, model submission, claim operations, and crunch information retrieval.
 
 For competition management operations (creating competitions, starting/ending them, managing rewards and checkpoints), see [`@crunchdao/coordinator-cli`](../coordinator-cli/README.md).
 
 ## Installation
 
 ```bash
-npm install -g @crunchdao/crunch-cli
+npm install -g @crunchdao/cruncher-cli
 ```
 
 ## Usage
 
 ```bash
-crunch-crunch <command> [options] [arguments]
+crunch-cruncherer <command> [options] [arguments]
 ```
 
 ## Global Options
@@ -25,33 +25,6 @@ All commands support these global options:
 - `-l, --loglevel <loglevel>` - Log level for program output (debug, info, warn, error)
 - `-c, --cruncher-fee-payer <path>` - Path to cruncher fee payer keypair file
 
-## Core Commands
-
-### `get`
-
-Get crunch account details by name.
-
-**Usage:**
-```bash
-crunch-crunch get <name>
-```
-
-**Arguments:**
-- `name` - Name of the crunch
-
-**Example:**
-```bash
-crunch-crunch get "Q4 2024 Trading Challenge"
-```
-
-**Output:**
-Returns JSON format of the complete crunch account details.
-
-**Description:**
-Retrieves detailed information about a specific crunch competition including its configuration, state, and metadata.
-
----
-
 ## Cruncher Commands
 
 ### `cruncher create`
@@ -60,7 +33,7 @@ Create a new cruncher profile.
 
 **Usage:**
 ```bash
-crunch-crunch cruncher create <name>
+crunch-cruncher cruncher create <name>
 ```
 
 **Arguments:**
@@ -68,7 +41,7 @@ crunch-crunch cruncher create <name>
 
 **Example:**
 ```bash
-crunch-crunch cruncher create "MyDataScienceTeam"
+crunch-cruncher cruncher create "MyDataScienceTeam"
 ```
 
 **Description:**
@@ -82,7 +55,7 @@ Register as a cruncher for a specific competition.
 
 **Usage:**
 ```bash
-crunch-crunch cruncher register <crunchName> <cruncherName>
+crunch-cruncher cruncher register <crunchName> <cruncherName>
 ```
 
 **Arguments:**
@@ -91,7 +64,7 @@ crunch-crunch cruncher register <crunchName> <cruncherName>
 
 **Example:**
 ```bash
-crunch-crunch cruncher register "Q4 2024 Trading Challenge" "MyDataScienceTeam"
+crunch-cruncher cruncher register "Q4 2024 Trading Challenge" "MyDataScienceTeam"
 ```
 
 **Description:**
@@ -105,7 +78,7 @@ Get the address of a cruncher by name.
 
 **Usage:**
 ```bash
-crunch-crunch cruncher get-address <name>
+crunch-cruncher cruncher get-address <name>
 ```
 
 **Arguments:**
@@ -113,7 +86,7 @@ crunch-crunch cruncher get-address <name>
 
 **Example:**
 ```bash
-crunch-crunch cruncher get-address "MyDataScienceTeam"
+crunch-cruncher cruncher get-address "MyDataScienceTeam"
 ```
 
 **Description:**
@@ -127,7 +100,7 @@ Get cruncher information by wallet address.
 
 **Usage:**
 ```bash
-crunch-crunch cruncher get <walletAddress>
+crunch-cruncher cruncher get <walletAddress>
 ```
 
 **Arguments:**
@@ -135,33 +108,11 @@ crunch-crunch cruncher get <walletAddress>
 
 **Example:**
 ```bash
-crunch-crunch cruncher get "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM"
+crunch-cruncher cruncher get "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM"
 ```
 
 **Description:**
 Retrieves detailed information about a cruncher using their wallet address.
-
----
-
-### `cruncher list`
-
-List all crunchers for a specific competition.
-
-**Usage:**
-```bash
-crunch-crunch cruncher list <crunchName>
-```
-
-**Arguments:**
-- `crunchName` - Name of the crunch competition
-
-**Example:**
-```bash
-crunch-crunch cruncher list "Q4 2024 Trading Challenge"
-```
-
-**Description:**
-Returns a list of all registered crunchers for the specified competition.
 
 ---
 
@@ -171,7 +122,7 @@ Get claim record for a specific cruncher in a competition.
 
 **Usage:**
 ```bash
-crunch-crunch cruncher get-claim-record <crunchName> <cruncherWalletAddress>
+crunch-cruncher cruncher get-claim-record <crunchName> <cruncherWalletAddress>
 ```
 
 **Arguments:**
@@ -180,7 +131,7 @@ crunch-crunch cruncher get-claim-record <crunchName> <cruncherWalletAddress>
 
 **Example:**
 ```bash
-crunch-crunch cruncher get-claim-record "Q4 2024 Trading Challenge" "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM"
+crunch-cruncher cruncher get-claim-record "Q4 2024 Trading Challenge" "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM"
 ```
 
 **Description:**
@@ -194,7 +145,7 @@ Get claimable checkpoints for the current wallet holder.
 
 **Usage:**
 ```bash
-crunch-crunch cruncher get-claimable-checkpoints <crunchName>
+crunch-cruncher cruncher get-claimable-checkpoints <crunchName>
 ```
 
 **Arguments:**
@@ -202,7 +153,7 @@ crunch-crunch cruncher get-claimable-checkpoints <crunchName>
 
 **Example:**
 ```bash
-crunch-crunch cruncher get-claimable-checkpoints "Q4 2024 Trading Challenge"
+crunch-cruncher cruncher get-claimable-checkpoints "Q4 2024 Trading Challenge"
 ```
 
 **Output Example:**
@@ -231,7 +182,7 @@ Submit a new model to a competition.
 
 **Usage:**
 ```bash
-crunch-crunch model add <crunchName> <modelId> <submissionId> <resourceId> <hardwareType> <desiredState> [--skip-signature]
+crunch-cruncher model add <crunchName> <modelId> <submissionId> <resourceId> <hardwareType> <desiredState> [--skip-signature]
 ```
 
 **Arguments:**
@@ -247,7 +198,7 @@ crunch-crunch model add <crunchName> <modelId> <submissionId> <resourceId> <hard
 
 **Example:**
 ```bash
-crunch-crunch model add "Q4 2024 Trading Challenge" "model_123" "sub_456" "res_789" "GPU" "ACTIVE"
+crunch-cruncher model add "Q4 2024 Trading Challenge" "model_123" "sub_456" "res_789" "GPU" "ACTIVE"
 ```
 
 **Description:**
@@ -261,7 +212,7 @@ Update model results with new data.
 
 **Usage:**
 ```bash
-crunch-crunch model update <crunchName> <modelId> <updateData> [--skip-signature]
+crunch-cruncher model update <crunchName> <modelId> <updateData> [--skip-signature]
 ```
 
 **Arguments:**
@@ -274,7 +225,7 @@ crunch-crunch model update <crunchName> <modelId> <updateData> [--skip-signature
 
 **Example:**
 ```bash
-crunch-crunch model update "Q4 2024 Trading Challenge" "model_123" '{"accuracy": 0.95, "loss": 0.05}'
+crunch-cruncher model update "Q4 2024 Trading Challenge" "model_123" '{"accuracy": 0.95, "loss": 0.05}'
 ```
 
 **Description:**
@@ -288,7 +239,7 @@ Get detailed information about a specific model.
 
 **Usage:**
 ```bash
-crunch-crunch model get <modelId>
+crunch-cruncher model get <modelId>
 ```
 
 **Arguments:**
@@ -296,7 +247,7 @@ crunch-crunch model get <modelId>
 
 **Example:**
 ```bash
-crunch-crunch model get "model_123"
+crunch-cruncher model get "model_123"
 ```
 
 **Description:**
@@ -310,7 +261,7 @@ Get all models submitted to a specific competition.
 
 **Usage:**
 ```bash
-crunch-crunch model get-crunch-models <crunchName>
+crunch-cruncher model get-crunch-models <crunchName>
 ```
 
 **Arguments:**
@@ -318,7 +269,7 @@ crunch-crunch model get-crunch-models <crunchName>
 
 **Example:**
 ```bash
-crunch-crunch model get-crunch-models "Q4 2024 Trading Challenge"
+crunch-cruncher model get-crunch-models "Q4 2024 Trading Challenge"
 ```
 
 **Description:**
@@ -334,7 +285,7 @@ Claim available checkpoint rewards.
 
 **Usage:**
 ```bash
-crunch-crunch claim <crunchName>
+crunch-cruncher claim <crunchName>
 ```
 
 **Arguments:**
@@ -342,7 +293,7 @@ crunch-crunch claim <crunchName>
 
 **Example:**
 ```bash
-crunch-crunch claim "Q4 2024 Trading Challenge"
+crunch-cruncher claim "Q4 2024 Trading Challenge"
 ```
 
 **Description:**
@@ -356,13 +307,13 @@ The CLI uses a configuration system for managing settings. Use the `config` comm
 
 ```bash
 # Set configuration values
-crunch-crunch config set <key> <value>
+crunch-cruncher config set <key> <value>
 
 # Show current configuration
-crunch-crunch config show
+crunch-cruncher config show
 
 # Use a specific profile
-crunch-crunch config use-profile <profile>
+crunch-cruncher config use-profile <profile>
 ```
 
 ### Configuration Options

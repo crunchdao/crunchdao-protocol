@@ -1,6 +1,6 @@
 {
-  "name": "@crunchdao/crunch-cli",
-  "version": "2.0.0",
+  "name": "@crunchdao/cruncher-cli",
+  "version": "3.0.0",
   "description": "CrunchDAO Cruncher Participation CLI - Model submission and claim operations",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -12,7 +12,7 @@
     "access": "restricted"
   },
   "bin": {
-    "crunch-crunch": "./bin/crunch-crunch"
+    "crunch-cruncher": "./bin/crunch-cruncher"
   },
   "scripts": {
     "build": "tsup",

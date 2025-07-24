@@ -56,7 +56,7 @@ changeset version
 pnpm run release
 
 # run checkpoint create
-# ts-node ./cli/crunch-cli.ts -n localnet -w accounts/coordinator.json -c "payout-checkpoint-create" "6jXxwH2ZJvhikUxRbhDJatCJXj2bEfJeHt6ezTCdwbLY" redis://localhost:6379 mock_prices
+# ts-node ./cli/cruncher-cli.ts -n localnet -w accounts/coordinator.json -c "payout-checkpoint-create" "6jXxwH2ZJvhikUxRbhDJatCJXj2bEfJeHt6ezTCdwbLY" redis://localhost:6379 mock_prices
 
 # run checkpoint transfer
-# ts-node ./cli/crunch-cli.ts -n localnet -w accounts/coordinator.json -c "payout-checkpoint-transfer" "6jXxwH2ZJvhikUxRbhDJatCJXj2bEfJeHt6ezTCdwbLY"
+# ts-node ./cli/cruncher-cli.ts -n localnet -w accounts/coordinator.json -c "payout-checkpoint-transfer" "6jXxwH2ZJvhikUxRbhDJatCJXj2bEfJeHt6ezTCdwbLY"

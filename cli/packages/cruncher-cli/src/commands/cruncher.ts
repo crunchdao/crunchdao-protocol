@@ -87,20 +87,6 @@ export class CruncherCommand extends BaseCommand {
     }
   }
 
-  async list(crunchName: string): Promise<void> {
-    try {
-      const crunchAccountService = this.getCrunchAccountService();
-
-      const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
-      const crunch = await crunchAccountService.getCrunch(crunchAddress);
-
-      // log.info("Total crunchers:", crunch.cruncherCount);
-      console.log(JSON.stringify(crunch, null, 2));
-    } catch (error) {
-      this.handleError(error);
-    }
-  }
-
   async getClaimRecord(crunchName: string, cruncherWalletAddress: string): Promise<void> {
     try {
       const crunchAccountService = this.getCrunchAccountService();

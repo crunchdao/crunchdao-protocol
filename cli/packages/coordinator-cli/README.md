@@ -2,7 +2,7 @@
 
 The Coordinator CLI (`@crunchdao/coordinator-cli`) provides competition management operations for the CrunchDAO Protocol. This includes coordinator registration, competition lifecycle management (creating, starting, ending competitions), reward distribution, and checkpoint operations.
 
-For participant operations (cruncher registration, model submission, claiming rewards), see [`@crunchdao/crunch-cli`](../crunch-cli/README.md).
+For participant operations (cruncher registration, model submission, claiming rewards), see [`@crunchdao/cruncher-cli`](../cruncher-cli/README.md).
 
 ## Installation
 
@@ -444,7 +444,7 @@ crunch-coordinator config use-profile <profile>
 
 ## Related Packages
 
-- [`@crunchdao/crunch-cli`](../crunch-cli/README.md) - Participant operations (cruncher registration, model submission, claiming rewards)
+- [`@crunchdao/cruncher-cli`](../cruncher-cli/README.md) - Participant operations (cruncher registration, model submission, claiming rewards)
 - [`@crunchdao/admin-cli`](../admin-cli/README.md) - Administrative operations
 
 ## Support
