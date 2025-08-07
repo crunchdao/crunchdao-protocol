@@ -10,46 +10,14 @@ on:
         type: string
 
 jobs:
-  debug-inputs:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Dump workflow inputs
-        run: |
-          echo "🟩 Inputs:"
-          echo "priority_fee: ${{ github.event.inputs.priority_fee }}"
-          echo "program: coordinator"
-          echo "program-id: CRGhjZGv6ttKt8AiqEZd2ZBW7Kp14zXUKjUykoR29LbN"
-          echo "network: mainnet"
-          echo "deploy: true"
-          echo "upload_idl: false"
-          echo "verify: false"
-          echo "use-squads: true"
-
-      - name: Dump secrets (raw, bypass GitHub masking)
-        run: |
-          echo "▶ MAINNET_MULTISIG: $(echo '${{ secrets.MAINNET_MULTISIG }}')"
-          echo "▶ MAINNET_MULTISIG_VAULT: $(echo '${{ secrets.MAINNET_MULTISIG_VAULT }}')"
-
-          echo "▶ PROGRAM_ADDRESS_KEYPAIR pubkey:"
-          echo '${{ secrets.PROGRAM_ADDRESS_KEYPAIR }}' | base64 -d > program-keypair.json
-          solana-keygen pubkey program-keypair.json
-
-          echo "▶ MAINNET_DEPLOYER_KEYPAIR pubkey:"
-          echo '${{ secrets.MAINNET_DEPLOYER_KEYPAIR }}' | base64 -d > deployer-keypair.json
-          solana-keygen pubkey deployer-keypair.json
-
-          echo "▶ Done"
-
   build:
-    needs: debug-inputs
-    uses: solana-developers/github-workflows/.github/workflows/reusable-build.yaml@v0.2.9
+    uses: solana-developers/github-workflows/.github/workflows/reusable-build.yaml@v0.2.3
     with:
       program: "coordinator"
-      program-id: "CRGhjZGv6ttKt8AiqEZd2ZBW7Kp14zXUKjUykoR29LbN"
       network: "mainnet"
       deploy: true
-      upload_idl: false
-      verify: false
+      upload_idl: true
+      verify: true
       use-squads: true
       priority-fee: ${{ github.event.inputs.priority_fee }}
     secrets:
@@ -58,3 +26,4 @@ jobs:
       PROGRAM_ADDRESS_KEYPAIR: ${{ secrets.PROGRAM_ADDRESS_KEYPAIR }}
       MAINNET_MULTISIG: ${{ secrets.MAINNET_MULTISIG }}
       MAINNET_MULTISIG_VAULT: ${{ secrets.MAINNET_MULTISIG_VAULT }}
+
