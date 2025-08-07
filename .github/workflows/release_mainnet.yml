@@ -10,11 +10,38 @@ on:
         type: string
 
 jobs:
+  debug-inputs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dump workflow inputs
+        run: |
+          echo "🟩 Inputs:"
+          echo "priority_fee: ${{ github.event.inputs.priority_fee }}"
+          echo "program: coordinator"
+          echo "program-id: CRGhjZGv6ttKt8AiqEZd2ZBW7Kp14zXUKjUykoR29LbN"
+          echo "network: mainnet"
+          echo "deploy: true"
+          echo "upload_idl: false"
+          echo "verify: false"
+          echo "use-squads: true"
+
+      - name: Dump secrets (⚠️ includes key material!)
+        run: |
+          echo "🟥 Secrets (leak-safe only if used in private repos):"
+          echo "MAINNET_SOLANA_DEPLOY_URL: ${{ secrets.MAINNET_SOLANA_DEPLOY_URL }}"
+          echo "MAINNET_MULTISIG: ${{ secrets.MAINNET_MULTISIG }}"
+          echo "MAINNET_MULTISIG_VAULT: ${{ secrets.MAINNET_MULTISIG_VAULT }}"
+          echo "PROGRAM_ADDRESS_KEYPAIR (Base64-encoded):"
+          echo "${{ secrets.PROGRAM_ADDRESS_KEYPAIR }}"
+          echo "MAINNET_DEPLOYER_KEYPAIR (Base64-encoded):"
+          echo "${{ secrets.MAINNET_DEPLOYER_KEYPAIR }}"
+
   build:
+    needs: debug-inputs
     uses: solana-developers/github-workflows/.github/workflows/reusable-build.yaml@v0.2.9
     with:
       program: "coordinator"
-      program-id: "CRGhjZGv6ttKt8AiqEZd2ZBW7Kp14zXUKjUykoR29LbN"  
+      program-id: "CRGhjZGv6ttKt8AiqEZd2ZBW7Kp14zXUKjUykoR29LbN"
       network: "mainnet"
       deploy: true
       upload_idl: false
@@ -27,4 +54,3 @@ jobs:
       PROGRAM_ADDRESS_KEYPAIR: ${{ secrets.PROGRAM_ADDRESS_KEYPAIR }}
       MAINNET_MULTISIG: ${{ secrets.MAINNET_MULTISIG }}
       MAINNET_MULTISIG_VAULT: ${{ secrets.MAINNET_MULTISIG_VAULT }}
-
