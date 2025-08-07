@@ -17,8 +17,8 @@ jobs:
       program-id: "CRGhjZGv6ttKt8AiqEZd2ZBW7Kp14zXUKjUykoR29LbN"  
       network: "mainnet"
       deploy: true
-      upload_idl: true
-      verify: true
+      upload_idl: false
+      verify: false
       use-squads: true
       priority-fee: ${{ github.event.inputs.priority_fee }}
     secrets:
