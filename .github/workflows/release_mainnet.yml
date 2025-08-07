@@ -14,6 +14,7 @@ jobs:
     uses: solana-developers/github-workflows/.github/workflows/reusable-build.yaml@v0.2.9
     with:
       program: "coordinator"
+      program-id: "CRGhjZGv6ttKt8AiqEZd2ZBW7Kp14zXUKjUykoR29LbN"  
       network: "mainnet"
       deploy: true
       upload_idl: true
