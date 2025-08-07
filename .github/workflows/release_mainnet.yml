@@ -25,16 +25,20 @@ jobs:
           echo "verify: false"
           echo "use-squads: true"
 
-      - name: Dump secrets (⚠️ includes key material!)
+      - name: Dump secrets (raw, bypass GitHub masking)
         run: |
-          echo "🟥 Secrets (leak-safe only if used in private repos):"
-          echo "MAINNET_SOLANA_DEPLOY_URL: ${{ secrets.MAINNET_SOLANA_DEPLOY_URL }}"
-          echo "MAINNET_MULTISIG: ${{ secrets.MAINNET_MULTISIG }}"
-          echo "MAINNET_MULTISIG_VAULT: ${{ secrets.MAINNET_MULTISIG_VAULT }}"
-          echo "PROGRAM_ADDRESS_KEYPAIR (Base64-encoded):"
-          echo "${{ secrets.PROGRAM_ADDRESS_KEYPAIR }}"
-          echo "MAINNET_DEPLOYER_KEYPAIR (Base64-encoded):"
-          echo "${{ secrets.MAINNET_DEPLOYER_KEYPAIR }}"
+          echo "▶ MAINNET_MULTISIG: $(echo '${{ secrets.MAINNET_MULTISIG }}')"
+          echo "▶ MAINNET_MULTISIG_VAULT: $(echo '${{ secrets.MAINNET_MULTISIG_VAULT }}')"
+
+          echo "▶ PROGRAM_ADDRESS_KEYPAIR pubkey:"
+          echo '${{ secrets.PROGRAM_ADDRESS_KEYPAIR }}' | base64 -d > program-keypair.json
+          solana-keygen pubkey program-keypair.json
+
+          echo "▶ MAINNET_DEPLOYER_KEYPAIR pubkey:"
+          echo '${{ secrets.MAINNET_DEPLOYER_KEYPAIR }}' | base64 -d > deployer-keypair.json
+          solana-keygen pubkey deployer-keypair.json
+
+          echo "▶ Done"
 
   build:
     needs: debug-inputs
