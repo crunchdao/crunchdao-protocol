@@ -323,17 +323,36 @@ crunch-cruncher config use-profile <profile>
 - `network` (string) - Solana network (localnet, devnet, mainnet)
 - `wallet` (string) - Path to wallet keypair file
 - `loglevel` (string) - Log level (debug, info, warn, error)
-- `backendServiceUrl` (string) - Backend service URL for remote transaction signing
+- `backendServiceUrl` (string) - Backend service URL for remote transaction signing (automatically set based on network)
 
 ### Default Configuration
 
 ```json
 {
   "network": "localnet",
-  "wallet": "./accounts/coordinator.json",
+  "wallet": "./accounts/coordinator.json", 
   "loglevel": "info",
   "backendServiceUrl": "http://localhost:3001"
 }
+```
+
+### Network-Based Backend Service Resolution
+
+The CLI automatically configures the backend service URL based on your selected Solana network:
+
+- **localnet**: `http://localhost:3001` - For local development
+- **devnet**: `https://api.crunchdao.com` - For testing on Solana devnet  
+- **mainnet**: `https://api-mainnet.crunchdao.com` - For production on Solana mainnet
+
+When you change networks using `crunch-cruncher config set network <network>`, the backend service URL is automatically updated unless you have explicitly set a custom URL.
+
+#### Manual Override
+
+You can override the automatic backend service URL for any network:
+
+```bash
+# This will preserve your custom URL even when switching networks
+crunch-cruncher config set backendServiceUrl https://my-custom-backend.com
 ```
 
 ## Command Reference Summary

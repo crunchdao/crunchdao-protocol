@@ -2,24 +2,36 @@ import os from "os";
 import path from "path";
 import fs from "fs";
 import { CrunchConfig } from "./types";
+import { resolveBackendServiceUrl } from "../utils/network-resolver";
 
 export class ConfigManager {
   private configPath = path.join(os.homedir(), ".crunch", "config.json");
 
-  private defaultConfig: CrunchConfig = {
-    network: "localnet",
-    wallet: "~/.config/solana/id.json",
-    loglevel: "info",
-    backendServiceUrl: "http://localhost:3001",
-    profiles: {},
-  };
+  private getDefaultConfig(): CrunchConfig {
+    const defaultNetwork = "localnet";
+    return {
+      network: defaultNetwork,
+      wallet: "~/.config/solana/id.json",
+      loglevel: "info",
+      backendServiceUrl: resolveBackendServiceUrl(defaultNetwork),
+      profiles: {},
+    };
+  }
 
   load(): CrunchConfig {
+    const defaultConfig = this.getDefaultConfig();
+
     try {
       if (fs.existsSync(this.configPath)) {
         const configData = fs.readFileSync(this.configPath, "utf8");
-        const config = JSON.parse(configData);
-        return { ...this.defaultConfig, ...config };
+        const savedConfig = JSON.parse(configData);
+
+        // If network changed, auto-update the backend service URL unless explicitly overridden
+        if (savedConfig.network && !this.hasExplicitBackendServiceUrl(savedConfig)) {
+          savedConfig.backendServiceUrl = resolveBackendServiceUrl(savedConfig.network);
+        }
+
+        return { ...defaultConfig, ...savedConfig };
       }
     } catch (error) {
       console.warn("Failed to load config, using defaults");
@@ -27,7 +39,22 @@ export class ConfigManager {
 
     // Auto-create config file on first run (as documented)
     this.initializeIfNeeded();
-    return this.defaultConfig;
+    return defaultConfig;
+  }
+
+  /**
+   * Check if the config has an explicitly set backendServiceUrl (not network-derived)
+   */
+  private hasExplicitBackendServiceUrl(config: any): boolean {
+    if (!config.backendServiceUrl || !config.network) return false;
+
+    try {
+      const expectedUrl = resolveBackendServiceUrl(config.network);
+      return config.backendServiceUrl !== expectedUrl;
+    } catch {
+      // If network resolution fails, assume it's explicit
+      return true;
+    }
   }
 
   save(config: CrunchConfig): void {
@@ -70,7 +97,31 @@ export class ConfigManager {
     }
 
     const config = this.load();
+
+    // Auto-update backend service URL when network is changed (unless explicitly overridden)
+    if (key === "network") {
+      const oldNetwork = config.network;
+      const newNetwork = value;
+      const newBackendUrl = resolveBackendServiceUrl(newNetwork);
+      const currentBackendUrl = config.backendServiceUrl;
+
+      // Only update if current URL matches the expected URL for the old network
+      // This preserves explicit user overrides
+      try {
+        const oldExpectedUrl = resolveBackendServiceUrl(oldNetwork);
+        if (currentBackendUrl === oldExpectedUrl) {
+          config.backendServiceUrl = newBackendUrl;
+          console.log(`Auto-updated backend service URL to: ${newBackendUrl}`);
+        }
+      } catch {
+        // If old network resolution fails, update anyway
+        config.backendServiceUrl = newBackendUrl;
+        console.log(`Auto-updated backend service URL to: ${newBackendUrl}`);
+      }
+    }
+
     (config as any)[key] = value;
+
     this.save(config);
   }
 
@@ -98,7 +149,7 @@ export class ConfigManager {
   // Initialize config file with defaults if it doesn't exist
   initializeIfNeeded(): void {
     if (!fs.existsSync(this.configPath)) {
-      this.save(this.defaultConfig);
+      this.save(this.getDefaultConfig());
     }
   }
 }
