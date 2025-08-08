@@ -23,7 +23,7 @@ All commands support these global options:
 - `-n, --network <network>` - Solana network to use (localnet, devnet, mainnet)
 - `-w, --wallet <wallet>` - Path to wallet keypair file
 - `-l, --loglevel <loglevel>` - Log level for program output (debug, info, warn, error)
-- `-c, --cruncher-fee-payer <path>` - Path to cruncher fee payer keypair file
+- `-b, --backend-service-url <url>` - Backend service URL for remote transaction signing
 
 ## Commands
 
@@ -323,7 +323,7 @@ crunch-cruncher config use-profile <profile>
 - `network` (string) - Solana network (localnet, devnet, mainnet)
 - `wallet` (string) - Path to wallet keypair file
 - `loglevel` (string) - Log level (debug, info, warn, error)
-- `cruncherFeePayer` (string) - Path to cruncher fee payer keypair file
+- `backendServiceUrl` (string) - Backend service URL for remote transaction signing
 
 ### Default Configuration
 
@@ -332,7 +332,7 @@ crunch-cruncher config use-profile <profile>
   "network": "localnet",
   "wallet": "./accounts/coordinator.json",
   "loglevel": "info",
-  "cruncherFeePayer": "./accounts/deploy-keypair.json"
+  "backendServiceUrl": "http://localhost:3001"
 }
 ```
 
