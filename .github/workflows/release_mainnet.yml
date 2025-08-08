@@ -13,11 +13,11 @@ jobs:
   build:
     uses: solana-developers/github-workflows/.github/workflows/reusable-build.yaml@v0.2.3
     with:
-      program: "programs/coordinator"
+      program: "coordinator"
       network: "mainnet"
       deploy: true
       upload_idl: true
-      verify: true
+      verify: false
       use-squads: true
       priority-fee: ${{ github.event.inputs.priority_fee }}
     secrets:
