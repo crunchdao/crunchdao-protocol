@@ -1,8 +1,7 @@
 import { CrunchServiceWithContext } from "../../../../../lib/services/crunch.service";
-import log from "../../../../../lib/utils/logging";
-import { BaseCommand } from "../../../../shared/index";
+import { EnhancedBaseCommand } from "../../../../shared/output";
 
-export class StartCommand extends BaseCommand {
+export class StartCommand extends EnhancedBaseCommand {
   async execute(crunchName: string): Promise<void> {
     const crunchService = CrunchServiceWithContext({
       program: this.program,
@@ -10,9 +9,12 @@ export class StartCommand extends BaseCommand {
 
     try {
       const tx = await crunchService.startCrunch(crunchName);
-      log.info("Started crunch", tx);
+      this.success("Crunch started successfully", {
+        transaction: tx,
+        crunchName: crunchName
+      });
     } catch (error) {
-      log.error("Error starting crunch:", error);
+      this.handleTransactionError(error);
     }
   }
 }
