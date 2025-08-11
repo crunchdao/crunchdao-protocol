@@ -82,7 +82,8 @@ export abstract class EnhancedBaseCommand extends BaseCommand {
       return this.handleError(customError);
     }
 
-    // Check for SendTransactionError with insufficient funds
+
+    // Check for SendTransactionError with insufficient funds (SOL)
     if (error.name === 'SendTransactionError' || 
         (error.transactionMessage && error.transactionMessage.includes('Attempt to debit an account but found no record of a prior credit'))) {
       
