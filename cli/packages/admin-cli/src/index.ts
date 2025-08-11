@@ -12,15 +12,42 @@ const config = new ConfigManager();
 
 program
   .name("crunch-admin")
-  .description("CrunchDAO Admin CLI")
+  .description("Crunch Protocol Admin CLI")
   .version(packageJson.version)
   .option("-n, --network <network>", "Solana network to use")
   .option("-w, --wallet <wallet>", "Path to wallet keypair")
   .option("-l, --loglevel <loglevel>", "Log level for program output");
 
 program
-  .command("create-config")
-  .description("Create coordinator config")
+  .command("show-coordinator-config")
+  .description("Show Coordinator Contract Config")
+  .action(async (configData) => {
+    const opts = program.opts();
+    const cmd = new ShowConfigCommand(opts);
+    await cmd.execute(configData);
+  });
+
+program
+  .command("propose-coordinator-authority")
+  .description("Propose Coordinator Authority")
+  .action(async (configData) => {
+    const opts = program.opts();
+    const cmd = new ProposeCoordinatorAuthorityCommand(opts);
+    await cmd.execute(configData);
+  });
+  
+program
+  .command("accept-coordinator-authority")
+  .description("Accept Coordinator Authority")
+  .action(async (configData) => {
+    const opts = program.opts();
+    const cmd = new AcceptCoordinatorAuthorityCommand(opts);
+    await cmd.execute(configData);
+  });
+
+program
+  .command("setup-coordinator-config")
+  .description("Setup Coordinator Contract Config")
   .argument("<config>", "Configuration JSON string")
   .action(async (configData) => {
     const opts = program.opts();
@@ -59,7 +86,7 @@ program
 
 const configCmd = program
   .command("config")
-  .description("Manage configuration");
+  .description("Manage CLI Configuration");
 
 configCmd
   .command("set")
