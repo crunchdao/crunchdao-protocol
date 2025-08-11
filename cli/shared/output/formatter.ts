@@ -14,7 +14,7 @@ export class OutputFormatter {
       case 'yaml':
         return this.formatYAML(result);
       default:
-        return JSON.stringify(result, null, 2);
+        return JSON.stringify(result, null, options.verbose ? 2 : 0);
     }
   }
 

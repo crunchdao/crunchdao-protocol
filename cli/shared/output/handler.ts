@@ -17,7 +17,7 @@ export class OutputHandler {
     const result = OutputFormatter.formatError(error);
     const formatted = OutputFormatter.format(result, this.options);
     
-    console.error(formatted);
+    console.log(formatted);
     
     if (this.options.exitOnError) {
       process.exit(1);
@@ -28,7 +28,7 @@ export class OutputHandler {
   success(message: string, data?: any): void {
     const result: OutputResult = {
       success: true,
-      data: data || { message },
+      data: data ? { message, ...data } : { message },
       metadata: {
         timestamp: new Date().toISOString(),
         command: process.argv.slice(2).join(' ')

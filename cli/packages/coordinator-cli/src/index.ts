@@ -40,7 +40,10 @@ program
   .version(packageJson.version)
   .option("-n, --network <network>", "Solana network to use")
   .option("-w, --wallet <wallet>", "Path to wallet keypair")
-  .option("-l, --loglevel <loglevel>", "Log level for program output");
+  .option("-l, --loglevel <loglevel>", "Log level for program output")
+  .option("-f, --format <format>", "Output format (json, table, csv, yaml)", "json")
+  .option("-q, --quiet", "Quiet mode - minimal output")
+  .option("-v, --verbose", "Verbose mode - detailed output");
 
 program
   .command("register")
