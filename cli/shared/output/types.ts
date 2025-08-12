@@ -13,7 +13,7 @@ export interface OutputResult<T = any> {
   };
 }
 
-export type OutputFormat = 'json' | 'table' | 'csv' | 'yaml';
+export type OutputFormat = 'json';
 
 export interface OutputOptions {
   format: OutputFormat;
