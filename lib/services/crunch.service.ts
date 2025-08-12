@@ -70,6 +70,14 @@ export class ModelNotFoundError extends Error {
   }
 }
 
+export class NoModelsRegisteredError extends Error {
+  constructor(message: string, public crunchName: string) {
+    super(message);
+    this.name = "NoModelsRegisteredError";
+    Object.setPrototypeOf(this, NoModelsRegisteredError.prototype);
+  }
+}
+
 export type CrunchService = {
   getProgram: () => Program<Coordinator>;
   getAccountService: () => CrunchAccountService;
@@ -206,9 +214,22 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     return endCrunchTx;
   }
 
-  const getModelMap = async (crunchAddress: PublicKey) => {
+  const getModelMap = async (crunchAddress: PublicKey, crunchName?: string) => {
     const crunchModelsAddress = crunchAccountService.getCrunchModelsAddress(crunchAddress);
-    const crunchModels = await program.account.crunchModels.fetch(crunchModelsAddress);
+    
+    let crunchModels;
+    try {
+      crunchModels = await program.account.crunchModels.fetch(crunchModelsAddress);
+    } catch (error) {
+      // Check if this is an account not found error for the CrunchModels account
+      if (error.message && error.message.includes('Account does not exist or has no data')) {
+        const message = crunchName 
+          ? `No models have been registered for crunch "${crunchName}". At least one model must be registered before creating checkpoints.`
+          : `No models have been registered for this crunch. At least one model must be registered before creating checkpoints.`;
+        throw new NoModelsRegisteredError(message, crunchName || 'unknown');
+      }
+      throw error; // Re-throw if it's a different type of error
+    }
 
     const modelAddresses = crunchModels.models.map((model) => model.modelKey);
     log.debug("crunch models addresses", modelAddresses.map((a) => a.toBase58()));
@@ -254,7 +275,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       throw new Error(`Too many prizes: ${prizes.length} > ${maxPrizesInCheckpoint}`);
     }
 
-    const modelIdToModelKey = await getModelMap(crunchAddress);
+    const modelIdToModelKey = await getModelMap(crunchAddress, crunchName);
 
     log.debug(
       "payoutCheckpointInitialize::lastCheckpointIndex::length",

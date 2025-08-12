@@ -1,5 +1,5 @@
 import * as fs from "fs";
-import { CrunchServiceWithContext, ModelNotFoundError } from "../../../../../lib/services/crunch.service";
+import { CrunchServiceWithContext, ModelNotFoundError, NoModelsRegisteredError } from "../../../../../lib/services/crunch.service";
 import { CrunchAccountServiceWithContext } from "../../../../../lib/services/crunch.account.service";
 import { readPrizeJsonFile } from "../../../../shared/utils";
 import { EnhancedBaseCommand } from "../../../../shared/output";
@@ -90,7 +90,24 @@ export class CheckpointCommand extends EnhancedBaseCommand {
         });
       }
     } catch (error) {
-      // Check for ModelNotFoundError first
+      // Check for NoModelsRegisteredError first
+      if (error instanceof NoModelsRegisteredError) {
+        const customError = new Error(`No models registered for crunch "${crunchName}". At least one model must be registered before creating checkpoints.`);
+        customError.name = 'NoModelsRegisteredForCrunchError';
+        (customError as any).code = 'NO_MODELS_REGISTERED_FOR_CRUNCH';
+        (customError as any).details = {
+          crunchName,
+          prizeFileName,
+          suggestion: 'Register at least one model first using: crunch-cruncher model register <model_name>',
+          originalError: error.message || String(error)
+        };
+        (customError as any).originalError = error.message || String(error);
+        (customError as any).originalStack = error.stack;
+        
+        return this.handleError(customError);
+      }
+      
+      // Check for ModelNotFoundError second
       if (error instanceof ModelNotFoundError) {
         const customError = new Error(`Model "${error.modelId}" does not exist in crunch "${crunchName}". The model must be registered first.`);
         customError.name = 'ModelNotFoundInPrizeFileError';
