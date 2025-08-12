@@ -11,11 +11,11 @@ export class RegisterCommand extends EnhancedBaseCommand {
         coordinatorAddress: this.provider.wallet.publicKey.toBase58()
       });
     } catch (error) {
-      this.handleRegisterError(error);
+      this.handleRegisterError(name, error);
     }
   }
 
-  private handleRegisterError(error: any): never {
+  private handleRegisterError(name: string, error: any): never {
     // Check for coordinator already registered error
     if (error.transactionLogs && 
         error.transactionLogs.some((log: string) => 
@@ -28,7 +28,7 @@ export class RegisterCommand extends EnhancedBaseCommand {
       (customError as any).code = 'COORDINATOR_ALREADY_REGISTERED';
       (customError as any).details = {
         coordinatorAddress,
-        coordinatorName: process.argv[process.argv.length - 1], // Get the name from command args
+        coordinatorName: name,
         originalError: error.message || String(error)
       };
       
