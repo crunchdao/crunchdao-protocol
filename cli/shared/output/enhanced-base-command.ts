@@ -60,6 +60,8 @@ export abstract class EnhancedBaseCommand extends BaseCommand {
         errorNumber: error.error?.errorCode?.number || 6002,
         originalError: error.message || String(error)
       };
+      (customError as any).originalError = error.message || String(error);
+      (customError as any).originalStack = error.stack;
       
       return this.handleError(customError);
     }
@@ -78,6 +80,8 @@ export abstract class EnhancedBaseCommand extends BaseCommand {
         suggestion: 'Create the crunch first using: crunch create <name> <payoutAmount> <maxModelsPerCruncher>',
         originalError: error.message || String(error)
       };
+      (customError as any).originalError = error.message || String(error);
+      (customError as any).originalStack = error.stack;
       
       return this.handleError(customError);
     }
@@ -106,6 +110,8 @@ export abstract class EnhancedBaseCommand extends BaseCommand {
         creditInstructions,
         originalError: error.message || String(error)
       };
+      (customError as any).originalError = error.message || String(error);
+      (customError as any).originalStack = error.stack;
       
       return this.handleError(customError);
     }

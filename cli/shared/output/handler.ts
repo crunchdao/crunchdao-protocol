@@ -14,7 +14,7 @@ export class OutputHandler {
   }
 
   error(error: any): never {
-    const result = OutputFormatter.formatError(error);
+    const result = OutputFormatter.formatError(error, this.options.verbose);
     const formatted = OutputFormatter.format(result, this.options);
     
     console.log(formatted);

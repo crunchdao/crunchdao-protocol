@@ -5,6 +5,8 @@ export interface OutputResult<T = any> {
     code: string;
     message: string;
     details?: any;
+    originalError?: string;
+    stackTrace?: string;
   };
   metadata?: {
     timestamp: string;
