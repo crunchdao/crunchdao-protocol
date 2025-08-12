@@ -1,5 +1,6 @@
 import { CrunchServiceWithContext } from "../../../../../lib/services/crunch.service";
 import { CrunchAccountServiceWithContext } from "../../../../../lib/services/crunch.account.service";
+import { CoordinatorServiceWithContext } from "../../../../../lib/services/coordinator.service";
 import { getAccount } from "@solana/spl-token";
 import { EnhancedBaseCommand } from "../../../../shared/output";
 
@@ -51,6 +52,19 @@ export class DrainCommand extends EnhancedBaseCommand {
   }
 
   private handleDrainError(error: any, crunchName: string): never {
+    // Check for checkpoint too young error
+    const isCheckpointTooYoung = 
+      (error.name === 'AnchorError' && 
+       error.error && 
+       error.error.errorCode && 
+       error.error.errorCode.code === 'CheckpointTooYoung') ||
+      (error.message && error.message.includes('CheckpointTooYoung')) ||
+      (error.message && error.message.includes('Checkpoint too young'));
+
+    if (isCheckpointTooYoung) {
+      return this.handleCheckpointTooYoungError(error, crunchName);
+    }
+
     // Check for crunch margin not paid out error
     const isMarginNotPaidOut = 
       (error.name === 'AnchorError' && 
@@ -78,5 +92,94 @@ export class DrainCommand extends EnhancedBaseCommand {
     
     // Fall back to generic transaction error handling
     return this.handleTransactionError(error, crunchName);
+  }
+
+  private async handleCheckpointTooYoungError(error: any, crunchName: string): Promise<never> {
+    try {
+      const coordinatorService = CoordinatorServiceWithContext({ program: this.program });
+      const crunchAccountService = this.getCrunchAccountService();
+
+      // Get coordinator account for claimExpirySeconds
+      const coordinator = await coordinatorService.get();
+      const claimExpirySeconds = Number(coordinator.claimExpirySeconds);
+
+      // Get current checkpoint for timestamp
+      const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
+      const currentCheckpoint = await crunchAccountService.getCurrentCheckpoint(crunchAddress);
+      
+      if (currentCheckpoint) {
+        // Convert checkpoint timestamp (BN) to human readable date
+        const checkpointTimestamp = Number(currentCheckpoint.account.timestampSlot);
+        const expiryTimestamp = checkpointTimestamp + claimExpirySeconds;
+        const expiryDate = new Date(expiryTimestamp * 1000); // Convert to milliseconds
+        const currentDate = new Date();
+        
+        const timeUntilExpiry = expiryDate.getTime() - currentDate.getTime();
+        const hoursUntilExpiry = Math.ceil(timeUntilExpiry / (1000 * 60 * 60));
+        
+        let waitMessage = '';
+        if (timeUntilExpiry > 0) {
+          if (hoursUntilExpiry > 24) {
+            const daysUntilExpiry = Math.ceil(hoursUntilExpiry / 24);
+            waitMessage = `Wait ${daysUntilExpiry} day${daysUntilExpiry > 1 ? 's' : ''}`;
+          } else {
+            waitMessage = `Wait ${hoursUntilExpiry} hour${hoursUntilExpiry > 1 ? 's' : ''}`;
+          }
+        } else {
+          waitMessage = 'Should be available now (may need a few minutes)';
+        }
+
+        const customError = new Error(`Cannot drain USDC from crunch "${crunchName}" yet. The checkpoint is too young and must wait for the claim expiry period. ${waitMessage} until ${expiryDate.toLocaleString()}.`);
+        customError.name = 'CheckpointTooYoungError';
+        (customError as any).code = 'CHECKPOINT_TOO_YOUNG';
+        (customError as any).details = {
+          crunchName,
+          checkpointTimestamp,
+          claimExpirySeconds,
+          expiryDate: expiryDate.toISOString(),
+          currentDate: currentDate.toISOString(),
+          hoursUntilExpiry: Math.max(0, hoursUntilExpiry),
+          errorCode: error.error?.errorCode?.code || 'CheckpointTooYoung',
+          errorNumber: error.error?.errorCode?.number || 6025,
+          originalError: error.message || String(error)
+        };
+        (customError as any).originalError = error.message || String(error);
+        (customError as any).originalStack = error.stack;
+        
+        return this.handleError(customError);
+      } else {
+        // Fallback if we can't get checkpoint info
+        const customError = new Error(`Cannot drain USDC from crunch "${crunchName}" yet. The checkpoint is too young and must wait for the claim expiry period.`);
+        customError.name = 'CheckpointTooYoungError';
+        (customError as any).code = 'CHECKPOINT_TOO_YOUNG';
+        (customError as any).details = {
+          crunchName,
+          claimExpirySeconds,
+          errorCode: error.error?.errorCode?.code || 'CheckpointTooYoung',
+          errorNumber: error.error?.errorCode?.number || 6025,
+          originalError: error.message || String(error)
+        };
+        (customError as any).originalError = error.message || String(error);
+        (customError as any).originalStack = error.stack;
+        
+        return this.handleError(customError);
+      }
+    } catch (fetchError) {
+      // If we can't fetch the coordinator or checkpoint info, fall back to a simpler error
+      const customError = new Error(`Cannot drain USDC from crunch "${crunchName}" yet. The checkpoint is too young and must wait for the claim expiry period.`);
+      customError.name = 'CheckpointTooYoungError';
+      (customError as any).code = 'CHECKPOINT_TOO_YOUNG';
+      (customError as any).details = {
+        crunchName,
+        errorCode: error.error?.errorCode?.code || 'CheckpointTooYoung',
+        errorNumber: error.error?.errorCode?.number || 6025,
+        originalError: error.message || String(error),
+        fetchError: fetchError.message || String(fetchError)
+      };
+      (customError as any).originalError = error.message || String(error);
+      (customError as any).originalStack = error.stack;
+      
+      return this.handleError(customError);
+    }
   }
 }
