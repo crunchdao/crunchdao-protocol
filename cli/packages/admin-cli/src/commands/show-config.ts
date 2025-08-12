@@ -11,14 +11,26 @@ export class ShowConfigCommand extends BaseCommand {
   async execute(): Promise<void> {
     try {
       const config = await getCoordinatorConfig(this.program);
-      log.info(
-        "Coordinator config created on address:",
-        getCoordinatorConfigAddress(this.program).toBase58()
-      );
-      log.info(
-        "Coordinator config:",
-        config
-      );
+      
+      log.info("Coordinator config address:", getCoordinatorConfigAddress(this.program).toBase58());
+      
+      // Display config in a structured table format
+      console.table({
+        bump: config.bump.toString(),
+        coordinatorAdminAuthority: config.coordinatorAdminAuthority.toBase58(),
+        proposedAdminAuthority: config.proposedCoordinatorAdminAuthority?.toBase58() || 'None',
+        rewardProgramAuthority: config.rewardProgramAuthority.toBase58(),
+        slashCustody: config.slashCustody.toBase58(),
+        usdcMint: config.usdcMint.toBase58(),
+        burnMarginPercentage: config.burnMarginPercentage.toString(),
+        foundationMarginPercentage: config.foundationMarginPercentage.toString(),
+        foundationWallet: config.foundationWallet.toBase58(),
+        burnWallet: config.burnWallet.toBase58(),
+        claimExpirySeconds: config.claimExpirySeconds.toString()
+      });
+      
+      // Also log the raw config for debugging purposes
+      log.debug("Raw config object:", config);
     } catch (error) {
       log.error("Error getting coordinator config:", error);
     }
