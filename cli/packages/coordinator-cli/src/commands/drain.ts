@@ -62,7 +62,7 @@ export class DrainCommand extends EnhancedBaseCommand {
       (error.message && error.message.includes('Checkpoint too young'));
 
     if (isCheckpointTooYoung) {
-      return this.handleCheckpointTooYoungError(error, crunchName);
+      return await this.handleCheckpointTooYoungError(error, crunchName);
     }
 
     // Check for crunch margin not paid out error
@@ -94,7 +94,7 @@ export class DrainCommand extends EnhancedBaseCommand {
     return this.handleTransactionError(error, crunchName);
   }
 
-  private async handleCheckpointTooYoungError(error: any, crunchName: string): never {
+  private async handleCheckpointTooYoungError(error: any, crunchName: string): Promise<never> {
     try {
       const crunchAccountService = this.getCrunchAccountService();
 
