@@ -20,7 +20,8 @@ program
   .version(packageJson.version)
   .option("-n, --network <network>", "Solana network to use")
   .option("-w, --wallet <wallet>", "Path to wallet keypair")
-  .option("-l, --loglevel <loglevel>", "Log level for program output");
+  .option("-l, --loglevel <loglevel>", "Log level for program output")
+  .option("-m, --multisig <address>", "Squads multisig address for admin operations");
 
 program
   .command("show-coordinator-config")
