@@ -41,7 +41,6 @@ export class MarginCommand extends EnhancedBaseCommand {
         crunchName,
         errorCode: error.error?.errorCode?.code || 'InvalidCrunchStateToPayoutMargin',
         errorNumber: error.error?.errorCode?.number || 6006,
-        suggestion: 'End the crunch first using: crunch end <name>',
         originalError: error.message || String(error)
       };
       (customError as any).originalError = error.message || String(error);
