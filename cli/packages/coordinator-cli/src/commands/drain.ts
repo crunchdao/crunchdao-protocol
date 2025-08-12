@@ -1,10 +1,9 @@
-import { BaseCommand } from "../../../../shared/index";
 import { CrunchServiceWithContext } from "../../../../../lib/services/crunch.service";
 import { CrunchAccountServiceWithContext } from "../../../../../lib/services/crunch.account.service";
 import { getAccount } from "@solana/spl-token";
-import log from "../../../../../lib/utils/logging";
+import { EnhancedBaseCommand } from "../../../../shared/output";
 
-export class DrainCommand extends BaseCommand {
+export class DrainCommand extends EnhancedBaseCommand {
   private getCrunchService() {
     return CrunchServiceWithContext({
       program: this.program,
@@ -21,28 +20,63 @@ export class DrainCommand extends BaseCommand {
     try {
       const crunchService = this.getCrunchService();
       const crunchAccountService = this.getCrunchAccountService();
-      
-      log.info("Draining usdc from crunch", crunchName);
 
       const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
       const crunch = await crunchAccountService.getCrunch(crunchAddress);
 
       const tokenAccount = await getAccount(this.provider.connection, crunch.rewardVault);
-      console.log("tokenAccount amount", tokenAccount.amount);
-
       const tx = await crunchService.drainUsdcFromCrunch(crunchName);
 
-      console.log("drain_usdc on token account, tx", crunch.rewardVault.toBase58(), tx);
+      const successData: any = {
+        crunchName,
+        transaction: tx,
+        rewardVaultAddress: crunch.rewardVault.toBase58(),
+        drainedAmount: tokenAccount.amount.toString()
+      };
       
       if (showSolscan) {
         const solScanTxLink = (tx: string) => `https://solscan.io/tx/${tx}?cluster=${network}`;
         const solScanAddressLink = (address: string) => `https://solscan.io/address/${address}?cluster=${network}`;
         
-        console.log("solscan transaction link", solScanTxLink(tx));
-        console.log("solscan token account link", solScanAddressLink(crunch.rewardVault.toBase58()));
+        successData.solscanLinks = {
+          transaction: solScanTxLink(tx),
+          tokenAccount: solScanAddressLink(crunch.rewardVault.toBase58())
+        };
       }
+
+      this.success("USDC drained from crunch successfully", successData);
     } catch (error) {
-      log.error("Error draining USDC:", error);
+      this.handleDrainError(error, crunchName);
     }
+  }
+
+  private handleDrainError(error: any, crunchName: string): never {
+    // Check for crunch margin not paid out error
+    const isMarginNotPaidOut = 
+      (error.name === 'AnchorError' && 
+       error.error && 
+       error.error.errorCode && 
+       error.error.errorCode.code === 'CrunchMarginNotPaidout') ||
+      (error.message && error.message.includes('CrunchMarginNotPaidout')) ||
+      (error.message && error.message.includes('Crunch margins are not paid out yet'));
+
+    if (isMarginNotPaidOut) {
+      const customError = new Error(`Cannot drain USDC from crunch "${crunchName}". The crunch margins must be paid out before draining remaining USDC.`);
+      customError.name = 'CrunchMarginNotPaidOutError';
+      (customError as any).code = 'CRUNCH_MARGIN_NOT_PAID_OUT';
+      (customError as any).details = {
+        crunchName,
+        errorCode: error.error?.errorCode?.code || 'CrunchMarginNotPaidout',
+        errorNumber: error.error?.errorCode?.number || 6010,
+        originalError: error.message || String(error)
+      };
+      (customError as any).originalError = error.message || String(error);
+      (customError as any).originalStack = error.stack;
+      
+      return this.handleError(customError);
+    }
+    
+    // Fall back to generic transaction error handling
+    return this.handleTransactionError(error, crunchName);
   }
 }
