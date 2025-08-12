@@ -1,6 +1,6 @@
 import { CrunchServiceWithContext } from "../../../../../lib/services/crunch.service";
 import { CrunchAccountServiceWithContext } from "../../../../../lib/services/crunch.account.service";
-import { CoordinatorServiceWithContext } from "../../../../../lib/services/coordinator.service";
+import { getCoordinatorConfig } from "../../../../../lib/services/coordinator.service";
 import { getAccount } from "@solana/spl-token";
 import { EnhancedBaseCommand } from "../../../../shared/output";
 
@@ -94,14 +94,13 @@ export class DrainCommand extends EnhancedBaseCommand {
     return this.handleTransactionError(error, crunchName);
   }
 
-  private async handleCheckpointTooYoungError(error: any, crunchName: string): Promise<never> {
+  private async handleCheckpointTooYoungError(error: any, crunchName: string): never {
     try {
-      const coordinatorService = CoordinatorServiceWithContext({ program: this.program });
       const crunchAccountService = this.getCrunchAccountService();
 
-      // Get coordinator account for claimExpirySeconds
-      const coordinator = await coordinatorService.get();
-      const claimExpirySeconds = Number(coordinator.claimExpirySeconds);
+      // Get coordinator config for claimExpirySeconds
+      const coordinatorConfig = await getCoordinatorConfig(this.program);
+      const claimExpirySeconds = Number(coordinatorConfig.claimExpirySeconds);
 
       // Get current checkpoint for timestamp
       const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
@@ -109,7 +108,7 @@ export class DrainCommand extends EnhancedBaseCommand {
       
       if (currentCheckpoint) {
         // Convert checkpoint timestamp (BN) to human readable date
-        const checkpointTimestamp = Number(currentCheckpoint.account.timestampSlot);
+        const checkpointTimestamp = Number(currentCheckpoint.account.timestamp);
         const expiryTimestamp = checkpointTimestamp + claimExpirySeconds;
         const expiryDate = new Date(expiryTimestamp * 1000); // Convert to milliseconds
         const currentDate = new Date();

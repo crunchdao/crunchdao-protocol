@@ -156,8 +156,8 @@ export class CheckpointCommand extends EnhancedBaseCommand {
           crunch: checkpoint.account.crunch.toBase58(),
           coordinator: checkpoint.account.coordinator.toBase58(),
           index: checkpoint.account.index,
-          timestamp: Number(checkpoint.account.timestampSlot), // Convert BigNum to number
-          timestampDate: new Date(Number(checkpoint.account.timestampSlot) * 1000).toISOString(), // Human readable date
+          timestamp: Number(checkpoint.account.timestamp), // Convert BigNum to number
+          timestampDate: new Date(Number(checkpoint.account.timestamp) * 1000).toISOString(), // Human readable date
           prizes: checkpoint.account.prizes.map(prize => ({
             prize: Number(prize.prize), // Convert BigNum to number
             cruncherIndex: prize.cruncherIndex,
