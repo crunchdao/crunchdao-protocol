@@ -38,7 +38,7 @@ export abstract class EnhancedBaseCommand extends BaseCommand {
    * Generic transaction error handler for all commands
    * Handles common Solana transaction errors with user-friendly messages
    */
-  protected handleTransactionError(error: any): never {
+  protected handleTransactionError(error: any, crunchName?: string): never {
     // Check for coordinator not approved error (AnchorError) - multiple detection methods
     const isCoordinatorNotApproved = 
       (error.name === 'AnchorError' && 
@@ -66,18 +66,49 @@ export abstract class EnhancedBaseCommand extends BaseCommand {
       return this.handleError(customError);
     }
 
-    // Check for crunch not found error (Account does not exist)
+    // Check for account not found error (Account does not exist)
     if (error.message && error.message.includes('Account does not exist or has no data')) {
-      // Extract the crunch address from the error message
+      // Extract the missing account address from the error message
       const addressMatch = error.message.match(/[A-Za-z0-9]{32,44}/);
-      const crunchAddress = addressMatch ? addressMatch[0] : 'unknown';
+      const missingAddress = addressMatch ? addressMatch[0] : 'unknown';
       
-      const customError = new Error(`Crunch not found at address ${crunchAddress}. The crunch may not have been created yet.`);
-      customError.name = 'CrunchNotFoundError';
-      (customError as any).code = 'CRUNCH_NOT_FOUND';
+      // If crunchName is provided, check if the missing address is the crunch address
+      if (crunchName && missingAddress !== 'unknown') {
+        try {
+          // Import the service to get crunch address
+          const { CrunchAccountServiceWithContext } = require('../../../lib/services/crunch.account.service');
+          const crunchAccountService = CrunchAccountServiceWithContext({ program: this.program });
+          const expectedCrunchAddress = crunchAccountService.getCrunchAddress(crunchName);
+          
+          // If the missing address matches the crunch address, it's a crunch not found error
+          if (expectedCrunchAddress.toBase58() === missingAddress) {
+            const customError = new Error(`Crunch "${crunchName}" not found at address ${missingAddress}. The crunch may not have been created yet.`);
+            customError.name = 'CrunchNotFoundError';
+            (customError as any).code = 'CRUNCH_NOT_FOUND';
+            (customError as any).details = {
+              crunchName,
+              crunchAddress: missingAddress,
+              suggestion: 'Create the crunch first using: crunch create <name> <payoutAmount> <maxModelsPerCruncher>',
+              originalError: error.message || String(error)
+            };
+            (customError as any).originalError = error.message || String(error);
+            (customError as any).originalStack = error.stack;
+            
+            return this.handleError(customError);
+          }
+        } catch (addressError) {
+          // If we can't get the crunch address, fall through to generic handling
+        }
+      }
+      
+      // Generic account not found error (for models, derived accounts, etc.)
+      const customError = new Error(`Required account not found at address ${missingAddress}. This could be a missing model, derived account, or other account needed for the operation.`);
+      customError.name = 'AccountNotFoundError';
+      (customError as any).code = 'ACCOUNT_NOT_FOUND';
       (customError as any).details = {
-        crunchAddress,
-        suggestion: 'Create the crunch first using: crunch create <name> <payoutAmount> <maxModelsPerCruncher>',
+        missingAddress,
+        crunchName: crunchName || undefined,
+        suggestion: 'Verify all required accounts are properly initialized. Check if models need to be registered first.',
         originalError: error.message || String(error)
       };
       (customError as any).originalError = error.message || String(error);

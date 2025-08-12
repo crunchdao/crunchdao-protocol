@@ -90,7 +90,7 @@ export class CheckpointCommand extends EnhancedBaseCommand {
         });
       }
     } catch (error) {
-      this.handleTransactionError(error);
+      this.handleTransactionError(error, crunchName);
     }
   }
 
@@ -108,7 +108,7 @@ export class CheckpointCommand extends EnhancedBaseCommand {
         checkpoint
       });
     } catch (error) {
-      this.handleTransactionError(error);
+      this.handleTransactionError(error, crunchName);
     }
   }
 
@@ -127,7 +127,7 @@ export class CheckpointCommand extends EnhancedBaseCommand {
         checkpointAddress: checkpointAddress.toBase58()
       });
     } catch (error) {
-      this.handleTransactionError(error);
+      this.handleTransactionError(error, crunchName);
     }
   }
 }

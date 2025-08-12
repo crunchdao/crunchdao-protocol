@@ -29,11 +29,11 @@ export class RewardCommand extends EnhancedBaseCommand {
         amount: parseFloat(amount)
       });
     } catch (error) {
-      this.handleDepositError(error);
+      this.handleDepositError(error, crunchName);
     }
   }
 
-  private handleDepositError(error: any): never {
+  private handleDepositError(error: any, crunchName?: string): never {
     // Check for missing USDC Associated Token Account error
     const isUsdcAtaError = 
       (error.name === 'SendTransactionError' && 
@@ -127,6 +127,6 @@ export class RewardCommand extends EnhancedBaseCommand {
     }
     
     // Fall back to generic transaction error handling
-    return this.handleTransactionError(error);
+    return this.handleTransactionError(error, crunchName);
   }
 }

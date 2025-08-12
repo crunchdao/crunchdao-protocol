@@ -60,6 +60,6 @@ export class CreateCommand extends EnhancedBaseCommand {
     }
     
     // Fall back to generic transaction error handling
-    return this.handleTransactionError(error);
+    return this.handleTransactionError(error, crunchName);
   }
 }
