@@ -1,7 +1,8 @@
 import { BaseCommand } from '../commands/base-command';
 import { OutputHandler } from './handler';
 import { OutputOptions } from './types';
-
+import { CrunchAccountServiceWithContext } from '../../../lib/services/crunch.account.service';
+          
 export abstract class EnhancedBaseCommand extends BaseCommand {
   protected outputHandler: OutputHandler;
 
@@ -76,7 +77,6 @@ export abstract class EnhancedBaseCommand extends BaseCommand {
       if (crunchName && missingAddress !== 'unknown') {
         try {
           // Import the service to get crunch address
-          const { CrunchAccountServiceWithContext } = require('../../../lib/services/crunch.account.service');
           const crunchAccountService = CrunchAccountServiceWithContext({ program: this.program });
           const expectedCrunchAddress = crunchAccountService.getCrunchAddress(crunchName);
           
