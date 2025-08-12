@@ -97,7 +97,6 @@ export class CheckpointCommand extends EnhancedBaseCommand {
         (customError as any).details = {
           crunchName,
           prizeFileName,
-          suggestion: 'Register at least one model first using: crunch-cruncher model register <model_name>',
           originalError: error.message || String(error)
         };
         (customError as any).originalError = error.message || String(error);
@@ -108,14 +107,13 @@ export class CheckpointCommand extends EnhancedBaseCommand {
       
       // Check for ModelNotFoundError second
       if (error instanceof ModelNotFoundError) {
-        const customError = new Error(`Model "${error.modelId}" does not exist in crunch "${crunchName}". The model must be registered first.`);
+        const customError = new Error(`Model "${error.modelId}" does not exist in crunch "${crunchName}".`);
         customError.name = 'ModelNotFoundInPrizeFileError';
         (customError as any).code = 'MODEL_NOT_FOUND_IN_PRIZE_FILE';
         (customError as any).details = {
           crunchName,
           modelId: error.modelId,
           prizeFileName,
-          suggestion: 'Remove the model from the prize file or register the model first using: crunch-cruncher model register <model_name>',
           originalError: error.message || String(error)
         };
         (customError as any).originalError = error.message || String(error);
@@ -143,7 +141,7 @@ export class CheckpointCommand extends EnhancedBaseCommand {
         (customError as any).code = 'NO_CURRENT_CHECKPOINT';
         (customError as any).details = {
           crunchName,
-          suggestion: 'Create a checkpoint first using: crunch checkpoint-create <name> <prize_file>'
+          suggestion: 'Create a checkpoint first, see https://protocol.crunchdao.com/cli/coordinator#checkpoint-create'
         };
         return this.handleError(customError);
       }
