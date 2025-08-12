@@ -70,7 +70,6 @@ export class CheckpointCommand extends EnhancedBaseCommand {
       }
       
       const prizesToPayout = prizes.slice(0, MAX_PRIZES_BATCH_SIZE);
-      console.log("Prizes to payout:", prizesToPayout);
       if (!dryrun) {
         const output = await crunchService.checkpointInitialize(crunchName, prizesToPayout);
         this.success("Checkpoint created successfully", {
