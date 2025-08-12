@@ -137,10 +137,37 @@ export class CheckpointCommand extends EnhancedBaseCommand {
       const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
       const checkpoint = await crunchAccountService.getCurrentCheckpoint(crunchAddress);
       
-      this.success("Current checkpoint retrieved", {
-        crunchName,
-        checkpoint
-      });
+      if (!checkpoint) {
+        const customError = new Error(`No current checkpoint found for crunch "${crunchName}"`);
+        customError.name = 'NoCurrentCheckpointError';
+        (customError as any).code = 'NO_CURRENT_CHECKPOINT';
+        (customError as any).details = {
+          crunchName,
+          suggestion: 'Create a checkpoint first using: crunch checkpoint-create <name> <prize_file>'
+        };
+        return this.handleError(customError);
+      }
+
+      // Transform the checkpoint data to be human-readable
+      const transformedCheckpoint = {
+        address: checkpoint.address.toBase58(),
+        account: {
+          status: checkpoint.account.status,
+          crunch: checkpoint.account.crunch.toBase58(),
+          coordinator: checkpoint.account.coordinator.toBase58(),
+          index: checkpoint.account.index,
+          timestamp: Number(checkpoint.account.timestampSlot), // Convert BigNum to number
+          timestampDate: new Date(Number(checkpoint.account.timestampSlot) * 1000).toISOString(), // Human readable date
+          prizes: checkpoint.account.prizes.map(prize => ({
+            prize: Number(prize.prize), // Convert BigNum to number
+            cruncherIndex: prize.cruncherIndex,
+            claimed: prize.claimed
+          }))
+          // Intentionally omitting bump field as requested
+        }
+      };
+      
+      this.success("Current checkpoint retrieved", transformedCheckpoint);
     } catch (error) {
       this.handleTransactionError(error, crunchName);
     }
