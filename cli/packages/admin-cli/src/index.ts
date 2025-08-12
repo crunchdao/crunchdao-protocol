@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { Command } from "commander";
+import { PublicKey } from "@solana/web3.js";
 import { ConfigManager } from "../../../shared/config";
 import { CreateConfigCommand } from "./commands/create-config";
 import { ApproveCommand } from "./commands/approve";
@@ -33,10 +34,11 @@ program
 program
   .command("propose-coordinator-authority")
   .description("Propose Coordinator Authority")
+  .argument("<key>", "Base58 encoded public key")
   .action(async (configData) => {
     const opts = program.opts();
     const cmd = new ProposeCoordinatorAuthorityCommand(opts);
-    await cmd.execute(configData);
+    await cmd.execute(new PublicKey(configData));
   });
   
 program
@@ -45,7 +47,7 @@ program
   .action(async (configData) => {
     const opts = program.opts();
     const cmd = new AcceptCoordinatorAuthorityCommand(opts);
-    await cmd.execute(configData);
+    await cmd.execute();
   });
 
 program

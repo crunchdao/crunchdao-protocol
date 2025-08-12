@@ -23,6 +23,19 @@ export async function createCoordinatorConfig(
   return await coordinatorProgram.methods.initConfig(config).rpc();
 }
 
+export async function proposeCoordinatorAuthority(
+  coordinatorProgram: anchor.Program<Coordinator>,
+  key: PublicKey
+): Promise<string> {
+  return await coordinatorProgram.methods.proposeCoordinatorAuthority(key).rpc();
+}
+
+export async function acceptCoordinatorAuthority(
+  coordinatorProgram: anchor.Program<Coordinator>,
+): Promise<string> {
+  return await coordinatorProgram.methods.acceptCoordinatorAuthority().rpc();
+}
+
 export async function getCrunchesForCoordinator(
   coordinatorProgram: anchor.Program<Coordinator>,
   coordinatorAddress: PublicKey
