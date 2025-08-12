@@ -1,5 +1,5 @@
 import * as fs from "fs";
-import { CrunchServiceWithContext } from "../../../../../lib/services/crunch.service";
+import { CrunchServiceWithContext, ModelNotFoundError } from "../../../../../lib/services/crunch.service";
 import { CrunchAccountServiceWithContext } from "../../../../../lib/services/crunch.account.service";
 import { readPrizeJsonFile } from "../../../../shared/utils";
 import { EnhancedBaseCommand } from "../../../../shared/output";
@@ -90,6 +90,24 @@ export class CheckpointCommand extends EnhancedBaseCommand {
         });
       }
     } catch (error) {
+      // Check for ModelNotFoundError first
+      if (error instanceof ModelNotFoundError) {
+        const customError = new Error(`Model "${error.modelId}" does not exist in crunch "${crunchName}". The model must be registered first.`);
+        customError.name = 'ModelNotFoundInPrizeFileError';
+        (customError as any).code = 'MODEL_NOT_FOUND_IN_PRIZE_FILE';
+        (customError as any).details = {
+          crunchName,
+          modelId: error.modelId,
+          prizeFileName,
+          suggestion: 'Remove the model from the prize file or register the model first using: crunch-cruncher model register <model_name>',
+          originalError: error.message || String(error)
+        };
+        (customError as any).originalError = error.message || String(error);
+        (customError as any).originalStack = error.stack;
+        
+        return this.handleError(customError);
+      }
+      
       this.handleTransactionError(error, crunchName);
     }
   }

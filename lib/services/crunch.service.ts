@@ -62,6 +62,14 @@ type PayoutCheckpointInitializeOptions = {
   groupPrizesByCruncherIndex: boolean;
 };
 
+export class ModelNotFoundError extends Error {
+  constructor(message: string, public modelId: string) {
+    super(message);
+    this.name = "ModelNotFoundError";
+    Object.setPrototypeOf(this, ModelNotFoundError.prototype);
+  }
+}
+
 export type CrunchService = {
   getProgram: () => Program<Coordinator>;
   getAccountService: () => CrunchAccountService;
@@ -261,7 +269,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     prizes.forEach(async (prize) => {
       const model = modelIdToModelKey.get(prize.model);
       if (!model) {
-        throw new Error(`Model address not found for modelId ${prize.model}`);
+        throw new ModelNotFoundError(`Model address not found for modelId ${prize.model}`, prize.model);
       }
 
       const cruncherAddress = model.owner;
@@ -291,7 +299,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
 
       const model = modelIdToModelKey.get(prize.model);
       if (model == undefined) {
-        throw new Error(`Model address not found for modelId ${prize.model}`);
+        throw new ModelNotFoundError(`Model address not found for modelId ${prize.model}`, prize.model);
       }
 
       log.debug("payoutCheckpointInitialize::modelAddress", model.id);
