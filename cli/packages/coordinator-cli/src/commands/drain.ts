@@ -47,11 +47,11 @@ export class DrainCommand extends EnhancedBaseCommand {
 
       this.success("USDC drained from crunch successfully", successData);
     } catch (error) {
-      this.handleDrainError(error, crunchName);
+      await this.handleDrainError(error, crunchName);
     }
   }
 
-  private handleDrainError(error: any, crunchName: string): never {
+  private async handleDrainError(error: any, crunchName: string): Promise<never> {
     // Check for checkpoint too young error
     const isCheckpointTooYoung = 
       (error.name === 'AnchorError' && 
