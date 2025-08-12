@@ -6,6 +6,9 @@ import { ApproveCommand } from "./commands/approve";
 import { SetupMarginAtasCommand } from "./commands/setup-margin-atas";
 import { UpdateClaimExpiryCommand } from "./commands/update-claim-expiry";
 import packageJson from "../package.json";
+import { ShowConfigCommand } from "./commands/show-config";
+import { ProposeCoordinatorAuthorityCommand } from "./commands/propose-coordinator-authority";
+import { AcceptCoordinatorAuthorityCommand } from "./commands/accept-coordinator-authority";
 
 const program = new Command();
 const config = new ConfigManager();
@@ -21,10 +24,10 @@ program
 program
   .command("show-coordinator-config")
   .description("Show Coordinator Contract Config")
-  .action(async (configData) => {
+  .action(async () => {
     const opts = program.opts();
     const cmd = new ShowConfigCommand(opts);
-    await cmd.execute(configData);
+    await cmd.execute();
   });
 
 program
