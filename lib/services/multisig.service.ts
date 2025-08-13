@@ -90,7 +90,7 @@ export class MultisigService {
         address: this.multisigAddress.toBase58(),
         threshold: multisigAccount.threshold,
         members: multisigAccount.members.length,
-        transactionIndex: multisigAccount.transactionIndex,
+        transactionIndex: Number(multisigAccount.transactionIndex),
       };
     } catch (error) {
       throw new Error(`Failed to get multisig info: ${error}`);
