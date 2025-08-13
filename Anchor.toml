@@ -64,6 +64,10 @@ address = "CG76tvgCnkbygy37Z1iuTSwZsLaqM7ckQ9aywWSiydR1"
 filename = "./accounts/user_usdc_ata.json"
 
 [[test.validator.account]]
+address = "EeCMQrHMNw9uWzc5YgbWBFX7dWTcF9FA1d7svCGzLB2D"
+filename = "./accounts/coordinator_config.json"
+
+[[test.validator.account]]
 address = "6husbvefXSmzxqF33S8hyJxRPBmeAGxyFXRq3gvTE8Wc"
 filename = "./accounts/staking_coordinator_crunch_ata.json"
 
