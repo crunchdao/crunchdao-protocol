@@ -101,7 +101,7 @@ export abstract class EnhancedBaseCommand extends BaseCommand {
           coordinatorAddress,
           errorCode: error.error?.errorCode?.code || 'ConstraintSeeds',
           errorNumber: error.error?.errorCode?.number || 2006,
-          suggestion: 'Register your coordinator first using the admin CLI or contact an admin to register your coordinator'
+          suggestion: 'Register your coordinator first using: crunch-coordinator register'
         },
         error
       );
