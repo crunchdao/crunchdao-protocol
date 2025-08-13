@@ -1,26 +1,59 @@
 #!/usr/bin/env node
 import { Command } from "commander";
+import { PublicKey } from "@solana/web3.js";
 import { ConfigManager } from "../../../shared/config";
 import { CreateConfigCommand } from "./commands/create-config";
 import { ApproveCommand } from "./commands/approve";
 import { SetupMarginAtasCommand } from "./commands/setup-margin-atas";
 import { UpdateClaimExpiryCommand } from "./commands/update-claim-expiry";
 import packageJson from "../package.json";
+import { ShowConfigCommand } from "./commands/show-config";
+import { ProposeCoordinatorAuthorityCommand } from "./commands/propose-coordinator-authority";
+import { AcceptCoordinatorAuthorityCommand } from "./commands/accept-coordinator-authority";
 
 const program = new Command();
 const config = new ConfigManager();
 
 program
   .name("crunch-admin")
-  .description("CrunchDAO Admin CLI")
+  .description("Crunch Protocol Admin CLI")
   .version(packageJson.version)
   .option("-n, --network <network>", "Solana network to use")
   .option("-w, --wallet <wallet>", "Path to wallet keypair")
-  .option("-l, --loglevel <loglevel>", "Log level for program output");
+  .option("-l, --loglevel <loglevel>", "Log level for program output")
+  .option("-m, --multisig <address>", "Squads multisig address for admin operations");
 
 program
-  .command("create-config")
-  .description("Create coordinator config")
+  .command("show-coordinator-config")
+  .description("Show Coordinator Contract Config")
+  .action(async () => {
+    const opts = program.opts();
+    const cmd = new ShowConfigCommand(opts);
+    await cmd.execute();
+  });
+
+program
+  .command("propose-coordinator-authority")
+  .description("Propose Coordinator Authority")
+  .argument("<key>", "Base58 encoded public key")
+  .action(async (configData) => {
+    const opts = program.opts();
+    const cmd = new ProposeCoordinatorAuthorityCommand(opts);
+    await cmd.execute(new PublicKey(configData));
+  });
+  
+program
+  .command("accept-coordinator-authority")
+  .description("Accept Coordinator Authority")
+  .action(async (configData) => {
+    const opts = program.opts();
+    const cmd = new AcceptCoordinatorAuthorityCommand(opts);
+    await cmd.execute();
+  });
+
+program
+  .command("setup-coordinator-config")
+  .description("Setup Coordinator Contract Config")
   .argument("<config>", "Configuration JSON string")
   .action(async (configData) => {
     const opts = program.opts();
@@ -59,7 +92,7 @@ program
 
 const configCmd = program
   .command("config")
-  .description("Manage configuration");
+  .description("Manage CLI Configuration");
 
 configCmd
   .command("set")

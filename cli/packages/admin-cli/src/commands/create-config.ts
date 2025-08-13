@@ -16,15 +16,18 @@ export class CreateConfigCommand extends BaseCommand {
     try {
       const coordinatorConfigParsed = JSON.parse(configData);
       
-      log.info(
-        "Creating coordinator config",
-        configData,
-        walletKeypair.publicKey.toBase58(),
-        coordinatorConfigParsed.foundationWallet,
-        coordinatorConfigParsed.burnWallet,
-        coordinatorConfigParsed.usdcMint,
-        coordinatorConfigParsed.claimExpirySeconds
-      );
+      log.info("Creating coordinator config...");
+      
+      // Display the configuration data in a structured table
+      console.table({
+        walletPublicKey: walletKeypair.publicKey.toBase58(),
+        foundationWallet: coordinatorConfigParsed.foundationWallet,
+        burnWallet: coordinatorConfigParsed.burnWallet,
+        usdcMint: coordinatorConfigParsed.usdcMint,
+        burnMarginPercentage: coordinatorConfigParsed.burnMarginPercentage,
+        foundationMarginPercentage: coordinatorConfigParsed.foundationMarginPercentage,
+        claimExpirySeconds: coordinatorConfigParsed.claimExpirySeconds
+      });
 
       if (!coordinatorConfigParsed.foundationWallet || !coordinatorConfigParsed.burnWallet) {
         log.error("Foundation wallet or burn wallet is not provided");
@@ -58,17 +61,18 @@ export class CreateConfigCommand extends BaseCommand {
         usdcMint: new PublicKey(coordinatorConfigParsed.usdcMint),
         burnMarginPercentage: coordinatorConfigParsed.burnMarginPercentage,
         foundationMarginPercentage: coordinatorConfigParsed.foundationMarginPercentage,
-        foundationWallet: loadKeypair(coordinatorConfigParsed.foundationWallet).publicKey,
-        burnWallet: loadKeypair(coordinatorConfigParsed.burnWallet).publicKey,
+        foundationWallet: new PublicKey(coordinatorConfigParsed.foundationWallet),
+        burnWallet: new PublicKey(coordinatorConfigParsed.burnWallet),
         claimExpirySeconds: coordinatorConfigParsed.claimExpirySeconds,
       };
 
       const tx = await createCoordinatorConfig(this.program, coordinatorConfig);
-      log.info("Coordinator config created with transaction:", tx);
-      log.info(
-        "Coordinator config created on address:",
+      log.info("Coordinator config created:")
+      log.info("* Address:",
         getCoordinatorConfigAddress(this.program).toBase58()
       );
+      log.info("* Transaction:", tx);
+      
     } catch (error) {
       log.error("Error creating coordinator config:", error);
     }
