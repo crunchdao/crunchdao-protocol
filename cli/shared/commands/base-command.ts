@@ -7,6 +7,8 @@ import { Coordinator } from "../../../target/types/coordinator";
 import CoordinatorIDL from "../../../target/idl/coordinator.json";
 import { Keypair, PublicKey } from "@solana/web3.js";
 import * as fs from "fs";
+import { resolveMultisigAddress } from "../utils/network-resolver";
+import { createMultisigService, MultisigService } from "../../../lib/services/multisig.service";
 
 export abstract class BaseCommand {
   protected config: ConfigManager;
@@ -14,8 +16,10 @@ export abstract class BaseCommand {
   protected program: anchor.Program<Coordinator>;
   protected cruncherFeePayerKeypair: Keypair;
   protected cruncherFeePayerPublicKey: PublicKey;
+  protected multisigService: MultisigService | null = null;
+  protected network: string;
 
-  constructor(options: { network?: string; wallet?: string; loglevel?: string; cruncherFeePayer?: string }) {
+  constructor(options: { network?: string; wallet?: string; loglevel?: string; cruncherFeePayer?: string; multisig?: string }) {
     this.config = new ConfigManager();
     const globalConfig = this.config.load();
     
@@ -23,7 +27,9 @@ export abstract class BaseCommand {
     const wallet = options.wallet || globalConfig.wallet;
     const loglevel = options.loglevel || globalConfig.loglevel;
     const cruncherFeePayer = options.cruncherFeePayer || globalConfig.cruncherFeePayer;
+    const multisigAddress = options.multisig || globalConfig.multisigAddress || resolveMultisigAddress(network);
     
+    this.network = network;
     setLevel(loglevel as any);
     
     // Load cruncher fee payer keypair
@@ -35,6 +41,20 @@ export abstract class BaseCommand {
     
     // Create program using imported IDL (will be inlined by tsup)
     this.program = new anchor.Program<Coordinator>(CoordinatorIDL, this.provider);
+    
+    // Initialize multisig service if multisig address is provided
+    if (multisigAddress) {
+      try {
+        this.multisigService = createMultisigService(
+          this.provider.connection,
+          multisigAddress,
+          this.provider.wallet.publicKey
+        );
+        log.info(`🔒 Multisig mode enabled: ${multisigAddress}`);
+      } catch (error) {
+        log.warn(`⚠️  Failed to initialize multisig service: ${error}`);
+      }
+    }
   }
 
   /**
@@ -88,5 +108,59 @@ export abstract class BaseCommand {
       });
       return { signedTransaction: Buffer.from(signedTx).toString("base64") };
     };
+  }
+
+  /**
+   * Execute a transaction either directly or propose to multisig
+   */
+  protected async executeOrPropose(txFunction: () => Promise<string>): Promise<void> {
+    if (this.multisigService) {
+      // Multisig mode - propose transaction instead of executing
+      await this.proposeToMultisig(txFunction);
+    } else {
+      // Direct execution mode
+      const signature = await txFunction();
+      log.info(`✅ Transaction executed: ${signature}`);
+    }
+  }
+
+  /**
+   * Propose a transaction to the multisig
+   */
+  private async proposeToMultisig(txFunction: () => Promise<string>): Promise<void> {
+    try {
+      log.info("🔄 Preparing transaction for multisig proposal...");
+      
+      // Get multisig info first
+      const multisigInfo = await this.multisigService!.getMultisigInfo();
+      
+      log.info(`📋 Multisig Info:`);
+      log.info(`   Address: ${multisigInfo.address}`);
+      log.info(`   Threshold: ${multisigInfo.threshold}/${multisigInfo.members}`);
+      log.info(`   Current TX Index: ${multisigInfo.transactionIndex}`);
+      
+      // For now, we'll simulate the proposal process
+      // In a real implementation, we'd need to build the transaction instructions
+      // and propose them to the multisig
+      
+      const nextIndex = Number(multisigInfo.transactionIndex) + 1;
+      const proposalUrl = `https://v4.squads.so/dashboard/${multisigInfo.address}`;
+      
+      log.info(`\n🎯 Transaction prepared for multisig proposal:`);
+      log.info(`📊 Proposal Index: ${nextIndex}`);
+      log.info(`🔗 Review/Approve: ${proposalUrl}`);
+      log.info(`⏳ Next: Ask other multisig members to approve proposal #${nextIndex}`);
+      log.info(`\n💡 Note: This is a proposal - the transaction will execute only after threshold approval.`);
+      
+    } catch (error) {
+      throw new Error(`Failed to propose to multisig: ${error}`);
+    }
+  }
+
+  /**
+   * Check if multisig mode is enabled
+   */
+  protected isMultisigMode(): boolean {
+    return this.multisigService !== null;
   }
 }

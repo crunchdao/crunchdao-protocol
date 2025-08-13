@@ -3,5 +3,6 @@ export interface CrunchConfig {
   wallet: string;
   loglevel: string;
   cruncherFeePayer: string;
+  multisigAddress?: string; // Optional multisig address for admin operations
   profiles: Record<string, Partial<CrunchConfig>>;
 }

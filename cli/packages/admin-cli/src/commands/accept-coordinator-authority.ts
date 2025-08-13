@@ -10,13 +10,27 @@ type CoordinatorConfig = IdlAccounts<Coordinator>["coordinatorConfig"];
 export class AcceptCoordinatorAuthorityCommand extends BaseCommand {
   async execute(): Promise<void> {
     try {
-      log.info(
-        "Claiming authority:", this.provider.wallet
-      );
-      await acceptCoordinatorAuthority(this.program);
-      log.info("Successfully accepted coordinator authority");
+      log.info("🚀 Accepting coordinator authority...");
+      log.info(`   Wallet: ${this.provider.wallet.publicKey.toBase58()}`);
+      log.info(`   Network: ${this.network}`);
+      
+      if (this.isMultisigMode()) {
+        log.info(`   Mode: 🔒 Multisig Proposal`);
+      } else {
+        log.info(`   Mode: ⚡ Direct Execution`);
+      }
+      
+      // Use the new executeOrPropose method
+      await this.executeOrPropose(async () => {
+        return await acceptCoordinatorAuthority(this.program);
+      });
+      
+      if (!this.isMultisigMode()) {
+        log.info("✅ Successfully accepted coordinator authority");
+      }
     } catch (error) {
-      log.error("Error getting coordinator config:", error);
+      log.error("❌ Error accepting coordinator authority:", error);
+      throw error;
     }
   }
 }
