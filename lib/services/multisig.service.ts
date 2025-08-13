@@ -27,7 +27,7 @@ export class MultisigService {
    */
   async proposeTransaction(
     instructions: TransactionInstruction[],
-    vaultIndex: number = 1,
+    vaultIndex: number = 0,
     customSigner?: PublicKey
   ): Promise<MultisigProposalResult> {
     try {
@@ -37,7 +37,7 @@ export class MultisigService {
         this.multisigAddress
       );
 
-      const nextTransactionIndex = BigInt(Number(multisigAccount.transactionIndex) + 1);
+      const nextTransactionIndex = BigInt(multisigAccount.transactionIndex.toString()) + 1n;
 
       // Get vault PDA
       const [vaultPda] = multisig.getVaultPda({
@@ -47,7 +47,9 @@ export class MultisigService {
 
       // Create transaction message
       const transferMessage = new TransactionMessage({
-        payerKey: vaultPda,
+        // Use the multisig PDA as the payer to avoid adding an extra signer
+        // (authority for your accept instruction is also the multisig PDA)
+        payerKey: this.multisigAddress,
         recentBlockhash: (await this.connection.getLatestBlockhash()).blockhash,
         instructions: instructions,
       });
