@@ -2,7 +2,7 @@ import { EnhancedBaseCommand } from "../../../../shared/output";
 import { CrunchServiceWithContext } from "../../../../../lib/services/crunch.service";
 import { CrunchAccountServiceWithContext } from "../../../../../lib/services/crunch.account.service";
 
-export class RewardCommand extends EnhancedBaseCommand {
+export class DepositRewardCommand extends EnhancedBaseCommand {
   private getCrunchService() {
     return CrunchServiceWithContext({
       program: this.program,
