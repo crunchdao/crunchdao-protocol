@@ -69,16 +69,18 @@ export class RewardCommand extends EnhancedBaseCommand {
         createAtaInstructions = `Create USDC Associated Token Account for ${coordinatorAddress} with mint ${usdcMintAddress}`;
       }
       
-      const customError = new Error(`USDC Associated Token Account not found for coordinator ${coordinatorAddress}. ${createAtaInstructions}`);
-      customError.name = 'UsdcAtaNotFoundError';
-      (customError as any).code = 'USDC_ATA_NOT_FOUND';
-      (customError as any).details = {
-        coordinatorAddress,
-        network,
-        createAtaInstructions,
-        tokenMint: usdcMintAddress,
-        originalError: error.message || String(error)
-      };
+      const customError = this.createEnhancedError(
+        `USDC Associated Token Account not found for coordinator ${coordinatorAddress}. ${createAtaInstructions}`,
+        'UsdcAtaNotFoundError',
+        'USDC_ATA_NOT_FOUND',
+        {
+          coordinatorAddress,
+          network,
+          createAtaInstructions,
+          tokenMint: usdcMintAddress
+        },
+        error
+      );
       
       return this.handleError(customError);
     }
@@ -112,16 +114,18 @@ export class RewardCommand extends EnhancedBaseCommand {
         fundingInstructions = `Transfer USDC tokens to your coordinator's USDC account`;
       }
       
-      const customError = new Error(`Insufficient USDC balance in coordinator account ${coordinatorAddress}. ${fundingInstructions}`);
-      customError.name = 'InsufficientUsdcFundsError';
-      (customError as any).code = 'INSUFFICIENT_USDC_FUNDS';
-      (customError as any).details = {
-        coordinatorAddress,
-        network,
-        fundingInstructions,
-        tokenMint: usdcMintAddress,
-        originalError: error.message || String(error)
-      };
+      const customError = this.createEnhancedError(
+        `Insufficient USDC balance in coordinator account ${coordinatorAddress}. ${fundingInstructions}`,
+        'InsufficientUsdcFundsError',
+        'INSUFFICIENT_USDC_FUNDS',
+        {
+          coordinatorAddress,
+          network,
+          fundingInstructions,
+          tokenMint: usdcMintAddress
+        },
+        error
+      );
       
       return this.handleError(customError);
     }

@@ -28,17 +28,17 @@ export class MarginCommand extends EnhancedBaseCommand {
     const isInvalidCrunchStateForMargin = error?.error?.errorCode?.code === 'InvalidCrunchStateToPayoutMargin';
 
     if (isInvalidCrunchStateForMargin) {
-      const customError = new Error(`Cannot payout margin for crunch "${crunchName}". The crunch must be in "end" state before margin can be paid out.`);
-      customError.name = 'InvalidCrunchStateForMarginError';
-      (customError as any).code = 'INVALID_CRUNCH_STATE_FOR_MARGIN';
-      (customError as any).details = {
-        crunchName,
-        errorCode: error.error?.errorCode?.code || 'InvalidCrunchStateToPayoutMargin',
-        errorNumber: error.error?.errorCode?.number || 6006,
-        originalError: error.message || String(error)
-      };
-      (customError as any).originalError = error.message || String(error);
-      (customError as any).originalStack = error.stack;
+      const customError = this.createEnhancedError(
+        `Cannot payout margin for crunch "${crunchName}". The crunch must be in "end" state before margin can be paid out.`,
+        'InvalidCrunchStateForMarginError',
+        'INVALID_CRUNCH_STATE_FOR_MARGIN',
+        {
+          crunchName,
+          errorCode: error.error?.errorCode?.code || 'InvalidCrunchStateToPayoutMargin',
+          errorNumber: error.error?.errorCode?.number || 6006
+        },
+        error
+      );
       
       return this.handleError(customError);
     }
@@ -66,20 +66,20 @@ export class MarginCommand extends EnhancedBaseCommand {
         createAtaInstructions = `Create USDC Associated Token Account for foundation wallet with mint ${usdcMintAddress}`;
       }
       
-      const customError = new Error(`Foundation wallet USDC Associated Token Account not initialized. The margin payout requires a USDC token account for the foundation wallet. ${createAtaInstructions}`);
-      customError.name = 'FoundationWalletAtaNotInitializedError';
-      (customError as any).code = 'FOUNDATION_WALLET_ATA_NOT_INITIALIZED';
-      (customError as any).details = {
-        crunchName,
-        network,
-        createAtaInstructions,
-        tokenMint: usdcMintAddress,
-        anchorErrorCode: error.error?.errorCode?.code || 'AccountNotInitialized',
-        anchorErrorNumber: error.error?.errorCode?.number || 3012,
-        originalError: error.message || String(error)
-      };
-      (customError as any).originalError = error.message || String(error);
-      (customError as any).originalStack = error.stack;
+      const customError = this.createEnhancedError(
+        `Foundation wallet USDC Associated Token Account not initialized. The margin payout requires a USDC token account for the foundation wallet. ${createAtaInstructions}`,
+        'FoundationWalletAtaNotInitializedError',
+        'FOUNDATION_WALLET_ATA_NOT_INITIALIZED',
+        {
+          crunchName,
+          network,
+          createAtaInstructions,
+          tokenMint: usdcMintAddress,
+          anchorErrorCode: error.error?.errorCode?.code || 'AccountNotInitialized',
+          anchorErrorNumber: error.error?.errorCode?.number || 3012
+        },
+        error
+      );
       
       return this.handleError(customError);
     }

@@ -28,17 +28,17 @@ export class EndCommand extends EnhancedBaseCommand {
       error?.error?.errorCode?.code === 'InvalidCrunchStateToEnd';
 
     if (isInvalidCrunchStateToEnd) {
-      const customError = new Error(`Cannot end crunch "${crunchName}". The crunch is not in the started state (it may already be ended, not started yet, or in another state).`);
-      customError.name = 'InvalidCrunchStateToEndError';
-      (customError as any).code = 'INVALID_CRUNCH_STATE_TO_END';
-      (customError as any).details = {
-        crunchName,
-        errorCode: error.error?.errorCode?.code || 'InvalidCrunchStateToEnd',
-        errorNumber: error.error?.errorCode?.number,
-        originalError: error.message || String(error)
-      };
-      (customError as any).originalError = error.message || String(error);
-      (customError as any).originalStack = error.stack;
+      const customError = this.createEnhancedError(
+        `Cannot end crunch "${crunchName}". The crunch is not in the started state (it may already be ended, not started yet, or in another state).`,
+        'InvalidCrunchStateToEndError',
+        'INVALID_CRUNCH_STATE_TO_END',
+        {
+          crunchName,
+          errorCode: error.error?.errorCode?.code || 'InvalidCrunchStateToEnd',
+          errorNumber: error.error?.errorCode?.number
+        },
+        error
+      );
       
       return this.handleError(customError);
     }

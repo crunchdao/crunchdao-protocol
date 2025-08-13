@@ -63,17 +63,17 @@ export class DrainCommand extends EnhancedBaseCommand {
     const isMarginNotPaidOut = error?.error?.errorCode?.code === 'CrunchMarginNotPaidout';
 
     if (isMarginNotPaidOut) {
-      const customError = new Error(`Cannot drain USDC from crunch "${crunchName}". The crunch margins must be paid out before draining remaining USDC.`);
-      customError.name = 'CrunchMarginNotPaidOutError';
-      (customError as any).code = 'CRUNCH_MARGIN_NOT_PAID_OUT';
-      (customError as any).details = {
-        crunchName,
-        errorCode: error.error?.errorCode?.code || 'CrunchMarginNotPaidout',
-        errorNumber: error.error?.errorCode?.number || 6010,
-        originalError: error.message || String(error)
-      };
-      (customError as any).originalError = error.message || String(error);
-      (customError as any).originalStack = error.stack;
+      const customError = this.createEnhancedError(
+        `Cannot drain USDC from crunch "${crunchName}". The crunch margins must be paid out before draining remaining USDC.`,
+        'CrunchMarginNotPaidOutError',
+        'CRUNCH_MARGIN_NOT_PAID_OUT',
+        {
+          crunchName,
+          errorCode: error.error?.errorCode?.code || 'CrunchMarginNotPaidout',
+          errorNumber: error.error?.errorCode?.number || 6010
+        },
+        error
+      );
       
       return this.handleError(customError);
     }
@@ -116,55 +116,55 @@ export class DrainCommand extends EnhancedBaseCommand {
           waitMessage = 'Should be available now (may need a few minutes)';
         }
 
-        const customError = new Error(`Cannot drain USDC from crunch "${crunchName}" yet. The checkpoint is too young and must wait for the claim expiry period. ${waitMessage} until ${expiryDate.toLocaleString()}.`);
-        customError.name = 'CheckpointTooYoungError';
-        (customError as any).code = 'CHECKPOINT_TOO_YOUNG';
-        (customError as any).details = {
-          crunchName,
-          checkpointTimestamp,
-          claimExpirySeconds,
-          expiryDate: expiryDate.toISOString(),
-          currentDate: currentDate.toISOString(),
-          hoursUntilExpiry: Math.max(0, hoursUntilExpiry),
-          errorCode: error.error?.errorCode?.code || 'CheckpointTooYoung',
-          errorNumber: error.error?.errorCode?.number || 6025,
-          originalError: error.message || String(error)
-        };
-        (customError as any).originalError = error.message || String(error);
-        (customError as any).originalStack = error.stack;
+        const customError = this.createEnhancedError(
+          `Cannot drain USDC from crunch "${crunchName}" yet. The checkpoint is too young and must wait for the claim expiry period. ${waitMessage} until ${expiryDate.toLocaleString()}.`,
+          'CheckpointTooYoungError',
+          'CHECKPOINT_TOO_YOUNG',
+          {
+            crunchName,
+            checkpointTimestamp,
+            claimExpirySeconds,
+            expiryDate: expiryDate.toISOString(),
+            currentDate: currentDate.toISOString(),
+            hoursUntilExpiry: Math.max(0, hoursUntilExpiry),
+            errorCode: error.error?.errorCode?.code || 'CheckpointTooYoung',
+            errorNumber: error.error?.errorCode?.number || 6025
+          },
+          error
+        );
         
         return this.handleError(customError);
       } else {
         // Fallback if we can't get checkpoint info
-        const customError = new Error(`Cannot drain USDC from crunch "${crunchName}" yet. The checkpoint is too young and must wait for the claim expiry period.`);
-        customError.name = 'CheckpointTooYoungError';
-        (customError as any).code = 'CHECKPOINT_TOO_YOUNG';
-        (customError as any).details = {
-          crunchName,
-          claimExpirySeconds,
-          errorCode: error.error?.errorCode?.code || 'CheckpointTooYoung',
-          errorNumber: error.error?.errorCode?.number || 6025,
-          originalError: error.message || String(error)
-        };
-        (customError as any).originalError = error.message || String(error);
-        (customError as any).originalStack = error.stack;
+        const customError = this.createEnhancedError(
+          `Cannot drain USDC from crunch "${crunchName}" yet. The checkpoint is too young and must wait for the claim expiry period.`,
+          'CheckpointTooYoungError',
+          'CHECKPOINT_TOO_YOUNG',
+          {
+            crunchName,
+            claimExpirySeconds,
+            errorCode: error.error?.errorCode?.code || 'CheckpointTooYoung',
+            errorNumber: error.error?.errorCode?.number || 6025
+          },
+          error
+        );
         
         return this.handleError(customError);
       }
     } catch (fetchError) {
       // If we can't fetch the coordinator or checkpoint info, fall back to a simpler error
-      const customError = new Error(`Cannot drain USDC from crunch "${crunchName}" yet. The checkpoint is too young and must wait for the claim expiry period.`);
-      customError.name = 'CheckpointTooYoungError';
-      (customError as any).code = 'CHECKPOINT_TOO_YOUNG';
-      (customError as any).details = {
-        crunchName,
-        errorCode: error.error?.errorCode?.code || 'CheckpointTooYoung',
-        errorNumber: error.error?.errorCode?.number || 6025,
-        originalError: error.message || String(error),
-        fetchError: fetchError.message || String(fetchError)
-      };
-      (customError as any).originalError = error.message || String(error);
-      (customError as any).originalStack = error.stack;
+      const customError = this.createEnhancedError(
+        `Cannot drain USDC from crunch "${crunchName}" yet. The checkpoint is too young and must wait for the claim expiry period.`,
+        'CheckpointTooYoungError',
+        'CHECKPOINT_TOO_YOUNG',
+        {
+          crunchName,
+          errorCode: error.error?.errorCode?.code || 'CheckpointTooYoung',
+          errorNumber: error.error?.errorCode?.number || 6025,
+          fetchError: fetchError.message || String(fetchError)
+        },
+        error
+      );
       
       return this.handleError(customError);
     }

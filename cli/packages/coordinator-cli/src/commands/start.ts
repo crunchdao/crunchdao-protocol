@@ -23,16 +23,18 @@ export class StartCommand extends EnhancedBaseCommand {
     const isInvalidCrunchState = error?.error?.errorCode.code === 'InvalidCrunchStateToStart';
 
     if (isInvalidCrunchState) {
-      const customError = new Error(`Cannot start crunch "${crunchName}". The crunch is not in the created state (it may already be started, ended, or in another state).`);
-      customError.name = 'InvalidCrunchStateError';
-      (customError as any).code = 'INVALID_CRUNCH_STATE_TO_START';
-      (customError as any).details = {
-        crunchName,
-        errorCode: error.error?.errorCode?.code || 'InvalidCrunchStateToStart',
-        errorNumber: error.error?.errorCode?.number || 6008,
-        suggestion: 'Check the crunch status using: crunch get <name>',
-        originalError: error.message || String(error)
-      };
+      const customError = this.createEnhancedError(
+        `Cannot start crunch "${crunchName}". The crunch is not in the created state (it may already be started, ended, or in another state).`,
+        'InvalidCrunchStateError',
+        'INVALID_CRUNCH_STATE_TO_START',
+        {
+          crunchName,
+          errorCode: error.error?.errorCode?.code || 'InvalidCrunchStateToStart',
+          errorNumber: error.error?.errorCode?.number || 6008,
+          suggestion: 'Check the crunch status using: crunch get <name>'
+        },
+        error
+      );
       
       return this.handleError(customError);
     }

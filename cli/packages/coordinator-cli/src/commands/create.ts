@@ -46,15 +46,17 @@ export class CreateCommand extends EnhancedBaseCommand {
         ?.match(/address: ([A-Za-z0-9]{32,44})/);
       const crunchAddress = addressMatch ? addressMatch[1] : 'unknown';
       
-      const customError = new Error(`Crunch "${crunchName}" already exists at address ${crunchAddress}`);
-      customError.name = 'CrunchAlreadyExistsError';
-      (customError as any).code = 'CRUNCH_ALREADY_EXISTS';
-      (customError as any).details = {
-        crunchName,
-        crunchAddress,
-        suggestion: 'Use a different name or start the existing crunch',
-        originalError: error.message || String(error)
-      };
+      const customError = this.createEnhancedError(
+        `Crunch "${crunchName}" already exists at address ${crunchAddress}`,
+        'CrunchAlreadyExistsError',
+        'CRUNCH_ALREADY_EXISTS',
+        {
+          crunchName,
+          crunchAddress,
+          suggestion: 'Use a different name or start the existing crunch'
+        },
+        error
+      );
       
       return this.handleError(customError);
     }
