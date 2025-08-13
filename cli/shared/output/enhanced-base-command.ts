@@ -84,6 +84,31 @@ export abstract class EnhancedBaseCommand extends BaseCommand {
       return this.handleError(customError);
     }
 
+    // Check for coordinator seeds constraint violation (coordinator not registered)
+    const isCoordinatorSeedsConstraint = 
+      error?.error?.errorCode?.code === 'ConstraintSeeds' &&
+      error?.error?.errorCode?.number === 2006 &&
+      error.message?.includes('coordinator');
+
+    if (isCoordinatorSeedsConstraint) {
+      const coordinatorAddress = this.provider.wallet.publicKey.toBase58();
+      
+      const customError = this.createEnhancedError(
+        `Coordinator ${coordinatorAddress} is not registered yet. You must register your coordinator before performing crunch operations.`,
+        'CoordinatorNotRegisteredError',
+        'COORDINATOR_NOT_REGISTERED',
+        {
+          coordinatorAddress,
+          errorCode: error.error?.errorCode?.code || 'ConstraintSeeds',
+          errorNumber: error.error?.errorCode?.number || 2006,
+          suggestion: 'Register your coordinator first using the admin CLI or contact an admin to register your coordinator'
+        },
+        error
+      );
+      
+      return this.handleError(customError);
+    }
+
     // Check for account not found error (Account does not exist)
     if (error.message && error.message.includes('Account does not exist or has no data')) {
       // Extract the missing account address from the error message

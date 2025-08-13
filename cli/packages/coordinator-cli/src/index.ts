@@ -8,7 +8,7 @@ import { CreateCommand } from "./commands/create";
 import { StartCommand } from "./commands/start";
 import { AddressCommand } from "./commands/address";
 import { GetCrunchCommand } from "./commands/get-crunch";
-import { RewardCommand } from "./commands/reward";
+import { DepositRewardCommand } from "./commands/reward";
 import { EndCommand } from "./commands/end";
 import { MarginCommand } from "./commands/margin";
 import { DrainCommand } from "./commands/drain";
@@ -126,7 +126,7 @@ crunchCommand
   .argument("<amount>", "Amount in USDC to deposit")
   .action(handleAsyncCommand(async (crunchName, amount) => {
     const opts = program.opts();
-    const cmd = new RewardCommand(opts);
+    const cmd = new DepositRewardCommand(opts);
     await cmd.deposit(crunchName, amount);
   }));
 
