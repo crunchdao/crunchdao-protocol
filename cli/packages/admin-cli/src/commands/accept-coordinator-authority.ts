@@ -1,7 +1,7 @@
 import { PublicKey } from "@solana/web3.js";
 import { AnchorProvider, IdlAccounts } from "@coral-xyz/anchor";
 import { Coordinator } from "../../../../../target/types/coordinator";
-import { acceptCoordinatorAuthority } from "../../../../../lib/services/coordinator.service";
+import { acceptCoordinatorAuthority, acceptCoordinatorAuthorityInstruction } from "../../../../../lib/services/coordinator.service";
 import log from "../../../../../lib/utils/logging";
 import { BaseCommand } from "../../../../shared/commands/base-command";
 
@@ -20,9 +20,11 @@ export class AcceptCoordinatorAuthorityCommand extends BaseCommand {
         log.info(`   Mode: ⚡ Direct Execution`);
       }
       
-      // Use the new executeOrPropose method
-      await this.executeOrPropose(async () => {
-        return await acceptCoordinatorAuthority(this.program);
+      // Use the new instruction-based approach for better multisig support
+      await this.executeOrProposeInstructions(async () => {
+        // In multisig mode, use the multisig address as the signer
+        const signer = this.isMultisigMode() ? this.multisigService!.multisigPda : undefined;
+        return [await acceptCoordinatorAuthorityInstruction(this.program, signer)];
       });
       
       if (!this.isMultisigMode()) {

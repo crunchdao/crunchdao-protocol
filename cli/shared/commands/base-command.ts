@@ -48,7 +48,8 @@ export abstract class BaseCommand {
         this.multisigService = createMultisigService(
           this.provider.connection,
           multisigAddress,
-          this.provider.wallet.publicKey
+          this.provider.wallet.publicKey,
+          this.provider.wallet
         );
         log.info(`🔒 Multisig mode enabled: ${multisigAddress}`);
       } catch (error) {
@@ -111,15 +112,19 @@ export abstract class BaseCommand {
   }
 
   /**
-   * Execute a transaction either directly or propose to multisig
+   * Execute instructions either directly or propose to multisig
    */
-  protected async executeOrPropose(txFunction: () => Promise<string>): Promise<void> {
+  protected async executeOrProposeInstructions(
+    instructionFunction: () => Promise<any[]>
+  ): Promise<void> {
     if (this.multisigService) {
-      // Multisig mode - propose transaction instead of executing
-      await this.proposeToMultisig(txFunction);
+      // Multisig mode - propose instructions to multisig
+      await this.proposeInstructionsToMultisig(instructionFunction);
     } else {
-      // Direct execution mode
-      const signature = await txFunction();
+      // Direct execution mode - convert to transaction and execute
+      const instructions = await instructionFunction();
+      const tx = new anchor.web3.Transaction().add(...instructions);
+      const signature = await this.provider.sendAndConfirm(tx);
       log.info(`✅ Transaction executed: ${signature}`);
     }
   }
@@ -150,6 +155,43 @@ export abstract class BaseCommand {
       log.info(`📊 Proposal Index: ${nextIndex}`);
       log.info(`🔗 Review/Approve: ${proposalUrl}`);
       log.info(`⏳ Next: Ask other multisig members to approve proposal #${nextIndex}`);
+      log.info(`\n💡 Note: This is a proposal - the transaction will execute only after threshold approval.`);
+      
+    } catch (error) {
+      throw new Error(`Failed to propose to multisig: ${error}`);
+    }
+  }
+
+  /**
+   * Propose instructions to the multisig
+   */
+  private async proposeInstructionsToMultisig(
+    instructionFunction: () => Promise<any[]>
+  ): Promise<void> {
+    try {
+      log.info("🔄 Preparing instructions for multisig proposal...");
+      
+      // Get multisig info first
+      const multisigInfo = await this.multisigService!.getMultisigInfo();
+      
+      log.info(`📋 Multisig Info:`);
+      log.info(`   Address: ${multisigInfo.address}`);
+      log.info(`   Threshold: ${multisigInfo.threshold}/${multisigInfo.members}`);
+      log.info(`   Current TX Index: ${multisigInfo.transactionIndex}`);
+      
+      // Get the transaction instructions
+      // For multisig execution, we need to use the multisig PDA as the signer
+      const instructions = await instructionFunction();
+      
+      log.info(`📝 Proposing ${instructions.length} instruction(s) to multisig...`);
+      
+      // Actually propose the transaction to the multisig
+      const proposalResult = await this.multisigService!.proposeTransaction(instructions);
+      
+      log.info(`\n✅ Transaction proposal created successfully!`);
+      log.info(`📊 Proposal Index: ${proposalResult.transactionIndex}`);
+      log.info(`🔗 Review/Approve: ${proposalResult.proposalUrl}`);
+      log.info(`⏳ Next: Ask other multisig members to approve proposal #${proposalResult.transactionIndex}`);
       log.info(`\n💡 Note: This is a proposal - the transaction will execute only after threshold approval.`);
       
     } catch (error) {

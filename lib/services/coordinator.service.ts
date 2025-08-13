@@ -36,6 +36,23 @@ export async function acceptCoordinatorAuthority(
   return await coordinatorProgram.methods.acceptCoordinatorAuthority().rpc();
 }
 
+export async function acceptCoordinatorAuthorityInstruction(
+  coordinatorProgram: anchor.Program<Coordinator>,
+  signer?: PublicKey
+) {
+  const method = coordinatorProgram.methods.acceptCoordinatorAuthority();
+  
+  if (signer) {
+    // Use custom signer (for multisig execution)
+    return await method.accounts({
+      signer: signer,
+    }).instruction();
+  } else {
+    // Use default signer from provider
+    return await method.instruction();
+  }
+}
+
 export async function getCrunchesForCoordinator(
   coordinatorProgram: anchor.Program<Coordinator>,
   coordinatorAddress: PublicKey

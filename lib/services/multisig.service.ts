@@ -1,4 +1,4 @@
-import { Connection, PublicKey, Transaction, TransactionMessage, VersionedTransaction } from "@solana/web3.js";
+import { Connection, PublicKey, Transaction, TransactionMessage, VersionedTransaction, TransactionInstruction } from "@solana/web3.js";
 import * as multisig from "@sqds/multisig";
 
 export interface MultisigProposalResult {
@@ -11,15 +11,24 @@ export class MultisigService {
   constructor(
     private connection: Connection,
     private multisigAddress: PublicKey,
-    private feePayer: PublicKey
+    private feePayer: PublicKey,
+    private wallet?: any // Optional wallet for signing transactions
   ) {}
+
+  /**
+   * Get the multisig address
+   */
+  get multisigPda(): PublicKey {
+    return this.multisigAddress;
+  }
 
   /**
    * Propose a transaction to the multisig
    */
   async proposeTransaction(
-    instructions: any[],
-    vaultIndex: number = 1
+    instructions: TransactionInstruction[],
+    vaultIndex: number = 1,
+    customSigner?: PublicKey
   ): Promise<MultisigProposalResult> {
     try {
       // Get the multisig account to get the current transaction index
@@ -57,8 +66,24 @@ export class MultisigService {
       // Create and send the proposal transaction
       const proposalTx = new Transaction().add(createVaultTransactionIx);
       
-      // Note: In a real implementation, you'd need to sign and send this
-      // For now, we'll return the information needed
+      // Set transaction properties
+      proposalTx.feePayer = this.feePayer;
+      proposalTx.recentBlockhash = (await this.connection.getLatestBlockhash()).blockhash;
+      
+      // Sign and send the proposal transaction
+      if (this.wallet && this.wallet.signTransaction) {
+        // Sign the transaction with the wallet
+        const signedTx = await this.wallet.signTransaction(proposalTx);
+        
+        // Send the signed transaction
+        const signature = await this.connection.sendRawTransaction(signedTx.serialize());
+        
+        // Wait for confirmation
+        await this.connection.confirmTransaction(signature, "confirmed");
+      } else {
+        throw new Error("No wallet provided for signing the proposal transaction");
+      }
+      
       const proposalUrl = `https://v4.squads.so/dashboard/${this.multisigAddress.toBase58()}`;
 
       return {
@@ -104,11 +129,13 @@ export class MultisigService {
 export function createMultisigService(
   connection: Connection,
   multisigAddress: string,
-  feePayer: PublicKey
+  feePayer: PublicKey,
+  wallet?: any
 ): MultisigService {
   return new MultisigService(
     connection,
     new PublicKey(multisigAddress),
-    feePayer
+    feePayer,
+    wallet
   );
 }
