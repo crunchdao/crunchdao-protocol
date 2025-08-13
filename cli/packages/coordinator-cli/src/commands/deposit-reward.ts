@@ -36,19 +36,9 @@ export class DepositRewardCommand extends EnhancedBaseCommand {
   private handleDepositError(error: any, crunchName?: string): never {
     // Check for missing USDC Associated Token Account error
     const isUsdcAtaError = 
-      (error.name === 'SendTransactionError' && 
-       error.transactionMessage && 
-       error.transactionMessage.includes('invalid account data for instruction')) ||
-      (error.message && 
-       error.message.includes('invalid account data for instruction') &&
-       error.message.includes('TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA')) ||
-      (error.transactionLogs && 
-       error.transactionLogs.some((log: string) => 
-         log.includes('Program log: Error: InvalidAccountData') && 
-         log.includes('TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA'))) ||
-      (typeof error.message === 'string' && 
-       error.message.includes('InvalidAccountData') && 
-       error.message.includes('Transfer'));
+      error.transactionLogs && 
+      error.transactionLogs.some((log: string) => log.includes('Program log: Error: InvalidAccountData')) &&
+      error.transactionLogs.some((log: string) => log.includes('TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA'));
 
     if (isUsdcAtaError) {
       const coordinatorAddress = this.provider.wallet.publicKey.toBase58();
@@ -87,13 +77,9 @@ export class DepositRewardCommand extends EnhancedBaseCommand {
 
     // Check for insufficient USDC funds in token account
     const isInsufficientUsdcFunds = 
-      (error.message && 
-       error.message.includes('insufficient funds') && 
-       error.message.includes('TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA')) ||
-      (error.transactionLogs && 
-       error.transactionLogs.some((log: string) => 
-         log.includes('Program log: Error: insufficient funds') && 
-         log.includes('TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA')));
+      error.transactionLogs && 
+      error.transactionLogs.some((log: string) => log.includes('Program log: Error: insufficient funds')) &&
+      error.transactionLogs.some((log: string) => log.includes('TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA'));
 
     if (isInsufficientUsdcFunds) {
       const coordinatorAddress = this.provider.wallet.publicKey.toBase58();
