@@ -8,7 +8,7 @@ import { CreateCommand } from "./commands/create";
 import { StartCommand } from "./commands/start";
 import { AddressCommand } from "./commands/address";
 import { GetCrunchCommand } from "./commands/get-crunch";
-import { DepositRewardCommand } from "./commands/reward";
+import { DepositRewardCommand } from "./commands/deposit-reward";
 import { EndCommand } from "./commands/end";
 import { MarginCommand } from "./commands/margin";
 import { DrainCommand } from "./commands/drain";
