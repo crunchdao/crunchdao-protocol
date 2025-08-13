@@ -81,7 +81,7 @@ crunchCommand
   .command("create")
   .description("Create a new crunch competition")
   .argument("<name>", "Name of the crunch")
-  .argument("[payoutAmount]", "Payout amount in USDC", "10")
+  .argument("<payoutAmount>", "Payout amount in USDC", "10")
   .argument("[maxModelsPerCruncher]", "Maximum models per cruncher", "2")
   .action(handleAsyncCommand(async (name, payoutAmount, maxModelsPerCruncher) => {
     const opts = program.opts();
