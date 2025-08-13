@@ -4,8 +4,8 @@ import { loadKeypair } from "../../../app/utils/keys";
 
 export const NETWORKS = {
   localnet: "http://127.0.0.1:8899",
-  devnet: "https://api.devnet.solana.com",
-  mainnet: "https://api.mainnet-beta.solana.com",
+  devnet: "https://devnet.helius-rpc.com/?api-key=4d96182e-e611-482d-b8dc-c29b19dc8f7a",
+  mainnet: "https://mainnet.helius-rpc.com/?api-key=4d96182e-e611-482d-b8dc-c29b19dc8f7a",
 };
 
 export function createAnchorProvider(network: string, walletKeypairPath: string) {
