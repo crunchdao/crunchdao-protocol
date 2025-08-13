@@ -53,26 +53,14 @@ export class DrainCommand extends EnhancedBaseCommand {
 
   private async handleDrainError(error: any, crunchName: string): Promise<never> {
     // Check for checkpoint too young error
-    const isCheckpointTooYoung = 
-      (error.name === 'AnchorError' && 
-       error.error && 
-       error.error.errorCode && 
-       error.error.errorCode.code === 'CheckpointTooYoung') ||
-      (error.message && error.message.includes('CheckpointTooYoung')) ||
-      (error.message && error.message.includes('Checkpoint too young'));
+    const isCheckpointTooYoung = error?.error?.errorCode?.code === 'CheckpointTooYoung';
 
     if (isCheckpointTooYoung) {
       return await this.handleCheckpointTooYoungError(error, crunchName);
     }
 
     // Check for crunch margin not paid out error
-    const isMarginNotPaidOut = 
-      (error.name === 'AnchorError' && 
-       error.error && 
-       error.error.errorCode && 
-       error.error.errorCode.code === 'CrunchMarginNotPaidout') ||
-      (error.message && error.message.includes('CrunchMarginNotPaidout')) ||
-      (error.message && error.message.includes('Crunch margins are not paid out yet'));
+    const isMarginNotPaidOut = error?.error?.errorCode?.code === 'CrunchMarginNotPaidout';
 
     if (isMarginNotPaidOut) {
       const customError = new Error(`Cannot drain USDC from crunch "${crunchName}". The crunch margins must be paid out before draining remaining USDC.`);

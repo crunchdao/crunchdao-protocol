@@ -25,13 +25,7 @@ export class MarginCommand extends EnhancedBaseCommand {
 
   private handleMarginPayoutError(error: any, crunchName: string): never {
     // Check for invalid crunch state to payout margin error
-    const isInvalidCrunchStateForMargin = 
-      (error.name === 'AnchorError' && 
-       error.error && 
-       error.error.errorCode && 
-       error.error.errorCode.code === 'InvalidCrunchStateToPayoutMargin') ||
-      (error.message && error.message.includes('InvalidCrunchStateToPayoutMargin')) ||
-      (error.message && error.message.includes('Crunch is not in end state'));
+    const isInvalidCrunchStateForMargin = error?.error?.errorCode?.code === 'InvalidCrunchStateToPayoutMargin';
 
     if (isInvalidCrunchStateForMargin) {
       const customError = new Error(`Cannot payout margin for crunch "${crunchName}". The crunch must be in "end" state before margin can be paid out.`);
@@ -51,13 +45,8 @@ export class MarginCommand extends EnhancedBaseCommand {
 
     // Check for foundation wallet ATA not initialized error
     const isFoundationAtaNotInitialized = 
-      (error.name === 'AnchorError' && 
-       error.error && 
-       error.error.errorCode && 
-       error.error.errorCode.code === 'AccountNotInitialized' &&
-       error.error.origin === 'foundation_wallet_ata') ||
-      (error.errorLogs && error.errorLogs.some((log: string) => 
-        log.includes('foundation_wallet_ata') && log.includes('AccountNotInitialized')));
+      error?.error?.errorCode?.code === 'AccountNotInitialized' && 
+      error?.error?.origin === 'foundation_wallet_ata';
 
     if (isFoundationAtaNotInitialized) {
       const network = this.config.load().network || 'localnet';

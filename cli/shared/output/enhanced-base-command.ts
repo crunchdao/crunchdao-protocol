@@ -40,14 +40,8 @@ export abstract class EnhancedBaseCommand extends BaseCommand {
    * Handles common Solana transaction errors with user-friendly messages
    */
   protected handleTransactionError(error: any, crunchName?: string): never {
-    // Check for coordinator not approved error (AnchorError) - multiple detection methods
-    const isCoordinatorNotApproved = 
-      (error.name === 'AnchorError' && 
-       error.error && 
-       error.error.errorCode && 
-       error.error.errorCode.code === 'OnlyApprovedCoordinatorsAllowed') ||
-      (error.message && error.message.includes('OnlyApprovedCoordinatorsAllowed')) ||
-      (error.errorLogs && error.errorLogs.some((log: string) => log.includes('OnlyApprovedCoordinatorsAllowed')));
+    // Check for coordinator not approved error
+    const isCoordinatorNotApproved = error?.error?.errorCode?.code === 'OnlyApprovedCoordinatorsAllowed';
 
     if (isCoordinatorNotApproved) {
       const coordinatorAddress = this.provider.wallet.publicKey.toBase58();
@@ -119,8 +113,10 @@ export abstract class EnhancedBaseCommand extends BaseCommand {
 
 
     // Check for SendTransactionError with insufficient funds (SOL)
-    if (error.name === 'SendTransactionError' || 
-        (error.transactionMessage && error.transactionMessage.includes('Attempt to debit an account but found no record of a prior credit'))) {
+    const isInsufficientFunds = error.name === 'SendTransactionError' || 
+        (error.transactionMessage && error.transactionMessage.includes('Attempt to debit an account but found no record of a prior credit'));
+
+    if (isInsufficientFunds) {
       
       const walletAddress = this.provider.wallet.publicKey.toBase58();
       const network = this.config.load().network || 'localnet';

@@ -23,16 +23,9 @@ export class EndCommand extends EnhancedBaseCommand {
   }
 
   private handleEndError(error: any, crunchName: string): never {
-    // Check for invalid crunch state to end error - similar to start command
+    // Check for invalid crunch state to end error
     const isInvalidCrunchStateToEnd = 
-      (error.name === 'AnchorError' && 
-       error.error && 
-       error.error.errorCode && 
-       (error.error.errorCode.code === 'InvalidCrunchStateToEnd' || 
-        error.error.errorCode.code === 'InvalidCrunchStateToStart')) ||
-      (error.message && (error.message.includes('InvalidCrunchStateToEnd') || 
-                        error.message.includes('InvalidCrunchStateToStart'))) ||
-      (error.message && error.message.includes('Crunch is not in the started state'));
+      error?.error?.errorCode?.code === 'InvalidCrunchStateToEnd';
 
     if (isInvalidCrunchStateToEnd) {
       const customError = new Error(`Cannot end crunch "${crunchName}". The crunch is not in the started state (it may already be ended, not started yet, or in another state).`);
