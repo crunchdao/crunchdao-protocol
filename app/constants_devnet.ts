@@ -17,5 +17,4 @@ export const CRNCH_TOKEN = new PublicKey(
 
 export const USDC_TOKEN = new PublicKey("B9yyYFe3S6i2LVrZeEpXtyVVMUr4vzrQquzzb7pLsNhy");
 
-export const RPC_NODE =
-  "https://devnet.helius-rpc.com/?api-key=4d96182e-e611-482d-b8dc-c29b19dc8f7a";
+export const RPC_NODE = "https://api.devnet.solana.com";

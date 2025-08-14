@@ -38,8 +38,8 @@ When first run, the CLI creates a default configuration:
 Each network resolves to specific RPC endpoints:
 
 - **localnet**: `http://127.0.0.1:8899`
-- **devnet**: `https://devnet.helius-rpc.com/?api-key=4d96182e-e611-482d-b8dc-c29b19dc8f7a`
-- **mainnet**: `https://mainnet.helius-rpc.com/?api-key=4d96182e-e611-482d-b8dc-c29b19dc8f7a`
+- **devnet**: `https://api.devnet.solana.com`
+- **mainnet**: `https://api.mainnet-beta.solana.com`
 
 ## Managing Configuration
 
@@ -269,7 +269,7 @@ chmod 600 ~/.crunch/config.json
    ```bash
    # Check wallet path
    crunch-admin config show
-
+   
    # Verify file exists
    ls -la accounts/my-keypair.json
    ```
@@ -278,7 +278,7 @@ chmod 600 ~/.crunch/config.json
    ```bash
    # Check network setting
    crunch-admin config show
-
+   
    # Test with explicit network
    crunch-admin get-config --network devnet
    ```
@@ -287,7 +287,7 @@ chmod 600 ~/.crunch/config.json
    ```bash
    # Check file permissions
    ls -la ~/.crunch/config.json
-
+   
    # Fix permissions
    chmod 600 ~/.crunch/config.json
    ```
