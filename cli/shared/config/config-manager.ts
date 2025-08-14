@@ -10,7 +10,6 @@ export class ConfigManager {
     network: 'localnet',
     wallet: '~/.config/solana/id.json',
     loglevel: 'info',
-    cruncherFeePayer: './accounts/deploy-keypair.json',
     profiles: {}
   };
 
@@ -43,7 +42,7 @@ export class ConfigManager {
   }
 
   set(key: string, value: string): void {
-    const validKeys = ['network', 'wallet', 'loglevel', 'cruncherFeePayer'];
+    const validKeys = ['network', 'wallet', 'loglevel'];
     if (!validKeys.includes(key)) {
       throw new Error(`Invalid configuration key: ${key}. Valid keys: ${validKeys.join(', ')}`);
     }

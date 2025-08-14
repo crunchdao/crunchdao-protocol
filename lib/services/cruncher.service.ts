@@ -104,8 +104,8 @@ export type CruncherService = {
 
 type CruncherContext = {
   program: Program<Coordinator>;
-  CRUNCH_FEE_RELAYER_WALLET: PublicKey;
-  remoteSigner: (tx: Buffer) => Promise<{ signedTransaction: string }>;
+  CRUNCH_FEE_RELAYER_WALLET?: PublicKey;
+  remoteSigner?: (tx: Buffer) => Promise<{ signedTransaction: string }>;
   getPriorityFee: (program: Program<Coordinator>, tx: Transaction) => Promise<number>;
 };
 
@@ -237,40 +237,52 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     const provider = getProgram().provider as AnchorProvider;
     const { blockhash } = await provider.connection.getLatestBlockhash("finalized");
     transaction.recentBlockhash = blockhash;
-    transaction.feePayer = CRUNCH_FEE_RELAYER_WALLET;
-    logger.debug("transaction before serialize", transaction);
-    const wireTransaction = transaction.serialize({
-      requireAllSignatures: false, // Allows unsigned transactions to be serialized
-      verifySignatures: false,
-    });
+    
+    // If fee relayer is available, use it; otherwise use wallet directly
+    if (CRUNCH_FEE_RELAYER_WALLET && remoteSigner) {
+      transaction.feePayer = CRUNCH_FEE_RELAYER_WALLET;
+      logger.debug("transaction before serialize", transaction);
+      const wireTransaction = transaction.serialize({
+        requireAllSignatures: false, // Allows unsigned transactions to be serialized
+        verifySignatures: false,
+      });
 
-    const response = await remoteSigner(wireTransaction);
-    const data = response as { signedTransaction: string };
+      const response = await remoteSigner(wireTransaction);
+      const data = response as { signedTransaction: string };
 
-    const txOut = Transaction.from(Buffer.from(data.signedTransaction, "base64"));
+      const txOut = Transaction.from(Buffer.from(data.signedTransaction, "base64"));
 
-    const signedTx = await provider.wallet.signTransaction(txOut);
+      const signedTx = await provider.wallet.signTransaction(txOut);
 
-    const signature = await provider.connection.sendRawTransaction(signedTx.serialize());
+      const signature = await provider.connection.sendRawTransaction(signedTx.serialize());
 
-    await waitForConfirmation(signature, provider.connection, undefined, commitment);
+      await waitForConfirmation(signature, provider.connection, undefined, commitment);
 
-    return signature;
+      return signature;
+    } else {
+      // Use wallet as fee payer directly
+      transaction.feePayer = provider.wallet.publicKey;
+      const signedTx = await provider.wallet.signTransaction(transaction);
+      const signature = await provider.connection.sendRawTransaction(signedTx.serialize());
+      await waitForConfirmation(signature, provider.connection, undefined, commitment);
+      return signature;
+    }
   }
 
   async function createCruncher(name: string): Promise<string> {
-    if (!CRUNCH_FEE_RELAYER_WALLET) {
-      throw new Error("CRUNCH_FEE_RELAYER_WALLET is not set");
-    }
     const maxCruncherNameLength = getConstantIntValue(program, "maxCruncherNameLength");
     if (name.length > maxCruncherNameLength) {
       throw new Error(`Cruncher name can be maximal ${maxCruncherNameLength} characters`);
     }
     logger.info("createCruncher::", name);
+    
+    const provider = getProgram().provider as AnchorProvider;
+    const payer = CRUNCH_FEE_RELAYER_WALLET || provider.wallet.publicKey;
+    
     const transaction = await program.methods
       .createCruncher(name)
       .accounts({
-        payer: CRUNCH_FEE_RELAYER_WALLET,
+        payer,
       })
       .transaction();
 
@@ -283,12 +295,13 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
       throw new Error(`Cruncher name can be maximal ${maxCruncherNameLength} characters`);
     }
 
-    const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
-
+    const provider = getProgram().provider as AnchorProvider;
+    const payer = CRUNCH_FEE_RELAYER_WALLET || provider.wallet.publicKey;
+    
     const transaction = await program.methods
       .registerCruncher(crunchName, name)
       .accounts({
-        payer: CRUNCH_FEE_RELAYER_WALLET,
+        payer,
       })
       .transaction();
     return useCrunchFeeRelayerWallet(transaction);
@@ -363,7 +376,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
         metadata ? Buffer.from(JSON.stringify(metadata)) : null
       )
       .accounts({
-        payer: CRUNCH_FEE_RELAYER_WALLET,
+        payer: CRUNCH_FEE_RELAYER_WALLET || (getProgram().provider as AnchorProvider).wallet.publicKey,
       })
       .transaction();
 
@@ -383,7 +396,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
         metadata ? Buffer.from(JSON.stringify(metadata)) : null
       )
       .accounts({
-        payer: CRUNCH_FEE_RELAYER_WALLET,
+        payer: CRUNCH_FEE_RELAYER_WALLET || (getProgram().provider as AnchorProvider).wallet.publicKey,
       })
       .transaction(); 
 
@@ -511,7 +524,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
         await program.methods
           .checkpointClaim(crunchName)
           .accounts({
-            payer: CRUNCH_FEE_RELAYER_WALLET,
+            payer: CRUNCH_FEE_RELAYER_WALLET || (getProgram().provider as AnchorProvider).wallet.publicKey,
             cruncherWalletAta: cruncherTokenAccountAddress,
             usdcMint: config.usdcMint,
             checkpoint: checkpointPda,
@@ -558,7 +571,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     const tx = await program.methods
         .checkpointClaim(crunchName)
         .accounts({
-          payer: CRUNCH_FEE_RELAYER_WALLET,
+          payer: CRUNCH_FEE_RELAYER_WALLET || (getProgram().provider as AnchorProvider).wallet.publicKey,
           cruncherWalletAta: cruncherTokenAccountAddress,
           usdcMint: config.usdcMint,
           checkpoint: checkpointPda,
