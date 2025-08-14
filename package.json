@@ -14,7 +14,8 @@
   ],
   "repository": "https://github.com/crunchdao/crunchdao-protocol",
   "workspaces": [
-    "cli/packages/*"
+    "cli/packages/*",
+    "."
   ],
   "jest": {
     "detectOpenHandles": true,
