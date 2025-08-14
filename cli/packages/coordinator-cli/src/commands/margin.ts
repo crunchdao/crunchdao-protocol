@@ -49,7 +49,7 @@ export class MarginCommand extends EnhancedBaseCommand {
       error?.error?.origin === 'foundation_wallet_ata';
 
     if (isFoundationAtaNotInitialized) {
-      const network = this.config.load().network || 'localnet';
+      const network = this.resolvedOptions.network || 'localnet';
       
       // Use USDC mint addresses for different networks
       let usdcMintAddress = '';

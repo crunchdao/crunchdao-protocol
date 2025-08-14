@@ -10,6 +10,7 @@ export abstract class BaseCommand {
   protected config: ConfigManager;
   protected provider: anchor.AnchorProvider;
   protected program: anchor.Program<Coordinator>;
+  protected resolvedOptions: { network: string; wallet: string; loglevel: string };
 
   constructor(options: { network?: string; wallet?: string; loglevel?: string }) {
     this.config = new ConfigManager();
@@ -19,6 +20,9 @@ export abstract class BaseCommand {
     const wallet = options.wallet || globalConfig.wallet;
     const loglevel = options.loglevel || globalConfig.loglevel;
     setLevel(loglevel as any);
+    
+    // Store resolved options for use in error handlers
+    this.resolvedOptions = { network, wallet, loglevel };
     
     this.provider = createAnchorProvider(network, wallet);
     anchor.setProvider(this.provider);
