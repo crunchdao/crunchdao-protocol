@@ -1,5 +1,11 @@
 # @crunchdao/crunchdao
 
+## 1.0.0
+
+### Major Changes
+
+- c5f649b: Release crunch client package with the programId CRGhjZGv6ttKt8AiqEZd2ZBW7Kp14zXUKjUykoR29LbN for mainnet
+
 ## 0.10.0
 
 ### Minor Changes
