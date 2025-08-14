@@ -1,8 +1,7 @@
 import { CrunchServiceWithContext } from "../../../../../lib/services/crunch.service";
-import log from "../../../../../lib/utils/logging";
-import { BaseCommand } from "../../../../shared/index";
+import { EnhancedBaseCommand } from "../../../../shared/output";
 
-export class StartCommand extends BaseCommand {
+export class StartCommand extends EnhancedBaseCommand {
   async execute(crunchName: string): Promise<void> {
     const crunchService = CrunchServiceWithContext({
       program: this.program,
@@ -10,9 +9,37 @@ export class StartCommand extends BaseCommand {
 
     try {
       const tx = await crunchService.startCrunch(crunchName);
-      log.info("Started crunch", tx);
+      this.success("Crunch started successfully", {
+        transaction: tx,
+        crunchName: crunchName
+      });
     } catch (error) {
-      log.error("Error starting crunch:", error);
+      this.handleStartError(error, crunchName);
     }
+  }
+
+  private handleStartError(error: any, crunchName: string): never {
+    // Check for invalid crunch state to start error - multiple detection methods
+    const isInvalidCrunchState = error?.error?.errorCode.code === 'InvalidCrunchStateToStart';
+
+    if (isInvalidCrunchState) {
+      const customError = this.createEnhancedError(
+        `Cannot start crunch "${crunchName}". The crunch is not in the created state (it may already be started, ended, or in another state).`,
+        'InvalidCrunchStateError',
+        'INVALID_CRUNCH_STATE_TO_START',
+        {
+          crunchName,
+          errorCode: error.error?.errorCode?.code || 'InvalidCrunchStateToStart',
+          errorNumber: error.error?.errorCode?.number || 6008,
+          suggestion: 'Check the crunch status using: crunch get <name>'
+        },
+        error
+      );
+      
+      return this.handleError(customError);
+    }
+    
+    // Fall back to generic transaction error handling
+    return this.handleTransactionError(error, crunchName);
   }
 }

@@ -1,8 +1,7 @@
-import { BaseCommand } from "../../../../shared/index";
 import { CrunchServiceWithContext } from "../../../../../lib/services/crunch.service";
-import log from "../../../../../lib/utils/logging";
+import { EnhancedBaseCommand } from "../../../../shared/output";
 
-export class EndCommand extends BaseCommand {
+export class EndCommand extends EnhancedBaseCommand {
   private getCrunchService() {
     return CrunchServiceWithContext({
       program: this.program,
@@ -12,10 +11,39 @@ export class EndCommand extends BaseCommand {
   async execute(crunchName: string): Promise<void> {
     try {
       const crunchService = this.getCrunchService();
-      await crunchService.endCrunch(crunchName);
-      log.info("Ended crunch", crunchName);
+      const tx = await crunchService.endCrunch(crunchName);
+      
+      this.success("Crunch ended successfully", {
+        crunchName,
+        transaction: tx
+      });
     } catch (error) {
-      log.error("Error ending crunch:", error);
+      this.handleEndError(error, crunchName);
     }
+  }
+
+  private handleEndError(error: any, crunchName: string): never {
+    // Check for invalid crunch state to end error
+    const isInvalidCrunchStateToEnd = 
+      error?.error?.errorCode?.code === 'InvalidCrunchStateToEnd';
+
+    if (isInvalidCrunchStateToEnd) {
+      const customError = this.createEnhancedError(
+        `Cannot end crunch "${crunchName}". The crunch is not in the started state (it may already be ended, not started yet, or in another state).`,
+        'InvalidCrunchStateToEndError',
+        'INVALID_CRUNCH_STATE_TO_END',
+        {
+          crunchName,
+          errorCode: error.error?.errorCode?.code || 'InvalidCrunchStateToEnd',
+          errorNumber: error.error?.errorCode?.number
+        },
+        error
+      );
+      
+      return this.handleError(customError);
+    }
+    
+    // Fall back to generic transaction error handling
+    return this.handleTransactionError(error, crunchName);
   }
 }
