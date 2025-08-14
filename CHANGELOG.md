@@ -1,5 +1,11 @@
 # @crunchdao/crunchdao
 
+## 1.0.1
+
+### Patch Changes
+
+- 7e9e280: touch to release
+
 ## 1.0.0
 
 ### Major Changes
