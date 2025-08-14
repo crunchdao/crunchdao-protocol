@@ -31,7 +31,7 @@ program
     const cmd = new ShowConfigCommand(opts);
     await cmd.execute();
   });
-
+  
 program
   .command("propose-coordinator-authority")
   .description("Propose Coordinator Authority")
