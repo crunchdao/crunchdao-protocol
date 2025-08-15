@@ -48,7 +48,6 @@ export abstract class BaseCommand {
         this.multisigService = createMultisigService(
           this.provider.connection,
           multisigAddress,
-          this.provider.wallet.publicKey,
           this.provider.wallet
         );
         log.info(`🔒 Multisig mode enabled: ${multisigAddress}, Wallet: ${this.provider.wallet.publicKey.toBase58()}`);
@@ -124,85 +123,9 @@ export abstract class BaseCommand {
       // Direct execution mode - convert to transaction and execute
       const instructions = await instructionFunction();
       
-      // Log instruction details
-      this.logInstructionDetails(instructions);
-      
       const tx = new anchor.web3.Transaction().add(...instructions);
       const signature = await this.provider.sendAndConfirm(tx);
       log.info(`✅ Transaction executed: ${signature}`);
-    }
-  }
-
-  /**
-   * Log concise instruction details focusing on signers and accounts
-   * @param instructions Array of TransactionInstruction objects
-   */
-  private logInstructionDetails(instructions: anchor.web3.TransactionInstruction[]): void {
-    log.info(`\n📋 Transaction Instructions (${instructions.length}):`);
-    
-    instructions.forEach((instruction, index) => {
-      log.info(`\n📝 Instruction #${index + 1}:`);
-      
-      // Program ID
-      log.info(`   Program: ${instruction.programId.toBase58()}`);
-      
-      // Signers (accounts that must sign)
-      const signers = instruction.keys.filter(key => key.isSigner);
-      if (signers.length > 0) {
-        log.info(`   ✍️  Signers (${signers.length}):`);
-        signers.forEach((signer, i) => {
-          const writable = signer.isWritable ? "Writable" : "Read-only";
-          log.info(`      ${i + 1}. ${signer.pubkey.toBase58()} (${writable})`);
-        });
-      }
-      
-      // Non-signer accounts
-      const nonSigners = instruction.keys.filter(key => !key.isSigner);
-      if (nonSigners.length > 0) {
-        log.info(`   👁️  Accounts (${nonSigners.length}):`);
-        nonSigners.forEach((account, i) => {
-          const writable = account.isWritable ? "Writable" : "Read-only";
-          log.info(`      ${i + 1}. ${account.pubkey.toBase58()} (${writable})`);
-        });
-      }
-      
-      // Data length
-      if (instruction.data && instruction.data.length > 0) {
-        log.info(`   📄 Data: ${instruction.data.length} bytes`);
-      }
-    });
-  }
-
-  /**
-   * Propose a transaction to the multisig
-   */
-  private async proposeToMultisig(txFunction: () => Promise<string>): Promise<void> {
-    try {
-      log.info("🔄 Preparing transaction for multisig proposal...");
-      
-      // Get multisig info first
-      const multisigInfo = await this.multisigService!.getMultisigInfo();
-      
-      log.info(`📋 Multisig Info:`);
-      log.info(`   Address: ${multisigInfo.address}`);
-      log.info(`   Threshold: ${multisigInfo.threshold}/${multisigInfo.members}`);
-      log.info(`   Current TX Index: ${multisigInfo.transactionIndex}`);
-      
-      // For now, we'll simulate the proposal process
-      // In a real implementation, we'd need to build the transaction instructions
-      // and propose them to the multisig
-      
-      const nextIndex = Number(multisigInfo.transactionIndex) + 1;
-      const proposalUrl = `https://v4.squads.so/dashboard/${multisigInfo.address}`;
-      
-      log.info(`\n🎯 Transaction prepared for multisig proposal:`);
-      log.info(`📊 Proposal Index: ${nextIndex}`);
-      log.info(`🔗 Review/Approve: ${proposalUrl}`);
-      log.info(`⏳ Next: Ask other multisig members to approve proposal #${nextIndex}`);
-      log.info(`\n💡 Note: This is a proposal - the transaction will execute only after threshold approval.`);
-      
-    } catch (error) {
-      throw new Error(`Failed to propose to multisig: ${error}`);
     }
   }
 
@@ -226,9 +149,6 @@ export abstract class BaseCommand {
       // Get the transaction instructions
       // For multisig execution, we need to use the multisig PDA as the signer
       const instructions = await instructionFunction();
-      
-      // Log instruction details
-      this.logInstructionDetails(instructions);
       
       log.info(`📝 Proposing ${instructions.length} instruction(s) to multisig...`);
       

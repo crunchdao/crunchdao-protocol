@@ -10,9 +10,7 @@ type CoordinatorConfig = IdlAccounts<Coordinator>["coordinatorConfig"];
 export class AcceptCoordinatorAuthorityCommand extends BaseCommand {
   async execute(): Promise<void> {
     try {
-      log.info("🚀 Accepting coordinator authority...");
-      log.info(`   Wallet: ${this.provider.wallet.publicKey.toBase58()}`);
-      log.info(`   Network: ${this.network}`);
+      
       
       if (this.isMultisigMode()) {
         log.info(`   Mode: 🔒 Multisig Proposal`);
@@ -23,7 +21,7 @@ export class AcceptCoordinatorAuthorityCommand extends BaseCommand {
       // Use the new instruction-based approach for better multisig support
       await this.executeOrProposeInstructions(async () => {
         // In multisig mode, use the multisig address as the signer
-        const signer = this.isMultisigMode() ? this.multisigService!.multisigPda : undefined;
+        const signer = this.isMultisigMode() ? this.multisigService!.vaultPda : undefined;
         return [await acceptCoordinatorAuthorityInstruction(this.program, signer)];
       });
       

@@ -1,5 +1,10 @@
 import { Connection, PublicKey, Transaction, TransactionMessage, VersionedTransaction, TransactionInstruction, Keypair, SendTransactionError } from "@solana/web3.js";
 import * as multisig from "@sqds/multisig";
+import CoordinatorIDL from "../../target/idl/coordinator.json";
+import * as anchor from "@coral-xyz/anchor";
+import { Coordinator } from "../../target/types/coordinator";
+import { ConfigManager } from "../../cli/shared/config";
+import { createAnchorProvider } from "../../cli/shared/providers";
 
 export interface MultisigProposalResult {
   transactionIndex: bigint;
@@ -8,18 +13,30 @@ export interface MultisigProposalResult {
 }
 
 export class MultisigService {
+  private vaultAddress: PublicKey;
+  
   constructor(
     private connection: Connection,
     private multisigAddress: PublicKey,
-    private feePayer: PublicKey,
     private wallet?: any // Optional wallet for signing transactions
-  ) {}
+  ) {
+    // Get vault PDA
+    const [vaultPda] = multisig.getVaultPda({
+      multisigPda: this.multisigAddress,
+      index: 0,
+    });
+    this.vaultAddress = vaultPda;
+  }
 
   /**
    * Get the multisig address
    */
   get multisigPda(): PublicKey {
     return this.multisigAddress;
+  }
+
+  get vaultPda(): PublicKey {
+    return this.vaultPda;
   }
 
   /**
@@ -29,6 +46,7 @@ export class MultisigService {
     instructions: TransactionInstruction[],
     vaultIndex: number = 0,
   ): Promise<MultisigProposalResult> {
+
     try {
       // Get the multisig account to get the current transaction index
       const multisigAccount = await multisig.accounts.Multisig.fromAccountAddress(
@@ -37,21 +55,13 @@ export class MultisigService {
       );
 
       const nextTransactionIndex = BigInt(multisigAccount.transactionIndex.toString()) + 1n;
-
-      // Get vault PDA
-      const [vaultPda] = multisig.getVaultPda({
-        multisigPda: this.multisigAddress,
-        index: vaultIndex,
-      });
-
-      // Create transaction message
-      console.log(`Creating TransactionMessage with payer: `);
-      console.log(`${this.wallet.publicKey.toBase58()}`);
+  
       const message = new TransactionMessage({
         payerKey: this.wallet.publicKey,
         recentBlockhash: (await this.connection.getLatestBlockhash()).blockhash,
         instructions: instructions,
       });
+
       // Create vault transaction
       const createVaultTransactionIx = multisig.instructions.vaultTransactionCreate({
         multisigPda: this.multisigAddress,
@@ -72,19 +82,9 @@ export class MultisigService {
       
       // Sign and send the proposal transaction
       if (this.wallet && this.wallet.signTransaction) {
-        // Partially sign with fee payer if needed
-        // if (this.wallet.signTransaction) {
-        //   proposalTx.sign(this.wallet);
-        // }
-        
-        // Sign with wallet
         const signedTx = await this.wallet.signTransaction(proposalTx);
-        
-        // Send the signed transaction
         const signature = await this.connection.sendRawTransaction(signedTx.serialize());
-        
-        // Wait for confirmation
-        const confirmation = await this.connection.confirmTransaction(signature, "confirmed");
+        await this.connection.confirmTransaction(signature, "confirmed");
       } else {
         throw new Error("No wallet provided for signing the proposal transaction");
       }
@@ -129,87 +129,6 @@ export class MultisigService {
       throw new Error(`Failed to get multisig info: ${error}`);
     }
   }
-
-  /**
-   * Execute an approved vault transaction via SDK (bypasses CLI meta quirks)
-   * Ensures the outer tx has exactly ONE signer (the member/feePayer).
-   */
-  async executeTransaction(transactionIndex: bigint | number): Promise<string> {
-    if (!this.wallet || !this.wallet.signTransaction) {
-      throw new Error("Wallet with signTransaction method is required for executing transactions");
-    }
-
-    const member = this.wallet.publicKey;         // ← signer we'll actually use
-    const multisigPda = this.multisigAddress;
-  
-    const { instruction: ix } = await multisig.instructions.vaultTransactionExecute({
-      connection: this.connection,
-      multisigPda,
-      transactionIndex: BigInt(transactionIndex),
-      member,                                     // ← must equal signer
-    });
-
-    const { blockhash } = await this.connection.getLatestBlockhash();
-    const msg = new TransactionMessage({
-      payerKey: member,                           // ← must equal signer
-      recentBlockhash: blockhash,
-      instructions: [ix],
-    }).compileToV0Message();
-  
-    const vtx = new VersionedTransaction(msg);
-    
-    // Use the wallet's signTransaction method instead of direct signing
-    const signedVtx = await this.wallet.signTransaction(vtx);
-  
-    try {
-      const sig = await this.connection.sendRawTransaction(signedVtx.serialize(), { skipPreflight: false });
-      await this.connection.confirmTransaction(sig, "confirmed");
-      return sig;
-    } catch (e: any) {
-      console.error(`💥 Transaction execution failed:`, e);
-      
-      // Check if it's a SendTransactionError for detailed logs
-      if (e instanceof SendTransactionError) {
-        console.error(`📋 Full transaction logs from SendTransactionError:`);
-        try {
-          const logs = await e.getLogs(this.connection);
-          if (logs && logs.length > 0) {
-            logs.forEach((log: string, index: number) => {
-              console.error(`  ${index + 1}: ${log}`);
-            });
-          } else {
-            console.error(`  No logs available`);
-          }
-        } catch (logError) {
-          console.error(`  Failed to get logs:`, logError);
-        }
-        
-        // Also log other SendTransactionError properties
-        if (e.message) {
-          console.error(`❌ Error message: ${e.message}`);
-        }
-      } else {
-        // Fallback for other error types
-        if (e?.logs) {
-          console.error(`📋 Transaction logs (fallback):`);
-          e.logs.forEach((log: string, index: number) => {
-            console.error(`  ${index + 1}: ${log}`);
-          });
-        }
-        
-        if (e?.message) {
-          console.error(`❌ Error message: ${e.message}`);
-        }
-        
-        if (e?.code) {
-          console.error(`🔢 Error code: ${e.code}`);
-        }
-      }
-      
-      // Re-throw with more context
-      throw new Error(`Execute transaction failed: ${e?.message || e}`);
-    }
-  }
 }
 
 /**
@@ -218,13 +137,11 @@ export class MultisigService {
 export function createMultisigService(
   connection: Connection,
   multisigAddress: string,
-  feePayer: PublicKey,
-  wallet?: any
+  wallet: any
 ): MultisigService {
   return new MultisigService(
     connection,
     new PublicKey(multisigAddress),
-    feePayer,
     wallet
   );
 }
