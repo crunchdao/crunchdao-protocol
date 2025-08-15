@@ -139,6 +139,84 @@ export async function updateClaimExpirySeconds(
   return await coordinatorProgram.methods.updateClaimExpirySeconds(claimExpirySeconds).rpc();
 }
 
+export async function updateClaimExpirySecondsInstruction(
+  coordinatorProgram: anchor.Program<Coordinator>,
+  claimExpirySeconds: number,
+  signer: PublicKey
+): Promise<TransactionInstruction> {
+  return await coordinatorProgram.methods.updateClaimExpirySeconds(claimExpirySeconds).accounts({
+    signer: signer,
+  }).instruction();
+}
+
+export async function updateBurnMarginPercentage(
+  coordinatorProgram: anchor.Program<Coordinator>,
+  burnMarginPercentage: number
+): Promise<string> {
+  return await coordinatorProgram.methods.updateBurnMarginPercentage(burnMarginPercentage).rpc();
+}
+
+export async function updateBurnMarginPercentageInstruction(
+  coordinatorProgram: anchor.Program<Coordinator>,
+  burnMarginPercentage: number,
+  signer: PublicKey
+): Promise<TransactionInstruction> {
+  return await coordinatorProgram.methods.updateBurnMarginPercentage(burnMarginPercentage).accounts({
+    signer: signer,
+  }).instruction();
+}
+
+export async function updateFoundationMarginPercentage(
+  coordinatorProgram: anchor.Program<Coordinator>,
+  foundationMarginPercentage: number
+): Promise<string> {
+  return await coordinatorProgram.methods.updateFoundationMarginPercentage(foundationMarginPercentage).rpc();
+}
+
+export async function updateFoundationMarginPercentageInstruction(
+  coordinatorProgram: anchor.Program<Coordinator>,
+  foundationMarginPercentage: number,
+  signer: PublicKey
+): Promise<TransactionInstruction> {
+  return await coordinatorProgram.methods.updateFoundationMarginPercentage(foundationMarginPercentage).accounts({
+    signer: signer,
+  }).instruction();
+}
+
+export async function updateFoundationWallet(
+  coordinatorProgram: anchor.Program<Coordinator>,
+  foundationWallet: PublicKey
+): Promise<string> {
+  return await coordinatorProgram.methods.updateFoundationWallet(foundationWallet).rpc();
+}
+
+export async function updateFoundationWalletInstruction(
+  coordinatorProgram: anchor.Program<Coordinator>,
+  foundationWallet: PublicKey,
+  signer: PublicKey
+): Promise<TransactionInstruction> {
+  return await coordinatorProgram.methods.updateFoundationWallet(foundationWallet).accounts({
+    signer: signer,
+  }).instruction();
+}
+
+export async function updateBurnWallet(
+  coordinatorProgram: anchor.Program<Coordinator>,
+  burnWallet: PublicKey
+): Promise<string> {
+  return await coordinatorProgram.methods.updateBurnWallet(burnWallet).rpc();
+}
+
+export async function updateBurnWalletInstruction(
+  coordinatorProgram: anchor.Program<Coordinator>,
+  burnWallet: PublicKey,
+  signer: PublicKey
+): Promise<TransactionInstruction> {
+  return await coordinatorProgram.methods.updateBurnWallet(burnWallet).accounts({
+    signer: signer,
+  }).instruction();
+}
+
 export const getCoordinatorAddress = (
   program: anchor.Program<Coordinator>,
   ownerKey: PublicKey
