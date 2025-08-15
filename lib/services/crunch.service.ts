@@ -81,7 +81,7 @@ export class NoModelsRegisteredError extends Error {
 export type CrunchService = {
   getProgram: () => Program<Coordinator>;
   getAccountService: () => CrunchAccountService;
-  createCrunch: (crunchData: CrunchData) => Promise<CrunchAccount>;
+  createCrunch: (crunchData: CrunchData) => Promise<string>;
   startCrunch: (crunchName: string) => Promise<string>;
   endCrunch: (crunchName: string) => Promise<string[]>;
   checkpointInitialize: (
@@ -112,7 +112,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
   const getProgram = () => program;
   const getAccountService = () => crunchAccountService;
 
-  async function createCrunch(crunchData: CrunchData): Promise<CrunchAccount> {
+  async function createCrunch(crunchData: CrunchData): Promise<string> {
     const maxCrunchNameLength = getConstantIntValue(program, "maxCrunchNameLength");
     if (crunchData.name.length > maxCrunchNameLength) {
       throw new Error(`Crunch name can be maximal ${maxCrunchNameLength} characters`);
@@ -120,7 +120,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
 
     const config = await crunchAccountService.getCoordinatorConfig();
     log.info("creating crunch", crunchData.name);
-    await program.methods
+    const tx = await program.methods
       .createCrunch(
         crunchData.name,
         new BN(usdcInLowestDenomination(crunchData.payoutAmount)),
@@ -131,8 +131,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       })
       .rpc();
 
-    const crunchAddress = crunchAccountService.getCrunchAddress(crunchData.name);
-    return await crunchAccountService.getCrunch(crunchAddress);
+    return tx;
   }
 
   async function depositRewardUsdc(crunchAddress: PublicKey, amount: number): Promise<string> {
