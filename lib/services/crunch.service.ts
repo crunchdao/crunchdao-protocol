@@ -62,12 +62,28 @@ type PayoutCheckpointInitializeOptions = {
   groupPrizesByCruncherIndex: boolean;
 };
 
+export class ModelNotFoundError extends Error {
+  constructor(message: string, public modelId: string) {
+    super(message);
+    this.name = "ModelNotFoundError";
+    Object.setPrototypeOf(this, ModelNotFoundError.prototype);
+  }
+}
+
+export class NoModelsRegisteredError extends Error {
+  constructor(message: string, public crunchName: string) {
+    super(message);
+    this.name = "NoModelsRegisteredError";
+    Object.setPrototypeOf(this, NoModelsRegisteredError.prototype);
+  }
+}
+
 export type CrunchService = {
   getProgram: () => Program<Coordinator>;
   getAccountService: () => CrunchAccountService;
-  createCrunch: (crunchData: CrunchData) => Promise<CrunchAccount>;
+  createCrunch: (crunchData: CrunchData) => Promise<string>;
   startCrunch: (crunchName: string) => Promise<string>;
-  endCrunch: (crunchName: string) => Promise<string>;
+  endCrunch: (crunchName: string) => Promise<string[]>;
   checkpointInitialize: (
     crunchName: string,
     prizes: Prize[],
@@ -96,7 +112,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
   const getProgram = () => program;
   const getAccountService = () => crunchAccountService;
 
-  async function createCrunch(crunchData: CrunchData): Promise<CrunchAccount> {
+  async function createCrunch(crunchData: CrunchData): Promise<string> {
     const maxCrunchNameLength = getConstantIntValue(program, "maxCrunchNameLength");
     if (crunchData.name.length > maxCrunchNameLength) {
       throw new Error(`Crunch name can be maximal ${maxCrunchNameLength} characters`);
@@ -104,7 +120,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
 
     const config = await crunchAccountService.getCoordinatorConfig();
     log.info("creating crunch", crunchData.name);
-    await program.methods
+    const tx = await program.methods
       .createCrunch(
         crunchData.name,
         new BN(usdcInLowestDenomination(crunchData.payoutAmount)),
@@ -115,8 +131,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       })
       .rpc();
 
-    const crunchAddress = crunchAccountService.getCrunchAddress(crunchData.name);
-    return await crunchAccountService.getCrunch(crunchAddress);
+    return tx;
   }
 
   async function depositRewardUsdc(crunchAddress: PublicKey, amount: number): Promise<string> {
@@ -192,15 +207,28 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     return tx;
   }
 
-  async function endCrunch(crunchName: string): Promise<string> {
+  async function endCrunch(crunchName: string): Promise<string[]> {
     const endCrunchTx = await program.methods.endCrunch(crunchName).rpc();
     const payoutMarginTx = await payoutMargin(crunchName);
-    return endCrunchTx;
+    return [endCrunchTx, payoutMarginTx];
   }
 
-  const getModelMap = async (crunchAddress: PublicKey) => {
+  const getModelMap = async (crunchAddress: PublicKey, crunchName?: string) => {
     const crunchModelsAddress = crunchAccountService.getCrunchModelsAddress(crunchAddress);
-    const crunchModels = await program.account.crunchModels.fetch(crunchModelsAddress);
+    
+    let crunchModels;
+    try {
+      crunchModels = await program.account.crunchModels.fetch(crunchModelsAddress);
+    } catch (error) {
+      // Check if this is an account not found error for the CrunchModels account
+      if (error.message && error.message.includes('Account does not exist or has no data')) {
+        const message = crunchName 
+          ? `No models have been registered for crunch "${crunchName}". At least one model must be registered before creating checkpoints.`
+          : `No models have been registered for this crunch. At least one model must be registered before creating checkpoints.`;
+        throw new NoModelsRegisteredError(message, crunchName || 'unknown');
+      }
+      throw error; // Re-throw if it's a different type of error
+    }
 
     const modelAddresses = crunchModels.models.map((model) => model.modelKey);
     log.debug("crunch models addresses", modelAddresses.map((a) => a.toBase58()));
@@ -246,7 +274,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       throw new Error(`Too many prizes: ${prizes.length} > ${maxPrizesInCheckpoint}`);
     }
 
-    const modelIdToModelKey = await getModelMap(crunchAddress);
+    const modelIdToModelKey = await getModelMap(crunchAddress, crunchName);
 
     log.debug(
       "payoutCheckpointInitialize::lastCheckpointIndex::length",
@@ -261,7 +289,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     prizes.forEach(async (prize) => {
       const model = modelIdToModelKey.get(prize.model);
       if (!model) {
-        throw new Error(`Model address not found for modelId ${prize.model}`);
+        throw new ModelNotFoundError(`Model address not found for modelId ${prize.model}`, prize.model);
       }
 
       const cruncherAddress = model.owner;
@@ -291,7 +319,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
 
       const model = modelIdToModelKey.get(prize.model);
       if (model == undefined) {
-        throw new Error(`Model address not found for modelId ${prize.model}`);
+        throw new ModelNotFoundError(`Model address not found for modelId ${prize.model}`, prize.model);
       }
 
       log.debug("payoutCheckpointInitialize::modelAddress", model.id);

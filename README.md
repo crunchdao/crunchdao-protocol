@@ -173,8 +173,8 @@ ts-node ./cli/crunch-cli.ts -n $NETWORK -w accounts/coordinator.json -c start-cr
 
 2. Update competion.onchain_id
 ```
-update `tournament_staging_competition_service`.`participants` 
-set `on_chain_id`=<CRUNCH_ADDRESS>
+update `tournament_staging_competition_service`.`competitions` 
+set `on_chain_id`=<CRUNCH_ADDRESS> where competition_id = 14;
 ```
 
 3. Reset all user registrations in the tournament database
@@ -185,7 +185,9 @@ DELETE FROM `tournament_staging_competition_service`.`participants` WHERE `compe
 ```
 
 4. Delete all the payouts from deprecated checkpoints
+
 ```
+SET FOREIGN_KEY_CHECKS = 0;
 delete FROM payouts where type = 'checkpoint' and competition_id = 14;
 delete from payout_recipients where payout_id not in (select id from payouts);
 DELETE FROM payout_details WHERE recipient_id NOT in (select id from payout_recipients)

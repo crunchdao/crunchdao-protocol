@@ -1,7 +1,6 @@
 {
   "name": "@crunchdao/crunch-client",
-  "version": "0.10.0",
-  "private": true,
+  "version": "1.0.1",
   "publishConfig": {
     "access": "restricted"
   },
@@ -15,7 +14,8 @@
   ],
   "repository": "https://github.com/crunchdao/crunchdao-protocol",
   "workspaces": [
-    "cli/packages/*"
+    "cli/packages/*",
+    "."
   ],
   "jest": {
     "detectOpenHandles": true,
