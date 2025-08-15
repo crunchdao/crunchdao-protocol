@@ -290,7 +290,7 @@ describe("Crunch lifecycle", () => {
     log.info("approved coordinator tx", approvedTx);
 
     const payoutAmount = 100;
-    const crunch = await crunchServiceWithCoordinatorWallet.createCrunch({
+    const tx = await crunchServiceWithCoordinatorWallet.createCrunch({
       name: crunchName,
       payoutAmount,
       maxModelsPerCruncher: 2,
@@ -299,16 +299,18 @@ describe("Crunch lifecycle", () => {
     const coordinatorAddress = crunchAccountService.getCoordinatorAddress(
       COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey
     );
+    const crunch = await crunchAccountService.getCrunch(await crunchAccountService.getCrunchAddress(crunchName));
+    
     expect(crunch.name).toBe(crunchName);
     expect(crunch.state.created).not.toBeNull();
     expect(crunch.coordinator.toBase58()).toBe(coordinatorAddress.toBase58());
 
-    const crunch2 = await crunchServiceWithCoordinatorWallet.createCrunch({
+    const tx2 = await crunchServiceWithCoordinatorWallet.createCrunch({
       name: crunchName2,
       payoutAmount,
       maxModelsPerCruncher: 2,
     });
-
+    const crunch2 = await crunchAccountService.getCrunch(await crunchAccountService.getCrunchAddress(crunchName2));
     expect(crunch2.name).toBe(`${crunchName}_2`);
     expect(crunch2.state.created).not.toBeNull();
   });
