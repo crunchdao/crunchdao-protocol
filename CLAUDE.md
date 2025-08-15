@@ -106,6 +106,15 @@ crunch-cruncher [command]
 crunch-admin config set network devnet
 crunch-coordinator config show
 crunch-cruncher config use-profile production
+
+# Admin configuration commands (multisig compatible)
+crunch-admin update-burn-margin-percentage 10
+crunch-admin update-foundation-margin-percentage 5
+crunch-admin update-foundation-wallet <wallet-address>
+crunch-admin update-burn-wallet <wallet-address>
+crunch-admin update-claim-expiry 86400
+crunch-admin propose-coordinator-authority <new-authority>
+crunch-admin accept-coordinator-authority
 ```
 
 ## Important Considerations

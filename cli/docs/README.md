@@ -27,6 +27,12 @@ npm install -g @crunchdao/admin-cli @crunchdao/coordinator-cli @crunchdao/crunch
 # Admin operations
 crunch-admin create-config <config.json>
 crunch-admin approve <coordinator_address>
+crunch-admin update-burn-margin-percentage <percentage>
+crunch-admin update-foundation-margin-percentage <percentage>
+crunch-admin update-foundation-wallet <wallet_address>
+crunch-admin update-burn-wallet <wallet_address>
+crunch-admin propose-coordinator-authority <new_authority>
+crunch-admin accept-coordinator-authority
 
 # Coordinator operations
 crunch-coordinator register <name>
