@@ -8,7 +8,7 @@ export class RegisterCommand extends EnhancedBaseCommand {
       this.success("Coordinator registered successfully", {
         transaction: tx,
         coordinatorName: name,
-        coordinatorAddress: this.provider.wallet.publicKey.toBase58()
+        ownerAddress: this.provider.wallet.publicKey.toBase58(),
       });
     } catch (error) {
       this.handleRegisterError(name, error);
