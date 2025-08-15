@@ -1,7 +1,7 @@
 import * as anchor from "@coral-xyz/anchor";
 import { IdlAccounts } from "@coral-xyz/anchor";
 
-import { PublicKey } from "@solana/web3.js";
+import { PublicKey, TransactionInstruction } from "@solana/web3.js";
 import { Coordinator } from "../../target/types/coordinator";
 import { bs58 } from "@coral-xyz/anchor/dist/cjs/utils/bytes";
 
@@ -30,6 +30,17 @@ export async function proposeCoordinatorAuthority(
   return await coordinatorProgram.methods.proposeCoordinatorAuthority(key).rpc();
 }
 
+export async function proposeCoordinatorAuthorityInstruction(
+  coordinatorProgram: anchor.Program<Coordinator>,
+  key: PublicKey, 
+  signer: PublicKey
+): Promise<TransactionInstruction> {
+  return await coordinatorProgram.methods.proposeCoordinatorAuthority(key).accounts({
+    signer: signer,
+  }).instruction();
+}
+
+
 export async function acceptCoordinatorAuthority(
   coordinatorProgram: anchor.Program<Coordinator>,
 ): Promise<string> {
@@ -38,19 +49,11 @@ export async function acceptCoordinatorAuthority(
 
 export async function acceptCoordinatorAuthorityInstruction(
   coordinatorProgram: anchor.Program<Coordinator>,
-  signer?: PublicKey
-) {
-  const method = coordinatorProgram.methods.acceptCoordinatorAuthority();
-  
-  if (signer) {
-    // Use custom signer (for multisig execution)
-    return await method.accounts({
-      signer: signer,
-    }).instruction();
-  } else {
-    // Use default signer from provider
-    return await method.instruction();
-  }
+  signer: PublicKey
+): Promise<TransactionInstruction> {
+  return await coordinatorProgram.methods.acceptCoordinatorAuthority().accounts({
+    signer: signer,
+  }).instruction();
 }
 
 export async function getCrunchesForCoordinator(

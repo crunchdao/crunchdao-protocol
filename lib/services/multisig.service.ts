@@ -13,34 +13,32 @@ export interface MultisigProposalResult {
 }
 
 export class MultisigService {
-  private vaultAddress: PublicKey;
+  private vaultPDA: PublicKey;
   
   constructor(
     private connection: Connection,
-    private multisigAddress: PublicKey,
+    private multisigPDA: PublicKey,
     private wallet?: any // Optional wallet for signing transactions
   ) {
-    // Get vault PDA
     const [vaultPda] = multisig.getVaultPda({
-      multisigPda: this.multisigAddress,
+      multisigPda: this.multisigPDA,
       index: 0,
     });
-    this.vaultAddress = vaultPda;
+    this.vaultPDA = vaultPda;
   }
 
-  /**
-   * Get the multisig address
-   */
-  get multisigPda(): PublicKey {
-    return this.multisigAddress;
+  getMultisigPDA(): PublicKey {
+    return this.multisigPDA;
   }
 
-  get vaultPda(): PublicKey {
-    return this.vaultPda;
+  getVaultPDA(): PublicKey {
+    return this.vaultPDA;
   }
 
   /**
    * Propose a transaction to the multisig
+   * Handles taking an instruction and creating a vault transaction proposal that 
+   * Will be voted on and executed by the multisig.
    */
   async proposeTransaction(
     instructions: TransactionInstruction[],
@@ -51,7 +49,7 @@ export class MultisigService {
       // Get the multisig account to get the current transaction index
       const multisigAccount = await multisig.accounts.Multisig.fromAccountAddress(
         this.connection,
-        this.multisigAddress
+        this.multisigPDA
       );
 
       const nextTransactionIndex = BigInt(multisigAccount.transactionIndex.toString()) + 1n;
@@ -64,7 +62,7 @@ export class MultisigService {
 
       // Create vault transaction
       const createVaultTransactionIx = multisig.instructions.vaultTransactionCreate({
-        multisigPda: this.multisigAddress,
+        multisigPda: this.multisigPDA,
         transactionIndex: nextTransactionIndex,
         creator: this.wallet.publicKey,
         vaultIndex: vaultIndex,
@@ -89,14 +87,11 @@ export class MultisigService {
         throw new Error("No wallet provided for signing the proposal transaction");
       }
       
-      const proposalUrl = `https://v4.squads.so/dashboard/${this.multisigAddress.toBase58()}`;
-
-      console.log("Transaction message:", message.compileToV0Message().staticAccountKeys.map(k => k.toBase58()));
-      console.log("Vault transaction instruction:", createVaultTransactionIx.keys.map(k => k.pubkey.toBase58()));
-
+      const proposalUrl = `https://v4.squads.so/dashboard/${this.multisigPDA.toBase58()}`;
+      
       return {
         transactionIndex: nextTransactionIndex,
-        multisigPda: this.multisigAddress,
+        multisigPda: this.multisigPDA,
         proposalUrl,
       };
     } catch (error) {
@@ -116,11 +111,11 @@ export class MultisigService {
     try {
       const multisigAccount = await multisig.accounts.Multisig.fromAccountAddress(
         this.connection,
-        this.multisigAddress
+        this.multisigPDA
       );
 
       return {
-        address: this.multisigAddress.toBase58(),
+        address: this.multisigPDA.toBase58(),
         threshold: multisigAccount.threshold,
         members: multisigAccount.members.length,
         transactionIndex: Number(multisigAccount.transactionIndex),

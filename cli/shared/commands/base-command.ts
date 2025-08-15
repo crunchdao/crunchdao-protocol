@@ -50,7 +50,9 @@ export abstract class BaseCommand {
           multisigAddress,
           this.provider.wallet
         );
-        log.info(`🔒 Multisig mode enabled: ${multisigAddress}, Wallet: ${this.provider.wallet.publicKey.toBase58()}`);
+        log.info(`\n🔒 Multisig mode enabled.`);
+        log.info(`     Multisig Address: ${multisigAddress}`);
+        log.info(`     Proposer Wallet: ${this.provider.wallet.publicKey.toBase58()} \n`);
       } catch (error) {
         log.warn(`⚠️  Failed to initialize multisig service: ${error}`);
       }
@@ -136,30 +138,30 @@ export abstract class BaseCommand {
     instructionFunction: () => Promise<any[]>
   ): Promise<void> {
     try {
-      log.info("🔄 Preparing instructions for multisig proposal...");
+      log.info("Preparing instructions for multisig proposal...");
       
       // Get multisig info first
       const multisigInfo = await this.multisigService!.getMultisigInfo();
       
-      log.info(`📋 Multisig Info:`);
-      log.info(`   Address: ${multisigInfo.address}`);
-      log.info(`   Threshold: ${multisigInfo.threshold}/${multisigInfo.members}`);
-      log.info(`   Current TX Index: ${multisigInfo.transactionIndex}`);
+      log.info(`   Multisig Info:`);
+      log.info(`   Address:      ${multisigInfo.address}`);
+      log.info(`   Threshold:    ${multisigInfo.threshold}/${multisigInfo.members}`);
+      log.info(`   Current TX:   ${multisigInfo.transactionIndex}`);
       
       // Get the transaction instructions
       // For multisig execution, we need to use the multisig PDA as the signer
       const instructions = await instructionFunction();
       
-      log.info(`📝 Proposing ${instructions.length} instruction(s) to multisig...`);
+      log.info(`   Proposing ${instructions.length} instruction(s) to multisig...`);
       
       // Actually propose the transaction to the multisig
       const proposalResult = await this.multisigService!.proposeTransaction(instructions);
       
-      log.info(`\n✅ Transaction proposal created successfully!`);
-      log.info(`📊 Proposal Index: ${proposalResult.transactionIndex}`);
-      log.info(`🔗 Review/Approve: ${proposalResult.proposalUrl}`);
-      log.info(`⏳ Next: Ask other multisig members to approve proposal #${proposalResult.transactionIndex}`);
-      log.info(`\n💡 Note: This is a proposal - the transaction will execute only after threshold approval.`);
+      log.info(`\n✅ Transaction proposal created successfully!\n`);
+      log.info(`   Proposal Index: ${proposalResult.transactionIndex}`);
+      log.info(`   Review/Approve: ${proposalResult.proposalUrl}`);
+      log.info(`   Next: Ask other multisig members to approve proposal #${proposalResult.transactionIndex}`);
+      log.info(`\n   Note: This is a proposal - the transaction will execute only after threshold approval.`);
       
     } catch (error) {
       throw new Error(`Failed to propose to multisig: ${error}`);
@@ -171,5 +173,9 @@ export abstract class BaseCommand {
    */
   protected isMultisigMode(): boolean {
     return this.multisigService !== null;
+  }
+
+  public getSigner(): PublicKey {
+    return this.isMultisigMode() ? this.multisigService!.getVaultPDA() : this.provider.wallet.publicKey;
   }
 }
