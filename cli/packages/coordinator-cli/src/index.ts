@@ -8,7 +8,7 @@ import { CreateCommand } from "./commands/create";
 import { StartCommand } from "./commands/start";
 import { AddressCommand } from "./commands/address";
 import { GetCrunchCommand } from "./commands/get-crunch";
-import { RewardCommand } from "./commands/reward";
+import { DepositRewardCommand } from "./commands/deposit-reward";
 import { EndCommand } from "./commands/end";
 import { MarginCommand } from "./commands/margin";
 import { DrainCommand } from "./commands/drain";
@@ -40,7 +40,10 @@ program
   .version(packageJson.version)
   .option("-n, --network <network>", "Solana network to use")
   .option("-w, --wallet <wallet>", "Path to wallet keypair")
-  .option("-l, --loglevel <loglevel>", "Log level for program output");
+  .option("-l, --loglevel <loglevel>", "Log level for program output")
+  .option("-f, --format <format>", "Output format (json)", "json")
+  .option("-q, --quiet", "Quiet mode - minimal output")
+  .option("-v, --verbose", "Verbose mode - detailed output");
 
 program
   .command("register")
@@ -78,7 +81,7 @@ crunchCommand
   .command("create")
   .description("Create a new crunch competition")
   .argument("<name>", "Name of the crunch")
-  .argument("[payoutAmount]", "Payout amount in USDC", "10")
+  .argument("<payoutAmount>", "Payout amount in USDC")
   .argument("[maxModelsPerCruncher]", "Maximum models per cruncher", "2")
   .action(handleAsyncCommand(async (name, payoutAmount, maxModelsPerCruncher) => {
     const opts = program.opts();
@@ -123,7 +126,7 @@ crunchCommand
   .argument("<amount>", "Amount in USDC to deposit")
   .action(handleAsyncCommand(async (crunchName, amount) => {
     const opts = program.opts();
-    const cmd = new RewardCommand(opts);
+    const cmd = new DepositRewardCommand(opts);
     await cmd.deposit(crunchName, amount);
   }));
 

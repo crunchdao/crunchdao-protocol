@@ -1,9 +1,8 @@
 import { CrunchServiceWithContext } from "../../../../../lib/services/crunch.service";
 import { CrunchAccountServiceWithContext } from "../../../../../lib/services/crunch.account.service";
-import log from "../../../../../lib/utils/logging";
-import { BaseCommand } from "../../../../shared/index";
+import { EnhancedBaseCommand } from "../../../../shared/output";
 
-export class CreateCommand extends BaseCommand {
+export class CreateCommand extends EnhancedBaseCommand {
   async execute(name: string, payoutAmount: string, maxModelsPerCruncher: string): Promise<void> {
     const crunchService = CrunchServiceWithContext({
       program: this.program,
@@ -19,15 +18,50 @@ export class CreateCommand extends BaseCommand {
       maxModelsPerCruncher: parseInt(maxModelsPerCruncher) || 2,
     };
 
-    log.info("Creating crunch", crunchData);
-    
     try {
       const tx = await crunchService.createCrunch(crunchData);
       const crunchAddress = crunchAccountService.getCrunchAddress(name);
-      log.info("Created crunch on address", crunchAddress.toBase58());
-      log.info("Transaction:", tx);
+      
+      this.success("Crunch created successfully", {
+        transaction: tx,
+        crunchName: name,
+        crunchAddress: crunchAddress.toBase58(),
+        payoutAmount: crunchData.payoutAmount,
+        maxModelsPerCruncher: crunchData.maxModelsPerCruncher
+      });
     } catch (error) {
-      this.handleError(error);
+      this.handleCreateError(error, name);
     }
+  }
+
+  private handleCreateError(error: any, crunchName: string): never {
+    // Check for crunch already exists error
+    if (error.transactionLogs && 
+        error.transactionLogs.some((log: string) => 
+          log.includes('already in use') && log.includes('Allocate: account Address'))) {
+      
+      // Extract the crunch address from the transaction logs
+      const addressMatch = error.transactionLogs
+        .find((log: string) => log.includes('already in use'))
+        ?.match(/address: ([A-Za-z0-9]{32,44})/);
+      const crunchAddress = addressMatch ? addressMatch[1] : 'unknown';
+      
+      const customError = this.createEnhancedError(
+        `Crunch "${crunchName}" already exists at address ${crunchAddress}`,
+        'CrunchAlreadyExistsError',
+        'CRUNCH_ALREADY_EXISTS',
+        {
+          crunchName,
+          crunchAddress,
+          suggestion: 'Use a different name or start the existing crunch'
+        },
+        error
+      );
+      
+      return this.handleError(customError);
+    }
+    
+    // Fall back to generic transaction error handling
+    return this.handleTransactionError(error, crunchName);
   }
 }

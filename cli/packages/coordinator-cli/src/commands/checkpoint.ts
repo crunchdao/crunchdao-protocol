@@ -1,80 +1,201 @@
 import * as fs from "fs";
-import { CrunchServiceWithContext } from "../../../../../lib/services/crunch.service";
+import { CrunchServiceWithContext, ModelNotFoundError, NoModelsRegisteredError } from "../../../../../lib/services/crunch.service";
 import { CrunchAccountServiceWithContext } from "../../../../../lib/services/crunch.account.service";
 import { readPrizeJsonFile } from "../../../../shared/utils";
-import log from "../../../../../lib/utils/logging";
-import { BaseCommand } from "../../../../shared/index";
+import { EnhancedBaseCommand } from "../../../../shared/output";
 
 const MAX_PRIZES_BATCH_SIZE = 15;
 
-class CheckpointError extends Error {
-    constructor(message: string) {
-        super(message); // Call the constructor of the base class `Error`
-        this.name = "CheckpointError"; 
-        Object.setPrototypeOf(this, CheckpointError.prototype);
-    }
-}
-
-export class CheckpointCommand extends BaseCommand {
+export class CheckpointCommand extends EnhancedBaseCommand {
   async create(crunchName: string, prizeFileName: string, dryrun: boolean = false): Promise<void> {
-    const crunchService = CrunchServiceWithContext({
-      program: this.program,
-    });
+    try {
+      const crunchService = CrunchServiceWithContext({
+        program: this.program,
+      });
 
-    const crunchAccountService = CrunchAccountServiceWithContext({
-      program: this.program,
-    });
+      const crunchAccountService = CrunchAccountServiceWithContext({
+        program: this.program,
+      });
 
-    const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
-    const crunch = await crunchAccountService.getCrunch(crunchAddress);
-    
-    if (crunch.lastCheckpointIndex > 0) {
-      const currentCheckpointAccountAndAddress =
-        await crunchAccountService.getCurrentCheckpoint(crunchAddress);
-      const checkpoint = currentCheckpointAccountAndAddress?.account;
-      log.debug("current checkpoint", Number(checkpoint?.index));
-    }
-
-    //check if prize file exists
-    if (!prizeFileName) {
-      throw new CheckpointError("Prize file name is required");
-    }
-    if (!fs.existsSync(prizeFileName)) {
-      throw new CheckpointError(`Prize file "${prizeFileName}" does not exist`);
-    }
-    const prizes = readPrizeJsonFile(prizeFileName);
-    const prizesToPayout = prizes.slice(0, MAX_PRIZES_BATCH_SIZE);
-
-    if (!dryrun) {
-      try {
-        const output = await crunchService.checkpointInitialize(crunchName, prizesToPayout);
-        console.log(JSON.stringify(output, null, 2));
-      } catch (error) {
-        log.debug("Error creating checkpoint:", error);
-        throw new CheckpointError(`Failed to create checkpoint for crunch "${crunchName}": ${error.message}`);
+      const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
+      const crunch = await crunchAccountService.getCrunch(crunchAddress);
+      
+      if (crunch.lastCheckpointIndex > 0) {
+        const currentCheckpointAccountAndAddress =
+          await crunchAccountService.getCurrentCheckpoint(crunchAddress);
+        const checkpoint = currentCheckpointAccountAndAddress?.account;
       }
-    } else {
-      log.debug("payout checkpoint created (dryrun)");
+
+      // Check if prize file exists
+      if (!prizeFileName) {
+        const customError = this.createEnhancedError(
+          "Prize file name is required",
+          'PrizeFileRequiredError',
+          'PRIZE_FILE_REQUIRED',
+          {
+            crunchName,
+            suggestion: 'Provide a valid prize file path as argument'
+          }
+        );
+        return this.handleError(customError);
+      }
+
+      if (!fs.existsSync(prizeFileName)) {
+        const customError = this.createEnhancedError(
+          `Prize file "${prizeFileName}" does not exist`,
+          'PrizeFileNotFoundError',
+          'PRIZE_FILE_NOT_FOUND',
+          {
+            crunchName,
+            prizeFileName,
+            suggestion: 'Check the file path and ensure the prize file exists'
+          }
+        );
+        return this.handleError(customError);
+      }
+
+      let prizes;
+      try {
+        prizes = readPrizeJsonFile(prizeFileName);
+      } catch (error) {
+        if (error.message.includes('Invalid JSON') || error.message.includes('Invalid prize format')) {
+          const customError = this.createEnhancedError(
+            `Prize file validation failed: ${error.message}`,
+            'InvalidPrizeFileError',
+            'INVALID_PRIZE_FILE_FORMAT',
+            {
+              prizeFileName,
+              validationError: error.message,
+              expectedFormat: 'Each line should contain: {"timestamp": number, "model": "string", "prize": number}. prizeId is optional.',
+              suggestion: 'Check the prize file format and ensure all required fields are present with correct types'
+            },
+            error
+          );
+          return this.handleError(customError);
+        }
+        throw error; // Re-throw if it's a different type of error
+      }
+      
+      const prizesToPayout = prizes.slice(0, MAX_PRIZES_BATCH_SIZE);
+      if (!dryrun) {
+        const output = await crunchService.checkpointInitialize(crunchName, prizesToPayout);
+        this.success("Checkpoint created successfully", {
+          crunchName,
+          prizeFileName,
+          prizesProcessed: prizesToPayout.length,
+          totalPrizes: prizes.length,
+          checkpointOutput: output
+        });
+      } else {
+        this.success("Checkpoint creation validated (dry run)", {
+          crunchName,
+          prizeFileName,
+          prizesProcessed: prizesToPayout.length,
+          totalPrizes: prizes.length,
+          dryrun: true
+        });
+      }
+    } catch (error) {
+      // Check for NoModelsRegisteredError first
+      if (error instanceof NoModelsRegisteredError) {
+        const customError = this.createEnhancedError(
+          `No models registered for crunch "${crunchName}". At least one model must be registered before creating checkpoints.`,
+          'NoModelsRegisteredForCrunchError',
+          'NO_MODELS_REGISTERED_FOR_CRUNCH',
+          {
+            crunchName,
+            prizeFileName
+          },
+          error
+        );
+        
+        return this.handleError(customError);
+      }
+      
+      // Check for ModelNotFoundError second
+      if (error instanceof ModelNotFoundError) {
+        const customError = this.createEnhancedError(
+          `Model "${error.modelId}" does not exist in crunch "${crunchName}".`,
+          'ModelNotFoundInPrizeFileError',
+          'MODEL_NOT_FOUND_IN_PRIZE_FILE',
+          {
+            crunchName,
+            modelId: error.modelId,
+            prizeFileName
+          },
+          error
+        );
+        
+        return this.handleError(customError);
+      }
+      
+      this.handleTransactionError(error, crunchName);
     }
   }
 
   async getCurrent(crunchName: string): Promise<void> {
-    const crunchAccountService = CrunchAccountServiceWithContext({
-      program: this.program,
-    });
+    try {
+      const crunchAccountService = CrunchAccountServiceWithContext({
+        program: this.program,
+      });
 
-    const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
-    const checkpoint = await crunchAccountService.getCurrentCheckpoint(crunchAddress);
-    console.log(JSON.stringify(checkpoint, null, 2));
+      const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
+      const checkpoint = await crunchAccountService.getCurrentCheckpoint(crunchAddress);
+      
+      if (!checkpoint) {
+        const customError = this.createEnhancedError(
+          `No current checkpoint found for crunch "${crunchName}"`,
+          'NoCurrentCheckpointError',
+          'NO_CURRENT_CHECKPOINT',
+          {
+            crunchName,
+            suggestion: 'Create a checkpoint first, see https://protocol.crunchdao.com/cli/coordinator#checkpoint-create'
+          }
+        );
+        return this.handleError(customError);
+      }
+
+      // Transform the checkpoint data to be human-readable
+      const transformedCheckpoint = {
+        address: checkpoint.address.toBase58(),
+        account: {
+          status: checkpoint.account.status,
+          crunch: checkpoint.account.crunch.toBase58(),
+          coordinator: checkpoint.account.coordinator.toBase58(),
+          index: checkpoint.account.index,
+          timestamp: Number(checkpoint.account.timestamp), // Convert BigNum to number
+          timestampDate: new Date(Number(checkpoint.account.timestamp) * 1000).toISOString(), // Human readable date
+          prizes: checkpoint.account.prizes.map(prize => ({
+            prize: Number(prize.prize), // Convert BigNum to number
+            cruncherIndex: prize.cruncherIndex,
+            claimed: prize.claimed
+          }))
+          // Intentionally omitting bump field as requested
+        }
+      };
+      
+      this.success("Current checkpoint retrieved", transformedCheckpoint);
+    } catch (error) {
+      this.handleTransactionError(error, crunchName);
+    }
   }
 
   async getAddress(crunchName: string, checkpointIndex: string): Promise<void> {
-    const crunchAccountService = CrunchAccountServiceWithContext({
-      program: this.program,
-    });
+    try {
+      const crunchAccountService = CrunchAccountServiceWithContext({
+        program: this.program,
+      });
 
-    const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
-    const checkpointAddress = crunchAccountService.getCheckpointAddress(crunchAddress, Number(checkpointIndex));
-    console.log(checkpointAddress.toBase58());
+      const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
+      const checkpointAddress = crunchAccountService.getCheckpointAddress(crunchAddress, Number(checkpointIndex));
+      
+      this.success("Checkpoint address retrieved", {
+        crunchName,
+        checkpointIndex: Number(checkpointIndex),
+        checkpointAddress: checkpointAddress.toBase58()
+      });
+    } catch (error) {
+      this.handleTransactionError(error, crunchName);
+    }
   }
 }

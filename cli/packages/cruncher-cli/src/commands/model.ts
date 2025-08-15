@@ -13,8 +13,6 @@ export class ModelCommand extends BaseCommand {
     const getPriorityFee = async () => 0;
     return CruncherServiceWithContext({
       program: this.program,
-      CRUNCH_FEE_RELAYER_WALLET: this.cruncherFeePayerPublicKey,
-      remoteSigner: this.createSignRemotePayer(),
       getPriorityFee: getPriorityFee,
     });
   }
