@@ -7,7 +7,6 @@ import { Coordinator } from "../../../target/types/coordinator";
 import CoordinatorIDL from "../../../target/idl/coordinator.json";
 import { Keypair, PublicKey } from "@solana/web3.js";
 import * as fs from "fs";
-import { resolveMultisigAddress } from "../utils/network-resolver";
 import { createMultisigService, MultisigService } from "../../../lib/services/multisig.service";
 
 export abstract class BaseCommand {
@@ -27,9 +26,8 @@ export abstract class BaseCommand {
     const wallet = options.wallet || globalConfig.wallet;
     const loglevel = options.loglevel || globalConfig.loglevel;
     const cruncherFeePayer = options.cruncherFeePayer || globalConfig.cruncherFeePayer;
-    const multisigAddress = options.multisig || globalConfig.multisigAddress || resolveMultisigAddress(network);
+    const multisigAddress = options.multisig || globalConfig.multisigAddress;
     
-    this.network = network;
     setLevel(loglevel as any);
     
     // Load cruncher fee payer keypair
