@@ -21,11 +21,12 @@ export class DepositRewardCommand extends EnhancedBaseCommand {
       const crunchAccountService = this.getCrunchAccountService();
       
       const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
-      await crunchService.depositRewardUsdc(crunchAddress, parseFloat(amount));
+      const tx = await crunchService.depositRewardUsdc(crunchAddress, parseFloat(amount));
       
       this.success("USDC reward deposited successfully", {
         crunchName,
         crunchAddress: crunchAddress.toBase58(),
+        transaction: tx,
         amount: parseFloat(amount)
       });
     } catch (error) {
