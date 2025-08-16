@@ -11,12 +11,16 @@ export class EndCommand extends EnhancedBaseCommand {
   async execute(crunchName: string): Promise<void> {
     try {
       const crunchService = this.getCrunchService();
-      const tx = await crunchService.endCrunch(crunchName);
       
-      this.success("Crunch ended successfully", {
-        crunchName,
-        transaction: tx
+      await this.executeOrProposeInstructions(async () => {
+        return await crunchService.endCrunchInstructions(crunchName, this.getSigner());
       });
+      
+      if (!this.isMultisigMode()) {
+        this.success("Crunch ended successfully", {
+          crunchName
+        });
+      }
     } catch (error) {
       this.handleEndError(error, crunchName);
     }

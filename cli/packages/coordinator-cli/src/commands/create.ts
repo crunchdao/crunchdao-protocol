@@ -19,16 +19,20 @@ export class CreateCommand extends EnhancedBaseCommand {
     };
 
     try {
-      const tx = await crunchService.createCrunch(crunchData);
-      const crunchAddress = crunchAccountService.getCrunchAddress(name);
-      
-      this.success("Crunch created successfully", {
-        transaction: tx,
-        crunchName: name,
-        crunchAddress: crunchAddress.toBase58(),
-        payoutAmount: crunchData.payoutAmount,
-        maxModelsPerCruncher: crunchData.maxModelsPerCruncher
+      await this.executeOrProposeInstructions(async () => {
+        return [await crunchService.createCrunchInstruction(crunchData, this.getSigner())];
       });
+      
+      if (!this.isMultisigMode()) {
+        const crunchAddress = crunchAccountService.getCrunchAddress(name);
+        
+        this.success("Crunch created successfully", {
+          crunchName: name,
+          crunchAddress: crunchAddress.toBase58(),
+          payoutAmount: crunchData.payoutAmount,
+          maxModelsPerCruncher: crunchData.maxModelsPerCruncher
+        });
+      }
     } catch (error) {
       this.handleCreateError(error, name);
     }

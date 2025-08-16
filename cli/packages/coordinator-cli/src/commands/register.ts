@@ -1,15 +1,19 @@
-import { registerCoordinator } from "../../../../../lib/services/coordinator.service";
+import { registerCoordinator, registerCoordinatorInstruction } from "../../../../../lib/services/coordinator.service";
 import { EnhancedBaseCommand } from "../../../../shared/output";
 
 export class RegisterCommand extends EnhancedBaseCommand {
   async execute(name: string): Promise<void> {
     try {
-      const tx = await registerCoordinator(this.program, name);
-      this.success("Coordinator registered successfully", {
-        transaction: tx,
-        coordinatorName: name,
-        ownerAddress: this.provider.wallet.publicKey.toBase58(),
+      await this.executeOrProposeInstructions(async () => {
+        return [await registerCoordinatorInstruction(this.program, name, this.getSigner())];
       });
+      
+      if (!this.isMultisigMode()) {
+        this.success("Coordinator registered successfully", {
+          coordinatorName: name,
+          ownerAddress: this.provider.wallet.publicKey.toBase58(),
+        });
+      }
     } catch (error) {
       this.handleRegisterError(name, error);
     }

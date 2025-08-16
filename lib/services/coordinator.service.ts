@@ -85,6 +85,23 @@ export async function registerCoordinator(
   return await coordinatorProgram.methods.registerCoordinator(name).rpc();
 }
 
+export async function registerCoordinatorInstruction(
+  coordinatorProgram: anchor.Program<Coordinator>,
+  name: string,
+  signer: PublicKey
+): Promise<TransactionInstruction> {
+  const maxCoordinatorNameLength = getConstantIntValue(
+    coordinatorProgram,
+    "maxCoordinatorNameLength"
+  );
+  if (name.length > maxCoordinatorNameLength) {
+    throw new Error(`Coordinator name can be maximal ${maxCoordinatorNameLength} characters`);
+  }
+  return await coordinatorProgram.methods.registerCoordinator(name).accounts({
+    signer: signer,
+  }).instruction();
+}
+
 export async function approveCoordinator(
   coordinatorProgram: anchor.Program<Coordinator>,
   coordinatorPubkey: PublicKey
