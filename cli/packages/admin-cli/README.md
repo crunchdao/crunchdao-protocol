@@ -98,13 +98,17 @@ crunch-admin approve <coordinator_address>
 **Arguments:**
 - `coordinator_address` - Public key of the coordinator to approve
 
-**Example:**
+**Examples:**
 ```bash
+# Development/testing (direct execution)
 crunch-admin approve 9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM
+
+# Production (multisig proposal)
+crunch-admin --multisig <multisig-address> approve 9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM
 ```
 
 **Description:**
-Grants approval status to a coordinator, allowing them to create and manage competitions. This is typically done after vetting the coordinator.
+Grants approval status to a coordinator, allowing them to create and manage competitions. This is typically done after vetting the coordinator. This is a critical administrative operation that typically requires multisig approval in production.
 
 ---
 
@@ -400,11 +404,13 @@ crunch-admin approve <coordinator2>
 
 ### Coordinator Management
 ```bash
-# Approve new coordinator
+# Development/testing - direct execution
 crunch-admin approve <new-coordinator-address>
-
-# Update claim expiry if needed
 crunch-admin update-claim-expiry 2592000
+
+# Production - multisig proposals (recommended)
+crunch-admin --multisig <multisig-address> approve <new-coordinator-address>
+crunch-admin --multisig <multisig-address> update-claim-expiry 2592000
 ```
 
 ### Protocol Configuration Updates

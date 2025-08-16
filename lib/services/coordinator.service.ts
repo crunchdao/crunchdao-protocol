@@ -104,14 +104,28 @@ export async function registerCoordinatorInstruction(
 
 export async function approveCoordinator(
   coordinatorProgram: anchor.Program<Coordinator>,
-  coordinatorPubkey: PublicKey
+  coordinatorAuthorityPubkey: PublicKey
 ): Promise<string> {
   return await coordinatorProgram.methods
     .approveCoordinator()
     .accounts({
-      coordinatorAuthority: coordinatorPubkey,
+      coordinatorAuthority: coordinatorAuthorityPubkey,
     })
     .rpc();
+}
+
+export async function approveCoordinatorInstruction(
+  coordinatorProgram: anchor.Program<Coordinator>,
+  coordinatorAuthorityPubkey: PublicKey,
+  signer: PublicKey
+): Promise<TransactionInstruction> {
+  return await coordinatorProgram.methods
+    .approveCoordinator()
+    .accounts({
+      coordinatorAuthority: coordinatorAuthorityPubkey,
+      signer: signer,
+    })
+    .instruction();
 }
 
 export async function rejectCoordinator(

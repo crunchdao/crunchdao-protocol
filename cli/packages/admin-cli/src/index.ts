@@ -69,7 +69,7 @@ program
 program
   .command("approve")
   .description("Approve coordinator")
-  .argument("<coordinator>", "Coordinator address")
+  .argument("<coordinator-authority-pubkey>", "Coordinator Authority Pubkey (Base58)")
   .action(async (coordinatorAddress) => {
     const opts = program.opts();
     const cmd = new ApproveCommand(opts);
