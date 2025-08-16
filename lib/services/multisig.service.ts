@@ -55,7 +55,7 @@ export class MultisigService {
       const nextTransactionIndex = BigInt(multisigAccount.transactionIndex.toString()) + 1n;
   
       const message = new TransactionMessage({
-        payerKey: this.wallet.publicKey,
+        payerKey: this.vaultPDA,
         recentBlockhash: (await this.connection.getLatestBlockhash()).blockhash,
         instructions: instructions,
       });
