@@ -296,6 +296,32 @@ Accepts a proposed authority transfer. Must be signed by the wallet that was pro
 
 ---
 
+### `list-coordinators`
+
+List all coordinators with their details.
+
+**Usage:**
+```bash
+crunch-admin list-coordinators
+```
+
+**Example:**
+```bash
+crunch-admin list-coordinators
+```
+
+**Description:**
+Retrieves and displays information about all coordinators in the protocol, including:
+- Coordinator name
+- Authority public key (owner wallet)
+- Coordinator account public key (PDA address)
+- Current state (e.g., Active, Pending, Rejected)
+- Bump seed used for PDA derivation
+
+This command is useful for monitoring coordinator registrations and their current status in the system.
+
+---
+
 ### `config`
 
 Manage global CLI configuration.

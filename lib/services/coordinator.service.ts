@@ -299,3 +299,7 @@ export const getActiveCoordinator = async (program: anchor.Program<Coordinator>)
     },
   ]);
 };
+
+export const getAllCoordinators = async (program: anchor.Program<Coordinator>) => {
+  return await program.account.coordinator.all();
+};

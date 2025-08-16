@@ -14,6 +14,7 @@ import { UpdateBurnMarginPercentageCommand } from "./commands/update-burn-margin
 import { UpdateFoundationMarginPercentageCommand } from "./commands/update-foundation-margin-percentage";
 import { UpdateFoundationWalletCommand } from "./commands/update-foundation-wallet";
 import { UpdateBurnWalletCommand } from "./commands/update-burn-wallet";
+import { ListCoordinatorsCommand } from "./commands/list-coordinators";
 
 const program = new Command();
 const config = new ConfigManager();
@@ -132,6 +133,15 @@ program
     const opts = program.opts();
     const cmd = new UpdateBurnWalletCommand(opts);
     await cmd.execute(new PublicKey(wallet));
+  });
+
+program
+  .command("list-coordinators")
+  .description("List all coordinators with their details")
+  .action(async () => {
+    const opts = program.opts();
+    const cmd = new ListCoordinatorsCommand(opts);
+    await cmd.execute();
   });
 
 const configCmd = program
