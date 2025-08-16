@@ -24,6 +24,48 @@ All commands support these global options:
 - `-n, --network <network>` - Solana network (localnet, devnet, mainnet)
 - `-w, --wallet <wallet>` - Path to wallet keypair file
 - `-l, --loglevel <level>` - Log level (debug, info, warn, error)
+- `-m, --multisig <address>` - Squads multisig address for coordinator operations
+
+## Multisig Operations
+
+When the `--multisig` parameter is provided, commands will create multisig proposals instead of executing directly. This is the recommended approach for production environments where coordinator operations need approval from multiple parties.
+
+### Multisig-Compatible Commands
+
+The following critical operations support multisig proposals:
+
+- `register` - Register new coordinators
+- `crunch create` - Create new competitions
+- `crunch start` - Start competitions  
+- `crunch end` - End competitions
+- `crunch deposit-reward` - Deposit USDC rewards
+- `crunch drain` - Drain remaining USDC
+
+### Usage Examples
+
+**Direct execution** (current behavior):
+```bash
+crunch-coordinator crunch create "AI Competition" 1000 2
+```
+
+**Multisig proposal mode**:
+```bash
+crunch-coordinator --multisig 9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM crunch create "AI Competition" 1000 2
+```
+
+### Multisig Workflow
+
+1. **Create Proposal**: Use any multisig-compatible command with `--multisig` parameter
+2. **Review Proposal**: Navigate to the provided Squads dashboard URL
+3. **Approve Proposal**: Other multisig members approve the transaction
+4. **Execute**: Transaction executes automatically when threshold is reached
+
+### Benefits
+
+- **Security**: Critical operations require multiple approvals
+- **Automation**: Proposal creation can be automated while maintaining security
+- **Audit Trail**: All operations tracked through Squads interface
+- **Flexibility**: Same commands work for both direct execution and multisig proposals
 
 ## Coordinator Management Commands
 
@@ -119,7 +161,11 @@ crunch-coordinator crunch create <name> [payoutAmount] [maxModelsPerCruncher]
 
 **Example:**
 ```bash
+# Direct execution
 crunch-coordinator crunch create "Q4 2024 Trading Challenge" 10000 5
+
+# Multisig proposal
+crunch-coordinator --multisig <multisig-address> crunch create "Q4 2024 Trading Challenge" 10000 5
 ```
 
 **Description:**
@@ -450,6 +496,41 @@ crunch-coordinator config use-profile <profile>
 
 - [`@crunchdao/cruncher-cli`](../cruncher-cli/README.md) - Participant operations (cruncher registration, model submission, claiming rewards)
 - [`@crunchdao/admin-cli`](../admin-cli/README.md) - Administrative operations
+
+## Production Recommendations
+
+### Security Best Practices
+
+1. **Multisig Required**: For production deployments, always use multisig protection for critical operations:
+   ```bash
+   crunch-coordinator --multisig <multisig-address> crunch create "Production Competition" 50000 3
+   ```
+
+2. **Test First**: Always test operations on devnet before executing on mainnet:
+   ```bash
+   crunch-coordinator --network devnet crunch create "Test Competition" 100 2
+   ```
+
+3. **Validate Parameters**: Double-check competition parameters before creation, especially payout amounts
+
+### Operational Workflow
+
+1. **Development**: Test operations with direct execution on devnet
+2. **Staging**: Validate operations with multisig on devnet  
+3. **Production**: Execute operations with multisig on mainnet
+
+### Example Production Commands
+
+```bash
+# Register coordinator via multisig
+crunch-coordinator --multisig <multisig-address> register "Production Coordinator"
+
+# Create competition via multisig
+crunch-coordinator --multisig <multisig-address> crunch create "Monthly AI Challenge" 25000 5
+
+# Start competition via multisig
+crunch-coordinator --multisig <multisig-address> crunch start "Monthly AI Challenge"
+```
 
 ## Support
 

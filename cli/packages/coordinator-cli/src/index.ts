@@ -41,6 +41,7 @@ program
   .option("-n, --network <network>", "Solana network to use")
   .option("-w, --wallet <wallet>", "Path to wallet keypair")
   .option("-l, --loglevel <loglevel>", "Log level for program output")
+  .option("-m, --multisig <address>", "Squads multisig address for coordinator operations")
   .option("-f, --format <format>", "Output format (json)", "json")
   .option("-q, --quiet", "Quiet mode - minimal output")
   .option("-v, --verbose", "Verbose mode - detailed output");
