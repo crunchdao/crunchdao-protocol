@@ -8,7 +8,7 @@ export class SetupMarginAtasCommand extends BaseCommand {
   
     try {
       const tx = await setupMarginATAs(this.program);
-      log.info("Margin atas setup with transaction:", tx);
+      log.info("Margin atas were setup");
     } catch (error) {
       log.error("Error setting up margin atas:", error);
     }
