@@ -13,6 +13,7 @@ import { EndCommand } from "./commands/end";
 import { MarginCommand } from "./commands/margin";
 import { DrainCommand } from "./commands/drain";
 import { CheckpointCommand } from "./commands/checkpoint";
+import { ListCrunchesCommand } from "./commands/list-crunches";
 import packageJson from "../package.json";
 
 // Helper function to handle async command execution with proper exit codes
@@ -73,6 +74,16 @@ program
     const opts = program.opts();
     const cmd = new GetConfigCommand(opts);
     await cmd.execute();
+  }));
+
+program
+  .command("list-crunches")
+  .description("List all crunches for a coordinator")
+  .argument("[wallet]", "Coordinator wallet address (optional, defaults to current wallet)")
+  .action(handleAsyncCommand(async (wallet) => {
+    const opts = program.opts();
+    const cmd = new ListCrunchesCommand(opts);
+    await cmd.execute(wallet);
   }));
 
 // Crunch management commands

@@ -73,6 +73,14 @@ export async function getCrunchesForCoordinator(
   return crunches.map((crunch) => crunch.account);
 }
 
+export async function getCrunchesForCoordinatorWallet(
+  coordinatorProgram: anchor.Program<Coordinator>,
+  ownerWallet: PublicKey
+): Promise<CrunchAccount[]> {
+  const coordinatorAddress = getCoordinatorAddress(coordinatorProgram, ownerWallet);
+  return await getCrunchesForCoordinator(coordinatorProgram, coordinatorAddress);
+}
+
 export async function registerCoordinator(
   coordinatorProgram: anchor.Program<Coordinator>,
   name: string

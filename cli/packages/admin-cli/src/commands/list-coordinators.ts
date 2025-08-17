@@ -1,14 +1,7 @@
 import { getAllCoordinators } from "../../../../../lib/services/coordinator.service";
 import log from "../../../../../lib/utils/logging";
+import { shortenPubkey } from "../../../../../lib/utils/utils";
 import { BaseCommand } from "../../../../shared/commands/base-command";
-
-// Helper function to shorten pubkeys for display
-function shortenPubkey(pubkey: string, startChars: number = 4, endChars: number = 4): string {
-  if (pubkey.length <= startChars + endChars + 3) {
-    return pubkey;
-  }
-  return `${pubkey.slice(0, startChars)}...${pubkey.slice(-endChars)}`;
-}
 
 export class ListCoordinatorsCommand extends BaseCommand {
   async execute(): Promise<void> {
