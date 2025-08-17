@@ -121,8 +121,9 @@ Set up Associated Token Accounts (ATAs) for margin management.
 crunch-admin setup-margin-atas
 ```
 
-**Example:**
+**Examples:**
 ```bash
+# Development/testing (direct execution)
 crunch-admin setup-margin-atas
 ```
 
@@ -391,6 +392,7 @@ The Admin CLI uses a global configuration file at `~/.crunch/config.json`:
 
 ### Initial Protocol Setup
 ```bash
+# Development/testing - direct execution
 # 1. Create coordinator configuration
 crunch-admin create-config '<config-json>'
 
@@ -400,6 +402,7 @@ crunch-admin setup-margin-atas
 # 3. Approve initial coordinators
 crunch-admin approve <coordinator1>
 crunch-admin approve <coordinator2>
+
 ```
 
 ### Coordinator Management

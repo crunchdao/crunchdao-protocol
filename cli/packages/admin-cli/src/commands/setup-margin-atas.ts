@@ -4,8 +4,8 @@ import { BaseCommand } from "../../../../shared/commands/base-command";
 
 export class SetupMarginAtasCommand extends BaseCommand {
   async execute(): Promise<void> {
-    log.info("Setting up margin atas");
-    
+    log.info("Setting up margin ATAs");
+  
     try {
       const tx = await setupMarginATAs(this.program);
       log.info("Margin atas setup with transaction:", tx);

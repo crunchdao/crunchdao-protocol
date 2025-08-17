@@ -10,9 +10,11 @@ type CoordinatorConfig = IdlAccounts<Coordinator>["coordinatorConfig"];
 import log from "../utils/logging";
 import { getConstantIntValue } from "../utils/idlutils";
 import { CrunchAccount } from "./crunch.account.service";
-import { ASSOCIATED_TOKEN_PROGRAM_ID } from "@solana/spl-token";
+import { 
+  ASSOCIATED_TOKEN_PROGRAM_ID, 
+  TOKEN_PROGRAM_ID,
+} from "@solana/spl-token";
 import { getOrCreateAssociatedTokenAccountWithWallet } from "./crunch.token.service";
-import { TOKEN_PROGRAM_ID } from "@solana/spl-token";
 const COORDINATOR_SEED = "coordinator";
 const COORDINATOR_CONFIG_SEED = "config";
 
