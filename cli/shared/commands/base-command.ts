@@ -14,6 +14,7 @@ export abstract class BaseCommand {
   protected config: ConfigManager;
   protected provider: anchor.AnchorProvider;
   protected program: anchor.Program<Coordinator>;
+  protected resolvedOptions: { network: string; wallet: string; loglevel: string };
 
   protected cruncherFeePayerKeypair: Keypair;
   protected cruncherFeePayerPublicKey: PublicKey;
@@ -29,6 +30,9 @@ export abstract class BaseCommand {
     const loglevel = options.loglevel || globalConfig.loglevel;
     const multisigAddress = options.multisig || globalConfig.multisigAddress;
     setLevel(loglevel as any);
+    
+    // Store resolved options for use in error handlers
+    this.resolvedOptions = { network, wallet, loglevel };
     
     this.provider = createAnchorProvider(network, wallet);
     anchor.setProvider(this.provider);

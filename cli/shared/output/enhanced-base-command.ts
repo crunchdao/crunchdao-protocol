@@ -167,7 +167,7 @@ export abstract class EnhancedBaseCommand extends BaseCommand {
     if (isInsufficientFunds) {
       
       const walletAddress = this.provider.wallet.publicKey.toBase58();
-      const network = this.config.load().network || 'localnet';
+      const network = this.resolvedOptions.network || 'localnet';
       
       let creditInstructions = '';
       if (network === 'localnet' || network === 'devnet') {

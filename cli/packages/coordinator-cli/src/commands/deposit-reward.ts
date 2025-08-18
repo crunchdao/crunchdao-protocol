@@ -47,7 +47,7 @@ export class DepositRewardCommand extends EnhancedBaseCommand {
 
     if (isUsdcAtaError) {
       const coordinatorAddress = this.provider.wallet.publicKey.toBase58();
-      const network = this.config.load().network || 'localnet';
+      const network = this.resolvedOptions.network || 'localnet';
       
       // Use USDC mint addresses for different networks
       let usdcMintAddress = '';
@@ -88,7 +88,7 @@ export class DepositRewardCommand extends EnhancedBaseCommand {
 
     if (isInsufficientUsdcFunds) {
       const coordinatorAddress = this.provider.wallet.publicKey.toBase58();
-      const network = this.config.load().network || 'localnet';
+      const network = this.resolvedOptions.network || 'localnet';
       
       // Use USDC mint addresses for different networks
       let usdcMintAddress = '';
