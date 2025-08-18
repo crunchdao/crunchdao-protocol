@@ -5,6 +5,7 @@
     "module": "commonjs",
     "target": "es2018",
     "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
     "skipLibCheck": true,
     "resolveJsonModule": true,
     "paths": {

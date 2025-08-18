@@ -21,14 +21,18 @@ export class DepositRewardCommand extends EnhancedBaseCommand {
       const crunchAccountService = this.getCrunchAccountService();
       
       const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
-      const tx = await crunchService.depositRewardUsdc(crunchAddress, parseFloat(amount));
       
-      this.success("USDC reward deposited successfully", {
-        crunchName,
-        crunchAddress: crunchAddress.toBase58(),
-        transaction: tx,
-        amount: parseFloat(amount)
+      await this.executeOrProposeInstructions(async () => {
+        return [await crunchService.depositRewardUsdcInstruction(crunchAddress, parseFloat(amount), this.getSigner())];
       });
+      
+      if (!this.isMultisigMode()) {
+        this.success("USDC reward deposited successfully", {
+          crunchName,
+          crunchAddress: crunchAddress.toBase58(),
+          amount: parseFloat(amount)
+        });
+      }
     } catch (error) {
       this.handleDepositError(error, crunchName);
     }

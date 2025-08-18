@@ -1,0 +1,19 @@
+import { PublicKey } from "@solana/web3.js";
+import { updateFoundationWalletInstruction } from "../../../../../lib/services/coordinator.service";
+import log from "../../../../../lib/utils/logging";
+import { BaseCommand } from "../../../../shared/commands/base-command";
+
+export class UpdateFoundationWalletCommand extends BaseCommand {
+  async execute(foundationWallet: PublicKey): Promise<void> {
+    try {
+      log.info(`Updating foundation wallet to ${foundationWallet.toBase58()}`);
+      // This instruction should be allowed to be executed directly or as a proposal in multisig mode
+      await this.executeOrProposeInstructions(async () => {
+        return [await updateFoundationWalletInstruction(this.program, foundationWallet, this.getSigner())];
+      });
+    } catch (error) {
+      log.error("❌ Error updating foundation wallet:", error);
+      throw error;
+    }
+  }
+}

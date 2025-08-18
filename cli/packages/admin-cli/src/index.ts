@@ -10,6 +10,11 @@ import packageJson from "../package.json";
 import { ShowConfigCommand } from "./commands/show-config";
 import { ProposeCoordinatorAuthorityCommand } from "./commands/propose-coordinator-authority";
 import { AcceptCoordinatorAuthorityCommand } from "./commands/accept-coordinator-authority";
+import { UpdateBurnMarginPercentageCommand } from "./commands/update-burn-margin-percentage";
+import { UpdateFoundationMarginPercentageCommand } from "./commands/update-foundation-margin-percentage";
+import { UpdateFoundationWalletCommand } from "./commands/update-foundation-wallet";
+import { UpdateBurnWalletCommand } from "./commands/update-burn-wallet";
+import { ListCoordinatorsCommand } from "./commands/list-coordinators";
 
 const program = new Command();
 const config = new ConfigManager();
@@ -31,7 +36,7 @@ program
     const cmd = new ShowConfigCommand(opts);
     await cmd.execute();
   });
-
+  
 program
   .command("propose-coordinator-authority")
   .description("Propose Coordinator Authority")
@@ -64,7 +69,7 @@ program
 program
   .command("approve")
   .description("Approve coordinator")
-  .argument("<coordinator>", "Coordinator address")
+  .argument("<coordinator-authority-pubkey>", "Coordinator Authority Pubkey (Base58)")
   .action(async (coordinatorAddress) => {
     const opts = program.opts();
     const cmd = new ApproveCommand(opts);
@@ -88,6 +93,55 @@ program
     const opts = program.opts();
     const cmd = new UpdateClaimExpiryCommand(opts);
     await cmd.execute(expiry);
+  });
+
+program
+  .command("update-burn-margin-percentage")
+  .description("Update burn margin percentage")
+  .argument("<percentage>", "Burn margin percentage (0-100)")
+  .action(async (percentage) => {
+    const opts = program.opts();
+    const cmd = new UpdateBurnMarginPercentageCommand(opts);
+    await cmd.execute(parseInt(percentage));
+  });
+
+program
+  .command("update-foundation-margin-percentage")
+  .description("Update foundation margin percentage")
+  .argument("<percentage>", "Foundation margin percentage (0-100)")
+  .action(async (percentage) => {
+    const opts = program.opts();
+    const cmd = new UpdateFoundationMarginPercentageCommand(opts);
+    await cmd.execute(parseInt(percentage));
+  });
+
+program
+  .command("update-foundation-wallet")
+  .description("Update foundation wallet address")
+  .argument("<wallet>", "Base58 encoded public key of the foundation wallet")
+  .action(async (wallet) => {
+    const opts = program.opts();
+    const cmd = new UpdateFoundationWalletCommand(opts);
+    await cmd.execute(new PublicKey(wallet));
+  });
+
+program
+  .command("update-burn-wallet")
+  .description("Update burn wallet address")
+  .argument("<wallet>", "Base58 encoded public key of the burn wallet")
+  .action(async (wallet) => {
+    const opts = program.opts();
+    const cmd = new UpdateBurnWalletCommand(opts);
+    await cmd.execute(new PublicKey(wallet));
+  });
+
+program
+  .command("list-coordinators")
+  .description("List all coordinators with their details")
+  .action(async () => {
+    const opts = program.opts();
+    const cmd = new ListCoordinatorsCommand(opts);
+    await cmd.execute();
   });
 
 const configCmd = program
