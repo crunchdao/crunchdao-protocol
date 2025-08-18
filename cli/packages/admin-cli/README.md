@@ -98,13 +98,17 @@ crunch-admin approve <coordinator_address>
 **Arguments:**
 - `coordinator_address` - Public key of the coordinator to approve
 
-**Example:**
+**Examples:**
 ```bash
+# Development/testing (direct execution)
 crunch-admin approve 9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM
+
+# Production (multisig proposal)
+crunch-admin --multisig <multisig-address> approve 9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM
 ```
 
 **Description:**
-Grants approval status to a coordinator, allowing them to create and manage competitions. This is typically done after vetting the coordinator.
+Grants approval status to a coordinator, allowing them to create and manage competitions. This is typically done after vetting the coordinator. This is a critical administrative operation that typically requires multisig approval in production.
 
 ---
 
@@ -117,8 +121,9 @@ Set up Associated Token Accounts (ATAs) for margin management.
 crunch-admin setup-margin-atas
 ```
 
-**Example:**
+**Examples:**
 ```bash
+# Development/testing (direct execution)
 crunch-admin setup-margin-atas
 ```
 
@@ -296,6 +301,32 @@ Accepts a proposed authority transfer. Must be signed by the wallet that was pro
 
 ---
 
+### `list-coordinators`
+
+List all coordinators with their details.
+
+**Usage:**
+```bash
+crunch-admin list-coordinators
+```
+
+**Example:**
+```bash
+crunch-admin list-coordinators
+```
+
+**Description:**
+Retrieves and displays information about all coordinators in the protocol, including:
+- Coordinator name
+- Authority public key (owner wallet)
+- Coordinator account public key (PDA address)
+- Current state (e.g., Active, Pending, Rejected)
+- Bump seed used for PDA derivation
+
+This command is useful for monitoring coordinator registrations and their current status in the system.
+
+---
+
 ### `config`
 
 Manage global CLI configuration.
@@ -361,6 +392,7 @@ The Admin CLI uses a global configuration file at `~/.crunch/config.json`:
 
 ### Initial Protocol Setup
 ```bash
+# Development/testing - direct execution
 # 1. Create coordinator configuration
 crunch-admin create-config '<config-json>'
 
@@ -370,15 +402,18 @@ crunch-admin setup-margin-atas
 # 3. Approve initial coordinators
 crunch-admin approve <coordinator1>
 crunch-admin approve <coordinator2>
+
 ```
 
 ### Coordinator Management
 ```bash
-# Approve new coordinator
+# Development/testing - direct execution
 crunch-admin approve <new-coordinator-address>
-
-# Update claim expiry if needed
 crunch-admin update-claim-expiry 2592000
+
+# Production - multisig proposals (recommended)
+crunch-admin --multisig <multisig-address> approve <new-coordinator-address>
+crunch-admin --multisig <multisig-address> update-claim-expiry 2592000
 ```
 
 ### Protocol Configuration Updates

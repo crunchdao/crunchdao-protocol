@@ -26,26 +26,28 @@ export class DrainCommand extends EnhancedBaseCommand {
       const crunch = await crunchAccountService.getCrunch(crunchAddress);
 
       const tokenAccount = await getAccount(this.provider.connection, crunch.rewardVault);
-      const tx = await crunchService.drainUsdcFromCrunch(crunchName);
-
-      const successData: any = {
-        crunchName,
-        transaction: tx,
-        rewardVaultAddress: crunch.rewardVault.toBase58(),
-        drainedAmount: tokenAccount.amount.toString()
-      };
       
-      if (showSolscan) {
-        const solScanTxLink = (tx: string) => `https://solscan.io/tx/${tx}?cluster=${network}`;
-        const solScanAddressLink = (address: string) => `https://solscan.io/address/${address}?cluster=${network}`;
-        
-        successData.solscanLinks = {
-          transaction: solScanTxLink(tx),
-          tokenAccount: solScanAddressLink(crunch.rewardVault.toBase58())
-        };
-      }
+      await this.executeOrProposeInstructions(async () => {
+        return [await crunchService.drainUsdcFromCrunchInstruction(crunchName, this.getSigner())];
+      });
 
-      this.success("USDC drained from crunch successfully", successData);
+      if (!this.isMultisigMode()) {
+        const successData: any = {
+          crunchName,
+          rewardVaultAddress: crunch.rewardVault.toBase58(),
+          drainedAmount: tokenAccount.amount.toString()
+        };
+        
+        if (showSolscan) {
+          const solScanAddressLink = (address: string) => `https://solscan.io/address/${address}?cluster=${network}`;
+          
+          successData.solscanLinks = {
+            tokenAccount: solScanAddressLink(crunch.rewardVault.toBase58())
+          };
+        }
+
+        this.success("USDC drained from crunch successfully", successData);
+      }
     } catch (error) {
       await this.handleDrainError(error, crunchName);
     }

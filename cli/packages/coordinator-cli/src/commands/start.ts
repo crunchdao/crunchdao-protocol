@@ -8,11 +8,15 @@ export class StartCommand extends EnhancedBaseCommand {
     });
 
     try {
-      const tx = await crunchService.startCrunch(crunchName);
-      this.success("Crunch started successfully", {
-        transaction: tx,
-        crunchName: crunchName
+      await this.executeOrProposeInstructions(async () => {
+        return [await crunchService.startCrunchInstruction(crunchName, this.getSigner())];
       });
+      
+      if (!this.isMultisigMode()) {
+        this.success("Crunch started successfully", {
+          crunchName: crunchName
+        });
+      }
     } catch (error) {
       this.handleStartError(error, crunchName);
     }

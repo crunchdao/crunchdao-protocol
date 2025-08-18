@@ -10,9 +10,11 @@ type CoordinatorConfig = IdlAccounts<Coordinator>["coordinatorConfig"];
 import log from "../utils/logging";
 import { getConstantIntValue } from "../utils/idlutils";
 import { CrunchAccount } from "./crunch.account.service";
-import { ASSOCIATED_TOKEN_PROGRAM_ID } from "@solana/spl-token";
+import { 
+  ASSOCIATED_TOKEN_PROGRAM_ID, 
+  TOKEN_PROGRAM_ID,
+} from "@solana/spl-token";
 import { getOrCreateAssociatedTokenAccountWithWallet } from "./crunch.token.service";
-import { TOKEN_PROGRAM_ID } from "@solana/spl-token";
 const COORDINATOR_SEED = "coordinator";
 const COORDINATOR_CONFIG_SEED = "config";
 
@@ -71,6 +73,14 @@ export async function getCrunchesForCoordinator(
   return crunches.map((crunch) => crunch.account);
 }
 
+export async function getCrunchesForCoordinatorWallet(
+  coordinatorProgram: anchor.Program<Coordinator>,
+  ownerWallet: PublicKey
+): Promise<CrunchAccount[]> {
+  const coordinatorAddress = getCoordinatorAddress(coordinatorProgram, ownerWallet);
+  return await getCrunchesForCoordinator(coordinatorProgram, coordinatorAddress);
+}
+
 export async function registerCoordinator(
   coordinatorProgram: anchor.Program<Coordinator>,
   name: string
@@ -85,16 +95,47 @@ export async function registerCoordinator(
   return await coordinatorProgram.methods.registerCoordinator(name).rpc();
 }
 
+export async function registerCoordinatorInstruction(
+  coordinatorProgram: anchor.Program<Coordinator>,
+  name: string,
+  signer: PublicKey
+): Promise<TransactionInstruction> {
+  const maxCoordinatorNameLength = getConstantIntValue(
+    coordinatorProgram,
+    "maxCoordinatorNameLength"
+  );
+  if (name.length > maxCoordinatorNameLength) {
+    throw new Error(`Coordinator name can be maximal ${maxCoordinatorNameLength} characters`);
+  }
+  return await coordinatorProgram.methods.registerCoordinator(name).accounts({
+    signer: signer,
+  }).instruction();
+}
+
 export async function approveCoordinator(
   coordinatorProgram: anchor.Program<Coordinator>,
-  coordinatorPubkey: PublicKey
+  coordinatorAuthorityPubkey: PublicKey
 ): Promise<string> {
   return await coordinatorProgram.methods
     .approveCoordinator()
     .accounts({
-      coordinatorAuthority: coordinatorPubkey,
+      coordinatorAuthority: coordinatorAuthorityPubkey,
     })
     .rpc();
+}
+
+export async function approveCoordinatorInstruction(
+  coordinatorProgram: anchor.Program<Coordinator>,
+  coordinatorAuthorityPubkey: PublicKey,
+  signer: PublicKey
+): Promise<TransactionInstruction> {
+  return await coordinatorProgram.methods
+    .approveCoordinator()
+    .accounts({
+      coordinatorAuthority: coordinatorAuthorityPubkey,
+      signer: signer,
+    })
+    .instruction();
 }
 
 export async function rejectCoordinator(
@@ -281,4 +322,8 @@ export const getActiveCoordinator = async (program: anchor.Program<Coordinator>)
       },
     },
   ]);
+};
+
+export const getAllCoordinators = async (program: anchor.Program<Coordinator>) => {
+  return await program.account.coordinator.all();
 };
