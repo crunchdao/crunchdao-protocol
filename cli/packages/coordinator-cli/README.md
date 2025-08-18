@@ -28,7 +28,7 @@ All commands support these global options:
 
 ## Multisig Operations
 
-When the `--multisig` parameter is provided, commands will create multisig proposals instead of executing directly. This is the recommended approach for production environments where coordinator operations need approval from multiple parties.
+When the `--multisig` parameter is provided, commands will create multisig proposals instead of executing directly. This is the recommended approach for production environments where coordinator operations need approval from multiple parties. 
 
 ### Multisig-Compatible Commands
 
@@ -58,14 +58,8 @@ crunch-coordinator --multisig 9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM crunc
 1. **Create Proposal**: Use any multisig-compatible command with `--multisig` parameter
 2. **Review Proposal**: Navigate to the provided Squads dashboard URL
 3. **Approve Proposal**: Other multisig members approve the transaction
-4. **Execute**: Transaction executes automatically when threshold is reached
+4. **Execute**: Transaction can be executed when threshold is reached
 
-### Benefits
-
-- **Security**: Critical operations require multiple approvals
-- **Automation**: Proposal creation can be automated while maintaining security
-- **Audit Trail**: All operations tracked through Squads interface
-- **Flexibility**: Same commands work for both direct execution and multisig proposals
 
 ## Coordinator Management Commands
 
