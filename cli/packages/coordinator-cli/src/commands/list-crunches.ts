@@ -1,7 +1,7 @@
 import { PublicKey } from "@solana/web3.js";
 import { getCrunchesForCoordinatorWallet } from "../../../../../lib/services/coordinator.service";
 import log from "../../../../../lib/utils/logging";
-import { shortenPubkey } from "../../../../../lib/utils/utils";
+import { formatAddressWithLink } from "../../../../shared/utils";
 import { BaseCommand } from "../../../../shared/index";
 
 export class ListCrunchesCommand extends BaseCommand {
@@ -17,7 +17,7 @@ export class ListCrunchesCommand extends BaseCommand {
         state: Object.keys(crunch.state)[0],
         payoutAmount: crunch.payoutAmount?.toString() || "0",
         maxModels: crunch.maxModelsPerCruncher,
-        coordinator: shortenPubkey(crunch.coordinator.toBase58())
+        coordinator: formatAddressWithLink(crunch.coordinator.toBase58(), this.network)
       }));
 
       if (crunchList.length === 0) {

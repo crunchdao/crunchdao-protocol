@@ -1,6 +1,6 @@
 import { getAllCoordinators } from "../../../../../lib/services/coordinator.service";
 import log from "../../../../../lib/utils/logging";
-import { shortenPubkey } from "../../../../../lib/utils/utils";
+import { formatAddressWithLink } from "../../../../shared/utils";
 import { BaseCommand } from "../../../../shared/commands/base-command";
 
 export class ListCoordinatorsCommand extends BaseCommand {
@@ -16,8 +16,8 @@ export class ListCoordinatorsCommand extends BaseCommand {
         
         return {
           name: coordinatorData.name,
-          authority: shortenPubkey(coordinatorData.owner.toBase58()),
-          coordinator: shortenPubkey(coordinatorAccountPubkey),
+          authority: formatAddressWithLink(coordinatorData.owner.toBase58()),
+          coordinator: formatAddressWithLink(coordinatorAccountPubkey),
           state: Object.keys(coordinatorData.state)[0]
         };
       });

@@ -1,7 +1,8 @@
 import { CrunchServiceWithContext } from "../../../../../lib/services/crunch.service";
 import { CrunchAccountServiceWithContext } from "../../../../../lib/services/crunch.account.service";
 import { BaseCommand } from "../../../../shared/index";
-import Table from "cli-table3";
+import { formatAddressWithLink } from "../../../../shared/utils";
+import { createTable } from "../../../../shared/utils/table-utils";
 import chalk from "chalk";
 
 export class GetCrunchCommand extends BaseCommand {
@@ -13,26 +14,15 @@ export class GetCrunchCommand extends BaseCommand {
   }
 
   private displayCrunchInfo(data: any) {
-    const network = this.getNetworkFromResolver();
-    
     // Header with crunch name
     console.log(chalk.cyan.bold(`\nCrunch: ${data.name}`));
     console.log(chalk.gray('═'.repeat(80)));
 
     // Main info table
-    const mainTable = new Table({
-      chars: { 
-        'top': '─', 'top-mid': '┬', 'top-left': '┌', 'top-right': '┐',
-        'bottom': '─', 'bottom-mid': '┴', 'bottom-left': '└', 'bottom-right': '┘',
-        'left': '│', 'left-mid': '├', 'mid': '─', 'mid-mid': '┼',
-        'right': '│', 'right-mid': '┤', 'middle': '│'
-      },
-      style: { 'padding-left': 1, 'padding-right': 1 },
-      colWidths: [25, 55]
-    });
+    const mainTable = createTable({colWidths: [25, 55]});
 
     mainTable.push(
-      [chalk.yellow('Address'), this.formatAddressWithLink(data.address, network)],
+      [chalk.yellow('Address'), formatAddressWithLink(data.address, this.network)],
       [chalk.yellow('Status'), this.formatStatus(data.state)],
       [chalk.yellow('Total Payout'), chalk.green(data.payoutAmount)],
       [chalk.yellow('Participants'), chalk.white(data.participantCount.toString())],
@@ -48,16 +38,7 @@ export class GetCrunchCommand extends BaseCommand {
       console.log(chalk.cyan.bold('\nCurrent Checkpoint'));
       console.log(chalk.gray('─'.repeat(60)));
       
-      const checkpointTable = new Table({
-        chars: { 
-          'top': '─', 'top-mid': '┬', 'top-left': '┌', 'top-right': '┐',
-          'bottom': '─', 'bottom-mid': '┴', 'bottom-left': '└', 'bottom-right': '┘',
-          'left': '│', 'left-mid': '├', 'mid': '─', 'mid-mid': '┼',
-          'right': '│', 'right-mid': '┤', 'middle': '│'
-        },
-        style: { 'padding-left': 1, 'padding-right': 1 },
-        colWidths: [20, 60]
-      });
+      const checkpointTable = createTable({colWidths: [20, 60]});
 
       checkpointTable.push(
         [chalk.yellow('Index'), chalk.white(data.currentCheckpoint.index.toString())],
@@ -65,7 +46,7 @@ export class GetCrunchCommand extends BaseCommand {
         [chalk.yellow('Created'), chalk.white(new Date(data.currentCheckpoint.timestamp).toLocaleString())],
         [chalk.yellow('Prizes Count'), chalk.white(data.currentCheckpoint.prizesCount.toString())],
         [chalk.yellow('Total Prizes'), chalk.green(`${data.currentCheckpoint.totalPrizeAmount} USDC`)],
-        [chalk.yellow('Address'), this.formatAddressWithLink(data.currentCheckpoint.address, network)]
+        [chalk.yellow('Address'), formatAddressWithLink(data.currentCheckpoint.address, this.network)]
       );
 
       console.log(checkpointTable.toString());
@@ -76,22 +57,12 @@ export class GetCrunchCommand extends BaseCommand {
       console.log(chalk.cyan.bold('\nParticipants'));
       console.log(chalk.gray('─'.repeat(50)));
       
-      const participantTable = new Table({
-        head: [chalk.yellow('#'), chalk.yellow('Participants')],
-        chars: { 
-          'top': '─', 'top-mid': '┬', 'top-left': '┌', 'top-right': '┐',
-          'bottom': '─', 'bottom-mid': '┴', 'bottom-left': '└', 'bottom-right': '┘',
-          'left': '│', 'left-mid': '├', 'mid': '─', 'mid-mid': '┼',
-          'right': '│', 'right-mid': '┤', 'middle': '│'
-        },
-        style: { 'padding-left': 1, 'padding-right': 1 },
-        colWidths: [5, 75]
-      });
+      const participantTable = createTable({colWidths: [5, 75]});
 
       data.participants.slice(0, 10).forEach((participant: string, index: number) => {
         participantTable.push([
           chalk.white((index + 1).toString()),
-          this.formatAddressWithLink(participant, network)
+          formatAddressWithLink(participant, this.network)
         ]);
       });
 
@@ -108,7 +79,7 @@ export class GetCrunchCommand extends BaseCommand {
     // Footer with vault info
     console.log(chalk.cyan.bold('\nReward Vault'));
     console.log(chalk.gray('─'.repeat(40)));
-    console.log(this.formatAddressWithLink(data.rewardVault, network));
+    console.log(formatAddressWithLink(data.rewardVault, this.network));
     
     console.log(chalk.gray('\n' + '═'.repeat(80)));
   }
@@ -137,40 +108,6 @@ export class GetCrunchCommand extends BaseCommand {
       default:
         return chalk.white(`${status}`);
     }
-  }
-
-  private shortenAddress(address: string): string {
-    if (address.length <= 16) return address;
-    return `${address.slice(0, 8)}...${address.slice(-8)}`;
-  }
-
-  private formatAddressWithLink(address: string, network: string = 'mainnet'): string {
-    const shortened = this.shortenAddress(address);
-    const explorerUrl = this.getExplorerUrl(address, network);
-    
-    // Check if terminal supports hyperlinks (most modern terminals do)
-    const supportsHyperlinks = process.env.TERM_PROGRAM || process.stdout.isTTY;
-    
-    if (supportsHyperlinks) {
-      // Create a clickable hyperlink using ANSI escape sequences
-      // Format: \u001b]8;;URL\u0007DISPLAY_TEXT\u001b]8;;\u0007
-      const hyperlink = `\u001b]8;;${explorerUrl}\u0007${chalk.blue.underline('Solscan')}\u001b]8;;\u0007`;
-      return `${chalk.gray(shortened)} ${hyperlink}`;
-    } else {
-      // Fallback for terminals that don't support hyperlinks
-      return `${chalk.gray(shortened)} ${chalk.dim('(Solscan: ' + explorerUrl + ')')}`;
-    }
-  }
-
-  private getExplorerUrl(address: string, network: string = 'mainnet'): string {
-    const baseUrl = 'https://solscan.io';
-    const networkParam = network === 'mainnet' ? '' : `?cluster=${network}`;
-    return `${baseUrl}/account/${address}${networkParam}`;
-  }
-
-  private getNetworkFromResolver(): string {
-    // Try to determine network from the resolved options or default to mainnet
-    return this.resolvedOptions?.network || 'mainnet';
   }
 
   async execute(name: string): Promise<void> {
