@@ -7,7 +7,7 @@ export class ConfigManager {
   private configPath = path.join(os.homedir(), '.crunch', 'config.json');
   
   private defaultConfig: CrunchConfig = {
-    network: 'localnet',
+    url: 'localhost', // Default to localhost for development
     wallet: '~/.config/solana/id.json',
     loglevel: 'info',
     profiles: {}
@@ -42,14 +42,17 @@ export class ConfigManager {
   }
 
   set(key: string, value: string): void {
-    const validKeys = ['network', 'wallet', 'loglevel'];
+    const validKeys = ['url', 'wallet', 'loglevel'];
     if (!validKeys.includes(key)) {
       throw new Error(`Invalid configuration key: ${key}. Valid keys: ${validKeys.join(', ')}`);
     }
     
-    // Validate network values
-    if (key === 'network' && !['localnet', 'devnet', 'mainnet'].includes(value)) {
-      throw new Error(`Invalid network: ${value}. Valid networks: localnet, devnet, mainnet`);
+    // Validate URL values (accepts URLs and monikers)
+    if (key === 'url') {
+      // Allow clearing the URL by setting it to empty string
+      if (value && value !== '' && !value.startsWith('http://') && !value.startsWith('https://') && !['m', 'd', 't', 'l', 'mainnet', 'devnet', 'testnet', 'localhost', 'mainnet-beta', 'localnet'].includes(value.toLowerCase())) {
+        throw new Error(`Invalid URL: ${value}. Must be a valid HTTP/HTTPS URL or a network moniker (m, d, t, l, mainnet, devnet, testnet, localhost)`);
+      }
     }
     
     // Validate loglevel values  
@@ -58,7 +61,12 @@ export class ConfigManager {
     }
     
     const config = this.load();
-    (config as any)[key] = value;
+    if (key === 'url' && value === '') {
+      // Remove the URL field when setting to empty string
+      delete config.url;
+    } else {
+      (config as any)[key] = value;
+    }
     this.save(config);
   }
 

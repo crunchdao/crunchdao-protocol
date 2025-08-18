@@ -8,6 +8,7 @@ import CoordinatorIDL from "../../../target/idl/coordinator.json";
 import { Keypair, PublicKey } from "@solana/web3.js";
 import * as fs from "fs";
 import { createMultisigService, MultisigService } from "../../../lib/services/multisig.service";
+import { getNetworkFromUrl } from "../utils/rpc-resolver";
 
 
 export abstract class BaseCommand {
@@ -21,21 +22,28 @@ export abstract class BaseCommand {
   protected multisigService: MultisigService | null = null;
   protected network: string;
 
-  constructor(options: { network?: string; wallet?: string; loglevel?: string; multisig?: string }) {
+  constructor(options: { url?: string; wallet?: string; loglevel?: string; multisig?: string }) {
     this.config = new ConfigManager();
     const globalConfig = this.config.load();
     
-    const network = options.network || globalConfig.network;
+    // Prioritize command line URL > config URL > fallback to mainnet
+    const networkOrUrl = options.url || globalConfig.url || 'mainnet-beta';
     const wallet = options.wallet || globalConfig.wallet;
     const loglevel = options.loglevel || globalConfig.loglevel;
     const multisigAddress = options.multisig || globalConfig.multisigAddress;
     setLevel(loglevel as any);
     
-    // Store resolved options for use in error handlers
-    this.resolvedOptions = { network, wallet, loglevel };
+    // Determine the actual network name for explorer links and other features
+    this.network = getNetworkFromUrl(networkOrUrl);
     
-    this.provider = createAnchorProvider(network, wallet);
+    // Store resolved options for use in error handlers
+    this.resolvedOptions = { network: networkOrUrl, wallet, loglevel };
+    
+    this.provider = createAnchorProvider(networkOrUrl, wallet);
     anchor.setProvider(this.provider);
+    
+    // Log RPC endpoint for transparency
+    log.info(`🔗 RPC Endpoint: ${this.provider.connection.rpcEndpoint}`);
     
     // Create program using imported IDL (will be inlined by tsup)
     this.program = new anchor.Program<Coordinator>(CoordinatorIDL, this.provider);

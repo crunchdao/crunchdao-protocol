@@ -1,6 +1,7 @@
 import * as anchor from "@coral-xyz/anchor";
 import { Connection } from "@solana/web3.js";
 import { loadKeypair } from "../../../app/utils/keys";
+import { resolveRpcUrl } from "../utils/rpc-resolver";
 
 export const NETWORKS = {
   localnet: "http://127.0.0.1:8899",
@@ -8,12 +9,35 @@ export const NETWORKS = {
   mainnet: "https://api.mainnet-beta.solana.com",
 };
 
-export function createAnchorProvider(network: string, walletKeypairPath: string) {
+/**
+ * Creates an Anchor provider with support for custom RPC URLs
+ * @param networkOrUrl - Network name, moniker, or custom RPC URL
+ * @param walletKeypairPath - Path to wallet keypair
+ * @returns Configured AnchorProvider
+ */
+export function createAnchorProvider(networkOrUrl: string, walletKeypairPath: string) {
   const walletKeypair = loadKeypair(walletKeypairPath);
-  const connection = new Connection(NETWORKS[network as keyof typeof NETWORKS], "confirmed");
+  
+  // First try legacy network resolution for backward compatibility
+  let rpcUrl: string;
+  if (networkOrUrl && NETWORKS[networkOrUrl as keyof typeof NETWORKS]) {
+    rpcUrl = NETWORKS[networkOrUrl as keyof typeof NETWORKS];
+  } else {
+    // Use new RPC resolver for URLs and monikers
+    rpcUrl = resolveRpcUrl(networkOrUrl);
+  }
+  
+  const connection = new Connection(rpcUrl, "confirmed");
   const walletWrapper = new anchor.Wallet(walletKeypair);
 
   return new anchor.AnchorProvider(connection, walletWrapper, {
     preflightCommitment: "confirmed",
   });
+}
+
+/**
+ * Legacy function for backward compatibility
+ */
+export function createAnchorProviderFromNetwork(network: string, walletKeypairPath: string) {
+  return createAnchorProvider(network, walletKeypairPath);
 }

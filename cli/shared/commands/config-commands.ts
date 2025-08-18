@@ -18,7 +18,7 @@ export function addConfigCommands(program: Command) {
   configCmd
     .command("set")
     .description("Set configuration value")
-    .argument("<key>", "Configuration key (network, wallet, loglevel)")
+    .argument("<key>", "Configuration key (url, wallet, loglevel)")
     .argument("<value>", "Configuration value")
     .action((key: string, value: string) => {
       const config = new ConfigManager();

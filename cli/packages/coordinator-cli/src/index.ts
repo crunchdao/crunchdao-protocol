@@ -39,10 +39,10 @@ program
   .name("crunch-coordinator")
   .description("CrunchDAO Coordinator CLI")
   .version(packageJson.version)
-  .option("-n, --network <network>", "Solana network to use")
+  .option("-u, --url <URL_OR_MONIKER>", "URL for Solana's JSON RPC or moniker (or their first letter): [mainnet-beta, testnet, devnet, localhost]")
+  .option("-m, --multisig <address>", "Squads multisig address for coordinator operations")
   .option("-w, --wallet <wallet>", "Path to wallet keypair")
   .option("-l, --loglevel <loglevel>", "Log level for program output")
-  .option("-m, --multisig <address>", "Squads multisig address for coordinator operations")
   .option("-f, --format <format>", "Output format (json)", "json")
   .option("-q, --quiet", "Quiet mode - minimal output")
   .option("-v, --verbose", "Verbose mode - detailed output");
