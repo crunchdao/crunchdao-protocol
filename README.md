@@ -117,7 +117,7 @@ CRUNCH_NAME=bird-game
 
 2. create the crunch config, run
 ```
-ts-node ./cli/admin-cli.ts -n $NETWORK -w accounts/deploy-keypair.json -c createConfig '{
+crunch-admin --url $NETWORK create-config '{
   "usdcMint": "B9yyYFe3S6i2LVrZeEpXtyVVMUr4vzrQquzzb7pLsNhy",
   "foundationMarginPercentage": 10,
   "burnMarginPercentage": 10,
@@ -129,7 +129,7 @@ ts-node ./cli/admin-cli.ts -n $NETWORK -w accounts/deploy-keypair.json -c create
 
 3. get the crunch address
 ```
-ts-node ./cli/crunch-cli.ts -n $NETWORK -w accounts/coordinator.json -c address $CRUNCH_NAME -l silent
+crunch-coordinator --url $NETWORK --wallet accounts/coordinator.json crunch address $CRUNCH_NAME
 ```
 
 4. set the coordinator address
@@ -144,27 +144,27 @@ solana airdrop 5  $COORDINATOR_ADDRESS
 
 6. register as coordinator
 ```
-ts-node ./cli/coordinator-cli.ts -n $NETWORK -w accounts/coordinator.json -c register "Bird game Coordinator"
+crunch-coordinator --url $NETWORK --wallet accounts/coordinator.json register "Bird game Coordinator"
 ```
 
 7. Approve coordinator
 ```
-ts-node ./cli/admin-cli.ts -n $NETWORK -w accounts/deploy-keypair.json -c approve $COORDINATOR_ADDRESS
+crunch-admin --url $NETWORK --wallet accounts/deploy-keypair.json approve $COORDINATOR_ADDRESS
 ```
 
 8. Create crunch
 ```
-ts-node ./cli/crunch-cli.ts -n $NETWORK -w accounts/coordinator.json -c create-crunch $CRUNCH_NAME 10000
+crunch-coordinator --url $NETWORK --wallet accounts/coordinator.json crunch create $CRUNCH_NAME 10000
 ```
 
 9. Deposit USDC
 ```
-ts-node ./cli/crunch-cli.ts -n $NETWORK -w accounts/coordinator.json -c deposit-reward $CRUNCH_ADDRESS 15000
+crunch-coordinator --url $NETWORK --wallet accounts/coordinator.json crunch deposit-reward $CRUNCH_NAME 15000
 ```
 
 10. Start the crunch
 ```
-ts-node ./cli/crunch-cli.ts -n $NETWORK -w accounts/coordinator.json -c start-crunch $CRUNCH_NAME
+crunch-coordinator --url $NETWORK --wallet accounts/coordinator.json crunch start $CRUNCH_NAME
 ```
 
 ## Setup the tournament site

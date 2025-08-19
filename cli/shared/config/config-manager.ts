@@ -7,7 +7,7 @@ export class ConfigManager {
   private configPath = path.join(os.homedir(), '.crunch', 'config.json');
   
   private defaultConfig: CrunchConfig = {
-    network: 'localnet',
+    url: 'localhost', // Default to localhost for development
     wallet: '~/.config/solana/id.json',
     loglevel: 'info',
     profiles: {}
@@ -42,14 +42,17 @@ export class ConfigManager {
   }
 
   set(key: string, value: string): void {
-    const validKeys = ['network', 'wallet', 'loglevel'];
+    const validKeys = ['url', 'wallet', 'loglevel'];
     if (!validKeys.includes(key)) {
       throw new Error(`Invalid configuration key: ${key}. Valid keys: ${validKeys.join(', ')}`);
     }
     
-    // Validate network values
-    if (key === 'network' && !['localnet', 'devnet', 'mainnet'].includes(value)) {
-      throw new Error(`Invalid network: ${value}. Valid networks: localnet, devnet, mainnet`);
+    // Validate URL values (accepts URLs and monikers)
+    if (key === 'url') {
+      // Allow clearing the URL by setting it to empty string
+      if (value && value !== '' && !value.startsWith('http://') && !value.startsWith('https://') && !['m', 'd', 't', 'l', 'mainnet', 'devnet', 'testnet', 'localhost', 'mainnet-beta', 'localnet'].includes(value.toLowerCase())) {
+        throw new Error(`Invalid URL: ${value}. Must be a valid HTTP/HTTPS URL or a network moniker (m, d, t, l, mainnet, devnet, testnet, localhost)`);
+      }
     }
     
     // Validate loglevel values  
@@ -58,7 +61,12 @@ export class ConfigManager {
     }
     
     const config = this.load();
-    (config as any)[key] = value;
+    if (key === 'url' && value === '') {
+      // Remove the URL field when setting to empty string
+      delete config.url;
+    } else {
+      (config as any)[key] = value;
+    }
     this.save(config);
   }
 
@@ -88,5 +96,32 @@ export class ConfigManager {
     if (!fs.existsSync(this.configPath)) {
       this.save(this.defaultConfig);
     }
+  }
+
+  // Save current configuration as a profile
+  saveCurrentAsProfile(profileName: string): void {
+    if (!profileName || profileName.trim() === '') {
+      throw new Error('Profile name cannot be empty');
+    }
+
+    const config = this.load();
+    
+    // Create profile from current base settings (excluding profiles)
+    const profileData: Partial<CrunchConfig> = {};
+    
+    if (config.url) profileData.url = config.url;
+    if (config.wallet) profileData.wallet = config.wallet;
+    if (config.loglevel) profileData.loglevel = config.loglevel;
+    if (config.multisigAddress) profileData.multisigAddress = config.multisigAddress;
+    
+    // Ensure profiles object exists
+    if (!config.profiles) {
+      config.profiles = {};
+    }
+    
+    // Save the profile
+    config.profiles[profileName] = profileData;
+    
+    this.save(config);
   }
 }

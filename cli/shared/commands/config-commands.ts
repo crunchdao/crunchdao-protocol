@@ -18,7 +18,7 @@ export function addConfigCommands(program: Command) {
   configCmd
     .command("set")
     .description("Set configuration value")
-    .argument("<key>", "Configuration key (network, wallet, loglevel)")
+    .argument("<key>", "Configuration key (url, wallet, loglevel)")
     .argument("<value>", "Configuration value")
     .action((key: string, value: string) => {
       const config = new ConfigManager();
@@ -57,6 +57,21 @@ export function addConfigCommands(program: Command) {
       } else {
         console.log("Available profiles:");
         profiles.forEach(profile => console.log(`  - ${profile}`));
+      }
+    });
+
+  configCmd
+    .command("save-profile")
+    .description("Save current configuration as a profile")
+    .argument("<profile>", "Profile name to save")
+    .action((profile: string) => {
+      const config = new ConfigManager();
+      try {
+        config.saveCurrentAsProfile(profile);
+        console.log(`Current configuration saved as profile: ${profile}`);
+      } catch (error) {
+        console.error(error instanceof Error ? error.message : 'Unknown error');
+        process.exit(1);
       }
     });
 

@@ -1,5 +1,5 @@
 import { getCoordinatorConfig, getCoordinatorConfigAddress } from "../../../../../lib/services/coordinator.service";
-import { shortenPubkey } from "../../../../../lib/utils/utils";
+import { formatAddressWithLink } from "../../../../shared/utils";
 import log from "../../../../../lib/utils/logging";
 import { BaseCommand } from "../../../../shared/index";
 
@@ -11,17 +11,17 @@ export class GetConfigCommand extends BaseCommand {
       
       // Convert to key-value pairs for table display
       const configData = [
-        { property: "Config Address", value: shortenPubkey(getCoordinatorConfigAddress(this.program).toBase58()) },
+        { property: "Config Address", value: formatAddressWithLink(getCoordinatorConfigAddress(this.program).toBase58()) },
         { property: "Bump", value: coordinatorConfig.bump.toString() },
-        { property: "Admin Authority", value: shortenPubkey(coordinatorConfig.coordinatorAdminAuthority.toBase58()) },
-        { property: "Reward Program Authority", value: shortenPubkey(coordinatorConfig.rewardProgramAuthority.toBase58()) },
-        { property: "Slash Custody", value: shortenPubkey(coordinatorConfig.slashCustody.toBase58()) },
-        { property: "USDC Mint", value: shortenPubkey(coordinatorConfig.usdcMint.toBase58()) },
+        { property: "Admin Authority", value: formatAddressWithLink(coordinatorConfig.coordinatorAdminAuthority.toBase58()) },
+        { property: "Reward Program Authority", value: formatAddressWithLink(coordinatorConfig.rewardProgramAuthority.toBase58()) },
+        { property: "Slash Custody", value: formatAddressWithLink(coordinatorConfig.slashCustody.toBase58()) },
+        { property: "USDC Mint", value: formatAddressWithLink(coordinatorConfig.usdcMint.toBase58()) },
         { property: "Burn Margin %", value: coordinatorConfig.burnMarginPercentage.toString() },
         { property: "Foundation Margin %", value: coordinatorConfig.foundationMarginPercentage.toString() },
         { property: "Claim Expiry Seconds", value: coordinatorConfig.claimExpirySeconds.toString() },
-        { property: "Foundation Wallet", value: shortenPubkey(coordinatorConfig.foundationWallet.toBase58()) },
-        { property: "Proposed Admin Authority", value: coordinatorConfig.proposedCoordinatorAdminAuthority ? shortenPubkey(coordinatorConfig.proposedCoordinatorAdminAuthority.toBase58()) : "None" }
+        { property: "Foundation Wallet", value: formatAddressWithLink(coordinatorConfig.foundationWallet.toBase58()) },
+        { property: "Proposed Admin Authority", value: coordinatorConfig.proposedCoordinatorAdminAuthority ? formatAddressWithLink(coordinatorConfig.proposedCoordinatorAdminAuthority.toBase58()) : "None" }
       ];
 
       // Display as a table

@@ -40,10 +40,3 @@ export const usdcInLowestDenomination = (payoutAmount: number) => payoutAmount *
 
 export const usdcInLowestDenominationToNumber = (payoutAmount: number) => payoutAmount / 10 ** 6;
 
-// Helper function to shorten pubkeys for display in tables and logs
-export function shortenPubkey(pubkey: string, startChars: number = 4, endChars: number = 4): string {
-  if (pubkey.length <= startChars + endChars + 3) {
-    return pubkey;
-  }
-  return `${pubkey.slice(0, startChars)}...${pubkey.slice(-endChars)}`;
-}

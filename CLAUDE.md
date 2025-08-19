@@ -103,7 +103,7 @@ crunch-coordinator [command]
 crunch-cruncher [command]
 
 # Configuration management (available in all packages)
-crunch-admin config set network devnet
+crunch-admin config set url devnet
 crunch-coordinator config show
 crunch-cruncher config use-profile production
 
@@ -148,7 +148,126 @@ The project uses GitHub Actions for automated deployments to devnet.
 - TypeScript: 5.x
 - Node.js: 20.x (recommended)
 
-## Network Configuration
-- **Localnet**: Default for testing
-- **Devnet**: Used for staging deployments
-- **Mainnet**: Production deployment (requires different program IDs)
+## CLI Configuration and Network Management
+
+### RPC URL Configuration
+
+All CLI tools support flexible RPC URL configuration through the `--url` parameter:
+
+```bash
+# Using network monikers (recommended)
+crunch-admin --url mainnet list-coordinators
+crunch-coordinator --url devnet list-crunches
+crunch-cruncher --url localhost crunch get my-crunch
+
+# Using full URLs
+crunch-admin --url https://api.mainnet-beta.solana.com list-coordinators
+crunch-coordinator --url https://api.devnet.solana.com list-crunches
+
+# Using custom RPC endpoints (e.g., Helius, QuickNode)
+crunch-admin --url https://mainnet.helius-rpc.com/?api-key=YOUR_KEY list-coordinators
+```
+
+#### Supported Network Monikers
+- **mainnet-beta** or **m**: Solana mainnet
+- **devnet** or **d**: Solana devnet 
+- **testnet** or **t**: Solana testnet
+- **localhost** or **l**: Local Solana validator (http://127.0.0.1:8899)
+
+### Configuration File Management
+
+The CLI tools use a shared configuration file at `~/.crunch/config.json` to store default settings:
+
+```bash
+# Set default RPC URL (avoids specifying --url each time)
+crunch-admin config set url devnet
+crunch-admin config set url https://mainnet.helius-rpc.com/?api-key=YOUR_KEY
+
+# Set default wallet path
+crunch-admin config set wallet ~/.config/solana/id.json
+
+# Set log level
+crunch-admin config set loglevel info
+
+# View current configuration
+crunch-admin config show
+```
+
+### Configuration Profiles
+
+Profiles allow you to quickly switch between different configurations (wallet, RPC URL, multisig settings):
+
+```bash
+# Create and switch to a devnet profile
+crunch-admin config use-profile devnet
+
+# Create and switch to a mainnet admin profile with multisig
+crunch-admin config use-profile m-admin
+
+# List available profiles
+crunch-admin config list-profiles
+```
+
+#### Example Profile Configuration
+
+Your `~/.crunch/config.json` might look like this:
+
+```json
+{
+  "url": "https://mainnet.helius-rpc.com/?api-key=YOUR_KEY",
+  "wallet": "/Users/you/.config/solana/deploy.json",
+  "loglevel": "info",
+  "profiles": {
+    "devnet": {
+      "wallet": "/Users/you/.config/solana/devnet-deploy.json",
+      "url": "https://devnet.helius-rpc.com/?api-key=YOUR_KEY"
+    },
+    "m-admin": {
+      "wallet": "/Users/you/.config/solana/deploy.json",
+      "url": "https://mainnet.helius-rpc.com/?api-key=YOUR_KEY",
+      "multisigAddress": "GyNbz9cfYaSPJTVnWyUVwb3SJonFDhEZAqh2qPATwQPg"
+    },
+    "local-dev": {
+      "wallet": "./accounts/deploy-keypair.json",
+      "url": "localhost"
+    }
+  }
+}
+```
+
+#### Profile Usage Examples
+
+```bash
+# Switch to devnet for testing
+crunch-admin config use-profile devnet
+crunch-admin list-coordinators  # Uses devnet settings
+
+# Switch to mainnet admin with multisig for production operations
+crunch-admin config use-profile m-admin
+crunch-admin update-burn-margin-percentage 10  # Proposes to multisig
+
+# Save current configuration as a profile
+crunch-admin config set url mainnet
+crunch-admin config set multisigAddress GyNbz9cfYaSPJTVnWyUVwb3SJonFDhEZAqh2qPATwQPg
+crunch-admin config save-profile production-multisig
+
+# List available profiles
+crunch-admin config list-profiles
+
+# Override profile settings with CLI parameters
+crunch-admin config use-profile devnet
+crunch-admin --url mainnet list-coordinators  # Uses mainnet despite devnet profile
+```
+
+### Priority System
+
+Configuration resolution follows this priority order:
+1. CLI parameters (`--url`, `--wallet`, `--multisig`) - highest priority
+2. Active configuration profile settings
+3. Base configuration file settings
+4. Default values (localhost, ~/.config/solana/id.json) - lowest priority
+
+### Network-Specific Notes
+- **Localnet**: Default for development and testing
+- **Devnet**: Used for staging deployments and testing with live network conditions
+- **Mainnet**: Production deployment (requires different program IDs and often multisig operations)
