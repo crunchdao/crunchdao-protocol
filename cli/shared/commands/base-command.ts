@@ -18,14 +18,14 @@ export abstract class BaseCommand {
   protected config: ConfigManager;
   protected provider: anchor.AnchorProvider;
   protected program: anchor.Program<Coordinator>;
-  protected resolvedOptions: { network: string; wallet: string; loglevel: string; output: string | null };
+  protected resolvedOptions: { network: string; wallet: string; loglevel: string; output: string | null, quiet: boolean };
 
   protected cruncherFeePayerKeypair: Keypair;
   protected cruncherFeePayerPublicKey: PublicKey;
   protected multisigService: MultisigService | null = null;
   protected network: string;
 
-  constructor(options: { url?: string; wallet?: string; loglevel?: string; output?: string; multisig?: string }) {
+  constructor(options: { url?: string; wallet?: string; loglevel?: string; output?: string; multisig?: string; quiet?: boolean }) {
     const configManager = new ConfigManager();
     const globalConfig = configManager.load();
     
@@ -35,6 +35,7 @@ export abstract class BaseCommand {
     const loglevel = options.loglevel || globalConfig.loglevel;
     const output = options.output || globalConfig.output || null;
     const multisigAddress = options.multisig || globalConfig.multisigAddress;
+    const quiet = options.quiet || false;
     
     // Create a config object that includes the resolved format option
     setLevel(loglevel as any);
@@ -43,7 +44,7 @@ export abstract class BaseCommand {
     this.network = getNetworkFromUrl(networkOrUrl);
     
     // Store resolved options for use in error handlers
-    this.resolvedOptions = { network: networkOrUrl, wallet, loglevel, output };
+    this.resolvedOptions = { network: networkOrUrl, wallet, loglevel, output, quiet };
     
     this.provider = createAnchorProvider(networkOrUrl, wallet);
     anchor.setProvider(this.provider);

@@ -1,4 +1,5 @@
 import * as fs from "fs";
+import * as readline from "readline";
 import { CrunchServiceWithContext, ModelNotFoundError, NoModelsRegisteredError } from "../../../../../lib/services/crunch.service";
 import { CrunchAccountServiceWithContext } from "../../../../../lib/services/crunch.account.service";
 import { readPrizeJsonFile, formatAddressWithLink } from "../../../../shared/utils";
@@ -6,9 +7,170 @@ import { createTable } from "../../../../shared/utils/table-utils";
 import { EnhancedBaseCommand } from "../../../../shared/output";
 import chalk from "chalk";
 
-const MAX_PRIZES_BATCH_SIZE = 15;
+const MAX_PRIZES_BATCH_SIZE = 80;
 
 export class CheckpointCommand extends EnhancedBaseCommand {
+  
+  private async promptUserConfirmation(message: string): Promise<boolean> {
+    const rl = readline.createInterface({
+      input: process.stdin,
+      output: process.stdout
+    });
+
+    return new Promise((resolve) => {
+      rl.question(`${message} (y/N): `, (answer) => {
+        rl.close();
+        resolve(answer.toLowerCase() === 'y' || answer.toLowerCase() === 'yes');
+      });
+    });
+  }
+
+  private async displayCheckpointPreview(crunchName: string, prizes: any[]): Promise<void> {
+    try {
+      // Get crunch and model information for preview
+      const crunchAccountService = CrunchAccountServiceWithContext({
+        program: this.program,
+      });
+
+      const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
+      
+      // Get crunch models and account information
+      let crunchModels = null;
+      let crunchAccount = null;
+      let modelIdToDetailsMap = new Map();
+      
+      try {
+        crunchModels = await crunchAccountService.getCrunchModels(crunchAddress);
+        crunchAccount = await crunchAccountService.getCrunch(crunchAddress);
+        
+        // Build a map of model ID to model details for fast lookup
+        for (const activeModel of crunchModels.account.models) {
+          try {
+            const modelAccount = await crunchAccountService.getModelByAddress(activeModel.modelKey);
+            if (modelAccount?.id) {
+              modelIdToDetailsMap.set(modelAccount.id, {
+                cruncherIndex: activeModel.cruncherIndex,
+                modelAddress: activeModel.modelKey,
+                modelAccount
+              });
+            }
+          } catch (e) {
+            // Skip models we can't fetch
+          }
+        }
+      } catch (e) {
+        // If we can't fetch detailed info, show basic preview
+        console.warn(chalk.yellow("⚠️  Unable to fetch detailed model information for preview"));
+      }
+
+      console.log(chalk.cyan.bold(`\nCheckpoint Preview for: ${crunchName}`));
+      console.log(chalk.gray('═'.repeat(80)));
+
+      const previewTable = createTable({colWidths: [5, 20, 25, 15]});
+      previewTable.push([
+        chalk.yellow('#'),
+        chalk.yellow('Cruncher'),
+        chalk.yellow('Model ID'),
+        chalk.yellow('Payout (USDC)')
+      ]);
+
+      let totalPayout = 0;
+      const prizesToShow = Math.min(prizes.length, MAX_PRIZES_BATCH_SIZE);
+
+      for (let i = 0; i < prizesToShow; i++) {
+        const prize = prizes[i];
+        let cruncherName = 'Unknown';
+        let modelId = prize.model || 'Unknown';
+
+        // Look up model and cruncher information using the model ID
+        if (crunchAccount && modelIdToDetailsMap.has(prize.model)) {
+          try {
+            const modelDetails = modelIdToDetailsMap.get(prize.model);
+            const cruncherPubkey = crunchAccount.crunchers[modelDetails.cruncherIndex];
+            
+            // Try to get cruncher name using the same logic as get-crunch command
+            try {
+              // First try the wallet address directly (it might be the cruncher account)
+              const accountInfo = await this.program.provider.connection.getAccountInfo(cruncherPubkey);
+              if (accountInfo && accountInfo.data) {
+                try {
+                  const decoded = this.program.account.cruncher.coder.accounts.decode('cruncher', accountInfo.data);
+                  cruncherName = decoded.name || 'Unknown';
+                } catch (decodeError) {
+                  // If that fails, try getting the derived cruncher address
+                  try {
+                    const cruncherAddress = crunchAccountService.getCruncherAddress(cruncherPubkey);
+                    const cruncherAccountInfo = await this.program.provider.connection.getAccountInfo(cruncherAddress);
+                    if (cruncherAccountInfo && cruncherAccountInfo.data) {
+                      const cruncherDecoded = this.program.account.cruncher.coder.accounts.decode('cruncher', cruncherAccountInfo.data);
+                      cruncherName = cruncherDecoded.name || 'Unknown';
+                    }
+                  } catch (e2) {
+                    // Still couldn't get the name, leave as Unknown
+                    cruncherName = `${cruncherPubkey.toString().slice(0, 8)}...`;
+                  }
+                }
+              }
+            } catch (e) {
+              // Account fetch failed, use truncated address
+              cruncherName = `${cruncherPubkey.toString().slice(0, 8)}...`;
+            }
+            
+            // Use the model ID from the prize (should match the model account ID)
+            modelId = prize.model;
+          } catch (e) {
+            // Use fallbacks
+          }
+        }
+
+        // Convert prize amount - the prize file contains values in micro USDC
+        const payoutAmount = prize.prize; // Convert from micro USDC
+        totalPayout += payoutAmount;
+
+        previewTable.push([
+          chalk.white((i + 1).toString()),
+          chalk.white(cruncherName.length > 18 ? cruncherName.slice(0, 18) + '..' : cruncherName),
+          chalk.cyan(modelId.length > 23 ? modelId.slice(0, 23) + '..' : modelId),
+          chalk.green(`${payoutAmount.toFixed(6)}`) // Show more decimal places for small amounts
+        ]);
+      }
+
+      if (prizes.length > MAX_PRIZES_BATCH_SIZE) {
+        const remainingPayout = prizes.slice(MAX_PRIZES_BATCH_SIZE).reduce((sum: number, p: any) => sum + p.prize, 0);
+        previewTable.push([
+          chalk.gray('...'),
+          chalk.gray(`+${prizes.length - MAX_PRIZES_BATCH_SIZE} more`),
+          '',
+          chalk.gray(`+${remainingPayout.toFixed(6)}`)
+        ]);
+        totalPayout = prizes.reduce((sum: number, p: any) => sum + p.prize, 0);
+      }
+
+      console.log(previewTable.toString());
+
+      // Summary
+      console.log(chalk.cyan.bold('\nSummary'));
+      console.log(chalk.gray('─'.repeat(40)));
+      const summaryTable = createTable({colWidths: [20, 30]});
+      summaryTable.push(
+        [chalk.yellow('Total Prizes'), chalk.white(prizes.length.toString())],
+        [chalk.yellow('Batch Size'), chalk.white(`${prizesToShow} (max ${MAX_PRIZES_BATCH_SIZE})`)],
+        [chalk.yellow('Total Payout'), chalk.green(`${totalPayout.toFixed(6)} USDC`)]
+      );
+      console.log(summaryTable.toString());
+      
+      console.log(chalk.gray('═'.repeat(80)));
+    } catch (error) {
+      // If preview fails, show basic info
+      console.log(chalk.cyan.bold(`\nCheckpoint Preview for: ${crunchName}`));
+      console.log(chalk.gray('═'.repeat(40)));
+      console.log(chalk.white(`Total Prizes: ${prizes.length}`));
+      console.log(chalk.white(`Batch Size: ${Math.min(prizes.length, MAX_PRIZES_BATCH_SIZE)}`));
+      const totalAmount = prizes.slice(0, MAX_PRIZES_BATCH_SIZE).reduce((sum: number, p: any) => sum + p.prize, 0);
+      console.log(chalk.green(`Total Payout: ${totalAmount.toFixed(6)} USDC`));
+      console.log(chalk.gray('═'.repeat(40)));
+    }
+  }
   
   private displayCheckpointInfo(data: any, crunchName: string, isCurrent: boolean = false) {
     // Header with checkpoint title
@@ -51,7 +213,7 @@ export class CheckpointCommand extends EnhancedBaseCommand {
         const prize = data.account.prizes[i];
         prizesTable.push([
           chalk.white((i + 1).toString()),
-          chalk.green(`${(prize.prize / 1_000_000).toFixed(2)} USDC`), // Convert from micro USDC
+          chalk.green(`${(prize.prize).toFixed(0)} USDC`), // Convert from micro USDC
           chalk.white(prize.cruncherIndex.toString()),
           prize.claimed ? chalk.green('✓ Yes') : chalk.red('✗ No')
         ]);
@@ -77,7 +239,7 @@ export class CheckpointCommand extends EnhancedBaseCommand {
       
       const summaryTable = createTable({colWidths: [20, 30]});
       summaryTable.push(
-        [chalk.yellow('Total Amount'), chalk.green(`${(totalAmount / 1_000_000).toFixed(2)} USDC`)],
+        [chalk.yellow('Total Amount'), chalk.green(`${(totalAmount).toFixed(0)} USDC`)],
         [chalk.yellow('Claimed'), chalk.white(`${claimedCount}/${data.account.prizes.length}`)],
         [chalk.yellow('Remaining'), chalk.white(`${data.account.prizes.length - claimedCount}`)]
       );
@@ -114,10 +276,9 @@ export class CheckpointCommand extends EnhancedBaseCommand {
       const crunch = await crunchAccountService.getCrunch(crunchAddress);
       
       if (crunch.lastCheckpointIndex > 0) {
-        const currentCheckpointAccountAndAddress =
-          await crunchAccountService.getCurrentCheckpoint(crunchAddress);
-        // Optional: Use checkpoint data if needed for validation
-        // const checkpoint = currentCheckpointAccountAndAddress?.account;
+        // Optional: Get current checkpoint for validation if needed
+        // const currentCheckpointAccountAndAddress =
+        //   await crunchAccountService.getCurrentCheckpoint(crunchAddress);
       }
 
       // Check if prize file exists
@@ -171,6 +332,21 @@ export class CheckpointCommand extends EnhancedBaseCommand {
       }
       
       const prizesToPayout = prizes.slice(0, MAX_PRIZES_BATCH_SIZE);
+      
+      // Show preview and get confirmation if not in quiet mode and not a dry run
+      if (!this.resolvedOptions.quiet && !dryrun) {
+        await this.displayCheckpointPreview(crunchName, prizesToPayout);
+        
+        const confirmed = await this.promptUserConfirmation(
+          chalk.yellow(`\nDo you want to create this checkpoint with ${prizesToPayout.length} prizes?`)
+        );
+        
+        if (!confirmed) {
+          console.log(chalk.gray('\nCheckpoint creation cancelled by user.'));
+          return;
+        }
+      }
+      
       if (!dryrun) {
         const output = await crunchService.checkpointInitialize(crunchName, prizesToPayout);
         this.success("Checkpoint created successfully", {
@@ -181,6 +357,10 @@ export class CheckpointCommand extends EnhancedBaseCommand {
           checkpointOutput: output
         });
       } else {
+        // For dry run, always show preview regardless of quiet flag (dry run is for validation)
+        if (!this.resolvedOptions.quiet) {
+          await this.displayCheckpointPreview(crunchName, prizesToPayout);
+        }
         this.success("Checkpoint creation validated (dry run)", {
           crunchName,
           prizeFileName,
