@@ -55,21 +55,55 @@ export class GetCrunchCommand extends BaseCommand {
     // Participants section
     if (data.participantCount > 0) {
       console.log(chalk.cyan.bold('\nParticipants'));
-      console.log(chalk.gray('─'.repeat(50)));
+      console.log(chalk.gray('─'.repeat(80)));
       
-      const participantTable = createTable({colWidths: [5, 75]});
+      const participantTable = createTable({colWidths: [5, 25, 30, 20]});
+      participantTable.push([
+        chalk.yellow('#'),
+        chalk.yellow('Name'),
+        chalk.yellow('Address'),
+        chalk.yellow('Models')
+      ]);
 
-      data.participants.slice(0, 10).forEach((participant: string, index: number) => {
-        participantTable.push([
-          chalk.white((index + 1).toString()),
-          formatAddressWithLink(participant, this.network)
-        ]);
-      });
+      if (data.participantsWithDetails) {
+        data.participantsWithDetails.slice(0, 10).forEach((participant: any, index: number) => {
+          participantTable.push([
+            chalk.white((index + 1).toString()),
+            chalk.white(participant.name || 'Unknown'),
+            formatAddressWithLink(participant.address, this.network),
+            chalk.cyan(participant.modelCount.toString())
+          ]);
+          
+          // Show model details if available
+          if (participant.models && participant.models.length > 0) {
+            participant.models.forEach((model: any) => {
+              participantTable.push([
+                '',
+                chalk.gray('  └─ ' + (model.id || 'Unknown')),
+                chalk.gray(formatAddressWithLink(model.address, this.network)),
+                chalk.gray(model.state || 'Unknown')
+              ]);
+            });
+          }
+        });
+      } else {
+        // Fallback to basic display
+        data.participants.slice(0, 10).forEach((participant: string, index: number) => {
+          participantTable.push([
+            chalk.white((index + 1).toString()),
+            chalk.gray('Unknown'),
+            formatAddressWithLink(participant, this.network),
+            chalk.gray('0')
+          ]);
+        });
+      }
 
       if (data.participants.length > 10) {
         participantTable.push([
           chalk.gray('...'),
-          chalk.gray(`and ${data.participants.length - 10} more`)
+          chalk.gray(`and ${data.participants.length - 10} more`),
+          '',
+          ''
         ]);
       }
 
@@ -156,6 +190,94 @@ export class GetCrunchCommand extends BaseCommand {
         console.warn("⚠️  Could not fetch checkpoint history (RPC may be limited)");
         allCheckpoints = [];
       }
+
+      // Get detailed participant information
+      const participantsWithDetails = [];
+      
+      // First, get the crunch models to see if there are any models
+      let crunchModels = null;
+      try {
+        crunchModels = await crunchAccountService.getCrunchModels(crunchAddress);
+        console.warn(`⚠️  Found ${crunchModels.account.models.length} models in crunch`);
+      } catch (e) {
+        console.warn("⚠️  Could not fetch crunch models");
+      }
+      
+      for (const walletPubkey of fullCrunchAccount.crunchers.slice(0, 10)) {
+        let cruncherName = 'Unknown';
+        let modelDetails = [];
+        let modelCount = 0;
+        
+        // Try to get cruncher name - the walletPubkey might be the cruncher account itself
+        try {
+          // First try the wallet address directly (it might be the cruncher account)
+          const accountInfo = await this.program.provider.connection.getAccountInfo(walletPubkey);
+          if (accountInfo && accountInfo.data) {
+            try {
+              const decoded = this.program.account.cruncher.coder.accounts.decode('cruncher', accountInfo.data);
+              cruncherName = decoded.name || 'Unknown';
+            } catch (decodeError) {
+              // If that fails, try getting the derived cruncher address
+              try {
+                const cruncherAddress = crunchAccountService.getCruncherAddress(walletPubkey);
+                const cruncherAccountInfo = await this.program.provider.connection.getAccountInfo(cruncherAddress);
+                if (cruncherAccountInfo && cruncherAccountInfo.data) {
+                  const cruncherDecoded = this.program.account.cruncher.coder.accounts.decode('cruncher', cruncherAccountInfo.data);
+                  cruncherName = cruncherDecoded.name || 'Unknown';
+                }
+              } catch (e2) {
+                // Still couldn't get the name, leave as Unknown
+              }
+            }
+          }
+        } catch (e) {
+          // Account fetch failed, leave as Unknown
+        }
+        
+        // Get models for this cruncher
+        if (crunchModels) {
+          try {
+            const cruncherIndex = fullCrunchAccount.crunchers.findIndex(c => c.equals(walletPubkey));
+            const cruncherModels = crunchModels.account.models.filter((m: any) => m.cruncherIndex === cruncherIndex);
+            modelCount = cruncherModels.length;
+            
+            for (const activeModel of cruncherModels) {
+              try {
+                const modelAccount = await crunchAccountService.getModelByAddress(activeModel.modelKey);
+                if (modelAccount) {
+                  modelDetails.push({
+                    id: modelAccount.id,
+                    address: activeModel.modelKey.toString(),
+                    state: Object.keys(activeModel.desiredState)[0] || 'unknown',
+                    signature: modelAccount.signature,
+                    submissionId: modelAccount.submissionId,
+                    resourceId: modelAccount.resourceId
+                  });
+                }
+              } catch (e) {
+                // Model fetch failed, add basic info with just the key
+                modelDetails.push({
+                  id: 'Unknown',
+                  address: activeModel.modelKey.toString(),
+                  state: Object.keys(activeModel.desiredState)[0] || 'unknown',
+                  signature: '',
+                  submissionId: '',
+                  resourceId: ''
+                });
+              }
+            }
+          } catch (e) {
+            console.warn(`⚠️  Could not process models for cruncher ${walletPubkey.toString()}`);
+          }
+        }
+        
+        participantsWithDetails.push({
+          name: cruncherName,
+          address: walletPubkey.toString(),
+          modelCount: modelCount,
+          models: modelDetails
+        });
+      }
       
       // Format state for display
       const stateKey = Object.keys(crunch.state)[0];
@@ -177,6 +299,7 @@ export class GetCrunchCommand extends BaseCommand {
         // Participant information
         participantCount: fullCrunchAccount.crunchers.length,
         participants: fullCrunchAccount.crunchers.map(p => p.toBase58()),
+        participantsWithDetails: participantsWithDetails,
         
         // Checkpoint information
         checkpointsTotal: allCheckpoints.length,
