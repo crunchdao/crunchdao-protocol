@@ -1,8 +1,9 @@
+
+import { EnhancedBaseCommand } from "../../../../shared/output";
 import { updateClaimExpirySecondsInstruction } from "../../../../../lib/services/coordinator.service";
 import log from "../../../../../lib/utils/logging";
-import { BaseCommand } from "../../../../shared/commands/base-command";
 
-export class UpdateClaimExpiryCommand extends BaseCommand {
+export class UpdateClaimExpiryCommand extends EnhancedBaseCommand  {
   async execute(expiry: string): Promise<void> {
     try {
       const expirySeconds = parseInt(expiry);
@@ -13,7 +14,7 @@ export class UpdateClaimExpiryCommand extends BaseCommand {
       });
     } catch (error) {
       log.error("❌ Error updating claim expiry:", error);
-      throw error;
+      this.handleError(error);
     }
   }
 }

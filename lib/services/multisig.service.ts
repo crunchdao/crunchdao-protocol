@@ -121,7 +121,7 @@ export class MultisigService {
         transactionIndex: Number(multisigAccount.transactionIndex),
       };
     } catch (error) {
-      throw new Error(`Failed to get multisig info: ${error}`);
+      throw new Error(`Failed to get multisig account info: ${error}`);
     }
   }
 }
