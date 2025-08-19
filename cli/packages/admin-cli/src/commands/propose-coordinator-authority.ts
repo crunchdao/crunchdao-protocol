@@ -10,13 +10,13 @@ type CoordinatorConfig = IdlAccounts<Coordinator>["coordinatorConfig"];
 export class ProposeCoordinatorAuthorityCommand extends BaseCommand {
   async execute(key: PublicKey): Promise<void> {
     try {
-      log.info("You are handing over authority to:", key.toBase58());
+      this.displayAction("Propose coordinator authority:", key.toBase58());
       await this.executeOrProposeInstructions(async () => {
         return [await proposeCoordinatorAuthorityInstruction(this.program, key, this.getSigner())];
       });
-      if(!this.isMultisigMode()) {
-        log.info("Successfully proposed coordinator authority");
-      } 
+
+      this.displayActionComplete("Propose coordinator authority", this.isMultisigMode());
+      
     } catch (error) {
       log.error("Error getting coordinator config:", error);
     }

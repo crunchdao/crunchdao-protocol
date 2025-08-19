@@ -4,11 +4,10 @@ import { BaseCommand } from "../../../../shared/commands/base-command";
 
 export class SetupMarginAtasCommand extends BaseCommand {
   async execute(): Promise<void> {
-    log.info("Setting up margin ATAs");
-  
+    this.displayAction("Setting up margin ATAs - no multisig required");
     try {
       const tx = await setupMarginATAs(this.program);
-      log.info("Margin atas were setup");
+      this.displayActionComplete("Setting up margin atas");
     } catch (error) {
       log.error("Error setting up margin atas:", error);
     }
