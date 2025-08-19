@@ -185,6 +185,17 @@ crunchCommand
   }));
 
 crunchCommand
+  .command("checkpoint-get")
+  .description("Get checkpoint by index")
+  .argument("<crunchName>", "Name of the crunch")
+  .argument("<checkpointIndex>", "Checkpoint index")
+  .action(handleAsyncCommand(async (crunchName, checkpointIndex) => {
+    const opts = program.opts();
+    const cmd = new CheckpointCommand(opts);
+    await cmd.getByIndex(crunchName, checkpointIndex);
+  }));
+
+crunchCommand
   .command("checkpoint-get-address")
   .description("Get checkpoint address")
   .argument("<crunchName>", "Name of the crunch")

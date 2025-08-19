@@ -1,12 +1,105 @@
 import * as fs from "fs";
 import { CrunchServiceWithContext, ModelNotFoundError, NoModelsRegisteredError } from "../../../../../lib/services/crunch.service";
 import { CrunchAccountServiceWithContext } from "../../../../../lib/services/crunch.account.service";
-import { readPrizeJsonFile } from "../../../../shared/utils";
+import { readPrizeJsonFile, formatAddressWithLink } from "../../../../shared/utils";
+import { createTable } from "../../../../shared/utils/table-utils";
 import { EnhancedBaseCommand } from "../../../../shared/output";
+import chalk from "chalk";
 
 const MAX_PRIZES_BATCH_SIZE = 15;
 
 export class CheckpointCommand extends EnhancedBaseCommand {
+  
+  private displayCheckpointInfo(data: any, crunchName: string, isCurrent: boolean = false) {
+    // Header with checkpoint title
+    const title = isCurrent ? `Current Checkpoint for: ${crunchName}` : `Checkpoint #${data.account.index} for: ${crunchName}`;
+    console.log(chalk.cyan.bold(`\n${title}`));
+    console.log(chalk.gray('═'.repeat(80)));
+
+    // Main checkpoint table
+    const mainTable = createTable({colWidths: [25, 55]});
+
+    mainTable.push(
+      [chalk.yellow('Address'), formatAddressWithLink(data.address, this.network)],
+      [chalk.yellow('Index'), chalk.white(data.account.index.toString())],
+      [chalk.yellow('Status'), this.formatCheckpointStatus(data.account.status)],
+      [chalk.yellow('Created'), chalk.white(data.account.timestampDate)],
+      [chalk.yellow('Timestamp'), chalk.gray(data.account.timestamp.toString())],
+      [chalk.yellow('Total Prizes'), chalk.green(data.account.prizes.length.toString())],
+      [chalk.yellow('Crunch'), formatAddressWithLink(data.account.crunch, this.network)],
+      [chalk.yellow('Coordinator'), formatAddressWithLink(data.account.coordinator, this.network)]
+    );
+
+    console.log(mainTable.toString());
+
+    // Prizes section
+    if (data.account.prizes.length > 0) {
+      console.log(chalk.cyan.bold('\nPrizes'));
+      console.log(chalk.gray('─'.repeat(60)));
+      
+      const prizesTable = createTable({colWidths: [5, 15, 15, 10]});
+      prizesTable.push([
+        chalk.yellow('#'),
+        chalk.yellow('Amount'),
+        chalk.yellow('Cruncher Index'),
+        chalk.yellow('Claimed')
+      ]);
+
+      // Show up to 10 prizes
+      const prizesToShow = Math.min(data.account.prizes.length, 10);
+      for (let i = 0; i < prizesToShow; i++) {
+        const prize = data.account.prizes[i];
+        prizesTable.push([
+          chalk.white((i + 1).toString()),
+          chalk.green(`${(prize.prize / 1_000_000).toFixed(2)} USDC`), // Convert from micro USDC
+          chalk.white(prize.cruncherIndex.toString()),
+          prize.claimed ? chalk.green('✓ Yes') : chalk.red('✗ No')
+        ]);
+      }
+
+      if (data.account.prizes.length > 10) {
+        prizesTable.push([
+          chalk.gray('...'),
+          chalk.gray(`and ${data.account.prizes.length - 10} more`),
+          '',
+          ''
+        ]);
+      }
+
+      console.log(prizesTable.toString());
+
+      // Summary stats
+      const totalAmount = data.account.prizes.reduce((sum: number, prize: any) => sum + prize.prize, 0);
+      const claimedCount = data.account.prizes.filter((prize: any) => prize.claimed).length;
+      
+      console.log(chalk.cyan.bold('\nSummary'));
+      console.log(chalk.gray('─'.repeat(40)));
+      
+      const summaryTable = createTable({colWidths: [20, 30]});
+      summaryTable.push(
+        [chalk.yellow('Total Amount'), chalk.green(`${(totalAmount / 1_000_000).toFixed(2)} USDC`)],
+        [chalk.yellow('Claimed'), chalk.white(`${claimedCount}/${data.account.prizes.length}`)],
+        [chalk.yellow('Remaining'), chalk.white(`${data.account.prizes.length - claimedCount}`)]
+      );
+
+      console.log(summaryTable.toString());
+    }
+    
+    console.log(chalk.gray('\n' + '═'.repeat(80)));
+  }
+
+  private formatCheckpointStatus(status: string): string {
+    switch (status.toLowerCase()) {
+      case 'loadedprizes':
+        return chalk.green('🟢 Loaded Prizes');
+      case 'processing':
+        return chalk.yellow('🟡 Processing');
+      case 'finished':
+        return chalk.blue('🔵 Finished');
+      default:
+        return chalk.white(`⚪ ${status}`);
+    }
+  }
   async create(crunchName: string, prizeFileName: string, dryrun: boolean = false): Promise<void> {
     try {
       const crunchService = CrunchServiceWithContext({
@@ -23,7 +116,8 @@ export class CheckpointCommand extends EnhancedBaseCommand {
       if (crunch.lastCheckpointIndex > 0) {
         const currentCheckpointAccountAndAddress =
           await crunchAccountService.getCurrentCheckpoint(crunchAddress);
-        const checkpoint = currentCheckpointAccountAndAddress?.account;
+        // Optional: Use checkpoint data if needed for validation
+        // const checkpoint = currentCheckpointAccountAndAddress?.account;
       }
 
       // Check if prize file exists
@@ -54,7 +148,7 @@ export class CheckpointCommand extends EnhancedBaseCommand {
         return this.handleError(customError);
       }
 
-      let prizes;
+      let prizes: any[];
       try {
         prizes = readPrizeJsonFile(prizeFileName);
       } catch (error) {
@@ -133,6 +227,26 @@ export class CheckpointCommand extends EnhancedBaseCommand {
     }
   }
 
+  private transformCheckpointData(checkpoint: any) {
+    return {
+      address: checkpoint.address.toBase58(),
+      account: {
+        status: Object.keys(checkpoint.account.status)[0], // Extract the status key 
+        crunch: checkpoint.account.crunch.toBase58(),
+        coordinator: checkpoint.account.coordinator.toBase58(),
+        index: checkpoint.account.index,
+        timestamp: Number(checkpoint.account.timestamp), // Convert BigNum to number
+        timestampDate: new Date(Number(checkpoint.account.timestamp) * 1000).toISOString(), // Human readable date
+        prizes: checkpoint.account.prizes.map((prize: any) => ({
+          prize: Number(prize.prize), // Convert BigNum to number
+          cruncherIndex: prize.cruncherIndex,
+          claimed: prize.claimed
+        }))
+        // Intentionally omitting bump field as requested
+      }
+    };
+  }
+
   async getCurrent(crunchName: string): Promise<void> {
     try {
       const crunchAccountService = CrunchAccountServiceWithContext({
@@ -156,27 +270,62 @@ export class CheckpointCommand extends EnhancedBaseCommand {
       }
 
       // Transform the checkpoint data to be human-readable
-      const transformedCheckpoint = {
-        address: checkpoint.address.toBase58(),
-        account: {
-          status: checkpoint.account.status,
-          crunch: checkpoint.account.crunch.toBase58(),
-          coordinator: checkpoint.account.coordinator.toBase58(),
-          index: checkpoint.account.index,
-          timestamp: Number(checkpoint.account.timestamp), // Convert BigNum to number
-          timestampDate: new Date(Number(checkpoint.account.timestamp) * 1000).toISOString(), // Human readable date
-          prizes: checkpoint.account.prizes.map(prize => ({
-            prize: Number(prize.prize), // Convert BigNum to number
-            cruncherIndex: prize.cruncherIndex,
-            claimed: prize.claimed
-          }))
-          // Intentionally omitting bump field as requested
-        }
-      };
+      const transformedCheckpoint = this.transformCheckpointData(checkpoint);
+      
+      // Output based on format preference
       if(this.resolvedOptions.output === 'json') {
         this.output(transformedCheckpoint);
       } else {
-        this.success("Current checkpoint retrieved", transformedCheckpoint);
+        // Create beautiful table output
+        this.displayCheckpointInfo(transformedCheckpoint, crunchName, true);
+      }
+    } catch (error) {
+      this.handleTransactionError(error, crunchName);
+    }
+  }
+
+  async getByIndex(crunchName: string, checkpointIndex: string): Promise<void> {
+    try {
+      const crunchAccountService = CrunchAccountServiceWithContext({
+        program: this.program,
+      });
+
+      const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
+      const checkpointAddress = crunchAccountService.getCheckpointAddress(crunchAddress, Number(checkpointIndex));
+      
+      // Get the checkpoint account
+      const checkpointAccount = await this.program.account.checkpoint.fetch(checkpointAddress);
+      
+      if (!checkpointAccount) {
+        const customError = this.createEnhancedError(
+          `Checkpoint #${checkpointIndex} not found for crunch "${crunchName}"`,
+          'CheckpointNotFoundError',
+          'CHECKPOINT_NOT_FOUND',
+          {
+            crunchName,
+            checkpointIndex: Number(checkpointIndex),
+            checkpointAddress: checkpointAddress.toBase58(),
+            suggestion: 'Check if the checkpoint index is correct or if the checkpoint exists'
+          }
+        );
+        return this.handleError(customError);
+      }
+
+      // Create the same structure as getCurrentCheckpoint returns
+      const checkpoint = {
+        address: checkpointAddress,
+        account: checkpointAccount
+      };
+
+      // Transform the checkpoint data to be human-readable
+      const transformedCheckpoint = this.transformCheckpointData(checkpoint);
+      
+      // Output based on format preference
+      if(this.resolvedOptions.output === 'json') {
+        this.output(transformedCheckpoint);
+      } else {
+        // Create beautiful table output
+        this.displayCheckpointInfo(transformedCheckpoint, crunchName, false);
       }
     } catch (error) {
       this.handleTransactionError(error, crunchName);
