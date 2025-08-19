@@ -173,8 +173,11 @@ export class CheckpointCommand extends EnhancedBaseCommand {
           // Intentionally omitting bump field as requested
         }
       };
-      
-      this.success("Current checkpoint retrieved", transformedCheckpoint);
+      if(this.resolvedOptions.output === 'json') {
+        this.output(transformedCheckpoint);
+      } else {
+        this.success("Current checkpoint retrieved", transformedCheckpoint);
+      }
     } catch (error) {
       this.handleTransactionError(error, crunchName);
     }

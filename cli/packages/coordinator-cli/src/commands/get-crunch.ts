@@ -317,8 +317,13 @@ export class GetCrunchCommand extends BaseCommand {
         }
       };
 
-      // Create beautiful table output
-      this.displayCrunchInfo(enhancedOutput);
+      // Output based on format preference
+      if (this.resolvedOptions.output === 'json') {
+        this.output(enhancedOutput);
+      } else {
+        // Create beautiful table output
+        this.displayCrunchInfo(enhancedOutput);
+      }
     } catch (error) {
       if (error instanceof Error && error.message.includes("Account does not exist")) {
         console.error("Error: Crunch not found");

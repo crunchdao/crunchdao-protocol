@@ -18,29 +18,32 @@ export abstract class BaseCommand {
   protected config: ConfigManager;
   protected provider: anchor.AnchorProvider;
   protected program: anchor.Program<Coordinator>;
-  protected resolvedOptions: { network: string; wallet: string; loglevel: string };
+  protected resolvedOptions: { network: string; wallet: string; loglevel: string; output: string | null };
 
   protected cruncherFeePayerKeypair: Keypair;
   protected cruncherFeePayerPublicKey: PublicKey;
   protected multisigService: MultisigService | null = null;
   protected network: string;
 
-  constructor(options: { url?: string; wallet?: string; loglevel?: string; multisig?: string }) {
-    this.config = new ConfigManager();
-    const globalConfig = this.config.load();
+  constructor(options: { url?: string; wallet?: string; loglevel?: string; output?: string; multisig?: string }) {
+    const configManager = new ConfigManager();
+    const globalConfig = configManager.load();
     
-    // Prioritize command line URL > config URL > fallback to mainnet
+    // Prioritize command line options > config values > defaults
     const networkOrUrl = options.url || globalConfig.url || 'mainnet-beta';
     const wallet = options.wallet || globalConfig.wallet;
     const loglevel = options.loglevel || globalConfig.loglevel;
+    const output = options.output || globalConfig.output || null;
     const multisigAddress = options.multisig || globalConfig.multisigAddress;
+    
+    // Create a config object that includes the resolved format option
     setLevel(loglevel as any);
     
     // Determine the actual network name for explorer links and other features
     this.network = getNetworkFromUrl(networkOrUrl);
     
     // Store resolved options for use in error handlers
-    this.resolvedOptions = { network: networkOrUrl, wallet, loglevel };
+    this.resolvedOptions = { network: networkOrUrl, wallet, loglevel, output };
     
     this.provider = createAnchorProvider(networkOrUrl, wallet);
     anchor.setProvider(this.provider);
@@ -85,6 +88,7 @@ export abstract class BaseCommand {
    * @param details Additional details about the action (e.g., "to 30 days", "GPXg...xyz")
    */
   protected displayAction(action: string, details?: string): void {
+
     const separator = "═".repeat(60);
     
     console.log(`\n${chalk.blue(separator)}`);
