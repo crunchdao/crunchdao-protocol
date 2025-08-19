@@ -26,6 +26,7 @@ program
   .option("-u, --url <URL_OR_MONIKER>", "URL for Solana's JSON RPC or moniker (or their first letter): [mainnet-beta, testnet, devnet, localhost]")
   .option("-w, --wallet <wallet>", "Path to wallet keypair")
   .option("-l, --loglevel <loglevel>", "Log level for program output")
+  .option("-o, --output <format>", "Output format (json)")
   .option("-m, --multisig <address>", "Squads multisig address for admin operations");
 
 program

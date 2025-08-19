@@ -42,7 +42,7 @@ program
   .option("-m, --multisig <address>", "Squads multisig address for coordinator operations")
   .option("-w, --wallet <wallet>", "Path to wallet keypair")
   .option("-l, --loglevel <loglevel>", "Log level for program output")
-  .option("-f, --format <format>", "Output format (json)", "json")
+  .option("-o, --output <format>", "Output format (json)")
   .option("-q, --quiet", "Quiet mode - minimal output")
   .option("-v, --verbose", "Verbose mode - detailed output");
 
