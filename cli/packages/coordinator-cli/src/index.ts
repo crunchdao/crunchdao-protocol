@@ -6,7 +6,6 @@ import { GetCommand } from "./commands/get";
 import { GetConfigCommand } from "./commands/get-config";
 import { CreateCommand } from "./commands/create";
 import { StartCommand } from "./commands/start";
-import { AddressCommand } from "./commands/address";
 import { GetCrunchCommand } from "./commands/get-crunch";
 import { DepositRewardCommand } from "./commands/deposit-reward";
 import { EndCommand } from "./commands/end";
@@ -108,16 +107,6 @@ crunchCommand
   .action(handleAsyncCommand(async (crunchName) => {
     const opts = program.opts();
     const cmd = new StartCommand(opts);
-    await cmd.execute(crunchName);
-  }));
-
-crunchCommand
-  .command("address")
-  .description("Get crunch account address")
-  .argument("<crunchName>", "Name of the crunch")
-  .action(handleAsyncCommand(async (crunchName) => {
-    const opts = program.opts();
-    const cmd = new AddressCommand(opts);
     await cmd.execute(crunchName);
   }));
 
