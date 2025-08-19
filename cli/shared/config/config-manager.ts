@@ -97,4 +97,31 @@ export class ConfigManager {
       this.save(this.defaultConfig);
     }
   }
+
+  // Save current configuration as a profile
+  saveCurrentAsProfile(profileName: string): void {
+    if (!profileName || profileName.trim() === '') {
+      throw new Error('Profile name cannot be empty');
+    }
+
+    const config = this.load();
+    
+    // Create profile from current base settings (excluding profiles)
+    const profileData: Partial<CrunchConfig> = {};
+    
+    if (config.url) profileData.url = config.url;
+    if (config.wallet) profileData.wallet = config.wallet;
+    if (config.loglevel) profileData.loglevel = config.loglevel;
+    if (config.multisigAddress) profileData.multisigAddress = config.multisigAddress;
+    
+    // Ensure profiles object exists
+    if (!config.profiles) {
+      config.profiles = {};
+    }
+    
+    // Save the profile
+    config.profiles[profileName] = profileData;
+    
+    this.save(config);
+  }
 }

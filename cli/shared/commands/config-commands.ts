@@ -61,6 +61,21 @@ export function addConfigCommands(program: Command) {
     });
 
   configCmd
+    .command("save-profile")
+    .description("Save current configuration as a profile")
+    .argument("<profile>", "Profile name to save")
+    .action((profile: string) => {
+      const config = new ConfigManager();
+      try {
+        config.saveCurrentAsProfile(profile);
+        console.log(`Current configuration saved as profile: ${profile}`);
+      } catch (error) {
+        console.error(error instanceof Error ? error.message : 'Unknown error');
+        process.exit(1);
+      }
+    });
+
+  configCmd
     .command("init")
     .description("Initialize configuration file with defaults")
     .action(() => {
