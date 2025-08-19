@@ -107,6 +107,7 @@ solana airdrop 5 4xnqERu669swTYSTn37XU5ou44Bn9B8HrKXt2XfjcDvj
 # After releasing a new programId
 
 
+
 ## Setup the game onchain
 
 1. set env vars
@@ -166,6 +167,18 @@ crunch-coordinator --url $NETWORK --wallet accounts/coordinator.json crunch depo
 ```
 crunch-coordinator --url $NETWORK --wallet accounts/coordinator.json crunch start $CRUNCH_NAME
 ```
+
+## Setup the fee relayers
+We use TurnKey for fee relaying.
+Basically, the cruncher’s transactions get paid from the foundation’s wallet.
+
+In TurnKey, policies are set up to handle this fee relaying, and they’re filtered by program ID.
+That way, we only cover fees for the deployed CrunchDAO coordinator program.
+
+Whenever we deploy a new program, we just need to update the program ID in the policies.
+
+* [The staging policy](https://app.turnkey.com/dashboard/security/policies/detail?id=039b8973-246d-461c-9a4d-bfb46f149a9b)
+* [The prod policy](https://app.turnkey.com/dashboard/security/policies/detail?id=0a6688c8-780e-4119-aa23-19874d9aa27e)
 
 ## Setup the tournament site
 
