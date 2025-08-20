@@ -5,7 +5,7 @@ import { setLevel } from "../../../lib/utils/logging";
 import log from "../../../lib/utils/logging";
 import { Coordinator } from "../../../target/types/coordinator";
 import CoordinatorIDL from "../../../target/idl/coordinator.json";
-import { Keypair, PublicKey } from "@solana/web3.js";
+import { Keypair, PublicKey, TransactionInstruction } from "@solana/web3.js";
 import * as fs from "fs";
 import { createMultisigService, MultisigService } from "../../../lib/services/multisig.service";
 import { getNetworkFromUrl } from "../utils/rpc-resolver";
@@ -120,7 +120,7 @@ export abstract class BaseCommand {
    * Execute instructions either directly or propose to multisig
    */
   protected async executeOrProposeInstructions(
-    instructionFunction: () => Promise<any[]>
+    instructionFunction: () => Promise<TransactionInstruction[]>
   ): Promise<void> {
     if (this.multisigService) {
       // Multisig mode - propose instructions to multisig
@@ -139,7 +139,7 @@ export abstract class BaseCommand {
    * Propose instructions to the multisig
    */
   private async proposeInstructionsToMultisig(
-    instructionFunction: () => Promise<any[]>
+    instructionFunction: () => Promise<TransactionInstruction[]>
   ): Promise<void> {
     try {
       console.log(`${chalk.yellow.bold("Preparing multisig proposal")}`);
