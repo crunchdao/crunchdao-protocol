@@ -200,7 +200,11 @@ export class GetCrunchCommand extends BaseCommand {
         crunchModels = await crunchAccountService.getCrunchModels(crunchAddress);
         console.warn(`⚠️  Found ${crunchModels.account.models.length} models in crunch`);
       } catch (e) {
-        console.warn("⚠️  Could not fetch crunch models");
+        if (e instanceof Error && e.message.includes("Account does not exist")) {
+          console.warn("⚠️  No models are active in the crunch yet");
+        } else {
+          console.warn("⚠️  Could not fetch crunch models");
+        }
       }
       
       for (const walletPubkey of fullCrunchAccount.crunchers.slice(0, 10)) {
