@@ -3,6 +3,13 @@ import { Connection } from "@solana/web3.js";
 import { loadKeypair } from "../../../app/utils/keys";
 import { resolveRpcUrl } from "../utils/rpc-resolver";
 
+export class WalletLoadError extends Error {
+  constructor(message: string, public cause?: Error) {
+    super(message);
+    this.name = "WalletLoadError";
+  }
+}
+
 export const NETWORKS = {
   localnet: "http://127.0.0.1:8899",
   devnet: "https://api.devnet.solana.com",
@@ -16,7 +23,12 @@ export const NETWORKS = {
  * @returns Configured AnchorProvider
  */
 export function createAnchorProvider(networkOrUrl: string, walletKeypairPath: string) {
-  const walletKeypair = loadKeypair(walletKeypairPath);
+  let walletKeypair;
+  try {
+    walletKeypair = loadKeypair(walletKeypairPath);
+  } catch (error) {
+    throw new WalletLoadError(`Failed to load wallet keypair from ${walletKeypairPath}`, error as Error);
+  }
   
   // First try legacy network resolution for backward compatibility
   let rpcUrl: string;
