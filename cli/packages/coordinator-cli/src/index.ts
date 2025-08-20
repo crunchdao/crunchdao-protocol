@@ -14,6 +14,9 @@ import { DrainCommand } from "./commands/drain";
 import { CheckpointCommand } from "./commands/checkpoint";
 import { ListCrunchesCommand } from "./commands/list-crunches";
 import packageJson from "../package.json";
+import chalk from "chalk";
+
+const program = new Command();
 
 // Helper function to handle async command execution with proper exit codes
 function handleAsyncCommand<T extends any[]>(
@@ -23,16 +26,18 @@ function handleAsyncCommand<T extends any[]>(
     try {
       await commandFn(...args);
     } catch (error) {
-      console.error({
-        message: "An error occurred while executing the command",
-        error: error instanceof Error ? error.message : String(error),
-      });
+      const opts = program.opts();
+      if (opts.output == "json") {
+        console.log(JSON.stringify({ error: error.message }, null, 2));
+      }
+      else {
+        const errorMessage = chalk.red(`⚠️  Unexpected error: ${error}`);
+        console.log(errorMessage);
+      }
       process.exit(1);
     }
   };
 }
-
-const program = new Command();
 
 program
   .name("crunch-coordinator")
