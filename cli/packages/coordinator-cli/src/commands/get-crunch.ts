@@ -27,6 +27,7 @@ export class GetCrunchCommand extends BaseCommand {
       [chalk.yellow('Total Payout'), chalk.green(data.payoutAmount)],
       [chalk.yellow('Participants'), chalk.white(data.participantCount.toString())],
       [chalk.yellow('Max Models/Cruncher'), chalk.white(data.maxModelsPerCruncher.toString())],
+      [chalk.yellow('Active Models'), chalk.white(data.activeModelsCount.toString())],
       [chalk.yellow('Total Checkpoints'), chalk.white(data.checkpointsTotal.toString())],
       [chalk.yellow('Last Checkpoint'), chalk.white(`#${data.lastCheckpointIndex}`)]
     );
@@ -196,14 +197,18 @@ export class GetCrunchCommand extends BaseCommand {
       
       // First, get the crunch models to see if there are any models
       let crunchModels = null;
+      let activeModelsCount = 0;
       try {
         crunchModels = await crunchAccountService.getCrunchModels(crunchAddress);
-        console.warn(`⚠️  Found ${crunchModels.account.models.length} models in crunch`);
+        activeModelsCount = crunchModels.account.models.length;
+        console.warn(`⚠️  Found ${activeModelsCount} models in crunch`);
       } catch (e) {
         if (e instanceof Error && e.message.includes("Account does not exist")) {
           console.warn("⚠️  No models are active in the crunch yet");
+          activeModelsCount = 0;
         } else {
           console.warn("⚠️  Could not fetch crunch models");
+          activeModelsCount = 0;
         }
       }
       
@@ -299,6 +304,7 @@ export class GetCrunchCommand extends BaseCommand {
         
         // Competition settings
         maxModelsPerCruncher: crunch.maxModelsPerCruncher,
+        activeModelsCount: activeModelsCount,
         
         // Participant information
         participantCount: fullCrunchAccount.crunchers.length,
