@@ -346,9 +346,14 @@ export class CheckpointCommand extends EnhancedBaseCommand {
           return;
         }
       }
-      
-      if (!dryrun) {
-        const output = await crunchService.checkpointInitialize(crunchName, prizesToPayout);
+
+      await this.executeOrProposeInstructions(async () => {
+        return [await crunchService.checkpointInitialize(crunchName, prizesToPayout)];
+      });
+
+      if(this.resolvedOptions.output === 'json') {
+        // This is still a work in progress
+        this.output(output);
         this.success("Checkpoint created successfully", {
           crunchName,
           prizeFileName,
@@ -357,19 +362,11 @@ export class CheckpointCommand extends EnhancedBaseCommand {
           checkpointOutput: output
         });
       } else {
-        // For dry run, always show preview regardless of quiet flag (dry run is for validation)
-        if (!this.resolvedOptions.quiet) {
-          await this.displayCheckpointPreview(crunchName, prizesToPayout);
-        }
-        this.success("Checkpoint creation validated (dry run)", {
-          crunchName,
-          prizeFileName,
-          prizesProcessed: prizesToPayout.length,
-          totalPrizes: prizes.length,
-          dryrun: true
-        });
+        this.displayActionComplete("Checkpoint created successfully", this.isMultisigMode());
       }
+      
     } catch (error) {
+      console.log(error);
       // Check for NoModelsRegisteredError first
       if (error instanceof NoModelsRegisteredError) {
         const customError = this.createEnhancedError(
