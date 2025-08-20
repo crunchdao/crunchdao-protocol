@@ -42,7 +42,7 @@ export class ConfigManager {
   }
 
   set(key: string, value: string): void {
-    const validKeys = ['url', 'wallet', 'loglevel'];
+    const validKeys = ['url', 'wallet', 'loglevel', 'output'];
     if (!validKeys.includes(key)) {
       throw new Error(`Invalid configuration key: ${key}. Valid keys: ${validKeys.join(', ')}`);
     }
@@ -58,6 +58,11 @@ export class ConfigManager {
     // Validate loglevel values  
     if (key === 'loglevel' && !['debug', 'info', 'warn', 'error'].includes(value)) {
       throw new Error(`Invalid loglevel: ${value}. Valid levels: debug, info, warn, error`);
+    }
+    
+    // Validate format values
+    if (key === 'output' && !['json'].includes(value)) {
+      throw new Error(`Invalid format: ${value}. Valid formats: json`);
     }
     
     const config = this.load();
@@ -112,6 +117,7 @@ export class ConfigManager {
     if (config.url) profileData.url = config.url;
     if (config.wallet) profileData.wallet = config.wallet;
     if (config.loglevel) profileData.loglevel = config.loglevel;
+    if (config.output) profileData.output = config.output;
     if (config.multisigAddress) profileData.multisigAddress = config.multisigAddress;
     
     // Ensure profiles object exists

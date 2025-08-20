@@ -5,11 +5,24 @@ import * as anchor from "@coral-xyz/anchor";
 import { Coordinator } from "../../target/types/coordinator";
 import { ConfigManager } from "../../cli/shared/config";
 import { createAnchorProvider } from "../../cli/shared/providers";
+import { shortenAddress } from "../../cli/shared/utils/address-utils";
+import chalk from "chalk";
+import Table from "cli-table3";
 
 export interface MultisigProposalResult {
   transactionIndex: bigint;
   multisigPda: PublicKey;
   proposalUrl: string;
+  shortUrl?: string;
+}
+
+export interface MultisigDisplayInfo {
+  address: string;
+  shortAddress: string;
+  threshold: number;
+  members: number;
+  transactionIndex: number;
+  formattedTable?: string;
 }
 
 export class MultisigService {
@@ -87,15 +100,22 @@ export class MultisigService {
         throw new Error("No wallet provided for signing the proposal transaction");
       }
       
-      const proposalUrl = `https://v4.squads.so/dashboard/${this.multisigPDA.toBase58()}`;
+      // Create a more descriptive URL for the specific proposal
+      const proposalUrl = `https://app.squads.so/squads/${this.vaultPDA.toBase58()}/transactions/}`;
+      const shortUrl = `squads.so/...${shortenAddress(this.vaultPDA.toBase58())}/tx-${nextTransactionIndex}`;
       
       return {
         transactionIndex: nextTransactionIndex,
         multisigPda: this.multisigPDA,
         proposalUrl,
+        shortUrl,
       };
     } catch (error) {
-      throw new Error(`Failed to propose transaction to multisig: ${error}`);
+      if (error instanceof Error) {
+        throw new Error(`Multisig proposal failed: ${error.message}`);
+      } else {
+        throw new Error(`Multisig proposal failed: ${error}`);
+      }
     }
   }
 
@@ -104,6 +124,7 @@ export class MultisigService {
    */
   async getMultisigInfo(): Promise<{
     address: string;
+    shortAddress: string;
     threshold: number;
     members: number;
     transactionIndex: number;
@@ -114,15 +135,39 @@ export class MultisigService {
         this.multisigPDA
       );
 
+      const address = this.multisigPDA.toBase58();
       return {
-        address: this.multisigPDA.toBase58(),
+        address,
+        shortAddress: shortenAddress(address),
         threshold: multisigAccount.threshold,
         members: multisigAccount.members.length,
         transactionIndex: Number(multisigAccount.transactionIndex),
       };
     } catch (error) {
-      throw new Error(`Failed to get multisig info: ${error}`);
+      if (error instanceof Error) {
+        throw new Error(`Unable to fetch multisig info: ${error.message}`);
+      } else {
+        throw new Error(`Unable to fetch multisig info: ${error}`);
+      }
     }
+  }
+
+  /**
+   * Create a formatted table display for multisig information
+   */
+  createMultisigInfoTable(info: MultisigDisplayInfo, network: string = 'mainnet'): string {
+    const table = new Table({
+      chars: { 'top': '', 'top-mid': '', 'top-left': '', 'top-right': '', 'bottom': '', 'bottom-mid': '', 'bottom-left': '', 'bottom-right': '', 'left': '', 'left-mid': '', 'mid': '', 'mid-mid': '', 'right': '', 'right-mid': '', 'middle': ' ' },
+      style: { 'padding-left': 2, 'padding-right': 0, border: [], head: [] }
+    });
+    
+    table.push(
+      [chalk.yellow('Address:'), shortenAddress(info.address)],
+      [chalk.yellow('Threshold:'), chalk.white(`${info.threshold}/${info.members} signatures`)],
+      [chalk.yellow('Next TX:'), chalk.white(`#${info.transactionIndex + 1}`)]
+    );
+    
+    return table.toString();
   }
 }
 

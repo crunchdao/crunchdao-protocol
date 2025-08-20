@@ -365,8 +365,8 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
 
     const tokenAccountCache = new Set<PublicKey>();
 
-    //initialize the token accounts for all crunchers that are in the prizes
-    //do it here because then the coordinator will pay for the account creation
+    // initialize the token accounts for all crunchers that are in the prizes
+    // do it here because then the coordinator will pay for the account creation
     prizes.forEach(async (prize) => {
       const model = modelIdToModelKey.get(prize.model);
       if (!model) {
@@ -495,11 +495,13 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       log.debug("payoutCheckpointInitialize::batches:added", batches[i].length);
     }
 
+    // summary of the checkpoint
     const cruncherAddressed = paidoutPrizes.map((p) => p.cruncherAddress);
     const cruncherNameMap = await getCruncherAddressToNameMap(cruncherAddressed);
     paidoutPrizes.forEach((p) => {
       p.cruncherName = cruncherNameMap.get(p.cruncherAddress) || "Unknown";
     });
+
     log.debug("payoutCheckpointInitialize::batches:all", batches.length);
     return {
       transaction: tx,

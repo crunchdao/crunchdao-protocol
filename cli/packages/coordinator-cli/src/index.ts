@@ -6,7 +6,6 @@ import { GetCommand } from "./commands/get";
 import { GetConfigCommand } from "./commands/get-config";
 import { CreateCommand } from "./commands/create";
 import { StartCommand } from "./commands/start";
-import { AddressCommand } from "./commands/address";
 import { GetCrunchCommand } from "./commands/get-crunch";
 import { DepositRewardCommand } from "./commands/deposit-reward";
 import { EndCommand } from "./commands/end";
@@ -15,6 +14,9 @@ import { DrainCommand } from "./commands/drain";
 import { CheckpointCommand } from "./commands/checkpoint";
 import { ListCrunchesCommand } from "./commands/list-crunches";
 import packageJson from "../package.json";
+import chalk from "chalk";
+
+const program = new Command();
 
 // Helper function to handle async command execution with proper exit codes
 function handleAsyncCommand<T extends any[]>(
@@ -24,16 +26,18 @@ function handleAsyncCommand<T extends any[]>(
     try {
       await commandFn(...args);
     } catch (error) {
-      console.error({
-        message: "An error occurred while executing the command",
-        error: error instanceof Error ? error.message : String(error),
-      });
+      const opts = program.opts();
+      if (opts.output == "json") {
+        console.log(JSON.stringify({ error: error.message }, null, 2));
+      }
+      else {
+        const errorMessage = chalk.red(`⚠️  Unexpected error: ${error}`);
+        console.log(errorMessage);
+      }
       process.exit(1);
     }
   };
 }
-
-const program = new Command();
 
 program
   .name("crunch-coordinator")
@@ -43,7 +47,7 @@ program
   .option("-m, --multisig <address>", "Squads multisig address for coordinator operations")
   .option("-w, --wallet <wallet>", "Path to wallet keypair")
   .option("-l, --loglevel <loglevel>", "Log level for program output")
-  .option("-f, --format <format>", "Output format (json)", "json")
+  .option("-o, --output <format>", "Output format (json)")
   .option("-q, --quiet", "Quiet mode - minimal output")
   .option("-v, --verbose", "Verbose mode - detailed output");
 
@@ -108,16 +112,6 @@ crunchCommand
   .action(handleAsyncCommand(async (crunchName) => {
     const opts = program.opts();
     const cmd = new StartCommand(opts);
-    await cmd.execute(crunchName);
-  }));
-
-crunchCommand
-  .command("address")
-  .description("Get crunch account address")
-  .argument("<crunchName>", "Name of the crunch")
-  .action(handleAsyncCommand(async (crunchName) => {
-    const opts = program.opts();
-    const cmd = new AddressCommand(opts);
     await cmd.execute(crunchName);
   }));
 
@@ -193,6 +187,17 @@ crunchCommand
     const opts = program.opts();
     const cmd = new CheckpointCommand(opts);
     await cmd.getCurrent(crunchName);
+  }));
+
+crunchCommand
+  .command("checkpoint-get")
+  .description("Get checkpoint by index")
+  .argument("<crunchName>", "Name of the crunch")
+  .argument("<checkpointIndex>", "Checkpoint index")
+  .action(handleAsyncCommand(async (crunchName, checkpointIndex) => {
+    const opts = program.opts();
+    const cmd = new CheckpointCommand(opts);
+    await cmd.getByIndex(crunchName, checkpointIndex);
   }));
 
 crunchCommand
