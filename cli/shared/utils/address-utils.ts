@@ -25,9 +25,9 @@ export function shortenAddress(
  * @returns Full Solscan URL
  */
 export function getExplorerUrl(address: string, network: string = 'mainnet'): string {
-  const baseUrl = 'https://solscan.io';
+  const baseUrl = 'https://explorer.solana.com';
   const networkParam = network === 'mainnet' ? '' : `?cluster=${network}`;
-  return `${baseUrl}/account/${address}${networkParam}`;
+  return `${baseUrl}/address/${address}${networkParam}`;
 }
 
 /**
