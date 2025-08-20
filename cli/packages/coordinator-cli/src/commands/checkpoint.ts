@@ -347,7 +347,7 @@ export class CheckpointCommand extends EnhancedBaseCommand {
         }
       }
 
-      await this.executeOrProposeInstructions(async () => {
+      const output = await this.executeOrProposeInstructions(async () => {
         return [await crunchService.checkpointInitialize(crunchName, prizesToPayout)];
       });
 
