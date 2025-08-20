@@ -204,7 +204,6 @@ export class GetCrunchCommand extends BaseCommand {
         console.warn(`⚠️  Found ${activeModelsCount} models in crunch`);
       } catch (e) {
         if (e instanceof Error && e.message.includes("Account does not exist")) {
-          console.warn("⚠️  No models are active in the crunch yet");
           activeModelsCount = 0;
         } else {
           console.warn("⚠️  Could not fetch crunch models");
