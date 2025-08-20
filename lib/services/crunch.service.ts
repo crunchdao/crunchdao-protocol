@@ -52,6 +52,7 @@ type PreparedPrize = {
   prize: number;
   cruncherIndex: number;
   cruncherAddress: PublicKey;
+  cruncherName: string;
 };
 
 type PayoutCheckpointInitializeOptions = {
@@ -449,6 +450,10 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       };
     });
 
+    // Get unique cruncher addresses for name fetching
+    const uniqueCruncherAddresses = [...new Set(onChainPrizes.map(prize => prize.cruncherAddress))];
+    const cruncherNameMap = await getCruncherAddressToNameMap(uniqueCruncherAddresses);
+
     if (groupPrizesByCruncherIndex) {
       // Group prizes by cruncherIndex and sum the prize amounts
       const prizesSummedByCruncherIndex: Record<
@@ -471,9 +476,15 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
         prize: data.prize,
         cruncherIndex: parseInt(cruncherIndex),
         cruncherAddress: data.cruncherAddress,
+        cruncherName: cruncherNameMap.get(data.cruncherAddress) || "Unknown",
       }));
     } else {
-      return onChainPrizes;
+      return onChainPrizes.map((prize) => ({
+        prize: prize.prize,
+        cruncherIndex: prize.cruncherIndex,
+        cruncherAddress: prize.cruncherAddress,
+        cruncherName: cruncherNameMap.get(prize.cruncherAddress) || "Unknown",
+      }));
     }
   }
 

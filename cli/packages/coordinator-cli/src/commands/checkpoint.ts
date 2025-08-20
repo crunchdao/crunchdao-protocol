@@ -171,6 +171,75 @@ export class CheckpointCommand extends EnhancedBaseCommand {
       console.log(chalk.gray('═'.repeat(40)));
     }
   }
+
+  private async displayPreparedPrizesPreview(
+    crunchName: string,
+    preparedPrizes: any[],
+    originalPrizes: any[]
+  ): Promise<void> {
+    console.log(chalk.cyan.bold(`\nPrepared Prizes Preview for: ${crunchName}`));
+    console.log(chalk.gray('═'.repeat(80)));
+
+    const previewTable = createTable({colWidths: [5, 15, 12, 18, 25]});
+    previewTable.push([
+      chalk.yellow('#'),
+      chalk.yellow('Amount (USDC)'),
+      chalk.yellow('Cruncher Idx'),
+      chalk.yellow('Cruncher Name'),
+      chalk.yellow('Status')
+    ]);
+
+    let totalPayout = 0;
+    const prizesToShow = Math.min(preparedPrizes.length, MAX_PRIZES_BATCH_SIZE);
+
+    for (let i = 0; i < prizesToShow; i++) {
+      const prize = preparedPrizes[i];
+      totalPayout += prize.prize;
+
+      previewTable.push([
+        chalk.white((i + 1).toString()),
+        chalk.green((prize.prize / 1000000).toFixed(6)), // Convert from microUSDC
+        chalk.white(prize.cruncherIndex.toString()),
+        chalk.cyan(prize.cruncherName.length > 16 ? prize.cruncherName.slice(0, 16) + '..' : prize.cruncherName),
+        chalk.green('✓ Ready')
+      ]);
+    }
+
+    if (preparedPrizes.length > MAX_PRIZES_BATCH_SIZE) {
+      const remainingPayout = preparedPrizes.slice(MAX_PRIZES_BATCH_SIZE)
+        .reduce((sum, p) => sum + p.prize, 0);
+      previewTable.push([
+        chalk.gray('...'),
+        chalk.gray(`+${(remainingPayout / 1000000).toFixed(6)}`),
+        '',
+        chalk.gray(`+${preparedPrizes.length - MAX_PRIZES_BATCH_SIZE} more`),
+        ''
+      ]);
+      totalPayout = preparedPrizes.reduce((sum, p) => sum + p.prize, 0);
+    }
+
+    console.log(previewTable.toString());
+
+    // Enhanced Summary
+    console.log(chalk.cyan.bold('\nPrepared Prizes Summary'));
+    console.log(chalk.gray('─'.repeat(50)));
+    const summaryTable = createTable({colWidths: [25, 30]});
+    
+    const uniqueCrunchers = new Set(preparedPrizes.map(p => p.cruncherAddress.toString())).size;
+    const groupingReduction = originalPrizes.length - preparedPrizes.length;
+    
+    summaryTable.push(
+      [chalk.yellow('Original Prizes'), chalk.white(originalPrizes.length.toString())],
+      [chalk.yellow('Prepared Prizes'), chalk.white(preparedPrizes.length.toString())],
+      [chalk.yellow('Unique Crunchers'), chalk.white(uniqueCrunchers.toString())],
+      [chalk.yellow('Grouping Reduction'), groupingReduction > 0 ? chalk.green(`-${groupingReduction}`) : chalk.gray('0')],
+      [chalk.yellow('Total Payout'), chalk.green(`${(totalPayout / 1000000).toFixed(6)} USDC`)],
+      [chalk.yellow('Token Accounts'), chalk.green('✓ Created')]
+    );
+    console.log(summaryTable.toString());
+    
+    console.log(chalk.gray('═'.repeat(80)));
+  }
   
   private displayCheckpointInfo(data: any, crunchName: string, isCurrent: boolean = false) {
     // Header with checkpoint title
@@ -333,12 +402,17 @@ export class CheckpointCommand extends EnhancedBaseCommand {
       
       const prizesToPayout = prizes.slice(0, MAX_PRIZES_BATCH_SIZE);
       
-      // Show preview and get confirmation if not in quiet mode and not a dry run
+      // Prepare prizes early - this allows inspection and reuse
+      console.log(chalk.cyan('🔄 Preparing prizes...'));
+      const preparedPrizes = await crunchService.checkpointPreparePrizes(crunchName, prizesToPayout);
+      console.log(chalk.green(`✅ Prepared ${preparedPrizes.length} prizes`));
+
+      // Show enhanced preview with prepared prize info
       if (!this.resolvedOptions.quiet && !dryrun) {
-        await this.displayCheckpointPreview(crunchName, prizesToPayout);
+        await this.displayPreparedPrizesPreview(crunchName, preparedPrizes, prizesToPayout);
         
         const confirmed = await this.promptUserConfirmation(
-          chalk.yellow(`\nDo you want to create this checkpoint with ${prizesToPayout.length} prizes?`)
+          chalk.yellow(`\nDo you want to create this checkpoint with ${preparedPrizes.length} prepared prizes?`)
         );
         
         if (!confirmed) {
@@ -347,8 +421,8 @@ export class CheckpointCommand extends EnhancedBaseCommand {
         }
       }
 
+      // Execute checkpoint creation with prepared prizes
       const output = await this.executeOrProposeInstructions(async () => {
-        const preparedPrizes = await crunchService.checkpointPreparePrizes(crunchName, prizesToPayout);
         return await crunchService.checkpointCreate(crunchName, preparedPrizes);
       });
 
