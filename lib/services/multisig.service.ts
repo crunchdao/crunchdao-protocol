@@ -55,6 +55,7 @@ export class MultisigService {
    */
   async proposeTransaction(
     instructions: TransactionInstruction[],
+    memo: string,
     vaultIndex: number = 0,
   ): Promise<MultisigProposalResult> {
 
@@ -81,7 +82,7 @@ export class MultisigService {
         vaultIndex: vaultIndex,
         ephemeralSigners: 0,
         transactionMessage: message,
-        memo: "Accept coordinator authority via CLI",
+        memo: memo,
       });
 
       // Create and send the proposal transaction

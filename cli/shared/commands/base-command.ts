@@ -120,11 +120,12 @@ export abstract class BaseCommand {
    * Execute instructions either directly or propose to multisig
    */
   protected async executeOrProposeInstructions(
-    instructionFunction: () => Promise<TransactionInstruction[]>
+    instructionFunction: () => Promise<TransactionInstruction[]>,
+    memo: string = "Transaction via CLI"
   ): Promise<void> {
     if (this.multisigService) {
       // Multisig mode - propose instructions to multisig
-      await this.proposeInstructionsToMultisig(instructionFunction);
+      await this.proposeInstructionsToMultisig(instructionFunction, memo);
     } else {
       // Direct execution mode - convert to transaction and execute
       const instructions = await instructionFunction();
@@ -142,7 +143,8 @@ export abstract class BaseCommand {
    * Propose instructions to the multisig
    */
   private async proposeInstructionsToMultisig(
-    instructionFunction: () => Promise<TransactionInstruction[]>
+    instructionFunction: () => Promise<TransactionInstruction[]>,
+    memo: string
   ): Promise<void> {
     try {
       console.log(`${chalk.yellow.bold("Preparing multisig proposal")}`);
@@ -172,7 +174,7 @@ export abstract class BaseCommand {
       console.log(`\n${chalk.magenta("Proposing")} ${chalk.white.bold(instructions.length)} ${chalk.magenta("instruction(s)...")}`);
       
       // Actually propose the transaction to the multisig
-      const proposalResult = await this.multisigService!.proposeTransaction(instructions);
+      const proposalResult = await this.multisigService!.proposeTransaction(instructions, memo);
       
       // Success message with proposal details
       console.log(`\n${chalk.green.bold('✅ Proposal created successfully!')}`);
