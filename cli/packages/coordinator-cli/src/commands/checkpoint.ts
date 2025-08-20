@@ -441,7 +441,6 @@ export class CheckpointCommand extends EnhancedBaseCommand {
       }
       
     } catch (error) {
-      console.log(error);
       // Check for NoModelsRegisteredError first
       if (error instanceof NoModelsRegisteredError) {
         const customError = this.createEnhancedError(
