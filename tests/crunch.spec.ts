@@ -796,8 +796,16 @@ describe("Crunch lifecycle", () => {
 
     log.info("initializing payout checkpoint with prizes", prizes);
     const preparedPrizes = await crunchServiceWithCoordinatorWallet.checkpointPreparePrizes(crunchName, prizes);
-    const tx = await crunchServiceWithCoordinatorWallet.checkpointCreate(crunchName, preparedPrizes);
-    log.info("initialized payout checkpoint", tx);
+    const instructions = await crunchServiceWithCoordinatorWallet.checkpointCreate(crunchName, preparedPrizes);
+    
+    // Execute the checkpoint creation instructions
+    const signatures = [];
+    for (const instruction of instructions) {
+      const tx = new Transaction().add(instruction);
+      const signature = await crunchServiceWithCoordinatorWallet.getProgram().provider.sendAndConfirm(tx);
+      signatures.push(signature);
+    }
+    log.info("initialized payout checkpoint", signatures);
 
     const checkpointAccountWithAddress =
       await crunchAccountService.getCurrentCheckpoint(crunchAddress);
@@ -849,8 +857,16 @@ describe("Crunch lifecycle", () => {
     const prizes = await getPrizes({ prizeMultiplier: 2 });
     log.info("initializing payout checkpoint with prizes", prizes);
     const preparedPrizes = await crunchServiceWithCoordinatorWallet.checkpointPreparePrizes(crunchName, prizes);
-    const tx = await crunchServiceWithCoordinatorWallet.checkpointCreate(crunchName, preparedPrizes);
-    log.info("initialized payout checkpoint", tx);
+    const instructions = await crunchServiceWithCoordinatorWallet.checkpointCreate(crunchName, preparedPrizes);
+    
+    // Execute the checkpoint creation instructions
+    const signatures = [];
+    for (const instruction of instructions) {
+      const tx = new Transaction().add(instruction);
+      const signature = await crunchServiceWithCoordinatorWallet.getProgram().provider.sendAndConfirm(tx);
+      signatures.push(signature);
+    }
+    log.info("initialized payout checkpoint", signatures);
     setLevel("silent");
   });
 

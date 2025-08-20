@@ -47,16 +47,6 @@ type CrunchGetData = {
   payoutAmount: number;
 };
 
-type CheckpointCreateResult = {
-  transaction: string;
-  checkpointAddress: PublicKey;
-  checkpointIndex: number;
-  paidoutPrizes: {
-    prize: number;
-    cruncherAddress: PublicKey;
-    cruncherName: string;
-  }[];
-};
 
 type PreparedPrize = {
   prize: number;
@@ -116,7 +106,7 @@ export type CrunchService = {
   checkpointCreate: (
     crunchName: string,
     preparedPrizes: PreparedPrize[]
-  ) => Promise<CheckpointCreateResult>;
+  ) => Promise<TransactionInstruction[]>;
   getCheckpointsForStakingRewardProcessing: (limit: number) => Promise<PayoutCheckpoint[]>;
   payoutMargin: (crunchName: string) => Promise<string>;
   depositRewardUsdc: (crunchAddress: PublicKey, amount: number) => Promise<string>;
@@ -490,7 +480,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
   async function checkpointCreate(
     crunchName: string,
     preparedPrizes: PreparedPrize[]
-  ): Promise<CheckpointCreateResult> {
+  ): Promise<TransactionInstruction[]> {
     if (preparedPrizes.length == 0) {
       throw new Error("No prepared prizes provided");
     }
@@ -515,13 +505,8 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     const onChainPrizesWithSummedAmounts = preparedPrizes.map((prize) => ({
       prize: new BN(prize.prize),
       cruncherIndex: prize.cruncherIndex,
+      cruncherAddress: prize.cruncherAddress,
     }));
-
-    // Create index map for cruncher addresses
-    const cruncherIndexMap = new Map<number, PublicKey>();
-    preparedPrizes.forEach((prize) => {
-      cruncherIndexMap.set(prize.cruncherIndex, prize.cruncherAddress);
-    });
 
     log.debug(
       "payoutCheckpointInitialize::creating checkpoint len prizes = ",
@@ -543,63 +528,37 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       crunch.lastCheckpointIndex + 1
     );
 
-    const paidoutPrizes = batches[0].map((prize) => ({
-      prize: usdcInLowestDenominationToNumber(Number(prize.prize)),
-      cruncherAddress: cruncherIndexMap.get(prize.cruncherIndex) || PublicKey.default,
-    }));
+    const instructions: TransactionInstruction[] = [];
 
-    batches[0].forEach((prize) => {
-      log.debug(
-        "sending prize, cruncherIndex, microUsdc",
-        prize.cruncherIndex,
-        Number(prize.prize)
-      );
-    });
-
-    const tx = await program.methods
+    // Create the first checkpoint initialization instruction
+    const initializeIx = await program.methods
       .checkpointInitialize(crunchName, batches[0], batches.length == 1)
       .accounts({
         checkpoint: checkPointPda,
       })
-      .rpc();
+      .instruction();
+    
+    instructions.push(initializeIx);
 
     log.debug("payoutCheckpointInitialize::batches:initialize", batches[0].length);
+    
+    // Create additional batch instructions if needed
     for (let i = 1; i < batches.length; i++) {
       log.debug("payoutCheckpointInitialize::batches:adding", batches[i].length);
-      batches[i].forEach((prize) => {
-        log.debug(
-          "sending prize, cruncherIndex, microUsdc",
-          prize.cruncherIndex,
-          Number(prize.prize)
-        );
-        paidoutPrizes.push({
-          prize: usdcInLowestDenominationToNumber(Number(prize.prize)),
-          cruncherAddress: cruncherIndexMap.get(prize.cruncherIndex) || PublicKey.default,
-        });
-      });
-
-      await program.methods
+      
+      const addPrizesIx = await program.methods
         .checkpointAddPrizes(crunchName, batches[i], i == batches.length - 1)
-        .rpc();
+        .instruction();
+      
+      instructions.push(addPrizesIx);
 
       log.debug("payoutCheckpointInitialize::batches:added", batches[i].length);
     }
 
-    // summary of the checkpoint
-    const cruncherAddressed = paidoutPrizes.map((p) => p.cruncherAddress);
-    const cruncherNameMap = await getCruncherAddressToNameMap(cruncherAddressed);
-    paidoutPrizes.forEach((p) => {
-      p.cruncherName = cruncherNameMap.get(p.cruncherAddress) || "Unknown";
-    });
-
     log.debug("payoutCheckpointInitialize::batches:all", batches.length);
-    return {
-      transaction: tx,
-      checkpointAddress: checkPointPda,
-      checkpointIndex: lastCheckpointIndex + 1,
-      paidoutPrizes: paidoutPrizes,
-    };
+    return instructions;
   }
+
 
   async function getCheckpointsForStakingRewardProcessing(
     limit: number
