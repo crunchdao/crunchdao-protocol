@@ -4,6 +4,7 @@ import { BaseCommand } from "../../../../shared/index";
 import { formatAddressWithLink } from "../../../../shared/utils";
 import { createTable } from "../../../../shared/utils/table-utils";
 import chalk from "chalk";
+import { getAccount } from "@solana/spl-token";
 
 export class GetCrunchCommand extends BaseCommand {
 
@@ -114,7 +115,7 @@ export class GetCrunchCommand extends BaseCommand {
     // Footer with vault info
     console.log(chalk.cyan.bold('\nReward Vault'));
     console.log(chalk.gray('─'.repeat(40)));
-    console.log(formatAddressWithLink(data.rewardVault, this.network));
+    console.log(data.rewardVaultDisplay ? data.rewardVaultDisplay : formatAddressWithLink(data.rewardVault, this.network));
     
     console.log(chalk.gray('\n' + '═'.repeat(80)));
   }
@@ -291,6 +292,18 @@ export class GetCrunchCommand extends BaseCommand {
       const stateKey = Object.keys(crunch.state)[0];
       const stateDisplay = stateKey.charAt(0).toUpperCase() + stateKey.slice(1);
 
+      // Fetch reward vault balance
+      let rewardVaultBalance = 0;
+      let rewardVaultDisplay = crunch.rewardVault.toBase58();
+      try {
+        const vaultAccount = await getAccount(this.program.provider.connection, crunch.rewardVault);
+        rewardVaultBalance = Number(vaultAccount.amount) / 1_000_000; // Convert from micro USDC to USDC
+        rewardVaultDisplay = `${crunch.rewardVault.toBase58()} (${rewardVaultBalance.toFixed(6)} USDC)`;
+      } catch (e) {
+        // If we can't fetch the balance, just show the address
+        rewardVaultDisplay = `${crunch.rewardVault.toBase58()} (Balance unavailable)`;
+      }
+
       const enhancedOutput = {
         // Basic crunch information
         name: crunch.name,
@@ -300,6 +313,8 @@ export class GetCrunchCommand extends BaseCommand {
         // Financial information
         payoutAmount: `${crunch.payoutAmount} USDC`,
         rewardVault: crunch.rewardVault.toBase58(),
+        rewardVaultBalance: rewardVaultBalance,
+        rewardVaultDisplay: rewardVaultDisplay,
         
         // Competition settings
         maxModelsPerCruncher: crunch.maxModelsPerCruncher,
