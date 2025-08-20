@@ -422,9 +422,19 @@ export class CheckpointCommand extends EnhancedBaseCommand {
       }
 
       // Execute checkpoint creation with prepared prizes
+      // Create detailed memo with prize breakdown
+      const totalPayout = preparedPrizes.reduce((sum, prize) => sum + prize.prize, 0) / 1_000_000_000_000; // Convert from prepared prize units to USDC
+      const prizeList = preparedPrizes.slice(0, 10).map((prize, index) => 
+        `${index + 1}. ${prize.cruncherName}: ${(prize.prize / 1_000_000_000_000).toFixed(2)} USDC`
+      ).join('\n');
+      
+      const remainingPrizes = preparedPrizes.length > 10 ? `\n... and ${preparedPrizes.length - 10} more prizes` : '';
+      
+      const detailedMemo = `Create checkpoint for "${crunchName}" with ${preparedPrizes.length} prizes (${totalPayout.toFixed(2)} USDC total):\n${prizeList}${remainingPrizes}`;
+      
       const output = await this.executeOrProposeInstructions(async () => {
         return await crunchService.checkpointCreate(crunchName, preparedPrizes);
-      }, `Create checkpoint for "${crunchName}" with ${preparedPrizes.length} prizes`);
+      }, detailedMemo);
 
       if(this.resolvedOptions.output === 'json') {
         // This is still a work in progress
