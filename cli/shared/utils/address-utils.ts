@@ -31,6 +31,18 @@ export function getExplorerUrl(address: string, network: string = 'mainnet'): st
 }
 
 /**
+ * Creates a Solana Explorer URL for a given transaction signature and network
+ * @param txSignature - The transaction signature
+ * @param network - The network (mainnet, devnet, localnet)
+ * @returns Full Solana Explorer URL for transaction
+ */
+export function getTransactionExplorerUrl(txSignature: string, network: string = 'mainnet'): string {
+  const baseUrl = 'https://explorer.solana.com';
+  const networkParam = network === 'mainnet' ? '' : `?cluster=${network}`;
+  return `${baseUrl}/tx/${txSignature}${networkParam}`;
+}
+
+/**
  * Formats an address with a clickable link to Solscan
  * @param address - The Solana address
  * @param network - The network (mainnet, devnet, localnet)
@@ -79,6 +91,45 @@ export function isValidSolanaAddress(address: string): boolean {
   // Basic validation: Solana addresses are base58 encoded and typically 44 characters
   const base58Regex = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
   return base58Regex.test(address);
+}
+
+/**
+ * Formats a transaction signature with a clickable link to Solana Explorer
+ * @param txSignature - The transaction signature
+ * @param network - The network (mainnet, devnet, localnet)
+ * @returns Formatted string with shortened signature and clickable link
+ */
+export function formatTransactionWithLink(
+  txSignature: string, 
+  network: string = 'mainnet'
+): string {
+  const shortened = shortenAddress(txSignature, 8, 8); // Use longer prefix/suffix for transactions
+  const explorerUrl = getTransactionExplorerUrl(txSignature, network);
+  
+  // Check if terminal supports hyperlinks
+  const supportsHyperlinks = process.env.TERM_PROGRAM || process.stdout.isTTY;
+  
+  if (supportsHyperlinks) {
+    return `\u001b]8;;${explorerUrl}\u0007${chalk.green.underline(shortened)}\u001b]8;;\u0007`;
+  } else {
+    return `${chalk.green(shortened)} ${chalk.dim('(Explorer: ' + explorerUrl + ')')}`;
+  }
+}
+
+/**
+ * Creates a simple transaction signature display without links
+ * @param txSignature - The transaction signature
+ * @param shouldShorten - Whether to shorten the signature (default: true)
+ * @returns Formatted transaction signature string
+ */
+export function formatTransactionSimple(
+  txSignature: string, 
+  shouldShorten: boolean = true
+): string {
+  if (shouldShorten) {
+    return chalk.green(shortenAddress(txSignature, 8, 8));
+  }
+  return chalk.green(txSignature);
 }
 
 /**

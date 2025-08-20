@@ -11,7 +11,7 @@ import { createMultisigService, MultisigService } from "../../../lib/services/mu
 import { getNetworkFromUrl } from "../utils/rpc-resolver";
 import chalk from "chalk";
 import Table from "cli-table3";
-import { formatAddressWithLink } from "../utils/address-utils";
+import { formatAddressWithLink, formatTransactionWithLink } from "../utils/address-utils";
 
 
 export abstract class BaseCommand {
@@ -131,7 +131,10 @@ export abstract class BaseCommand {
       
       const tx = new anchor.web3.Transaction().add(...instructions);
       const signature = await this.provider.sendAndConfirm(tx);
-      log.info(`✅ Transaction executed: ${signature}`);
+      
+      // Display transaction with clickable link to Solana Explorer
+      const formattedTx = formatTransactionWithLink(signature, this.network);
+      console.log(`${chalk.green.bold('✅ Transaction executed:')} ${formattedTx}`);
     }
   }
 
