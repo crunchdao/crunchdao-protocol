@@ -765,8 +765,10 @@ describe("Crunch lifecycle", () => {
   it("initializes a payout checkpoint with the wrong owner/authority", async () => {
     const prizes = await getPrizes({ length: 1 });
     await expect(
-      async () =>
-        await crunchServiceWithCoordinatorHackerWallet.checkpointInitialize(crunchName, prizes)
+      async () => {
+        const preparedPrizes = await crunchServiceWithCoordinatorHackerWallet.checkpointPreparePrizes(crunchName, prizes);
+        await crunchServiceWithCoordinatorHackerWallet.checkpointCreate(crunchName, preparedPrizes);
+      }
     ).rejects.toThrow("ConstraintHasOne");
   });
 
@@ -776,10 +778,12 @@ describe("Crunch lifecycle", () => {
     const prizes = await getPrizes({ length: 60 });
     setLevel("silent");
     await expect(
-      async () =>
-        await crunchServiceWithCoordinatorWallet.checkpointInitialize(crunchName, prizes, {
+      async () => {
+        const preparedPrizes = await crunchServiceWithCoordinatorWallet.checkpointPreparePrizes(crunchName, prizes, {
           groupPrizesByCruncherIndex: false,
-        })
+        });
+        await crunchServiceWithCoordinatorWallet.checkpointCreate(crunchName, preparedPrizes);
+      }
     ).rejects.toThrow("TooManyPrizes");
     setLevel("silent");
   });
@@ -791,7 +795,8 @@ describe("Crunch lifecycle", () => {
     const totalPrizeAmount = prizes.reduce((acc, prize) => acc + Number(prize.prize), 0);
 
     log.info("initializing payout checkpoint with prizes", prizes);
-    const tx = await crunchServiceWithCoordinatorWallet.checkpointInitialize(crunchName, prizes);
+    const preparedPrizes = await crunchServiceWithCoordinatorWallet.checkpointPreparePrizes(crunchName, prizes);
+    const tx = await crunchServiceWithCoordinatorWallet.checkpointCreate(crunchName, preparedPrizes);
     log.info("initialized payout checkpoint", tx);
 
     const checkpointAccountWithAddress =
@@ -843,7 +848,8 @@ describe("Crunch lifecycle", () => {
     setLevel("silent");
     const prizes = await getPrizes({ prizeMultiplier: 2 });
     log.info("initializing payout checkpoint with prizes", prizes);
-    const tx = await crunchServiceWithCoordinatorWallet.checkpointInitialize(crunchName, prizes);
+    const preparedPrizes = await crunchServiceWithCoordinatorWallet.checkpointPreparePrizes(crunchName, prizes);
+    const tx = await crunchServiceWithCoordinatorWallet.checkpointCreate(crunchName, preparedPrizes);
     log.info("initialized payout checkpoint", tx);
     setLevel("silent");
   });
@@ -856,9 +862,10 @@ describe("Crunch lifecycle", () => {
       ) / 4;
     const prizes = await getPrizes({ length: maxPrizesInCheckpoint });
     setLevel("silent");
-    await crunchServiceWithCoordinatorWallet.checkpointInitialize(crunchName, prizes, {
+    const preparedPrizes = await crunchServiceWithCoordinatorWallet.checkpointPreparePrizes(crunchName, prizes, {
       groupPrizesByCruncherIndex: false,
     });
+    await crunchServiceWithCoordinatorWallet.checkpointCreate(crunchName, preparedPrizes);
 
     const checkpoint = await crunchAccountService.getCurrentCheckpoint(crunchAddress);
     expect(checkpoint.account.prizes.length).toBe(maxPrizesInCheckpoint);
@@ -895,7 +902,8 @@ describe("Crunch lifecycle", () => {
   it("sets another checkpoint with one prize, to check if it gets fully claimed", async () => {
     setLevel("silent");
     const prizes = await getPrizes({ length: 1 });
-    await crunchServiceWithCoordinatorWallet.checkpointInitialize(crunchName, prizes);
+    const preparedPrizes = await crunchServiceWithCoordinatorWallet.checkpointPreparePrizes(crunchName, prizes);
+    await crunchServiceWithCoordinatorWallet.checkpointCreate(crunchName, preparedPrizes);
     setLevel("silent");
   });
 
