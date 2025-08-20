@@ -202,7 +202,7 @@ export const CrunchAccountServiceWithContext = function (
         account: await program.account.checkpoint.fetch(checkpointAddress, commitment),
       };
     } catch (e) {
-      log.error("Error fetching payout checkpoint", e);
+      log.debug("Checkpoint account does not exist (expected for crunches with no checkpoints)", e);
       //assume the checkpoint does not exist
       if (e instanceof Error && e.message.includes("Account does not exist")) {
         return null;
