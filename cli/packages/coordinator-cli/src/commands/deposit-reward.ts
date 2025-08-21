@@ -23,8 +23,6 @@ export class DepositRewardCommand extends EnhancedBaseCommand {
       const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
       
       await this.executeOrProposeInstructions(async () => {
-        // For token transfers, always use the actual wallet public key, not vault PDA
-        const signer = this.provider.wallet.publicKey;
         const instruction = await crunchService.depositRewardUsdcInstruction(crunchAddress, parseFloat(amount), this.getSigner());
         return [instruction];
       }, `Deposit ${amount} USDC rewards to "${crunchName}"`);

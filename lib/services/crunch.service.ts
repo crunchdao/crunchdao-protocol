@@ -228,7 +228,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     signer: PublicKey
   ): Promise<TransactionInstruction> {
     const config = await crunchAccountService.getCoordinatorConfig();
-    const fromAta = await getAssociatedTokenAddress(config.usdcMint, signer);
+    const fromAta = await getAssociatedTokenAddress(config.usdcMint, signer, true);
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
 
     return createTransferInstruction(
