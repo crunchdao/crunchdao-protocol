@@ -433,9 +433,7 @@ export class CheckpointCommand extends EnhancedBaseCommand {
       const detailedMemo = `Create checkpoint for "${crunchName}" with ${preparedPrizes.length} prizes (${totalPayout.toFixed(2)} USDC total):\n${prizeList}${remainingPrizes}`;
       
       const output = await this.executeOrProposeInstructions(async () => {
-        // For checkpoint operations, use the vault PDA as coordinator in multisig mode
-        const coordinatorWallet = this.isMultisigMode() ? this.multisigService!.getVaultPDA() : undefined;
-        return await crunchService.checkpointCreate(crunchName, preparedPrizes, coordinatorWallet);
+        return await crunchService.checkpointCreate(crunchName, preparedPrizes, this.getSigner());
       }, detailedMemo);
 
       if(this.resolvedOptions.output === 'json') {
