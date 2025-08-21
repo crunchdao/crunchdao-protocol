@@ -399,7 +399,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     const tokenAccountCache = new Set<PublicKey>();
 
     // Initialize token accounts for all crunchers that are in the prizes
-    // Use Promise.all to properly handle async operations
+    // Collect unique cruncher addresses from prizes
     const uniqueCrunchers = new Set<PublicKey>();
     prizes.forEach((prize) => {
       const model = modelIdToModelKey.get(prize.model);
