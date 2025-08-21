@@ -3,6 +3,7 @@ import { CrunchAccountServiceWithContext } from "../../../../../lib/services/cru
 import { BaseCommand } from "../../../../shared/index";
 import { formatAddressWithLink } from "../../../../shared/utils";
 import { createTable } from "../../../../shared/utils/table-utils";
+import { isAccountDoesNotExistError } from "../../../../../lib/utils/utils";
 import chalk from "chalk";
 import { getAccount } from "@solana/spl-token";
 
