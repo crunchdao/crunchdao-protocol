@@ -106,7 +106,8 @@ export type CrunchService = {
   ) => Promise<PreparedPrize[]>;
   checkpointCreate: (
     crunchName: string,
-    preparedPrizes: PreparedPrize[]
+    preparedPrizes: PreparedPrize[],
+    coordinatorWallet?: PublicKey
   ) => Promise<TransactionInstruction[]>;
   getCheckpointsForStakingRewardProcessing: (limit: number) => Promise<PayoutCheckpoint[]>;
   payoutMargin: (crunchName: string) => Promise<string>;
@@ -490,7 +491,8 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
 
   async function checkpointCreate(
     crunchName: string,
-    preparedPrizes: PreparedPrize[]
+    preparedPrizes: PreparedPrize[],
+    coordinatorWallet?: PublicKey
   ): Promise<TransactionInstruction[]> {
     if (preparedPrizes.length == 0) {
       throw new Error("No prepared prizes provided");
@@ -541,10 +543,14 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
 
     const instructions: TransactionInstruction[] = [];
 
+    // Determine the coordinator wallet (for multisig compatibility)
+    const coordinatorAuthority = coordinatorWallet || WALLET_PUBLIC_KEY;
+
     // Create the first checkpoint initialization instruction
     const initializeIx = await program.methods
       .checkpointInitialize(crunchName, batches[0], batches.length == 1)
       .accounts({
+        signer: coordinatorAuthority,
         checkpoint: checkPointPda,
       })
       .instruction();
