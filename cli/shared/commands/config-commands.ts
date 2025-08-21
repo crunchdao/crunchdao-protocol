@@ -1,5 +1,7 @@
 import { Command } from "commander";
 import { ConfigManager } from "../config";
+import { CrunchConfig } from "../config/types";
+import { getNetworkFromUrl } from "../utils/rpc-resolver";
 
 export function addConfigCommands(program: Command) {
   const configCmd = program
@@ -8,11 +10,64 @@ export function addConfigCommands(program: Command) {
 
   configCmd
     .command("show")
-    .description("Show current configuration")
+    .description("Show current configuration file")
     .action(() => {
       const config = new ConfigManager();
       const currentConfig = config.load();
       console.log(JSON.stringify(currentConfig, null, 2));
+    });
+
+  configCmd
+    .command("active")
+    .description("Show resolved/active configuration values")
+    .action(() => {
+      const config = new ConfigManager();
+      const globalConfig = config.load();
+      
+      // Show config file values with source indication
+      const defaults = {
+        url: 'mainnet-beta',
+        wallet: '~/.config/solana/id.json',
+        loglevel: 'info',
+        output: null,
+        multisigAddress: null
+      };
+
+      console.log("Configuration Resolution:");
+      console.log("═".repeat(60));
+      
+      // Helper function to show source
+      const showValue = (key: string, displayName: string) => {
+        const configValue = globalConfig[key as keyof CrunchConfig];
+        const defaultValue = defaults[key as keyof typeof defaults];
+        
+        if (configValue !== undefined && configValue !== defaultValue) {
+          console.log(`${displayName.padEnd(15)} ${configValue} (from config)`);
+        } else {
+          console.log(`${displayName.padEnd(15)} ${defaultValue || 'none'} (default)`);
+        }
+      };
+
+      showValue('url', 'URL:');
+      
+      // Special handling for network
+      const url = globalConfig.url || defaults.url;
+      const network = getNetworkFromUrl(url);
+      console.log(`${'Network:'.padEnd(15)} ${network} (derived from URL)`);
+      
+      showValue('wallet', 'Wallet:');
+      showValue('loglevel', 'Log Level:');
+      showValue('output', 'Output Format:');
+      showValue('multisigAddress', 'Multisig:');
+      
+      console.log("\nNote: CLI options (--url, --wallet, etc.) override these values");
+      console.log("Priority: CLI options > config file > defaults");
+      
+      // Show active profile hint if any profiles exist
+      if (globalConfig.profiles && Object.keys(globalConfig.profiles).length > 0) {
+        console.log(`\nAvailable profiles: ${Object.keys(globalConfig.profiles).join(', ')}`);
+        console.log("Use 'config use-profile <name>' to apply profile settings");
+      }
     });
 
   configCmd

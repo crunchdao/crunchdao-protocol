@@ -15,7 +15,7 @@ export interface OutputResult<T = any> {
   };
 }
 
-export type OutputFormat = 'json';
+export type OutputFormat = 'json' | 'human';
 
 export interface OutputOptions {
   format: OutputFormat;

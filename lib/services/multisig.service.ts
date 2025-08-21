@@ -55,6 +55,7 @@ export class MultisigService {
    */
   async proposeTransaction(
     instructions: TransactionInstruction[],
+    memo: string,
     vaultIndex: number = 0,
   ): Promise<MultisigProposalResult> {
 
@@ -81,7 +82,7 @@ export class MultisigService {
         vaultIndex: vaultIndex,
         ephemeralSigners: 0,
         transactionMessage: message,
-        memo: "Accept coordinator authority via CLI",
+        memo: memo,
       });
 
       // Create and send the proposal transaction
@@ -101,7 +102,7 @@ export class MultisigService {
       }
       
       // Create a more descriptive URL for the specific proposal
-      const proposalUrl = `https://app.squads.so/squads/${this.vaultPDA.toBase58()}/transactions/}`;
+      const proposalUrl = `https://app.squads.so/squads/${this.vaultPDA.toBase58()}/transactions/${nextTransactionIndex}`;
       const shortUrl = `squads.so/...${shortenAddress(this.vaultPDA.toBase58())}/tx-${nextTransactionIndex}`;
       
       return {

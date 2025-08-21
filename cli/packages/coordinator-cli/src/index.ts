@@ -80,8 +80,11 @@ program
     await cmd.execute();
   }));
 
-program
-  .command("list-crunches")
+// Crunches management commands
+const crunchesCommand = program.command("crunches").description("Crunches management");
+
+crunchesCommand
+  .command("list")
   .description("List all crunches for a coordinator")
   .argument("[wallet]", "Coordinator wallet address (optional, defaults to current wallet)")
   .action(handleAsyncCommand(async (wallet) => {

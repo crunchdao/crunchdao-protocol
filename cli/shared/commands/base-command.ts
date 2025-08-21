@@ -5,13 +5,13 @@ import { setLevel } from "../../../lib/utils/logging";
 import log from "../../../lib/utils/logging";
 import { Coordinator } from "../../../target/types/coordinator";
 import CoordinatorIDL from "../../../target/idl/coordinator.json";
-import { Keypair, PublicKey } from "@solana/web3.js";
+import { Keypair, PublicKey, TransactionInstruction } from "@solana/web3.js";
 import * as fs from "fs";
 import { createMultisigService, MultisigService } from "../../../lib/services/multisig.service";
 import { getNetworkFromUrl } from "../utils/rpc-resolver";
 import chalk from "chalk";
 import Table from "cli-table3";
-import { formatAddressWithLink } from "../utils/address-utils";
+import { formatAddressWithLink, formatTransactionWithLink } from "../utils/address-utils";
 
 
 export abstract class BaseCommand {
@@ -120,18 +120,22 @@ export abstract class BaseCommand {
    * Execute instructions either directly or propose to multisig
    */
   protected async executeOrProposeInstructions(
-    instructionFunction: () => Promise<any[]>
+    instructionFunction: () => Promise<TransactionInstruction[]>,
+    memo: string = "Transaction via CLI"
   ): Promise<void> {
     if (this.multisigService) {
       // Multisig mode - propose instructions to multisig
-      await this.proposeInstructionsToMultisig(instructionFunction);
+      await this.proposeInstructionsToMultisig(instructionFunction, memo);
     } else {
       // Direct execution mode - convert to transaction and execute
       const instructions = await instructionFunction();
       
       const tx = new anchor.web3.Transaction().add(...instructions);
       const signature = await this.provider.sendAndConfirm(tx);
-      log.info(`✅ Transaction executed: ${signature}`);
+      
+      // Display transaction with clickable link to Solana Explorer
+      const formattedTx = formatTransactionWithLink(signature, this.network);
+      console.log(`${chalk.green.bold('✅ Transaction executed:')} ${formattedTx}`);
     }
   }
 
@@ -139,7 +143,8 @@ export abstract class BaseCommand {
    * Propose instructions to the multisig
    */
   private async proposeInstructionsToMultisig(
-    instructionFunction: () => Promise<any[]>
+    instructionFunction: () => Promise<TransactionInstruction[]>,
+    memo: string
   ): Promise<void> {
     try {
       console.log(`${chalk.yellow.bold("Preparing multisig proposal")}`);
@@ -157,6 +162,7 @@ export abstract class BaseCommand {
       detailsTable.push(
         [chalk.yellow('Address:'), formatAddressWithLink(multisigInfo.address, this.network)],
         [chalk.yellow('Proposer:'), formatAddressWithLink(this.provider.wallet.publicKey.toBase58(), this.network)],
+        [chalk.yellow('Description:'), chalk.cyan(memo)],
         [chalk.yellow('Threshold:'), chalk.white(`${multisigInfo.threshold}/${multisigInfo.members} signatures required`)],
         [chalk.yellow('Next Transaction:'), chalk.white(`#${multisigInfo.transactionIndex + 1}`)]
       );
@@ -169,7 +175,7 @@ export abstract class BaseCommand {
       console.log(`\n${chalk.magenta("Proposing")} ${chalk.white.bold(instructions.length)} ${chalk.magenta("instruction(s)...")}`);
       
       // Actually propose the transaction to the multisig
-      const proposalResult = await this.multisigService!.proposeTransaction(instructions);
+      const proposalResult = await this.multisigService!.proposeTransaction(instructions, memo);
       
       // Success message with proposal details
       console.log(`\n${chalk.green.bold('✅ Proposal created successfully!')}`);

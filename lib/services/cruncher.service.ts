@@ -24,6 +24,7 @@ import {
   TOKEN_PROGRAM_ID,
   ASSOCIATED_TOKEN_PROGRAM_ID,
 } from "@solana/spl-token";
+import { isAccountDoesNotExistError } from "../utils/utils";
 
 const MOST_STRICT_COMMITMENT = 'finalized';
 
@@ -198,7 +199,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
       return await crunchAccountService.getCruncher(wallet);
     } catch (e) {
       logger.error("cruncher not found", e);
-      if (e instanceof Error && e.message.includes("Account does not exist")) {
+      if (isAccountDoesNotExistError(e)) {
         throw new CruncherServiceDoesNotExistError("Cruncher does not exist, create one first");
       }
       throw e;

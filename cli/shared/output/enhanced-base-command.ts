@@ -10,7 +10,7 @@ export abstract class EnhancedBaseCommand extends BaseCommand {
     super(options);
     
     const outputOptions: OutputOptions = {
-      format: options.format || 'json',
+      format: options.output === 'json' ? 'json' : 'human',
       quiet: options.quiet || false,
       verbose: options.verbose || false,
       exitOnError: true

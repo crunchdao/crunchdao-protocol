@@ -42,7 +42,7 @@ export class ConfigManager {
   }
 
   set(key: string, value: string): void {
-    const validKeys = ['url', 'wallet', 'loglevel', 'output'];
+    const validKeys = ['url', 'wallet', 'loglevel', 'output', 'multisigAddress'];
     if (!validKeys.includes(key)) {
       throw new Error(`Invalid configuration key: ${key}. Valid keys: ${validKeys.join(', ')}`);
     }
