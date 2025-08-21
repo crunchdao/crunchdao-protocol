@@ -767,7 +767,12 @@ describe("Crunch lifecycle", () => {
     await expect(
       async () => {
         const preparedPrizes = await crunchServiceWithCoordinatorHackerWallet.checkpointPreparePrizes(crunchName, prizes);
-        await crunchServiceWithCoordinatorHackerWallet.checkpointCreate(crunchName, preparedPrizes);
+        const instructions = await crunchServiceWithCoordinatorHackerWallet.checkpointCreate(crunchName, preparedPrizes);
+        // Execute the checkpoint creation instructions to trigger authorization error
+        for (const instruction of instructions) {
+          const tx = new Transaction().add(instruction);
+          await crunchServiceWithCoordinatorHackerWallet.getProgram().provider.sendAndConfirm(tx);
+        }
       }
     ).rejects.toThrow("ConstraintHasOne");
   });
@@ -919,7 +924,15 @@ describe("Crunch lifecycle", () => {
     setLevel("silent");
     const prizes = await getPrizes({ length: 1 });
     const preparedPrizes = await crunchServiceWithCoordinatorWallet.checkpointPreparePrizes(crunchName, prizes);
-    await crunchServiceWithCoordinatorWallet.checkpointCreate(crunchName, preparedPrizes);
+    const instructions = await crunchServiceWithCoordinatorWallet.checkpointCreate(crunchName, preparedPrizes);
+    
+    // Execute the checkpoint creation instructions
+    const signatures = [];
+    for (const instruction of instructions) {
+      const tx = new Transaction().add(instruction);
+      const signature = await crunchServiceWithCoordinatorWallet.getProgram().provider.sendAndConfirm(tx);
+      signatures.push(signature);
+    }
     setLevel("silent");
   });
 
