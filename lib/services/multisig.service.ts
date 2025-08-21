@@ -102,7 +102,7 @@ export class MultisigService {
       }
       
       // Create a more descriptive URL for the specific proposal
-      const proposalUrl = `https://app.squads.so/squads/${this.vaultPDA.toBase58()}/transactions/`;
+      const proposalUrl = `https://app.squads.so/squads/${this.vaultPDA.toBase58()}/transactions/${nextTransactionIndex}`;
       const shortUrl = `squads.so/...${shortenAddress(this.vaultPDA.toBase58())}/tx-${nextTransactionIndex}`;
       
       return {
