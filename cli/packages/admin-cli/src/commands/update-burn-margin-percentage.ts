@@ -11,7 +11,7 @@ export class UpdateBurnMarginPercentageCommand extends BaseCommand {
       // This instruction should be allowed to be executed directly or as a proposal in multisig mode
       await this.executeOrProposeInstructions(async () => {
         return [await updateBurnMarginPercentageInstruction(this.program, burnMarginPercentage, this.getSigner())];
-      });
+      }, `Update burn margin percentage to ${burnMarginPercentage}%`);
       
       this.displayActionComplete("Burn margin percentage update", this.isMultisigMode());
     } catch (error) {

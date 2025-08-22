@@ -14,7 +14,7 @@ export class AcceptCoordinatorAuthorityCommand extends BaseCommand {
       // This instructions should be allowed to be executed directly or as a proposal in multisig mode
       await this.executeOrProposeInstructions(async () => {
         return [await acceptCoordinatorAuthorityInstruction(this.program, this.getSigner())];
-      });
+      }, "Accept coordinator authority transfer");
       this.displayActionComplete("Accept coordinator authority", this.isMultisigMode());
     } catch (error) {
       log.error("❌ Error accepting coordinator authority:", error);

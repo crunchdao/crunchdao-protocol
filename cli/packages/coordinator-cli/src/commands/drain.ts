@@ -26,10 +26,11 @@ export class DrainCommand extends EnhancedBaseCommand {
       const crunch = await crunchAccountService.getCrunch(crunchAddress);
 
       const tokenAccount = await getAccount(this.provider.connection, crunch.rewardVault);
+      const drainAmount = Number(tokenAccount.amount) / 1_000_000; // Convert from micro USDC to USDC
       
       await this.executeOrProposeInstructions(async () => {
         return [await crunchService.drainUsdcFromCrunchInstruction(crunchName, this.getSigner())];
-      });
+      }, `Drain ${drainAmount.toFixed(2)} USDC from crunch "${crunchName}"`);
 
       if (!this.isMultisigMode()) {
         const successData: any = {
