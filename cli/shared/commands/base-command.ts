@@ -161,6 +161,7 @@ export abstract class BaseCommand {
       
       detailsTable.push(
         [chalk.yellow('Address:'), formatAddressWithLink(multisigInfo.address, this.network)],
+        [chalk.yellow('Vault:'), formatAddressWithLink(this.multisigService!.getVaultPDA().toBase58(), this.network)],
         [chalk.yellow('Proposer:'), formatAddressWithLink(this.provider.wallet.publicKey.toBase58(), this.network)],
         [chalk.yellow('Description:'), chalk.cyan(memo)],
         [chalk.yellow('Threshold:'), chalk.white(`${multisigInfo.threshold}/${multisigInfo.members} signatures required`)],
