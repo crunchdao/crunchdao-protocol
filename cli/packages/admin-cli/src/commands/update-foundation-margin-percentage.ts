@@ -9,7 +9,7 @@ export class UpdateFoundationMarginPercentageCommand extends BaseCommand {
       // This instruction should be allowed to be executed directly or as a proposal in multisig mode
       await this.executeOrProposeInstructions(async () => {
         return [await updateFoundationMarginPercentageInstruction(this.program, foundationMarginPercentage, this.getSigner())];
-      });
+      }, `Update foundation margin percentage to ${foundationMarginPercentage}%`);
       this.displayActionComplete("Foundation margin percentage update", this.isMultisigMode());
     } catch (error) {
       log.error("❌ Error updating foundation margin percentage:", error);

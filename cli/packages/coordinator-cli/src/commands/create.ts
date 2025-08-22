@@ -21,7 +21,7 @@ export class CreateCommand extends EnhancedBaseCommand {
     try {
       await this.executeOrProposeInstructions(async () => {
         return [await crunchService.createCrunchInstruction(crunchData, this.getSigner())];
-      });
+      }, `Create crunch "${name}" (payout: ${crunchData.payoutAmount} USDC, max models: ${crunchData.maxModelsPerCruncher})`);
       
       if (!this.isMultisigMode()) {
         const crunchAddress = crunchAccountService.getCrunchAddress(name);

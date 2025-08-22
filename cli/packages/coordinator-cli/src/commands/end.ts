@@ -14,7 +14,7 @@ export class EndCommand extends EnhancedBaseCommand {
       
       await this.executeOrProposeInstructions(async () => {
         return await crunchService.endCrunchInstructions(crunchName, this.getSigner());
-      });
+      }, `End crunch "${crunchName}" (includes payout margin distribution)`);
       
       if (!this.isMultisigMode()) {
         this.success("Crunch ended successfully", {

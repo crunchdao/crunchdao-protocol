@@ -12,7 +12,7 @@ export class ApproveCommand extends EnhancedBaseCommand {
       
       await this.executeOrProposeInstructions(async () => {
         return [await approveCoordinatorInstruction(this.program, new PublicKey(coordinatorAddress), this.getSigner())];
-      });
+      }, `Approve coordinator ${coordinatorAddress}`);
       
       this.displayActionComplete("Coordinator approval", this.isMultisigMode());
     } catch (error) {

@@ -10,7 +10,7 @@ export class StartCommand extends EnhancedBaseCommand {
     try {
       await this.executeOrProposeInstructions(async () => {
         return [await crunchService.startCrunchInstruction(crunchName, this.getSigner())];
-      });
+      }, `Start crunch "${crunchName}"`);
       
       if (!this.isMultisigMode()) {
         this.success("Crunch started successfully", {
