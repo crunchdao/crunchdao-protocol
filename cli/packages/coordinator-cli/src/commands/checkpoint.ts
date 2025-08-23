@@ -450,16 +450,13 @@ export class CheckpointCommand extends EnhancedBaseCommand {
       
       const detailedMemo = batchSummary;
       
-      // Use batch functionality for multisig operations to group createCheckpoint and addPrizes instructions
-      const output = this.isMultisigMode() 
-        ? await this.executeOrProposeBatchInstructions(async () => {
-            // Get all instructions and split each into its own transaction for batching
-            const instructions = await crunchService.checkpointCreate(crunchName, preparedPrizes, this.getSigner());
-            return instructions.map(ix => [ix]); // Convert each instruction to its own transaction
-          }, detailedMemo)
-        : await this.executeOrProposeInstructions(async () => {
-            return await crunchService.checkpointCreate(crunchName, preparedPrizes, this.getSigner());
-          }, detailedMemo);
+      // Use batch functionality to group createCheckpoint and addPrizes instructions
+      // This method will automatically detect multisig mode and either batch or execute directly
+      const output = await this.executeOrProposeBatchInstructions(async () => {
+        // Get all instructions and split each into its own transaction for batching
+        const instructions = await crunchService.checkpointCreate(crunchName, preparedPrizes, this.getSigner());
+        return instructions.map(ix => [ix]); // Convert each instruction to its own transaction
+      }, detailedMemo);
 
       if(this.resolvedOptions.output === 'json') {
         // This is still a work in progress
