@@ -422,15 +422,33 @@ export class CheckpointCommand extends EnhancedBaseCommand {
       }
 
       // Execute checkpoint creation with prepared prizes
-      // Create detailed memo with prize breakdown  
+      // Create enhanced batch memo with prize breakdown sorted by largest prizes
       const totalPayout = preparedPrizes.reduce((sum, prize) => sum + prize.prize, 0) / 1_000_000; // Convert from microUSDC to USDC
-      const prizeList = preparedPrizes.slice(0, 10).map((prize, index) => 
-        `${index + 1}. ${prize.cruncherName}: ${(prize.prize / 1_000_000).toFixed(2)} USDC`
+      
+      // Sort prizes by amount (largest first) for the summary
+      const sortedPrizes = [...preparedPrizes].sort((a, b) => b.prize - a.prize);
+      const top10Prizes = sortedPrizes.slice(0, 10);
+      
+      // Create formatted prize list for top winners
+      const topPrizesList = top10Prizes.map((prize, index) => 
+        `${index + 1}. ${prize.cruncherName}: ${(prize.prize / 1_000_000).toFixed(6)} USDC`
       ).join('\n');
       
       const remainingPrizes = preparedPrizes.length > 10 ? `\n... and ${preparedPrizes.length - 10} more prizes` : '';
       
-      const detailedMemo = `Create checkpoint for "${crunchName}" with ${preparedPrizes.length} prizes (${totalPayout.toFixed(2)} USDC total):\n${prizeList}${remainingPrizes}`;
+      // Enhanced batch memo with summary
+      const batchSummary = this.isMultisigMode() 
+        ? `BATCH PAYOUT SUMMARY for "${crunchName}"\n` +
+          `═══════════════════════════════════════\n` +
+          `Total Prizes: ${preparedPrizes.length}\n` +
+          `Total Amount: ${totalPayout.toFixed(6)} USDC\n` +
+          `Unique Recipients: ${new Set(preparedPrizes.map(p => p.cruncherAddress.toString())).size}\n\n` +
+          `TOP 10 PRIZES (sorted by amount):\n` +
+          `${topPrizesList}${remainingPrizes}\n\n` +
+          `This batch groups createCheckpoint and addPrizes operations into a single multisig proposal.`
+        : `Create checkpoint for "${crunchName}" with ${preparedPrizes.length} prizes (${totalPayout.toFixed(6)} USDC total):\n${topPrizesList}${remainingPrizes}`;
+      
+      const detailedMemo = batchSummary;
       
       // Use batch functionality for multisig operations to group createCheckpoint and addPrizes instructions
       const output = this.isMultisigMode() 
