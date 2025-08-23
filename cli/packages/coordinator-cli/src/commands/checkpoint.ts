@@ -432,9 +432,14 @@ export class CheckpointCommand extends EnhancedBaseCommand {
       
       const detailedMemo = `Create checkpoint for "${crunchName}" with ${preparedPrizes.length} prizes (${totalPayout.toFixed(2)} USDC total):\n${prizeList}${remainingPrizes}`;
       
-      const output = await this.executeOrProposeInstructions(async () => {
-        return await crunchService.checkpointCreate(crunchName, preparedPrizes, this.getSigner());
-      }, detailedMemo);
+      // Use batch functionality for multisig operations to group createCheckpoint and addPrizes instructions
+      const output = this.isMultisigMode() 
+        ? await this.executeOrProposeBatchInstructions(async () => {
+            return await crunchService.checkpointCreateBatched(crunchName, preparedPrizes, this.getSigner());
+          }, detailedMemo)
+        : await this.executeOrProposeInstructions(async () => {
+            return await crunchService.checkpointCreate(crunchName, preparedPrizes, this.getSigner());
+          }, detailedMemo);
 
       if(this.resolvedOptions.output === 'json') {
         // This is still a work in progress

@@ -109,6 +109,11 @@ export type CrunchService = {
     preparedPrizes: PreparedPrize[],
     coordinatorWallet?: PublicKey
   ) => Promise<TransactionInstruction[]>;
+  checkpointCreateBatched: (
+    crunchName: string,
+    preparedPrizes: PreparedPrize[],
+    coordinatorWallet?: PublicKey
+  ) => Promise<TransactionInstruction[][]>;
   getCheckpointsForStakingRewardProcessing: (limit: number) => Promise<PayoutCheckpoint[]>;
   payoutMargin: (crunchName: string) => Promise<string>;
   depositRewardUsdc: (crunchAddress: PublicKey, amount: number) => Promise<string>;
@@ -576,6 +581,96 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     return instructions;
   }
 
+  async function checkpointCreateBatched(
+    crunchName: string,
+    preparedPrizes: PreparedPrize[],
+    coordinatorWallet?: PublicKey
+  ): Promise<TransactionInstruction[][]> {
+    if (preparedPrizes.length == 0) {
+      throw new Error("No prepared prizes provided");
+    }
+
+    const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
+    const crunch = await crunchAccountService.getCrunch(crunchAddress);
+
+    const lastCheckpointIndex = crunch.lastCheckpointIndex;
+    const maxPrizesInCheckpoint = getConstantIntValue(program, "maxPrizesInCheckpoint");
+
+    if (preparedPrizes.length > maxPrizesInCheckpoint) {
+      throw new Error(`Too many prizes: ${preparedPrizes.length} > ${maxPrizesInCheckpoint}`);
+    }
+
+    log.debug(
+      "payoutCheckpointInitializeBatched::lastCheckpointIndex::length",
+      lastCheckpointIndex,
+      preparedPrizes.length
+    );
+
+    // Convert prepared prizes to BN format for blockchain transactions
+    const onChainPrizesWithSummedAmounts = preparedPrizes.map((prize) => ({
+      prize: new BN(prize.prize),
+      cruncherIndex: prize.cruncherIndex,
+      cruncherAddress: prize.cruncherAddress,
+    }));
+
+    log.debug(
+      "payoutCheckpointInitializeBatched::creating checkpoint len prizes = ",
+      onChainPrizesWithSummedAmounts.length
+    );
+
+    const maxPrizesInBatch = getConstantIntValue(program, "maxPrizesInBatch");
+
+    //slice the prizes into batches of maxPrizesInBatch
+    const batches = [];
+    for (let i = 0; i < onChainPrizesWithSummedAmounts.length; i += maxPrizesInBatch) {
+      batches.push(onChainPrizesWithSummedAmounts.slice(i, i + maxPrizesInBatch));
+    }
+
+    log.debug("payoutCheckpointInitializeBatched::batches", batches.length);
+
+    const checkPointPda = crunchAccountService.getCheckpointAddress(
+      crunchAddress,
+      crunch.lastCheckpointIndex + 1
+    );
+
+    const instructionSets: TransactionInstruction[][] = [];
+
+    // Determine the coordinator wallet (for multisig compatibility)
+    const coordinatorAuthority = coordinatorWallet || WALLET_PUBLIC_KEY;
+
+    // Create the first checkpoint initialization instruction as its own transaction
+    const initializeIx = await program.methods
+      .checkpointInitialize(crunchName, batches[0], batches.length == 1)
+      .accounts({
+        signer: coordinatorAuthority,
+        checkpoint: checkPointPda,
+      })
+      .instruction();
+    
+    instructionSets.push([initializeIx]);
+
+    log.debug("payoutCheckpointInitializeBatched::batches:initialize", batches[0].length);
+    
+    // Create additional batch instructions, each as its own transaction
+    for (let i = 1; i < batches.length; i++) {
+      log.debug("payoutCheckpointInitializeBatched::batches:adding", batches[i].length);
+      
+      const addPrizesIx = await program.methods
+        .checkpointAddPrizes(crunchName, batches[i], i == batches.length - 1)
+        .accounts({
+          signer: coordinatorAuthority,
+        })
+        .instruction();
+      
+      instructionSets.push([addPrizesIx]);
+
+      log.debug("payoutCheckpointInitializeBatched::batches:added", batches[i].length);
+    }
+
+    log.debug("payoutCheckpointInitializeBatched::batches:all", batches.length);
+    return instructionSets;
+  }
+
 
   async function getCheckpointsForStakingRewardProcessing(
     limit: number
@@ -673,6 +768,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     endCrunchInstructions,
     checkpointPreparePrizes,
     checkpointCreate,
+    checkpointCreateBatched,
     getCheckpointsForStakingRewardProcessing,
     payoutMargin,
     depositRewardUsdc,

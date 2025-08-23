@@ -140,6 +140,103 @@ export abstract class BaseCommand {
   }
 
   /**
+   * Execute instruction sets as batch either directly or propose to multisig
+   */
+  protected async executeOrProposeBatchInstructions(
+    instructionSetsFunction: () => Promise<TransactionInstruction[][]>,
+    memo: string = "Batch transaction via CLI"
+  ): Promise<void> {
+    if (this.multisigService) {
+      // Multisig mode - propose batch to multisig
+      await this.proposeBatchToMultisig(instructionSetsFunction, memo);
+    } else {
+      // Direct execution mode - convert to transactions and execute
+      const instructionSets = await instructionSetsFunction();
+      
+      // Execute each set as a separate transaction
+      const signatures: string[] = [];
+      for (const instructions of instructionSets) {
+        const tx = new anchor.web3.Transaction().add(...instructions);
+        const signature = await this.provider.sendAndConfirm(tx);
+        signatures.push(signature);
+      }
+      
+      // Display all transactions with clickable links to Solana Explorer
+      console.log(`${chalk.green.bold('✅ Transactions executed:')}`);
+      signatures.forEach((sig, index) => {
+        const formattedTx = formatTransactionWithLink(sig, this.network);
+        console.log(`  ${index + 1}. ${formattedTx}`);
+      });
+    }
+  }
+
+  /**
+   * Propose batch to the multisig
+   */
+  private async proposeBatchToMultisig(
+    instructionSetsFunction: () => Promise<TransactionInstruction[][]>,
+    memo: string
+  ): Promise<void> {
+    try {
+      console.log(`${chalk.yellow.bold("Preparing multisig batch proposal")}`);
+      
+      // Get multisig info first
+      const multisigInfo = await this.multisigService!.getMultisigInfo();
+      
+      // Create multisig details table
+      console.log(`\n${chalk.blue.bold('Multisig Details')}`);
+      const detailsTable = new Table({
+        chars: { 'top': '', 'top-mid': '', 'top-left': '', 'top-right': '', 'bottom': '', 'bottom-mid': '', 'bottom-left': '', 'bottom-right': '', 'left': '', 'left-mid': '', 'mid': '', 'mid-mid': '', 'right': '', 'right-mid': '', 'middle': ' ' },
+        style: { 'padding-left': 2, 'padding-right': 0, border: [], head: [] }
+      });
+      
+      detailsTable.push(
+        [chalk.yellow('Address:'), formatAddressWithLink(multisigInfo.address, this.network)],
+        [chalk.yellow('Vault:'), formatAddressWithLink(this.multisigService!.getVaultPDA().toBase58(), this.network)],
+        [chalk.yellow('Proposer:'), formatAddressWithLink(this.provider.wallet.publicKey.toBase58(), this.network)],
+        [chalk.yellow('Description:'), chalk.cyan(memo)],
+        [chalk.yellow('Threshold:'), chalk.white(`${multisigInfo.threshold}/${multisigInfo.members} signatures required`)],
+        [chalk.yellow('Next Batch:'), chalk.white(`#${multisigInfo.transactionIndex + 1}`)]
+      );
+      
+      console.log(detailsTable.toString());
+      
+      // Get the instruction sets
+      const instructionSets = await instructionSetsFunction();
+      
+      console.log(`\n${chalk.magenta("Creating batch with")} ${chalk.white.bold(instructionSets.length)} ${chalk.magenta("transaction(s)...")}`);
+      
+      // Actually propose the batch to the multisig
+      const batchResult = await this.multisigService!.proposeBatch(instructionSets, memo);
+      
+      // Success message with batch details
+      console.log(`\n${chalk.green.bold('✅ Batch proposal created successfully!')}`);
+      
+      // Create batch results table
+      const batchTable = new Table({
+        chars: { 'top': '═', 'top-mid': '╦', 'top-left': '╔', 'top-right': '╗', 'bottom': '═', 'bottom-mid': '╩', 'bottom-left': '╚', 'bottom-right': '╝', 'left': '║', 'left-mid': '╠', 'mid': '═', 'mid-mid': '╬', 'right': '║', 'right-mid': '╣', 'middle': '║' },
+        style: { 'padding-left': 1, 'padding-right': 1, border: ['blue'], head: [] }
+      });
+      
+      batchTable.push(
+        [chalk.cyan.bold('Batch ID'), chalk.white.bold(`#${batchResult.batchIndex}`)],
+        [chalk.cyan.bold('Transactions'), chalk.white.bold(`${batchResult.transactionsAdded}`)],
+        [chalk.cyan.bold('Review URL'), chalk.blue.underline(batchResult.proposalUrl)],
+        [chalk.cyan.bold('Status'), chalk.yellow('Awaiting Approvals')],
+        [chalk.cyan.bold('Required'), chalk.white(`${multisigInfo.threshold} of ${multisigInfo.members} signatures`)]
+      );
+      
+      console.log(`\n${batchTable.toString()}`);
+      
+      console.log(`\n${chalk.blue('💡 Next:')} ${chalk.white('Ask other multisig members to approve this batch proposal')}`);
+      console.log(`${chalk.yellow('⚠️  Note:')} ${chalk.gray('All transactions execute atomically after')} ${chalk.white.bold(multisigInfo.threshold)} ${chalk.gray('approvals')}`);
+      
+    } catch (error) {
+      throw new Error(`Failed to propose batch to multisig: ${error}`);
+    }
+  }
+
+  /**
    * Propose instructions to the multisig
    */
   private async proposeInstructionsToMultisig(

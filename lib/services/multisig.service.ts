@@ -16,6 +16,14 @@ export interface MultisigProposalResult {
   shortUrl?: string;
 }
 
+export interface MultisigBatchResult {
+  batchIndex: bigint;
+  multisigPda: PublicKey;
+  proposalUrl: string;
+  shortUrl?: string;
+  transactionsAdded: number;
+}
+
 export interface MultisigDisplayInfo {
   address: string;
   shortAddress: string;
@@ -46,6 +54,116 @@ export class MultisigService {
 
   getVaultPDA(): PublicKey {
     return this.vaultPDA;
+  }
+
+  /**
+   * Propose a batch of transactions to the multisig
+   * Creates a batch that couples multiple vault transactions under a single proposal
+   */
+  async proposeBatch(
+    instructionSets: TransactionInstruction[][],
+    memo: string,
+    vaultIndex: number = 0,
+  ): Promise<MultisigBatchResult> {
+    try {
+      // Get the multisig account to get the current transaction index
+      const multisigAccount = await multisig.accounts.Multisig.fromAccountAddress(
+        this.connection,
+        this.multisigPDA
+      );
+
+      const batchIndex = BigInt(multisigAccount.transactionIndex.toString()) + 1n;
+
+      // Step 1: Create batch
+      const batchCreateIx = multisig.instructions.batchCreate({
+        multisigPda: this.multisigPDA,
+        batchIndex: batchIndex,
+        creator: this.wallet.publicKey,
+        vaultIndex: vaultIndex,
+        memo: memo,
+      });
+
+      // Step 2: Create proposal as draft
+      const proposalCreateIx = multisig.instructions.proposalCreate({
+        multisigPda: this.multisigPDA,
+        transactionIndex: batchIndex,
+        creator: this.wallet.publicKey,
+        isDraft: true,
+      });
+
+      // Step 3: Add transactions to batch
+      const batchAddInstructions: TransactionInstruction[] = [];
+      for (let i = 0; i < instructionSets.length; i++) {
+        const instructions = instructionSets[i];
+        const transactionIndex = i + 1; // Batch transaction index starts at 1
+
+        const message = new TransactionMessage({
+          payerKey: this.vaultPDA,
+          recentBlockhash: (await this.connection.getLatestBlockhash()).blockhash,
+          instructions: instructions,
+        });
+
+        const batchAddIx = multisig.instructions.batchAddTransaction({
+          multisigPda: this.multisigPDA,
+          batchIndex: batchIndex,
+          vaultIndex: vaultIndex,
+          transactionIndex: transactionIndex,
+          member: this.wallet.publicKey,
+          transactionMessage: message,
+          ephemeralSigners: 0,
+        });
+
+        batchAddInstructions.push(batchAddIx);
+      }
+
+      // Step 4: Activate the proposal
+      const proposalActivateIx = multisig.instructions.proposalActivate({
+        multisigPda: this.multisigPDA,
+        transactionIndex: batchIndex,
+        member: this.wallet.publicKey,
+      });
+
+      // Create and send all instructions in a single transaction
+      const allInstructions = [
+        batchCreateIx,
+        proposalCreateIx,
+        ...batchAddInstructions,
+        proposalActivateIx
+      ];
+
+      const batchTx = new Transaction().add(...allInstructions);
+      
+      // Set transaction properties
+      batchTx.feePayer = this.wallet.publicKey;
+      batchTx.recentBlockhash = (await this.connection.getLatestBlockhash()).blockhash;
+      
+      // Sign and send the batch transaction
+      if (this.wallet && this.wallet.signTransaction) {
+        const signedTx = await this.wallet.signTransaction(batchTx);
+        const signature = await this.connection.sendRawTransaction(signedTx.serialize());
+        await this.connection.confirmTransaction(signature, "confirmed");
+      } else {
+        throw new Error("No wallet provided for signing the batch transaction");
+      }
+      
+      // Create URL for the batch proposal
+      const proposalUrl = `https://app.squads.so/squads/${this.vaultPDA.toBase58()}/transactions/${batchIndex}`;
+      const shortUrl = `squads.so/...${shortenAddress(this.vaultPDA.toBase58())}/tx-${batchIndex}`;
+      
+      return {
+        batchIndex: batchIndex,
+        multisigPda: this.multisigPDA,
+        proposalUrl,
+        shortUrl,
+        transactionsAdded: instructionSets.length,
+      };
+    } catch (error) {
+      if (error instanceof Error) {
+        throw new Error(`Multisig batch proposal failed: ${error.message}`);
+      } else {
+        throw new Error(`Multisig batch proposal failed: ${error}`);
+      }
+    }
   }
 
   /**
