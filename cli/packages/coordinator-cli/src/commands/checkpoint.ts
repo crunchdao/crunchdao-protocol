@@ -436,17 +436,17 @@ export class CheckpointCommand extends EnhancedBaseCommand {
       
       const remainingPrizes = preparedPrizes.length > 10 ? `\n... and ${preparedPrizes.length - 10} more prizes` : '';
       
-      // Enhanced batch memo with summary
-      const batchSummary = this.isMultisigMode() 
-        ? `BATCH PAYOUT SUMMARY for "${crunchName}"\n` +
-          `═══════════════════════════════════════\n` +
-          `Total Prizes: ${preparedPrizes.length}\n` +
-          `Total Amount: ${totalPayout.toFixed(6)} USDC\n` +
-          `Unique Recipients: ${new Set(preparedPrizes.map(p => p.cruncherAddress.toString())).size}\n\n` +
-          `TOP 10 PRIZES (sorted by amount):\n` +
-          `${topPrizesList}${remainingPrizes}\n\n` +
-          `This batch groups createCheckpoint and addPrizes operations into a single multisig proposal.`
-        : `Create checkpoint for "${crunchName}" with ${preparedPrizes.length} prizes (${totalPayout.toFixed(6)} USDC total):\n${topPrizesList}${remainingPrizes}`;
+      // Enhanced summary for both multisig and direct execution modes
+      const batchSummary = `CHECKPOINT PAYOUT SUMMARY for "${crunchName}"\n` +
+        `═══════════════════════════════════════\n` +
+        `Total Prizes: ${preparedPrizes.length}\n` +
+        `Total Amount: ${totalPayout.toFixed(6)} USDC\n` +
+        `Unique Recipients: ${new Set(preparedPrizes.map(p => p.cruncherAddress.toString())).size}\n\n` +
+        `TOP 10 PRIZES (sorted by amount):\n` +
+        `${topPrizesList}${remainingPrizes}\n\n` +
+        (this.isMultisigMode() 
+          ? `This batch groups createCheckpoint and addPrizes operations into a single multisig proposal.`
+          : `Checkpoint will be created with createCheckpoint and addPrizes operations.`);
       
       const detailedMemo = batchSummary;
       
@@ -469,6 +469,8 @@ export class CheckpointCommand extends EnhancedBaseCommand {
           checkpointOutput: output
         });
       } else {
+        // Show the enhanced summary as part of the completion message
+        console.log(`\n${batchSummary}`);
         this.displayActionComplete("Checkpoint created successfully", this.isMultisigMode());
       }
       
