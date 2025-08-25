@@ -1,0 +1,106 @@
+#!/bin/bash
+
+# Script to create a new cruncher keypair, fund it, and register it to a crunch
+# Usage: ./create-cruncher.sh <number> <crunch_name>
+# Example: ./create-cruncher.sh 1 test-competition
+
+set -e
+
+# Check if correct number of arguments provided
+if [ "$#" -ne 2 ]; then
+    echo "Usage: $0 <number> <crunch_name>"
+    echo "Example: $0 1 test-competition"
+    exit 1
+fi
+
+# Parse arguments
+CRUNCHER_NUMBER=$1
+CRUNCH_NAME=$2
+
+# Validate number argument
+if ! [[ "$CRUNCHER_NUMBER" =~ ^[0-9]+$ ]]; then
+    echo "Error: First argument must be a number"
+    exit 1
+fi
+
+# File paths
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+CRUNCHER_FILE="${SCRIPT_DIR}/crunchers/cruncher_${CRUNCHER_NUMBER}.json"
+CRUNCHER_NAME="user_${CRUNCHER_NUMBER}"
+
+echo "🚀 Creating cruncher setup for number: ${CRUNCHER_NUMBER}"
+echo "   Crunch: ${CRUNCH_NAME}"
+echo "   Cruncher name: ${CRUNCHER_NAME}"
+echo "   Keypair file: ${CRUNCHER_FILE}"
+echo ""
+
+# Step 1: Create the keypair
+echo "📄 Step 1: Creating Solana keypair..."
+if [ -f "$CRUNCHER_FILE" ]; then
+    echo "⚠️  Keypair file already exists: $CRUNCHER_FILE"
+    read -p "Do you want to overwrite it? (y/N): " -n 1 -r
+    echo
+    if [[ ! $REPLY =~ ^[Yy]$ ]]; then
+        echo "❌ Aborted. Existing keypair preserved."
+        exit 1
+    fi
+fi
+
+# Generate new keypair
+solana-keygen new --no-bip39-passphrase --silent --outfile "$CRUNCHER_FILE"
+
+if [ ! -f "$CRUNCHER_FILE" ]; then
+    echo "❌ Failed to create keypair file"
+    exit 1
+fi
+
+# Get the public key
+PUBLIC_KEY=$(solana-keygen pubkey "$CRUNCHER_FILE")
+echo "✅ Keypair created successfully"
+echo "   Public Key: ${PUBLIC_KEY}"
+echo ""
+
+# Step 2: Airdrop SOL
+echo "💰 Step 2: Airdropping 0.02 SOL..."
+solana airdrop 0.02 "$PUBLIC_KEY" --url localhost
+
+# Verify balance
+BALANCE=$(solana balance "$PUBLIC_KEY" --url localhost | cut -d' ' -f1)
+echo "✅ Airdrop completed"
+echo "   Balance: ${BALANCE} SOL"
+echo ""
+
+# Step 3: Create cruncher account
+echo "👤 Step 3: Creating cruncher account..."
+cd "${SCRIPT_DIR}/.."
+ts-node ./cli/packages/cruncher-cli/src/index.ts create "$CRUNCHER_NAME" \
+    --wallet "$CRUNCHER_FILE" \
+    --network localhost
+
+echo "✅ Cruncher account created"
+echo ""
+
+# Step 4: Register to crunch
+echo "📝 Step 4: Registering cruncher to crunch..."
+ts-node ./cli/packages/cruncher-cli/src/index.ts register "$CRUNCH_NAME" "$CRUNCHER_NAME" \
+    --wallet "$CRUNCHER_FILE" \
+    --network localhost
+
+echo "✅ Cruncher registered successfully"
+echo ""
+
+# Summary
+echo "🎉 Setup completed successfully!"
+echo "═══════════════════════════════════════"
+echo "Cruncher Number: ${CRUNCHER_NUMBER}"
+echo "Cruncher Name: ${CRUNCHER_NAME}"
+echo "Crunch: ${CRUNCH_NAME}"
+echo "Keypair: ${CRUNCHER_FILE}"
+echo "Public Key: ${PUBLIC_KEY}"
+echo "Balance: ${BALANCE} SOL"
+echo ""
+echo "💡 Next steps:"
+echo "   • Use this keypair for cruncher operations"
+echo "   • Add models with: ts-node ./cli/packages/cruncher-cli/src/index.ts model add ..."
+echo "   • Check status with: ts-node ./cli/packages/cruncher-cli/src/index.ts get"
+echo ""
