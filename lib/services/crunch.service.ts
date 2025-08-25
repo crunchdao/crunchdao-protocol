@@ -31,6 +31,7 @@ type PayoutCheckpoint = IdlAccounts<Coordinator>["checkpoint"];
 import { AccountWithAddress, Prize } from "./types";
 import { usdcInLowestDenomination, usdcInLowestDenominationToNumber } from "../utils/utils";
 import { getConstantIntValue } from "../utils/idlutils";
+import { on } from "events";
 
 type CrunchData = {
   name: string;
@@ -105,6 +106,11 @@ export type CrunchService = {
     options?: PayoutCheckpointInitializeOptions
   ) => Promise<PreparedPrize[]>;
   checkpointCreate: (
+    crunchName: string,
+    preparedPrizes: PreparedPrize[],
+    coordinatorWallet?: PublicKey
+  ) => Promise<TransactionInstruction[]>;
+  checkpointAddPrizesInstruction: (
     crunchName: string,
     preparedPrizes: PreparedPrize[],
     coordinatorWallet?: PublicKey
@@ -490,10 +496,10 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
 
     const lastCheckpointIndex = crunch.lastCheckpointIndex;
-    const maxPrizesInCheckpoint = getConstantIntValue(program, "maxPrizesInCheckpoint");
+    const MAX_PRIZES_IN_CHECKPOINT = getConstantIntValue(program, "maxPrizesInCheckpoint");
 
-    if (preparedPrizes.length > maxPrizesInCheckpoint) {
-      throw new Error(`Too many prizes: ${preparedPrizes.length} > ${maxPrizesInCheckpoint}`);
+    if (preparedPrizes.length > MAX_PRIZES_IN_CHECKPOINT) {
+      throw new Error(`Too many prizes: ${preparedPrizes.length} > ${MAX_PRIZES_IN_CHECKPOINT}`);
     }
 
     log.debug(
@@ -514,12 +520,12 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       onChainPrizesWithSummedAmounts.length
     );
 
-    const maxPrizesInBatch = getConstantIntValue(program, "maxPrizesInBatch");
-
+    //const maxPrizesInBatch = getConstantIntValue(program, "maxPrizesInBatch");
+    const MAX_PRIZES_IN_BATCH = 3;
     //slice the prizes into batches of maxPrizesInCheckpoint
     const batches = [];
-    for (let i = 0; i < onChainPrizesWithSummedAmounts.length; i += maxPrizesInBatch) {
-      batches.push(onChainPrizesWithSummedAmounts.slice(i, i + maxPrizesInBatch));
+    for (let i = 0; i < onChainPrizesWithSummedAmounts.length; i += MAX_PRIZES_IN_BATCH) {
+      batches.push(onChainPrizesWithSummedAmounts.slice(i, i + MAX_PRIZES_IN_BATCH));
     }
 
     log.debug("payoutCheckpointInitialize::batches", batches.length);
@@ -564,6 +570,23 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     return instructions;
   }
 
+  async function checkpointAddPrizesInstruction(crunchName: string, preparedPrizes: PreparedPrize[]): Promise<TransactionInstruction[]> {
+    const instructions: TransactionInstruction[] = [];
+
+    const onChainPrizesWithSummedAmounts = preparedPrizes.map((prize) => ({
+      prize: new BN(prize.prize),
+      cruncherIndex: prize.cruncherIndex,
+      cruncherAddress: prize.cruncherAddress,
+    }));
+
+    console.log("checkpointAddPrizesInstruction", onChainPrizesWithSummedAmounts)
+    const addPrizesIx = await program.methods
+      .checkpointAddPrizes(crunchName, onChainPrizesWithSummedAmounts, false)
+      .instruction();
+
+    instructions.push(addPrizesIx);
+    return instructions;
+  }
 
 
   async function getCheckpointsForStakingRewardProcessing(
@@ -662,6 +685,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     endCrunchInstructions,
     checkpointPreparePrizes,
     checkpointCreate,
+    checkpointAddPrizesInstruction,
     getCheckpointsForStakingRewardProcessing,
     payoutMargin,
     depositRewardUsdc,

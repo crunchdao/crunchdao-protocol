@@ -37,32 +37,30 @@ echo ""
 # Step 1: Create the keypair
 echo "📄 Step 1: Creating Solana keypair..."
 if [ -f "$CRUNCHER_FILE" ]; then
-    echo "⚠️  Keypair file already exists: $CRUNCHER_FILE"
-    read -p "Do you want to overwrite it? (y/N): " -n 1 -r
-    echo
-    if [[ ! $REPLY =~ ^[Yy]$ ]]; then
-        echo "❌ Aborted. Existing keypair preserved."
+    echo "✅ Keypair already exists, skipping creation: $CRUNCHER_FILE"
+    PUBLIC_KEY=$(solana-keygen pubkey "$CRUNCHER_FILE")
+    echo "   Public Key: ${PUBLIC_KEY}"
+    echo ""
+else
+    # Generate new keypair
+    solana-keygen new --no-bip39-passphrase --silent --outfile "$CRUNCHER_FILE"
+    
+    if [ ! -f "$CRUNCHER_FILE" ]; then
+        echo "❌ Failed to create keypair file"
         exit 1
     fi
+    
+    # Get the public key
+    PUBLIC_KEY=$(solana-keygen pubkey "$CRUNCHER_FILE")
+    echo "✅ Keypair created successfully"
+    echo "   Public Key: ${PUBLIC_KEY}"
+    echo ""
 fi
-
-# Generate new keypair
-solana-keygen new --no-bip39-passphrase --silent --outfile "$CRUNCHER_FILE"
-
-if [ ! -f "$CRUNCHER_FILE" ]; then
-    echo "❌ Failed to create keypair file"
-    exit 1
-fi
-
-# Get the public key
-PUBLIC_KEY=$(solana-keygen pubkey "$CRUNCHER_FILE")
-echo "✅ Keypair created successfully"
-echo "   Public Key: ${PUBLIC_KEY}"
-echo ""
 
 # Step 2: Airdrop SOL
-echo "💰 Step 2: Airdropping 0.02 SOL..."
-solana airdrop 0.02 "$PUBLIC_KEY"
+SOL_TO_TRANSFER=0.03
+echo "💰 Step 2: Transferring $SOL_TO_TRANSFER SOL..."
+solana transfer "$PUBLIC_KEY" $SOL_TO_TRANSFER --allow-unfunded-recipient --from ~/.config/solana/proposer.json --fee-payer ~/.config/solana/proposer.json
 
 # Verify balance
 BALANCE=$(solana balance "$PUBLIC_KEY" | cut -d' ' -f1)
@@ -70,16 +68,7 @@ echo "✅ Airdrop completed"
 echo "   Balance: ${BALANCE} SOL"
 echo ""
 
-# Step 3: Create cruncher account
-echo "👤 Step 3: Creating cruncher account..."
-cd "${SCRIPT_DIR}/.."
-ts-node ./cli/packages/cruncher-cli/src/index.ts create "$CRUNCHER_NAME" \
-    --wallet "$CRUNCHER_FILE"
-
-echo "✅ Cruncher account created"
-echo ""
-
-# Step 4: Register to crunch
+# Step 3: Register to crunch (creates if it does not exist)
 echo "📝 Step 4: Registering cruncher to crunch..."
 ts-node ./cli/packages/cruncher-cli/src/index.ts register "$CRUNCH_NAME" "$CRUNCHER_NAME" \
     --wallet "$CRUNCHER_FILE"

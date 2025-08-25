@@ -7,7 +7,7 @@ import { createTable } from "../../../../shared/utils/table-utils";
 import { EnhancedBaseCommand } from "../../../../shared/output";
 import chalk from "chalk";
 
-const MAX_PRIZES_BATCH_SIZE = 80;
+const MAX_PRIZES_IN_PREVIEW = 2;
 
 export class CheckpointCommand extends EnhancedBaseCommand {
   
@@ -43,7 +43,7 @@ export class CheckpointCommand extends EnhancedBaseCommand {
     ]);
 
     let totalPayout = 0;
-    const prizesToShow = Math.min(preparedPrizes.length, MAX_PRIZES_BATCH_SIZE);
+    const prizesToShow = Math.min(preparedPrizes.length, MAX_PRIZES_IN_PREVIEW);
 
     for (let i = 0; i < prizesToShow; i++) {
       const prize = preparedPrizes[i];
@@ -58,14 +58,14 @@ export class CheckpointCommand extends EnhancedBaseCommand {
       ]);
     }
 
-    if (preparedPrizes.length > MAX_PRIZES_BATCH_SIZE) {
-      const remainingPayout = preparedPrizes.slice(MAX_PRIZES_BATCH_SIZE)
+    if (preparedPrizes.length > MAX_PRIZES_IN_PREVIEW) {
+      const remainingPayout = preparedPrizes.slice(MAX_PRIZES_IN_PREVIEW)
         .reduce((sum, p) => sum + p.prize, 0);
       previewTable.push([
         chalk.gray('...'),
         chalk.gray(`+${(remainingPayout / 1000000).toFixed(6)}`),
         '',
-        chalk.gray(`+${preparedPrizes.length - MAX_PRIZES_BATCH_SIZE} more`),
+        chalk.gray(`+${preparedPrizes.length - MAX_PRIZES_IN_PREVIEW} more`),
         ''
       ]);
       totalPayout = preparedPrizes.reduce((sum, p) => sum + p.prize, 0);
@@ -184,6 +184,36 @@ export class CheckpointCommand extends EnhancedBaseCommand {
         return chalk.white(`⚪ ${status}`);
     }
   }
+
+  async addPrizes(crunchName: string, prizeFileName: string): Promise<void> {
+    const crunchService = CrunchServiceWithContext({
+        program: this.program,
+      });
+
+    const crunchAccountService = CrunchAccountServiceWithContext({
+      program: this.program,
+    });
+
+    const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
+    const crunch = await crunchAccountService.getCrunch(crunchAddress);
+
+    const lastCheckPointAddress = crunchAccountService.getCheckpointAddress(crunchAddress, crunch.lastCheckpointIndex);
+    console.log("last checkpoint ", crunch.lastCheckpointIndex, lastCheckPointAddress.toBase58());
+
+    const prizes = readPrizeJsonFile(prizeFileName);
+    const preparedPrizes = await crunchService.checkpointPreparePrizes(crunchName, prizes);
+
+    const prizesToAdd = preparedPrizes.slice(4, 5);
+    const batchSummary = `Adding ${prizesToAdd.length} prizes to checkpoint #${crunch.lastCheckpointIndex} of crunch "${crunchName}"`;
+    console.log(batchSummary, prizesToAdd);
+
+    const output = await this.executeOrProposeBatchInstructions(async () => {
+              // Get all instructions and split each into its own transaction for batching
+        const instructions = await crunchService.checkpointAddPrizesInstruction(crunchName, prizesToAdd, this.getSigner());
+        return instructions.map(ix => [ix]); // Convert each instruction to its own transaction
+      }, batchSummary);
+  }
+
   async create(crunchName: string, prizeFileName: string, dryrun: boolean = false): Promise<void> {
     try {
       const crunchService = CrunchServiceWithContext({
@@ -197,12 +227,6 @@ export class CheckpointCommand extends EnhancedBaseCommand {
       const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
       const crunch = await crunchAccountService.getCrunch(crunchAddress);
       
-      if (crunch.lastCheckpointIndex > 0) {
-        // Optional: Get current checkpoint for validation if needed
-        // const currentCheckpointAccountAndAddress =
-        //   await crunchAccountService.getCurrentCheckpoint(crunchAddress);
-      }
-
       // Check if prize file exists
       if (!prizeFileName) {
         const customError = this.createEnhancedError(
@@ -253,7 +277,7 @@ export class CheckpointCommand extends EnhancedBaseCommand {
         throw error; // Re-throw if it's a different type of error
       }
       
-      const prizesToPayout = prizes.slice(0, MAX_PRIZES_BATCH_SIZE);
+      const prizesToPayout = prizes;
       
       // Prepare prizes early - this allows inspection and reuse
       console.log(chalk.cyan('🔄 Preparing prizes...'));
@@ -280,7 +304,7 @@ export class CheckpointCommand extends EnhancedBaseCommand {
       
       // Sort prizes by amount (largest first) for the summary
       const sortedPrizes = [...preparedPrizes].sort((a, b) => b.prize - a.prize);
-      const top10Prizes = sortedPrizes.slice(0, 10);
+      const top10Prizes = sortedPrizes.slice(0, 2);
       
       // Create formatted prize list for top winners
       const topPrizesList = top10Prizes.map((prize, index) => 
@@ -290,17 +314,18 @@ export class CheckpointCommand extends EnhancedBaseCommand {
       const remainingPrizes = preparedPrizes.length > 10 ? `\n... and ${preparedPrizes.length - 10} more prizes` : '';
       
       // Enhanced summary for both multisig and direct execution modes
-      const batchSummary = `CHECKPOINT PAYOUT SUMMARY for "${crunchName}"\n` +
+      const detailedMemo = `CHECKPOINT PAYOUT SUMMARY for "${crunchName}"\n` +
         `═══════════════════════════════════════\n` +
         `Total Prizes: ${preparedPrizes.length}\n` +
         `Total Amount: ${totalPayout.toFixed(6)} USDC\n\n` +
-        `TOP 10 PRIZES (sorted by amount):\n` +
+        `TOP PRIZES (sorted by amount):\n` +
         `${topPrizesList}${remainingPrizes}\n\n` +
         (this.isMultisigMode() 
           ? `This batch groups createCheckpoint and addPrizes operations into a single multisig proposal.`
           : `Checkpoint will be created with createCheckpoint and addPrizes operations.`);
       
-      const detailedMemo = batchSummary;
+      const batchSummary = `Total Prizes: ${preparedPrizes.length}\n` +
+        `Total Amount: ${totalPayout.toFixed(6)} USDC`;
       
       // Use batch functionality to group createCheckpoint and addPrizes instructions
       // This method will automatically detect multisig mode and either batch or execute directly
@@ -308,7 +333,7 @@ export class CheckpointCommand extends EnhancedBaseCommand {
         // Get all instructions and split each into its own transaction for batching
         const instructions = await crunchService.checkpointCreate(crunchName, preparedPrizes, this.getSigner());
         return instructions.map(ix => [ix]); // Convert each instruction to its own transaction
-      }, detailedMemo);
+      }, batchSummary);
 
       if(this.resolvedOptions.output === 'json') {
         // This is still a work in progress

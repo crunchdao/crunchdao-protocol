@@ -183,6 +183,19 @@ crunchCommand
   }));
 
 crunchCommand
+  .command("checkpoint-add-prizes")
+  .description("Add prizes to an existing checkpoint for payout")
+  .argument("<crunchName>", "Name of the crunch")
+  .argument("<prizeFileName>", "Path to prize JSON file")
+  .option("--dryrun", "Perform a dry run without executing")
+  .action(handleAsyncCommand(async (crunchName, prizeFileName, options) => {
+    const opts = program.opts();
+    const cmd = new CheckpointCommand(opts);
+    await cmd.addPrizes(crunchName, prizeFileName);
+  }));
+
+
+crunchCommand
   .command("checkpoint-get-current")
   .description("Get current checkpoint")
   .argument("<crunchName>", "Name of the crunch")

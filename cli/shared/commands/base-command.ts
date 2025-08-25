@@ -121,17 +121,30 @@ export abstract class BaseCommand {
    */
   protected async executeOrProposeInstructions(
     instructionFunction: () => Promise<TransactionInstruction[]>,
-    memo: string = "Transaction via CLI"
+    memo: string = "Transaction via CLI",
+    options?: {
+      executeInSeparateTransaction?: boolean
+    }
   ): Promise<void> {
     if (this.multisigService) {
       // Multisig mode - propose instructions to multisig
       await this.proposeInstructionsToMultisig(instructionFunction, memo);
     } else {
       // Direct execution mode - convert to transaction and execute
+      const executeInSeparateTransaction = options.executeInSeparateTransaction ?? false;
       const instructions = await instructionFunction();
-      
-      const tx = new anchor.web3.Transaction().add(...instructions);
-      const signature = await this.provider.sendAndConfirm(tx);
+      const signature: string = "";
+      if (executeInSeparateTransaction) {
+        console.log("executing separately");
+        const tx1 = new anchor.web3.Transaction().add(instructions[0]);
+        await this.provider.sendAndConfirm(tx1);
+        const tx2 = new anchor.web3.Transaction().add(instructions[1]);
+        const signature = await this.provider.sendAndConfirm(tx2);
+      }
+      else {
+        const tx = new anchor.web3.Transaction().add(...instructions);
+        const signature = await this.provider.sendAndConfirm(tx);
+      }
       
       // Display transaction with clickable link to Solana Explorer
       const formattedTx = formatTransactionWithLink(signature, this.network);
@@ -156,8 +169,10 @@ export abstract class BaseCommand {
       // Execute each set as a separate transaction
       const signatures: string[] = [];
       for (const instructions of instructionSets) {
+        console.log(`\n${chalk.magenta("Creating transaction for")} ${chalk.white.bold(instructions.length)} ${chalk.magenta("instruction(s)...")}`);
         const tx = new anchor.web3.Transaction().add(...instructions);
         const signature = await this.provider.sendAndConfirm(tx);
+        console.log(`executed ${signature}`);
         signatures.push(signature);
       }
       
@@ -194,7 +209,6 @@ export abstract class BaseCommand {
         [chalk.yellow('Address:'), formatAddressWithLink(multisigInfo.address, this.network)],
         [chalk.yellow('Vault:'), formatAddressWithLink(this.multisigService!.getVaultPDA().toBase58(), this.network)],
         [chalk.yellow('Proposer:'), formatAddressWithLink(this.provider.wallet.publicKey.toBase58(), this.network)],
-        [chalk.yellow('Description:'), chalk.cyan(memo)],
         [chalk.yellow('Threshold:'), chalk.white(`${multisigInfo.threshold}/${multisigInfo.members} signatures required`)],
         [chalk.yellow('Next Batch:'), chalk.white(`#${multisigInfo.transactionIndex + 1}`)]
       );
@@ -222,6 +236,7 @@ export abstract class BaseCommand {
         [chalk.cyan.bold('Batch ID'), chalk.white.bold(`#${batchResult.batchIndex}`)],
         [chalk.cyan.bold('Transactions'), chalk.white.bold(`${batchResult.transactionsAdded}`)],
         [chalk.cyan.bold('Review URL'), chalk.blue.underline(batchResult.proposalUrl)],
+        [chalk.yellow('Description:'), chalk.cyan(memo)],
         [chalk.cyan.bold('Status'), chalk.yellow('Awaiting Approvals')],
         [chalk.cyan.bold('Required'), chalk.white(`${multisigInfo.threshold} of ${multisigInfo.members} signatures`)]
       );
@@ -260,7 +275,6 @@ export abstract class BaseCommand {
         [chalk.yellow('Address:'), formatAddressWithLink(multisigInfo.address, this.network)],
         [chalk.yellow('Vault:'), formatAddressWithLink(this.multisigService!.getVaultPDA().toBase58(), this.network)],
         [chalk.yellow('Proposer:'), formatAddressWithLink(this.provider.wallet.publicKey.toBase58(), this.network)],
-        [chalk.yellow('Description:'), chalk.cyan(memo)],
         [chalk.yellow('Threshold:'), chalk.white(`${multisigInfo.threshold}/${multisigInfo.members} signatures required`)],
         [chalk.yellow('Next Transaction:'), chalk.white(`#${multisigInfo.transactionIndex + 1}`)]
       );
@@ -287,6 +301,7 @@ export abstract class BaseCommand {
       proposalTable.push(
         [chalk.cyan.bold('Proposal ID'), chalk.white.bold(`#${proposalResult.transactionIndex}`)],
         [chalk.cyan.bold('Review URL'), chalk.blue.underline(proposalResult.proposalUrl)],
+        [chalk.yellow('Description:'), chalk.cyan(memo)],
         [chalk.cyan.bold('Status'), chalk.yellow('Awaiting Approvals')],
         [chalk.cyan.bold('Required'), chalk.white(`${multisigInfo.threshold} of ${multisigInfo.members} signatures`)]
       );
