@@ -400,7 +400,7 @@ export class CheckpointCommand extends EnhancedBaseCommand {
         throw error; // Re-throw if it's a different type of error
       }
       
-      const prizesToPayout = prizes.slice(0, MAX_PRIZES_BATCH_SIZE);
+      const prizesToPayout = prizes;
       
       // Prepare prizes early - this allows inspection and reuse
       console.log(chalk.cyan('🔄 Preparing prizes...'));
