@@ -7,7 +7,7 @@ import { createTable } from "../../../../shared/utils/table-utils";
 import { EnhancedBaseCommand } from "../../../../shared/output";
 import chalk from "chalk";
 
-const MAX_PRIZES_BATCH_SIZE = 80;
+const MAX_PRIZES_IN_PREVIEW = 5;
 
 export class CheckpointCommand extends EnhancedBaseCommand {
   
@@ -75,7 +75,7 @@ export class CheckpointCommand extends EnhancedBaseCommand {
       ]);
 
       let totalPayout = 0;
-      const prizesToShow = Math.min(prizes.length, MAX_PRIZES_BATCH_SIZE);
+      const prizesToShow = Math.min(prizes.length, MAX_PRIZES_IN_PREVIEW);
 
       for (let i = 0; i < prizesToShow; i++) {
         const prize = prizes[i];
@@ -135,11 +135,11 @@ export class CheckpointCommand extends EnhancedBaseCommand {
         ]);
       }
 
-      if (prizes.length > MAX_PRIZES_BATCH_SIZE) {
-        const remainingPayout = prizes.slice(MAX_PRIZES_BATCH_SIZE).reduce((sum: number, p: any) => sum + p.prize, 0);
+      if (prizes.length > MAX_PRIZES_IN_PREVIEW) {
+        const remainingPayout = prizes.slice(MAX_PRIZES_IN_PREVIEW).reduce((sum: number, p: any) => sum + p.prize, 0);
         previewTable.push([
           chalk.gray('...'),
-          chalk.gray(`+${prizes.length - MAX_PRIZES_BATCH_SIZE} more`),
+          chalk.gray(`+${prizes.length - MAX_PRIZES_IN_PREVIEW} more`),
           '',
           chalk.gray(`+${remainingPayout.toFixed(6)}`)
         ]);
@@ -154,7 +154,7 @@ export class CheckpointCommand extends EnhancedBaseCommand {
       const summaryTable = createTable({colWidths: [20, 30]});
       summaryTable.push(
         [chalk.yellow('Total Prizes'), chalk.white(prizes.length.toString())],
-        [chalk.yellow('Batch Size'), chalk.white(`${prizesToShow} (max ${MAX_PRIZES_BATCH_SIZE})`)],
+        [chalk.yellow('Batch Size'), chalk.white(`${prizesToShow} (max ${MAX_PRIZES_IN_PREVIEW})`)],
         [chalk.yellow('Total Payout'), chalk.green(`${totalPayout.toFixed(6)} USDC`)]
       );
       console.log(summaryTable.toString());
@@ -165,8 +165,8 @@ export class CheckpointCommand extends EnhancedBaseCommand {
       console.log(chalk.cyan.bold(`\nCheckpoint Preview for: ${crunchName}`));
       console.log(chalk.gray('═'.repeat(40)));
       console.log(chalk.white(`Total Prizes: ${prizes.length}`));
-      console.log(chalk.white(`Batch Size: ${Math.min(prizes.length, MAX_PRIZES_BATCH_SIZE)}`));
-      const totalAmount = prizes.slice(0, MAX_PRIZES_BATCH_SIZE).reduce((sum: number, p: any) => sum + p.prize, 0);
+      console.log(chalk.white(`Batch Size: ${Math.min(prizes.length, MAX_PRIZES_IN_PREVIEW)}`));
+      const totalAmount = prizes.slice(0, MAX_PRIZES_IN_PREVIEW).reduce((sum: number, p: any) => sum + p.prize, 0);
       console.log(chalk.green(`Total Payout: ${totalAmount.toFixed(6)} USDC`));
       console.log(chalk.gray('═'.repeat(40)));
     }
@@ -190,7 +190,7 @@ export class CheckpointCommand extends EnhancedBaseCommand {
     ]);
 
     let totalPayout = 0;
-    const prizesToShow = Math.min(preparedPrizes.length, MAX_PRIZES_BATCH_SIZE);
+    const prizesToShow = Math.min(preparedPrizes.length, MAX_PRIZES_IN_PREVIEW);
 
     for (let i = 0; i < prizesToShow; i++) {
       const prize = preparedPrizes[i];
@@ -205,14 +205,14 @@ export class CheckpointCommand extends EnhancedBaseCommand {
       ]);
     }
 
-    if (preparedPrizes.length > MAX_PRIZES_BATCH_SIZE) {
-      const remainingPayout = preparedPrizes.slice(MAX_PRIZES_BATCH_SIZE)
+    if (preparedPrizes.length > MAX_PRIZES_IN_PREVIEW) {
+      const remainingPayout = preparedPrizes.slice(MAX_PRIZES_IN_PREVIEW)
         .reduce((sum, p) => sum + p.prize, 0);
       previewTable.push([
         chalk.gray('...'),
         chalk.gray(`+${(remainingPayout / 1000000).toFixed(6)}`),
         '',
-        chalk.gray(`+${preparedPrizes.length - MAX_PRIZES_BATCH_SIZE} more`),
+        chalk.gray(`+${preparedPrizes.length - MAX_PRIZES_IN_PREVIEW} more`),
         ''
       ]);
       totalPayout = preparedPrizes.reduce((sum, p) => sum + p.prize, 0);
@@ -434,7 +434,7 @@ export class CheckpointCommand extends EnhancedBaseCommand {
       
       const output = await this.executeOrProposeInstructions(async () => {
         return await crunchService.checkpointCreate(crunchName, preparedPrizes, this.getSigner());
-      }, detailedMemo);
+      }, detailedMemo, { useSeparateTransactions: true });
 
       if(this.resolvedOptions.output === 'json') {
         // This is still a work in progress

@@ -37,65 +37,79 @@ echo ""
 # Step 1: Create the keypair
 echo "📄 Step 1: Creating Solana keypair..."
 if [ -f "$CRUNCHER_FILE" ]; then
-    echo "⚠️  Keypair file already exists: $CRUNCHER_FILE"
-    read -p "Do you want to overwrite it? (y/N): " -n 1 -r
-    echo
-    if [[ ! $REPLY =~ ^[Yy]$ ]]; then
-        echo "❌ Aborted. Existing keypair preserved."
+    echo "✅ Keypair already exists, skipping creation: $CRUNCHER_FILE"
+    PUBLIC_KEY=$(solana-keygen pubkey "$CRUNCHER_FILE")
+    echo "   Public Key: ${PUBLIC_KEY}"
+    echo ""
+else
+    # Generate new keypair
+    solana-keygen new --no-bip39-passphrase --silent --outfile "$CRUNCHER_FILE"
+    
+    if [ ! -f "$CRUNCHER_FILE" ]; then
+        echo "❌ Failed to create keypair file"
         exit 1
     fi
+    
+    # Get the public key
+    PUBLIC_KEY=$(solana-keygen pubkey "$CRUNCHER_FILE")
+    echo "✅ Keypair created successfully"
+    echo "   Public Key: ${PUBLIC_KEY}"
+    echo ""
 fi
 
-# Generate new keypair
-solana-keygen new --no-bip39-passphrase --silent --outfile "$CRUNCHER_FILE"
-
-if [ ! -f "$CRUNCHER_FILE" ]; then
-    echo "❌ Failed to create keypair file"
-    exit 1
-fi
-
-# Get the public key
-PUBLIC_KEY=$(solana-keygen pubkey "$CRUNCHER_FILE")
-echo "✅ Keypair created successfully"
-echo "   Public Key: ${PUBLIC_KEY}"
-echo ""
-
-# Step 2: Airdrop SOL
-echo "💰 Step 2: Airdropping 0.02 SOL..."
-solana airdrop 0.02 "$PUBLIC_KEY"
-
-# Verify balance
-BALANCE=$(solana balance "$PUBLIC_KEY" | cut -d' ' -f1)
-echo "✅ Airdrop completed"
-echo "   Balance: ${BALANCE} SOL"
-echo ""
-
-# Step 3: Create cruncher account
-echo "👤 Step 3: Creating cruncher account..."
+# Check if cruncher already exists
 cd "${SCRIPT_DIR}/.."
-ts-node ./cli/packages/cruncher-cli/src/index.ts create "$CRUNCHER_NAME" \
-    --wallet "$CRUNCHER_FILE"
+CRUNCHER_EXISTS=false
+if ts-node ./cli/packages/cruncher-cli/src/index.ts get --wallet "$CRUNCHER_FILE" > /dev/null 2>&1; then
+    CRUNCHER_EXISTS=true
+fi
 
-echo "✅ Cruncher account created"
-echo ""
+if [ "$CRUNCHER_EXISTS" = true ]; then
+    echo "✅ Cruncher $CRUNCHER_NAME already exists, skipping all setup steps"
+    echo ""
+    
+    # Still get balance for summary
+    BALANCE=$(solana balance "$PUBLIC_KEY" | cut -d' ' -f1)
+    
+    # Set model ID for summary
+    MODEL_ID="model_${CRUNCHER_NAME}"
+else
+    # Step 2: Airdrop SOL
+    echo "💰 Step 2: Airdropping 0.02 SOL..."
+    solana airdrop 0.02 "$PUBLIC_KEY"
 
-# Step 4: Register to crunch
-echo "📝 Step 4: Registering cruncher to crunch..."
-ts-node ./cli/packages/cruncher-cli/src/index.ts register "$CRUNCH_NAME" "$CRUNCHER_NAME" \
-    --wallet "$CRUNCHER_FILE"
+    # Verify balance
+    BALANCE=$(solana balance "$PUBLIC_KEY" | cut -d' ' -f1)
+    echo "✅ Airdrop completed"
+    echo "   Balance: ${BALANCE} SOL"
+    echo ""
 
-echo "✅ Cruncher registered successfully"
-echo ""
+    # Step 3: Create cruncher account
+    echo "👤 Step 3: Creating cruncher account..."
+    ts-node ./cli/packages/cruncher-cli/src/index.ts create "$CRUNCHER_NAME" \
+        --wallet "$CRUNCHER_FILE"
 
-# Step 5: Add model
-MODEL_ID="model_${CRUNCHER_NAME}"
-echo "🤖 Step 5: Adding model..."
-echo "   Model ID: ${MODEL_ID}"
-ts-node ./cli/packages/cruncher-cli/src/index.ts model add "$CRUNCH_NAME" "$MODEL_ID" "submission1" "resource1" "GPU" "START" \
-    --wallet "$CRUNCHER_FILE"
+    echo "✅ Cruncher account created"
+    echo ""
 
-echo "✅ Model added successfully"
-echo ""
+    # Step 4: Register to crunch
+    echo "📝 Step 4: Registering cruncher to crunch..."
+    ts-node ./cli/packages/cruncher-cli/src/index.ts register "$CRUNCH_NAME" "$CRUNCHER_NAME" \
+        --wallet "$CRUNCHER_FILE"
+
+    echo "✅ Cruncher registered successfully"
+    echo ""
+
+    # Step 5: Add model
+    MODEL_ID="model_${CRUNCHER_NAME}"
+    echo "🤖 Step 5: Adding model..."
+    echo "   Model ID: ${MODEL_ID}"
+    ts-node ./cli/packages/cruncher-cli/src/index.ts model add "$CRUNCH_NAME" "$MODEL_ID" "submission1" "resource1" "GPU" "START" \
+        --wallet "$CRUNCHER_FILE"
+
+    echo "✅ Model added successfully"
+    echo ""
+fi
 
 # Summary
 echo "🎉 Setup completed successfully!"

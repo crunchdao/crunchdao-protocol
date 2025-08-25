@@ -125,12 +125,16 @@ export type CrunchService = {
   getCrunch: (crunchName: string) => Promise<CrunchGetData>;
 };
 
+
+
 type CrunchContext = {
   program: Program<Coordinator>;
 };
 
 export const CrunchServiceWithContext = function (context: CrunchContext): CrunchService {
   const { program } = context;
+
+  const MAX_PRIZES_IN_BATCH = getConstantIntValue(program, "maxPrizesInBatch");
 
   const crunchAccountService = CrunchAccountServiceWithContext({
     program,
@@ -450,10 +454,12 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
         cruncherAddress: model.owner,
       };
     });
-
+    
     // Get unique cruncher addresses for name fetching
     const uniqueCruncherAddresses = [...new Set(onChainPrizes.map(prize => prize.cruncherAddress))];
     const cruncherNameMap = await getCruncherAddressToNameMap(uniqueCruncherAddresses);
+
+    let result: PreparedPrize[];
 
     if (groupPrizesByCruncherIndex) {
       // Group prizes by cruncherIndex and sum the prize amounts
@@ -473,20 +479,24 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
         }
       });
 
-      return Object.entries(prizesSummedByCruncherIndex).map(([cruncherIndex, data]) => ({
+      result = Object.entries(prizesSummedByCruncherIndex).map(([cruncherIndex, data]) => ({
         prize: data.prize,
         cruncherIndex: parseInt(cruncherIndex),
         cruncherAddress: data.cruncherAddress,
         cruncherName: cruncherNameMap.get(data.cruncherAddress) || "Unknown",
       }));
     } else {
-      return onChainPrizes.map((prize) => ({
+      result = onChainPrizes.map((prize) => ({
         prize: prize.prize,
         cruncherIndex: prize.cruncherIndex,
         cruncherAddress: prize.cruncherAddress,
         cruncherName: cruncherNameMap.get(prize.cruncherAddress) || "Unknown",
       }));
     }
+
+    // Sort by prize amount (highest first)
+    result.sort((a, b) => b.prize - a.prize);
+    return result;
   }
 
   async function checkpointCreate(
@@ -526,7 +536,6 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       onChainPrizesWithSummedAmounts.length
     );
 
-    const MAX_PRIZES_IN_BATCH = getConstantIntValue(program, "maxPrizesInBatch");
     //slice the prizes into batches of maxPrizesInCheckpoint
     const batches = [];
     for (let i = 0; i < onChainPrizesWithSummedAmounts.length; i += MAX_PRIZES_IN_BATCH) {
