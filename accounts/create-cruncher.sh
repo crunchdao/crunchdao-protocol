@@ -62,10 +62,10 @@ echo ""
 
 # Step 2: Airdrop SOL
 echo "💰 Step 2: Airdropping 0.02 SOL..."
-solana airdrop 0.02 "$PUBLIC_KEY" --url localhost
+solana airdrop 0.02 "$PUBLIC_KEY"
 
 # Verify balance
-BALANCE=$(solana balance "$PUBLIC_KEY" --url localhost | cut -d' ' -f1)
+BALANCE=$(solana balance "$PUBLIC_KEY" | cut -d' ' -f1)
 echo "✅ Airdrop completed"
 echo "   Balance: ${BALANCE} SOL"
 echo ""
@@ -74,8 +74,7 @@ echo ""
 echo "👤 Step 3: Creating cruncher account..."
 cd "${SCRIPT_DIR}/.."
 ts-node ./cli/packages/cruncher-cli/src/index.ts create "$CRUNCHER_NAME" \
-    --wallet "$CRUNCHER_FILE" \
-    --network localhost
+    --wallet "$CRUNCHER_FILE"
 
 echo "✅ Cruncher account created"
 echo ""
@@ -83,10 +82,19 @@ echo ""
 # Step 4: Register to crunch
 echo "📝 Step 4: Registering cruncher to crunch..."
 ts-node ./cli/packages/cruncher-cli/src/index.ts register "$CRUNCH_NAME" "$CRUNCHER_NAME" \
-    --wallet "$CRUNCHER_FILE" \
-    --network localhost
+    --wallet "$CRUNCHER_FILE"
 
 echo "✅ Cruncher registered successfully"
+echo ""
+
+# Step 5: Add model
+MODEL_ID="model_${CRUNCHER_NAME}"
+echo "🤖 Step 5: Adding model..."
+echo "   Model ID: ${MODEL_ID}"
+ts-node ./cli/packages/cruncher-cli/src/index.ts model add "$CRUNCH_NAME" "$MODEL_ID" "submission1" "resource1" "GPU" "START" \
+    --wallet "$CRUNCHER_FILE"
+
+echo "✅ Model added successfully"
 echo ""
 
 # Summary
@@ -95,12 +103,14 @@ echo "════════════════════════�
 echo "Cruncher Number: ${CRUNCHER_NUMBER}"
 echo "Cruncher Name: ${CRUNCHER_NAME}"
 echo "Crunch: ${CRUNCH_NAME}"
+echo "Model ID: ${MODEL_ID}"
 echo "Keypair: ${CRUNCHER_FILE}"
 echo "Public Key: ${PUBLIC_KEY}"
 echo "Balance: ${BALANCE} SOL"
 echo ""
 echo "💡 Next steps:"
 echo "   • Use this keypair for cruncher operations"
-echo "   • Add models with: ts-node ./cli/packages/cruncher-cli/src/index.ts model add ..."
+echo "   • Update model with: ts-node ./cli/packages/cruncher-cli/src/index.ts model update ..."
 echo "   • Check status with: ts-node ./cli/packages/cruncher-cli/src/index.ts get"
+echo "   • Claim rewards with: ts-node ./cli/packages/cruncher-cli/src/index.ts claim"
 echo ""
