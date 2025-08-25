@@ -11,7 +11,7 @@ use super::checkpoint_util::CheckpointPrizeRequest;
 
 
 #[derive(Accounts)]
-#[instruction(crunch_name: String)]
+#[instruction(crunch_name: String, checkpoint_index: u16)]
 pub struct CheckpointAddPrizes<'info> {
 
     #[account(mut)]
@@ -33,7 +33,7 @@ pub struct CheckpointAddPrizes<'info> {
 
     #[account(
         mut,
-        seeds = [CHECKPOINT_SEED.as_bytes(), crunch.key().as_ref(), &crunch.last_checkpoint_index.to_le_bytes()],
+        seeds = [CHECKPOINT_SEED.as_bytes(), crunch.key().as_ref(), &checkpoint_index.to_le_bytes()],
         bump
     )]
     pub checkpoint: Account<'info, Checkpoint>,
@@ -41,7 +41,7 @@ pub struct CheckpointAddPrizes<'info> {
     pub system_program: Program<'info, System>,
 }
 
-pub fn checkpoint_add_prizes(ctx: Context<CheckpointAddPrizes>, prizes: Vec<CheckpointPrizeRequest>, is_last_batch: bool) -> Result<()> {
+pub fn checkpoint_add_prizes(ctx: Context<CheckpointAddPrizes>, checkpoint_index: u16, prizes: Vec<CheckpointPrizeRequest>, is_last_batch: bool) -> Result<()> {
     // Validate the input
     require!(ctx.accounts.checkpoint.status != CheckpointStatus::LoadedPrizes, ErrorCode::PrizesAlreadyLoaded);
     require_gte!(MAX_PRIZES_IN_BATCH, prizes.len() as u8, ErrorCode::TooManyPrizes);
@@ -51,7 +51,9 @@ pub fn checkpoint_add_prizes(ctx: Context<CheckpointAddPrizes>, prizes: Vec<Chec
     let coordinator = & ctx.accounts.coordinator;
     let crunch = &mut ctx.accounts.crunch;
     require_eq!(crunch.coordinator, coordinator.key(), ErrorCode::OnlyCrunchOwnerCanManagePayoutCheckpoint);
-    
+
+    require_eq!(checkpoint_index, crunch.last_checkpoint_index, ErrorCode::InvalidCheckpointIndex);
+
     let checkpoint = &mut ctx.accounts.checkpoint;
     
     checkpoint.prizes.extend(prizes.into_iter().map(|p| CheckpointPrize{

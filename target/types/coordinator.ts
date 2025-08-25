@@ -550,9 +550,8 @@ export type Coordinator = {
                 "path": "crunch"
               },
               {
-                "kind": "account",
-                "path": "crunch.last_checkpoint_index",
-                "account": "crunch"
+                "kind": "arg",
+                "path": "checkpointIndex"
               }
             ]
           }
@@ -566,6 +565,10 @@ export type Coordinator = {
         {
           "name": "crunchName",
           "type": "string"
+        },
+        {
+          "name": "checkpointIndex",
+          "type": "u16"
         },
         {
           "name": "prizes",
@@ -2957,6 +2960,11 @@ export type Coordinator = {
       "code": 6026,
       "name": "oneClaimablePrizePerCheckpointPerCruncher",
       "msg": "One claimable prize per checkpoint per cruncher"
+    },
+    {
+      "code": 6027,
+      "name": "invalidCheckpointIndex",
+      "msg": "Invalid checkpoint index"
     }
   ],
   "types": [

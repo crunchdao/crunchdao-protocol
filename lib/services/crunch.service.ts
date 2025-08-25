@@ -526,19 +526,19 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       onChainPrizesWithSummedAmounts.length
     );
 
-    const maxPrizesInBatch = getConstantIntValue(program, "maxPrizesInBatch");
-
+    const MAX_PRIZES_IN_BATCH = getConstantIntValue(program, "maxPrizesInBatch");
     //slice the prizes into batches of maxPrizesInCheckpoint
     const batches = [];
-    for (let i = 0; i < onChainPrizesWithSummedAmounts.length; i += maxPrizesInBatch) {
-      batches.push(onChainPrizesWithSummedAmounts.slice(i, i + maxPrizesInBatch));
+    for (let i = 0; i < onChainPrizesWithSummedAmounts.length; i += MAX_PRIZES_IN_BATCH) {
+      batches.push(onChainPrizesWithSummedAmounts.slice(i, i + MAX_PRIZES_IN_BATCH));
     }
 
     log.debug("payoutCheckpointInitialize::batches", batches.length);
 
+    const nextCheckpointIndex = crunch.lastCheckpointIndex + 1;
     const checkPointPda = crunchAccountService.getCheckpointAddress(
       crunchAddress,
-      crunch.lastCheckpointIndex + 1
+      nextCheckpointIndex
     );
 
     const instructions: TransactionInstruction[] = [];
@@ -564,7 +564,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       log.debug("payoutCheckpointInitialize::batches:adding", batches[i].length);
       
       const addPrizesIx = await program.methods
-        .checkpointAddPrizes(crunchName, batches[i], i == batches.length - 1)
+        .checkpointAddPrizes(crunchName, nextCheckpointIndex, batches[i], i == batches.length - 1)
         .instruction();
       
       instructions.push(addPrizesIx);

@@ -199,10 +199,11 @@ pub mod coordinator {
     pub fn checkpoint_add_prizes(
         ctx: Context<CheckpointAddPrizes>,
         _crunch_name: String, //just here for the instructions in the Context<PayoutCheckpointInitialize>
+        checkpoint_index: u16,
         prizes: Vec<CheckpointPrizeRequest>,
         is_last_batch: bool
     ) -> Result<()>{
-        instructions::checkpoint_add_prizes(ctx, prizes, is_last_batch)
+        instructions::checkpoint_add_prizes(ctx, checkpoint_index, prizes, is_last_batch)
     }
 
     pub fn checkpoint_claim(

@@ -56,4 +56,6 @@ pub enum ErrorCode {
     CheckpointTooYoung,
     #[msg("One claimable prize per checkpoint per cruncher")]
     OneClaimablePrizePerCheckpointPerCruncher,
+    #[msg("Invalid checkpoint index")]
+    InvalidCheckpointIndex
 }
