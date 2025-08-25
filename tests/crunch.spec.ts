@@ -777,22 +777,6 @@ describe("Crunch lifecycle", () => {
     ).rejects.toThrow("ConstraintHasOne");
   });
 
-  //skip for now, the grouping in generate now will need to provide 88 prizes for different crunchers
-  //otherwise the grouping will condense the prizes into the number of unique cruncher indexes
-  xit("initializes a payout checkpoint with too many prizes, should fail", async () => {
-    const prizes = await getPrizes({ length: 60 });
-    setLevel("silent");
-    await expect(
-      async () => {
-        const preparedPrizes = await crunchServiceWithCoordinatorWallet.checkpointPreparePrizes(crunchName, prizes, {
-          groupPrizesByCruncherIndex: false,
-        });
-        await crunchServiceWithCoordinatorWallet.checkpointCreate(crunchName, preparedPrizes);
-      }
-    ).rejects.toThrow("TooManyPrizes");
-    setLevel("silent");
-  });
-
   it("initializes a payout checkpoint", async () => {
     setLevel("silent");
     const prizes = await getPrizes({});
@@ -874,25 +858,6 @@ describe("Crunch lifecycle", () => {
     log.info("initialized payout checkpoint", signatures);
     setLevel("silent");
   });
-
-  xit("initializes a payout checkpoint with many prizes", async () => {
-    const maxPrizesInCheckpoint =
-      getConstantIntValue(
-        crunchServiceWithCoordinatorWallet.getProgram(),
-        "maxPrizesInCheckpoint"
-      ) / 4;
-    const prizes = await getPrizes({ length: maxPrizesInCheckpoint });
-    setLevel("silent");
-    const preparedPrizes = await crunchServiceWithCoordinatorWallet.checkpointPreparePrizes(crunchName, prizes, {
-      groupPrizesByCruncherIndex: false,
-    });
-    await crunchServiceWithCoordinatorWallet.checkpointCreate(crunchName, preparedPrizes);
-
-    const checkpoint = await crunchAccountService.getCurrentCheckpoint(crunchAddress);
-    expect(checkpoint.account.prizes.length).toBe(maxPrizesInCheckpoint);
-    expect(checkpoint.account.status.loadedPrizes).toBeDefined();
-    setLevel("silent");
-  }, 100000);
 
   it("errors when ended with wrong authority", async () => {
     await expect(
