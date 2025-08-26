@@ -1,7 +1,6 @@
-import { Keypair, PublicKey, LAMPORTS_PER_SOL, Connection, SignatureStatus } from "@solana/web3.js";
+import { Keypair, PublicKey, LAMPORTS_PER_SOL, Connection } from "@solana/web3.js";
+import { waitForConfirmation } from "../../lib/utils/waitForConfirmation";
 
-import log from "../../lib/utils/logging";
-import { waitForConfirmation } from "../../lib/utils/utils";
 export async function getTargetAccount(programId: PublicKey): Promise<PublicKey> {
   return (
     await PublicKey.findProgramAddressSync(

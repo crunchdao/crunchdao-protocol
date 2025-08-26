@@ -17,7 +17,7 @@ import { Coordinator } from "../target/types/coordinator";
 setLevel("silent");
 
 import { requestAirdrop } from "../app/utils/utils";
-import { waitForConfirmation, usdcInLowestDenomination } from "../lib/utils/utils";
+import { usdcInLowestDenomination } from "../lib/utils/utils";
 
 import {
   AUTHORITY_KEYPAIR,
@@ -52,6 +52,7 @@ import {
   CruncherServiceWithContext,
 } from "../lib/services/cruncher.service";
 import { getPriorityFeeMedian } from "../lib/services/priorityfee";
+import { waitForConfirmation } from "../lib/utils/waitForConfirmation";
 
 export const USER_WITHTOKENACCOUNTS_KEYPAIR = loadKeypair(
   "./accounts/user-without_atas-keypair.json"
@@ -299,8 +300,10 @@ describe("Crunch lifecycle", () => {
     const coordinatorAddress = crunchAccountService.getCoordinatorAddress(
       COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey
     );
-    const crunch = await crunchAccountService.getCrunch(await crunchAccountService.getCrunchAddress(crunchName));
-    
+    const crunch = await crunchAccountService.getCrunch(
+      await crunchAccountService.getCrunchAddress(crunchName)
+    );
+
     expect(crunch.name).toBe(crunchName);
     expect(crunch.state.created).not.toBeNull();
     expect(crunch.coordinator.toBase58()).toBe(coordinatorAddress.toBase58());
@@ -310,7 +313,9 @@ describe("Crunch lifecycle", () => {
       payoutAmount,
       maxModelsPerCruncher: 2,
     });
-    const crunch2 = await crunchAccountService.getCrunch(await crunchAccountService.getCrunchAddress(crunchName2));
+    const crunch2 = await crunchAccountService.getCrunch(
+      await crunchAccountService.getCrunchAddress(crunchName2)
+    );
     expect(crunch2.name).toBe(`${crunchName}_2`);
     expect(crunch2.state.created).not.toBeNull();
   });
@@ -513,7 +518,10 @@ describe("Crunch lifecycle", () => {
       crunchName,
       "cruncher for crunch spec"
     );
-    await waitForConfirmation(tx, (program.provider as AnchorProvider).connection, 60000, "finalized");
+    await waitForConfirmation(tx, (program.provider as AnchorProvider).connection, {
+      timeoutMs: 60000,
+      commitment: "finalized",
+    });
     log.info("registered cruncher", tx);
 
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
@@ -640,19 +648,17 @@ describe("Crunch lifecycle", () => {
     });
     log.info("added phala external model", tx);
 
-    const model_phala = await crunchAccountService.getModel(
-      cruncherData.cruncherAddress,
-      app_id
-    );
+    const model_phala = await crunchAccountService.getModel(cruncherData.cruncherAddress, app_id);
     log.info("model_phala is", model_phala);
     const modelPhalaAccount = model_phala.account;
     //console.log("modelPhalaAccount", modelPhalaAccount);
     expect(modelPhalaAccount.modelHost["phala"]).toBeDefined();
     expect(modelPhalaAccount.id).toBe(app_id);
-    expect(modelPhalaAccount.metadata?.toString()).toBe(JSON.stringify({
-      metadata: "test",
-    }));
-
+    expect(modelPhalaAccount.metadata?.toString()).toBe(
+      JSON.stringify({
+        metadata: "test",
+      })
+    );
   });
 
   it("updates a model by model_id", async () => {
@@ -743,7 +749,6 @@ describe("Crunch lifecycle", () => {
       Date.now()
     );
 
-   
     //phala model is also added for this cruncher in previous test
 
     await expect(
@@ -764,17 +769,39 @@ describe("Crunch lifecycle", () => {
 
   it("initializes a payout checkpoint with the wrong owner/authority", async () => {
     const prizes = await getPrizes({ length: 1 });
-    await expect(
-      async () => {
-        const preparedPrizes = await crunchServiceWithCoordinatorHackerWallet.checkpointPreparePrizes(crunchName, prizes);
-        const instructions = await crunchServiceWithCoordinatorHackerWallet.checkpointCreate(crunchName, preparedPrizes);
-        // Execute the checkpoint creation instructions to trigger authorization error
-        for (const instruction of instructions) {
-          const tx = new Transaction().add(instruction);
-          await crunchServiceWithCoordinatorHackerWallet.getProgram().provider.sendAndConfirm(tx);
-        }
+    await expect(async () => {
+      const preparedPrizes = await crunchServiceWithCoordinatorHackerWallet.checkpointPreparePrizes(
+        crunchName,
+        prizes
+      );
+      const instructions = await crunchServiceWithCoordinatorHackerWallet.checkpointCreate(
+        crunchName,
+        preparedPrizes
+      );
+      // Execute the checkpoint creation instructions to trigger authorization error
+      for (const instruction of instructions) {
+        const tx = new Transaction().add(instruction);
+        await crunchServiceWithCoordinatorHackerWallet.getProgram().provider.sendAndConfirm(tx);
       }
-    ).rejects.toThrow("ConstraintHasOne");
+    }).rejects.toThrow("ConstraintHasOne");
+  });
+
+  //skip for now, the grouping in generate now will need to provide 88 prizes for different crunchers
+  //otherwise the grouping will condense the prizes into the number of unique cruncher indexes
+  xit("initializes a payout checkpoint with too many prizes, should fail", async () => {
+    const prizes = await getPrizes({ length: 60 });
+    setLevel("silent");
+    await expect(async () => {
+      const preparedPrizes = await crunchServiceWithCoordinatorWallet.checkpointPreparePrizes(
+        crunchName,
+        prizes,
+        {
+          groupPrizesByCruncherIndex: false,
+        }
+      );
+      await crunchServiceWithCoordinatorWallet.checkpointCreate(crunchName, preparedPrizes);
+    }).rejects.toThrow("TooManyPrizes");
+    setLevel("silent");
   });
 
   it("initializes a payout checkpoint", async () => {
@@ -784,14 +811,22 @@ describe("Crunch lifecycle", () => {
     const totalPrizeAmount = prizes.reduce((acc, prize) => acc + Number(prize.prize), 0);
 
     log.info("initializing payout checkpoint with prizes", prizes);
-    const preparedPrizes = await crunchServiceWithCoordinatorWallet.checkpointPreparePrizes(crunchName, prizes);
-    const instructions = await crunchServiceWithCoordinatorWallet.checkpointCreate(crunchName, preparedPrizes);
-    
+    const preparedPrizes = await crunchServiceWithCoordinatorWallet.checkpointPreparePrizes(
+      crunchName,
+      prizes
+    );
+    const instructions = await crunchServiceWithCoordinatorWallet.checkpointCreate(
+      crunchName,
+      preparedPrizes
+    );
+
     // Execute the checkpoint creation instructions
     const signatures = [];
     for (const instruction of instructions) {
       const tx = new Transaction().add(instruction);
-      const signature = await crunchServiceWithCoordinatorWallet.getProgram().provider.sendAndConfirm(tx);
+      const signature = await crunchServiceWithCoordinatorWallet
+        .getProgram()
+        .provider.sendAndConfirm(tx);
       signatures.push(signature);
     }
     log.info("initialized payout checkpoint", signatures);
@@ -845,19 +880,50 @@ describe("Crunch lifecycle", () => {
     setLevel("silent");
     const prizes = await getPrizes({ prizeMultiplier: 2 });
     log.info("initializing payout checkpoint with prizes", prizes);
-    const preparedPrizes = await crunchServiceWithCoordinatorWallet.checkpointPreparePrizes(crunchName, prizes);
-    const instructions = await crunchServiceWithCoordinatorWallet.checkpointCreate(crunchName, preparedPrizes);
-    
+    const preparedPrizes = await crunchServiceWithCoordinatorWallet.checkpointPreparePrizes(
+      crunchName,
+      prizes
+    );
+    const instructions = await crunchServiceWithCoordinatorWallet.checkpointCreate(
+      crunchName,
+      preparedPrizes
+    );
+
     // Execute the checkpoint creation instructions
     const signatures = [];
     for (const instruction of instructions) {
       const tx = new Transaction().add(instruction);
-      const signature = await crunchServiceWithCoordinatorWallet.getProgram().provider.sendAndConfirm(tx);
+      const signature = await crunchServiceWithCoordinatorWallet
+        .getProgram()
+        .provider.sendAndConfirm(tx);
       signatures.push(signature);
     }
     log.info("initialized payout checkpoint", signatures);
     setLevel("silent");
   });
+
+  xit("initializes a payout checkpoint with many prizes", async () => {
+    const maxPrizesInCheckpoint =
+      getConstantIntValue(
+        crunchServiceWithCoordinatorWallet.getProgram(),
+        "maxPrizesInCheckpoint"
+      ) / 4;
+    const prizes = await getPrizes({ length: maxPrizesInCheckpoint });
+    setLevel("silent");
+    const preparedPrizes = await crunchServiceWithCoordinatorWallet.checkpointPreparePrizes(
+      crunchName,
+      prizes,
+      {
+        groupPrizesByCruncherIndex: false,
+      }
+    );
+    await crunchServiceWithCoordinatorWallet.checkpointCreate(crunchName, preparedPrizes);
+
+    const checkpoint = await crunchAccountService.getCurrentCheckpoint(crunchAddress);
+    expect(checkpoint.account.prizes.length).toBe(maxPrizesInCheckpoint);
+    expect(checkpoint.account.status.loadedPrizes).toBeDefined();
+    setLevel("silent");
+  }, 100000);
 
   it("errors when ended with wrong authority", async () => {
     await expect(
@@ -888,14 +954,22 @@ describe("Crunch lifecycle", () => {
   it("sets another checkpoint with one prize, to check if it gets fully claimed", async () => {
     setLevel("silent");
     const prizes = await getPrizes({ length: 1 });
-    const preparedPrizes = await crunchServiceWithCoordinatorWallet.checkpointPreparePrizes(crunchName, prizes);
-    const instructions = await crunchServiceWithCoordinatorWallet.checkpointCreate(crunchName, preparedPrizes);
-    
+    const preparedPrizes = await crunchServiceWithCoordinatorWallet.checkpointPreparePrizes(
+      crunchName,
+      prizes
+    );
+    const instructions = await crunchServiceWithCoordinatorWallet.checkpointCreate(
+      crunchName,
+      preparedPrizes
+    );
+
     // Execute the checkpoint creation instructions
     const signatures = [];
     for (const instruction of instructions) {
       const tx = new Transaction().add(instruction);
-      const signature = await crunchServiceWithCoordinatorWallet.getProgram().provider.sendAndConfirm(tx);
+      const signature = await crunchServiceWithCoordinatorWallet
+        .getProgram()
+        .provider.sendAndConfirm(tx);
       signatures.push(signature);
     }
     setLevel("silent");
@@ -915,15 +989,18 @@ describe("Crunch lifecycle", () => {
   it("claims the next checkpoint", async () => {
     setLevel("silent");
     const mockCallback = jest.fn();
-    const result = await cruncherServiceWithUserWallet.claimNextCheckpoint(crunchName, mockCallback);
+    const result = await cruncherServiceWithUserWallet.claimNextCheckpoint(
+      crunchName,
+      mockCallback
+    );
     log.info("claimed next checkpoint", result);
     expect(result.checkpointIndex).toBe(1);
     expect(result.lastCheckpointIndex).toBe(3);
 
-    expect(mockCallback).toHaveBeenCalledWith('finalized', {"prizeAmount": 25000000});
-    expect(mockCallback).toHaveBeenCalledWith('confirmed', {"prizeAmount": 25000000});
-    expect(mockCallback).toHaveBeenCalledWith('processed', {"prizeAmount": 25000000});
-    
+    expect(mockCallback).toHaveBeenCalledWith("finalized", { prizeAmount: 25000000 });
+    expect(mockCallback).toHaveBeenCalledWith("confirmed", { prizeAmount: 25000000 });
+    expect(mockCallback).toHaveBeenCalledWith("processed", { prizeAmount: 25000000 });
+
     setLevel("silent");
   }, 100000);
 
@@ -973,14 +1050,14 @@ describe("Crunch lifecycle", () => {
       crunchAddress,
       cruncher.address
     );
-    
+
     expect(claimRecord.account.checkpointIndex).toBe(claimableCheckpoints.length + 1); //one was already claimed in the previous test
     setLevel("silent");
 
     const checkpoints = await crunchAccountService.getCheckpointsForCrunch(crunchAddress);
     const firstCheckpoint = checkpoints[0];
     expect(firstCheckpoint.account.status.fullyClaimed).toBeUndefined();
-    
+
     //last checkpoint should be fully claimed, becuase there is only one prize in it
     const lastCheckpoint = checkpoints[checkpoints.length - 1];
     expect(lastCheckpoint.account.status.fullyClaimed).not.toBeUndefined();

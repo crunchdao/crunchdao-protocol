@@ -17,10 +17,10 @@ import {
 } from "../lib/services/coordinator.service";
 import { getPrizes, setupProgram, signRemotePayer } from "./spec.utils";
 import { CrunchService, CrunchServiceWithContext } from "../lib/services/crunch.service";
-import { usdcInLowestDenomination, waitForConfirmation } from "../lib/utils/utils";
-import { getOrCreateAssociatedTokenAccount } from "@solana/spl-token";
+import { usdcInLowestDenomination } from "../lib/utils/utils";
 import { CruncherService, CruncherServiceWithContext } from "../lib/services/cruncher.service";
 import { Coordinator } from "@anchortypes/coordinator";
+import { waitForConfirmation } from "../lib/utils/waitForConfirmation";
 
 //setLevel("info");
 // eslint-disable-next-line @typescript-eslint/no-require-imports
