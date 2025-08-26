@@ -55,10 +55,6 @@ type PreparedPrize = {
   cruncherName: string;
 };
 
-type PayoutCheckpointInitializeOptions = {
-  groupPrizesByCruncherIndex: boolean;
-};
-
 export class ModelNotFoundError extends Error {
   constructor(
     message: string,
@@ -101,8 +97,7 @@ export type CrunchService = {
   ) => Promise<TransactionInstruction[]>;
   checkpointPreparePrizes: (
     crunchName: string,
-    prizes: Prize[],
-    options?: PayoutCheckpointInitializeOptions
+    prizes: Prize[]
   ) => Promise<PreparedPrize[]>;
   checkpointCreate: (
     crunchName: string,
@@ -386,14 +381,11 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
 
   async function checkpointPreparePrizes(
     crunchName: string,
-    prizes: Prize[],
-    options?: PayoutCheckpointInitializeOptions
+    prizes: Prize[]
   ): Promise<PreparedPrize[]> {
     if (prizes.length == 0) {
       throw new Error("No prizes provided");
     }
-
-    const groupPrizesByCruncherIndex = options?.groupPrizesByCruncherIndex ?? true;
 
     const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
@@ -461,38 +453,29 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
 
     let result: PreparedPrize[];
 
-    if (groupPrizesByCruncherIndex) {
-      // Group prizes by cruncherIndex and sum the prize amounts
-      const prizesSummedByCruncherIndex: Record<
-        number,
-        { prize: number; cruncherAddress: PublicKey }
-      > = {};
+    // Group prizes by cruncherIndex and sum the prize amounts
+    const prizesSummedByCruncherIndex: Record<
+      number,
+      { prize: number; cruncherAddress: PublicKey }
+    > = {};
 
-      onChainPrizes.forEach((prize) => {
-        if (prizesSummedByCruncherIndex[prize.cruncherIndex]) {
-          prizesSummedByCruncherIndex[prize.cruncherIndex].prize += prize.prize;
-        } else {
-          prizesSummedByCruncherIndex[prize.cruncherIndex] = {
-            prize: prize.prize,
-            cruncherAddress: prize.cruncherAddress,
-          };
-        }
-      });
+    onChainPrizes.forEach((prize) => {
+      if (prizesSummedByCruncherIndex[prize.cruncherIndex]) {
+        prizesSummedByCruncherIndex[prize.cruncherIndex].prize += prize.prize;
+      } else {
+        prizesSummedByCruncherIndex[prize.cruncherIndex] = {
+          prize: prize.prize,
+          cruncherAddress: prize.cruncherAddress,
+        };
+      }
+    });
 
-      result = Object.entries(prizesSummedByCruncherIndex).map(([cruncherIndex, data]) => ({
-        prize: data.prize,
-        cruncherIndex: parseInt(cruncherIndex),
-        cruncherAddress: data.cruncherAddress,
-        cruncherName: cruncherNameMap.get(data.cruncherAddress) || "Unknown",
-      }));
-    } else {
-      result = onChainPrizes.map((prize) => ({
-        prize: prize.prize,
-        cruncherIndex: prize.cruncherIndex,
-        cruncherAddress: prize.cruncherAddress,
-        cruncherName: cruncherNameMap.get(prize.cruncherAddress) || "Unknown",
-      }));
-    }
+    result = Object.entries(prizesSummedByCruncherIndex).map(([cruncherIndex, data]) => ({
+      prize: data.prize,
+      cruncherIndex: parseInt(cruncherIndex),
+      cruncherAddress: data.cruncherAddress,
+      cruncherName: cruncherNameMap.get(data.cruncherAddress) || "Unknown",
+    }));
 
     // Sort by prize amount (highest first)
     result.sort((a, b) => b.prize - a.prize);
