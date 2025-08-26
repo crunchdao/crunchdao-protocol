@@ -544,9 +544,8 @@
                 "path": "crunch"
               },
               {
-                "kind": "account",
-                "path": "crunch.last_checkpoint_index",
-                "account": "Crunch"
+                "kind": "arg",
+                "path": "checkpoint_index"
               }
             ]
           }
@@ -560,6 +559,10 @@
         {
           "name": "_crunch_name",
           "type": "string"
+        },
+        {
+          "name": "checkpoint_index",
+          "type": "u16"
         },
         {
           "name": "prizes",
@@ -2951,6 +2954,11 @@
       "code": 6026,
       "name": "OneClaimablePrizePerCheckpointPerCruncher",
       "msg": "One claimable prize per checkpoint per cruncher"
+    },
+    {
+      "code": 6027,
+      "name": "InvalidCheckpointIndex",
+      "msg": "Invalid checkpoint index"
     }
   ],
   "types": [

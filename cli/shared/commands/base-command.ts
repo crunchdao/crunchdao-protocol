@@ -121,7 +121,8 @@ export abstract class BaseCommand {
    */
   protected async executeOrProposeInstructions(
     instructionFunction: () => Promise<TransactionInstruction[]>,
-    memo: string = "Transaction via CLI"
+    memo: string = "Transaction via CLI",
+    options: { useSeparateTransactions?: boolean } = {}
   ): Promise<void> {
     if (this.multisigService) {
       // Multisig mode - propose instructions to multisig
@@ -130,12 +131,30 @@ export abstract class BaseCommand {
       // Direct execution mode - convert to transaction and execute
       const instructions = await instructionFunction();
       
-      const tx = new anchor.web3.Transaction().add(...instructions);
-      const signature = await this.provider.sendAndConfirm(tx);
-      
-      // Display transaction with clickable link to Solana Explorer
-      const formattedTx = formatTransactionWithLink(signature, this.network);
-      console.log(`${chalk.green.bold('✅ Transaction executed:')} ${formattedTx}`);
+      if (options.useSeparateTransactions) {
+        // Execute each instruction in a separate transaction
+        const signatures: string[] = [];
+        
+        for (let i = 0; i < instructions.length; i++) {
+          const tx = new anchor.web3.Transaction().add(instructions[i]);
+          const signature = await this.provider.sendAndConfirm(tx);
+          signatures.push(signature);
+          
+          // Display each transaction with clickable link
+          const formattedTx = formatTransactionWithLink(signature, this.network);
+          console.log(`${chalk.green.bold(`✅ Transaction ${i + 1}/${instructions.length} executed:`)} ${formattedTx}`);
+        }
+        
+        console.log(`${chalk.green.bold('✅ All transactions completed successfully!')}`);
+      } else {
+        // Execute all instructions in a single transaction
+        const tx = new anchor.web3.Transaction().add(...instructions);
+        const signature = await this.provider.sendAndConfirm(tx);
+        
+        // Display transaction with clickable link to Solana Explorer
+        const formattedTx = formatTransactionWithLink(signature, this.network);
+        console.log(`${chalk.green.bold('✅ Transaction executed:')} ${formattedTx}`);
+      }
     }
   }
 
