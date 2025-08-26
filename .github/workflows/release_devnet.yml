@@ -11,7 +11,7 @@ on:
 
 jobs:
   build:
-    uses: solana-developers/github-workflows/.github/workflows/reusable-build.yaml@v0.2.7
+    uses: solana-developers/github-workflows/.github/workflows/reusable-build.yaml@v0.2.11
     with:
       program: "coordinator"
       network: "devnet"
