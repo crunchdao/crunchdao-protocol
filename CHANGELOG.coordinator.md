@@ -1,8 +1,15 @@
 # Coordinator program
 
+## 1.0.1
+
+- Make checkpoint_initialize and checkpoint_add_prizes chainable by passing checkpoint_index in through instruction argument and not though crunch account
+- Upped major version to align with crunchdao/crunch-client
+
+
 ## 0.11.0
 
 - Added instruction add_model_phala to create external models(Phala)
+- Mainnet deploy
 
 ## 0.10.0
 
