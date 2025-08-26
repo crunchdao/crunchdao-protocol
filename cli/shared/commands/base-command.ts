@@ -12,7 +12,7 @@ import { getNetworkFromUrl } from "../utils/rpc-resolver";
 import chalk from "chalk";
 import Table from "cli-table3";
 import { formatAddressWithLink, formatTransactionWithLink } from "../utils/address-utils";
-
+import { createTableWithoutBorders } from "../utils/table-utils";
 
 export abstract class BaseCommand {
   protected config: ConfigManager;
@@ -173,11 +173,8 @@ export abstract class BaseCommand {
       
       // Create multisig details table
       console.log(`\n${chalk.blue.bold('Multisig Details')}`);
-      const detailsTable = new Table({
-        chars: { 'top': '', 'top-mid': '', 'top-left': '', 'top-right': '', 'bottom': '', 'bottom-mid': '', 'bottom-left': '', 'bottom-right': '', 'left': '', 'left-mid': '', 'mid': '', 'mid-mid': '', 'right': '', 'right-mid': '', 'middle': ' ' },
-        style: { 'padding-left': 2, 'padding-right': 0, border: [], head: [] }
-      });
-      
+      const detailsTable = createTableWithoutBorders();
+
       detailsTable.push(
         [chalk.yellow('Address:'), formatAddressWithLink(multisigInfo.address, this.network)],
         [chalk.yellow('Vault:'), formatAddressWithLink(this.multisigService!.getVaultPDA().toBase58(), this.network)],
@@ -201,10 +198,7 @@ export abstract class BaseCommand {
       console.log(`\n${chalk.green.bold('✅ Proposal created successfully!')}`);
       
       // Create proposal results table
-      const proposalTable = new Table({
-        chars: { 'top': '═', 'top-mid': '╦', 'top-left': '╔', 'top-right': '╗', 'bottom': '═', 'bottom-mid': '╩', 'bottom-left': '╚', 'bottom-right': '╝', 'left': '║', 'left-mid': '╠', 'mid': '═', 'mid-mid': '╬', 'right': '║', 'right-mid': '╣', 'middle': '║' },
-        style: { 'padding-left': 1, 'padding-right': 1, border: ['blue'], head: [] }
-      });
+      const proposalTable = createTableWithoutBorders();
       
       proposalTable.push(
         [chalk.cyan.bold('Proposal ID'), chalk.white.bold(`#${proposalResult.transactionIndex}`)],

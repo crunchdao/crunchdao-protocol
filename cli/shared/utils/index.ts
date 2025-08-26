@@ -15,5 +15,5 @@ export {
   isValidRpcUrl,
   RPC_URLS 
 } from './rpc-resolver';
-export { createTable } from './table-utils';
+export { createTable, createTableWithoutBorders } from './table-utils';
 export { displayCoordinatorConfig } from './global-utils';
