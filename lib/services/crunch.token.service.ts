@@ -10,7 +10,7 @@ import {
 } from "@solana/spl-token";
 
 import { Coordinator } from "../../target/types/coordinator";
-import { waitForConfirmation } from "../utils/utils";
+import { waitForConfirmation } from "../utils/waitForConfirmation";
 
 export async function getOrCreateAssociatedTokenAccountWithWallet(
   program: Program<Coordinator>,

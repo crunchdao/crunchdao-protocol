@@ -3,7 +3,6 @@ import * as anchor from "@coral-xyz/anchor";
 import { AnchorProvider, IdlAccounts, Program, Wallet } from "@coral-xyz/anchor";
 import { LAMPORTS_PER_SOL, PublicKey } from "@solana/web3.js";
 
-import { waitForConfirmation } from "../lib/utils/utils";
 import log from "../lib/utils/logging";
 
 import {
@@ -27,6 +26,7 @@ import { CrunchServiceWithContext } from "../lib/services/crunch.service";
 import { requestAirdrop } from "../app/utils/utils";
 
 import { Staking } from "../target/types/staking";
+import { waitForConfirmation } from "../lib/utils/waitForConfirmation";
 type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const IDL = require("../target/idl/staking.json");
