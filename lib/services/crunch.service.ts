@@ -463,24 +463,13 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       { prize: number; cruncherAddress: PublicKey }
     > = {};
 
-    onChainPrizes.forEach((prize) => {
-      if (prizesSummedByCruncherIndex[prize.cruncherIndex]) {
-        prizesSummedByCruncherIndex[prize.cruncherIndex].prize += prize.prize;
-      } else {
-        prizesSummedByCruncherIndex[prize.cruncherIndex] = {
-          prize: prize.prize,
-          cruncherAddress: prize.cruncherAddress,
-        };
-      }
-    });
-
-    result = Object.entries(prizesSummedByCruncherIndex).map(([cruncherIndex, data]) => ({
-      prize: data.prize,
-      cruncherIndex: parseInt(cruncherIndex),
-      cruncherAddress: data.cruncherAddress,
-      cruncherName: cruncherNameMap.get(data.cruncherAddress) || "Unknown",
+    result = onChainPrizes.map((prize) => ({
+      prize: prize.prize,
+      cruncherIndex: prize.cruncherIndex,
+      cruncherAddress: prize.cruncherAddress,
+      cruncherName: cruncherNameMap.get(prize.cruncherAddress) || "Unknown",
     }));
-    
+
     // Sort by prize amount (highest first)
     result.sort((a, b) => b.prize - a.prize);
     return result;
