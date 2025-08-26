@@ -55,10 +55,6 @@ type PreparedPrize = {
   cruncherName: string;
 };
 
-type PayoutCheckpointInitializeOptions = {
-  groupPrizesByCruncherIndex: boolean;
-};
-
 export class ModelNotFoundError extends Error {
   constructor(
     message: string,
