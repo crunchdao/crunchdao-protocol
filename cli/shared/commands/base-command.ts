@@ -241,10 +241,7 @@ export abstract class BaseCommand {
       
       // Create multisig details table
       console.log(`\n${chalk.blue.bold('Multisig Details')}`);
-      const detailsTable = new Table({
-        chars: { 'top': '', 'top-mid': '', 'top-left': '', 'top-right': '', 'bottom': '', 'bottom-mid': '', 'bottom-left': '', 'bottom-right': '', 'left': '', 'left-mid': '', 'mid': '', 'mid-mid': '', 'right': '', 'right-mid': '', 'middle': ' ' },
-        style: { 'padding-left': 2, 'padding-right': 0, border: [], head: [] }
-      });
+      const detailsTable = createTableWithoutBorders();
       
       detailsTable.push(
         [chalk.yellow('Address:'), formatAddressWithLink(multisigInfo.address, this.network)],
