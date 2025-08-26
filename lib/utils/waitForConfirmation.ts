@@ -38,6 +38,8 @@ export function waitForConfirmation(
       inFlight.delete(key);
     });
     inFlight.set(key, p);
+  } else {
+    console.warn(`waitForConfirmation(${signature}) already in flight`);
   }
 
   return inFlight.get(key)!;
