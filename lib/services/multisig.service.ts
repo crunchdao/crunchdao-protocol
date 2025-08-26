@@ -153,23 +153,6 @@ export class MultisigService {
     }
   }
 
-  /**
-   * Create a formatted table display for multisig information
-   */
-  createMultisigInfoTable(info: MultisigDisplayInfo, network: string = 'mainnet'): string {
-    const table = new Table({
-      chars: { 'top': '', 'top-mid': '', 'top-left': '', 'top-right': '', 'bottom': '', 'bottom-mid': '', 'bottom-left': '', 'bottom-right': '', 'left': '', 'left-mid': '', 'mid': '', 'mid-mid': '', 'right': '', 'right-mid': '', 'middle': ' ' },
-      style: { 'padding-left': 2, 'padding-right': 0, border: [], head: [] }
-    });
-    
-    table.push(
-      [chalk.yellow('Address:'), shortenAddress(info.address)],
-      [chalk.yellow('Threshold:'), chalk.white(`${info.threshold}/${info.members} signatures`)],
-      [chalk.yellow('Next TX:'), chalk.white(`#${info.transactionIndex + 1}`)]
-    );
-    
-    return table.toString();
-  }
 }
 
 /**
