@@ -523,7 +523,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     log.debug("checkpointCreate::checkpointInitialize:initialized", batches[0].length);
     
     // Create additional batch instructions if needed
-    for (let i = 1; i < Math.min(4, batches.length); i++) {
+    for (let i = 1; i < batches.length; i++) {
       log.debug("checkpointCreate::addPrizes::batches:adding", batches[i].length);
       const addPrizesIx = await program.methods
         .checkpointAddPrizes(crunchName, nextCheckpointIndex, batches[i], i == batches.length - 1)
