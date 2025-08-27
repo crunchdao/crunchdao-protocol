@@ -61,7 +61,7 @@ pub const MAX_FOUNDATION_MARGIN_PERCENTAGE: u8 = 10;
 //over that you get the error
 //Transaction too large: 1242 > 1232
 #[constant]
-pub const MAX_PRIZES_IN_BATCH: u8 = 80;
+pub const MAX_PRIZES_IN_BATCH: u8 = 70;
 
 #[constant]
 pub const MAX_PRIZES_IN_CHECKPOINT: u16 = 920;
