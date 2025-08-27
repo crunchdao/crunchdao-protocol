@@ -18,6 +18,8 @@
   import { Coordinator } from "../../target/types/coordinator";
   import { AccountWithAddress } from "./types";
   import { bs58 } from "@coral-xyz/anchor/dist/cjs/utils/bytes";
+  import { RateLimiter, RateLimiterConfig, createThrottledFunction } from "../utils/rate-limiter";
+  import { getRateLimiterConfig } from "../config/rate-limiter-config";
 
   export type CoordinatorConfig = IdlAccounts<Coordinator>["coordinatorConfig"];
   export type CrunchAccount = IdlAccounts<Coordinator>["crunch"];
@@ -29,6 +31,7 @@
 
   type CrunchAccountServiceContext = {
     program: Program<Coordinator>;
+    rateLimiterConfig?: RateLimiterConfig;
   };
 
   export type CrunchAccountService = {
@@ -76,6 +79,51 @@
     context: CrunchAccountServiceContext
   ): CrunchAccountService {
     const program = context.program;
+    
+    // Initialize rate limiter with provided config or config from environment/defaults
+    const rateLimiterConfig = context.rateLimiterConfig || getRateLimiterConfig();
+    const rateLimiter = new RateLimiter(rateLimiterConfig);
+    
+    // Create throttled versions of program account fetch methods
+    const throttledCrunchFetch = createThrottledFunction(
+      (address: PublicKey, commitment?: Commitment) => program.account.crunch.fetch(address, commitment),
+      rateLimiter
+    );
+    
+    const throttledCoordinatorConfigFetch = createThrottledFunction(
+      (address: PublicKey) => program.account.coordinatorConfig.fetch(address),
+      rateLimiter
+    );
+    
+    const throttledCruncherFetch = createThrottledFunction(
+      (address: PublicKey, commitment?: Commitment) => program.account.cruncher.fetch(address, commitment),
+      rateLimiter
+    );
+    
+    const throttledModelFetchNullable = createThrottledFunction(
+      (address: Address, commitment?: Commitment) => program.account.model.fetchNullable(address, commitment),
+      rateLimiter
+    );
+    
+    const throttledCrunchModelsFetch = createThrottledFunction(
+      (address: PublicKey, commitment?: Commitment) => program.account.crunchModels.fetch(address, commitment),
+      rateLimiter
+    );
+    
+    const throttledCheckpointFetch = createThrottledFunction(
+      (address: PublicKey, commitment?: Commitment) => program.account.checkpoint.fetch(address, commitment),
+      rateLimiter
+    );
+    
+    const throttledCheckpointClaimRecordFetch = createThrottledFunction(
+      (address: PublicKey, commitment?: Commitment) => program.account.checkpointClaimRecord.fetch(address, commitment),
+      rateLimiter
+    );
+    
+    const throttledCheckpointAll = createThrottledFunction(
+      (filters: any[]) => program.account.checkpoint.all(filters),
+      rateLimiter
+    );
 
     const getCrunchAddress = (name: string): PublicKey => {
       return PublicKey.findProgramAddressSync(
@@ -95,7 +143,7 @@
       crunchAddress: PublicKey,
       commitment?: Commitment
     ): Promise<CrunchAccount> {
-      return await program.account.crunch.fetch(crunchAddress, commitment);
+      return await throttledCrunchFetch(crunchAddress, commitment);
     }
 
     const getCoordinatorConfigAddress = (): PublicKey => {
@@ -104,7 +152,7 @@
 
     const getCoordinatorConfig = async (): Promise<CoordinatorConfig> => {
       const address = getCoordinatorConfigAddress();
-      return await program.account.coordinatorConfig.fetch(address);
+      return await throttledCoordinatorConfigFetch(address);
     };
 
     const getCruncherAddress = (wallet: PublicKey): PublicKey => {
@@ -123,7 +171,7 @@
 
       return {
         address: cruncherAddress,
-        account: await program.account.cruncher.fetch(cruncherAddress, commitment),
+        account: await throttledCruncherFetch(cruncherAddress, commitment),
       };
     };
 
@@ -138,7 +186,7 @@
       modelAddress: Address,
       commitment?: Commitment
     ): Promise<ModelAccount | null> => {
-      return await program.account.model.fetchNullable(modelAddress, commitment);
+      return await throttledModelFetchNullable(modelAddress, commitment);
     };
 
     const getModel = async (
@@ -167,7 +215,7 @@
       const crunchModelsAddress = getCrunchModelsAddress(crunch);
       return {
         address: crunchModelsAddress,
-        account: await program.account.crunchModels.fetch(crunchModelsAddress, commitment),
+        account: await throttledCrunchModelsFetch(crunchModelsAddress, commitment),
       };
     };
 
@@ -185,7 +233,7 @@
       checkpointAddress: PublicKey,
       commitment?: Commitment
     ): Promise<Checkpoint> => {
-      return await program.account.checkpoint.fetch(checkpointAddress, commitment);
+      return await throttledCheckpointFetch(checkpointAddress, commitment);
     };
 
     const getCurrentCheckpoint = async (
@@ -200,7 +248,7 @@
       try {
         return {
           address: checkpointAddress,
-          account: await program.account.checkpoint.fetch(checkpointAddress, commitment),
+          account: await throttledCheckpointFetch(checkpointAddress, commitment),
         };
       } catch (e) {
         log.debug("Checkpoint account does not exist (expected for crunches with no checkpoints)", e);
@@ -215,7 +263,7 @@
     const getCheckpointsForCrunch = async (
       crunchAddress: PublicKey
     ): Promise<AccountWithAddress<Checkpoint>[]> => {
-      const checkpoints = await program.account.checkpoint.all([
+      const checkpoints = await throttledCheckpointAll([
         {
           memcmp: {
             offset: 8 + 1, // Offset for the `crunch` field in the Checkpoint data, is 8 bytes for the discriminator and 1 byte for the status
@@ -253,7 +301,7 @@
       const claimRecordAddress = getPayoutClaimRecordAddress(crunchAddress, cruncherAddress);
       return {
         address: claimRecordAddress,
-        account: await program.account.checkpointClaimRecord.fetch(claimRecordAddress, commitment),
+        account: await throttledCheckpointClaimRecordFetch(claimRecordAddress, commitment),
       };
     };
 
