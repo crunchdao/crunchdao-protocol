@@ -129,8 +129,7 @@ type CrunchContext = {
 export const CrunchServiceWithContext = function (context: CrunchContext): CrunchService {
   const { program } = context;
 
-  //const MAX_PRIZES_IN_BATCH = getConstantIntValue(program, "maxPrizesInBatch");
-  //through trial an error this was determined to be the largest possible value
+  //through trial and error this was determined to be the largest possible value
   //the value in the const is too large. Needs deploy to get updated in chain so for now hardcoding it here.
   const MAX_PRIZES_IN_BATCH = 60
   const crunchAccountService = CrunchAccountServiceWithContext({
