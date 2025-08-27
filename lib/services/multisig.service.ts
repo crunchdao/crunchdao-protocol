@@ -1,13 +1,7 @@
 import { Connection, PublicKey, Transaction, TransactionMessage, VersionedTransaction, TransactionInstruction, Keypair, SendTransactionError } from "@solana/web3.js";
 import * as multisig from "@sqds/multisig";
-import CoordinatorIDL from "../../target/idl/coordinator.json";
-import * as anchor from "@coral-xyz/anchor";
-import { Coordinator } from "../../target/types/coordinator";
-import { ConfigManager } from "../../cli/shared/config";
-import { createAnchorProvider } from "../../cli/shared/providers";
 import { shortenAddress } from "../../cli/shared/utils/address-utils";
-import chalk from "chalk";
-import Table from "cli-table3";
+import log from "../utils/logging";
 
 export interface MultisigProposalResult {
   transactionIndex: bigint;
@@ -173,7 +167,8 @@ export class MultisigService {
       if (this.wallet && this.wallet.signTransaction) {
         const signedInitTx = await this.wallet.signTransaction(initTx);
         const initSignature = await this.connection.sendRawTransaction(signedInitTx.serialize());
-        await this.connection.confirmTransaction(initSignature, "confirmed");
+        var initSig = await this.connection.confirmTransaction(initSignature, "confirmed");
+        log.debug("proposeBatch:initSig:", initSig);
       } else {
         throw new Error("No wallet provided for signing the batch transaction");
       }
@@ -207,14 +202,15 @@ export class MultisigService {
       const instructionChunks = this.chunkInstructionsForTransaction(batchAddInstructions);
 
       // Send each chunk as a separate transaction
-      for (const chunk of instructionChunks) {
+      for (const [index, chunk] of instructionChunks.entries()) {
         const chunkTx = new Transaction().add(...chunk);
         chunkTx.feePayer = this.wallet.publicKey;
         chunkTx.recentBlockhash = (await this.connection.getLatestBlockhash()).blockhash;
 
         const signedChunkTx = await this.wallet.signTransaction(chunkTx);
         const chunkSignature = await this.connection.sendRawTransaction(signedChunkTx.serialize());
-        await this.connection.confirmTransaction(chunkSignature, "confirmed");
+        const instructionTx = await this.connection.confirmTransaction(chunkSignature, "confirmed");
+        log.debug("proposeBatch:instructionTx:", index, instructionTx);
       }
 
       // Step 3: Activate the proposal in final transaction
@@ -230,7 +226,8 @@ export class MultisigService {
 
       const signedActivateTx = await this.wallet.signTransaction(activateTx);
       const activateSignature = await this.connection.sendRawTransaction(signedActivateTx.serialize());
-      await this.connection.confirmTransaction(activateSignature);
+      const finalConfirmation = await this.connection.confirmTransaction(activateSignature);
+      log.debug("proposeBatch:Final confirmation:", finalConfirmation);
 
       // Create URL for the batch proposal
       const proposalUrl = `https://app.squads.so/squads/${this.vaultPDA.toBase58()}/transactions/${batchIndex}`;
