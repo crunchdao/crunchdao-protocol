@@ -129,8 +129,8 @@ type CrunchContext = {
 export const CrunchServiceWithContext = function (context: CrunchContext): CrunchService {
   const { program } = context;
 
-  const MAX_PRIZES_IN_BATCH = getConstantIntValue(program, "maxPrizesInBatch");
-
+  //const MAX_PRIZES_IN_BATCH = getConstantIntValue(program, "maxPrizesInBatch");
+  const MAX_PRIZES_IN_BATCH = 60
   const crunchAccountService = CrunchAccountServiceWithContext({
     program,
   });
@@ -349,6 +349,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
           : `No models have been registered for this crunch. At least one model must be registered before creating checkpoints.`;
         throw new NoModelsRegisteredError(message, crunchName || "unknown");
       }
+      log.error("Error fetching crunch models", { error });
       throw error; // Re-throw if it's a different type of error
     }
 
@@ -391,40 +392,9 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
     const config = await crunchAccountService.getCoordinatorConfig();
 
+    log.debug("creating modelMap", { crunchAddress, crunchName });
     const modelIdToModelKey = await getModelMap(crunchAddress, crunchName);
-    const tokenAccountCache = new Set<PublicKey>();
-
-    // Initialize token accounts for all crunchers that are in the prizes
-    // Collect unique cruncher addresses from prizes
-    const uniqueCrunchers = new Set<PublicKey>();
-    prizes.forEach((prize) => {
-      const model = modelIdToModelKey.get(prize.model);
-      if (model) {
-        uniqueCrunchers.add(model.owner);
-      }
-    });
-
-    await Promise.all(
-      Array.from(uniqueCrunchers).map(async (cruncherAddress) => {
-        if (tokenAccountCache.has(cruncherAddress)) {
-          return;
-        }
-
-        const cruncher = await program.account.cruncher.fetch(cruncherAddress);
-        await getOrCreateAssociatedTokenAccountWithWallet(
-          program,
-          WALLET_PUBLIC_KEY,
-          config.usdcMint,
-          cruncher.wallet,
-          true,
-          TOKEN_PROGRAM_ID,
-          ASSOCIATED_TOKEN_PROGRAM_ID
-        );
-
-        tokenAccountCache.add(cruncherAddress);
-      })
-    );
-
+    
     // Transform prizes to on-chain format
     const onChainPrizes = prizes.map((prize) => {
       const model = modelIdToModelKey.get(prize.model);
@@ -515,8 +485,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     }));
 
     log.debug(
-      "payoutCheckpointInitialize::creating checkpoint len prizes = ",
-      onChainPrizesWithSummedAmounts.length
+      `payoutCheckpointInitialize::creating checkpoint in batches of ${MAX_PRIZES_IN_BATCH} len prizes = ${onChainPrizesWithSummedAmounts.length}`
     );
 
     //slice the prizes into batches of maxPrizesInCheckpoint
@@ -552,7 +521,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     log.debug("payoutCheckpointInitialize::batches:initialize", batches[0].length);
     
     // Create additional batch instructions if needed
-    for (let i = 1; i < batches.length; i++) {
+    for (let i = 1; i < Math.min(4, batches.length); i++) {
       log.debug("payoutCheckpointInitialize::batches:adding", batches[i].length);
       
       const addPrizesIx = await program.methods
