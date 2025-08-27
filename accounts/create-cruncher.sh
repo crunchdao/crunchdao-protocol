@@ -75,7 +75,7 @@ if [ "$CRUNCHER_EXISTS" = true ]; then
     MODEL_ID="model_${CRUNCHER_NAME}"
 else
     # Step 2: Transfer SOL from my wallet, so we do not run into airdrop rate limits
-    SOL_TO_TRANSFER=0.2
+    SOL_TO_TRANSFER=0.02
     echo "💰 Step 2: Transferring $SOL_TO_TRANSFER SOL..."
     solana transfer "$PUBLIC_KEY" $SOL_TO_TRANSFER --allow-unfunded-recipient --from ~/.config/solana/id.json --fee-payer ~/.config/solana/id.json
 
