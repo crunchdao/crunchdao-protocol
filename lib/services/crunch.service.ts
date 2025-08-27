@@ -474,7 +474,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     }
 
     log.debug(
-      "payoutCheckpointInitialize::lastCheckpointIndex::length",
+      "checkpointCreate::lastCheckpointIndex::length",
       lastCheckpointIndex,
       preparedPrizes.length
     );
@@ -487,7 +487,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     }));
 
     log.debug(
-      `payoutCheckpointInitialize::creating checkpoint in batches of ${MAX_PRIZES_IN_BATCH} len prizes = ${onChainPrizesWithSummedAmounts.length}`
+      `checkpointCreate::creating checkpoint in batches of ${MAX_PRIZES_IN_BATCH} len prizes = ${onChainPrizesWithSummedAmounts.length}`
     );
 
     //slice the prizes into batches of maxPrizesInCheckpoint
@@ -496,7 +496,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       batches.push(onChainPrizesWithSummedAmounts.slice(i, i + MAX_PRIZES_IN_BATCH));
     }
 
-    log.debug("payoutCheckpointInitialize::batches", batches.length);
+    log.debug("checkpointCreate::batches", batches.length);
 
     const nextCheckpointIndex = crunch.lastCheckpointIndex + 1;
     const checkPointPda = crunchAccountService.getCheckpointAddress(
@@ -520,25 +520,21 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     
     instructions.push(initializeIx);
 
-    log.debug("payoutCheckpointInitialize::batches:initialize", batches[0].length);
+    log.debug("checkpointCreate::checkpointInitialize:initialized", batches[0].length);
     
     // Create additional batch instructions if needed
     for (let i = 1; i < Math.min(4, batches.length); i++) {
-      log.debug("payoutCheckpointInitialize::batches:adding", batches[i].length);
-      
+      log.debug("checkpointCreate::addPrizes::batches:adding", batches[i].length);
       const addPrizesIx = await program.methods
         .checkpointAddPrizes(crunchName, nextCheckpointIndex, batches[i], i == batches.length - 1)
         .accounts({
           signer: coordinatorAuthority,
         })
         .instruction();
-      
       instructions.push(addPrizesIx);
-
-      log.debug("payoutCheckpointInitialize::batches:added", batches[i].length);
     }
 
-    log.debug("payoutCheckpointInitialize::batches:all", batches.length);
+    log.debug("checkpointCreate::addPrizes::batches:all", batches.length);
     return instructions;
   }
 
