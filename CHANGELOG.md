@@ -1,5 +1,11 @@
 # @crunchdao/crunchdao
 
+## 1.1.0
+
+### Minor Changes
+
+- 3cd66b2: Fix the waitForConfirmation util in order to improve the polling
+
 ## 1.0.1
 
 ### Patch Changes
