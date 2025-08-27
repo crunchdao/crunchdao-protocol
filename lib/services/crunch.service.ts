@@ -557,6 +557,9 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       
       const addPrizesIx = await program.methods
         .checkpointAddPrizes(crunchName, nextCheckpointIndex, batches[i], i == batches.length - 1)
+        .accounts({
+          signer: coordinatorAuthority,
+        })
         .instruction();
       
       instructions.push(addPrizesIx);
