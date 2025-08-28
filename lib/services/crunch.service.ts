@@ -13,7 +13,6 @@ import {
 
 import log from "loglevel";
 import { bs58 } from "@coral-xyz/anchor/dist/cjs/utils/bytes";
-import { getOrCreateAssociatedTokenAccountWithWallet } from "./crunch.token.service";
 import { Coordinator } from "../../target/types/coordinator";
 
 import {
@@ -31,6 +30,7 @@ type PayoutCheckpoint = IdlAccounts<Coordinator>["checkpoint"];
 import { AccountWithAddress, Prize } from "./types";
 import { usdcInLowestDenomination, usdcInLowestDenominationToNumber } from "../utils/utils";
 import { getConstantIntValue } from "../utils/idlutils";
+import { getOrCreateAssociatedTokenAccountWithWallet } from "./crunch.token.service";
 
 type CrunchData = {
   name: string;
@@ -118,6 +118,7 @@ export type CrunchService = {
     signer: PublicKey
   ) => Promise<TransactionInstruction>;
   getCrunch: (crunchName: string) => Promise<CrunchGetData>;
+  createTokenAccounts: (crunchers: Set<PublicKey>) => Promise<void>;
 };
 
 
@@ -370,6 +371,28 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     return modelIdToModelKey;
   };
 
+  async function createTokenAccounts(crunchers: Set<PublicKey>): Promise<void> {
+      const config = await crunchAccountService.getCoordinatorConfig();
+
+      // Initialize token accounts for all crunchers that are in the prizes
+      // Collect unique cruncher addresses from prizes
+      await Promise.all(
+        Array.from(crunchers).map(async (cruncherAddress) => {
+  
+          const cruncher = await program.account.cruncher.fetch(cruncherAddress);
+          await getOrCreateAssociatedTokenAccountWithWallet(
+            program,
+            WALLET_PUBLIC_KEY,
+            config.usdcMint,
+            cruncher.wallet,
+            true,
+            TOKEN_PROGRAM_ID,
+            ASSOCIATED_TOKEN_PROGRAM_ID
+          );
+        })
+      );
+    }
+    
   async function getCruncherAddressToNameMap(
     cruncherAddresses: PublicKey[]
   ): Promise<Map<PublicKey, string>> {
@@ -641,5 +664,6 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     drainUsdcFromCrunch,
     drainUsdcFromCrunchInstruction,
     getCrunch,
+    createTokenAccounts
   };
 };

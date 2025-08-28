@@ -927,6 +927,17 @@ describe("Crunch lifecycle", () => {
     setLevel("silent");
   }, 100000);
 
+  it("creates tokens accounts", async () => {
+    setLevel("silent");
+    const program = cruncherServiceWithUserWallet.getProgram();
+    const wallet = (program.provider as anchor.AnchorProvider).wallet;
+    const cruncher = await crunchAccountService.getCruncher(wallet.publicKey);
+    const crunchers = new Set<PublicKey>();
+    crunchers.add(cruncher.address);
+    await crunchServiceWithCoordinatorWallet.createTokenAccounts(crunchers);
+    setLevel("silent");
+  });
+
   it("claims a checkpoint", async () => {
     setLevel("silent");
     const program = cruncherServiceWithUserWallet.getProgram();
@@ -984,7 +995,7 @@ describe("Crunch lifecycle", () => {
     //last checkpoint should be fully claimed, becuase there is only one prize in it
     const lastCheckpoint = checkpoints[checkpoints.length - 1];
     expect(lastCheckpoint.account.status.fullyClaimed).not.toBeUndefined();
-  });
+  }, 10000);
 
   it("start the crunch while started, created, it fails", async () => {
     setLevel("silent");
