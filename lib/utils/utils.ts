@@ -14,7 +14,7 @@ export const formatMicroUsdcToUsdc = (
   decimals: number = 6, 
   showUnit: boolean = true
 ): string => {
-  const usdcAmount = (microUsdcAmount / 1000000).toFixed(decimals);
+  const usdcAmount = (microUsdcAmount / 10 ** 6).toFixed(decimals);
   return showUnit ? `${usdcAmount} USDC` : usdcAmount;
 };
 
