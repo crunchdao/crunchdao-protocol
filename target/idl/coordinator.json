@@ -3611,7 +3611,7 @@
     {
       "name": "MAX_PRIZES_IN_BATCH",
       "type": "u8",
-      "value": "80"
+      "value": "60"
     },
     {
       "name": "MAX_PRIZES_IN_CHECKPOINT",

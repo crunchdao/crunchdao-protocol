@@ -67,9 +67,34 @@ echo ""
 CRUNCHERS_DIR="${SCRIPT_DIR}/crunchers"
 mkdir -p "$CRUNCHERS_DIR"
 
-# Loop to create crunchers
-for i in $(seq 1 $COUNT); do
-    echo "📋 Creating cruncher $i of $COUNT..."
+# Find the highest existing cruncher number
+HIGHEST_EXISTING=0
+if [ -d "$CRUNCHERS_DIR" ] && [ "$(ls -A "$CRUNCHERS_DIR" 2>/dev/null)" ]; then
+    # Find all cruncher_*.json files and extract the highest number
+    for file in "$CRUNCHERS_DIR"/cruncher_*.json; do
+        if [ -f "$file" ]; then
+            # Extract number from filename (e.g., cruncher_123.json -> 123)
+            filename=$(basename "$file")
+            number=$(echo "$filename" | sed 's/cruncher_\([0-9]*\)\.json/\1/')
+            if [[ "$number" =~ ^[0-9]+$ ]] && [ "$number" -gt "$HIGHEST_EXISTING" ]; then
+                HIGHEST_EXISTING=$number
+            fi
+        fi
+    done
+fi
+
+# Calculate starting number
+START_FROM=$((HIGHEST_EXISTING + 1))
+END_AT=$((START_FROM + COUNT - 1))
+
+echo "🔍 Existing crunchers found: $HIGHEST_EXISTING"
+echo "🎯 Will create crunchers $START_FROM to $END_AT"
+echo ""
+
+# Loop to create crunchers starting from the next available number
+for i in $(seq $START_FROM $END_AT); do
+    CURRENT_INDEX=$((i - START_FROM + 1))
+    echo "📋 Creating cruncher $i ($CURRENT_INDEX of $COUNT)..."
     echo "──────────────────────────────────────"
     
     # Call create-cruncher.sh with the current index and crunch name
@@ -86,9 +111,9 @@ done
 echo "🎉 All $COUNT crunchers created successfully!"
 echo "══════════════════════════════════════════════════════"
 echo "Crunch: $CRUNCH_NAME"
-echo "Crunchers: user_1 to user_$COUNT"
-echo "Keypairs: cruncher_1.json to cruncher_$COUNT.json"
-echo "Models: model_user_1 to model_user_$COUNT"
+echo "Crunchers: user_$START_FROM to user_$END_AT"
+echo "Keypairs: cruncher_$START_FROM.json to cruncher_$END_AT.json"
+echo "Models: model_user_$START_FROM to model_user_$END_AT"
 
 # Generate prizes.json if requested
 if [ "$GENERATE_PRIZES" = true ]; then
@@ -101,7 +126,7 @@ if [ "$GENERATE_PRIZES" = true ]; then
     # Create the prizes.json file
     > "$PRIZES_FILE"  # Clear the file
     
-    for i in $(seq 1 $COUNT); do
+    for i in $(seq $START_FROM $END_AT); do
         # Generate a random prize between 10 and 100
         PRIZE=$((RANDOM % 91 + 10))
         

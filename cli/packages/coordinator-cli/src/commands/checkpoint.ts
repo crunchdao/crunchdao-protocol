@@ -197,12 +197,6 @@ export class CheckpointCommand extends EnhancedBaseCommand {
       const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
       const crunch = await crunchAccountService.getCrunch(crunchAddress);
       
-      if (crunch.lastCheckpointIndex > 0) {
-        // Optional: Get current checkpoint for validation if needed
-        // const currentCheckpointAccountAndAddress =
-        //   await crunchAccountService.getCurrentCheckpoint(crunchAddress);
-      }
-
       // Check if prize file exists
       if (!prizeFileName) {
         const customError = this.createEnhancedError(
@@ -287,7 +281,7 @@ export class CheckpointCommand extends EnhancedBaseCommand {
       
       const output = await this.executeOrProposeInstructions(async () => {
         return await crunchService.checkpointCreate(crunchName, preparedPrizes, this.getSigner());
-      }, detailedMemo, { useSeparateTransactions: true });
+      }, detailedMemo, { useMultisigBatch: true });
 
       if(this.resolvedOptions.output === 'json') {
         // This is still a work in progress

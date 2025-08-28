@@ -3617,7 +3617,7 @@ export type Coordinator = {
     {
       "name": "maxPrizesInBatch",
       "type": "u8",
-      "value": "80"
+      "value": "60"
     },
     {
       "name": "maxPrizesInCheckpoint",

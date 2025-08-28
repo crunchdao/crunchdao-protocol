@@ -1,13 +1,7 @@
 import { Connection, PublicKey, Transaction, TransactionMessage, VersionedTransaction, TransactionInstruction, Keypair, SendTransactionError } from "@solana/web3.js";
 import * as multisig from "@sqds/multisig";
-import CoordinatorIDL from "../../target/idl/coordinator.json";
-import * as anchor from "@coral-xyz/anchor";
-import { Coordinator } from "../../target/types/coordinator";
-import { ConfigManager } from "../../cli/shared/config";
-import { createAnchorProvider } from "../../cli/shared/providers";
 import { shortenAddress } from "../../cli/shared/utils/address-utils";
-import chalk from "chalk";
-import Table from "cli-table3";
+import log from "../utils/logging";
 
 export interface MultisigProposalResult {
   transactionIndex: bigint;
@@ -15,6 +9,15 @@ export interface MultisigProposalResult {
   proposalUrl: string;
   shortUrl?: string;
 }
+
+export interface MultisigBatchResult {
+  batchIndex: bigint;
+  multisigPda: PublicKey;
+  proposalUrl: string;
+  shortUrl?: string;
+  transactionsAdded: number;
+}
+
 
 export interface MultisigDisplayInfo {
   address: string;
@@ -120,6 +123,143 @@ export class MultisigService {
     }
   }
 
+   /**
+   * Propose a batch of transactions to the multisig
+   * Creates a batch that couples multiple vault transactions under a single proposal
+   * Automatically handles transaction size limits by splitting into multiple transactions
+   */
+  async proposeBatch(
+    instructions: TransactionInstruction[],
+    memo: string,
+    vaultIndex: number = 0,
+  ): Promise<MultisigBatchResult> {
+    try {
+      // Get the multisig account to get the current transaction index
+      const multisigAccount = await multisig.accounts.Multisig.fromAccountAddress(
+        this.connection,
+        this.multisigPDA
+      );
+
+      const batchIndex = BigInt(multisigAccount.transactionIndex.toString()) + 1n;
+      const recentBlockhash = (await this.connection.getLatestBlockhash()).blockhash;
+
+      // Step 1: Create batch and proposal in first transaction
+      const batchCreateIx = multisig.instructions.batchCreate({
+        multisigPda: this.multisigPDA,
+        batchIndex: batchIndex,
+        creator: this.wallet.publicKey,
+        vaultIndex: vaultIndex,
+        memo: memo,
+      });
+
+      const proposalCreateIx = multisig.instructions.proposalCreate({
+        multisigPda: this.multisigPDA,
+        transactionIndex: batchIndex,
+        creator: this.wallet.publicKey,
+        isDraft: true,
+      });
+
+      // Send batch creation transaction
+      const initTx = new Transaction().add(batchCreateIx, proposalCreateIx);
+      initTx.feePayer = this.wallet.publicKey;
+      initTx.recentBlockhash = recentBlockhash;
+
+      if (this.wallet && this.wallet.signTransaction) {
+        const signedInitTx = await this.wallet.signTransaction(initTx);
+        const initSignature = await this.connection.sendRawTransaction(signedInitTx.serialize());
+        const initSig = await this.connection.confirmTransaction(initSignature, "confirmed");
+        log.debug("proposeBatch:initSig:", initSig);
+      } else {
+        throw new Error("No wallet provided for signing the batch transaction");
+      }
+
+      // Step 2: Add transactions to batch in multiple transactions if needed
+      const batchAddInstructions: TransactionInstruction[] = [];
+      for (let i = 0; i < instructions.length; i++) {
+        const instruction = instructions[i];
+        const transactionIndex = i + 1; // Batch transaction index starts at 1
+
+        const message = new TransactionMessage({
+          payerKey: this.vaultPDA,
+          recentBlockhash: recentBlockhash, // do we need to fetch this again? 
+          instructions: [instruction],
+        });
+
+        const batchAddIx = multisig.instructions.batchAddTransaction({
+          multisigPda: this.multisigPDA,
+          batchIndex: batchIndex,
+          vaultIndex: vaultIndex,
+          transactionIndex: transactionIndex,
+          member: this.wallet.publicKey,
+          transactionMessage: message,
+          ephemeralSigners: 0,
+        });
+
+        batchAddInstructions.push(batchAddIx);
+      }
+
+      // Split batchAdd instructions into chunks that fit within transaction limits
+      const instructionChunks = this.chunkInstructionsForTransaction(batchAddInstructions);
+
+      // Send each chunk as a separate transaction
+      for (const [index, chunk] of instructionChunks.entries()) {
+        const chunkTx = new Transaction().add(...chunk);
+        chunkTx.feePayer = this.wallet.publicKey;
+        chunkTx.recentBlockhash = (await this.connection.getLatestBlockhash()).blockhash;
+
+        const signedChunkTx = await this.wallet.signTransaction(chunkTx);
+        const chunkSignature = await this.connection.sendRawTransaction(signedChunkTx.serialize());
+        const instructionTx = await this.connection.confirmTransaction(chunkSignature, "confirmed");
+        log.debug("proposeBatch:instructionTx:", index, instructionTx);
+      }
+
+      // Step 3: Activate the proposal in final transaction
+      const proposalActivateIx = multisig.instructions.proposalActivate({
+        multisigPda: this.multisigPDA,
+        transactionIndex: batchIndex,
+        member: this.wallet.publicKey,
+      });
+
+      const activateTx = new Transaction().add(proposalActivateIx);
+      activateTx.feePayer = this.wallet.publicKey;
+      activateTx.recentBlockhash = (await this.connection.getLatestBlockhash()).blockhash;
+
+      const signedActivateTx = await this.wallet.signTransaction(activateTx);
+      const activateSignature = await this.connection.sendRawTransaction(signedActivateTx.serialize());
+      const finalConfirmation = await this.connection.confirmTransaction(activateSignature);
+      log.debug("proposeBatch:Final confirmation:", finalConfirmation);
+
+      // Create URL for the batch proposal
+      const proposalUrl = `https://app.squads.so/squads/${this.vaultPDA.toBase58()}/transactions/${batchIndex}`;
+      const shortUrl = `squads.so/...${shortenAddress(this.vaultPDA.toBase58())}/tx-${batchIndex}`;
+
+      return {
+        batchIndex: batchIndex,
+        multisigPda: this.multisigPDA,
+        proposalUrl,
+        shortUrl,
+        transactionsAdded: instructions.length,
+      };
+    } catch (error) {
+      if (error instanceof Error) {
+        throw new Error(`Multisig batch proposal failed: ${error.message}`);
+      } else {
+        throw new Error(`Multisig batch proposal failed: ${error}`);
+      }
+    }
+  }
+
+  /**
+   * Chunk instructions into groups that fit within Solana transaction limits
+   * Uses conservative chunking - one batchAdd instruction per transaction to avoid size issues
+   * We can update this here to be more efficient if we want later. 
+   */
+  private chunkInstructionsForTransaction(instructions: TransactionInstruction[]): TransactionInstruction[][] {
+    // For maximum safety and simplicity, put each batchAdd instruction in its own transaction
+    // This ensures we never hit transaction size limits while still being efficient
+    return instructions.map(ix => [ix]);
+  }
+
   /**
    * Get multisig info for display
    */
@@ -153,23 +293,6 @@ export class MultisigService {
     }
   }
 
-  /**
-   * Create a formatted table display for multisig information
-   */
-  createMultisigInfoTable(info: MultisigDisplayInfo, network: string = 'mainnet'): string {
-    const table = new Table({
-      chars: { 'top': '', 'top-mid': '', 'top-left': '', 'top-right': '', 'bottom': '', 'bottom-mid': '', 'bottom-left': '', 'bottom-right': '', 'left': '', 'left-mid': '', 'mid': '', 'mid-mid': '', 'right': '', 'right-mid': '', 'middle': ' ' },
-      style: { 'padding-left': 2, 'padding-right': 0, border: [], head: [] }
-    });
-    
-    table.push(
-      [chalk.yellow('Address:'), shortenAddress(info.address)],
-      [chalk.yellow('Threshold:'), chalk.white(`${info.threshold}/${info.members} signatures`)],
-      [chalk.yellow('Next TX:'), chalk.white(`#${info.transactionIndex + 1}`)]
-    );
-    
-    return table.toString();
-  }
 }
 
 /**

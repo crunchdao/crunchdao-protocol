@@ -25,6 +25,7 @@ import {
   ASSOCIATED_TOKEN_PROGRAM_ID,
 } from "@solana/spl-token";
 import { isAccountDoesNotExistError } from "../utils/utils";
+import { getOrCreateAssociatedTokenAccountWithWallet } from "./crunch.token.service";
 
 const MOST_STRICT_COMMITMENT = "finalized";
 
