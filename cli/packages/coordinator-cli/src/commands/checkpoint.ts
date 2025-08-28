@@ -3,6 +3,7 @@ import * as readline from "readline";
 import { CrunchServiceWithContext, ModelNotFoundError, NoModelsRegisteredError } from "../../../../../lib/services/crunch.service";
 import { CrunchAccountServiceWithContext } from "../../../../../lib/services/crunch.account.service";
 import { readPrizeJsonFile, formatAddressWithLink } from "../../../../shared/utils";
+import { formatMicroUsdcToUsdc } from "../../../../../lib/utils/utils";
 import { createTable } from "../../../../shared/utils/table-utils";
 import { EnhancedBaseCommand } from "../../../../shared/output";
 import chalk from "chalk";
@@ -51,7 +52,7 @@ export class CheckpointCommand extends EnhancedBaseCommand {
 
       previewTable.push([
         chalk.white((i + 1).toString()),
-        chalk.green((prize.prize / 1000000).toFixed(6)), // Convert from microUSDC
+        chalk.green(formatMicroUsdcToUsdc(prize.prize, 6, false)),
         chalk.white(prize.cruncherIndex.toString()),
         chalk.cyan(prize.cruncherName.length > 16 ? prize.cruncherName.slice(0, 16) + '..' : prize.cruncherName),
         chalk.green('✓ Ready')
@@ -63,7 +64,7 @@ export class CheckpointCommand extends EnhancedBaseCommand {
         .reduce((sum, p) => sum + p.prize, 0);
       previewTable.push([
         chalk.gray('...'),
-        chalk.gray(`+${(remainingPayout / 1000000).toFixed(6)}`),
+        chalk.gray(`+${formatMicroUsdcToUsdc(remainingPayout, 6, false)}`),
         '',
         chalk.gray(`+${preparedPrizes.length - MAX_PRIZES_IN_PREVIEW} more`),
         ''
@@ -86,7 +87,7 @@ export class CheckpointCommand extends EnhancedBaseCommand {
       [chalk.yellow('Prepared Prizes'), chalk.white(preparedPrizes.length.toString())],
       [chalk.yellow('Unique Crunchers'), chalk.white(uniqueCrunchers.toString())],
       [chalk.yellow('Grouping Reduction'), groupingReduction > 0 ? chalk.green(`-${groupingReduction}`) : chalk.gray('0')],
-      [chalk.yellow('Total Payout'), chalk.green(`${(totalPayout / 1000000).toFixed(6)} USDC`)],
+      [chalk.yellow('Total Payout'), chalk.green(formatMicroUsdcToUsdc(totalPayout, 6))],
       [chalk.yellow('Token Accounts'), chalk.green('✓ Created')]
     );
     console.log(summaryTable.toString());
@@ -135,7 +136,7 @@ export class CheckpointCommand extends EnhancedBaseCommand {
         const prize = data.account.prizes[i];
         prizesTable.push([
           chalk.white((i + 1).toString()),
-          chalk.green(`${(prize.prize).toFixed(0)} USDC`), // Convert from micro USDC
+          chalk.green(formatMicroUsdcToUsdc(prize.prize)),
           chalk.white(prize.cruncherIndex.toString()),
           prize.claimed ? chalk.green('✓ Yes') : chalk.red('✗ No')
         ]);
@@ -161,7 +162,7 @@ export class CheckpointCommand extends EnhancedBaseCommand {
       
       const summaryTable = createTable({colWidths: [20, 30]});
       summaryTable.push(
-        [chalk.yellow('Total Amount'), chalk.green(`${(totalAmount).toFixed(0)} USDC`)],
+        [chalk.yellow('Total Amount'), chalk.green(formatMicroUsdcToUsdc(totalAmount))],
         [chalk.yellow('Claimed'), chalk.white(`${claimedCount}/${data.account.prizes.length}`)],
         [chalk.yellow('Remaining'), chalk.white(`${data.account.prizes.length - claimedCount}`)]
       );
@@ -270,14 +271,14 @@ export class CheckpointCommand extends EnhancedBaseCommand {
 
       // Execute checkpoint creation with prepared prizes
       // Create detailed memo with prize breakdown  
-      const totalPayout = preparedPrizes.reduce((sum, prize) => sum + prize.prize, 0) / 1_000_000; // Convert from microUSDC to USDC
+      const totalPayout = preparedPrizes.reduce((sum, prize) => sum + prize.prize, 0);
       const prizeList = preparedPrizes.slice(0, 10).map((prize, index) => 
-        `${index + 1}. ${prize.cruncherName}: ${(prize.prize / 1_000_000).toFixed(2)} USDC`
+        `${index + 1}. ${prize.cruncherName}: ${formatMicroUsdcToUsdc(prize.prize, 2)}`
       ).join('\n');
       
       const remainingPrizes = preparedPrizes.length > 10 ? `\n... and ${preparedPrizes.length - 10} more prizes` : '';
       
-      const detailedMemo = `Create checkpoint for "${crunchName}" with ${preparedPrizes.length} prizes (${totalPayout.toFixed(2)} USDC total):\n${prizeList}${remainingPrizes}`;
+      const detailedMemo = `Create checkpoint for "${crunchName}" with ${preparedPrizes.length} prizes (${formatMicroUsdcToUsdc(totalPayout, 2)} total):\n${prizeList}${remainingPrizes}`;
       
       const output = await this.executeOrProposeInstructions(async () => {
         return await crunchService.checkpointCreate(crunchName, preparedPrizes, this.getSigner());

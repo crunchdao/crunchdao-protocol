@@ -3,7 +3,7 @@ import { CrunchAccountServiceWithContext } from "../../../../../lib/services/cru
 import { BaseCommand } from "../../../../shared/index";
 import { formatAddressWithLink } from "../../../../shared/utils";
 import { createTable } from "../../../../shared/utils/table-utils";
-import { isAccountDoesNotExistError } from "../../../../../lib/utils/utils";
+import { isAccountDoesNotExistError, formatMicroUsdcToUsdc } from "../../../../../lib/utils/utils";
 import chalk from "chalk";
 import { getAccount } from "@solana/spl-token";
 
@@ -48,7 +48,7 @@ export class GetCrunchCommand extends BaseCommand {
         [chalk.yellow('Status'), this.formatCheckpointStatus(data.currentCheckpoint.status)],
         [chalk.yellow('Created'), chalk.white(new Date(data.currentCheckpoint.timestamp).toLocaleString())],
         [chalk.yellow('Prizes Count'), chalk.white(data.currentCheckpoint.prizesCount.toString())],
-        [chalk.yellow('Total Prizes'), chalk.green(`${data.currentCheckpoint.totalPrizeAmount} USDC`)],
+        [chalk.yellow('Total Prizes'), chalk.green(formatMicroUsdcToUsdc(data.currentCheckpoint.totalPrizeAmount))],
         [chalk.yellow('Address'), formatAddressWithLink(data.currentCheckpoint.address, this.network)]
       );
 
@@ -178,7 +178,7 @@ export class GetCrunchCommand extends BaseCommand {
             status: Object.keys(checkpoint.account.status)[0],
             timestamp: new Date(Number(checkpoint.account.timestamp) * 1000).toISOString(),
             prizesCount: checkpoint.account.prizes.length,
-            totalPrizeAmount: checkpoint.account.prizes.reduce((sum, prize) => sum + Number(prize.prize), 0) / 1_000_000, // Convert from micro USDC
+            totalPrizeAmount: checkpoint.account.prizes.reduce((sum, prize) => sum + Number(prize.prize), 0),
           };
         }
       } catch (e) {
@@ -298,8 +298,8 @@ export class GetCrunchCommand extends BaseCommand {
       let rewardVaultDisplay = crunch.rewardVault.toBase58();
       try {
         const vaultAccount = await getAccount(this.program.provider.connection, crunch.rewardVault);
-        rewardVaultBalance = Number(vaultAccount.amount) / 1_000_000; // Convert from micro USDC to USDC
-        rewardVaultDisplay = `${crunch.rewardVault.toBase58()} (${rewardVaultBalance.toFixed(6)} USDC)`;
+        rewardVaultBalance = Number(vaultAccount.amount);
+        rewardVaultDisplay = `${crunch.rewardVault.toBase58()} (${formatMicroUsdcToUsdc(rewardVaultBalance)})`;
       } catch (e) {
         // If we can't fetch the balance, just show the address
         rewardVaultDisplay = `${crunch.rewardVault.toBase58()} (Balance unavailable)`;

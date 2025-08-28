@@ -2,6 +2,7 @@ import { PublicKey } from "@solana/web3.js";
 import { getCrunchesForCoordinatorWallet } from "../../../../../lib/services/coordinator.service";
 import log from "../../../../../lib/utils/logging";
 import { formatAddressWithLink } from "../../../../shared/utils";
+import { formatMicroUsdcToUsdc } from "../../../../../lib/utils/utils";
 import { createTable } from "../../../../shared/utils/table-utils";
 import { BaseCommand } from "../../../../shared/index";
 import chalk from "chalk";
@@ -67,17 +68,11 @@ export class ListCrunchesCommand extends BaseCommand {
       const crunchList = crunches.map((crunch) => ({
         name: crunch.name,
         state: Object.keys(crunch.state)[0],
-        payoutAmount: (crunch.payoutAmount.toNumber() / 1_000_000).toString() || "0",
+        payoutAmount: formatMicroUsdcToUsdc(crunch.payoutAmount.toNumber(), 6, false),
         maxModels: crunch.maxModelsPerCruncher,
         coordinatorAddress: crunch.coordinator.toBase58(),
         // Enhanced data for JSON output
         coordinator: formatAddressWithLink(crunch.coordinator.toBase58(), this.network),
-        raw: {
-          coordinator: crunch.coordinator.toBase58(),
-          state: crunch.state,
-          payoutAmount: crunch.payoutAmount.toNumber() / 1_000_000,
-          maxModelsPerCruncher: crunch.maxModelsPerCruncher
-        }
       }));
 
       const enhancedOutput = {
