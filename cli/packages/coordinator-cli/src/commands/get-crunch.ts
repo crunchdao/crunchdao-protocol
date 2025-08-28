@@ -178,7 +178,7 @@ export class GetCrunchCommand extends BaseCommand {
             status: Object.keys(checkpoint.account.status)[0],
             timestamp: new Date(Number(checkpoint.account.timestamp) * 1000).toISOString(),
             prizesCount: checkpoint.account.prizes.length,
-            totalPrizeAmount: checkpoint.account.prizes.reduce((sum, prize) => sum + Number(prize.prize), 0), // Already in microUSDC
+            totalPrizeAmount: checkpoint.account.prizes.reduce((sum, prize) => sum + Number(prize.prize), 0),
           };
         }
       } catch (e) {
@@ -298,7 +298,7 @@ export class GetCrunchCommand extends BaseCommand {
       let rewardVaultDisplay = crunch.rewardVault.toBase58();
       try {
         const vaultAccount = await getAccount(this.program.provider.connection, crunch.rewardVault);
-        rewardVaultBalance = Number(vaultAccount.amount); // Amount in microUSDC
+        rewardVaultBalance = Number(vaultAccount.amount);
         rewardVaultDisplay = `${crunch.rewardVault.toBase58()} (${formatMicroUsdcToUsdc(rewardVaultBalance)})`;
       } catch (e) {
         // If we can't fetch the balance, just show the address

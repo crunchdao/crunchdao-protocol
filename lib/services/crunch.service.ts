@@ -435,7 +435,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       }
 
       return {
-        prize: prize.prize, // Prize amounts are already in lowest denominator (microUSDC)
+        prize: prize.prize,
         cruncherIndex: cruncher_index,
         cruncherAddress: model.owner,
       };

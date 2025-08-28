@@ -68,7 +68,7 @@ export class ListCrunchesCommand extends BaseCommand {
       const crunchList = crunches.map((crunch) => ({
         name: crunch.name,
         state: Object.keys(crunch.state)[0],
-        payoutAmount: (crunch.payoutAmount.toNumber() / 1_000_000).toString() || "0", // Convert to USDC for display
+        payoutAmount: (crunch.payoutAmount.toNumber() / 1_000_000).toString() || "0",
         maxModels: crunch.maxModelsPerCruncher,
         coordinatorAddress: crunch.coordinator.toBase58(),
         // Enhanced data for JSON output
@@ -76,7 +76,7 @@ export class ListCrunchesCommand extends BaseCommand {
         raw: {
           coordinator: crunch.coordinator.toBase58(),
           state: crunch.state,
-          payoutAmount: crunch.payoutAmount.toNumber() / 1_000_000, // Convert to USDC for JSON output
+          payoutAmount: crunch.payoutAmount.toNumber() / 1_000_000,
           maxModelsPerCruncher: crunch.maxModelsPerCruncher
         }
       }));
