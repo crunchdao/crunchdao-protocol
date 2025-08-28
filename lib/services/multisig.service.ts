@@ -167,7 +167,7 @@ export class MultisigService {
       if (this.wallet && this.wallet.signTransaction) {
         const signedInitTx = await this.wallet.signTransaction(initTx);
         const initSignature = await this.connection.sendRawTransaction(signedInitTx.serialize());
-        var initSig = await this.connection.confirmTransaction(initSignature, "confirmed");
+        const initSig = await this.connection.confirmTransaction(initSignature, "confirmed");
         log.debug("proposeBatch:initSig:", initSig);
       } else {
         throw new Error("No wallet provided for signing the batch transaction");
