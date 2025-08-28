@@ -3,6 +3,7 @@ import { CrunchAccountServiceWithContext } from "../../../../../lib/services/cru
 import { getCoordinatorConfig } from "../../../../../lib/services/coordinator.service";
 import { getAccount } from "@solana/spl-token";
 import { EnhancedBaseCommand } from "../../../../shared/output";
+import { formatMicroUsdcToUsdc } from "@/lib/utils/utils";
 
 export class DrainCommand extends EnhancedBaseCommand {
   private getCrunchService() {
@@ -26,11 +27,11 @@ export class DrainCommand extends EnhancedBaseCommand {
       const crunch = await crunchAccountService.getCrunch(crunchAddress);
 
       const tokenAccount = await getAccount(this.provider.connection, crunch.rewardVault);
-      const drainAmount = Number(tokenAccount.amount) / 1_000_000;
-      
+      const drainAmount = formatMicroUsdcToUsdc(Number(tokenAccount.amount));
+
       await this.executeOrProposeInstructions(async () => {
         return [await crunchService.drainUsdcFromCrunchInstruction(crunchName, this.getSigner())];
-      }, `Drain ${drainAmount.toFixed(2)} USDC from crunch "${crunchName}"`);
+      }, `Drain ${drainAmount} from crunch "${crunchName}"`);
 
       if (!this.isMultisigMode()) {
         const successData: any = {
