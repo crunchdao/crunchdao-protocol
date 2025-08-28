@@ -12,7 +12,7 @@ import { getNetworkFromUrl } from "../utils/rpc-resolver";
 import chalk from "chalk";
 import Table from "cli-table3";
 import { formatAddressWithLink, formatTransactionWithLink } from "../utils/address-utils";
-import { createTableWithoutBorders } from "../utils/table-utils";
+import { createTable, createTableWithoutBorders } from "../utils/table-utils";
 
 export abstract class BaseCommand {
   protected config: ConfigManager;
@@ -265,10 +265,7 @@ export abstract class BaseCommand {
       console.log(`\n${chalk.green.bold('✅ Batch proposal created successfully!')}`);
       
       // Create batch results table
-      const batchTable = new Table({
-        chars: { 'top': '═', 'top-mid': '╦', 'top-left': '╔', 'top-right': '╗', 'bottom': '═', 'bottom-mid': '╩', 'bottom-left': '╚', 'bottom-right': '╝', 'left': '║', 'left-mid': '╠', 'mid': '═', 'mid-mid': '╬', 'right': '║', 'right-mid': '╣', 'middle': '║' },
-        style: { 'padding-left': 1, 'padding-right': 1, border: ['blue'], head: [] }
-      });
+      const batchTable = createTable();
       
       batchTable.push(
         [chalk.cyan.bold('Batch ID'), chalk.white.bold(`#${batchResult.batchIndex}`)],
