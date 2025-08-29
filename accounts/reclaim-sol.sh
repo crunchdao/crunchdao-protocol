@@ -1,43 +1,77 @@
 #!/bin/bash
 
-# Script to transfer SOL from cruncher accounts back to a main wallet
-# Usage: ./reclaim-sol.sh [number_of_accounts]
+# Script to transfer SOL from cruncher accounts back to the configured wallet
+# Usage: ./reclaim-sol.sh [number_of_accounts] [--dry-run]
 # Examples:
-#   ./reclaim-sol.sh        # Process all accounts
-#   ./reclaim-sol.sh 5      # Process only first 5 accounts
-# Target address: 7N7RCCCfQ9722cjEuKYpX7Hm67TMNUGZmWzUkiiZVvTS
+#   ./reclaim-sol.sh                    # Process all accounts
+#   ./reclaim-sol.sh 5                  # Process only first 5 accounts
+#   ./reclaim-sol.sh --dry-run          # Show what would be transferred
+#   ./reclaim-sol.sh 5 --dry-run        # Process 5 accounts in dry-run mode
 
 set -e
 
-# Parse arguments
+# Initialize variables
 MAX_ACCOUNTS=""
-if [ "$#" -eq 1 ]; then
-    if [[ "$1" =~ ^[0-9]+$ ]]; then
-        MAX_ACCOUNTS=$1
-    else
-        echo "Error: Argument must be a positive number"
-        echo "Usage: $0 [number_of_accounts]"
-        exit 1
-    fi
-elif [ "$#" -gt 1 ]; then
-    echo "Error: Too many arguments"
-    echo "Usage: $0 [number_of_accounts]"
-    exit 1
+DRY_RUN=false
+
+# Parse arguments
+while [[ $# -gt 0 ]]; do
+    case $1 in
+        --dry-run)
+            DRY_RUN=true
+            shift
+            ;;
+        *)
+            if [[ "$1" =~ ^[0-9]+$ ]]; then
+                if [ -z "$MAX_ACCOUNTS" ]; then
+                    MAX_ACCOUNTS=$1
+                else
+                    echo "Error: Multiple numeric arguments provided"
+                    echo "Usage: $0 [number_of_accounts] [--dry-run]"
+                    exit 1
+                fi
+            else
+                echo "Error: Unknown argument: $1"
+                echo "Usage: $0 [number_of_accounts] [--dry-run]"
+                exit 1
+            fi
+            shift
+            ;;
+    esac
+done
+
+# Detect Solana environment from config
+RPC_URL=$(solana config get | grep "RPC URL:" | cut -d' ' -f3)
+if [[ "$RPC_URL" == *"mainnet"* ]]; then
+    ENV="mainnet"
+elif [[ "$RPC_URL" == *"devnet"* ]]; then
+    ENV="devnet"
+elif [[ "$RPC_URL" == *"localhost"* ]] || [[ "$RPC_URL" == *"127.0.0.1"* ]]; then
+    ENV="localnet"
+else
+    echo "⚠️  Warning: Unknown RPC URL ($RPC_URL), defaulting to mainnet"
+    ENV="mainnet"
 fi
 
-TARGET_ADDRESS="7N7RCCCfQ9722cjEuKYpX7Hm67TMNUGZmWzUkiiZVvTS"
+# Get target address from solana config (current wallet)
+TARGET_ADDRESS=$(solana-keygen pubkey $(solana config get | grep "Keypair Path:" | cut -d' ' -f3))
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-CRUNCHERS_DIR="${SCRIPT_DIR}/crunchers/mainnet"
+CRUNCHERS_DIR="${SCRIPT_DIR}/crunchers/${ENV}"
 
 # Minimum rent-exempt balance to keep in accounts (0.00203928 SOL)
 RENT_EXEMPT_BALANCE=0.00203928
 
 echo "🔄 SOL Reclamation Script"
 echo "═══════════════════════════════════════"
+echo "Environment: ${ENV}"
+echo "RPC URL: ${RPC_URL}"
 echo "Target Address: ${TARGET_ADDRESS}"
 echo "Crunchers Directory: ${CRUNCHERS_DIR}"
 if [ -n "$MAX_ACCOUNTS" ]; then
     echo "Max Accounts to Process: ${MAX_ACCOUNTS}"
+fi
+if [ "$DRY_RUN" = true ]; then
+    echo "Mode: DRY RUN (transfers will be displayed but not executed)"
 fi
 echo ""
 
@@ -110,18 +144,27 @@ for KEYPAIR_FILE in "$CRUNCHERS_DIR"/cruncher_*.json; do
         echo "   💰 Balance: ${CURRENT_BALANCE} SOL"
         echo "   📤 Transferring: ${TRANSFER_AMOUNT} SOL"
         
-        # Perform the transfer
-        TRANSFER_OUTPUT=$(solana transfer "$TARGET_ADDRESS" "$TRANSFER_AMOUNT" \
-            --from "$KEYPAIR_FILE" \
-            --fee-payer "$KEYPAIR_FILE" 2>&1)
+        # Perform the transfer or show dry-run output
+        TRANSFER_CMD="solana transfer '$TARGET_ADDRESS' '$TRANSFER_AMOUNT' --from '$KEYPAIR_FILE' --fee-payer '$KEYPAIR_FILE'"
         
-        if [ $? -eq 0 ]; then
-            echo "   ✅ Transfer successful"
+        if [ "$DRY_RUN" = true ]; then
+            echo "   🔍 [DRY RUN] Would execute: $TRANSFER_CMD"
+            echo "   ✅ [DRY RUN] Transfer would be successful"
             SUCCESSFUL_TRANSFERS=$((SUCCESSFUL_TRANSFERS + 1))
             TOTAL_RECLAIMED=$(echo "$TOTAL_RECLAIMED + $TRANSFER_AMOUNT" | bc -l)
         else
-            echo "   ❌ Transfer failed:"
-            echo "   $TRANSFER_OUTPUT"
+            TRANSFER_OUTPUT=$(solana transfer "$TARGET_ADDRESS" "$TRANSFER_AMOUNT" \
+                --from "$KEYPAIR_FILE" \
+                --fee-payer "$KEYPAIR_FILE" 2>&1)
+            
+            if [ $? -eq 0 ]; then
+                echo "   ✅ Transfer successful"
+                SUCCESSFUL_TRANSFERS=$((SUCCESSFUL_TRANSFERS + 1))
+                TOTAL_RECLAIMED=$(echo "$TOTAL_RECLAIMED + $TRANSFER_AMOUNT" | bc -l)
+            else
+                echo "   ❌ Transfer failed:"
+                echo "   $TRANSFER_OUTPUT"
+            fi
         fi
     else
         echo "   💰 Balance: ${CURRENT_BALANCE} SOL (insufficient for transfer)"
@@ -141,9 +184,14 @@ echo ""
 
 # Verify final balance at target address
 echo "🔍 Final balance check:"
-TARGET_BALANCE=$(solana balance "$TARGET_ADDRESS" 2>/dev/null)
-if [ $? -eq 0 ]; then
-    echo "Target Address Balance: $TARGET_BALANCE"
+if [ "$DRY_RUN" = true ]; then
+    echo "[DRY RUN] Would check balance of target address: $TARGET_ADDRESS"
+    echo "[DRY RUN] Current balance would be increased by: ${TOTAL_RECLAIMED} SOL"
 else
-    echo "❌ Could not check target address balance"
+    TARGET_BALANCE=$(solana balance "$TARGET_ADDRESS" 2>/dev/null)
+    if [ $? -eq 0 ]; then
+        echo "Target Address Balance: $TARGET_BALANCE"
+    else
+        echo "❌ Could not check target address balance"
+    fi
 fi
