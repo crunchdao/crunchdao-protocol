@@ -3,7 +3,7 @@ import { CrunchAccountServiceWithContext } from "../../../../../lib/services/cru
 import { getCoordinatorConfig } from "../../../../../lib/services/coordinator.service";
 import { getAccount } from "@solana/spl-token";
 import { EnhancedBaseCommand } from "../../../../shared/output";
-import { formatMicroUsdcToUsdc } from "@/lib/utils/utils";
+import { formatMicroUsdcToUsdc } from "../../../../../lib/utils/utils";
 
 export class DrainCommand extends EnhancedBaseCommand {
   private getCrunchService() {

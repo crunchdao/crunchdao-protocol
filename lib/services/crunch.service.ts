@@ -322,9 +322,10 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     const config = await crunchAccountService.getCoordinatorConfig();
     const foundationWalletAta = getAssociatedTokenAddressSync(
       config.usdcMint,
-      config.foundationWallet
+      config.foundationWallet, 
+      true
     );
-    const burnWalletAta = getAssociatedTokenAddressSync(config.usdcMint, config.burnWallet);
+    const burnWalletAta = getAssociatedTokenAddressSync(config.usdcMint, config.burnWallet, true);
 
     return await program.methods
       .payoutMargin(crunchName)
@@ -621,10 +622,11 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
 
     const foundationWalletAta = getAssociatedTokenAddressSync(
       config.usdcMint,
-      config.foundationWallet
+      config.foundationWallet,
+      true
     );
 
-    const burnWalletAta = getAssociatedTokenAddressSync(config.usdcMint, config.burnWallet);
+    const burnWalletAta = getAssociatedTokenAddressSync(config.usdcMint, config.burnWallet, true);
 
     log.info(
       "payout margin to wallets",
