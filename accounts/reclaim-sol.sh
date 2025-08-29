@@ -27,7 +27,7 @@ fi
 
 TARGET_ADDRESS="7N7RCCCfQ9722cjEuKYpX7Hm67TMNUGZmWzUkiiZVvTS"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-CRUNCHERS_DIR="${SCRIPT_DIR}/crunchers"
+CRUNCHERS_DIR="${SCRIPT_DIR}/crunchers/mainnet"
 
 # Minimum rent-exempt balance to keep in accounts (0.00203928 SOL)
 RENT_EXEMPT_BALANCE=0.00203928

@@ -50,6 +50,19 @@ fi
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CREATE_CRUNCHER_SCRIPT="${SCRIPT_DIR}/create-cruncher.sh"
 
+# Detect Solana environment from config
+RPC_URL=$(solana config get | grep "RPC URL:" | cut -d' ' -f3)
+if [[ "$RPC_URL" == *"mainnet"* ]]; then
+    ENV="mainnet"
+elif [[ "$RPC_URL" == *"devnet"* ]]; then
+    ENV="devnet"
+elif [[ "$RPC_URL" == *"localhost"* ]] || [[ "$RPC_URL" == *"127.0.0.1"* ]]; then
+    ENV="localnet"
+else
+    echo "⚠️  Warning: Unknown RPC URL ($RPC_URL), defaulting to localnet"
+    ENV="localnet"
+fi
+
 # Check if create-cruncher.sh exists
 if [ ! -f "$CREATE_CRUNCHER_SCRIPT" ]; then
     echo "❌ Error: create-cruncher.sh not found at $CREATE_CRUNCHER_SCRIPT"
@@ -60,12 +73,16 @@ fi
 chmod +x "$CREATE_CRUNCHER_SCRIPT"
 
 echo "🚀 Creating $COUNT crunchers for crunch: $CRUNCH_NAME"
+echo "🌐 Environment: $ENV"
 echo "══════════════════════════════════════════════════════"
 echo ""
 
-# Create crunchers directory if it doesn't exist
-CRUNCHERS_DIR="${SCRIPT_DIR}/crunchers"
+# Create environment-specific crunchers directory
+CRUNCHERS_DIR="${SCRIPT_DIR}/crunchers/${ENV}"
 mkdir -p "$CRUNCHERS_DIR"
+
+echo "🌐 Detected Solana environment: $ENV"
+echo "📁 Using directory: $CRUNCHERS_DIR"
 
 # Find the highest existing cruncher number
 HIGHEST_EXISTING=0
