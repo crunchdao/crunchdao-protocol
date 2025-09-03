@@ -186,6 +186,7 @@ Web-to-3 only needs to sync for a new programId, to poll the correct model accou
 This usually happens by restarting, web-to-3 will update the installed version of the @crunchdao/crunch-client package.
 That package contains the fresh programId.
 Read [here](https://github.com/crunchdao/web-to-3?tab=readme-ov-file#run-on-the-server) how to do it.
+Changes that change the crunch game are done on the [orchestrator side](#setup-the-orchestrator).
 
 # Setting up a new birdgame
 
