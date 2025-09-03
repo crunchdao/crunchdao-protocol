@@ -242,12 +242,15 @@ describe("Crunch lifecycle", () => {
 
   it("and then fails to create a crunch because the coordinator is not approved", async () => {
     await expect(
-      async () =>
-        await crunchServiceWithCoordinatorWallet.createCrunch({
+      async () => {
+        const instruction = await crunchServiceWithCoordinatorWallet.createCrunchInstruction({
           name: crunchName,
           payoutAmount: usdcInLowestDenomination(100),
           maxModelsPerCruncher: 2,
-        })
+        }, COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey);
+        const tx = new Transaction().add(instruction);
+        await crunchServiceWithCoordinatorWallet.getProgram().provider.sendAndConfirm(tx);
+      }
     ).rejects.toThrow("OnlyApprovedCoordinatorsAllowed");
   });
 
@@ -291,11 +294,13 @@ describe("Crunch lifecycle", () => {
     log.info("approved coordinator tx", approvedTx);
 
     const payoutAmount = 100;
-    const tx = await crunchServiceWithCoordinatorWallet.createCrunch({
+    const instruction = await crunchServiceWithCoordinatorWallet.createCrunchInstruction({
       name: crunchName,
       payoutAmount,
       maxModelsPerCruncher: 2,
-    });
+    }, COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey);
+    const tx = new Transaction().add(instruction);
+    const txSignature = await crunchServiceWithCoordinatorWallet.getProgram().provider.sendAndConfirm(tx);
 
     const coordinatorAddress = crunchAccountService.getCoordinatorAddress(
       COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey
@@ -308,11 +313,13 @@ describe("Crunch lifecycle", () => {
     expect(crunch.state.created).not.toBeNull();
     expect(crunch.coordinator.toBase58()).toBe(coordinatorAddress.toBase58());
 
-    const tx2 = await crunchServiceWithCoordinatorWallet.createCrunch({
+    const instruction2 = await crunchServiceWithCoordinatorWallet.createCrunchInstruction({
       name: crunchName2,
       payoutAmount,
       maxModelsPerCruncher: 2,
-    });
+    }, COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey);
+    const tx2 = new Transaction().add(instruction2);
+    const txSignature2 = await crunchServiceWithCoordinatorWallet.getProgram().provider.sendAndConfirm(tx2);
     const crunch2 = await crunchAccountService.getCrunch(
       await crunchAccountService.getCrunchAddress(crunchName2)
     );
@@ -364,7 +371,11 @@ describe("Crunch lifecycle", () => {
 
   it("ends a crunch before is is started, should fail", async () => {
     await expect(
-      async () => await crunchServiceWithCoordinatorWallet.endCrunch(crunchName)
+      async () => {
+        const instructions = await crunchServiceWithCoordinatorWallet.endCrunchInstructions(crunchName, COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey);
+        const tx = new Transaction().add(...instructions);
+        await crunchServiceWithCoordinatorWallet.getProgram().provider.sendAndConfirm(tx);
+      }
     ).rejects.toThrow("InvalidCrunchStateToEnd");
   });
 
@@ -373,7 +384,11 @@ describe("Crunch lifecycle", () => {
     log.info("crunch start", crunch, crunch.payoutAmount);
 
     await expect(
-      async () => await crunchServiceWithCoordinatorWallet.startCrunch(crunchName)
+      async () => {
+        const instruction = await crunchServiceWithCoordinatorWallet.startCrunchInstruction(crunchName, COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey);
+        const tx = new Transaction().add(instruction);
+        await crunchServiceWithCoordinatorWallet.getProgram().provider.sendAndConfirm(tx);
+      }
     ).rejects.toThrow("RewardVaultInsufficientFunds");
   });
 
@@ -392,13 +407,16 @@ describe("Crunch lifecycle", () => {
 
     log.info("usdc token depositing", crunchName, DEPOSIT_AMOUNT);
 
-    const tx = await crunchServiceWithCoordinatorWallet.depositRewardUsdc(
+    const instruction = await crunchServiceWithCoordinatorWallet.depositRewardUsdcInstruction(
       crunchAddress,
-      DEPOSIT_AMOUNT
+      DEPOSIT_AMOUNT,
+      COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey
     );
+    const tx = new Transaction().add(instruction);
+    const txSignature = await crunchServiceWithCoordinatorWallet.getProgram().provider.sendAndConfirm(tx);
 
-    await waitForConfirmation(tx, (program.provider as AnchorProvider).connection);
-    log.info("deposited usdc", tx);
+    await waitForConfirmation(txSignature, (program.provider as AnchorProvider).connection);
+    log.info("deposited usdc", txSignature);
     log.info("usdc token account balance", usdcTokenAccount);
 
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
@@ -407,18 +425,25 @@ describe("Crunch lifecycle", () => {
     expect(Number(vaultAccount.amount)).toBe(DEPOSIT_AMOUNT_IN_LOWEST_DENOMINATION);
 
     //crunch 2
-    const tx2 = await crunchServiceWithCoordinatorWallet.depositRewardUsdc(
+    const instruction2 = await crunchServiceWithCoordinatorWallet.depositRewardUsdcInstruction(
       crunchAddress2,
-      DEPOSIT_AMOUNT
+      DEPOSIT_AMOUNT,
+      COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey
     );
-    await waitForConfirmation(tx2, (program.provider as AnchorProvider).connection);
+    const tx2 = new Transaction().add(instruction2);
+    const txSignature2 = await crunchServiceWithCoordinatorWallet.getProgram().provider.sendAndConfirm(tx2);
+    await waitForConfirmation(txSignature2, (program.provider as AnchorProvider).connection);
   });
 
   it("errors when started without wrong authority", async () => {
     //this errors because you cannot start the crunch, because the crunch is attached to the coordiantor
     //the crunch cannot be found, the exact error depends on the account resolution so not specifying an error
     await expect(
-      async () => await crunchServiceWithCoordinatorHackerWallet.startCrunch(crunchName)
+      async () => {
+        const instruction = await crunchServiceWithCoordinatorHackerWallet.startCrunchInstruction(crunchName, COORDINATOR_HACKER_KEYPAIR.publicKey);
+        const tx = new Transaction().add(instruction);
+        await crunchServiceWithCoordinatorHackerWallet.getProgram().provider.sendAndConfirm(tx);
+      }
     ).rejects.toThrow();
   });
 
@@ -433,15 +458,19 @@ describe("Crunch lifecycle", () => {
   });
 
   it("starts a crunch after the deposit is made", async () => {
-    const startTx = await crunchServiceWithCoordinatorWallet.startCrunch(crunchName);
-    log.info("started crunch in transaction", startTx);
+    const startInstruction = await crunchServiceWithCoordinatorWallet.startCrunchInstruction(crunchName, COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey);
+    const startTx = new Transaction().add(startInstruction);
+    const startTxSignature = await crunchServiceWithCoordinatorWallet.getProgram().provider.sendAndConfirm(startTx);
+    log.info("started crunch in transaction", startTxSignature);
 
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
     log.info("started crunch", crunch, crunch.state.started);
     log.info("started crunch state", crunch.state.started);
     expect(crunch.state.started).not.toBeUndefined();
 
-    await crunchServiceWithCoordinatorWallet.startCrunch(crunchName2);
+    const startInstruction2 = await crunchServiceWithCoordinatorWallet.startCrunchInstruction(crunchName2, COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey);
+    const startTx2 = new Transaction().add(startInstruction2);
+    await crunchServiceWithCoordinatorWallet.getProgram().provider.sendAndConfirm(startTx2);
   });
 
   it("fails to add a model by a direct call to the program because the cruncher is not registered", async () => {
@@ -854,7 +883,11 @@ describe("Crunch lifecycle", () => {
       crunchAccountService.getCrunchAddress(crunchName).toBase58()
     );
     await expect(
-      async () => await crunchServiceWithCoordinatorWallet.drainUsdcFromCrunch(crunchName)
+      async () => {
+        const instruction = await crunchServiceWithCoordinatorWallet.drainUsdcFromCrunchInstruction(crunchName, COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey);
+        const tx = new Transaction().add(instruction);
+        await crunchServiceWithCoordinatorWallet.getProgram().provider.sendAndConfirm(tx);
+      }
     ).rejects.toThrow("CrunchMarginNotPaidout");
   });
 
@@ -886,7 +919,11 @@ describe("Crunch lifecycle", () => {
 
   it("errors when ended with wrong authority", async () => {
     await expect(
-      async () => await crunchServiceWithCoordinatorHackerWallet.endCrunch(crunchName)
+      async () => {
+        const instructions = await crunchServiceWithCoordinatorHackerWallet.endCrunchInstructions(crunchName, COORDINATOR_HACKER_KEYPAIR.publicKey);
+        const tx = new Transaction().add(...instructions);
+        await crunchServiceWithCoordinatorHackerWallet.getProgram().provider.sendAndConfirm(tx);
+      }
     ).rejects.toThrow("Error Code: ConstraintHasOne");
   });
 
@@ -1036,7 +1073,11 @@ describe("Crunch lifecycle", () => {
   it("start the crunch while started, created, it fails", async () => {
     setLevel("silent");
     await expect(
-      async () => await crunchServiceWithCoordinatorWallet.startCrunch(crunchName)
+      async () => {
+        const instruction = await crunchServiceWithCoordinatorWallet.startCrunchInstruction(crunchName, COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey);
+        const tx = new Transaction().add(instruction);
+        await crunchServiceWithCoordinatorWallet.getProgram().provider.sendAndConfirm(tx);
+      }
     ).rejects.toThrow("InvalidCrunchStateToStart");
   });
 
@@ -1069,8 +1110,10 @@ describe("Crunch lifecycle", () => {
       ASSOCIATED_TOKEN_PROGRAM_ID
     );
 
-    const tx = await crunchServiceWithCoordinatorWallet.endCrunch(crunchName);
-    log.info("ended crunch", tx);
+    const instructions = await crunchServiceWithCoordinatorWallet.endCrunchInstructions(crunchName, COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey);
+    const tx = new Transaction().add(...instructions);
+    const txSignature = await crunchServiceWithCoordinatorWallet.getProgram().provider.sendAndConfirm(tx);
+    log.info("ended crunch", txSignature);
 
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
     expect(crunch.state.marginPaidout).not.toBeUndefined();
@@ -1144,7 +1187,11 @@ describe("Crunch lifecycle", () => {
       false
     );
     await expect(
-      async () => await crunchServiceWithCoordinatorHackerWallet.drainUsdcFromCrunch(crunchName)
+      async () => {
+        const instruction = await crunchServiceWithCoordinatorHackerWallet.drainUsdcFromCrunchInstruction(crunchName, COORDINATOR_HACKER_KEYPAIR.publicKey);
+        const tx = new Transaction().add(instruction);
+        await crunchServiceWithCoordinatorHackerWallet.getProgram().provider.sendAndConfirm(tx);
+      }
     ).rejects.toThrow("ConstraintHasOne");
   });
 
@@ -1159,7 +1206,11 @@ describe("Crunch lifecycle", () => {
     expect(Number(vaultATA.amount)).toBeGreaterThan(0);
 
     await expect(
-      async () => await crunchServiceWithCoordinatorWallet.drainUsdcFromCrunch(crunchName)
+      async () => {
+        const instruction = await crunchServiceWithCoordinatorWallet.drainUsdcFromCrunchInstruction(crunchName, COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey);
+        const tx = new Transaction().add(instruction);
+        await crunchServiceWithCoordinatorWallet.getProgram().provider.sendAndConfirm(tx);
+      }
     ).rejects.toThrow("CheckpointTooYoung.");
   });
 
@@ -1176,7 +1227,9 @@ describe("Crunch lifecycle", () => {
     let vaultATA = await getAccount(connection, crunch.rewardVault);
     expect(Number(vaultATA.amount)).toBeGreaterThan(0);
 
-    const tx = await crunchServiceWithCoordinatorWallet.drainUsdcFromCrunch(crunchName);
+    const instruction = await crunchServiceWithCoordinatorWallet.drainUsdcFromCrunchInstruction(crunchName, COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey);
+    const tx = new Transaction().add(instruction);
+    const txSignature = await crunchServiceWithCoordinatorWallet.getProgram().provider.sendAndConfirm(tx);
 
     vaultATA = await getAccount(connection, crunch.rewardVault);
     expect(Number(vaultATA.amount)).toBe(0);
