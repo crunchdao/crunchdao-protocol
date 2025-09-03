@@ -197,22 +197,25 @@ In both cases the crunch address will change
 
 ## Setup the tournament site
 
-1. Deploy the tournament hub with the updated package version of @crunchdao/crunch-client (only when coordinatorprogramId cahnges)
+1. Deploy the tournament hub with the updated package version of @crunchdao/crunch-client (only when coordinatorprogramId changes)
 
-2. Update competion.onchain_id
+2. Depending on environemnt activate either tournament_staging_competition_service or tournament_competition_service database
+
+3. Update competion.onchain_id
+
 ```
-update `tournament_staging_competition_service`.`competitions` 
+update `competitions` 
 set `on_chain_id`=<CRUNCH_ADDRESS> where competition_id = 14;
 ```
 
-3. Reset all user registrations in the tournament database
+4. Reset all user registrations in the tournament database
 
 Unregister everybody
 ```
-DELETE FROM `tournament_staging_competition_service`.`participants` WHERE `competition_id` = (SELECT id FROM `competitions` where name = 'bird-game');
+DELETE FROM `participants` WHERE `competition_id` = (SELECT id FROM `competitions` where name = 'bird-game');
 ```
 
-4. Delete all the payouts from deprecated checkpoints
+5. Delete all the payouts from deprecated checkpoints
 
 ```
 SET FOREIGN_KEY_CHECKS = 0;
