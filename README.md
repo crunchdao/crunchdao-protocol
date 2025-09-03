@@ -226,7 +226,7 @@ DELETE FROM payout_details WHERE recipient_id NOT in (select id from payout_reci
 
 ## Setup the orchestrator
 
-In the orchestrator service update the cofig in /home/ec2-user/data/orchestrator.yml
+In the orchestrator service update the config in /home/ec2-user/data/orchestrator.yml
 Update the name of the crunch to the new name.
 
 ```
