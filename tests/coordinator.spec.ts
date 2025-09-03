@@ -1,5 +1,5 @@
 import * as anchor from "@coral-xyz/anchor";
-import { PublicKey } from "@solana/web3.js";
+import { PublicKey, Transaction } from "@solana/web3.js";
 
 import { COORDINATOR_KEYPAIR, USDC_TOKEN, USER_KEYPAIR } from "../app/constants_localnet";
 import { loadKeypair } from "../app/utils/keys";
@@ -237,14 +237,18 @@ describe("coordinator", () => {
       coordinatorOwnerKey
     );
 
-    await expect(
-      async () =>
-        await crunchService.createCrunch({
+    await expect(async () => {
+      const instruction = await crunchService.createCrunchInstruction(
+        {
           name: "test",
           payoutAmount: usdcInLowestDenomination(100),
           maxModelsPerCruncher: 2,
-        })
-    ).rejects.toThrow("OnlyApprovedCoordinatorsAllowed");
+        },
+        coordinatorOwnerKey
+      );
+      const tx = new Transaction().add(instruction);
+      await crunchService.getProgram().provider.sendAndConfirm(tx);
+    }).rejects.toThrow("OnlyApprovedCoordinatorsAllowed");
 
     log.info("approving coordinator with authority: ", coordinatorOwnerKey.toBase58());
     log.info("coordinator address: ", coordinatorAddress);
@@ -258,11 +262,16 @@ describe("coordinator", () => {
     expect(activeCoordinators).toHaveLength(currentCoordinators + 2);
 
     const crunchName = "test coordinator rejection";
-    const txCreateCrunch = await crunchService.createCrunch({
-      name: crunchName,
-      payoutAmount: 100,
-      maxModelsPerCruncher: 2,
-    });
+    const createInstruction = await crunchService.createCrunchInstruction(
+      {
+        name: crunchName,
+        payoutAmount: 100,
+        maxModelsPerCruncher: 2,
+      },
+      coordinatorOwnerKey
+    );
+    const createTx = new Transaction().add(createInstruction);
+    const txCreateCrunch = await crunchService.getProgram().provider.sendAndConfirm(createTx);
 
     log.info("created crunch tx", txCreateCrunch);
 
@@ -285,15 +294,31 @@ describe("coordinator", () => {
     expect(crunch.coordinator).toEqual(coordinatorAuthorityPubkey);
 
     //native transfer instruction, rejected coordinator can do that
-    var txDeposit = await crunchService.depositRewardUsdc(crunchAddress, 1000);
+    const depositInstruction = await crunchService.depositRewardUsdcInstruction(
+      crunchAddress,
+      1000,
+      coordinatorOwnerKey
+    );
+    const depositTx = new Transaction().add(depositInstruction);
+    var txDeposit = await crunchService.getProgram().provider.sendAndConfirm(depositTx);
     await waitForConfirmation(txDeposit, adminCoordinatorProgram.provider.connection);
 
-    await expect(async () => await crunchService.startCrunch(crunchName)).rejects.toThrow(
-      "ConstraintSeeds"
-    );
+    await expect(async () => {
+      const instruction = await crunchService.startCrunchInstruction(
+        crunchName,
+        coordinatorOwnerKey
+      );
+      const tx = new Transaction().add(instruction);
+      await crunchService.getProgram().provider.sendAndConfirm(tx);
+    }).rejects.toThrow("ConstraintSeeds");
 
     //now try start as the coordinator based on the authority account
-    await crunchServiceWithAuthorityWallet.startCrunch(crunchName);
+    const startInstruction = await crunchServiceWithAuthorityWallet.startCrunchInstruction(
+      crunchName,
+      AUTHORITY_KEYPAIR.publicKey
+    );
+    const startTx = new Transaction().add(startInstruction);
+    await crunchServiceWithAuthorityWallet.getProgram().provider.sendAndConfirm(startTx);
     const activeCrunch = await crunchService.getAccountService().getCrunch(crunchAddress);
     expect(activeCrunch.state).toEqual({ started: {} });
   }, 30000);

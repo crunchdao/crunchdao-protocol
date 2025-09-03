@@ -47,7 +47,6 @@ type CrunchGetData = {
   payoutAmount: number;
 };
 
-
 type PreparedPrize = {
   prize: number;
   cruncherIndex: number;
@@ -92,10 +91,7 @@ export type CrunchService = {
     crunchName: string,
     signer: PublicKey
   ) => Promise<TransactionInstruction[]>;
-  checkpointPreparePrizes: (
-    crunchName: string,
-    prizes: Prize[]
-  ) => Promise<PreparedPrize[]>;
+  checkpointPreparePrizes: (crunchName: string, prizes: Prize[]) => Promise<PreparedPrize[]>;
   checkpointCreate: (
     crunchName: string,
     preparedPrizes: PreparedPrize[],
@@ -116,8 +112,6 @@ export type CrunchService = {
   createTokenAccounts: (crunchers: Set<PublicKey>) => Promise<void>;
 };
 
-
-
 type CrunchContext = {
   program: Program<Coordinator>;
 };
@@ -127,7 +121,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
 
   //through trial and error this was determined to be the largest possible value
   //the value in the const is too large. Needs deploy to get updated in chain so for now hardcoding it here.
-  const MAX_PRIZES_IN_BATCH = 60
+  const MAX_PRIZES_IN_BATCH = 60;
   const crunchAccountService = CrunchAccountServiceWithContext({
     program,
   });
@@ -231,7 +225,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     const config = await crunchAccountService.getCoordinatorConfig();
     const foundationWalletAta = getAssociatedTokenAddressSync(
       config.usdcMint,
-      config.foundationWallet, 
+      config.foundationWallet,
       true
     );
     const burnWalletAta = getAssociatedTokenAddressSync(config.usdcMint, config.burnWallet, true);
@@ -282,27 +276,26 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
   };
 
   async function createTokenAccounts(crunchers: Set<PublicKey>): Promise<void> {
-      const config = await crunchAccountService.getCoordinatorConfig();
+    const config = await crunchAccountService.getCoordinatorConfig();
 
-      // Initialize token accounts for all crunchers that are in the prizes
-      // Collect unique cruncher addresses from prizes
-      await Promise.all(
-        Array.from(crunchers).map(async (cruncherAddress) => {
-  
-          const cruncher = await program.account.cruncher.fetch(cruncherAddress);
-          await getOrCreateAssociatedTokenAccountWithWallet(
-            program,
-            WALLET_PUBLIC_KEY,
-            config.usdcMint,
-            cruncher.wallet,
-            true,
-            TOKEN_PROGRAM_ID,
-            ASSOCIATED_TOKEN_PROGRAM_ID
-          );
-        })
-      );
-    }
-    
+    // Initialize token accounts for all crunchers that are in the prizes
+    // Collect unique cruncher addresses from prizes
+    await Promise.all(
+      Array.from(crunchers).map(async (cruncherAddress) => {
+        const cruncher = await program.account.cruncher.fetch(cruncherAddress);
+        await getOrCreateAssociatedTokenAccountWithWallet(
+          program,
+          WALLET_PUBLIC_KEY,
+          config.usdcMint,
+          cruncher.wallet,
+          true,
+          TOKEN_PROGRAM_ID,
+          ASSOCIATED_TOKEN_PROGRAM_ID
+        );
+      })
+    );
+  }
+
   async function getCruncherAddressToNameMap(
     cruncherAddresses: PublicKey[]
   ): Promise<Map<PublicKey, string>> {
@@ -328,7 +321,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
 
     log.debug("creating modelMap", { crunchAddress, crunchName });
     const modelIdToModelKey = await getModelMap(crunchAddress, crunchName);
-    
+
     // Transform prizes to on-chain format
     const onChainPrizes = prizes.map((prize) => {
       const model = modelIdToModelKey.get(prize.model);
@@ -345,14 +338,16 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       }
 
       return {
-        prize: prize.prize,
+        prize: usdcInLowestDenomination(prize.prize),
         cruncherIndex: cruncher_index,
         cruncherAddress: model.owner,
       };
     });
-    
+
     // Get unique cruncher addresses for name fetching
-    const uniqueCruncherAddresses = [...new Set(onChainPrizes.map(prize => prize.cruncherAddress))];
+    const uniqueCruncherAddresses = [
+      ...new Set(onChainPrizes.map((prize) => prize.cruncherAddress)),
+    ];
     const cruncherNameMap = await getCruncherAddressToNameMap(uniqueCruncherAddresses);
 
     let result: PreparedPrize[];
@@ -449,11 +444,11 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
         checkpoint: checkPointPda,
       })
       .instruction();
-    
+
     instructions.push(initializeIx);
 
     log.debug("checkpointCreate::checkpointInitialize:initialized", batches[0].length);
-    
+
     // Create additional batch instructions if needed
     for (let i = 1; i < batches.length; i++) {
       log.debug("checkpointCreate::addPrizes::batches:adding", batches[i].length);
@@ -469,7 +464,6 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     log.debug("checkpointCreate::addPrizes::batches:all", batches.length);
     return instructions;
   }
-
 
   async function getCheckpointsForStakingRewardProcessing(
     limit: number
@@ -549,6 +543,6 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     depositRewardUsdcInstruction,
     drainUsdcFromCrunchInstruction,
     getCrunch,
-    createTokenAccounts
+    createTokenAccounts,
   };
 };
