@@ -182,7 +182,7 @@ Whenever we deploy a new program, we just need to update the program ID in the p
 
 ## Setup web-to-3
 
-Web-to-3 needs to sync for a new programId, to poll the correct model accounts and sync the right checkpoints.
+Web-to-3 only needs to sync for a new programId, to poll the correct model accounts and sync the right checkpoints.
 This usually happens by restarting, web-to-3 will update the installed version of the @crunchdao/crunch-client package.
 That package contains the fresh programId.
 Read [here](https://github.com/crunchdao/web-to-3?tab=readme-ov-file#run-on-the-server) how to do it.
