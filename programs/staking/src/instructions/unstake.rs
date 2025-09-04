@@ -62,6 +62,16 @@ pub fn unstake(ctx: Context<Unstake>, _coordinator: Pubkey, amount_shares: u64) 
     let crnch_freed = staking_pool.remove_stake(staking_account.key(), amount_shares)?;
     let crnch_freed_from_positions = staking_positions.remove_stake(staking_pool.key(), amount_shares)?;
 
+    // SECURITY VULNERABILITY - CRITICAL: Missing Token Transfers in Unstaking
+    // ATTACK VECTOR: Users can call this instruction to update their staking records
+    // and account for "unstaking" without actually receiving the tokens back.
+    // This allows manipulation of staking balances without corresponding token movements.
+    // REMEDY: Add actual token transfer from pool vault to user's token account:
+    // 1. Calculate final token amount to transfer based on crnch_freed
+    // 2. Use anchor_spl::token::transfer() to move tokens from pool vault to user
+    // 3. Verify token transfer succeeded before updating account states
+    // 4. Add proper error handling for insufficient pool funds
+
     // check if we need to pay or take some crnch form the staker
     if crnch_freed > crnch_freed_from_positions {
       // we need to pay the staker

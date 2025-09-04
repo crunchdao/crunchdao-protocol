@@ -86,6 +86,12 @@ pub fn update_model(
 
     let model_by_model_id_index = model_by_model_id_index_option.unwrap();
 
+    // SECURITY VULNERABILITY - CRITICAL: Panic-Based Error Handling in State Transitions
+    // ATTACK VECTOR: The .unwrap() call can panic if an invalid desired_state string is provided,
+    // causing the program to crash and potentially corrupt competition state.
+    // REMEDY: Replace .unwrap() with proper error handling:
+    // Use .map_err(|_| ErrorCode::InvalidDesiredState)? instead of .unwrap()
+    
     if let Some(desired_state) = desired_state {
         let active_model = &mut crunch_models.models[model_by_model_id_index];
         active_model.desired_state = DesiredState::from_str(&desired_state).unwrap();
@@ -108,10 +114,22 @@ pub fn update_model(
         model.submission_id = submission_id;
     }
 
+    // SECURITY VULNERABILITY - CRITICAL: Another Panic-Based Error Handling
+    // ATTACK VECTOR: Similar to above, invalid hardware_type strings can crash the program.
+    // REMEDY: Replace .unwrap() with proper error handling for hardware_type parsing.
+    
     if let Some(hardware_type) = hardware_type {
         model.hardware_type = HardwareType::from_str(&hardware_type).unwrap();
     }
 
+    // SECURITY VULNERABILITY - MEDIUM: Insufficient Input Validation
+    // ATTACK VECTOR: Metadata field accepts arbitrary byte arrays without content validation.
+    // Malicious actors could inject harmful data or use excessive storage.
+    // REMEDY: Add content validation for metadata field:
+    // 1. Validate metadata format/structure if expected
+    // 2. Sanitize input to prevent storage of malicious data
+    // 3. Consider rate limiting metadata updates per model
+    
     if let Some(metadata) = metadata {
         require!(
             metadata.len() <= MAX_METADATA_FIELD_LENGTH as usize,
