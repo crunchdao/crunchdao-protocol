@@ -37,3 +37,5 @@ app/**/*.d.ts
 app/**/*.js.map
 app/**/*.d.ts.map
 accounts/crunchers/cruncher_*
+accounts/crunchers/devnet/
+accounts/crunchers/mainnet/
