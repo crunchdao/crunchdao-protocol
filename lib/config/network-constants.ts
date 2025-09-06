@@ -9,10 +9,10 @@ export type NetworkConstants = {
 };
 
 const NETWORK_CONSTANTS: Record<string, NetworkConstants> = {
-  "mainnet-beta": {
+  "mainnet": {
     MULTISIG_ADDRESS: new PublicKey("7K1DxKE638H43tzRg9rUCAhkhvDWZ8XLaDCgLAMCAcax"),
     MULTISIG_VAULT: new PublicKey("GyNbz9cfYaSPJTVnWyUVwb3SJonFDhEZAqh2qPATwQPg"),
-    CRNCH_TOKEN: null,
+    CRNCH_TOKEN: new PublicKey("92yPc4VbwdrHo67eMAZfXS7PqvTEfbTQjogBnhVCqSkz"),
     USDC_TOKEN: new PublicKey("EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"),
     GOVERNANCE_ADDRESS: new PublicKey("GovER5Lthms3bLBqWub97yVrMmEogzX7xNjdXpPPCVZw"),
   },
