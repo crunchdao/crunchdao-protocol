@@ -4,7 +4,9 @@ import { createAnchorProvider } from "../providers";
 import { setLevel } from "../../../lib/utils/logging";
 import log from "../../../lib/utils/logging";
 import { Coordinator } from "../../../target/types/coordinator";
+import { Staking } from "../../../target/types/staking";
 import CoordinatorIDL from "../../../target/idl/coordinator.json";
+import StakingIDL from "../../../target/idl/staking.json";
 import { Keypair, PublicKey, TransactionInstruction } from "@solana/web3.js";
 import * as fs from "fs";
 import { createMultisigService, MultisigService } from "../../../lib/services/multisig.service";
@@ -13,13 +15,16 @@ import chalk from "chalk";
 import Table from "cli-table3";
 import { formatAddressWithLink, formatTransactionWithLink } from "../utils/address-utils";
 import { createTable, createTableWithoutBorders } from "../utils/table-utils";
+import { getNetworkConstants, NetworkConstants } from "../../../lib/config/network-constants";
 
 export abstract class BaseCommand {
   protected config: ConfigManager;
   protected provider: anchor.AnchorProvider;
   protected program: anchor.Program<Coordinator>;
+  protected stakingProgram: anchor.Program<Staking>;
   protected resolvedOptions: { network: string; wallet: string; loglevel: string; output: string | null, quiet: boolean };
-
+  protected networkConstants: NetworkConstants;
+  
   protected cruncherFeePayerKeypair: Keypair;
   protected cruncherFeePayerPublicKey: PublicKey;
   protected multisigService: MultisigService | null = null;
@@ -42,6 +47,8 @@ export abstract class BaseCommand {
     
     // Determine the actual network name for explorer links and other features
     this.network = getNetworkFromUrl(networkOrUrl);
+
+    this.networkConstants = getNetworkConstants[this.network];
     
     // Store resolved options for use in error handlers
     this.resolvedOptions = { network: networkOrUrl, wallet, loglevel, output, quiet };
@@ -54,6 +61,7 @@ export abstract class BaseCommand {
     
     // Create program using imported IDL (will be inlined by tsup)
     this.program = new anchor.Program<Coordinator>(CoordinatorIDL, this.provider);
+    this.stakingProgram = new anchor.Program<Staking>(StakingIDL, this.provider);
     
     // Initialize multisig service if multisig address is provided
     if (multisigAddress) {

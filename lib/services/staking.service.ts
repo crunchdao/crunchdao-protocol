@@ -13,7 +13,7 @@ import {
 import log from "../utils/logging";
 
 import { Staking } from "../../target/types/staking";
-type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
+export type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
 type StakingPool = IdlAccounts<Staking>["stakingPool"];
 type StakingPositions = IdlAccounts<Staking>["stakingPositions"];
 
