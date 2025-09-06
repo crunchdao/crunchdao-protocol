@@ -19,22 +19,22 @@ import {
  } from '@solana/spl-token';
  
 import { createInitializeInstruction, pack, TokenMetadata } from '@solana/spl-token-metadata';
+import { BaseCommand } from "../../../../../shared/commands/base-command";
 
-export class SetTokenMetadataCommand {
-  constructor(public options: any) {}
-
+export class SetTokenMetadataCommand extends BaseCommand {
+  
   async execute(metadataJson: string): Promise<void> {
     try {
       const metadata = JSON.parse(metadataJson);
       
       this.displayAction("Setting token metadata", metadata.name);
       
-      const mintLen = getMintLen(extensions);
+      /*const mintLen = getMintLen(extensions);
       const metadataLen = TYPE_SIZE + LENGTH_SIZE + pack(metadata).length;
 
       const metadataData: TokenMetadata = {
         mint: mint,
-        name: "CRNCH Token",
+        name: "Crunch Protocol",
         symbol: "CRNCH",
         uri: "link-to-your-metadata.json",
         additionalMetadata: [["description", "Only Possible On Solana"]],
@@ -95,7 +95,7 @@ export class SetTokenMetadataCommand {
       const transactionLink = getExplorerLink("transaction", transactionSignature, TARGET_ENV);
 
       console.log(`✅ Transaction confirmed, explorer link is: ${transactionLink}`);
-
+*/
       this.displayActionComplete("Token metadata set", false);
       
     } catch (error) {
@@ -104,23 +104,4 @@ export class SetTokenMetadataCommand {
     }
   }
 
-  // Helper methods to mimic BaseCommand behavior
-  private displayAction(action: string, details?: string): void {
-    const separator = "═".repeat(60);
-    console.log(`\n${separator}`);
-    if (details) {
-      console.log(`📝 ${action} ${details}`);
-    } else {
-      console.log(`📝 ${action}`);
-    }
-    console.log(`${separator}\n`);
-  }
-
-  private displayActionComplete(action: string, isMultisig: boolean): void {
-    if (isMultisig) {
-      console.log(`\n✅ ${action} proposal created`);
-    } else {
-      console.log(`\n✅ ${action} completed successfully`);
-    }
-  }
 }

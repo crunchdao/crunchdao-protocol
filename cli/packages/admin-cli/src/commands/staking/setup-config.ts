@@ -3,7 +3,6 @@
 // Full implementation would extend EnhancedBaseCommand and integrate with staking service
 
 import { PublicKey } from "@solana/web3.js";
-import { CRNCH_TOKEN } from "../../../../../../app/constants_devnet";
 
 import { BaseCommand } from "../../../../../shared/commands/base-command";
 import { createStakingConfig, StakingConfig } from "../../../../../../lib/services/staking.service";
@@ -18,7 +17,7 @@ export class StakingPoolSetupCommand extends BaseCommand {
       this.displayAction("Setting up staking config");
 
       const config: StakingConfig =  {
-        crnchMint: CRNCH_TOKEN,
+        crnchMint: this.networkConstants.CRNCH_TOKEN,
         bump: 0,
         stakingAdminAuthority: this.provider.wallet.publicKey,
       }

@@ -19,9 +19,9 @@ export function addConfigCommands(program: Command) {
       const { profiles, ...configWithoutProfiles } = currentConfig;
 
       console.log(chalk.cyan.bold(`\nCLI Configuration`));
-      console.log(chalk.gray('═'.repeat(80)));
+      console.log(chalk.gray('═'.repeat(90)));
 
-      const settingTable = createTable({colWidths: [25, 55]});
+      const settingTable = createTable({colWidths: [25, 65]});
       Object.entries(configWithoutProfiles).forEach(([key, value], index) => {
         settingTable.push([
           chalk.yellow(key),
@@ -31,7 +31,7 @@ export function addConfigCommands(program: Command) {
       console.log(settingTable.toString());
 
       console.log(chalk.cyan.bold(`\n\nProfiles`));
-      console.log(chalk.gray('═'.repeat(80)));
+      console.log(chalk.gray('═'.repeat(90)));
 
       const profileTable = createTable({colWidths: [20, 70]});
       Object.entries(profiles).forEach(([key, value], index) => {
