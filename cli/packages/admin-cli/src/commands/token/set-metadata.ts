@@ -1,8 +1,12 @@
 import { PublicKey, TransactionInstruction, Transaction } from '@solana/web3.js';
 import { 
   createCreateMetadataAccountV3Instruction,
-  createUpdateMetadataAccountInstruction,
-  PROGRAM_ID as TOKEN_METADATA_PROGRAM_ID
+  createUpdateMetadataAccountV2Instruction,
+  PROGRAM_ID as TOKEN_METADATA_PROGRAM_ID,
+  DataV2,
+  UpdateMetadataAccountArgsV2,
+  UpdateMetadataAccountV2InstructionAccounts,
+  UpdateMetadataAccountV2InstructionArgs
 } from '@metaplex-foundation/mpl-token-metadata';
 import { BaseCommand } from "../../../../../shared/commands/base-command";
 
@@ -15,7 +19,7 @@ export class SetTokenMetadataCommand extends BaseCommand {
       
       // Define metadata for CRNCH token
       const metadataData = {
-        name: "Crunch Protocol",
+        name: "Crunch Protocol123",
         symbol: "CRNCH",
         uri: "https://uploader.irys.xyz/4KDnM3sfEApLmBkSDFYwsmd2C78Mhpb8FYCrRuufKzrA",
         sellerFeeBasisPoints: 0,
@@ -76,10 +80,22 @@ export class SetTokenMetadataCommand extends BaseCommand {
           }
         );
       } else {
-        createMetadataInstruction = createUpdateMetadataAccountInstruction({
-          metadata: metadataPDA,
+        const metadata: UpdateMetadataAccountArgsV2 = {
+          data: metadataData,
           updateAuthority: this.getSigner(),
-        })
+          primarySaleHappened: false,
+          isMutable: true,
+        }
+        const data: UpdateMetadataAccountV2InstructionArgs = {
+          updateMetadataAccountArgsV2: metadata
+        }
+        createMetadataInstruction = createUpdateMetadataAccountV2Instruction(
+          {
+            metadata: metadataPDA,
+            updateAuthority: this.getSigner(),
+          },
+          data
+        )
       }
     } catch (error) {
       console.log("error, updating metadata instead");
