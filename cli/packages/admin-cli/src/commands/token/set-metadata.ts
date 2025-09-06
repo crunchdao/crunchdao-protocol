@@ -14,7 +14,6 @@ export class SetTokenMetadataCommand extends BaseCommand {
   
   async execute(): Promise<void> {
     try {
-      console.log("networkConstants", this.networkConstants);
       const mint = this.networkConstants.CRNCH_TOKEN;
       
       // Define metadata for CRNCH token
@@ -28,12 +27,12 @@ export class SetTokenMetadataCommand extends BaseCommand {
         uses: null,
       };
       
-      this.displayAction("Setting token metadata", metadataData.symbol);
+      this.displayAction(`Setting token metadata for ${metadataData.symbol} at ${mint.toBase58()}`);
       
       console.table(metadataData);
       
       // Create instructions for setting metadata
-      const instructions = await this.createSetMetadataInstructions(new PublicKey("7AShyaZ2YT7fRwSrxkoK8wMUbGLFsUfDTnuyHX7dQ1b7"), metadataData);
+      const instructions = await this.createSetMetadataInstructions(mint, metadataData);
       
       // Execute or propose instructions
       await this.executeOrProposeInstructions(
