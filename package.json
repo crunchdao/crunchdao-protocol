@@ -34,7 +34,10 @@
     "changeset": "changeset",
     "version-packages": "changeset version",
     "release": "yarn build && changeset publish",
-    "ci-release": "tsup && changeset publish"
+    "ci-release": "tsup && changeset publish",
+    "admin-cli": "ts-node ./cli/packages/admin-cli/src/index.ts",
+    "coordinator-cli": "ts-node ./cli/packages/coordinator-cli/src/index.ts",
+    "cruncher-cli": "ts-node ./cli/packages/cruncher-cli/src/index.ts"
   },
   "dependencies": {
     "@actions/core": "^1.11.1",
