@@ -12,7 +12,7 @@ export class SetupTokenCommand extends BaseCommand {
     try {
       this.displayAction("Setting up CRNCH Token");
       
-      const crunchDecimals = 8;
+      const crunchDecimals = 6;
       
       console.table({
         tokenName: "CRNCH",

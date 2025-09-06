@@ -184,11 +184,12 @@ tokenCommand
 
 tokenCommand
   .command("transfer-authority-to-multisig")
+  .argument("<new-authority>", "New authority address")
   .description("Setup Token")
-  .action(async () => {
+  .action(async (newAuthority) => {
     const opts = program.opts();
     const cmd = new TransferTokenAuthorityCommand(opts);
-    await cmd.execute();
+    await cmd.execute(newAuthority);
   });
 
 
