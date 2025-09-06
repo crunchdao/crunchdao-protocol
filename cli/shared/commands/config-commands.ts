@@ -2,6 +2,8 @@ import { Command } from "commander";
 import { ConfigManager } from "../config";
 import { CrunchConfig } from "../config/types";
 import { getNetworkFromUrl } from "../utils/rpc-resolver";
+import { createTable } from "../utils/table-utils";
+import chalk from "chalk";
 
 export function addConfigCommands(program: Command) {
   const configCmd = program
@@ -14,7 +16,31 @@ export function addConfigCommands(program: Command) {
     .action(() => {
       const config = new ConfigManager();
       const currentConfig = config.load();
-      console.log(JSON.stringify(currentConfig, null, 2));
+      const { profiles, ...configWithoutProfiles } = currentConfig;
+
+      console.log(chalk.cyan.bold(`\nCLI Configuration`));
+      console.log(chalk.gray('═'.repeat(80)));
+
+      const settingTable = createTable({colWidths: [25, 55]});
+      Object.entries(configWithoutProfiles).forEach(([key, value], index) => {
+        settingTable.push([
+          chalk.yellow(key),
+          chalk.grey(value),
+        ]);
+      });
+      console.log(settingTable.toString());
+
+      console.log(chalk.cyan.bold(`\n\nProfiles`));
+      console.log(chalk.gray('═'.repeat(80)));
+
+      const profileTable = createTable({colWidths: [20, 70]});
+      Object.entries(profiles).forEach(([key, value], index) => {
+        profileTable.push([
+          chalk.yellow(key),
+          chalk.grey(JSON.stringify(value, null, 2)),
+        ]);
+      });
+      console.log(profileTable.toString());
     });
 
   configCmd
