@@ -176,11 +176,10 @@ tokenCommand
 tokenCommand
   .command("set-metadata")
   .description("Setup Token Metadata")
-  .argument("<metadata>", "Token Metadata JSON string")
-  .action(async (configData) => {
+  .action(async () => {
     const opts = program.opts();
     const cmd = new SetTokenMetadataCommand(opts);
-    await cmd.execute(configData);
+    await cmd.execute();
   });
 
 tokenCommand

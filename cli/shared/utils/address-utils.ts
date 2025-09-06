@@ -26,7 +26,10 @@ export function shortenAddress(
  */
 export function getExplorerUrl(address: string, network: string = 'mainnet'): string {
   const baseUrl = 'https://explorer.solana.com';
-  const networkParam = network === 'mainnet' ? '' : `?cluster=${network}`;
+  let networkParam = network === 'mainnet' ? '' : `?cluster=${network}`;
+  if (network === 'localnet') {
+    networkParam =  `?cluster=custom&customUrl=http://localhost:8899`;
+  }
   return `${baseUrl}/address/${address}${networkParam}`;
 }
 

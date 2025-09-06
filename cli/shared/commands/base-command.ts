@@ -48,7 +48,7 @@ export abstract class BaseCommand {
     // Determine the actual network name for explorer links and other features
     this.network = getNetworkFromUrl(networkOrUrl);
 
-    this.networkConstants = getNetworkConstants[this.network];
+    this.networkConstants = getNetworkConstants(this.network);
     
     // Store resolved options for use in error handlers
     this.resolvedOptions = { network: networkOrUrl, wallet, loglevel, output, quiet };

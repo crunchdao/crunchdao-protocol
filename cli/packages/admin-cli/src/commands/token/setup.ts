@@ -2,8 +2,9 @@
 // Follows BaseCommand pattern but simplified for build compatibility
 // Full implementation would extend EnhancedBaseCommand and integrate with token creation service
 
-import { createMint } from "@solana/spl-token";
+import { createMint, TOKEN_2022_PROGRAM_ID } from "@solana/spl-token";
 import { BaseCommand } from "../../../../../shared/commands/base-command";
+import { formatAddressWithLink, getExplorerUrl } from "../../../../../shared/utils/address-utils";
 
 export class SetupTokenCommand extends BaseCommand {
  
@@ -29,8 +30,9 @@ export class SetupTokenCommand extends BaseCommand {
         this.provider.wallet.publicKey,
         crunchDecimals
       );
-      
-      this.displayActionComplete(`Crnch Token Created at ${crunchTokenMintAccount}`);
+
+      this.displayActionComplete(`Crnch Token Created`);
+      console.log(`Token Account: ${formatAddressWithLink(crunchTokenMintAccount.toBase58(), this.network)}`);
 
     } catch (error) {
       console.error("❌ Error setting up token:", error);
