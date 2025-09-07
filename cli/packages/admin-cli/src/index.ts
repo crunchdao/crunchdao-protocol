@@ -108,12 +108,11 @@ coordinatorCommand
   .command("upgrade")
   .description("Upgrade Coordinator Program")
   .argument("<buffer>", "Buffer address containing the new program")
-  .argument("<spill-address>", "Address to receive rent refund")
   .option("--idl-buffer <address>", "Optional IDL buffer address for IDL upgrade")
-  .action(async (buffer, spillAddress, options) => {
+  .action(async (buffer, options) => {
     const opts = program.opts();
     const cmd = new CoordinatorUpgradeCommand(opts);
-    await cmd.execute({ buffer, spillAddress, idlBuffer: options.idlBuffer });
+    await cmd.execute({ buffer, idlBuffer: options.idlBuffer });
   });
 
 // Staking pool management commands

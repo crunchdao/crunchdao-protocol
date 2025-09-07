@@ -1,56 +1,125 @@
-// Placeholder command for coordinator program upgrade
-// Follows BaseCommand pattern but simplified for build compatibility
-// Full implementation would extend EnhancedBaseCommand and integrate with upgrade service
-
+import * as core from "@actions/core";
+import {
+  AccountMeta,
+  Connection,
+  Keypair,
+  PublicKey,
+  SYSVAR_CLOCK_PUBKEY,
+  SYSVAR_RENT_PUBKEY,
+  TransactionInstruction,
+  TransactionMessage,
+} from "@solana/web3.js";
+import * as multisig from "@sqds/multisig";
+import { BN } from "@marinade.finance/marinade-ts-sdk";
+import { getIDLPDA, IDL_DISCRIMINATOR } from "../../../../../../app/setup/utils";
 import { BaseCommand } from "../../../../../shared/commands/base-command";
 
 export class CoordinatorUpgradeCommand extends BaseCommand {
-  
+
   async execute(upgradeOptions: {
     buffer: string;
-    spillAddress: string;
     idlBuffer?: string;
   }): Promise<void> {
     try {
-      const { buffer, spillAddress, idlBuffer } = upgradeOptions;
       
-      // Use coordinator program ID from constants
-      const coordinatorProgramId = "CRGhjZGv6ttKt8AiqEZd2ZBW7Kp14zXUKjUykoR29LbN";
-      
-      this.displayAction("Upgrading Coordinator Program", coordinatorProgramId);
-      
-      console.table({
-        programId: coordinatorProgramId,
-        buffer: buffer,
-        spillAddress: spillAddress,
-        idlBuffer: idlBuffer || "None"
-      });
+      this.displayAction("Upgrading coordinator program", this.program.programId.toBase58());
 
-      console.log(`🚀 Upgrading coordinator program from buffer: ${buffer}`);
-      if (idlBuffer) {
-        console.log(`📋 Also upgrading IDL from buffer: ${idlBuffer}`);
-      }
-      
-      // Simulate multisig requirement check
-      console.log("⚠️ Program upgrades require multisig authority");
-      
-      // Simulate executeOrProposeInstructions behavior
-      console.log("🔧 Preparing program upgrade instructions...");
-      console.log("⚠️ Program upgrade not implemented - requires upgrade service integration");
-      console.log("✅ Would normally:");
-      console.log("   - Create BPF Loader upgrade instruction");
-      if (idlBuffer) {
-        console.log("   - Create IDL upgrade instruction");
-      }
-      console.log("   - Handle multisig proposals");
-      console.log("   - Return transaction signature(s)");
+      console.log(`Network URL: ${this.network}`);
+      console.log(`Multisig PDA: ${this.networkConstants.MULTISIG_ADDRESS.toBase58()}`);
+      console.log(`Multisig Vault Index: 0`);
+      console.log(`Program ID: ${this.program.programId.toBase58()}`);
+      console.log(`Buffer: ${upgradeOptions.buffer}`);
+      console.log(`Spill Address: ${this.provider.wallet.publicKey.toBase58()}`);
+      console.log(`IDL Buffer: ${upgradeOptions.idlBuffer ? upgradeOptions.idlBuffer : "None"}`);
+      console.log("Initializing...");
 
-      this.displayActionComplete("Coordinator program upgrade", true);
-      
+      await this.executeOrProposeInstructions(async () => {
+        const ugradeInstruction = await this.getUpgradeInstructions(this.program.programId, upgradeOptions)
+        const idlInstruction = await this.getIdlInstructions(this.program.programId, upgradeOptions)
+        return [
+          ugradeInstruction,
+          idlInstruction,
+        ]
+      }, "Upgrade coordinator program");
+      this.displayActionComplete("Upgrade has been prepared", this.isMultisigMode());
     } catch (error) {
       console.error("❌ Error upgrading coordinator program:", error);
       throw error;
     }
   }
 
+  async getIdlInstructions(programId: PublicKey, upgradeOptions: {
+    buffer: string;
+    idlBuffer?: string;
+  }) {
+    let idlKeys: AccountMeta[];
+    if (upgradeOptions.idlBuffer) {
+      idlKeys = [
+        {
+          pubkey: new PublicKey(upgradeOptions.idlBuffer),
+          isSigner: false,
+          isWritable: true,
+        },
+        {
+          pubkey: await getIDLPDA(new PublicKey(programId)),
+          isSigner: false,
+          isWritable: true,
+        },
+        {
+          pubkey: new PublicKey(this.getSigner()),
+          isSigner: true,
+          isWritable: true,
+        },
+    ];
+    return new TransactionInstruction({
+        programId: new PublicKey(programId),
+        data: IDL_DISCRIMINATOR,
+        keys: idlKeys,
+      });
+    }
+  }
+  
+  async getUpgradeInstructions(programId: PublicKey, upgradeOptions: {
+    buffer: string;
+    idlBuffer?: string;
+  }) {
+    const upgradeData = new BN(3, 10);
+    const keys: AccountMeta[] = [
+      {
+        pubkey: new PublicKey(programId), // program id
+        isWritable: true,
+        isSigner: false,
+      },
+      {
+        pubkey: new PublicKey(upgradeOptions.buffer), // buffer address
+        isWritable: true,
+        isSigner: false,
+      },
+      {
+        pubkey: new PublicKey(this.provider.wallet.publicKey.toBase58()), // address that claims rent (mostly old program authority)
+        isWritable: true,
+        isSigner: false,
+      },
+      {
+        pubkey: SYSVAR_RENT_PUBKEY,
+        isWritable: false,
+        isSigner: false,
+      },
+      {
+        pubkey: SYSVAR_CLOCK_PUBKEY,
+        isWritable: false,
+        isSigner: false,
+      },
+      {
+        pubkey: new PublicKey(this.networkConstants.MULTISIG_VAULT), // squad vault
+        isWritable: false,
+        isSigner: true,
+      },
+    ];
+    return new TransactionInstruction({
+      programId: new PublicKey("BPFLoaderUpgradeab1e11111111111111111111111"),
+      data: upgradeData.toArrayLike(Buffer, "le", 4),
+      keys,
+    });
+  }
 }
