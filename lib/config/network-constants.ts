@@ -26,8 +26,8 @@ const NETWORK_CONSTANTS: Record<string, NetworkConstants> = {
   "localnet": {
     MULTISIG_ADDRESS: null,
     MULTISIG_VAULT: null,
-    CRNCH_TOKEN: new PublicKey("C4L4irVHGyuj9KvqaeuFwq6cVmkDw473RwGobM9cnfvC"),
-    USDC_TOKEN: new PublicKey("B9yyYFe3S6i2LVrZeEpXtyVVMUr4vzrQquzzb7pLsNhy"),
+    CRNCH_TOKEN: new PublicKey("7xuuBso1daCzwfLTLZXHconfRM5XrpdjnoqMGJABjZa8"),
+    USDC_TOKEN: new PublicKey("2tZtnL8SK1S7FGhqbgc6SyMRSKeVxXypRzBSybEG79Et"),
     GOVERNANCE_ADDRESS: null,
   },
 } as const;

@@ -19,15 +19,6 @@ setLevel("silent");
 import { requestAirdrop } from "../app/utils/utils";
 import { usdcInLowestDenomination } from "../lib/utils/utils";
 
-import {
-  AUTHORITY_KEYPAIR,
-  COORDINATOR_HACKER_KEYPAIR,
-  COORDINATOR_KEYPAIR_FOR_STAKING as COORDINATOR_KEYPAIR_FOR_CRUNCH,
-  USER_KEYPAIR,
-  USER_HACKER_UNREGISTERED_KEYPAIR,
-  USER_PUBKEY,
-} from "../app/constants_localnet";
-
 import { getConstantIntValue } from "../lib/utils/idlutils";
 import { CrunchServiceWithContext, CrunchService } from "../lib/services/crunch.service";
 
@@ -59,6 +50,12 @@ export const USER_WITHTOKENACCOUNTS_KEYPAIR = loadKeypair(
 );
 
 const MODEL_SIGNER_KEYPAIR = loadKeypair("./accounts/api-data-signer-keypair.json");
+const COORDINATOR_HACKER_KEYPAIR = loadKeypair("./accounts/coordinator-hacker.json");
+const USER_HACKER_UNREGISTERED_KEYPAIR = loadKeypair("./accounts/user-unregistered.json");
+const USER_PUBKEY = new PublicKey("AKo4w2NtYWBH36DiWvduwLHvM3WvA7wNSmS4QJ3m9adG");
+const USER_KEYPAIR = loadKeypair("./accounts/user.json");
+const COORDINATOR_KEYPAIR_FOR_CRUNCH = loadKeypair("./accounts/staking_coordinator.json");
+const AUTHORITY_KEYPAIR = loadKeypair("./accounts/deploy-keypair.json");
 
 type SignatureResult = {
   publicKey: PublicKey;
