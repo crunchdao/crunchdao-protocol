@@ -1,10 +1,10 @@
 import * as anchor from "@coral-xyz/anchor";
 import { PublicKey, Transaction } from "@solana/web3.js";
 
-import { COORDINATOR_KEYPAIR, USDC_TOKEN, USER_KEYPAIR } from "../app/constants_localnet";
 import { loadKeypair } from "../app/utils/keys";
 import { requestAirdrop } from "../app/utils/utils";
 import log, { setLevel } from "../lib/utils/logging";
+import { getNetworkConstants } from "../lib/config/network-constants";
 
 import {
   approveCoordinator,
@@ -26,8 +26,11 @@ import { waitForConfirmation } from "../lib/utils/waitForConfirmation";
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const IDL = require("../target/idl/coordinator.json");
 
-export const AUTHORITY_KEYPAIR = loadKeypair("./accounts/deploy-keypair.json");
-export const TEMP_ADMIN_AUTHORITY_KEYPAIR = loadKeypair("./accounts/user.json");
+const AUTHORITY_KEYPAIR = loadKeypair("./accounts/deploy-keypair.json");
+const TEMP_ADMIN_AUTHORITY_KEYPAIR = loadKeypair("./accounts/user.json");
+const COORDINATOR_KEYPAIR = loadKeypair("./accounts/coordinator.json");
+const USER_KEYPAIR = loadKeypair("./accounts/user.json");
+const { USDC_TOKEN } = getNetworkConstants("localnet");
 
 const coordinatorAddress = new PublicKey(IDL.address);
 

@@ -1,9 +1,9 @@
 import { PublicKey } from "@solana/web3.js";
 import { AnchorProvider, IdlAccounts } from "@coral-xyz/anchor";
-import { Coordinator } from "../../../../../target/types/coordinator";
-import { proposeCoordinatorAuthorityInstruction } from "../../../../../lib/services/coordinator.service";
-import log from "../../../../../lib/utils/logging";
-import { BaseCommand } from "../../../../shared/commands/base-command";
+import { Coordinator } from "../../../../../../target/types/coordinator";
+import { proposeCoordinatorAuthorityInstruction } from "../../../../../../lib/services/coordinator.service";
+import log from "../../../../../../lib/utils/logging";
+import { BaseCommand } from "../../../../../shared/commands/base-command";
 
 type CoordinatorConfig = IdlAccounts<Coordinator>["coordinatorConfig"];
 

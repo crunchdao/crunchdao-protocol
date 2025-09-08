@@ -1,7 +1,7 @@
-import { getAllCoordinators } from "../../../../../lib/services/coordinator.service";
-import log from "../../../../../lib/utils/logging";
-import { formatAddressWithLink, createTable } from "../../../../shared/utils";
-import { BaseCommand } from "../../../../shared/commands/base-command";
+import { getAllCoordinators } from "../../../../../../lib/services/coordinator.service";
+import log from "../../../../../../lib/utils/logging";
+import { formatAddressWithLink, createTable } from "../../../../../shared/utils/";
+import { BaseCommand } from "../../../../../shared/commands/base-command";
 import chalk from "chalk";
 
 export class ListCoordinatorsCommand extends BaseCommand {

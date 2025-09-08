@@ -6,13 +6,6 @@ import { LAMPORTS_PER_SOL, PublicKey } from "@solana/web3.js";
 import log from "../lib/utils/logging";
 
 import {
-  CRNCH_TOKEN,
-  AUTHORITY_KEYPAIR,
-  USER_KEYPAIR,
-  COORDINATOR_KEYPAIR,
-} from "../app/constants_localnet";
-
-import {
   StakingServiceWithContext,
   StakingService,
   createStakingConfig,
@@ -21,16 +14,19 @@ import {
   createStakingPool,
 } from "../lib/services/staking.service";
 
-import { CrunchServiceWithContext } from "../lib/services/crunch.service";
-
 import { requestAirdrop } from "../app/utils/utils";
-
 import { Staking } from "../target/types/staking";
 import { waitForConfirmation } from "../lib/utils/waitForConfirmation";
+import { loadKeypair } from "../app/utils/keys";
+import { getNetworkConstants } from "../lib/config/network-constants";
 type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const IDL = require("../target/idl/staking.json");
 
+const AUTHORITY_KEYPAIR = loadKeypair("./accounts/deploy-keypair.json");
+const USER_KEYPAIR = loadKeypair("./accounts/user.json");
+const COORDINATOR_KEYPAIR = loadKeypair("./accounts/staking_coordinator.json");
+const { CRNCH_TOKEN } = getNetworkConstants("localnet");
 const INITIAL_DEPOSIT_AMOUNT = 5000;
 
 describe("Staking admin", () => {
