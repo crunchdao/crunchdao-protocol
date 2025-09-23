@@ -204,7 +204,7 @@ export class TournamentPayoutCommand extends EnhancedBaseCommand {
       const memoIx = new TransactionInstruction({
         keys: [],
         programId: PROGRAM_IDS.MEMO,
-        data: Buffer.from(`Tournament: ${payoutData.tournamentId}`, "utf8")
+        data: Buffer.from(`Crunch Competition: ${payoutData.tournamentId}`, "utf8")
       });
 
       // Group transfer and memo together in one transaction
