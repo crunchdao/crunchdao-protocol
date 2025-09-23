@@ -130,7 +130,7 @@ export abstract class BaseCommand {
   protected async executeOrProposeInstructions(
     instructionFunction: () => Promise<TransactionInstruction[]>,
     memo: string = "Transaction via CLI",
-    options: { 
+    options: {
       useSeparateTransactions?: boolean,
       useMultisigBatch?: boolean
     } = {}
@@ -151,23 +151,23 @@ export abstract class BaseCommand {
       if (options.useSeparateTransactions) {
         // Execute each instruction in a separate transaction
         const signatures: string[] = [];
-        
+
         for (let i = 0; i < instructions.length; i++) {
           const tx = new anchor.web3.Transaction().add(instructions[i]);
           const signature = await this.provider.sendAndConfirm(tx);
           signatures.push(signature);
-          
+
           // Display each transaction with clickable link
           const formattedTx = formatTransactionWithLink(signature, this.network);
           console.log(`${chalk.green.bold(`✅ Transaction ${i + 1}/${instructions.length} executed:`)} ${formattedTx}`);
         }
-        
+
         console.log(`${chalk.green.bold('✅ All transactions completed successfully!')}`);
       } else {
         // Execute all instructions in a single transaction
         const tx = new anchor.web3.Transaction().add(...instructions);
         const signature = await this.provider.sendAndConfirm(tx);
-        
+
         // Display transaction with clickable link to Solana Explorer
         const formattedTx = formatTransactionWithLink(signature, this.network);
         console.log(`${chalk.green.bold('✅ Transaction executed:')} ${formattedTx}`);
@@ -205,9 +205,9 @@ export abstract class BaseCommand {
       
       // Get the transaction instructions
       const instructions = await instructionFunction();
-      
+
       console.log(`\n${chalk.magenta("Proposing")} ${chalk.white.bold(instructions.length)} ${chalk.magenta("instruction(s)...")}`);
-      
+
       // Actually propose the transaction to the multisig
       const proposalResult = await this.multisigService!.proposeTransaction(instructions, memo);
       
@@ -263,9 +263,9 @@ export abstract class BaseCommand {
       
       // Get the instruction sets
       const instructionSets = await instructionSetsFunction();
-      
-      console.log(`\n${chalk.magenta("Creating batch with")} ${chalk.white.bold(instructionSets.length)} ${chalk.magenta("transaction(s)...")}`);
-      
+
+      console.log(`\n${chalk.magenta("Creating batch with")} ${chalk.white.bold(instructionSets.length)} ${chalk.magenta("instruction(s)...")}`);
+
       // Actually propose the batch to the multisig
       const batchResult = await this.multisigService!.proposeBatch(instructionSets, memo);
       

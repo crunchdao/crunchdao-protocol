@@ -31,6 +31,9 @@ import { SetupTokenCommand } from "./commands/token/setup";
 import { SetTokenMetadataCommand } from "./commands/token/set-metadata";
 import { TransferTokenAuthorityCommand } from "./commands/token/transfer-authority";
 
+// Tournament commands
+import { TournamentPayoutCommand } from "./commands/tournament/payout";
+
 const program = new Command();
 const config = new ConfigManager();
 
@@ -252,6 +255,22 @@ program
     await cmd.execute(new PublicKey(wallet));
   });
 
+// Tournament management commands
+const tournamentCommand = program.command("tournament").description("Tournament Management");
+
+tournamentCommand
+  .command("payout")
+  .description("Process tournament payouts from JSON file")
+  .option("-f, --file <file>", "Path to payout JSON file")
+  .action(async (options) => {
+    if (!options.file) {
+      console.error("Error: --file option is required");
+      process.exit(1);
+    }
+    const opts = program.opts();
+    const cmd = new TournamentPayoutCommand(opts);
+    await cmd.execute(options.file);
+  });
 
 addConfigCommands(program);
 

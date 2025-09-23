@@ -1,10 +1,11 @@
 import { AnchorProvider, Program } from "@coral-xyz/anchor";
 import { PublicKey, Transaction } from "@solana/web3.js";
 import {
-  Account,
+  TOKEN_PROGRAM_ID,
+  ASSOCIATED_TOKEN_PROGRAM_ID,
   createAssociatedTokenAccountInstruction,
   getAccount,
-  getAssociatedTokenAddress,
+  getAssociatedTokenAddressSync,
   TokenAccountNotFoundError,
   TokenInvalidAccountOwnerError,
 } from "@solana/spl-token";
@@ -22,7 +23,7 @@ export async function getOrCreateAssociatedTokenAccountWithWallet(
   associatedTokenProgramId: PublicKey
 ) {
   const connection = program.provider.connection;
-  const associatedToken = await getAssociatedTokenAddress(
+  const associatedToken = getAssociatedTokenAddressSync(
     mint,
     owner,
     allowOwnerOffCurve,
@@ -30,7 +31,7 @@ export async function getOrCreateAssociatedTokenAccountWithWallet(
     associatedTokenProgramId
   );
 
-  let account: Account;
+  let account: Awaited<ReturnType<typeof getAccount>>;
   try {
     account = await getAccount(connection, associatedToken);
   } catch (error: unknown) {

@@ -127,9 +127,14 @@ export class MultisigService {
    * Propose a batch of transactions to the multisig
    * Creates a batch that couples multiple vault transactions under a single proposal
    * Automatically handles transaction size limits by splitting into multiple transactions
+   *
+   * @param instructions - Either a flat array of instructions (each becomes its own transaction)
+   *                      or an array of instruction arrays (each inner array becomes one transaction)
+   * @param memo - Description for the batch
+   * @param vaultIndex - Vault index to use
    */
   async proposeBatch(
-    instructions: TransactionInstruction[],
+    instructions: TransactionInstruction[] | TransactionInstruction[][],
     memo: string,
     vaultIndex: number = 0,
   ): Promise<MultisigBatchResult> {
@@ -175,14 +180,20 @@ export class MultisigService {
 
       // Step 2: Add transactions to batch in multiple transactions if needed
       const batchAddInstructions: TransactionInstruction[] = [];
-      for (let i = 0; i < instructions.length; i++) {
-        const instruction = instructions[i];
+
+      // Normalize instructions to array of arrays
+      const instructionGroups: TransactionInstruction[][] = Array.isArray(instructions[0])
+        ? instructions as TransactionInstruction[][]
+        : (instructions as TransactionInstruction[]).map(ix => [ix]);
+
+      for (let i = 0; i < instructionGroups.length; i++) {
+        const instructionGroup = instructionGroups[i];
         const transactionIndex = i + 1; // Batch transaction index starts at 1
 
         const message = new TransactionMessage({
           payerKey: this.vaultPDA,
-          recentBlockhash: recentBlockhash, // do we need to fetch this again? 
-          instructions: [instruction],
+          recentBlockhash: recentBlockhash, // do we need to fetch this again?
+          instructions: instructionGroup,
         });
 
         const batchAddIx = multisig.instructions.batchAddTransaction({
@@ -238,7 +249,7 @@ export class MultisigService {
         multisigPda: this.multisigPDA,
         proposalUrl,
         shortUrl,
-        transactionsAdded: instructions.length,
+        transactionsAdded: instructionGroups.length,
       };
     } catch (error) {
       if (error instanceof Error) {
