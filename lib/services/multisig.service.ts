@@ -182,9 +182,11 @@ export class MultisigService {
       const batchAddInstructions: TransactionInstruction[] = [];
 
       // Normalize instructions to array of arrays
-      const instructionGroups: TransactionInstruction[][] = Array.isArray(instructions[0])
-        ? instructions as TransactionInstruction[][]
-        : (instructions as TransactionInstruction[]).map(ix => [ix]);
+      const instructionGroups: TransactionInstruction[][] = (instructions.length === 0)
+        ? []
+        : Array.isArray(instructions[0])
+          ? instructions as TransactionInstruction[][]
+          : (instructions as TransactionInstruction[]).map(ix => [ix]);
 
       for (let i = 0; i < instructionGroups.length; i++) {
         const instructionGroup = instructionGroups[i];
