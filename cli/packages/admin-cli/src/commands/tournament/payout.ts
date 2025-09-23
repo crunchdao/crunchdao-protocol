@@ -4,6 +4,7 @@ import log from "../../../../../../lib/utils/logging";
 import * as fs from "fs";
 import chalk from "chalk";
 import { createTableWithoutBorders } from "../../../../../shared/utils/table-utils";
+import { PROGRAM_IDS } from "../../../../../../lib/constants";
 
 interface PayoutEntry {
   wallet: string;
@@ -202,7 +203,7 @@ export class TournamentPayoutCommand extends EnhancedBaseCommand {
       // Create memo instruction
       const memoIx = new TransactionInstruction({
         keys: [],
-        programId: new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"),
+        programId: PROGRAM_IDS.MEMO,
         data: Buffer.from(`Tournament: ${payoutData.tournamentId}`, "utf8")
       });
 
