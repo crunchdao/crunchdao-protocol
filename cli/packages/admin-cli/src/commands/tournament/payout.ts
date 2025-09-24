@@ -1,5 +1,9 @@
 import { TransactionInstruction, PublicKey, Transaction } from "@solana/web3.js";
-import { createTransferInstruction, getAssociatedTokenAddress, createAssociatedTokenAccountInstruction } from "@solana/spl-token";
+import {
+  createTransferCheckedInstruction,
+  getAssociatedTokenAddress,
+  createAssociatedTokenAccountInstruction
+} from "@solana/spl-token";
 import { EnhancedBaseCommand } from "../../../../../shared/output";
 import log from "../../../../../../lib/utils/logging";
 import * as fs from "fs";
@@ -56,8 +60,13 @@ export class TournamentPayoutCommand extends EnhancedBaseCommand {
 
   private parsePayoutFile(filePath: string): PayoutFile {
     try {
+      // Basic path validation to prevent directory traversal
+      if (filePath.includes('..') || filePath.includes('~')) {
+        throw new Error("Invalid file path: Path traversal not allowed");
+      }
+
       if (!fs.existsSync(filePath)) {
-        throw new Error(`Payout file not found: ${filePath}`);
+        throw new Error("Payout file not found");
       }
 
       const fileContent = fs.readFileSync(filePath, 'utf8');
@@ -110,7 +119,7 @@ export class TournamentPayoutCommand extends EnhancedBaseCommand {
       try {
         new PublicKey(payout.wallet);
       } catch {
-        throw new Error(`Invalid wallet address format at index ${i}: ${payout.wallet}`);
+        throw new Error(`Invalid wallet address format at index ${i}`);
       }
 
       // Check for duplicate wallets
@@ -205,13 +214,13 @@ export class TournamentPayoutCommand extends EnhancedBaseCommand {
       );
 
       // Create USDC transfer instruction
-      const transferIx = createTransferInstruction(
+      const transferIx = createTransferCheckedInstruction(
         vaultUsdcAccount,      // source
+        usdcMint,              // mint
         recipientUsdcAccount,  // destination
         vaultPDA,              // owner of source account
         payout.amount,         // amount in USDC base units
-        [],                    // multiSigners (none for single signer)
-        PROGRAM_IDS.TOKEN      // SPL token program
+        TOKEN_DECIMALS.USDC    // decimals
       );
 
       // Create memo instruction
@@ -326,7 +335,7 @@ export class TournamentPayoutCommand extends EnhancedBaseCommand {
               walletPubkey
             );
 
-            let account;
+            let account: { address: PublicKey };
             try {
               const connection = this.provider.connection;
               const accountInfo = await connection.getAccountInfo(ataAddress);
@@ -358,7 +367,7 @@ export class TournamentPayoutCommand extends EnhancedBaseCommand {
 
               account = { address: ataAddress };
             } catch (error) {
-              throw new Error(`Failed to create/get ATA for ${payout.wallet}: ${error}`);
+              throw new Error(`Failed to create/get ATA: ${error}`);
             }
 
             results.push({
@@ -415,7 +424,7 @@ export class TournamentPayoutCommand extends EnhancedBaseCommand {
         console.log(`\n${chalk.yellow.bold('⚠️  Missing Accounts Found')}`);
         console.log(`${chalk.white(missingAccounts.length)} wallet(s) don't have USDC Associated Token Accounts`);
         console.log(`Run with ${chalk.cyan('--create')} flag to create them automatically`);
-        process.exit(1);
+        throw new Error(`${missingAccounts.length} wallet(s) missing USDC Associated Token Accounts`);
       }
 
       if (createMissing && results.some(r => r.hasAccount)) {
