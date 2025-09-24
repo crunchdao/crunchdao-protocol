@@ -315,6 +315,7 @@ export class TournamentPayoutCommand extends EnhancedBaseCommand {
         [chalk.cyan.bold('Batch ID'), chalk.white.bold(`#${batchResult.batchIndex}`)],
         [chalk.cyan.bold('Transactions'), chalk.white.bold(`${batchResult.transactionsAdded}`)],
         [chalk.cyan.bold('Review URL'), chalk.blue.underline(batchResult.proposalUrl)],
+        [chalk.cyan.bold('Proposal Signature'), chalk.gray(batchResult.signature)],
         [chalk.yellow('Description:'), chalk.cyan(memo)],
         [chalk.cyan.bold('Status'), chalk.yellow('Awaiting Approvals')],
         [chalk.cyan.bold('Required'), chalk.white(`${multisigInfo.threshold} of ${multisigInfo.members} signatures`)]

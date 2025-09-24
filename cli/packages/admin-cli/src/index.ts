@@ -15,7 +15,7 @@ import { UpdateFoundationMarginPercentageCommand } from "./commands/update-found
 import { UpdateFoundationWalletCommand } from "./commands/update-foundation-wallet";
 import { UpdateBurnWalletCommand } from "./commands/update-burn-wallet";
 import { ListCoordinatorsCommand } from "./commands/coordinator/list-coordinators";
-import { addConfigCommands } from "../../../shared/commands/config-commands";
+import { addAdminConfigCommands } from "./commands/config/admin-config-commands";
 
 // Coordinator commands
 import { CoordinatorUpgradeCommand } from "./commands/coordinator/upgrade";
@@ -34,6 +34,7 @@ import { TransferTokenAuthorityCommand } from "./commands/token/transfer-authori
 // Tournament commands
 import { TournamentPayoutCommand } from "./commands/tournament/payout";
 import { FetchTournamentPayoutCommand } from "./commands/tournament/fetch-payout";
+import { MarkPayoutPaidCommand } from "./commands/tournament/mark-paid";
 
 const program = new Command();
 const config = new ConfigManager();
@@ -300,7 +301,20 @@ tournamentCommand
     await cmd.execute(payoutId, options.output, options.prod);
   });
 
-addConfigCommands(program);
+tournamentCommand
+  .command("mark-payout-paid")
+  .description("Mark tournament payout as PAID in the tournament system")
+  .argument("<payout-id>", "Tournament payout ID to mark as paid")
+  .argument("<transaction-hash>", "Solana transaction hash of the completed payout")
+  .argument("[api-key]", "API key for tournament system authentication (optional if configured)")
+  .option("--prod", "Use production API (api.hub.crunchdao.com) instead of staging (api.hub.crunchdao.io)")
+  .action(async (payoutId, transactionHash, apiKey, options) => {
+    const opts = program.opts();
+    const cmd = new MarkPayoutPaidCommand(opts);
+    await cmd.execute(payoutId, transactionHash, apiKey, options.prod);
+  });
+
+addAdminConfigCommands(program);
 
 program.parse(process.argv);
 

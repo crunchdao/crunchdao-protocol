@@ -8,6 +8,7 @@ export interface MultisigProposalResult {
   multisigPda: PublicKey;
   proposalUrl: string;
   shortUrl?: string;
+  signature: string;
 }
 
 export interface MultisigBatchResult {
@@ -16,6 +17,7 @@ export interface MultisigBatchResult {
   proposalUrl: string;
   shortUrl?: string;
   transactionsAdded: number;
+  signature: string;
 }
 
 
@@ -96,23 +98,25 @@ export class MultisigService {
       proposalTx.recentBlockhash = (await this.connection.getLatestBlockhash()).blockhash;
       
       // Sign and send the proposal transaction
+      let signature: string;
       if (this.wallet && this.wallet.signTransaction) {
         const signedTx = await this.wallet.signTransaction(proposalTx);
-        const signature = await this.connection.sendRawTransaction(signedTx.serialize());
+        signature = await this.connection.sendRawTransaction(signedTx.serialize());
         await this.connection.confirmTransaction(signature, "confirmed");
       } else {
         throw new Error("No wallet provided for signing the proposal transaction");
       }
-      
+
       // Create a more descriptive URL for the specific proposal
       const proposalUrl = `https://app.squads.so/squads/${this.vaultPDA.toBase58()}/transactions/${nextTransactionIndex}`;
       const shortUrl = `squads.so/...${shortenAddress(this.vaultPDA.toBase58())}/tx-${nextTransactionIndex}`;
-      
+
       return {
         transactionIndex: nextTransactionIndex,
         multisigPda: this.multisigPDA,
         proposalUrl,
         shortUrl,
+        signature,
       };
     } catch (error) {
       if (error instanceof Error) {
@@ -252,6 +256,7 @@ export class MultisigService {
         proposalUrl,
         shortUrl,
         transactionsAdded: instructionGroups.length,
+        signature: activateSignature,
       };
     } catch (error) {
       if (error instanceof Error) {
