@@ -1,0 +1,12 @@
+{
+  "tournamentId": "test-tournament-001",
+  "date": "2024-09-23",
+  "payouts": [
+    {
+      "wallet": "7N7RCCCfQ9722cjEuKYpX7Hm67TMNUGZmWzUkiiZVvTS",
+      "amount": 1000000,
+      "rank": 1,
+      "participant": "test-user"
+    }
+  ]
+}

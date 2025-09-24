@@ -1,14 +1,15 @@
-import { SystemProgram, TransactionInstruction, PublicKey, LAMPORTS_PER_SOL } from "@solana/web3.js";
+import { TransactionInstruction, PublicKey } from "@solana/web3.js";
+import { createTransferInstruction, getAssociatedTokenAddress } from "@solana/spl-token";
 import { EnhancedBaseCommand } from "../../../../../shared/output";
 import log from "../../../../../../lib/utils/logging";
 import * as fs from "fs";
 import chalk from "chalk";
 import { createTableWithoutBorders } from "../../../../../shared/utils/table-utils";
-import { PROGRAM_IDS } from "../../../../../../lib/constants";
+import { PROGRAM_IDS, TOKEN_DECIMALS } from "../../../../../../lib/config/constants";
 
 interface PayoutEntry {
   wallet: string;
-  amount: number; // in lamports
+  amount: number; // in USDC base units (6 decimals)
   rank?: number;
   participant?: string;
 }
@@ -120,7 +121,7 @@ export class TournamentPayoutCommand extends EnhancedBaseCommand {
 
       // Validate amount
       if (typeof payout.amount !== 'number' || payout.amount <= 0 || !Number.isInteger(payout.amount)) {
-        throw new Error(`Invalid amount at index ${i}: must be a positive integer (lamports)`);
+        throw new Error(`Invalid amount at index ${i}: must be a positive integer (USDC base units)`);
       }
     }
   }
@@ -130,14 +131,14 @@ export class TournamentPayoutCommand extends EnhancedBaseCommand {
 
     const summaryTable = createTableWithoutBorders();
 
-    const totalLamports = payoutData.payouts.reduce((sum, payout) => sum + payout.amount, 0);
-    const totalSOL = totalLamports / LAMPORTS_PER_SOL;
+    const totalBaseUnits = payoutData.payouts.reduce((sum, payout) => sum + payout.amount, 0);
+    const totalUSDC = totalBaseUnits / Math.pow(10, TOKEN_DECIMALS.USDC);
 
     summaryTable.push(
       [chalk.yellow('Tournament ID:'), chalk.white(payoutData.tournamentId)],
       [chalk.yellow('Date:'), chalk.white(payoutData.date)],
       [chalk.yellow('Recipients:'), chalk.white(payoutData.payouts.length.toString())],
-      [chalk.yellow('Total Amount:'), chalk.white(`${totalLamports.toLocaleString()} lamports (${totalSOL} SOL)`)]
+      [chalk.yellow('Total Amount:'), chalk.white(`${totalBaseUnits.toLocaleString()} base units (${totalUSDC} USDC)`)]
     );
 
     console.log(summaryTable.toString());
@@ -150,17 +151,17 @@ export class TournamentPayoutCommand extends EnhancedBaseCommand {
       chalk.cyan.bold('Rank'),
       chalk.cyan.bold('Participant'),
       chalk.cyan.bold('Wallet'),
-      chalk.cyan.bold('Amount (SOL)'),
-      chalk.cyan.bold('Amount (lamports)')
+      chalk.cyan.bold('Amount (USDC)'),
+      chalk.cyan.bold('Amount (base units)')
     ]);
 
     for (const payout of payoutData.payouts) {
-      const solAmount = (payout.amount / LAMPORTS_PER_SOL).toFixed(9);
+      const usdcAmount = (payout.amount / Math.pow(10, TOKEN_DECIMALS.USDC)).toFixed(6);
       payoutTable.push([
         chalk.white(payout.rank?.toString() || '-'),
         chalk.white(payout.participant || '-'),
         chalk.gray(payout.wallet.slice(0, 8) + '...'),
-        chalk.white(solAmount),
+        chalk.white(usdcAmount),
         chalk.white(payout.amount.toLocaleString())
       ]);
     }
@@ -169,12 +170,12 @@ export class TournamentPayoutCommand extends EnhancedBaseCommand {
   }
 
   private async confirmPayouts(payoutData: PayoutFile): Promise<void> {
-    const totalLamports = payoutData.payouts.reduce((sum, payout) => sum + payout.amount, 0);
-    const totalSOL = totalLamports / LAMPORTS_PER_SOL;
+    const totalBaseUnits = payoutData.payouts.reduce((sum, payout) => sum + payout.amount, 0);
+    const totalUSDC = totalBaseUnits / Math.pow(10, TOKEN_DECIMALS.USDC);
 
     console.log(`\n${chalk.yellow.bold('⚠️  CONFIRMATION REQUIRED')}`);
     console.log(`You are about to create a multisig batch proposal for:`);
-    console.log(`${chalk.white.bold(payoutData.payouts.length)} payouts totaling ${chalk.white.bold(totalSOL + ' SOL')} (${chalk.gray(totalLamports.toLocaleString() + ' lamports')})`);
+    console.log(`${chalk.white.bold(payoutData.payouts.length)} payouts totaling ${chalk.white.bold(totalUSDC + ' USDC')} (${chalk.gray(totalBaseUnits.toLocaleString() + ' base units')})`);
     console.log(`${chalk.blue('💡 Note:')} Each payout will be grouped with its memo in a separate transaction within the batch.`);
 
     console.log(`${chalk.green('✓')} Proceeding with payout processing...\n`);
@@ -184,13 +185,34 @@ export class TournamentPayoutCommand extends EnhancedBaseCommand {
     const instructionGroups: TransactionInstruction[][] = [];
     const vaultPDA = this.multisigService!.getVaultPDA();
 
+    // Get network-specific USDC mint
+    const usdcMint = this.networkConstants.USDC_TOKEN;
+
     for (const payout of payoutData.payouts) {
-      // Create transfer instruction
-      const transferIx = SystemProgram.transfer({
-        fromPubkey: vaultPDA,
-        toPubkey: new PublicKey(payout.wallet),
-        lamports: payout.amount
-      });
+      const recipientWallet = new PublicKey(payout.wallet);
+
+      // Get vault USDC token account (source)
+      const vaultUsdcAccount = await getAssociatedTokenAddress(
+        usdcMint,
+        vaultPDA,
+        true // allowOwnerOffCurve
+      );
+
+      // Get recipient USDC token account (destination)
+      const recipientUsdcAccount = await getAssociatedTokenAddress(
+        usdcMint,
+        recipientWallet
+      );
+
+      // Create USDC transfer instruction
+      const transferIx = createTransferInstruction(
+        vaultUsdcAccount,      // source
+        recipientUsdcAccount,  // destination
+        vaultPDA,              // owner of source account
+        payout.amount,         // amount in USDC base units
+        [],                    // multiSigners (none for single signer)
+        PROGRAM_IDS.TOKEN      // SPL token program
+      );
 
       // Create memo instruction
       const memoIx = new TransactionInstruction({
