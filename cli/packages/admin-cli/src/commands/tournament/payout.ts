@@ -1,5 +1,5 @@
-import { TransactionInstruction, PublicKey } from "@solana/web3.js";
-import { createTransferInstruction, getAssociatedTokenAddress } from "@solana/spl-token";
+import { TransactionInstruction, PublicKey, Transaction } from "@solana/web3.js";
+import { createTransferInstruction, getAssociatedTokenAddress, createAssociatedTokenAccountInstruction } from "@solana/spl-token";
 import { EnhancedBaseCommand } from "../../../../../shared/output";
 import log from "../../../../../../lib/utils/logging";
 import * as fs from "fs";
@@ -282,5 +282,214 @@ export class TournamentPayoutCommand extends EnhancedBaseCommand {
     } catch (error) {
       throw new Error(`Failed to propose batch to multisig: ${error}`);
     }
+  }
+
+  /**
+   * Check if all wallets in the payout file have USDC Associated Token Accounts
+   * and optionally create them if they don't exist
+   */
+  async checkUsdcAccounts(filePath: string, createMissing: boolean = false): Promise<void> {
+    try {
+      this.displayAction("Checking USDC Associated Token Accounts", filePath);
+
+      // Read and parse payout file
+      const payoutData = this.parsePayoutFile(filePath);
+
+      // Validate payout data
+      this.validatePayoutData(payoutData);
+
+      // Get network-specific USDC mint
+      const usdcMint = this.networkConstants.USDC_TOKEN;
+
+      console.log(`\n${chalk.blue.bold('USDC Account Check')}`);
+      console.log(`Network: ${chalk.cyan(this.network)}`);
+      console.log(`USDC Mint: ${chalk.gray(usdcMint.toBase58())}`);
+      console.log(`Checking ${chalk.white.bold(payoutData.payouts.length)} wallet(s)...`);
+
+      const results: Array<{
+        wallet: string;
+        participant?: string;
+        rank?: number;
+        hasAccount: boolean;
+        accountAddress?: string;
+        error?: string;
+      }> = [];
+
+      for (const payout of payoutData.payouts) {
+        try {
+          const walletPubkey = new PublicKey(payout.wallet);
+
+          if (createMissing) {
+            // Get or create the ATA manually using SPL token functions
+            const ataAddress = await getAssociatedTokenAddress(
+              usdcMint,
+              walletPubkey
+            );
+
+            let account;
+            try {
+              const connection = this.provider.connection;
+              const accountInfo = await connection.getAccountInfo(ataAddress);
+
+              if (!accountInfo) {
+                // Create ATA instruction
+                const createAtaIx = createAssociatedTokenAccountInstruction(
+                  this.provider.wallet.publicKey,
+                  ataAddress,
+                  walletPubkey,
+                  usdcMint
+                );
+
+                const transaction = new Transaction().add(createAtaIx);
+                const blockhash = await connection.getLatestBlockhash();
+                transaction.recentBlockhash = blockhash.blockhash;
+                transaction.feePayer = this.provider.wallet.publicKey;
+
+                const signed = await this.provider.wallet.signTransaction(transaction);
+                const signature = await connection.sendRawTransaction(signed.serialize());
+                await connection.confirmTransaction({
+                  signature,
+                  blockhash: blockhash.blockhash,
+                  lastValidBlockHeight: blockhash.lastValidBlockHeight,
+                }, "confirmed");
+
+                console.log(`Created USDC ATA for ${payout.wallet.slice(0, 8)}... (${chalk.gray(ataAddress.toBase58().slice(0, 8))}...)`);
+              }
+
+              account = { address: ataAddress };
+            } catch (error) {
+              throw new Error(`Failed to create/get ATA for ${payout.wallet}: ${error}`);
+            }
+
+            results.push({
+              wallet: payout.wallet,
+              participant: payout.participant,
+              rank: payout.rank,
+              hasAccount: true,
+              accountAddress: account.address.toBase58(),
+            });
+          } else {
+            // Just check if the ATA exists
+            const ataAddress = await getAssociatedTokenAddress(
+              usdcMint,
+              walletPubkey
+            );
+
+            try {
+              const connection = this.provider.connection;
+              const accountInfo = await connection.getAccountInfo(ataAddress);
+
+              results.push({
+                wallet: payout.wallet,
+                participant: payout.participant,
+                rank: payout.rank,
+                hasAccount: accountInfo !== null,
+                accountAddress: ataAddress.toBase58(),
+              });
+            } catch (error) {
+              results.push({
+                wallet: payout.wallet,
+                participant: payout.participant,
+                rank: payout.rank,
+                hasAccount: false,
+                error: error instanceof Error ? error.message : String(error),
+              });
+            }
+          }
+        } catch (error) {
+          results.push({
+            wallet: payout.wallet,
+            participant: payout.participant,
+            rank: payout.rank,
+            hasAccount: false,
+            error: error instanceof Error ? error.message : String(error),
+          });
+        }
+      }
+
+      // Display results
+      this.displayUsdcAccountResults(results, createMissing);
+
+      const missingAccounts = results.filter(r => !r.hasAccount);
+      if (missingAccounts.length > 0 && !createMissing) {
+        console.log(`\n${chalk.yellow.bold('⚠️  Missing Accounts Found')}`);
+        console.log(`${chalk.white(missingAccounts.length)} wallet(s) don't have USDC Associated Token Accounts`);
+        console.log(`Run with ${chalk.cyan('--create')} flag to create them automatically`);
+        process.exit(1);
+      }
+
+      if (createMissing && results.some(r => r.hasAccount)) {
+        console.log(`\n${chalk.green.bold('✅ All USDC Associated Token Accounts ready')}`);
+      }
+
+      this.displayActionComplete("USDC account check", false);
+
+    } catch (error) {
+      log.error("Error checking USDC accounts:", error);
+      this.handleError(error);
+    }
+  }
+
+  private displayUsdcAccountResults(
+    results: Array<{
+      wallet: string;
+      participant?: string;
+      rank?: number;
+      hasAccount: boolean;
+      accountAddress?: string;
+      error?: string;
+    }>,
+    createdAccounts: boolean
+  ): void {
+    console.log(`\n${chalk.blue.bold('Account Status')}`);
+    const statusTable = createTableWithoutBorders();
+
+    statusTable.push([
+      chalk.cyan.bold('Rank'),
+      chalk.cyan.bold('Participant'),
+      chalk.cyan.bold('Wallet'),
+      chalk.cyan.bold('Status'),
+      chalk.cyan.bold('USDC Account')
+    ]);
+
+    for (const result of results) {
+      const status = result.hasAccount
+        ? (createdAccounts ? chalk.green('✓ Ready') : chalk.green('✓ Exists'))
+        : chalk.red('✗ Missing');
+
+      const accountInfo = result.hasAccount && result.accountAddress
+        ? chalk.gray(result.accountAddress.slice(0, 8) + '...')
+        : (result.error ? chalk.red('Error') : chalk.gray('-'));
+
+      statusTable.push([
+        chalk.white(result.rank?.toString() || '-'),
+        chalk.white(result.participant || '-'),
+        chalk.gray(result.wallet.slice(0, 8) + '...'),
+        status,
+        accountInfo
+      ]);
+
+      if (result.error) {
+        console.log(`${chalk.red('Error for')} ${result.wallet}: ${chalk.gray(result.error)}`);
+      }
+    }
+
+    console.log(statusTable.toString());
+
+    // Summary
+    const totalChecked = results.length;
+    const hasAccount = results.filter(r => r.hasAccount).length;
+    const missing = totalChecked - hasAccount;
+
+    console.log(`\n${chalk.blue.bold('Summary')}`);
+    const summaryTable = createTableWithoutBorders();
+
+    summaryTable.push(
+      [chalk.yellow('Total Wallets:'), chalk.white(totalChecked.toString())],
+      [chalk.yellow('With USDC Account:'), chalk.green(hasAccount.toString())],
+      [chalk.yellow('Missing USDC Account:'), missing > 0 ? chalk.red(missing.toString()) : chalk.green('0')]
+    );
+
+    console.log(summaryTable.toString());
   }
 }

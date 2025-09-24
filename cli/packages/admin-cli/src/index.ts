@@ -272,6 +272,21 @@ tournamentCommand
     await cmd.execute(options.file);
   });
 
+tournamentCommand
+  .command("check-usdc-accounts")
+  .description("Check if wallets in payout file have USDC Associated Token Accounts")
+  .option("-f, --file <file>", "Path to payout JSON file")
+  .option("-c, --create", "Create missing USDC Associated Token Accounts")
+  .action(async (options) => {
+    if (!options.file) {
+      console.error("Error: --file option is required");
+      process.exit(1);
+    }
+    const opts = program.opts();
+    const cmd = new TournamentPayoutCommand(opts);
+    await cmd.checkUsdcAccounts(options.file, options.create || false);
+  });
+
 addConfigCommands(program);
 
 program.parse(process.argv);
