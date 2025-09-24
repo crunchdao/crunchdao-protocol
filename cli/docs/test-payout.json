@@ -7,6 +7,12 @@
       "amount": 1000000,
       "rank": 1,
       "participant": "test-user"
+    },
+    {
+      "wallet": "42zkdXZeK6r4E3MUfqRfEdpEbNSaVFKwWkDdcae9fr2K",
+      "amount": 500000,
+      "rank": 2,
+      "participant": "test-user-2"
     }
   ]
 }
