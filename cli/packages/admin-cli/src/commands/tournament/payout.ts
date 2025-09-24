@@ -122,12 +122,6 @@ export class TournamentPayoutCommand extends EnhancedBaseCommand {
       if (typeof payout.amount !== 'number' || payout.amount <= 0 || !Number.isInteger(payout.amount)) {
         throw new Error(`Invalid amount at index ${i}: must be a positive integer (lamports)`);
       }
-
-      // Reasonable limit check (e.g., max 1000 SOL per payout)
-      const maxLamports = 1000 * LAMPORTS_PER_SOL;
-      if (payout.amount > maxLamports) {
-        throw new Error(`Amount too large at index ${i}: ${payout.amount} lamports (max: ${maxLamports})`);
-      }
     }
   }
 
@@ -183,8 +177,6 @@ export class TournamentPayoutCommand extends EnhancedBaseCommand {
     console.log(`${chalk.white.bold(payoutData.payouts.length)} payouts totaling ${chalk.white.bold(totalSOL + ' SOL')} (${chalk.gray(totalLamports.toLocaleString() + ' lamports')})`);
     console.log(`${chalk.blue('💡 Note:')} Each payout will be grouped with its memo in a separate transaction within the batch.`);
 
-    // In a real implementation, you might want to add a confirmation prompt here
-    // For now, we'll proceed automatically
     console.log(`${chalk.green('✓')} Proceeding with payout processing...\n`);
   }
 
