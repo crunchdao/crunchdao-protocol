@@ -15,12 +15,14 @@ interface PayoutEntry {
   wallet: string;
   amount: number; // in USDC base units (6 decimals)
   rank?: number;
-  participant?: string;
+  participant?: string; // user login
+  memo?: string; // Memo from payout details
 }
 
 interface PayoutFile {
   tournamentId: string;
   date: string;
+  environment?: "prod" | "test"; // API environment used to fetch the data
   payouts: PayoutEntry[];
 }
 
@@ -39,6 +41,9 @@ export class TournamentPayoutCommand extends EnhancedBaseCommand {
 
       // Validate payout data
       this.validatePayoutData(payoutData);
+
+      // Check for test data on mainnet safety
+      this.validateEnvironmentSafety(payoutData);
 
       // Display payout summary
       this.displayPayoutSummary(payoutData);
@@ -135,6 +140,26 @@ export class TournamentPayoutCommand extends EnhancedBaseCommand {
     }
   }
 
+  private validateEnvironmentSafety(payoutData: PayoutFile): void {
+    // Check if this is test data being executed on mainnet
+    if (payoutData.environment === "test" && this.network === "mainnet-beta") {
+      throw new Error(
+        `❌ SAFETY CHECK FAILED: Cannot execute TEST environment payout data on MAINNET.\n` +
+        `   Payout file environment: ${payoutData.environment}\n` +
+        `   Current network: ${this.network}\n` +
+        `   \n` +
+        `   This payout data was fetched from staging API (api.hub.crunchdao.io) and should only be\n` +
+        `   executed on devnet/testnet networks. To execute production payouts on mainnet,\n` +
+        `   use --prod flag when fetching: crunch-admin tournament fetch-payout <id> --prod`
+      );
+    }
+
+    // Log environment info for awareness
+    if (payoutData.environment) {
+      log.info(`Payout environment: ${payoutData.environment}, Network: ${this.network}`);
+    }
+  }
+
   private displayPayoutSummary(payoutData: PayoutFile): void {
     console.log(`\n${chalk.blue.bold('Tournament Payout Summary')}`);
 
@@ -146,6 +171,7 @@ export class TournamentPayoutCommand extends EnhancedBaseCommand {
     summaryTable.push(
       [chalk.yellow('Tournament ID:'), chalk.white(payoutData.tournamentId)],
       [chalk.yellow('Date:'), chalk.white(payoutData.date)],
+      [chalk.yellow('Environment:'), chalk.white(payoutData.environment || 'unknown')],
       [chalk.yellow('Recipients:'), chalk.white(payoutData.payouts.length.toString())],
       [chalk.yellow('Total Amount:'), chalk.white(`${totalBaseUnits.toLocaleString()} base units (${totalUSDC} USDC)`)]
     );
@@ -158,10 +184,11 @@ export class TournamentPayoutCommand extends EnhancedBaseCommand {
 
     payoutTable.push([
       chalk.cyan.bold('Rank'),
-      chalk.cyan.bold('Participant'),
+      chalk.cyan.bold('User Login'),
       chalk.cyan.bold('Wallet'),
       chalk.cyan.bold('Amount (USDC)'),
-      chalk.cyan.bold('Amount (base units)')
+      chalk.cyan.bold('Amount (base units)'),
+      chalk.cyan.bold('Memo')
     ]);
 
     for (const payout of payoutData.payouts) {
@@ -171,7 +198,8 @@ export class TournamentPayoutCommand extends EnhancedBaseCommand {
         chalk.white(payout.participant || '-'),
         chalk.gray(payout.wallet.slice(0, 8) + '...'),
         chalk.white(usdcAmount),
-        chalk.white(payout.amount.toLocaleString())
+        chalk.white(payout.amount.toLocaleString()),
+        chalk.gray(payout.memo ? payout.memo.slice(0, 30) + (payout.memo.length > 30 ? '...' : '') : '-')
       ]);
     }
 
@@ -223,11 +251,20 @@ export class TournamentPayoutCommand extends EnhancedBaseCommand {
         TOKEN_DECIMALS.USDC    // decimals
       );
 
-      // Create memo instruction
+      // Create memo instruction with payout-specific details
+      let memoText = payout.memo
+        ? `Crunch Competition: ${payoutData.tournamentId} - ${payout.memo}`
+        : `Crunch Competition: ${payoutData.tournamentId}`;
+
+      // Cap memo at 500 characters maximum
+      if (memoText.length > 500) {
+        memoText = memoText.slice(0, 497) + '...';
+      }
+
       const memoIx = new TransactionInstruction({
         keys: [],
         programId: PROGRAM_IDS.MEMO,
-        data: Buffer.from(`Crunch Competition: ${payoutData.tournamentId}`, "utf8")
+        data: Buffer.from(memoText, "utf8")
       });
 
       // Group transfer and memo together in one transaction
@@ -306,6 +343,9 @@ export class TournamentPayoutCommand extends EnhancedBaseCommand {
 
       // Validate payout data
       this.validatePayoutData(payoutData);
+
+      // Check for test data on mainnet safety
+      this.validateEnvironmentSafety(payoutData);
 
       // Get network-specific USDC mint
       const usdcMint = this.networkConstants.USDC_TOKEN;
@@ -455,7 +495,7 @@ export class TournamentPayoutCommand extends EnhancedBaseCommand {
 
     statusTable.push([
       chalk.cyan.bold('Rank'),
-      chalk.cyan.bold('Participant'),
+      chalk.cyan.bold('User Login'),
       chalk.cyan.bold('Wallet'),
       chalk.cyan.bold('Status'),
       chalk.cyan.bold('USDC Account')

@@ -33,6 +33,7 @@ import { TransferTokenAuthorityCommand } from "./commands/token/transfer-authori
 
 // Tournament commands
 import { TournamentPayoutCommand } from "./commands/tournament/payout";
+import { FetchTournamentPayoutCommand } from "./commands/tournament/fetch-payout";
 
 const program = new Command();
 const config = new ConfigManager();
@@ -285,6 +286,18 @@ tournamentCommand
     const opts = program.opts();
     const cmd = new TournamentPayoutCommand(opts);
     await cmd.checkUsdcAccounts(options.file, options.create || false);
+  });
+
+tournamentCommand
+  .command("fetch-payout")
+  .description("Fetch payout data from tournament API and convert to CLI format")
+  .argument("<payout-id>", "Tournament payout ID to fetch")
+  .option("-o, --output <path>", "Output file path (optional - will auto-generate if not provided)")
+  .option("--prod", "Use production API (api.hub.crunchdao.com) instead of staging (api.hub.crunchdao.io)")
+  .action(async (payoutId, options) => {
+    const opts = program.opts();
+    const cmd = new FetchTournamentPayoutCommand(opts);
+    await cmd.execute(payoutId, options.output, options.prod);
   });
 
 addConfigCommands(program);
