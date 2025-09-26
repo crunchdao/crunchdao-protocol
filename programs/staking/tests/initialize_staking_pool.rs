@@ -1,5 +1,11 @@
+use crate::SetupResult;
+
 #[test]
 fn initialize_staking_pool() {
-    // Test code would go here
-    assert!(true)
+    
+    let SetupResult {
+        mut svm,
+    } = setup();
+
+    assert!(false)
 }   
