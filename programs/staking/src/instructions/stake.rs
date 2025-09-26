@@ -55,10 +55,26 @@ pub fn stake(ctx: Context<Stake>, _coordinator: Pubkey, amount: u64) -> Result<(
     let staking_pool = &mut ctx.accounts.staking_pool;
     let staker_token_account = &ctx.accounts.staker_token_account;
 
+    // SECURITY VULNERABILITY - CRITICAL: Inverted Balance Validation Logic
+    // ATTACK VECTOR: The condition is inverted - it errors when the user HAS enough funds
+    // instead of when they DON'T have enough funds. This prevents legitimate staking.
+    // REMEDY: Fix the condition logic:
+    // Change from: if staker_token_account.amount > (amount + staking_positions.total_crnch_staked)
+    // To:          if staker_token_account.amount < amount
+    // This ensures users can only stake tokens they actually have.
+    
     // check if the staker has enough funds
     if staker_token_account.amount > (amount + staking_positions.total_crnch_staked) {
       return Err(ErrorCode::InsufficientCRNCHTokens.into());
     }
+    // SECURITY VULNERABILITY - CRITICAL: Missing Token Transfer in Staking
+    // ATTACK VECTOR: Similar to unstaking, this updates staking records without
+    // actually transferring tokens from user to pool vault.
+    // REMEDY: Add token transfer from user's token account to pool vault:
+    // 1. Use anchor_spl::token::transfer() to move `amount` tokens
+    // 2. Verify transfer succeeded before updating staking records
+    // 3. Only update staking_pool and staking_positions after successful transfer
+    
     let shares = staking_pool.add_stake(staking_account.key(), amount);
     staking_positions.add_stake(staking_pool.key(), amount, shares);
 

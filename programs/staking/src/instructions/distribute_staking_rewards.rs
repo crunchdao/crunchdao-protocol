@@ -48,6 +48,12 @@ pub fn distribute_staking_rewards(ctx: Context<DistributeStakingRewards>) -> Res
     // (Assume you've already computed total prizes in the checkpoint)
     let total_checkpoint_payout = checkpoint.prizes.iter().map(|p| p.prize).sum::<u64>();
 
+    // SECURITY VULNERABILITY - CRITICAL: Panic-Based Error Handling
+    // ATTACK VECTOR: The .unwrap() call can panic if multiplication overflows,
+    // causing the entire program to crash and potentially lock funds.
+    // REMEDY: Replace .unwrap() with proper error handling:
+    // Use .ok_or(ErrorCode::ArithmeticOverflow)? instead of .unwrap()
+    
     // 2) Compute CRNCH to distribute
     let reward_percent = staking_config.match_percentage; // e.g. 20 => 20%
     let crnch_to_distribute = (total_checkpoint_payout as u128)
