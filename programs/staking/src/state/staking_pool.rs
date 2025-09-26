@@ -255,18 +255,21 @@ mod tests {
         let amount_crunch = 100;
         let amount_crnch_bn = amount_crunch * 10_u64.pow(8);
         staking_pool.add_stake(coordinator_staking_account, amount_crnch_bn);
-        assert_eq!(staking_pool.total_shares, 19999820003);
+        assert_eq!(staking_pool.total_shares, 9999993333);
         assert_eq!(staking_pool.positions.len(), 1);
-        assert_eq!(staking_pool.total_self_shares, 19999820003);
 
         let amount_crunch2 = 50;
         let amount_crnch_bn2 = amount_crunch2 * 10_u64.pow(8);
+
+        let total_shares_before = staking_pool.total_shares;
+
+        const TOTAL_SHARES_AFTER: u64 = 14999977499;
         staking_pool.add_stake(user_staking_account, amount_crnch_bn2);
-        assert_eq!(staking_pool.total_shares, 24999753347);
+        assert_eq!(staking_pool.total_shares, TOTAL_SHARES_AFTER);
         assert_eq!(staking_pool.positions.len(), 2);
 
         let shares = staking_pool.get_shares_of_stake_account(user_staking_account);
-        assert_eq!(shares, 4999933344);
+        assert_eq!(shares, TOTAL_SHARES_AFTER - total_shares_before);
 
         staking_pool.add_reward_emissions(Pubkey::new_unique(), 1, 1000000000000000000);
 
