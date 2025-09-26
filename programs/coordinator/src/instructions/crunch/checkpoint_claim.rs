@@ -85,12 +85,6 @@ pub fn checkpoint_claim(ctx: Context<CheckpointClaim>) -> Result<()> {
     require!(prizes_to_claim_count == 1, ErrorCode::OneClaimablePrizePerCheckpointPerCruncher);
     checkpoint_claim_record.checkpoint_index = checkpoint.index;
 
-    // SECURITY VULNERABILITY - HIGH: Panic-Based Error Handling in Prize Claims
-    // ATTACK VECTOR: The .unwrap() call can panic if no matching prize is found,
-    // despite the earlier count check, potentially due to race conditions or state corruption.
-    // REMEDY: Replace .unwrap() with proper error handling:
-    // Use .ok_or(ErrorCode::PrizeNotFound)? instead of .unwrap()
-    
     let prize_to_claim = checkpoint.prizes.iter_mut().filter(|p| !p.claimed && p.cruncher_index == cruncher_index as u16).next().unwrap();
     
     let amount_to_claim = prize_to_claim.prize;
@@ -111,12 +105,6 @@ pub fn checkpoint_claim(ctx: Context<CheckpointClaim>) -> Result<()> {
         mint: ctx.accounts.usdc_mint.to_account_info(),
     };
 
-    // SECURITY VULNERABILITY - HIGH: Race Condition Vulnerability  
-    // ATTACK VECTOR: The prize is marked as claimed BEFORE the token transfer,
-    // creating a window where the state shows claimed but tokens haven't moved.
-    // If the transfer fails, the prize remains marked as claimed but no tokens were sent.
-    // REMEDY: Move prize_to_claim.claimed = true AFTER successful token transfer.
-    
     prize_to_claim.claimed = true;
 
     let cpi_ctx = CpiContext::new_with_signer(cpi_program, cpi_accounts, signer);

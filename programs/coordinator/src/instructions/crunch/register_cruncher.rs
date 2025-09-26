@@ -51,12 +51,6 @@ pub fn register_cruncher(ctx: Context<RegisterCruncher>,  name: String) -> Resul
         crunch.crunchers.push(cruncher.key());
         msg!("Registered Cruncher with crunch: {}", crunch.name);
 
-        // SECURITY VULNERABILITY - HIGH: Integer Conversion Risk
-        // ATTACK VECTOR: If crunch.crunchers.len() overflows u16 when cast to u16,
-        // this could cause index mismatches and registration failures.
-        // REMEDY: Add bounds checking before casting:
-        // require!(crunch.crunchers.len() <= u16::MAX as usize, ErrorCode::TooManyCrunchers);
-        
         let index_of_cruncher = crunch.crunchers.len() - 1;
 
         let payout_claim_record = &mut ctx.accounts.payout_claim_record;

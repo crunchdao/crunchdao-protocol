@@ -42,14 +42,6 @@ pub fn accept_coordinator_authority(ctx: Context<UpdateCoordinatorConfig>) -> Re
 pub fn update_burn_margin_percentage(ctx: Context<UpdateCoordinatorConfig>, burn_margin_percentage: u8) -> Result<()> {
   require!(burn_margin_percentage <= MAX_BURN_MARGIN_PERCENTAGE, ErrorCode::InvalidBurnMarginPercentage);
   
-  // SECURITY VULNERABILITY - CRITICAL: Missing Multisig Requirements for Economic Parameters
-  // ATTACK VECTOR: Single admin key can modify critical economic parameters that affect
-  // protocol revenue distribution and token burn rates without additional oversight.
-  // REMEDY: Implement multisig validation for all economic parameter updates:
-  // 1. Add multisig signature requirements for burn/foundation margin changes
-  // 2. Consider implementing time-delays for critical parameter changes
-  // 3. Add event logging for parameter changes for transparency
-  
   let config_account = &mut ctx.accounts.config;
   // only the current admin can update the usdc mint
   require!(*ctx.accounts.signer.key == config_account.coordinator_admin_authority, ErrorCode::OnlyAdminAllowed);
