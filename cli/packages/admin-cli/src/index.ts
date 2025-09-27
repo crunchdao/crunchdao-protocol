@@ -15,7 +15,7 @@ import { UpdateFoundationMarginPercentageCommand } from "./commands/update-found
 import { UpdateFoundationWalletCommand } from "./commands/update-foundation-wallet";
 import { UpdateBurnWalletCommand } from "./commands/update-burn-wallet";
 import { ListCoordinatorsCommand } from "./commands/coordinator/list-coordinators";
-import { CreateRealmCommand } from "./commands/create-realm";
+import { createRealmCommand, getRealmCommand, createGovernanceCommand } from "./commands/realms";
 import { addConfigCommands } from "../../../shared/commands/config-commands";
 
 // Coordinator commands
@@ -254,14 +254,11 @@ program
   });
 
 // Governance commands
-program
-  .command("create-realm")
-  .description("Create governance realm for CrunchDAO")
-  .action(async () => {
-    const opts = program.opts();
-    const cmd = new CreateRealmCommand(opts);
-    await cmd.execute();
-  });
+const governanceCommand = program.command("governance").description("Governance Management");
+
+governanceCommand.addCommand(createRealmCommand());
+governanceCommand.addCommand(getRealmCommand());
+governanceCommand.addCommand(createGovernanceCommand());
 
 
 addConfigCommands(program);
