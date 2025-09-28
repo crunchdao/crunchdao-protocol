@@ -254,19 +254,23 @@ mod tests {
         let mut staking_pool = StakingPool::new(coordinator_key, coordinator_staking_account, 0);
         let amount_crunch = 100;
         let amount_crnch_bn = amount_crunch * 10_u64.pow(8);
+
+        const COORDINATOR_SHARES_EXPECTED: u64 = 9999993333;
         staking_pool.add_stake(coordinator_staking_account, amount_crnch_bn);
-        assert_eq!(staking_pool.total_shares, 19999820003);
+        assert_eq!(staking_pool.total_shares, COORDINATOR_SHARES_EXPECTED);
         assert_eq!(staking_pool.positions.len(), 1);
-        assert_eq!(staking_pool.total_self_shares, 19999820003);
+        assert_eq!(staking_pool.total_self_shares, COORDINATOR_SHARES_EXPECTED);
 
         let amount_crunch2 = 50;
         let amount_crnch_bn2 = amount_crunch2 * 10_u64.pow(8);
         staking_pool.add_stake(user_staking_account, amount_crnch_bn2);
-        assert_eq!(staking_pool.total_shares, 24999753347);
+
+        const STAKING_POOL_TOTAL_SHARES_EXPECTED: u64 = 14999977499;
+        assert_eq!(staking_pool.total_shares, STAKING_POOL_TOTAL_SHARES_EXPECTED);
         assert_eq!(staking_pool.positions.len(), 2);
 
         let shares = staking_pool.get_shares_of_stake_account(user_staking_account);
-        assert_eq!(shares, 4999933344);
+        assert_eq!(shares, STAKING_POOL_TOTAL_SHARES_EXPECTED - COORDINATOR_SHARES_EXPECTED);
 
         staking_pool.add_reward_emissions(Pubkey::new_unique(), 1, 1000000000000000000);
 

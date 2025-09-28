@@ -9,3 +9,9 @@ pub use staking_position::*;
 
 pub mod staking_pool;
 pub use staking_pool::*;
+
+pub mod voter_weight_record;
+pub use voter_weight_record::*;
+
+pub mod max_voter_weight_record;
+pub use max_voter_weight_record::*;

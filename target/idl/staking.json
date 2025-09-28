@@ -915,6 +915,10 @@
           {
             "name": "staking_admin_authority",
             "type": "pubkey"
+          },
+          {
+            "name": "crnch_governance_realm",
+            "type": "pubkey"
           }
         ]
       }

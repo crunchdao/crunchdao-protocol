@@ -921,6 +921,10 @@ export type Staking = {
           {
             "name": "stakingAdminAuthority",
             "type": "pubkey"
+          },
+          {
+            "name": "crnchGovernanceRealm",
+            "type": "pubkey"
           }
         ]
       }

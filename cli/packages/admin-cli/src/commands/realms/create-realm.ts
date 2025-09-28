@@ -25,15 +25,19 @@ class CreateRealmCommand extends BaseCommand {
         tx.instructions,
         this.networkConstants.GOVERNANCE_ADDRESS, // Address of the governance program
         PROGRAM_VERSION, // Version of the on-chain governance program
-        "CrunchDAO Governance L v2", // Name of the realm
+        "CrunchDAO Governance vwr v2", // Name of the realm
         this.provider.wallet.publicKey, // Address of the realm authority
         this.networkConstants.CRNCH_TOKEN, // Address of the CRNCH token
         this.provider.wallet.publicKey, // Address of the payer
         undefined, // No council mint
-        MintMaxVoteWeightSource.FULL_SUPPLY_FRACTION, // Use full supply for max vote weight
-        new BN(1), // Minimum community weight to create governance
+        MintMaxVoteWeightSource.FULL_SUPPLY_FRACTION, // Irrelevant because we use the max voter weight plugin
+        new BN(
+          "18446744073709551615" // u64::MAX
+        ),
         {
-          tokenType: GoverningTokenType.Liquid, // Users should never deposit tokens but instead use the staking program
+          voterWeightAddin: this.networkConstants.STAKING_ADDRESS, // Voter weight plugin
+          maxVoterWeightAddin: this.networkConstants.STAKING_ADDRESS, // Max voter weight plugin
+          tokenType: GoverningTokenType.Dormant, // Users should never deposit tokens but instead use the staking program
         },
         undefined // No council mint
       );
