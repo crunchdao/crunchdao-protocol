@@ -9,7 +9,7 @@ import {
   TokenInvalidAccountOwnerError,
 } from "@solana/spl-token";
 
-import { Coordinator } from "../../target/types/coordinator";
+import { Coordinator } from "@crunchdao/programs";
 import { waitForConfirmation } from "../utils/waitForConfirmation";
 
 export async function getOrCreateAssociatedTokenAccountWithWallet(

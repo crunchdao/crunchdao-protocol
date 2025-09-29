@@ -1,5 +1,5 @@
 import { Program } from "@coral-xyz/anchor";
-import { Coordinator } from "../../target/types/coordinator";
+import { Coordinator } from "@crunchdao/programs";
 import { Transaction } from "@solana/web3.js";
 
 function median(values: number[]): number {

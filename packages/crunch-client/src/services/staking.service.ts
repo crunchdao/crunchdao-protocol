@@ -12,7 +12,7 @@ import {
 
 import log from "../utils/logging";
 
-import { Staking } from "../../target/types/staking";
+import { Staking } from "@crunchdao/programs";
 export type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
 type StakingPool = IdlAccounts<Staking>["stakingPool"];
 type StakingPositions = IdlAccounts<Staking>["stakingPositions"];

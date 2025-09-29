@@ -1,8 +1,7 @@
 import { Program } from "@coral-xyz/anchor";
 
 import { AnchorProvider } from "@coral-xyz/anchor";
-import CoordinatorIDL from "../target/idl/coordinator.json";
-import { Coordinator } from "../target/types/coordinator";
+import { CoordinatorIDL, Coordinator } from "@crunchdao/programs";
 
 export { Coordinator };
 

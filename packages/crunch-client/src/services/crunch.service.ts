@@ -13,7 +13,7 @@ import {
 
 import log from "loglevel";
 import { bs58 } from "@coral-xyz/anchor/dist/cjs/utils/bytes";
-import { Coordinator } from "../../target/types/coordinator";
+import { Coordinator } from "@crunchdao/programs";
 
 import {
   CrunchAccountService,

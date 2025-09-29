@@ -2,7 +2,7 @@ import * as anchor from "@coral-xyz/anchor";
 import { IdlAccounts } from "@coral-xyz/anchor";
 
 import { PublicKey, TransactionInstruction } from "@solana/web3.js";
-import { Coordinator } from "../../target/types/coordinator";
+import { Coordinator } from "@crunchdao/programs";
 import { bs58 } from "@coral-xyz/anchor/dist/cjs/utils/bytes";
 
 type CoordinatorConfig = IdlAccounts<Coordinator>["coordinatorConfig"];

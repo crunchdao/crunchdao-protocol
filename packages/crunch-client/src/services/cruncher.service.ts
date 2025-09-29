@@ -1,11 +1,8 @@
 import { AnchorProvider, Program } from "@coral-xyz/anchor";
 import * as anchor from "@coral-xyz/anchor";
-
+import { Coordinator } from "@crunchdao/programs";
 import { Commitment, ComputeBudgetProgram, PublicKey, Transaction } from "@solana/web3.js";
-
 import logger, { setLevel } from "../utils/logging";
-
-import { Coordinator } from "../../target/types/coordinator";
 import {
   CrunchAccountService,
   CrunchAccountServiceWithContext,

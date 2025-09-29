@@ -15,7 +15,7 @@
 
   import log from "loglevel";
 
-  import { Coordinator } from "../../target/types/coordinator";
+  import { Coordinator } from "@crunchdao/programs";
   import { AccountWithAddress } from "./types";
   import { bs58 } from "@coral-xyz/anchor/dist/cjs/utils/bytes";
   import { RateLimiter, RateLimiterConfig, createThrottledFunction } from "../utils/rate-limiter";
