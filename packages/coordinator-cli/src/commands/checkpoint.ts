@@ -4,8 +4,8 @@ import {
   CrunchServiceWithContext,
   ModelNotFoundError,
   NoModelsRegisteredError,
-} from "../../../../../lib/services/crunch.service";
-import { CrunchAccountServiceWithContext } from "../../../../../lib/services/crunch.account.service";
+  CrunchAccountServiceWithContext,
+} from "@crunchdao/crunch-client";
 import { readPrizeJsonFile, formatAddressWithLink } from "@crunchdao/shared-cli/utils";
 import { formatMicroUsdcToUsdc } from "@crunchdao/shared-cli/utils/common";
 import { createTable } from "@crunchdao/shared-cli/utils/table-utils";
@@ -207,12 +207,6 @@ export class CheckpointCommand extends EnhancedBaseCommand {
         program: this.program,
       });
 
-      const crunchAccountService = CrunchAccountServiceWithContext({
-        program: this.program,
-      });
-
-      const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
-
       // Check if prize file exists
       if (!prizeFileName) {
         const customError = this.createEnhancedError(
@@ -245,17 +239,23 @@ export class CheckpointCommand extends EnhancedBaseCommand {
       try {
         prizes = readPrizeJsonFile(prizeFileName);
       } catch (error) {
+        // Type guard: error is unknown, so we need to check its shape
         if (
-          error.message.includes("Invalid JSON") ||
-          error.message.includes("Invalid prize format")
+          typeof error === "object" &&
+          error !== null &&
+          "message" in error &&
+          typeof (error as { message: string }).message === "string" &&
+          ((error as { message: string }).message.includes("Invalid JSON") ||
+            (error as { message: string }).message.includes("Invalid prize format"))
         ) {
+          const errMsg = (error as { message: string }).message;
           const customError = this.createEnhancedError(
-            `Prize file validation failed: ${error.message}`,
+            `Prize file validation failed: ${errMsg}`,
             "InvalidPrizeFileError",
             "INVALID_PRIZE_FILE_FORMAT",
             {
               prizeFileName,
-              validationError: error.message,
+              validationError: errMsg,
               expectedFormat:
                 'Each line should contain: {"timestamp": number, "model": "string", "prize": number}. prizeId is optional.',
               suggestion:

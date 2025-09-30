@@ -26,9 +26,12 @@ function handleAsyncCommand<T extends any[]>(commandFn: (...args: T) => Promise<
     } catch (error) {
       const opts = program.opts();
       if (opts.output == "json") {
-        console.log(JSON.stringify({ error: error.message }, null, 2));
+        const message = error instanceof Error ? error.message : String(error);
+        console.log(JSON.stringify({ error: message }, null, 2));
       } else {
-        const errorMessage = chalk.red(`⚠️  Unexpected error: ${error}`);
+        const errorMessage = chalk.red(
+          `⚠️  Unexpected error: ${error instanceof Error ? error.message : String(error)}`
+        );
         console.log(errorMessage);
       }
       process.exit(1);

@@ -1,5 +1,7 @@
-import { CrunchServiceWithContext } from "../../../../../lib/services/crunch.service";
-import { CrunchAccountServiceWithContext } from "../../../../../lib/services/crunch.account.service";
+import {
+  CrunchServiceWithContext,
+  CrunchAccountServiceWithContext,
+} from "@crunchdao/crunch-client";
 import { BaseCommand } from "@crunchdao/shared-cli/index";
 import { formatAddressWithLink } from "@crunchdao/shared-cli/utils";
 import { createTable } from "@crunchdao/shared-cli/utils/table-utils";

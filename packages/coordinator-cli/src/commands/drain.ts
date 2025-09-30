@@ -1,6 +1,8 @@
-import { CrunchServiceWithContext } from "../../../../../lib/services/crunch.service";
-import { CrunchAccountServiceWithContext } from "../../../../../lib/services/crunch.account.service";
-import { getCoordinatorConfig } from "../../../../../lib/services/coordinator.service";
+import {
+  CrunchServiceWithContext,
+  CrunchAccountServiceWithContext,
+  getCoordinatorConfig,
+} from "@crunchdao/crunch-client";
 import { getAccount } from "@solana/spl-token";
 import { EnhancedBaseCommand } from "@crunchdao/shared-cli/output";
 import { formatMicroUsdcToUsdc } from "@crunchdao/shared-cli/utils/common";
@@ -158,6 +160,12 @@ export class DrainCommand extends EnhancedBaseCommand {
       }
     } catch (fetchError) {
       // If we can't fetch the coordinator or checkpoint info, fall back to a simpler error
+      let fetchErrorMessage: string;
+      if (typeof fetchError === "object" && fetchError !== null && "message" in fetchError) {
+        fetchErrorMessage = String((fetchError as { message?: unknown }).message);
+      } else {
+        fetchErrorMessage = String(fetchError);
+      }
       const customError = this.createEnhancedError(
         `Cannot drain USDC from crunch "${crunchName}" yet. The checkpoint is too young and must wait for the claim expiry period.`,
         "CheckpointTooYoungError",
@@ -166,7 +174,7 @@ export class DrainCommand extends EnhancedBaseCommand {
           crunchName,
           errorCode: error.error?.errorCode?.code || "CheckpointTooYoung",
           errorNumber: error.error?.errorCode?.number || 6025,
-          fetchError: fetchError.message || String(fetchError),
+          fetchError: fetchErrorMessage,
         },
         error
       );

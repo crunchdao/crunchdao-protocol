@@ -1,4 +1,4 @@
-import { CrunchServiceWithContext } from "../../../../../lib/services/crunch.service";
+import { CrunchServiceWithContext } from "@crunchdao/crunch-client";
 import { EnhancedBaseCommand } from "@crunchdao/shared-cli/output";
 
 export class StartCommand extends EnhancedBaseCommand {

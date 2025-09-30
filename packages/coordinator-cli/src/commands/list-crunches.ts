@@ -1,5 +1,5 @@
 import { PublicKey } from "@solana/web3.js";
-import { getCrunchesForCoordinatorWallet } from "../../../../../lib/services/coordinator.service";
+import { getCrunchesForCoordinatorWallet } from "@crunchdao/crunch-client";
 import log from "@crunchdao/shared-cli/utils/logging";
 import { formatAddressWithLink } from "@crunchdao/shared-cli/utils";
 import { formatMicroUsdcToUsdc } from "@crunchdao/shared-cli/utils/common";

@@ -1,6 +1,8 @@
 import { EnhancedBaseCommand } from "@crunchdao/shared-cli/output";
-import { CrunchServiceWithContext } from "../../../../../lib/services/crunch.service";
-import { CrunchAccountServiceWithContext } from "../../../../../lib/services/crunch.account.service";
+import {
+  CrunchServiceWithContext,
+  CrunchAccountServiceWithContext,
+} from "@crunchdao/crunch-client";
 
 export class DepositRewardCommand extends EnhancedBaseCommand {
   private getCrunchService() {

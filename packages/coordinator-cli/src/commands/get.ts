@@ -1,6 +1,5 @@
 import { PublicKey } from "@solana/web3.js";
-import { getCoordinator } from "../../../../../lib/services/coordinator.service";
-import log from "../../../../../lib/utils/logging";
+import { getCoordinator } from "@crunchdao/crunch-client";
 import { BaseCommand } from "@crunchdao/shared-cli/index";
 
 export class GetCommand extends BaseCommand {

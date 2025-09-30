@@ -1,7 +1,4 @@
-import {
-  registerCoordinator,
-  registerCoordinatorInstruction,
-} from "../../../../../lib/services/coordinator.service";
+import { registerCoordinatorInstruction } from "@crunchdao/crunch-client";
 import { EnhancedBaseCommand } from "@crunchdao/shared-cli/output";
 
 export class RegisterCommand extends EnhancedBaseCommand {
