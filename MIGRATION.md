@@ -10,3 +10,10 @@ This document details the refactoring of the CrunchDAO Protocol repository to a 
 - Moved `lib/` to `packages/crunch-client/` with dedicated `package.json` for `@crunchdao/crunch-client`
 - Created dedicated package `@crunchdao/programs` (private, not published to npm) & configured automatic copy of Anchor-generated files
 - Replaced all relative imports for `@crunchdao/programs`
+
+### Phase 2: Package Consolidation
+
+- Created `tsconfig.base.json` at root to share TypeScript config
+- Moved CLI packages to `packages/` (admin-cli, coordinator-cli, cruncher-cli)
+- Created `@crunchdao/shared-cli` package from `cli/shared/`
+- Updated all tsconfig.json files to extend from base config
