@@ -10,8 +10,8 @@ export const usdcInLowestDenominationToNumber = (payoutAmount: number) => payout
  * @returns Formatted string (e.g., "1.500000 USDC")
  */
 export const formatMicroUsdcToUsdc = (
-  microUsdcAmount: number, 
-  decimals: number = 6, 
+  microUsdcAmount: number,
+  decimals: number = 6,
   showUnit: boolean = true
 ): string => {
   const usdcAmount = (microUsdcAmount / 10 ** 6).toFixed(decimals);

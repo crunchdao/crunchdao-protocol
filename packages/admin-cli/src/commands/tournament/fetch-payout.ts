@@ -1,5 +1,5 @@
-import { EnhancedBaseCommand } from "../../../../../shared/output";
-import log from "../../../../../../lib/utils/logging";
+import { EnhancedBaseCommand } from "@crunchdao/shared-cli/output";
+import log from "@crunchdao/shared-cli/utils/logging";
 import * as fs from "fs";
 import * as path from "path";
 import chalk from "chalk";
@@ -86,7 +86,6 @@ export class FetchTournamentPayoutCommand extends EnhancedBaseCommand {
       this.writePayoutFile(cliFormat, finalOutputPath);
 
       this.displaySuccessMessage(cliFormat, finalOutputPath, payoutData, isProd);
-
     } catch (error) {
       log.error("Error fetching tournament payout:", error);
       this.handleError(error);
@@ -94,20 +93,18 @@ export class FetchTournamentPayoutCommand extends EnhancedBaseCommand {
   }
 
   private async fetchPayoutFromAPI(payoutId: string, isProd: boolean): Promise<PayoutDto> {
-    const API_BASE_URL = isProd
-      ? "https://api.hub.crunchdao.com"
-      : "https://api.hub.crunchdao.io";
+    const API_BASE_URL = isProd ? "https://api.hub.crunchdao.com" : "https://api.hub.crunchdao.io";
 
     const url = `${API_BASE_URL}/v5/payouts/${payoutId}`;
 
     try {
-      log.info(`Fetching payout data from: ${url} (${isProd ? 'production' : 'staging'})`);
+      log.info(`Fetching payout data from: ${url} (${isProd ? "production" : "staging"})`);
 
       const response = await fetch(url, {
-        method: 'GET',
+        method: "GET",
         headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json',
+          Accept: "application/json",
+          "Content-Type": "application/json",
         },
       });
 
@@ -125,9 +122,8 @@ export class FetchTournamentPayoutCommand extends EnhancedBaseCommand {
       log.info(`Successfully fetched payout data for ID ${payoutId}`);
 
       return payoutData;
-
     } catch (error) {
-      if (error instanceof TypeError && error.message.includes('fetch')) {
+      if (error instanceof TypeError && error.message.includes("fetch")) {
         throw new Error(`Network error: Unable to connect to ${url}`);
       }
       throw error;
@@ -141,23 +137,29 @@ export class FetchTournamentPayoutCommand extends EnhancedBaseCommand {
     }
 
     // Validate currency is USDC on Solana blockchain
-    if (payoutData.currency.name.toLowerCase() !== 'usdc.sol') {
+    if (payoutData.currency.name.toLowerCase() !== "usdc.sol") {
       throw new Error(`Only USDC.SOL payouts are supported. Found: ${payoutData.currency.name}`);
     }
 
-    if (payoutData.currency.blockchain.toUpperCase() !== 'SOLANA') {
-      throw new Error(`Only Solana blockchain payouts are supported. Found: ${payoutData.currency.blockchain}`);
+    if (payoutData.currency.blockchain.toUpperCase() !== "SOLANA") {
+      throw new Error(
+        `Only Solana blockchain payouts are supported. Found: ${payoutData.currency.blockchain}`
+      );
     }
 
     // Validate payout status - should not be already paid
-    if (payoutData.status.toUpperCase() === 'PAID') {
-      throw new Error(`Payout has already been paid and cannot be processed again. Status: ${payoutData.status}`);
+    if (payoutData.status.toUpperCase() === "PAID") {
+      throw new Error(
+        `Payout has already been paid and cannot be processed again. Status: ${payoutData.status}`
+      );
     }
 
     // Validate that status is one of the expected values
-    const validStatuses = ['CREATED', 'PENDING'];
+    const validStatuses = ["CREATED", "PENDING"];
     if (!validStatuses.includes(payoutData.status.toUpperCase())) {
-      throw new Error(`Invalid payout status: ${payoutData.status}. Expected one of: ${validStatuses.join(', ')}`);
+      throw new Error(
+        `Invalid payout status: ${payoutData.status}. Expected one of: ${validStatuses.join(", ")}`
+      );
     }
 
     // Convert recipients to CLI format
@@ -167,7 +169,9 @@ export class FetchTournamentPayoutCommand extends EnhancedBaseCommand {
       const amountInBaseUnits = Math.round(valueDecimal * Math.pow(10, 6)); // USDC has 6 decimals
 
       if (amountInBaseUnits <= 0) {
-        throw new Error(`Invalid payout amount for recipient ${recipient.userLogin}: ${recipient.value}`);
+        throw new Error(
+          `Invalid payout amount for recipient ${recipient.userLogin}: ${recipient.value}`
+        );
       }
 
       return {
@@ -192,9 +196,8 @@ export class FetchTournamentPayoutCommand extends EnhancedBaseCommand {
     });
 
     // Determine tournament ID
-    const tournamentId = payoutData.competition?.name ||
-                        payoutData.displayName ||
-                        `payout-${payoutData.id}`;
+    const tournamentId =
+      payoutData.competition?.name || payoutData.displayName || `payout-${payoutData.id}`;
 
     return {
       tournamentId,
@@ -205,8 +208,8 @@ export class FetchTournamentPayoutCommand extends EnhancedBaseCommand {
   }
 
   private generateOutputPath(payoutData: PayoutDto): string {
-    const competitionName = payoutData.competition?.name || 'unknown-competition';
-    const sanitizedName = competitionName.replace(/[^a-zA-Z0-9-_]/g, '-').toLowerCase();
+    const competitionName = payoutData.competition?.name || "unknown-competition";
+    const sanitizedName = competitionName.replace(/[^a-zA-Z0-9-_]/g, "-").toLowerCase();
     const filename = `tournament-payout-${sanitizedName}-${payoutData.date}-${payoutData.id}.json`;
     return path.join(process.cwd(), filename);
   }
@@ -221,44 +224,64 @@ export class FetchTournamentPayoutCommand extends EnhancedBaseCommand {
 
       // Write file with pretty formatting
       const jsonContent = JSON.stringify(payoutFile, null, 2);
-      fs.writeFileSync(outputPath, jsonContent, 'utf8');
+      fs.writeFileSync(outputPath, jsonContent, "utf8");
 
       log.info(`Payout file written to: ${outputPath}`);
-
     } catch (error) {
       throw new Error(`Failed to write payout file to ${outputPath}: ${error}`);
     }
   }
 
-  private displaySuccessMessage(payoutFile: PayoutFile, outputPath: string, originalData: PayoutDto, isProd: boolean): void {
-    console.log(`\n${chalk.green.bold('✅ Payout data fetched and converted successfully!')}`);
+  private displaySuccessMessage(
+    payoutFile: PayoutFile,
+    outputPath: string,
+    originalData: PayoutDto,
+    isProd: boolean
+  ): void {
+    console.log(`\n${chalk.green.bold("✅ Payout data fetched and converted successfully!")}`);
 
-    console.log(`\n${chalk.blue.bold('Payout Summary')}`);
-    console.log(`${chalk.yellow('Tournament:')} ${chalk.white(payoutFile.tournamentId)}`);
-    console.log(`${chalk.yellow('Date:')} ${chalk.white(payoutFile.date)}`);
-    console.log(`${chalk.yellow('Recipients:')} ${chalk.white(payoutFile.payouts.length)}`);
+    console.log(`\n${chalk.blue.bold("Payout Summary")}`);
+    console.log(`${chalk.yellow("Tournament:")} ${chalk.white(payoutFile.tournamentId)}`);
+    console.log(`${chalk.yellow("Date:")} ${chalk.white(payoutFile.date)}`);
+    console.log(`${chalk.yellow("Recipients:")} ${chalk.white(payoutFile.payouts.length)}`);
 
     const totalAmount = payoutFile.payouts.reduce((sum, p) => sum + p.amount, 0);
     const totalUSDC = totalAmount / Math.pow(10, 6);
-    console.log(`${chalk.yellow('Total Amount:')} ${chalk.white(totalUSDC.toFixed(6))} USDC (${chalk.gray(totalAmount.toLocaleString())} base units)`);
-    console.log(`${chalk.yellow('Currency:')} ${chalk.white(originalData.currency.name)} on ${chalk.white(originalData.currency.blockchain)} ${chalk.gray('(validated)')}`);
-    console.log(`${chalk.yellow('Status:')} ${chalk.white(originalData.status)} ${chalk.gray('(ready for processing)')}`);
-    console.log(`${chalk.yellow('API Environment:')} ${chalk.white(isProd ? 'Production' : 'Staging')} ${chalk.gray(`(${isProd ? 'api.hub.crunchdao.com' : 'api.hub.crunchdao.io'})`)}`);
+    console.log(
+      `${chalk.yellow("Total Amount:")} ${chalk.white(totalUSDC.toFixed(6))} USDC (${chalk.gray(totalAmount.toLocaleString())} base units)`
+    );
+    console.log(
+      `${chalk.yellow("Currency:")} ${chalk.white(originalData.currency.name)} on ${chalk.white(originalData.currency.blockchain)} ${chalk.gray("(validated)")}`
+    );
+    console.log(
+      `${chalk.yellow("Status:")} ${chalk.white(originalData.status)} ${chalk.gray("(ready for processing)")}`
+    );
+    console.log(
+      `${chalk.yellow("API Environment:")} ${chalk.white(isProd ? "Production" : "Staging")} ${chalk.gray(`(${isProd ? "api.hub.crunchdao.com" : "api.hub.crunchdao.io"})`)}`
+    );
 
-    console.log(`\n${chalk.yellow('Output File:')} ${chalk.cyan(outputPath)}`);
+    console.log(`\n${chalk.yellow("Output File:")} ${chalk.cyan(outputPath)}`);
 
-    console.log(`\n${chalk.blue.bold('Next Steps:')}`);
+    console.log(`\n${chalk.blue.bold("Next Steps:")}`);
     console.log(`1. Review the generated file: ${chalk.cyan(path.basename(outputPath))}`);
-    console.log(`2. Run payout command: ${chalk.cyan(`crunch-admin tournament payout -f "${outputPath}"`)}`);
-    console.log(`3. Or check USDC accounts first: ${chalk.cyan(`crunch-admin tournament check-usdc-accounts -f "${outputPath}"`)}`);
+    console.log(
+      `2. Run payout command: ${chalk.cyan(`crunch-admin tournament payout -f "${outputPath}"`)}`
+    );
+    console.log(
+      `3. Or check USDC accounts first: ${chalk.cyan(`crunch-admin tournament check-usdc-accounts -f "${outputPath}"`)}`
+    );
 
-    console.log(`\n${chalk.blue('💡 Note:')} Payouts will execute on Solana blockchain using the configured multisig vault.`);
-    console.log(`${chalk.yellow('⚠️  Warning:')} Do not process the same payout multiple times to avoid double payments.`);
+    console.log(
+      `\n${chalk.blue("💡 Note:")} Payouts will execute on Solana blockchain using the configured multisig vault.`
+    );
+    console.log(
+      `${chalk.yellow("⚠️  Warning:")} Do not process the same payout multiple times to avoid double payments.`
+    );
   }
 
   private generateMemoFromDetails(details: PayoutDetailDto[] | null): string {
     if (!details || details.length === 0) {
-      return '';
+      return "";
     }
 
     if (details.length === 1) {
@@ -267,11 +290,13 @@ export class FetchTournamentPayoutCommand extends EnhancedBaseCommand {
       return `${detail.type}: ${detail.name}`;
     } else {
       // Multiple details: "type: name value, type: name value"
-      return details.map(detail => {
-        const valueDecimal = parseFloat(detail.value);
-        const formattedValue = valueDecimal.toFixed(6);
-        return `${detail.type}: ${detail.name} ${formattedValue}`;
-      }).join(', ');
+      return details
+        .map((detail) => {
+          const valueDecimal = parseFloat(detail.value);
+          const formattedValue = valueDecimal.toFixed(6);
+          return `${detail.type}: ${detail.name} ${formattedValue}`;
+        })
+        .join(", ");
     }
   }
 }

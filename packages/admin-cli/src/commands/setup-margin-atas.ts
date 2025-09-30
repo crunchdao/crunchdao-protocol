@@ -1,6 +1,6 @@
 import { setupMarginATAs } from "../../../../../lib/services/coordinator.service";
-import log from "../../../../../lib/utils/logging";
-import { BaseCommand } from "../../../../shared/commands/base-command";
+import log from "@crunchdao/shared-cli/utils/logging";
+import { BaseCommand } from "@crunchdao/shared-cli/commands/base-command";
 
 export class SetupMarginAtasCommand extends BaseCommand {
   async execute(): Promise<void> {

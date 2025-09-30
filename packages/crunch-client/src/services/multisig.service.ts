@@ -1,7 +1,16 @@
-import { Connection, PublicKey, Transaction, TransactionMessage, VersionedTransaction, TransactionInstruction, Keypair, SendTransactionError } from "@solana/web3.js";
+import {
+  Connection,
+  PublicKey,
+  Transaction,
+  TransactionMessage,
+  VersionedTransaction,
+  TransactionInstruction,
+  Keypair,
+  SendTransactionError,
+} from "@solana/web3.js";
 import * as multisig from "@sqds/multisig";
-import { shortenAddress } from "../../cli/shared/utils/address-utils";
-import log from "../utils/logging";
+import { shortenAddress } from "@crunchdao/shared-cli/utils/address-utils";
+import log from "@crunchdao/shared-cli/utils/logging";
 
 export interface MultisigProposalResult {
   transactionIndex: bigint;
@@ -20,7 +29,6 @@ export interface MultisigBatchResult {
   signature: string;
 }
 
-
 export interface MultisigDisplayInfo {
   address: string;
   shortAddress: string;
@@ -32,7 +40,7 @@ export interface MultisigDisplayInfo {
 
 export class MultisigService {
   private vaultPDA: PublicKey;
-  
+
   constructor(
     private connection: Connection,
     private multisigPDA: PublicKey,
@@ -55,15 +63,14 @@ export class MultisigService {
 
   /**
    * Propose a transaction to the multisig
-   * Handles taking an instruction and creating a vault transaction proposal that 
+   * Handles taking an instruction and creating a vault transaction proposal that
    * Will be voted on and executed by the multisig.
    */
   async proposeTransaction(
     instructions: TransactionInstruction[],
     memo: string,
-    vaultIndex: number = 0,
+    vaultIndex: number = 0
   ): Promise<MultisigProposalResult> {
-
     try {
       // Get the multisig account to get the current transaction index
       const multisigAccount = await multisig.accounts.Multisig.fromAccountAddress(
@@ -72,7 +79,7 @@ export class MultisigService {
       );
 
       const nextTransactionIndex = BigInt(multisigAccount.transactionIndex.toString()) + 1n;
-  
+
       const message = new TransactionMessage({
         payerKey: this.vaultPDA,
         recentBlockhash: (await this.connection.getLatestBlockhash()).blockhash,
@@ -92,11 +99,11 @@ export class MultisigService {
 
       // Create and send the proposal transaction
       const proposalTx = new Transaction().add(createVaultTransactionIx);
-      
+
       // Set transaction properties
       proposalTx.feePayer = this.wallet.publicKey;
       proposalTx.recentBlockhash = (await this.connection.getLatestBlockhash()).blockhash;
-      
+
       // Sign and send the proposal transaction
       let signature: string;
       if (this.wallet && this.wallet.signTransaction) {
@@ -127,7 +134,7 @@ export class MultisigService {
     }
   }
 
-   /**
+  /**
    * Propose a batch of transactions to the multisig
    * Creates a batch that couples multiple vault transactions under a single proposal
    * Automatically handles transaction size limits by splitting into multiple transactions
@@ -140,7 +147,7 @@ export class MultisigService {
   async proposeBatch(
     instructions: TransactionInstruction[] | TransactionInstruction[][],
     memo: string,
-    vaultIndex: number = 0,
+    vaultIndex: number = 0
   ): Promise<MultisigBatchResult> {
     try {
       // Get the multisig account to get the current transaction index
@@ -186,11 +193,12 @@ export class MultisigService {
       const batchAddInstructions: TransactionInstruction[] = [];
 
       // Normalize instructions to array of arrays
-      const instructionGroups: TransactionInstruction[][] = (instructions.length === 0)
-        ? []
-        : Array.isArray(instructions[0])
-          ? instructions as TransactionInstruction[][]
-          : (instructions as TransactionInstruction[]).map(ix => [ix]);
+      const instructionGroups: TransactionInstruction[][] =
+        instructions.length === 0
+          ? []
+          : Array.isArray(instructions[0])
+            ? (instructions as TransactionInstruction[][])
+            : (instructions as TransactionInstruction[]).map((ix) => [ix]);
 
       for (let i = 0; i < instructionGroups.length; i++) {
         const instructionGroup = instructionGroups[i];
@@ -242,7 +250,9 @@ export class MultisigService {
       activateTx.recentBlockhash = (await this.connection.getLatestBlockhash()).blockhash;
 
       const signedActivateTx = await this.wallet.signTransaction(activateTx);
-      const activateSignature = await this.connection.sendRawTransaction(signedActivateTx.serialize());
+      const activateSignature = await this.connection.sendRawTransaction(
+        signedActivateTx.serialize()
+      );
       const finalConfirmation = await this.connection.confirmTransaction(activateSignature);
       log.debug("proposeBatch:Final confirmation:", finalConfirmation);
 
@@ -270,12 +280,14 @@ export class MultisigService {
   /**
    * Chunk instructions into groups that fit within Solana transaction limits
    * Uses conservative chunking - one batchAdd instruction per transaction to avoid size issues
-   * We can update this here to be more efficient if we want later. 
+   * We can update this here to be more efficient if we want later.
    */
-  private chunkInstructionsForTransaction(instructions: TransactionInstruction[]): TransactionInstruction[][] {
+  private chunkInstructionsForTransaction(
+    instructions: TransactionInstruction[]
+  ): TransactionInstruction[][] {
     // For maximum safety and simplicity, put each batchAdd instruction in its own transaction
     // This ensures we never hit transaction size limits while still being efficient
-    return instructions.map(ix => [ix]);
+    return instructions.map((ix) => [ix]);
   }
 
   /**
@@ -310,7 +322,6 @@ export class MultisigService {
       }
     }
   }
-
 }
 
 /**
@@ -321,9 +332,5 @@ export function createMultisigService(
   multisigAddress: string,
   wallet: any
 ): MultisigService {
-  return new MultisigService(
-    connection,
-    new PublicKey(multisigAddress),
-    wallet
-  );
+  return new MultisigService(connection, new PublicKey(multisigAddress), wallet);
 }

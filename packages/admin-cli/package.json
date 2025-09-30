@@ -20,6 +20,9 @@
     "prepublishOnly": "npm run build"
   },
   "dependencies": {
+    "@crunchdao/crunch-client": "^1.0.1",
+    "@crunchdao/programs": "^1.0.0",
+    "@crunchdao/shared-cli": "^1.0.0",
     "@coral-xyz/anchor": "^0.31.1",
     "@solana/spl-token": "^0.4.8",
     "@solana/web3.js": "^1.95.0",

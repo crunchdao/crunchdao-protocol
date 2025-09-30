@@ -1,21 +1,20 @@
-import { PublicKey, TransactionInstruction, Transaction } from '@solana/web3.js';
-import { 
+import { PublicKey, TransactionInstruction, Transaction } from "@solana/web3.js";
+import {
   createCreateMetadataAccountV3Instruction,
   createUpdateMetadataAccountV2Instruction,
   PROGRAM_ID as TOKEN_METADATA_PROGRAM_ID,
   DataV2,
   UpdateMetadataAccountArgsV2,
   UpdateMetadataAccountV2InstructionAccounts,
-  UpdateMetadataAccountV2InstructionArgs
-} from '@metaplex-foundation/mpl-token-metadata';
-import { BaseCommand } from "../../../../../shared/commands/base-command";
+  UpdateMetadataAccountV2InstructionArgs,
+} from "@metaplex-foundation/mpl-token-metadata";
+import { BaseCommand } from "@crunchdao/shared-cli/commands/base-command";
 
 export class SetTokenMetadataCommand extends BaseCommand {
-  
   async execute(): Promise<void> {
     try {
       const mint = this.networkConstants.CRNCH_TOKEN;
-      
+
       // Define metadata for CRNCH token
       const metadataData = {
         name: "Crunch Protocol",
@@ -26,22 +25,21 @@ export class SetTokenMetadataCommand extends BaseCommand {
         collection: null,
         uses: null,
       };
-      
+
       this.displayAction(`Setting token metadata for ${metadataData.symbol} at ${mint.toBase58()}`);
-      
+
       console.table(metadataData);
-      
+
       // Create instructions for setting metadata
       const instructions = await this.createSetMetadataInstructions(mint, metadataData);
-      
+
       // Execute or propose instructions
       await this.executeOrProposeInstructions(
         async () => instructions,
         `Set metadata for ${metadataData.name} (${metadataData.symbol})`
       );
-      
+
       this.displayActionComplete("Token metadata set", this.isMultisigMode());
-      
     } catch (error) {
       console.error("❌ Error setting token metadata:", error);
       throw error;
@@ -61,7 +59,7 @@ export class SetTokenMetadataCommand extends BaseCommand {
     // Create metadata account instruction
     let createMetadataInstruction: TransactionInstruction;
     try {
-      if(false) {
+      if (false) {
         createMetadataInstruction = createCreateMetadataAccountV3Instruction(
           {
             metadata: metadataPDA,
@@ -84,23 +82,21 @@ export class SetTokenMetadataCommand extends BaseCommand {
           updateAuthority: this.getSigner(),
           primarySaleHappened: false,
           isMutable: true,
-        }
+        };
         const data: UpdateMetadataAccountV2InstructionArgs = {
-          updateMetadataAccountArgsV2: metadata
-        }
+          updateMetadataAccountArgsV2: metadata,
+        };
         createMetadataInstruction = createUpdateMetadataAccountV2Instruction(
           {
             metadata: metadataPDA,
             updateAuthority: this.getSigner(),
           },
           data
-        )
+        );
       }
     } catch (error) {
       console.log("error, updating metadata instead");
-      
     }
-    
 
     return [createMetadataInstruction];
   }

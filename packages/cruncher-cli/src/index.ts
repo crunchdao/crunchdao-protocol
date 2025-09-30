@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { Command } from "commander";
-import { addConfigCommands } from "../../../shared/index";
+import { addConfigCommands } from "@crunchdao/shared-cli/index";
 import { CruncherCommand } from "./commands/cruncher";
 import { ModelCommand } from "./commands/model";
 import { ClaimCommand } from "./commands/claim";
@@ -26,11 +26,10 @@ program
   .version(packageJson.version)
   .option("-n, --network <network>", "Solana network to use")
   .option("-w, --wallet <wallet>", "Path to wallet keypair")
-  .option("-l, --loglevel <loglevel>", "Log level for program output")
+  .option("-l, --loglevel <loglevel>", "Log level for program output");
 
 // Add shared config commands
 addConfigCommands(program);
-
 
 // Add cruncher commands (flattened from subcommand structure)
 program
@@ -64,7 +63,10 @@ program
 program
   .command("get")
   .description("Get cruncher info")
-  .argument("[walletAddress]", "Wallet address of the cruncher (optional, defaults to current wallet)")
+  .argument(
+    "[walletAddress]",
+    "Wallet address of the cruncher (optional, defaults to current wallet)"
+  )
   .action(async (walletAddress) => {
     const cmd = new CruncherCommand(program.opts());
     await cmd.get(walletAddress);
@@ -149,7 +151,6 @@ modelCommand
     await cmd.getCrunchModels(crunchName);
   });
 
-
 // Add claim command
 program
   .command("claim")
@@ -159,7 +160,6 @@ program
     const cmd = new ClaimCommand(program.opts());
     await cmd.claimCheckpoints(crunchName);
   });
-
 
 // Global error handlers
 process.on("uncaughtException", (error) => {

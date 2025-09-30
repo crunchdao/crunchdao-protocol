@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { Command } from "commander";
-import { addConfigCommands } from "../../../shared/index";
+import { addConfigCommands } from "@crunchdao/shared-cli/index";
 import { RegisterCommand } from "./commands/register";
 import { GetCommand } from "./commands/get";
 import { GetConfigCommand } from "./commands/get-config";
@@ -19,9 +19,7 @@ import chalk from "chalk";
 const program = new Command();
 
 // Helper function to handle async command execution with proper exit codes
-function handleAsyncCommand<T extends any[]>(
-  commandFn: (...args: T) => Promise<void>
-) {
+function handleAsyncCommand<T extends any[]>(commandFn: (...args: T) => Promise<void>) {
   return async (...args: T) => {
     try {
       await commandFn(...args);
@@ -29,8 +27,7 @@ function handleAsyncCommand<T extends any[]>(
       const opts = program.opts();
       if (opts.output == "json") {
         console.log(JSON.stringify({ error: error.message }, null, 2));
-      }
-      else {
+      } else {
         const errorMessage = chalk.red(`⚠️  Unexpected error: ${error}`);
         console.log(errorMessage);
       }
@@ -43,7 +40,10 @@ program
   .name("crunch-coordinator")
   .description("CrunchDAO Coordinator CLI")
   .version(packageJson.version)
-  .option("-u, --url <URL_OR_MONIKER>", "URL for Solana's JSON RPC or moniker (or their first letter): [mainnet-beta, testnet, devnet, localhost]")
+  .option(
+    "-u, --url <URL_OR_MONIKER>",
+    "URL for Solana's JSON RPC or moniker (or their first letter): [mainnet-beta, testnet, devnet, localhost]"
+  )
   .option("-m, --multisig <address>", "Squads multisig address for coordinator operations")
   .option("-w, --wallet <wallet>", "Path to wallet keypair")
   .option("-l, --loglevel <loglevel>", "Log level for program output")
@@ -55,30 +55,36 @@ program
   .command("register")
   .description("Register coordinator")
   .argument("<name>", "Coordinator name")
-  .action(handleAsyncCommand(async (name) => {
-    const opts = program.opts();
-    const cmd = new RegisterCommand(opts);
-    await cmd.execute(name);
-  }));
+  .action(
+    handleAsyncCommand(async (name) => {
+      const opts = program.opts();
+      const cmd = new RegisterCommand(opts);
+      await cmd.execute(name);
+    })
+  );
 
 program
   .command("get")
   .description("Get coordinator details")
   .argument("[owner]", "Owner address (optional, defaults to current wallet)")
-  .action(handleAsyncCommand(async (owner) => {
-    const opts = program.opts();
-    const cmd = new GetCommand(opts);
-    await cmd.execute(owner);
-  }));
+  .action(
+    handleAsyncCommand(async (owner) => {
+      const opts = program.opts();
+      const cmd = new GetCommand(opts);
+      await cmd.execute(owner);
+    })
+  );
 
 program
   .command("get-config")
   .description("Get coordinator config")
-  .action(handleAsyncCommand(async () => {
-    const opts = program.opts();
-    const cmd = new GetConfigCommand(opts);
-    await cmd.execute();
-  }));
+  .action(
+    handleAsyncCommand(async () => {
+      const opts = program.opts();
+      const cmd = new GetConfigCommand(opts);
+      await cmd.execute();
+    })
+  );
 
 // Crunches management commands
 const crunchesCommand = program.command("crunches").description("Crunches management");
@@ -87,11 +93,13 @@ crunchesCommand
   .command("list")
   .description("List all crunches for a coordinator")
   .argument("[wallet]", "Coordinator wallet address (optional, defaults to current wallet)")
-  .action(handleAsyncCommand(async (wallet) => {
-    const opts = program.opts();
-    const cmd = new ListCrunchesCommand(opts);
-    await cmd.execute(wallet);
-  }));
+  .action(
+    handleAsyncCommand(async (wallet) => {
+      const opts = program.opts();
+      const cmd = new ListCrunchesCommand(opts);
+      await cmd.execute(wallet);
+    })
+  );
 
 // Crunch management commands
 const crunchCommand = program.command("crunch").description("Crunch competition management");
@@ -102,73 +110,87 @@ crunchCommand
   .argument("<name>", "Name of the crunch")
   .argument("<payoutAmount>", "Payout amount in USDC")
   .argument("[maxModelsPerCruncher]", "Maximum models per cruncher", "2")
-  .action(handleAsyncCommand(async (name, payoutAmount, maxModelsPerCruncher) => {
-    const opts = program.opts();
-    const cmd = new CreateCommand(opts);
-    await cmd.execute(name, payoutAmount, maxModelsPerCruncher);
-  }));
+  .action(
+    handleAsyncCommand(async (name, payoutAmount, maxModelsPerCruncher) => {
+      const opts = program.opts();
+      const cmd = new CreateCommand(opts);
+      await cmd.execute(name, payoutAmount, maxModelsPerCruncher);
+    })
+  );
 
 crunchCommand
   .command("start")
   .description("Start a crunch competition")
   .argument("<crunchName>", "Name of the crunch to start")
-  .action(handleAsyncCommand(async (crunchName) => {
-    const opts = program.opts();
-    const cmd = new StartCommand(opts);
-    await cmd.execute(crunchName);
-  }));
+  .action(
+    handleAsyncCommand(async (crunchName) => {
+      const opts = program.opts();
+      const cmd = new StartCommand(opts);
+      await cmd.execute(crunchName);
+    })
+  );
 
 crunchCommand
   .command("get")
   .description("Get crunch competition details")
   .argument("<name>", "Name of the crunch")
-  .action(handleAsyncCommand(async (name) => {
-    const opts = program.opts();
-    const cmd = new GetCrunchCommand(opts);
-    await cmd.execute(name);
-  }));
+  .action(
+    handleAsyncCommand(async (name) => {
+      const opts = program.opts();
+      const cmd = new GetCrunchCommand(opts);
+      await cmd.execute(name);
+    })
+  );
 
 crunchCommand
   .command("deposit-reward")
   .description("Deposit reward USDC to a crunch")
   .argument("<crunchName>", "Name of the crunch")
   .argument("<amount>", "Amount in USDC to deposit")
-  .action(handleAsyncCommand(async (crunchName, amount) => {
-    const opts = program.opts();
-    const cmd = new DepositRewardCommand(opts);
-    await cmd.deposit(crunchName, amount);
-  }));
+  .action(
+    handleAsyncCommand(async (crunchName, amount) => {
+      const opts = program.opts();
+      const cmd = new DepositRewardCommand(opts);
+      await cmd.deposit(crunchName, amount);
+    })
+  );
 
 crunchCommand
   .command("end")
   .description("End a crunch competition")
   .argument("<crunchName>", "Name of the crunch to end")
-  .action(handleAsyncCommand(async (crunchName) => {
-    const opts = program.opts();
-    const cmd = new EndCommand(opts);
-    await cmd.execute(crunchName);
-  }));
+  .action(
+    handleAsyncCommand(async (crunchName) => {
+      const opts = program.opts();
+      const cmd = new EndCommand(opts);
+      await cmd.execute(crunchName);
+    })
+  );
 
 crunchCommand
   .command("margin")
   .description("Payout margin for a crunch")
   .argument("<crunchName>", "Name of the crunch")
-  .action(handleAsyncCommand(async (crunchName) => {
-    const opts = program.opts();
-    const cmd = new MarginCommand(opts);
-    await cmd.payout(crunchName);
-  }));
+  .action(
+    handleAsyncCommand(async (crunchName) => {
+      const opts = program.opts();
+      const cmd = new MarginCommand(opts);
+      await cmd.payout(crunchName);
+    })
+  );
 
 crunchCommand
   .command("drain")
   .description("Drain USDC from a crunch")
   .argument("<crunchName>", "Name of the crunch")
   .option("--show-solscan", "Show Solscan links")
-  .action(handleAsyncCommand(async (crunchName, options) => {
-    const opts = program.opts();
-    const cmd = new DrainCommand(opts);
-    await cmd.execute(crunchName, opts.network, options.showSolscan);
-  }));
+  .action(
+    handleAsyncCommand(async (crunchName, options) => {
+      const opts = program.opts();
+      const cmd = new DrainCommand(opts);
+      await cmd.execute(crunchName, opts.network, options.showSolscan);
+    })
+  );
 
 crunchCommand
   .command("checkpoint-create")
@@ -176,55 +198,63 @@ crunchCommand
   .argument("<crunchName>", "Name of the crunch")
   .argument("<prizeFileName>", "Path to prize JSON file")
   .option("--dryrun", "Perform a dry run without executing")
-  .action(handleAsyncCommand(async (crunchName, prizeFileName, options) => {
-    const opts = program.opts();
-    const cmd = new CheckpointCommand(opts);
-    await cmd.create(crunchName, prizeFileName, options.dryrun);
-  }));
+  .action(
+    handleAsyncCommand(async (crunchName, prizeFileName, options) => {
+      const opts = program.opts();
+      const cmd = new CheckpointCommand(opts);
+      await cmd.create(crunchName, prizeFileName, options.dryrun);
+    })
+  );
 
 crunchCommand
   .command("checkpoint-get-current")
   .description("Get current checkpoint")
   .argument("<crunchName>", "Name of the crunch")
-  .action(handleAsyncCommand(async (crunchName) => {
-    const opts = program.opts();
-    const cmd = new CheckpointCommand(opts);
-    await cmd.getCurrent(crunchName);
-  }));
+  .action(
+    handleAsyncCommand(async (crunchName) => {
+      const opts = program.opts();
+      const cmd = new CheckpointCommand(opts);
+      await cmd.getCurrent(crunchName);
+    })
+  );
 
 crunchCommand
   .command("checkpoint-get")
   .description("Get checkpoint by index")
   .argument("<crunchName>", "Name of the crunch")
   .argument("<checkpointIndex>", "Checkpoint index")
-  .action(handleAsyncCommand(async (crunchName, checkpointIndex) => {
-    const opts = program.opts();
-    const cmd = new CheckpointCommand(opts);
-    await cmd.getByIndex(crunchName, checkpointIndex);
-  }));
+  .action(
+    handleAsyncCommand(async (crunchName, checkpointIndex) => {
+      const opts = program.opts();
+      const cmd = new CheckpointCommand(opts);
+      await cmd.getByIndex(crunchName, checkpointIndex);
+    })
+  );
 
 crunchCommand
   .command("checkpoint-get-address")
   .description("Get checkpoint address")
   .argument("<crunchName>", "Name of the crunch")
   .argument("<checkpointIndex>", "Checkpoint index")
-  .action(handleAsyncCommand(async (crunchName, checkpointIndex) => {
-    const opts = program.opts();
-    const cmd = new CheckpointCommand(opts);
-    await cmd.getAddress(crunchName, checkpointIndex);
-  }));
+  .action(
+    handleAsyncCommand(async (crunchName, checkpointIndex) => {
+      const opts = program.opts();
+      const cmd = new CheckpointCommand(opts);
+      await cmd.getAddress(crunchName, checkpointIndex);
+    })
+  );
 
 // Add shared config commands
 addConfigCommands(program);
 
 // Global error handlers
-process.on('uncaughtException', (error) => {
-  console.error('Uncaught exception:', error);
+process.on("uncaughtException", (error) => {
+  console.error("Uncaught exception:", error);
   process.exit(1);
 });
 
-process.on('unhandledRejection', (reason) => {
-  console.error('Unhandled rejection:', reason);
+process.on("unhandledRejection", (reason) => {
+  console.error("Unhandled rejection:", reason);
   process.exit(1);
 });
 

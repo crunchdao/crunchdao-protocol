@@ -1,16 +1,13 @@
 import { AnchorProvider, BN, IdlAccounts, Program } from "@coral-xyz/anchor";
-
-import { PublicKey, Transaction, TransactionInstruction } from "@solana/web3.js";
+import { PublicKey, TransactionInstruction } from "@solana/web3.js";
 
 import {
   ASSOCIATED_TOKEN_PROGRAM_ID,
   createTransferInstruction,
-  getAccount,
   getAssociatedTokenAddress,
   getAssociatedTokenAddressSync,
   TOKEN_PROGRAM_ID,
 } from "@solana/spl-token";
-
 import log from "loglevel";
 import { bs58 } from "@coral-xyz/anchor/dist/cjs/utils/bytes";
 import { Coordinator } from "@crunchdao/programs";
@@ -18,19 +15,21 @@ import { Coordinator } from "@crunchdao/programs";
 import {
   CrunchAccountService,
   CrunchAccountServiceWithContext,
-  CrunchAccount,
   ModelAccount,
 } from "./crunch.account.service";
 
-export type HardwareType = "GPU" | "CPU";
-export type DesiredState = "START" | "STOP";
+import { Prize } from "./types";
+import {
+  usdcInLowestDenomination,
+  usdcInLowestDenominationToNumber,
+} from "@crunchdao/shared-cli/utils/common";
+import { getConstantIntValue } from "@crunchdao/shared-cli/utils/idlutils";
+import { getOrCreateAssociatedTokenAccountWithWallet } from "./crunch.token.service";
 
 type PayoutCheckpoint = IdlAccounts<Coordinator>["checkpoint"];
 
-import { AccountWithAddress, Prize } from "./types";
-import { usdcInLowestDenomination, usdcInLowestDenominationToNumber } from "../utils/utils";
-import { getConstantIntValue } from "../utils/idlutils";
-import { getOrCreateAssociatedTokenAccountWithWallet } from "./crunch.token.service";
+export type HardwareType = "GPU" | "CPU";
+export type DesiredState = "START" | "STOP";
 
 type CrunchData = {
   name: string;

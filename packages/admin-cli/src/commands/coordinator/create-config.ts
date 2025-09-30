@@ -1,23 +1,25 @@
 import { PublicKey } from "@solana/web3.js";
 import { AnchorProvider, IdlAccounts } from "@coral-xyz/anchor";
+import log from "@crunchdao/shared-cli/utils/logging";
+import { getConstantIntValue } from "@crunchdao/shared-cli/utils/idlutils";
+import { BaseCommand } from "@crunchdao/shared-cli/commands/base-command";
 import { Coordinator } from "../../../../../../target/types/coordinator";
-import { createCoordinatorConfig, getCoordinatorConfigAddress } from "../../../../../../lib/services/coordinator.service";
-import { loadKeypair } from "../../../../../../app/utils/keys";
-import { getConstantIntValue } from "../../../../../../lib/utils/idlutils";
-import log from "../../../../../../lib/utils/logging";
-import { BaseCommand } from "../../../../../shared/commands/base-command";
+import {
+  createCoordinatorConfig,
+  getCoordinatorConfigAddress,
+} from "../../../../../../lib/services/coordinator.service";
 
 type CoordinatorConfig = IdlAccounts<Coordinator>["coordinatorConfig"];
 
 export class CreateConfigCommand extends BaseCommand {
   async execute(configData: string): Promise<void> {
     const walletKeypair = (this.program.provider as AnchorProvider).wallet;
-    
+
     try {
       const coordinatorConfigParsed = JSON.parse(configData);
-      
+
       log.info("Creating coordinator config...");
-      
+
       // Display the configuration data in a structured table
       console.table({
         walletPublicKey: walletKeypair.publicKey.toBase58(),
@@ -26,7 +28,7 @@ export class CreateConfigCommand extends BaseCommand {
         usdcMint: coordinatorConfigParsed.usdcMint,
         burnMarginPercentage: coordinatorConfigParsed.burnMarginPercentage,
         foundationMarginPercentage: coordinatorConfigParsed.foundationMarginPercentage,
-        claimExpirySeconds: coordinatorConfigParsed.claimExpirySeconds
+        claimExpirySeconds: coordinatorConfigParsed.claimExpirySeconds,
       });
 
       if (!coordinatorConfigParsed.foundationWallet || !coordinatorConfigParsed.burnWallet) {
@@ -34,10 +36,7 @@ export class CreateConfigCommand extends BaseCommand {
         return;
       }
 
-      const maxBurnMarginPercentage = getConstantIntValue(
-        this.program,
-        "maxBurnMarginPercentage"
-      );
+      const maxBurnMarginPercentage = getConstantIntValue(this.program, "maxBurnMarginPercentage");
 
       const maxFoundationMarginPercentage = getConstantIntValue(
         this.program,
@@ -67,12 +66,9 @@ export class CreateConfigCommand extends BaseCommand {
       };
 
       const tx = await createCoordinatorConfig(this.program, coordinatorConfig);
-      log.info("Coordinator config created:")
-      log.info("* Address:",
-        getCoordinatorConfigAddress(this.program).toBase58()
-      );
+      log.info("Coordinator config created:");
+      log.info("* Address:", getCoordinatorConfigAddress(this.program).toBase58());
       log.info("* Transaction:", tx);
-      
     } catch (error) {
       log.error("Error creating coordinator config:", error);
     }

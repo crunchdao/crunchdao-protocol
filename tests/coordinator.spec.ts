@@ -3,9 +3,12 @@ import { PublicKey, Transaction } from "@solana/web3.js";
 
 import { loadKeypair } from "../app/utils/keys";
 import { requestAirdrop } from "../app/utils/utils";
-import log, { setLevel } from "../lib/utils/logging";
-import { getNetworkConstants } from "../lib/config/network-constants";
-
+import log from "@crunchdao/shared-cli/utils/logging";
+import {
+  getNetworkConstants,
+  CrunchService,
+  CrunchServiceWithContext,
+} from "@crunchdao/crunch-client";
 import {
   approveCoordinator,
   registerCoordinator,
@@ -14,17 +17,16 @@ import {
   getCoordinatorConfig,
   getActiveCoordinator,
   rejectCoordinator,
-} from "../lib/services/coordinator.service";
+} from "@crunchdao/crunch-client";
 import { getPrizes, setupProgram, signRemotePayer } from "./spec.utils";
-import { CrunchService, CrunchServiceWithContext } from "../lib/services/crunch.service";
-import { usdcInLowestDenomination } from "../lib/utils/utils";
-import { CruncherService, CruncherServiceWithContext } from "../lib/services/cruncher.service";
-import { Coordinator } from "@anchortypes/coordinator";
-import { waitForConfirmation } from "../lib/utils/waitForConfirmation";
+import { usdcInLowestDenomination } from "@crunchdao/shared-cli/utils/common";
+import { CruncherService, CruncherServiceWithContext } from "@crunchdao/crunch-client";
+import { Coordinator } from "@crunchdao/programs";
+import { waitForConfirmation } from "@crunchdao/crunch-client";
 
 //setLevel("info");
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const IDL = require("../target/idl/coordinator.json");
+const IDL = require("@crunchdao/programs/idl/coordinator.json");
 
 const AUTHORITY_KEYPAIR = loadKeypair("./accounts/deploy-keypair.json");
 const TEMP_ADMIN_AUTHORITY_KEYPAIR = loadKeypair("./accounts/user.json");

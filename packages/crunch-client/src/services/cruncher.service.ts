@@ -2,7 +2,10 @@ import { AnchorProvider, Program } from "@coral-xyz/anchor";
 import * as anchor from "@coral-xyz/anchor";
 import { Coordinator } from "@crunchdao/programs";
 import { Commitment, ComputeBudgetProgram, PublicKey, Transaction } from "@solana/web3.js";
-import logger, { setLevel } from "../utils/logging";
+import logger from "@crunchdao/shared-cli/utils/logging";
+import { getConstantIntValue } from "@crunchdao/shared-cli/utils/idlutils";
+import { isAccountDoesNotExistError } from "@crunchdao/shared-cli/utils/common";
+import { waitForConfirmation } from "../utils/waitForConfirmation";
 import {
   CrunchAccountService,
   CrunchAccountServiceWithContext,
@@ -14,16 +17,11 @@ import { AccountWithAddress, CruncherModelWithDesiredState } from "./types";
 export type HardwareType = "GPU" | "CPU";
 export type DesiredState = "START" | "STOP";
 
-import { getConstantIntValue } from "../utils/idlutils";
-import { waitForConfirmation } from "../utils/waitForConfirmation";
 import {
   getAssociatedTokenAddressSync,
   TOKEN_PROGRAM_ID,
   ASSOCIATED_TOKEN_PROGRAM_ID,
 } from "@solana/spl-token";
-import { isAccountDoesNotExistError } from "../utils/utils";
-import { getOrCreateAssociatedTokenAccountWithWallet } from "./crunch.token.service";
-
 const MOST_STRICT_COMMITMENT = "finalized";
 
 const COMMITMENT_PROGRESS: Commitment[] = ["processed", "confirmed", "finalized"];

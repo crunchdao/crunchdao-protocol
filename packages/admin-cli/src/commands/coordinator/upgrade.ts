@@ -12,16 +12,11 @@ import {
 import * as multisig from "@sqds/multisig";
 import { BN } from "@marinade.finance/marinade-ts-sdk";
 import { getIDLPDA, IDL_DISCRIMINATOR } from "../../../../../../app/setup/utils";
-import { BaseCommand } from "../../../../../shared/commands/base-command";
+import { BaseCommand } from "@crunchdao/shared-cli/commands/base-command";
 
 export class CoordinatorUpgradeCommand extends BaseCommand {
-
-  async execute(upgradeOptions: {
-    buffer: string;
-    idlBuffer?: string;
-  }): Promise<void> {
+  async execute(upgradeOptions: { buffer: string; idlBuffer?: string }): Promise<void> {
     try {
-      
       this.displayAction("Upgrading coordinator program", this.program.programId.toBase58());
 
       console.log(`Network URL: ${this.network}`);
@@ -34,12 +29,15 @@ export class CoordinatorUpgradeCommand extends BaseCommand {
       console.log("Initializing...");
 
       await this.executeOrProposeInstructions(async () => {
-        const ugradeInstruction = await this.getUpgradeInstructions(this.program.programId, upgradeOptions)
-        const idlInstruction = await this.getIdlInstructions(this.program.programId, upgradeOptions)
-        return [
-          ugradeInstruction,
-          idlInstruction,
-        ]
+        const ugradeInstruction = await this.getUpgradeInstructions(
+          this.program.programId,
+          upgradeOptions
+        );
+        const idlInstruction = await this.getIdlInstructions(
+          this.program.programId,
+          upgradeOptions
+        );
+        return [ugradeInstruction, idlInstruction];
       }, "Upgrade coordinator program");
       this.displayActionComplete("Upgrade has been prepared", this.isMultisigMode());
     } catch (error) {
@@ -48,10 +46,13 @@ export class CoordinatorUpgradeCommand extends BaseCommand {
     }
   }
 
-  async getIdlInstructions(programId: PublicKey, upgradeOptions: {
-    buffer: string;
-    idlBuffer?: string;
-  }) {
+  async getIdlInstructions(
+    programId: PublicKey,
+    upgradeOptions: {
+      buffer: string;
+      idlBuffer?: string;
+    }
+  ) {
     let idlKeys: AccountMeta[];
     if (upgradeOptions.idlBuffer) {
       idlKeys = [
@@ -70,19 +71,22 @@ export class CoordinatorUpgradeCommand extends BaseCommand {
           isSigner: true,
           isWritable: true,
         },
-    ];
-    return new TransactionInstruction({
+      ];
+      return new TransactionInstruction({
         programId: new PublicKey(programId),
         data: IDL_DISCRIMINATOR,
         keys: idlKeys,
       });
     }
   }
-  
-  async getUpgradeInstructions(programId: PublicKey, upgradeOptions: {
-    buffer: string;
-    idlBuffer?: string;
-  }) {
+
+  async getUpgradeInstructions(
+    programId: PublicKey,
+    upgradeOptions: {
+      buffer: string;
+      idlBuffer?: string;
+    }
+  ) {
     const upgradeData = new BN(3, 10);
     const keys: AccountMeta[] = [
       {

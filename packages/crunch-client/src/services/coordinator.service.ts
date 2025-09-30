@@ -7,13 +7,10 @@ import { bs58 } from "@coral-xyz/anchor/dist/cjs/utils/bytes";
 
 type CoordinatorConfig = IdlAccounts<Coordinator>["coordinatorConfig"];
 
-import log from "../utils/logging";
-import { getConstantIntValue } from "../utils/idlutils";
+import log from "@crunchdao/shared-cli/utils/logging";
+import { getConstantIntValue } from "@crunchdao/shared-cli/utils/idlutils";
 import { CrunchAccount } from "./crunch.account.service";
-import { 
-  ASSOCIATED_TOKEN_PROGRAM_ID, 
-  TOKEN_PROGRAM_ID,
-} from "@solana/spl-token";
+import { ASSOCIATED_TOKEN_PROGRAM_ID, TOKEN_PROGRAM_ID } from "@solana/spl-token";
 import { getOrCreateAssociatedTokenAccountWithWallet } from "./crunch.token.service";
 const COORDINATOR_SEED = "coordinator";
 const COORDINATOR_CONFIG_SEED = "config";
@@ -34,17 +31,19 @@ export async function proposeCoordinatorAuthority(
 
 export async function proposeCoordinatorAuthorityInstruction(
   coordinatorProgram: anchor.Program<Coordinator>,
-  key: PublicKey, 
+  key: PublicKey,
   signer: PublicKey
 ): Promise<TransactionInstruction> {
-  return await coordinatorProgram.methods.proposeCoordinatorAuthority(key).accounts({
-    signer: signer,
-  }).instruction();
+  return await coordinatorProgram.methods
+    .proposeCoordinatorAuthority(key)
+    .accounts({
+      signer: signer,
+    })
+    .instruction();
 }
 
-
 export async function acceptCoordinatorAuthority(
-  coordinatorProgram: anchor.Program<Coordinator>,
+  coordinatorProgram: anchor.Program<Coordinator>
 ): Promise<string> {
   return await coordinatorProgram.methods.acceptCoordinatorAuthority().rpc();
 }
@@ -53,9 +52,12 @@ export async function acceptCoordinatorAuthorityInstruction(
   coordinatorProgram: anchor.Program<Coordinator>,
   signer: PublicKey
 ): Promise<TransactionInstruction> {
-  return await coordinatorProgram.methods.acceptCoordinatorAuthority().accounts({
-    signer: signer,
-  }).instruction();
+  return await coordinatorProgram.methods
+    .acceptCoordinatorAuthority()
+    .accounts({
+      signer: signer,
+    })
+    .instruction();
 }
 
 export async function getCrunchesForCoordinator(
@@ -107,9 +109,12 @@ export async function registerCoordinatorInstruction(
   if (name.length > maxCoordinatorNameLength) {
     throw new Error(`Coordinator name can be maximal ${maxCoordinatorNameLength} characters`);
   }
-  return await coordinatorProgram.methods.registerCoordinator(name).accounts({
-    signer: signer,
-  }).instruction();
+  return await coordinatorProgram.methods
+    .registerCoordinator(name)
+    .accounts({
+      signer: signer,
+    })
+    .instruction();
 }
 
 export async function approveCoordinator(
@@ -185,9 +190,12 @@ export async function updateClaimExpirySecondsInstruction(
   claimExpirySeconds: number,
   signer: PublicKey
 ): Promise<TransactionInstruction> {
-  return await coordinatorProgram.methods.updateClaimExpirySeconds(claimExpirySeconds).accounts({
-    signer: signer,
-  }).instruction();
+  return await coordinatorProgram.methods
+    .updateClaimExpirySeconds(claimExpirySeconds)
+    .accounts({
+      signer: signer,
+    })
+    .instruction();
 }
 
 export async function updateBurnMarginPercentage(
@@ -202,16 +210,21 @@ export async function updateBurnMarginPercentageInstruction(
   burnMarginPercentage: number,
   signer: PublicKey
 ): Promise<TransactionInstruction> {
-  return await coordinatorProgram.methods.updateBurnMarginPercentage(burnMarginPercentage).accounts({
-    signer: signer,
-  }).instruction();
+  return await coordinatorProgram.methods
+    .updateBurnMarginPercentage(burnMarginPercentage)
+    .accounts({
+      signer: signer,
+    })
+    .instruction();
 }
 
 export async function updateFoundationMarginPercentage(
   coordinatorProgram: anchor.Program<Coordinator>,
   foundationMarginPercentage: number
 ): Promise<string> {
-  return await coordinatorProgram.methods.updateFoundationMarginPercentage(foundationMarginPercentage).rpc();
+  return await coordinatorProgram.methods
+    .updateFoundationMarginPercentage(foundationMarginPercentage)
+    .rpc();
 }
 
 export async function updateFoundationMarginPercentageInstruction(
@@ -219,9 +232,12 @@ export async function updateFoundationMarginPercentageInstruction(
   foundationMarginPercentage: number,
   signer: PublicKey
 ): Promise<TransactionInstruction> {
-  return await coordinatorProgram.methods.updateFoundationMarginPercentage(foundationMarginPercentage).accounts({
-    signer: signer,
-  }).instruction();
+  return await coordinatorProgram.methods
+    .updateFoundationMarginPercentage(foundationMarginPercentage)
+    .accounts({
+      signer: signer,
+    })
+    .instruction();
 }
 
 export async function updateFoundationWallet(
@@ -236,9 +252,12 @@ export async function updateFoundationWalletInstruction(
   foundationWallet: PublicKey,
   signer: PublicKey
 ): Promise<TransactionInstruction> {
-  return await coordinatorProgram.methods.updateFoundationWallet(foundationWallet).accounts({
-    signer: signer,
-  }).instruction();
+  return await coordinatorProgram.methods
+    .updateFoundationWallet(foundationWallet)
+    .accounts({
+      signer: signer,
+    })
+    .instruction();
 }
 
 export async function updateBurnWallet(
@@ -253,9 +272,12 @@ export async function updateBurnWalletInstruction(
   burnWallet: PublicKey,
   signer: PublicKey
 ): Promise<TransactionInstruction> {
-  return await coordinatorProgram.methods.updateBurnWallet(burnWallet).accounts({
-    signer: signer,
-  }).instruction();
+  return await coordinatorProgram.methods
+    .updateBurnWallet(burnWallet)
+    .accounts({
+      signer: signer,
+    })
+    .instruction();
 }
 
 export const getCoordinatorAddress = (

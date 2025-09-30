@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { Command } from "commander";
 import { PublicKey } from "@solana/web3.js";
-import { ConfigManager } from "../../../shared/config";
+import { ConfigManager } from "@crunchdao/shared-cli/config";
 import { CreateConfigCommand } from "./commands/coordinator/create-config";
 import { ApproveCommand } from "./commands/approve";
 import { SetupMarginAtasCommand } from "./commands/setup-margin-atas";
@@ -43,7 +43,10 @@ program
   .name("crunch-admin")
   .description("Crunch Protocol Admin CLI")
   .version(packageJson.version)
-  .option("-u, --url <URL_OR_MONIKER>", "URL for Solana's JSON RPC or moniker (or their first letter): [mainnet-beta, testnet, devnet, localhost]")
+  .option(
+    "-u, --url <URL_OR_MONIKER>",
+    "URL for Solana's JSON RPC or moniker (or their first letter): [mainnet-beta, testnet, devnet, localhost]"
+  )
   .option("-w, --wallet <wallet>", "Path to wallet keypair")
   .option("-l, --loglevel <loglevel>", "Log level for program output")
   .option("-o, --output <format>", "Output format (json)")
@@ -57,7 +60,7 @@ program
     const cmd = new ShowConfigCommand(opts);
     await cmd.execute();
   });
-  
+
 program
   .command("propose-coordinator-authority")
   .description("Propose Coordinator Authority")
@@ -67,7 +70,7 @@ program
     const cmd = new ProposeCoordinatorAuthorityCommand(opts);
     await cmd.execute(new PublicKey(configData));
   });
-  
+
 program
   .command("accept-coordinator-authority")
   .description("Accept Coordinator Authority")
@@ -196,7 +199,6 @@ tokenCommand
     await cmd.execute(newAuthority);
   });
 
-
 // Main parameters commands
 program
   .command("setup-margin-atas")
@@ -294,7 +296,10 @@ tournamentCommand
   .description("Fetch payout data from tournament API and convert to CLI format")
   .argument("<payout-id>", "Tournament payout ID to fetch")
   .option("-o, --output <path>", "Output file path (optional - will auto-generate if not provided)")
-  .option("--prod", "Use production API (api.hub.crunchdao.com) instead of staging (api.hub.crunchdao.io)")
+  .option(
+    "--prod",
+    "Use production API (api.hub.crunchdao.com) instead of staging (api.hub.crunchdao.io)"
+  )
   .action(async (payoutId, options) => {
     const opts = program.opts();
     const cmd = new FetchTournamentPayoutCommand(opts);
@@ -307,7 +312,10 @@ tournamentCommand
   .argument("<payout-id>", "Tournament payout ID to mark as paid")
   .argument("<transaction-hash>", "Solana transaction hash of the completed payout")
   .argument("[api-key]", "API key for tournament system authentication (optional if configured)")
-  .option("--prod", "Use production API (api.hub.crunchdao.com) instead of staging (api.hub.crunchdao.io)")
+  .option(
+    "--prod",
+    "Use production API (api.hub.crunchdao.com) instead of staging (api.hub.crunchdao.io)"
+  )
   .action(async (payoutId, transactionHash, apiKey, options) => {
     const opts = program.opts();
     const cmd = new MarkPayoutPaidCommand(opts);

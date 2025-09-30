@@ -1,6 +1,5 @@
 import { AnchorProvider, Program, IdlAccounts } from "@coral-xyz/anchor";
-import * as anchor from "@coral-xyz/anchor"; // anchor.BN is the correct type, importing BN in statement above will cause type errors
-
+import * as anchor from "@coral-xyz/anchor";
 import { ComputeBudgetProgram, Keypair, PublicKey, Transaction } from "@solana/web3.js";
 import {
   Account,
@@ -9,8 +8,7 @@ import {
   getAssociatedTokenAddressSync,
   TokenAccountNotFoundError,
 } from "@solana/spl-token";
-
-import log from "../utils/logging";
+import log from "@crunchdao/shared-cli/utils/logging";
 
 import { Staking } from "@crunchdao/programs";
 export type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
@@ -143,6 +141,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
           })
           .rpc();
         log.debug(`created a CRNCH deposit account for ${walletPublicKey}`);
+        log.debug(`tx: ${tx}`);
       } else {
         throw e;
       }

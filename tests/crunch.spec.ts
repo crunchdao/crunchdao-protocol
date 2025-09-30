@@ -17,9 +17,8 @@ import { Coordinator } from "../target/types/coordinator";
 setLevel("silent");
 
 import { requestAirdrop } from "../app/utils/utils";
-import { usdcInLowestDenomination } from "../lib/utils/utils";
+import { usdcInLowestDenomination } from "@crunchdao/shared-cli/utils/common";
 
-import { getConstantIntValue } from "../lib/utils/idlutils";
 import { CrunchServiceWithContext, CrunchService } from "../lib/services/crunch.service";
 
 import {

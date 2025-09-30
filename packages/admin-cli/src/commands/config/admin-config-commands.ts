@@ -1,14 +1,12 @@
 import { Command } from "commander";
 import { AdminConfigManager } from "../../config/admin-config-manager";
-import { CrunchConfig } from "../../../../../shared/config/types";
-import { getNetworkFromUrl } from "../../../../../shared/utils/rpc-resolver";
-import { createTable } from "../../../../../shared/utils/table-utils";
+import { CrunchConfig } from "@crunchdao/shared-cli/config/types";
+import { getNetworkFromUrl } from "@crunchdao/shared-cli/utils/rpc-resolver";
+import { createTable } from "@crunchdao/shared-cli/utils/table-utils";
 import chalk from "chalk";
 
 export function addAdminConfigCommands(program: Command) {
-  const configCmd = program
-    .command("config")
-    .description("Manage admin-cli configuration");
+  const configCmd = program.command("config").description("Manage admin-cli configuration");
 
   configCmd
     .command("show")
@@ -19,49 +17,43 @@ export function addAdminConfigCommands(program: Command) {
       const { profiles, ...configWithoutProfiles } = currentConfig;
 
       console.log(chalk.cyan.bold(`\nAdmin CLI Configuration`));
-      console.log(chalk.gray('═'.repeat(90)));
+      console.log(chalk.gray("═".repeat(90)));
 
-      const settingTable = createTable({colWidths: [25, 65]});
+      const settingTable = createTable({ colWidths: [25, 65] });
       Object.entries(configWithoutProfiles).forEach(([key, value]) => {
         // Show API key with special formatting if it exists
         let displayValue = value;
-        if (key === 'apiKey' && value) {
-          displayValue = chalk.yellow(value) + chalk.gray(' (masked)');
+        if (key === "apiKey" && value) {
+          displayValue = chalk.yellow(value) + chalk.gray(" (masked)");
         } else {
           displayValue = chalk.grey(value);
         }
 
-        settingTable.push([
-          chalk.yellow(key),
-          displayValue,
-        ]);
+        settingTable.push([chalk.yellow(key), displayValue]);
       });
       console.log(settingTable.toString());
 
       console.log(chalk.cyan.bold(`\n\nProfiles`));
-      console.log(chalk.gray('═'.repeat(90)));
+      console.log(chalk.gray("═".repeat(90)));
 
-      const profileTable = createTable({colWidths: [20, 70]});
+      const profileTable = createTable({ colWidths: [20, 70] });
       Object.entries(profiles).forEach(([key, value]) => {
         // Clone the profile and mask API key for display
         const displayProfile = { ...value };
         if (displayProfile.apiKey) {
-          displayProfile.apiKey = displayProfile.apiKey + ' (masked)';
+          displayProfile.apiKey = displayProfile.apiKey + " (masked)";
         }
 
-        profileTable.push([
-          chalk.yellow(key),
-          chalk.grey(JSON.stringify(displayProfile, null, 2)),
-        ]);
+        profileTable.push([chalk.yellow(key), chalk.grey(JSON.stringify(displayProfile, null, 2))]);
       });
       console.log(profileTable.toString());
 
       // Show security note if API key is configured
-      if (currentConfig.apiKey || Object.values(profiles).some(p => p.apiKey)) {
+      if (currentConfig.apiKey || Object.values(profiles).some((p) => p.apiKey)) {
         console.log(chalk.cyan.bold(`\n\nSecurity Note`));
-        console.log(chalk.gray('═'.repeat(90)));
-        console.log(chalk.yellow('⚠️  API keys are masked in display for security.'));
-        console.log(chalk.gray('   The actual values are used by tournament commands.'));
+        console.log(chalk.gray("═".repeat(90)));
+        console.log(chalk.yellow("⚠️  API keys are masked in display for security."));
+        console.log(chalk.gray("   The actual values are used by tournament commands."));
       }
     });
 
@@ -74,12 +66,12 @@ export function addAdminConfigCommands(program: Command) {
 
       // Show config file values with source indication
       const defaults = {
-        url: 'mainnet-beta',
-        wallet: '~/.config/solana/id.json',
-        loglevel: 'info',
+        url: "mainnet-beta",
+        wallet: "~/.config/solana/id.json",
+        loglevel: "info",
         output: null,
         multisigAddress: null,
-        apiKey: null
+        apiKey: null,
       };
 
       console.log("Admin CLI Configuration Resolution:");
@@ -93,37 +85,38 @@ export function addAdminConfigCommands(program: Command) {
         if (configValue !== undefined && configValue !== defaultValue) {
           // Mask API key in active display too
           let displayValue = configValue;
-          if (key === 'apiKey' && configValue) {
-            displayValue = typeof configValue === 'string' && configValue.length > 8
-              ? `${configValue.substring(0, 4)}${'*'.repeat(configValue.length - 8)}${configValue.substring(configValue.length - 4)}`
-              : '*'.repeat(configValue.toString().length);
-            displayValue += ' (masked)';
+          if (key === "apiKey" && configValue) {
+            displayValue =
+              typeof configValue === "string" && configValue.length > 8
+                ? `${configValue.substring(0, 4)}${"*".repeat(configValue.length - 8)}${configValue.substring(configValue.length - 4)}`
+                : "*".repeat(configValue.toString().length);
+            displayValue += " (masked)";
           }
           console.log(`${displayName.padEnd(15)} ${displayValue} (from config)`);
         } else {
-          console.log(`${displayName.padEnd(15)} ${defaultValue || 'none'} (default)`);
+          console.log(`${displayName.padEnd(15)} ${defaultValue || "none"} (default)`);
         }
       };
 
-      showValue('url', 'URL:');
+      showValue("url", "URL:");
 
       // Special handling for network
       const url = globalConfig.url || defaults.url;
       const network = getNetworkFromUrl(url);
-      console.log(`${'Network:'.padEnd(15)} ${network} (derived from URL)`);
+      console.log(`${"Network:".padEnd(15)} ${network} (derived from URL)`);
 
-      showValue('wallet', 'Wallet:');
-      showValue('loglevel', 'Log Level:');
-      showValue('output', 'Output Format:');
-      showValue('multisigAddress', 'Multisig:');
-      showValue('apiKey', 'API Key:');
+      showValue("wallet", "Wallet:");
+      showValue("loglevel", "Log Level:");
+      showValue("output", "Output Format:");
+      showValue("multisigAddress", "Multisig:");
+      showValue("apiKey", "API Key:");
 
       console.log("\nNote: CLI options (--url, --wallet, etc.) override these values");
       console.log("Priority: CLI options > config file > defaults");
 
       // Show active profile hint if any profiles exist
       if (globalConfig.profiles && Object.keys(globalConfig.profiles).length > 0) {
-        console.log(`\nAvailable profiles: ${Object.keys(globalConfig.profiles).join(', ')}`);
+        console.log(`\nAvailable profiles: ${Object.keys(globalConfig.profiles).join(", ")}`);
         console.log("Use 'config use-profile <name>' to apply profile settings");
       }
     });
@@ -139,8 +132,8 @@ export function addAdminConfigCommands(program: Command) {
         config.set(key, value);
 
         // Special message for API key
-        if (key === 'apiKey') {
-          if (value === '') {
+        if (key === "apiKey") {
+          if (value === "") {
             console.log(`Removed API key from configuration`);
           } else {
             console.log(`Set API key (masked for security)`);
@@ -150,7 +143,7 @@ export function addAdminConfigCommands(program: Command) {
           console.log(`Set ${key} = ${value}`);
         }
       } catch (error) {
-        console.error(error instanceof Error ? error.message : 'Unknown error');
+        console.error(error instanceof Error ? error.message : "Unknown error");
         process.exit(1);
       }
     });
@@ -165,7 +158,7 @@ export function addAdminConfigCommands(program: Command) {
         config.useProfile(profile);
         console.log(`Switched to profile: ${profile}`);
       } catch (error) {
-        console.error(error instanceof Error ? error.message : 'Unknown error');
+        console.error(error instanceof Error ? error.message : "Unknown error");
         process.exit(1);
       }
     });
@@ -180,7 +173,7 @@ export function addAdminConfigCommands(program: Command) {
         console.log("No profiles configured");
       } else {
         console.log("Available profiles:");
-        profiles.forEach(profile => console.log(`  - ${profile}`));
+        profiles.forEach((profile) => console.log(`  - ${profile}`));
       }
     });
 
@@ -194,7 +187,7 @@ export function addAdminConfigCommands(program: Command) {
         config.saveCurrentAsProfile(profile);
         console.log(`Current configuration saved as profile: ${profile}`);
       } catch (error) {
-        console.error(error instanceof Error ? error.message : 'Unknown error');
+        console.error(error instanceof Error ? error.message : "Unknown error");
         process.exit(1);
       }
     });

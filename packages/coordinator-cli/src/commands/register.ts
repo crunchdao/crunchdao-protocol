@@ -1,5 +1,8 @@
-import { registerCoordinator, registerCoordinatorInstruction } from "../../../../../lib/services/coordinator.service";
-import { EnhancedBaseCommand } from "../../../../shared/output";
+import {
+  registerCoordinator,
+  registerCoordinatorInstruction,
+} from "../../../../../lib/services/coordinator.service";
+import { EnhancedBaseCommand } from "@crunchdao/shared-cli/output";
 
 export class RegisterCommand extends EnhancedBaseCommand {
   async execute(name: string): Promise<void> {
@@ -21,24 +24,28 @@ export class RegisterCommand extends EnhancedBaseCommand {
 
   private handleRegisterError(name: string, error: any): never {
     // Check for coordinator already registered error
-    if (error.transactionLogs && 
-        error.transactionLogs.some((log: string) => 
-          log.includes('already in use') && log.includes('Allocate: account Address'))) {
-      
+    if (
+      error.transactionLogs &&
+      error.transactionLogs.some(
+        (log: string) => log.includes("already in use") && log.includes("Allocate: account Address")
+      )
+    ) {
       const coordinatorAddress = this.provider.wallet.publicKey.toBase58();
-      
-      const customError = new Error(`Coordinator already registered for address ${coordinatorAddress}`);
-      customError.name = 'CoordinatorAlreadyRegisteredError';
-      (customError as any).code = 'COORDINATOR_ALREADY_REGISTERED';
+
+      const customError = new Error(
+        `Coordinator already registered for address ${coordinatorAddress}`
+      );
+      customError.name = "CoordinatorAlreadyRegisteredError";
+      (customError as any).code = "COORDINATOR_ALREADY_REGISTERED";
       (customError as any).details = {
         coordinatorAddress,
         coordinatorName: name,
-        originalError: error.message || String(error)
+        originalError: error.message || String(error),
       };
-      
+
       return this.handleError(customError);
     }
-    
+
     // Fall back to generic transaction error handling
     return this.handleTransactionError(error);
   }

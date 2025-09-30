@@ -2,8 +2,8 @@ import { PublicKey } from "@solana/web3.js";
 import { AnchorProvider, IdlAccounts } from "@coral-xyz/anchor";
 import { Coordinator } from "../../../../../../target/types/coordinator";
 import { proposeCoordinatorAuthorityInstruction } from "../../../../../../lib/services/coordinator.service";
-import log from "../../../../../../lib/utils/logging";
-import { BaseCommand } from "../../../../../shared/commands/base-command";
+import log from "@crunchdao/shared-cli/utils/logging";
+import { BaseCommand } from "@crunchdao/shared-cli/commands/base-command";
 
 type CoordinatorConfig = IdlAccounts<Coordinator>["coordinatorConfig"];
 
@@ -16,7 +16,6 @@ export class ProposeCoordinatorAuthorityCommand extends BaseCommand {
       }, `Propose coordinator authority to ${key.toBase58()}`);
 
       this.displayActionComplete("Propose coordinator authority", this.isMultisigMode());
-      
     } catch (error) {
       log.error("Error getting coordinator config:", error);
     }

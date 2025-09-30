@@ -1,5 +1,5 @@
-import { ConfigManager } from "../../../../shared/config/config-manager";
-import { CrunchConfig } from "../../../../shared/config/types";
+import { ConfigManager } from "@crunchdao/shared-cli/config/config-manager";
+import { CrunchConfig } from "@crunchdao/shared-cli/config/types";
 
 export class AdminConfigManager extends ConfigManager {
   /**
@@ -14,9 +14,10 @@ export class AdminConfigManager extends ConfigManager {
     if (displayConfig.apiKey) {
       // Show first 4 characters and mask the rest
       const apiKey = displayConfig.apiKey;
-      displayConfig.apiKey = apiKey.length > 8
-        ? `${apiKey.substring(0, 4)}${'*'.repeat(apiKey.length - 8)}${apiKey.substring(apiKey.length - 4)}`
-        : `${'*'.repeat(apiKey.length)}`;
+      displayConfig.apiKey =
+        apiKey.length > 8
+          ? `${apiKey.substring(0, 4)}${"*".repeat(apiKey.length - 8)}${apiKey.substring(apiKey.length - 4)}`
+          : `${"*".repeat(apiKey.length)}`;
     }
 
     // Also mask API keys in profiles
@@ -26,9 +27,10 @@ export class AdminConfigManager extends ConfigManager {
         const profile = { ...displayConfig.profiles[profileName] };
         if (profile.apiKey) {
           const apiKey = profile.apiKey;
-          profile.apiKey = apiKey.length > 8
-            ? `${apiKey.substring(0, 4)}${'*'.repeat(apiKey.length - 8)}${apiKey.substring(apiKey.length - 4)}`
-            : `${'*'.repeat(apiKey.length)}`;
+          profile.apiKey =
+            apiKey.length > 8
+              ? `${apiKey.substring(0, 4)}${"*".repeat(apiKey.length - 8)}${apiKey.substring(apiKey.length - 4)}`
+              : `${"*".repeat(apiKey.length)}`;
         }
         displayConfig.profiles[profileName] = profile;
       }

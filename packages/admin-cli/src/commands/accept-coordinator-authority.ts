@@ -1,11 +1,6 @@
-import { PublicKey } from "@solana/web3.js";
-import { AnchorProvider, IdlAccounts } from "@coral-xyz/anchor";
-import { Coordinator } from "../../../../../target/types/coordinator";
-import { acceptCoordinatorAuthority, acceptCoordinatorAuthorityInstruction } from "../../../../../lib/services/coordinator.service";
-import log from "../../../../../lib/utils/logging";
-import { BaseCommand } from "../../../../shared/commands/base-command";
-
-type CoordinatorConfig = IdlAccounts<Coordinator>["coordinatorConfig"];
+import { acceptCoordinatorAuthorityInstruction } from "../../../../../lib/services/coordinator.service";
+import log from "@crunchdao/shared-cli/utils/logging";
+import { BaseCommand } from "@crunchdao/shared-cli/commands/base-command";
 
 export class AcceptCoordinatorAuthorityCommand extends BaseCommand {
   async execute(): Promise<void> {

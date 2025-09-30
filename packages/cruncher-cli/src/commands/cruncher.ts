@@ -1,5 +1,5 @@
 import { PublicKey } from "@solana/web3.js";
-import { BaseCommand } from "../../../../shared/index";
+import { BaseCommand } from "@crunchdao/shared-cli/index";
 import { CruncherServiceWithContext } from "../../../../../lib/services/cruncher.service";
 import { CrunchAccountServiceWithContext } from "../../../../../lib/services/crunch.account.service";
 import log from "../../../../../lib/utils/logging";
