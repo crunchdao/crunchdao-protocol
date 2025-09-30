@@ -1,19 +1,18 @@
 import * as anchor from "@coral-xyz/anchor";
 import { IdlAccounts } from "@coral-xyz/anchor";
-
+import { ASSOCIATED_TOKEN_PROGRAM_ID, TOKEN_PROGRAM_ID } from "@solana/spl-token";
 import { PublicKey, TransactionInstruction } from "@solana/web3.js";
-import { Coordinator } from "@crunchdao/programs";
 import { bs58 } from "@coral-xyz/anchor/dist/cjs/utils/bytes";
-
-type CoordinatorConfig = IdlAccounts<Coordinator>["coordinatorConfig"];
-
+import { Coordinator } from "@crunchdao/programs";
 import log from "@crunchdao/shared-cli/utils/logging";
 import { getConstantIntValue } from "@crunchdao/shared-cli/utils/idlutils";
 import { CrunchAccount } from "./crunch.account.service";
-import { ASSOCIATED_TOKEN_PROGRAM_ID, TOKEN_PROGRAM_ID } from "@solana/spl-token";
 import { getOrCreateAssociatedTokenAccountWithWallet } from "./crunch.token.service";
+
 const COORDINATOR_SEED = "coordinator";
 const COORDINATOR_CONFIG_SEED = "config";
+
+type CoordinatorConfig = IdlAccounts<Coordinator>["coordinatorConfig"];
 
 export async function createCoordinatorConfig(
   coordinatorProgram: anchor.Program<Coordinator>,
@@ -170,10 +169,18 @@ export async function rejectCoordinator(
     tx.add(takeoverInstruction);
   }
 
+  const wallet = coordinatorProgram.provider.wallet;
+  if (!wallet) {
+    throw new Error("Wallet is undefined in coordinatorProgram.provider");
+  }
+  if (!wallet.payer) {
+    throw new Error("Wallet payer is undefined in coordinatorProgram.provider.wallet");
+  }
+
   const txSignature = await anchor.web3.sendAndConfirmTransaction(
     coordinatorProgram.provider.connection,
     tx,
-    [coordinatorProgram.provider.wallet.payer]
+    [wallet.payer]
   );
   return txSignature;
 }
@@ -311,6 +318,11 @@ export const getCoordinatorConfig = async (program: anchor.Program<Coordinator>)
 export const setupMarginATAs = async (program: anchor.Program<Coordinator>) => {
   const config = await getCoordinatorConfig(program);
   const wallet = program.provider.wallet;
+
+  if (!wallet) {
+    throw new Error("Wallet is undefined in program.provider");
+  }
+
   const foundationWalletAta = await getOrCreateAssociatedTokenAccountWithWallet(
     program,
     wallet.publicKey,

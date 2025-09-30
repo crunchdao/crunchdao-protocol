@@ -1,6 +1,5 @@
 import { Program } from "@coral-xyz/anchor";
 import { Coordinator } from "@crunchdao/programs";
-import { Transaction } from "@solana/web3.js";
 
 function median(values: number[]): number {
   // Sorting values, preventing original array
@@ -12,7 +11,7 @@ function median(values: number[]): number {
   return values.length % 2 ? values[half] : (values[half - 1] + values[half]) / 2;
 }
 
-export const getPriorityFeeMedian = async (program: Program<Coordinator>, tx: Transaction) => {
+export const getPriorityFeeMedian = async (program: Program<Coordinator>) => {
   const connection = program.provider.connection;
   const priorityFees = await connection.getRecentPrioritizationFees();
   if (priorityFees.length === 0) {

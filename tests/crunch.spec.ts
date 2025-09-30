@@ -3,35 +3,27 @@ import * as anchor from "@coral-xyz/anchor";
 import { AnchorProvider, Program } from "@coral-xyz/anchor";
 import { PublicKey, Transaction } from "@solana/web3.js";
 import { ASSOCIATED_TOKEN_PROGRAM_ID, TOKEN_PROGRAM_ID } from "@solana/spl-token";
-
 import {
   getAccount,
   getAssociatedTokenAddressSync,
   getOrCreateAssociatedTokenAccount,
 } from "@solana/spl-token/";
-
-import log, { setLevel } from "../lib/utils/logging";
-
-import { Coordinator } from "../target/types/coordinator";
-
-setLevel("silent");
-
-import { requestAirdrop } from "../app/utils/utils";
 import { usdcInLowestDenomination } from "@crunchdao/shared-cli/utils/common";
-
-import { CrunchServiceWithContext, CrunchService } from "../lib/services/crunch.service";
-
+import log, { setLevel } from "@crunchdao/shared-cli/utils/logging";
+import { Coordinator } from "../target/types/coordinator";
+import { requestAirdrop } from "../app/utils/utils";
+import { CrunchServiceWithContext, CrunchService } from "@crunchdao/crunch-client";
+import { signModel } from "@crunchdao/crunch-client";
+import { CrunchAccountService } from "@crunchdao/crunch-client";
 import {
   approveCoordinator,
   registerCoordinator,
   getCoordinator,
   getCoordinatorAddress,
   updateClaimExpirySeconds,
-} from "../lib/services/coordinator.service";
-import { CrunchAccountService } from "../lib/services/crunch.account.service";
+} from "@crunchdao/crunch-client";
 
-import { signModel } from "../lib/services/model.sign";
-import { createRemoteSigner } from "../lib/services/transaction.remote.sign";
+setLevel("silent");
 
 import { getPrizes, setupProgram, signRemotePayer } from "./spec.utils";
 import { loadKeypair } from "../app/utils/keys";

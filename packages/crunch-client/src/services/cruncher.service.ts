@@ -190,7 +190,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
           .find((key) => modelsDict[modelKeyBase58].hardwareType[key])
           ?.toUpperCase() as HardwareType,
         desiredState: Object.keys(crunchModel.desiredState)
-          .find((key) => crunchModel.desiredState[key])
+          .find((key) => (crunchModel.desiredState as Record<string, unknown>)[key])
           ?.toUpperCase() as DesiredState,
       };
     });
@@ -420,6 +420,9 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     const { submissionId, resourceId, desiredState, hardwareType, metadata } = updateModelData;
     logger.info("updateModel:: ", modelId, submissionId, resourceId, desiredState);
 
+    if (!resourceId || !submissionId) {
+      throw new Error("resourceId and submissionId must not be empty");
+    }
     checkModelFieldsLength([resourceId, submissionId]);
 
     const transaction = await program.methods
@@ -491,12 +494,15 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
 
     const currentCheckpointIndex = await crunchAccountService.getCurrentCheckpoint(crunchAddress);
 
+    if (!currentCheckpointIndex || !currentCheckpointIndex.account) {
+      throw new Error("Current checkpoint index is null or undefined");
+    }
     const checkpointsToClaimCount = Math.min(
       currentCheckpointIndex.account.index - claimRecord.checkpointIndex,
       MAX_CHECKPOINTS_TO_CLAIM_IN_ONE_TX
     );
 
-    const cruncherTokenAccountAddress = await getAssociatedTokenAddressSync(
+    const cruncherTokenAccountAddress = getAssociatedTokenAddressSync(
       config.usdcMint,
       cruncher.account.wallet,
       true,
@@ -540,7 +546,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
 
   async function claimNextCheckpoint(
     crunchName: string,
-    claimProgress: (commitment: Commitment, { prizeAmount }) => void
+    claimProgress: (commitment: Commitment, { prizeAmount }: { prizeAmount: number }) => void
   ): Promise<{
     prizeAmount: number;
     checkpointIndex: number;
@@ -568,7 +574,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
       claimRecord.checkpointIndex + 1
     );
 
-    const cruncherTokenAccountAddress = await getAssociatedTokenAddressSync(
+    const cruncherTokenAccountAddress = getAssociatedTokenAddressSync(
       config.usdcMint,
       cruncher.account.wallet,
       true,
@@ -602,8 +608,11 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
       });
       claimProgress(commitment, { prizeAmount });
     }
-
     const currentCheckpoint = await crunchAccountService.getCurrentCheckpoint(crunchAddress);
+
+    if (!currentCheckpoint || !currentCheckpoint.account) {
+      throw new Error("Current checkpoint is null or undefined");
+    }
 
     return {
       checkpointIndex: claimRecord.checkpointIndex + 1,

@@ -3,10 +3,7 @@ import {
   PublicKey,
   Transaction,
   TransactionMessage,
-  VersionedTransaction,
   TransactionInstruction,
-  Keypair,
-  SendTransactionError,
 } from "@solana/web3.js";
 import * as multisig from "@sqds/multisig";
 import { shortenAddress } from "@crunchdao/shared-cli/utils/address-utils";

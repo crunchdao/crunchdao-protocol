@@ -8,7 +8,6 @@ import {
   TokenAccountNotFoundError,
   TokenInvalidAccountOwnerError,
 } from "@solana/spl-token";
-
 import { Coordinator } from "@crunchdao/programs";
 import { waitForConfirmation } from "../utils/waitForConfirmation";
 

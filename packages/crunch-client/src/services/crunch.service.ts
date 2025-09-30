@@ -188,8 +188,6 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     crunchName: string,
     signer: PublicKey
   ): Promise<TransactionInstruction> {
-    const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
-    const crunch = await crunchAccountService.getCrunch(crunchAddress);
     const config = await crunchAccountService.getCoordinatorConfig();
 
     return await program.methods
@@ -324,7 +322,6 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
 
     const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
-    const config = await crunchAccountService.getCoordinatorConfig();
 
     log.debug("creating modelMap", { crunchAddress, crunchName });
     const modelIdToModelKey = await getModelMap(crunchAddress, crunchName);
