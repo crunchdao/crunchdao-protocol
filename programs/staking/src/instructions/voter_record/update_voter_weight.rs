@@ -11,6 +11,7 @@ use crate::state::{
 use crate::constants::{
     STAKING_POSITIONS_SEED,
     STAKING_CONFIG_SEED,
+    STAKING_ACCOUNT_SEED,
     VOTER_RECORD_SEED
 };
 
@@ -23,7 +24,10 @@ pub struct UpdateVoterWeight<'info> {
     pub signer:                   Signer<'info>,
     // Stake program accounts:
     
-    #[account(mut)]
+    #[account(
+        seeds = [STAKING_ACCOUNT_SEED.as_bytes(), signer.key().as_ref()],
+        bump = staking_account.bump,
+    )]
     pub staking_account: Account<'info, StakingAccount>,
 
     #[account(
@@ -53,15 +57,15 @@ pub fn update_voter_weight(
         ctx: Context<UpdateVoterWeight>,
         action: VoterWeightAction,
     ) -> Result<()> {
-        let staking_positions = &ctx.accounts.staking_positions;
-        let voter_record = &mut ctx.accounts.voter_record;
+    let staking_positions = &ctx.accounts.staking_positions;
+    let voter_record = &mut ctx.accounts.voter_record;
 
-        voter_record.weight_action = Some(action);
-        voter_record.voter_weight = compute_voter_weight(
-            &staking_positions.positions,
-            MAX_VOTER_WEIGHT,
-        )?;
-        voter_record.voter_weight_expiry = Some(Clock::get()?.slot);
+    voter_record.weight_action = Some(action);
+    voter_record.voter_weight = compute_voter_weight(
+        &staking_positions.positions,
+        MAX_VOTER_WEIGHT,
+    )?;
+    voter_record.voter_weight_expiry = Some(Clock::get()?.slot);
 
-        Ok(())
-    }
+    Ok(())
+}

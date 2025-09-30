@@ -259,6 +259,228 @@ export type Staking = {
       ]
     },
     {
+      "name": "createStreamflowMetadata",
+      "docs": [
+        "Voter weight and vesting contracts"
+      ],
+      "discriminator": [
+        129,
+        76,
+        189,
+        124,
+        125,
+        25,
+        209,
+        212
+      ],
+      "accounts": [
+        {
+          "name": "wallet",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "streamflowMetadata",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  114,
+                  101,
+                  97,
+                  109,
+                  102,
+                  108,
+                  111,
+                  119,
+                  95,
+                  118,
+                  101,
+                  115,
+                  116,
+                  105,
+                  110,
+                  103,
+                  95,
+                  99,
+                  111,
+                  110,
+                  116,
+                  114,
+                  97,
+                  99,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "wallet"
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "streamflowMetadataKey",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "createVoterRecord",
+      "discriminator": [
+        3,
+        12,
+        113,
+        222,
+        177,
+        4,
+        152,
+        165
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "stakingAccount",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  97,
+                  99,
+                  99,
+                  111,
+                  117,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "stakingPositions",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  105,
+                  111,
+                  110,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "stakingAccount"
+              }
+            ]
+          }
+        },
+        {
+          "name": "voterRecord",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  111,
+                  116,
+                  101,
+                  114,
+                  95,
+                  114,
+                  101,
+                  99,
+                  111,
+                  114,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "stakingPositions"
+              }
+            ]
+          }
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "initConfig",
       "discriminator": [
         23,
@@ -530,7 +752,7 @@ export type Staking = {
               },
               {
                 "kind": "account",
-                "path": "signer"
+                "path": "stakingAccount"
               }
             ]
           }
@@ -663,6 +885,155 @@ export type Staking = {
           "type": {
             "defined": {
               "name": "stakingConfig"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "updateVoterWeight",
+      "discriminator": [
+        92,
+        35,
+        133,
+        94,
+        230,
+        70,
+        14,
+        157
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "signer": true
+        },
+        {
+          "name": "stakingAccount",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  97,
+                  99,
+                  99,
+                  111,
+                  117,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "stakingPositions",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  105,
+                  111,
+                  110,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "stakingAccount"
+              }
+            ]
+          }
+        },
+        {
+          "name": "voterRecord",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  111,
+                  116,
+                  101,
+                  114,
+                  95,
+                  114,
+                  101,
+                  99,
+                  111,
+                  114,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "stakingPositions"
+              }
+            ]
+          }
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "action",
+          "type": {
+            "defined": {
+              "name": "voterWeightAction"
             }
           }
         }
@@ -855,6 +1226,32 @@ export type Staking = {
         120,
         64
       ]
+    },
+    {
+      "name": "streamflowVestingContractMetadata",
+      "discriminator": [
+        11,
+        88,
+        63,
+        115,
+        226,
+        153,
+        169,
+        88
+      ]
+    },
+    {
+      "name": "voterWeightRecord",
+      "discriminator": [
+        46,
+        249,
+        155,
+        75,
+        153,
+        248,
+        116,
+        9
+      ]
     }
   ],
   "errors": [
@@ -923,6 +1320,10 @@ export type Staking = {
           },
           {
             "name": "voterBump",
+            "type": "u8"
+          },
+          {
+            "name": "bump",
             "type": "u8"
           }
         ]
@@ -1109,6 +1510,160 @@ export type Staking = {
           }
         ]
       }
+    },
+    {
+      "name": "streamflowVestingContractMetadata",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "wallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "streamflowMetadata",
+            "type": "pubkey"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "voterWeightAction",
+      "docs": [
+        "The governance action VoterWeight is evaluated for"
+      ],
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "castVote"
+          },
+          {
+            "name": "commentProposal"
+          },
+          {
+            "name": "createGovernance"
+          },
+          {
+            "name": "createProposal"
+          },
+          {
+            "name": "signOffProposal"
+          }
+        ]
+      }
+    },
+    {
+      "name": "voterWeightRecord",
+      "docs": [
+        "Copied this struct from https://github.com/solana-labs/solana-program-library/blob/master/governance/addin-api/src/voter_weight.rs",
+        "Anchor has a macro (vote_weight_record) that is supposed to generate this struct, but it doesn't",
+        "work because the error's macros are not updated for anchor 0.22.0.",
+        "Even if it did work, the type wouldn't show up in the IDL. SPL doesn't produce an API, which",
+        "means that means we'd need the equivalent of this code on the client side.",
+        "If Anchor fixes the macro, we might consider changing it"
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "realm",
+            "docs": [
+              "VoterWeightRecord discriminator sha256(\"account:VoterWeightRecord\")[..8]",
+              "Note: The discriminator size must match the addin implementing program discriminator size",
+              "to ensure it's stored in the private space of the account data and it's unique",
+              "pub account_discriminator: [u8; 8],",
+              "The Realm the VoterWeightRecord belongs to"
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "governingTokenMint",
+            "docs": [
+              "Governing Token Mint the VoterWeightRecord is associated with",
+              "Note: The addin can take deposits of any tokens and is not restricted to the community or",
+              "council tokens only"
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "governingTokenOwner",
+            "docs": [
+              "The owner of the governing token and voter",
+              "This is the actual owner (voter) and corresponds to TokenOwnerRecord.governing_token_owner"
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "voterWeight",
+            "docs": [
+              "Voter's weight",
+              "The weight of the voter provided by the addin for the given realm, governing_token_mint and",
+              "governing_token_owner (voter)"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "voterWeightExpiry",
+            "docs": [
+              "The slot when the voting weight expires",
+              "It should be set to None if the weight never expires",
+              "If the voter weight decays with time, for example for time locked based weights, then the",
+              "expiry must be set As a common pattern Revise instruction to update the weight should",
+              "be invoked before governance instruction within the same transaction and the expiry set",
+              "to the current slot to provide up to date weight"
+            ],
+            "type": {
+              "option": "u64"
+            }
+          },
+          {
+            "name": "weightAction",
+            "docs": [
+              "The governance action the voter's weight pertains to",
+              "It allows to provided voter's weight specific to the particular action the weight is",
+              "evaluated for When the action is provided then the governance program asserts the",
+              "executing action is the same as specified by the addin"
+            ],
+            "type": {
+              "option": {
+                "defined": {
+                  "name": "voterWeightAction"
+                }
+              }
+            }
+          },
+          {
+            "name": "weightActionTarget",
+            "docs": [
+              "The target the voter's weight  action pertains to",
+              "It allows to provided voter's weight specific to the target the weight is evaluated for",
+              "For example when addin supplies weight to vote on a particular proposal then it must",
+              "specify the proposal as the action target When the target is provided then the",
+              "governance program asserts the target is the same as specified by the addin"
+            ],
+            "type": {
+              "option": "pubkey"
+            }
+          },
+          {
+            "name": "reserved",
+            "docs": [
+              "Reserved space for future versions"
+            ],
+            "type": {
+              "array": [
+                "u8",
+                8
+              ]
+            }
+          }
+        ]
+      }
     }
   ],
   "constants": [
@@ -1151,6 +1706,11 @@ export type Staking = {
       "name": "stakingPositionsSeed",
       "type": "string",
       "value": "\"staking_positions\""
+    },
+    {
+      "name": "streamflowVestingContractSeed",
+      "type": "string",
+      "value": "\"streamflow_vesting_contract\""
     },
     {
       "name": "tolerance",

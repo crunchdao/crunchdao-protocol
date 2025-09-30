@@ -4,6 +4,9 @@ use anchor_spl::token::{Mint, Token, TokenAccount};
 use crate::constants::*;
 use crate::state::*;
 
+// why is this file called deposit.rs when it creates a staking account?
+// should be renamed to create_stake_account.rs?
+
 #[derive(Accounts)]
 pub struct CreateStakeAccount<'info> {
     #[account(mut)]
@@ -52,7 +55,8 @@ pub struct CreateStakeAccount<'info> {
 pub fn create_stake_account(ctx: Context<CreateStakeAccount>) -> Result<()> {
     let deposit_authority_bump = ctx.bumps.deposit_authority;
     let staking_account = &mut ctx.accounts.staking_account;
-    staking_account.authority_bump = deposit_authority_bump;
+    staking_account.authority_bump = deposit_authority_bump; //why do we store here the deposit_authority_bump
+    staking_account.bump = ctx.bumps.staking_account; //but not the staking_account bump?
     staking_account.user_key = ctx.accounts.payer.key();
 
     msg!(

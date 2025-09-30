@@ -1,4 +1,4 @@
-import { AnchorProvider, Program, IdlAccounts } from "@coral-xyz/anchor";
+import { AnchorProvider, Program, IdlAccounts, IdlTypes } from "@coral-xyz/anchor";
 import * as anchor from "@coral-xyz/anchor"; // anchor.BN is the correct type, importing BN in statement above will cause type errors
 
 import { ComputeBudgetProgram, Keypair, PublicKey, Transaction } from "@solana/web3.js";
@@ -17,6 +17,8 @@ export type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
 type StakingPool = IdlAccounts<Staking>["stakingPool"];
 type StakingPositions = IdlAccounts<Staking>["stakingPositions"];
 
+type VoterWeightAction = IdlTypes<Staking>['voterWeightAction'];
+
 const STAKING_CONFIG_SEED = "staking_config";
 const DEPOSIT_SEED = "deposit";
 const STAKING_ACCOUNT_SEED = "staking_account";
@@ -32,7 +34,11 @@ export type StakingService = {
   getCoordinatorStakingPool: (coordinatorPublicKey: PublicKey) => Promise<StakingPool>;
   addStakeToPool: (coordinator: PublicKey, amount_crnch: number) => Promise<string>;
   removeStakeFromPool: (coordinator: PublicKey, amount_shares: number) => Promise<string>;
-  getUserStakingPositions: () => Promise<StakingPositions>;
+  getUserStakingPositions: (stakingAccount: PublicKey) => Promise<StakingPositions>;
+
+  createStreamflowMetadata: (streamflowContract: PublicKey) => Promise<string>;
+  createVoterRecord: () => Promise<string>;
+  updateVoterWeight: (action: VoterWeightAction) => Promise<string>;
 };
 
 type StakingContext = {
@@ -157,7 +163,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     log.debug(
       `fromTokenAccountAddress ${fromTokenAccount.toBase58()} toTokenAccountAddress ${userDepositCrnchPDA.toBase58()} fetching account`
     );
-
+    
     // Add token transfer instructions to transaction
     const transaction = new Transaction().add(
       createTransferInstruction(fromTokenAccount, userDepositCrnchPDA, walletPublicKey, amount)
@@ -248,12 +254,45 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
       .rpc();
   }
 
-  async function getUserStakingPositions(): Promise<StakingPositions> {
+  async function getUserStakingPositions(stakingAccount: PublicKey): Promise<StakingPositions> {
     const wallet = requireWallet();
     const walletPublicKey = wallet.publicKey!;
-    const [stakingPositionsPDAAddress] = getPDAForSeed(STAKING_POSITIONS_SEED, walletPublicKey);
+    const [stakingPositionsPDAAddress] = getPDAForSeed(STAKING_POSITIONS_SEED, stakingAccount);
     return await program.account.stakingPositions.fetch(stakingPositionsPDAAddress);
   }
+
+  async function createStreamflowMetadata(
+    streamflowContract: PublicKey
+  ): Promise<string> {
+    const wallet = requireWallet();
+    const walletPublicKey = wallet.publicKey!;
+    const [streamflowMetadataPDA, bump] = PublicKey.findProgramAddressSync(
+      [Buffer.from("streamflow_vesting_contract"), walletPublicKey.toBuffer()],
+      program.programId
+    );
+
+    log.debug(
+      `Creating streamflow metadata account for wallet ${walletPublicKey.toBase58()} and contract ${streamflowContract.toBase58()} at address ${streamflowMetadataPDA.toBase58()}`
+    );
+
+    return await program.methods
+      .createStreamflowMetadata(streamflowContract)
+      .rpc();
+  }
+
+  async function createVoterRecord(){
+    return await program.methods
+      .createVoterRecord()
+      .rpc();
+  }
+
+
+  async function updateVoterWeight(action: VoterWeightAction) {
+    return await program.methods
+      .updateVoterWeight(action)
+      .rpc();
+  }
+  
 
   return {
     getUserCrnchATA,
@@ -265,5 +304,8 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     addStakeToPool,
     getUserStakingPositions,
     removeStakeFromPool,
+    createStreamflowMetadata,
+    createVoterRecord,
+    updateVoterWeight
   };
 };

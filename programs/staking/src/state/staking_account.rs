@@ -7,4 +7,5 @@ pub struct StakingAccount {
     pub user_key: Pubkey,
     pub coordinator_key: Pubkey,
     pub voter_bump: u8,
+    pub bump: u8,
 }

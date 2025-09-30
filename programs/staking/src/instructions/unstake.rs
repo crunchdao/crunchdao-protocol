@@ -19,7 +19,7 @@ pub struct Unstake<'info> {
       mut,
       seeds = [
         STAKING_POSITIONS_SEED.as_bytes(),
-        signer.key().as_ref()
+        staking_account.key().as_ref()
       ],
       bump //= staking_positions.bump,
     )]

@@ -72,4 +72,28 @@ pub mod staking {
     pub fn advance_staking_pool_record(ctx: Context<AdvanceStakingPool>) -> Result<()> {
         instructions::advance_staking_pool::advance_staking_pool(ctx)
     }
+
+    /////////////////////////////////////////////////////////////
+    /// Voter weight and vesting contracts
+    /////////////////////////////////////////////////////////////
+    pub fn create_streamflow_metadata(
+        ctx: Context<CreateStreamflowMetadata>,
+        streamflow_metadata_key: Pubkey,
+    ) -> Result<()> {
+        instructions::create_streamflow_metadata::create_streamflow_metadata(
+            ctx,
+            streamflow_metadata_key,
+        )
+    }
+
+    pub fn create_voter_record(ctx: Context<CreateVoterRecord>) -> Result<()> {
+        instructions::create_voter_record::create_voter_record(ctx)
+    }
+
+    pub fn update_voter_weight(
+        ctx: Context<UpdateVoterWeight>,
+        action: voter_weight_record::VoterWeightAction,
+    ) -> Result<()> {
+        instructions::update_voter_weight::update_voter_weight(ctx, action)
+    }
 }
