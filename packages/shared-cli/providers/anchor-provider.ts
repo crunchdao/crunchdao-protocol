@@ -1,6 +1,6 @@
 import * as anchor from "@coral-xyz/anchor";
 import { Connection } from "@solana/web3.js";
-import { loadKeypair } from "../../../app/utils/keys";
+import { loadKeypair } from "../utils/keys";
 import { resolveRpcUrl } from "../utils/rpc-resolver";
 
 export class WalletLoadError extends Error {

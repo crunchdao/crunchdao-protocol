@@ -11,7 +11,7 @@ import {
 import { usdcInLowestDenomination } from "@crunchdao/shared-cli/utils/common";
 import log, { setLevel } from "@crunchdao/shared-cli/utils/logging";
 import { Coordinator } from "../target/types/coordinator";
-import { requestAirdrop } from "../app/utils/utils";
+import { requestAirdrop } from "@crunchdao/shared-cli";
 import { CrunchServiceWithContext, CrunchService } from "@crunchdao/crunch-client";
 import { signModel } from "@crunchdao/crunch-client";
 import { CrunchAccountService } from "@crunchdao/crunch-client";
@@ -26,7 +26,7 @@ import {
 setLevel("silent");
 
 import { getPrizes, setupProgram, signRemotePayer } from "./spec.utils";
-import { loadKeypair } from "../app/utils/keys";
+import { loadKeypair } from "@crunchdao/shared-cli";
 import { cruncherDataFromService } from "./crunch.spec.helpers";
 import {
   CruncherService,

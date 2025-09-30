@@ -1,8 +1,8 @@
 import * as anchor from "@coral-xyz/anchor";
 import { PublicKey, Transaction } from "@solana/web3.js";
 
-import { loadKeypair } from "../app/utils/keys";
-import { requestAirdrop } from "../app/utils/utils";
+import { loadKeypair } from "@crunchdao/shared-cli";
+import { requestAirdrop } from "@crunchdao/shared-cli";
 import log from "@crunchdao/shared-cli/utils/logging";
 import {
   getNetworkConstants,

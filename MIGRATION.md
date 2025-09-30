@@ -17,3 +17,6 @@ This document details the refactoring of the CrunchDAO Protocol repository to a 
 - Moved CLI packages to `packages/` (admin-cli, coordinator-cli, cruncher-cli)
 - Created `@crunchdao/shared-cli` package from `cli/shared/`
 - Updated all tsconfig.json files to extend from base config
+- Moved `app/` utilities to `shared-cli` package
+- Updated all imports to use package references instead of relative paths
+- Fixed TypeScript errors across all packages (errors were previously silent due to complex tsconfig)

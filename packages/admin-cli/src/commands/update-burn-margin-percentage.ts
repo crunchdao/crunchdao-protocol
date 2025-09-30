@@ -1,6 +1,6 @@
 import log from "@crunchdao/shared-cli/utils/logging";
 import { BaseCommand } from "@crunchdao/shared-cli/commands/base-command";
-import { updateBurnMarginPercentageInstruction } from "../../../../../lib/services/coordinator.service";
+import { updateBurnMarginPercentageInstruction } from "@crunchdao/crunch-client";
 
 export class UpdateBurnMarginPercentageCommand extends BaseCommand {
   async execute(burnMarginPercentage: number): Promise<void> {

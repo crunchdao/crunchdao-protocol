@@ -1,11 +1,9 @@
-import { PublicKey, TransactionInstruction, Transaction } from "@solana/web3.js";
+import { PublicKey, TransactionInstruction } from "@solana/web3.js";
 import {
   createCreateMetadataAccountV3Instruction,
   createUpdateMetadataAccountV2Instruction,
   PROGRAM_ID as TOKEN_METADATA_PROGRAM_ID,
-  DataV2,
   UpdateMetadataAccountArgsV2,
-  UpdateMetadataAccountV2InstructionAccounts,
   UpdateMetadataAccountV2InstructionArgs,
 } from "@metaplex-foundation/mpl-token-metadata";
 import { BaseCommand } from "@crunchdao/shared-cli/commands/base-command";
@@ -57,7 +55,7 @@ export class SetTokenMetadataCommand extends BaseCommand {
     );
 
     // Create metadata account instruction
-    let createMetadataInstruction: TransactionInstruction;
+    let createMetadataInstruction: TransactionInstruction | undefined;
     try {
       if (false) {
         createMetadataInstruction = createCreateMetadataAccountV3Instruction(
@@ -96,6 +94,10 @@ export class SetTokenMetadataCommand extends BaseCommand {
       }
     } catch (error) {
       console.log("error, updating metadata instead");
+    }
+
+    if (!createMetadataInstruction) {
+      throw new Error("Failed to create metadata instruction.");
     }
 
     return [createMetadataInstruction];

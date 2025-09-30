@@ -2,16 +2,12 @@
 // Follows BaseCommand pattern but simplified for build compatibility
 // Full implementation would extend EnhancedBaseCommand and integrate with staking service
 
-import { PublicKey } from "@solana/web3.js";
-
 import { BaseCommand } from "@crunchdao/shared-cli/commands/base-command";
-import { createStakingConfig, StakingConfig } from "../../../../../../lib/services/staking.service";
+import { createStakingConfig, StakingConfig } from "@crunchdao/crunch-client";
 
 export class StakingPoolSetupCommand extends BaseCommand {
-  async execute(configData: string): Promise<void> {
+  async execute(): Promise<void> {
     try {
-      const stakingConfigParsed = JSON.parse(configData);
-
       // Mimic displayAction behavior
       this.displayAction("Setting up staking config");
 
@@ -25,6 +21,9 @@ export class StakingPoolSetupCommand extends BaseCommand {
       console.table(config);
 
       console.log("Initializing staking config", config);
+      if (!this.provider.wallet.payer) {
+        throw new Error("Wallet payer is undefined.");
+      }
       await createStakingConfig(this.stakingProgram, this.provider.wallet.payer, config);
 
       // Mimic displayActionComplete behavior

@@ -9,8 +9,8 @@ import {
   TokenAccountNotFoundError,
 } from "@solana/spl-token";
 import log from "@crunchdao/shared-cli/utils/logging";
-
 import { Staking } from "@crunchdao/programs";
+
 export type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
 type StakingPool = IdlAccounts<Staking>["stakingPool"];
 type StakingPositions = IdlAccounts<Staking>["stakingPositions"];

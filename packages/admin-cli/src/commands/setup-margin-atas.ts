@@ -1,4 +1,4 @@
-import { setupMarginATAs } from "../../../../../lib/services/coordinator.service";
+import { setupMarginATAs } from "@crunchdao/crunch-client";
 import log from "@crunchdao/shared-cli/utils/logging";
 import { BaseCommand } from "@crunchdao/shared-cli/commands/base-command";
 

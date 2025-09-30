@@ -9,3 +9,4 @@ export {
 
 export * from "./coordinator";
 export * from "./staking";
+export { TOKEN_DECIMALS, PROGRAM_IDS } from "./config/constants";

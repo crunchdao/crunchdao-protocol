@@ -1,4 +1,4 @@
-import { getAllCoordinators } from "../../../../../../lib/services/coordinator.service";
+import { getAllCoordinators } from "@crunchdao/crunch-client";
 import log from "@crunchdao/shared-cli/utils/logging";
 import { formatAddressWithLink, createTable } from "@crunchdao/shared-cli/utils/";
 import { BaseCommand } from "@crunchdao/shared-cli/commands/base-command";

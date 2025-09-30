@@ -3,11 +3,8 @@ import { AnchorProvider, IdlAccounts } from "@coral-xyz/anchor";
 import log from "@crunchdao/shared-cli/utils/logging";
 import { getConstantIntValue } from "@crunchdao/shared-cli/utils/idlutils";
 import { BaseCommand } from "@crunchdao/shared-cli/commands/base-command";
-import { Coordinator } from "../../../../../../target/types/coordinator";
-import {
-  createCoordinatorConfig,
-  getCoordinatorConfigAddress,
-} from "../../../../../../lib/services/coordinator.service";
+import { Coordinator } from "@crunchdao/programs";
+import { createCoordinatorConfig, getCoordinatorConfigAddress } from "@crunchdao/crunch-client";
 
 type CoordinatorConfig = IdlAccounts<Coordinator>["coordinatorConfig"];
 

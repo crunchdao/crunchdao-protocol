@@ -1,5 +1,5 @@
 import { PublicKey } from "@solana/web3.js";
-import { approveCoordinatorInstruction } from "../../../../../lib/services/coordinator.service";
+import { approveCoordinatorInstruction } from "@crunchdao/crunch-client";
 import log from "@crunchdao/shared-cli/utils/logging";
 import { EnhancedBaseCommand } from "@crunchdao/shared-cli/output";
 

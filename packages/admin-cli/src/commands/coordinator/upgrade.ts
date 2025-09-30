@@ -1,17 +1,12 @@
-import * as core from "@actions/core";
 import {
   AccountMeta,
-  Connection,
-  Keypair,
   PublicKey,
   SYSVAR_CLOCK_PUBKEY,
   SYSVAR_RENT_PUBKEY,
   TransactionInstruction,
-  TransactionMessage,
 } from "@solana/web3.js";
-import * as multisig from "@sqds/multisig";
 import { BN } from "@marinade.finance/marinade-ts-sdk";
-import { getIDLPDA, IDL_DISCRIMINATOR } from "../../../../../../app/setup/utils";
+import { getIDLPDA, IDL_DISCRIMINATOR } from "@crunchdao/shared-cli";
 import { BaseCommand } from "@crunchdao/shared-cli/commands/base-command";
 
 export class CoordinatorUpgradeCommand extends BaseCommand {
@@ -37,7 +32,9 @@ export class CoordinatorUpgradeCommand extends BaseCommand {
           this.program.programId,
           upgradeOptions
         );
-        return [ugradeInstruction, idlInstruction];
+        return [ugradeInstruction, idlInstruction].filter(
+          (ix): ix is TransactionInstruction => ix !== undefined
+        );
       }, "Upgrade coordinator program");
       this.displayActionComplete("Upgrade has been prepared", this.isMultisigMode());
     } catch (error) {
@@ -52,7 +49,7 @@ export class CoordinatorUpgradeCommand extends BaseCommand {
       buffer: string;
       idlBuffer?: string;
     }
-  ) {
+  ): Promise<TransactionInstruction | undefined> {
     let idlKeys: AccountMeta[];
     if (upgradeOptions.idlBuffer) {
       idlKeys = [
@@ -78,6 +75,7 @@ export class CoordinatorUpgradeCommand extends BaseCommand {
         keys: idlKeys,
       });
     }
+    return undefined;
   }
 
   async getUpgradeInstructions(

@@ -31,7 +31,6 @@
     "cruncher-cli": "ts-node ./cli/packages/cruncher-cli/src/index.ts"
   },
   "dependencies": {
-    "@actions/core": "^1.11.1",
     "@coral-xyz/anchor": "0.31.1",
     "@marinade.finance/marinade-ts-sdk": "^5.0.15",
     "@metaplex-foundation/js": "^0.20.1",

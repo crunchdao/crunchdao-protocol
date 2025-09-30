@@ -1,5 +1,5 @@
 import { EnhancedBaseCommand } from "@crunchdao/shared-cli/output";
-import { updateClaimExpirySecondsInstruction } from "../../../../../lib/services/coordinator.service";
+import { updateClaimExpirySecondsInstruction } from "@crunchdao/crunch-client";
 import log from "@crunchdao/shared-cli/utils/logging";
 
 export class UpdateClaimExpiryCommand extends EnhancedBaseCommand {

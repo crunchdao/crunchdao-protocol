@@ -14,10 +14,10 @@ import {
   createStakingPool,
 } from "../lib/services/staking.service";
 
-import { requestAirdrop } from "../app/utils/utils";
+import { requestAirdrop } from "@crunchdao/shared-cli";
 import { Staking } from "../target/types/staking";
 import { waitForConfirmation } from "../lib/utils/waitForConfirmation";
-import { loadKeypair } from "../app/utils/keys";
+import { loadKeypair } from "@crunchdao/shared-cli";
 import { getNetworkConstants } from "../lib/config/network-constants";
 type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
 // eslint-disable-next-line @typescript-eslint/no-require-imports

@@ -2,9 +2,9 @@
 // Follows BaseCommand pattern but simplified for build compatibility
 // Full implementation would extend EnhancedBaseCommand and integrate with token creation service
 
-import { createMint, TOKEN_2022_PROGRAM_ID } from "@solana/spl-token";
+import { createMint } from "@solana/spl-token";
 import { BaseCommand } from "@crunchdao/shared-cli/commands/base-command";
-import { formatAddressWithLink, getExplorerUrl } from "@crunchdao/shared-cli/utils/address-utils";
+import { formatAddressWithLink } from "@crunchdao/shared-cli/utils/address-utils";
 
 export class SetupTokenCommand extends BaseCommand {
   async execute(): Promise<void> {

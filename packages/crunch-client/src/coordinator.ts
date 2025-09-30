@@ -25,10 +25,12 @@ export { AccountWithAddress, CruncherModelWithDesiredState } from "./services/ty
 export { createRemoteSigner } from "./services/transaction.remote.sign";
 
 const programId = CoordinatorIDL.address;
-export { programId }
+export { programId };
 
 export const getCoordinatorProgram = (provider: AnchorProvider) => {
   return new Program<Coordinator>(CoordinatorIDL, provider);
 };
 
 export { getPriorityFeeMedian } from "./services/priorityfee";
+
+export * from "./services/coordinator.service";

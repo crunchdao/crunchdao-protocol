@@ -1,5 +1,5 @@
 import { PublicKey, TransactionInstruction } from "@solana/web3.js";
-import { createSetAuthorityInstruction, AuthorityType, TOKEN_PROGRAM_ID } from "@solana/spl-token";
+import { createSetAuthorityInstruction, TOKEN_PROGRAM_ID } from "@solana/spl-token";
 import { BaseCommand } from "@crunchdao/shared-cli/commands/base-command";
 
 export class TransferTokenAuthorityCommand extends BaseCommand {
@@ -88,7 +88,7 @@ export class TransferTokenAuthorityCommand extends BaseCommand {
         authorityDescription = newAuthority;
       } else if (this.isMultisigMode()) {
         newAuthorityPubkey = this.multisigService!.getVaultPDA();
-        authorityDescription = `Multisig Vault (${newAuthorityPubkey.toBase58()})`;
+        authorityDescription = `Multisig Vault (${newAuthorityPubkey?.toBase58()})`;
       } else {
         throw new Error("No new authority specified. Provide an address or use --multisig mode.");
       }

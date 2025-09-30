@@ -5,7 +5,7 @@ import { CruncherServiceWithContext } from "../../../../../lib/services/cruncher
 import { CrunchAccountServiceWithContext } from "../../../../../lib/services/crunch.account.service";
 import { DesiredState, HardwareType } from "../../../../../lib/services/crunch.service";
 import { signModel } from "../../../../../lib/services/model.sign";
-import { loadKeypair } from "../../../../../app/utils/keys";
+import { loadKeypair } from "@crunchdao/shared-cli";
 import log from "../../../../../lib/utils/logging";
 
 export class ModelCommand extends BaseCommand {

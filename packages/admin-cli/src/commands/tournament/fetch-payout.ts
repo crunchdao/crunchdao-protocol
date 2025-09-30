@@ -118,7 +118,7 @@ export class FetchTournamentPayoutCommand extends EnhancedBaseCommand {
         }
       }
 
-      const payoutData: PayoutDto = await response.json();
+      const payoutData = (await response.json()) as PayoutDto;
       log.info(`Successfully fetched payout data for ID ${payoutId}`);
 
       return payoutData;

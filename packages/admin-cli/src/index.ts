@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 import { Command } from "commander";
 import { PublicKey } from "@solana/web3.js";
-import { ConfigManager } from "@crunchdao/shared-cli/config";
 import { CreateConfigCommand } from "./commands/coordinator/create-config";
 import { ApproveCommand } from "./commands/approve";
 import { SetupMarginAtasCommand } from "./commands/setup-margin-atas";
@@ -37,7 +36,6 @@ import { FetchTournamentPayoutCommand } from "./commands/tournament/fetch-payout
 import { MarkPayoutPaidCommand } from "./commands/tournament/mark-paid";
 
 const program = new Command();
-const config = new ConfigManager();
 
 program
   .name("crunch-admin")
@@ -130,10 +128,10 @@ stakingPoolCommands
   .command("setup-config")
   .description("Setup Staking Contract Config")
   .argument("<config>", "Configuration JSON string")
-  .action(async (configData) => {
+  .action(async () => {
     const opts = program.opts();
     const cmd = new StakingPoolSetupCommand(opts);
-    await cmd.execute(configData);
+    await cmd.execute();
   });
 
 stakingPoolCommands
