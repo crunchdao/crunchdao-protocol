@@ -1,5 +1,5 @@
-use anchor_lang::prelude::*;
 use crate::errors::ErrorCode;
+use anchor_lang::prelude::*;
 
 #[account]
 #[derive(InitSpace)]
@@ -11,11 +11,19 @@ pub struct StakingPositions {
     pub bump: u8,
 }
 
+#[derive(AnchorSerialize, AnchorDeserialize, InitSpace, Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(test, derive(Hash))]
+pub enum StakeTarget {
+    Coordinator,
+    Governance,
+}
+
 #[derive(InitSpace, AnchorSerialize, AnchorDeserialize, Clone)]
 pub struct StakingPosition {
     pub staking_pool_key: Pubkey,
     pub crnch_staked: u64,
     pub shares_aquired: u64,
+    pub target: StakeTarget,
 }
 
 impl StakingPositions {
@@ -34,7 +42,13 @@ impl StakingPositions {
             .position(|p| p.staking_pool_key == staking_pool_key)
     }
 
-    pub fn add_stake(&mut self, staking_pool_key: Pubkey, crnch_staked: u64, shares: u64) {
+    pub fn add_stake(
+        &mut self,
+        staking_pool_key: Pubkey,
+        crnch_staked: u64,
+        shares: u64,
+        target: StakeTarget,
+    ) {
         self.total_crnch_staked += crnch_staked;
         // Either create a new position or update an existing one
         if let Some(position_index) = self.get_index_of_position(staking_pool_key) {
@@ -46,6 +60,7 @@ impl StakingPositions {
                 staking_pool_key: staking_pool_key,
                 crnch_staked: crnch_staked,
                 shares_aquired: shares,
+                target,
             });
         }
     }
@@ -53,7 +68,9 @@ impl StakingPositions {
     pub fn remove_stake(&mut self, staking_pool_key: Pubkey, shares: u64) -> Result<u64> {
         if let Some(position_index) = self.get_index_of_position(staking_pool_key) {
             let position = &mut self.positions[position_index];
-            let crnch_freed = (position.crnch_staked as f64 * (shares as f64 / position.shares_aquired as f64)).round() as u64;
+            let crnch_freed = (position.crnch_staked as f64
+                * (shares as f64 / position.shares_aquired as f64))
+                .round() as u64;
             self.total_crnch_staked -= crnch_freed;
             position.shares_aquired -= shares;
             position.crnch_staked -= crnch_freed;
@@ -67,8 +84,6 @@ impl StakingPositions {
     }
 }
 
-
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -80,13 +95,13 @@ mod tests {
         let pool2 = Pubkey::new_unique();
 
         let mut staking_positions = StakingPositions::new(Pubkey::default(), 0);
-        staking_positions.add_stake(pool1, 100, 100);
+        staking_positions.add_stake(pool1, 100, 100, StakeTarget::Coordinator);
         assert_eq!(staking_positions.total_crnch_staked, 100);
         assert_eq!(staking_positions.positions.len(), 1);
         assert_eq!(staking_positions.positions[0].crnch_staked, 100);
         assert_eq!(staking_positions.positions[0].shares_aquired, 100);
 
-        staking_positions.add_stake(pool2, 200, 200);
+        staking_positions.add_stake(pool2, 200, 200, StakeTarget::Coordinator);
         assert_eq!(staking_positions.total_crnch_staked, 300);
         assert_eq!(staking_positions.positions.len(), 2);
         assert_eq!(staking_positions.positions[0].crnch_staked, 100);
@@ -95,7 +110,7 @@ mod tests {
         assert_eq!(staking_positions.positions[1].shares_aquired, 200);
 
         let crunch_freed1 = staking_positions.remove_stake(pool1, 50).unwrap();
-        assert_eq!(crunch_freed1, 50); 
+        assert_eq!(crunch_freed1, 50);
         assert_eq!(staking_positions.total_crnch_staked, 250);
         assert_eq!(staking_positions.positions.len(), 2);
         assert_eq!(staking_positions.positions[0].crnch_staked, 50);
@@ -104,18 +119,15 @@ mod tests {
         assert_eq!(staking_positions.positions[1].shares_aquired, 200);
 
         let crunch_freed2 = staking_positions.remove_stake(pool1, 50).unwrap();
-        assert_eq!(crunch_freed2, 50); 
+        assert_eq!(crunch_freed2, 50);
         assert_eq!(staking_positions.total_crnch_staked, 200);
         assert_eq!(staking_positions.positions.len(), 1);
         assert_eq!(staking_positions.positions[0].crnch_staked, 200);
         assert_eq!(staking_positions.positions[0].shares_aquired, 200);
 
         let crunch_freed3 = staking_positions.remove_stake(pool2, 200).unwrap();
-        assert_eq!(crunch_freed3, 200); 
+        assert_eq!(crunch_freed3, 200);
         assert_eq!(staking_positions.total_crnch_staked, 0);
         assert_eq!(staking_positions.positions.len(), 0);
     }
-
-   
-
 }

@@ -28,3 +28,9 @@ pub use set_coordinator_stake_account::*;
 
 pub mod advance_staking_pool;
 pub use advance_staking_pool::*;
+
+pub mod update_voter_weight;
+pub use update_voter_weight::*;
+
+pub mod update_max_voter_weight;
+pub use update_max_voter_weight::*;

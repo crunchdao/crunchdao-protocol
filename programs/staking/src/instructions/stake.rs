@@ -20,7 +20,7 @@ pub struct Stake<'info> {
       space = DISCRIMINATOR + StakingPositions::INIT_SPACE,
       seeds = [
         STAKING_POSITIONS_SEED.as_bytes(),
-        signer.key().as_ref() // TODO: this is maybe not correct, we need to use the staking account key
+        staking_account.key().as_ref() 
       ],
       bump
     )]
@@ -76,7 +76,7 @@ pub fn stake(ctx: Context<Stake>, _coordinator: Pubkey, amount: u64) -> Result<(
     // 3. Only update staking_pool and staking_positions after successful transfer
     
     let shares = staking_pool.add_stake(staking_account.key(), amount);
-    staking_positions.add_stake(staking_pool.key(), amount, shares);
+    staking_positions.add_stake(staking_pool.key(), amount, shares, StakeTarget::Coordinator);
 
     Ok(())
 }

@@ -396,7 +396,7 @@
               },
               {
                 "kind": "account",
-                "path": "signer"
+                "path": "staking_account"
               }
             ]
           }
@@ -876,9 +876,28 @@
       "code": 6004,
       "name": "StakingPoolPositionNotFound",
       "msg": "Staking Pool Position Not Found"
+    },
+    {
+      "code": 6005,
+      "name": "GenericOverflow",
+      "msg": "An arithmetic operation unexpectedly overflowed"
     }
   ],
   "types": [
+    {
+      "name": "StakeTarget",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Coordinator"
+          },
+          {
+            "name": "Governance"
+          }
+        ]
+      }
+    },
     {
       "name": "StakingAccount",
       "type": {
@@ -895,6 +914,10 @@
           {
             "name": "coordinator_key",
             "type": "pubkey"
+          },
+          {
+            "name": "voter_bump",
+            "type": "u8"
           }
         ]
       }
@@ -1039,6 +1062,14 @@
           {
             "name": "shares_aquired",
             "type": "u64"
+          },
+          {
+            "name": "target",
+            "type": {
+              "defined": {
+                "name": "StakeTarget"
+              }
+            }
           }
         ]
       }
@@ -1086,6 +1117,11 @@
       "value": "\"deposit\""
     },
     {
+      "name": "MAX_VOTER_RECORD_SEED",
+      "type": "string",
+      "value": "\"max_voter_record\""
+    },
+    {
       "name": "SQRT_BONDING_CURVE_SCALE",
       "type": "u64",
       "value": "5000000000000"
@@ -1114,6 +1150,11 @@
       "name": "TOLERANCE",
       "type": "u64",
       "value": "1000000"
+    },
+    {
+      "name": "VOTER_RECORD_SEED",
+      "type": "string",
+      "value": "\"voter_record\""
     }
   ]
 }

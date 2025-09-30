@@ -114,7 +114,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     const walletPublicKey = wallet.publicKey!;
     const connection = program.provider.connection;
     const [userDepositPDAAddress] = getPDAForSeed(DEPOSIT_SEED, walletPublicKey);
-    return await await getAccount(connection, userDepositPDAAddress);
+    return await getAccount(connection, userDepositPDAAddress);
   };
 
   async function getUserStakingAccount(): Promise<PublicKey> {

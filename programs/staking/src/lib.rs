@@ -1,8 +1,9 @@
 pub mod constants;
 pub mod errors;
 pub mod instructions;
-pub mod state;
 pub mod sqrt_bonding_curve;
+pub mod state;
+pub mod utils;
 
 use anchor_lang::prelude::*;
 
@@ -37,7 +38,10 @@ pub mod staking {
         ctx: Context<SetCoordinatorStakeAccount>,
         coordinator_pda: Pubkey,
     ) -> Result<()> {
-        instructions::set_coordinator_stake_account::set_coordinator_stake_account(ctx, coordinator_pda)
+        instructions::set_coordinator_stake_account::set_coordinator_stake_account(
+            ctx,
+            coordinator_pda,
+        )
     }
 
     ////////////////////////////////////////////////////////////

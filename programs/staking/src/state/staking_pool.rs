@@ -1,8 +1,8 @@
-use anchor_lang::prelude::*;
-use crate::sqrt_bonding_curve::SqrtBondingCurve;
-use magic_curves::{BondingCurve, OperationSide};
 use crate::constants::*;
 use crate::errors::ErrorCode;
+use crate::sqrt_bonding_curve::SqrtBondingCurve;
+use anchor_lang::prelude::*;
+use magic_curves::{BondingCurve, OperationSide};
 
 #[account]
 #[derive(InitSpace)]
@@ -22,7 +22,7 @@ pub struct StakingPool {
 
 #[derive(InitSpace, AnchorSerialize, AnchorDeserialize, Clone)]
 pub struct StakingPoolPayoutEvent {
-    pub crunch: Pubkey,    // The crunch that triggered the event
+    pub crunch: Pubkey,       // The crunch that triggered the event
     pub checkpoint_index: u8, // Sequence of number of the checkpoint
     pub total_crnch_distributed: u64,
     pub total_crnch_staked: u64,
@@ -50,7 +50,6 @@ impl StakingPool {
         }
     }
 
-
     pub fn get_index_of_position(&self, staking_account: Pubkey) -> Option<usize> {
         self.positions
             .iter()
@@ -70,8 +69,9 @@ impl StakingPool {
 
     pub fn add_stake(&mut self, staking_account: Pubkey, amount_crnch: u64) -> u64 {
         let bonding_curve = self.get_bonding_curve();
-        let shares_bought = bonding_curve.calculate_shares_for_tokens(self.total_shares as f64, amount_crnch);
- 
+        let shares_bought =
+            bonding_curve.calculate_shares_for_tokens(self.total_shares as f64, amount_crnch);
+
         self.total_shares += shares_bought;
         self.total_staked += amount_crnch;
 
@@ -99,9 +99,10 @@ impl StakingPool {
 
     pub fn remove_stake(&mut self, staking_account: Pubkey, amount_shares: u64) -> Result<u64> {
         if let Some(position_index) = self.get_index_of_position(staking_account) {
-                
             let bonding_curve = self.get_bonding_curve();
-            let crnch_token_amount = bonding_curve.calculate_price_many(self.total_shares, amount_shares, OperationSide::Remove ).round() as u64;
+            let crnch_token_amount = bonding_curve
+                .calculate_price_many(self.total_shares, amount_shares, OperationSide::Remove)
+                .round() as u64;
             let position = &mut self.positions[position_index];
 
             // Update total staking statistics
@@ -130,7 +131,10 @@ impl StakingPool {
             };
 
             if staking_account == self.coordinator_staking_account {
-                self.total_self_staked = match self.total_self_staked.checked_sub(crnch_token_amount) {
+                self.total_self_staked = match self
+                    .total_self_staked
+                    .checked_sub(crnch_token_amount)
+                {
                     Some(new_total) => new_total,
                     None => {
                         let diff = crnch_token_amount - self.total_self_staked;
@@ -170,18 +174,22 @@ impl StakingPool {
         }
     }
 
-    pub fn add_reward_emissions(&mut self, crunch: Pubkey, checkpoint_index: u8, amount_crnch: u64) {
+    pub fn add_reward_emissions(
+        &mut self,
+        crunch: Pubkey,
+        checkpoint_index: u8,
+        amount_crnch: u64,
+    ) {
         let payout_event = StakingPoolPayoutEvent {
             crunch,
             checkpoint_index,
             total_crnch_distributed: amount_crnch,
             total_crnch_staked: self.total_staked,
         };
-        // TODO: we need to keep track of current share distribution to calulate individual claimables 
+        // TODO: we need to keep track of current share distribution to calulate individual claimables
         self.payout_events.push(payout_event);
     }
 }
-
 
 #[cfg(test)]
 mod tests {
@@ -208,37 +216,64 @@ mod tests {
         let amount_crnch_bn2 = amount_crunch2 * 10_u64.pow(8);
         staking_pool.add_stake(coordinator_staking_account, amount_crnch_bn2);
         assert_eq!(staking_pool.total_shares, 29999820003); // 299.999999996
-        assert_eq!(staking_pool.total_staked, amount_crnch_bn + amount_crnch_bn2);
+        assert_eq!(
+            staking_pool.total_staked,
+            amount_crnch_bn + amount_crnch_bn2
+        );
         assert_eq!(staking_pool.positions.len(), 1);
         assert_eq!(staking_pool.total_self_shares, 29999820003);
-        assert_eq!(staking_pool.total_self_staked, amount_crnch_bn + amount_crnch_bn2);
+        assert_eq!(
+            staking_pool.total_self_staked,
+            amount_crnch_bn + amount_crnch_bn2
+        );
 
         let amount_crunch3 = 100;
         let amount_crnch_bn3 = amount_crunch3 * 10_u64.pow(8);
         staking_pool.add_stake(user_staking_account, amount_crnch_bn3);
         assert_eq!(staking_pool.total_shares, 39999573350); // 399.99999997
-        assert_eq!(staking_pool.total_staked, amount_crnch_bn + amount_crnch_bn2 + amount_crnch_bn3);
+        assert_eq!(
+            staking_pool.total_staked,
+            amount_crnch_bn + amount_crnch_bn2 + amount_crnch_bn3
+        );
         assert_eq!(staking_pool.positions.len(), 2);
         assert_eq!(staking_pool.total_self_shares, 29999820003);
-        assert_eq!(staking_pool.total_self_staked, amount_crnch_bn + amount_crnch_bn2);
+        assert_eq!(
+            staking_pool.total_self_staked,
+            amount_crnch_bn + amount_crnch_bn2
+        );
 
         let amount_crunch4 = 50;
         let amount_crnch_bn4 = amount_crunch4 * 10_u64.pow(8);
-        staking_pool.remove_stake(user_staking_account, amount_crnch_bn4).unwrap();
+        staking_pool
+            .remove_stake(user_staking_account, amount_crnch_bn4)
+            .unwrap();
         assert_eq!(staking_pool.total_shares, 34999573350);
         assert_eq!(staking_pool.total_staked, 34999859172); // there is some loss. will change this to nor hardcode, but have lossful check
         assert_eq!(staking_pool.positions.len(), 2);
         assert_eq!(staking_pool.total_self_shares, 29999820003);
-        assert_eq!(staking_pool.total_self_staked, amount_crnch_bn + amount_crnch_bn2);
+        assert_eq!(
+            staking_pool.total_self_staked,
+            amount_crnch_bn + amount_crnch_bn2
+        );
 
-        staking_pool.remove_stake(user_staking_account, amount_crnch_bn4).unwrap();
+        staking_pool
+            .remove_stake(user_staking_account, amount_crnch_bn4)
+            .unwrap();
         assert_eq!(staking_pool.total_shares, 29999573350);
         assert_eq!(staking_pool.total_staked, 29999753343);
         assert_eq!(staking_pool.positions.len(), 1);
         assert_eq!(staking_pool.total_self_shares, 29999820003);
-        assert_eq!(staking_pool.total_self_staked, amount_crnch_bn + amount_crnch_bn2);
+        assert_eq!(
+            staking_pool.total_self_staked,
+            amount_crnch_bn + amount_crnch_bn2
+        );
 
-        staking_pool.remove_stake(coordinator_staking_account, amount_crnch_bn2 + amount_crnch_bn).unwrap();
+        staking_pool
+            .remove_stake(
+                coordinator_staking_account,
+                amount_crnch_bn2 + amount_crnch_bn,
+            )
+            .unwrap();
         assert_eq!(staking_pool.total_shares, 0);
         assert_eq!(staking_pool.total_staked, 0);
         assert_eq!(staking_pool.positions.len(), 0);
@@ -246,7 +281,7 @@ mod tests {
         assert_eq!(staking_pool.total_self_staked, 0);
     }
 
-     #[test]
+    #[test]
     fn test_get_shares_of_stake_account_existing() {
         let coordinator_key = Pubkey::new_unique();
         let coordinator_staking_account = Pubkey::new_unique();
@@ -266,15 +301,18 @@ mod tests {
         staking_pool.add_stake(user_staking_account, amount_crnch_bn2);
 
         const STAKING_POOL_TOTAL_SHARES_EXPECTED: u64 = 14999977499;
-        assert_eq!(staking_pool.total_shares, STAKING_POOL_TOTAL_SHARES_EXPECTED);
+        assert_eq!(
+            staking_pool.total_shares,
+            STAKING_POOL_TOTAL_SHARES_EXPECTED
+        );
         assert_eq!(staking_pool.positions.len(), 2);
 
         let shares = staking_pool.get_shares_of_stake_account(user_staking_account);
-        assert_eq!(shares, STAKING_POOL_TOTAL_SHARES_EXPECTED - COORDINATOR_SHARES_EXPECTED);
+        assert_eq!(
+            shares,
+            STAKING_POOL_TOTAL_SHARES_EXPECTED - COORDINATOR_SHARES_EXPECTED
+        );
 
         staking_pool.add_reward_emissions(Pubkey::new_unique(), 1, 1000000000000000000);
-
-
     }
-
-  }
+}

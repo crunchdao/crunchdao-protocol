@@ -402,7 +402,7 @@ export type Staking = {
               },
               {
                 "kind": "account",
-                "path": "signer"
+                "path": "stakingAccount"
               }
             ]
           }
@@ -882,9 +882,28 @@ export type Staking = {
       "code": 6004,
       "name": "stakingPoolPositionNotFound",
       "msg": "Staking Pool Position Not Found"
+    },
+    {
+      "code": 6005,
+      "name": "genericOverflow",
+      "msg": "An arithmetic operation unexpectedly overflowed"
     }
   ],
   "types": [
+    {
+      "name": "stakeTarget",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "coordinator"
+          },
+          {
+            "name": "governance"
+          }
+        ]
+      }
+    },
     {
       "name": "stakingAccount",
       "type": {
@@ -901,6 +920,10 @@ export type Staking = {
           {
             "name": "coordinatorKey",
             "type": "pubkey"
+          },
+          {
+            "name": "voterBump",
+            "type": "u8"
           }
         ]
       }
@@ -1045,6 +1068,14 @@ export type Staking = {
           {
             "name": "sharesAquired",
             "type": "u64"
+          },
+          {
+            "name": "target",
+            "type": {
+              "defined": {
+                "name": "stakeTarget"
+              }
+            }
           }
         ]
       }
@@ -1092,6 +1123,11 @@ export type Staking = {
       "value": "\"deposit\""
     },
     {
+      "name": "maxVoterRecordSeed",
+      "type": "string",
+      "value": "\"max_voter_record\""
+    },
+    {
       "name": "sqrtBondingCurveScale",
       "type": "u64",
       "value": "5000000000000"
@@ -1120,6 +1156,11 @@ export type Staking = {
       "name": "tolerance",
       "type": "u64",
       "value": "1000000"
+    },
+    {
+      "name": "voterRecordSeed",
+      "type": "string",
+      "value": "\"voter_record\""
     }
   ]
 };
