@@ -10,4 +10,5 @@ export {
 export * from "./coordinator";
 export * from "./staking";
 export * from "./crunch";
+export * from "./services/model.sign";
 export { TOKEN_DECIMALS, PROGRAM_IDS } from "./config/constants";

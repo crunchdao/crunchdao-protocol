@@ -1,6 +1,6 @@
 import { BaseCommand } from "@crunchdao/shared-cli/index";
-import { CruncherServiceWithContext } from "../../../../../lib/services/cruncher.service";
-import log from "../../../../../lib/utils/logging";
+import { CruncherServiceWithContext } from "@crunchdao/crunch-client";
+import log from "@crunchdao/shared-cli/utils/logging";
 
 export class ClaimCommand extends BaseCommand {
   private getCruncherService() {

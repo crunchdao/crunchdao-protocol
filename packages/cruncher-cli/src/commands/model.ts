@@ -1,12 +1,15 @@
 import { PublicKey } from "@solana/web3.js";
 import * as anchor from "@coral-xyz/anchor";
 import { BaseCommand } from "@crunchdao/shared-cli/index";
-import { CruncherServiceWithContext } from "../../../../../lib/services/cruncher.service";
-import { CrunchAccountServiceWithContext } from "../../../../../lib/services/crunch.account.service";
-import { DesiredState, HardwareType } from "../../../../../lib/services/crunch.service";
-import { signModel } from "../../../../../lib/services/model.sign";
+import {
+  CruncherServiceWithContext,
+  CrunchAccountServiceWithContext,
+  DesiredState,
+  HardwareType,
+  signModel,
+} from "@crunchdao/crunch-client";
 import { loadKeypair } from "@crunchdao/shared-cli";
-import log from "../../../../../lib/utils/logging";
+import log from "@crunchdao/shared-cli/utils/logging";
 
 export class ModelCommand extends BaseCommand {
   private getCruncherService() {

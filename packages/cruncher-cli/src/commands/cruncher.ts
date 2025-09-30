@@ -1,8 +1,10 @@
 import { PublicKey } from "@solana/web3.js";
 import { BaseCommand } from "@crunchdao/shared-cli/index";
-import { CruncherServiceWithContext } from "../../../../../lib/services/cruncher.service";
-import { CrunchAccountServiceWithContext } from "../../../../../lib/services/crunch.account.service";
-import log from "../../../../../lib/utils/logging";
+import {
+  CruncherServiceWithContext,
+  CrunchAccountServiceWithContext,
+} from "@crunchdao/crunch-client";
+import log from "@crunchdao/shared-cli/utils/logging";
 
 export class CruncherCommand extends BaseCommand {
   private getCruncherService() {
@@ -58,7 +60,13 @@ export class CruncherCommand extends BaseCommand {
 
       console.log(JSON.stringify(cruncher, null, 2));
     } catch (error) {
-      if (error.message.includes("Account does not exist")) {
+      if (
+        typeof error === "object" &&
+        error !== null &&
+        "message" in error &&
+        typeof (error as { message: string }).message === "string" &&
+        (error as { message: string }).message.includes("Account does not exist")
+      ) {
         this.handleError(error, 2);
       } else {
         this.handleError(error);
@@ -99,7 +107,13 @@ export class CruncherCommand extends BaseCommand {
       );
       console.log(JSON.stringify(claimRecord, null, 2));
     } catch (error) {
-      if (error.message.includes("Account does not exist")) {
+      if (
+        typeof error === "object" &&
+        error !== null &&
+        "message" in error &&
+        typeof (error as { message: string }).message === "string" &&
+        (error as { message: string }).message.includes("Account does not exist")
+      ) {
         this.handleError(error, 2);
       } else {
         this.handleError(error);

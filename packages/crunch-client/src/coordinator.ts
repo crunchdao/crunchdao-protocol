@@ -5,7 +5,12 @@ import { CoordinatorIDL, Coordinator } from "@crunchdao/programs";
 
 export { Coordinator };
 
-export { CrunchServiceWithContext, CrunchService, DesiredState } from "./services/crunch.service";
+export {
+  CrunchServiceWithContext,
+  CrunchService,
+  DesiredState,
+  HardwareType,
+} from "./services/crunch.service";
 export { CruncherServiceWithContext, CruncherService } from "./services/cruncher.service";
 
 export {
