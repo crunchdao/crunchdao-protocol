@@ -17,7 +17,7 @@ export type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
 type StakingPool = IdlAccounts<Staking>["stakingPool"];
 type StakingPositions = IdlAccounts<Staking>["stakingPositions"];
 
-type VoterWeightAction = IdlTypes<Staking>['voterWeightAction'];
+export type VoterWeightAction = IdlTypes<Staking>["voterWeightAction"];
 
 const STAKING_CONFIG_SEED = "staking_config";
 const DEPOSIT_SEED = "deposit";

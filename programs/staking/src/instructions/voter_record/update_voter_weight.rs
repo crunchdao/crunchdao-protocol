@@ -18,7 +18,6 @@ use crate::constants::{
 use crate::utils::voter_weight::compute_voter_weight;
 
 #[derive(Accounts)]
-#[instruction(coordinator: Pubkey, action: voter_weight_record::VoterWeightAction)]
 pub struct UpdateVoterWeight<'info> {
     // Native payer:
     pub signer:                   Signer<'info>,
@@ -46,7 +45,6 @@ pub struct UpdateVoterWeight<'info> {
     pub voter_record: Account<'info, voter_weight_record::VoterWeightRecord>,
     
     #[account(
-        mut, 
         seeds = [STAKING_CONFIG_SEED.as_bytes()], 
         bump = config.bump,
     )]

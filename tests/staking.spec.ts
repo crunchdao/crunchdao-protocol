@@ -231,5 +231,18 @@ describe("Staking User", () => {
     expect(voterWeightRecords[0].account.voterWeight.toNumber()).toBe(0);
   });
 
-  
+  it("should update the wright of the Voter weight record", async () => {
+
+    const voterWeightRecords = await stakingProgram.account.voterWeightRecord.all();
+    const voterWeightRecord = voterWeightRecords[0].account;
+    expect(Number(voterWeightRecord.voterWeight)).toBe(0);
+
+    await stakingService.updateVoterWeight({ castVote: {} });
+
+    const voterWeightRecord_after = await stakingProgram.account.voterWeightRecord.all();
+    expect(voterWeightRecord_after.length).toBe(1);
+    //still 0 because nothig is staked in governance
+    expect(Number(voterWeightRecord_after[0].account.voterWeight)).toBe(0);
+
+  });
 });

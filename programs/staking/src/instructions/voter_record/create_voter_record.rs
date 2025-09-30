@@ -19,6 +19,7 @@ pub struct CreateVoterRecord<'info> {
     pub signer: Signer<'info>,
 
     #[account(
+        mut,
         seeds = [STAKING_ACCOUNT_SEED.as_bytes(), signer.key().as_ref()],
         bump = staking_account.bump,
     )]

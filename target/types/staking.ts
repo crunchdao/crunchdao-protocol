@@ -355,6 +355,7 @@ export type Staking = {
         },
         {
           "name": "stakingAccount",
+          "writable": true,
           "pda": {
             "seeds": [
               {
@@ -1002,7 +1003,6 @@ export type Staking = {
         },
         {
           "name": "config",
-          "writable": true,
           "pda": {
             "seeds": [
               {
