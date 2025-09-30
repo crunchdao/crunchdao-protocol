@@ -212,7 +212,6 @@ export class CheckpointCommand extends EnhancedBaseCommand {
       });
 
       const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
-      const crunch = await crunchAccountService.getCrunch(crunchAddress);
 
       // Check if prize file exists
       if (!prizeFileName) {

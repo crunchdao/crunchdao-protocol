@@ -247,8 +247,13 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     try {
       crunchModels = await program.account.crunchModels.fetch(crunchModelsAddress);
     } catch (error) {
-      // Check if this is an account not found error for the CrunchModels account
-      if (error.message && error.message.includes("Account does not exist or has no data")) {
+      if (
+        typeof error === "object" &&
+        error !== null &&
+        "message" in error &&
+        typeof (error as { message?: unknown }).message === "string" &&
+        (error as { message: string }).message.includes("Account does not exist or has no data")
+      ) {
         const message = crunchName
           ? `No models have been registered for crunch "${crunchName}". At least one model must be registered before creating checkpoints.`
           : `No models have been registered for this crunch. At least one model must be registered before creating checkpoints.`;
@@ -263,13 +268,14 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       "crunch models addresses",
       modelAddresses.map((a) => a.toBase58())
     );
-
     const allModels = await program.account.model.fetchMultiple(modelAddresses);
     //create a map of modelId to modelKey
     const modelIdToModelKey = new Map<string, ModelAccount>();
 
     allModels.forEach((model) => {
-      modelIdToModelKey.set(model.id, model);
+      if (model !== null) {
+        modelIdToModelKey.set(model.id, model);
+      }
     });
     return modelIdToModelKey;
   };
@@ -301,7 +307,9 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     const crunchers = await program.account.cruncher.fetchMultiple(cruncherAddresses);
     const cruncherNameMap = new Map<PublicKey, string>();
     crunchers.forEach((cruncher, index) => {
-      cruncherNameMap.set(cruncherAddresses[index], cruncher.name);
+      if (cruncher) {
+        cruncherNameMap.set(cruncherAddresses[index], cruncher.name);
+      }
     });
     return cruncherNameMap;
   }

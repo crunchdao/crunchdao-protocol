@@ -198,9 +198,13 @@ export const CrunchAccountServiceWithContext = function (
     commitment?: Commitment
   ): Promise<AccountWithAddress<ModelAccount>> => {
     const modelAddress = getModelAddress(cruncher, modelId);
+    const model = await getModelByAddress(modelAddress, commitment);
+    if (!model) {
+      throw new Error(`Model not found for cruncher ${cruncher.toBase58()} and modelId ${modelId}`);
+    }
     return {
       address: modelAddress,
-      account: await getModelByAddress(modelAddress, commitment),
+      account: model,
     };
   };
 
