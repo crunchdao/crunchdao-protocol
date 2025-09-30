@@ -1,0 +1,362 @@
+{
+  "tournamentId": "datacrunch",
+  "date": "2025-04-30",
+  "payouts": [
+    {
+      "wallet": "0xeDfa26Ca32337e60731FB6bf0fcfC15d60238615",
+      "amount": 1299900
+    },
+    {
+      "wallet": "0xD10A7556263a73d04aC34a76399D936e4AC95fD5",
+      "amount": 33013700
+    },
+    {
+      "wallet": "0x43b7A5912528434aA27163FeB26dd586d488Abf8",
+      "amount": 1368300
+    },
+    {
+      "wallet": "0x9e3F9E96a1B93E85c43D7876B9d9c584c07603a4",
+      "amount": 39858500
+    },
+    {
+      "wallet": "0x5a47a069b0fFbD54C2b3bD629eCCB080Fdb3f310",
+      "amount": 2649200
+    },
+    {
+      "wallet": "0x4a58C79bb50259133f01948e20EDe7949c41f1c7",
+      "amount": 5368100
+    },
+    {
+      "wallet": "0xff28e1f9a6068d9d7ee8a78f930e4cfa1c58db59",
+      "amount": 22573600
+    },
+    {
+      "wallet": "0xa2F4e97a02bDfcB66AADcC171b5B02cEca958f3A",
+      "amount": 3907600
+    },
+    {
+      "wallet": "0x032c6c3b817D0db59c98594BC8FB6F37ff275757",
+      "amount": 6179800
+    },
+    {
+      "wallet": "0xf5E953D843B2292fD03ECcC060E1Cae7D5802a7C",
+      "amount": 5729000
+    },
+    {
+      "wallet": "0x55eecfcbfcd25d28e0ea34e472040124af643cb5",
+      "amount": 3910300
+    },
+    {
+      "wallet": "0x55296eF3d2dEa83A8430b32dD1e60e9B6a67EDF1",
+      "amount": 96182500
+    },
+    {
+      "wallet": "0x035aDaA393362f107bB730904D74Bd2325924F8C",
+      "amount": 31500400
+    },
+    {
+      "wallet": "0xaBE01E17FbD022E24C7bF1fA19db261dbf997982",
+      "amount": 229533900
+    },
+    {
+      "wallet": "0x5aa92990DAB6E2D9348D7EAa2D74f60545BbEc04",
+      "amount": 25685600
+    },
+    {
+      "wallet": "0xB759689102026a0025B23595227Dc865fE1A4828",
+      "amount": 21301700
+    },
+    {
+      "wallet": "0xad3AB30Bf7E7423FA8266C7300F2DCd07377dc7E",
+      "amount": 3155000
+    },
+    {
+      "wallet": "0x0db9e1f4F4012c324E8AcEcD4AE79aC41cd04CCe",
+      "amount": 3910100
+    },
+    {
+      "wallet": "0x8d59938c483AB1c4F016E1c3207df644cC188c00",
+      "amount": 219295900
+    },
+    {
+      "wallet": "0xea8b4bb8c19ee22687093e35469d4fbdc84450cb",
+      "amount": 981455200
+    },
+    {
+      "wallet": "0xf8d50e3283fb6bf41260f7f294a48587d2a9b1fa",
+      "amount": 37037300
+    },
+    {
+      "wallet": "0x1DDBF0AE77F367e99e38398D9694D8eA86d003F3",
+      "amount": 10485800
+    },
+    {
+      "wallet": "0xb01ee54780e4eff98774d9a824f2381e68f1cf08",
+      "amount": 1646622800
+    },
+    {
+      "wallet": "0x7ea86EDD79727fD56b83110202Bc8c9f965b2D37",
+      "amount": 6823600
+    },
+    {
+      "wallet": "0x7113B8d97554EaeFF64bEEa3F91131afF9f4D3e0",
+      "amount": 2347000
+    },
+    {
+      "wallet": "0x856d0109b5650b0573E589a776f916B0c5B311da",
+      "amount": 6499900
+    },
+    {
+      "wallet": "0xE1D27A06de712a4d14c39Ad9743c496Ee09FAdeE",
+      "amount": 3107400
+    },
+    {
+      "wallet": "0x96052C13C05a2f836D3F221d9DF8029f187a9bEc",
+      "amount": 10977600
+    },
+    {
+      "wallet": "0x7082b158767a7f1aa0Fb2DF544Ead7837591B0C3",
+      "amount": 291786900
+    },
+    {
+      "wallet": "0x779F84E6881941b8ABbc5dD99c8E9A6473781a7F",
+      "amount": 13718200
+    },
+    {
+      "wallet": "0x715A0157c519CE0eC38fd7B0df8Fa414Cdf426c9",
+      "amount": 12665900
+    },
+    {
+      "wallet": "0x5c718B3D268B03Fd4f62FaA4ACDd84Fb5e111066",
+      "amount": 15041500
+    },
+    {
+      "wallet": "0x1f9a5f819be484F9613c7df93328cbF20D243F2A",
+      "amount": 56985100
+    },
+    {
+      "wallet": "0x774b681D521DC347fC1Ef449a134c88ED309cF62",
+      "amount": 1027962900
+    },
+    {
+      "wallet": "0x039E2078090A5E507a512e6E5F63738a22687134",
+      "amount": 12585100
+    },
+    {
+      "wallet": "0xD2ECd774871cf51961EC6f1D8889E667E1Eb98e2",
+      "amount": 690386900
+    },
+    {
+      "wallet": "0x726eEf06169d4aF19cf55249dD3C6B87fdB56Aa2",
+      "amount": 1226202000
+    },
+    {
+      "wallet": "0x58939fca886DF79f8D05DC06b4e76f0DDC535164",
+      "amount": 1094300
+    },
+    {
+      "wallet": "0x3A86e8824fC03c14F2D0828Ae9CD21525BE27cB7",
+      "amount": 5515200
+    },
+    {
+      "wallet": "0x84849160B0C897088f406254493aAfB425461296",
+      "amount": 3217300
+    },
+    {
+      "wallet": "0x8d3AF05d650b8acCA558d495833fD97Cc58Ad577",
+      "amount": 9591300
+    },
+    {
+      "wallet": "0xA8fb329a7beD3cd9d0a57B7B302488f17E71c118",
+      "amount": 6545500
+    },
+    {
+      "wallet": "0x64d892E4762818E37F78b987C2813cB3D8880919",
+      "amount": 1545500
+    },
+    {
+      "wallet": "0x46ed38e492ef42696f9e60807813ede62b92db06",
+      "amount": 12018700
+    },
+    {
+      "wallet": "0x745af67cAe43D7960a5AD7082Da61e4e91305e51",
+      "amount": 3789700
+    },
+    {
+      "wallet": "0x49451c6aF70fEeF6EF29B8c78bc17d4bDAf9FDAA",
+      "amount": 22484000
+    },
+    {
+      "wallet": "0xC825E5683b04c6CD9A11415719923212D6352ddC",
+      "amount": 50269600
+    },
+    {
+      "wallet": "0xf3f64096b81c4a262F78486AB3d2EE49cE1B2555",
+      "amount": 12456900
+    },
+    {
+      "wallet": "0x64Baf3298eA6685921d7d5C6f93Ad4cccB45841a",
+      "amount": 18153700
+    },
+    {
+      "wallet": "0x7cADa8241743AE6d25f031d0A8EcD8Beec3B50E2",
+      "amount": 14097000
+    },
+    {
+      "wallet": "0x3a6f72797E7A8eDAc53948a38C9487b90d3C2ED4",
+      "amount": 173543100
+    },
+    {
+      "wallet": "0x433b41cc47ec89ba51195c208d634ed62a0c5d5d",
+      "amount": 21414500
+    },
+    {
+      "wallet": "0x0651EfB6E070e659C6E030cEa8D5E25B016D684e",
+      "amount": 118671100
+    },
+    {
+      "wallet": "0xe25009c91D28837e3F6B3D2bb697A36013C9F25b",
+      "amount": 2073500
+    },
+    {
+      "wallet": "0x5191f55bF758D31a80482F89aBF01A50cCA6d851",
+      "amount": 1488400
+    },
+    {
+      "wallet": "0x5F602636370CAc5620aDa0B0dea1DAA560C0c17E",
+      "amount": 10063800
+    },
+    {
+      "wallet": "0x5888Ee085C125948E874bf1641cfa24661F2786b",
+      "amount": 384443600
+    },
+    {
+      "wallet": "0x0C779104536DeAa4a29A9E03D16C7065C45e8378",
+      "amount": 17223300
+    },
+    {
+      "wallet": "0x85B02c2Ed24774bbEd442A9371132D2a8C4B5136",
+      "amount": 6294500
+    },
+    {
+      "wallet": "0x7EF23E712c81fA21dbbFb60389f43c50bc316669",
+      "amount": 4079900
+    },
+    {
+      "wallet": "0x39a72cf01471fd4482310be512f58c5ba76ab2ba",
+      "amount": 110858000
+    },
+    {
+      "wallet": "0x27933275c0ee81922b2b8a9e2728baa1a74024ae",
+      "amount": 37498700
+    },
+    {
+      "wallet": "0x107662a52d42Df789676e49016F48e25e1BadBfa",
+      "amount": 52438900
+    },
+    {
+      "wallet": "0xb8429cd2383058c8fbacd5b15d8ec87ce0f0bc3c",
+      "amount": 24481600
+    },
+    {
+      "wallet": "0xd53c41fc2bb2c65ad7181408c3ced7cca5eb3a3d",
+      "amount": 51330500
+    },
+    {
+      "wallet": "0x0e72af561cb916ad2b24cad47832baedb04b3a09",
+      "amount": 1246900
+    },
+    {
+      "wallet": "0x9704c7b16007b266ddeb4108dbd381a6298eea88",
+      "amount": 26797800
+    },
+    {
+      "wallet": "0xccc5Eaa8a821195197291CDEe0dDE95Db4b66623",
+      "amount": 107081500
+    },
+    {
+      "wallet": "0xe9fcde91e2c405cb541a9ebf472f19cecc1df14c",
+      "amount": 120808300
+    },
+    {
+      "wallet": "0xa379916Be20894b8A8eCa8d92ce4b01A1F95CBfE",
+      "amount": 27046300
+    },
+    {
+      "wallet": "0xF180f10aed42091c8124f10f914c18D454DFBE11",
+      "amount": 206041100
+    },
+    {
+      "wallet": "0xdfca14Db6AaeF6C52a69D6bb5969032452c56DdB",
+      "amount": 5805800
+    },
+    {
+      "wallet": "0xBfb163d2b14F6b778f73f4c5F4cC1e3ac2d9f0F7",
+      "amount": 17137100
+    },
+    {
+      "wallet": "0x3703f27bc3B88D7e694Ed7bD92Ec72a7a36b0683",
+      "amount": 9331600
+    },
+    {
+      "wallet": "0x3f12bF7710058694C73303e5B3bE12f586d74b4E",
+      "amount": 81593800
+    },
+    {
+      "wallet": "0x4A351DFd9C2950c3bDb20B19adc39f6EBe57c8a1",
+      "amount": 707143900
+    },
+    {
+      "wallet": "0x39ddaDB9b4d52D28abd6E3bdC7DFf21Cc2e8357F",
+      "amount": 293270000
+    },
+    {
+      "wallet": "0xDefDE8C5315850962d7134bC2cA5936DbB7c8916",
+      "amount": 103571400
+    },
+    {
+      "wallet": "0xb56aC59CF420E405B74BC5fbAeb74f430cD65345",
+      "amount": 61619200
+    },
+    {
+      "wallet": "0x14F2284bFb5db7C957B7FCED02f5f6aEECB76e27",
+      "amount": 17301600
+    },
+    {
+      "wallet": "0x9F51adFFd1A790406EE2fEc133B93c549c4F5216",
+      "amount": 2205300
+    },
+    {
+      "wallet": "0xa1339B2e6Ff583263B5F0dACA154f90A7393B5AC",
+      "amount": 2541600
+    },
+    {
+      "wallet": "0x29e7bfe9e920b9125d9c29bde92e69d0082efbf5",
+      "amount": 5557700
+    },
+    {
+      "wallet": "0x3F2B18B970E2A37CfC9812Fcd14FDF932D037676",
+      "amount": 550481300
+    },
+    {
+      "wallet": "0x484d6d9efd0F47238b1189271Cea0Fe90f810256",
+      "amount": 8248200
+    },
+    {
+      "wallet": "0x72C5AcF3EB986A23745d45d280eF2EB08E4c633d",
+      "amount": 34474600
+    },
+    {
+      "wallet": "0xDbB7D3a9B13331adA8A0df4A874C698470C5e74C",
+      "amount": 4267200
+    },
+    {
+      "wallet": "0x16fCA9abce7a08550528fDcd1A31802C127711BA",
+      "amount": 8038400
+    },
+    {
+      "wallet": "0xf3B68cf591BdAf002f1Bc02A7c5b5c5a9C5B8a76",
+      "amount": 8269700
+    }
+  ]
+}

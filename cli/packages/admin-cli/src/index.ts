@@ -15,7 +15,7 @@ import { UpdateFoundationMarginPercentageCommand } from "./commands/update-found
 import { UpdateFoundationWalletCommand } from "./commands/update-foundation-wallet";
 import { UpdateBurnWalletCommand } from "./commands/update-burn-wallet";
 import { ListCoordinatorsCommand } from "./commands/coordinator/list-coordinators";
-import { addConfigCommands } from "../../../shared/commands/config-commands";
+import { addAdminConfigCommands } from "./commands/config/admin-config-commands";
 
 // Coordinator commands
 import { CoordinatorUpgradeCommand } from "./commands/coordinator/upgrade";
@@ -30,6 +30,11 @@ import { StakingUpgradeCommand } from "./commands/staking/upgrade";
 import { SetupTokenCommand } from "./commands/token/setup";
 import { SetTokenMetadataCommand } from "./commands/token/set-metadata";
 import { TransferTokenAuthorityCommand } from "./commands/token/transfer-authority";
+
+// Tournament commands
+import { TournamentPayoutCommand } from "./commands/tournament/payout";
+import { FetchTournamentPayoutCommand } from "./commands/tournament/fetch-payout";
+import { MarkPayoutPaidCommand } from "./commands/tournament/mark-paid";
 
 const program = new Command();
 const config = new ConfigManager();
@@ -252,8 +257,64 @@ program
     await cmd.execute(new PublicKey(wallet));
   });
 
+// Tournament management commands
+const tournamentCommand = program.command("tournament").description("Tournament Management");
 
-addConfigCommands(program);
+tournamentCommand
+  .command("payout")
+  .description("Process tournament payouts from JSON file")
+  .option("-f, --file <file>", "Path to payout JSON file")
+  .action(async (options) => {
+    if (!options.file) {
+      console.error("Error: --file option is required");
+      process.exit(1);
+    }
+    const opts = program.opts();
+    const cmd = new TournamentPayoutCommand(opts);
+    await cmd.execute(options.file);
+  });
+
+tournamentCommand
+  .command("check-usdc-accounts")
+  .description("Check if wallets in payout file have USDC Associated Token Accounts")
+  .option("-f, --file <file>", "Path to payout JSON file")
+  .option("-c, --create", "Create missing USDC Associated Token Accounts")
+  .action(async (options) => {
+    if (!options.file) {
+      console.error("Error: --file option is required");
+      process.exit(1);
+    }
+    const opts = program.opts();
+    const cmd = new TournamentPayoutCommand(opts);
+    await cmd.checkUsdcAccounts(options.file, options.create || false);
+  });
+
+tournamentCommand
+  .command("fetch-payout")
+  .description("Fetch payout data from tournament API and convert to CLI format")
+  .argument("<payout-id>", "Tournament payout ID to fetch")
+  .option("-o, --output <path>", "Output file path (optional - will auto-generate if not provided)")
+  .option("--prod", "Use production API (api.hub.crunchdao.com) instead of staging (api.hub.crunchdao.io)")
+  .action(async (payoutId, options) => {
+    const opts = program.opts();
+    const cmd = new FetchTournamentPayoutCommand(opts);
+    await cmd.execute(payoutId, options.output, options.prod);
+  });
+
+tournamentCommand
+  .command("mark-payout-paid")
+  .description("Mark tournament payout as PAID in the tournament system")
+  .argument("<payout-id>", "Tournament payout ID to mark as paid")
+  .argument("<transaction-hash>", "Solana transaction hash of the completed payout")
+  .argument("[api-key]", "API key for tournament system authentication (optional if configured)")
+  .option("--prod", "Use production API (api.hub.crunchdao.com) instead of staging (api.hub.crunchdao.io)")
+  .action(async (payoutId, transactionHash, apiKey, options) => {
+    const opts = program.opts();
+    const cmd = new MarkPayoutPaidCommand(opts);
+    await cmd.execute(payoutId, transactionHash, apiKey, options.prod);
+  });
+
+addAdminConfigCommands(program);
 
 program.parse(process.argv);
 

@@ -4,5 +4,6 @@ export interface CrunchConfig {
   loglevel: string;
   output?: string | null; // Output format (json)
   multisigAddress?: string; // Optional multisig address for admin operations
+  apiKey?: string; // Tournament API key (admin-cli only)
   profiles: Record<string, Partial<CrunchConfig>>;
 }

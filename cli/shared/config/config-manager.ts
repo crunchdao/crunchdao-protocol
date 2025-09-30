@@ -42,7 +42,7 @@ export class ConfigManager {
   }
 
   set(key: string, value: string): void {
-    const validKeys = ['url', 'wallet', 'loglevel', 'output', 'multisigAddress'];
+    const validKeys = ['url', 'wallet', 'loglevel', 'output', 'multisigAddress', 'apiKey'];
     if (!validKeys.includes(key)) {
       throw new Error(`Invalid configuration key: ${key}. Valid keys: ${validKeys.join(', ')}`);
     }
@@ -64,11 +64,16 @@ export class ConfigManager {
     if (key === 'output' && !['json'].includes(value)) {
       throw new Error(`Invalid format: ${value}. Valid formats: json`);
     }
+
+    // Validate apiKey values
+    if (key === 'apiKey' && value && value.trim().length === 0) {
+      throw new Error('API key cannot be empty. Use an empty string to remove it.');
+    }
     
     const config = this.load();
-    if (key === 'url' && value === '') {
-      // Remove the URL field when setting to empty string
-      delete config.url;
+    if ((key === 'url' || key === 'apiKey') && value === '') {
+      // Remove the field when setting to empty string
+      delete (config as any)[key];
     } else {
       (config as any)[key] = value;
     }
@@ -119,6 +124,7 @@ export class ConfigManager {
     if (config.loglevel) profileData.loglevel = config.loglevel;
     if (config.output) profileData.output = config.output;
     if (config.multisigAddress) profileData.multisigAddress = config.multisigAddress;
+    if (config.apiKey) profileData.apiKey = config.apiKey;
     
     // Ensure profiles object exists
     if (!config.profiles) {
