@@ -237,12 +237,12 @@ describe("Staking User", () => {
     const voterWeightRecord = voterWeightRecords[0].account;
     expect(Number(voterWeightRecord.voterWeight)).toBe(0);
 
-    await stakingService.updateVoterWeight({ castVote: {} });
+    await stakingService.updateVoterWeight(new PublicKey(STREAMFLOW_CONTRACT_ADDRESS), { castVote: {} });
 
     const voterWeightRecord_after = await stakingProgram.account.voterWeightRecord.all();
     expect(voterWeightRecord_after.length).toBe(1);
-    //still 0 because nothig is staked in governance
-    expect(Number(voterWeightRecord_after[0].account.voterWeight)).toBe(0);
+    //now 20833334 because that is the amount_per_period locked in STREAMFLOW_CONTRACT_ADDRESS
+    expect(Number(voterWeightRecord_after[0].account.voterWeight)).toBe(20833334);
 
   });
 });

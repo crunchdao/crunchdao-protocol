@@ -996,6 +996,53 @@
           }
         },
         {
+          "name": "mapping",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  114,
+                  101,
+                  97,
+                  109,
+                  102,
+                  108,
+                  111,
+                  119,
+                  95,
+                  118,
+                  101,
+                  115,
+                  116,
+                  105,
+                  110,
+                  103,
+                  95,
+                  99,
+                  111,
+                  110,
+                  116,
+                  114,
+                  97,
+                  99,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "stream_account"
+        },
+        {
           "name": "config",
           "pda": {
             "seeds": [
@@ -1278,6 +1325,26 @@
       "code": 6005,
       "name": "GenericOverflow",
       "msg": "An arithmetic operation unexpectedly overflowed"
+    },
+    {
+      "code": 6006,
+      "name": "StreamAddressMismatch",
+      "msg": "Stream address in the mapping does not match the provided account"
+    },
+    {
+      "code": 6007,
+      "name": "InvalidStreamDataSize",
+      "msg": "Stream metadata account has an unexpected size"
+    },
+    {
+      "code": 6008,
+      "name": "BorrowFailed",
+      "msg": "Failed to borrow account data"
+    },
+    {
+      "code": 6009,
+      "name": "InvalidStreamData",
+      "msg": "Stream metadata data is malformed"
     }
   ],
   "types": [

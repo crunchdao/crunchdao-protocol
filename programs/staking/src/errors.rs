@@ -19,4 +19,13 @@ pub enum ErrorCode {
 
     #[msg("An arithmetic operation unexpectedly overflowed")] //6015
     GenericOverflow,
+
+    #[msg("Stream address in the mapping does not match the provided account")]
+    StreamAddressMismatch,
+    #[msg("Stream metadata account has an unexpected size")]
+    InvalidStreamDataSize,
+    #[msg("Failed to borrow account data")]
+    BorrowFailed,
+    #[msg("Stream metadata data is malformed")]
+    InvalidStreamData,
 }

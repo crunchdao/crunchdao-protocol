@@ -38,7 +38,7 @@ export type StakingService = {
 
   createStreamflowMetadata: (streamflowContract: PublicKey) => Promise<string>;
   createVoterRecord: () => Promise<string>;
-  updateVoterWeight: (action: VoterWeightAction) => Promise<string>;
+  updateVoterWeight: (streamflowContract: PublicKey, action: VoterWeightAction) => Promise<string>;
 };
 
 type StakingContext = {
@@ -287,9 +287,12 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
   }
 
 
-  async function updateVoterWeight(action: VoterWeightAction) {
+  async function updateVoterWeight(streamflowContract: PublicKey, action: VoterWeightAction) {
     return await program.methods
       .updateVoterWeight(action)
+      .accounts({
+        streamAccount: streamflowContract,
+      })
       .rpc();
   }
   
