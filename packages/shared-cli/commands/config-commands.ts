@@ -1,14 +1,12 @@
 import { Command } from "commander";
+import chalk from "chalk";
 import { ConfigManager } from "../config";
 import { CrunchConfig } from "../config/types";
 import { getNetworkFromUrl } from "../utils/rpc-resolver";
 import { createTable } from "../utils/table-utils";
-import chalk from "chalk";
 
 export function addConfigCommands(program: Command) {
-  const configCmd = program
-    .command("config")
-    .description("Manage CLI configuration");
+  const configCmd = program.command("config").description("Manage CLI configuration");
 
   configCmd
     .command("show")
@@ -19,26 +17,20 @@ export function addConfigCommands(program: Command) {
       const { profiles, ...configWithoutProfiles } = currentConfig;
 
       console.log(chalk.cyan.bold(`\nCLI Configuration`));
-      console.log(chalk.gray('═'.repeat(90)));
+      console.log(chalk.gray("═".repeat(90)));
 
-      const settingTable = createTable({colWidths: [25, 65]});
-      Object.entries(configWithoutProfiles).forEach(([key, value], index) => {
-        settingTable.push([
-          chalk.yellow(key),
-          chalk.grey(value),
-        ]);
+      const settingTable = createTable({ colWidths: [25, 65] });
+      Object.entries(configWithoutProfiles).forEach(([key, value]) => {
+        settingTable.push([chalk.yellow(key), chalk.grey(value)]);
       });
       console.log(settingTable.toString());
 
       console.log(chalk.cyan.bold(`\n\nProfiles`));
-      console.log(chalk.gray('═'.repeat(90)));
+      console.log(chalk.gray("═".repeat(90)));
 
-      const profileTable = createTable({colWidths: [20, 70]});
-      Object.entries(profiles).forEach(([key, value], index) => {
-        profileTable.push([
-          chalk.yellow(key),
-          chalk.grey(JSON.stringify(value, null, 2)),
-        ]);
+      const profileTable = createTable({ colWidths: [20, 70] });
+      Object.entries(profiles).forEach(([key, value]) => {
+        profileTable.push([chalk.yellow(key), chalk.grey(JSON.stringify(value, null, 2))]);
       });
       console.log(profileTable.toString());
     });
@@ -49,49 +41,49 @@ export function addConfigCommands(program: Command) {
     .action(() => {
       const config = new ConfigManager();
       const globalConfig = config.load();
-      
+
       // Show config file values with source indication
       const defaults = {
-        url: 'mainnet-beta',
-        wallet: '~/.config/solana/id.json',
-        loglevel: 'info',
+        url: "mainnet-beta",
+        wallet: "~/.config/solana/id.json",
+        loglevel: "info",
         output: null,
-        multisigAddress: null
+        multisigAddress: null,
       };
 
       console.log("Configuration Resolution:");
       console.log("═".repeat(60));
-      
+
       // Helper function to show source
       const showValue = (key: string, displayName: string) => {
         const configValue = globalConfig[key as keyof CrunchConfig];
         const defaultValue = defaults[key as keyof typeof defaults];
-        
+
         if (configValue !== undefined && configValue !== defaultValue) {
           console.log(`${displayName.padEnd(15)} ${configValue} (from config)`);
         } else {
-          console.log(`${displayName.padEnd(15)} ${defaultValue || 'none'} (default)`);
+          console.log(`${displayName.padEnd(15)} ${defaultValue || "none"} (default)`);
         }
       };
 
-      showValue('url', 'URL:');
-      
+      showValue("url", "URL:");
+
       // Special handling for network
       const url = globalConfig.url || defaults.url;
       const network = getNetworkFromUrl(url);
-      console.log(`${'Network:'.padEnd(15)} ${network} (derived from URL)`);
-      
-      showValue('wallet', 'Wallet:');
-      showValue('loglevel', 'Log Level:');
-      showValue('output', 'Output Format:');
-      showValue('multisigAddress', 'Multisig:');
-      
+      console.log(`${"Network:".padEnd(15)} ${network} (derived from URL)`);
+
+      showValue("wallet", "Wallet:");
+      showValue("loglevel", "Log Level:");
+      showValue("output", "Output Format:");
+      showValue("multisigAddress", "Multisig:");
+
       console.log("\nNote: CLI options (--url, --wallet, etc.) override these values");
       console.log("Priority: CLI options > config file > defaults");
-      
+
       // Show active profile hint if any profiles exist
       if (globalConfig.profiles && Object.keys(globalConfig.profiles).length > 0) {
-        console.log(`\nAvailable profiles: ${Object.keys(globalConfig.profiles).join(', ')}`);
+        console.log(`\nAvailable profiles: ${Object.keys(globalConfig.profiles).join(", ")}`);
         console.log("Use 'config use-profile <name>' to apply profile settings");
       }
     });
@@ -107,7 +99,7 @@ export function addConfigCommands(program: Command) {
         config.set(key, value);
         console.log(`Set ${key} = ${value}`);
       } catch (error) {
-        console.error(error instanceof Error ? error.message : 'Unknown error');
+        console.error(error instanceof Error ? error.message : "Unknown error");
         process.exit(1);
       }
     });
@@ -122,7 +114,7 @@ export function addConfigCommands(program: Command) {
         config.useProfile(profile);
         console.log(`Switched to profile: ${profile}`);
       } catch (error) {
-        console.error(error instanceof Error ? error.message : 'Unknown error');
+        console.error(error instanceof Error ? error.message : "Unknown error");
         process.exit(1);
       }
     });
@@ -137,7 +129,7 @@ export function addConfigCommands(program: Command) {
         console.log("No profiles configured");
       } else {
         console.log("Available profiles:");
-        profiles.forEach(profile => console.log(`  - ${profile}`));
+        profiles.forEach((profile) => console.log(`  - ${profile}`));
       }
     });
 
@@ -151,7 +143,7 @@ export function addConfigCommands(program: Command) {
         config.saveCurrentAsProfile(profile);
         console.log(`Current configuration saved as profile: ${profile}`);
       } catch (error) {
-        console.error(error instanceof Error ? error.message : 'Unknown error');
+        console.error(error instanceof Error ? error.message : "Unknown error");
         process.exit(1);
       }
     });

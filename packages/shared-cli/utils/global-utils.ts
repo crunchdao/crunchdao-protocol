@@ -1,9 +1,8 @@
-import { PublicKey } from "@solana/web3.js";
+import chalk from "chalk";
 import { getCoordinatorConfig, getCoordinatorConfigAddress } from "@crunchdao/crunch-client";
 import log from "./logging";
 import { formatAddressWithLink } from "./address-utils";
 import { createTable } from "./table-utils";
-import chalk from "chalk";
 
 export async function displayCoordinatorConfig(program: any, network: string): Promise<void> {
   try {

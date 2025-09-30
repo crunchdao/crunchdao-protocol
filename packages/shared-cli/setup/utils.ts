@@ -1,5 +1,5 @@
 import { utils } from "@coral-xyz/anchor";
-import { Keypair, PublicKey, LAMPORTS_PER_SOL, Connection } from "@solana/web3.js";
+import { Keypair, PublicKey } from "@solana/web3.js";
 
 export const keypairFrom = (s: string, n?: string): Keypair => {
   try {

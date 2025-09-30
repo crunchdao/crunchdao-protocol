@@ -1,21 +1,21 @@
-import { BaseCommand } from '../commands/base-command';
-import { OutputHandler } from './handler';
-import { OutputOptions } from './types';
-import { CrunchAccountServiceWithContext } from '../../../lib/services/crunch.account.service';
-          
+import { BaseCommand } from "../commands/base-command";
+import { OutputHandler } from "./handler";
+import { OutputOptions } from "./types";
+import { CrunchAccountServiceWithContext } from "@crunchdao/crunch-client";
+
 export abstract class EnhancedBaseCommand extends BaseCommand {
   protected outputHandler: OutputHandler;
 
   constructor(options: any) {
     super(options);
-    
+
     const outputOptions: OutputOptions = {
-      format: options.output === 'json' ? 'json' : 'human',
+      format: options.output === "json" ? "json" : "human",
       quiet: options.quiet || false,
       verbose: options.verbose || false,
-      exitOnError: true
+      exitOnError: true,
     };
-    
+
     this.outputHandler = new OutputHandler(outputOptions);
   }
 
@@ -50,11 +50,11 @@ export abstract class EnhancedBaseCommand extends BaseCommand {
     (customError as any).code = errorCode;
     (customError as any).details = {
       ...details,
-      originalError: originalError?.message || String(originalError)
+      originalError: originalError?.message || String(originalError),
     };
     (customError as any).originalError = originalError?.message || String(originalError);
     (customError as any).originalStack = originalError?.stack;
-    
+
     return customError;
   }
 
@@ -64,133 +64,138 @@ export abstract class EnhancedBaseCommand extends BaseCommand {
    */
   protected handleTransactionError(error: any, crunchName?: string): never {
     // Check for coordinator not approved error
-    const isCoordinatorNotApproved = error?.error?.errorCode?.code === 'OnlyApprovedCoordinatorsAllowed';
+    const isCoordinatorNotApproved =
+      error?.error?.errorCode?.code === "OnlyApprovedCoordinatorsAllowed";
 
     if (isCoordinatorNotApproved) {
       const coordinatorAddress = this.provider.wallet.publicKey.toBase58();
-      
+
       const customError = this.createEnhancedError(
         `Coordinator ${coordinatorAddress} is not approved yet. Contact admin to approve your coordinator.`,
-        'CoordinatorNotApprovedError',
-        'COORDINATOR_NOT_APPROVED',
+        "CoordinatorNotApprovedError",
+        "COORDINATOR_NOT_APPROVED",
         {
           coordinatorAddress,
-          errorCode: error.error?.errorCode?.code || 'OnlyApprovedCoordinatorsAllowed',
-          errorNumber: error.error?.errorCode?.number || 6002
+          errorCode: error.error?.errorCode?.code || "OnlyApprovedCoordinatorsAllowed",
+          errorNumber: error.error?.errorCode?.number || 6002,
         },
         error
       );
-      
+
       return this.handleError(customError);
     }
 
     // Check for coordinator seeds constraint violation (coordinator not registered)
-    const isCoordinatorSeedsConstraint = 
-      error?.error?.errorCode?.code === 'ConstraintSeeds' &&
+    const isCoordinatorSeedsConstraint =
+      error?.error?.errorCode?.code === "ConstraintSeeds" &&
       error?.error?.errorCode?.number === 2006 &&
-      error.message?.includes('coordinator');
+      error.message?.includes("coordinator");
 
     if (isCoordinatorSeedsConstraint) {
       const coordinatorAddress = this.provider.wallet.publicKey.toBase58();
-      
+
       const customError = this.createEnhancedError(
         `Coordinator ${coordinatorAddress} is not registered yet. You must register your coordinator before performing crunch operations.`,
-        'CoordinatorNotRegisteredError',
-        'COORDINATOR_NOT_REGISTERED',
+        "CoordinatorNotRegisteredError",
+        "COORDINATOR_NOT_REGISTERED",
         {
           coordinatorAddress,
-          errorCode: error.error?.errorCode?.code || 'ConstraintSeeds',
+          errorCode: error.error?.errorCode?.code || "ConstraintSeeds",
           errorNumber: error.error?.errorCode?.number || 2006,
-          suggestion: 'Register your coordinator first using: crunch-coordinator register'
+          suggestion: "Register your coordinator first using: crunch-coordinator register",
         },
         error
       );
-      
+
       return this.handleError(customError);
     }
 
     // Check for account not found error (Account does not exist)
-    if (error.message && error.message.includes('Account does not exist or has no data')) {
+    if (error.message && error.message.includes("Account does not exist or has no data")) {
       // Extract the missing account address from the error message
       const addressMatch = error.message.match(/[A-Za-z0-9]{32,44}/);
-      const missingAddress = addressMatch ? addressMatch[0] : 'unknown';
-      
+      const missingAddress = addressMatch ? addressMatch[0] : "unknown";
+
       // If crunchName is provided, check if the missing address is the crunch address
-      if (crunchName && missingAddress !== 'unknown') {
+      if (crunchName && missingAddress !== "unknown") {
         try {
           // Import the service to get crunch address
           const crunchAccountService = CrunchAccountServiceWithContext({ program: this.program });
           const expectedCrunchAddress = crunchAccountService.getCrunchAddress(crunchName);
-          
+
           // If the missing address matches the crunch address, it's a crunch not found error
           if (expectedCrunchAddress.toBase58() === missingAddress) {
             const customError = this.createEnhancedError(
               `Crunch "${crunchName}" not found at address ${missingAddress}. The crunch may not have been created yet.`,
-              'CrunchNotFoundError',
-              'CRUNCH_NOT_FOUND',
+              "CrunchNotFoundError",
+              "CRUNCH_NOT_FOUND",
               {
                 crunchName,
                 crunchAddress: missingAddress,
-                suggestion: 'Create the crunch first using: crunch create <name> <payoutAmount> <maxModelsPerCruncher>'
+                suggestion:
+                  "Create the crunch first using: crunch create <name> <payoutAmount> <maxModelsPerCruncher>",
               },
               error
             );
-            
+
             return this.handleError(customError);
           }
         } catch (addressError) {
           // If we can't get the crunch address, fall through to generic handling
         }
       }
-      
+
       // Generic account not found error (for models, derived accounts, etc.)
       const customError = this.createEnhancedError(
         `Required account not found at address ${missingAddress}. This could be a missing model, derived account, or other account needed for the operation.`,
-        'AccountNotFoundError',
-        'ACCOUNT_NOT_FOUND',
+        "AccountNotFoundError",
+        "ACCOUNT_NOT_FOUND",
         {
           missingAddress,
           crunchName: crunchName || undefined,
-          suggestion: 'Verify all required accounts are properly initialized. Check if models need to be registered first.'
+          suggestion:
+            "Verify all required accounts are properly initialized. Check if models need to be registered first.",
         },
         error
       );
-      
+
       return this.handleError(customError);
     }
 
-
     // Check for SendTransactionError with insufficient funds (SOL)
-    const isInsufficientFunds = error.name === 'SendTransactionError' || 
-        (error.transactionMessage && error.transactionMessage.includes('Attempt to debit an account but found no record of a prior credit'));
+    const isInsufficientFunds =
+      error.name === "SendTransactionError" ||
+      (error.transactionMessage &&
+        error.transactionMessage.includes(
+          "Attempt to debit an account but found no record of a prior credit"
+        ));
 
     if (isInsufficientFunds) {
-      
       const walletAddress = this.provider.wallet.publicKey.toBase58();
-      const network = this.resolvedOptions.network || 'localnet';
-      
-      let creditInstructions = '';
-      if (network === 'localnet' || network === 'devnet') {
+      const network = this.resolvedOptions.network || "localnet";
+
+      let creditInstructions = "";
+      if (network === "localnet" || network === "devnet") {
         creditInstructions = `Run: solana airdrop 2 ${walletAddress}`;
-      } else if (network === 'mainnet') {
-        creditInstructions = 'Transfer SOL to your wallet address';
+      } else if (network === "mainnet") {
+        creditInstructions = "Transfer SOL to your wallet address";
       }
-      
+
       const customError = this.createEnhancedError(
         `No credit on ${walletAddress}. ${creditInstructions}`,
-        'InsufficientFundsError',
-        'INSUFFICIENT_FUNDS',
+        "InsufficientFundsError",
+        "INSUFFICIENT_FUNDS",
         {
           walletAddress,
           network,
-          creditInstructions
+          creditInstructions,
         },
         error
       );
-      
+
       return this.handleError(customError);
     }
-    
+
     // Handle other transaction errors - you can add more specific handlers here
     return this.handleError(error);
   }

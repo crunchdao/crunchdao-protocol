@@ -1,10 +1,9 @@
 import "dotenv/config";
 import yargs from "yargs";
 import { hideBin } from "yargs/helpers";
-import { getKeypairFromEnvironment, getExplorerLink } from "@solana-developers/helpers";
 import { AUTHORITY_KEYPAIR, CRNCH_TOKEN } from "../constants_devnet";
 import { Connection, clusterApiUrl, PublicKey } from "@solana/web3.js";
-import { createMint, mintTo, getOrCreateAssociatedTokenAccount } from "@solana/spl-token";
+import { mintTo, getOrCreateAssociatedTokenAccount } from "@solana/spl-token";
 
 const crunchTeamWallets = [
   "9dpUgE7G18GKaiYhYEoQMcrUWA7oB7mbzKe3tkbL7aBo",

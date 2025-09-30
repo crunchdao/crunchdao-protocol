@@ -1,4 +1,4 @@
-import { Keypair, PublicKey, LAMPORTS_PER_SOL, Connection } from "@solana/web3.js";
+import { PublicKey, LAMPORTS_PER_SOL, Connection } from "@solana/web3.js";
 import { waitForConfirmation } from "../../lib/utils/waitForConfirmation";
 
 export async function getTargetAccount(programId: PublicKey): Promise<PublicKey> {

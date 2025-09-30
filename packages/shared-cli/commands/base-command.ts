@@ -1,19 +1,20 @@
 import * as anchor from "@coral-xyz/anchor";
 import { ConfigManager } from "../config";
 import { createAnchorProvider } from "../providers";
-import { setLevel } from "../../../lib/utils/logging";
-import log from "../../../lib/utils/logging";
-import { Coordinator } from "../../../target/types/coordinator";
-import { Staking } from "../../../target/types/staking";
-import CoordinatorIDL from "../../../target/idl/coordinator.json";
-import StakingIDL from "../../../target/idl/staking.json";
 import { Keypair, PublicKey, TransactionInstruction } from "@solana/web3.js";
-import { createMultisigService, MultisigService } from "../../../lib/services/multisig.service";
+export { setLevel } from "@crunchdao/shared-cli/utils/logging";
+import {
+  getNetworkConstants,
+  NetworkConstants,
+  createMultisigService,
+  MultisigService,
+} from "@crunchdao/crunch-client";
+import log from "@crunchdao/shared-cli/utils/logging";
+import { Coordinator, Staking, CoordinatorIDL, StakingIDL } from "@crunchdao/programs";
 import { getNetworkFromUrl } from "../utils/rpc-resolver";
 import chalk from "chalk";
 import { formatAddressWithLink, formatTransactionWithLink } from "../utils/address-utils";
 import { createTable, createTableWithoutBorders } from "../utils/table-utils";
-import { getNetworkConstants, NetworkConstants } from "../../../lib/config/network-constants";
 
 export abstract class BaseCommand {
   protected config: ConfigManager;
