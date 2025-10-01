@@ -20,6 +20,8 @@
     "format": "prettier . --write",
     "format:check": "prettier . --check",
     "build": "anchor build && cp -r target/types/* packages/programs/src/ && cp -r target/idl/* packages/programs/src/",
+    "build:packages": "yarn workspaces run build",
+    "build:all": "yarn build && yarn build:packages",
     "build:cli": "yarn workspace @crunchdao/admin-cli build && yarn workspace @crunchdao/coordinator-cli build && yarn workspace @crunchdao/cruncher-cli build",
     "changeset": "changeset",
     "version-packages": "changeset version",
