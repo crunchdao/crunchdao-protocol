@@ -1,9 +1,9 @@
-import { Command } from "commander";
-import { AdminConfigManager } from "../../config/admin-config-manager";
-import { CrunchConfig } from "@crunchdao/shared-cli/config/types";
-import { getNetworkFromUrl } from "@crunchdao/shared-cli/utils/rpc-resolver";
-import { createTable } from "@crunchdao/shared-cli/utils/table-utils";
 import chalk from "chalk";
+import { Command } from "commander";
+import { CrunchConfig } from "@crunchdao/shared-cli/config/types";
+import { getNetworkFromUrl } from "@crunchdao/crunch-client";
+import { createTable } from "@crunchdao/shared-cli/utils/table-utils";
+import { AdminConfigManager } from "../../config/admin-config-manager";
 
 export function addAdminConfigCommands(program: Command) {
   const configCmd = program.command("config").description("Manage admin-cli configuration");

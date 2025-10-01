@@ -15,7 +15,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@crunchdao/crunch-client": "^1.1.0"
+    "@crunchdao/crunch-client": "^1.1.0",
+    "@coral-xyz/anchor": "^0.31.1"
   },
   "devDependencies": {
     "@types/node": "^20",

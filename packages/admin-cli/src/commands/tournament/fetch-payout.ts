@@ -1,5 +1,5 @@
 import { EnhancedBaseCommand } from "@crunchdao/shared-cli/output";
-import log from "@crunchdao/shared-cli/utils/logging";
+import { log } from "@crunchdao/crunch-client";
 import * as fs from "fs";
 import * as path from "path";
 import chalk from "chalk";

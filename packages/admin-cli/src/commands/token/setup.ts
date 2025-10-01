@@ -3,8 +3,8 @@
 // Full implementation would extend EnhancedBaseCommand and integrate with token creation service
 
 import { createMint } from "@solana/spl-token";
-import { BaseCommand } from "@crunchdao/shared-cli/commands/base-command";
-import { formatAddressWithLink } from "@crunchdao/shared-cli/utils/address-utils";
+import { BaseCommand } from "@crunchdao/shared-cli";
+import { formatAddressWithLink } from "@crunchdao/shared-cli/utils/";
 
 export class SetupTokenCommand extends BaseCommand {
   async execute(): Promise<void> {
@@ -21,6 +21,10 @@ export class SetupTokenCommand extends BaseCommand {
       });
 
       console.log("Creating CRNCH token mint...");
+
+      if (!this.provider.wallet.payer) {
+        throw new Error("Wallet payer not found");
+      }
 
       const crunchTokenMintAccount = await createMint(
         this.provider.connection,

@@ -1,13 +1,14 @@
 import {
   AccountMeta,
   PublicKey,
+  PublicKeyInitData,
   SYSVAR_CLOCK_PUBKEY,
   SYSVAR_RENT_PUBKEY,
   TransactionInstruction,
 } from "@solana/web3.js";
-import { BN } from "@marinade.finance/marinade-ts-sdk";
 import { getIDLPDA, IDL_DISCRIMINATOR } from "@crunchdao/shared-cli";
 import { BaseCommand } from "@crunchdao/shared-cli/commands/base-command";
+import { BN } from "@coral-xyz/anchor";
 
 export class CoordinatorUpgradeCommand extends BaseCommand {
   async execute(upgradeOptions: { buffer: string; idlBuffer?: string }): Promise<void> {
@@ -15,7 +16,7 @@ export class CoordinatorUpgradeCommand extends BaseCommand {
       this.displayAction("Upgrading coordinator program", this.program.programId.toBase58());
 
       console.log(`Network URL: ${this.network}`);
-      console.log(`Multisig PDA: ${this.networkConstants.MULTISIG_ADDRESS.toBase58()}`);
+      console.log(`Multisig PDA: ${this.networkConstants?.MULTISIG_ADDRESS?.toBase58()}`);
       console.log(`Multisig Vault Index: 0`);
       console.log(`Program ID: ${this.program.programId.toBase58()}`);
       console.log(`Buffer: ${upgradeOptions.buffer}`);
@@ -113,7 +114,7 @@ export class CoordinatorUpgradeCommand extends BaseCommand {
         isSigner: false,
       },
       {
-        pubkey: new PublicKey(this.networkConstants.MULTISIG_VAULT), // squad vault
+        pubkey: new PublicKey(this.networkConstants?.MULTISIG_VAULT as PublicKeyInitData), // squad vault
         isWritable: false,
         isSigner: true,
       },

@@ -4,7 +4,7 @@ import {
   CruncherServiceWithContext,
   CrunchAccountServiceWithContext,
 } from "@crunchdao/crunch-client";
-import log from "@crunchdao/shared-cli/utils/logging";
+import { log } from "@crunchdao/crunch-client";
 
 export class CruncherCommand extends BaseCommand {
   private getCruncherService() {

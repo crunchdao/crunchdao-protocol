@@ -25,9 +25,9 @@
     "version-packages": "changeset version",
     "release": "yarn build && changeset publish",
     "ci-release": "tsup && changeset publish",
-    "admin-cli": "ts-node ./cli/packages/admin-cli/src/index.ts",
-    "coordinator-cli": "ts-node ./cli/packages/coordinator-cli/src/index.ts",
-    "cruncher-cli": "ts-node ./cli/packages/cruncher-cli/src/index.ts"
+    "admin-cli": "ts-node ./packages/admin-cli/src/index.ts",
+    "coordinator-cli": "ts-node ./packages/coordinator-cli/src/index.ts",
+    "cruncher-cli": "ts-node ./packages/cruncher-cli/src/index.ts"
   },
   "dependencies": {
     "@coral-xyz/anchor": "^0.31.1",
@@ -35,6 +35,7 @@
     "@solana/actions": "^1.6.5",
     "@solana/spl-token": "^0.4.9",
     "@solana/wallet-adapter-base": "^0.9.23",
+    "@solana/web3.js": "1.98.2",
     "commander": "^13.1.0",
     "dotenv": "^16.4.7",
     "loglevel": "^1.9.2",

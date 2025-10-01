@@ -46,7 +46,7 @@ export function createAnchorProvider(networkOrUrl: string, walletKeypairPath: st
   }
 
   const connection = new Connection(rpcUrl, "confirmed");
-  const walletWrapper = new anchor.Wallet(walletKeypair);
+  const walletWrapper = new (anchor as any).Wallet(walletKeypair);
 
   return new anchor.AnchorProvider(connection, walletWrapper, {
     preflightCommitment: "confirmed",

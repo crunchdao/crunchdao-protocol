@@ -9,7 +9,7 @@ import {
   signModel,
 } from "@crunchdao/crunch-client";
 import { loadKeypair } from "@crunchdao/shared-cli";
-import log from "@crunchdao/shared-cli/utils/logging";
+import { log } from "@crunchdao/crunch-client";
 
 export class ModelCommand extends BaseCommand {
   private getCruncherService() {

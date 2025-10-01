@@ -23,7 +23,6 @@
     "@crunchdao/crunch-client": "^1.1.0",
     "@crunchdao/programs": "^1.1.0",
     "@crunchdao/shared-cli": "^1.1.0",
-    "@marinade.finance/marinade-ts-sdk": "^5.0.15",
     "@metaplex-foundation/mpl-token-metadata": "^2.13.0",
     "@solana/spl-governance": "^0.3.28",
     "chalk": "^4.1.2",
