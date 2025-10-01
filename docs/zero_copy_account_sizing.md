@@ -289,24 +289,6 @@ impl StakingPool {
 - **Battle-tested in production**: Handles thousands of users
 - **Best practices**: Follows Anchor zero_copy patterns
 
-## Migration Considerations
-
-### Breaking Changes
-- Existing StakingPool accounts need migration
-- New account structure requires program upgrade
-- PDA seeds remain compatible
-
-### Migration Strategy
-1. Deploy new program version with both account types
-2. Create migration instruction to split existing pools
-3. Use versioned accounts during transition
-4. Deprecate old account type after migration window
-
-### Backward Compatibility
-- Keep old account type as deprecated
-- New instructions only work with new accounts
-- Migration instruction handles conversion
-
 ## Comparison with Pyth Governance
 
 | Aspect | Pyth PoolData | Our StakingPool | Similarity |
