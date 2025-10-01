@@ -25,7 +25,7 @@ Before:                          After:
 1. **Package Organization**
    - Created proper npm packages with dedicated `package.json` files
    - Established clear boundaries between SDK, CLIs, and shared code
-   - Automated IDL/types management through `@crunchdao/programs` package
+   - IDL/types management through `@crunchdao/programs` package
 
 2. **Dependency Management**
    - Centralized common dependencies at root level
