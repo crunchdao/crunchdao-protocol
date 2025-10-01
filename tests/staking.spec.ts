@@ -151,9 +151,9 @@ describe("Staking User", () => {
     const stakingAccount = await stakingService.getUserStakingAccount();
     const stakeCrnchAmount = 50_000;
     const stakeBNAmount = stakeCrnchAmount * 10 ** 8;
-    const tx2 = await createStakingPool(stakingProgram, COORDINATOR_KEYPAIR, stakingAccount);
+    const tx2 = await createStakingPool(stakingProgram, AUTHORITY_KEYPAIR, stakingAccount);
     let stakingPool = await stakingService.getCoordinatorStakingPool(COORDINATOR_KEYPAIR.publicKey);
-
+    
     expect(stakingPool.coordinator.toBase58()).toBe(COORDINATOR_KEYPAIR.publicKey.toBase58());
     expect(stakingPool.coordinatorStakingAccount.toBase58()).toBe(stakingAccount.toBase58());
     expect(stakingPool.totalStaked.toNumber()).toBe(0);

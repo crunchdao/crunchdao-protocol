@@ -1,5 +1,5 @@
-pub mod init_config;
-pub use init_config::*;
+pub mod admin;
+pub use admin::*;
 
 pub mod deposit;
 pub use deposit::*;
@@ -12,13 +12,6 @@ pub use stake::*;
 
 pub mod advance_claim_record;
 pub use advance_claim_record::*;
-
-pub mod staking_pool;
-pub use staking_pool::*;
-
-
-pub mod update_config;
-pub use update_config::*;
 
 pub mod unstake;
 pub use unstake::*;

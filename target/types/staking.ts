@@ -15,9 +15,6 @@ export type Staking = {
   "instructions": [
     {
       "name": "advanceStakingPoolRecord",
-      "docs": [
-        "Advance Staking Pool Record"
-      ],
       "discriminator": [
         89,
         165,
@@ -38,9 +35,6 @@ export type Staking = {
     },
     {
       "name": "createStakeAccount",
-      "docs": [
-        "Creating a stake account"
-      ],
       "discriminator": [
         105,
         24,
@@ -195,9 +189,6 @@ export type Staking = {
     },
     {
       "name": "createStakingPool",
-      "docs": [
-        "Pool Creation"
-      ],
       "discriminator": [
         104,
         58,
@@ -237,6 +228,33 @@ export type Staking = {
               {
                 "kind": "arg",
                 "path": "coordinator"
+              }
+            ]
+          }
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
               }
             ]
           }
@@ -350,9 +368,6 @@ export type Staking = {
     },
     {
       "name": "stake",
-      "docs": [
-        "Staking"
-      ],
       "discriminator": [
         206,
         176,
@@ -875,11 +890,16 @@ export type Staking = {
     },
     {
       "code": 6003,
+      "name": "onlyAdminAllowed",
+      "msg": "Only Admin Allowed"
+    },
+    {
+      "code": 6004,
       "name": "stakingPoolNotFound",
       "msg": "Staking Pool Not Found"
     },
     {
-      "code": 6004,
+      "code": 6005,
       "name": "stakingPoolPositionNotFound",
       "msg": "Staking Pool Position Not Found"
     }
