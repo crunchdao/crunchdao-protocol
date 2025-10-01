@@ -1,11 +1,10 @@
+import chalk from "chalk";
 import { PublicKey } from "@solana/web3.js";
 import { getCrunchesForCoordinatorWallet } from "@crunchdao/crunch-client";
-import log from "@crunchdao/shared-cli/utils/logging";
+import { log, formatMicroUsdcToUsdc } from "@crunchdao/crunch-client";
 import { formatAddressWithLink } from "@crunchdao/shared-cli/utils";
-import { formatMicroUsdcToUsdc } from "@crunchdao/shared-cli/utils/common";
 import { createTable } from "@crunchdao/shared-cli/utils/table-utils";
 import { BaseCommand } from "@crunchdao/shared-cli/index";
-import chalk from "chalk";
 
 export class ListCrunchesCommand extends BaseCommand {
   private formatStatus(status: string): string {

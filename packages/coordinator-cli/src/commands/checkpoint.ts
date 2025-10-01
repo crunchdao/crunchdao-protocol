@@ -5,9 +5,9 @@ import {
   ModelNotFoundError,
   NoModelsRegisteredError,
   CrunchAccountServiceWithContext,
+  formatMicroUsdcToUsdc,
 } from "@crunchdao/crunch-client";
 import { readPrizeJsonFile, formatAddressWithLink } from "@crunchdao/shared-cli/utils";
-import { formatMicroUsdcToUsdc } from "@crunchdao/shared-cli/utils/common";
 import { createTable } from "@crunchdao/shared-cli/utils/table-utils";
 import { EnhancedBaseCommand } from "@crunchdao/shared-cli/output";
 import chalk from "chalk";
