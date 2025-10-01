@@ -3,25 +3,20 @@ import * as anchor from "@coral-xyz/anchor";
 import { Coordinator } from "@crunchdao/programs";
 import { Commitment, ComputeBudgetProgram, PublicKey, Transaction } from "@solana/web3.js";
 import { getConstantIntValue } from "../utils/idlutils";
-import { isAccountDoesNotExistError } from "../utils/common";
-import logger from "../utils/logging";
-import { waitForConfirmation } from "../utils/wait-for-confirmation";
+import { log, waitForConfirmation, isAccountDoesNotExistError } from "../utils";
 import {
   CrunchAccountService,
   CrunchAccountServiceWithContext,
   CruncherAccount,
 } from "./crunch.account.service";
-
-import { AccountWithAddress, CruncherModelWithDesiredState } from "./types";
-
-export type HardwareType = "GPU" | "CPU";
-export type DesiredState = "START" | "STOP";
-
 import {
   getAssociatedTokenAddressSync,
   TOKEN_PROGRAM_ID,
   ASSOCIATED_TOKEN_PROGRAM_ID,
 } from "@solana/spl-token";
+import { DesiredState, HardwareType } from "./crunch.service";
+import { AccountWithAddress, CruncherModelWithDesiredState } from "./types";
+
 const MOST_STRICT_COMMITMENT = "finalized";
 
 const COMMITMENT_PROGRESS: Commitment[] = ["processed", "confirmed", "finalized"];
@@ -202,7 +197,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     try {
       return await crunchAccountService.getCruncher(wallet);
     } catch (e) {
-      logger.error("cruncher not found", e);
+      log.error("cruncher not found", e);
       if (isAccountDoesNotExistError(e)) {
         throw new CruncherServiceDoesNotExistError("Cruncher does not exist, create one first");
       }
@@ -246,7 +241,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     // If fee relayer is available, use it; otherwise use wallet directly
     if (CRUNCH_FEE_RELAYER_WALLET && remoteSigner) {
       transaction.feePayer = CRUNCH_FEE_RELAYER_WALLET;
-      logger.debug("transaction before serialize", transaction);
+      log.debug("transaction before serialize", transaction);
       const wireTransaction = transaction.serialize({
         requireAllSignatures: false, // Allows unsigned transactions to be serialized
         verifySignatures: false,
@@ -279,7 +274,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     if (name.length > maxCruncherNameLength) {
       throw new Error(`Cruncher name can be maximal ${maxCruncherNameLength} characters`);
     }
-    logger.info("createCruncher::", name);
+    log.info("createCruncher::", name);
 
     const provider = getProgram().provider as AnchorProvider;
     const payer = CRUNCH_FEE_RELAYER_WALLET || provider.wallet.publicKey;
@@ -418,7 +413,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     }
   ): Promise<string> {
     const { submissionId, resourceId, desiredState, hardwareType, metadata } = updateModelData;
-    logger.info("updateModel:: ", modelId, submissionId, resourceId, desiredState);
+    log.info("updateModel:: ", modelId, submissionId, resourceId, desiredState);
 
     checkModelFieldsLength([resourceId as string, submissionId as string]);
 
@@ -507,7 +502,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
       ASSOCIATED_TOKEN_PROGRAM_ID
     );
 
-    logger.info("claimCheckpoints:: ", checkpointsToClaimCount);
+    log.info("claimCheckpoints:: ", checkpointsToClaimCount);
 
     const tx = new anchor.web3.Transaction();
     for (let i = 0; i < checkpointsToClaimCount; i++) {
@@ -516,7 +511,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
         claimRecord.checkpointIndex + i + 1
       );
 
-      logger.info(
+      log.info(
         "claimCheckpoint:: cruncherTokenAccountAddress",
         cruncher.address.toBase58(),
         cruncherTokenAccountAddress.toBase58(),
