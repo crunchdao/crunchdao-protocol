@@ -1,8 +1,6 @@
 import * as anchor from "@coral-xyz/anchor";
 import { Program } from "@coral-xyz/anchor";
-
 import { getConstantIntValue } from "@crunchdao/crunch-client";
-
 import { Coordinator, CoordinatorIDL } from "@crunchdao/programs";
 
 describe("idlutils", () => {

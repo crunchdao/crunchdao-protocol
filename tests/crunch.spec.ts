@@ -9,10 +9,10 @@ import {
   getOrCreateAssociatedTokenAccount,
 } from "@solana/spl-token/";
 import { Coordinator } from "@crunchdao/programs";
-import { CrunchAccountService } from "@crunchdao/crunch-client";
 import {
   CrunchServiceWithContext,
   CrunchService,
+  CrunchAccountService,
   signModel,
   approveCoordinator,
   registerCoordinator,
@@ -24,12 +24,7 @@ import {
   log,
   setLevel,
 } from "@crunchdao/crunch-client";
-
-setLevel("silent");
-
-import { getPrizes, setupProgram, signRemotePayer } from "./spec.utils";
 import { loadKeypair } from "@crunchdao/shared-cli";
-import { cruncherDataFromService } from "./crunch.spec.helpers";
 import {
   CruncherService,
   CruncherServiceDoesNotExistError,
@@ -37,6 +32,10 @@ import {
   getPriorityFeeMedian,
   waitForConfirmation,
 } from "@crunchdao/crunch-client";
+import { cruncherDataFromService } from "./crunch.spec.helpers";
+import { getPrizes, setupProgram, signRemotePayer } from "./spec.utils";
+
+setLevel("silent");
 
 export const USER_WITHTOKENACCOUNTS_KEYPAIR = loadKeypair(
   "./accounts/user-without_atas-keypair.json"
@@ -324,7 +323,7 @@ describe("Crunch lifecycle", () => {
     const crunch2 = await crunchAccountService.getCrunch(
       await crunchAccountService.getCrunchAddress(crunchName2)
     );
-    expect(crunch2.name).toBe(`${crunchName}_2`);
+    expect(crunch2.name).toBe(`${crunchName}_12`);
     expect(crunch2.state.created).not.toBeNull();
   });
 

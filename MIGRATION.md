@@ -40,3 +40,11 @@ This document details the refactoring of the CrunchDAO Protocol repository to a 
 - Moved package-specific dependencies to their respective packages
 - Centralized common dependencies at root level
 - Each package now declares only its direct dependencies
+- Removed @marinade.finance/marinade-ts-sdk due to Solana dependency conflicts
+
+### Phase 6: Build System Enhancement
+
+- Added unified build commands for all packages
+- Created `build:packages` to build all TypeScript packages
+- Added `build:all` for complete project build
+- Fixed import issues with @coral-xyz/anchor in shared-cli
