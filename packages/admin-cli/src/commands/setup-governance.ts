@@ -1,6 +1,6 @@
 import { log } from "@crunchdao/crunch-client";
 import { BaseCommand } from "@crunchdao/shared-cli/commands/base-command";
-import { Transaction } from "@solana/web3.js";
+import { Keypair, PublicKey, Transaction } from "@solana/web3.js";
 import {
   GovernanceConfig,
   VoteTipping,
@@ -14,6 +14,13 @@ import {
 } from "@solana/spl-governance";
 import { BN } from "@coral-xyz/anchor";
 
+// TODO
+const AUTHORITY_KEYPAIR = Keypair.generate();
+const STAKING_ADDRESS = Keypair.generate().publicKey;
+const MAX_VOTER_WEIGHT = BigInt("18446744073709551615");
+const REALM_ID = new PublicKey("CrunchRealm");
+const GOVERNANCE_ADDRESS = () => new PublicKey("CrunchGovernance");
+
 export class SetupGovernanceCommand extends BaseCommand {
   async execute(): Promise<void> {
     this.displayAction("Setting up governance");
@@ -21,7 +28,7 @@ export class SetupGovernanceCommand extends BaseCommand {
       const realmsTx = new Transaction();
       await withCreateRealm(
         realmsTx.instructions,
-        this.networkConstants.GOVERNANCE_ADDRESS, // Address of the governance program
+        this.networkConstants.GOVERNANCE_ADDRESS!, // Address of the governance program
         PROGRAM_VERSION, // Version of the on-chain governance program
         "Crunch Governance", // `name` of the realm
         this.provider.wallet.publicKey, // Address of the realm authority
@@ -29,6 +36,7 @@ export class SetupGovernanceCommand extends BaseCommand {
         AUTHORITY_KEYPAIR.publicKey, // Address of the payer
         undefined, // No council mint
         MintMaxVoteWeightSource.FULL_SUPPLY_FRACTION, // Irrelevant because we use the max voter weight plugin
+        // eslint-disable-next-line
         new BN(18446744073709551615),
         {
           voterWeightAddin: STAKING_ADDRESS, // Voter weight plugin

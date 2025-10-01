@@ -1,4 +1,5 @@
 import { utils } from "@coral-xyz/anchor";
+import fs from "fs";
 import { Keypair, PublicKey } from "@solana/web3.js";
 
 export const keypairFrom = (s: string, n?: string): Keypair => {
@@ -21,7 +22,7 @@ export const keypairFrom = (s: string, n?: string): Keypair => {
       return Keypair.fromSecretKey(
         Buffer.from(
           JSON.parse(
-            require("fs").readFileSync(s, {
+            fs.readFileSync(s, {
               encoding: "utf-8",
             })
           )
