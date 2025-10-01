@@ -6,8 +6,7 @@ This document details the refactoring of the CrunchDAO Protocol repository to a 
 
 ### Phase 1: Structure Preparation
 
-- Created `packages/` folder
-- Moved `lib/` to `packages/crunch-client/` with dedicated `package.json` for `@crunchdao/crunch-client`
+- Created `packages/` folder & moved `lib/` to `packages/crunch-client/` with dedicated `package.json` for `@crunchdao/crunch-client`
 - Created dedicated package `@crunchdao/programs` (private, not published to npm) & configured automatic copy of Anchor-generated files
 - Replaced all relative imports for `@crunchdao/programs`
 
@@ -48,3 +47,19 @@ This document details the refactoring of the CrunchDAO Protocol repository to a 
 - Created `build:packages` to build all TypeScript packages
 - Added `build:all` for complete project build
 - Fixed import issues with @coral-xyz/anchor in shared-cli
+
+### Phase 7: CI/CD and Publishing Configuration
+
+- Updated CI/CD workflows for monorepo structure
+- Fixed `ci-release` command to use `build:all`
+- Configured NPM publishing:
+  - coordinator-cli: public access
+  - admin-cli, cruncher-cli, crunch-client: restricted access
+  - shared-cli, programs: private (not published)
+- Verified changesets configuration
+
+### Phase 8: Documentation Cleanup
+
+- Simplified README with clear monorepo structure
+- Created LAUNCH_CRUNCH.md for competition setup
+- Identified obsolete ./cli directory for future removal
