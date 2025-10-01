@@ -7,15 +7,6 @@
   "workspaces": [
     "packages/*"
   ],
-  "jest": {
-    "detectOpenHandles": true,
-    "openHandlesTimeout": 2000,
-    "coverageReporters": [
-      "lcov",
-      "cobertura",
-      "html"
-    ]
-  },
   "scripts": {
     "format": "prettier . --write",
     "format:check": "prettier . --check",
