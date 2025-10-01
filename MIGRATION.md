@@ -29,7 +29,14 @@ This document details the refactoring of the CrunchDAO Protocol repository to a 
 
 ### Phase 4: Export Simplification
 
-- Removed intermediate barrel export files (coordinator.ts, staking.ts, etc.)
+- Removed intermediate barrel export files
 - Updated index.ts to export directly from service files
-- Created constants.ts for programId and getCoordinatorProgram exports
+- Created constants.ts for shared constants
 - Simplified import paths for SDK consumers
+
+### Phase 5: Dependency Optimization
+
+- Eliminated duplicate dependencies between root and packages
+- Moved package-specific dependencies to their respective packages
+- Centralized common dependencies at root level
+- Each package now declares only its direct dependencies
