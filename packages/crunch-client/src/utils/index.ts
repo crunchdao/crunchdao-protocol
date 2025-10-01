@@ -1,8 +1,8 @@
 // Re-export all utilities
 export * from "./logging";
-export { default as log } from "./logging";
 export * from "./common";
 export * from "./app-utils";
+export * from "./rate-limiter";
 export * from "./idlutils";
 export * from "./wait-for-confirmation";
 export * from "./rpc-resolver";

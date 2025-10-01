@@ -1,21 +1,25 @@
 import { AnchorProvider, Program } from "@coral-xyz/anchor";
 import * as anchor from "@coral-xyz/anchor";
-import { Coordinator } from "@crunchdao/programs";
 import { Commitment, ComputeBudgetProgram, PublicKey, Transaction } from "@solana/web3.js";
-import { getConstantIntValue } from "../utils/idlutils";
-import { log, waitForConfirmation, isAccountDoesNotExistError } from "../utils";
-import {
-  CrunchAccountService,
-  CrunchAccountServiceWithContext,
-  CruncherAccount,
-} from "./crunch.account.service";
 import {
   getAssociatedTokenAddressSync,
   TOKEN_PROGRAM_ID,
   ASSOCIATED_TOKEN_PROGRAM_ID,
 } from "@solana/spl-token";
-import { DesiredState, HardwareType } from "./crunch.service";
-import { AccountWithAddress, CruncherModelWithDesiredState } from "./types";
+import { Coordinator } from "@crunchdao/programs";
+import { DesiredState, HardwareType } from "./crunch";
+import {
+  CrunchAccountService,
+  CrunchAccountServiceWithContext,
+  CruncherAccount,
+} from "./crunch-account";
+import {
+  log,
+  waitForConfirmation,
+  isAccountDoesNotExistError,
+  getConstantIntValue,
+} from "../utils";
+import { AccountWithAddress, CruncherModelWithDesiredState } from "../types";
 
 const MOST_STRICT_COMMITMENT = "finalized";
 

@@ -4,14 +4,14 @@
 
 import { RateLimiterConfig, DEFAULT_RATE_LIMITER_CONFIGS } from "../utils/rate-limiter";
 
-export type RateLimiterPreset = 'conservative' | 'moderate' | 'aggressive' | 'custom';
+export type RateLimiterPreset = "conservative" | "moderate" | "aggressive" | "custom";
 
 export interface RateLimiterSettings {
   /**
    * Preset configuration to use
    */
   preset: RateLimiterPreset;
-  
+
   /**
    * Custom configuration (only used when preset is 'custom')
    */
@@ -22,10 +22,10 @@ export interface RateLimiterSettings {
  * Environment variable names for rate limiter configuration
  */
 export const RATE_LIMITER_ENV_VARS = {
-  PRESET: 'CRUNCH_RATE_LIMITER_PRESET',
-  MAX_REQUESTS: 'CRUNCH_RATE_LIMITER_MAX_REQUESTS',
-  WINDOW_MS: 'CRUNCH_RATE_LIMITER_WINDOW_MS',
-  DELAY_MS: 'CRUNCH_RATE_LIMITER_DELAY_MS',
+  PRESET: "CRUNCH_RATE_LIMITER_PRESET",
+  MAX_REQUESTS: "CRUNCH_RATE_LIMITER_MAX_REQUESTS",
+  WINDOW_MS: "CRUNCH_RATE_LIMITER_WINDOW_MS",
+  DELAY_MS: "CRUNCH_RATE_LIMITER_DELAY_MS",
 } as const;
 
 /**
@@ -34,12 +34,12 @@ export const RATE_LIMITER_ENV_VARS = {
 export function getRateLimiterConfig(): RateLimiterConfig {
   // Check for preset from environment
   const presetEnv = process.env[RATE_LIMITER_ENV_VARS.PRESET] as RateLimiterPreset;
-  
+
   // If custom config is specified via env vars
   const maxRequestsEnv = process.env[RATE_LIMITER_ENV_VARS.MAX_REQUESTS];
   const windowMsEnv = process.env[RATE_LIMITER_ENV_VARS.WINDOW_MS];
   const delayMsEnv = process.env[RATE_LIMITER_ENV_VARS.DELAY_MS];
-  
+
   if (maxRequestsEnv || windowMsEnv || delayMsEnv) {
     // Use custom configuration from environment
     return {
@@ -48,14 +48,14 @@ export function getRateLimiterConfig(): RateLimiterConfig {
       delayMs: delayMsEnv ? parseInt(delayMsEnv, 10) : 50,
     };
   }
-  
+
   // Use preset configuration
   switch (presetEnv) {
-    case 'conservative':
+    case "conservative":
       return DEFAULT_RATE_LIMITER_CONFIGS.conservative;
-    case 'aggressive':
+    case "aggressive":
       return DEFAULT_RATE_LIMITER_CONFIGS.aggressive;
-    case 'moderate':
+    case "moderate":
       return DEFAULT_RATE_LIMITER_CONFIGS.moderate;
     default:
       return DEFAULT_RATE_LIMITER_CONFIGS.conservative;
@@ -66,12 +66,12 @@ export function getRateLimiterConfig(): RateLimiterConfig {
  * Create rate limiter settings from configuration
  */
 export function createRateLimiterSettings(
-  preset: RateLimiterPreset = 'moderate',
+  preset: RateLimiterPreset = "moderate",
   customConfig?: RateLimiterConfig
 ): RateLimiterSettings {
   return {
     preset,
-    custom: preset === 'custom' ? customConfig : undefined,
+    custom: preset === "custom" ? customConfig : undefined,
   };
 }
 
@@ -79,9 +79,18 @@ export function createRateLimiterSettings(
  * Resolve rate limiter configuration from settings
  */
 export function resolveRateLimiterConfig(settings: RateLimiterSettings): RateLimiterConfig {
-  if (settings.preset === 'custom' && settings.custom) {
+  if (settings.preset === "custom" && settings.custom) {
     return settings.custom;
   }
-  
-  return DEFAULT_RATE_LIMITER_CONFIGS[settings.preset] || DEFAULT_RATE_LIMITER_CONFIGS.moderate;
+
+  switch (settings.preset) {
+    case "conservative":
+      return DEFAULT_RATE_LIMITER_CONFIGS.conservative;
+    case "aggressive":
+      return DEFAULT_RATE_LIMITER_CONFIGS.aggressive;
+    case "moderate":
+      return DEFAULT_RATE_LIMITER_CONFIGS.moderate;
+    default:
+      return DEFAULT_RATE_LIMITER_CONFIGS.moderate;
+  }
 }
