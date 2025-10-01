@@ -1,4 +1,3 @@
-/* eslint-disable security/detect-non-literal-fs-filename */
 import * as fs from "fs";
 import { Prize } from "@crunchdao/crunch-client";
 
@@ -33,7 +32,7 @@ export function readPrizeJsonFile(prizeFileName: string): Prize[] {
 
     try {
       prize = JSON.parse(line);
-    } catch (parseError) {
+    } catch {
       throw new Error(`Invalid JSON at line ${i + 1}: ${line}`);
     }
 

@@ -8,8 +8,8 @@ import chalk from "chalk";
  * @returns Shortened address in format "12345678...87654321"
  */
 export function shortenAddress(
-  address: string, 
-  prefixLength: number = 4, 
+  address: string,
+  prefixLength: number = 4,
   suffixLength: number = 4
 ): string {
   if (address.length <= prefixLength + suffixLength + 3) {
@@ -24,11 +24,11 @@ export function shortenAddress(
  * @param network - The network (mainnet, devnet, localnet)
  * @returns Full Solscan URL
  */
-export function getExplorerUrl(address: string, network: string = 'mainnet'): string {
-  const baseUrl = 'https://explorer.solana.com';
-  let networkParam = network === 'mainnet' ? '' : `?cluster=${network}`;
-  if (network === 'localnet') {
-    networkParam =  `?cluster=custom&customUrl=http://localhost:8899`;
+export function getExplorerUrl(address: string, network: string = "mainnet"): string {
+  const baseUrl = "https://explorer.solana.com";
+  let networkParam = network === "mainnet" ? "" : `?cluster=${network}`;
+  if (network === "localnet") {
+    networkParam = `?cluster=custom&customUrl=http://localhost:8899`;
   }
   return `${baseUrl}/address/${address}${networkParam}`;
 }
@@ -39,9 +39,12 @@ export function getExplorerUrl(address: string, network: string = 'mainnet'): st
  * @param network - The network (mainnet, devnet, localnet)
  * @returns Full Solana Explorer URL for transaction
  */
-export function getTransactionExplorerUrl(txSignature: string, network: string = 'mainnet'): string {
-  const baseUrl = 'https://explorer.solana.com';
-  const networkParam = network === 'mainnet' ? '' : `?cluster=${network}`;
+export function getTransactionExplorerUrl(
+  txSignature: string,
+  network: string = "mainnet"
+): string {
+  const baseUrl = "https://explorer.solana.com";
+  const networkParam = network === "mainnet" ? "" : `?cluster=${network}`;
   return `${baseUrl}/tx/${txSignature}${networkParam}`;
 }
 
@@ -52,20 +55,17 @@ export function getTransactionExplorerUrl(txSignature: string, network: string =
  * @param displayText - Custom text for the link (default: "Solscan")
  * @returns Formatted string with shortened address and clickable link
  */
-export function formatAddressWithLink(
-  address: string, 
-  network: string = 'mainnet',
-): string {
+export function formatAddressWithLink(address: string, network: string = "mainnet"): string {
   const shortened = shortenAddress(address);
   const explorerUrl = getExplorerUrl(address, network);
-  
+
   // Check if terminal supports hyperlinks
   const supportsHyperlinks = process.env.TERM_PROGRAM || process.stdout.isTTY;
-  
+
   if (supportsHyperlinks) {
     return `\u001b]8;;${explorerUrl}\u0007${chalk.blue.underline(shortened)}\u001b]8;;\u0007`;
   } else {
-    return `${chalk.gray(shortened)} ${chalk.dim('(Solscan: ' + explorerUrl + ')')}`;
+    return `${chalk.gray(shortened)} ${chalk.dim("(Solscan: " + explorerUrl + ")")}`;
   }
 }
 
@@ -75,10 +75,7 @@ export function formatAddressWithLink(
  * @param shouldShorten - Whether to shorten the address (default: true)
  * @returns Formatted address string
  */
-export function formatAddressSimple(
-  address: string, 
-  shouldShorten: boolean = true
-): string {
+export function formatAddressSimple(address: string, shouldShorten: boolean = true): string {
   if (shouldShorten) {
     return chalk.gray(shortenAddress(address));
   }
@@ -103,19 +100,19 @@ export function isValidSolanaAddress(address: string): boolean {
  * @returns Formatted string with shortened signature and clickable link
  */
 export function formatTransactionWithLink(
-  txSignature: string, 
-  network: string = 'mainnet'
+  txSignature: string,
+  network: string = "mainnet"
 ): string {
   const shortened = shortenAddress(txSignature, 8, 8); // Use longer prefix/suffix for transactions
   const explorerUrl = getTransactionExplorerUrl(txSignature, network);
-  
+
   // Check if terminal supports hyperlinks
   const supportsHyperlinks = process.env.TERM_PROGRAM || process.stdout.isTTY;
-  
+
   if (supportsHyperlinks) {
     return `\u001b]8;;${explorerUrl}\u0007${chalk.green.underline(shortened)}\u001b]8;;\u0007`;
   } else {
-    return `${chalk.green(shortened)} ${chalk.dim('(Explorer: ' + explorerUrl + ')')}`;
+    return `${chalk.green(shortened)} ${chalk.dim("(Explorer: " + explorerUrl + ")")}`;
   }
 }
 
@@ -126,7 +123,7 @@ export function formatTransactionWithLink(
  * @returns Formatted transaction signature string
  */
 export function formatTransactionSimple(
-  txSignature: string, 
+  txSignature: string,
   shouldShorten: boolean = true
 ): string {
   if (shouldShorten) {
@@ -146,7 +143,7 @@ export async function copyAddressToClipboard(address: string): Promise<boolean> 
     // For now, just return false as this would require additional dependencies
     console.log(chalk.dim(`💡 Address ready to copy: ${address}`));
     return false;
-  } catch (error) {
+  } catch {
     return false;
   }
 }

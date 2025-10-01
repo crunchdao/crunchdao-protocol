@@ -1,6 +1,5 @@
 import { PublicKey, TransactionInstruction } from "@solana/web3.js";
 import {
-  createCreateMetadataAccountV3Instruction,
   createUpdateMetadataAccountV2Instruction,
   PROGRAM_ID as TOKEN_METADATA_PROGRAM_ID,
   UpdateMetadataAccountArgsV2,
@@ -57,42 +56,23 @@ export class SetTokenMetadataCommand extends BaseCommand {
     // Create metadata account instruction
     let createMetadataInstruction: TransactionInstruction | undefined;
     try {
-      if (false) {
-        createMetadataInstruction = createCreateMetadataAccountV3Instruction(
-          {
-            metadata: metadataPDA,
-            mint: mint,
-            mintAuthority: this.getSigner(),
-            payer: this.provider.wallet.publicKey,
-            updateAuthority: this.getSigner(),
-          },
-          {
-            createMetadataAccountArgsV3: {
-              collectionDetails: null,
-              data: metadataData,
-              isMutable: true,
-            },
-          }
-        );
-      } else {
-        const metadata: UpdateMetadataAccountArgsV2 = {
-          data: metadataData,
+      const metadata: UpdateMetadataAccountArgsV2 = {
+        data: metadataData,
+        updateAuthority: this.getSigner(),
+        primarySaleHappened: false,
+        isMutable: true,
+      };
+      const data: UpdateMetadataAccountV2InstructionArgs = {
+        updateMetadataAccountArgsV2: metadata,
+      };
+      createMetadataInstruction = createUpdateMetadataAccountV2Instruction(
+        {
+          metadata: metadataPDA,
           updateAuthority: this.getSigner(),
-          primarySaleHappened: false,
-          isMutable: true,
-        };
-        const data: UpdateMetadataAccountV2InstructionArgs = {
-          updateMetadataAccountArgsV2: metadata,
-        };
-        createMetadataInstruction = createUpdateMetadataAccountV2Instruction(
-          {
-            metadata: metadataPDA,
-            updateAuthority: this.getSigner(),
-          },
-          data
-        );
-      }
-    } catch (error) {
+        },
+        data
+      );
+    } catch {
       console.log("error, updating metadata instead");
     }
 

@@ -60,7 +60,7 @@ export async function getOrCreateAssociatedTokenAccountWithWallet(
 
         await waitForConfirmation(signature, connection);
         // eslint-disable-next-line no-empty
-      } catch (error: unknown) {}
+      } catch {}
       account = await getAccount(connection, associatedToken);
     } else {
       throw error;

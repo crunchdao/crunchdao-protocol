@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-require-imports */
 import * as anchor from "@coral-xyz/anchor";
 import { AnchorProvider, Program } from "@coral-xyz/anchor";
 import { PublicKey, Transaction } from "@solana/web3.js";
@@ -248,7 +247,7 @@ describe("Crunch lifecycle", () => {
     const program = crunchServiceWithCoordinatorHackerWallet.getProgram();
     const wallet = (program.provider as anchor.AnchorProvider).wallet;
 
-    const tx = await registerCoordinator(program, "hacker coordinator");
+    await registerCoordinator(program, "hacker coordinator");
 
     const approvedTx = await approveCoordinator(
       crunchServiceWithAuthorityWallet.getProgram(),
@@ -293,9 +292,7 @@ describe("Crunch lifecycle", () => {
       COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey
     );
     const tx = new Transaction().add(instruction);
-    const txSignature = await crunchServiceWithCoordinatorWallet
-      .getProgram()
-      .provider.sendAndConfirm(tx);
+    await crunchServiceWithCoordinatorWallet.getProgram().provider.sendAndConfirm(tx);
 
     const coordinatorAddress = crunchAccountService.getCoordinatorAddress(
       COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey
@@ -317,9 +314,7 @@ describe("Crunch lifecycle", () => {
       COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey
     );
     const tx2 = new Transaction().add(instruction2);
-    const txSignature2 = await crunchServiceWithCoordinatorWallet
-      .getProgram()
-      .provider.sendAndConfirm(tx2);
+    await crunchServiceWithCoordinatorWallet.getProgram().provider.sendAndConfirm(tx2);
     const crunch2 = await crunchAccountService.getCrunch(
       await crunchAccountService.getCrunchAddress(crunchName2)
     );
@@ -1258,9 +1253,7 @@ describe("Crunch lifecycle", () => {
       COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey
     );
     const tx = new Transaction().add(instruction);
-    const txSignature = await crunchServiceWithCoordinatorWallet
-      .getProgram()
-      .provider.sendAndConfirm(tx);
+    await crunchServiceWithCoordinatorWallet.getProgram().provider.sendAndConfirm(tx);
 
     vaultATA = await getAccount(connection, crunch.rewardVault);
     expect(Number(vaultATA.amount)).toBe(0);

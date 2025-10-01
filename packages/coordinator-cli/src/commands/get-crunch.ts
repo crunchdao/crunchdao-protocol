@@ -198,7 +198,7 @@ export class GetCrunchCommand extends BaseCommand {
             ),
           };
         }
-      } catch (e) {
+      } catch {
         // Checkpoint doesn't exist or RPC error, which is fine
         console.warn("⚠️  Could not fetch current checkpoint (RPC may be limited)");
       }
@@ -206,7 +206,7 @@ export class GetCrunchCommand extends BaseCommand {
       // Get checkpoints count (with fallback for RPC errors)
       try {
         allCheckpoints = await crunchAccountService.getCheckpointsForCrunch(crunchAddress);
-      } catch (e) {
+      } catch {
         console.warn("⚠️  Could not fetch checkpoint history (RPC may be limited)");
         allCheckpoints = [];
       }
@@ -246,7 +246,7 @@ export class GetCrunchCommand extends BaseCommand {
                 accountInfo.data
               );
               cruncherName = decoded.name || "Unknown";
-            } catch (decodeError) {
+            } catch {
               // If that fails, try getting the derived cruncher address
               try {
                 const cruncherAddress = crunchAccountService.getCruncherAddress(walletPubkey);
@@ -259,12 +259,12 @@ export class GetCrunchCommand extends BaseCommand {
                   );
                   cruncherName = cruncherDecoded.name || "Unknown";
                 }
-              } catch (e2) {
+              } catch {
                 // Still couldn't get the name, leave as Unknown
               }
             }
           }
-        } catch (e) {
+        } catch {
           // Account fetch failed, leave as Unknown
         }
 
@@ -294,7 +294,7 @@ export class GetCrunchCommand extends BaseCommand {
                     resourceId: modelAccount.resourceId,
                   });
                 }
-              } catch (e) {
+              } catch {
                 // Model fetch failed, add basic info with just the key
                 modelDetails.push({
                   id: "Unknown",
@@ -306,7 +306,7 @@ export class GetCrunchCommand extends BaseCommand {
                 });
               }
             }
-          } catch (e) {
+          } catch {
             console.warn(`⚠️  Could not process models for cruncher ${walletPubkey.toString()}`);
           }
         }
@@ -330,7 +330,7 @@ export class GetCrunchCommand extends BaseCommand {
         const vaultAccount = await getAccount(this.program.provider.connection, crunch.rewardVault);
         rewardVaultBalance = Number(vaultAccount.amount);
         rewardVaultDisplay = `${crunch.rewardVault.toBase58()} (${formatMicroUsdcToUsdc(rewardVaultBalance)})`;
-      } catch (e) {
+      } catch {
         // If we can't fetch the balance, just show the address
         rewardVaultDisplay = `${crunch.rewardVault.toBase58()} (Balance unavailable)`;
       }

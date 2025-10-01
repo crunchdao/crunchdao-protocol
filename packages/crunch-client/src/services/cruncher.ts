@@ -167,7 +167,6 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
 
     const cruncherModels = await program.account.model.fetchMultiple(cruncherModelKeys);
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const modelsDict: { [key: string]: any } = {};
 
     cruncherModelKeys.forEach((key, index) => {

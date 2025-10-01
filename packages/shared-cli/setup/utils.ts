@@ -16,7 +16,7 @@ export const keypairFrom = (s: string, n?: string): Keypair => {
     } else {
       return Keypair.fromSecretKey(utils.bytes.bs58.decode(s));
     }
-  } catch (e) {
+  } catch {
     try {
       return Keypair.fromSecretKey(
         Buffer.from(
@@ -27,7 +27,7 @@ export const keypairFrom = (s: string, n?: string): Keypair => {
           )
         )
       );
-    } catch (e2) {
+    } catch {
       process.stdout.write(`${n ?? "keypair"} is not valid keypair`);
       process.exit(1);
     }

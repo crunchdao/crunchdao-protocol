@@ -1,7 +1,7 @@
 import * as anchor from "@coral-xyz/anchor";
 import { PublicKey, Transaction } from "@solana/web3.js";
 import { loadKeypair } from "@crunchdao/shared-cli";
-import { requestAirdrop } from "@crunchdao/crunch-client";
+import { rejectCoordinator, requestAirdrop } from "@crunchdao/crunch-client";
 import {
   getNetworkConstants,
   CrunchService,
@@ -16,13 +16,11 @@ import {
   getCoordinatorAddress,
   getCoordinatorConfig,
   getActiveCoordinator,
-  rejectCoordinator,
   usdcInLowestDenomination,
-  CruncherService,
   CruncherServiceWithContext,
 } from "@crunchdao/crunch-client";
+import { CoordinatorIDL } from "@crunchdao/programs";
 import { setupProgram, signRemotePayer } from "./spec.utils";
-import { Coordinator, CoordinatorIDL } from "@crunchdao/programs";
 
 const AUTHORITY_KEYPAIR = loadKeypair("./accounts/deploy-keypair.json");
 const TEMP_ADMIN_AUTHORITY_KEYPAIR = loadKeypair("./accounts/user.json");
@@ -39,7 +37,6 @@ describe("coordinator", () => {
   let wallet;
   let crunchService: CrunchService;
   let crunchServiceWithAuthorityWallet;
-  let cruncherServiceWithUserWallet: CruncherService;
 
   beforeAll(async () => {
     // 4xnqER ...
@@ -59,11 +56,12 @@ describe("coordinator", () => {
 
     let currentSignRemotePayer = signRemotePayer;
     const programWithUserKeypair = await setupProgram(USER_KEYPAIR);
-    cruncherServiceWithUserWallet = CruncherServiceWithContext({
+
+    CruncherServiceWithContext({
       program: programWithUserKeypair,
       CRUNCH_FEE_RELAYER_WALLET: AUTHORITY_KEYPAIR.publicKey,
       remoteSigner: currentSignRemotePayer,
-      getPriorityFee: async (program: anchor.Program<Coordinator>, tx: anchor.web3.Transaction) => {
+      getPriorityFee: async () => {
         return 0;
       },
     });
@@ -160,7 +158,7 @@ describe("coordinator", () => {
     //////////////////////////
     // Change Config with right authority
     //////////////////////////
-    const currentConfig = await getCoordinatorConfig(adminCoordinatorProgram);
+    await getCoordinatorConfig(adminCoordinatorProgram);
 
     await tempAdminProgram.methods.proposeCoordinatorAuthority(AUTHORITY_KEYPAIR.publicKey).rpc();
     await adminCoordinatorProgram.methods.acceptCoordinatorAuthority().rpc();
@@ -233,10 +231,6 @@ describe("coordinator", () => {
     /////////////////////////
     // Test approveCoordinator
     //////////////////////////
-    const coordinatorAccountAddress = getCoordinatorAddress(
-      coordinatorProgram,
-      coordinatorOwnerKey
-    );
 
     await expect(async () => {
       const instruction = await crunchService.createCrunchInstruction(
@@ -273,11 +267,11 @@ describe("coordinator", () => {
     );
     const createTx = new Transaction().add(createInstruction);
     const txCreateCrunch = await crunchService.getProgram().provider.sendAndConfirm(createTx);
-
     log.info("created crunch tx", txCreateCrunch);
 
     log.info("rejecting coordinator with authority: ", coordinatorOwnerKey.toBase58());
-    const rejectTx = await rejectCoordinator(adminCoordinatorProgram, coordinatorOwnerKey);
+    await rejectCoordinator(adminCoordinatorProgram, coordinatorOwnerKey);
+
     const rejectedCoordinator = await getCoordinator(coordinatorProgram, coordinatorOwnerKey);
 
     expect(rejectedCoordinator.state).toEqual({ rejected: {} });

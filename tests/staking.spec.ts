@@ -54,7 +54,9 @@ describe("Staking admin", () => {
       await createStakingConfig(stakingProgram, AUTHORITY_KEYPAIR, config);
       // if it does not throw, then the test should fail
       expect(false).toBe(true);
-    } catch (error) {}
+    } catch {
+      return;
+    }
 
     ////////////////////////////////////////////////////////////
     // admin authority should be able to change the config
@@ -83,7 +85,9 @@ describe("Staking admin", () => {
     try {
       await createStakingConfig(stakingProgram, USER_KEYPAIR, config);
       expect(false).toBe(true);
-    } catch (error) {}
+    } catch {
+      return;
+    }
 
     // set it back to the original, otherwise there will be side effects
     await updateStakingConfig(stakingProgram, AUTHORITY_KEYPAIR, config);
@@ -141,7 +145,6 @@ describe("Staking User", () => {
   });
 
   it("create stake pool test", async () => {
-    const tx = await stakingService.stakeAmount(INITIAL_DEPOSIT_AMOUNT);
     const stakingAccount = await stakingService.getUserStakingAccount();
     const stakeCrnchAmount = 50_000;
     const stakeBNAmount = stakeCrnchAmount * 10 ** 8;

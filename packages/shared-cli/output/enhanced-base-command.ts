@@ -140,7 +140,7 @@ export abstract class EnhancedBaseCommand extends BaseCommand {
 
             return this.handleError(customError);
           }
-        } catch (addressError) {
+        } catch {
           // If we can't get the crunch address, fall through to generic handling
         }
       }
