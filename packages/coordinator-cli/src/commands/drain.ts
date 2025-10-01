@@ -1,10 +1,10 @@
+import { getAccount } from "@solana/spl-token";
 import {
   CrunchServiceWithContext,
   CrunchAccountServiceWithContext,
   getCoordinatorConfig,
   formatMicroUsdcToUsdc,
 } from "@crunchdao/crunch-client";
-import { getAccount } from "@solana/spl-token";
 import { EnhancedBaseCommand } from "@crunchdao/shared-cli/output";
 
 export class DrainCommand extends EnhancedBaseCommand {
