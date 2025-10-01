@@ -6,7 +6,7 @@ use crate::errors::ErrorCode;
 pub struct StakingPositions {
     pub stake_account_key: Pubkey, // Owner of the staker account
     #[max_len(10)]
-    pub positions: Vec<StakingPosition>,
+    pub positions: Vec<StakingPosition>, //max 200 to hit the 10K limit
     pub total_crnch_staked: u64,
     pub bump: u8,
 }
