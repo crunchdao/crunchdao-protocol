@@ -9,11 +9,7 @@ import {
 } from "@solana/spl-token";
 import { bs58 } from "@coral-xyz/anchor/dist/cjs/utils/bytes";
 import { Coordinator } from "@crunchdao/programs";
-import {
-  CrunchAccountService,
-  CrunchAccountServiceWithContext,
-  ModelAccount,
-} from "./crunch-account";
+import { CrunchAccountService, CrunchAccountServiceWithContext } from "./crunch-account";
 import { getOrCreateAssociatedTokenAccountWithWallet } from "./crunch-token";
 import {
   getConstantIntValue,
@@ -21,7 +17,7 @@ import {
   usdcInLowestDenominationToNumber,
   log,
 } from "../utils";
-import { Prize } from "../types";
+import { ModelAccount, Prize } from "../types";
 
 type PayoutCheckpoint = IdlAccounts<Coordinator>["checkpoint"];
 

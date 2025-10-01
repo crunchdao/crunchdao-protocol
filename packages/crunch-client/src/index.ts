@@ -1,14 +1,13 @@
-export * from "./services/coordinator.service";
-export * from "./services/staking.service";
-export * from "./services/crunch.service";
-export * from "./services/crunch.account.service";
-export * from "./services/cruncher.service";
-export * from "./services/multisig.service";
-
-export * from "./services/model.sign";
-export * from "./services/types";
+export * from "./services/coordinator";
+export * from "./services/staking";
+export * from "./services/crunch";
+export * from "./services/crunch-account";
+export * from "./services/cruncher";
+export * from "./services/multisig";
+export * from "./services/model-sign";
+export * from "./types";
 export * from "./services/priorityfee";
-export { createRemoteSigner } from "./services/transaction.remote.sign";
+export { createRemoteSigner } from "./services/transaction-remote";
 
 export * from "./config";
 export * from "./utils";

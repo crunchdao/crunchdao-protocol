@@ -24,5 +24,12 @@ This document details the refactoring of the CrunchDAO Protocol repository to a 
 ### Phase 3: Circular Dependency Resolution
 
 - Identified circular dependency between `shared-cli` and `crunch-client`
-- Moved SDK-appropriate utilities from `shared-cli` to `crunch-client/utils`:
-- Configured `@crunchdao/crunch-client` to export utils via `/utils` subpath
+- Moved SDK-appropriate utilities from `shared-cli` to `crunch-client/utils`
+- Fixed all test imports to use package references
+
+### Phase 4: Export Simplification
+
+- Removed intermediate barrel export files (coordinator.ts, staking.ts, etc.)
+- Updated index.ts to export directly from service files
+- Created constants.ts for programId and getCoordinatorProgram exports
+- Simplified import paths for SDK consumers

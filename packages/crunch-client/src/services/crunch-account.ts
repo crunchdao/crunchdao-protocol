@@ -1,5 +1,5 @@
 //contains all accounts/pdas for the crunch program
-import { Program, IdlAccounts, Address } from "@coral-xyz/anchor";
+import { Program, Address } from "@coral-xyz/anchor";
 import { Commitment, PublicKey } from "@solana/web3.js";
 import { bs58 } from "@coral-xyz/anchor/dist/cjs/utils/bytes";
 import { Coordinator } from "@crunchdao/programs";
@@ -11,7 +11,16 @@ import {
   isAccountDoesNotExistError,
 } from "../utils";
 import { getRateLimiterConfig } from "../config";
-import { AccountWithAddress } from "../types";
+import {
+  AccountWithAddress,
+  Checkpoint,
+  CheckpointClaimRecord,
+  CoordinatorConfig,
+  CrunchAccount,
+  CruncherAccount,
+  CrunchModelsAccount,
+  ModelAccount,
+} from "../types";
 
 const SEED_CONFIG = "config";
 const SEED_CRUNCH = "crunch";
@@ -21,14 +30,6 @@ const SEED_MODEL = "model";
 const SEED_CRUNCH_MODELS = "crunch_models";
 const SEED_PAYOUT_CHECKPOINT = "payout_checkpoint";
 const SEED_PAYOUT_CHECKPOINT_CLAIM_RECORD = "payout_checkpoint_claim_record";
-
-export type CoordinatorConfig = IdlAccounts<Coordinator>["coordinatorConfig"];
-export type CrunchAccount = IdlAccounts<Coordinator>["crunch"];
-export type CruncherAccount = IdlAccounts<Coordinator>["cruncher"];
-export type ModelAccount = IdlAccounts<Coordinator>["model"];
-export type CrunchModelsAccount = IdlAccounts<Coordinator>["crunchModels"];
-export type Checkpoint = IdlAccounts<Coordinator>["checkpoint"];
-export type CheckpointClaimRecord = IdlAccounts<Coordinator>["checkpointClaimRecord"];
 
 type CrunchAccountServiceContext = {
   program: Program<Coordinator>;

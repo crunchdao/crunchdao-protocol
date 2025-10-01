@@ -5,8 +5,8 @@ import { PublicKey, TransactionInstruction } from "@solana/web3.js";
 import { bs58 } from "@coral-xyz/anchor/dist/cjs/utils/bytes";
 import { Coordinator } from "@crunchdao/programs";
 import { log, getConstantIntValue } from "../utils";
-import { CrunchAccount } from "./crunch-account";
 import { getOrCreateAssociatedTokenAccountWithWallet } from "./crunch-token";
+import { CrunchAccount } from "../types";
 
 const COORDINATOR_SEED = "coordinator";
 const COORDINATOR_CONFIG_SEED = "config";

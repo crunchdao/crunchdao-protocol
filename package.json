@@ -5,8 +5,7 @@
   "description": "CrunchDAO Protocol monorepo",
   "repository": "https://github.com/crunchdao/crunchdao-protocol",
   "workspaces": [
-    "packages/*",
-    "cli/packages/*"
+    "packages/*"
   ],
   "jest": {
     "detectOpenHandles": true,
@@ -31,7 +30,7 @@
     "cruncher-cli": "ts-node ./cli/packages/cruncher-cli/src/index.ts"
   },
   "dependencies": {
-    "@coral-xyz/anchor": "0.31.1",
+    "@coral-xyz/anchor": "^0.31.1",
     "@marinade.finance/marinade-ts-sdk": "^5.0.15",
     "@metaplex-foundation/js": "^0.20.1",
     "@metaplex-foundation/mpl-token-metadata": "^2.13.0",

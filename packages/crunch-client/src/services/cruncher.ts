@@ -8,18 +8,14 @@ import {
 } from "@solana/spl-token";
 import { Coordinator } from "@crunchdao/programs";
 import { DesiredState, HardwareType } from "./crunch";
-import {
-  CrunchAccountService,
-  CrunchAccountServiceWithContext,
-  CruncherAccount,
-} from "./crunch-account";
+import { CrunchAccountService, CrunchAccountServiceWithContext } from "./crunch-account";
 import {
   log,
   waitForConfirmation,
   isAccountDoesNotExistError,
   getConstantIntValue,
 } from "../utils";
-import { AccountWithAddress, CruncherModelWithDesiredState } from "../types";
+import { AccountWithAddress, CruncherAccount, CruncherModelWithDesiredState } from "../types";
 
 const MOST_STRICT_COMMITMENT = "finalized";
 
