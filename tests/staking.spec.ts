@@ -231,7 +231,7 @@ describe("Staking User", () => {
     expect(voterWeightRecords[0].account.voterWeight.toNumber()).toBe(0);
   });
 
-  it("should update the wright of the Voter weight record", async () => {
+  it("should update the weight of the Voter weight record", async () => {
 
     const voterWeightRecords = await stakingProgram.account.voterWeightRecord.all();
     const voterWeightRecord = voterWeightRecords[0].account;
