@@ -4,7 +4,7 @@ import { hideBin } from "yargs/helpers";
 import { Connection, clusterApiUrl, PublicKey, Keypair } from "@solana/web3.js";
 import { mintTo, getOrCreateAssociatedTokenAccount } from "@solana/spl-token";
 
-// Dummy values to fix build - actual values would be loaded from env or config
+// Dummy values to fix build - actual values would be loaded from config
 const AUTHORITY_KEYPAIR = Keypair.generate(); // This would normally be loaded from a file
 const CRNCH_TOKEN = new PublicKey("11111111111111111111111111111111"); // Placeholder address
 
