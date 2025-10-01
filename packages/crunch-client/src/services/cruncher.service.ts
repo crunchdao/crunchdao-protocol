@@ -2,10 +2,10 @@ import { AnchorProvider, Program } from "@coral-xyz/anchor";
 import * as anchor from "@coral-xyz/anchor";
 import { Coordinator } from "@crunchdao/programs";
 import { Commitment, ComputeBudgetProgram, PublicKey, Transaction } from "@solana/web3.js";
-import logger from "@crunchdao/shared-cli/utils/logging";
-import { getConstantIntValue } from "@crunchdao/shared-cli/utils/idlutils";
-import { isAccountDoesNotExistError } from "@crunchdao/shared-cli/utils/common";
-import { waitForConfirmation } from "../utils/waitForConfirmation";
+import { getConstantIntValue } from "../utils/idlutils";
+import { isAccountDoesNotExistError } from "../utils/common";
+import logger from "../utils/logging";
+import { waitForConfirmation } from "../utils/wait-for-confirmation";
 import {
   CrunchAccountService,
   CrunchAccountServiceWithContext,

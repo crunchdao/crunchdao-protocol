@@ -1,6 +1,6 @@
 import chalk from "chalk";
 import { getCoordinatorConfig, getCoordinatorConfigAddress } from "@crunchdao/crunch-client";
-import log from "./logging";
+import { log } from "@crunchdao/crunch-client";
 import { formatAddressWithLink } from "./address-utils";
 import { createTable } from "./table-utils";
 

@@ -1,7 +1,7 @@
 //contains all accounts/pdas for the crunch program
 import { Program, IdlAccounts, Address } from "@coral-xyz/anchor";
 import { Commitment, PublicKey } from "@solana/web3.js";
-import { isAccountDoesNotExistError } from "@crunchdao/shared-cli/utils/common";
+import { isAccountDoesNotExistError } from "../utils/common";
 import log from "loglevel";
 import { Coordinator } from "@crunchdao/programs";
 import { AccountWithAddress } from "./types";

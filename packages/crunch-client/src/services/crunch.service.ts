@@ -22,8 +22,8 @@ import { Prize } from "./types";
 import {
   usdcInLowestDenomination,
   usdcInLowestDenominationToNumber,
-} from "@crunchdao/shared-cli/utils/common";
-import { getConstantIntValue } from "@crunchdao/shared-cli/utils/idlutils";
+} from "../utils/common";
+import { getConstantIntValue } from "../utils/idlutils";
 import { getOrCreateAssociatedTokenAccountWithWallet } from "./crunch.token.service";
 
 type PayoutCheckpoint = IdlAccounts<Coordinator>["checkpoint"];

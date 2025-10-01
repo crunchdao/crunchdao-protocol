@@ -1,8 +1,8 @@
 import { Command } from "commander";
 import chalk from "chalk";
+import { getNetworkFromUrl } from "@crunchdao/crunch-client";
 import { ConfigManager } from "../config";
 import { CrunchConfig } from "../config/types";
-import { getNetworkFromUrl } from "../utils/rpc-resolver";
 import { createTable } from "../utils/table-utils";
 
 export function addConfigCommands(program: Command) {

@@ -8,7 +8,7 @@ import {
   getAssociatedTokenAddressSync,
   TokenAccountNotFoundError,
 } from "@solana/spl-token";
-import log from "@crunchdao/shared-cli/utils/logging";
+import log from "../utils/logging";
 import { Staking } from "@crunchdao/programs";
 
 export type StakingConfig = IdlAccounts<Staking>["stakingConfig"];

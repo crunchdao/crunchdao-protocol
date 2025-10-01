@@ -1,15 +1,14 @@
 import * as anchor from "@coral-xyz/anchor";
 import chalk from "chalk";
 import { Keypair, PublicKey, TransactionInstruction } from "@solana/web3.js";
-import log, { setLevel } from "../utils/logging";
 import {
   getNetworkConstants,
   NetworkConstants,
   createMultisigService,
   MultisigService,
 } from "@crunchdao/crunch-client";
+import { getNetworkFromUrl, setLevel, log } from "@crunchdao/crunch-client";
 import { Coordinator, Staking, CoordinatorIDL, StakingIDL } from "@crunchdao/programs";
-import { getNetworkFromUrl } from "../utils/rpc-resolver";
 import { ConfigManager } from "../config";
 import { createAnchorProvider } from "../providers";
 import { formatAddressWithLink, formatTransactionWithLink } from "../utils/address-utils";

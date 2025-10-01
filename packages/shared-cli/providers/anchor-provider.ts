@@ -1,10 +1,13 @@
 import * as anchor from "@coral-xyz/anchor";
 import { Connection } from "@solana/web3.js";
+import { resolveRpcUrl } from "@crunchdao/crunch-client";
 import { loadKeypair } from "../utils/keys";
-import { resolveRpcUrl } from "../utils/rpc-resolver";
 
 export class WalletLoadError extends Error {
-  constructor(message: string, public cause?: Error) {
+  constructor(
+    message: string,
+    public cause?: Error
+  ) {
     super(message);
     this.name = "WalletLoadError";
   }
@@ -27,9 +30,12 @@ export function createAnchorProvider(networkOrUrl: string, walletKeypairPath: st
   try {
     walletKeypair = loadKeypair(walletKeypairPath);
   } catch (error) {
-    throw new WalletLoadError(`Failed to load wallet keypair from ${walletKeypairPath}`, error as Error);
+    throw new WalletLoadError(
+      `Failed to load wallet keypair from ${walletKeypairPath}`,
+      error as Error
+    );
   }
-  
+
   // First try legacy network resolution for backward compatibility
   let rpcUrl: string;
   if (networkOrUrl && NETWORKS[networkOrUrl as keyof typeof NETWORKS]) {
@@ -38,7 +44,7 @@ export function createAnchorProvider(networkOrUrl: string, walletKeypairPath: st
     // Use new RPC resolver for URLs and monikers
     rpcUrl = resolveRpcUrl(networkOrUrl);
   }
-  
+
   const connection = new Connection(rpcUrl, "confirmed");
   const walletWrapper = new anchor.Wallet(walletKeypair);
 

@@ -6,8 +6,8 @@ import {
   TransactionInstruction,
 } from "@solana/web3.js";
 import * as multisig from "@sqds/multisig";
-import { shortenAddress } from "@crunchdao/shared-cli/utils/address-utils";
-import log from "@crunchdao/shared-cli/utils/logging";
+import { shortenAddress } from "../utils/address-utils";
+import log from "../utils/logging";
 
 export interface MultisigProposalResult {
   transactionIndex: bigint;

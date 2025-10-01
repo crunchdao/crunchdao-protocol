@@ -4,8 +4,8 @@ import { ASSOCIATED_TOKEN_PROGRAM_ID, TOKEN_PROGRAM_ID } from "@solana/spl-token
 import { PublicKey, TransactionInstruction } from "@solana/web3.js";
 import { bs58 } from "@coral-xyz/anchor/dist/cjs/utils/bytes";
 import { Coordinator } from "@crunchdao/programs";
-import log from "@crunchdao/shared-cli/utils/logging";
-import { getConstantIntValue } from "@crunchdao/shared-cli/utils/idlutils";
+import log from "../utils/logging";
+import { getConstantIntValue } from "../utils/idlutils";
 import { CrunchAccount } from "./crunch.account.service";
 import { getOrCreateAssociatedTokenAccountWithWallet } from "./crunch.token.service";
 
