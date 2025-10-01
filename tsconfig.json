@@ -11,7 +11,13 @@
     "paths": {
       "@anchoridl/*": ["./target/idl/*"],
       "@anchortypes/*": ["./target/types/*"],
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@crunchdao/crunch-client": ["./packages/crunch-client/src/index.ts"],
+      "@crunchdao/crunch-client/*": ["./packages/crunch-client/src/*"],
+      "@crunchdao/programs": ["./packages/programs/src/index.ts"],
+      "@crunchdao/programs/*": ["./packages/programs/src/*"],
+      "@crunchdao/shared-cli": ["./packages/shared-cli/index.ts"],
+      "@crunchdao/shared-cli/*": ["./packages/shared-cli/*"]
     },
   },
   "include": ["./app/*.ts", "./tests", "lib/utils"],
