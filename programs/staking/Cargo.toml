@@ -25,3 +25,4 @@ time = "=0.3.37"
 anchor-spl = "0.31.1"
 magic-curves = "1.0.0"
 thiserror = "1.0"
+shared = { path = "../../shared" }

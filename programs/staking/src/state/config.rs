@@ -7,5 +7,6 @@ pub struct StakingConfig {
     pub crnch_mint: Pubkey,
     pub staking_admin_authority: Pubkey,
     //pub bonding_curve_coefficient: u64,
-    pub crnch_governance_realm:      Pubkey,
+    pub match_percentage: u8, // e.g. 20 => 20%
+    pub crnch_governance_realm: Pubkey,
 }

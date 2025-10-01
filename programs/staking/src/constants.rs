@@ -19,6 +19,9 @@ pub const STAKING_POSITIONS_SEED: &str = "staking_positions";
 pub const STAKING_POOL_SEED: &str = "staking_pool";
 
 #[constant]
+pub const STAKING_POOL_PAYOUT_SEED: &str = "staking_pool_payout";
+
+#[constant]
 pub const VOTER_RECORD_SEED: &str = "voter_record";
 
 #[constant]
@@ -28,6 +31,8 @@ pub const MAX_VOTER_RECORD_SEED: &str = "max_voter_record";
 pub const STREAMFLOW_VESTING_CONTRACT_SEED: &str = "streamflow_vesting_contract";
 
 pub const DISCRIMINATOR: usize = 8;
+//for consistency with coordinator programs, will rename later everything to ANCHOR_DISCRIMINATOR
+pub const ANCHOR_DISCRIMINATOR: usize = DISCRIMINATOR;
 
 // This parameter allows use to change the steepness of the bonding curve and is derived from the minimum stake amount
 // a coordinator needs to supply.

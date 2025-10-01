@@ -167,7 +167,7 @@ describe("Staking User", () => {
     expect(stakingPool.totalShares.toNumber()).toBe(0);
     expect(stakingPool.totalSelfShares.toNumber()).toBe(0);
     expect(stakingPool.positions.length).toBe(0);
-    expect(stakingPool.payoutEvents.length).toBe(0);
+    expect(stakingPool.stakingPayoutNumber).toBe(0);
 
     /////////////
     // Stake on yourself

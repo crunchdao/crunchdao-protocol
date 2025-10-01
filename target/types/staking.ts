@@ -1321,6 +1321,22 @@ export type Staking = {
   ],
   "types": [
     {
+      "name": "checkpointsPaidOut",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "crunch",
+            "type": "pubkey"
+          },
+          {
+            "name": "checkpointIndex",
+            "type": "u16"
+          }
+        ]
+      }
+    },
+    {
       "name": "stakeTarget",
       "type": {
         "kind": "enum",
@@ -1380,6 +1396,10 @@ export type Staking = {
             "type": "pubkey"
           },
           {
+            "name": "matchPercentage",
+            "type": "u8"
+          },
+          {
             "name": "crnchGovernanceRealm",
             "type": "pubkey"
           }
@@ -1426,11 +1446,15 @@ export type Staking = {
             }
           },
           {
-            "name": "payoutEvents",
+            "name": "stakingPayoutNumber",
+            "type": "u16"
+          },
+          {
+            "name": "checkpointsPaidout",
             "type": {
               "vec": {
                 "defined": {
-                  "name": "stakingPoolPayoutEvent"
+                  "name": "checkpointsPaidOut"
                 }
               }
             }
@@ -1438,30 +1462,6 @@ export type Staking = {
           {
             "name": "bump",
             "type": "u8"
-          }
-        ]
-      }
-    },
-    {
-      "name": "stakingPoolPayoutEvent",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "crunch",
-            "type": "pubkey"
-          },
-          {
-            "name": "checkpointIndex",
-            "type": "u8"
-          },
-          {
-            "name": "totalCrnchDistributed",
-            "type": "u64"
-          },
-          {
-            "name": "totalCrnchStaked",
-            "type": "u64"
           }
         ]
       }
@@ -1729,6 +1729,11 @@ export type Staking = {
       "name": "stakingConfigSeed",
       "type": "string",
       "value": "\"staking_config\""
+    },
+    {
+      "name": "stakingPoolPayoutSeed",
+      "type": "string",
+      "value": "\"staking_pool_payout\""
     },
     {
       "name": "stakingPoolSeed",

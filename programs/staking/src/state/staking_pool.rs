@@ -15,17 +15,35 @@ pub struct StakingPool {
     pub total_self_shares: u64,
     #[max_len(10)]
     pub positions: Vec<StakingPoolShares>,
-    #[max_len(52)]
-    pub payout_events: Vec<StakingPoolPayoutEvent>,
+    pub staking_payout_number: u16,
+    #[max_len(10)]
+    pub checkpoints_paidout: Vec<CheckpointsPaidOut>,
     pub bump: u8,
 }
 
-#[derive(InitSpace, AnchorSerialize, AnchorDeserialize, Clone)]
-pub struct StakingPoolPayoutEvent {
+#[account]
+#[derive(InitSpace)]
+pub struct CheckpointsPaidOut {
+    pub crunch: Pubkey,        // The crunch that triggered the event
+    pub checkpoint_index: u16, // Sequence of number of the checkpoint
+}
+
+#[account]
+#[derive(InitSpace)]
+pub struct StakingPoolPayout {
     pub crunch: Pubkey,       // The crunch that triggered the event
     pub checkpoint_index: u8, // Sequence of number of the checkpoint
     pub total_crnch_distributed: u64,
     pub total_crnch_staked: u64,
+    #[max_len(100)]
+    pub rewards: Vec<StakingReward>,
+}
+
+#[derive(InitSpace, AnchorSerialize, AnchorDeserialize, Clone, Debug, PartialEq, Eq)]
+pub struct StakingReward {
+    pub prize: u64,
+    pub staker: Pubkey,
+    pub claimed: bool,
 }
 
 #[derive(InitSpace, AnchorSerialize, AnchorDeserialize, Clone)]
@@ -45,7 +63,8 @@ impl StakingPool {
             total_shares: 0,
             total_self_shares: 0,
             positions: vec![],
-            payout_events: vec![],
+            checkpoints_paidout: vec![],
+            staking_payout_number: 0,
             bump: bump,
         }
     }
@@ -180,14 +199,13 @@ impl StakingPool {
         checkpoint_index: u8,
         amount_crnch: u64,
     ) {
-        let payout_event = StakingPoolPayoutEvent {
+        let _payout_event = StakingPoolPayout {
             crunch,
             checkpoint_index,
             total_crnch_distributed: amount_crnch,
             total_crnch_staked: self.total_staked,
+            rewards: vec![],
         };
-        // TODO: we need to keep track of current share distribution to calulate individual claimables
-        self.payout_events.push(payout_event);
     }
 }
 

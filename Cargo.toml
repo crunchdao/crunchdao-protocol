@@ -1,5 +1,5 @@
 [workspace]
-members = ["programs/*"]
+members = ["programs/*", "shared"]
 resolver = "2"
 
 [profile.release]
@@ -15,4 +15,3 @@ codegen-units = 1
 [workspace.dependencies]
 anchor-spl = "0.31.1"
 anchor-lang = "0.31.1"
-
