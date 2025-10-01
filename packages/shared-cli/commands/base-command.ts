@@ -1,23 +1,21 @@
 import * as anchor from "@coral-xyz/anchor";
-import { ConfigManager } from "../config";
-import { createAnchorProvider } from "../providers";
+import chalk from "chalk";
 import { Keypair, PublicKey, TransactionInstruction } from "@solana/web3.js";
-export { setLevel } from "@crunchdao/shared-cli/utils/logging";
+import log, { setLevel } from "../utils/logging";
 import {
   getNetworkConstants,
   NetworkConstants,
   createMultisigService,
   MultisigService,
 } from "@crunchdao/crunch-client";
-import log from "@crunchdao/shared-cli/utils/logging";
 import { Coordinator, Staking, CoordinatorIDL, StakingIDL } from "@crunchdao/programs";
 import { getNetworkFromUrl } from "../utils/rpc-resolver";
-import chalk from "chalk";
+import { ConfigManager } from "../config";
+import { createAnchorProvider } from "../providers";
 import { formatAddressWithLink, formatTransactionWithLink } from "../utils/address-utils";
 import { createTable, createTableWithoutBorders } from "../utils/table-utils";
 
 export abstract class BaseCommand {
-  protected config: ConfigManager;
   protected provider: anchor.AnchorProvider;
   protected program: anchor.Program<Coordinator>;
   protected stakingProgram: anchor.Program<Staking>;
@@ -30,8 +28,8 @@ export abstract class BaseCommand {
   };
   protected networkConstants: NetworkConstants;
 
-  protected cruncherFeePayerKeypair: Keypair;
-  protected cruncherFeePayerPublicKey: PublicKey;
+  protected cruncherFeePayerKeypair?: Keypair;
+  protected cruncherFeePayerPublicKey?: PublicKey;
   protected multisigService: MultisigService | null = null;
   protected network: string;
 

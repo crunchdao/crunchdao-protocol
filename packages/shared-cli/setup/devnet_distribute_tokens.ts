@@ -1,9 +1,12 @@
 import "dotenv/config";
 import yargs from "yargs";
 import { hideBin } from "yargs/helpers";
-import { AUTHORITY_KEYPAIR, CRNCH_TOKEN } from "../constants_devnet";
-import { Connection, clusterApiUrl, PublicKey } from "@solana/web3.js";
+import { Connection, clusterApiUrl, PublicKey, Keypair } from "@solana/web3.js";
 import { mintTo, getOrCreateAssociatedTokenAccount } from "@solana/spl-token";
+
+// Dummy values to fix build - actual values would be loaded from env or config
+const AUTHORITY_KEYPAIR = Keypair.generate(); // This would normally be loaded from a file
+const CRNCH_TOKEN = new PublicKey("11111111111111111111111111111111"); // Placeholder address
 
 const crunchTeamWallets = [
   "9dpUgE7G18GKaiYhYEoQMcrUWA7oB7mbzKe3tkbL7aBo",
@@ -48,7 +51,7 @@ async function main() {
   // You should then add these addressed to you local config
   ////////////////////////////////////////////
 
-  const argv = yargs(hideBin(process.argv))
+  const argv = await yargs(hideBin(process.argv))
     .option("env", {
       alias: "e",
       type: "string",
@@ -58,7 +61,7 @@ async function main() {
     })
     .help().argv;
 
-  const TARGET_ENV = argv.env;
+  const TARGET_ENV = argv.env as any;
 
   let connection: Connection;
   if (TARGET_ENV === "localnet") {

@@ -9,7 +9,5 @@ export { BaseCommand, addConfigCommands } from "./commands";
 export { createAnchorProvider, NETWORKS } from "./providers";
 
 // Utility exports
-export { resolveNetworkEndpoint, isValidNetwork, getAvailableNetworks } from "./utils";
-export { loadKeypair } from "./utils/keys";
-export { requestAirdrop } from "./utils/app-utils";
+export * from "./utils";
 export * from "./setup/utils";
