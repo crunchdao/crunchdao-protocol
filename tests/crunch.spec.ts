@@ -323,7 +323,7 @@ describe("Crunch lifecycle", () => {
     const crunch2 = await crunchAccountService.getCrunch(
       await crunchAccountService.getCrunchAddress(crunchName2)
     );
-    expect(crunch2.name).toBe(`${crunchName}_12`);
+    expect(crunch2.name).toBe(`${crunchName}_2`);
     expect(crunch2.state.created).not.toBeNull();
   });
 
