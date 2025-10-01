@@ -22,6 +22,8 @@ pub enum ErrorCode {
 
     #[msg("Stream address in the mapping does not match the provided account")]
     StreamAddressMismatch,
+    #[msg("Stream mapping account is required when providing a stream account")]
+    StreamMappingRequired,
     #[msg("Stream metadata account has an unexpected size")]
     InvalidStreamDataSize,
     #[msg("Failed to borrow account data")]

@@ -219,19 +219,23 @@ describe("Staking User", () => {
     expect(voterWeightRecords[0].account.voterWeight.toNumber()).toBe(0);
   });
 
-  it("should update the weight of the Voter weight record", async () => {
-
+  const assertVoterWeightToBe = async (value: number) => {
     const voterWeightRecords = await stakingProgram.account.voterWeightRecord.all();
     const voterWeightRecord = voterWeightRecords[0].account;
-    expect(Number(voterWeightRecord.voterWeight)).toBe(0);
+    expect(Number(voterWeightRecord.voterWeight)).toBe(value);
+  };
 
-    await stakingService.updateVoterWeight(new PublicKey(STREAMFLOW_CONTRACT_ADDRESS), { castVote: {} });
+  it("should update the weight of the Voter weight record", async () => {
+    await assertVoterWeightToBe(0);
+    await stakingService.updateVoterWeight({ castVote: {} });
+    await assertVoterWeightToBe(10);
+  });
 
-    const voterWeightRecord_after = await stakingProgram.account.voterWeightRecord.all();
-    expect(voterWeightRecord_after.length).toBe(1);
-    //now 20833334 because that is the amount_per_period locked in STREAMFLOW_CONTRACT_ADDRESS
-    expect(Number(voterWeightRecord_after[0].account.voterWeight)).toBe(20833334);
+  it("should not update the weight of the Voter weight record when you pass in a contract, but not mapping was set for your wallet", async () => {
 
+    await expect(
+      async () => stakingService.updateVoterWeight({ castVote: {} }, new PublicKey(STREAMFLOW_CONTRACT_ADDRESS))
+    ).rejects.toThrow("StreamMappingRequired");
   });
 
   it("should create a new streamflow metadata account", async () => {
@@ -244,5 +248,11 @@ describe("Staking User", () => {
       expect(accounts.length).toBe(1);
       expect(accounts[0].account.wallet.toBase58()).toBe(walletAddress);
       expect(accounts[0].account.streamflowMetadata.toBase58()).toBe(STREAMFLOW_CONTRACT_ADDRESS.toBase58());
+  });
+
+  it("should update the weight of the Voter weight record with the contract value", async () => {
+    await assertVoterWeightToBe(10);
+    await stakingService.updateVoterWeight({ castVote: {} },  new PublicKey(STREAMFLOW_CONTRACT_ADDRESS));
+    await assertVoterWeightToBe(20833334);
   });
 });

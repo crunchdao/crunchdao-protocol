@@ -1003,48 +1003,7 @@ export type Staking = {
         },
         {
           "name": "mapping",
-          "writable": true,
-          "optional": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  115,
-                  116,
-                  114,
-                  101,
-                  97,
-                  109,
-                  102,
-                  108,
-                  111,
-                  119,
-                  95,
-                  118,
-                  101,
-                  115,
-                  116,
-                  105,
-                  110,
-                  103,
-                  95,
-                  99,
-                  111,
-                  110,
-                  116,
-                  114,
-                  97,
-                  99,
-                  116
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "signer"
-              }
-            ]
-          }
+          "optional": true
         },
         {
           "name": "streamAccount",
@@ -1341,16 +1300,21 @@ export type Staking = {
     },
     {
       "code": 6007,
+      "name": "streamMappingRequired",
+      "msg": "Stream mapping account is required when providing a stream account"
+    },
+    {
+      "code": 6008,
       "name": "invalidStreamDataSize",
       "msg": "Stream metadata account has an unexpected size"
     },
     {
-      "code": 6008,
+      "code": 6009,
       "name": "borrowFailed",
       "msg": "Failed to borrow account data"
     },
     {
-      "code": 6009,
+      "code": 6010,
       "name": "invalidStreamData",
       "msg": "Stream metadata data is malformed"
     }
