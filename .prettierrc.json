@@ -22,15 +22,5 @@
   "vueIndentScriptAndStyle": false,
   "experimentalTernaries": false,
   "filepath": "*.ts",
-  "parser": "typescript",
-  "overrides": [
-    {
-      "files": "*.rs",
-      "options": {
-        "tabWidth": 4,
-        "endOfLine": "lf",
-        "printWidth": 100
-      }
-    }
-  ]
+  "parser": "typescript"
 }
