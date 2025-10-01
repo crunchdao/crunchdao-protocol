@@ -420,10 +420,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     const { submissionId, resourceId, desiredState, hardwareType, metadata } = updateModelData;
     logger.info("updateModel:: ", modelId, submissionId, resourceId, desiredState);
 
-    if (!resourceId || !submissionId) {
-      throw new Error("resourceId and submissionId must not be empty");
-    }
-    checkModelFieldsLength([resourceId, submissionId]);
+    checkModelFieldsLength([resourceId as string, submissionId as string]);
 
     const transaction = await program.methods
       .updateModel(

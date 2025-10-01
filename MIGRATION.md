@@ -20,3 +20,9 @@ This document details the refactoring of the CrunchDAO Protocol repository to a 
 - Moved `app/` utilities to `shared-cli` package
 - Updated all imports to use package references instead of relative paths
 - Fixed TypeScript errors across all packages (errors were previously silent due to complex tsconfig)
+
+### Phase 3: Circular Dependency Resolution
+
+- Identified circular dependency between `shared-cli` and `crunch-client`
+- Moved SDK-appropriate utilities from `shared-cli` to `crunch-client/utils`:
+- Configured `@crunchdao/crunch-client` to export utils via `/utils` subpath

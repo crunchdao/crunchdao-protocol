@@ -1,13 +1,11 @@
 import { Program } from "@coral-xyz/anchor";
-import { Coordinator } from "@anchortypes/coordinator";
+import { Coordinator } from "@crunchdao/programs";
 import { PublicKey } from "@solana/web3.js";
 import { AnchorProvider } from "@coral-xyz/anchor";
 import { Account } from "@solana/spl-token";
-import { CrunchService } from "../lib/services/crunch.service";
-import { CruncherAccount } from "../lib/services/crunch.account.service";
+import { CrunchService, CruncherAccount } from "@crunchdao/crunch-client";
 
-import log from "../lib/utils/logging";
-import { CruncherService } from "../lib/services/cruncher.service";
+import { log, CruncherService } from "@crunchdao/crunch-client";
 
 export type CruncherData = {
   program: Program<Coordinator>;

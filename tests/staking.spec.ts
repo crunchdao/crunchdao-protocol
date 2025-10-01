@@ -1,27 +1,22 @@
-//implement staking tests
 import * as anchor from "@coral-xyz/anchor";
 import { AnchorProvider, IdlAccounts, Program, Wallet } from "@coral-xyz/anchor";
 import { LAMPORTS_PER_SOL, PublicKey } from "@solana/web3.js";
-
-import log from "../lib/utils/logging";
-
 import {
+  log,
   StakingServiceWithContext,
   StakingService,
   createStakingConfig,
   updateStakingConfig,
   getStakingConfig,
   createStakingPool,
-} from "../lib/services/staking.service";
-
-import { requestAirdrop } from "@crunchdao/shared-cli";
-import { Staking } from "../target/types/staking";
-import { waitForConfirmation } from "../lib/utils/waitForConfirmation";
+  requestAirdrop,
+  waitForConfirmation,
+  getNetworkConstants,
+} from "@crunchdao/crunch-client";
+import { Staking } from "@crunchdao/programs";
 import { loadKeypair } from "@crunchdao/shared-cli";
-import { getNetworkConstants } from "../lib/config/network-constants";
 type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const IDL = require("../target/idl/staking.json");
+import { StakingIDL } from "@crunchdao/programs";
 
 const AUTHORITY_KEYPAIR = loadKeypair("./accounts/deploy-keypair.json");
 const USER_KEYPAIR = loadKeypair("./accounts/user.json");
@@ -31,12 +26,11 @@ const INITIAL_DEPOSIT_AMOUNT = 5000;
 
 describe("Staking admin", () => {
   let stakingProgram: Program<Staking>;
-  let stakingService: StakingService;
   let provider: AnchorProvider;
 
   beforeAll(async () => {
     provider = anchor.AnchorProvider.env();
-    stakingProgram = new Program<Staking>(IDL, provider);
+    stakingProgram = new Program<Staking>(StakingIDL, provider);
   });
 
   it("creates a staking config", async () => {

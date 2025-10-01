@@ -1,1 +1,8 @@
-export { ModelNotFoundError, NoModelsRegisteredError } from "./services/crunch.service";
+export {
+  ModelNotFoundError,
+  NoModelsRegisteredError,
+  CrunchServiceWithContext,
+  CrunchService,
+  DesiredState,
+  HardwareType,
+} from "./services/crunch.service";

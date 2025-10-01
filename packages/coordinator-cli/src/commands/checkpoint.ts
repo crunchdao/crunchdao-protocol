@@ -1,3 +1,4 @@
+import chalk from "chalk";
 import * as fs from "fs";
 import * as readline from "readline";
 import {
@@ -10,7 +11,6 @@ import {
 import { readPrizeJsonFile, formatAddressWithLink } from "@crunchdao/shared-cli/utils";
 import { createTable } from "@crunchdao/shared-cli/utils/table-utils";
 import { EnhancedBaseCommand } from "@crunchdao/shared-cli/output";
-import chalk from "chalk";
 
 const MAX_PRIZES_IN_PREVIEW = 5;
 

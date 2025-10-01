@@ -1,13 +1,13 @@
 import * as anchor from "@coral-xyz/anchor";
 import { PublicKey, Transaction } from "@solana/web3.js";
-
 import { loadKeypair } from "@crunchdao/shared-cli";
-import { requestAirdrop } from "@crunchdao/shared-cli";
-import log from "@crunchdao/shared-cli/utils/logging";
+import { requestAirdrop } from "@crunchdao/crunch-client";
 import {
   getNetworkConstants,
   CrunchService,
   CrunchServiceWithContext,
+  log,
+  waitForConfirmation,
 } from "@crunchdao/crunch-client";
 import {
   approveCoordinator,
@@ -17,16 +17,12 @@ import {
   getCoordinatorConfig,
   getActiveCoordinator,
   rejectCoordinator,
+  usdcInLowestDenomination,
+  CruncherService,
+  CruncherServiceWithContext,
 } from "@crunchdao/crunch-client";
-import { getPrizes, setupProgram, signRemotePayer } from "./spec.utils";
-import { usdcInLowestDenomination } from "@crunchdao/shared-cli/utils/common";
-import { CruncherService, CruncherServiceWithContext } from "@crunchdao/crunch-client";
-import { Coordinator } from "@crunchdao/programs";
-import { waitForConfirmation } from "@crunchdao/crunch-client";
-
-//setLevel("info");
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const IDL = require("@crunchdao/programs/idl/coordinator.json");
+import { setupProgram, signRemotePayer } from "./spec.utils";
+import { Coordinator, CoordinatorIDL } from "@crunchdao/programs";
 
 const AUTHORITY_KEYPAIR = loadKeypair("./accounts/deploy-keypair.json");
 const TEMP_ADMIN_AUTHORITY_KEYPAIR = loadKeypair("./accounts/user.json");
@@ -34,7 +30,7 @@ const COORDINATOR_KEYPAIR = loadKeypair("./accounts/coordinator.json");
 const USER_KEYPAIR = loadKeypair("./accounts/user.json");
 const { USDC_TOKEN } = getNetworkConstants("localnet");
 
-const coordinatorAddress = new PublicKey(IDL.address);
+const coordinatorAddress = new PublicKey(CoordinatorIDL.address);
 
 describe("coordinator", () => {
   let coordinatorProgram;

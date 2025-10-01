@@ -9,7 +9,7 @@ import {
   TokenAccountNotFoundError,
 } from "@solana/spl-token";
 import log from "../utils/logging";
-import { Staking } from "@crunchdao/programs";
+import { Staking, StakingIDL } from "@crunchdao/programs";
 
 export type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
 type StakingPool = IdlAccounts<Staking>["stakingPool"];
@@ -265,4 +265,8 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     getUserStakingPositions,
     removeStakeFromPool,
   };
+};
+
+export const getStakingProgram = (provider: AnchorProvider) => {
+  return new Program(StakingIDL as Staking, provider);
 };

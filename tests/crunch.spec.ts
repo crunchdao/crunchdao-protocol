@@ -8,19 +8,21 @@ import {
   getAssociatedTokenAddressSync,
   getOrCreateAssociatedTokenAccount,
 } from "@solana/spl-token/";
-import { usdcInLowestDenomination } from "@crunchdao/shared-cli/utils/common";
-import log, { setLevel } from "@crunchdao/shared-cli/utils/logging";
-import { Coordinator } from "../target/types/coordinator";
-import { requestAirdrop } from "@crunchdao/shared-cli";
-import { CrunchServiceWithContext, CrunchService } from "@crunchdao/crunch-client";
-import { signModel } from "@crunchdao/crunch-client";
+import { Coordinator } from "@crunchdao/programs";
 import { CrunchAccountService } from "@crunchdao/crunch-client";
 import {
+  CrunchServiceWithContext,
+  CrunchService,
+  signModel,
   approveCoordinator,
   registerCoordinator,
   getCoordinator,
   getCoordinatorAddress,
   updateClaimExpirySeconds,
+  requestAirdrop,
+  usdcInLowestDenomination,
+  log,
+  setLevel,
 } from "@crunchdao/crunch-client";
 
 setLevel("silent");
@@ -32,9 +34,9 @@ import {
   CruncherService,
   CruncherServiceDoesNotExistError,
   CruncherServiceWithContext,
-} from "../lib/services/cruncher.service";
-import { getPriorityFeeMedian } from "../lib/services/priorityfee";
-import { waitForConfirmation } from "../lib/utils/waitForConfirmation";
+  getPriorityFeeMedian,
+  waitForConfirmation,
+} from "@crunchdao/crunch-client";
 
 export const USER_WITHTOKENACCOUNTS_KEYPAIR = loadKeypair(
   "./accounts/user-without_atas-keypair.json"
