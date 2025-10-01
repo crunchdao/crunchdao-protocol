@@ -20,6 +20,8 @@ pub enum ErrorCode {
     #[msg("An arithmetic operation unexpectedly overflowed")] //6015
     GenericOverflow,
 
+    #[msg("Checkpoint staking rewards has already been paid out")]
+    CheckpointAlreadyPaidOut,
     #[msg("Stream address in the mapping does not match the provided account")]
     StreamAddressMismatch,
     #[msg("Stream mapping account is required when providing a stream account")]

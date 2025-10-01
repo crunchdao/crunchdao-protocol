@@ -50,6 +50,13 @@ pub fn create_staking_pool_payout(ctx: Context<StakingPoolPayoutContext>, coordi
     let staking_config = &ctx.accounts.config;
     let staking_pool_payout = &mut ctx.accounts.staking_pool_payout;
 
+    //check if the checkpoint has already been paid out
+    for paidout in pool.checkpoints_paidout.iter() {
+        if paidout.checkpoint_index == checkpoint.index && paidout.crunch == checkpoint.crunch {
+            return Err(ErrorCode::CheckpointAlreadyPaidOut.into());
+        }
+    }
+
     // (Assume you've already computed total prizes in the checkpoint)
     let total_checkpoint_payout = checkpoint.prizes.iter().map(|p| p.prize).sum::<u64>();
 
@@ -67,15 +74,15 @@ pub fn create_staking_pool_payout(ctx: Context<StakingPoolPayoutContext>, coordi
         / 100u128;
 
     //go over the positions and create a reward per position
-    let mut total_crnch_staked: u64 = 0;
+    let mut total_shares: u64 = 0;
     let mut rewards: Vec<StakingReward> = vec![];
     for position in pool.positions.iter() {
-        total_crnch_staked = total_crnch_staked.checked_add(position.crnch_staked).ok_or(ErrorCode::GenericOverflow)?;
+        total_shares = total_shares.checked_add(position.shares).ok_or(ErrorCode::GenericOverflow)?;
     }
     for position in pool.positions.iter() {
         let user_reward = (crnch_to_distribute as u64)
             .checked_mul(position.shares).ok_or(ErrorCode::GenericOverflow)?
-            .checked_div(total_crnch_staked).ok_or(ErrorCode::GenericOverflow)?;
+            .checked_div(total_shares).ok_or(ErrorCode::GenericOverflow)?;
 
         rewards.push(StakingReward {
             staker: position.staking_account_key,
