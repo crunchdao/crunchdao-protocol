@@ -225,10 +225,14 @@ export class TournamentPayoutCommand extends EnhancedBaseCommand {
     console.log(`\n${chalk.yellow.bold("⚠️  CONFIRMATION REQUIRED")}`);
     console.log(`You are about to create a multisig batch proposal for:`);
     console.log(
-      `${chalk.white.bold(payoutData.payouts.length)} payouts totaling ${chalk.white.bold(totalUSDC + " USDC")} (${chalk.gray(totalBaseUnits.toLocaleString() + " base units")})`
+      `${chalk.white.bold(payoutData.payouts.length)} payouts totaling ${chalk.white.bold(
+        totalUSDC + " USDC"
+      )} (${chalk.gray(totalBaseUnits.toLocaleString() + " base units")})`
     );
     console.log(
-      `${chalk.blue("💡 Note:")} Each payout will be grouped with its memo in a separate transaction within the batch.`
+      `${chalk.blue(
+        "💡 Note:"
+      )} Each payout will be grouped with its memo in a separate transaction within the batch.`
     );
 
     console.log(`${chalk.green("✓")} Proceeding with payout processing...\n`);
@@ -323,7 +327,9 @@ export class TournamentPayoutCommand extends EnhancedBaseCommand {
       console.log(detailsTable.toString());
 
       console.log(
-        `\n${chalk.magenta("Creating batch with")} ${chalk.white.bold(groupedInstructions.length)} ${chalk.magenta("transaction(s)...")}`
+        `\n${chalk.magenta("Creating batch with")} ${chalk.white.bold(
+          groupedInstructions.length
+        )} ${chalk.magenta("transaction(s)...")}`
       );
 
       // Actually propose the batch to the multisig
@@ -352,10 +358,14 @@ export class TournamentPayoutCommand extends EnhancedBaseCommand {
       console.log(`\n${batchTable.toString()}`);
 
       console.log(
-        `\n${chalk.blue("💡 Next:")} ${chalk.white("Ask other multisig members to approve this batch proposal")}`
+        `\n${chalk.blue("💡 Next:")} ${chalk.white(
+          "Ask other multisig members to approve this batch proposal"
+        )}`
       );
       console.log(
-        `${chalk.yellow("⚠️  Note:")} ${chalk.gray("All transactions execute independently after")} ${chalk.white.bold(multisigInfo.threshold)} ${chalk.gray("approvals")}`
+        `${chalk.yellow("⚠️  Note:")} ${chalk.gray(
+          "All transactions execute independently after"
+        )} ${chalk.white.bold(multisigInfo.threshold)} ${chalk.gray("approvals")}`
       );
     } catch (error) {
       throw new Error(`Failed to propose batch to multisig: ${error}`);
@@ -435,7 +445,9 @@ export class TournamentPayoutCommand extends EnhancedBaseCommand {
                 );
 
                 console.log(
-                  `Created USDC ATA for ${payout.wallet.slice(0, 8)}... (${chalk.gray(ataAddress.toBase58().slice(0, 8))}...)`
+                  `Created USDC ATA for ${payout.wallet.slice(0, 8)}... (${chalk.gray(
+                    ataAddress.toBase58().slice(0, 8)
+                  )}...)`
                 );
               }
 
@@ -494,7 +506,9 @@ export class TournamentPayoutCommand extends EnhancedBaseCommand {
       if (missingAccounts.length > 0 && !createMissing) {
         console.log(`\n${chalk.yellow.bold("⚠️  Missing Accounts Found")}`);
         console.log(
-          `${chalk.white(missingAccounts.length)} wallet(s) don't have USDC Associated Token Accounts`
+          `${chalk.white(
+            missingAccounts.length
+          )} wallet(s) don't have USDC Associated Token Accounts`
         );
         console.log(`Run with ${chalk.cyan("--create")} flag to create them automatically`);
         throw new Error(
@@ -546,8 +560,8 @@ export class TournamentPayoutCommand extends EnhancedBaseCommand {
         result.hasAccount && result.accountAddress
           ? chalk.gray(result.accountAddress.slice(0, 8) + "...")
           : result.error
-            ? chalk.red("Error")
-            : chalk.gray("-");
+          ? chalk.red("Error")
+          : chalk.gray("-");
 
       statusTable.push([
         chalk.white(result.rank?.toString() || "-"),

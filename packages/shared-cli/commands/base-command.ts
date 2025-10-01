@@ -131,7 +131,9 @@ export abstract class BaseCommand {
       );
     } else {
       console.log(
-        `\n${chalk.green.bold("✅")} ${chalk.white(action)} ${chalk.green("completed successfully")}`
+        `\n${chalk.green.bold("✅")} ${chalk.white(action)} ${chalk.green(
+          "completed successfully"
+        )}`
       );
     }
   }
@@ -170,7 +172,9 @@ export abstract class BaseCommand {
           // Display each transaction with clickable link
           const formattedTx = formatTransactionWithLink(signature, this.network);
           console.log(
-            `${chalk.green.bold(`✅ Transaction ${i + 1}/${instructions.length} executed:`)} ${formattedTx}`
+            `${chalk.green.bold(
+              `✅ Transaction ${i + 1}/${instructions.length} executed:`
+            )} ${formattedTx}`
           );
         }
 
@@ -228,7 +232,9 @@ export abstract class BaseCommand {
       const instructions = await instructionFunction();
 
       console.log(
-        `\n${chalk.magenta("Proposing")} ${chalk.white.bold(instructions.length)} ${chalk.magenta("instruction(s)...")}`
+        `\n${chalk.magenta("Proposing")} ${chalk.white.bold(instructions.length)} ${chalk.magenta(
+          "instruction(s)..."
+        )}`
       );
 
       // Actually propose the transaction to the multisig
@@ -254,10 +260,14 @@ export abstract class BaseCommand {
       console.log(`\n${proposalTable.toString()}`);
 
       console.log(
-        `\n${chalk.blue("💡 Next:")} ${chalk.white("Ask other multisig members to approve this proposal")}`
+        `\n${chalk.blue("💡 Next:")} ${chalk.white(
+          "Ask other multisig members to approve this proposal"
+        )}`
       );
       console.log(
-        `${chalk.yellow("⚠️  Note:")} ${chalk.gray("Transaction executes automatically after")} ${chalk.white.bold(multisigInfo.threshold)} ${chalk.gray("approvals")}`
+        `${chalk.yellow("⚠️  Note:")} ${chalk.gray(
+          "Transaction executes automatically after"
+        )} ${chalk.white.bold(multisigInfo.threshold)} ${chalk.gray("approvals")}`
       );
     } catch (error) {
       throw new Error(`Failed to propose to multisig: ${error}`);
@@ -304,7 +314,9 @@ export abstract class BaseCommand {
       const instructionSets = await instructionSetsFunction();
 
       console.log(
-        `\n${chalk.magenta("Creating batch with")} ${chalk.white.bold(instructionSets.length)} ${chalk.magenta("instruction(s)...")}`
+        `\n${chalk.magenta("Creating batch with")} ${chalk.white.bold(
+          instructionSets.length
+        )} ${chalk.magenta("instruction(s)...")}`
       );
 
       // Actually propose the batch to the multisig
@@ -332,10 +344,14 @@ export abstract class BaseCommand {
       console.log(`\n${batchTable.toString()}`);
 
       console.log(
-        `\n${chalk.blue("💡 Next:")} ${chalk.white("Ask other multisig members to approve this batch proposal")}`
+        `\n${chalk.blue("💡 Next:")} ${chalk.white(
+          "Ask other multisig members to approve this batch proposal"
+        )}`
       );
       console.log(
-        `${chalk.yellow("⚠️  Note:")} ${chalk.gray("All transactions execute atomically after")} ${chalk.white.bold(multisigInfo.threshold)} ${chalk.gray("approvals")}`
+        `${chalk.yellow("⚠️  Note:")} ${chalk.gray(
+          "All transactions execute atomically after"
+        )} ${chalk.white.bold(multisigInfo.threshold)} ${chalk.gray("approvals")}`
       );
     } catch (error) {
       throw new Error(`Failed to propose batch to multisig: ${error}`);

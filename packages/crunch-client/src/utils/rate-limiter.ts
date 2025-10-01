@@ -45,7 +45,7 @@ export class RateLimiter {
 
     // Window-based rate limiting
     this.cleanupOldRequests();
-    
+
     while (this.requests.length >= this.config.maxRequests) {
       // Wait for the oldest request to expire
       const oldestRequest = this.requests[0];
@@ -67,11 +67,11 @@ export class RateLimiter {
   private cleanupOldRequests(): void {
     const now = Date.now();
     const cutoff = now - this.config.windowMs;
-    this.requests = this.requests.filter(time => time > cutoff);
+    this.requests = this.requests.filter((time) => time > cutoff);
   }
 
   private sleep(ms: number): Promise<void> {
-    return new Promise(resolve => setTimeout(resolve, ms));
+    return new Promise((resolve) => setTimeout(resolve, ms));
   }
 }
 
@@ -97,14 +97,14 @@ export const DEFAULT_RATE_LIMITER_CONFIGS = {
     windowMs: 5000,
     delayMs: 100,
   } as RateLimiterConfig,
-  
-  // Moderate: 20 requests per 5 seconds  
+
+  // Moderate: 20 requests per 5 seconds
   moderate: {
     maxRequests: 20,
     windowMs: 5000,
     delayMs: 50,
   } as RateLimiterConfig,
-  
+
   // Aggressive: 50 requests per 5 seconds
   aggressive: {
     maxRequests: 50,

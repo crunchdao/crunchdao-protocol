@@ -248,16 +248,24 @@ export class FetchTournamentPayoutCommand extends EnhancedBaseCommand {
     const totalAmount = payoutFile.payouts.reduce((sum, p) => sum + p.amount, 0);
     const totalUSDC = totalAmount / Math.pow(10, 6);
     console.log(
-      `${chalk.yellow("Total Amount:")} ${chalk.white(totalUSDC.toFixed(6))} USDC (${chalk.gray(totalAmount.toLocaleString())} base units)`
+      `${chalk.yellow("Total Amount:")} ${chalk.white(totalUSDC.toFixed(6))} USDC (${chalk.gray(
+        totalAmount.toLocaleString()
+      )} base units)`
     );
     console.log(
-      `${chalk.yellow("Currency:")} ${chalk.white(originalData.currency.name)} on ${chalk.white(originalData.currency.blockchain)} ${chalk.gray("(validated)")}`
+      `${chalk.yellow("Currency:")} ${chalk.white(originalData.currency.name)} on ${chalk.white(
+        originalData.currency.blockchain
+      )} ${chalk.gray("(validated)")}`
     );
     console.log(
-      `${chalk.yellow("Status:")} ${chalk.white(originalData.status)} ${chalk.gray("(ready for processing)")}`
+      `${chalk.yellow("Status:")} ${chalk.white(originalData.status)} ${chalk.gray(
+        "(ready for processing)"
+      )}`
     );
     console.log(
-      `${chalk.yellow("API Environment:")} ${chalk.white(isProd ? "Production" : "Staging")} ${chalk.gray(`(${isProd ? "api.hub.crunchdao.com" : "api.hub.crunchdao.io"})`)}`
+      `${chalk.yellow("API Environment:")} ${chalk.white(
+        isProd ? "Production" : "Staging"
+      )} ${chalk.gray(`(${isProd ? "api.hub.crunchdao.com" : "api.hub.crunchdao.io"})`)}`
     );
 
     console.log(`\n${chalk.yellow("Output File:")} ${chalk.cyan(outputPath)}`);
@@ -268,14 +276,20 @@ export class FetchTournamentPayoutCommand extends EnhancedBaseCommand {
       `2. Run payout command: ${chalk.cyan(`crunch-admin tournament payout -f "${outputPath}"`)}`
     );
     console.log(
-      `3. Or check USDC accounts first: ${chalk.cyan(`crunch-admin tournament check-usdc-accounts -f "${outputPath}"`)}`
+      `3. Or check USDC accounts first: ${chalk.cyan(
+        `crunch-admin tournament check-usdc-accounts -f "${outputPath}"`
+      )}`
     );
 
     console.log(
-      `\n${chalk.blue("💡 Note:")} Payouts will execute on Solana blockchain using the configured multisig vault.`
+      `\n${chalk.blue(
+        "💡 Note:"
+      )} Payouts will execute on Solana blockchain using the configured multisig vault.`
     );
     console.log(
-      `${chalk.yellow("⚠️  Warning:")} Do not process the same payout multiple times to avoid double payments.`
+      `${chalk.yellow(
+        "⚠️  Warning:"
+      )} Do not process the same payout multiple times to avoid double payments.`
     );
   }
 

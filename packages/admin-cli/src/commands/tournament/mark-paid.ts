@@ -190,7 +190,9 @@ export class MarkPayoutPaidCommand extends EnhancedBaseCommand {
       `${chalk.yellow("Status:")} ${chalk.green.bold(payout.status)} ${chalk.gray("(updated)")}`
     );
     console.log(
-      `${chalk.yellow("Total Value:")} ${chalk.white(payout.value)} ${chalk.gray(payout.currency?.name || "")}`
+      `${chalk.yellow("Total Value:")} ${chalk.white(payout.value)} ${chalk.gray(
+        payout.currency?.name || ""
+      )}`
     );
     console.log(`${chalk.yellow("Recipients:")} ${chalk.white(payout.recipients?.length || "0")}`);
     console.log(
@@ -202,10 +204,14 @@ export class MarkPayoutPaidCommand extends EnhancedBaseCommand {
     }
 
     console.log(
-      `\n${chalk.blue("💡 Note:")} Payout is now marked as PAID with transaction hash and cannot be processed again.`
+      `\n${chalk.blue(
+        "💡 Note:"
+      )} Payout is now marked as PAID with transaction hash and cannot be processed again.`
     );
     console.log(
-      `${chalk.yellow("⚠️  Warning:")} Only provide valid transaction hashes from successfully completed blockchain payouts.`
+      `${chalk.yellow(
+        "⚠️  Warning:"
+      )} Only provide valid transaction hashes from successfully completed blockchain payouts.`
     );
   }
 }

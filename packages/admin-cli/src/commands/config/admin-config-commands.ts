@@ -88,7 +88,9 @@ export function addAdminConfigCommands(program: Command) {
           if (key === "apiKey" && configValue) {
             displayValue =
               typeof configValue === "string" && configValue.length > 8
-                ? `${configValue.substring(0, 4)}${"*".repeat(configValue.length - 8)}${configValue.substring(configValue.length - 4)}`
+                ? `${configValue.substring(0, 4)}${"*".repeat(
+                    configValue.length - 8
+                  )}${configValue.substring(configValue.length - 4)}`
                 : "*".repeat(configValue.toString().length);
             displayValue += " (masked)";
           }

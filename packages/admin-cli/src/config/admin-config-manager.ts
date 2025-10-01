@@ -16,7 +16,9 @@ export class AdminConfigManager extends ConfigManager {
       const apiKey = displayConfig.apiKey;
       displayConfig.apiKey =
         apiKey.length > 8
-          ? `${apiKey.substring(0, 4)}${"*".repeat(apiKey.length - 8)}${apiKey.substring(apiKey.length - 4)}`
+          ? `${apiKey.substring(0, 4)}${"*".repeat(apiKey.length - 8)}${apiKey.substring(
+              apiKey.length - 4
+            )}`
           : `${"*".repeat(apiKey.length)}`;
     }
 
@@ -29,7 +31,9 @@ export class AdminConfigManager extends ConfigManager {
           const apiKey = profile.apiKey;
           profile.apiKey =
             apiKey.length > 8
-              ? `${apiKey.substring(0, 4)}${"*".repeat(apiKey.length - 8)}${apiKey.substring(apiKey.length - 4)}`
+              ? `${apiKey.substring(0, 4)}${"*".repeat(apiKey.length - 8)}${apiKey.substring(
+                  apiKey.length - 4
+                )}`
               : `${"*".repeat(apiKey.length)}`;
         }
         displayConfig.profiles[profileName] = profile;

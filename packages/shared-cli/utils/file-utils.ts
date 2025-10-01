@@ -39,7 +39,9 @@ export function readPrizeJsonFile(prizeFileName: string): Prize[] {
     if (!validatePrize(prize)) {
       const missingFields = getMissingFields(prize);
       throw new Error(
-        `Invalid prize format at line ${i + 1}. Missing or invalid fields: ${missingFields.join(", ")}. Line content: ${line}`
+        `Invalid prize format at line ${i + 1}. Missing or invalid fields: ${missingFields.join(
+          ", "
+        )}. Line content: ${line}`
       );
     }
 

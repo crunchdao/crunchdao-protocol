@@ -47,10 +47,7 @@ type PreparedPrize = {
 };
 
 export class ModelNotFoundError extends Error {
-  constructor(
-    message: string,
-    public modelId: string
-  ) {
+  constructor(message: string, public modelId: string) {
     super(message);
     this.name = "ModelNotFoundError";
     Object.setPrototypeOf(this, ModelNotFoundError.prototype);
@@ -58,10 +55,7 @@ export class ModelNotFoundError extends Error {
 }
 
 export class NoModelsRegisteredError extends Error {
-  constructor(
-    message: string,
-    public crunchName: string
-  ) {
+  constructor(message: string, public crunchName: string) {
     super(message);
     this.name = "NoModelsRegisteredError";
     Object.setPrototypeOf(this, NoModelsRegisteredError.prototype);

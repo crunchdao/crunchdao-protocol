@@ -5,20 +5,20 @@
 
 export const RPC_URLS = {
   // Full network names
-  'mainnet-beta': 'https://api.mainnet-beta.solana.com',
-  'testnet': 'https://api.testnet.solana.com', 
-  'devnet': 'https://api.devnet.solana.com',
-  'localhost': 'http://127.0.0.1:8899',
-  
+  "mainnet-beta": "https://api.mainnet-beta.solana.com",
+  testnet: "https://api.testnet.solana.com",
+  devnet: "https://api.devnet.solana.com",
+  localhost: "http://127.0.0.1:8899",
+
   // Short aliases (first letter)
-  'm': 'https://api.mainnet-beta.solana.com',
-  't': 'https://api.testnet.solana.com',
-  'd': 'https://api.devnet.solana.com', 
-  'l': 'http://127.0.0.1:8899',
-  
-  // Legacy compatibility 
-  'mainnet': 'https://api.mainnet-beta.solana.com',
-  'localnet': 'http://127.0.0.1:8899',
+  m: "https://api.mainnet-beta.solana.com",
+  t: "https://api.testnet.solana.com",
+  d: "https://api.devnet.solana.com",
+  l: "http://127.0.0.1:8899",
+
+  // Legacy compatibility
+  mainnet: "https://api.mainnet-beta.solana.com",
+  localnet: "http://127.0.0.1:8899",
 };
 
 /**
@@ -28,24 +28,24 @@ export const RPC_URLS = {
  */
 export function resolveRpcUrl(urlOrMoniker: string): string {
   if (!urlOrMoniker) {
-    return RPC_URLS['mainnet-beta'];
+    return RPC_URLS["mainnet-beta"];
   }
 
   // If it's already a URL (starts with http), return as-is
-  if (urlOrMoniker.startsWith('http://') || urlOrMoniker.startsWith('https://')) {
+  if (urlOrMoniker.startsWith("http://") || urlOrMoniker.startsWith("https://")) {
     return urlOrMoniker;
   }
 
   // Convert to lowercase for case-insensitive matching
   const normalized = urlOrMoniker.toLowerCase();
-  
+
   // Check if it's a known moniker
   if (normalized in RPC_URLS) {
     return RPC_URLS[normalized as keyof typeof RPC_URLS];
   }
 
   // If not recognized, treat as custom URL and add https if needed
-  if (!urlOrMoniker.includes('://')) {
+  if (!urlOrMoniker.includes("://")) {
     return `https://${urlOrMoniker}`;
   }
 
@@ -59,48 +59,48 @@ export function resolveRpcUrl(urlOrMoniker: string): string {
  */
 export function getNetworkFromUrl(urlOrMoniker: string): string {
   if (!urlOrMoniker) {
-    return 'mainnet';
+    return "mainnet";
   }
 
   const normalized = urlOrMoniker.toLowerCase();
-  
+
   // Check direct moniker matches
-  if (normalized === 'mainnet-beta' || normalized === 'mainnet' || normalized === 'm') {
-    return 'mainnet';
+  if (normalized === "mainnet-beta" || normalized === "mainnet" || normalized === "m") {
+    return "mainnet";
   }
-  if (normalized === 'devnet' || normalized === 'd') {
-    return 'devnet';
+  if (normalized === "devnet" || normalized === "d") {
+    return "devnet";
   }
-  if (normalized === 'testnet' || normalized === 't') {
-    return 'testnet';
+  if (normalized === "testnet" || normalized === "t") {
+    return "testnet";
   }
-  if (normalized === 'localhost' || normalized === 'localnet' || normalized === 'l') {
-    return 'localnet';
+  if (normalized === "localhost" || normalized === "localnet" || normalized === "l") {
+    return "localnet";
   }
 
   // Check if URL contains network indicators
-  if (urlOrMoniker.includes('mainnet')) {
-    return 'mainnet';
+  if (urlOrMoniker.includes("mainnet")) {
+    return "mainnet";
   }
-  if (urlOrMoniker.includes('devnet')) {
-    return 'devnet';
+  if (urlOrMoniker.includes("devnet")) {
+    return "devnet";
   }
-  if (urlOrMoniker.includes('testnet')) {
-    return 'testnet';
+  if (urlOrMoniker.includes("testnet")) {
+    return "testnet";
   }
-  if (urlOrMoniker.includes('localhost') || urlOrMoniker.includes('127.0.0.1')) {
-    return 'localnet';
+  if (urlOrMoniker.includes("localhost") || urlOrMoniker.includes("127.0.0.1")) {
+    return "localnet";
   }
 
   // Default to mainnet for custom URLs
-  return 'mainnet';
+  return "mainnet";
 }
 
 /**
  * Gets available RPC monikers for help text
  */
 export function getAvailableRpcMonikers(): string[] {
-  return ['mainnet-beta (m)', 'devnet (d)', 'testnet (t)', 'localhost (l)'];
+  return ["mainnet-beta (m)", "devnet (d)", "testnet (t)", "localhost (l)"];
 }
 
 /**
@@ -111,7 +111,7 @@ export function getAvailableRpcMonikers(): string[] {
 export function isValidRpcUrl(url: string): boolean {
   try {
     const parsed = new URL(url);
-    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
   } catch {
     return false;
   }

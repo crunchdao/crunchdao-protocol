@@ -852,8 +852,9 @@ describe("Crunch lifecycle", () => {
     }
     log.info("initialized payout checkpoint", signatures);
 
-    const checkpointAccountWithAddress =
-      await crunchAccountService.getCurrentCheckpoint(crunchAddress);
+    const checkpointAccountWithAddress = await crunchAccountService.getCurrentCheckpoint(
+      crunchAddress
+    );
 
     const checkpoint = checkpointAccountWithAddress.account;
     //count the uniquer models in the prizes
@@ -947,8 +948,9 @@ describe("Crunch lifecycle", () => {
 
   it("returns claimable checkpoints", async () => {
     setLevel("silent");
-    const claimableCheckpoints =
-      await cruncherServiceWithUserWallet.getClaimableCheckpoints(crunchName);
+    const claimableCheckpoints = await cruncherServiceWithUserWallet.getClaimableCheckpoints(
+      crunchName
+    );
     log.info("claimable checkpoints", claimableCheckpoints);
     setLevel("silent");
     //there is 1 claimable checkpoint
@@ -1040,8 +1042,9 @@ describe("Crunch lifecycle", () => {
     const rewardVault = await getAccount(program.provider.connection, crunch.rewardVault);
     log.info("reward vault in spec", rewardVault);
 
-    const claimableCheckpoints =
-      await cruncherServiceWithUserWallet.getClaimableCheckpoints(crunchName);
+    const claimableCheckpoints = await cruncherServiceWithUserWallet.getClaimableCheckpoints(
+      crunchName
+    );
     expect(claimableCheckpoints.length).toBeGreaterThan(0);
     const totalAmountToClaim = claimableCheckpoints.reduce(
       (acc, checkpoint) => acc + Number(checkpoint.amount),

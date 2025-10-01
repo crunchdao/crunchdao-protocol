@@ -4,10 +4,7 @@ import { resolveRpcUrl } from "@crunchdao/crunch-client";
 import { loadKeypair } from "../utils/keys";
 
 export class WalletLoadError extends Error {
-  constructor(
-    message: string,
-    public cause?: Error
-  ) {
+  constructor(message: string, public cause?: Error) {
     super(message);
     this.name = "WalletLoadError";
   }

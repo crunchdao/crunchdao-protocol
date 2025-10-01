@@ -112,7 +112,9 @@ export class MultisigService {
 
       // Create a more descriptive URL for the specific proposal
       const proposalUrl = `https://app.squads.so/squads/${this.vaultPDA.toBase58()}/transactions/${nextTransactionIndex}`;
-      const shortUrl = `squads.so/...${shortenAddress(this.vaultPDA.toBase58())}/tx-${nextTransactionIndex}`;
+      const shortUrl = `squads.so/...${shortenAddress(
+        this.vaultPDA.toBase58()
+      )}/tx-${nextTransactionIndex}`;
 
       return {
         transactionIndex: nextTransactionIndex,
@@ -193,8 +195,8 @@ export class MultisigService {
         instructions.length === 0
           ? []
           : Array.isArray(instructions[0])
-            ? (instructions as TransactionInstruction[][])
-            : (instructions as TransactionInstruction[]).map((ix) => [ix]);
+          ? (instructions as TransactionInstruction[][])
+          : (instructions as TransactionInstruction[]).map((ix) => [ix]);
 
       for (let i = 0; i < instructionGroups.length; i++) {
         const instructionGroup = instructionGroups[i];

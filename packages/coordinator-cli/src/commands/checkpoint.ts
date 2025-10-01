@@ -308,7 +308,9 @@ export class CheckpointCommand extends EnhancedBaseCommand {
       const remainingPrizes =
         preparedPrizes.length > 10 ? `\n... and ${preparedPrizes.length - 10} more prizes` : "";
 
-      const detailedMemo = `Create checkpoint for "${crunchName}" with ${preparedPrizes.length} prizes (${formatMicroUsdcToUsdc(totalPayout, 2)} total):\n${prizeList}${remainingPrizes}`;
+      const detailedMemo = `Create checkpoint for "${crunchName}" with ${
+        preparedPrizes.length
+      } prizes (${formatMicroUsdcToUsdc(totalPayout, 2)} total):\n${prizeList}${remainingPrizes}`;
 
       const output = await this.executeOrProposeInstructions(
         async () => {

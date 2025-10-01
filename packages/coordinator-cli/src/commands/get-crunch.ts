@@ -250,8 +250,9 @@ export class GetCrunchCommand extends BaseCommand {
               // If that fails, try getting the derived cruncher address
               try {
                 const cruncherAddress = crunchAccountService.getCruncherAddress(walletPubkey);
-                const cruncherAccountInfo =
-                  await this.program.provider.connection.getAccountInfo(cruncherAddress);
+                const cruncherAccountInfo = await this.program.provider.connection.getAccountInfo(
+                  cruncherAddress
+                );
                 if (cruncherAccountInfo && cruncherAccountInfo.data) {
                   const cruncherDecoded = this.program.account.cruncher.coder.accounts.decode(
                     "cruncher",
@@ -329,7 +330,9 @@ export class GetCrunchCommand extends BaseCommand {
       try {
         const vaultAccount = await getAccount(this.program.provider.connection, crunch.rewardVault);
         rewardVaultBalance = Number(vaultAccount.amount);
-        rewardVaultDisplay = `${crunch.rewardVault.toBase58()} (${formatMicroUsdcToUsdc(rewardVaultBalance)})`;
+        rewardVaultDisplay = `${crunch.rewardVault.toBase58()} (${formatMicroUsdcToUsdc(
+          rewardVaultBalance
+        )})`;
       } catch {
         // If we can't fetch the balance, just show the address
         rewardVaultDisplay = `${crunch.rewardVault.toBase58()} (Balance unavailable)`;

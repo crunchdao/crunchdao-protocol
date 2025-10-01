@@ -5,3 +5,15 @@ node_modules
 dist
 build
 test-ledger
+accounts
+reports
+coverage
+*.min.js
+*.md
+*.json
+*.yml
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+**/tsconfig.json
+**/tsconfig.base.json

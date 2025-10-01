@@ -6,8 +6,8 @@
  * @returns Shortened address in format "12345678...87654321"
  */
 export function shortenAddress(
-  address: string, 
-  prefixLength: number = 4, 
+  address: string,
+  prefixLength: number = 4,
   suffixLength: number = 4
 ): string {
   if (address.length <= prefixLength + suffixLength + 3) {
@@ -22,11 +22,11 @@ export function shortenAddress(
  * @param network - The network (mainnet, devnet, localnet)
  * @returns Full Solscan URL
  */
-export function getExplorerUrl(address: string, network: string = 'mainnet'): string {
-  const baseUrl = 'https://explorer.solana.com';
-  let networkParam = network === 'mainnet' ? '' : `?cluster=${network}`;
-  if (network === 'localnet') {
-    networkParam =  `?cluster=custom&customUrl=http://localhost:8899`;
+export function getExplorerUrl(address: string, network: string = "mainnet"): string {
+  const baseUrl = "https://explorer.solana.com";
+  let networkParam = network === "mainnet" ? "" : `?cluster=${network}`;
+  if (network === "localnet") {
+    networkParam = `?cluster=custom&customUrl=http://localhost:8899`;
   }
   return `${baseUrl}/address/${address}${networkParam}`;
 }
@@ -37,8 +37,11 @@ export function getExplorerUrl(address: string, network: string = 'mainnet'): st
  * @param network - The network (mainnet, devnet, localnet)
  * @returns Full Solana Explorer URL for transaction
  */
-export function getTransactionExplorerUrl(txSignature: string, network: string = 'mainnet'): string {
-  const baseUrl = 'https://explorer.solana.com';
-  const networkParam = network === 'mainnet' ? '' : `?cluster=${network}`;
+export function getTransactionExplorerUrl(
+  txSignature: string,
+  network: string = "mainnet"
+): string {
+  const baseUrl = "https://explorer.solana.com";
+  const networkParam = network === "mainnet" ? "" : `?cluster=${network}`;
   return `${baseUrl}/tx/${txSignature}${networkParam}`;
 }

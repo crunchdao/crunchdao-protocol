@@ -12,27 +12,27 @@ export class StakingUpgradeCommand {
   }): Promise<void> {
     try {
       const { buffer, spillAddress, idlBuffer } = upgradeOptions;
-      
+
       // Use staking program ID from constants
       const stakingProgramId = "H27C7y9p3rrotWJUULg6prrp8fCqxbFhNqdfeapHEvHc";
-      
+
       this.displayAction("Upgrading Staking Program", stakingProgramId);
-      
+
       console.table({
         programId: stakingProgramId,
         buffer: buffer,
         spillAddress: spillAddress,
-        idlBuffer: idlBuffer || "None"
+        idlBuffer: idlBuffer || "None",
       });
 
       console.log(`🚀 Upgrading staking program from buffer: ${buffer}`);
       if (idlBuffer) {
         console.log(`📋 Also upgrading IDL from buffer: ${idlBuffer}`);
       }
-      
+
       // Simulate multisig requirement check
       console.log("⚠️ Program upgrades require multisig authority");
-      
+
       // Simulate executeOrProposeInstructions behavior
       console.log("🔧 Preparing program upgrade instructions...");
       console.log("⚠️ Program upgrade not implemented - requires upgrade service integration");
@@ -45,7 +45,6 @@ export class StakingUpgradeCommand {
       console.log("   - Return transaction signature(s)");
 
       this.displayActionComplete("Staking program upgrade", true);
-      
     } catch (error) {
       console.error("❌ Error upgrading staking program:", error);
       throw error;
