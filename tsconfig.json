@@ -3,7 +3,7 @@
     "types": ["jest", "node"],
     "lib": ["es2015"],
     "module": "commonjs",
-    "target": "es2018",
+    "target": "es2020",
     "esModuleInterop": true,
     "allowSyntheticDefaultImports": true,
     "skipLibCheck": true,
@@ -18,7 +18,7 @@
       "@crunchdao/programs/*": ["./packages/programs/src/*"],
       "@crunchdao/shared-cli": ["./packages/shared-cli/index.ts"],
       "@crunchdao/shared-cli/*": ["./packages/shared-cli/*"]
-    },
+    }
   },
   "include": ["./app/*.ts", "./tests", "lib/utils"],
   "exclude": ["./docker", "./migrations"]
