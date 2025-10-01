@@ -209,18 +209,6 @@ describe("Staking User", () => {
     expect(stakingPositions.positions.length).toBe(0);
   });
 
-  it("should create a new streamflow metadata account", async () => {
-  
-      await stakingService.createStreamflowMetadata( new PublicKey(STREAMFLOW_CONTRACT_ADDRESS) );
-  
-      const accounts = await stakingProgram.account.streamflowVestingContractMetadata.all();
-
-      const walletAddress = customProvider.wallet.publicKey.toBase58();
-      expect(accounts.length).toBe(1);
-      expect(accounts[0].account.wallet.toBase58()).toBe(walletAddress);
-      expect(accounts[0].account.streamflowMetadata.toBase58()).toBe(STREAMFLOW_CONTRACT_ADDRESS.toBase58());
-  });
-
   it("should create a new Voter weight record", async () => {
 
     await stakingService.createVoterRecord();
@@ -244,5 +232,17 @@ describe("Staking User", () => {
     //now 20833334 because that is the amount_per_period locked in STREAMFLOW_CONTRACT_ADDRESS
     expect(Number(voterWeightRecord_after[0].account.voterWeight)).toBe(20833334);
 
+  });
+
+  it("should create a new streamflow metadata account", async () => {
+  
+      await stakingService.createStreamflowMetadata( new PublicKey(STREAMFLOW_CONTRACT_ADDRESS) );
+  
+      const accounts = await stakingProgram.account.streamflowVestingContractMetadata.all();
+
+      const walletAddress = customProvider.wallet.publicKey.toBase58();
+      expect(accounts.length).toBe(1);
+      expect(accounts[0].account.wallet.toBase58()).toBe(walletAddress);
+      expect(accounts[0].account.streamflowMetadata.toBase58()).toBe(STREAMFLOW_CONTRACT_ADDRESS.toBase58());
   });
 });

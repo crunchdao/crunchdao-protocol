@@ -1004,6 +1004,7 @@ export type Staking = {
         {
           "name": "mapping",
           "writable": true,
+          "optional": true,
           "pda": {
             "seeds": [
               {
@@ -1046,7 +1047,8 @@ export type Staking = {
           }
         },
         {
-          "name": "streamAccount"
+          "name": "streamAccount",
+          "optional": true
         },
         {
           "name": "config",

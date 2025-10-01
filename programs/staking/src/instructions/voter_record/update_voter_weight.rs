@@ -57,15 +57,13 @@ pub struct UpdateVoterWeight<'info> {
         seeds = [STREAMFLOW_VESTING_CONTRACT_SEED.as_bytes(), signer.key().as_ref()],
         bump = mapping.bump
     )]
-    pub mapping: Account<'info, StreamflowVestingContractMetadata>,
+    pub mapping: Option<Account<'info, StreamflowVestingContractMetadata>>,
 
     /// CHECK: validated against Streamflow program ownership and mapping address
     #[account(
         owner = STREAM_PROGRAM_ID,
-        constraint = stream_account.key() == mapping.streamflow_metadata @ ErrorCode::StreamAddressMismatch,
-        constraint = stream_account.data_len() >= STREAM_METADATA_LEN @ ErrorCode::InvalidStreamDataSize,
     )]
-    pub stream_account: AccountInfo<'info>,
+    pub stream_account: Option<AccountInfo<'info>>,
 
     #[account(
         seeds = [STAKING_CONFIG_SEED.as_bytes()], 
@@ -83,13 +81,26 @@ pub fn update_voter_weight(
     let staking_positions = &ctx.accounts.staking_positions;
     let voter_record = &mut ctx.accounts.voter_record;
     
-    let stream_data = ctx
-        .accounts
-        .stream_account
+    let optionStreamAccount = &ctx.accounts.stream_account;
+    if optionStreamAccount.is_none() {
+        voter_record.weight_action = Some(action);
+        voter_record.voter_weight = compute_voter_weight(
+            &staking_positions.positions,
+            MAX_VOTER_WEIGHT,
+        )?;
+        voter_record.voter_weight_expiry = Some(Clock::get()?.slot);
+        return Ok(());
+    }
+    let stream_account = optionStreamAccount.as_ref().unwrap();
+    let stream_account_data = stream_account
         .try_borrow_data()
         .map_err(|_| error!(ErrorCode::BorrowFailed))?;
 
-    let metadata = StreamMetadataRaw::unpack(&stream_data)
+    let mapping = &ctx.accounts.mapping.as_ref().unwrap();
+    require!(stream_account.key() == mapping.streamflow_metadata, ErrorCode::StreamAddressMismatch);
+    require!(stream_account.data_len() >= STREAM_METADATA_LEN, ErrorCode::InvalidStreamDataSize);
+
+    let metadata = StreamMetadataRaw::unpack(&stream_account_data)
         .map_err(|_| error!(ErrorCode::InvalidStreamData))?;
 
     msg!(

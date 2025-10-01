@@ -998,6 +998,7 @@
         {
           "name": "mapping",
           "writable": true,
+          "optional": true,
           "pda": {
             "seeds": [
               {
@@ -1040,7 +1041,8 @@
           }
         },
         {
-          "name": "stream_account"
+          "name": "stream_account",
+          "optional": true
         },
         {
           "name": "config",
