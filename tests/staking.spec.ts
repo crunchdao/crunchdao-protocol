@@ -47,6 +47,7 @@ describe("Staking admin", () => {
       bump: 255,
       crnchMint: CRNCH_TOKEN,
       stakingAdminAuthority: AUTHORITY_KEYPAIR.publicKey,
+      matchPercentage: 20,
       crnchGovernanceRealm: CRUNCH_GOVERNANCE_REALM
     };
 
@@ -74,7 +75,8 @@ describe("Staking admin", () => {
       bump: 255,
       crnchMint: newMint,
       stakingAdminAuthority: PublicKey.default,
-      crnchGovernanceRealm: CRUNCH_GOVERNANCE_REALM
+      crnchGovernanceRealm: CRUNCH_GOVERNANCE_REALM,
+      matchPercentage: 20,
     };
     try {
       await updateStakingConfig(stakingProgram, AUTHORITY_KEYPAIR, config2);
@@ -225,10 +227,17 @@ describe("Staking User", () => {
     expect(Number(voterWeightRecord.voterWeight)).toBe(value);
   };
 
-  it("should update the weight of the Voter weight record", async () => {
+  it("should have weight of 0 in Voter weight record when there is no stake and no vesting contract", async () => {
     await assertVoterWeightToBe(0);
     await stakingService.updateVoterWeight({ castVote: {} });
-    await assertVoterWeightToBe(10);
+    await assertVoterWeightToBe(0);
+  });
+
+  it("should update the weight of the Voter weight record after governance stake", async () => {
+    await assertVoterWeightToBe(0);
+    const tx = await stakingService.(INITIAL_DEPOSIT_AMOUNT);
+    await stakingService.updateVoterWeight({ castVote: {} });
+    await assertVoterWeightToBe(0);
   });
 
   it("should not update the weight of the Voter weight record when you pass in a contract, but not mapping was set for your wallet", async () => {
@@ -251,7 +260,7 @@ describe("Staking User", () => {
   });
 
   it("should update the weight of the Voter weight record with the contract value", async () => {
-    await assertVoterWeightToBe(10);
+    await assertVoterWeightToBe(0);
     await stakingService.updateVoterWeight({ castVote: {} },  new PublicKey(STREAMFLOW_CONTRACT_ADDRESS));
     await assertVoterWeightToBe(20833334);
   });

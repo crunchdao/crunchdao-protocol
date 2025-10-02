@@ -82,7 +82,7 @@ pub fn update_voter_weight(
         voter_record.voter_weight = compute_voter_weight(
             &staking_positions.positions,
             MAX_VOTER_WEIGHT,
-        )? + 10; // default stream weight if no stream provided, this is just to test that you get there for now
+        )?;
         voter_record.voter_weight_expiry = Some(Clock::get()?.slot);
         return Ok(());
     }
