@@ -1,41 +1,44 @@
 [
-    {
-        "name": "Missing Owner Check",
-        "description": "The Account struct includes an owner field indicating the key associated with that account's owner. This field should be used to ensure a caller of an owner-only intended functionality, is in fact the owner.",
-        "severity": "Low",
-        "certainty": "Low",
-        "locations": [
-            "/Users/boris/projects/crunch/contracts/crunchdao/programs/coordinator/src/instructions/cruncher.rs:19:3-9",
-            "/Users/boris/projects/crunch/contracts/crunchdao/programs/coordinator/src/instructions/aggregation.rs:6:3-9",
-            "/Users/boris/projects/crunch/contracts/crunchdao/programs/coordinator/src/instructions/crunch/create.rs:9:3-9"
-        ]
-    },
-    {
-        "name": "Missing Signer Check",
-        "description": "Signer checks verify whether an account owner has authorized the requested transaction. Failing to perform these checks might result in unintended operations executable by any account.",
-        "severity": "Low",
-        "certainty": "Low",
-        "locations": [
-            "/Users/boris/projects/crunch/contracts/crunchdao/programs/coordinator/src/instructions/admin.rs:15:3-9",
-            "/Users/boris/projects/crunch/contracts/crunchdao/programs/coordinator/src/instructions/cruncher.rs:19:3-9",
-            "/Users/boris/projects/crunch/contracts/crunchdao/programs/coordinator/src/instructions/register.rs:10:3-9",
-            "/Users/boris/projects/crunch/contracts/crunchdao/programs/coordinator/src/instructions/crunch/end.rs:15:3-9",
-            "/Users/boris/projects/crunch/contracts/crunchdao/programs/coordinator/src/instructions/aggregation.rs:6:3-9",
-            "/Users/boris/projects/crunch/contracts/crunchdao/programs/coordinator/src/instructions/crunch/start.rs:23:3-9",
-            "/Users/boris/projects/crunch/contracts/crunchdao/programs/coordinator/src/instructions/crunch/create.rs:9:3-9",
-            "/Users/boris/projects/crunch/contracts/crunchdao/programs/coordinator/src/instructions/crunch/leaderboard.rs:14:3-9",
-            "/Users/boris/projects/crunch/contracts/crunchdao/programs/coordinator/src/instructions/crunch/payoutreward.rs:21:3-9",
-            "/Users/boris/projects/crunch/contracts/crunchdao/programs/coordinator/src/instructions/crunch/withdrawusdc.rs:16:3-9"
-        ]
-    },
-    {
-        "name": "Duplicate Mutable Accounts",
-        "description": "When there are two or more accounts with mutable data, a check must be in place to ensure mutation of each account is differentiated properly, to avoid unintended data modification of other accounts.",
-        "severity": "Medium",
-        "certainty": "Medium",
-        "locations": [
-            "/Users/boris/projects/crunch/contracts/crunchdao/programs/coordinator/src/instructions/crunch/create.rs:20:9-20",
-            "/Users/boris/projects/crunch/contracts/crunchdao/programs/coordinator/src/instructions/crunch/create.rs:29:9-15"
-        ]
-    }
-]
+  {
+    name: "Missing Owner Check",
+    description:
+      "The Account struct includes an owner field indicating the key associated with that account's owner. This field should be used to ensure a caller of an owner-only intended functionality, is in fact the owner.",
+    severity: "Low",
+    certainty: "Low",
+    locations: [
+      "/Users/boris/projects/crunch/contracts/crunchdao/programs/coordinator/src/instructions/cruncher.rs:19:3-9",
+      "/Users/boris/projects/crunch/contracts/crunchdao/programs/coordinator/src/instructions/aggregation.rs:6:3-9",
+      "/Users/boris/projects/crunch/contracts/crunchdao/programs/coordinator/src/instructions/crunch/create.rs:9:3-9",
+    ],
+  },
+  {
+    name: "Missing Signer Check",
+    description:
+      "Signer checks verify whether an account owner has authorized the requested transaction. Failing to perform these checks might result in unintended operations executable by any account.",
+    severity: "Low",
+    certainty: "Low",
+    locations: [
+      "/Users/boris/projects/crunch/contracts/crunchdao/programs/coordinator/src/instructions/admin.rs:15:3-9",
+      "/Users/boris/projects/crunch/contracts/crunchdao/programs/coordinator/src/instructions/cruncher.rs:19:3-9",
+      "/Users/boris/projects/crunch/contracts/crunchdao/programs/coordinator/src/instructions/register.rs:10:3-9",
+      "/Users/boris/projects/crunch/contracts/crunchdao/programs/coordinator/src/instructions/crunch/end.rs:15:3-9",
+      "/Users/boris/projects/crunch/contracts/crunchdao/programs/coordinator/src/instructions/aggregation.rs:6:3-9",
+      "/Users/boris/projects/crunch/contracts/crunchdao/programs/coordinator/src/instructions/crunch/start.rs:23:3-9",
+      "/Users/boris/projects/crunch/contracts/crunchdao/programs/coordinator/src/instructions/crunch/create.rs:9:3-9",
+      "/Users/boris/projects/crunch/contracts/crunchdao/programs/coordinator/src/instructions/crunch/leaderboard.rs:14:3-9",
+      "/Users/boris/projects/crunch/contracts/crunchdao/programs/coordinator/src/instructions/crunch/payoutreward.rs:21:3-9",
+      "/Users/boris/projects/crunch/contracts/crunchdao/programs/coordinator/src/instructions/crunch/withdrawusdc.rs:16:3-9",
+    ],
+  },
+  {
+    name: "Duplicate Mutable Accounts",
+    description:
+      "When there are two or more accounts with mutable data, a check must be in place to ensure mutation of each account is differentiated properly, to avoid unintended data modification of other accounts.",
+    severity: "Medium",
+    certainty: "Medium",
+    locations: [
+      "/Users/boris/projects/crunch/contracts/crunchdao/programs/coordinator/src/instructions/crunch/create.rs:20:9-20",
+      "/Users/boris/projects/crunch/contracts/crunchdao/programs/coordinator/src/instructions/crunch/create.rs:29:9-15",
+    ],
+  },
+];

@@ -1,49 +1,40 @@
-/* eslint-disable @typescript-eslint/no-require-imports */
 import * as anchor from "@coral-xyz/anchor";
 import { AnchorProvider, Program } from "@coral-xyz/anchor";
 import { PublicKey, Transaction } from "@solana/web3.js";
 import { ASSOCIATED_TOKEN_PROGRAM_ID, TOKEN_PROGRAM_ID } from "@solana/spl-token";
-
 import {
   getAccount,
   getAssociatedTokenAddressSync,
   getOrCreateAssociatedTokenAccount,
 } from "@solana/spl-token/";
-
-import log, { setLevel } from "../lib/utils/logging";
-
-import { Coordinator } from "../target/types/coordinator";
-
-setLevel("silent");
-
-import { requestAirdrop } from "../app/utils/utils";
-import { usdcInLowestDenomination } from "../lib/utils/utils";
-
-import { getConstantIntValue } from "../lib/utils/idlutils";
-import { CrunchServiceWithContext, CrunchService } from "../lib/services/crunch.service";
-
+import { Coordinator } from "@crunchdao/programs";
 import {
+  CrunchServiceWithContext,
+  CrunchService,
+  CrunchAccountService,
+  signModel,
   approveCoordinator,
   registerCoordinator,
   getCoordinator,
   getCoordinatorAddress,
   updateClaimExpirySeconds,
-} from "../lib/services/coordinator.service";
-import { CrunchAccountService } from "../lib/services/crunch.account.service";
-
-import { signModel } from "../lib/services/model.sign";
-import { createRemoteSigner } from "../lib/services/transaction.remote.sign";
-
-import { getPrizes, setupProgram, signRemotePayer } from "./spec.utils";
-import { loadKeypair } from "../app/utils/keys";
-import { cruncherDataFromService } from "./crunch.spec.helpers";
+  requestAirdrop,
+  usdcInLowestDenomination,
+  log,
+  setLevel,
+} from "@crunchdao/crunch-client";
+import { loadKeypair } from "@crunchdao/shared-cli";
 import {
   CruncherService,
   CruncherServiceDoesNotExistError,
   CruncherServiceWithContext,
-} from "../lib/services/cruncher.service";
-import { getPriorityFeeMedian } from "../lib/services/priorityfee";
-import { waitForConfirmation } from "../lib/utils/waitForConfirmation";
+  getPriorityFeeMedian,
+  waitForConfirmation,
+} from "@crunchdao/crunch-client";
+import { cruncherDataFromService } from "./crunch.spec.helpers";
+import { getPrizes, setupProgram, signRemotePayer } from "./spec.utils";
+
+setLevel("silent");
 
 export const USER_WITHTOKENACCOUNTS_KEYPAIR = loadKeypair(
   "./accounts/user-without_atas-keypair.json"
@@ -256,7 +247,7 @@ describe("Crunch lifecycle", () => {
     const program = crunchServiceWithCoordinatorHackerWallet.getProgram();
     const wallet = (program.provider as anchor.AnchorProvider).wallet;
 
-    const tx = await registerCoordinator(program, "hacker coordinator");
+    await registerCoordinator(program, "hacker coordinator");
 
     const approvedTx = await approveCoordinator(
       crunchServiceWithAuthorityWallet.getProgram(),
@@ -301,9 +292,7 @@ describe("Crunch lifecycle", () => {
       COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey
     );
     const tx = new Transaction().add(instruction);
-    const txSignature = await crunchServiceWithCoordinatorWallet
-      .getProgram()
-      .provider.sendAndConfirm(tx);
+    await crunchServiceWithCoordinatorWallet.getProgram().provider.sendAndConfirm(tx);
 
     const coordinatorAddress = crunchAccountService.getCoordinatorAddress(
       COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey
@@ -325,9 +314,7 @@ describe("Crunch lifecycle", () => {
       COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey
     );
     const tx2 = new Transaction().add(instruction2);
-    const txSignature2 = await crunchServiceWithCoordinatorWallet
-      .getProgram()
-      .provider.sendAndConfirm(tx2);
+    await crunchServiceWithCoordinatorWallet.getProgram().provider.sendAndConfirm(tx2);
     const crunch2 = await crunchAccountService.getCrunch(
       await crunchAccountService.getCrunchAddress(crunchName2)
     );
@@ -865,8 +852,9 @@ describe("Crunch lifecycle", () => {
     }
     log.info("initialized payout checkpoint", signatures);
 
-    const checkpointAccountWithAddress =
-      await crunchAccountService.getCurrentCheckpoint(crunchAddress);
+    const checkpointAccountWithAddress = await crunchAccountService.getCurrentCheckpoint(
+      crunchAddress
+    );
 
     const checkpoint = checkpointAccountWithAddress.account;
     //count the uniquer models in the prizes
@@ -960,8 +948,9 @@ describe("Crunch lifecycle", () => {
 
   it("returns claimable checkpoints", async () => {
     setLevel("silent");
-    const claimableCheckpoints =
-      await cruncherServiceWithUserWallet.getClaimableCheckpoints(crunchName);
+    const claimableCheckpoints = await cruncherServiceWithUserWallet.getClaimableCheckpoints(
+      crunchName
+    );
     log.info("claimable checkpoints", claimableCheckpoints);
     setLevel("silent");
     //there is 1 claimable checkpoint
@@ -1053,8 +1042,9 @@ describe("Crunch lifecycle", () => {
     const rewardVault = await getAccount(program.provider.connection, crunch.rewardVault);
     log.info("reward vault in spec", rewardVault);
 
-    const claimableCheckpoints =
-      await cruncherServiceWithUserWallet.getClaimableCheckpoints(crunchName);
+    const claimableCheckpoints = await cruncherServiceWithUserWallet.getClaimableCheckpoints(
+      crunchName
+    );
     expect(claimableCheckpoints.length).toBeGreaterThan(0);
     const totalAmountToClaim = claimableCheckpoints.reduce(
       (acc, checkpoint) => acc + Number(checkpoint.amount),
@@ -1266,9 +1256,7 @@ describe("Crunch lifecycle", () => {
       COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey
     );
     const tx = new Transaction().add(instruction);
-    const txSignature = await crunchServiceWithCoordinatorWallet
-      .getProgram()
-      .provider.sendAndConfirm(tx);
+    await crunchServiceWithCoordinatorWallet.getProgram().provider.sendAndConfirm(tx);
 
     vaultATA = await getAccount(connection, crunch.rewardVault);
     expect(Number(vaultATA.amount)).toBe(0);
