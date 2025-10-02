@@ -5,7 +5,7 @@ export type NetworkConstants = {
   MULTISIG_VAULT: PublicKey | null;
   CRNCH_TOKEN: PublicKey;
   USDC_TOKEN: PublicKey;
-  GOVERNANCE_ADDRESS: PublicKey | null | undefined;
+  GOVERNANCE_ADDRESS: PublicKey;
   STAKING_ADDRESS: PublicKey;
 };
 
@@ -31,7 +31,7 @@ const NETWORK_CONSTANTS: Record<string, NetworkConstants> = {
     MULTISIG_VAULT: null,
     CRNCH_TOKEN: new PublicKey("7xuuBso1daCzwfLTLZXHconfRM5XrpdjnoqMGJABjZa8"),
     USDC_TOKEN: new PublicKey("2tZtnL8SK1S7FGhqbgc6SyMRSKeVxXypRzBSybEG79Et"),
-    GOVERNANCE_ADDRESS: null,
+    GOVERNANCE_ADDRESS: new PublicKey("GovER5Lthms3bLBqWub97yVrMmEogzX7xNjdXpPPCVZw"),
     STAKING_ADDRESS: new PublicKey("H27C7y9p3rrotWJUULg6prrp8fCqxbFhNqdfeapHEvHc"),
   },
 } as const;

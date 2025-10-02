@@ -36,7 +36,7 @@ export type StakingService = {
 
   createStreamflowMetadata: (streamflowContract: PublicKey) => Promise<string>;
   createVoterRecord: () => Promise<string>;
-  updateVoterWeight: (action: VoterWeightAction, streamflowContract?: PublicKey | null) => Promise<string>;
+  updateVoterWeight: (action: VoterWeightAction, streamflowContract?: PublicKey) => Promise<string>;
 };
 
 type StakingContext = {
@@ -292,16 +292,17 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
       program.programId
     );
 
-    const accounts: Record<string, PublicKey | null | undefined> = {};
-
+    
     const mappingAccountInfo = await program.provider.connection.getAccountInfo(streamflowMetadataPDA);
 
     if (mappingAccountInfo) {
       log.debug(`No streamflow mapping account found for wallet ${walletPublicKey.toBase58()}`);
     }
+    const accounts: { mapping: PublicKey | null; streamAccount: PublicKey | null } = {
+      mapping: mappingAccountInfo ? streamflowMetadataPDA : null,
+      streamAccount: streamflowContract ?? null,
+    };
 
-    accounts.streamAccount = streamflowContract ? streamflowContract : null;
-    accounts.mapping = mappingAccountInfo ? streamflowMetadataPDA : null;
     return await program.methods.updateVoterWeight(action).accounts(accounts).rpc();
   }
   
