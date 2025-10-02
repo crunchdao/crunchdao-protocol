@@ -10,6 +10,9 @@ pub use withdraw::*;
 pub mod stake;
 pub use stake::*;
 
+pub mod stake_governance;
+pub use stake_governance::*;
+
 pub mod advance_claim_record;
 pub use advance_claim_record::*;
 

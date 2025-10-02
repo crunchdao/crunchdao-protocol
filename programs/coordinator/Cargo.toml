@@ -21,4 +21,4 @@ anchor-lang = { workspace = true, features = ["init-if-needed"] }
 anchor-spl = { workspace = true }
 time = "=0.3.37"
 borsh = "0.10.3"
-shared = { path = "../../shared" }
+shared = { path = "../../programs_shared" }

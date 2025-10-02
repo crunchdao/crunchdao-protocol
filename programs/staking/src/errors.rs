@@ -22,6 +22,10 @@ pub enum ErrorCode {
 
     #[msg("Checkpoint staking rewards has already been paid out")]
     CheckpointAlreadyPaidOut,
+    #[msg("Checkpoint coordinator does not match staking pool coordinator")]
+    CheckpointCoordinatorMismatch,
+    #[msg("No stakers in pool to distribute rewards")]
+    NoStakersInPool,
     #[msg("Stream address in the mapping does not match the provided account")]
     StreamAddressMismatch,
     #[msg("Stream mapping account is required when providing a stream account")]

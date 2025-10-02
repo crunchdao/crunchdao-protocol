@@ -1289,26 +1289,41 @@
     },
     {
       "code": 6006,
+      "name": "CheckpointAlreadyPaidOut",
+      "msg": "Checkpoint staking rewards has already been paid out"
+    },
+    {
+      "code": 6007,
+      "name": "CheckpointCoordinatorMismatch",
+      "msg": "Checkpoint coordinator does not match staking pool coordinator"
+    },
+    {
+      "code": 6008,
+      "name": "NoStakersInPool",
+      "msg": "No stakers in pool to distribute rewards"
+    },
+    {
+      "code": 6009,
       "name": "StreamAddressMismatch",
       "msg": "Stream address in the mapping does not match the provided account"
     },
     {
-      "code": 6007,
+      "code": 6010,
       "name": "StreamMappingRequired",
       "msg": "Stream mapping account is required when providing a stream account"
     },
     {
-      "code": 6008,
+      "code": 6011,
       "name": "InvalidStreamDataSize",
       "msg": "Stream metadata account has an unexpected size"
     },
     {
-      "code": 6009,
+      "code": 6012,
       "name": "BorrowFailed",
       "msg": "Failed to borrow account data"
     },
     {
-      "code": 6010,
+      "code": 6013,
       "name": "InvalidStreamData",
       "msg": "Stream metadata data is malformed"
     }
@@ -1723,6 +1738,11 @@
       "name": "STAKING_CONFIG_SEED",
       "type": "string",
       "value": "\"staking_config\""
+    },
+    {
+      "name": "STAKING_POOL_GOVERNANCE_SEED",
+      "type": "string",
+      "value": "\"staking_pool_governance\""
     },
     {
       "name": "STAKING_POOL_PAYOUT_SEED",

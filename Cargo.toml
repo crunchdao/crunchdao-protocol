@@ -1,5 +1,5 @@
 [workspace]
-members = ["programs/*", "shared"]
+members = ["programs/*", "programs_shared"]
 resolver = "2"
 
 [profile.release]

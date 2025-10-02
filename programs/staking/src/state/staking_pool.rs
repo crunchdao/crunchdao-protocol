@@ -31,12 +31,13 @@ pub struct CheckpointsPaidOut {
 #[account]
 #[derive(InitSpace)]
 pub struct StakingPoolPayout {
-    pub crunch: Pubkey,       // The crunch that triggered the event
-    pub checkpoint_index: u8, // Sequence of number of the checkpoint
+    pub crunch: Pubkey,        // The crunch that triggered the event
+    pub checkpoint_index: u16, // Sequence of number of the checkpoint
     pub total_crnch_distributed: u64,
     pub total_crnch_staked: u64,
     #[max_len(100)]
     pub rewards: Vec<StakingReward>,
+    pub bump: u8,
 }
 
 #[derive(InitSpace, AnchorSerialize, AnchorDeserialize, Clone, Debug, PartialEq, Eq)]
@@ -192,20 +193,38 @@ impl StakingPool {
             Err(ErrorCode::StakingPoolNotFound.into())
         }
     }
+}
 
-    pub fn add_reward_emissions(
-        &mut self,
-        crunch: Pubkey,
-        checkpoint_index: u8,
-        amount_crnch: u64,
-    ) {
-        let _payout_event = StakingPoolPayout {
-            crunch,
-            checkpoint_index,
-            total_crnch_distributed: amount_crnch,
-            total_crnch_staked: self.total_staked,
-            rewards: vec![],
-        };
+#[account]
+#[derive(InitSpace)]
+pub struct StakingPoolGovernance {
+    pub total_staked: u64,
+    pub total_shares: u64,
+    pub bump: u8,
+}
+
+impl StakingPoolGovernance {
+    pub fn new(bump: u8) -> Self {
+        Self {
+            total_staked: 0,
+            total_shares: 0,
+            bump,
+        }
+    }
+
+    pub fn get_bonding_curve(&self) -> SqrtBondingCurve {
+        SqrtBondingCurve::new(SQRT_BONDING_CURVE_SCALE as f64)
+    }
+
+    pub fn add_stake(&mut self, _staking_account: Pubkey, amount_crnch: u64) -> u64 {
+        let bonding_curve = self.get_bonding_curve();
+        let shares_bought =
+            bonding_curve.calculate_shares_for_tokens(self.total_shares as f64, amount_crnch);
+
+        self.total_shares += shares_bought;
+        self.total_staked += amount_crnch;
+
+        shares_bought
     }
 }
 
@@ -330,7 +349,5 @@ mod tests {
             shares,
             STAKING_POOL_TOTAL_SHARES_EXPECTED - COORDINATOR_SHARES_EXPECTED
         );
-
-        staking_pool.add_reward_emissions(Pubkey::new_unique(), 1, 1000000000000000000);
     }
 }

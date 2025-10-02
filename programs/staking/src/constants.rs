@@ -19,6 +19,9 @@ pub const STAKING_POSITIONS_SEED: &str = "staking_positions";
 pub const STAKING_POOL_SEED: &str = "staking_pool";
 
 #[constant]
+pub const STAKING_POOL_GOVERNANCE_SEED: &str = "staking_pool_governance";
+
+#[constant]
 pub const STAKING_POOL_PAYOUT_SEED: &str = "staking_pool_payout";
 
 #[constant]

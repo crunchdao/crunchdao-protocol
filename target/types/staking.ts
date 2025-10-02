@@ -1295,26 +1295,41 @@ export type Staking = {
     },
     {
       "code": 6006,
+      "name": "checkpointAlreadyPaidOut",
+      "msg": "Checkpoint staking rewards has already been paid out"
+    },
+    {
+      "code": 6007,
+      "name": "checkpointCoordinatorMismatch",
+      "msg": "Checkpoint coordinator does not match staking pool coordinator"
+    },
+    {
+      "code": 6008,
+      "name": "noStakersInPool",
+      "msg": "No stakers in pool to distribute rewards"
+    },
+    {
+      "code": 6009,
       "name": "streamAddressMismatch",
       "msg": "Stream address in the mapping does not match the provided account"
     },
     {
-      "code": 6007,
+      "code": 6010,
       "name": "streamMappingRequired",
       "msg": "Stream mapping account is required when providing a stream account"
     },
     {
-      "code": 6008,
+      "code": 6011,
       "name": "invalidStreamDataSize",
       "msg": "Stream metadata account has an unexpected size"
     },
     {
-      "code": 6009,
+      "code": 6012,
       "name": "borrowFailed",
       "msg": "Failed to borrow account data"
     },
     {
-      "code": 6010,
+      "code": 6013,
       "name": "invalidStreamData",
       "msg": "Stream metadata data is malformed"
     }
@@ -1729,6 +1744,11 @@ export type Staking = {
       "name": "stakingConfigSeed",
       "type": "string",
       "value": "\"staking_config\""
+    },
+    {
+      "name": "stakingPoolGovernanceSeed",
+      "type": "string",
+      "value": "\"staking_pool_governance\""
     },
     {
       "name": "stakingPoolPayoutSeed",
