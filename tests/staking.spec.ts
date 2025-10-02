@@ -18,7 +18,6 @@ import { Staking } from "@crunchdao/programs";
 import { loadKeypair } from "@crunchdao/shared-cli";
 type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
 import { StakingIDL } from "@crunchdao/programs";
-import { get } from "http";
 import { getMint } from "@solana/spl-token";
 
 const AUTHORITY_KEYPAIR = loadKeypair("./accounts/deploy-keypair.json");
