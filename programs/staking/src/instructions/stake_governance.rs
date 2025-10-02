@@ -62,7 +62,7 @@ pub fn stake_governance(ctx: Context<StakeGovernanceContext>, amount: u64) -> Re
     // This ensures users can only stake tokens they actually have.
     
     // check if the staker has enough funds
-    if staker_token_account.amount > (amount + staking_positions.total_crnch_staked) {
+    if staker_token_account.amount < amount {
       return Err(ErrorCode::InsufficientCRNCHTokens.into());
     }
     // SECURITY VULNERABILITY - CRITICAL: Missing Token Transfer in Staking
