@@ -31,6 +31,7 @@ export type StakingService = {
   withdrawAmount: (amount: number) => Promise<string>;
   getCoordinatorStakingPool: (coordinatorPublicKey: PublicKey) => Promise<StakingPool>;
   addStakeToPool: (coordinator: PublicKey, amount_crnch: number) => Promise<string>;
+  addStakeToGovernancePool: (amount_crnch: number) => Promise<string>;
   removeStakeFromPool: (coordinator: PublicKey, amount_shares: number) => Promise<string>;
   getUserStakingPositions: (stakingAccount: PublicKey) => Promise<StakingPositions>;
 
@@ -237,6 +238,23 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
       .rpc();
   }
 
+    async function addStakeToGovernancePool(amount_crnch: number): Promise<string> {
+    const wallet = requireWallet();
+    const walletPublicKey = wallet.publicKey!;
+    const stakingAccount = await getUserStakingAccount();
+    const additionalComputeBudgetInstruction = ComputeBudgetProgram.setComputeUnitLimit({
+      units: 1_400_000,
+    });
+    return await program.methods
+      .stakeGovernance(new anchor.BN(amount_crnch))
+      .accounts({
+        stakingAccount: stakingAccount,
+        signer: walletPublicKey,
+      })
+      .preInstructions([additionalComputeBudgetInstruction])
+      .rpc();
+  }
+
   async function removeStakeFromPool(
     coordinator: PublicKey,
     amount_shares: number
@@ -315,6 +333,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     getUserStakingAccount,
     getCoordinatorStakingPool,
     addStakeToPool,
+    addStakeToGovernancePool,
     getUserStakingPositions,
     removeStakeFromPool,
     createStreamflowMetadata,

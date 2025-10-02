@@ -260,9 +260,6 @@ export type Staking = {
     },
     {
       "name": "createStreamflowMetadata",
-      "docs": [
-        "Voter weight and vesting contracts"
-      ],
       "discriminator": [
         129,
         76,
@@ -696,6 +693,137 @@ export type Staking = {
           "name": "coordinator",
           "type": "pubkey"
         },
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "stakeGovernance",
+      "discriminator": [
+        8,
+        128,
+        78,
+        38,
+        168,
+        14,
+        182,
+        234
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "stakingAccount",
+          "writable": true
+        },
+        {
+          "name": "stakingPositions",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  105,
+                  111,
+                  110,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "stakingAccount"
+              }
+            ]
+          }
+        },
+        {
+          "name": "stakingPoolGovernance",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  103,
+                  111,
+                  118,
+                  101,
+                  114,
+                  110,
+                  97,
+                  110,
+                  99,
+                  101
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "stakerTokenAccount",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "tokenProgram",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
         {
           "name": "amount",
           "type": "u64"
@@ -1223,6 +1351,19 @@ export type Staking = {
       ]
     },
     {
+      "name": "stakingPoolGovernance",
+      "discriminator": [
+        230,
+        240,
+        196,
+        78,
+        145,
+        242,
+        163,
+        130
+      ]
+    },
+    {
       "name": "stakingPositions",
       "discriminator": [
         131,
@@ -1473,6 +1614,26 @@ export type Staking = {
                 }
               }
             }
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "stakingPoolGovernance",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "totalStaked",
+            "type": "u64"
+          },
+          {
+            "name": "totalShares",
+            "type": "u64"
           },
           {
             "name": "bump",
