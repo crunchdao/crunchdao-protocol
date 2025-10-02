@@ -1,0 +1,329 @@
+import { AnchorProvider, Program, IdlAccounts, IdlTypes } from "@coral-xyz/anchor";
+import * as anchor from "@coral-xyz/anchor";
+import { ComputeBudgetProgram, Keypair, PublicKey, Transaction } from "@solana/web3.js";
+import {
+  Account,
+  createTransferInstruction,
+  getAccount,
+  getAssociatedTokenAddressSync,
+  TokenAccountNotFoundError,
+} from "@solana/spl-token";
+import { Staking, StakingIDL } from "@crunchdao/programs";
+import { log } from "../utils";
+export type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
+type StakingPool = IdlAccounts<Staking>["stakingPool"];
+type StakingPositions = IdlAccounts<Staking>["stakingPositions"];
+
+export type VoterWeightAction = IdlTypes<Staking>["voterWeightAction"];
+
+const STAKING_CONFIG_SEED = "staking_config";
+const DEPOSIT_SEED = "deposit";
+const STAKING_ACCOUNT_SEED = "staking_account";
+const STAKING_POOL_SEED = "staking_pool";
+const STAKING_POSITIONS_SEED = "staking_positions";
+const STREAMFLOW_VESTING_CONTRACT_SEED = "streamflow_vesting_contract";
+
+export type StakingService = {
+  getUserCrnchATA: () => Promise<Account>;
+  getUserStakingAccount: () => Promise<PublicKey>;
+  getDepositCrnchAccount: () => Promise<Account>;
+  stakeAmount: (amount: number) => Promise<string>;
+  withdrawAmount: (amount: number) => Promise<string>;
+  getCoordinatorStakingPool: (coordinatorPublicKey: PublicKey) => Promise<StakingPool>;
+  addStakeToPool: (coordinator: PublicKey, amount_crnch: number) => Promise<string>;
+  removeStakeFromPool: (coordinator: PublicKey, amount_shares: number) => Promise<string>;
+  getUserStakingPositions: (stakingAccount: PublicKey) => Promise<StakingPositions>;
+
+  createStreamflowMetadata: (streamflowContract: PublicKey) => Promise<string>;
+  createVoterRecord: () => Promise<string>;
+  updateVoterWeight: (action: VoterWeightAction, streamflowContract?: PublicKey | null) => Promise<string>;
+};
+
+type StakingContext = {
+  program: Program<Staking>;
+  CRNCH_TOKEN: PublicKey;
+};
+
+// declare WalletTokenAccountDoesNotExistError
+export class WalletTokenAccountDoesNotExistError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "WalletTokenAccountDoesNotExistError";
+  }
+}
+
+//creating the staking config is a one time setup,
+//it is outside of the StakingServiceWithContext because it needs
+//different keypairs than the users wallet keypair
+export async function createStakingConfig(
+  program: Program<Staking>,
+  signer: Keypair,
+  config: StakingConfig
+): Promise<string> {
+  return await program.methods
+    .initConfig(config)
+    .accounts({ signer: signer.publicKey })
+    .signers([signer])
+    .rpc();
+}
+
+export async function updateStakingConfig(
+  program: Program<Staking>,
+  signer: Keypair,
+  config: StakingConfig
+): Promise<string> {
+  return await program.methods.updateConfig(config).accounts({ signer: signer.publicKey }).rpc();
+}
+
+export async function getStakingConfig(program: Program<Staking>): Promise<StakingConfig> {
+  const [configAccount] = PublicKey.findProgramAddressSync(
+    [Buffer.from(STAKING_CONFIG_SEED)],
+    program.programId
+  );
+
+  return await program.account.stakingConfig.fetch(configAccount);
+}
+
+export async function createStakingPool(
+  program: Program<Staking>,
+  signer: Keypair,
+  stakingAccount: PublicKey
+): Promise<string> {
+  return await program.methods
+    .createStakingPool(signer.publicKey)
+    .accounts({
+      stakingAccount: stakingAccount,
+      signer: signer.publicKey,
+    })
+    .signers([signer])
+    .rpc();
+}
+
+export const StakingServiceWithContext = function (context: StakingContext): StakingService {
+  const { program, CRNCH_TOKEN } = context;
+
+  const getUserCrnchATA = async () => {
+    const wallet = requireWallet();
+    const walletPublicKey = wallet.publicKey!;
+    const fromTokenAccount = await getAssociatedTokenAddressSync(
+      CRNCH_TOKEN,
+      walletPublicKey,
+      false
+    );
+    return getAccount(program.provider.connection, fromTokenAccount);
+  };
+
+  const getDepositCrnchAccount = async () => {
+    const wallet = requireWallet();
+    const walletPublicKey = wallet.publicKey!;
+    const connection = program.provider.connection;
+    const [userDepositPDAAddress] = getPDAForSeed(DEPOSIT_SEED, walletPublicKey);
+    return await getAccount(connection, userDepositPDAAddress);
+  };
+
+  async function getUserStakingAccount(): Promise<PublicKey> {
+    const wallet = requireWallet();
+    const walletPublicKey = wallet.publicKey!;
+    const [userStakingAccountPDA] = getPDAForSeed(STAKING_ACCOUNT_SEED, walletPublicKey);
+    return userStakingAccountPDA;
+  }
+
+  async function stakeAmount(amount: number): Promise<string> {
+    const wallet = requireWallet();
+    const walletPublicKey = wallet.publicKey!;
+    const connection = program.provider.connection;
+    const [userDepositCrnchPDA] = getPDAForSeed(DEPOSIT_SEED, walletPublicKey);
+
+    try {
+      const toAccount = await getAccount(connection, userDepositCrnchPDA);
+      log.info(`User deposit account found ${toAccount.address.toBase58()}`);
+    } catch (e) {
+      if (e instanceof TokenAccountNotFoundError) {
+        const tx = await program.methods
+          .createStakeAccount()
+          .accounts({
+            payer: walletPublicKey,
+            crunchMint: CRNCH_TOKEN,
+          })
+          .rpc();
+        log.debug(`created a CRNCH deposit account for ${walletPublicKey}`);
+        log.debug(`tx: ${tx}`);
+      } else {
+        throw e;
+      }
+    }
+
+    log.debug(`getting token account adddress for ${walletPublicKey.toBase58()}`);
+    const fromTokenAccount = await getAssociatedTokenAddressSync(
+      CRNCH_TOKEN,
+      walletPublicKey,
+      false
+    );
+    log.debug(
+      `fromTokenAccountAddress ${fromTokenAccount.toBase58()} toTokenAccountAddress ${userDepositCrnchPDA.toBase58()} fetching account`
+    );
+    
+    // Add token transfer instructions to transaction
+    const transaction = new Transaction().add(
+      createTransferInstruction(fromTokenAccount, userDepositCrnchPDA, walletPublicKey, amount)
+    );
+    // Sign transaction, broadcast, and confirm
+    const blockhash = await connection.getLatestBlockhash();
+    transaction.recentBlockhash = blockhash.blockhash;
+    transaction.feePayer = walletPublicKey;
+
+    const signed = await wallet.signTransaction(transaction);
+    const signature = await connection.sendRawTransaction(signed.serialize());
+    log.debug("Transaction sent: ", signature);
+    return signature;
+  }
+
+  async function withdrawAmount(amount: number): Promise<string> {
+    const wallet = requireWallet();
+
+    const walletPublicKey = wallet.publicKey!;
+
+    //the user's deposit PDA token account is the source account for the withdraw
+    const [userDepositPDAAddress] = getPDAForSeed(DEPOSIT_SEED, walletPublicKey);
+
+    //the user's token account is the destination account for the withdraw
+    //this account is owned by the user's wallet
+    const toTokenAccountAddress = await getAssociatedTokenAddressSync(
+      CRNCH_TOKEN,
+      walletPublicKey,
+      false
+    );
+
+    return await program.methods
+      .withdraw(new anchor.BN(amount))
+      .accounts({
+        userWallet: toTokenAccountAddress,
+        userDeposit: userDepositPDAAddress,
+        crunchMint: CRNCH_TOKEN,
+      })
+      .rpc();
+  }
+
+  function requireWallet() {
+    const wallet = (program.provider as AnchorProvider).wallet;
+    if (!wallet.publicKey) {
+      throw new Error("Wallet not connected");
+    }
+    return wallet;
+  }
+
+  const getPDAForSeed = (seed: string, wallet: PublicKey) =>
+    PublicKey.findProgramAddressSync([Buffer.from(seed), wallet.toBuffer()], program.programId);
+
+  async function getCoordinatorStakingPool(coordinatorPublicKey: PublicKey): Promise<StakingPool> {
+    const [userDepositPDAAddress] = getPDAForSeed(STAKING_POOL_SEED, coordinatorPublicKey);
+    return await program.account.stakingPool.fetch(userDepositPDAAddress);
+  }
+
+  async function addStakeToPool(coordinator: PublicKey, amount_crnch: number): Promise<string> {
+    const wallet = requireWallet();
+    const walletPublicKey = wallet.publicKey!;
+    const stakingAccount = await getUserStakingAccount();
+    const additionalComputeBudgetInstruction = ComputeBudgetProgram.setComputeUnitLimit({
+      units: 1_400_000,
+    });
+    return await program.methods
+      .stake(coordinator, new anchor.BN(amount_crnch))
+      .accounts({
+        stakingAccount: stakingAccount,
+        signer: walletPublicKey,
+      })
+      .preInstructions([additionalComputeBudgetInstruction])
+      .rpc();
+  }
+
+  async function removeStakeFromPool(
+    coordinator: PublicKey,
+    amount_shares: number
+  ): Promise<string> {
+    const wallet = requireWallet();
+    const walletPublicKey = wallet.publicKey!;
+    const stakingAccount = await getUserStakingAccount();
+    return await program.methods
+      .unstake(coordinator, new anchor.BN(amount_shares))
+      .accounts({
+        stakingAccount: stakingAccount,
+        signer: walletPublicKey,
+      })
+      .rpc();
+  }
+
+  async function getUserStakingPositions(stakingAccount: PublicKey): Promise<StakingPositions> {
+    const wallet = requireWallet();
+    const walletPublicKey = wallet.publicKey!;
+    const [stakingPositionsPDAAddress] = getPDAForSeed(STAKING_POSITIONS_SEED, stakingAccount);
+    return await program.account.stakingPositions.fetch(stakingPositionsPDAAddress);
+  }
+
+  async function createStreamflowMetadata(
+    streamflowContract: PublicKey
+  ): Promise<string> {
+    const wallet = requireWallet();
+    const walletPublicKey = wallet.publicKey!;
+    const [streamflowMetadataPDA] = PublicKey.findProgramAddressSync(
+      [Buffer.from(STREAMFLOW_VESTING_CONTRACT_SEED), walletPublicKey.toBuffer()],
+      program.programId
+    );
+
+    log.debug(
+      `Creating streamflow metadata account for wallet ${walletPublicKey.toBase58()} and contract ${streamflowContract.toBase58()} at address ${streamflowMetadataPDA.toBase58()}`
+    );
+
+    return await program.methods
+      .createStreamflowMetadata(streamflowContract)
+      .rpc();
+  }
+
+  async function createVoterRecord(){
+    return await program.methods
+      .createVoterRecord()
+      .rpc();
+  }
+
+  async function updateVoterWeight(action: VoterWeightAction, streamflowContract?: PublicKey): Promise<string> {
+    const wallet = requireWallet();
+    const walletPublicKey = wallet.publicKey!;
+
+    const [streamflowMetadataPDA] = PublicKey.findProgramAddressSync(
+      [Buffer.from(STREAMFLOW_VESTING_CONTRACT_SEED), walletPublicKey.toBuffer()],
+      program.programId
+    );
+
+    const accounts: Record<string, PublicKey> = {};
+
+    const mappingAccountInfo = await program.provider.connection.getAccountInfo(streamflowMetadataPDA);
+
+    if (mappingAccountInfo) {
+      log.debug(`No streamflow mapping account found for wallet ${walletPublicKey.toBase58()}`);
+    }
+
+    accounts.streamAccount = streamflowContract ? streamflowContract : null;
+    accounts.mapping = mappingAccountInfo ? streamflowMetadataPDA : null;
+    return await program.methods.updateVoterWeight(action).accounts(accounts).rpc();
+  }
+  
+
+  return {
+    getUserCrnchATA,
+    getDepositCrnchAccount,
+    stakeAmount,
+    withdrawAmount,
+    getUserStakingAccount,
+    getCoordinatorStakingPool,
+    addStakeToPool,
+    getUserStakingPositions,
+    removeStakeFromPool,
+    createStreamflowMetadata,
+    createVoterRecord,
+    updateVoterWeight
+  };
+};
+
+export const getStakingProgram = (provider: AnchorProvider) => {
+  return new Program(StakingIDL as Staking, provider);
+};
