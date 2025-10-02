@@ -1,7 +1,6 @@
 import { Command } from "commander";
 import { PublicKey } from "@solana/web3.js";
 import { BaseCommand } from "@crunchdao/shared-cli/commands/base-command";
-import * as borsh from "borsh";
 
 // Define the Realm account structure based on the Rust code
 class RealmConfig {
@@ -24,27 +23,28 @@ class RealmConfig {
   }
 }
 
-class RealmV2 {
-  accountType: number;
-  communityMint: PublicKey;
-  config: RealmConfig;
-  reserved: number[];
-  legacy1: number;
-  authority: PublicKey | null;
-  name: string;
-  reservedV2: number[];
-
-  constructor(fields: any) {
-    this.accountType = fields.accountType;
-    this.communityMint = new PublicKey(fields.communityMint);
-    this.config = new RealmConfig(fields.config);
-    this.reserved = fields.reserved;
-    this.legacy1 = fields.legacy1;
-    this.authority = fields.authority ? new PublicKey(fields.authority) : null;
-    this.name = fields.name;
-    this.reservedV2 = fields.reservedV2;
-  }
-}
+// Unused but kept for future reference
+// class RealmV2 {
+//   accountType: number;
+//   communityMint: PublicKey;
+//   config: RealmConfig;
+//   reserved: number[];
+//   legacy1: number;
+//   authority: PublicKey | null;
+//   name: string;
+//   reservedV2: number[];
+//
+//   constructor(fields: any) {
+//     this.accountType = fields.accountType;
+//     this.communityMint = new PublicKey(fields.communityMint);
+//     this.config = new RealmConfig(fields.config);
+//     this.reserved = fields.reserved;
+//     this.legacy1 = fields.legacy1;
+//     this.authority = fields.authority ? new PublicKey(fields.authority) : null;
+//     this.name = fields.name;
+//     this.reservedV2 = fields.reservedV2;
+//   }
+// }
 
 class GetRealmCommand extends BaseCommand {
   async execute(realmAddress: string): Promise<void> {
@@ -94,7 +94,7 @@ class GetRealmCommand extends BaseCommand {
         offset += 1;
 
         // reserved: [u8; 6]
-        const configReserved = Array.from(data.slice(offset, offset + 6));
+        // const configReserved = Array.from(data.slice(offset, offset + 6));
         offset += 6;
 
         // min_community_tokens_to_create_governance: u64 (8 bytes)
@@ -124,11 +124,11 @@ class GetRealmCommand extends BaseCommand {
 
         // Skip to the main realm fields
         // reserved: [u8; 6]
-        const realmReserved = Array.from(data.slice(offset, offset + 6));
+        // const realmReserved = Array.from(data.slice(offset, offset + 6));
         offset += 6;
 
         // legacy1: u16
-        const legacy1 = data.readUInt16LE(offset);
+        // const legacy1 = data.readUInt16LE(offset);
         offset += 2;
 
         // authority: Option<Pubkey> (1 byte + 32 bytes if Some)
