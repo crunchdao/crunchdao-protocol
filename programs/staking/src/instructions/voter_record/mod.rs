@@ -6,3 +6,6 @@ pub use create_voter_record::*;
 
 pub mod update_voter_weight;
 pub use update_voter_weight::*;
+
+pub mod update_max_voter_weight;
+pub use update_max_voter_weight::*;
