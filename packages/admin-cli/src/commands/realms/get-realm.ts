@@ -2,26 +2,27 @@ import { Command } from "commander";
 import { PublicKey } from "@solana/web3.js";
 import { BaseCommand } from "@crunchdao/shared-cli/commands/base-command";
 
+// Unused but kept for future reference
 // Define the Realm account structure based on the Rust code
-class RealmConfig {
-  useCommunityVoterWeightAddin: boolean;
-  useMaxCommunityVoterWeightAddin: boolean;
-  reserved: number[];
-  minCommunityTokensToCreateGovernance: string; // u64 as string
-  communityMintMaxVoteWeightSource: any;
-  councilMint: PublicKey | null;
-  communityTokenConfig: any;
-
-  constructor(fields: any) {
-    this.useCommunityVoterWeightAddin = fields.useCommunityVoterWeightAddin;
-    this.useMaxCommunityVoterWeightAddin = fields.useMaxCommunityVoterWeightAddin;
-    this.reserved = fields.reserved;
-    this.minCommunityTokensToCreateGovernance = fields.minCommunityTokensToCreateGovernance;
-    this.communityMintMaxVoteWeightSource = fields.communityMintMaxVoteWeightSource;
-    this.councilMint = fields.councilMint;
-    this.communityTokenConfig = fields.communityTokenConfig;
-  }
-}
+// class RealmConfig {
+//   useCommunityVoterWeightAddin: boolean;
+//   useMaxCommunityVoterWeightAddin: boolean;
+//   reserved: number[];
+//   minCommunityTokensToCreateGovernance: string; // u64 as string
+//   communityMintMaxVoteWeightSource: any;
+//   councilMint: PublicKey | null;
+//   communityTokenConfig: any;
+//
+//   constructor(fields: any) {
+//     this.useCommunityVoterWeightAddin = fields.useCommunityVoterWeightAddin;
+//     this.useMaxCommunityVoterWeightAddin = fields.useMaxCommunityVoterWeightAddin;
+//     this.reserved = fields.reserved;
+//     this.minCommunityTokensToCreateGovernance = fields.minCommunityTokensToCreateGovernance;
+//     this.communityMintMaxVoteWeightSource = fields.communityMintMaxVoteWeightSource;
+//     this.councilMint = fields.councilMint;
+//     this.communityTokenConfig = fields.communityTokenConfig;
+//   }
+// }
 
 // Unused but kept for future reference
 // class RealmV2 {

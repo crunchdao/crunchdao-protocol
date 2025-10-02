@@ -234,7 +234,7 @@ describe("Staking User", () => {
 
   it("should update the weight of the Voter weight record after governance stake", async () => {
     await assertVoterWeightToBe(0);
-    const tx = await stakingService.(INITIAL_DEPOSIT_AMOUNT);
+    const tx = await stakingService.stakeAmount(INITIAL_DEPOSIT_AMOUNT);
     await stakingService.updateVoterWeight({ castVote: {} });
     await assertVoterWeightToBe(0);
   });
