@@ -1,15 +1,10 @@
-/* eslint-disable @typescript-eslint/no-require-imports */
 import { Keypair, Transaction } from "@solana/web3.js";
 import { AnchorProvider, Program } from "@coral-xyz/anchor";
 import * as anchor from "@coral-xyz/anchor";
-import { Coordinator } from "../target/types/coordinator";
-import { Prize } from "../lib/services/types";
+import { Coordinator, CoordinatorIDL } from "@crunchdao/programs";
+import { Prize, log } from "@crunchdao/crunch-client";
 
 import * as fs from "fs";
-
-import logger from "../lib/utils/logging";
-
-const IDL = require("../target/idl/coordinator.json");
 
 export async function setupProgram(walletKeypair: Keypair) {
   let provider = anchor.AnchorProvider.env();
@@ -18,7 +13,7 @@ export async function setupProgram(walletKeypair: Keypair) {
     commitment: "confirmed",
     preflightCommitment: "confirmed",
   });
-  return new Program<Coordinator>(IDL, provider);
+  return new Program<Coordinator>(CoordinatorIDL, provider);
 }
 
 //set it to now
@@ -60,15 +55,15 @@ export const signRemotePayer = async (transaction: Buffer) => {
   );
 
   // Decode and deserialize transaction
-  logger.debug("body.transaction", transaction);
+  log.debug("body.transaction", transaction);
   const tx = Transaction.from(transaction);
-  logger.debug("tx", tx);
-  logger.debug("backendSigner", backendSigner.publicKey.toBase58());
+  log.debug("tx", tx);
+  log.debug("backendSigner", backendSigner.publicKey.toBase58());
   // Overwrite fee payer with the backend's keypair
   tx.feePayer = backendSigner.publicKey;
   tx.partialSign(backendSigner);
-  logger.debug("tx", tx);
-  logger.debug("tx.signatures", tx.signatures);
+  log.debug("tx", tx);
+  log.debug("tx.signatures", tx.signatures);
 
   // Serialize the signed transaction
   const signedTx = tx.serialize({

@@ -1,0 +1,179 @@
+#!/usr/bin/env node
+import { Command } from "commander";
+import { addConfigCommands } from "@crunchdao/shared-cli/index";
+import { CruncherCommand } from "./commands/cruncher";
+import { ModelCommand } from "./commands/model";
+import { ClaimCommand } from "./commands/claim";
+import packageJson from "../package.json";
+
+// Helper function to handle async command execution with proper exit codes
+function handleAsyncCommand<T extends any[]>(commandFn: (...args: T) => Promise<void>) {
+  return async (...args: T) => {
+    try {
+      await commandFn(...args);
+    } catch (error) {
+      console.error("Error:", error);
+      process.exit(1);
+    }
+  };
+}
+
+const program = new Command();
+
+program
+  .name("cruncher-cli")
+  .description("CrunchDAO Cruncher Participation CLI")
+  .version(packageJson.version)
+  .option("-n, --network <network>", "Solana network to use")
+  .option("-w, --wallet <wallet>", "Path to wallet keypair")
+  .option("-l, --loglevel <loglevel>", "Log level for program output");
+
+// Add shared config commands
+addConfigCommands(program);
+
+// Add cruncher commands (flattened from subcommand structure)
+program
+  .command("create")
+  .description("Create a cruncher")
+  .argument("<name>", "Name of the cruncher")
+  .action(async (name) => {
+    const cmd = new CruncherCommand(program.opts());
+    await cmd.create(name);
+  });
+
+program
+  .command("register")
+  .description("Register as a cruncher")
+  .argument("<crunchName>", "Name of the crunch")
+  .argument("<cruncherName>", "Name of the cruncher")
+  .action(async (crunchName, cruncherName) => {
+    const cmd = new CruncherCommand(program.opts());
+    await cmd.register(crunchName, cruncherName);
+  });
+
+program
+  .command("get-address")
+  .description("Get cruncher address")
+  .argument("<name>", "Name of the cruncher")
+  .action(async (name) => {
+    const cmd = new CruncherCommand(program.opts());
+    await cmd.getAddress(name);
+  });
+
+program
+  .command("get")
+  .description("Get cruncher info")
+  .argument(
+    "[walletAddress]",
+    "Wallet address of the cruncher (optional, defaults to current wallet)"
+  )
+  .action(async (walletAddress) => {
+    const cmd = new CruncherCommand(program.opts());
+    await cmd.get(walletAddress);
+  });
+
+program
+  .command("get-claim-record")
+  .description("Get claim record for cruncher")
+  .argument("<crunchName>", "Name of the crunch")
+  .argument("<cruncherWalletAddress>", "Wallet address of the cruncher")
+  .action(async (crunchName, cruncherWalletAddress) => {
+    const cmd = new CruncherCommand(program.opts());
+    await cmd.getClaimRecord(crunchName, cruncherWalletAddress);
+  });
+
+program
+  .command("get-claimable-checkpoints")
+  .description("Get claimable checkpoints for cruncher")
+  .argument("<crunchName>", "Name of the crunch")
+  .action(async (crunchName) => {
+    const cmd = new CruncherCommand(program.opts());
+    await cmd.getClaimableCheckpoints(crunchName);
+  });
+
+// Add model commands
+const modelCommand = program.command("model").description("Model operations");
+
+modelCommand
+  .command("add")
+  .description("Add a model")
+  .argument("<crunchName>", "Name of the crunch")
+  .argument("<modelId>", "Model ID")
+  .argument("<submissionId>", "Submission ID")
+  .argument("<resourceId>", "Resource ID")
+  .argument("<hardwareType>", "Hardware type")
+  .argument("<desiredState>", "Desired state")
+  .option("--skip-signature", "Skip model signing")
+  .action(
+    async (crunchName, modelId, submissionId, resourceId, hardwareType, desiredState, options) => {
+      const cmd = new ModelCommand(program.opts());
+      await cmd.add(
+        crunchName,
+        modelId,
+        submissionId,
+        resourceId,
+        hardwareType,
+        desiredState,
+        options.skipSignature || false
+      );
+    }
+  );
+
+modelCommand
+  .command("update")
+  .description("Update model results")
+  .argument("<crunchName>", "Name of the crunch")
+  .argument("<modelId>", "Model ID")
+  .argument("<updateData>", "Update data as JSON string")
+  .option("--skip-signature", "Skip model signing")
+  .action(async (crunchName, modelId, updateData, options) => {
+    const cmd = new ModelCommand(program.opts());
+    await cmd.update(crunchName, modelId, updateData, options.skipSignature || false);
+  });
+
+modelCommand
+  .command("get")
+  .description("Get model info")
+  .argument("<modelId>", "Model ID")
+  .action(
+    handleAsyncCommand(async (modelId) => {
+      const cmd = new ModelCommand(program.opts());
+      await cmd.get(modelId);
+    })
+  );
+
+modelCommand
+  .command("get-crunch-models")
+  .description("Get all models for a crunch")
+  .argument("<crunchName>", "Name of the crunch")
+  .action(async (crunchName) => {
+    const cmd = new ModelCommand(program.opts());
+    await cmd.getCrunchModels(crunchName);
+  });
+
+// Add claim command
+program
+  .command("claim")
+  .description("Claim open checkpoints")
+  .argument("<crunchName>", "Name of the crunch")
+  .action(async (crunchName) => {
+    const cmd = new ClaimCommand(program.opts());
+    await cmd.claimCheckpoints(crunchName);
+  });
+
+// Global error handlers
+process.on("uncaughtException", (error) => {
+  console.error("Uncaught exception:", error);
+  process.exit(1);
+});
+
+process.on("unhandledRejection", (reason) => {
+  console.error("Unhandled rejection:", reason);
+  process.exit(1);
+});
+
+program.parse(process.argv);
+
+if (!process.argv.slice(2).length) {
+  program.outputHelp();
+}

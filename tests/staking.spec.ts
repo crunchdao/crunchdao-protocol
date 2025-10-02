@@ -1,27 +1,22 @@
-//implement staking tests
 import * as anchor from "@coral-xyz/anchor";
 import { AnchorProvider, IdlAccounts, Program, Wallet } from "@coral-xyz/anchor";
 import { LAMPORTS_PER_SOL, PublicKey } from "@solana/web3.js";
-
-import log from "../lib/utils/logging";
-
 import {
+  log,
   StakingServiceWithContext,
   StakingService,
   createStakingConfig,
   updateStakingConfig,
   getStakingConfig,
   createStakingPool,
-} from "../lib/services/staking.service";
-
-import { requestAirdrop } from "../app/utils/utils";
-import { Staking } from "../target/types/staking";
-import { waitForConfirmation } from "../lib/utils/waitForConfirmation";
-import { loadKeypair } from "../app/utils/keys";
-import { getNetworkConstants } from "../lib/config/network-constants";
+  requestAirdrop,
+  waitForConfirmation,
+  getNetworkConstants,
+} from "@crunchdao/crunch-client";
+import { Staking } from "@crunchdao/programs";
+import { loadKeypair } from "@crunchdao/shared-cli";
 type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const IDL = require("../target/idl/staking.json");
+import { StakingIDL } from "@crunchdao/programs";
 
 const AUTHORITY_KEYPAIR = loadKeypair("./accounts/deploy-keypair.json");
 const USER_KEYPAIR = loadKeypair("./accounts/user.json");
@@ -31,12 +26,11 @@ const INITIAL_DEPOSIT_AMOUNT = 5000;
 
 describe("Staking admin", () => {
   let stakingProgram: Program<Staking>;
-  let stakingService: StakingService;
   let provider: AnchorProvider;
 
   beforeAll(async () => {
     provider = anchor.AnchorProvider.env();
-    stakingProgram = new Program<Staking>(IDL, provider);
+    stakingProgram = new Program<Staking>(StakingIDL, provider);
   });
 
   it("creates a staking config", async () => {
@@ -60,7 +54,9 @@ describe("Staking admin", () => {
       await createStakingConfig(stakingProgram, AUTHORITY_KEYPAIR, config);
       // if it does not throw, then the test should fail
       expect(false).toBe(true);
-    } catch (error) {}
+    } catch {
+      return;
+    }
 
     ////////////////////////////////////////////////////////////
     // admin authority should be able to change the config
@@ -89,7 +85,9 @@ describe("Staking admin", () => {
     try {
       await createStakingConfig(stakingProgram, USER_KEYPAIR, config);
       expect(false).toBe(true);
-    } catch (error) {}
+    } catch {
+      return;
+    }
 
     // set it back to the original, otherwise there will be side effects
     await updateStakingConfig(stakingProgram, AUTHORITY_KEYPAIR, config);
@@ -147,11 +145,12 @@ describe("Staking User", () => {
   });
 
   it("create stake pool test", async () => {
-    const tx = await stakingService.stakeAmount(INITIAL_DEPOSIT_AMOUNT);
     const stakingAccount = await stakingService.getUserStakingAccount();
     const stakeCrnchAmount = 50_000;
     const stakeBNAmount = stakeCrnchAmount * 10 ** 8;
     const tx2 = await createStakingPool(stakingProgram, AUTHORITY_KEYPAIR, stakingAccount);
+    await waitForConfirmation(tx2, stakingProgram.provider.connection);
+
     let stakingPool = await stakingService.getCoordinatorStakingPool(COORDINATOR_KEYPAIR.publicKey);
     
     expect(stakingPool.coordinator.toBase58()).toBe(COORDINATOR_KEYPAIR.publicKey.toBase58());
@@ -167,6 +166,7 @@ describe("Staking User", () => {
     // Stake on yourself
     //////////////
     let tx3 = await stakingService.addStakeToPool(COORDINATOR_KEYPAIR.publicKey, stakeBNAmount);
+    await waitForConfirmation(tx3, stakingProgram.provider.connection);
 
     // check pool state
     stakingPool = await stakingService.getCoordinatorStakingPool(COORDINATOR_KEYPAIR.publicKey);

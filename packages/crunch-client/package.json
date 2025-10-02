@@ -1,0 +1,47 @@
+{
+  "name": "@crunchdao/crunch-client",
+  "version": "1.1.0",
+  "publishConfig": {
+    "access": "restricted"
+  },
+  "description": "CrunchDAO Protocol SDK for Solana",
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    },
+    "./utils": {
+      "types": "./dist/utils/index.d.ts",
+      "import": "./dist/utils/index.mjs",
+      "require": "./dist/utils/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/crunchdao/crunchdao-protocol.git",
+    "directory": "packages/crunch-client"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "clean": "rm -rf dist",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@crunchdao/programs": "^1.1.0",
+    "@sqds/multisig": "^2.1.4",
+    "@solana/web3.js": "^1.98.2"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "tsup": "^8.3.6",
+    "typescript": "^5"
+  }
+}

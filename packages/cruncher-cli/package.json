@@ -1,0 +1,44 @@
+{
+  "name": "@crunchdao/cruncher-cli",
+  "version": "5.1.0",
+  "description": "CrunchDAO Cruncher Participation CLI - Model submission and claim operations",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/crunchdao/crunchdao-protocol.git"
+  },
+  "publishConfig": {
+    "access": "restricted"
+  },
+  "bin": {
+    "crunch-cruncher": "./bin/crunch-cruncher"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "prepublishOnly": "npm run build"
+  },
+  "dependencies": {
+    "@crunchdao/crunch-client": "^1.1.0",
+    "@crunchdao/programs": "^1.1.0",
+    "@crunchdao/shared-cli": "^1.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "typescript": "^5.0.0",
+    "tsup": "^8.3.6"
+  },
+  "files": [
+    "dist/",
+    "bin/"
+  ],
+  "keywords": [
+    "crunchdao",
+    "solana",
+    "cli",
+    "crunch"
+  ],
+  "author": "CrunchDAO",
+  "license": "MIT"
+}
