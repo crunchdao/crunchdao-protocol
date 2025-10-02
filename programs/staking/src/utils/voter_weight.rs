@@ -11,10 +11,6 @@ pub fn compute_voter_weight(
         .map(|p| p.crnch_staked)
         .sum();
 
-    let voter_weight: u64 = ((u128::from(raw_voter_weight)) * (u128::from(total_supply)))
-        .checked_div(u128::from(total_supply))
-        .unwrap_or(0_u128)
-        .try_into()
-        .map_err(|_| ErrorCode::GenericOverflow)?;
+    let voter_weight: u64 = raw_voter_weight;
     Ok(voter_weight)
 }
