@@ -1,4 +1,4 @@
-name: Lint and Format
+name: Lint
 
 on:
   pull_request:
@@ -11,21 +11,6 @@ on:
       - "packages/**"
       - "*.js"
       - "*.ts"
-      - "*.json"
-      - ".eslintrc.json"
-      - "package.json"
-  push:
-    branches: [main]
-    paths:
-      - "lib/**"
-      - "tests/**"
-      - "cli/**"
-      - "packages/**"
-      - "*.js"
-      - "*.ts"
-      - "*.json"
-      - ".eslintrc.json"
-      - "package.json"
 
 jobs:
   lint:
