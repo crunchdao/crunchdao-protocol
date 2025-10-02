@@ -241,6 +241,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
       .accounts({
         stakingAccount: stakingAccount,
         signer: walletPublicKey,
+        crunchMint: CRNCH_TOKEN,
       })
       .preInstructions([additionalComputeBudgetInstruction])
       .rpc();
@@ -258,6 +259,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
       .accounts({
         stakingAccount: stakingAccount,
         signer: walletPublicKey,
+        crunchMint: CRNCH_TOKEN,
       })
       .preInstructions([additionalComputeBudgetInstruction])
       .rpc();
