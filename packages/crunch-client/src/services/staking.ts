@@ -321,7 +321,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     
     const mappingAccountInfo = await program.provider.connection.getAccountInfo(streamflowMetadataPDA);
 
-    if (mappingAccountInfo) {
+    if (!mappingAccountInfo) {
       log.debug(`No streamflow mapping account found for wallet ${walletPublicKey.toBase58()}`);
     }
     const accounts: { mapping: PublicKey | null; streamAccount: PublicKey | null } = {
