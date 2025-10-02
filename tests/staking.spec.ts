@@ -12,6 +12,7 @@ import {
   requestAirdrop,
   waitForConfirmation,
   getNetworkConstants,
+  createStakingGovernancePool
 } from "@crunchdao/crunch-client";
 import { Staking } from "@crunchdao/programs";
 import { loadKeypair } from "@crunchdao/shared-cli";
@@ -104,6 +105,17 @@ describe("Staking admin", () => {
       AUTHORITY_KEYPAIR.publicKey.toBase58()
     );
   });
+
+  it("creates a staking governance pool", async () => {
+      const tx = await createStakingGovernancePool(stakingProgram);
+      log.info("created staking governance pool", tx);
+  
+      const stakingPools = await stakingProgram.account.stakingPoolGovernance.all();
+      expect(stakingPools.length).toBe(1);
+      expect(stakingPools[0].account.totalStaked.toNumber()).toBe(0);
+      expect(stakingPools[0].account.totalShares.toNumber()).toBe(0);
+
+    });
 });
 
 describe("Staking User", () => {
@@ -234,9 +246,9 @@ describe("Staking User", () => {
 
   it("should update the weight of the Voter weight record after governance stake", async () => {
     await assertVoterWeightToBe(0);
-    await stakingService.stakeAmount(INITIAL_DEPOSIT_AMOUNT);
+    await stakingService.addStakeToGovernancePool(1);
     await stakingService.updateVoterWeight({ castVote: {} });
-    await assertVoterWeightToBe(0);
+    await assertVoterWeightToBe(1);
   });
 
   it("should not update the weight of the Voter weight record when you pass in a contract, but not mapping was set for your wallet", async () => {
@@ -259,8 +271,8 @@ describe("Staking User", () => {
   });
 
   it("should update the weight of the Voter weight record with the contract value", async () => {
-    await assertVoterWeightToBe(0);
+    await assertVoterWeightToBe(1);
     await stakingService.updateVoterWeight({ castVote: {} },  new PublicKey(STREAMFLOW_CONTRACT_ADDRESS));
-    await assertVoterWeightToBe(20833334);
+    await assertVoterWeightToBe(20833335);
   });
 });

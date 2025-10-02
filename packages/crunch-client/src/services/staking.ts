@@ -100,6 +100,14 @@ export async function createStakingPool(
     .rpc();
 }
 
+export async function createStakingGovernancePool(
+  program: Program<Staking>,
+): Promise<string> {
+  return await program.methods
+    .createStakingGovernancePool()
+    .rpc();
+}
+
 export const StakingServiceWithContext = function (context: StakingContext): StakingService {
   const { program, CRNCH_TOKEN } = context;
 

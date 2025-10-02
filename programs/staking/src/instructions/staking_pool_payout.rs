@@ -27,8 +27,7 @@ pub struct StakingPoolPayoutContext<'info> {
     )]
     pub staking_pool: Account<'info, StakingPool>,
 
-    #[account(
-        mut, 
+    #[account( 
         seeds = [STAKING_CONFIG_SEED.as_bytes()], 
         bump = config.bump,
     )]

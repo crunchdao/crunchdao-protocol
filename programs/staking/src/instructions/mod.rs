@@ -19,6 +19,9 @@ pub use advance_claim_record::*;
 pub mod staking_pool;
 pub use staking_pool::*;
 
+pub mod staking_governance_pool_create;
+pub use staking_governance_pool_create::*;
+
 pub mod staking_pool_payout;
 pub use staking_pool_payout::*;
 

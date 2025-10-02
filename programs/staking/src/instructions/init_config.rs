@@ -1,16 +1,16 @@
 use anchor_lang::prelude::*;
 
 use crate::state::StakingConfig;
-use crate::constants::*;
+use crate::constants::{STAKING_CONFIG_SEED, ANCHOR_DISCRIMINATOR};
 
 #[derive(Accounts)]
 pub struct InitStakingConfig<'info> {
     #[account(mut)]
     pub signer: Signer<'info>,
     #[account(
-        init, 
-        payer = signer, 
-        space = DISCRIMINATOR + StakingConfig::INIT_SPACE,
+        init,
+        payer = signer,
+        space = ANCHOR_DISCRIMINATOR + StakingConfig::INIT_SPACE,
         seeds = [STAKING_CONFIG_SEED.as_bytes()], 
         bump,
     )]
