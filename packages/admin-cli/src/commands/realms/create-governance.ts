@@ -9,7 +9,7 @@ import {
   PROGRAM_VERSION,
 } from "@solana/spl-governance";
 import { Transaction, PublicKey } from "@solana/web3.js";
-import { BaseCommand } from "../../../../../shared/commands/base-command";
+import { BaseCommand } from "@crunchdao/shared-cli/commands/base-command";
 
 class CreateGovernanceCommand extends BaseCommand {
   async execute(options: {

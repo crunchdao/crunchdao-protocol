@@ -254,8 +254,6 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
   }
 
   async function getUserStakingPositions(stakingAccount: PublicKey): Promise<StakingPositions> {
-    const wallet = requireWallet();
-    const walletPublicKey = wallet.publicKey!;
     const [stakingPositionsPDAAddress] = getPDAForSeed(STAKING_POSITIONS_SEED, stakingAccount);
     return await program.account.stakingPositions.fetch(stakingPositionsPDAAddress);
   }
@@ -294,7 +292,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
       program.programId
     );
 
-    const accounts: Record<string, PublicKey> = {};
+    const accounts: Record<string, PublicKey | null | undefined> = {};
 
     const mappingAccountInfo = await program.provider.connection.getAccountInfo(streamflowMetadataPDA);
 

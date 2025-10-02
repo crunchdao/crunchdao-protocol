@@ -1,6 +1,6 @@
 import { Command } from "commander";
 import { PublicKey } from "@solana/web3.js";
-import { BaseCommand } from "../../../../../shared/commands/base-command";
+import { BaseCommand } from "@crunchdao/shared-cli/commands/base-command";
 import * as borsh from "borsh";
 
 // Define the Realm account structure based on the Rust code

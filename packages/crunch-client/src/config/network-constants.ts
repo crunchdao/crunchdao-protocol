@@ -5,7 +5,7 @@ export type NetworkConstants = {
   MULTISIG_VAULT: PublicKey | null;
   CRNCH_TOKEN: PublicKey;
   USDC_TOKEN: PublicKey;
-  GOVERNANCE_ADDRESS: PublicKey | null;
+  GOVERNANCE_ADDRESS: PublicKey | null | undefined;
   STAKING_ADDRESS: PublicKey;
 };
 

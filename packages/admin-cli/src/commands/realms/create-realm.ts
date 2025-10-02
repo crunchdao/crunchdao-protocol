@@ -7,7 +7,7 @@ import {
   withCreateRealm,
 } from "@solana/spl-governance";
 import { BN } from "bn.js";
-import { BaseCommand } from "../../../../../shared/commands/base-command";
+import { BaseCommand } from "@crunchdao/shared-cli/commands/base-command";
 
 class CreateRealmCommand extends BaseCommand {
   async execute(): Promise<void> {
