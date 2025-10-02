@@ -11,6 +11,8 @@ use crate::constants::{
 
 pub const MAX_VOTER_WEIGHT: u64 = 10_000_000_000_000_000; // 10 Billion with 6 decimals
 
+//Not 100% sure we need this, I think it depends on the tokonomics of the token, I need to better understand this
+
 #[derive(Accounts)]
 pub struct UpdateMaxVoterWeight<'info> {
     // Native payer:
