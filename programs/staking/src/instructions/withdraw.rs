@@ -4,7 +4,6 @@ use anchor_spl::token::{self, Mint, Token, TokenAccount, TransferChecked};
 use crate::constants::*;
 use crate::state::*;
 
-
 #[derive(Accounts)]
 pub struct Withdraw<'info> {
     #[account(mut)]
@@ -59,6 +58,8 @@ pub fn withdraw(ctx: Context<Withdraw>, amount: u64) -> Result<()> {
     ];
 
     let signer = &[&seeds[..]];
+
+    //TODO check if the user has enough funds in the deposit account to cover the outstanding positions after withdrawal
 
     let cpi_accounts = TransferChecked {
         from: ctx.accounts.user_deposit.to_account_info(),

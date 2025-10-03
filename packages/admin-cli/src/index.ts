@@ -14,6 +14,7 @@ import { UpdateFoundationMarginPercentageCommand } from "./commands/update-found
 import { UpdateFoundationWalletCommand } from "./commands/update-foundation-wallet";
 import { UpdateBurnWalletCommand } from "./commands/update-burn-wallet";
 import { ListCoordinatorsCommand } from "./commands/coordinator/list-coordinators";
+import { createRealmCommand, getRealmCommand, createGovernanceCommand } from "./commands/realms";
 import { addAdminConfigCommands } from "./commands/config/admin-config-commands";
 
 // Coordinator commands
@@ -256,6 +257,13 @@ program
     const cmd = new UpdateBurnWalletCommand(opts);
     await cmd.execute(new PublicKey(wallet));
   });
+
+// Governance commands
+const governanceCommand = program.command("governance").description("Governance Management");
+
+governanceCommand.addCommand(createRealmCommand());
+governanceCommand.addCommand(getRealmCommand());
+governanceCommand.addCommand(createGovernanceCommand());
 
 // Tournament management commands
 const tournamentCommand = program.command("tournament").description("Tournament Management");

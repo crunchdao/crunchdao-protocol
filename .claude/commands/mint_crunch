@@ -1,0 +1,125 @@
+#!/bin/bash
+
+# mint_crunch - Claude command to mint CRNCH tokens
+# Usage: /mint_crunch <recipient_wallet> <amount> [network]
+# Example: /mint_crunch 27gj81wqwSb4GVs3m78FM3JSMgBGNWPvUNMSWqqABcp2 100000000000 devnet
+
+set -e
+
+# Default values
+RECIPIENT_WALLET="$1"
+AMOUNT="$2"
+NETWORK="${3:-devnet}"
+FEE_PAYER="$HOME/.config/solana/deploy.json"
+
+# Function to get CRNCH token address for network
+get_crnch_token() {
+    case "$1" in
+        "mainnet")
+            echo "92yPc4VbwdrHo67eMAZfXS7PqvTEfbTQjogBnhVCqSkz"
+            ;;
+        "devnet")
+            echo "C4L4irVHGyuj9KvqaeuFwq6cVmkDw473RwGobM9cnfvC"
+            ;;
+        "localnet")
+            echo "7xuuBso1daCzwfLTLZXHconfRM5XrpdjnoqMGJABjZa8"
+            ;;
+        *)
+            echo ""
+            ;;
+    esac
+}
+
+# Validation
+if [[ -z "$RECIPIENT_WALLET" ]]; then
+    echo "❌ Error: Recipient wallet address is required"
+    echo "Usage: /mint_crunch <recipient_wallet> <amount> [network]"
+    exit 1
+fi
+
+if [[ -z "$AMOUNT" ]]; then
+    echo "❌ Error: Amount is required"
+    echo "Usage: /mint_crunch <recipient_wallet> <amount> [network]"
+    exit 1
+fi
+
+CRNCH_TOKEN=$(get_crnch_token "$NETWORK")
+if [[ -z "$CRNCH_TOKEN" ]]; then
+    echo "❌ Error: Unsupported network '$NETWORK'"
+    echo "Supported networks: mainnet, devnet, localnet"
+    exit 1
+fi
+
+if [[ ! -f "$FEE_PAYER" ]]; then
+    echo "❌ Error: Fee payer wallet not found at $FEE_PAYER"
+    echo "Please ensure you have a wallet configured at $FEE_PAYER"
+    exit 1
+fi
+
+# CRNCH_TOKEN is already set above
+
+echo "🪙 Minting CRNCH tokens..."
+echo "   Network: $NETWORK"
+echo "   Token Mint: $CRNCH_TOKEN"
+echo "   Recipient: $RECIPIENT_WALLET"
+echo "   Amount: $AMOUNT"
+echo ""
+
+# Check if token mint exists
+echo "🔍 Checking token mint exists..."
+if ! spl-token supply "$CRNCH_TOKEN" --url "$NETWORK" >/dev/null 2>&1; then
+    echo "❌ Error: CRNCH token mint not found on $NETWORK"
+    exit 1
+fi
+
+echo "✅ Token mint verified"
+
+# Create associated token account if needed (this will show error if it already exists, but that's OK)
+echo "🏦 Creating/verifying associated token account..."
+ATA_RESULT=$(spl-token create-account "$CRNCH_TOKEN" --owner "$RECIPIENT_WALLET" --url "$NETWORK" --fee-payer "$FEE_PAYER" 2>&1 || true)
+
+if echo "$ATA_RESULT" | grep -q "Account already exists"; then
+    # Extract the account address from the error message
+    ASSOCIATED_TOKEN_ACCOUNT=$(echo "$ATA_RESULT" | grep -o "Account already exists: [A-Za-z0-9]*" | cut -d' ' -f4)
+    echo "✅ Associated token account already exists: $ASSOCIATED_TOKEN_ACCOUNT"
+elif echo "$ATA_RESULT" | grep -q "Creating account"; then
+    # Extract the account address from the success message
+    ASSOCIATED_TOKEN_ACCOUNT=$(echo "$ATA_RESULT" | grep -o "Creating account [A-Za-z0-9]*" | cut -d' ' -f3)
+    echo "✅ Created new associated token account: $ASSOCIATED_TOKEN_ACCOUNT"
+else
+    echo "❌ Error creating associated token account:"
+    echo "$ATA_RESULT"
+    exit 1
+fi
+
+# Get current balance before minting
+echo "📊 Checking current balance..."
+CURRENT_BALANCE=$(spl-token balance "$CRNCH_TOKEN" --owner "$RECIPIENT_WALLET" --url "$NETWORK" 2>/dev/null || echo "0")
+echo "   Current balance: $CURRENT_BALANCE CRNCH"
+
+# Mint tokens
+echo "🔨 Minting tokens..."
+MINT_RESULT=$(spl-token mint "$CRNCH_TOKEN" "$AMOUNT" "$ASSOCIATED_TOKEN_ACCOUNT" --url "$NETWORK" --fee-payer "$FEE_PAYER" 2>&1)
+
+if echo "$MINT_RESULT" | grep -q "Signature:"; then
+    SIGNATURE=$(echo "$MINT_RESULT" | grep "Signature:" | cut -d' ' -f2)
+    echo "✅ Mint successful!"
+    echo "   Transaction: $SIGNATURE"
+
+    # Verify new balance
+    echo "📊 Verifying new balance..."
+    NEW_BALANCE=$(spl-token balance "$CRNCH_TOKEN" --owner "$RECIPIENT_WALLET" --url "$NETWORK")
+    echo "   New balance: $NEW_BALANCE CRNCH"
+
+    # Calculate minted amount
+    MINTED_AMOUNT=$((NEW_BALANCE - CURRENT_BALANCE))
+    echo "   Tokens minted: $MINTED_AMOUNT CRNCH"
+
+    echo ""
+    echo "🎉 Mint completed successfully!"
+    echo "   Explorer: https://explorer.solana.com/tx/$SIGNATURE?cluster=$NETWORK"
+else
+    echo "❌ Mint failed:"
+    echo "$MINT_RESULT"
+    exit 1
+fi

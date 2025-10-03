@@ -13,10 +13,30 @@ pub enum ErrorCode {
 
     #[msg("Only Admin Allowed")]
     OnlyAdminAllowed,
-    
+
     #[msg("Staking Pool Not Found")]
     StakingPoolNotFound,
 
     #[msg("Staking Pool Position Not Found")]
     StakingPoolPositionNotFound,
+
+    #[msg("An arithmetic operation unexpectedly overflowed")] //6015
+    GenericOverflow,
+
+    #[msg("Checkpoint staking rewards has already been paid out")]
+    CheckpointAlreadyPaidOut,
+    #[msg("Checkpoint coordinator does not match staking pool coordinator")]
+    CheckpointCoordinatorMismatch,
+    #[msg("No stakers in pool to distribute rewards")]
+    NoStakersInPool,
+    #[msg("Streamflow address in the metadata does not match the provided account")]
+    StreamflowAddressMismatch,
+    #[msg("Streamflow metadata account is required when providing a streamflow address")]
+    StreamflowMetadataRequired,
+    #[msg("Stream metadata account has an unexpected size")]
+    InvalidStreamDataSize,
+    #[msg("Failed to borrow account data")]
+    BorrowFailed,
+    #[msg("Stream metadata data is malformed")]
+    InvalidStreamData,
 }

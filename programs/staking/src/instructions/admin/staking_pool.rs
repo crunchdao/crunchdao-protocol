@@ -1,6 +1,6 @@
 use anchor_lang::prelude::*;
 
-use crate::constants::*;
+use crate::constants::{DISCRIMINATOR, STAKING_POOL_SEED, STAKING_CONFIG_SEED};
 use crate::state::*;
 use crate::errors::ErrorCode;
 
@@ -15,10 +15,7 @@ pub struct CreateStakingPool<'info> {
       init,
       payer = signer,
       space = DISCRIMINATOR + StakingPool::INIT_SPACE,
-      seeds = [
-        STAKING_POOL_SEED.as_bytes(),
-        coordinator.key().as_ref()
-      ],
+      seeds = [STAKING_POOL_SEED.as_bytes(), coordinator.key().as_ref()],
       bump
     )]
     pub staking_pool: Account<'info, StakingPool>,

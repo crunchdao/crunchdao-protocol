@@ -1,8 +1,9 @@
 pub mod constants;
 pub mod errors;
 pub mod instructions;
-pub mod state;
 pub mod sqrt_bonding_curve;
+pub mod state;
+pub mod utils;
 
 use anchor_lang::prelude::*;
 
@@ -32,7 +33,10 @@ pub mod staking {
         ctx: Context<SetCoordinatorStakeAccount>,
         coordinator_pda: Pubkey,
     ) -> Result<()> {
-        instructions::set_coordinator_stake_account::set_coordinator_stake_account(ctx, coordinator_pda)
+        instructions::set_coordinator_stake_account::set_coordinator_stake_account(
+            ctx,
+            coordinator_pda,
+        )
     }
 
     pub fn create_stake_account(ctx: Context<CreateStakeAccount>) -> Result<()> {
@@ -53,5 +57,38 @@ pub mod staking {
 
     pub fn advance_staking_pool_record(ctx: Context<AdvanceStakingPool>) -> Result<()> {
         instructions::advance_staking_pool::advance_staking_pool(ctx)
+    }
+
+    pub fn create_streamflow_metadata(
+        ctx: Context<CreateStreamflowMetadata>,
+        streamflow_owner_wallet: Pubkey,
+        streamflow_account_key: Pubkey,
+    ) -> Result<()> {
+        instructions::create_streamflow_metadata::create_streamflow_metadata(
+            ctx,
+            streamflow_owner_wallet,
+            streamflow_account_key,
+        )
+    }
+
+    pub fn create_voter_record(ctx: Context<CreateVoterRecord>) -> Result<()> {
+        instructions::create_voter_record::create_voter_record(ctx)
+    }
+
+    pub fn update_voter_weight(
+        ctx: Context<UpdateVoterWeight>,
+        action: voter_weight_record::VoterWeightAction,
+    ) -> Result<()> {
+        instructions::update_voter_weight::update_voter_weight(ctx, action)
+    }
+
+    pub fn create_staking_governance_pool(
+        ctx: Context<CreateStakingGovernancePoolContext>,
+    ) -> Result<()> {
+        instructions::staking_governance_pool_create::create_staking_governance_pool(ctx)
+    }
+
+    pub fn stake_governance(ctx: Context<StakeGovernanceContext>, amount: u64) -> Result<()> {
+        instructions::stake_governance::stake_governance(ctx, amount)
     }
 }

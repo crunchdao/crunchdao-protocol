@@ -16,8 +16,13 @@ cpi = ["no-entrypoint"]
 default = []
 idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build"]
 
+[lints.rust]
+unexpected_cfgs = "allow"
+
 [dependencies]
 anchor-lang = { workspace = true, features = ["init-if-needed"] }
 time = "=0.3.37"
 anchor-spl = "0.31.1"
 magic-curves = "1.0.0"
+thiserror = "1.0"
+shared = { path = "../../programs_shared" }
