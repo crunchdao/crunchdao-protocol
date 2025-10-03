@@ -16,17 +16,11 @@ pub use stake_governance::*;
 pub mod advance_claim_record;
 pub use advance_claim_record::*;
 
-pub mod staking_pool;
-pub use staking_pool::*;
-
 pub mod staking_governance_pool_create;
 pub use staking_governance_pool_create::*;
 
 pub mod staking_pool_payout;
 pub use staking_pool_payout::*;
-
-pub mod update_config;
-pub use update_config::*;
 
 pub mod unstake;
 pub use unstake::*;

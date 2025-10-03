@@ -1735,47 +1735,47 @@ export type Staking = {
       "msg": "Staking Pool Position Not Found"
     },
     {
-      "code": 6005,
+      "code": 6006,
       "name": "genericOverflow",
       "msg": "An arithmetic operation unexpectedly overflowed"
     },
     {
-      "code": 6006,
+      "code": 6007,
       "name": "checkpointAlreadyPaidOut",
       "msg": "Checkpoint staking rewards has already been paid out"
     },
     {
-      "code": 6007,
+      "code": 6008,
       "name": "checkpointCoordinatorMismatch",
       "msg": "Checkpoint coordinator does not match staking pool coordinator"
     },
     {
-      "code": 6008,
+      "code": 6009,
       "name": "noStakersInPool",
       "msg": "No stakers in pool to distribute rewards"
     },
     {
-      "code": 6009,
+      "code": 6010,
       "name": "streamAddressMismatch",
       "msg": "Stream address in the mapping does not match the provided account"
     },
     {
-      "code": 6010,
+      "code": 6011,
       "name": "streamMappingRequired",
       "msg": "Stream mapping account is required when providing a stream account"
     },
     {
-      "code": 6011,
+      "code": 6012,
       "name": "invalidStreamDataSize",
       "msg": "Stream metadata account has an unexpected size"
     },
     {
-      "code": 6012,
+      "code": 6013,
       "name": "borrowFailed",
       "msg": "Failed to borrow account data"
     },
     {
-      "code": 6013,
+      "code": 6014,
       "name": "invalidStreamData",
       "msg": "Stream metadata data is malformed"
     }

@@ -1,6 +1,6 @@
 use anchor_lang::prelude::*;
 
-use crate::constants::{DISCRIMINATOR, STAKING_POOL_SEED};
+use crate::constants::{DISCRIMINATOR, STAKING_POOL_SEED, STAKING_CONFIG_SEED};
 use crate::state::*;
 use crate::errors::ErrorCode;
 
