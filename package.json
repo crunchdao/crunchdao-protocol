@@ -19,7 +19,6 @@
     "changeset": "changeset",
     "version-packages": "changeset version",
     "release": "yarn build && changeset publish",
-    "ci-release": "yarn build && changeset publish",
     "admin-cli": "ts-node ./packages/admin-cli/src/index.ts",
     "coordinator-cli": "ts-node ./packages/coordinator-cli/src/index.ts",
     "cruncher-cli": "ts-node ./packages/cruncher-cli/src/index.ts"

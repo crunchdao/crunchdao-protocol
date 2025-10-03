@@ -2,7 +2,7 @@ import { Keypair, Transaction } from "@solana/web3.js";
 import { AnchorProvider, Program } from "@coral-xyz/anchor";
 import * as anchor from "@coral-xyz/anchor";
 import { Coordinator, CoordinatorIDL } from "@crunchdao/programs";
-import { Prize, log } from "@crunchdao/crunch-client";
+import { Prize, log } from "@crunchdao/apk";
 
 import * as fs from "fs";
 

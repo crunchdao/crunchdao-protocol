@@ -4,7 +4,7 @@ import {
   getAssociatedTokenAddress,
   createAssociatedTokenAccountInstruction,
 } from "@solana/spl-token";
-import { PROGRAM_IDS, TOKEN_DECIMALS, log } from "@crunchdao/crunch-client";
+import { PROGRAM_IDS, TOKEN_DECIMALS, log } from "@crunchdao/apk";
 import { EnhancedBaseCommand } from "@crunchdao/shared-cli";
 import * as fs from "fs";
 import chalk from "chalk";

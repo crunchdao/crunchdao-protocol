@@ -1,4 +1,4 @@
-import { registerCoordinatorInstruction } from "@crunchdao/crunch-client";
+import { registerCoordinatorInstruction } from "@crunchdao/apk";
 import { EnhancedBaseCommand } from "@crunchdao/shared-cli";
 
 export class RegisterCommand extends EnhancedBaseCommand {

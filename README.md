@@ -21,7 +21,7 @@ The platform is built using:
 ```
 ├── accounts:           # Canned accounts and keys used for testing and devneet
 ├── packages/           # Monorepo packages
-│   ├── crunch-client/  # SDK for interacting with programs
+│   ├── crunch-apk/  # SDK for interacting with programs
 │   ├── admin-cli/      # Admin CLI tool
 │   ├── coordinator-cli/# Coordinator CLI tool
 │   ├── cruncher-cli/   # Participant CLI tool

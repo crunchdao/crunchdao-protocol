@@ -20,7 +20,7 @@
     "prepublishOnly": "npm run build"
   },
   "dependencies": {
-    "@crunchdao/crunch-client": "^1.1.0",
+    "@crunchdao/apk": "^1.0.0",
     "@crunchdao/programs": "^1.1.0",
     "@crunchdao/shared-cli": "^1.1.0",
     "@metaplex-foundation/mpl-token-metadata": "^2.13.0",

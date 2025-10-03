@@ -1,4 +1,4 @@
-import { log } from "@crunchdao/crunch-client";
+import { log } from "@crunchdao/apk";
 import { BaseCommand } from "@crunchdao/shared-cli";
 import { Keypair, PublicKey, Transaction } from "@solana/web3.js";
 import {

@@ -1,5 +1,5 @@
-import { getAllCoordinators } from "@crunchdao/crunch-client";
-import { log } from "@crunchdao/crunch-client";
+import { getAllCoordinators } from "@crunchdao/apk";
+import { log } from "@crunchdao/apk";
 import { formatAddressWithLink, createTable } from "@crunchdao/shared-cli";
 import { BaseCommand } from "@crunchdao/shared-cli";
 import chalk from "chalk";

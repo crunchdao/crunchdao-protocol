@@ -12,7 +12,7 @@ The migration transformed a complex repository with mixed concerns into a clean 
 ```
 Before:                          After:
 ├── lib/                   →     ├── packages/
-├── cli/                   →     │   ├── crunch-client/
+├── cli/                   →     │   ├── crunch-apk/
 │   ├── admin-cli.ts       →     │   ├── admin-cli/
 │   ├── coordinator-cli.ts →     │   ├── coordinator-cli/
 │   └── cruncher-cli.ts    →     │   ├── cruncher-cli/
@@ -39,7 +39,7 @@ Before:                          After:
 
 4. **Publishing Configuration**
    - Public: `@crunchdao/coordinator-cli`
-   - Restricted: `@crunchdao/admin-cli`, `@crunchdao/cruncher-cli`, `@crunchdao/crunch-client`
+   - Restricted: `@crunchdao/admin-cli`, `@crunchdao/cruncher-cli`, `@crunchdao/crunch-apk`
    - Private: `@crunchdao/shared-cli`, `@crunchdao/programs`
 
 5. **Developer Experience**
@@ -50,4 +50,4 @@ Before:                          After:
 ## Migration Impact
 
 - **Before**: Complex relative imports (`../../../../../lib/`), silent TypeScript errors, circular dependencies
-- **After**: Clean package imports (`@crunchdao/crunch-client`), proper error handling, clear dependency graph
+- **After**: Clean package imports (`@crunchdao/crunch-apk`), proper error handling, clear dependency graph

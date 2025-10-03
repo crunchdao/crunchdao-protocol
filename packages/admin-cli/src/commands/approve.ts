@@ -1,6 +1,6 @@
 import { PublicKey } from "@solana/web3.js";
-import { approveCoordinatorInstruction } from "@crunchdao/crunch-client";
-import { log } from "@crunchdao/crunch-client";
+import { approveCoordinatorInstruction } from "@crunchdao/apk";
+import { log } from "@crunchdao/apk";
 import { EnhancedBaseCommand } from "@crunchdao/shared-cli";
 
 export class ApproveCommand extends EnhancedBaseCommand {

@@ -53,7 +53,7 @@ This command:
 ## Important Notes
 
 - **Changesets are cumulative**: You can add multiple changesets before releasing
-- **Version bumps follow semver**: 
+- **Version bumps follow semver**:
   - Patch (1.0.0 → 1.0.1): Bug fixes
   - Minor (1.0.0 → 1.1.0): New features (backwards compatible)
   - Major (1.0.0 → 2.0.0): Breaking changes
@@ -64,4 +64,4 @@ This command:
 - `@crunchdao/coordinator-cli`: Public package
 - `@crunchdao/admin-cli`: Private package (restricted)
 - `@crunchdao/cruncher-cli`: Private package (restricted)
-- `@crunchdao/crunch-client`: Private package (restricted)
+- `@crunchdao/crunch-apk`: Private package (restricted)

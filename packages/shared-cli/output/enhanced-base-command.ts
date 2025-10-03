@@ -1,7 +1,7 @@
 import { BaseCommand } from "../commands/base-command";
 import { OutputHandler } from "./handler";
 import { OutputOptions } from "./types";
-import { CrunchAccountServiceWithContext } from "@crunchdao/crunch-client";
+import { CrunchAccountServiceWithContext } from "@crunchdao/apk";
 
 export abstract class EnhancedBaseCommand extends BaseCommand {
   protected outputHandler: OutputHandler;

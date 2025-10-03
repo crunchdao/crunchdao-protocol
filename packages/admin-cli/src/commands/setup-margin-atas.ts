@@ -1,5 +1,5 @@
-import { setupMarginATAs } from "@crunchdao/crunch-client";
-import { log } from "@crunchdao/crunch-client";
+import { setupMarginATAs } from "@crunchdao/apk";
+import { log } from "@crunchdao/apk";
 import { BaseCommand } from "@crunchdao/shared-cli";
 
 export class SetupMarginAtasCommand extends BaseCommand {

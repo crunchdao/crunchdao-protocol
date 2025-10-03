@@ -1,5 +1,5 @@
 import { EnhancedBaseCommand } from "@crunchdao/shared-cli";
-import { log } from "@crunchdao/crunch-client";
+import { log } from "@crunchdao/apk";
 import chalk from "chalk";
 import { AdminConfigManager } from "../../config/admin-config-manager";
 

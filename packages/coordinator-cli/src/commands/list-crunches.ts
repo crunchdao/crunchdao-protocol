@@ -1,7 +1,7 @@
 import chalk from "chalk";
 import { PublicKey } from "@solana/web3.js";
-import { getCrunchesForCoordinatorWallet } from "@crunchdao/crunch-client";
-import { log, formatMicroUsdcToUsdc } from "@crunchdao/crunch-client";
+import { getCrunchesForCoordinatorWallet } from "@crunchdao/apk";
+import { log, formatMicroUsdcToUsdc } from "@crunchdao/apk";
 import { formatAddressWithLink } from "@crunchdao/shared-cli";
 import { createTable } from "@crunchdao/shared-cli";
 import { BaseCommand } from "@crunchdao/shared-cli";

@@ -49,7 +49,7 @@ yarn install
 
 # Link package for local development
 npm link  # in root directory
-npm link @crunchdao/crunch-client  # in client directory
+npm link @crunchdao/apk
 ```
 
 ## Architecture
@@ -90,7 +90,7 @@ The project includes comprehensive CLI tools for all operations via published np
 ```bash
 # Install CLI packages globally
 npm install -g @crunchdao/admin-cli@latest
-npm install -g @crunchdao/coordinator-cli@latest  
+npm install -g @crunchdao/coordinator-cli@latest
 npm install -g @crunchdao/cruncher-cli@latest
 
 # Admin operations (multisig required for most)
@@ -170,7 +170,7 @@ crunch-admin --url https://mainnet.helius-rpc.com/?api-key=YOUR_KEY list-coordin
 
 #### Supported Network Monikers
 - **mainnet-beta** or **m**: Solana mainnet
-- **devnet** or **d**: Solana devnet 
+- **devnet** or **d**: Solana devnet
 - **testnet** or **t**: Solana testnet
 - **localhost** or **l**: Local Solana validator (http://127.0.0.1:8899)
 
