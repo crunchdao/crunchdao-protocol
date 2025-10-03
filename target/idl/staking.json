@@ -1776,22 +1776,6 @@
   ],
   "types": [
     {
-      "name": "CheckpointsPaidOut",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "crunch",
-            "type": "pubkey"
-          },
-          {
-            "name": "checkpoint_index",
-            "type": "u16"
-          }
-        ]
-      }
-    },
-    {
       "name": "StakeTarget",
       "type": {
         "kind": "enum",
@@ -1851,10 +1835,6 @@
             "type": "pubkey"
           },
           {
-            "name": "match_percentage",
-            "type": "u8"
-          },
-          {
             "name": "crnch_governance_realm",
             "type": "pubkey"
           }
@@ -1891,25 +1871,21 @@
             "type": "u64"
           },
           {
-            "name": "positions",
+            "name": "payout_events",
             "type": {
               "vec": {
                 "defined": {
-                  "name": "StakingPoolShares"
+                  "name": "StakingPoolPayoutEvent"
                 }
               }
             }
           },
           {
-            "name": "staking_payout_number",
-            "type": "u16"
-          },
-          {
-            "name": "checkpoints_paidout",
+            "name": "positions",
             "type": {
               "vec": {
                 "defined": {
-                  "name": "CheckpointsPaidOut"
+                  "name": "StakingPoolShares"
                 }
               }
             }
@@ -1932,6 +1908,34 @@
           },
           {
             "name": "total_shares",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "StakingPoolPayoutEvent",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "crunch",
+            "type": "pubkey"
+          },
+          {
+            "name": "checkpoint_index",
+            "type": "u16"
+          },
+          {
+            "name": "total_crnch_distributed",
+            "type": "u64"
+          },
+          {
+            "name": "total_crnch_staked",
             "type": "u64"
           },
           {
@@ -2209,11 +2213,6 @@
       "name": "STAKING_POOL_GOVERNANCE_SEED",
       "type": "string",
       "value": "\"staking_pool_governance\""
-    },
-    {
-      "name": "STAKING_POOL_PAYOUT_SEED",
-      "type": "string",
-      "value": "\"staking_pool_payout\""
     },
     {
       "name": "STAKING_POOL_SEED",

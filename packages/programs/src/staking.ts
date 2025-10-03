@@ -15,9 +15,6 @@ export type Staking = {
   "instructions": [
     {
       "name": "advanceStakingPoolRecord",
-      "docs": [
-        "Advance Staking Pool Record"
-      ],
       "discriminator": [
         89,
         165,
@@ -38,9 +35,6 @@ export type Staking = {
     },
     {
       "name": "createStakeAccount",
-      "docs": [
-        "Creating a stake account"
-      ],
       "discriminator": [
         105,
         24,
@@ -350,9 +344,6 @@ export type Staking = {
     },
     {
       "name": "createStakingPool",
-      "docs": [
-        "Pool Creation"
-      ],
       "discriminator": [
         104,
         58,
@@ -392,6 +383,33 @@ export type Staking = {
               {
                 "kind": "arg",
                 "path": "coordinator"
+              }
+            ]
+          }
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
               }
             ]
           }
@@ -725,9 +743,6 @@ export type Staking = {
     },
     {
       "name": "stake",
-      "docs": [
-        "Staking"
-      ],
       "discriminator": [
         206,
         176,
@@ -1706,77 +1721,66 @@ export type Staking = {
     },
     {
       "code": 6003,
+      "name": "onlyAdminAllowed",
+      "msg": "Only Admin Allowed"
+    },
+    {
+      "code": 6004,
       "name": "stakingPoolNotFound",
       "msg": "Staking Pool Not Found"
     },
     {
-      "code": 6004,
+      "code": 6005,
       "name": "stakingPoolPositionNotFound",
       "msg": "Staking Pool Position Not Found"
     },
     {
-      "code": 6005,
+      "code": 6006,
       "name": "genericOverflow",
       "msg": "An arithmetic operation unexpectedly overflowed"
     },
     {
-      "code": 6006,
+      "code": 6007,
       "name": "checkpointAlreadyPaidOut",
       "msg": "Checkpoint staking rewards has already been paid out"
     },
     {
-      "code": 6007,
+      "code": 6008,
       "name": "checkpointCoordinatorMismatch",
       "msg": "Checkpoint coordinator does not match staking pool coordinator"
     },
     {
-      "code": 6008,
+      "code": 6009,
       "name": "noStakersInPool",
       "msg": "No stakers in pool to distribute rewards"
     },
     {
-      "code": 6009,
+      "code": 6010,
       "name": "streamAddressMismatch",
       "msg": "Stream address in the mapping does not match the provided account"
     },
     {
-      "code": 6010,
+      "code": 6011,
       "name": "streamMappingRequired",
       "msg": "Stream mapping account is required when providing a stream account"
     },
     {
-      "code": 6011,
+      "code": 6012,
       "name": "invalidStreamDataSize",
       "msg": "Stream metadata account has an unexpected size"
     },
     {
-      "code": 6012,
+      "code": 6013,
       "name": "borrowFailed",
       "msg": "Failed to borrow account data"
     },
     {
-      "code": 6013,
+      "code": 6014,
       "name": "invalidStreamData",
       "msg": "Stream metadata data is malformed"
     }
   ],
   "types": [
-    {
-      "name": "checkpointsPaidOut",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "crunch",
-            "type": "pubkey"
-          },
-          {
-            "name": "checkpointIndex",
-            "type": "u16"
-          }
-        ]
-      }
-    },
     {
       "name": "stakeTarget",
       "type": {
@@ -1837,10 +1841,6 @@ export type Staking = {
             "type": "pubkey"
           },
           {
-            "name": "matchPercentage",
-            "type": "u8"
-          },
-          {
             "name": "crnchGovernanceRealm",
             "type": "pubkey"
           }
@@ -1877,25 +1877,21 @@ export type Staking = {
             "type": "u64"
           },
           {
-            "name": "positions",
+            "name": "payoutEvents",
             "type": {
               "vec": {
                 "defined": {
-                  "name": "stakingPoolShares"
+                  "name": "stakingPoolPayoutEvent"
                 }
               }
             }
           },
           {
-            "name": "stakingPayoutNumber",
-            "type": "u16"
-          },
-          {
-            "name": "checkpointsPaidout",
+            "name": "positions",
             "type": {
               "vec": {
                 "defined": {
-                  "name": "checkpointsPaidOut"
+                  "name": "stakingPoolShares"
                 }
               }
             }
@@ -1918,6 +1914,34 @@ export type Staking = {
           },
           {
             "name": "totalShares",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "stakingPoolPayoutEvent",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "crunch",
+            "type": "pubkey"
+          },
+          {
+            "name": "checkpointIndex",
+            "type": "u16"
+          },
+          {
+            "name": "totalCrnchDistributed",
+            "type": "u64"
+          },
+          {
+            "name": "totalCrnchStaked",
             "type": "u64"
           },
           {
@@ -2195,11 +2219,6 @@ export type Staking = {
       "name": "stakingPoolGovernanceSeed",
       "type": "string",
       "value": "\"staking_pool_governance\""
-    },
-    {
-      "name": "stakingPoolPayoutSeed",
-      "type": "string",
-      "value": "\"staking_pool_payout\""
     },
     {
       "name": "stakingPoolSeed",

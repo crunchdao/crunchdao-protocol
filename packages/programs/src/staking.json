@@ -9,9 +9,6 @@
   "instructions": [
     {
       "name": "advance_staking_pool_record",
-      "docs": [
-        "Advance Staking Pool Record"
-      ],
       "discriminator": [
         89,
         165,
@@ -32,9 +29,6 @@
     },
     {
       "name": "create_stake_account",
-      "docs": [
-        "Creating a stake account"
-      ],
       "discriminator": [
         105,
         24,
@@ -344,9 +338,6 @@
     },
     {
       "name": "create_staking_pool",
-      "docs": [
-        "Pool Creation"
-      ],
       "discriminator": [
         104,
         58,
@@ -386,6 +377,33 @@
               {
                 "kind": "arg",
                 "path": "coordinator"
+              }
+            ]
+          }
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
               }
             ]
           }
@@ -719,9 +737,6 @@
     },
     {
       "name": "stake",
-      "docs": [
-        "Staking"
-      ],
       "discriminator": [
         206,
         176,
@@ -1700,77 +1715,66 @@
     },
     {
       "code": 6003,
+      "name": "OnlyAdminAllowed",
+      "msg": "Only Admin Allowed"
+    },
+    {
+      "code": 6004,
       "name": "StakingPoolNotFound",
       "msg": "Staking Pool Not Found"
     },
     {
-      "code": 6004,
+      "code": 6005,
       "name": "StakingPoolPositionNotFound",
       "msg": "Staking Pool Position Not Found"
     },
     {
-      "code": 6005,
+      "code": 6006,
       "name": "GenericOverflow",
       "msg": "An arithmetic operation unexpectedly overflowed"
     },
     {
-      "code": 6006,
+      "code": 6007,
       "name": "CheckpointAlreadyPaidOut",
       "msg": "Checkpoint staking rewards has already been paid out"
     },
     {
-      "code": 6007,
+      "code": 6008,
       "name": "CheckpointCoordinatorMismatch",
       "msg": "Checkpoint coordinator does not match staking pool coordinator"
     },
     {
-      "code": 6008,
+      "code": 6009,
       "name": "NoStakersInPool",
       "msg": "No stakers in pool to distribute rewards"
     },
     {
-      "code": 6009,
+      "code": 6010,
       "name": "StreamAddressMismatch",
       "msg": "Stream address in the mapping does not match the provided account"
     },
     {
-      "code": 6010,
+      "code": 6011,
       "name": "StreamMappingRequired",
       "msg": "Stream mapping account is required when providing a stream account"
     },
     {
-      "code": 6011,
+      "code": 6012,
       "name": "InvalidStreamDataSize",
       "msg": "Stream metadata account has an unexpected size"
     },
     {
-      "code": 6012,
+      "code": 6013,
       "name": "BorrowFailed",
       "msg": "Failed to borrow account data"
     },
     {
-      "code": 6013,
+      "code": 6014,
       "name": "InvalidStreamData",
       "msg": "Stream metadata data is malformed"
     }
   ],
   "types": [
-    {
-      "name": "CheckpointsPaidOut",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "crunch",
-            "type": "pubkey"
-          },
-          {
-            "name": "checkpoint_index",
-            "type": "u16"
-          }
-        ]
-      }
-    },
     {
       "name": "StakeTarget",
       "type": {
@@ -1831,10 +1835,6 @@
             "type": "pubkey"
           },
           {
-            "name": "match_percentage",
-            "type": "u8"
-          },
-          {
             "name": "crnch_governance_realm",
             "type": "pubkey"
           }
@@ -1871,25 +1871,21 @@
             "type": "u64"
           },
           {
-            "name": "positions",
+            "name": "payout_events",
             "type": {
               "vec": {
                 "defined": {
-                  "name": "StakingPoolShares"
+                  "name": "StakingPoolPayoutEvent"
                 }
               }
             }
           },
           {
-            "name": "staking_payout_number",
-            "type": "u16"
-          },
-          {
-            "name": "checkpoints_paidout",
+            "name": "positions",
             "type": {
               "vec": {
                 "defined": {
-                  "name": "CheckpointsPaidOut"
+                  "name": "StakingPoolShares"
                 }
               }
             }
@@ -1912,6 +1908,34 @@
           },
           {
             "name": "total_shares",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "StakingPoolPayoutEvent",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "crunch",
+            "type": "pubkey"
+          },
+          {
+            "name": "checkpoint_index",
+            "type": "u16"
+          },
+          {
+            "name": "total_crnch_distributed",
+            "type": "u64"
+          },
+          {
+            "name": "total_crnch_staked",
             "type": "u64"
           },
           {
@@ -2189,11 +2213,6 @@
       "name": "STAKING_POOL_GOVERNANCE_SEED",
       "type": "string",
       "value": "\"staking_pool_governance\""
-    },
-    {
-      "name": "STAKING_POOL_PAYOUT_SEED",
-      "type": "string",
-      "value": "\"staking_pool_payout\""
     },
     {
       "name": "STAKING_POOL_SEED",

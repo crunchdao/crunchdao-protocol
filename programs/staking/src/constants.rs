@@ -22,9 +22,6 @@ pub const STAKING_POOL_SEED: &str = "staking_pool";
 pub const STAKING_POOL_GOVERNANCE_SEED: &str = "staking_pool_governance";
 
 #[constant]
-pub const STAKING_POOL_PAYOUT_SEED: &str = "staking_pool_payout";
-
-#[constant]
 pub const VOTER_RECORD_SEED: &str = "voter_record";
 
 #[constant]

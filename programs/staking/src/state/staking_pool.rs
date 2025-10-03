@@ -13,38 +13,21 @@ pub struct StakingPool {
     pub total_self_staked: u64,
     pub total_shares: u64,
     pub total_self_shares: u64,
+    #[max_len(52)]
+    pub payout_events: Vec<StakingPoolPayoutEvent>,
     #[max_len(10)]
     pub positions: Vec<StakingPoolShares>,
-    pub staking_payout_number: u16,
-    #[max_len(10)]
-    pub checkpoints_paidout: Vec<CheckpointsPaidOut>,
     pub bump: u8,
 }
 
 #[account]
 #[derive(InitSpace)]
-pub struct CheckpointsPaidOut {
-    pub crunch: Pubkey,        // The crunch that triggered the event
-    pub checkpoint_index: u16, // Sequence of number of the checkpoint
-}
-
-#[account]
-#[derive(InitSpace)]
-pub struct StakingPoolPayout {
+pub struct StakingPoolPayoutEvent {
     pub crunch: Pubkey,        // The crunch that triggered the event
     pub checkpoint_index: u16, // Sequence of number of the checkpoint
     pub total_crnch_distributed: u64,
     pub total_crnch_staked: u64,
-    #[max_len(100)]
-    pub rewards: Vec<StakingReward>,
     pub bump: u8,
-}
-
-#[derive(InitSpace, AnchorSerialize, AnchorDeserialize, Clone, Debug, PartialEq, Eq)]
-pub struct StakingReward {
-    pub prize: u64,
-    pub staker: Pubkey,
-    pub claimed: bool,
 }
 
 #[derive(InitSpace, AnchorSerialize, AnchorDeserialize, Clone)]
@@ -64,8 +47,7 @@ impl StakingPool {
             total_shares: 0,
             total_self_shares: 0,
             positions: vec![],
-            checkpoints_paidout: vec![],
-            staking_payout_number: 0,
+            payout_events: vec![],
             bump: bump,
         }
     }

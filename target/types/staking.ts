@@ -1782,22 +1782,6 @@ export type Staking = {
   ],
   "types": [
     {
-      "name": "checkpointsPaidOut",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "crunch",
-            "type": "pubkey"
-          },
-          {
-            "name": "checkpointIndex",
-            "type": "u16"
-          }
-        ]
-      }
-    },
-    {
       "name": "stakeTarget",
       "type": {
         "kind": "enum",
@@ -1857,10 +1841,6 @@ export type Staking = {
             "type": "pubkey"
           },
           {
-            "name": "matchPercentage",
-            "type": "u8"
-          },
-          {
             "name": "crnchGovernanceRealm",
             "type": "pubkey"
           }
@@ -1897,25 +1877,21 @@ export type Staking = {
             "type": "u64"
           },
           {
-            "name": "positions",
+            "name": "payoutEvents",
             "type": {
               "vec": {
                 "defined": {
-                  "name": "stakingPoolShares"
+                  "name": "stakingPoolPayoutEvent"
                 }
               }
             }
           },
           {
-            "name": "stakingPayoutNumber",
-            "type": "u16"
-          },
-          {
-            "name": "checkpointsPaidout",
+            "name": "positions",
             "type": {
               "vec": {
                 "defined": {
-                  "name": "checkpointsPaidOut"
+                  "name": "stakingPoolShares"
                 }
               }
             }
@@ -1938,6 +1914,34 @@ export type Staking = {
           },
           {
             "name": "totalShares",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "stakingPoolPayoutEvent",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "crunch",
+            "type": "pubkey"
+          },
+          {
+            "name": "checkpointIndex",
+            "type": "u16"
+          },
+          {
+            "name": "totalCrnchDistributed",
+            "type": "u64"
+          },
+          {
+            "name": "totalCrnchStaked",
             "type": "u64"
           },
           {
@@ -2215,11 +2219,6 @@ export type Staking = {
       "name": "stakingPoolGovernanceSeed",
       "type": "string",
       "value": "\"staking_pool_governance\""
-    },
-    {
-      "name": "stakingPoolPayoutSeed",
-      "type": "string",
-      "value": "\"staking_pool_payout\""
     },
     {
       "name": "stakingPoolSeed",
