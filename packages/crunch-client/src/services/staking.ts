@@ -78,9 +78,6 @@ export async function updateStakingConfig(
 export async function createStreamflowMetadata(
   program: Program<Staking>, owner_wallet: PublicKey, streamflowContract: PublicKey
 ): Promise<string> {
-  const wallet = (program.provider as AnchorProvider).wallet;
-  const walletPublicKey = wallet.publicKey!;
-
   const stakingAccountSeed = getConstantValue(program, "stakingAccountSeed");
   const [stakingAccountPDA] = PublicKey.findProgramAddressSync(
     [Buffer.from(stakingAccountSeed), owner_wallet.toBuffer()],

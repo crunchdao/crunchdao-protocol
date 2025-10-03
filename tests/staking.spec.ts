@@ -291,7 +291,6 @@ describe("Staking admin user setup", () => {
 
       const accounts = await stakingProgram.account.streamflowMetadata.all();
 
-      const walletAddress = provider.wallet.publicKey.toBase58();
       expect(accounts.length).toBe(1);
       expect(accounts[0].account.streamflowOwnerWallet.toBase58()).toBe(USER_KEYPAIR.publicKey.toBase58());
       expect(accounts[0].account.streamflowAddress.toBase58()).toBe(STREAMFLOW_CONTRACT_ADDRESS.toBase58());
