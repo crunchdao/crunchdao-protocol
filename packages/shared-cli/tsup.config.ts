@@ -1,7 +1,7 @@
 import { defineConfig } from "tsup";
 
 export default defineConfig({
-  entry: ["index.ts", "commands/**/*.ts", "utils/**/*.ts", "setup/**/*.ts"],
+  entry: ["index.ts", "commands/**/*.ts", "utils/**/*.ts", "setup/**/*.ts", "output/**/*.ts", "config/**/*.ts", "providers/**/*.ts"],
   format: ["cjs"],
   dts: true,
   splitting: false,
