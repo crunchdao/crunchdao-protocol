@@ -9,6 +9,7 @@ import {
   updateStakingConfig,
   getStakingConfig,
   createStakingPool,
+  createStreamflowMetadata,
   requestAirdrop,
   waitForConfirmation,
   getNetworkConstants,
@@ -35,6 +36,13 @@ const convert_to_smallest_crunch_unit = async (connection: Connection, amount: n
 }
 
 
+const assertVoterWeightToBe = async (stakingProgram: Program<Staking>, value: number) => {
+  const voterWeightRecords = await stakingProgram.account.voterWeightRecord.all();
+  const voterWeightRecord = voterWeightRecords[0].account;
+  expect(Number(voterWeightRecord.voterWeight)).toBe(value);
+};
+
+
 describe("Staking admin", () => {
   let stakingProgram: Program<Staking>;
   let provider: AnchorProvider;
@@ -42,8 +50,6 @@ describe("Staking admin", () => {
   beforeAll(async () => {
     provider = anchor.AnchorProvider.env();
     stakingProgram = new Program<Staking>(StakingIDL, provider);
-
-    
   });
 
   it("creates a staking config", async () => {
@@ -175,7 +181,7 @@ describe("Staking User", () => {
     expect(Number(userCrunchDepositAccountAfterWithdraw.amount)).toBe(0);
   });
 
-  it("create stake pool test", async () => {
+  it("Create stake pool", async () => {
     const stakingAccount = await stakingService.getUserStakingAccount();
 
     const tx2 = await createStakingPool(stakingProgram, COORDINATOR_KEYPAIR.publicKey, stakingAccount, AUTHORITY_KEYPAIR);
@@ -241,7 +247,6 @@ describe("Staking User", () => {
   });
 
   it("should create a new Voter weight record", async () => {
-
     await stakingService.createVoterRecord();
 
     const voterWeightRecords = await stakingProgram.account.voterWeightRecord.all();
@@ -250,47 +255,70 @@ describe("Staking User", () => {
     expect(voterWeightRecords[0].account.voterWeight.toNumber()).toBe(0);
   });
 
-  const assertVoterWeightToBe = async (value: number) => {
-    const voterWeightRecords = await stakingProgram.account.voterWeightRecord.all();
-    const voterWeightRecord = voterWeightRecords[0].account;
-    expect(Number(voterWeightRecord.voterWeight)).toBe(value);
-  };
-
   it("should have weight of 0 in Voter weight record when there is no stake and no vesting contract", async () => {
-    await assertVoterWeightToBe(0);
+    await assertVoterWeightToBe(stakingProgram, 0);
     await stakingService.updateVoterWeight({ castVote: {} });
-    await assertVoterWeightToBe(0);
+    await assertVoterWeightToBe(stakingProgram, 0);
   });
 
   it("should update the weight of the Voter weight record after governance stake", async () => {
-    await assertVoterWeightToBe(0);
+    await assertVoterWeightToBe(stakingProgram, 0);
     await stakingService.addStakeToGovernancePool(1);
     await stakingService.updateVoterWeight({ castVote: {} });
-    await assertVoterWeightToBe(1);
+    await assertVoterWeightToBe(stakingProgram, 1);
   });
 
-  it("should not update the weight of the Voter weight record when you pass in a contract, but no mapping was set for your wallet", async () => {
+  it("updates the weight of the Voter weight, passes in a contract, but no mapping was set for users wallet, so should raise", async () => {
 
     await expect(
       async () => stakingService.updateVoterWeight({ castVote: {} }, new PublicKey(STREAMFLOW_CONTRACT_ADDRESS))
-    ).rejects.toThrow("StreamMappingRequired");
+    ).rejects.toThrow("StreamflowMetadataRequired");
+  });
+});
+
+describe("Staking admin user setup", () => {
+  let stakingProgram: Program<Staking>;
+  let provider: AnchorProvider;
+
+  beforeAll(async () => {
+    provider = anchor.AnchorProvider.env();
+    stakingProgram = new Program<Staking>(StakingIDL, provider);
   });
 
-  it("should create a new streamflow metadata account", async () => {
-  
-      await stakingService.createStreamflowMetadata( new PublicKey(STREAMFLOW_CONTRACT_ADDRESS) );
-  
-      const accounts = await stakingProgram.account.streamflowVestingContractMetadata.all();
+  it("creates a streamflow metadata account for the user", async () => {
 
-      const walletAddress = customProvider.wallet.publicKey.toBase58();
+      await createStreamflowMetadata(stakingProgram, USER_KEYPAIR.publicKey, new PublicKey(STREAMFLOW_CONTRACT_ADDRESS));
+
+      const accounts = await stakingProgram.account.streamflowMetadata.all();
+
+      const walletAddress = provider.wallet.publicKey.toBase58();
       expect(accounts.length).toBe(1);
-      expect(accounts[0].account.wallet.toBase58()).toBe(walletAddress);
-      expect(accounts[0].account.streamflowMetadata.toBase58()).toBe(STREAMFLOW_CONTRACT_ADDRESS.toBase58());
+      expect(accounts[0].account.streamflowOwnerWallet.toBase58()).toBe(USER_KEYPAIR.publicKey.toBase58());
+      expect(accounts[0].account.streamflowAddress.toBase58()).toBe(STREAMFLOW_CONTRACT_ADDRESS.toBase58());
+  });
+});
+
+describe("Staking User with contract configured", () => {
+  let stakingProgram: Program<Staking>;
+  let stakingService: StakingService;
+  let provider: AnchorProvider;
+  let customProvider: AnchorProvider;
+
+  beforeAll(async () => {
+    provider = anchor.AnchorProvider.env();
+    const wallet = new Wallet(USER_KEYPAIR);
+    customProvider = new AnchorProvider(provider.connection, wallet, provider.opts);
+    anchor.setProvider(customProvider);
+    stakingProgram = anchor.workspace.Staking as Program<Staking>;
+    stakingService = StakingServiceWithContext({
+      program: stakingProgram,
+      CRNCH_TOKEN,
+    });
   });
 
-  it("should update the weight of the Voter weight record with the contract value", async () => {
-    await assertVoterWeightToBe(1);
+  it("should be able to update the weight of the Voter weight record with the contract value", async () => {
+    await assertVoterWeightToBe(stakingProgram, 1);
     await stakingService.updateVoterWeight({ castVote: {} },  new PublicKey(STREAMFLOW_CONTRACT_ADDRESS));
-    await assertVoterWeightToBe(20833335);
+    await assertVoterWeightToBe(stakingProgram, 20833335);
   });
 });

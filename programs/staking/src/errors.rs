@@ -29,10 +29,10 @@ pub enum ErrorCode {
     CheckpointCoordinatorMismatch,
     #[msg("No stakers in pool to distribute rewards")]
     NoStakersInPool,
-    #[msg("Stream address in the mapping does not match the provided account")]
+    #[msg("Streamflow address in the metadata does not match the provided account")]
     StreamflowAddressMismatch,
-    #[msg("Stream mapping account is required when providing a stream account")]
-    StreamflowMappingRequired,
+    #[msg("Streamflow metadata account is required when providing a streamflow address")]
+    StreamflowMetadataRequired,
     #[msg("Stream metadata account has an unexpected size")]
     InvalidStreamDataSize,
     #[msg("Failed to borrow account data")]

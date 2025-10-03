@@ -9,7 +9,8 @@ import {
   TokenAccountNotFoundError,
 } from "@solana/spl-token";
 import { Staking, StakingIDL } from "@crunchdao/programs";
-import { log } from "../utils";
+import { getConstantValue, log } from "../utils";
+
 export type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
 type StakingPool = IdlAccounts<Staking>["stakingPool"];
 type StakingPositions = IdlAccounts<Staking>["stakingPositions"];
@@ -21,7 +22,7 @@ const DEPOSIT_SEED = "deposit";
 const STAKING_ACCOUNT_SEED = "staking_account";
 const STAKING_POOL_SEED = "staking_pool";
 const STAKING_POSITIONS_SEED = "staking_positions";
-const STREAMFLOW_VESTING_CONTRACT_SEED = "streamflow_vesting_contract";
+
 
 export type StakingService = {
   getUserCrnchATA: () => Promise<Account>;
@@ -34,10 +35,8 @@ export type StakingService = {
   addStakeToGovernancePool: (amount_crnch: number) => Promise<string>;
   removeStakeFromPool: (coordinator: PublicKey, amount_shares: number) => Promise<string>;
   getUserStakingPositions: (stakingAccount: PublicKey) => Promise<StakingPositions>;
-
-  createStreamflowMetadata: (streamflowContract: PublicKey) => Promise<string>;
   createVoterRecord: () => Promise<string>;
-  updateVoterWeight: (action: VoterWeightAction, streamflowContract?: PublicKey) => Promise<string>;
+  updateVoterWeight: (action: VoterWeightAction, streamflowAccount?: PublicKey) => Promise<string>;
 };
 
 type StakingContext = {
@@ -74,6 +73,33 @@ export async function updateStakingConfig(
   config: StakingConfig
 ): Promise<string> {
   return await program.methods.updateConfig(config).accounts({ signer: signer.publicKey }).rpc();
+}
+
+export async function createStreamflowMetadata(
+  program: Program<Staking>, owner_wallet: PublicKey, streamflowContract: PublicKey
+): Promise<string> {
+  const wallet = (program.provider as AnchorProvider).wallet;
+  const walletPublicKey = wallet.publicKey!;
+
+  const stakingAccountSeed = getConstantValue(program, "stakingAccountSeed");
+  const [stakingAccountPDA] = PublicKey.findProgramAddressSync(
+    [Buffer.from(stakingAccountSeed), owner_wallet.toBuffer()],
+    program.programId
+  );
+  
+  const [streamflowMetadataPDA] = PublicKey.findProgramAddressSync(
+    [Buffer.from(getConstantValue(program, "streamflowMetadataSeed")), stakingAccountPDA.toBuffer()],
+    program.programId
+  );
+
+  log.debug(
+    `Creating streamflow metadata account for wallet ${owner_wallet.toBase58()} and contract ${streamflowContract.toBase58()} from stakingAccount ${stakingAccountPDA.toBase58()} at address ${streamflowMetadataPDA.toBase58()}`
+  );
+  
+
+  return await program.methods
+    .createStreamflowMetadata(owner_wallet, streamflowContract)
+    .rpc();
 }
 
 export async function getStakingConfig(program: Program<Staking>): Promise<StakingConfig> {
@@ -287,49 +313,32 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     return await program.account.stakingPositions.fetch(stakingPositionsPDAAddress);
   }
 
-  async function createStreamflowMetadata(
-    streamflowContract: PublicKey
-  ): Promise<string> {
-    const wallet = requireWallet();
-    const walletPublicKey = wallet.publicKey!;
-    const [streamflowMetadataPDA] = PublicKey.findProgramAddressSync(
-      [Buffer.from(STREAMFLOW_VESTING_CONTRACT_SEED), walletPublicKey.toBuffer()],
-      program.programId
-    );
-
-    log.debug(
-      `Creating streamflow metadata account for wallet ${walletPublicKey.toBase58()} and contract ${streamflowContract.toBase58()} at address ${streamflowMetadataPDA.toBase58()}`
-    );
-
-    return await program.methods
-      .createStreamflowMetadata(streamflowContract)
-      .rpc();
-  }
-
   async function createVoterRecord(){
     return await program.methods
       .createVoterRecord()
       .rpc();
   }
 
-  async function updateVoterWeight(action: VoterWeightAction, streamflowContract?: PublicKey): Promise<string> {
+  async function updateVoterWeight(action: VoterWeightAction, streamflowAccount?: PublicKey): Promise<string> {
     const wallet = requireWallet();
     const walletPublicKey = wallet.publicKey!;
 
+    const userStakingAccountAddress = await getUserStakingAccount();
+    const streamflowMetadataSeed = getConstantValue(program, "streamflowMetadataSeed");
+    
     const [streamflowMetadataPDA] = PublicKey.findProgramAddressSync(
-      [Buffer.from(STREAMFLOW_VESTING_CONTRACT_SEED), walletPublicKey.toBuffer()],
+      [Buffer.from(streamflowMetadataSeed), userStakingAccountAddress.toBuffer()],
       program.programId
     );
 
-    
-    const mappingAccountInfo = await program.provider.connection.getAccountInfo(streamflowMetadataPDA);
+    const streamflowMetadataAccountInfo = await program.provider.connection.getAccountInfo(streamflowMetadataPDA);
 
-    if (!mappingAccountInfo) {
-      log.debug(`No streamflow mapping account found for wallet ${walletPublicKey.toBase58()}`);
+    if (!streamflowMetadataAccountInfo) {
+      log.debug(`No streamflow metadata account found for wallet ${walletPublicKey.toBase58()}`);
     }
-    const accounts: { mapping: PublicKey | null; streamAccount: PublicKey | null } = {
-      mapping: mappingAccountInfo ? streamflowMetadataPDA : null,
-      streamAccount: streamflowContract ?? null,
+    const accounts: { streamflowMetadata: PublicKey | null; streamflowAccount: PublicKey | null } = {
+      streamflowMetadata: streamflowMetadataAccountInfo ? streamflowMetadataPDA : null,
+      streamflowAccount: streamflowAccount ?? null,
     };
 
     return await program.methods.updateVoterWeight(action).accounts(accounts).rpc();
@@ -347,7 +356,6 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     addStakeToGovernancePool,
     getUserStakingPositions,
     removeStakeFromPool,
-    createStreamflowMetadata,
     createVoterRecord,
     updateVoterWeight
   };

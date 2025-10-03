@@ -525,22 +525,14 @@ export type Staking = {
                   111,
                   119,
                   95,
-                  118,
+                  109,
                   101,
-                  115,
                   116,
-                  105,
-                  110,
-                  103,
-                  95,
-                  99,
-                  111,
-                  110,
-                  116,
-                  114,
                   97,
-                  99,
-                  116
+                  100,
+                  97,
+                  116,
+                  97
                 ]
               },
               {
@@ -561,7 +553,7 @@ export type Staking = {
           "type": "pubkey"
         },
         {
-          "name": "streamflowDataKey",
+          "name": "streamflowAccountKey",
           "type": "pubkey"
         }
       ]
@@ -1818,12 +1810,12 @@ export type Staking = {
     {
       "code": 6010,
       "name": "streamflowAddressMismatch",
-      "msg": "Stream address in the mapping does not match the provided account"
+      "msg": "Streamflow address in the metadata does not match the provided account"
     },
     {
       "code": 6011,
-      "name": "streamflowMappingRequired",
-      "msg": "Stream mapping account is required when providing a stream account"
+      "name": "streamflowMetadataRequired",
+      "msg": "Streamflow metadata account is required when providing a streamflow address"
     },
     {
       "code": 6012,
@@ -2292,9 +2284,9 @@ export type Staking = {
       "value": "\"staking_positions\""
     },
     {
-      "name": "streamflowVestingContractSeed",
+      "name": "streamflowMetadataSeed",
       "type": "string",
-      "value": "\"streamflow_vesting_contract\""
+      "value": "\"streamflow_metadata\""
     },
     {
       "name": "tolerance",

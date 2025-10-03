@@ -1,7 +1,7 @@
 use anchor_lang::prelude::*;
 
 use crate::constants::{
-    DISCRIMINATOR, STAKING_ACCOUNT_SEED, STAKING_CONFIG_SEED, STREAMFLOW_VESTING_CONTRACT_SEED,
+    DISCRIMINATOR, STAKING_ACCOUNT_SEED, STAKING_CONFIG_SEED, STREAMFLOW_METADATA_SEED,
 };
 use crate::errors::ErrorCode;
 use crate::state::{StakingAccount, StakingConfig, StreamflowMetadata};
@@ -28,7 +28,7 @@ pub struct CreateStreamflowMetadata<'info> {
       init,
       payer = signer,
       space = DISCRIMINATOR + StreamflowMetadata::INIT_SPACE,
-      seeds = [STREAMFLOW_VESTING_CONTRACT_SEED.as_bytes(), staking_account.key().as_ref()],
+      seeds = [STREAMFLOW_METADATA_SEED.as_bytes(), staking_account.key().as_ref()],
       bump
     )]
     pub streamflow_metadata: Account<'info, StreamflowMetadata>,
@@ -39,7 +39,7 @@ pub struct CreateStreamflowMetadata<'info> {
 pub fn create_streamflow_metadata(
     ctx: Context<CreateStreamflowMetadata>,
     streamflow_owner_wallet: Pubkey,
-    streamflow_data_key: Pubkey,
+    streamflow_account_key: Pubkey,
 ) -> Result<()> {
     require!(
         ctx.accounts.signer.key() == ctx.accounts.config.staking_admin_authority,
@@ -47,7 +47,7 @@ pub fn create_streamflow_metadata(
     );
     let streamflow_metadata = &mut ctx.accounts.streamflow_metadata;
     streamflow_metadata.streamflow_owner_wallet = streamflow_owner_wallet;
-    streamflow_metadata.streamflow_address = streamflow_data_key;
+    streamflow_metadata.streamflow_address = streamflow_account_key;
     streamflow_metadata.bump = ctx.bumps.streamflow_metadata;
 
     msg!(

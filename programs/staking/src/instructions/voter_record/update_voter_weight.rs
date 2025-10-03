@@ -13,7 +13,7 @@ use crate::constants::{
     STAKING_CONFIG_SEED,
     STAKING_ACCOUNT_SEED,
     VOTER_RECORD_SEED,
-    STREAMFLOW_VESTING_CONTRACT_SEED
+    STREAMFLOW_METADATA_SEED
 };
 
 use crate::utils::streamflow::{STREAMFLOW_DATA_LEN, StreamflowDataRaw};
@@ -91,11 +91,11 @@ pub fn update_voter_weight(
         .accounts
         .streamflow_metadata
         .as_ref()
-        .ok_or_else(|| error!(ErrorCode::StreamflowMappingRequired))?;
+        .ok_or_else(|| error!(ErrorCode::StreamflowMetadataRequired))?;
 
     let (expected_streamflow_metadata, _) = Pubkey::find_program_address(
         &[
-            STREAMFLOW_VESTING_CONTRACT_SEED.as_bytes(),
+            STREAMFLOW_METADATA_SEED.as_bytes(),
             ctx.accounts.staking_account.key().as_ref(),
         ],
         ctx.program_id,

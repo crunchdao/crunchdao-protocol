@@ -28,7 +28,7 @@ pub const VOTER_RECORD_SEED: &str = "voter_record";
 pub const MAX_VOTER_RECORD_SEED: &str = "max_voter_record";
 
 #[constant]
-pub const STREAMFLOW_VESTING_CONTRACT_SEED: &str = "streamflow_vesting_contract";
+pub const STREAMFLOW_METADATA_SEED: &str = "streamflow_metadata";
 
 pub const DISCRIMINATOR: usize = 8;
 //for consistency with coordinator programs, will rename later everything to ANCHOR_DISCRIMINATOR
