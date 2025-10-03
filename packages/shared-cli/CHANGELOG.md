@@ -1,5 +1,13 @@
 # @crunchdao/shared-cli
 
+## 1.1.1
+
+### Patch Changes
+
+- Rename crunch-client into apk
+- Updated dependencies
+  - @crunchdao/apk@1.0.1
+
 ## 1.1.0
 
 ### Minor Changes

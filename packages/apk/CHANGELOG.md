@@ -1,5 +1,13 @@
 # @crunchdao/crunch-client
 
+## 1.0.1
+
+### Patch Changes
+
+- Rename crunch-client into apk
+- Updated dependencies
+  - @crunchdao/programs@1.1.1
+
 ## 2.0.0
 
 ### Major Changes

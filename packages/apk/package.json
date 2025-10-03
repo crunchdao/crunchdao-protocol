@@ -1,6 +1,6 @@
 {
   "name": "@crunchdao/apk",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "publishConfig": {
     "access": "restricted"
   },
@@ -35,7 +35,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@crunchdao/programs": "^1.1.0",
+    "@crunchdao/programs": "^1.1.1",
     "@sqds/multisig": "^2.1.4",
     "@solana/web3.js": "^1.98.2"
   },
