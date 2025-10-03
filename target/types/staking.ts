@@ -445,9 +445,66 @@ export type Staking = {
       ],
       "accounts": [
         {
-          "name": "wallet",
+          "name": "signer",
           "writable": true,
           "signer": true
+        },
+        {
+          "name": "stakingAccount",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  97,
+                  99,
+                  99,
+                  111,
+                  117,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "streamflowOwnerWallet"
+              }
+            ]
+          }
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
         },
         {
           "name": "streamflowMetadata",
@@ -488,7 +545,7 @@ export type Staking = {
               },
               {
                 "kind": "account",
-                "path": "wallet"
+                "path": "stakingAccount"
               }
             ]
           }
@@ -500,7 +557,11 @@ export type Staking = {
       ],
       "args": [
         {
-          "name": "streamflowMetadataKey",
+          "name": "streamflowOwnerWallet",
+          "type": "pubkey"
+        },
+        {
+          "name": "streamflowDataKey",
           "type": "pubkey"
         }
       ]
@@ -1430,11 +1491,11 @@ export type Staking = {
           }
         },
         {
-          "name": "mapping",
+          "name": "streamflowMetadata",
           "optional": true
         },
         {
-          "name": "streamAccount",
+          "name": "streamflowAccount",
           "optional": true
         },
         {
@@ -1677,16 +1738,16 @@ export type Staking = {
       ]
     },
     {
-      "name": "streamflowVestingContractMetadata",
+      "name": "streamflowMetadata",
       "discriminator": [
-        11,
-        88,
-        63,
-        115,
-        226,
-        153,
-        169,
-        88
+        234,
+        61,
+        101,
+        227,
+        207,
+        81,
+        54,
+        2
       ]
     },
     {
@@ -1756,12 +1817,12 @@ export type Staking = {
     },
     {
       "code": 6010,
-      "name": "streamAddressMismatch",
+      "name": "streamflowAddressMismatch",
       "msg": "Stream address in the mapping does not match the provided account"
     },
     {
       "code": 6011,
-      "name": "streamMappingRequired",
+      "name": "streamflowMappingRequired",
       "msg": "Stream mapping account is required when providing a stream account"
     },
     {
@@ -2030,16 +2091,16 @@ export type Staking = {
       }
     },
     {
-      "name": "streamflowVestingContractMetadata",
+      "name": "streamflowMetadata",
       "type": {
         "kind": "struct",
         "fields": [
           {
-            "name": "wallet",
+            "name": "streamflowOwnerWallet",
             "type": "pubkey"
           },
           {
-            "name": "streamflowMetadata",
+            "name": "streamflowAddress",
             "type": "pubkey"
           },
           {

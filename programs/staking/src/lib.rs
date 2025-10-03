@@ -61,11 +61,13 @@ pub mod staking {
 
     pub fn create_streamflow_metadata(
         ctx: Context<CreateStreamflowMetadata>,
-        streamflow_metadata_key: Pubkey,
+        streamflow_owner_wallet: Pubkey,
+        streamflow_data_key: Pubkey,
     ) -> Result<()> {
         instructions::create_streamflow_metadata::create_streamflow_metadata(
             ctx,
-            streamflow_metadata_key,
+            streamflow_owner_wallet,
+            streamflow_data_key,
         )
     }
 

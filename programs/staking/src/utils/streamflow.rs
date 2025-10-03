@@ -3,7 +3,7 @@ use thiserror::Error;
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-pub struct StreamMetadataRaw {
+pub struct StreamflowDataRaw {
     pub magic: [u8; 8],
     pub version: u8,
     pub created_at: [u8; 8],
@@ -53,9 +53,9 @@ pub struct StreamMetadataRaw {
     pub funds_unlocked_at_last_rate_change: [u8; 8],
 }
 
-pub const STREAM_METADATA_LEN: usize = core::mem::size_of::<StreamMetadataRaw>();
+pub const STREAMFLOW_DATA_LEN: usize = core::mem::size_of::<StreamflowDataRaw>();
 
-pub struct StreamMetadata {
+pub struct StreamflowData {
     pub magic: u64,
     pub version: u8,
     pub created_at: u64,
@@ -103,31 +103,31 @@ pub struct StreamMetadata {
 }
 
 #[derive(Error, Debug)]
-pub enum StreamDecodeError {
+pub enum StreamflowDecodeError {
     #[error("account data too small: expected {expected}, got {actual}")]
     AccountTooSmall { expected: usize, actual: usize },
     #[error("account data not UTF-8: {0}")]
     InvalidUtf8(#[from] std::string::FromUtf8Error),
 }
 
-impl StreamMetadataRaw {
-    pub fn unpack(data: &[u8]) -> Result<StreamMetadata, StreamDecodeError> {
-        if data.len() < STREAM_METADATA_LEN {
-            return Err(StreamDecodeError::AccountTooSmall {
-                expected: STREAM_METADATA_LEN,
+impl StreamflowDataRaw {
+    pub fn unpack(data: &[u8]) -> Result<StreamflowData, StreamflowDecodeError> {
+        if data.len() < STREAMFLOW_DATA_LEN {
+            return Err(StreamflowDecodeError::AccountTooSmall {
+                expected: STREAMFLOW_DATA_LEN,
                 actual: data.len(),
             });
         }
 
         // SAFETY: StreamMetadataRaw is a POD struct composed of byte arrays and Pubkeys
-        let raw = unsafe { &*(data.as_ptr() as *const StreamMetadataRaw) };
+        let raw = unsafe { &*(data.as_ptr() as *const StreamflowDataRaw) };
 
         let stream_name = {
             let raw_name = String::from_utf8(raw.stream_name.to_vec())?;
             raw_name.trim_end_matches('\0').to_string()
         };
 
-        Ok(StreamMetadata {
+        Ok(StreamflowData {
             magic: u64::from_le_bytes(raw.magic),
             version: raw.version,
             created_at: u64::from_le_bytes(raw.created_at),
@@ -171,7 +171,9 @@ impl StreamMetadataRaw {
             current_pause_start: u64::from_le_bytes(raw.current_pause_start),
             pause_cumulative: u64::from_le_bytes(raw.pause_cumulative),
             last_rate_change_time: u64::from_le_bytes(raw.last_rate_change_time),
-            funds_unlocked_at_last_rate_change: u64::from_le_bytes(raw.funds_unlocked_at_last_rate_change),
+            funds_unlocked_at_last_rate_change: u64::from_le_bytes(
+                raw.funds_unlocked_at_last_rate_change,
+            ),
         })
     }
 }

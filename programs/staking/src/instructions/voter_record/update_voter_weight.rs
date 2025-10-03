@@ -16,8 +16,8 @@ use crate::constants::{
     STREAMFLOW_VESTING_CONTRACT_SEED
 };
 
-use crate::utils::streamflow::{STREAM_METADATA_LEN, StreamMetadataRaw};
-use crate::state::StreamflowVestingContractMetadata;
+use crate::utils::streamflow::{STREAMFLOW_DATA_LEN, StreamflowDataRaw};
+use crate::state::StreamflowMetadata;
 
 use crate::utils::voter_weight::compute_voter_weight;
 use crate::errors::ErrorCode;
@@ -27,9 +27,7 @@ pub const STREAM_PROGRAM_ID: Pubkey = pubkey!("HqDGZjaVRXJ9MGRQEw7qDc2rAr6iH1n1k
 
 #[derive(Accounts)]
 pub struct UpdateVoterWeight<'info> {
-    // Native payer:
     pub signer:                   Signer<'info>,
-    // Stake program accounts:
     
     #[account(
         seeds = [STAKING_ACCOUNT_SEED.as_bytes(), signer.key().as_ref()],
@@ -52,19 +50,19 @@ pub struct UpdateVoterWeight<'info> {
         bump = staking_account.voter_bump)]
     pub voter_record: Account<'info, voter_weight_record::VoterWeightRecord>,
     
-    pub mapping: Option<Account<'info, StreamflowVestingContractMetadata>>,
+    pub streamflow_metadata: Option<Account<'info, StreamflowMetadata>>,
 
     /// CHECK: validated against Streamflow program ownership and mapping address
     #[account(
         owner = STREAM_PROGRAM_ID,
     )]
-    pub stream_account: Option<AccountInfo<'info>>,
+    pub streamflow_account: Option<AccountInfo<'info>>,
 
     #[account(
         seeds = [STAKING_CONFIG_SEED.as_bytes()], 
         bump = config.bump,
     )]
-    pub config:                  Account<'info, StakingConfig>,
+    pub config: Account<'info, StakingConfig>,
 
 
 }
@@ -73,11 +71,12 @@ pub fn update_voter_weight(
         ctx: Context<UpdateVoterWeight>,
         action: VoterWeightAction,
     ) -> Result<()> {
+
     let staking_positions = &ctx.accounts.staking_positions;
     let voter_record = &mut ctx.accounts.voter_record;
     
-    let stream_account_opt = &ctx.accounts.stream_account;
-    if stream_account_opt.is_none() {
+    let streamflow_account_opt = &ctx.accounts.streamflow_account;
+    if streamflow_account_opt.is_none() {
         voter_record.weight_action = Some(action);
         voter_record.voter_weight = compute_voter_weight(
             &staking_positions.positions,
@@ -87,31 +86,30 @@ pub fn update_voter_weight(
         return Ok(());
     }
     
-    let stream_account = stream_account_opt.as_ref().unwrap();
-    let mapping = ctx
+    let streamflow_account = streamflow_account_opt.as_ref().unwrap();
+    let streamflow_metadata = ctx
         .accounts
-        .mapping
+        .streamflow_metadata
         .as_ref()
-        .ok_or_else(|| error!(ErrorCode::StreamMappingRequired))?;
+        .ok_or_else(|| error!(ErrorCode::StreamflowMappingRequired))?;
 
-    let (expected_mapping, _) = Pubkey::find_program_address(
+    let (expected_streamflow_metadata, _) = Pubkey::find_program_address(
         &[
             STREAMFLOW_VESTING_CONTRACT_SEED.as_bytes(),
-            ctx.accounts.signer.key.as_ref(),
+            ctx.accounts.staking_account.key().as_ref(),
         ],
         ctx.program_id,
     );
 
-    require!(mapping.key() == expected_mapping, ErrorCode::StreamAddressMismatch);
-    require!(stream_account.key() == mapping.streamflow_metadata, ErrorCode::StreamAddressMismatch);
-    require!(mapping.wallet == ctx.accounts.signer.key(), ErrorCode::StreamAddressMismatch);
-
-    require!(stream_account.data_len() >= STREAM_METADATA_LEN, ErrorCode::InvalidStreamDataSize);
-    let stream_account_data = stream_account
+    require!(streamflow_metadata.key() == expected_streamflow_metadata, ErrorCode::StreamflowAddressMismatch);
+    require!(streamflow_account.key() == streamflow_metadata.streamflow_address, ErrorCode::StreamflowAddressMismatch);
+    
+    require!(streamflow_account.data_len() >= STREAMFLOW_DATA_LEN, ErrorCode::InvalidStreamDataSize);
+    let streamflow_account_data = streamflow_account
         .try_borrow_data()
         .map_err(|_| error!(ErrorCode::BorrowFailed))?;
 
-    let metadata = StreamMetadataRaw::unpack(&stream_account_data)
+    let metadata = StreamflowDataRaw::unpack(&streamflow_account_data)
         .map_err(|_| error!(ErrorCode::InvalidStreamData))?;
 
     msg!(

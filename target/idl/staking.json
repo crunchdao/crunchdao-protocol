@@ -439,9 +439,66 @@
       ],
       "accounts": [
         {
-          "name": "wallet",
+          "name": "signer",
           "writable": true,
           "signer": true
+        },
+        {
+          "name": "staking_account",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  97,
+                  99,
+                  99,
+                  111,
+                  117,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "streamflow_owner_wallet"
+              }
+            ]
+          }
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
         },
         {
           "name": "streamflow_metadata",
@@ -482,7 +539,7 @@
               },
               {
                 "kind": "account",
-                "path": "wallet"
+                "path": "staking_account"
               }
             ]
           }
@@ -494,7 +551,11 @@
       ],
       "args": [
         {
-          "name": "streamflow_metadata_key",
+          "name": "streamflow_owner_wallet",
+          "type": "pubkey"
+        },
+        {
+          "name": "streamflow_data_key",
           "type": "pubkey"
         }
       ]
@@ -1424,11 +1485,11 @@
           }
         },
         {
-          "name": "mapping",
+          "name": "streamflow_metadata",
           "optional": true
         },
         {
-          "name": "stream_account",
+          "name": "streamflow_account",
           "optional": true
         },
         {
@@ -1671,16 +1732,16 @@
       ]
     },
     {
-      "name": "StreamflowVestingContractMetadata",
+      "name": "StreamflowMetadata",
       "discriminator": [
-        11,
-        88,
-        63,
-        115,
-        226,
-        153,
-        169,
-        88
+        234,
+        61,
+        101,
+        227,
+        207,
+        81,
+        54,
+        2
       ]
     },
     {
@@ -1750,12 +1811,12 @@
     },
     {
       "code": 6010,
-      "name": "StreamAddressMismatch",
+      "name": "StreamflowAddressMismatch",
       "msg": "Stream address in the mapping does not match the provided account"
     },
     {
       "code": 6011,
-      "name": "StreamMappingRequired",
+      "name": "StreamflowMappingRequired",
       "msg": "Stream mapping account is required when providing a stream account"
     },
     {
@@ -2024,16 +2085,16 @@
       }
     },
     {
-      "name": "StreamflowVestingContractMetadata",
+      "name": "StreamflowMetadata",
       "type": {
         "kind": "struct",
         "fields": [
           {
-            "name": "wallet",
+            "name": "streamflow_owner_wallet",
             "type": "pubkey"
           },
           {
-            "name": "streamflow_metadata",
+            "name": "streamflow_address",
             "type": "pubkey"
           },
           {
