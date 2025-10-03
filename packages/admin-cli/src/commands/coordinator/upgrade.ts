@@ -7,7 +7,7 @@ import {
   TransactionInstruction,
 } from "@solana/web3.js";
 import { getIDLPDA, IDL_DISCRIMINATOR } from "@crunchdao/shared-cli";
-import { BaseCommand } from "@crunchdao/shared-cli/commands/base-command";
+import { BaseCommand } from "@crunchdao/shared-cli";
 import { BN } from "@coral-xyz/anchor";
 
 export class CoordinatorUpgradeCommand extends BaseCommand {

@@ -1,7 +1,7 @@
 import { PublicKey } from "@solana/web3.js";
 import { approveCoordinatorInstruction } from "@crunchdao/crunch-client";
 import { log } from "@crunchdao/crunch-client";
-import { EnhancedBaseCommand } from "@crunchdao/shared-cli/output";
+import { EnhancedBaseCommand } from "@crunchdao/shared-cli";
 
 export class ApproveCommand extends EnhancedBaseCommand {
   async execute(coordinatorAuhtorityAddress: string): Promise<void> {

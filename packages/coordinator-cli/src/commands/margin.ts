@@ -1,5 +1,5 @@
 import { CrunchServiceWithContext } from "@crunchdao/crunch-client";
-import { EnhancedBaseCommand } from "@crunchdao/shared-cli/output";
+import { EnhancedBaseCommand } from "@crunchdao/shared-cli";
 
 export class MarginCommand extends EnhancedBaseCommand {
   private getCrunchService() {

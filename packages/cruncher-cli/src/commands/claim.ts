@@ -1,4 +1,4 @@
-import { BaseCommand } from "@crunchdao/shared-cli/index";
+import { BaseCommand } from "@crunchdao/shared-cli";
 import { CruncherServiceWithContext } from "@crunchdao/crunch-client";
 import { log } from "@crunchdao/crunch-client";
 

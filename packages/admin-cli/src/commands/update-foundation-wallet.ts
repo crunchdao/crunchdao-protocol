@@ -1,7 +1,7 @@
 import { PublicKey } from "@solana/web3.js";
 import { updateFoundationWalletInstruction } from "@crunchdao/crunch-client";
 import { log } from "@crunchdao/crunch-client";
-import { BaseCommand } from "@crunchdao/shared-cli/commands/base-command";
+import { BaseCommand } from "@crunchdao/shared-cli";
 
 export class UpdateFoundationWalletCommand extends BaseCommand {
   async execute(foundationWallet: PublicKey): Promise<void> {

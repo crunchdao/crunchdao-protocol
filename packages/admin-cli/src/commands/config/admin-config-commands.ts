@@ -1,8 +1,8 @@
 import chalk from "chalk";
 import { Command } from "commander";
-import { CrunchConfig } from "@crunchdao/shared-cli/config/types";
+import { CrunchConfig } from "@crunchdao/shared-cli";
 import { getNetworkFromUrl } from "@crunchdao/crunch-client";
-import { createTable } from "@crunchdao/shared-cli/utils/table-utils";
+import { createTable } from "@crunchdao/shared-cli";
 import { AdminConfigManager } from "../../config/admin-config-manager";
 
 export function addAdminConfigCommands(program: Command) {

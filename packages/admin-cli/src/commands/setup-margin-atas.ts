@@ -1,6 +1,6 @@
 import { setupMarginATAs } from "@crunchdao/crunch-client";
 import { log } from "@crunchdao/crunch-client";
-import { BaseCommand } from "@crunchdao/shared-cli/commands/base-command";
+import { BaseCommand } from "@crunchdao/shared-cli";
 
 export class SetupMarginAtasCommand extends BaseCommand {
   async execute(): Promise<void> {

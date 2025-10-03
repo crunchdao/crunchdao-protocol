@@ -1,6 +1,6 @@
 import { PublicKey, TransactionInstruction } from "@solana/web3.js";
 import { AuthorityType, createSetAuthorityInstruction, TOKEN_PROGRAM_ID } from "@solana/spl-token";
-import { BaseCommand } from "@crunchdao/shared-cli/commands/base-command";
+import { BaseCommand } from "@crunchdao/shared-cli";
 
 export class TransferTokenAuthorityCommand extends BaseCommand {
   async execute(newAuthority: string): Promise<void> {

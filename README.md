@@ -25,8 +25,8 @@ The platform is built using:
 │   ├── admin-cli/      # Admin CLI tool
 │   ├── coordinator-cli/# Coordinator CLI tool
 │   ├── cruncher-cli/   # Participant CLI tool
-│   ├── shared-cli/     # Shared CLI utilities (private, bundled)
-│   └── programs/       # Generated types and IDL (public)
+│   ├── shared-cli/     # Shared CLI utilities
+│   └── programs/       # Generated types and IDL
 ├── programs/           # Solana programs
 │   ├── coordinator/
 │   └── staking/

@@ -1,6 +1,6 @@
 import { PublicKey } from "@solana/web3.js";
 import { getCoordinator } from "@crunchdao/crunch-client";
-import { BaseCommand } from "@crunchdao/shared-cli/index";
+import { BaseCommand } from "@crunchdao/shared-cli";
 
 export class GetCommand extends BaseCommand {
   async execute(owner?: string): Promise<void> {

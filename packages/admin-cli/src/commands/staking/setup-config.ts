@@ -2,7 +2,7 @@
 // Follows BaseCommand pattern but simplified for build compatibility
 // Full implementation would extend EnhancedBaseCommand and integrate with staking service
 
-import { BaseCommand } from "@crunchdao/shared-cli/commands/base-command";
+import { BaseCommand } from "@crunchdao/shared-cli";
 import { createStakingConfig, StakingConfig } from "@crunchdao/crunch-client";
 
 export class StakingPoolSetupCommand extends BaseCommand {

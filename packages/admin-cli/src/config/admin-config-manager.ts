@@ -1,5 +1,5 @@
-import { ConfigManager } from "@crunchdao/shared-cli/config/config-manager";
-import { CrunchConfig } from "@crunchdao/shared-cli/config/types";
+import { ConfigManager } from "@crunchdao/shared-cli";
+import { CrunchConfig } from "@crunchdao/shared-cli";
 
 export class AdminConfigManager extends ConfigManager {
   /**

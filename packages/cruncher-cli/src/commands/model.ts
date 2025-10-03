@@ -1,6 +1,6 @@
 import { PublicKey } from "@solana/web3.js";
 import * as anchor from "@coral-xyz/anchor";
-import { BaseCommand } from "@crunchdao/shared-cli/index";
+import { BaseCommand } from "@crunchdao/shared-cli";
 import {
   CruncherServiceWithContext,
   CrunchAccountServiceWithContext,

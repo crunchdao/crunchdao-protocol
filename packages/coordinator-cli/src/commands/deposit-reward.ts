@@ -1,4 +1,4 @@
-import { EnhancedBaseCommand } from "@crunchdao/shared-cli/output";
+import { EnhancedBaseCommand } from "@crunchdao/shared-cli";
 import {
   CrunchServiceWithContext,
   CrunchAccountServiceWithContext,

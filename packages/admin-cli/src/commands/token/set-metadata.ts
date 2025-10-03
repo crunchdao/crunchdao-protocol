@@ -5,7 +5,7 @@ import {
   UpdateMetadataAccountArgsV2,
   UpdateMetadataAccountV2InstructionArgs,
 } from "@metaplex-foundation/mpl-token-metadata";
-import { BaseCommand } from "@crunchdao/shared-cli/commands/base-command";
+import { BaseCommand } from "@crunchdao/shared-cli";
 
 export class SetTokenMetadataCommand extends BaseCommand {
   async execute(): Promise<void> {

@@ -1,5 +1,5 @@
 import { log } from "@crunchdao/crunch-client";
-import { BaseCommand } from "@crunchdao/shared-cli/commands/base-command";
+import { BaseCommand } from "@crunchdao/shared-cli";
 import { Keypair, PublicKey, Transaction } from "@solana/web3.js";
 import {
   GovernanceConfig,
