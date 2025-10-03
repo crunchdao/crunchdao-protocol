@@ -87,11 +87,12 @@ export async function getStakingConfig(program: Program<Staking>): Promise<Staki
 
 export async function createStakingPool(
   program: Program<Staking>,
-  signer: Keypair,
-  stakingAccount: PublicKey
+  coordinatorAccount: PublicKey,
+  stakingAccount: PublicKey,
+  signer: Keypair
 ): Promise<string> {
   return await program.methods
-    .createStakingPool(signer.publicKey)
+    .createStakingPool(coordinatorAccount)
     .accounts({
       stakingAccount: stakingAccount,
       signer: signer.publicKey,

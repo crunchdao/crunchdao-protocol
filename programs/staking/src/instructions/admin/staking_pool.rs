@@ -2,10 +2,9 @@ use anchor_lang::prelude::*;
 
 use crate::constants::{DISCRIMINATOR, STAKING_POOL_SEED};
 use crate::state::*;
+use crate::errors::ErrorCode;
 
-////////////////////////////////////////////////////////////
-/// Create Staking Pool
-////////////////////////////////////////////////////////////
+
 #[derive(Accounts)]
 #[instruction(coordinator: Pubkey)]
 pub struct CreateStakingPool<'info> {
@@ -21,7 +20,13 @@ pub struct CreateStakingPool<'info> {
     )]
     pub staking_pool: Account<'info, StakingPool>,
 
-    // TODO: add a token account for the staking pool
+    #[account(
+        mut, 
+        seeds = [STAKING_CONFIG_SEED.as_bytes()], 
+        bump = config.bump,
+    )]
+    pub config: Account<'info, StakingConfig>,
+    
     #[account(mut)]
     pub signer: Signer<'info>,
 
@@ -29,9 +34,11 @@ pub struct CreateStakingPool<'info> {
 }
 
 pub fn create_staking_pool(ctx: Context<CreateStakingPool>, coordinator: Pubkey) -> Result<()> {
-    //let staking_account = &mut ctx.accounts.staking_account;
+    let config_account = &mut ctx.accounts.config;
     let staking_pool = &mut ctx.accounts.staking_pool;
     let staking_account = &ctx.accounts.staking_account;
+
+    require!(*ctx.accounts.signer.key == config_account.staking_admin_authority, ErrorCode::OnlyAdminAllowed);
 
     staking_pool.coordinator = coordinator;
     staking_pool.coordinator_staking_account = staking_account.key();

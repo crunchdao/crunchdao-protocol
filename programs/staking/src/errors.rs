@@ -11,6 +11,9 @@ pub enum ErrorCode {
     #[msg("Only Admin Can Update Config")]
     OnlyAdminCanUpdateConfig,
 
+    #[msg("Only Admin Allowed")]
+    OnlyAdminAllowed,
+
     #[msg("Staking Pool Not Found")]
     StakingPoolNotFound,
 

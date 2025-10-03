@@ -11,8 +11,6 @@ use instructions::*;
 use state::*;
 
 declare_id!("H27C7y9p3rrotWJUULg6prrp8fCqxbFhNqdfeapHEvHc");
-//the program id to run the tests, not sure why it's different from the one in persistant validator
-//declare_id!("4hwriyC35sG9PngTHPAtbQM5RaL3usUxZeLGyUBYFvPJ");
 
 #[program]
 pub mod staking {
@@ -27,9 +25,6 @@ pub mod staking {
         instructions::update_config::update_config(ctx, config)
     }
 
-    ////////////////////////////////////////////////////////////
-    /// Pool Creation
-    ////////////////////////////////////////////////////////////
     pub fn create_staking_pool(ctx: Context<CreateStakingPool>, coordinator: Pubkey) -> Result<()> {
         instructions::staking_pool::create_staking_pool(ctx, coordinator)
     }
@@ -44,9 +39,6 @@ pub mod staking {
         )
     }
 
-    ////////////////////////////////////////////////////////////
-    /// Creating a stake account
-    ////////////////////////////////////////////////////////////
     pub fn create_stake_account(ctx: Context<CreateStakeAccount>) -> Result<()> {
         instructions::deposit::create_stake_account(ctx)
     }
@@ -55,9 +47,6 @@ pub mod staking {
         instructions::withdraw::withdraw(ctx, amount)
     }
 
-    ////////////////////////////////////////////////////////////
-    /// Staking
-    ////////////////////////////////////////////////////////////
     pub fn stake(ctx: Context<Stake>, coordinator: Pubkey, amount: u64) -> Result<()> {
         instructions::stake::stake(ctx, coordinator, amount)
     }
@@ -66,9 +55,6 @@ pub mod staking {
         instructions::unstake::unstake(ctx, coordinator, amount)
     }
 
-    /////////////////////////////////////////////////////////////
-    /// Advance Staking Pool Record
-    /////////////////////////////////////////////////////////////
     pub fn advance_staking_pool_record(ctx: Context<AdvanceStakingPool>) -> Result<()> {
         instructions::advance_staking_pool::advance_staking_pool(ctx)
     }

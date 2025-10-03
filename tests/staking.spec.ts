@@ -180,10 +180,11 @@ describe("Staking User", () => {
   it("create stake pool test", async () => {
     const stakingAccount = await stakingService.getUserStakingAccount();
 
-    const tx2 = await createStakingPool(stakingProgram, COORDINATOR_KEYPAIR, stakingAccount);
+    const tx2 = await createStakingPool(stakingProgram, COORDINATOR_KEYPAIR.publicKey, stakingAccount, AUTHORITY_KEYPAIR);
     await waitForConfirmation(tx2, stakingProgram.provider.connection);
-    let stakingPool = await stakingService.getCoordinatorStakingPool(COORDINATOR_KEYPAIR.publicKey);
 
+    let stakingPool = await stakingService.getCoordinatorStakingPool(COORDINATOR_KEYPAIR.publicKey);
+    
     expect(stakingPool.coordinator.toBase58()).toBe(COORDINATOR_KEYPAIR.publicKey.toBase58());
     expect(stakingPool.coordinatorStakingAccount.toBase58()).toBe(stakingAccount.toBase58());
     expect(stakingPool.totalStaked.toNumber()).toBe(0);
