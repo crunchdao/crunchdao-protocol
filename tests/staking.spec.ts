@@ -269,7 +269,7 @@ describe("Staking User", () => {
     await assertVoterWeightToBe(1);
   });
 
-  it("should not update the weight of the Voter weight record when you pass in a contract, but not mapping was set for your wallet", async () => {
+  it("should not update the weight of the Voter weight record when you pass in a contract, but no mapping was set for your wallet", async () => {
 
     await expect(
       async () => stakingService.updateVoterWeight({ castVote: {} }, new PublicKey(STREAMFLOW_CONTRACT_ADDRESS))
