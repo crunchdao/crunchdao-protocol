@@ -9,9 +9,6 @@
   "instructions": [
     {
       "name": "advance_staking_pool_record",
-      "docs": [
-        "Advance Staking Pool Record"
-      ],
       "discriminator": [
         89,
         165,
@@ -32,9 +29,6 @@
     },
     {
       "name": "create_stake_account",
-      "docs": [
-        "Creating a stake account"
-      ],
       "discriminator": [
         105,
         24,
@@ -189,9 +183,6 @@
     },
     {
       "name": "create_staking_pool",
-      "docs": [
-        "Pool Creation"
-      ],
       "discriminator": [
         104,
         58,
@@ -231,6 +222,33 @@
               {
                 "kind": "arg",
                 "path": "coordinator"
+              }
+            ]
+          }
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
               }
             ]
           }
@@ -344,9 +362,6 @@
     },
     {
       "name": "stake",
-      "docs": [
-        "Staking"
-      ],
       "discriminator": [
         206,
         176,
@@ -869,11 +884,16 @@
     },
     {
       "code": 6003,
+      "name": "OnlyAdminAllowed",
+      "msg": "Only Admin Allowed"
+    },
+    {
+      "code": 6004,
       "name": "StakingPoolNotFound",
       "msg": "Staking Pool Not Found"
     },
     {
-      "code": 6004,
+      "code": 6005,
       "name": "StakingPoolPositionNotFound",
       "msg": "Staking Pool Position Not Found"
     }
