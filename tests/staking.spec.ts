@@ -203,7 +203,6 @@ describe("Staking User", () => {
     const stakeCrnchAmount = await convert_to_smallest_crunch_unit(provider.connection, 500);
 
     const stakingAccountAfterDeposit = await stakingService.getDepositCrnchAccount();
-    console.log("stakingAccountAfterDeposit", Number(stakingAccountAfterDeposit.amount), stakeCrnchAmount, stakeCrnchAmount < Number(stakingAccountAfterDeposit.amount));
     
     let tx3 = await stakingService.addStakeToPool(COORDINATOR_KEYPAIR.publicKey, stakeCrnchAmount);
     await waitForConfirmation(tx3, stakingProgram.provider.connection);
