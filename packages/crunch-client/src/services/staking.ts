@@ -247,7 +247,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
       .rpc();
   }
 
-    async function addStakeToGovernancePool(amount_crnch: number): Promise<string> {
+  async function addStakeToGovernancePool(amount_crnch: number): Promise<string> {
     const wallet = requireWallet();
     const walletPublicKey = wallet.publicKey!;
     const stakingAccount = await getUserStakingAccount();
