@@ -18,4 +18,4 @@
 
 - Updated dependencies [3cd66b2]
 - Updated dependencies
-  - @crunchdao/crunch-client@1.1.0
+  - @crunchdao/sdk@1.1.0

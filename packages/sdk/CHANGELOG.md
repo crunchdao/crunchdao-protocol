@@ -1,4 +1,4 @@
-# @crunchdao/crunch-client
+# @crunchdao/sdk
 
 ## 1.0.1
 
