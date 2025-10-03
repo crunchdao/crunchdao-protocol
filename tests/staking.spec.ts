@@ -51,7 +51,6 @@ describe("Staking admin", () => {
       bump: 255,
       crnchMint: CRNCH_TOKEN,
       stakingAdminAuthority: AUTHORITY_KEYPAIR.publicKey,
-      matchPercentage: 20,
       crnchGovernanceRealm: CRUNCH_GOVERNANCE_REALM
     };
 
@@ -82,7 +81,6 @@ describe("Staking admin", () => {
       crnchMint: newMint,
       stakingAdminAuthority: PublicKey.default,
       crnchGovernanceRealm: CRUNCH_GOVERNANCE_REALM,
-      matchPercentage: 20,
     };
     try {
       await updateStakingConfig(stakingProgram, AUTHORITY_KEYPAIR, config2);
