@@ -51,7 +51,7 @@ pub fn create_staking_governance_pool(
     
     require!(
         ctx.accounts.config.staking_admin_authority == ctx.accounts.payer.key(),
-        ErrorCode::OnlyAdminCanUpdateConfig
+        ErrorCode::OnlyAdminAllowed
     );
     let staking_pool = &mut ctx.accounts.staking_pool;
 
