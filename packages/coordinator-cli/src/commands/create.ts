@@ -1,7 +1,4 @@
-import {
-  CrunchServiceWithContext,
-  CrunchAccountServiceWithContext,
-} from "@crunchdao/apk";
+import { CrunchServiceWithContext, CrunchAccountServiceWithContext } from "@crunchdao/sdk";
 import { EnhancedBaseCommand } from "@crunchdao/shared-cli";
 
 export class CreateCommand extends EnhancedBaseCommand {

@@ -1,6 +1,6 @@
 import { Command } from "commander";
 import chalk from "chalk";
-import { getNetworkFromUrl } from "@crunchdao/apk";
+import { getNetworkFromUrl } from "@crunchdao/sdk";
 import { ConfigManager } from "../config";
 import { CrunchConfig } from "../config/types";
 import { createTable } from "../utils/table-utils";

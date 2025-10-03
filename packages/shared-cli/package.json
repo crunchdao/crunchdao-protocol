@@ -70,7 +70,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@crunchdao/apk": "^1.0.1",
+    "@crunchdao/sdk": "^1.0.1",
     "@coral-xyz/anchor": "^0.31.1"
   },
   "devDependencies": {

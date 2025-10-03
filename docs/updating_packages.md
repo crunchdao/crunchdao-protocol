@@ -64,4 +64,4 @@ This command:
 - `@crunchdao/coordinator-cli`: Public package
 - `@crunchdao/admin-cli`: Private package (restricted)
 - `@crunchdao/cruncher-cli`: Private package (restricted)
-- `@crunchdao/crunch-apk`: Private package (restricted)
+- `@crunchdao/sdk`: Private package (restricted)

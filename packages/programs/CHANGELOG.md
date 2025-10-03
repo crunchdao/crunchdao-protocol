@@ -4,7 +4,7 @@
 
 ### Patch Changes
 
-- Rename crunch-client into apk
+- Rename crunch-client into sdk
 
 ## 1.1.0
 

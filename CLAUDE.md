@@ -49,7 +49,7 @@ yarn install
 
 # Link package for local development
 npm link  # in root directory
-npm link @crunchdao/apk
+npm link @crunchdao/sdk
 ```
 
 ## Architecture

@@ -1,5 +1,5 @@
 import { Program, AnchorProvider } from "@coral-xyz/anchor";
-import { getConstantIntValue } from "@crunchdao/apk";
+import { getConstantIntValue } from "@crunchdao/sdk";
 import { Coordinator, CoordinatorIDL } from "@crunchdao/programs";
 
 describe("idlutils", () => {

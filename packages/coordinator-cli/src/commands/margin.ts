@@ -1,4 +1,4 @@
-import { CrunchServiceWithContext } from "@crunchdao/apk";
+import { CrunchServiceWithContext } from "@crunchdao/sdk";
 import { EnhancedBaseCommand } from "@crunchdao/shared-cli";
 
 export class MarginCommand extends EnhancedBaseCommand {

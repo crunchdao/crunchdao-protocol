@@ -1,7 +1,7 @@
 import chalk from "chalk";
 import { Command } from "commander";
 import { CrunchConfig } from "@crunchdao/shared-cli";
-import { getNetworkFromUrl } from "@crunchdao/apk";
+import { getNetworkFromUrl } from "@crunchdao/sdk";
 import { createTable } from "@crunchdao/shared-cli";
 import { AdminConfigManager } from "../../config/admin-config-manager";
 

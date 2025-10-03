@@ -516,28 +516,6 @@
     bn.js "^5.1.2"
     buffer-layout "^1.2.0"
 
-"@crunchdao/crunch-client@^2.0.0":
-  version "2.0.0"
-  resolved "https://registry.yarnpkg.com/@crunchdao/crunch-client/-/crunch-client-2.0.0.tgz#24a8398c363a08f898bfeea2cf4965c7d16167cb"
-  integrity sha512-0hRZBLNGhTNOY9j13Jz0CZtxPv27mIUR4U16TWJcvtp0kHt8nrrll4AkhV0Cl6yv15xjheO0lSmFxgiR+eSXAQ==
-  dependencies:
-    "@crunchdao/programs" "^2.0.0"
-    "@solana/web3.js" "^1.98.2"
-    "@sqds/multisig" "^2.1.4"
-
-"@crunchdao/programs@^2.0.0":
-  version "2.0.0"
-  resolved "https://registry.yarnpkg.com/@crunchdao/programs/-/programs-2.0.0.tgz#42cde49438a0c3383ab8b208a2676668f40b9d09"
-  integrity sha512-ghLURCEcydOB/N0gDyCmQMnkJGp8cvenu4tEN8pObjKEqtm4B88nzUcdsJmxl56PVJoeuJf2SULz58F60CmzfQ==
-
-"@crunchdao/shared-cli@^2.0.0":
-  version "2.0.0"
-  resolved "https://registry.yarnpkg.com/@crunchdao/shared-cli/-/shared-cli-2.0.0.tgz#a86c7c6742dace7519be933a0ec9957fe009b67f"
-  integrity sha512-EU09R6r9Wvheiu0ipGGRhPnZns7sKGkaQfihhRtzEE06vbDvfw2++z9AfzeZwaMC/12AF9PkjYik4ag0tKnq2g==
-  dependencies:
-    "@coral-xyz/anchor" "^0.31.1"
-    "@crunchdao/crunch-client" "^2.0.0"
-
 "@esbuild/aix-ppc64@0.25.9":
   version "0.25.9"
   resolved "https://registry.yarnpkg.com/@esbuild/aix-ppc64/-/aix-ppc64-0.25.9.tgz#bef96351f16520055c947aba28802eede3c9e9a9"

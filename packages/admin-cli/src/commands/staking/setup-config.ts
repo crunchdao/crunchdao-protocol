@@ -3,7 +3,7 @@
 // Full implementation would extend EnhancedBaseCommand and integrate with staking service
 
 import { BaseCommand } from "@crunchdao/shared-cli";
-import { createStakingConfig, StakingConfig } from "@crunchdao/apk";
+import { createStakingConfig, StakingConfig } from "@crunchdao/sdk";
 
 export class StakingPoolSetupCommand extends BaseCommand {
   async execute(): Promise<void> {

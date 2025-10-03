@@ -4,7 +4,7 @@ import {
   CrunchAccountServiceWithContext,
   getCoordinatorConfig,
   formatMicroUsdcToUsdc,
-} from "@crunchdao/apk";
+} from "@crunchdao/sdk";
 import { EnhancedBaseCommand } from "@crunchdao/shared-cli";
 
 export class DrainCommand extends EnhancedBaseCommand {

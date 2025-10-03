@@ -1,5 +1,5 @@
 import { PublicKey } from "@solana/web3.js";
-import { getCoordinator } from "@crunchdao/apk";
+import { getCoordinator } from "@crunchdao/sdk";
 import { BaseCommand } from "@crunchdao/shared-cli";
 
 export class GetCommand extends BaseCommand {

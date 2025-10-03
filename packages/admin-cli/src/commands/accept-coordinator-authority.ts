@@ -1,4 +1,4 @@
-import { acceptCoordinatorAuthorityInstruction, log } from "@crunchdao/apk";
+import { acceptCoordinatorAuthorityInstruction, log } from "@crunchdao/sdk";
 import { BaseCommand } from "@crunchdao/shared-cli";
 
 export class AcceptCoordinatorAuthorityCommand extends BaseCommand {

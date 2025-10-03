@@ -7,9 +7,9 @@ import {
   DesiredState,
   HardwareType,
   signModel,
-} from "@crunchdao/apk";
+} from "@crunchdao/sdk";
 import { loadKeypair } from "@crunchdao/shared-cli";
-import { log } from "@crunchdao/apk";
+import { log } from "@crunchdao/sdk";
 
 export class ModelCommand extends BaseCommand {
   private getCruncherService() {

@@ -4,7 +4,7 @@
 
 ### Patch Changes
 
-- Rename crunch-client into apk
+- Rename crunch-client into sdk
 - Updated dependencies
   - @crunchdao/apk@1.0.1
 

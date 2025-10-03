@@ -1,5 +1,5 @@
-import { updateFoundationMarginPercentageInstruction } from "@crunchdao/apk";
-import { log } from "@crunchdao/apk";
+import { updateFoundationMarginPercentageInstruction } from "@crunchdao/sdk";
+import { log } from "@crunchdao/sdk";
 import { BaseCommand } from "@crunchdao/shared-cli";
 
 export class UpdateFoundationMarginPercentageCommand extends BaseCommand {

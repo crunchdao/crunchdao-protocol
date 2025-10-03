@@ -6,8 +6,8 @@ import {
   NetworkConstants,
   createMultisigService,
   MultisigService,
-} from "@crunchdao/apk";
-import { getNetworkFromUrl, setLevel, log } from "@crunchdao/apk";
+} from "@crunchdao/sdk";
+import { getNetworkFromUrl, setLevel, log } from "@crunchdao/sdk";
 import { Coordinator, Staking, CoordinatorIDL, StakingIDL } from "@crunchdao/programs";
 import { ConfigManager } from "../config";
 import { createAnchorProvider } from "../providers";

@@ -1,10 +1,7 @@
 import { PublicKey } from "@solana/web3.js";
 import { BaseCommand } from "@crunchdao/shared-cli";
-import {
-  CruncherServiceWithContext,
-  CrunchAccountServiceWithContext,
-} from "@crunchdao/apk";
-import { log } from "@crunchdao/apk";
+import { CruncherServiceWithContext, CrunchAccountServiceWithContext } from "@crunchdao/sdk";
+import { log } from "@crunchdao/sdk";
 
 export class CruncherCommand extends BaseCommand {
   private getCruncherService() {

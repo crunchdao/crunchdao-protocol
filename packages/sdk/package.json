@@ -1,5 +1,5 @@
 {
-  "name": "@crunchdao/apk",
+  "name": "@crunchdao/sdk",
   "version": "1.0.1",
   "publishConfig": {
     "access": "restricted"

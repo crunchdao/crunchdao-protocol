@@ -1,6 +1,6 @@
 import { PublicKey } from "@solana/web3.js";
-import { updateBurnWalletInstruction } from "@crunchdao/apk";
-import { log } from "@crunchdao/apk";
+import { updateBurnWalletInstruction } from "@crunchdao/sdk";
+import { log } from "@crunchdao/sdk";
 import { BaseCommand } from "@crunchdao/shared-cli";
 
 export class UpdateBurnWalletCommand extends BaseCommand {

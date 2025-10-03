@@ -22,7 +22,7 @@ import {
   usdcInLowestDenomination,
   log,
   setLevel,
-} from "@crunchdao/apk";
+} from "@crunchdao/sdk";
 import { loadKeypair } from "@crunchdao/shared-cli";
 import {
   CruncherService,
@@ -30,7 +30,7 @@ import {
   CruncherServiceWithContext,
   getPriorityFeeMedian,
   waitForConfirmation,
-} from "@crunchdao/apk";
+} from "@crunchdao/sdk";
 import { cruncherDataFromService } from "./crunch.spec.helpers";
 import { getPrizes, setupProgram, signRemotePayer } from "./spec.utils";
 

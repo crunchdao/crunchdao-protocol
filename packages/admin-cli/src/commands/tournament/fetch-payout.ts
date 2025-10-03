@@ -1,5 +1,5 @@
 import { EnhancedBaseCommand } from "@crunchdao/shared-cli";
-import { log } from "@crunchdao/apk";
+import { log } from "@crunchdao/sdk";
 import * as fs from "fs";
 import * as path from "path";
 import chalk from "chalk";

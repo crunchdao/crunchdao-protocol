@@ -1,11 +1,8 @@
-import {
-  CrunchServiceWithContext,
-  CrunchAccountServiceWithContext,
-} from "@crunchdao/apk";
+import { CrunchServiceWithContext, CrunchAccountServiceWithContext } from "@crunchdao/sdk";
 import { BaseCommand } from "@crunchdao/shared-cli";
 import { formatAddressWithLink } from "@crunchdao/shared-cli";
 import { createTable } from "@crunchdao/shared-cli";
-import { isAccountDoesNotExistError, formatMicroUsdcToUsdc } from "@crunchdao/apk";
+import { isAccountDoesNotExistError, formatMicroUsdcToUsdc } from "@crunchdao/sdk";
 import chalk from "chalk";
 import { getAccount } from "@solana/spl-token";
 
