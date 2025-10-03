@@ -13,8 +13,8 @@ import {
   requestAirdrop,
   waitForConfirmation,
   getNetworkConstants,
-  createStakingGovernancePool
-} from "@crunchdao/crunch-client";
+  createStakingGovernancePool,
+} from "@crunchdao/sdk";
 import { Staking } from "@crunchdao/programs";
 import { loadKeypair } from "@crunchdao/shared-cli";
 type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
@@ -33,15 +33,13 @@ const STREAMFLOW_CONTRACT_ADDRESS = new PublicKey("8JMehcrSMbC7HSXVbVUX6siBTFhwM
 const convert_to_smallest_crunch_unit = async (connection: Connection, amount: number) => {
   const mint = await getMint(connection, CRNCH_TOKEN);
   return Math.floor(amount * Math.pow(10, mint.decimals));
-}
-
+};
 
 const assertVoterWeightToBe = async (stakingProgram: Program<Staking>, value: number) => {
   const voterWeightRecords = await stakingProgram.account.voterWeightRecord.all();
   const voterWeightRecord = voterWeightRecords[0].account;
   expect(Number(voterWeightRecord.voterWeight)).toBe(value);
 };
-
 
 describe("Staking admin", () => {
   let stakingProgram: Program<Staking>;
@@ -57,7 +55,7 @@ describe("Staking admin", () => {
       bump: 255,
       crnchMint: CRNCH_TOKEN,
       stakingAdminAuthority: AUTHORITY_KEYPAIR.publicKey,
-      crnchGovernanceRealm: CRUNCH_GOVERNANCE_REALM
+      crnchGovernanceRealm: CRUNCH_GOVERNANCE_REALM,
     };
 
     const tx = await createStakingConfig(stakingProgram, AUTHORITY_KEYPAIR, config);
@@ -120,15 +118,14 @@ describe("Staking admin", () => {
   });
 
   it("creates a staking governance pool", async () => {
-      const tx = await createStakingGovernancePool(stakingProgram);
-      log.info("created staking governance pool", tx);
-  
-      const stakingPools = await stakingProgram.account.stakingPoolGovernance.all();
-      expect(stakingPools.length).toBe(1);
-      expect(stakingPools[0].account.totalStaked.toNumber()).toBe(0);
-      expect(stakingPools[0].account.totalShares.toNumber()).toBe(0);
+    const tx = await createStakingGovernancePool(stakingProgram);
+    log.info("created staking governance pool", tx);
 
-    });
+    const stakingPools = await stakingProgram.account.stakingPoolGovernance.all();
+    expect(stakingPools.length).toBe(1);
+    expect(stakingPools[0].account.totalStaked.toNumber()).toBe(0);
+    expect(stakingPools[0].account.totalShares.toNumber()).toBe(0);
+  });
 });
 
 describe("Staking User", () => {
@@ -157,8 +154,11 @@ describe("Staking User", () => {
     const userCrnchATABeforeDeposit = await stakingService.getUserCrnchATA();
     const walletBalanceBeforeDeposit = await Number(userCrnchATABeforeDeposit.amount);
 
-    const depositAmountInSmallestUnit = await convert_to_smallest_crunch_unit(provider.connection, INITIAL_DEPOSIT_AMOUNT);
-    
+    const depositAmountInSmallestUnit = await convert_to_smallest_crunch_unit(
+      provider.connection,
+      INITIAL_DEPOSIT_AMOUNT
+    );
+
     const tx = await stakingService.stakeAmount(depositAmountInSmallestUnit);
     await waitForConfirmation(tx, stakingProgram.provider.connection);
 
@@ -172,7 +172,10 @@ describe("Staking User", () => {
   });
 
   it("Creates withdraws and amount, the user deposit account has the correct amount", async () => {
-    const withdrawAmountInSmallestUnit = await convert_to_smallest_crunch_unit(provider.connection, INITIAL_DEPOSIT_AMOUNT);
+    const withdrawAmountInSmallestUnit = await convert_to_smallest_crunch_unit(
+      provider.connection,
+      INITIAL_DEPOSIT_AMOUNT
+    );
     const tx = await stakingService.withdrawAmount(withdrawAmountInSmallestUnit);
     await waitForConfirmation(tx, stakingProgram.provider.connection);
 
@@ -184,11 +187,16 @@ describe("Staking User", () => {
   it("Create stake pool", async () => {
     const stakingAccount = await stakingService.getUserStakingAccount();
 
-    const tx2 = await createStakingPool(stakingProgram, COORDINATOR_KEYPAIR.publicKey, stakingAccount, AUTHORITY_KEYPAIR);
+    const tx2 = await createStakingPool(
+      stakingProgram,
+      COORDINATOR_KEYPAIR.publicKey,
+      stakingAccount,
+      AUTHORITY_KEYPAIR
+    );
     await waitForConfirmation(tx2, stakingProgram.provider.connection);
 
     let stakingPool = await stakingService.getCoordinatorStakingPool(COORDINATOR_KEYPAIR.publicKey);
-    
+
     expect(stakingPool.coordinator.toBase58()).toBe(COORDINATOR_KEYPAIR.publicKey.toBase58());
     expect(stakingPool.coordinatorStakingAccount.toBase58()).toBe(stakingAccount.toBase58());
     expect(stakingPool.totalStaked.toNumber()).toBe(0);
@@ -201,7 +209,10 @@ describe("Staking User", () => {
     /////////////
     // Stake on yourself
     //////////////
-    const depositAmountInSmallestUnit = await convert_to_smallest_crunch_unit(provider.connection, INITIAL_DEPOSIT_AMOUNT);
+    const depositAmountInSmallestUnit = await convert_to_smallest_crunch_unit(
+      provider.connection,
+      INITIAL_DEPOSIT_AMOUNT
+    );
     const tx = await stakingService.stakeAmount(depositAmountInSmallestUnit);
     await waitForConfirmation(tx, stakingProgram.provider.connection);
 
@@ -251,7 +262,9 @@ describe("Staking User", () => {
 
     const voterWeightRecords = await stakingProgram.account.voterWeightRecord.all();
     expect(voterWeightRecords.length).toBe(1);
-    expect(voterWeightRecords[0].account.governingTokenOwner.toBase58()).toBe(customProvider.wallet.publicKey.toBase58());
+    expect(voterWeightRecords[0].account.governingTokenOwner.toBase58()).toBe(
+      customProvider.wallet.publicKey.toBase58()
+    );
     expect(voterWeightRecords[0].account.voterWeight.toNumber()).toBe(0);
   });
 
@@ -269,9 +282,8 @@ describe("Staking User", () => {
   });
 
   it("updates the weight of the Voter weight, passes in a contract, but no mapping was set for users wallet, so should raise", async () => {
-
-    await expect(
-      async () => stakingService.updateVoterWeight({ castVote: {} }, new PublicKey(STREAMFLOW_CONTRACT_ADDRESS))
+    await expect(async () =>
+      stakingService.updateVoterWeight({ castVote: {} }, new PublicKey(STREAMFLOW_CONTRACT_ADDRESS))
     ).rejects.toThrow("StreamflowMetadataRequired");
   });
 });
@@ -286,14 +298,21 @@ describe("Staking admin user setup", () => {
   });
 
   it("creates a streamflow metadata account for the user", async () => {
+    await createStreamflowMetadata(
+      stakingProgram,
+      USER_KEYPAIR.publicKey,
+      new PublicKey(STREAMFLOW_CONTRACT_ADDRESS)
+    );
 
-      await createStreamflowMetadata(stakingProgram, USER_KEYPAIR.publicKey, new PublicKey(STREAMFLOW_CONTRACT_ADDRESS));
+    const accounts = await stakingProgram.account.streamflowMetadata.all();
 
-      const accounts = await stakingProgram.account.streamflowMetadata.all();
-
-      expect(accounts.length).toBe(1);
-      expect(accounts[0].account.streamflowOwnerWallet.toBase58()).toBe(USER_KEYPAIR.publicKey.toBase58());
-      expect(accounts[0].account.streamflowAddress.toBase58()).toBe(STREAMFLOW_CONTRACT_ADDRESS.toBase58());
+    expect(accounts.length).toBe(1);
+    expect(accounts[0].account.streamflowOwnerWallet.toBase58()).toBe(
+      USER_KEYPAIR.publicKey.toBase58()
+    );
+    expect(accounts[0].account.streamflowAddress.toBase58()).toBe(
+      STREAMFLOW_CONTRACT_ADDRESS.toBase58()
+    );
   });
 });
 
@@ -317,7 +336,10 @@ describe("Staking User with contract configured", () => {
 
   it("should be able to update the weight of the Voter weight record with the contract value", async () => {
     await assertVoterWeightToBe(stakingProgram, 1);
-    await stakingService.updateVoterWeight({ castVote: {} },  new PublicKey(STREAMFLOW_CONTRACT_ADDRESS));
+    await stakingService.updateVoterWeight(
+      { castVote: {} },
+      new PublicKey(STREAMFLOW_CONTRACT_ADDRESS)
+    );
     await assertVoterWeightToBe(stakingProgram, 20833335);
   });
 });

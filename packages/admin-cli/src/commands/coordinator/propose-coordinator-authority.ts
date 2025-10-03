@@ -1,7 +1,7 @@
 import { PublicKey } from "@solana/web3.js";
-import { proposeCoordinatorAuthorityInstruction } from "@crunchdao/crunch-client";
-import { log } from "@crunchdao/crunch-client";
-import { BaseCommand } from "@crunchdao/shared-cli/commands/base-command";
+import { proposeCoordinatorAuthorityInstruction } from "@crunchdao/sdk";
+import { log } from "@crunchdao/sdk";
+import { BaseCommand } from "@crunchdao/shared-cli";
 
 export class ProposeCoordinatorAuthorityCommand extends BaseCommand {
   async execute(key: PublicKey): Promise<void> {

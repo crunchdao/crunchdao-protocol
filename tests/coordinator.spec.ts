@@ -1,14 +1,14 @@
 import * as anchor from "@coral-xyz/anchor";
 import { PublicKey, Transaction } from "@solana/web3.js";
 import { loadKeypair } from "@crunchdao/shared-cli";
-import { rejectCoordinator, requestAirdrop } from "@crunchdao/crunch-client";
+import { rejectCoordinator, requestAirdrop } from "@crunchdao/sdk";
 import {
   getNetworkConstants,
   CrunchService,
   CrunchServiceWithContext,
   log,
   waitForConfirmation,
-} from "@crunchdao/crunch-client";
+} from "@crunchdao/sdk";
 import {
   approveCoordinator,
   registerCoordinator,
@@ -18,7 +18,7 @@ import {
   getActiveCoordinator,
   usdcInLowestDenomination,
   CruncherServiceWithContext,
-} from "@crunchdao/crunch-client";
+} from "@crunchdao/sdk";
 import { CoordinatorIDL } from "@crunchdao/programs";
 import { setupProgram, signRemotePayer } from "./spec.utils";
 

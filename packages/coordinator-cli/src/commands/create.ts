@@ -1,8 +1,5 @@
-import {
-  CrunchServiceWithContext,
-  CrunchAccountServiceWithContext,
-} from "@crunchdao/crunch-client";
-import { EnhancedBaseCommand } from "@crunchdao/shared-cli/output";
+import { CrunchServiceWithContext, CrunchAccountServiceWithContext } from "@crunchdao/sdk";
+import { EnhancedBaseCommand } from "@crunchdao/shared-cli";
 
 export class CreateCommand extends EnhancedBaseCommand {
   async execute(name: string, payoutAmount: string, maxModelsPerCruncher: string): Promise<void> {

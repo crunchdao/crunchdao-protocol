@@ -1,4 +1,23 @@
-# @crunchdao/crunch-client
+# @crunchdao/sdk
+
+## 1.0.1
+
+### Patch Changes
+
+- Rename crunch-client into sdk
+- Updated dependencies
+  - @crunchdao/programs@1.1.1
+
+## 2.0.0
+
+### Major Changes
+
+- 4063793: Add Turborepo to manage mono repository & publish shared-cli & pograms
+
+### Patch Changes
+
+- Updated dependencies [4063793]
+  - @crunchdao/programs@2.0.0
 
 ## 1.1.0
 

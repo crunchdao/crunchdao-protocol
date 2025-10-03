@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { Command } from "commander";
-import { addConfigCommands } from "@crunchdao/shared-cli/index";
+import { addConfigCommands } from "@crunchdao/shared-cli";
 import { CruncherCommand } from "./commands/cruncher";
 import { ModelCommand } from "./commands/model";
 import { ClaimCommand } from "./commands/claim";

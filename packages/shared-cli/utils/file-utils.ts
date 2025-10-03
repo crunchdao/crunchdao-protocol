@@ -1,5 +1,5 @@
 import * as fs from "fs";
-import { Prize } from "@crunchdao/crunch-client";
+import { Prize } from "@crunchdao/sdk";
 
 function validatePrize(prize: any): prize is Prize {
   return (

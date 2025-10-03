@@ -41,14 +41,14 @@ crunch-coordinator --url $NETWORK crunch start $CRUNCH_NAME
 ## Setup web-to-3
 
 Web-to-3 only needs to sync for a new programId, to poll the correct model accounts and sync the right checkpoints.
-This usually happens by restarting, web-to-3 will update the installed version of the @crunchdao/crunch-client package.
+This usually happens by restarting, web-to-3 will update the installed version of the @crunchdao/sdk package.
 That package contains the fresh programId.
 Read [here](https://github.com/crunchdao/web-to-3?tab=readme-ov-file#run-on-the-server) how to do it.
 Changes that change the crunch game are done on the [orchestrator side](#setup-the-orchestrator).
 
 ## Setup the tournament site
 
-1. Deploy the tournament hub with the updated package version of @crunchdao/crunch-client (only when coordinatorprogramId changes)
+1. Deploy the tournament hub with the updated package version of @crunchdao/sdk (only when coordinatorprogramId changes)
 
 2. Depending on environemnt activate either tournament_staging_competition_service or tournament_competition_service database
 

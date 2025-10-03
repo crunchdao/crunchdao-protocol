@@ -2,10 +2,11 @@ import { defineConfig } from "tsup";
 
 export default defineConfig({
   entry: ["src/index.ts"],
-  format: ["cjs"], // Only CommonJS for CLI
-  dts: true, // Generate declaration file (.d.ts)
+  format: ["cjs"],
+  dts: true,
   splitting: false,
   sourcemap: true,
   clean: true,
-  target: "node18", // Target Node.js 18+
+  target: "node18",
+  noExternal: ["@crunchdao/shared-cli"],
 });

@@ -4,7 +4,7 @@
 
 import { PublicKey } from "@solana/web3.js";
 
-import { BaseCommand } from "@crunchdao/shared-cli/commands/base-command";
+import { BaseCommand } from "@crunchdao/shared-cli";
 
 export class CreatePoolCommand extends BaseCommand {
   async execute(coordinatorAccount: string): Promise<void> {

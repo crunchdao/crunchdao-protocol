@@ -4,12 +4,11 @@ import {
   getAssociatedTokenAddress,
   createAssociatedTokenAccountInstruction,
 } from "@solana/spl-token";
-import { PROGRAM_IDS, TOKEN_DECIMALS } from "@crunchdao/crunch-client";
-import { EnhancedBaseCommand } from "@crunchdao/shared-cli/output";
-import { log } from "@crunchdao/crunch-client";
+import { PROGRAM_IDS, TOKEN_DECIMALS, log } from "@crunchdao/sdk";
+import { EnhancedBaseCommand } from "@crunchdao/shared-cli";
 import * as fs from "fs";
 import chalk from "chalk";
-import { createTableWithoutBorders } from "@crunchdao/shared-cli/utils/table-utils";
+import { createTableWithoutBorders } from "@crunchdao/shared-cli";
 
 interface PayoutEntry {
   wallet: string;

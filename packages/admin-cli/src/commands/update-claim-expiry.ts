@@ -1,6 +1,6 @@
-import { EnhancedBaseCommand } from "@crunchdao/shared-cli/output";
-import { updateClaimExpirySecondsInstruction } from "@crunchdao/crunch-client";
-import { log } from "@crunchdao/crunch-client";
+import { EnhancedBaseCommand } from "@crunchdao/shared-cli";
+import { updateClaimExpirySecondsInstruction } from "@crunchdao/sdk";
+import { log } from "@crunchdao/sdk";
 
 export class UpdateClaimExpiryCommand extends EnhancedBaseCommand {
   async execute(expiry: string): Promise<void> {

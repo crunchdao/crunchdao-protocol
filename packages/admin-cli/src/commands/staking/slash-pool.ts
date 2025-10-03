@@ -3,7 +3,7 @@
 // Full implementation would extend EnhancedBaseCommand and integrate with staking service
 
 import { PublicKey } from "@solana/web3.js";
-import { BaseCommand } from "@crunchdao/shared-cli/commands/base-command";
+import { BaseCommand } from "@crunchdao/shared-cli";
 
 export class SlashStakingPoolCommand extends BaseCommand {
   async execute(coordinatorAccount: string): Promise<void> {

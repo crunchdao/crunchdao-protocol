@@ -1,9 +1,9 @@
 import { PublicKey } from "@solana/web3.js";
 import { AnchorProvider, IdlAccounts } from "@coral-xyz/anchor";
-import { getConstantIntValue, log } from "@crunchdao/crunch-client";
-import { BaseCommand } from "@crunchdao/shared-cli/commands/base-command";
+import { getConstantIntValue, log } from "@crunchdao/sdk";
+import { BaseCommand } from "@crunchdao/shared-cli";
 import { Coordinator } from "@crunchdao/programs";
-import { createCoordinatorConfig, getCoordinatorConfigAddress } from "@crunchdao/crunch-client";
+import { createCoordinatorConfig, getCoordinatorConfigAddress } from "@crunchdao/sdk";
 
 type CoordinatorConfig = IdlAccounts<Coordinator>["coordinatorConfig"];
 

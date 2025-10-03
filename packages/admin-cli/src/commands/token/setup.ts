@@ -4,7 +4,7 @@
 
 import { createMint } from "@solana/spl-token";
 import { BaseCommand } from "@crunchdao/shared-cli";
-import { formatAddressWithLink } from "@crunchdao/shared-cli/utils/";
+import { formatAddressWithLink } from "@crunchdao/shared-cli";
 
 export class SetupTokenCommand extends BaseCommand {
   async execute(): Promise<void> {

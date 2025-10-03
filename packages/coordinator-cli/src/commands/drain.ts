@@ -4,8 +4,8 @@ import {
   CrunchAccountServiceWithContext,
   getCoordinatorConfig,
   formatMicroUsdcToUsdc,
-} from "@crunchdao/crunch-client";
-import { EnhancedBaseCommand } from "@crunchdao/shared-cli/output";
+} from "@crunchdao/sdk";
+import { EnhancedBaseCommand } from "@crunchdao/shared-cli";
 
 export class DrainCommand extends EnhancedBaseCommand {
   private getCrunchService() {

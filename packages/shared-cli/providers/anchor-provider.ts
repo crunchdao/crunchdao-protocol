@@ -1,6 +1,6 @@
 import * as anchor from "@coral-xyz/anchor";
 import { Connection } from "@solana/web3.js";
-import { resolveRpcUrl } from "@crunchdao/crunch-client";
+import { resolveRpcUrl } from "@crunchdao/sdk";
 import { loadKeypair } from "../utils/keys";
 
 export class WalletLoadError extends Error {

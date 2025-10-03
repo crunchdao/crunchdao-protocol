@@ -1,6 +1,6 @@
-import { updateFoundationMarginPercentageInstruction } from "@crunchdao/crunch-client";
-import { log } from "@crunchdao/crunch-client";
-import { BaseCommand } from "@crunchdao/shared-cli/commands/base-command";
+import { updateFoundationMarginPercentageInstruction } from "@crunchdao/sdk";
+import { log } from "@crunchdao/sdk";
+import { BaseCommand } from "@crunchdao/shared-cli";
 
 export class UpdateFoundationMarginPercentageCommand extends BaseCommand {
   async execute(foundationMarginPercentage: number): Promise<void> {

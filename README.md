@@ -21,12 +21,12 @@ The platform is built using:
 ```
 ├── accounts:           # Canned accounts and keys used for testing and devneet
 ├── packages/           # Monorepo packages
-│   ├── crunch-client/  # SDK for interacting with programs
+│   ├── sdk/            # SDK for interacting with programs
 │   ├── admin-cli/      # Admin CLI tool
 │   ├── coordinator-cli/# Coordinator CLI tool
 │   ├── cruncher-cli/   # Participant CLI tool
-│   ├── shared-cli/     # Shared CLI utilities (private)
-│   └── programs/       # Generated types and IDL (private)
+│   ├── shared-cli/     # Shared CLI utilities
+│   └── programs/       # Generated types and IDL
 ├── programs/           # Solana programs
 │   ├── coordinator/
 │   └── staking/

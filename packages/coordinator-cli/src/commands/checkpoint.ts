@@ -7,10 +7,10 @@ import {
   NoModelsRegisteredError,
   CrunchAccountServiceWithContext,
   formatMicroUsdcToUsdc,
-} from "@crunchdao/crunch-client";
-import { readPrizeJsonFile, formatAddressWithLink } from "@crunchdao/shared-cli/utils";
-import { createTable } from "@crunchdao/shared-cli/utils/table-utils";
-import { EnhancedBaseCommand } from "@crunchdao/shared-cli/output";
+} from "@crunchdao/sdk";
+import { readPrizeJsonFile, formatAddressWithLink } from "@crunchdao/shared-cli";
+import { createTable } from "@crunchdao/shared-cli";
+import { EnhancedBaseCommand } from "@crunchdao/shared-cli";
 
 const MAX_PRIZES_IN_PREVIEW = 5;
 

@@ -1,5 +1,5 @@
-import { BaseCommand } from "@crunchdao/shared-cli/commands/base-command";
-import { displayCoordinatorConfig } from "@crunchdao/shared-cli/utils";
+import { BaseCommand } from "@crunchdao/shared-cli";
+import { displayCoordinatorConfig } from "@crunchdao/shared-cli";
 
 export class ShowConfigCommand extends BaseCommand {
   async execute(): Promise<void> {

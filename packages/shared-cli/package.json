@@ -1,10 +1,65 @@
 {
   "name": "@crunchdao/shared-cli",
-  "version": "1.1.0",
-  "private": true,
+  "version": "1.1.1",
   "description": "Shared utilities for CrunchDAO CLI tools",
   "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    },
+    "./index": {
+      "require": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./commands": {
+      "require": "./dist/commands/index.js",
+      "types": "./dist/commands/index.d.ts"
+    },
+    "./commands/*": {
+      "require": "./dist/commands/*.js",
+      "types": "./dist/commands/*.d.ts"
+    },
+    "./utils": {
+      "require": "./dist/utils/index.js",
+      "types": "./dist/utils/index.d.ts"
+    },
+    "./utils/*": {
+      "require": "./dist/utils/*.js",
+      "types": "./dist/utils/*.d.ts"
+    },
+    "./setup/*": {
+      "require": "./dist/setup/*.js",
+      "types": "./dist/setup/*.d.ts"
+    },
+    "./output": {
+      "require": "./dist/output/index.js",
+      "types": "./dist/output/index.d.ts"
+    },
+    "./output/*": {
+      "require": "./dist/output/*.js",
+      "types": "./dist/output/*.d.ts"
+    },
+    "./config": {
+      "require": "./dist/config/index.js",
+      "types": "./dist/config/index.d.ts"
+    },
+    "./config/*": {
+      "require": "./dist/config/*.js",
+      "types": "./dist/config/*.d.ts"
+    },
+    "./providers": {
+      "require": "./dist/providers/index.js",
+      "types": "./dist/providers/index.d.ts"
+    },
+    "./providers/*": {
+      "require": "./dist/providers/*.js",
+      "types": "./dist/providers/*.d.ts"
+    }
+  },
   "files": [
     "dist"
   ],
@@ -15,12 +70,15 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@crunchdao/crunch-client": "^1.1.0",
+    "@crunchdao/sdk": "^1.0.1",
     "@coral-xyz/anchor": "^0.31.1"
   },
   "devDependencies": {
     "@types/node": "^20",
     "tsup": "^8.3.6",
     "typescript": "^5"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

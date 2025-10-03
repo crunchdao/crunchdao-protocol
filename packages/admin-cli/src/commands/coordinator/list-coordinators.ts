@@ -1,7 +1,7 @@
-import { getAllCoordinators } from "@crunchdao/crunch-client";
-import { log } from "@crunchdao/crunch-client";
-import { formatAddressWithLink, createTable } from "@crunchdao/shared-cli/utils/";
-import { BaseCommand } from "@crunchdao/shared-cli/commands/base-command";
+import { getAllCoordinators } from "@crunchdao/sdk";
+import { log } from "@crunchdao/sdk";
+import { formatAddressWithLink, createTable } from "@crunchdao/shared-cli";
+import { BaseCommand } from "@crunchdao/shared-cli";
 import chalk from "chalk";
 
 export class ListCoordinatorsCommand extends BaseCommand {
