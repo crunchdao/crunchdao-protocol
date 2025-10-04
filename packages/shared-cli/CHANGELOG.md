@@ -1,5 +1,11 @@
 # @crunchdao/shared-cli
 
+## 1.1.2
+
+### Patch Changes
+
+- Upgraded dependency "@crunchdao/sdk to 1.0.3"
+
 ## 1.1.1
 
 ### Patch Changes
