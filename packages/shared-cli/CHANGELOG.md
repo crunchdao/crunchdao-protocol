@@ -1,5 +1,11 @@
 # @crunchdao/shared-cli
 
+## 1.1.6
+
+### Patch Changes
+
+- externalised anchor
+
 ## 1.1.4
 
 ### Patch Changes

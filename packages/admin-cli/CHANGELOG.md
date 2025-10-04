@@ -1,5 +1,13 @@
 # @crunchdao/admin-cli
 
+## 1.2.6
+
+### Patch Changes
+
+- externalised anchor
+- Updated dependencies
+  - @crunchdao/shared-cli@1.1.6
+
 ## 1.2.4
 
 ### Patch Changes

@@ -1,6 +1,6 @@
 {
   "name": "@crunchdao/admin-cli",
-  "version": "1.2.5",
+  "version": "1.2.6",
   "description": "CrunchDAO Admin CLI",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -22,7 +22,7 @@
   "dependencies": {
     "@crunchdao/sdk": "^1.0.3",
     "@crunchdao/programs": "^1.1.1",
-    "@crunchdao/shared-cli": "^1.1.5",
+    "@crunchdao/shared-cli": "^1.1.6",
     "@coral-xyz/anchor": "^0.31.1",
     "@metaplex-foundation/mpl-token-metadata": "^2.13.0",
     "@solana/spl-governance": "^0.3.28",

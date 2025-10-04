@@ -25,10 +25,6 @@ function handleAsyncCommand<T extends any[]>(commandFn: (...args: T) => Promise<
       await commandFn(...args);
     } catch (error) {
       const opts = program.opts();
-      console.error('Full error:', error);
-      if (error instanceof Error && error.stack) {
-        console.error('Stack trace:', error.stack);
-      }
       if (opts.output == "json") {
         const message = error instanceof Error ? error.message : String(error);
         console.log(JSON.stringify({ error: message }, null, 2));

@@ -1,5 +1,13 @@
 # @crunchdao/cruncher-cli
 
+## 5.1.6
+
+### Patch Changes
+
+- externalised anchor
+- Updated dependencies
+  - @crunchdao/shared-cli@1.1.6
+
 ## 5.1.4
 
 ### Patch Changes
