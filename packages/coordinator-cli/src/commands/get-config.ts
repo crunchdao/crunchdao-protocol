@@ -6,7 +6,7 @@ export class GetConfigCommand extends BaseCommand {
   async execute(): Promise<void> {
     try {
       // Check if JSON output is requested
-      if (this.opts.output === 'json') {
+      if (this.resolvedOptions.output === 'json') {
         const coordinatorConfig = await getCoordinatorConfig(this.program);
         const configAddress = getCoordinatorConfigAddress(this.program);
 
