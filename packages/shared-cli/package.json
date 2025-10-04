@@ -83,7 +83,8 @@
   },
   "dependencies": {
     "@crunchdao/sdk": "^1.0.3",
-    "@coral-xyz/anchor": "^0.31.1"
+    "@coral-xyz/anchor": "^0.31.1",
+    "bigint-buffer": "^1.1.5"
   },
   "devDependencies": {
     "@types/node": "^20",
