@@ -7,5 +7,5 @@ export default defineConfig({
   splitting: false,
   sourcemap: true,
   clean: true,
-  external: ["bigint-buffer"],
+  external: ["bigint-buffer", "@coral-xyz/anchor"],
 });

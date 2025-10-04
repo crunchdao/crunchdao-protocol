@@ -1,5 +1,13 @@
 # @crunchdao/admin-cli
 
+## 1.2.4
+
+### Patch Changes
+
+- add big-int as direct dependency
+- Updated dependencies
+  - @crunchdao/shared-cli@1.1.4
+
 ## 1.2.3
 
 ### Patch Changes

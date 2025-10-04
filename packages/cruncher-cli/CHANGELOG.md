@@ -1,5 +1,13 @@
 # @crunchdao/cruncher-cli
 
+## 5.1.4
+
+### Patch Changes
+
+- add big-int as direct dependency
+- Updated dependencies
+  - @crunchdao/shared-cli@1.1.4
+
 ## 5.1.3
 
 ### Patch Changes
