@@ -1,5 +1,13 @@
 # @crunchdao/cruncher-cli
 
+## 5.1.3
+
+### Patch Changes
+
+- externalize bigint-buffer
+- Updated dependencies
+  - @crunchdao/shared-cli@1.1.3
+
 ## 5.1.2
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @crunchdao/shared-cli
 
+## 1.1.3
+
+### Patch Changes
+
+- externalize bigint-buffer
+
 ## 1.1.2
 
 ### Patch Changes

@@ -1,5 +1,13 @@
 # @crunchdao/coordinator-cli
 
+## 2.2.3
+
+### Patch Changes
+
+- externalize bigint-buffer
+- Updated dependencies
+  - @crunchdao/shared-cli@1.1.3
+
 ## 2.2.2
 
 ### Patch Changes
