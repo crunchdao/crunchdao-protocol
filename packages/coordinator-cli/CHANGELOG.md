@@ -1,5 +1,11 @@
 # @crunchdao/coordinator-cli
 
+## 2.2.7
+
+### Patch Changes
+
+- return json format for get-config
+
 ## 2.2.6
 
 ### Patch Changes
