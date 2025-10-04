@@ -1,5 +1,11 @@
 # @crunchdao/sdk
 
+## 1.0.3
+
+### Patch Changes
+
+- f2be9e1: externalize bigint-buffer to fix native bindings issues
+
 ## 1.0.1
 
 ### Patch Changes
