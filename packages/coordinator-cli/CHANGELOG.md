@@ -24,7 +24,7 @@
 
 ### Patch Changes
 
-- add big-int as direct dependency
+- add bigint-buffer as direct dependency
 - Updated dependencies
   - @crunchdao/shared-cli@1.1.4
 
