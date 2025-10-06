@@ -10,7 +10,7 @@
 
 ### Patch Changes
 
-- add big-int as direct dependency
+- add bigint-buffer as direct dependency
 
 ## 1.1.3
 
