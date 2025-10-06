@@ -1,5 +1,11 @@
 # @crunchdao/coordinator-cli
 
+## 2.2.9
+
+### Patch Changes
+
+- use this.resolvedOptions.output in get-config
+
 ## 2.2.7
 
 ### Patch Changes
