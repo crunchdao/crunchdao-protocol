@@ -1,6 +1,6 @@
 {
   "name": "@crunchdao/shared-cli",
-  "version": "1.1.1",
+  "version": "1.1.6",
   "description": "Shared utilities for CrunchDAO CLI tools",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
@@ -12,52 +12,64 @@
       "require": "./dist/index.js"
     },
     "./index": {
-      "require": "./dist/index.js",
-      "types": "./dist/index.d.ts"
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
     },
     "./commands": {
-      "require": "./dist/commands/index.js",
-      "types": "./dist/commands/index.d.ts"
+      "types": "./dist/commands/index.d.ts",
+      "import": "./dist/commands/index.mjs",
+      "require": "./dist/commands/index.js"
     },
     "./commands/*": {
-      "require": "./dist/commands/*.js",
-      "types": "./dist/commands/*.d.ts"
+      "types": "./dist/commands/*.d.ts",
+      "import": "./dist/commands/*.mjs",
+      "require": "./dist/commands/*.js"
     },
     "./utils": {
-      "require": "./dist/utils/index.js",
-      "types": "./dist/utils/index.d.ts"
+      "types": "./dist/utils/index.d.ts",
+      "import": "./dist/utils/index.mjs",
+      "require": "./dist/utils/index.js"
     },
     "./utils/*": {
-      "require": "./dist/utils/*.js",
-      "types": "./dist/utils/*.d.ts"
+      "types": "./dist/utils/*.d.ts",
+      "import": "./dist/utils/*.mjs",
+      "require": "./dist/utils/*.js"
     },
     "./setup/*": {
-      "require": "./dist/setup/*.js",
-      "types": "./dist/setup/*.d.ts"
+      "types": "./dist/setup/*.d.ts",
+      "import": "./dist/setup/*.mjs",
+      "require": "./dist/setup/*.js"
     },
     "./output": {
-      "require": "./dist/output/index.js",
-      "types": "./dist/output/index.d.ts"
+      "types": "./dist/output/index.d.ts",
+      "import": "./dist/output/index.mjs",
+      "require": "./dist/output/index.js"
     },
     "./output/*": {
-      "require": "./dist/output/*.js",
-      "types": "./dist/output/*.d.ts"
+      "types": "./dist/output/*.d.ts",
+      "import": "./dist/output/*.mjs",
+      "require": "./dist/output/*.js"
     },
     "./config": {
-      "require": "./dist/config/index.js",
-      "types": "./dist/config/index.d.ts"
+      "types": "./dist/config/index.d.ts",
+      "import": "./dist/config/index.mjs",
+      "require": "./dist/config/index.js"
     },
     "./config/*": {
-      "require": "./dist/config/*.js",
-      "types": "./dist/config/*.d.ts"
+      "types": "./dist/config/*.d.ts",
+      "import": "./dist/config/*.mjs",
+      "require": "./dist/config/*.js"
     },
     "./providers": {
-      "require": "./dist/providers/index.js",
-      "types": "./dist/providers/index.d.ts"
+      "types": "./dist/providers/index.d.ts",
+      "import": "./dist/providers/index.mjs",
+      "require": "./dist/providers/index.js"
     },
     "./providers/*": {
-      "require": "./dist/providers/*.js",
-      "types": "./dist/providers/*.d.ts"
+      "types": "./dist/providers/*.d.ts",
+      "import": "./dist/providers/*.mjs",
+      "require": "./dist/providers/*.js"
     }
   },
   "files": [
@@ -70,8 +82,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@crunchdao/sdk": "^1.0.1",
-    "@coral-xyz/anchor": "^0.31.1"
+    "@crunchdao/sdk": "^1.0.3",
+    "@coral-xyz/anchor": "^0.31.1",
+    "bigint-buffer": "^1.1.5"
   },
   "devDependencies": {
     "@types/node": "^20",

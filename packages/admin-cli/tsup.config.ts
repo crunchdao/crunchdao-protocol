@@ -9,4 +9,5 @@ export default defineConfig({
   clean: true,
   target: "node18",
   noExternal: ["@crunchdao/shared-cli"],
+  external: ["bigint-buffer", "@coral-xyz/anchor"],
 });

@@ -1,5 +1,37 @@
 # @crunchdao/admin-cli
 
+## 1.2.6
+
+### Patch Changes
+
+- externalised anchor
+- Updated dependencies
+  - @crunchdao/shared-cli@1.1.6
+
+## 1.2.4
+
+### Patch Changes
+
+- add bigint-buffer as direct dependency
+- Updated dependencies
+  - @crunchdao/shared-cli@1.1.4
+
+## 1.2.3
+
+### Patch Changes
+
+- externalize bigint-buffer
+- Updated dependencies
+  - @crunchdao/shared-cli@1.1.3
+
+## 1.2.2
+
+### Patch Changes
+
+- Upgraded dependency "@crunchdao/sdk to 1.0.3"
+- Updated dependencies
+  - @crunchdao/shared-cli@1.1.2
+
 ## 1.2.1
 
 ### Patch Changes
