@@ -1,5 +1,17 @@
 # @crunchdao/sdk
 
+## 1.0.5
+
+### Patch Changes
+
+- Create 2 dist for browser and node environments
+
+## 1.0.4
+
+### Patch Changes
+
+- Fix the dynamic usage of require
+
 ## 1.0.3
 
 ### Patch Changes
