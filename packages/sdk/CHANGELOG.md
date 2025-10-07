@@ -1,5 +1,11 @@
 # @crunchdao/sdk
 
+## 1.2.0
+
+### Minor Changes
+
+- Staking config seed changed in the staking program IDL
+
 ## 1.1.0
 
 ### Minor Changes
