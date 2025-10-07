@@ -1,8 +1,8 @@
 pub mod admin;
 pub use admin::*;
 
-pub mod deposit;
-pub use deposit::*;
+pub mod create_stake_account;
+pub use create_stake_account::*;
 
 pub mod withdraw;
 pub use withdraw::*;

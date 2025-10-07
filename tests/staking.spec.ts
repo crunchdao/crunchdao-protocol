@@ -159,7 +159,7 @@ describe("Staking User", () => {
       INITIAL_DEPOSIT_AMOUNT
     );
 
-    const tx = await stakingService.stakeAmount(depositAmountInSmallestUnit);
+    const tx = await stakingService.depositAmount(depositAmountInSmallestUnit);
     await waitForConfirmation(tx, stakingProgram.provider.connection);
 
     const userCrnchDepositAccountAfterDeposit = await stakingService.getDepositCrnchAccount();
@@ -213,7 +213,7 @@ describe("Staking User", () => {
       provider.connection,
       INITIAL_DEPOSIT_AMOUNT
     );
-    const tx = await stakingService.stakeAmount(depositAmountInSmallestUnit);
+    const tx = await stakingService.depositAmount(depositAmountInSmallestUnit);
     await waitForConfirmation(tx, stakingProgram.provider.connection);
 
     const stakeCrnchAmount = await convert_to_smallest_crunch_unit(provider.connection, 500);
