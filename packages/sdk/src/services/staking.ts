@@ -28,7 +28,7 @@ export type StakingService = {
   getUserCrnchATA: () => Promise<Account>;
   getUserStakingAccount: () => Promise<PublicKey>;
   getDepositCrnchAccount: () => Promise<Account>;
-  stakeAmount: (amount: number) => Promise<string>;
+  depositAmount: (amount: number) => Promise<string>;
   withdrawAmount: (amount: number) => Promise<string>;
   getCoordinatorStakingPool: (coordinatorPublicKey: PublicKey) => Promise<StakingPool>;
   addStakeToPool: (coordinator: PublicKey, amount_crnch: number) => Promise<string>;
@@ -161,7 +161,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     return userStakingAccountPDA;
   }
 
-  async function stakeAmount(amount: number): Promise<string> {
+  async function depositAmount(amount: number): Promise<string> {
     const wallet = requireWallet();
     const walletPublicKey = wallet.publicKey!;
     const connection = program.provider.connection;
@@ -345,7 +345,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
   return {
     getUserCrnchATA,
     getDepositCrnchAccount,
-    stakeAmount,
+    depositAmount,
     withdrawAmount,
     getUserStakingAccount,
     getCoordinatorStakingPool,
