@@ -1,5 +1,11 @@
 # @crunchdao/sdk
 
+## 1.1.0
+
+### Minor Changes
+
+- 905da95: renamed stakeAmount to depositAmount
+
 ## 1.0.5
 
 ### Patch Changes

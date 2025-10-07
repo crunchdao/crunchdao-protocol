@@ -15,6 +15,7 @@ export class StakingPoolSetupCommand extends BaseCommand {
         crnchMint: this.networkConstants.CRNCH_TOKEN,
         bump: 0,
         stakingAdminAuthority: this.provider.wallet.publicKey,
+        crnchGovernanceRealm: this.networkConstants.GOVERNANCE_ADDRESS,
       };
 
       // Display the configuration data in a structured table (mimicking coordinator pattern)
