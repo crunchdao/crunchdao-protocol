@@ -15,13 +15,14 @@
     "build:anchor": "anchor build && cp -r target/types/* packages/programs/src/ && cp -r target/idl/* packages/programs/src/",
     "build:packages": "turbo run build",
     "build": "yarn build:anchor && turbo run build",
-    "build:cli": "turbo run build --filter=@crunchdao/admin-cli --filter=@crunchdao/coordinator-cli --filter=@crunchdao/cruncher-cli",
+    "build:cli": "turbo run build --filter=@crunchdao/admin-cli --filter=@crunchdao/coordinator-cli --filter=@crunchdao/cruncher-cli --filter=@crunchdao/staking-cli",
     "changeset": "changeset",
     "version-packages": "changeset version",
     "release": "yarn build && changeset publish",
     "admin-cli": "ts-node ./packages/admin-cli/src/index.ts",
     "coordinator-cli": "ts-node ./packages/coordinator-cli/src/index.ts",
-    "cruncher-cli": "ts-node ./packages/cruncher-cli/src/index.ts"
+    "cruncher-cli": "ts-node ./packages/cruncher-cli/src/index.ts",
+    "staking-cli": "ts-node ./packages/staking-cli/src/index.ts"
   },
   "dependencies": {
     "@coral-xyz/anchor": "^0.31.1",

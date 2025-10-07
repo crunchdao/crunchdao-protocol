@@ -1,7 +1,7 @@
 use anchor_lang::prelude::*;
 
 #[constant]
-pub const STAKING_CONFIG_SEED: &str = "staking_config";
+pub const STAKING_CONFIG_SEED: &str = "staking_config_v2";
 
 #[constant]
 pub const DEPOSIT_AUTHORITY_SEED: &str = "deposit_authority";
