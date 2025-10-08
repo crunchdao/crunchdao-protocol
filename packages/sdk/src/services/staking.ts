@@ -1,6 +1,6 @@
 import { AnchorProvider, Program, IdlAccounts, IdlTypes } from "@coral-xyz/anchor";
 import * as anchor from "@coral-xyz/anchor";
-import { ComputeBudgetProgram, Keypair, PublicKey, Transaction } from "@solana/web3.js";
+import { ComputeBudgetProgram, Keypair, PublicKey, Transaction, TransactionInstruction } from "@solana/web3.js";
 import {
   Account,
   createTransferInstruction,
@@ -167,20 +167,20 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     const connection = program.provider.connection;
     const [userDepositCrnchPDA] = getPDAForSeed(DEPOSIT_SEED, walletPublicKey);
 
+    const instructions: TransactionInstruction[] = [];
     try {
       const toAccount = await getAccount(connection, userDepositCrnchPDA);
       log.info(`User deposit account found ${toAccount.address.toBase58()}`);
     } catch (e) {
       if (e instanceof TokenAccountNotFoundError) {
-        const tx = await program.methods
+        instructions.push(await program.methods
           .createStakeAccount()
           .accounts({
             payer: walletPublicKey,
             crunchMint: CRNCH_TOKEN,
           })
-          .rpc();
-        log.debug(`created a CRNCH deposit account for ${walletPublicKey}`);
-        log.debug(`tx: ${tx}`);
+          .instruction());
+        log.debug(`creating a CRNCH deposit account for ${walletPublicKey}`);
       } else {
         throw e;
       }
@@ -197,9 +197,10 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     );
     
     // Add token transfer instructions to transaction
-    const transaction = new Transaction().add(
-      createTransferInstruction(fromTokenAccount, userDepositCrnchPDA, walletPublicKey, amount)
-    );
+    instructions.push(createTransferInstruction(fromTokenAccount, userDepositCrnchPDA, walletPublicKey, amount));
+    log.debug(`added transfer instruction to transaction`);
+    const transaction = new Transaction().add(...instructions);
+
     // Sign transaction, broadcast, and confirm
     const blockhash = await connection.getLatestBlockhash();
     transaction.recentBlockhash = blockhash.blockhash;
