@@ -221,7 +221,7 @@ impl StakingPoolData {
 
 #[account]
 #[derive(BorshSchema)]
-pub struct PoolConfig {
+pub struct StakingPoolConfig {
     pub pool_data: Pubkey,
     pub reward_program_authority: Pubkey,
     pub pyth_token_mint: Pubkey,
@@ -229,6 +229,6 @@ pub struct PoolConfig {
     pub slash_custody: Pubkey,
 }
 
-impl PoolConfig {
+impl StakingPoolConfig {
     pub const LEN: usize = 1000;
 }

@@ -1,32 +1,30 @@
 use anchor_lang::prelude::*;
 
-use crate::constants::*;
 use crate::errors::StakingPoolError;
 use crate::utils::clock::get_current_epoch;
-use crate::utils::types::frac64;
+use crate::utils::types::{frac64, FRAC_64_MULTIPLIER};
+use crate::{
+    constants::*, state::staking_pool::StakingPoolConfig, state::staking_pool::StakingPoolData,
+};
 
 #[derive(Accounts)]
 pub struct InitializePool<'info> {
     #[account(mut)]
     pub payer: Signer<'info>,
-    /*
+
     #[account(
-        seeds = [staking::context::CONFIG_SEED.as_bytes()],
+        seeds = [staking::constants::STAKING_CONFIG_SEED.as_bytes()],
         bump,
         seeds::program = staking::ID,
     )]
-    pub config_account: Account<'info, staking::state::global_config::GlobalConfig>,
+    pub config_account: Account<'info, staking::state::StakingConfig>,
 
     #[account(zero)]
-    pub pool_data: AccountLoader<'info, PoolData>,
+    pub pool_data: AccountLoader<'info, StakingPoolData>,
 
-    #[account(init, payer = payer, seeds = [POOL_CONFIG.as_bytes()], space = PoolConfig::LEN, bump)]
-    pub pool_config: Account<'info, PoolConfig>,
+    #[account(init, payer = payer, seeds = [STAKING_POOL_CONFIG.as_bytes()], space = StakingPoolConfig::LEN, bump)]
+    pub pool_config: Account<'info, StakingPoolConfig>,
 
-    #[account(
-        token::mint = config_account.pyth_token_mint,
-    )]
-    pub slash_custody: Account<'info, TokenAccount>,*/
     pub system_program: Program<'info, System>,
 }
 
@@ -35,19 +33,18 @@ pub fn initialize_pool(
     reward_program_authority: Pubkey,
     y: frac64,
 ) -> Result<()> {
-    /*let global_config = &ctx.accounts.config_account;
-        let pool_config = &mut ctx.accounts.pool_config;
+    let global_config = &ctx.accounts.config_account;
+    let pool_config = &mut ctx.accounts.pool_config;
 
-        require_gte!(FRAC_64_MULTIPLIER / 100, y, StakingPoolError::InvalidY);
+    require_gte!(FRAC_64_MULTIPLIER / 100, y, StakingPoolError::InvalidY);
 
-        pool_config.pool_data = ctx.accounts.pool_data.key();
-        pool_config.reward_program_authority = reward_program_authority;
-        pool_config.pyth_token_mint = global_config.pyth_token_mint;
-        pool_config.y = y;
-        pool_config.slash_custody = ctx.accounts.slash_custody.key();
+    pool_config.pool_data = ctx.accounts.pool_data.key();
+    pool_config.reward_program_authority = reward_program_authority;
+    pool_config.pyth_token_mint = global_config.crnch_mint;
+    pool_config.y = y;
 
-        let mut pool_data = ctx.accounts.pool_data.load_init()?;
-        pool_data.last_updated_epoch = get_current_epoch()? - 1;
-    */
+    let mut pool_data = ctx.accounts.pool_data.load_init()?;
+    pool_data.last_updated_epoch = get_current_epoch()? - 1;
+
     Ok(())
 }

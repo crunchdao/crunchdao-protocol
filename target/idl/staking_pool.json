@@ -26,6 +26,105 @@
           "signer": true
         },
         {
+          "name": "config_account",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                238,
+                3,
+                146,
+                152,
+                107,
+                157,
+                28,
+                54,
+                67,
+                73,
+                83,
+                242,
+                127,
+                149,
+                150,
+                136,
+                252,
+                32,
+                52,
+                78,
+                207,
+                149,
+                163,
+                58,
+                21,
+                36,
+                75,
+                60,
+                92,
+                222,
+                2,
+                95
+              ]
+            }
+          }
+        },
+        {
+          "name": "pool_data",
+          "writable": true
+        },
+        {
+          "name": "pool_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
           "name": "system_program",
           "address": "11111111111111111111111111111111"
         }
@@ -39,6 +138,47 @@
           "name": "y",
           "type": "u64"
         }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "StakingConfig",
+      "discriminator": [
+        45,
+        134,
+        252,
+        82,
+        37,
+        57,
+        84,
+        25
+      ]
+    },
+    {
+      "name": "StakingPoolConfig",
+      "discriminator": [
+        150,
+        157,
+        92,
+        253,
+        192,
+        67,
+        30,
+        123
+      ]
+    },
+    {
+      "name": "StakingPoolData",
+      "discriminator": [
+        25,
+        184,
+        28,
+        58,
+        50,
+        221,
+        39,
+        52
       ]
     }
   ],
@@ -148,6 +288,224 @@
     {
       "code": 6024,
       "name": "InvalidSlashCustodyAccount"
+    }
+  ],
+  "types": [
+    {
+      "name": "CoordinatorEventData",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "self_reward_ratio",
+            "type": "u64"
+          },
+          {
+            "name": "other_reward_ratio",
+            "type": "u64"
+          },
+          {
+            "name": "delegation_fee",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DelegationState",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "total_delegation",
+            "type": "u64"
+          },
+          {
+            "name": "delta_delegation",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Event",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "epoch",
+            "type": "u64"
+          },
+          {
+            "name": "y",
+            "type": "u64"
+          },
+          {
+            "name": "extra_space",
+            "type": {
+              "array": [
+                "u64",
+                7
+              ]
+            }
+          },
+          {
+            "name": "event_data",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "CoordinatorEventData"
+                  }
+                },
+                215
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "StakingConfig",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "crnch_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "staking_admin_authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "crnch_governance_realm",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "StakingPoolConfig",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pool_data",
+            "type": "pubkey"
+          },
+          {
+            "name": "reward_program_authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "pyth_token_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "y",
+            "type": "u64"
+          },
+          {
+            "name": "slash_custody",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "StakingPoolData",
+      "serialization": "bytemuck",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "last_updated_epoch",
+            "type": "u64"
+          },
+          {
+            "name": "claimable_rewards",
+            "type": "u64"
+          },
+          {
+            "name": "coordinators",
+            "type": {
+              "array": [
+                "pubkey",
+                215
+              ]
+            }
+          },
+          {
+            "name": "coordinator_stake_accounts",
+            "type": {
+              "array": [
+                "pubkey",
+                215
+              ]
+            }
+          },
+          {
+            "name": "del_state",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "DelegationState"
+                  }
+                },
+                215
+              ]
+            }
+          },
+          {
+            "name": "self_del_state",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "DelegationState"
+                  }
+                },
+                215
+              ]
+            }
+          },
+          {
+            "name": "events",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "Event"
+                  }
+                },
+                52
+              ]
+            }
+          },
+          {
+            "name": "num_events",
+            "type": "u64"
+          }
+        ]
+      }
     }
   ]
 }
