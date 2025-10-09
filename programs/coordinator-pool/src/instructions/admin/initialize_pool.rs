@@ -26,7 +26,7 @@ pub struct InitializePool<'info> {
     #[account(
         init, 
         payer = payer, 
-        space = CoordinatorPoolConfig::INIT_SPACE,
+        space = ANCHOR_DISCRIMINATOR + CoordinatorPoolConfig::INIT_SPACE,
         seeds = [STAKING_POOL_CONFIG.as_bytes()], bump
     )]
     pub pool_config: Account<'info, CoordinatorPoolConfig>,
@@ -50,7 +50,9 @@ pub fn initialize_pool(
     pool_config.y = y;
 
     let mut pool_data = ctx.accounts.pool_data.load_init()?;
-    pool_data.last_updated_epoch = get_current_epoch()? - 1;
+    pool_data.last_updated_epoch = get_current_epoch()? - 1 + 55;
+
+    msg!("Initialized coordinator pool set pooldata last updated epoch to {}", get_current_epoch()? - 1);
 
     Ok(())
 }

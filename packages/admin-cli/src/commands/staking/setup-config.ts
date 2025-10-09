@@ -4,6 +4,7 @@
 
 import { BaseCommand } from "@crunchdao/shared-cli";
 import { createStakingConfig, StakingConfig } from "@crunchdao/sdk";
+import { PublicKey } from "@solana/web3.js";
 
 export class StakingPoolSetupCommand extends BaseCommand {
   async execute(): Promise<void> {
@@ -11,11 +12,12 @@ export class StakingPoolSetupCommand extends BaseCommand {
       // Mimic displayAction behavior
       this.displayAction("Setting up staking config");
 
+      // Explicitly create new PublicKey instances to ensure they use the correct constructor
       const config: StakingConfig = {
-        crnchMint: this.networkConstants.CRNCH_TOKEN,
+        crnchMint: new PublicKey(this.networkConstants.CRNCH_TOKEN.toBase58()),
         bump: 0,
-        stakingAdminAuthority: this.provider.wallet.publicKey,
-        crnchGovernanceRealm: this.networkConstants.GOVERNANCE_ADDRESS,
+        stakingAdminAuthority: new PublicKey(this.provider.wallet.publicKey.toBase58()),
+        crnchGovernanceRealm: new PublicKey(this.networkConstants.GOVERNANCE_ADDRESS.toBase58()),
       };
 
       // Display the configuration data in a structured table (mimicking coordinator pattern)
