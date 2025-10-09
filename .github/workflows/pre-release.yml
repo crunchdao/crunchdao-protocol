@@ -73,60 +73,61 @@ jobs:
             echo "tag=beta" >> $GITHUB_OUTPUT
           fi
 
-      - name: Create Pre-release Versions
+      - name: Check for Changesets
+        id: changesets
+        run: |
+          if [ -z "$(ls -A .changeset/*.md 2>/dev/null | grep -v README)" ]; then
+            echo "has_changesets=false" >> $GITHUB_OUTPUT
+            echo "No changesets found"
+          else
+            echo "has_changesets=true" >> $GITHUB_OUTPUT
+            echo "Changesets found:"
+            ls -la .changeset/*.md | grep -v README
+          fi
 
+      - name: Create Pre-release Versions
+        if: steps.changesets.outputs.has_changesets == 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
         run: |
-          # Generate pre-release version based on commit SHA
           SHORT_SHA=$(git rev-parse --short HEAD)
-          TIMESTAMP=$(date +%s)
-
-          # Create pre-release versions for changed packages
-          yarn changeset version --snapshot ${{ steps.tag.outputs.tag }}-${SHORT_SHA}
-
-          # Update package.json files with pre-release tag
-          node -e "
-            const fs = require('fs');
-            const path = require('path');
-            const glob = require('glob');
-
-            const pkgFiles = glob.sync('packages/*/package.json');
-            pkgFiles.forEach(file => {
-              const pkg = JSON.parse(fs.readFileSync(file, 'utf8'));
-              if (!pkg.private) {
-                pkg.version = pkg.version.includes('-') ? pkg.version : pkg.version + '-${{ steps.tag.outputs.tag }}.' + '$TIMESTAMP';
-                fs.writeFileSync(file, JSON.stringify(pkg, null, 2) + '\n');
-              }
-            });
-          "
+          yarn changeset version --snapshot ${{ steps.tag.outputs.tag }}
 
       - name: Publish Pre-release Packages
+        if: steps.changesets.outputs.has_changesets == 'true'
         run: |
-          # Publish all packages with pre-release tag
           yarn changeset publish --tag ${{ steps.tag.outputs.tag }} --no-git-tag
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Comment on PR
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && steps.changesets.outputs.has_changesets == 'true'
         uses: actions/github-script@v7
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
             const tag = '${{ steps.tag.outputs.tag }}';
-            const packages = require('glob').sync('packages/*/package.json')
-              .map(f => {
-                const pkg = JSON.parse(require('fs').readFileSync(f, 'utf8'));
-                return pkg.private ? null : `- ${pkg.name}@${pkg.version}`;
-              })
-              .filter(Boolean)
-              .join('\n');
+            const fs = require('fs');
+            const path = require('path');
+            
+            const packages = [];
+            const packagesDir = path.join(process.env.GITHUB_WORKSPACE, 'packages');
+            
+            fs.readdirSync(packagesDir).forEach(dir => {
+              const pkgPath = path.join(packagesDir, dir, 'package.json');
+              if (fs.existsSync(pkgPath)) {
+                const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
+                if (!pkg.private && pkg.version.includes('-')) {
+                  packages.push(`- ${pkg.name}@${pkg.version}`);
+                }
+              }
+            });
 
             const body = `## Pre-release packages published!
 
             The following packages have been published with the \`${tag}\` tag:
 
-            ${packages}
+            ${packages.join('\n')}
 
             To install these pre-release versions:
             \`\`\`bash
