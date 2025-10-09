@@ -412,16 +412,12 @@
             "type": "pubkey"
           },
           {
-            "name": "pyth_token_mint",
+            "name": "crnch_mint",
             "type": "pubkey"
           },
           {
             "name": "y",
             "type": "u64"
-          },
-          {
-            "name": "slash_custody",
-            "type": "pubkey"
           }
         ]
       }

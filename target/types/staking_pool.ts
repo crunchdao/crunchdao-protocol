@@ -418,16 +418,12 @@ export type StakingPool = {
             "type": "pubkey"
           },
           {
-            "name": "pythTokenMint",
+            "name": "crnchMint",
             "type": "pubkey"
           },
           {
             "name": "y",
             "type": "u64"
-          },
-          {
-            "name": "slashCustody",
-            "type": "pubkey"
           }
         ]
       }

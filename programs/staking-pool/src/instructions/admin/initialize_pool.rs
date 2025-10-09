@@ -4,7 +4,8 @@ use crate::errors::StakingPoolError;
 use crate::utils::clock::get_current_epoch;
 use crate::utils::types::{frac64, FRAC_64_MULTIPLIER};
 use crate::{
-    constants::*, state::staking_pool::StakingPoolConfig, state::staking_pool::StakingPoolData,
+    constants::*,
+    state::staking_pool::{StakingPoolConfig, StakingPoolData},
 };
 
 #[derive(Accounts)]
@@ -22,7 +23,10 @@ pub struct InitializePool<'info> {
     #[account(zero)]
     pub pool_data: AccountLoader<'info, StakingPoolData>,
 
-    #[account(init, payer = payer, seeds = [STAKING_POOL_CONFIG.as_bytes()], space = StakingPoolConfig::LEN, bump)]
+    #[account(init, 
+        payer = payer, 
+        space = StakingPoolConfig::INIT_SPACE,
+        seeds = [STAKING_POOL_CONFIG.as_bytes()], bump)]
     pub pool_config: Account<'info, StakingPoolConfig>,
 
     pub system_program: Program<'info, System>,
@@ -33,14 +37,14 @@ pub fn initialize_pool(
     reward_program_authority: Pubkey,
     y: frac64,
 ) -> Result<()> {
-    let global_config = &ctx.accounts.config_account;
+    let global_config: &Account<'_, staking::state::StakingConfig> = &ctx.accounts.config_account;
     let pool_config = &mut ctx.accounts.pool_config;
 
     require_gte!(FRAC_64_MULTIPLIER / 100, y, StakingPoolError::InvalidY);
 
     pool_config.pool_data = ctx.accounts.pool_data.key();
     pool_config.reward_program_authority = reward_program_authority;
-    pool_config.pyth_token_mint = global_config.crnch_mint;
+    pool_config.crnch_mint = global_config.crnch_mint;
     pool_config.y = y;
 
     let mut pool_data = ctx.accounts.pool_data.load_init()?;

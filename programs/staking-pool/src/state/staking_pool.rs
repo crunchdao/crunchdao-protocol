@@ -26,6 +26,15 @@ pub struct CoordinatorData {
     pub cap: u64,
 }
 
+#[account]
+#[derive(InitSpace)]
+pub struct StakingPoolConfig {
+    pub pool_data: Pubkey,
+    pub reward_program_authority: Pubkey,
+    pub crnch_mint: Pubkey,
+    pub y: u64,
+}
+
 // record of delegation state for an epoch
 #[derive(
     AnchorSerialize, AnchorDeserialize, Clone, Copy, Zeroable, Pod, Eq, Debug, PartialEq, Default,
@@ -217,18 +226,4 @@ impl StakingPoolData {
         );
         Ok(())
     }
-}
-
-#[account]
-#[derive(BorshSchema)]
-pub struct StakingPoolConfig {
-    pub pool_data: Pubkey,
-    pub reward_program_authority: Pubkey,
-    pub pyth_token_mint: Pubkey,
-    pub y: frac64,
-    pub slash_custody: Pubkey,
-}
-
-impl StakingPoolConfig {
-    pub const LEN: usize = 1000;
 }
