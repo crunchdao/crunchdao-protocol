@@ -1,5 +1,11 @@
 # @crunchdao/sdk
 
+## 1.2.1
+
+### Patch Changes
+
+- upgraded crunchdao programs dependency
+
 ## 1.2.0
 
 ### Minor Changes
