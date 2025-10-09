@@ -35,6 +35,7 @@ import { TransferTokenAuthorityCommand } from "./commands/token/transfer-authori
 import { TournamentPayoutCommand } from "./commands/tournament/payout";
 import { FetchTournamentPayoutCommand } from "./commands/tournament/fetch-payout";
 import { MarkPayoutPaidCommand } from "./commands/tournament/mark-paid";
+import { SetupCoordinatorDataPool } from "./commands/coordinator-pools/initialize-coordinator-pool-data";
 
 const program = new Command();
 
@@ -326,6 +327,17 @@ tournamentCommand
     const opts = program.opts();
     const cmd = new MarkPayoutPaidCommand(opts);
     await cmd.execute(payoutId, transactionHash, apiKey, options.prod);
+  });
+
+// Coordinator pool management commands
+const coordinatorPoolCommand = program.command("coordinator-pool").description("Coordinator Pool Management");
+coordinatorPoolCommand
+  .command("initialize-pool-data")
+  .description("Initialize Coordinator Pool Data")
+  .action(async () => {
+    const opts = program.opts();
+    const cmd = new SetupCoordinatorDataPool(opts);
+    await cmd.execute();
   });
 
 addAdminConfigCommands(program);

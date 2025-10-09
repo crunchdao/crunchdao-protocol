@@ -149,6 +149,19 @@ export type CoordinatorPool = {
   ],
   "accounts": [
     {
+      "name": "coordinatorPoolConfig",
+      "discriminator": [
+        124,
+        199,
+        111,
+        60,
+        32,
+        22,
+        155,
+        244
+      ]
+    },
+    {
       "name": "stakingConfig",
       "discriminator": [
         45,
@@ -159,19 +172,6 @@ export type CoordinatorPool = {
         57,
         84,
         25
-      ]
-    },
-    {
-      "name": "stakingPoolConfig",
-      "discriminator": [
-        150,
-        157,
-        92,
-        253,
-        192,
-        67,
-        30,
-        123
       ]
     },
     {
@@ -321,6 +321,30 @@ export type CoordinatorPool = {
       }
     },
     {
+      "name": "coordinatorPoolConfig",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "poolData",
+            "type": "pubkey"
+          },
+          {
+            "name": "rewardProgramAuthority",
+            "type": "pubkey"
+          },
+          {
+            "name": "crnchMint",
+            "type": "pubkey"
+          },
+          {
+            "name": "y",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
       "name": "delegationState",
       "repr": {
         "kind": "c"
@@ -400,30 +424,6 @@ export type CoordinatorPool = {
           {
             "name": "crnchGovernanceRealm",
             "type": "pubkey"
-          }
-        ]
-      }
-    },
-    {
-      "name": "stakingPoolConfig",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "poolData",
-            "type": "pubkey"
-          },
-          {
-            "name": "rewardProgramAuthority",
-            "type": "pubkey"
-          },
-          {
-            "name": "crnchMint",
-            "type": "pubkey"
-          },
-          {
-            "name": "y",
-            "type": "u64"
           }
         ]
       }

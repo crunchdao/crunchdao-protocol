@@ -28,7 +28,7 @@ pub struct CoordinatorData {
 
 #[account]
 #[derive(InitSpace)]
-pub struct StakingPoolConfig {
+pub struct CoordinatorPoolConfig {
     pub pool_data: Pubkey,
     pub reward_program_authority: Pubkey,
     pub crnch_mint: Pubkey,

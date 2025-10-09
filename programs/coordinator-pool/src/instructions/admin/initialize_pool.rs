@@ -5,7 +5,7 @@ use crate::utils::clock::get_current_epoch;
 use crate::utils::types::{frac64, FRAC_64_MULTIPLIER};
 use crate::{
     constants::*,
-    state::staking_pool::{StakingPoolConfig, StakingPoolData},
+    state::staking_pool::{CoordinatorPoolConfig, StakingPoolData},
 };
 
 #[derive(Accounts)]
@@ -23,11 +23,13 @@ pub struct InitializePool<'info> {
     #[account(zero)]
     pub pool_data: AccountLoader<'info, StakingPoolData>,
 
-    #[account(init, 
+    #[account(
+        init, 
         payer = payer, 
-        space = StakingPoolConfig::INIT_SPACE,
-        seeds = [STAKING_POOL_CONFIG.as_bytes()], bump)]
-    pub pool_config: Account<'info, StakingPoolConfig>,
+        space = CoordinatorPoolConfig::INIT_SPACE,
+        seeds = [STAKING_POOL_CONFIG.as_bytes()], bump
+    )]
+    pub pool_config: Account<'info, CoordinatorPoolConfig>,
 
     pub system_program: Program<'info, System>,
 }

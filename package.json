@@ -19,9 +19,9 @@
     "changeset": "changeset",
     "version-packages": "changeset version",
     "release": "yarn build && changeset publish",
-    "admin-cli": "ts-node ./packages/admin-cli/src/index.ts",
-    "coordinator-cli": "ts-node ./packages/coordinator-cli/src/index.ts",
-    "cruncher-cli": "ts-node ./packages/cruncher-cli/src/index.ts"
+    "admin-cli": "node ./packages/admin-cli/bin/crunch-admin",
+    "coordinator-cli": "node ./packages/coordinator-cli/bin/crunch-coordinator",
+    "cruncher-cli": "node ./packages/cruncher-cli/bin/crunch-cruncher"
   },
   "dependencies": {
     "@coral-xyz/anchor": "^0.31.1",

@@ -6,7 +6,7 @@ use crate::utils::types::{frac64, FRAC_64_MULTIPLIER};
 use crate::{
     constants::*,
     state::delegation_record::DelegationRecord,
-    state::staking_pool::{StakingPoolConfig, StakingPoolData},
+    state::staking_pool::{CoordinatorPoolConfig, StakingPoolData},
 };
 use anchor_spl::token::{Token, TokenAccount};
 
@@ -21,7 +21,7 @@ pub struct Claim<'info> {
     pub pool_data: AccountLoader<'info, StakingPoolData>,
 
     #[account(seeds = [STAKING_POOL_CONFIG.as_bytes()], bump, has_one = pool_data)]
-    pub pool_config: Account<'info, StakingPoolConfig>,
+    pub pool_config: Account<'info, CoordinatorPoolConfig>,
 
     #[account(
         mut,

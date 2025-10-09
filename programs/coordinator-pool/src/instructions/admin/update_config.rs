@@ -5,7 +5,7 @@ use crate::utils::clock::get_current_epoch;
 use crate::utils::types::{frac64, FRAC_64_MULTIPLIER};
 use crate::{
     constants::*,
-    state::staking_pool::{StakingPoolConfig, StakingPoolData},
+    state::staking_pool::{CoordinatorPoolConfig, StakingPoolData},
 };
 
 #[derive(Accounts)]
@@ -18,7 +18,7 @@ pub struct UpdateY<'info> {
         bump,
         has_one = reward_program_authority @ StakingPoolError::InvalidRewardProgramAuthority,
     )]
-    pub pool_config: Account<'info, StakingPoolConfig>,
+    pub pool_config: Account<'info, CoordinatorPoolConfig>,
 
     pub system_program: Program<'info, System>,
 }
@@ -40,7 +40,7 @@ pub struct UpdateRewardProgramAuthority<'info> {
         bump,
         has_one = reward_program_authority @ StakingPoolError::InvalidRewardProgramAuthority,
     )]
-    pub pool_config: Account<'info, StakingPoolConfig>,
+    pub pool_config: Account<'info, CoordinatorPoolConfig>,
 
     pub system_program: Program<'info, System>,
 }

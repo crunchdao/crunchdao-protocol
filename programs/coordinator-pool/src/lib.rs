@@ -30,7 +30,7 @@ pub mod coordinator_pool {
         instructions::admin::initialize_pool::initialize_pool(ctx, reward_program_authority, y)
     }
 
-    /*pub fn update_config(ctx: Context<UpdateConfig>, config: StakingPoolConfig) -> Result<()> {
+    /*pub fn update_config(ctx: Context<UpdateConfig>, config: CoordinatorPoolConfig) -> Result<()> {
         instructions::admin::update_config::update_config(ctx, config)
     }
 
