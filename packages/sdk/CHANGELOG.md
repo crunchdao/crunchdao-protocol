@@ -1,5 +1,11 @@
 # @crunchdao/sdk
 
+## 1.3.0
+
+### Minor Changes
+
+- [#141](https://github.com/crunchdao/crunchdao-protocol/pull/141) [`b2f5ead`](https://github.com/crunchdao/crunchdao-protocol/commit/b2f5ead84afff105804c794977c14e21c1a8e665) Thanks [@Hunscuzzy](https://github.com/Hunscuzzy)! - Remove bigint-buffer
+
 ## 1.2.2
 
 ### Patch Changes
