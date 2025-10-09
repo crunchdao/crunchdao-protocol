@@ -33,6 +33,11 @@ jobs:
       - name: Install Dependencies
         run: yarn install --frozen-lockfile
 
+      - name: Install Anchor CLI
+        uses: coral-xyz/anchor-action@v0.31
+        with:
+          anchor_version: '0.31.1'
+
       - name: Build Anchor Programs
         run: yarn build:anchor
 
