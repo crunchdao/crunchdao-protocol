@@ -1,11 +1,11 @@
 use anchor_lang::prelude::*;
 
-use crate::errors::StakingPoolError;
+use crate::errors::CoordinatorPoolError;
 use crate::utils::clock::get_current_epoch;
 use crate::utils::types::{frac64, FRAC_64_MULTIPLIER};
 use crate::{
     constants::*,
-    state::staking_pool::{CoordinatorPoolConfig, StakingPoolData},
+    state::coordinator_pool::{CoordinatorPoolConfig, CoordinatorPoolData},
 };
 
 #[derive(Accounts)]
@@ -14,9 +14,9 @@ pub struct UpdateY<'info> {
 
     #[account(
         mut,
-        seeds = [STAKING_POOL_CONFIG.as_bytes()],
+        seeds = [COORDINATOR_POOL_CONFIG.as_bytes()],
         bump,
-        has_one = reward_program_authority @ StakingPoolError::InvalidRewardProgramAuthority,
+        has_one = reward_program_authority @ CoordinatorPoolError::InvalidRewardProgramAuthority,
     )]
     pub pool_config: Account<'info, CoordinatorPoolConfig>,
 
@@ -24,7 +24,7 @@ pub struct UpdateY<'info> {
 }
 
 pub fn update_y(ctx: Context<UpdateY>, y: frac64) -> Result<()> {
-    require_gte!(FRAC_64_MULTIPLIER / 100, y, StakingPoolError::InvalidY);
+    require_gte!(FRAC_64_MULTIPLIER / 100, y, CoordinatorPoolError::InvalidY);
 
     ctx.accounts.pool_config.y = y;
     Ok(())
@@ -36,9 +36,9 @@ pub struct UpdateRewardProgramAuthority<'info> {
 
     #[account(
         mut,
-        seeds = [STAKING_POOL_CONFIG.as_bytes()],
+        seeds = [COORDINATOR_POOL_CONFIG.as_bytes()],
         bump,
-        has_one = reward_program_authority @ StakingPoolError::InvalidRewardProgramAuthority,
+        has_one = reward_program_authority @ CoordinatorPoolError::InvalidRewardProgramAuthority,
     )]
     pub pool_config: Account<'info, CoordinatorPoolConfig>,
 

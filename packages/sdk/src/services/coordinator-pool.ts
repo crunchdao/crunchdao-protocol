@@ -7,7 +7,7 @@ export const DELEGATION_RECORD = "delegation_record";
 
 //type CoordinatorPoolConfig = IdlAccounts<CoordinatorPool>["coordinatorPoolConfig"];
 
-const STAKING_POOL_DATA_SPACE = 2_000_008;
+const COORDINATOR_POOL_DATA_SPACE = 2_000_008;
 
 export async function initializeCoordinatorPool(
   coordinatorPoolProgram: Program<CoordinatorPool>,
@@ -16,7 +16,7 @@ export async function initializeCoordinatorPool(
 ): Promise<string> {
   const provider = coordinatorPoolProgram.provider as AnchorProvider;
   const connection = provider.connection;
-  const lamports = await connection.getMinimumBalanceForRentExemption(STAKING_POOL_DATA_SPACE);
+  const lamports = await connection.getMinimumBalanceForRentExemption(COORDINATOR_POOL_DATA_SPACE);
 
   const instructions: TransactionInstruction[] = [];
   const { poolDataKeypair } = await withCreatePoolData(
@@ -80,7 +80,7 @@ export async function withCreatePoolData(
       fromPubkey: payer,
       newAccountPubkey: poolDataKp.publicKey,
       lamports: lamports,
-      space: STAKING_POOL_DATA_SPACE,
+      space: COORDINATOR_POOL_DATA_SPACE,
       programId: programId,
     })
   );

@@ -60,12 +60,8 @@ describe("staking pool tests", () => {
       stakingAdminAuthority: AUTHORITY_KEYPAIR.publicKey,
       crnchGovernanceRealm: CRUNCH_GOVERNANCE_REALM,
     };
-
     const tx = await createStakingConfig(stakingProgram, AUTHORITY_KEYPAIR, config);
     log.info("created staking config", tx);
-    
-    const foundationWallet = new PublicKey("7Ru2AVcGzW44nkFc8TzmB4Jx6KNR2TwsJBaetHhDX5mu");
-    //const burnWallet = new PublicKey("EDBhET4dRigLm2A9EFamCwyqQBUDL8vWm4BYgd7E5Vki");
     await initializeCoordinatorPool(poolProgram, new PublicKey("7Ru2AVcGzW44nkFc8TzmB4Jx6KNR2TwsJBaetHhDX5mu"), new anchor.BN(10000));
   }, 30000);
 
