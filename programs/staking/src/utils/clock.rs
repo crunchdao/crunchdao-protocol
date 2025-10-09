@@ -5,12 +5,19 @@ use {
 };
 
 const EPOCH_DURATION: u64 = 3600 * 24 * 7;
+const SEASON_START_EPOCH: u64 = 2914; // Just assumption that season 0 starts in 4 weeks
 
-/// Computes Pyth clock.
-/// Right now it's just the current Unix timestamp divided by the epoch length
+/// Returns the current epoch relative to SEASON_START_EPOCH
+/// Returns 0 if current time is before SEASON_START_EPOCH
 pub fn get_current_epoch() -> Result<u64> {
     let now_ts: i64 = get_current_time();
-    time_to_epoch(now_ts)
+    let absolute_epoch = time_to_epoch(now_ts)?;
+
+    if absolute_epoch < SEASON_START_EPOCH {
+        Ok(0)
+    } else {
+        Ok(absolute_epoch - SEASON_START_EPOCH)
+    }
 }
 
 pub fn time_to_epoch(now_ts: UnixTimestamp) -> Result<u64> {
