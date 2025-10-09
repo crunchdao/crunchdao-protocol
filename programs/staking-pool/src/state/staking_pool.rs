@@ -132,7 +132,7 @@ impl StakingPoolData {
         &self,
         from_epoch: u64,
         stake_account_positions_key: &Pubkey,
-        // positions: &staking::state::positions::DynamicPositionArray, TODO: add back later
+        // positions: &staking::state::positions::DynamicPositionArray, TODO: @borisnieuwenhuis here we need to add the positions array
         coordinator: &Pubkey,
         current_epoch: u64,
     ) -> Result<(frac64, frac64)> {
