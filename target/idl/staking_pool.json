@@ -1,5 +1,5 @@
 {
-  "address": "CRGhjZGv6ttKt8AiqEZd2ZBW7Kp14zXUKjUykoR29LbN",
+  "address": "8DCLiSFUasemnVyPqf74SJ8hcgfvLpRNwuCnHq7ANQQY",
   "metadata": {
     "name": "staking_pool",
     "version": "1.0.0",
@@ -432,14 +432,6 @@
         "kind": "struct",
         "fields": [
           {
-            "name": "last_updated_epoch",
-            "type": "u64"
-          },
-          {
-            "name": "claimable_rewards",
-            "type": "u64"
-          },
-          {
             "name": "coordinators",
             "type": {
               "array": [
@@ -456,6 +448,14 @@
                 215
               ]
             }
+          },
+          {
+            "name": "last_updated_epoch",
+            "type": "u64"
+          },
+          {
+            "name": "claimable_rewards",
+            "type": "u64"
           },
           {
             "name": "del_state",

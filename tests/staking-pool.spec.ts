@@ -24,8 +24,6 @@ import { setupProgram, signRemotePayer } from "./spec.utils";
 
 const AUTHORITY_KEYPAIR = loadKeypair("./accounts/deploy-keypair.json");
 const TEMP_ADMIN_AUTHORITY_KEYPAIR = loadKeypair("./accounts/user.json");
-const COORDINATOR_KEYPAIR = loadKeypair("./accounts/coordinator.json");
-const USER_KEYPAIR = loadKeypair("./accounts/user.json");
 const { USDC_TOKEN } = getNetworkConstants("localnet");
 
 const coordinatorAddress = new PublicKey(CoordinatorIDL.address);

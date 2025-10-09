@@ -5,8 +5,10 @@ use crate::utils::clock::get_current_epoch;
 use crate::utils::types::{frac64, FRAC_64_MULTIPLIER};
 use crate::{
     constants::*,
+    state::delegation_record::DelegationRecord,
     state::staking_pool::{StakingPoolConfig, StakingPoolData},
 };
+use anchor_spl::token::{Token, TokenAccount};
 
 #[derive(Accounts)]
 pub struct Claim<'info> {
@@ -14,8 +16,7 @@ pub struct Claim<'info> {
     pub payer: Signer<'info>,
 
     // TODO: This is where we need the Staking Account Positions
-    pub stake_account_positions: AccountLoader<'info, staking::state::positions::PositionData>,
-
+    //pub stake_account_positions: AccountLoader<'info, staking::state::positions::PositionData>,
     #[account(mut)]
     pub pool_data: AccountLoader<'info, StakingPoolData>,
 
@@ -31,7 +32,10 @@ pub struct Claim<'info> {
 
     #[account(
         mut,
-        seeds = [staking::constants::DEPOSIT_SEED.as_bytes(), stake_account_positions.key().as_ref()], // TODO: Deposit seed correct? I think we need to change this to something matching our staking contracts
+        seeds = [
+            staking::constants::DEPOSIT_SEED.as_bytes(), 
+            // stake_account_positions.key().as_ref() // TODO: @borisnieuwenhuis here we need to add the stake account positions key
+        ],
         bump,
         seeds::program = staking::id(),
     )]
@@ -45,8 +49,8 @@ pub struct Claim<'info> {
     #[account(
         mut,
         seeds = [
-            staking::context::CUSTODY_SEED.as_bytes(),
-            publisher_stake_account_positions.as_ref().unwrap().key().as_ref()
+            staking::constants::DEPOSIT_SEED.as_bytes(), // TODO: Deposit seed correct? I think we need to change this to something matching our staking contracts
+            //publisher_stake_account_positions.as_ref().unwrap().key().as_ref() // TODO: @borisnieuwenhuis here we need to add the stake account positions key
         ],
         seeds::program = staking::id(),
         bump,
@@ -60,7 +64,7 @@ pub struct Claim<'info> {
         seeds = [
             DELEGATION_RECORD.as_bytes(),
             coordinator.key().as_ref(),
-            stake_account_positions.key().as_ref()
+            //stake_account_positions.key().as_ref() // TODO: @borisnieuwenhuis here we need to add the stake account positions key
         ],
         bump,
     )]
@@ -70,7 +74,8 @@ pub struct Claim<'info> {
     pub system_program: Program<'info, System>,
 }
 
-pub fn advance_delegation_record(ctx: Context<AdvanceDelegationRecord>) -> Result<frac64> {
+pub fn advance_delegation_record(ctx: Context<Claim>) -> Result<frac64> {
+    /*
     let delegation_record = &mut ctx.accounts.delegation_record;
     let pool_data = &mut ctx.accounts.pool_data.load_mut()?;
     let pool_config = &ctx.accounts.pool_config;
@@ -112,12 +117,12 @@ pub fn advance_delegation_record(ctx: Context<AdvanceDelegationRecord>) -> Resul
             require_eq!(
                 pool_data.publisher_stake_accounts[publisher_index],
                 publisher_stake_account_positions.key(),
-                IntegrityPoolError::PublisherStakeAccountMismatch
+                StakingPoolError::PublisherStakeAccountMismatch
             );
 
             let destination = publisher_stake_account_custody
                 .as_ref()
-                .ok_or(IntegrityPoolError::PublisherCustodyAccountRequired)?;
+                .ok_or(StakingPoolError::PublisherCustodyAccountRequired)?;
 
             // transfer publisher reward from pool_reward_custody to
             // publisher_stake_account_custody
@@ -136,11 +141,12 @@ pub fn advance_delegation_record(ctx: Context<AdvanceDelegationRecord>) -> Resul
             require_eq!(
                 pool_data.publisher_stake_accounts[publisher_index],
                 Pubkey::default(),
-                IntegrityPoolError::PublisherStakeAccountMismatch
+                StakingPoolError::PublisherStakeAccountMismatch
             );
         }
     }
 
-    delegation_record.advance(get_current_epoch()?)?;
-    Ok(delegator_reward)
+    delegation_record.advance(get_current_epoch()?)?; */
+    //Ok(delegator_reward)
+    Ok(0)
 }

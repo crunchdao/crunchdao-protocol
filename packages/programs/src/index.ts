@@ -10,3 +10,4 @@ export { StakingIDL };
 
 export * from "./coordinator";
 export * from "./staking";
+export * from "./staking-pool";
