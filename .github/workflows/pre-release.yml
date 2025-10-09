@@ -91,7 +91,28 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           SHORT_SHA=$(git rev-parse --short HEAD)
-          yarn changeset version --snapshot ${{ steps.tag.outputs.tag }}
+          TIMESTAMP=$(date +%Y%m%d%H%M%S)
+          
+          yarn changeset pre enter ${{ steps.tag.outputs.tag }}
+          yarn changeset version
+          yarn changeset pre exit
+          
+          node -e "
+            const fs = require('fs');
+            const path = require('path');
+            
+            const packagesDir = path.join(process.cwd(), 'packages');
+            fs.readdirSync(packagesDir).forEach(dir => {
+              const pkgPath = path.join(packagesDir, dir, 'package.json');
+              if (fs.existsSync(pkgPath)) {
+                const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
+                if (!pkg.private && pkg.version.includes('-${{ steps.tag.outputs.tag }}')) {
+                  pkg.version = pkg.version.replace('-${{ steps.tag.outputs.tag }}.', '-${{ steps.tag.outputs.tag }}.${TIMESTAMP}.');
+                  fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n');
+                }
+              }
+            });
+          "
 
       - name: Publish Pre-release Packages
         if: steps.changesets.outputs.has_changesets == 'true'
