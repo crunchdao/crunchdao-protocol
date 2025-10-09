@@ -1,15 +1,8 @@
 use {
     super::target::TargetMetadata,
-    crate::{
-        error::ErrorCode,
-        utils::clock::UNLOCKING_DURATION,
-    },
+    crate::{error::ErrorCode, utils::clock::UNLOCKING_DURATION},
     anchor_lang::{
-        prelude::{
-            borsh::BorshSchema,
-            ErrorCode as AnchorErrorCode,
-            *,
-        },
+        prelude::{borsh::BorshSchema, ErrorCode as AnchorErrorCode, *},
         solana_program::wasm_bindgen,
         Discriminator,
     },
@@ -17,10 +10,7 @@ use {
     solana_program::system_instruction,
     std::{
         convert::TryInto,
-        fmt::{
-            self,
-            Debug,
-        },
+        fmt::{self, Debug},
     },
 };
 
@@ -289,7 +279,6 @@ impl<'a> DynamicPositionArray<'a> {
         let mut unlocking_slashed = 0;
         let mut preunlocking_slashed = 0;
 
-
         let mut i: usize = 0;
         while i < usize::from(*next_index) {
             let position = self.read_position(i)?;
@@ -331,10 +320,10 @@ impl<'a> DynamicPositionArray<'a> {
                         self.write_position(
                             i,
                             &Position {
-                                amount:                 position_data.amount - to_slash,
+                                amount: position_data.amount - to_slash,
                                 target_with_parameters: position_data.target_with_parameters,
-                                activation_epoch:       position_data.activation_epoch,
-                                unlocking_start:        position_data.unlocking_start,
+                                activation_epoch: position_data.activation_epoch,
+                                unlocking_start: position_data.unlocking_start,
                             },
                         )?;
                     }
@@ -392,10 +381,10 @@ impl<'a> DynamicPositionArray<'a> {
                             self.write_position(
                                 i,
                                 &Position {
-                                    amount:                 position.amount - to_slash,
+                                    amount: position.amount - to_slash,
                                     target_with_parameters: position.target_with_parameters,
-                                    activation_epoch:       position.activation_epoch,
-                                    unlocking_start:        position.unlocking_start,
+                                    activation_epoch: position.activation_epoch,
+                                    unlocking_start: position.unlocking_start,
                                 },
                             )?;
                         }
@@ -414,14 +403,14 @@ impl<'a> DynamicPositionArray<'a> {
 }
 
 pub struct SlashedAmounts {
-    pub total_slashed:        u64,
-    pub locked_slashed:       u64,
+    pub total_slashed: u64,
+    pub locked_slashed: u64,
     pub preunlocking_slashed: u64,
 }
 pub struct DynamicPositionArrayAccount {
-    pub key:      Pubkey,
+    pub key: Pubkey,
     pub lamports: u64,
-    pub data:     Vec<u8>,
+    pub data: Vec<u8>,
 }
 
 impl Default for DynamicPositionArrayAccount {
@@ -463,7 +452,6 @@ impl DynamicPositionArrayAccount {
     }
 }
 
-
 pub trait TryBorsh {
     fn try_read(slice: &[u8]) -> Result<Self>
     where
@@ -487,7 +475,6 @@ where
     }
 }
 
-
 /// This represents a staking position, i.e. an amount that someone has staked to a particular
 /// target. This is one of the core pieces of our staking design, and stores all
 /// of the state related to a position The voting position is a position where the
@@ -495,12 +482,11 @@ where
 #[derive(AnchorSerialize, AnchorDeserialize, Debug, Clone, Copy, BorshSchema, PartialEq, Eq)]
 #[cfg_attr(test, derive(Hash))]
 pub struct Position {
-    pub amount:                 u64,
-    pub activation_epoch:       u64,
-    pub unlocking_start:        Option<u64>,
+    pub amount: u64,
+    pub activation_epoch: u64,
+    pub unlocking_start: Option<u64>,
     pub target_with_parameters: TargetWithParameters,
 }
-
 
 #[derive(
     AnchorSerialize,
@@ -589,10 +575,7 @@ impl Position {
 #[derive(AnchorSerialize, AnchorDeserialize, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum PositionState {
     UNLOCKED,
-    LOCKING,
     LOCKED,
-    PREUNLOCKING,
-    UNLOCKING,
 }
 
 impl std::fmt::Display for PositionState {
@@ -607,40 +590,27 @@ pub mod tests {
         super::DynamicPositionArray,
         crate::state::{
             positions::{
-                DynamicPositionArrayAccount,
-                Position,
-                PositionData,
-                PositionState,
-                SlashedAmounts,
-                Target,
-                TargetWithParameters,
-                TryBorsh,
-                POSITION_BUFFER_SIZE,
+                DynamicPositionArrayAccount, Position, PositionData, PositionState, SlashedAmounts,
+                Target, TargetWithParameters, TryBorsh, POSITION_BUFFER_SIZE,
             },
             target::TargetMetadata,
         },
         anchor_lang::prelude::*,
-        quickcheck::{
-            Arbitrary,
-            Gen,
-        },
+        quickcheck::{Arbitrary, Gen},
         quickcheck_macros::quickcheck,
         rand::Rng,
         std::{
-            collections::{
-                HashMap,
-                HashSet,
-            },
+            collections::{HashMap, HashSet},
             convert::TryInto,
         },
     };
     #[test]
     fn lifecycle_lock_unlock() {
         let p = Position {
-            activation_epoch:       8,
-            unlocking_start:        Some(12),
+            activation_epoch: 8,
+            unlocking_start: Some(12),
             target_with_parameters: TargetWithParameters::Voting,
-            amount:                 10,
+            amount: 10,
         };
         assert_eq!(PositionState::LOCKING, p.get_current_position(0).unwrap());
         assert_eq!(PositionState::LOCKING, p.get_current_position(7).unwrap());
@@ -662,10 +632,10 @@ pub mod tests {
     #[test]
     fn lifecycle_lock() {
         let p = Position {
-            activation_epoch:       8,
-            unlocking_start:        None,
+            activation_epoch: 8,
+            unlocking_start: None,
             target_with_parameters: TargetWithParameters::Voting,
-            amount:                 10,
+            amount: 10,
         };
         assert_eq!(PositionState::LOCKING, p.get_current_position(0).unwrap());
         assert_eq!(PositionState::LOCKING, p.get_current_position(7).unwrap());
@@ -697,10 +667,10 @@ pub mod tests {
         let mut fixture = DynamicPositionArrayAccount::default();
         let mut position_data = fixture.to_dynamic_position_array();
         let position = Position {
-            activation_epoch:       8,
-            unlocking_start:        Some(12),
+            activation_epoch: 8,
+            unlocking_start: Some(12),
             target_with_parameters: TargetWithParameters::Voting,
-            amount:                 10,
+            amount: 10,
         };
         let target_with_parameters = TargetWithParameters::IntegrityPool {
             publisher: Pubkey::new_unique(),
@@ -733,7 +703,6 @@ pub mod tests {
         Modify(Position),
         Delete,
     }
-
 
     /// Boiler plate to generate random instances
     /// We use small numbers to increase the chance that current_epoch will be equal to
@@ -960,7 +929,6 @@ pub mod tests {
         true
     }
 
-
     #[quickcheck]
     fn slash_position(positions: Vec<Position>, epoch: u8, slash_ratio: u64) -> bool {
         let epoch = ((epoch % 7) + 1) as u64;
@@ -1052,11 +1020,11 @@ pub mod tests {
                 .sum::<i64>();
 
             TargetMetadata {
-                bump:              0,
-                last_update_at:    epoch,
+                bump: 0,
+                last_update_at: epoch,
                 prev_epoch_locked: governance_prev_epoch_locked,
-                locked:            governance_locked,
-                delta_locked:      governance_delta_locked,
+                locked: governance_locked,
+                delta_locked: governance_delta_locked,
             }
         };
 
@@ -1072,7 +1040,6 @@ pub mod tests {
                 })
                 .map(|((_, _, _), amount)| *amount)
                 .sum::<u64>();
-
 
             let slashable_preunlocking = pre_position_buckets
                 .iter()
@@ -1103,7 +1070,6 @@ pub mod tests {
             let locked_slashed = (slash_ratio as u128 * slashable_locked as u128 / 1_000_000)
                 .try_into()
                 .unwrap();
-
 
             let preunlocking_slashed = (slash_ratio as u128 * slashable_preunlocking as u128
                 / 1_000_000)
@@ -1147,7 +1113,6 @@ pub mod tests {
             .map(|((_, _, _), amount)| *amount)
             .sum::<u64>();
 
-
         let custody_account_amount = std::cmp::max(
             governance_exposure,
             publisher_1_exposure + publisher_2_exposure,
@@ -1167,7 +1132,6 @@ pub mod tests {
                 &mut governance_target_account,
             )
             .unwrap();
-
 
         let mut post_position_buckets: HashMap<
             (TargetWithParameters, PositionState, PositionState),
@@ -1190,7 +1154,6 @@ pub mod tests {
                     .or_insert(position.amount);
             }
         }
-
 
         // Check the returned amount slashed is as expected
         if !((expected_slashed.total_slashed >= total_slashed)
@@ -1270,11 +1233,11 @@ pub mod tests {
                 .sum::<i64>();
 
             TargetMetadata {
-                bump:              0,
-                last_update_at:    epoch,
+                bump: 0,
+                last_update_at: epoch,
                 prev_epoch_locked: governance_prev_epoch_locked,
-                locked:            governance_locked,
-                delta_locked:      governance_delta_locked,
+                locked: governance_locked,
+                delta_locked: governance_delta_locked,
             }
         };
 
@@ -1349,7 +1312,6 @@ pub mod tests {
                     post_amount_slashed_preunlocking += post_slashable;
                 }
             }
-
 
             // slashing reduces governance positions
             if (target == &TargetWithParameters::Voting)

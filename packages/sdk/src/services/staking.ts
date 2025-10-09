@@ -169,6 +169,11 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     return userStakingAccountPDA;
   }
 
+  //in pyth this is permissionless, so anyone can create a stake account for anyone else
+  //we can do the same here, but for now we will assume that the signer will the owner
+  //also the seed of the stake_account is different. 
+  //in pyth the position data account is seen as the parent
+  //other stake_account accounts are derived from the position data account 
   async function withCreateStakeAccount(instructions: TransactionInstruction[]): Promise<PublicKey> {
     const nonce = crypto.randomBytes(16).toString("hex");
     const stakePositionAccountAddress = await PublicKey.createWithSeed(
@@ -176,7 +181,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
       nonce,
       program.programId
     );
-
+    
     instructions.push(
       SystemProgram.createAccountWithSeed({
         fromPubkey: getUserPublicKey(),
@@ -190,6 +195,15 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
         space: POSITION_ACCOUNT_SIZE,
         programId: program.programId,
       })
+    );
+
+    instructions.push(
+      await program.methods
+        .createStakeAccount()
+        .accounts({
+          stakeAccountPositions: stakeAccountAddress,
+        })
+        .instruction()
     );
     
     
