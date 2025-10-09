@@ -441,6 +441,14 @@ export type CoordinatorPool = {
         "kind": "struct",
         "fields": [
           {
+            "name": "lastUpdatedEpoch",
+            "type": "u64"
+          },
+          {
+            "name": "claimableRewards",
+            "type": "u64"
+          },
+          {
             "name": "coordinators",
             "type": {
               "array": [
@@ -457,14 +465,6 @@ export type CoordinatorPool = {
                 215
               ]
             }
-          },
-          {
-            "name": "lastUpdatedEpoch",
-            "type": "u64"
-          },
-          {
-            "name": "claimableRewards",
-            "type": "u64"
           },
           {
             "name": "delState",

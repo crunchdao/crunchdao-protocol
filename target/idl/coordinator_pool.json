@@ -435,6 +435,14 @@
         "kind": "struct",
         "fields": [
           {
+            "name": "last_updated_epoch",
+            "type": "u64"
+          },
+          {
+            "name": "claimable_rewards",
+            "type": "u64"
+          },
+          {
             "name": "coordinators",
             "type": {
               "array": [
@@ -451,14 +459,6 @@
                 215
               ]
             }
-          },
-          {
-            "name": "last_updated_epoch",
-            "type": "u64"
-          },
-          {
-            "name": "claimable_rewards",
-            "type": "u64"
           },
           {
             "name": "del_state",
