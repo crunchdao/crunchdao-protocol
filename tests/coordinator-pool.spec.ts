@@ -19,14 +19,14 @@ import {
   usdcInLowestDenomination,
   CruncherServiceWithContext,
 } from "@crunchdao/sdk";
-import { CoordinatorIDL } from "@crunchdao/programs";
+import { CoordinatorPoolIDL } from "@crunchdao/programs";
 import { setupProgram, signRemotePayer } from "./spec.utils";
 
 const AUTHORITY_KEYPAIR = loadKeypair("./accounts/deploy-keypair.json");
 const TEMP_ADMIN_AUTHORITY_KEYPAIR = loadKeypair("./accounts/user.json");
 const { USDC_TOKEN } = getNetworkConstants("localnet");
 
-const coordinatorAddress = new PublicKey(CoordinatorIDL.address);
+const coordinatorAddress = new PublicKey(CoordinatorPoolIDL.address);
 
 describe("staking pool tests", () => {
   let coordinatorProgram;

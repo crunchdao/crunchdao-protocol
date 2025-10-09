@@ -1,14 +1,20 @@
-{
-  "address": "8DCLiSFUasemnVyPqf74SJ8hcgfvLpRNwuCnHq7ANQQY",
+/**
+ * Program IDL in camelCase format in order to be used in JS/TS.
+ *
+ * Note that this is only a type helper and is not the actual IDL. The original
+ * IDL can be found at `target/idl/coordinator_pool.json`.
+ */
+export type CoordinatorPool = {
+  "address": "CRGhjZGv6ttKt8AiqEZd2ZBW7Kp14zXUKjUykoR29LbN",
   "metadata": {
-    "name": "staking_pool",
+    "name": "coordinatorPool",
     "version": "1.0.0",
     "spec": "0.1.0",
     "description": "Created with Anchor"
   },
   "instructions": [
     {
-      "name": "initialize_pool",
+      "name": "initializePool",
       "discriminator": [
         95,
         180,
@@ -26,7 +32,7 @@
           "signer": true
         },
         {
-          "name": "config_account",
+          "name": "configAccount",
           "pda": {
             "seeds": [
               {
@@ -89,11 +95,11 @@
           }
         },
         {
-          "name": "pool_data",
+          "name": "poolData",
           "writable": true
         },
         {
-          "name": "pool_config",
+          "name": "poolConfig",
           "writable": true,
           "pda": {
             "seeds": [
@@ -125,13 +131,13 @@
           }
         },
         {
-          "name": "system_program",
+          "name": "systemProgram",
           "address": "11111111111111111111111111111111"
         }
       ],
       "args": [
         {
-          "name": "reward_program_authority",
+          "name": "rewardProgramAuthority",
           "type": "pubkey"
         },
         {
@@ -143,7 +149,7 @@
   ],
   "accounts": [
     {
-      "name": "StakingConfig",
+      "name": "stakingConfig",
       "discriminator": [
         45,
         134,
@@ -156,7 +162,7 @@
       ]
     },
     {
-      "name": "StakingPoolConfig",
+      "name": "stakingPoolConfig",
       "discriminator": [
         150,
         157,
@@ -169,7 +175,7 @@
       ]
     },
     {
-      "name": "StakingPoolData",
+      "name": "stakingPoolData",
       "discriminator": [
         25,
         184,
@@ -185,114 +191,114 @@
   "errors": [
     {
       "code": 6000,
-      "name": "CoordinatorNotFound"
+      "name": "coordinatorNotFound"
     },
     {
       "code": 6001,
-      "name": "CoordinatorOrRewardAuthorityNeedsToSign"
+      "name": "coordinatorOrRewardAuthorityNeedsToSign"
     },
     {
       "code": 6002,
-      "name": "StakeAccountOwnerNeedsToSign"
+      "name": "stakeAccountOwnerNeedsToSign"
     },
     {
       "code": 6003,
-      "name": "OutdatedCoordinatorAccounting"
+      "name": "outdatedCoordinatorAccounting"
     },
     {
       "code": 6004,
-      "name": "TooManyCoordinator"
+      "name": "tooManyCoordinator"
     },
     {
       "code": 6005,
-      "name": "UnexpectedPositionState"
+      "name": "unexpectedPositionState"
     },
     {
       "code": 6006,
-      "name": "PoolDataAlreadyUpToDate"
+      "name": "poolDataAlreadyUpToDate"
     },
     {
       "code": 6007,
-      "name": "OutdatedCoordinatorCaps"
+      "name": "outdatedCoordinatorCaps"
     },
     {
       "code": 6008,
-      "name": "OutdatedDelegatorAccounting"
+      "name": "outdatedDelegatorAccounting"
     },
     {
       "code": 6009,
-      "name": "CurrentStakeAccountShouldBeUndelegated"
+      "name": "currentStakeAccountShouldBeUndelegated"
     },
     {
       "code": 6010,
-      "name": "NewStakeAccountShouldBeUndelegated"
+      "name": "newStakeAccountShouldBeUndelegated"
     },
     {
       "code": 6011,
-      "name": "CoordinatorStakeAccountMismatch"
+      "name": "coordinatorStakeAccountMismatch"
     },
     {
       "code": 6012,
-      "name": "ThisCodeShouldBeUnreachable"
+      "name": "thisCodeShouldBeUnreachable"
     },
     {
       "code": 6013,
-      "name": "InsufficientRewards"
+      "name": "insufficientRewards"
     },
     {
       "code": 6014,
-      "name": "InvalidStartEpoch",
+      "name": "invalidStartEpoch",
       "msg": "Start epoch of the reward program is before the current epoch"
     },
     {
       "code": 6015,
-      "name": "UnverifiedCoordinatorCaps"
+      "name": "unverifiedCoordinatorCaps"
     },
     {
       "code": 6016,
-      "name": "InvalidSlashEventIndex",
+      "name": "invalidSlashEventIndex",
       "msg": "Slash event indexes must be sequential and start at 0"
     },
     {
       "code": 6017,
-      "name": "InvalidRewardProgramAuthority"
+      "name": "invalidRewardProgramAuthority"
     },
     {
       "code": 6018,
-      "name": "InvalidPoolDataAccount"
+      "name": "invalidPoolDataAccount"
     },
     {
       "code": 6019,
-      "name": "WrongSlashEventOrder",
+      "name": "wrongSlashEventOrder",
       "msg": "Slashes must be executed in order of slash event index"
     },
     {
       "code": 6020,
-      "name": "CoordinatorCustodyAccountRequired",
+      "name": "coordinatorCustodyAccountRequired",
       "msg": "Coordinator custody account required"
     },
     {
       "code": 6021,
-      "name": "InvalidDelegationFee",
+      "name": "invalidDelegationFee",
       "msg": "Delegation fee must not be greater than 100%"
     },
     {
       "code": 6022,
-      "name": "InvalidCoordinator"
+      "name": "invalidCoordinator"
     },
     {
       "code": 6023,
-      "name": "InvalidY",
+      "name": "invalidY",
       "msg": "Y should not be greater than 1%"
     },
     {
       "code": 6024,
-      "name": "InvalidSlashCustodyAccount"
+      "name": "invalidSlashCustodyAccount"
     }
   ],
   "types": [
     {
-      "name": "CoordinatorEventData",
+      "name": "coordinatorEventData",
       "repr": {
         "kind": "c"
       },
@@ -300,22 +306,22 @@
         "kind": "struct",
         "fields": [
           {
-            "name": "self_reward_ratio",
+            "name": "selfRewardRatio",
             "type": "u64"
           },
           {
-            "name": "other_reward_ratio",
+            "name": "otherRewardRatio",
             "type": "u64"
           },
           {
-            "name": "delegation_fee",
+            "name": "delegationFee",
             "type": "u64"
           }
         ]
       }
     },
     {
-      "name": "DelegationState",
+      "name": "delegationState",
       "repr": {
         "kind": "c"
       },
@@ -323,18 +329,18 @@
         "kind": "struct",
         "fields": [
           {
-            "name": "total_delegation",
+            "name": "totalDelegation",
             "type": "u64"
           },
           {
-            "name": "delta_delegation",
+            "name": "deltaDelegation",
             "type": "i64"
           }
         ]
       }
     },
     {
-      "name": "Event",
+      "name": "event",
       "repr": {
         "kind": "c"
       },
@@ -350,7 +356,7 @@
             "type": "u64"
           },
           {
-            "name": "extra_space",
+            "name": "extraSpace",
             "type": {
               "array": [
                 "u64",
@@ -359,12 +365,12 @@
             }
           },
           {
-            "name": "event_data",
+            "name": "eventData",
             "type": {
               "array": [
                 {
                   "defined": {
-                    "name": "CoordinatorEventData"
+                    "name": "coordinatorEventData"
                   }
                 },
                 215
@@ -375,7 +381,7 @@
       }
     },
     {
-      "name": "StakingConfig",
+      "name": "stakingConfig",
       "type": {
         "kind": "struct",
         "fields": [
@@ -384,35 +390,35 @@
             "type": "u8"
           },
           {
-            "name": "crnch_mint",
+            "name": "crnchMint",
             "type": "pubkey"
           },
           {
-            "name": "staking_admin_authority",
+            "name": "stakingAdminAuthority",
             "type": "pubkey"
           },
           {
-            "name": "crnch_governance_realm",
+            "name": "crnchGovernanceRealm",
             "type": "pubkey"
           }
         ]
       }
     },
     {
-      "name": "StakingPoolConfig",
+      "name": "stakingPoolConfig",
       "type": {
         "kind": "struct",
         "fields": [
           {
-            "name": "pool_data",
+            "name": "poolData",
             "type": "pubkey"
           },
           {
-            "name": "reward_program_authority",
+            "name": "rewardProgramAuthority",
             "type": "pubkey"
           },
           {
-            "name": "crnch_mint",
+            "name": "crnchMint",
             "type": "pubkey"
           },
           {
@@ -423,7 +429,7 @@
       }
     },
     {
-      "name": "StakingPoolData",
+      "name": "stakingPoolData",
       "serialization": "bytemuck",
       "repr": {
         "kind": "c"
@@ -441,7 +447,7 @@
             }
           },
           {
-            "name": "coordinator_stake_accounts",
+            "name": "coordinatorStakeAccounts",
             "type": {
               "array": [
                 "pubkey",
@@ -450,20 +456,20 @@
             }
           },
           {
-            "name": "last_updated_epoch",
+            "name": "lastUpdatedEpoch",
             "type": "u64"
           },
           {
-            "name": "claimable_rewards",
+            "name": "claimableRewards",
             "type": "u64"
           },
           {
-            "name": "del_state",
+            "name": "delState",
             "type": {
               "array": [
                 {
                   "defined": {
-                    "name": "DelegationState"
+                    "name": "delegationState"
                   }
                 },
                 215
@@ -471,12 +477,12 @@
             }
           },
           {
-            "name": "self_del_state",
+            "name": "selfDelState",
             "type": {
               "array": [
                 {
                   "defined": {
-                    "name": "DelegationState"
+                    "name": "delegationState"
                   }
                 },
                 215
@@ -489,7 +495,7 @@
               "array": [
                 {
                   "defined": {
-                    "name": "Event"
+                    "name": "event"
                   }
                 },
                 52
@@ -497,11 +503,11 @@
             }
           },
           {
-            "name": "num_events",
+            "name": "numEvents",
             "type": "u64"
           }
         ]
       }
     }
   ]
-}
+};

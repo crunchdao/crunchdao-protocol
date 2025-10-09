@@ -1,4 +1,4 @@
-# Staking Pools
+# Coordinator Pools
 
 Allows Coordinators and Crunchers to stake on Coordinators. 
 

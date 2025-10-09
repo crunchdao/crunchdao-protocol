@@ -1,5 +1,5 @@
 [package]
-name = "staking-pool"
+name = "coordinator-pool"
 version = "1.0.0"
 description = "Created with Anchor"
 edition = "2021"
@@ -10,7 +10,7 @@ idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build"]
 
 [lib]
 crate-type = ["cdylib", "lib"]
-name = "staking_pool"
+name = "coordinator_pool"
 
 [dependencies]
 anchor-lang = {workspace = true, features = ["init-if-needed"]}

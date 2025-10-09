@@ -16,10 +16,10 @@ use utils::types::frac64;
 
 use anchor_lang::prelude::*;
 
-declare_id!("CRGhjZGv6ttKt8AiqEZd2ZBW7Kp14zXUKjUykoR29LbN");
+declare_id!("EPub1ykNBPdYLSDfb8RV6iZ8EYFMvVs5fBvaWiCgdRnS");
 
 #[program]
-pub mod staking_pool {
+pub mod coordinator_pool {
     use super::*;
 
     pub fn initialize_pool(
