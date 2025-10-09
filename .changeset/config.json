@@ -11,7 +11,7 @@
   "linked": [
     ["@crunchdao/sdk", "@crunchdao/programs"]
   ],
-  "access": "public",
+  "access": "restricted",
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
   "ignore": []
