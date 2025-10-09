@@ -6,7 +6,7 @@ use anchor_lang::prelude::*;
 pub struct StakingPositions {
     pub stake_account_key: Pubkey, // Owner of the staker account
 
-    #[max_len(10)]
+    #[max_len(110)] //max with current StakingPosition size of 89 bytes
     pub positions: Vec<StakingPosition>,
     pub total_crnch_staked: u64,
     pub bump: u8,
