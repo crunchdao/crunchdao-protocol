@@ -102,12 +102,10 @@ impl EligibleDelegationData {
 #[account(zero_copy)]
 #[repr(C)]
 pub struct StakingPoolData {
-    pub last_updated_epoch: u64,
-    pub claimable_rewards: u64, /* an upper bound on the number of claimable rewards,
-                                 * those are rewards that have been computed but not
-                                 * withdrawn from the pool_reward_custody */
     pub coordinators: [Pubkey; MAX_COORDINATORS],
     pub coordinator_stake_accounts: [Pubkey; MAX_COORDINATORS],
+    pub last_updated_epoch: u64,
+    pub claimable_rewards: u64,
     pub del_state: [DelegationState; MAX_COORDINATORS],
     pub self_del_state: [DelegationState; MAX_COORDINATORS],
     pub events: [Event; MAX_EVENTS],
