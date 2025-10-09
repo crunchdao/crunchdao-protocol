@@ -9,8 +9,7 @@
   "commit": false,
   "fixed": [],
   "linked": [
-    ["@crunchdao/sdk", "@crunchdao/programs"],
-    ["@crunchdao/admin-cli", "@crunchdao/coordinator-cli", "@crunchdao/cruncher-cli", "@crunchdao/staking-cli"]
+    ["@crunchdao/sdk", "@crunchdao/programs"]
   ],
   "access": "public",
   "baseBranch": "main",
