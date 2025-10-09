@@ -40,7 +40,7 @@ pub mod staking {
     }
 
     pub fn create_stake_account(ctx: Context<CreateStakeAccount>) -> Result<()> {
-        instructions::deposit::create_stake_account(ctx)
+        instructions::create_stake_account::create_stake_account(ctx)
     }
 
     pub fn withdraw(ctx: Context<Withdraw>, amount: u64) -> Result<()> {

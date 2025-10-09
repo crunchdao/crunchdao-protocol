@@ -1,7 +1,7 @@
-import * as anchor from "@coral-xyz/anchor";
 import { Connection } from "@solana/web3.js";
 import { resolveRpcUrl } from "@crunchdao/sdk";
 import { loadKeypair } from "../utils/keys";
+import { AnchorProvider, Wallet } from "@coral-xyz/anchor";
 
 export class WalletLoadError extends Error {
   constructor(message: string, public cause?: Error) {
@@ -43,9 +43,9 @@ export function createAnchorProvider(networkOrUrl: string, walletKeypairPath: st
   }
 
   const connection = new Connection(rpcUrl, "confirmed");
-  const walletWrapper = new (anchor as any).Wallet(walletKeypair);
+  const walletWrapper = new Wallet(walletKeypair);
 
-  return new anchor.AnchorProvider(connection, walletWrapper, {
+  return new AnchorProvider(connection, walletWrapper, {
     preflightCommitment: "confirmed",
   });
 }

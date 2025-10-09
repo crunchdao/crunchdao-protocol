@@ -1,5 +1,4 @@
 import { AnchorProvider, Program } from "@coral-xyz/anchor";
-import * as anchor from "@coral-xyz/anchor";
 import { Commitment, ComputeBudgetProgram, PublicKey, Transaction } from "@solana/web3.js";
 import {
   getAssociatedTokenAddressSync,
@@ -503,7 +502,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
 
     log.info("claimCheckpoints:: ", checkpointsToClaimCount);
 
-    const tx = new anchor.web3.Transaction();
+    const tx = new Transaction();
     for (let i = 0; i < checkpointsToClaimCount; i++) {
       const checkpointPda = crunchAccountService.getCheckpointAddress(
         crunchAddress,

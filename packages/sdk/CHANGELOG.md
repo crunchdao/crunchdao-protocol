@@ -1,5 +1,35 @@
 # @crunchdao/sdk
 
+## 1.3.0
+
+### Minor Changes
+
+- [#141](https://github.com/crunchdao/crunchdao-protocol/pull/141) [`b2f5ead`](https://github.com/crunchdao/crunchdao-protocol/commit/b2f5ead84afff105804c794977c14e21c1a8e665) Thanks [@Hunscuzzy](https://github.com/Hunscuzzy)! - Remove bigint-buffer
+
+## 1.2.2
+
+### Patch Changes
+
+- [#138](https://github.com/crunchdao/crunchdao-protocol/pull/138) [`fd3e448`](https://github.com/crunchdao/crunchdao-protocol/commit/fd3e448bba91986117bcbc0992714ac7aab3b94b) Thanks [@Hunscuzzy](https://github.com/Hunscuzzy)! - Update package.json description
+
+## 1.2.1
+
+### Patch Changes
+
+- upgraded crunchdao programs dependency
+
+## 1.2.0
+
+### Minor Changes
+
+- Staking config seed changed in the staking program IDL
+
+## 1.1.0
+
+### Minor Changes
+
+- 905da95: renamed stakeAmount to depositAmount
+
 ## 1.0.5
 
 ### Patch Changes

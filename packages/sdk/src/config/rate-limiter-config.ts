@@ -33,12 +33,12 @@ export const RATE_LIMITER_ENV_VARS = {
  */
 export function getRateLimiterConfig(): RateLimiterConfig {
   // Check for preset from environment
-  const presetEnv = process.env[RATE_LIMITER_ENV_VARS.PRESET] as RateLimiterPreset;
+  const presetEnv = process.env.CRUNCH_RATE_LIMITER_PRESET as RateLimiterPreset;
 
   // If custom config is specified via env vars
-  const maxRequestsEnv = process.env[RATE_LIMITER_ENV_VARS.MAX_REQUESTS];
-  const windowMsEnv = process.env[RATE_LIMITER_ENV_VARS.WINDOW_MS];
-  const delayMsEnv = process.env[RATE_LIMITER_ENV_VARS.DELAY_MS];
+  const maxRequestsEnv = process.env.CRUNCH_RATE_LIMITER_MAX_REQUESTS;
+  const windowMsEnv = process.env.CRUNCH_RATE_LIMITER_WINDOW_MS;
+  const delayMsEnv = process.env.CRUNCH_RATE_LIMITER_DELAY_MS;
 
   if (maxRequestsEnv || windowMsEnv || delayMsEnv) {
     // Use custom configuration from environment
