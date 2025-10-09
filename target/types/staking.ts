@@ -2136,10 +2136,10 @@ export type Staking = {
         "kind": "enum",
         "variants": [
           {
-            "name": "coordinatorPool",
+            "name": "stakingPool",
             "fields": [
               {
-                "name": "coordinator",
+                "name": "stakingPool",
                 "type": "pubkey"
               }
             ]

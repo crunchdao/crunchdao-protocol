@@ -1821,60 +1821,51 @@
     },
     {
       "code": 6007,
+      "name": "ZeroEpochDuration",
+      "msg": "Epoch duration is 0"
+    },
+    {
+      "code": 6008,
       "name": "CheckpointAlreadyPaidOut",
       "msg": "Checkpoint staking rewards has already been paid out"
     },
     {
-      "code": 6008,
+      "code": 6009,
       "name": "CheckpointCoordinatorMismatch",
       "msg": "Checkpoint coordinator does not match staking pool coordinator"
     },
     {
-      "code": 6009,
+      "code": 6010,
       "name": "NoStakersInPool",
       "msg": "No stakers in pool to distribute rewards"
     },
     {
-      "code": 6010,
+      "code": 6011,
       "name": "StreamflowAddressMismatch",
       "msg": "Streamflow address in the metadata does not match the provided account"
     },
     {
-      "code": 6011,
+      "code": 6012,
       "name": "StreamflowMetadataRequired",
       "msg": "Streamflow metadata account is required when providing a streamflow address"
     },
     {
-      "code": 6012,
+      "code": 6013,
       "name": "InvalidStreamDataSize",
       "msg": "Stream metadata account has an unexpected size"
     },
     {
-      "code": 6013,
+      "code": 6014,
       "name": "BorrowFailed",
       "msg": "Failed to borrow account data"
     },
     {
-      "code": 6014,
+      "code": 6015,
       "name": "InvalidStreamData",
       "msg": "Stream metadata data is malformed"
     }
   ],
   "types": [
-    {
-      "name": "StakeTarget",
-      "type": {
-        "kind": "enum",
-        "variants": [
-          {
-            "name": "Coordinator"
-          },
-          {
-            "name": "Governance"
-          }
-        ]
-      }
-    },
     {
       "name": "StakingAccount",
       "type": {
@@ -2057,22 +2048,26 @@
         "kind": "struct",
         "fields": [
           {
-            "name": "staking_pool_key",
-            "type": "pubkey"
-          },
-          {
             "name": "crnch_staked",
             "type": "u64"
           },
           {
-            "name": "shares_aquired",
+            "name": "epoch_created",
             "type": "u64"
           },
           {
-            "name": "target",
+            "name": "shares_acquired",
+            "type": "u64"
+          },
+          {
+            "name": "staking_pool_key",
+            "type": "pubkey"
+          },
+          {
+            "name": "target_with_parameters",
             "type": {
               "defined": {
-                "name": "StakeTarget"
+                "name": "TargetWithParameters"
               }
             }
           }
@@ -2125,6 +2120,26 @@
           {
             "name": "bump",
             "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TargetWithParameters",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "StakingPool",
+            "fields": [
+              {
+                "name": "staking_pool",
+                "type": "pubkey"
+              }
+            ]
+          },
+          {
+            "name": "Governance"
           }
         ]
       }

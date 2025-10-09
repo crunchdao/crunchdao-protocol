@@ -2130,10 +2130,10 @@
         "kind": "enum",
         "variants": [
           {
-            "name": "CoordinatorPool",
+            "name": "StakingPool",
             "fields": [
               {
-                "name": "coordinator",
+                "name": "staking_pool",
                 "type": "pubkey"
               }
             ]
