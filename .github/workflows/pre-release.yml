@@ -74,6 +74,10 @@ jobs:
           fi
 
       - name: Create Pre-release Versions
+
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
         run: |
           # Generate pre-release version based on commit SHA
           SHORT_SHA=$(git rev-parse --short HEAD)
