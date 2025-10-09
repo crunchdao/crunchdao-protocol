@@ -90,27 +90,33 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          SHORT_SHA=$(git rev-parse --short HEAD)
-          yarn changeset version --snapshot ${{ steps.tag.outputs.tag }}-${SHORT_SHA}
+          TIMESTAMP=$(date +%Y%m%d%H%M%S)
+          
+          yarn changeset pre enter ${{ steps.tag.outputs.tag }}
+          yarn changeset version
+          yarn changeset pre exit
+          
+          node -e "
+            const fs = require('fs');
+            const path = require('path');
+            
+            const packagesDir = path.join(process.cwd(), 'packages');
+            fs.readdirSync(packagesDir).forEach(dir => {
+              const pkgPath = path.join(packagesDir, dir, 'package.json');
+              if (fs.existsSync(pkgPath)) {
+                const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
+                if (!pkg.private && pkg.version.includes('-${{ steps.tag.outputs.tag }}')) {
+                  pkg.version = pkg.version.replace('-${{ steps.tag.outputs.tag }}.', '-${{ steps.tag.outputs.tag }}.${TIMESTAMP}.');
+                  fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n');
+                }
+              }
+            });
+          "
 
       - name: Publish Pre-release Packages
         if: steps.changesets.outputs.has_changesets == 'true'
         run: |
-          for dir in packages/*; do
-            if [ -f "$dir/package.json" ]; then
-              cd "$dir"
-              PKG_NAME=$(node -e "console.log(require('./package.json').name)")
-              PKG_VERSION=$(node -e "console.log(require('./package.json').version)")
-              
-              if [[ "$PKG_VERSION" == *"-${{ steps.tag.outputs.tag }}"* ]]; then
-                echo "Publishing $PKG_NAME@$PKG_VERSION"
-                npm publish --tag ${{ steps.tag.outputs.tag }}
-              else
-                echo "Skipping $PKG_NAME (no pre-release version)"
-              fi
-              cd ../..
-            fi
-          done
+          yarn changeset publish --tag ${{ steps.tag.outputs.tag }} --no-git-tag
         env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
 
