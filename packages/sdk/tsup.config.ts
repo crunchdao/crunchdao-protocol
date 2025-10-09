@@ -9,7 +9,6 @@ export default defineConfig({
   splitting: false,
   sourcemap: true,
   clean: true,
-  external: ["bigint-buffer"],
   platform: isBrowserBuild ? "browser" : "node",
   shims: true,
   noExternal: isBrowserBuild ? ["@solana/web3.js"] : undefined,
