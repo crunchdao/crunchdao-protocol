@@ -5,25 +5,27 @@ use anchor_lang::prelude::*;
 #[derive(InitSpace)]
 pub struct StakingPositions {
     pub stake_account_key: Pubkey, // Owner of the staker account
+
     #[max_len(10)]
     pub positions: Vec<StakingPosition>,
     pub total_crnch_staked: u64,
     pub bump: u8,
 }
 
-#[derive(AnchorSerialize, AnchorDeserialize, InitSpace, Debug, Clone, Copy, PartialEq, Eq)]
-#[cfg_attr(test, derive(Hash))]
-pub enum StakeTarget {
-    Coordinator,
-    Governance,
-}
-
 #[derive(InitSpace, AnchorSerialize, AnchorDeserialize, Clone)]
 pub struct StakingPosition {
-    pub staking_pool_key: Pubkey,
     pub crnch_staked: u64,
+    pub epoch_created: u64,
     pub shares_aquired: u64,
-    pub target: StakeTarget,
+    pub staking_pool_key: Pubkey,
+    pub target_with_parameters: TargetWithParameters,
+}
+
+#[derive(AnchorSerialize, AnchorDeserialize, InitSpace, Debug, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(test, derive(Hash))]
+pub enum TargetWithParameters {
+    CoordinatorPool { coordinator: Pubkey },
+    Governance,
 }
 
 impl StakingPositions {
@@ -45,9 +47,10 @@ impl StakingPositions {
     pub fn add_stake(
         &mut self,
         staking_pool_key: Pubkey,
+        epoch: u64,
         crnch_staked: u64,
         shares: u64,
-        target: StakeTarget,
+        target: TargetWithParameters,
     ) {
         self.total_crnch_staked += crnch_staked;
         // Either create a new position or update an existing one
@@ -58,9 +61,10 @@ impl StakingPositions {
         } else {
             self.positions.push(StakingPosition {
                 staking_pool_key: staking_pool_key,
+                epoch_created: epoch,
                 crnch_staked: crnch_staked,
                 shares_aquired: shares,
-                target,
+                target_with_parameters: target,
             });
         }
     }
@@ -93,15 +97,28 @@ mod tests {
     fn test_staking_positions() {
         let pool1 = Pubkey::new_unique();
         let pool2 = Pubkey::new_unique();
+        let epoch = 0;
 
         let mut staking_positions = StakingPositions::new(Pubkey::default(), 0);
-        staking_positions.add_stake(pool1, 100, 100, StakeTarget::Coordinator);
+        staking_positions.add_stake(
+            pool1,
+            epoch,
+            100,
+            100,
+            TargetWithParameters::CoordinatorPool { coordinator: pool1 },
+        );
         assert_eq!(staking_positions.total_crnch_staked, 100);
         assert_eq!(staking_positions.positions.len(), 1);
         assert_eq!(staking_positions.positions[0].crnch_staked, 100);
         assert_eq!(staking_positions.positions[0].shares_aquired, 100);
 
-        staking_positions.add_stake(pool2, 200, 200, StakeTarget::Coordinator);
+        staking_positions.add_stake(
+            pool2,
+            epoch,
+            200,
+            200,
+            TargetWithParameters::CoordinatorPool { coordinator: pool1 },
+        );
         assert_eq!(staking_positions.total_crnch_staked, 300);
         assert_eq!(staking_positions.positions.len(), 2);
         assert_eq!(staking_positions.positions[0].crnch_staked, 100);

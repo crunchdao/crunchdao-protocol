@@ -1827,60 +1827,51 @@ export type Staking = {
     },
     {
       "code": 6007,
+      "name": "zeroEpochDuration",
+      "msg": "Epoch duration is 0"
+    },
+    {
+      "code": 6008,
       "name": "checkpointAlreadyPaidOut",
       "msg": "Checkpoint staking rewards has already been paid out"
     },
     {
-      "code": 6008,
+      "code": 6009,
       "name": "checkpointCoordinatorMismatch",
       "msg": "Checkpoint coordinator does not match staking pool coordinator"
     },
     {
-      "code": 6009,
+      "code": 6010,
       "name": "noStakersInPool",
       "msg": "No stakers in pool to distribute rewards"
     },
     {
-      "code": 6010,
+      "code": 6011,
       "name": "streamflowAddressMismatch",
       "msg": "Streamflow address in the metadata does not match the provided account"
     },
     {
-      "code": 6011,
+      "code": 6012,
       "name": "streamflowMetadataRequired",
       "msg": "Streamflow metadata account is required when providing a streamflow address"
     },
     {
-      "code": 6012,
+      "code": 6013,
       "name": "invalidStreamDataSize",
       "msg": "Stream metadata account has an unexpected size"
     },
     {
-      "code": 6013,
+      "code": 6014,
       "name": "borrowFailed",
       "msg": "Failed to borrow account data"
     },
     {
-      "code": 6014,
+      "code": 6015,
       "name": "invalidStreamData",
       "msg": "Stream metadata data is malformed"
     }
   ],
   "types": [
-    {
-      "name": "stakeTarget",
-      "type": {
-        "kind": "enum",
-        "variants": [
-          {
-            "name": "coordinator"
-          },
-          {
-            "name": "governance"
-          }
-        ]
-      }
-    },
     {
       "name": "stakingAccount",
       "type": {
@@ -2063,11 +2054,11 @@ export type Staking = {
         "kind": "struct",
         "fields": [
           {
-            "name": "stakingPoolKey",
-            "type": "pubkey"
+            "name": "crnchStaked",
+            "type": "u64"
           },
           {
-            "name": "crnchStaked",
+            "name": "epochCreated",
             "type": "u64"
           },
           {
@@ -2075,10 +2066,14 @@ export type Staking = {
             "type": "u64"
           },
           {
-            "name": "target",
+            "name": "stakingPoolKey",
+            "type": "pubkey"
+          },
+          {
+            "name": "targetWithParameters",
             "type": {
               "defined": {
-                "name": "stakeTarget"
+                "name": "targetWithParameters"
               }
             }
           }
@@ -2131,6 +2126,26 @@ export type Staking = {
           {
             "name": "bump",
             "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "targetWithParameters",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "coordinatorPool",
+            "fields": [
+              {
+                "name": "coordinator",
+                "type": "pubkey"
+              }
+            ]
+          },
+          {
+            "name": "governance"
           }
         ]
       }

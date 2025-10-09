@@ -3,6 +3,7 @@ use anchor_lang::prelude::*;
 use crate::constants::*;
 use crate::errors::ErrorCode;
 use crate::state::*;
+use crate::utils::clock::get_current_epoch;
 use anchor_spl::token::{Mint, Token, TokenAccount};
 
 #[derive(Accounts)]
@@ -74,8 +75,9 @@ pub fn stake(ctx: Context<Stake>, _coordinator: Pubkey, amount: u64) -> Result<(
     // check if the staker has enough funds in the deposit account to cover the current positions + the new stake
     require!(user_deposit_token_account.amount >= (amount + staking_positions.total_crnch_staked), ErrorCode::InsufficientCRNCHTokens);
 
+    let current_epoch = get_current_epoch()?;
     let shares = staking_pool.add_stake(staking_account.key(), amount);
-    staking_positions.add_stake(staking_pool.key(), amount, shares, StakeTarget::Coordinator);
+    staking_positions.add_stake(staking_pool.key(), current_epoch, amount, shares, TargetWithParameters::CoordinatorPool { coordinator: ctx.accounts.staking_pool.coordinator });
 
     Ok(())
 }

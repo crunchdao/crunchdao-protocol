@@ -1,10 +1,11 @@
 use anchor_lang::prelude::*;
 use anchor_spl::token::{Token, TokenAccount, Mint};
 
-use crate::state::{StakingPoolGovernance, StakingAccount, StakingPositions, StakeTarget, StakingConfig};
+use crate::state::{StakingPoolGovernance, StakingAccount, StakingPositions, TargetWithParameters, StakingConfig};
 use crate::constants::{STAKING_CONFIG_SEED, STAKING_POOL_GOVERNANCE_SEED, DEPOSIT_SEED, 
   STAKING_POSITIONS_SEED, DISCRIMINATOR, DEPOSIT_AUTHORITY_SEED};
 use crate::errors::ErrorCode;
+use crate::utils::clock::get_current_epoch;
 
 #[derive(Accounts)]
 pub struct StakeGovernanceContext<'info> {
@@ -73,8 +74,9 @@ pub fn stake_governance(ctx: Context<StakeGovernanceContext>, amount: u64) -> Re
     // check if the staker has enough funds in the deposit account to cover the current positions + the new stake
     require!(user_deposit_token_account.amount >= (amount + staking_positions.total_crnch_staked), ErrorCode::InsufficientCRNCHTokens);
 
+    let current_epoch = get_current_epoch()?;
     let shares = staking_pool_governance.add_stake(staking_account.key(), amount);
-    staking_positions.add_stake(staking_pool_governance.key(), amount, shares, StakeTarget::Governance);
+    staking_positions.add_stake(staking_pool_governance.key(), current_epoch, amount, shares, TargetWithParameters::Governance);
 
     Ok(())
 }
