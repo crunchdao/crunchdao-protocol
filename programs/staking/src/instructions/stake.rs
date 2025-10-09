@@ -77,7 +77,7 @@ pub fn stake(ctx: Context<Stake>, _coordinator: Pubkey, amount: u64) -> Result<(
 
     let current_epoch = get_current_epoch()?;
     let shares = staking_pool.add_stake(staking_account.key(), amount);
-    staking_positions.add_stake(staking_pool.key(), current_epoch, amount, shares, TargetWithParameters::CoordinatorPool { coordinator: ctx.accounts.staking_pool.coordinator });
+    staking_positions.add_stake(staking_pool.key(), current_epoch, amount, shares, TargetWithParameters::StakingPool { staking_pool: ctx.accounts.staking_pool.coordinator });
 
     Ok(())
 }

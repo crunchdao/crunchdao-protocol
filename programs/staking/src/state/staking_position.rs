@@ -17,6 +17,7 @@ pub struct StakingPosition {
     pub crnch_staked: u64,
     pub epoch_created: u64,
     pub shares_acquired: u64,
+    // this is deprecated, kept for backward compatibility, is now replaced with target_with_parameters
     pub staking_pool_key: Pubkey,
     pub target_with_parameters: TargetWithParameters,
 }
@@ -24,7 +25,7 @@ pub struct StakingPosition {
 #[derive(AnchorSerialize, AnchorDeserialize, InitSpace, Debug, Clone, Copy, PartialEq, Eq)]
 #[cfg_attr(test, derive(Hash))]
 pub enum TargetWithParameters {
-    CoordinatorPool { coordinator: Pubkey },
+    StakingPool { staking_pool: Pubkey },
     Governance,
 }
 
@@ -105,7 +106,9 @@ mod tests {
             epoch,
             100,
             100,
-            TargetWithParameters::CoordinatorPool { coordinator: pool1 },
+            TargetWithParameters::StakingPool {
+                staking_pool: pool1,
+            },
         );
         assert_eq!(staking_positions.total_crnch_staked, 100);
         assert_eq!(staking_positions.positions.len(), 1);
@@ -117,7 +120,9 @@ mod tests {
             epoch,
             200,
             200,
-            TargetWithParameters::CoordinatorPool { coordinator: pool1 },
+            TargetWithParameters::StakingPool {
+                staking_pool: pool1,
+            },
         );
         assert_eq!(staking_positions.total_crnch_staked, 300);
         assert_eq!(staking_positions.positions.len(), 2);
