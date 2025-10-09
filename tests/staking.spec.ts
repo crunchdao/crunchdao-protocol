@@ -14,12 +14,14 @@ import {
   waitForConfirmation,
   getNetworkConstants,
   createStakingGovernancePool,
+  getConstantValue,
 } from "@crunchdao/sdk";
+log.setLevel("debug");
 import { Staking } from "@crunchdao/programs";
 import { loadKeypair } from "@crunchdao/shared-cli";
 type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
 import { StakingIDL } from "@crunchdao/programs";
-import { getMint } from "@solana/spl-token";
+import { getAccount, getAssociatedTokenAddressSync, getMint } from "@solana/spl-token";
 
 const AUTHORITY_KEYPAIR = loadKeypair("./accounts/deploy-keypair.json");
 const USER_KEYPAIR = loadKeypair("./accounts/user.json");
@@ -191,11 +193,13 @@ describe("Staking User", () => {
       stakingProgram,
       COORDINATOR_KEYPAIR.publicKey,
       stakingAccount,
-      AUTHORITY_KEYPAIR
+      AUTHORITY_KEYPAIR,
+      CRNCH_TOKEN
     );
     await waitForConfirmation(tx2, stakingProgram.provider.connection);
-
+    log.info("created staking pool", tx2);
     let stakingPool = await stakingService.getCoordinatorStakingPool(COORDINATOR_KEYPAIR.publicKey);
+    log.info("found staking pool", stakingPool);
 
     expect(stakingPool.coordinator.toBase58()).toBe(COORDINATOR_KEYPAIR.publicKey.toBase58());
     expect(stakingPool.coordinatorStakingAccount.toBase58()).toBe(stakingAccount.toBase58());
@@ -213,17 +217,44 @@ describe("Staking User", () => {
       provider.connection,
       INITIAL_DEPOSIT_AMOUNT
     );
+    log.info("staking on mysql", depositAmountInSmallestUnit);
+
     const tx = await stakingService.depositAmount(depositAmountInSmallestUnit);
     await waitForConfirmation(tx, stakingProgram.provider.connection);
 
+    log.info("amount deposited", tx);
     const stakeCrnchAmount = await convert_to_smallest_crunch_unit(provider.connection, 500);
 
     let tx3 = await stakingService.addStakeToPool(COORDINATOR_KEYPAIR.publicKey, stakeCrnchAmount);
+    log.info("addStakeToPool tx = ", tx3);
     await waitForConfirmation(tx3, stakingProgram.provider.connection);
 
     // check pool state
+    log.info("check pool state after adding stake", tx3);
     stakingPool = await stakingService.getCoordinatorStakingPool(COORDINATOR_KEYPAIR.publicKey);
+    const stakingPoolAddress = stakingService.getStakingPoolAddress(COORDINATOR_KEYPAIR.publicKey);
 
+    const [stakingPoolAuthorityPDA] = PublicKey.findProgramAddressSync(
+      [Buffer.from(getConstantValue(stakingProgram, "stakingPoolAuthoritySeed")), stakingPoolAddress.toBuffer()],
+      stakingProgram.programId
+    );
+
+    log.info("stakingPoolAuthorityPDA", stakingPoolAuthorityPDA.toBase58());
+
+    const poolTokenAccountAddress = await getAssociatedTokenAddressSync(CRNCH_TOKEN,
+          stakingPoolAuthorityPDA, true
+    );
+
+    log.info("poolTokenAccountAddress", poolTokenAccountAddress.toBase58());
+
+    try {
+      const poolTokenAccount = await getAccount((stakingProgram.provider as AnchorProvider).connection, poolTokenAccountAddress);
+      expect(Number(poolTokenAccount.amount)).toBe(0);
+    } catch (error) {
+      log.error("Error fetching pool token account", error);
+      throw error;
+    }
+      
     const EXPECTED_SHARES = 49999166720;
     expect(stakingPool.totalStaked.toNumber()).toBe(stakeCrnchAmount);
     expect(stakingPool.totalShares.toNumber()).toBe(EXPECTED_SHARES);
@@ -237,6 +268,8 @@ describe("Staking User", () => {
     expect(stakingPositions.positions.length).toBe(1);
     expect(stakingPositions.positions[0].crnchStaked.toNumber()).toBe(stakeCrnchAmount);
     expect(stakingPositions.positions[0].sharesAcquired.toNumber()).toBe(EXPECTED_SHARES);
+
+    //check staking pool ata balance
 
     await stakingService.removeStakeFromPool(
       COORDINATOR_KEYPAIR.publicKey,

@@ -18,6 +18,7 @@ pub struct StakingPool {
     #[max_len(10)]
     pub positions: Vec<StakingPoolShares>,
     pub bump: u8,
+    pub staking_pool_ata_authority_bump: u8,
 }
 
 #[account]
@@ -38,7 +39,12 @@ pub struct StakingPoolShares {
 }
 
 impl StakingPool {
-    pub fn new(coordinator: Pubkey, coordinator_staking_account: Pubkey, bump: u8) -> Self {
+    pub fn new(
+        coordinator: Pubkey,
+        coordinator_staking_account: Pubkey,
+        bump: u8,
+        staking_pool_ata_authority_bump: u8,
+    ) -> Self {
         Self {
             coordinator,
             coordinator_staking_account,
@@ -49,6 +55,7 @@ impl StakingPool {
             positions: vec![],
             payout_events: vec![],
             bump: bump,
+            staking_pool_ata_authority_bump: staking_pool_ata_authority_bump,
         }
     }
 
@@ -220,7 +227,7 @@ mod tests {
         let coordinator_key = Pubkey::new_unique();
         let coordinator_staking_account = Pubkey::new_unique();
         let user_staking_account = Pubkey::new_unique();
-        let mut staking_pool = StakingPool::new(coordinator_key, coordinator_staking_account, 0);
+        let mut staking_pool = StakingPool::new(coordinator_key, coordinator_staking_account, 0, 0);
 
         let amount_crunch = 100;
         let amount_crnch_bn = amount_crunch * 10_u64.pow(8);
@@ -305,7 +312,7 @@ mod tests {
         let coordinator_key = Pubkey::new_unique();
         let coordinator_staking_account = Pubkey::new_unique();
         let user_staking_account = Pubkey::new_unique();
-        let mut staking_pool = StakingPool::new(coordinator_key, coordinator_staking_account, 0);
+        let mut staking_pool = StakingPool::new(coordinator_key, coordinator_staking_account, 0, 0);
         let amount_crunch = 100;
         let amount_crnch_bn = amount_crunch * 10_u64.pow(8);
 

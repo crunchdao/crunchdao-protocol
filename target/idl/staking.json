@@ -356,7 +356,89 @@
       ],
       "accounts": [
         {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
           "name": "staking_account"
+        },
+        {
+          "name": "staking_pool_ata_authority",
+          "docs": [
+            "CHECK not used"
+          ],
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "staking_pool"
+              }
+            ]
+          }
+        },
+        {
+          "name": "crunch_mint"
+        },
+        {
+          "name": "staking_pool_ata",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  97,
+                  116,
+                  97
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "staking_pool"
+              }
+            ]
+          }
         },
         {
           "name": "staking_pool",
@@ -418,13 +500,12 @@
           }
         },
         {
-          "name": "signer",
-          "writable": true,
-          "signer": true
-        },
-        {
           "name": "system_program",
           "address": "11111111111111111111111111111111"
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
         }
       ],
       "args": [
@@ -978,6 +1059,80 @@
               {
                 "kind": "account",
                 "path": "signer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "staking_pool_ata_authority",
+          "docs": [
+            "CHECK not used"
+          ],
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "staking_pool"
+              }
+            ]
+          }
+        },
+        {
+          "name": "staking_pool_ata",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  97,
+                  116,
+                  97
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "staking_pool"
               }
             ]
           }
@@ -1970,6 +2125,10 @@
           {
             "name": "bump",
             "type": "u8"
+          },
+          {
+            "name": "staking_pool_ata_authority_bump",
+            "type": "u8"
           }
         ]
       }
@@ -2309,6 +2468,16 @@
       "name": "STAKING_CONFIG_SEED",
       "type": "string",
       "value": "\"staking_config_v2\""
+    },
+    {
+      "name": "STAKING_POOL_ATA_SEED",
+      "type": "string",
+      "value": "\"staking_pool_ata\""
+    },
+    {
+      "name": "STAKING_POOL_AUTHORITY_SEED",
+      "type": "string",
+      "value": "\"staking_pool_authority\""
     },
     {
       "name": "STAKING_POOL_GOVERNANCE_SEED",

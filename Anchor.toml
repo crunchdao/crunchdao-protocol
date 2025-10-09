@@ -26,7 +26,7 @@ cluster = "localnet"
 wallet = "./accounts/deploy-keypair.json"
 
 [scripts]
-test = "./node_modules/.bin/jest --coverage --bail"
+test = "./node_modules/.bin/jest --bail=1 --runInBand --verbose"
 
 [test]
 startup_wait = 5000

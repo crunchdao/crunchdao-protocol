@@ -1,15 +1,41 @@
 use anchor_lang::prelude::*;
+use anchor_spl::token::{Mint, Token, TokenAccount};
 
-use crate::constants::{DISCRIMINATOR, STAKING_POOL_SEED, STAKING_CONFIG_SEED};
-use crate::state::*;
+use crate::constants::{
+    DISCRIMINATOR, STAKING_CONFIG_SEED, STAKING_POOL_ATA_SEED, STAKING_POOL_AUTHORITY_SEED,
+    STAKING_POOL_SEED,
+};
 use crate::errors::ErrorCode;
-
+use crate::state::*;
 
 #[derive(Accounts)]
 #[instruction(coordinator: Pubkey)]
 pub struct CreateStakingPool<'info> {
+    #[account(mut)]
+    pub signer: Signer<'info>,
+
     #[account()]
     pub staking_account: Account<'info, StakingAccount>,
+
+    /// CHECK not used
+    #[account(seeds = [
+        STAKING_POOL_AUTHORITY_SEED.as_bytes(), staking_pool.key().as_ref()],
+        bump)]
+    pub staking_pool_ata_authority: AccountInfo<'info>,
+
+    /// CHECK: This is the CRNCH mint
+    #[account(address = config.crnch_mint)]
+    pub crunch_mint: Account<'info, Mint>,
+
+    #[account(
+        init,
+        seeds = [STAKING_POOL_ATA_SEED.as_bytes(), staking_pool.key().as_ref()],
+        bump,
+        payer = signer,
+        token::mint = crunch_mint,
+        token::authority = staking_pool_ata_authority
+    )]
+    pub staking_pool_ata: Account<'info, TokenAccount>,
 
     #[account(
       init,
@@ -21,16 +47,14 @@ pub struct CreateStakingPool<'info> {
     pub staking_pool: Account<'info, StakingPool>,
 
     #[account(
-        mut, 
-        seeds = [STAKING_CONFIG_SEED.as_bytes()], 
+        mut,
+        seeds = [STAKING_CONFIG_SEED.as_bytes()],
         bump = config.bump,
     )]
     pub config: Account<'info, StakingConfig>,
-    
-    #[account(mut)]
-    pub signer: Signer<'info>,
 
     pub system_program: Program<'info, System>,
+    pub token_program: Program<'info, Token>,
 }
 
 pub fn create_staking_pool(ctx: Context<CreateStakingPool>, coordinator: Pubkey) -> Result<()> {
@@ -38,11 +62,15 @@ pub fn create_staking_pool(ctx: Context<CreateStakingPool>, coordinator: Pubkey)
     let staking_pool = &mut ctx.accounts.staking_pool;
     let staking_account = &ctx.accounts.staking_account;
 
-    require!(*ctx.accounts.signer.key == config_account.staking_admin_authority, ErrorCode::OnlyAdminAllowed);
+    require!(
+        *ctx.accounts.signer.key == config_account.staking_admin_authority,
+        ErrorCode::OnlyAdminAllowed
+    );
 
     staking_pool.coordinator = coordinator;
     staking_pool.coordinator_staking_account = staking_account.key();
     staking_pool.bump = ctx.bumps.staking_pool;
+    staking_pool.staking_pool_ata_authority_bump = ctx.bumps.staking_pool_ata_authority;
     staking_pool.total_staked = 0;
     staking_pool.total_self_staked = 0;
     staking_pool.total_shares = 0;

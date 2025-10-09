@@ -18,7 +18,7 @@ pub mod staking {
     use super::*;
 
     pub fn init_config(ctx: Context<InitStakingConfig>, config: StakingConfig) -> Result<()> {
-        instructions::init_config::init_config(ctx, config)
+        instructions::init_config::init_onig(ctx, config)
     }
 
     pub fn update_config(ctx: Context<UpdateConfig>, config: StakingConfig) -> Result<()> {
@@ -26,7 +26,7 @@ pub mod staking {
     }
 
     pub fn create_staking_pool(ctx: Context<CreateStakingPool>, coordinator: Pubkey) -> Result<()> {
-        instructions::staking_pool::create_staking_pool(ctx, coordinator)
+        instructions::create_staking_pool::create_staking_pool(ctx, coordinator)
     }
 
     pub fn set_coordinator_stake_account(

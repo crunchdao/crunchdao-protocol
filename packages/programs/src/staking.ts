@@ -362,7 +362,89 @@ export type Staking = {
       ],
       "accounts": [
         {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
           "name": "stakingAccount"
+        },
+        {
+          "name": "stakingPoolAtaAuthority",
+          "docs": [
+            "CHECK not used"
+          ],
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "stakingPool"
+              }
+            ]
+          }
+        },
+        {
+          "name": "crunchMint"
+        },
+        {
+          "name": "stakingPoolAta",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  97,
+                  116,
+                  97
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "stakingPool"
+              }
+            ]
+          }
         },
         {
           "name": "stakingPool",
@@ -424,13 +506,12 @@ export type Staking = {
           }
         },
         {
-          "name": "signer",
-          "writable": true,
-          "signer": true
-        },
-        {
           "name": "systemProgram",
           "address": "11111111111111111111111111111111"
+        },
+        {
+          "name": "tokenProgram",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
         }
       ],
       "args": [
@@ -984,6 +1065,80 @@ export type Staking = {
               {
                 "kind": "account",
                 "path": "signer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "stakingPoolAtaAuthority",
+          "docs": [
+            "CHECK not used"
+          ],
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "stakingPool"
+              }
+            ]
+          }
+        },
+        {
+          "name": "stakingPoolAta",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  97,
+                  116,
+                  97
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "stakingPool"
               }
             ]
           }
@@ -1976,6 +2131,10 @@ export type Staking = {
           {
             "name": "bump",
             "type": "u8"
+          },
+          {
+            "name": "stakingPoolAtaAuthorityBump",
+            "type": "u8"
           }
         ]
       }
@@ -2315,6 +2474,16 @@ export type Staking = {
       "name": "stakingConfigSeed",
       "type": "string",
       "value": "\"staking_config_v2\""
+    },
+    {
+      "name": "stakingPoolAtaSeed",
+      "type": "string",
+      "value": "\"staking_pool_ata\""
+    },
+    {
+      "name": "stakingPoolAuthoritySeed",
+      "type": "string",
+      "value": "\"staking_pool_authority\""
     },
     {
       "name": "stakingPoolGovernanceSeed",
