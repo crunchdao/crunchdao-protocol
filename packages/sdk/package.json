@@ -11,29 +11,18 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "browser": {
-        "import": "./dist/browser/index.mjs",
-        "require": "./dist/browser/index.js"
-      },
-      "node": {
-        "import": "./dist/index.mjs",
-        "require": "./dist/index.js"
-      },
       "import": "./dist/index.mjs",
       "require": "./dist/index.js"
     },
     "./utils": {
       "types": "./dist/utils/index.d.ts",
-      "browser": {
-        "import": "./dist/browser/utils/index.mjs",
-        "require": "./dist/browser/utils/index.js"
-      },
-      "node": {
-        "import": "./dist/utils/index.mjs",
-        "require": "./dist/utils/index.js"
-      },
       "import": "./dist/utils/index.mjs",
       "require": "./dist/utils/index.js"
+    },
+    "./model-sign": {
+      "types": "./dist/model-sign.d.ts",
+      "import": "./dist/model-sign.mjs",
+      "require": "./dist/model-sign.js"
     }
   },
   "files": [
@@ -45,9 +34,7 @@
     "directory": "packages/crunch-client"
   },
   "scripts": {
-    "build": "npm run build:node && npm run build:browser",
-    "build:node": "tsup",
-    "build:browser": "BUILD_TARGET=browser tsup",
+    "build": "tsup",
     "dev": "tsup --watch",
     "clean": "rm -rf dist",
     "typecheck": "tsc --noEmit"

@@ -12,7 +12,6 @@ import {
   CrunchServiceWithContext,
   CrunchService,
   CrunchAccountService,
-  signModel,
   approveCoordinator,
   registerCoordinator,
   getCoordinator,
@@ -23,6 +22,7 @@ import {
   log,
   setLevel,
 } from "@crunchdao/sdk";
+import { signModel } from "@crunchdao/sdk/model-sign";
 import { loadKeypair } from "@crunchdao/shared-cli";
 import {
   CruncherService,

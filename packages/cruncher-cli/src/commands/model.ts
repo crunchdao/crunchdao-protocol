@@ -6,8 +6,8 @@ import {
   CrunchAccountServiceWithContext,
   DesiredState,
   HardwareType,
-  signModel,
 } from "@crunchdao/sdk";
+import { signModel } from "@crunchdao/sdk/model-sign";
 import { loadKeypair } from "@crunchdao/shared-cli";
 import { log } from "@crunchdao/sdk";
 
