@@ -26,11 +26,17 @@ export async function initializeCoordinatorPool(
     instructions
   );
 
+  //only here so build does not trip over unused variable
   console.log("rewardProgramAuthority HELLOO", rewardProgramAuthority.toBase58());
   console.log("y", y.toString());
-  console.log("lamports", lamports);
-  console.log("instructions", instructions.length);
+
   console.log("poolDataKeypair", poolDataKeypair.publicKey.toBase58());
+
+  instructions.push(await coordinatorPoolProgram.methods.initializePool(rewardProgramAuthority, y)
+    .accounts({
+        payer: provider.wallet.publicKey,
+        poolData: poolDataKeypair.publicKey
+    }).instruction());
 
   const transaction = new Transaction().add(...instructions);
 
@@ -50,14 +56,6 @@ export async function initializeCoordinatorPool(
 
 /*
   // 3) create the account
-  const poolDataKp = Keypair.generate();
-  const createIx = SystemProgram.createAccount({
-    fromPubkey: provider.wallet.publicKey,
-    newAccountPubkey: poolDataKp.publicKey,
-    lamports,
-    space: STAKING_POOL_DATA_SPACE,
-    programId: coordinatorPoolProgram.programId, // must be owned by your program
-  });
   
   return await coordinatorPoolProgram.methods.initializePool(rewardProgramAuthority, y)
     .accounts({

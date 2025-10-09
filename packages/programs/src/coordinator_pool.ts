@@ -51,7 +51,10 @@ export type CoordinatorPool = {
                   110,
                   102,
                   105,
-                  103
+                  103,
+                  95,
+                  118,
+                  50
                 ]
               }
             ],
