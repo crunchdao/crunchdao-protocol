@@ -334,10 +334,13 @@ const coordinatorPoolCommand = program.command("coordinator-pool").description("
 coordinatorPoolCommand
   .command("initialize-pool-data")
   .description("Initialize Coordinator Pool Data")
-  .action(async () => {
+  .argument("<reward-program-authority>", "Reward program authority public key (Base58)")
+  .argument("<y>", "Y parameter value")
+  .action(async (rewardProgramAuthority, y) => {
     const opts = program.opts();
     const cmd = new SetupCoordinatorDataPool(opts);
-    await cmd.execute();
+    const { BN } = await import("@coral-xyz/anchor");
+    await cmd.execute(new PublicKey(rewardProgramAuthority), new BN(y));
   });
 
 addAdminConfigCommands(program);
