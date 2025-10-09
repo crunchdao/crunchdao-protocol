@@ -2,7 +2,7 @@ use {
     super::event::{CoordinatorEventData, Event},
     crate::{
         constants::{MAX_COORDINATORS, MAX_EVENTS},
-        errors::StakingPoolError,
+        errors::CoordinatorPoolError,
         utils::{
             clock::time_to_epoch,
             types::{frac64, BoolArray, FRAC_64_MULTIPLIER_U128},
@@ -101,7 +101,7 @@ impl EligibleDelegationData {
 
 #[account(zero_copy)]
 #[repr(C)]
-pub struct StakingPoolData {
+pub struct CoordinatorPoolData {
     pub last_updated_epoch: u64,
     pub claimable_rewards: u64,
     pub coordinators: [Pubkey; MAX_COORDINATORS],
@@ -112,7 +112,7 @@ pub struct StakingPoolData {
     pub num_events: u64,
 }
 
-impl StakingPoolData {
+impl CoordinatorPoolData {
     // Allow 2 MB of data
     pub const LEN: usize = 1 * 1024 * 1024;
 
@@ -174,7 +174,7 @@ impl StakingPoolData {
 
     pub fn get_coordinator_index(&self, coordinator: &Pubkey) -> Result<usize> {
         if *coordinator == Pubkey::default() {
-            return err!(StakingPoolError::InvalidCoordinator);
+            return err!(CoordinatorPoolError::InvalidCoordinator);
         }
 
         for i in 0..MAX_COORDINATORS {
@@ -182,7 +182,7 @@ impl StakingPoolData {
                 return Ok(i);
             }
         }
-        err!(StakingPoolError::CoordinatorNotFound)
+        err!(CoordinatorPoolError::CoordinatorNotFound)
     }
 
     pub fn add_delegation(
@@ -220,7 +220,7 @@ impl StakingPoolData {
         require_eq!(
             self.last_updated_epoch,
             current_epoch,
-            StakingPoolError::OutdatedCoordinatorAccounting
+            CoordinatorPoolError::OutdatedCoordinatorAccounting
         );
         Ok(())
     }

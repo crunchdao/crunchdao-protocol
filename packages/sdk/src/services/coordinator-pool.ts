@@ -2,7 +2,7 @@ import {Program, BN, AnchorProvider} from "@coral-xyz/anchor";
 import { CoordinatorPool } from "@crunchdao/programs";
 import { Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction } from "@solana/web3.js";
 
-export const STAKING_POOL_CONFIG = "staking_pool_config";
+export const COORDINATOR_POOL_CONFIG = "coordinator_pool_config";
 export const DELEGATION_RECORD = "delegation_record";
 
 //type CoordinatorPoolConfig = IdlAccounts<CoordinatorPool>["coordinatorPoolConfig"];

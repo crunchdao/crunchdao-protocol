@@ -1,4 +1,4 @@
-use {crate::errors::StakingPoolError, anchor_lang::prelude::*, borsh::BorshSchema};
+use {crate::errors::CoordinatorPoolError, anchor_lang::prelude::*, borsh::BorshSchema};
 
 #[account]
 #[derive(BorshSchema)]
@@ -16,7 +16,7 @@ impl DelegationRecord {
         require_eq!(
             self.last_epoch,
             current_epoch,
-            StakingPoolError::OutdatedDelegatorAccounting
+            CoordinatorPoolError::OutdatedDelegatorAccounting
         );
         Ok(())
     }

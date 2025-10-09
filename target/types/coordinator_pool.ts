@@ -109,13 +109,17 @@ export type CoordinatorPool = {
               {
                 "kind": "const",
                 "value": [
-                  115,
-                  116,
-                  97,
-                  107,
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
                   105,
                   110,
-                  103,
+                  97,
+                  116,
+                  111,
+                  114,
                   95,
                   112,
                   111,
@@ -165,6 +169,19 @@ export type CoordinatorPool = {
       ]
     },
     {
+      "name": "coordinatorPoolData",
+      "discriminator": [
+        25,
+        156,
+        116,
+        240,
+        144,
+        159,
+        241,
+        182
+      ]
+    },
+    {
       "name": "stakingConfig",
       "discriminator": [
         45,
@@ -175,19 +192,6 @@ export type CoordinatorPool = {
         57,
         84,
         25
-      ]
-    },
-    {
-      "name": "stakingPoolData",
-      "discriminator": [
-        25,
-        184,
-        28,
-        58,
-        50,
-        221,
-        39,
-        52
       ]
     }
   ],
@@ -348,6 +352,87 @@ export type CoordinatorPool = {
       }
     },
     {
+      "name": "coordinatorPoolData",
+      "serialization": "bytemuck",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "lastUpdatedEpoch",
+            "type": "u64"
+          },
+          {
+            "name": "claimableRewards",
+            "type": "u64"
+          },
+          {
+            "name": "coordinators",
+            "type": {
+              "array": [
+                "pubkey",
+                215
+              ]
+            }
+          },
+          {
+            "name": "coordinatorStakeAccounts",
+            "type": {
+              "array": [
+                "pubkey",
+                215
+              ]
+            }
+          },
+          {
+            "name": "delState",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "delegationState"
+                  }
+                },
+                215
+              ]
+            }
+          },
+          {
+            "name": "selfDelState",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "delegationState"
+                  }
+                },
+                215
+              ]
+            }
+          },
+          {
+            "name": "events",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "event"
+                  }
+                },
+                52
+              ]
+            }
+          },
+          {
+            "name": "numEvents",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
       "name": "delegationState",
       "repr": {
         "kind": "c"
@@ -427,87 +512,6 @@ export type CoordinatorPool = {
           {
             "name": "crnchGovernanceRealm",
             "type": "pubkey"
-          }
-        ]
-      }
-    },
-    {
-      "name": "stakingPoolData",
-      "serialization": "bytemuck",
-      "repr": {
-        "kind": "c"
-      },
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "lastUpdatedEpoch",
-            "type": "u64"
-          },
-          {
-            "name": "claimableRewards",
-            "type": "u64"
-          },
-          {
-            "name": "coordinators",
-            "type": {
-              "array": [
-                "pubkey",
-                215
-              ]
-            }
-          },
-          {
-            "name": "coordinatorStakeAccounts",
-            "type": {
-              "array": [
-                "pubkey",
-                215
-              ]
-            }
-          },
-          {
-            "name": "delState",
-            "type": {
-              "array": [
-                {
-                  "defined": {
-                    "name": "delegationState"
-                  }
-                },
-                215
-              ]
-            }
-          },
-          {
-            "name": "selfDelState",
-            "type": {
-              "array": [
-                {
-                  "defined": {
-                    "name": "delegationState"
-                  }
-                },
-                215
-              ]
-            }
-          },
-          {
-            "name": "events",
-            "type": {
-              "array": [
-                {
-                  "defined": {
-                    "name": "event"
-                  }
-                },
-                52
-              ]
-            }
-          },
-          {
-            "name": "numEvents",
-            "type": "u64"
           }
         ]
       }

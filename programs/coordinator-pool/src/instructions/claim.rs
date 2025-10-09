@@ -1,12 +1,12 @@
 use anchor_lang::prelude::*;
 
-use crate::errors::StakingPoolError;
+use crate::errors::CoordinatorPoolError;
 use crate::utils::clock::get_current_epoch;
 use crate::utils::types::{frac64, FRAC_64_MULTIPLIER};
 use crate::{
     constants::*,
     state::delegation_record::DelegationRecord,
-    state::staking_pool::{CoordinatorPoolConfig, StakingPoolData},
+    state::coordinator_pool::{CoordinatorPoolConfig, CoordinatorPoolData},
 };
 use anchor_spl::token::{Token, TokenAccount};
 
@@ -18,9 +18,9 @@ pub struct Claim<'info> {
     // TODO: This is where we need the Staking Account Positions
     //pub stake_account_positions: AccountLoader<'info, staking::state::positions::PositionData>,
     #[account(mut)]
-    pub pool_data: AccountLoader<'info, StakingPoolData>,
+    pub pool_data: AccountLoader<'info, CoordinatorPoolData>,
 
-    #[account(seeds = [STAKING_POOL_CONFIG.as_bytes()], bump, has_one = pool_data)]
+    #[account(seeds = [COORDINATOR_POOL_CONFIG.as_bytes()], bump, has_one = pool_data)]
     pub pool_config: Account<'info, CoordinatorPoolConfig>,
 
     #[account(
@@ -117,12 +117,12 @@ pub fn advance_delegation_record(ctx: Context<Claim>) -> Result<frac64> {
             require_eq!(
                 pool_data.publisher_stake_accounts[publisher_index],
                 publisher_stake_account_positions.key(),
-                StakingPoolError::PublisherStakeAccountMismatch
+                CoordinatorPoolError::PublisherStakeAccountMismatch
             );
 
             let destination = publisher_stake_account_custody
                 .as_ref()
-                .ok_or(StakingPoolError::PublisherCustodyAccountRequired)?;
+                .ok_or(CoordinatorPoolError::PublisherCustodyAccountRequired)?;
 
             // transfer publisher reward from pool_reward_custody to
             // publisher_stake_account_custody
@@ -141,7 +141,7 @@ pub fn advance_delegation_record(ctx: Context<Claim>) -> Result<frac64> {
             require_eq!(
                 pool_data.publisher_stake_accounts[publisher_index],
                 Pubkey::default(),
-                StakingPoolError::PublisherStakeAccountMismatch
+                CoordinatorPoolError::PublisherStakeAccountMismatch
             );
         }
     }
