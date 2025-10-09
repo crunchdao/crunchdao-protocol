@@ -2062,7 +2062,7 @@ export type Staking = {
             "type": "u64"
           },
           {
-            "name": "sharesAquired",
+            "name": "sharesAcquired",
             "type": "u64"
           },
           {

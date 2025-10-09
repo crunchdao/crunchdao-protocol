@@ -16,7 +16,7 @@ pub struct StakingPositions {
 pub struct StakingPosition {
     pub crnch_staked: u64,
     pub epoch_created: u64,
-    pub shares_aquired: u64,
+    pub shares_acquired: u64,
     pub staking_pool_key: Pubkey,
     pub target_with_parameters: TargetWithParameters,
 }
@@ -57,13 +57,13 @@ impl StakingPositions {
         if let Some(position_index) = self.get_index_of_position(staking_pool_key) {
             let position = &mut self.positions[position_index];
             position.crnch_staked += crnch_staked;
-            position.shares_aquired += shares;
+            position.shares_acquired += shares;
         } else {
             self.positions.push(StakingPosition {
                 staking_pool_key: staking_pool_key,
                 epoch_created: epoch,
                 crnch_staked: crnch_staked,
-                shares_aquired: shares,
+                shares_acquired: shares,
                 target_with_parameters: target,
             });
         }
@@ -73,12 +73,12 @@ impl StakingPositions {
         if let Some(position_index) = self.get_index_of_position(staking_pool_key) {
             let position = &mut self.positions[position_index];
             let crnch_freed = (position.crnch_staked as f64
-                * (shares as f64 / position.shares_aquired as f64))
+                * (shares as f64 / position.shares_acquired as f64))
                 .round() as u64;
             self.total_crnch_staked -= crnch_freed;
-            position.shares_aquired -= shares;
+            position.shares_acquired -= shares;
             position.crnch_staked -= crnch_freed;
-            if position.shares_aquired <= 0 {
+            if position.shares_acquired <= 0 {
                 self.positions.remove(position_index);
             }
             Ok(crnch_freed)
@@ -110,7 +110,7 @@ mod tests {
         assert_eq!(staking_positions.total_crnch_staked, 100);
         assert_eq!(staking_positions.positions.len(), 1);
         assert_eq!(staking_positions.positions[0].crnch_staked, 100);
-        assert_eq!(staking_positions.positions[0].shares_aquired, 100);
+        assert_eq!(staking_positions.positions[0].shares_acquired, 100);
 
         staking_positions.add_stake(
             pool2,
@@ -122,25 +122,25 @@ mod tests {
         assert_eq!(staking_positions.total_crnch_staked, 300);
         assert_eq!(staking_positions.positions.len(), 2);
         assert_eq!(staking_positions.positions[0].crnch_staked, 100);
-        assert_eq!(staking_positions.positions[0].shares_aquired, 100);
+        assert_eq!(staking_positions.positions[0].shares_acquired, 100);
         assert_eq!(staking_positions.positions[1].crnch_staked, 200);
-        assert_eq!(staking_positions.positions[1].shares_aquired, 200);
+        assert_eq!(staking_positions.positions[1].shares_acquired, 200);
 
         let crunch_freed1 = staking_positions.remove_stake(pool1, 50).unwrap();
         assert_eq!(crunch_freed1, 50);
         assert_eq!(staking_positions.total_crnch_staked, 250);
         assert_eq!(staking_positions.positions.len(), 2);
         assert_eq!(staking_positions.positions[0].crnch_staked, 50);
-        assert_eq!(staking_positions.positions[0].shares_aquired, 50);
+        assert_eq!(staking_positions.positions[0].shares_acquired, 50);
         assert_eq!(staking_positions.positions[1].crnch_staked, 200);
-        assert_eq!(staking_positions.positions[1].shares_aquired, 200);
+        assert_eq!(staking_positions.positions[1].shares_acquired, 200);
 
         let crunch_freed2 = staking_positions.remove_stake(pool1, 50).unwrap();
         assert_eq!(crunch_freed2, 50);
         assert_eq!(staking_positions.total_crnch_staked, 200);
         assert_eq!(staking_positions.positions.len(), 1);
         assert_eq!(staking_positions.positions[0].crnch_staked, 200);
-        assert_eq!(staking_positions.positions[0].shares_aquired, 200);
+        assert_eq!(staking_positions.positions[0].shares_acquired, 200);
 
         let crunch_freed3 = staking_positions.remove_stake(pool2, 200).unwrap();
         assert_eq!(crunch_freed3, 200);

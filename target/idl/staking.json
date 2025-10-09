@@ -2056,7 +2056,7 @@
             "type": "u64"
           },
           {
-            "name": "shares_aquired",
+            "name": "shares_acquired",
             "type": "u64"
           },
           {
