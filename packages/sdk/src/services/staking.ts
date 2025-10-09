@@ -1,6 +1,11 @@
-import { AnchorProvider, Program, IdlAccounts, IdlTypes } from "@coral-xyz/anchor";
-import * as anchor from "@coral-xyz/anchor";
-import { ComputeBudgetProgram, Keypair, PublicKey, Transaction, TransactionInstruction } from "@solana/web3.js";
+import { AnchorProvider, Program, IdlAccounts, IdlTypes, BN } from "@coral-xyz/anchor";
+import {
+  ComputeBudgetProgram,
+  Keypair,
+  PublicKey,
+  Transaction,
+  TransactionInstruction,
+} from "@solana/web3.js";
 import {
   Account,
   createTransferInstruction,
@@ -22,7 +27,6 @@ const DEPOSIT_SEED = "deposit";
 const STAKING_ACCOUNT_SEED = "staking_account";
 const STAKING_POOL_SEED = "staking_pool";
 const STAKING_POSITIONS_SEED = "staking_positions";
-
 
 export type StakingService = {
   getUserCrnchATA: () => Promise<Account>;
@@ -76,27 +80,29 @@ export async function updateStakingConfig(
 }
 
 export async function createStreamflowMetadata(
-  program: Program<Staking>, owner_wallet: PublicKey, streamflowContract: PublicKey
+  program: Program<Staking>,
+  owner_wallet: PublicKey,
+  streamflowContract: PublicKey
 ): Promise<string> {
   const stakingAccountSeed = getConstantValue(program, "stakingAccountSeed");
   const [stakingAccountPDA] = PublicKey.findProgramAddressSync(
     [Buffer.from(stakingAccountSeed), owner_wallet.toBuffer()],
     program.programId
   );
-  
+
   const [streamflowMetadataPDA] = PublicKey.findProgramAddressSync(
-    [Buffer.from(getConstantValue(program, "streamflowMetadataSeed")), stakingAccountPDA.toBuffer()],
+    [
+      Buffer.from(getConstantValue(program, "streamflowMetadataSeed")),
+      stakingAccountPDA.toBuffer(),
+    ],
     program.programId
   );
 
   log.debug(
     `Creating streamflow metadata account for wallet ${owner_wallet.toBase58()} and contract ${streamflowContract.toBase58()} from stakingAccount ${stakingAccountPDA.toBase58()} at address ${streamflowMetadataPDA.toBase58()}`
   );
-  
 
-  return await program.methods
-    .createStreamflowMetadata(owner_wallet, streamflowContract)
-    .rpc();
+  return await program.methods.createStreamflowMetadata(owner_wallet, streamflowContract).rpc();
 }
 
 export async function getStakingConfig(program: Program<Staking>): Promise<StakingConfig> {
@@ -124,12 +130,8 @@ export async function createStakingPool(
     .rpc();
 }
 
-export async function createStakingGovernancePool(
-  program: Program<Staking>,
-): Promise<string> {
-  return await program.methods
-    .createStakingGovernancePool()
-    .rpc();
+export async function createStakingGovernancePool(program: Program<Staking>): Promise<string> {
+  return await program.methods.createStakingGovernancePool().rpc();
 }
 
 export const StakingServiceWithContext = function (context: StakingContext): StakingService {
@@ -173,13 +175,15 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
       log.info(`User deposit account found ${toAccount.address.toBase58()}`);
     } catch (e) {
       if (e instanceof TokenAccountNotFoundError) {
-        instructions.push(await program.methods
-          .createStakeAccount()
-          .accounts({
-            payer: walletPublicKey,
-            crunchMint: CRNCH_TOKEN,
-          })
-          .instruction());
+        instructions.push(
+          await program.methods
+            .createStakeAccount()
+            .accounts({
+              payer: walletPublicKey,
+              crunchMint: CRNCH_TOKEN,
+            })
+            .instruction()
+        );
         log.debug(`creating a CRNCH deposit account for ${walletPublicKey}`);
       } else {
         throw e;
@@ -195,9 +199,11 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     log.debug(
       `fromTokenAccountAddress ${fromTokenAccount.toBase58()} toTokenAccountAddress ${userDepositCrnchPDA.toBase58()} fetching account`
     );
-    
+
     // Add token transfer instructions to transaction
-    instructions.push(createTransferInstruction(fromTokenAccount, userDepositCrnchPDA, walletPublicKey, amount));
+    instructions.push(
+      createTransferInstruction(fromTokenAccount, userDepositCrnchPDA, walletPublicKey, amount)
+    );
     log.debug(`added transfer instruction to transaction`);
     const transaction = new Transaction().add(...instructions);
 
@@ -229,7 +235,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     );
 
     return await program.methods
-      .withdraw(new anchor.BN(amount))
+      .withdraw(new BN(amount))
       .accounts({
         userWallet: toTokenAccountAddress,
         userDeposit: userDepositPDAAddress,
@@ -262,7 +268,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
       units: 1_400_000,
     });
     return await program.methods
-      .stake(coordinator, new anchor.BN(amount_crnch))
+      .stake(coordinator, new BN(amount_crnch))
       .accounts({
         stakingAccount: stakingAccount,
         signer: walletPublicKey,
@@ -280,7 +286,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
       units: 1_400_000,
     });
     return await program.methods
-      .stakeGovernance(new anchor.BN(amount_crnch))
+      .stakeGovernance(new BN(amount_crnch))
       .accounts({
         stakingAccount: stakingAccount,
         signer: walletPublicKey,
@@ -298,7 +304,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     const walletPublicKey = wallet.publicKey!;
     const stakingAccount = await getUserStakingAccount();
     return await program.methods
-      .unstake(coordinator, new anchor.BN(amount_shares))
+      .unstake(coordinator, new BN(amount_shares))
       .accounts({
         stakingAccount: stakingAccount,
         signer: walletPublicKey,
@@ -311,37 +317,40 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     return await program.account.stakingPositions.fetch(stakingPositionsPDAAddress);
   }
 
-  async function createVoterRecord(){
-    return await program.methods
-      .createVoterRecord()
-      .rpc();
+  async function createVoterRecord() {
+    return await program.methods.createVoterRecord().rpc();
   }
 
-  async function updateVoterWeight(action: VoterWeightAction, streamflowAccount?: PublicKey): Promise<string> {
+  async function updateVoterWeight(
+    action: VoterWeightAction,
+    streamflowAccount?: PublicKey
+  ): Promise<string> {
     const wallet = requireWallet();
     const walletPublicKey = wallet.publicKey!;
 
     const userStakingAccountAddress = await getUserStakingAccount();
     const streamflowMetadataSeed = getConstantValue(program, "streamflowMetadataSeed");
-    
+
     const [streamflowMetadataPDA] = PublicKey.findProgramAddressSync(
       [Buffer.from(streamflowMetadataSeed), userStakingAccountAddress.toBuffer()],
       program.programId
     );
 
-    const streamflowMetadataAccountInfo = await program.provider.connection.getAccountInfo(streamflowMetadataPDA);
+    const streamflowMetadataAccountInfo = await program.provider.connection.getAccountInfo(
+      streamflowMetadataPDA
+    );
 
     if (!streamflowMetadataAccountInfo) {
       log.debug(`No streamflow metadata account found for wallet ${walletPublicKey.toBase58()}`);
     }
-    const accounts: { streamflowMetadata: PublicKey | null; streamflowAccount: PublicKey | null } = {
-      streamflowMetadata: streamflowMetadataAccountInfo ? streamflowMetadataPDA : null,
-      streamflowAccount: streamflowAccount ?? null,
-    };
+    const accounts: { streamflowMetadata: PublicKey | null; streamflowAccount: PublicKey | null } =
+      {
+        streamflowMetadata: streamflowMetadataAccountInfo ? streamflowMetadataPDA : null,
+        streamflowAccount: streamflowAccount ?? null,
+      };
 
     return await program.methods.updateVoterWeight(action).accounts(accounts).rpc();
   }
-  
 
   return {
     getUserCrnchATA,
@@ -355,7 +364,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     getUserStakingPositions,
     removeStakeFromPool,
     createVoterRecord,
-    updateVoterWeight
+    updateVoterWeight,
   };
 };
 
