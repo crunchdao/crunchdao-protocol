@@ -1,6 +1,7 @@
 import { AnchorProvider, Program, IdlAccounts, IdlTypes } from "@coral-xyz/anchor";
 import * as anchor from "@coral-xyz/anchor";
-import { ComputeBudgetProgram, Keypair, PublicKey, Transaction, TransactionInstruction } from "@solana/web3.js";
+import { ComputeBudgetProgram, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction } from "@solana/web3.js";
+import * as crypto from "crypto";
 import {
   Account,
   createTransferInstruction,
@@ -23,6 +24,7 @@ const STAKING_ACCOUNT_SEED = "staking_account";
 const STAKING_POOL_SEED = "staking_pool";
 const STAKING_POSITIONS_SEED = "staking_positions";
 
+const POSITION_ACCOUNT_SIZE = 40;
 
 export type StakingService = {
   getUserCrnchATA: () => Promise<Account>;
@@ -154,12 +156,46 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     return await getAccount(connection, userDepositPDAAddress);
   };
 
+  function getUserPublicKey(): PublicKey {
+    const wallet = requireWallet();
+    const walletPublicKey = wallet.publicKey!;
+    return walletPublicKey;
+  }
+
   async function getUserStakingAccount(): Promise<PublicKey> {
     const wallet = requireWallet();
     const walletPublicKey = wallet.publicKey!;
     const [userStakingAccountPDA] = getPDAForSeed(STAKING_ACCOUNT_SEED, walletPublicKey);
     return userStakingAccountPDA;
   }
+
+  async function withCreateStakeAccount(instructions: TransactionInstruction[]): Promise<PublicKey> {
+    const nonce = crypto.randomBytes(16).toString("hex");
+    const stakePositionAccountAddress = await PublicKey.createWithSeed(
+      getUserPublicKey(),
+      nonce,
+      program.programId
+    );
+
+    instructions.push(
+      SystemProgram.createAccountWithSeed({
+        fromPubkey: getUserPublicKey(),
+        newAccountPubkey: stakePositionAccountAddress,
+        basePubkey: getUserPublicKey(),
+        seed: nonce,
+        lamports:
+          await program.provider.connection.getMinimumBalanceForRentExemption(
+            POSITION_ACCOUNT_SIZE
+          ),
+        space: POSITION_ACCOUNT_SIZE,
+        programId: program.programId,
+      })
+    );
+    
+    
+  }
+  
+  
 
   async function depositAmount(amount: number): Promise<string> {
     const wallet = requireWallet();
