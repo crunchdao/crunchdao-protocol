@@ -4,7 +4,7 @@
   "publishConfig": {
     "access": "restricted"
   },
-  "description": "CrunchDAO Protocol SDK for Solana",
+  "description": "CrunchDAO Protocol SDK",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
