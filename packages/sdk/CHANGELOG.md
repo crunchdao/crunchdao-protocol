@@ -1,5 +1,11 @@
 # @crunchdao/sdk
 
+## 1.2.2
+
+### Patch Changes
+
+- [#138](https://github.com/crunchdao/crunchdao-protocol/pull/138) [`fd3e448`](https://github.com/crunchdao/crunchdao-protocol/commit/fd3e448bba91986117bcbc0992714ac7aab3b94b) Thanks [@Hunscuzzy](https://github.com/Hunscuzzy)! - Update package.json description
+
 ## 1.2.1
 
 ### Patch Changes
