@@ -132,7 +132,7 @@ export type CoordinatorPool = {
           }
         },
         {
-          "name": "poolData",
+          "name": "coordinatorPoolData",
           "writable": true,
           "relations": [
             "poolConfig"

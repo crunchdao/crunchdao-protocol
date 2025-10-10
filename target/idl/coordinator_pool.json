@@ -126,7 +126,7 @@
           }
         },
         {
-          "name": "pool_data",
+          "name": "coordinator_pool_data",
           "writable": true,
           "relations": [
             "pool_config"

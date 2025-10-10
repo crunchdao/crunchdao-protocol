@@ -24,12 +24,12 @@ pub struct AddCoordinatorToPoolData<'info> {
     #[account(
         seeds = [COORDINATOR_POOL_CONFIG.as_bytes()],
         bump,
-        has_one = pool_data @ CoordinatorPoolError::InvalidPoolDataAccount,
+        has_one = coordinator_pool_data @ CoordinatorPoolError::InvalidPoolDataAccount,
     )]
     pub pool_config: Account<'info, CoordinatorPoolConfig>,
 
     #[account(mut)]
-    pub pool_data: AccountLoader<'info, CoordinatorPoolData>,
+    pub coordinator_pool_data: AccountLoader<'info, CoordinatorPoolData>,
 }
 
 pub fn add_coordinator_to_pool_data(
@@ -41,19 +41,19 @@ pub fn add_coordinator_to_pool_data(
         CoordinatorPoolError::InvalidCoordinator
     );
 
-    let mut pool_data = ctx.accounts.pool_data.load_mut()?;
+    let mut coordinator_pool_config = ctx.accounts.coordinator_pool_data.load_mut()?;
 
     // Check if coordinator already exists
     for i in 0..MAX_COORDINATORS {
-        if pool_data.coordinators[i] == coordinator {
+        if coordinator_pool_config.coordinators[i] == coordinator {
             return err!(CoordinatorPoolError::CoordinatorAlreadyExists);
         }
     }
 
     // Find first empty slot (Pubkey::default() represents empty)
     for i in 0..MAX_COORDINATORS {
-        if pool_data.coordinators[i] == Pubkey::default() {
-            pool_data.coordinators[i] = coordinator;
+        if coordinator_pool_config.coordinators[i] == Pubkey::default() {
+            coordinator_pool_config.coordinators[i] = coordinator;
             msg!("Added coordinator {} at index {}", coordinator, i);
             return Ok(());
         }
