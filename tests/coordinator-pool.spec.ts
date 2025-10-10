@@ -135,6 +135,12 @@ describe("the staking authority", () => {
       stakingProgram,
       stakingAccount[0].publicKey
     );
+
+    const stakingAccountsAfter = await stakingProgram.account.stakingAccount.all();
+    assert(stakingAccountsAfter.length === 1);
+
+    const stakingAccountAfter = stakingAccountsAfter[0].account;
+    assert(stakingAccountAfter.coordinatorKey.toBase58() === stakingAccountAfter.userKey.toBase58());
   }, 30000);
 
 });
