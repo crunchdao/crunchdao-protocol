@@ -88,6 +88,14 @@ describe("staking pool tests", () => {
     assert(Number(poolData.lastUpdatedEpoch) > 0);
   }, 30000);
 
+  it("creates a staking account for the coordinator", async () => {
+    const tx = await stakingService.depositAmount(10);
+    await waitForConfirmation(tx, stakingProgram.provider.connection);
+    const stakingAccount = await stakingProgram.account.stakingAccount.all();
+    assert(stakingAccount.length === 1);
+    log.debug("stakingAccount", stakingAccount);
+  }, 30000);
+
   it("sets up the coordinator pool data for a coordinator", async () => {
     // First we need to create the staking config
     log.debug("Coordinator Pool Program accounts before", poolProgram);
