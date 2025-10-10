@@ -14,6 +14,139 @@ export type CoordinatorPool = {
   },
   "instructions": [
     {
+      "name": "addCoordinator",
+      "discriminator": [
+        99,
+        176,
+        86,
+        130,
+        54,
+        165,
+        66,
+        69
+      ],
+      "accounts": [
+        {
+          "name": "stakingAdminAuthority",
+          "signer": true
+        },
+        {
+          "name": "configAccount",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  50
+                ]
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                238,
+                3,
+                146,
+                152,
+                107,
+                157,
+                28,
+                54,
+                67,
+                73,
+                83,
+                242,
+                127,
+                149,
+                150,
+                136,
+                252,
+                32,
+                52,
+                78,
+                207,
+                149,
+                163,
+                58,
+                21,
+                36,
+                75,
+                60,
+                92,
+                222,
+                2,
+                95
+              ]
+            }
+          }
+        },
+        {
+          "name": "poolConfig",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "poolData",
+          "writable": true,
+          "relations": [
+            "poolConfig"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "coordinator",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
       "name": "initializePool",
       "discriminator": [
         95,
@@ -400,6 +533,15 @@ export type CoordinatorPool = {
     {
       "code": 6024,
       "name": "invalidSlashCustodyAccount"
+    },
+    {
+      "code": 6025,
+      "name": "stakingAdminAuthorityRequired",
+      "msg": "Only staking admin authority can perform this action"
+    },
+    {
+      "code": 6026,
+      "name": "coordinatorAlreadyExists"
     }
   ],
   "types": [

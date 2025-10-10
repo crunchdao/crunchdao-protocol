@@ -92,7 +92,7 @@ export async function withCreatePoolData(
   };
 }
 
-export async function setCoordinatorStakingPoolAccount(
+export async function setupCoordinatorStakingPoolAccount(
   coordinatorPoolProgram: Program<CoordinatorPool>,
   signer: Keypair,
   stakingAccount: PublicKey
@@ -100,10 +100,12 @@ export async function setCoordinatorStakingPoolAccount(
   const provider = coordinatorPoolProgram.provider as AnchorProvider;
   const connection = provider.connection;
 
-  const tx = await coordinatorPoolProgram.methods.setCoordinatorStakingPoolAccount(stakingAccount)
+  const tx = await coordinatorPoolProgram.methods.setupCoordinatorStakingPoolAccount()
     .accounts({
-        signer: signer.publicKey,
-        stakingAccount
+      signer: signer.publicKey,
+      stakingAccount: stakingAccount,
+      newStakeAccountPositionsOption: null,
+      currentStakeAccountPositionsOption: null,
     }).transaction();
 
   // Sign transaction, broadcast, and confirm

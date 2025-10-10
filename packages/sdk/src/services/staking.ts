@@ -64,6 +64,8 @@ export async function createStakingConfig(
   signer: Keypair,
   config: StakingConfig
 ): Promise<string> {
+
+  console.log("Creating staking config", signer, config);
   return await program.methods
     .initConfig(config)
     .accounts({ signer: signer.publicKey })

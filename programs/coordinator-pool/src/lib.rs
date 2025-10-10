@@ -29,4 +29,8 @@ pub mod coordinator_pool {
     ) -> Result<()> {
         instructions::setup_coordinator_staking_pool::setup_coordinator_staking_pool_account(ctx)
     }
+
+    pub fn add_coordinator(ctx: Context<AddCoordinator>, coordinator: Pubkey) -> Result<()> {
+        instructions::admin::add_coordinator::add_coordinator(ctx, coordinator)
+    }
 }
