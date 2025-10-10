@@ -13,9 +13,9 @@ pub struct SetupCoordinatorStakingPoolAccount<'info> {
     pub staking_account: Account<'info, StakingAccount>,
 
     #[account(mut)]
-    pub pool_data: AccountLoader<'info, CoordinatorPoolData>,
+    pub coordinator_pool_data: AccountLoader<'info, CoordinatorPoolData>,
 
-    #[account(seeds = [COORDINATOR_POOL_CONFIG.as_bytes()], bump, has_one = pool_data)]
+    #[account(seeds = [COORDINATOR_POOL_CONFIG.as_bytes()], bump, has_one = coordinator_pool_data)]
     pub pool_config: Account<'info, CoordinatorPoolConfig>,
 
     pub new_stake_account_positions_option:
@@ -30,7 +30,7 @@ pub fn setup_coordinator_staking_pool_account(
 ) -> Result<()> {
     let signer = &ctx.accounts.signer;
     let staking_account = &ctx.accounts.staking_account;
-    let coordinator_pool_data = &mut ctx.accounts.pool_data.load_mut()?;
+    let coordinator_pool_data = &mut ctx.accounts.coordinator_pool_data.load_mut()?;
     let pool_config = &ctx.accounts.pool_config;
 
     //TODO, this is not correct the target should be a StakingPool

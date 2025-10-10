@@ -98,7 +98,7 @@ export type CoordinatorPool = {
           }
         },
         {
-          "name": "poolData",
+          "name": "coordinatorPoolData",
           "writable": true
         },
         {
@@ -174,7 +174,7 @@ export type CoordinatorPool = {
           "name": "stakingAccount"
         },
         {
-          "name": "poolData",
+          "name": "coordinatorPoolData",
           "writable": true,
           "relations": [
             "poolConfig"
@@ -432,7 +432,7 @@ export type CoordinatorPool = {
         "kind": "struct",
         "fields": [
           {
-            "name": "poolData",
+            "name": "coordinatorPoolData",
             "type": "pubkey"
           },
           {

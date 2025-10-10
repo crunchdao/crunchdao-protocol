@@ -2,7 +2,8 @@ use anchor_lang::prelude::*;
 
 use crate::constants::*;
 use crate::state::coordinator_pool::{CoordinatorPoolConfig, CoordinatorPoolData};
-use staking::constants::STAKING_CONFIG_SEED;
+use crate::utils::clock::get_current_epoch;
+use anchor_spl::token::TokenAccount;
 
 #[derive(Accounts)]
 pub struct AdvanceEpoch<'info> {

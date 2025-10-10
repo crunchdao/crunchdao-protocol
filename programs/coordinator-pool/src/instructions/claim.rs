@@ -21,9 +21,9 @@ pub struct Claim<'info> {
     // TODO: This is where we need the Staking Account Positions
     //pub stake_account_positions: AccountLoader<'info, staking::state::positions::PositionData>,
     #[account(mut)]
-    pub pool_data: AccountLoader<'info, CoordinatorPoolData>,
+    pub coordinator_pool_data: AccountLoader<'info, CoordinatorPoolData>,
 
-    #[account(seeds = [COORDINATOR_POOL_CONFIG.as_bytes()], bump, has_one = pool_data)]
+    #[account(seeds = [COORDINATOR_POOL_CONFIG.as_bytes()], bump, has_one = coordinator_pool_data)]
     pub pool_config: Account<'info, CoordinatorPoolConfig>,
 
     #[account(
@@ -44,7 +44,7 @@ pub struct Claim<'info> {
     )]
     pub stake_account_custody: Account<'info, TokenAccount>,
 
-    /// CHECK : The coordinator will be checked against data in the pool_data
+    /// CHECK : The coordinator will be checked against data in the coordinator_pool_data
     pub coordinator: AccountInfo<'info>,
 
     pub coordinator_stake_account_positions: Option<AccountInfo<'info>>,
@@ -80,7 +80,7 @@ pub struct Claim<'info> {
 pub fn advance_delegation_record(ctx: Context<Claim>) -> Result<frac64> {
     /*
     let delegation_record = &mut ctx.accounts.delegation_record;
-    let pool_data = &mut ctx.accounts.pool_data.load_mut()?;
+    let coordinator_pool_data = &mut ctx.accounts.coordinator_pool_data.load_mut()?;
     let pool_config = &ctx.accounts.pool_config;
     let stake_account_positions =
         &DynamicPositionArray::load(&ctx.accounts.stake_account_positions)?;
@@ -91,10 +91,10 @@ pub fn advance_delegation_record(ctx: Context<Claim>) -> Result<frac64> {
     let publisher_stake_account_positions = &ctx.accounts.publisher_stake_account_positions;
     let publisher_stake_account_custody = &ctx.accounts.publisher_stake_account_custody;
 
-    let publisher_index = pool_data.get_publisher_index(&publisher.key())?;
+    let publisher_index = coordinator_pool_data.get_publisher_index(&publisher.key())?;
 
     // reward amount in PYTH with decimals
-    let (delegator_reward, publisher_reward) = pool_data.calculate_reward(
+    let (delegator_reward, publisher_reward) = coordinator_pool_data.calculate_reward(
         delegation_record.last_epoch,
         &ctx.accounts.stake_account_positions.key(),
         stake_account_positions,
@@ -118,7 +118,7 @@ pub fn advance_delegation_record(ctx: Context<Claim>) -> Result<frac64> {
     match publisher_stake_account_positions {
         Some(publisher_stake_account_positions) => {
             require_eq!(
-                pool_data.publisher_stake_accounts[publisher_index],
+                coordinator_pool_data.publisher_stake_accounts[publisher_index],
                 publisher_stake_account_positions.key(),
                 CoordinatorPoolError::PublisherStakeAccountMismatch
             );
@@ -142,7 +142,7 @@ pub fn advance_delegation_record(ctx: Context<Claim>) -> Result<frac64> {
         }
         None => {
             require_eq!(
-                pool_data.publisher_stake_accounts[publisher_index],
+                coordinator_pool_data.publisher_stake_accounts[publisher_index],
                 Pubkey::default(),
                 CoordinatorPoolError::PublisherStakeAccountMismatch
             );
