@@ -10,9 +10,10 @@ import {
 } from "@crunchdao/sdk";
 import {
   initializeCoordinatorPool,
-  setupCoordinatorStakingPoolAccount
+  setupCoordinatorStakingPoolAccount,
+  addCoordinatorToPoolData
 } from "@crunchdao/sdk";
-import { CoordinatorPoolIDL, CoordinatorPool, Staking, StakingIDL } from "@crunchdao/programs";
+import { CoordinatorPool, Staking, StakingIDL } from "@crunchdao/programs";
 import { setupCoordinatorPoolProgram, setupProgram, signRemotePayer } from "./spec.utils";
 import { Program, AnchorProvider } from "@coral-xyz/anchor";
 import { assert } from "console";
@@ -89,11 +90,25 @@ describe("staking pool tests", () => {
   }, 30000);
 
   it("creates a staking account for the coordinator", async () => {
+    const stakingAccountBefore = await stakingProgram.account.stakingAccount.all();
+    assert(stakingAccountBefore.length === 0);
+
     const tx = await stakingService.depositAmount(10);
     await waitForConfirmation(tx, stakingProgram.provider.connection);
+    
     const stakingAccount = await stakingProgram.account.stakingAccount.all();
     assert(stakingAccount.length === 1);
     log.debug("stakingAccount", stakingAccount);
+  }, 30000);
+
+  it("adds the coordinator to the pool coordinator list", async () => { 
+    
+    const tx = await addCoordinatorToPoolData(poolProgram, COORDINATOR_KEYPAIR.publicKey);
+    const coordinatorPoolData = await poolProgram.account.coordinatorPoolData.all();
+    const poolData = coordinatorPoolData[0].account;
+    assert(poolData.coordinators.length === 1);
+    assert(poolData.coordinators[0].toBase58() === COORDINATOR_KEYPAIR.publicKey.toBase58());
+    log.debug("poolData", poolData);
   }, 30000);
 
   it("sets up the coordinator pool data for a coordinator", async () => {

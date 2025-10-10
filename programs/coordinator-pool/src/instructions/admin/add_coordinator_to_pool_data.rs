@@ -8,7 +8,7 @@ use crate::{
 use staking::constants::STAKING_CONFIG_SEED;
 
 #[derive(Accounts)]
-pub struct AddCoordinator<'info> {
+pub struct AddCoordinatorToPoolData<'info> {
     #[account(
         constraint = staking_admin_authority.key() == config_account.staking_admin_authority @ CoordinatorPoolError::StakingAdminAuthorityRequired
     )]
@@ -32,7 +32,10 @@ pub struct AddCoordinator<'info> {
     pub pool_data: AccountLoader<'info, CoordinatorPoolData>,
 }
 
-pub fn add_coordinator(ctx: Context<AddCoordinator>, coordinator: Pubkey) -> Result<()> {
+pub fn add_coordinator_to_pool_data(
+    ctx: Context<AddCoordinatorToPoolData>,
+    coordinator: Pubkey,
+) -> Result<()> {
     require!(
         coordinator != Pubkey::default(),
         CoordinatorPoolError::InvalidCoordinator

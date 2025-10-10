@@ -55,17 +55,6 @@ export async function initializeCoordinatorPool(
   log.debug("Transaction sent: ", signature);
   return signature;
 
-/*
-  // 3) create the account
-  
-  return await coordinatorPoolProgram.methods.initializePool(rewardProgramAuthority, y)
-    .accounts({
-        payer: provider.wallet.publicKey,
-        configAccount,                 // staking config PDA
-        poolData: poolDataKp.publicKey,
-        poolConfig: poolConfigPda,     // PDA derived on chain
-        systemProgram: SystemProgram.programId,
-    }).rpc();*/
 }
 
 export async function withCreatePoolData(
@@ -122,3 +111,16 @@ export async function setupCoordinatorStakingPoolAccount(
   log.debug("Transaction sent: ", signature);
   return signature;
 }
+
+export async function addCoordinatorToPoolData(
+  coordinatorPoolProgram: Program<CoordinatorPool>,
+  coordinator: PublicKey
+): Promise<string> {
+
+  const tx = await coordinatorPoolProgram.methods.addCoordinator(coordinator)
+    .accounts({
+    }).rpc();
+
+  return tx;
+}
+ 
