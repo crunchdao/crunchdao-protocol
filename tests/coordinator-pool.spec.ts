@@ -202,6 +202,8 @@ describe("test the poolprogram with authority wallet", () => {
     // check if it was delegated, it should be in selfDelState, as I am delegating to myself
     const coordinatorPoolData = await poolProgram.account.coordinatorPoolData.fetch(poolConfig.coordinatorPoolData);
     //console.log("stake account[0]:", coordinatorPoolData.coordinatorStakeAccounts[0].toString());
+    expect(coordinatorPoolData.coordinatorStakeAccounts[0].toBase58()).toBe(stakingAccountsAfter[0].publicKey.toBase58());
+    expect(coordinatorPoolData.coordinators[0].toBase58()).toBe(stakingAccountAfter.coordinatorKey.toBase58());
     //console.log("coordinator[0]:", coordinatorPoolData.coordinators[0].toString());
     expect(coordinatorPoolData.delState[0].deltaDelegation).toStrictEqual(new anchor.BN(0));
     expect(coordinatorPoolData.selfDelState[0].deltaDelegation).toStrictEqual(new anchor.BN(10000));
