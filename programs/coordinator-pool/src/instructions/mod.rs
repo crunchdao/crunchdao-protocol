@@ -13,3 +13,6 @@ pub use advance::*;
 //pub mod undelegate;
 //pub use undelegate::*;
 //
+
+pub mod create_coordinator_pool;
+pub use create_coordinator_pool::*;
