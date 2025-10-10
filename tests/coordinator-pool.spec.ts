@@ -2,7 +2,7 @@ import * as anchor from "@coral-xyz/anchor";
 import { Wallet } from "@coral-xyz/anchor";
 import { PublicKey } from "@solana/web3.js";
 import { loadKeypair } from "@crunchdao/shared-cli";
-import { createStakingConfig, requestAirdrop, StakingConfig, StakingService, StakingServiceWithContext } from "@crunchdao/sdk";
+import { createStakingConfig, getCoordinatorPoolConfig, requestAirdrop, StakingConfig, StakingService, StakingServiceWithContext } from "@crunchdao/sdk";
 import {
   getNetworkConstants,
   log,
@@ -12,12 +12,14 @@ import {
   initializeCoordinatorPool,
   setupCoordinatorStakingPoolAccount,
   addCoordinatorToPoolData,
-  markStakingAccountAsCoordinator
+  markStakingAccountAsCoordinator,
+  getCoordinatorPoolConfigPDA
 } from "@crunchdao/sdk";
 import { CoordinatorPool, Staking, StakingIDL } from "@crunchdao/programs";
 import { setupCoordinatorPoolProgram } from "./spec.utils";
 import { Program, AnchorProvider } from "@coral-xyz/anchor";
 import { assert } from "console";
+import { getStakingConfigPDA } from "@crunchdao/sdk";
 
 const COORDINATOR_KEYPAIR = loadKeypair("./accounts/staking_coordinator.json");
 
@@ -143,7 +145,7 @@ describe("the staking authority", () => {
 
 });
 
-describe("the poolprogram with authority wallet", () => {
+describe("test the poolprogram with authority wallet", () => {
   let poolProgram: Program<CoordinatorPool>;
   let stakingProgram: Program<Staking>;
   
@@ -169,4 +171,40 @@ describe("the poolprogram with authority wallet", () => {
     const tx = await setupCoordinatorStakingPoolAccount(poolProgram, COORDINATOR_KEYPAIR, stakingAccount[0].publicKey);
     log.debug("setupCoordinatorStakingPoolAccount tx", tx);
   }, 30000);
+
+  it("delegate to the coordinator", async () => {
+    console.log("Start");
+    const poolConfig = await getCoordinatorPoolConfig(poolProgram);
+    const stakingAccount = await stakingProgram.account.stakingAccount.all();
+    
+    expect(stakingAccount.length).toBe(1);
+
+    const stakingConfig = await getStakingConfigPDA(stakingProgram);
+    
+    await poolProgram.methods.delegate(new anchor.BN(10000))
+    .accountsPartial({
+      owner: COORDINATOR_KEYPAIR.publicKey,
+      coordinatorPoolData: poolConfig.coordinatorPoolData,
+      poolConfig: await getCoordinatorPoolConfigPDA(poolProgram),
+      coordinator: stakingAccount[0].account.coordinatorKey, // TODOL: this isn't correct, we need to use a walled here I think
+      configAccount: stakingConfig,
+      stakeAccountPositions: stakingAccount[0].publicKey,
+      stakingProgram: stakingProgram.programId,
+    })
+    .rpc();
+    
+    const stakingAccountsAfter = await stakingProgram.account.stakingAccount.all();
+    expect(stakingAccountsAfter.length).toBe(1);
+    
+    const stakingAccountAfter = stakingAccountsAfter[0].account;
+    expect(stakingAccountAfter.coordinatorKey.toBase58()).toBe(stakingAccountAfter.userKey.toBase58());
+
+    // check if it was delegated, it should be in 
+    const coordinatorPoolData = await poolProgram.account.coordinatorPoolData.fetch(poolConfig.coordinatorPoolData);
+    console.log("coordinatorPoolData:", coordinatorPoolData.coordinatorStakeAccounts);
+    expect(coordinatorPoolData.delState[0].deltaDelegation).toStrictEqual(new anchor.BN(10000));
+    expect(coordinatorPoolData.selfDelState[0].deltaDelegation).toStrictEqual(new anchor.BN(0));
+
+  }, 30000);
 });
+

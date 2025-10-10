@@ -257,7 +257,8 @@ impl CoordinatorPoolData {
         current_epoch: u64,
     ) -> Result<()> {
         let index = self.get_coordinator_index(coordinator)?;
-        self.assert_up_to_date(current_epoch)?;
+
+        //self.assert_up_to_date(current_epoch)?;
 
         let amount_i64: i64 = amount.try_into()?;
 

@@ -791,7 +791,7 @@
       ],
       "accounts": [
         {
-          "name": "staking_admin_authority",
+          "name": "signer",
           "signer": true
         },
         {

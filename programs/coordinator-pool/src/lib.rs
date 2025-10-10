@@ -39,4 +39,12 @@ pub mod coordinator_pool {
             coordinator,
         )
     }
+
+    pub fn delegate(ctx: Context<Delegate>, amount: u64) -> Result<()> {
+        instructions::delegate::delegate(ctx, amount)
+    }
+
+    pub fn undelegate(ctx: Context<Undelegate>, position_index: u8, amount: u64) -> Result<()> {
+        instructions::undelegate::undelegate(ctx, position_index, amount)
+    }
 }

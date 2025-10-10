@@ -2,13 +2,26 @@ import {Program, BN, AnchorProvider} from "@coral-xyz/anchor";
 import { CoordinatorPool } from "@crunchdao/programs";
 import { Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction } from "@solana/web3.js";
 import { log } from "../utils";
+import { IdlAccounts } from "@coral-xyz/anchor";
 
 export const COORDINATOR_POOL_CONFIG = "coordinator_pool_config";
 export const DELEGATION_RECORD = "delegation_record";
 
-//type CoordinatorPoolConfig = IdlAccounts<CoordinatorPool>["coordinatorPoolConfig"];
+type CoordinatorPoolConfig = IdlAccounts<CoordinatorPool>["coordinatorPoolConfig"];
 
 const COORDINATOR_POOL_DATA_SPACE = 2_000_008;
+
+export async function getCoordinatorPoolConfigPDA(coordinatorPoolProgram: Program<CoordinatorPool>): Promise<PublicKey> {
+  const [coordinatorPoolDataPDA] = PublicKey.findProgramAddressSync(
+    [Buffer.from(COORDINATOR_POOL_CONFIG)],
+    coordinatorPoolProgram.programId
+  );
+  return coordinatorPoolDataPDA;
+}
+
+export async function getCoordinatorPoolConfig(coordinatorPoolProgram: Program<CoordinatorPool>): Promise<CoordinatorPoolConfig> {
+  return await coordinatorPoolProgram.account.coordinatorPoolConfig.fetch(await getCoordinatorPoolConfigPDA(coordinatorPoolProgram));
+}
 
 export async function initializeCoordinatorPool(
   coordinatorPoolProgram: Program<CoordinatorPool>,
@@ -36,7 +49,7 @@ export async function initializeCoordinatorPool(
   instructions.push(await coordinatorPoolProgram.methods.initializePool(rewardProgramAuthority, y)
     .accounts({
         payer: provider.wallet.publicKey,
-        poolData: poolDataKeypair.publicKey
+        coordinatorPoolData: poolDataKeypair.publicKey
     }).instruction());
 
   const transaction = new Transaction().add(...instructions);

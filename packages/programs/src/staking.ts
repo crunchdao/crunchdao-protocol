@@ -797,7 +797,7 @@ export type Staking = {
       ],
       "accounts": [
         {
-          "name": "stakingAdminAuthority",
+          "name": "signer",
           "signer": true
         },
         {

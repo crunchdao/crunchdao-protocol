@@ -127,6 +127,15 @@ export async function getStakingConfig(program: Program<Staking>): Promise<Staki
   return await program.account.stakingConfig.fetch(configAccount);
 }
 
+export async function getStakingConfigPDA(program: Program<Staking>): Promise<PublicKey> {
+  const [configAccount] = PublicKey.findProgramAddressSync(
+    [Buffer.from(STAKING_CONFIG_SEED)],
+    program.programId
+  );
+
+  return configAccount;
+}
+
 export async function createStakingPool(
   program: Program<Staking>,
   coordinatorAccount: PublicKey,
