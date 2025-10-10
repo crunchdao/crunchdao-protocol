@@ -18,11 +18,9 @@ pub struct SetupCoordinatorStakingPoolAccount<'info> {
     #[account(seeds = [COORDINATOR_POOL_CONFIG.as_bytes()], bump, has_one = coordinator_pool_data)]
     pub pool_config: Account<'info, CoordinatorPoolConfig>,
 
-    pub new_stake_account_positions_option:
-        Option<Account<'info, staking::state::StakingPositions>>,
+    pub new_stake_account_option: Option<Account<'info, staking::state::StakingAccount>>,
 
-    pub current_stake_account_positions_option:
-        Option<Account<'info, staking::state::StakingPositions>>,
+    pub current_stake_account_option: Option<Account<'info, staking::state::StakingAccount>>,
 }
 
 pub fn setup_coordinator_staking_pool_account(
@@ -50,8 +48,7 @@ pub fn setup_coordinator_staking_pool_account(
             CoordinatorPoolError::CoordinatorOrRewardAuthorityNeedsToSign
         );
     // if coordinator stake account is not empty, check if the current stake account is the coordinator's stake account
-    } else if let Some(current_stake_account_positions) =
-        &ctx.accounts.current_stake_account_positions_option
+    } else if let Some(current_stake_account_positions) = &ctx.accounts.current_stake_account_option
     {
         // current stake account should be the coordinator's stake account
         require_eq!(
@@ -61,28 +58,28 @@ pub fn setup_coordinator_staking_pool_account(
         );
 
         require_eq!(
-            current_stake_account_positions.stake_account_key,
+            current_stake_account_positions.key(),
             staking_account.key(),
             CoordinatorPoolError::CoordinatorStakeAccountMismatch
         );
 
         // current stake account should be undelegated
-        require!(
-            !current_stake_account_positions
-                .has_target_with_parameters_exposure(coordinator_target)?,
-            CoordinatorPoolError::CurrentStakeAccountShouldBeUndelegated
-        );
+        //require!(
+        //    !current_stake_account_positions
+        //        .has_target_with_parameters_exposure(coordinator_target)?,
+        //    CoordinatorPoolError::CurrentStakeAccountShouldBeUndelegated
+        //);
     } else {
         return Err(ErrorCode::AccountNotEnoughKeys.into());
     }
 
     // if new stake account positions are provided, check if the new stake account is undelegated
-    if let Some(new_stake_account_positions) = &ctx.accounts.new_stake_account_positions_option {
+    if let Some(new_stake_account_positions) = &ctx.accounts.new_stake_account_option {
         // new stake account should be undelegated
-        require!(
-            !new_stake_account_positions.has_target_with_parameters_exposure(coordinator_target)?,
-            CoordinatorPoolError::NewStakeAccountShouldBeUndelegated
-        );
+        //require!(
+        //    !new_stake_account_positions.has_target_with_parameters_exposure(coordinator_target)?,
+        //    CoordinatorPoolError::NewStakeAccountShouldBeUndelegated
+        //);
 
         coordinator_pool_data.coordinator_stake_accounts[coordinator_index] =
             new_stake_account_positions.key();

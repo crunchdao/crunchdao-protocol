@@ -551,11 +551,11 @@ export type CoordinatorPool = {
           }
         },
         {
-          "name": "newStakeAccountPositionsOption",
+          "name": "newStakeAccountOption",
           "optional": true
         },
         {
-          "name": "currentStakeAccountPositionsOption",
+          "name": "currentStakeAccountOption",
           "optional": true
         }
       ],
@@ -819,19 +819,6 @@ export type CoordinatorPool = {
         57,
         84,
         25
-      ]
-    },
-    {
-      "name": "stakingPositions",
-      "discriminator": [
-        131,
-        122,
-        43,
-        21,
-        211,
-        48,
-        120,
-        64
       ]
     }
   ],
@@ -1189,88 +1176,6 @@ export type CoordinatorPool = {
           {
             "name": "crnchGovernanceRealm",
             "type": "pubkey"
-          }
-        ]
-      }
-    },
-    {
-      "name": "stakingPosition",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "crnchStaked",
-            "type": "u64"
-          },
-          {
-            "name": "epochCreated",
-            "type": "u64"
-          },
-          {
-            "name": "sharesAcquired",
-            "type": "u64"
-          },
-          {
-            "name": "stakingPoolKey",
-            "type": "pubkey"
-          },
-          {
-            "name": "targetWithParameters",
-            "type": {
-              "defined": {
-                "name": "targetWithParameters"
-              }
-            }
-          }
-        ]
-      }
-    },
-    {
-      "name": "stakingPositions",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "stakeAccountKey",
-            "type": "pubkey"
-          },
-          {
-            "name": "positions",
-            "type": {
-              "vec": {
-                "defined": {
-                  "name": "stakingPosition"
-                }
-              }
-            }
-          },
-          {
-            "name": "totalCrnchStaked",
-            "type": "u64"
-          },
-          {
-            "name": "bump",
-            "type": "u8"
-          }
-        ]
-      }
-    },
-    {
-      "name": "targetWithParameters",
-      "type": {
-        "kind": "enum",
-        "variants": [
-          {
-            "name": "stakingPool",
-            "fields": [
-              {
-                "name": "stakingPool",
-                "type": "pubkey"
-              }
-            ]
-          },
-          {
-            "name": "governance"
           }
         ]
       }

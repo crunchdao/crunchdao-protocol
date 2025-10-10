@@ -106,8 +106,8 @@ export async function setupCoordinatorStakingPoolAccount(
     .accounts({
       signer: signer.publicKey,
       stakingAccount: stakingAccount,
-      newStakeAccountPositionsOption: null,
-      currentStakeAccountPositionsOption: null,
+      newStakeAccountOption: stakingAccount,
+      currentStakeAccountOption: null,
     }).transaction();
 
   // Sign transaction, broadcast, and confirm
