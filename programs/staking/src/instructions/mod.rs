@@ -30,3 +30,6 @@ pub use advance_staking_pool::*;
 
 pub mod voter_record;
 pub use voter_record::*;
+
+pub mod create_position;
+pub use create_position::*;
