@@ -5,13 +5,13 @@ pub struct Undelegate<'info> {
     pub owner: Signer<'info>,
 
     #[account(mut)]
-    pub pool_data: AccountLoader<'info, PoolData>,
+    pub coordinator_pool_data: AccountLoader<'info, PoolData>,
 
-    #[account(seeds = [COORDINATOR_POOL_CONFIG.as_bytes()], bump, has_one = pool_data)]
+    #[account(seeds = [COORDINATOR_POOL_CONFIG.as_bytes()], bump, has_one = coordinator_pool_data)]
     pub pool_config: Account<'info, CoordinatorPoolConfig>,
 
     /// CHECK : The publisher will be checked against data in the pool_data
-    pub publisher: AccountInfo<'info>,
+    pub coordinator: AccountInfo<'info>,
 
     /// CHECK : This AccountInfo is safe because it's a checked PDA
     #[account(
@@ -50,7 +50,7 @@ pub fn undelegate(ctx: Context<Undelegate>, position_index: u8, amount: u64) -> 
     let owner = ctx.accounts.owner.clone();
     let pool_config = &ctx.accounts.pool_config;
     let publisher = &ctx.accounts.publisher;
-    let pool_data = &mut ctx.accounts.pool_data.load_mut()?;
+    let coordinator_pool_data = &mut ctx.accounts.coordinator_pool_data.load_mut()?;
 
     let config_account = ctx.accounts.config_account.clone();
     let staking_program = &ctx.accounts.staking_program;
@@ -66,7 +66,7 @@ pub fn undelegate(ctx: Context<Undelegate>, position_index: u8, amount: u64) -> 
         .ok_or(IntegrityPoolError::ThisCodeShouldBeUnreachable)?;
 
     let position_state = position.get_current_position(get_current_epoch()?)?;
-    pool_data.remove_delegation(
+    coordinator_pool_data.remove_delegation(
         publisher.key,
         &ctx.accounts.stake_account_positions.key(),
         amount,

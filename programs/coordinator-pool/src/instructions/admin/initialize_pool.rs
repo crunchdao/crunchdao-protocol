@@ -22,7 +22,7 @@ pub struct InitializePool<'info> {
     pub config_account: Account<'info, staking::state::StakingConfig>,
 
     #[account(zero)]
-    pub pool_data: AccountLoader<'info, CoordinatorPoolData>,
+    pub coordinator_pool_data: AccountLoader<'info, CoordinatorPoolData>,
 
     #[account(
         init, 
@@ -45,13 +45,13 @@ pub fn initialize_pool(
 
     require_gte!(FRAC_64_MULTIPLIER / 100, y, CoordinatorPoolError::InvalidY);
 
-    pool_config.pool_data = ctx.accounts.pool_data.key();
+    pool_config.coordinator_pool_data = ctx.accounts.coordinator_pool_data.key();
     pool_config.reward_program_authority = reward_program_authority;
     pool_config.crnch_mint = global_config.crnch_mint;
     pool_config.y = y;
 
-    let mut pool_data = ctx.accounts.pool_data.load_init()?;
-    pool_data.last_updated_epoch = get_current_epoch()? - 1;
+    let mut coordinator_pool_data = ctx.accounts.coordinator_pool_data.load_init()?;
+    coordinator_pool_data.last_updated_epoch = get_current_epoch()? - 1;
 
     msg!("Initialized coordinator pool set pooldata last updated epoch to {}", get_current_epoch()? - 1);
 

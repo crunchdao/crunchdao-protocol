@@ -126,7 +126,7 @@
           }
         },
         {
-          "name": "pool_data",
+          "name": "coordinator_pool_data",
           "writable": true,
           "relations": [
             "pool_config"
@@ -225,7 +225,7 @@
           }
         },
         {
-          "name": "pool_data",
+          "name": "coordinator_pool_data",
           "writable": true
         },
         {
@@ -301,7 +301,7 @@
           "name": "staking_account"
         },
         {
-          "name": "pool_data",
+          "name": "coordinator_pool_data",
           "writable": true,
           "relations": [
             "pool_config"
@@ -568,7 +568,7 @@
         "kind": "struct",
         "fields": [
           {
-            "name": "pool_data",
+            "name": "coordinator_pool_data",
             "type": "pubkey"
           },
           {
