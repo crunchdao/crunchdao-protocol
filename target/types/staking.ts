@@ -784,6 +784,59 @@ export type Staking = {
       ]
     },
     {
+      "name": "markStakingAccountAsCoordinator",
+      "discriminator": [
+        210,
+        208,
+        58,
+        6,
+        117,
+        102,
+        100,
+        253
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  50
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "stakingAccount",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "setCoordinatorStakeAccount",
       "discriminator": [
         249,

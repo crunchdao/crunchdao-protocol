@@ -38,12 +38,13 @@ pub fn setup_coordinator_staking_pool_account(
         staking_pool: staking_account.key(),
     };
 
-    let coordinator_index = coordinator_pool_data.get_coordinator_index(&staking_account.key())?;
+    let coordinator_index =
+        coordinator_pool_data.get_coordinator_index(&staking_account.coordinator_key)?;
 
     // if coordinator stake account is empty, check if admin or coordinator is signer
     if coordinator_pool_data.coordinator_stake_accounts[coordinator_index] == Pubkey::default() {
         require!(
-            (signer.key() == staking_account.key()
+            (signer.key() == staking_account.coordinator_key
                 && staking_account.user_key == staking_account.coordinator_key)
                 || signer.key() == pool_config.reward_program_authority,
             CoordinatorPoolError::CoordinatorOrRewardAuthorityNeedsToSign

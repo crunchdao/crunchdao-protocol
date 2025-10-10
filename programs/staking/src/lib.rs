@@ -91,4 +91,10 @@ pub mod staking {
     pub fn stake_governance(ctx: Context<StakeGovernanceContext>, amount: u64) -> Result<()> {
         instructions::stake_governance::stake_governance(ctx, amount)
     }
+
+    pub fn mark_staking_account_as_coordinator(
+        ctx: Context<MarkStakingAccountAsCoordinator>,
+    ) -> Result<()> {
+        instructions::mark_staking_account_as_coordinator::mark_staking_account_as_coordinator(ctx)
+    }
 }

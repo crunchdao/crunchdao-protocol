@@ -80,6 +80,18 @@ export async function updateStakingConfig(
   return await program.methods.updateConfig(config).accounts({ signer: signer.publicKey }).rpc();
 }
 
+export async function markStakingAccountAsCoordinator(
+  program: Program<Staking>,
+  stakingAccount: PublicKey
+): Promise<string> {
+  return await program.methods
+    .markStakingAccountAsCoordinator()
+    .accounts({
+      stakingAccount: stakingAccount,
+    })
+    .rpc();
+}
+
 export async function createStreamflowMetadata(
   program: Program<Staking>,
   owner_wallet: PublicKey,

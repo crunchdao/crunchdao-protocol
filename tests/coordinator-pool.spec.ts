@@ -1,8 +1,8 @@
 import * as anchor from "@coral-xyz/anchor";
 import { Wallet } from "@coral-xyz/anchor";
-import { PublicKey, Transaction } from "@solana/web3.js";
+import { PublicKey } from "@solana/web3.js";
 import { loadKeypair } from "@crunchdao/shared-cli";
-import { createStakingConfig, rejectCoordinator, requestAirdrop, StakingConfig, StakingService, StakingServiceWithContext } from "@crunchdao/sdk";
+import { createStakingConfig, requestAirdrop, StakingConfig, StakingService, StakingServiceWithContext } from "@crunchdao/sdk";
 import {
   getNetworkConstants,
   log,
@@ -11,23 +11,21 @@ import {
 import {
   initializeCoordinatorPool,
   setupCoordinatorStakingPoolAccount,
-  addCoordinatorToPoolData
+  addCoordinatorToPoolData,
+  markStakingAccountAsCoordinator
 } from "@crunchdao/sdk";
 import { CoordinatorPool, Staking, StakingIDL } from "@crunchdao/programs";
-import { setupCoordinatorPoolProgram, setupProgram, signRemotePayer } from "./spec.utils";
+import { setupCoordinatorPoolProgram } from "./spec.utils";
 import { Program, AnchorProvider } from "@coral-xyz/anchor";
 import { assert } from "console";
 
 const COORDINATOR_KEYPAIR = loadKeypair("./accounts/staking_coordinator.json");
-const USER_KEYPAIR = loadKeypair("./accounts/user.json");
 
 log.setLevel("info");
 
 const AUTHORITY_KEYPAIR = loadKeypair("./accounts/deploy-keypair.json");
 const { CRNCH_TOKEN } = getNetworkConstants("localnet");
 const CRUNCH_GOVERNANCE_REALM = new PublicKey("8ZsD6w5r7mHkR3w2d8bF7yV4v1vU6d8Z1z5X9yV3J7oK");
-
-const LAMPORTS_PER_SOL = 1000000000;
 
 describe("Staking admin", () => {
   let stakingProgram: Program<Staking>;
@@ -46,11 +44,12 @@ describe("Staking admin", () => {
       crnchGovernanceRealm: CRUNCH_GOVERNANCE_REALM,
     };
     const tx = await createStakingConfig(stakingProgram, AUTHORITY_KEYPAIR, config);
+    log.debug("createStakingConfig tx", tx);
   });
 });
 
 
-describe("staking pool tests", () => {
+describe("the stakingpool admin should setup the staking pool", () => {
   let poolProgram: Program<CoordinatorPool>;
   let stakingProgram: Program<Staking>;
   let stakingService: StakingService;
@@ -95,7 +94,7 @@ describe("staking pool tests", () => {
 
     const tx = await stakingService.depositAmount(10);
     await waitForConfirmation(tx, stakingProgram.provider.connection);
-    
+
     const stakingAccount = await stakingProgram.account.stakingAccount.all();
     assert(stakingAccount.length === 1);
     log.debug("stakingAccount", stakingAccount);
@@ -108,16 +107,66 @@ describe("staking pool tests", () => {
     const poolData = coordinatorPoolData[0].account;
     assert(poolData.coordinators.length === 1);
     assert(poolData.coordinators[0].toBase58() === COORDINATOR_KEYPAIR.publicKey.toBase58());
-    log.debug("poolData", poolData);
+    log.debug("poolData", poolData, tx);
+  }, 30000);
+});
+
+describe("the staking authority", () => {
+  let stakingProgram: Program<Staking>;
+  let provider: AnchorProvider;
+  let customProvider: AnchorProvider;
+
+  beforeAll(async () => {
+    provider = anchor.AnchorProvider.env();
+    const wallet = new Wallet(AUTHORITY_KEYPAIR);
+    customProvider = new AnchorProvider(provider.connection, wallet, provider.opts);
+    anchor.setProvider(customProvider);
+    stakingProgram = new Program(StakingIDL, customProvider);
+  });
+
+  it("marks the staking account as a coordinator's staking account", async () => {
+    const stakingAccount = await stakingProgram.account.stakingAccount.all();
+    assert(stakingAccount.length === 1);
+
+    const tx = await markStakingAccountAsCoordinator(
+      stakingProgram,
+      stakingAccount[0].publicKey
+    );
+    log.debug("markStakingAccountAsCoordinator tx", tx);
+
+    const stakingAccountsAfter = await stakingProgram.account.stakingAccount.all();
+    assert(stakingAccountsAfter.length === 1);
+
+    const stakingAccountAfter = stakingAccountsAfter[0].account;
+    assert(stakingAccountAfter.coordinatorKey.toBase58() === stakingAccountAfter.userKey.toBase58());
   }, 30000);
 
-  it("sets up the coordinator pool data for a coordinator", async () => {
+});
+
+describe("the poolprogram with authority wallet", () => {
+  let poolProgram: Program<CoordinatorPool>;
+  let stakingProgram: Program<Staking>;
+  
+  beforeAll(async () => {
+    const provider = anchor.AnchorProvider.env();
+    const wallet = new Wallet(COORDINATOR_KEYPAIR);
+    const customProvider = new AnchorProvider(provider.connection, wallet, provider.opts);
+    anchor.setProvider(customProvider);
+  
+    stakingProgram = anchor.workspace.Staking as Program<Staking>;
+  
+    poolProgram = await setupCoordinatorPoolProgram(COORDINATOR_KEYPAIR);
+  });
+
+  it("can setup the coordinator pool in the CoordinatorPoolData account", async () => {
+    // This test is covered in the previous describe block
+
     // First we need to create the staking config
     log.debug("Coordinator Pool Program accounts before", poolProgram);
     const stakingAccount = await stakingProgram.account.stakingAccount.all();
+    assert(stakingAccount.length === 1);
 
-    assert(stakingAccount !== null, "The coordinator does not have a staking account");
-    await setupCoordinatorStakingPoolAccount(poolProgram, AUTHORITY_KEYPAIR, stakingAccount[0].publicKey);
+    const tx = await setupCoordinatorStakingPoolAccount(poolProgram, COORDINATOR_KEYPAIR, stakingAccount[0].publicKey);
+    log.debug("setupCoordinatorStakingPoolAccount tx", tx);
   }, 30000);
-
 });
