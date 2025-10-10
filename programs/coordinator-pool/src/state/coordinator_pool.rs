@@ -141,7 +141,6 @@ impl CoordinatorPoolData {
 
     pub fn advance(
         &mut self,
-        // publisher_caps: &PublisherCaps, TODO: add back later
         y: frac64,
         current_epoch: u64,
         pool_reward_custody_balance: u64,
