@@ -778,6 +778,59 @@
       ]
     },
     {
+      "name": "mark_staking_account_as_coordinator",
+      "discriminator": [
+        210,
+        208,
+        58,
+        6,
+        117,
+        102,
+        100,
+        253
+      ],
+      "accounts": [
+        {
+          "name": "staking_admin_authority",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  50
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "staking_account",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "set_coordinator_stake_account",
       "discriminator": [
         249,

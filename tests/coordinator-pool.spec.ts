@@ -11,7 +11,8 @@ import {
 import {
   initializeCoordinatorPool,
   setupCoordinatorStakingPoolAccount,
-  addCoordinatorToPoolData
+  addCoordinatorToPoolData,
+  markStakingAccountAsCoordinator
 } from "@crunchdao/sdk";
 import { CoordinatorPool, Staking, StakingIDL } from "@crunchdao/programs";
 import { setupCoordinatorPoolProgram, setupProgram, signRemotePayer } from "./spec.utils";
@@ -46,11 +47,12 @@ describe("Staking admin", () => {
       crnchGovernanceRealm: CRUNCH_GOVERNANCE_REALM,
     };
     const tx = await createStakingConfig(stakingProgram, AUTHORITY_KEYPAIR, config);
+    log.debug("createStakingConfig tx", tx);
   });
 });
 
 
-describe("staking pool tests", () => {
+describe("the stakingpool admin should setup the staking pool", () => {
   let poolProgram: Program<CoordinatorPool>;
   let stakingProgram: Program<Staking>;
   let stakingService: StakingService;
@@ -95,7 +97,7 @@ describe("staking pool tests", () => {
 
     const tx = await stakingService.depositAmount(10);
     await waitForConfirmation(tx, stakingProgram.provider.connection);
-    
+
     const stakingAccount = await stakingProgram.account.stakingAccount.all();
     assert(stakingAccount.length === 1);
     log.debug("stakingAccount", stakingAccount);
@@ -110,14 +112,56 @@ describe("staking pool tests", () => {
     assert(poolData.coordinators[0].toBase58() === COORDINATOR_KEYPAIR.publicKey.toBase58());
     log.debug("poolData", poolData);
   }, 30000);
+});
 
-  it("sets up the coordinator pool data for a coordinator", async () => {
+describe("the staking authority", () => {
+  let stakingProgram: Program<Staking>;
+  let provider: AnchorProvider;
+  let customProvider: AnchorProvider;
+
+  beforeAll(async () => {
+    provider = anchor.AnchorProvider.env();
+    const wallet = new Wallet(AUTHORITY_KEYPAIR);
+    customProvider = new AnchorProvider(provider.connection, wallet, provider.opts);
+    anchor.setProvider(customProvider);
+    stakingProgram = new Program(StakingIDL, customProvider);
+  });
+
+  it("marks the staking account as a coordinator's staking account", async () => {
+    const stakingAccount = await stakingProgram.account.stakingAccount.all();
+    assert(stakingAccount.length === 1);
+
+    const tx = await markStakingAccountAsCoordinator(
+      stakingProgram,
+      stakingAccount[0].publicKey
+    );
+  }, 30000);
+
+});
+
+describe("the poolprogram with authority wallet", () => {
+  let poolProgram: Program<CoordinatorPool>;
+  let stakingProgram: Program<Staking>;
+  
+  beforeAll(async () => {
+    const provider = anchor.AnchorProvider.env();
+    const wallet = new Wallet(COORDINATOR_KEYPAIR);
+    const customProvider = new AnchorProvider(provider.connection, wallet, provider.opts);
+    anchor.setProvider(customProvider);
+  
+    stakingProgram = anchor.workspace.Staking as Program<Staking>;
+  
+    poolProgram = await setupCoordinatorPoolProgram(COORDINATOR_KEYPAIR);
+  });
+
+  it("can setup the coordinator pool in the CoordinatorPoolData account", async () => {
+    // This test is covered in the previous describe block
+
     // First we need to create the staking config
     log.debug("Coordinator Pool Program accounts before", poolProgram);
     const stakingAccount = await stakingProgram.account.stakingAccount.all();
+    assert(stakingAccount.length === 1);
 
-    assert(stakingAccount !== null, "The coordinator does not have a staking account");
-    await setupCoordinatorStakingPoolAccount(poolProgram, AUTHORITY_KEYPAIR, stakingAccount[0].publicKey);
+    const tx = await setupCoordinatorStakingPoolAccount(poolProgram, COORDINATOR_KEYPAIR, stakingAccount[0].publicKey);
   }, 30000);
-
 });

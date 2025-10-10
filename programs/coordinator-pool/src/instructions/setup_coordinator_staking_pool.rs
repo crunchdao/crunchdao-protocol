@@ -38,7 +38,8 @@ pub fn setup_coordinator_staking_pool_account(
         staking_pool: staking_account.key(),
     };
 
-    let coordinator_index = coordinator_pool_data.get_coordinator_index(&staking_account.key())?;
+    let coordinator_index =
+        coordinator_pool_data.get_coordinator_index(&staking_account.coordinator_key)?; //this should be coordinator_key if the staking account is really a coordinator's staking account
 
     // if coordinator stake account is empty, check if admin or coordinator is signer
     if coordinator_pool_data.coordinator_stake_accounts[coordinator_index] == Pubkey::default() {
