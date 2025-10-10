@@ -1,20 +1,14 @@
+pub mod constants;
 pub mod errors;
-
-mod instructions;
-pub use instructions::*;
-
-mod constants;
-pub use constants::*;
-
-mod state;
-pub use state::*;
-
-mod utils;
-pub use utils::*;
-
-use utils::types::frac64;
+pub mod instructions;
+pub mod state;
+pub mod utils;
 
 use anchor_lang::prelude::*;
+use instructions::*;
+use utils::types::frac64;
+
+pub use utils::*;
 
 declare_id!("EPub1ykNBPdYLSDfb8RV6iZ8EYFMvVs5fBvaWiCgdRnS");
 
@@ -30,19 +24,9 @@ pub mod coordinator_pool {
         instructions::admin::initialize_pool::initialize_pool(ctx, reward_program_authority, y)
     }
 
-    /*pub fn update_config(ctx: Context<UpdateConfig>, config: CoordinatorPoolConfig) -> Result<()> {
-        instructions::admin::update_config::update_config(ctx, config)
+    pub fn setup_coordinator_staking_pool_account(
+        ctx: Context<SetupCoordinatorStakingPoolAccount>,
+    ) -> Result<()> {
+        instructions::setup_coordinator_staking_pool::setup_coordinator_staking_pool_account(ctx)
     }
-
-    pub fn claim(ctx: Context<Claim>) -> Result<()> {
-         instructions::claim::claim(ctx)
-     }
-
-    pub fn advance_pool(ctx: Context<AdvancePool>) -> Result<()> {
-         instructions::advance_pool::advance_pool(ctx)
-     }
-
-     pub fn stake(ctx: Context<Stake>, coordinator: Pubkey, amount: u64) -> Result<()> {
-         instructions::stake::stake(ctx, coordinator, amount)
-     }*/
 }

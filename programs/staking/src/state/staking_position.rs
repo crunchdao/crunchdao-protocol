@@ -39,6 +39,18 @@ impl StakingPositions {
         }
     }
 
+    pub fn has_target_with_parameters_exposure(
+        &self,
+        target: TargetWithParameters,
+    ) -> Result<bool> {
+        for position in &self.positions {
+            if position.target_with_parameters == target {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
     pub fn get_index_of_position(&self, staking_pool_key: Pubkey) -> Option<usize> {
         self.positions
             .iter()
