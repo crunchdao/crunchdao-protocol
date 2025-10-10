@@ -1,42 +1,50 @@
 use anchor_lang::prelude::*;
 
 use crate::constants::*;
-use crate::state::coordinator_pool::CoordinatorPoolData;
-use staking::constants::STAKING_CONFIG_SEED;
+use crate::errors::CoordinatorPoolError;
+use crate::state::coordinator_pool::{CoordinatorPoolConfig, CoordinatorPoolData};
+use staking::state::{StakingAccount, TargetWithParameters};
 
 #[derive(Accounts)]
-pub struct CreateCoordinatorStakingPoolAccount<'info> {
+pub struct SetupCoordinatorStakingPoolAccount<'info> {
     pub signer: Signer<'info>,
-    /// CHECK : The coordinator will be checked against data in the coordinator_pool_data
-    pub coordinator: AccountInfo<'info>,
+
+    #[account()]
+    pub staking_account: Account<'info, StakingAccount>,
+
     #[account(mut)]
-    pub coordinator_pool_data: AccountLoader<'info, CoordinatorPoolData>,
-    #[account(seeds = [COORDINATOR_POOL_CONFIG.as_bytes()], bump, has_one = coordinator_pool_data)]
+    pub pool_data: AccountLoader<'info, CoordinatorPoolData>,
+
+    #[account(seeds = [COORDINATOR_POOL_CONFIG.as_bytes()], bump, has_one = pool_data)]
     pub pool_config: Account<'info, CoordinatorPoolConfig>,
+
     pub new_stake_account_positions_option:
-        Option<AccountLoader<'info, staking::state::positions::PositionData>>,
+        Option<Account<'info, staking::state::StakingPositions>>,
+
     pub current_stake_account_positions_option:
-        Option<AccountLoader<'info, staking::state::positions::PositionData>>,
+        Option<Account<'info, staking::state::StakingPositions>>,
 }
 
-pub fn create_coordinator_staking_pool_account(
-    ctx: Context<CreateCoordinatorStakingPoolAccount>,
+pub fn setup_coordinator_staking_pool_account(
+    ctx: Context<SetupCoordinatorStakingPoolAccount>,
 ) -> Result<()> {
     let signer = &ctx.accounts.signer;
-    let coordinator = &ctx.accounts.coordinator;
-    let coordinator_pool_data = &mut ctx.accounts.coordinator_pool_data.load_mut()?;
+    let staking_account = &ctx.accounts.staking_account;
+    let coordinator_pool_data = &mut ctx.accounts.pool_data.load_mut()?;
     let pool_config = &ctx.accounts.pool_config;
 
-    let coordinator_target = TargetWithParameters::IntegrityPool {
-        coordinator: coordinator.key(),
+    //TODO, this is not correct the target should be a StakingPool
+    let coordinator_target = TargetWithParameters::StakingPool {
+        staking_pool: staking_account.key(),
     };
 
-    let coordinator_index = coordinator_pool_data.get_coordinator_index(coordinator.key)?;
+    let coordinator_index = coordinator_pool_data.get_coordinator_index(&staking_account.key())?;
 
     // if coordinator stake account is empty, check if admin or coordinator is signer
     if coordinator_pool_data.coordinator_stake_accounts[coordinator_index] == Pubkey::default() {
         require!(
-            signer.key() == coordinator.key()
+            (signer.key() == staking_account.key()
+                && staking_account.user_key == staking_account.coordinator_key)
                 || signer.key() == pool_config.reward_program_authority,
             CoordinatorPoolError::CoordinatorOrRewardAuthorityNeedsToSign
         );
@@ -46,21 +54,22 @@ pub fn create_coordinator_staking_pool_account(
     {
         // current stake account should be the coordinator's stake account
         require_eq!(
-            current_stake_account_positions.key(),
-            coordinator_pool_data.coordinator_stake_accounts[coordinator_index],
+            staking_account.coordinator_key,
+            staking_account.user_key,
             CoordinatorPoolError::CoordinatorStakeAccountMismatch
         );
-        let current_stake_account = DynamicPositionArray::load(current_stake_account_positions)?;
+
+        require_eq!(
+            current_stake_account_positions.stake_account_key,
+            staking_account.key(),
+            CoordinatorPoolError::CoordinatorStakeAccountMismatch
+        );
 
         // current stake account should be undelegated
         require!(
-            !current_stake_account.has_target_with_parameters_exposure(coordinator_target)?,
+            !current_stake_account_positions
+                .has_target_with_parameters_exposure(coordinator_target)?,
             CoordinatorPoolError::CurrentStakeAccountShouldBeUndelegated
-        );
-        require_eq!(
-            signer.key(),
-            current_stake_account.owner()?,
-            CoordinatorPoolError::StakeAccountOwnerNeedsToSign
         );
     } else {
         return Err(ErrorCode::AccountNotEnoughKeys.into());
@@ -68,11 +77,9 @@ pub fn create_coordinator_staking_pool_account(
 
     // if new stake account positions are provided, check if the new stake account is undelegated
     if let Some(new_stake_account_positions) = &ctx.accounts.new_stake_account_positions_option {
-        let new_stake_account = DynamicPositionArray::load(new_stake_account_positions)?;
-
         // new stake account should be undelegated
         require!(
-            !new_stake_account.has_target_with_parameters_exposure(coordinator_target)?,
+            !new_stake_account_positions.has_target_with_parameters_exposure(coordinator_target)?,
             CoordinatorPoolError::NewStakeAccountShouldBeUndelegated
         );
 

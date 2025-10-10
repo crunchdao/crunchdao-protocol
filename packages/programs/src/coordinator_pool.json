@@ -146,6 +146,79 @@
           "type": "u64"
         }
       ]
+    },
+    {
+      "name": "setup_coordinator_staking_pool_account",
+      "discriminator": [
+        238,
+        154,
+        25,
+        160,
+        53,
+        133,
+        158,
+        60
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "signer": true
+        },
+        {
+          "name": "staking_account"
+        },
+        {
+          "name": "pool_data",
+          "writable": true,
+          "relations": [
+            "pool_config"
+          ]
+        },
+        {
+          "name": "pool_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "new_stake_account_positions_option",
+          "optional": true
+        },
+        {
+          "name": "current_stake_account_positions_option",
+          "optional": true
+        }
+      ],
+      "args": []
     }
   ],
   "accounts": [
@@ -176,6 +249,19 @@
       ]
     },
     {
+      "name": "StakingAccount",
+      "discriminator": [
+        52,
+        178,
+        251,
+        157,
+        180,
+        186,
+        98,
+        234
+      ]
+    },
+    {
       "name": "StakingConfig",
       "discriminator": [
         45,
@@ -186,6 +272,19 @@
         57,
         84,
         25
+      ]
+    },
+    {
+      "name": "StakingPositions",
+      "discriminator": [
+        131,
+        122,
+        43,
+        21,
+        211,
+        48,
+        120,
+        64
       ]
     }
   ],
@@ -487,6 +586,34 @@
       }
     },
     {
+      "name": "StakingAccount",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority_bump",
+            "type": "u8"
+          },
+          {
+            "name": "user_key",
+            "type": "pubkey"
+          },
+          {
+            "name": "coordinator_key",
+            "type": "pubkey"
+          },
+          {
+            "name": "voter_bump",
+            "type": "u8"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
       "name": "StakingConfig",
       "type": {
         "kind": "struct",
@@ -506,6 +633,88 @@
           {
             "name": "crnch_governance_realm",
             "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "StakingPosition",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "crnch_staked",
+            "type": "u64"
+          },
+          {
+            "name": "epoch_created",
+            "type": "u64"
+          },
+          {
+            "name": "shares_acquired",
+            "type": "u64"
+          },
+          {
+            "name": "staking_pool_key",
+            "type": "pubkey"
+          },
+          {
+            "name": "target_with_parameters",
+            "type": {
+              "defined": {
+                "name": "TargetWithParameters"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "StakingPositions",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "stake_account_key",
+            "type": "pubkey"
+          },
+          {
+            "name": "positions",
+            "type": {
+              "vec": {
+                "defined": {
+                  "name": "StakingPosition"
+                }
+              }
+            }
+          },
+          {
+            "name": "total_crnch_staked",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TargetWithParameters",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "StakingPool",
+            "fields": [
+              {
+                "name": "staking_pool",
+                "type": "pubkey"
+              }
+            ]
+          },
+          {
+            "name": "Governance"
           }
         ]
       }

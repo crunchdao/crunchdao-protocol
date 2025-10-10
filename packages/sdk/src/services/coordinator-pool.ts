@@ -1,6 +1,7 @@
 import {Program, BN, AnchorProvider} from "@coral-xyz/anchor";
 import { CoordinatorPool } from "@crunchdao/programs";
 import { Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction } from "@solana/web3.js";
+import { log } from "../utils";
 
 export const COORDINATOR_POOL_CONFIG = "coordinator_pool_config";
 export const DELEGATION_RECORD = "delegation_record";
@@ -27,10 +28,10 @@ export async function initializeCoordinatorPool(
   );
 
   //only here so build does not trip over unused variable
-  console.log("rewardProgramAuthority HELLOO", rewardProgramAuthority.toBase58());
-  console.log("y", y.toString());
+  log.debug("rewardProgramAuthority", rewardProgramAuthority.toBase58());
+  log.debug("y", y.toString());
 
-  console.log("poolDataKeypair", poolDataKeypair.publicKey.toBase58());
+  log.debug("poolDataKeypair", poolDataKeypair.publicKey.toBase58());
 
   instructions.push(await coordinatorPoolProgram.methods.initializePool(rewardProgramAuthority, y)
     .accounts({
@@ -51,7 +52,7 @@ export async function initializeCoordinatorPool(
   // Then sign with wallet
   const signed = await provider.wallet.signTransaction(transaction);
   const signature = await connection.sendRawTransaction(signed.serialize());
-  console.log("Transaction sent: ", signature);
+  log.debug("Transaction sent: ", signature);
   return signature;
 
 /*
@@ -89,4 +90,33 @@ export async function withCreatePoolData(
     poolDataPublicKey: poolDataKp.publicKey,
     poolDataKeypair: poolDataKp,
   };
+}
+
+export async function setCoordinatorStakingPoolAccount(
+  coordinatorPoolProgram: Program<CoordinatorPool>,
+  signer: Keypair,
+  stakingAccount: PublicKey
+): Promise<string> {
+  const provider = coordinatorPoolProgram.provider as AnchorProvider;
+  const connection = provider.connection;
+
+  const tx = await coordinatorPoolProgram.methods.setCoordinatorStakingPoolAccount(stakingAccount)
+    .accounts({
+        signer: signer.publicKey,
+        stakingAccount
+    }).transaction();
+
+  // Sign transaction, broadcast, and confirm
+  const blockhash = await connection.getLatestBlockhash();
+  tx.recentBlockhash = blockhash.blockhash;
+  tx.feePayer = provider.wallet.publicKey;
+
+  // Sign with the poolData keypair first
+  tx.partialSign(signer);
+
+  // Then sign with wallet
+  const signed = await provider.wallet.signTransaction(tx);
+  const signature = await connection.sendRawTransaction(signed.serialize());
+  log.debug("Transaction sent: ", signature);
+  return signature;
 }
