@@ -33,12 +33,14 @@ pub fn create_coordinator_staking_pool_account(
 
     let coordinator_index = coordinator_pool_data.get_coordinator_index(coordinator.key)?;
 
+    // if coordinator stake account is empty, check if admin or coordinator is signer
     if coordinator_pool_data.coordinator_stake_accounts[coordinator_index] == Pubkey::default() {
         require!(
             signer.key() == coordinator.key()
                 || signer.key() == pool_config.reward_program_authority,
             CoordinatorPoolError::CoordinatorOrRewardAuthorityNeedsToSign
         );
+    // if coordinator stake account is not empty, check if the current stake account is the coordinator's stake account
     } else if let Some(current_stake_account_positions) =
         &ctx.accounts.current_stake_account_positions_option
     {
@@ -64,6 +66,7 @@ pub fn create_coordinator_staking_pool_account(
         return Err(ErrorCode::AccountNotEnoughKeys.into());
     }
 
+    // if new stake account positions are provided, check if the new stake account is undelegated
     if let Some(new_stake_account_positions) = &ctx.accounts.new_stake_account_positions_option {
         let new_stake_account = DynamicPositionArray::load(new_stake_account_positions)?;
 
