@@ -25,4 +25,6 @@ time = "=0.3.37"
 anchor-spl = "0.31.1"
 magic-curves = "1.0.0"
 thiserror = "1.0"
+arrayref = "0.3.8"
+bytemuck = {version = "1.4.0", features = ["derive", "min_const_generics"]}
 shared = { path = "../../programs_shared" }

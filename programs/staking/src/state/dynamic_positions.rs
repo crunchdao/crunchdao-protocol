@@ -1,13 +1,11 @@
 use {
-    super::target::TargetMetadata,
-    crate::{error::ErrorCode, utils::clock::UNLOCKING_DURATION},
+    crate::errors::ErrorCode,
+    anchor_lang::solana_program::system_instruction,
     anchor_lang::{
         prelude::{borsh::BorshSchema, ErrorCode as AnchorErrorCode, *},
-        solana_program::wasm_bindgen,
         Discriminator,
     },
     arrayref::array_ref,
-    solana_program::system_instruction,
     std::{
         convert::TryInto,
         fmt::{self, Debug},
@@ -90,12 +88,12 @@ impl<'a> DynamicPositionArray<'a> {
 
         {
             let data = acc_info.try_borrow_data()?;
-            if data.len() < PositionData::discriminator().len() {
+            if data.len() < PositionData::DISCRIMINATOR.len() {
                 return Err(AnchorErrorCode::AccountDiscriminatorNotFound.into());
             }
 
             let disc_bytes = array_ref![data, 0, 8];
-            if disc_bytes != &PositionData::discriminator() {
+            if disc_bytes != &PositionData::DISCRIMINATOR.len() {
                 return Err(AnchorErrorCode::AccountDiscriminatorMismatch.into());
             }
         }
@@ -263,143 +261,6 @@ impl<'a> DynamicPositionArray<'a> {
         }
         Ok(())
     }
-
-    pub fn slash_positions(
-        &mut self,
-        current_epoch: u64,
-        next_index: &mut u8,
-        custody_account_amount: u64,
-        publisher: &Pubkey,
-        slash_ratio: u64,
-        governance_target_account: &mut TargetMetadata,
-    ) -> Result<SlashedAmounts> {
-        require_gte!(1_000_000, slash_ratio, ErrorCode::InvalidSlashRatio);
-
-        let mut locked_slashed = 0;
-        let mut unlocking_slashed = 0;
-        let mut preunlocking_slashed = 0;
-
-        let mut i: usize = 0;
-        while i < usize::from(*next_index) {
-            let position = self.read_position(i)?;
-
-            if let Some(position_data) = position {
-                let prev_state = position_data.get_current_position(current_epoch - 1)?;
-                let current_state = position_data.get_current_position(current_epoch)?;
-                if matches!(
-                    position_data.target_with_parameters,
-                    TargetWithParameters::IntegrityPool { publisher: publisher_pubkey } if publisher_pubkey == *publisher,
-                ) && (prev_state == PositionState::LOCKED
-                    || prev_state == PositionState::PREUNLOCKING)
-                {
-                    // TODO: use constants
-                    let to_slash: u64 =
-                        ((u128::from(position_data.amount) * u128::from(slash_ratio)) / 1_000_000)
-                            .try_into()?;
-
-                    match current_state {
-                        PositionState::LOCKED => {
-                            locked_slashed += to_slash;
-                        }
-                        PositionState::UNLOCKING => {
-                            unlocking_slashed += to_slash;
-                        }
-                        PositionState::PREUNLOCKING => {
-                            preunlocking_slashed += to_slash;
-                        }
-                        _ => {
-                            return Err(error!(ErrorCode::InvalidPosition));
-                        }
-                    }
-
-                    // position_data.amount >= to_slash since slash_ratio is between 0 and 1
-                    if position_data.amount - to_slash == 0 {
-                        self.make_none(i, next_index)?;
-                        continue;
-                    } else {
-                        self.write_position(
-                            i,
-                            &Position {
-                                amount: position_data.amount - to_slash,
-                                target_with_parameters: position_data.target_with_parameters,
-                                activation_epoch: position_data.activation_epoch,
-                                unlocking_start: position_data.unlocking_start,
-                            },
-                        )?;
-                    }
-                }
-            }
-            i += 1;
-        }
-
-        let governance_exposure = self.get_target_exposure(&Target::Voting, current_epoch)?;
-
-        let total_slashed = locked_slashed + unlocking_slashed + preunlocking_slashed;
-        if let Some(mut remaining) =
-            (governance_exposure + total_slashed).checked_sub(custody_account_amount)
-        {
-            let mut i = 0;
-            while i < usize::from(*next_index) && remaining > 0 {
-                if let Some(position) = self.read_position(i)? {
-                    let prev_state = position.get_current_position(current_epoch - 1)?;
-                    let current_state = position.get_current_position(current_epoch)?;
-
-                    if position.target_with_parameters == TargetWithParameters::Voting
-                        && current_state != PositionState::UNLOCKED
-                    {
-                        let to_slash = remaining.min(position.amount);
-                        remaining -= to_slash;
-
-                        match prev_state {
-                            PositionState::LOCKED | PositionState::PREUNLOCKING => {
-                                governance_target_account
-                                    .sub_prev_locked(to_slash, current_epoch)?;
-                            }
-                            PositionState::LOCKING
-                            | PositionState::UNLOCKING
-                            | PositionState::UNLOCKED => {}
-                        }
-
-                        match current_state {
-                            PositionState::LOCKING => {
-                                governance_target_account.add_unlocking(to_slash, current_epoch)?;
-                            }
-                            PositionState::LOCKED => {
-                                governance_target_account.sub_locked(to_slash, current_epoch)?;
-                            }
-                            PositionState::PREUNLOCKING => {
-                                governance_target_account.sub_locked(to_slash, current_epoch)?;
-                                governance_target_account.add_locking(to_slash, current_epoch)?;
-                            }
-                            PositionState::UNLOCKING | PositionState::UNLOCKED => {}
-                        }
-
-                        if to_slash == position.amount {
-                            self.make_none(i, next_index)?;
-                            continue;
-                        } else {
-                            self.write_position(
-                                i,
-                                &Position {
-                                    amount: position.amount - to_slash,
-                                    target_with_parameters: position.target_with_parameters,
-                                    activation_epoch: position.activation_epoch,
-                                    unlocking_start: position.unlocking_start,
-                                },
-                            )?;
-                        }
-                    }
-                }
-                i += 1;
-            }
-        }
-
-        Ok(SlashedAmounts {
-            total_slashed,
-            locked_slashed,
-            preunlocking_slashed,
-        })
-    }
 }
 
 pub struct SlashedAmounts {
@@ -529,24 +390,9 @@ impl Position {
     /// state.
     pub fn get_current_position(&self, current_epoch: u64) -> Result<PositionState> {
         if current_epoch < self.activation_epoch {
-            Ok(PositionState::LOCKING)
+            Ok(PositionState::LOCKED)
         } else {
-            match self.unlocking_start {
-                None => Ok(PositionState::LOCKED),
-                Some(unlocking_start) => {
-                    let has_activated: bool = self.activation_epoch <= current_epoch;
-                    let unlock_started: bool = unlocking_start <= current_epoch;
-                    let unlock_ended: bool = unlocking_start + UNLOCKING_DURATION <= current_epoch;
-
-                    if has_activated && !unlock_started {
-                        Ok(PositionState::PREUNLOCKING)
-                    } else if unlock_started && !unlock_ended {
-                        Ok(PositionState::UNLOCKING)
-                    } else {
-                        Ok(PositionState::UNLOCKED)
-                    }
-                }
-            }
+            Ok(PositionState::UNLOCKED)
         }
     }
 
@@ -571,7 +417,6 @@ impl Position {
 
 /// The core states that a position can be in
 #[repr(u8)]
-#[wasm_bindgen]
 #[derive(AnchorSerialize, AnchorDeserialize, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum PositionState {
     UNLOCKED,
@@ -589,7 +434,7 @@ pub mod tests {
     use {
         super::DynamicPositionArray,
         crate::state::{
-            positions::{
+            dynamic_positions::{
                 DynamicPositionArrayAccount, Position, PositionData, PositionState, SlashedAmounts,
                 Target, TargetWithParameters, TryBorsh, POSITION_BUFFER_SIZE,
             },
