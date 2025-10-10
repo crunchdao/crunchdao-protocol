@@ -33,4 +33,7 @@ pub enum CoordinatorPoolError {
     #[msg("Y should not be greater than 1%")]
     InvalidY,
     InvalidSlashCustodyAccount,
+    #[msg("Only staking admin authority can perform this action")]
+    StakingAdminAuthorityRequired,
+    CoordinatorAlreadyExists,
 }
