@@ -236,11 +236,11 @@ describe("Staking User", () => {
     expect(stakingPositions.totalCrnchStaked.toNumber()).toBe(stakeCrnchAmount);
     expect(stakingPositions.positions.length).toBe(1);
     expect(stakingPositions.positions[0].crnchStaked.toNumber()).toBe(stakeCrnchAmount);
-    expect(stakingPositions.positions[0].sharesAquired.toNumber()).toBe(EXPECTED_SHARES);
+    expect(stakingPositions.positions[0].sharesAcquired.toNumber()).toBe(EXPECTED_SHARES);
 
     await stakingService.removeStakeFromPool(
       COORDINATOR_KEYPAIR.publicKey,
-      stakingPositions.positions[0].sharesAquired.toNumber()
+      stakingPositions.positions[0].sharesAcquired.toNumber()
     );
 
     // check pool state
