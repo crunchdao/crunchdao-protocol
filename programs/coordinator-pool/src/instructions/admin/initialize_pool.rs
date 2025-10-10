@@ -51,7 +51,7 @@ pub fn initialize_pool(
     pool_config.y = y;
 
     let mut pool_data = ctx.accounts.pool_data.load_init()?;
-    pool_data.last_updated_epoch = get_current_epoch()? - 1 + 55;
+    pool_data.last_updated_epoch = get_current_epoch()? - 1;
 
     msg!("Initialized coordinator pool set pooldata last updated epoch to {}", get_current_epoch()? - 1);
 
