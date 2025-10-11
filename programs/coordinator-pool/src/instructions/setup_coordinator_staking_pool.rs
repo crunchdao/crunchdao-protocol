@@ -5,6 +5,7 @@ use crate::errors::CoordinatorPoolError;
 use crate::state::coordinator_pool::{CoordinatorPoolConfig, CoordinatorPoolData};
 use staking::state::{StakingAccount, TargetWithParameters};
 
+// TODO: we might not need this. a reference to the coordinator might be enough
 #[derive(Accounts)]
 pub struct SetupCoordinatorStakingPoolAccount<'info> {
     pub signer: Signer<'info>,
