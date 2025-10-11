@@ -88,7 +88,7 @@ pub fn delegate(ctx: Context<Delegate>, amount: u64) -> Result<()> {
         CpiContext::new(staking_program.to_account_info(), cpi_accounts).with_signer(signer_seeds);
 
        staking::cpi::create_position(cpi_ctx, target_with_parameters, amount)?;
-    */
+    
     // update publisher accounting
     coordinator_pool_data.add_delegation(
         coordinator.key,
