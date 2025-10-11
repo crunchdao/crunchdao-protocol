@@ -39,15 +39,6 @@ pub struct CreatePosition<'info> {
 
     #[account(seeds = [STAKING_CONFIG_SEED.as_bytes()], bump = config.bump)]
     pub config: Account<'info, StakingConfig>,
-    // Target account :
-    #[account(
-        mut,
-        seeds = [
-            TARGET_SEED.as_bytes(), 
-            VOTER_RECORD_SEED.as_bytes()
-        ], // TODO: check VOTER_RECORD_SEED?
-        bump = target_account.bump)]
-    pub target_account: Option<Account<'info, TargetMetadata>>,
 
     pub pool_authority: Option<Signer<'info>>,
     pub system_program: Program<'info, System>,
@@ -65,15 +56,14 @@ pub fn create_position(
         return Err(error!(ErrorCode::CreateEmptyPosition));
     }
 
-    // TODO: Should we check that target is legitimate?
+    // TODO: @borisnieuwenhuis here you could take over. Either static of dybamic array of positions
     // I don't think anyone has anything to gain from adding a position to a fake target
     let stake_account_positions =
         &mut DynamicPositionArray::load_mut(&ctx.accounts.stake_account_positions)?;
     let stake_account_custody = &ctx.accounts.stake_account_custody;
     let config = &ctx.accounts.config;
     let current_epoch = get_current_epoch()?;
-    let maybe_target_account = &mut ctx.accounts.target_account;
-
+    
     if target_with_parameters == TargetWithParameters::Voting {
         require!(
             maybe_target_account.is_some(),
@@ -107,7 +97,7 @@ pub fn create_position(
     };
 
     let i = stake_account_positions
-        .reserve_new_index(&mut ctx.accounts.stake_account_metadata.next_index)?;
+        .reserve_new_index(&mut ctx.accounts.stake_account.next_index)?;
     stake_account_positions.write_position(i, &new_position)?;
 
     if let Some(target_account) = maybe_target_account {
