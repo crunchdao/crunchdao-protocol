@@ -1,3 +1,5 @@
+#![allow(unused)]
+
 use crate::errors::CoordinatorPoolError;
 use anchor_lang::prelude::*;
 

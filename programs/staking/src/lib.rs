@@ -47,14 +47,6 @@ pub mod staking {
         instructions::withdraw::withdraw(ctx, amount)
     }
 
-    pub fn stake(ctx: Context<Stake>, coordinator: Pubkey, amount: u64) -> Result<()> {
-        instructions::stake::stake(ctx, coordinator, amount)
-    }
-
-    pub fn unstake(ctx: Context<Unstake>, coordinator: Pubkey, amount: u64) -> Result<()> {
-        instructions::unstake::unstake(ctx, coordinator, amount)
-    }
-
     pub fn advance_staking_pool_record(ctx: Context<AdvanceStakingPool>) -> Result<()> {
         instructions::advance_staking_pool::advance_staking_pool(ctx)
     }
@@ -88,13 +80,17 @@ pub mod staking {
         instructions::staking_governance_pool_create::create_staking_governance_pool(ctx)
     }
 
-    pub fn stake_governance(ctx: Context<StakeGovernanceContext>, amount: u64) -> Result<()> {
-        instructions::stake_governance::stake_governance(ctx, amount)
-    }
-
     pub fn mark_staking_account_as_coordinator(
         ctx: Context<MarkStakingAccountAsCoordinator>,
     ) -> Result<()> {
         instructions::mark_staking_account_as_coordinator::mark_staking_account_as_coordinator(ctx)
+    }
+
+    pub fn create_position(
+        ctx: Context<CreatePosition>,
+        target_with_parameters: TargetWithParameters,
+        amount: u64,
+    ) -> Result<()> {
+        instructions::create_position::create_position(ctx, target_with_parameters, amount)
     }
 }

@@ -3,7 +3,6 @@ use crate::errors::ErrorCode;
 use crate::state::*;
 use crate::utils::clock::get_current_epoch;
 use anchor_lang::prelude::*;
-use anchor_spl::token::TokenAccount;
 
 #[derive(Accounts)]
 #[instruction(target_with_parameters: TargetWithParameters, amount : u64)]
@@ -13,7 +12,8 @@ pub struct CreatePosition<'info> {
     pub user_key: Signer<'info>, // TODO: had to rename it to match below
 
     // Stake program accounts:
-    #[account(mut, 
+    #[account(
+        mut, 
         seeds = [
             STAKING_POSITIONS_SEED.as_bytes(), 
             stake_account.key().as_ref()
@@ -32,10 +32,17 @@ pub struct CreatePosition<'info> {
     pub stake_account: Account<'info, StakingAccount>,
 
     #[account(
+        mut,
+        seeds = [TARGET_SEED.as_bytes(), VOTING_TARGET_SEED.as_bytes()],
+        bump = target_account.bump)]
+    pub target_account:          Option<Account<'info, target::TargetMetadata>>,
+    /*
+    Used in risk assesement related to vesting we do not have that at the moment
+    #[account(
         seeds = [DEPOSIT_SEED.as_bytes(), stake_account.user_key.as_ref()],
         bump = stake_account.authority_bump,
     )]
-    pub stake_account_custody: Account<'info, TokenAccount>,
+    pub stake_account_custody: Account<'info, TokenAccount>,*/
 
     #[account(seeds = [STAKING_CONFIG_SEED.as_bytes()], bump = config.bump)]
     pub config: Account<'info, StakingConfig>,
@@ -56,55 +63,55 @@ pub fn create_position(
         return Err(error!(ErrorCode::CreateEmptyPosition));
     }
 
-    // TODO: @borisnieuwenhuis here you could take over. Either static of dybamic array of positions
     // I don't think anyone has anything to gain from adding a position to a fake target
-    let stake_account_positions =
-        &mut DynamicPositionArray::load_mut(&ctx.accounts.stake_account_positions)?;
-    let stake_account_custody = &ctx.accounts.stake_account_custody;
+    let stake_account_positions = &mut ctx.accounts.stake_account_positions;
     let config = &ctx.accounts.config;
     let current_epoch = get_current_epoch()?;
-    
-    if target_with_parameters == TargetWithParameters::Voting {
-        require!(
-            maybe_target_account.is_some(),
-            ErrorCode::MissingTargetAccount,
-        )
-    }
 
-    if let TargetWithParameters::IntegrityPool { .. } = target_with_parameters {
-        require!(
-            maybe_target_account.is_none(),
-            ErrorCode::UnexpectedTargetAccount
-        );
+    //only accept Coordinator targets for now
+    require!(
+        matches!(target_with_parameters, TargetWithParameters::Coordinator { .. }),
+        ErrorCode::OnlyCoordinatorTargetAccountSupported
+    );
+
+    if let TargetWithParameters::Coordinator { .. } = target_with_parameters {
+        //for now we check that the pool authority is the staking admin
+        //in pyth they have a dedicated authority for pool management
         require!(
             ctx.accounts
                 .pool_authority
                 .as_ref()
-                .map_or(false, |x| x.key() == config.pool_authority),
+                .map_or(false, |x| x.key() == config.staking_admin_authority),
             ErrorCode::InvalidPoolAuthority
         )
     }
 
+    /* Check if the user is a member of the LLC, this verifies that a user has signed the DAO LLC (Limited Liability Company) agreement before they can perform certain actions. 
+    ignore this for now, we might need something similar at some point 
+
     ctx.accounts
         .stake_account_metadata
         .check_is_llc_member(&config.agreement_hash)?;
+    */
 
-    let new_position = Position {
-        amount,
-        target_with_parameters,
-        activation_epoch: current_epoch + 1,
-        unlocking_start: None,
-    };
+    //1:1 for now, later we might have a more complex formula
+    //if we want to bring it back the bonding curve, should probably be at the pool program side
+    let shares = amount; 
+    stake_account_positions.add_stake(current_epoch, amount, shares, target_with_parameters);
 
+
+    /*
+    
+    //TODO
+    the dynamic position array way
     let i = stake_account_positions
         .reserve_new_index(&mut ctx.accounts.stake_account.next_index)?;
     stake_account_positions.write_position(i, &new_position)?;
 
-    if let Some(target_account) = maybe_target_account {
-        target_account.add_locking(amount, current_epoch)?;
-    }
 
+    only for dynamic position array, we might bring it back when using that
     stake_account_positions.adjust_rent_if_needed(&ctx.accounts.owner)?;
+    */
 
     Ok(())
 }

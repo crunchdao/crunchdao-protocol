@@ -32,11 +32,9 @@ pub fn setup_coordinator_staking_pool_account(
     let coordinator_pool_data = &mut ctx.accounts.coordinator_pool_data.load_mut()?;
     let pool_config = &ctx.accounts.pool_config;
 
-    //TODO, this is not correct the target should be a StakingPool
-    let coordinator_target = TargetWithParameters::StakingPool {
-        staking_pool: staking_account.key(),
-    };
-
+    /*let coordinator_target = TargetWithParameters::Coordinator {
+        coordinator: staking_account.coordinator_key,
+    };*/
     let coordinator_index =
         coordinator_pool_data.get_coordinator_index(&staking_account.coordinator_key)?;
 

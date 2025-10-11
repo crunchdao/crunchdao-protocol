@@ -160,7 +160,7 @@ export type CoordinatorPool = {
       ],
       "accounts": [
         {
-          "name": "owner",
+          "name": "signer",
           "writable": true,
           "signer": true
         },
@@ -253,10 +253,44 @@ export type CoordinatorPool = {
           "docs": [
             "CHECK : This AccountInfo is safe because it will checked in staking program"
           ],
-          "writable": true
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  105,
+                  111,
+                  110,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "stakeAccount"
+              }
+            ],
+            "program": {
+              "kind": "account",
+              "path": "stakingProgram"
+            }
+          }
         },
         {
-          "name": "stakeAccountMetadata",
+          "name": "stakeAccount",
           "docs": [
             "CHECK : This AccountInfo is safe because it's a checked PDA"
           ],
@@ -285,45 +319,7 @@ export type CoordinatorPool = {
               },
               {
                 "kind": "account",
-                "path": "stakeAccountPositions"
-              }
-            ],
-            "program": {
-              "kind": "account",
-              "path": "stakingProgram"
-            }
-          }
-        },
-        {
-          "name": "stakeAccountCustody",
-          "docs": [
-            "CHECK : This AccountInfo is safe because it's a checked PDA"
-          ],
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  115,
-                  116,
-                  97,
-                  107,
-                  105,
-                  110,
-                  103,
-                  95,
-                  97,
-                  99,
-                  99,
-                  111,
-                  117,
-                  110,
-                  116
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "stakeAccountPositions"
+                "path": "signer"
               }
             ],
             "program": {

@@ -18,3 +18,5 @@ pub use max_voter_weight_record::*;
 
 pub mod streamflow;
 pub use streamflow::*;
+
+pub mod target;

@@ -10,7 +10,7 @@ use staking::program::Staking;
 #[instruction(amount: u64)]
 pub struct Delegate<'info> {
     #[account(mut)]
-    pub owner: Signer<'info>,
+    pub signer: Signer<'info>,
 
     #[account(mut)]
     pub coordinator_pool_data: AccountLoader<'info, CoordinatorPoolData>,
@@ -30,33 +30,32 @@ pub struct Delegate<'info> {
     pub config_account: AccountInfo<'info>,
 
     /// CHECK : This AccountInfo is safe because it will checked in staking program
-    #[account(mut)]
+    #[account(
+        mut, 
+        seeds = [
+            staking::constants::STAKING_POSITIONS_SEED.as_bytes(), 
+            stake_account.key().as_ref()
+        ], 
+        bump,
+        seeds::program = staking_program.key()
+    )]
     pub stake_account_positions: AccountInfo<'info>,
 
     /// CHECK : This AccountInfo is safe because it's a checked PDA
     #[account(
         mut,
-        seeds = [staking::constants::STAKING_ACCOUNT_SEED.as_bytes(), stake_account_positions.key().as_ref()],
+        seeds = [staking::constants::STAKING_ACCOUNT_SEED.as_bytes(), signer.key().as_ref()],
         bump,
         seeds::program = staking_program.key(),
     )]
-    pub stake_account_metadata: AccountInfo<'info>,
-
-    /// CHECK : This AccountInfo is safe because it's a checked PDA
-    #[account(
-        // TODO: was CUSTODY_SEED, check if correct
-        seeds = [staking::constants::STAKING_ACCOUNT_SEED.as_bytes(), stake_account_positions.key().as_ref()],
-        bump,
-        seeds::program = staking_program.key(),
-    )]
-    pub stake_account_custody: AccountInfo<'info>,
+    pub stake_account: AccountInfo<'info>,
 
     pub staking_program: Program<'info, Staking>,
     pub system_program: Program<'info, System>,
 }
 
 pub fn delegate(ctx: Context<Delegate>, amount: u64) -> Result<()> {
-    let owner = ctx.accounts.owner.clone();
+    let signer = ctx.accounts.signer.clone();
     let pool_config = &ctx.accounts.pool_config;
     let coordinator = &ctx.accounts.coordinator;
     let coordinator_pool_data = &mut ctx.accounts.coordinator_pool_data.load_mut()?;
@@ -64,27 +63,26 @@ pub fn delegate(ctx: Context<Delegate>, amount: u64) -> Result<()> {
     let config_account = ctx.accounts.config_account.clone();
     let staking_program = &ctx.accounts.staking_program;
     let stake_account_positions = ctx.accounts.stake_account_positions.clone();
-    let stake_account_metadata = ctx.accounts.stake_account_metadata.clone();
-    let stake_account_custody = ctx.accounts.stake_account_custody.clone();
+    let stake_account = ctx.accounts.stake_account.clone();
     let system_program = ctx.accounts.system_program.to_account_info();
 
-    let target_with_parameters = staking::state::TargetWithParameters::StakingPool {
-        staking_pool: coordinator.key(), // TODO: we need to update staking_pool to coordinator_pool
+    let target_with_parameters = staking::state::TargetWithParameters::Coordinator {
+        coordinator: coordinator.key(),
     };
 
     // TODO: add create position CPI here
     let cpi_accounts = staking::cpi::accounts::CreatePosition {
+        user_key: signer.to_account_info(),
         config: config_account,
-        stake_account_positions,
-        stake_account_metadata,
-        stake_account_custody,
-        owner: owner.to_account_info(),
+        stake_account: stake_account,
+        stake_account_positions: stake_account_positions,
         target_account: None,
         pool_authority: Some(pool_config.to_account_info()),
         system_program,
     };
 
-    let signer_seeds: &[&[&[u8]]] = &[&[POOL_CONFIG.as_bytes(), &[ctx.bumps.pool_config]]];
+    let signer_seeds: &[&[&[u8]]] =
+        &[&[COORDINATOR_POOL_CONFIG.as_bytes(), &[ctx.bumps.pool_config]]];
     let cpi_ctx =
         CpiContext::new(staking_program.to_account_info(), cpi_accounts).with_signer(signer_seeds);
 
