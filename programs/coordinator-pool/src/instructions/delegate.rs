@@ -5,6 +5,7 @@ use crate::state::coordinator_pool::{CoordinatorPoolConfig, CoordinatorPoolData}
 use crate::utils::clock::get_current_epoch;
 use staking::constants::STAKING_CONFIG_SEED;
 use staking::program::Staking;
+use staking::state::StakingAccount;
 
 #[derive(Accounts)]
 #[instruction(amount: u64)]
@@ -86,8 +87,8 @@ pub fn delegate(ctx: Context<Delegate>, amount: u64) -> Result<()> {
     let cpi_ctx =
         CpiContext::new(staking_program.to_account_info(), cpi_accounts).with_signer(signer_seeds);
 
-    staking::cpi::create_position(cpi_ctx, target_with_parameters, amount)?;
-
+       staking::cpi::create_position(cpi_ctx, target_with_parameters, amount)?;
+    */
     // update publisher accounting
     coordinator_pool_data.add_delegation(
         coordinator.key,
