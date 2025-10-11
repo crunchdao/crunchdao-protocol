@@ -141,6 +141,328 @@
       ]
     },
     {
+      "name": "claim",
+      "discriminator": [
+        62,
+        198,
+        214,
+        193,
+        213,
+        159,
+        108,
+        210
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "coordinator_pool_data",
+          "writable": true,
+          "relations": [
+            "pool_config"
+          ]
+        },
+        {
+          "name": "pool_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "pool_reward_custody",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "pool_config"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool_config.crnch_mint",
+                "account": "CoordinatorPoolConfig"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "stake_account_custody",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116
+                ]
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                238,
+                3,
+                146,
+                152,
+                107,
+                157,
+                28,
+                54,
+                67,
+                73,
+                83,
+                242,
+                127,
+                149,
+                150,
+                136,
+                252,
+                32,
+                52,
+                78,
+                207,
+                149,
+                163,
+                58,
+                21,
+                36,
+                75,
+                60,
+                92,
+                222,
+                2,
+                95
+              ]
+            }
+          }
+        },
+        {
+          "name": "coordinator",
+          "docs": [
+            "CHECK : The coordinator will be checked against data in the coordinator_pool_data"
+          ]
+        },
+        {
+          "name": "coordinator_stake_account_positions",
+          "optional": true
+        },
+        {
+          "name": "publisher_stake_account_custody",
+          "writable": true,
+          "optional": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116
+                ]
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                238,
+                3,
+                146,
+                152,
+                107,
+                157,
+                28,
+                54,
+                67,
+                73,
+                83,
+                242,
+                127,
+                149,
+                150,
+                136,
+                252,
+                32,
+                52,
+                78,
+                207,
+                149,
+                163,
+                58,
+                21,
+                36,
+                75,
+                60,
+                92,
+                222,
+                2,
+                95
+              ]
+            }
+          }
+        },
+        {
+          "name": "delegation_record",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  108,
+                  101,
+                  103,
+                  97,
+                  116,
+                  105,
+                  111,
+                  110,
+                  95,
+                  114,
+                  101,
+                  99,
+                  111,
+                  114,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "coordinator"
+              }
+            ]
+          }
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [],
+      "returns": "u64"
+    },
+    {
       "name": "delegate",
       "discriminator": [
         90,
@@ -658,7 +980,41 @@
           "docs": [
             "CHECK : This AccountInfo is safe because it's a checked PDA"
           ],
-          "writable": true
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  105,
+                  111,
+                  110,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "stake_account"
+              }
+            ],
+            "program": {
+              "kind": "account",
+              "path": "staking_program"
+            }
+          }
         },
         {
           "name": "stake_account",
@@ -690,7 +1046,7 @@
               },
               {
                 "kind": "account",
-                "path": "stake_account_positions"
+                "path": "signer"
               }
             ],
             "program": {
@@ -709,26 +1065,18 @@
               {
                 "kind": "const",
                 "value": [
-                  115,
-                  116,
-                  97,
-                  107,
-                  105,
-                  110,
-                  103,
-                  95,
-                  97,
-                  99,
-                  99,
+                  100,
+                  101,
+                  112,
                   111,
-                  117,
-                  110,
+                  115,
+                  105,
                   116
                 ]
               },
               {
                 "kind": "account",
-                "path": "stake_account_positions"
+                "path": "signer"
               }
             ],
             "program": {
@@ -783,6 +1131,19 @@
         159,
         241,
         182
+      ]
+    },
+    {
+      "name": "DelegationRecord",
+      "discriminator": [
+        203,
+        185,
+        161,
+        226,
+        129,
+        251,
+        132,
+        155
       ]
     },
     {
@@ -1053,6 +1414,22 @@
           },
           {
             "name": "num_events",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DelegationRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "last_epoch",
+            "type": "u64"
+          },
+          {
+            "name": "next_slash_event_index",
             "type": "u64"
           }
         ]

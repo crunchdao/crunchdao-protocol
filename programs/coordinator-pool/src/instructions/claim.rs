@@ -20,6 +20,7 @@ pub struct Claim<'info> {
 
     // TODO: This is where we need the Staking Account Positions
     //pub stake_account_positions: AccountLoader<'info, staking::state::positions::PositionData>,
+    
     #[account(mut)]
     pub coordinator_pool_data: AccountLoader<'info, CoordinatorPoolData>,
 
@@ -77,7 +78,7 @@ pub struct Claim<'info> {
     pub system_program: Program<'info, System>,
 }
 
-pub fn advance_delegation_record(ctx: Context<Claim>) -> Result<frac64> {
+pub fn claim(ctx: Context<Claim>) -> Result<frac64> {
     /*
     let delegation_record = &mut ctx.accounts.delegation_record;
     let coordinator_pool_data = &mut ctx.accounts.coordinator_pool_data.load_mut()?;

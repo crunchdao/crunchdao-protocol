@@ -280,11 +280,24 @@ describe("test the poolprogram with user wallet", () => {
     expect(stakingPositionsAccountsAfter.length).toBe(2);
     
     const finalPositions = stakingPositionsAccountsAfter[1].account;
-    console.log("finalPositions", finalPositions);
-    console.log("finalPositions.totalCrnchStaked", finalPositions.totalCrnchStaked.toString());
-    console.log("total", new anchor.BN(amountToDelegate).toString());
-    console.log("finalPositions.positions[0].crnchStaked", finalPositions.positions[0].crnchStaked.toString());
     expect(finalPositions.positions[0].crnchStaked.toString()).toBe(Number(amountToDelegate).toString());
-    //expect(finalPositions.totalCrnchStaked).toStrictEqual(new anchor.BN(amountToDelegate));
+    expect(finalPositions.totalCrnchStaked.toString()).toBe(new anchor.BN(amountToDelegate).toString());
   }, 30000);
+
+  it("should undelegate from the coordinator", async () => {
+    const poolConfig = await getCoordinatorPoolConfig(poolProgram);
+    const amountToUnDelegate = 2500; 
+    const tx = await poolProgram.methods
+      .undelegate(0, new anchor.BN(amountToUnDelegate))
+      .accounts({
+        coordinator: COORDINATOR_KEYPAIR.publicKey
+      })
+      .rpc();
+      console.log("undelegate tx", tx);
+
+      const coordinatorPoolData = await poolProgram.account.coordinatorPoolData.fetch(poolConfig.coordinatorPoolData);
+
+      //it is not self delegation so should stay 10000
+      expect(Number(coordinatorPoolData.selfDelState[0].deltaDelegation)).toStrictEqual(Number(10000));
+  });
 });

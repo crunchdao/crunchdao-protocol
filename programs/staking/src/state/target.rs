@@ -1,8 +1,4 @@
-use {
-    crate::error::ErrorCode,
-    anchor_lang::prelude::{borsh::BorshSchema, *},
-    std::convert::TryInto,
-};
+use anchor_lang::prelude::{borsh::BorshSchema, *};
 
 /// This represents a target that users can stake to
 /// Currently we store the last time the target account was updated, the current locked balance

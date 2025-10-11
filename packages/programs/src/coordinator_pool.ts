@@ -147,6 +147,328 @@ export type CoordinatorPool = {
       ]
     },
     {
+      "name": "claim",
+      "discriminator": [
+        62,
+        198,
+        214,
+        193,
+        213,
+        159,
+        108,
+        210
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "coordinatorPoolData",
+          "writable": true,
+          "relations": [
+            "poolConfig"
+          ]
+        },
+        {
+          "name": "poolConfig",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "poolRewardCustody",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "poolConfig"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool_config.crnch_mint",
+                "account": "coordinatorPoolConfig"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "stakeAccountCustody",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116
+                ]
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                238,
+                3,
+                146,
+                152,
+                107,
+                157,
+                28,
+                54,
+                67,
+                73,
+                83,
+                242,
+                127,
+                149,
+                150,
+                136,
+                252,
+                32,
+                52,
+                78,
+                207,
+                149,
+                163,
+                58,
+                21,
+                36,
+                75,
+                60,
+                92,
+                222,
+                2,
+                95
+              ]
+            }
+          }
+        },
+        {
+          "name": "coordinator",
+          "docs": [
+            "CHECK : The coordinator will be checked against data in the coordinator_pool_data"
+          ]
+        },
+        {
+          "name": "coordinatorStakeAccountPositions",
+          "optional": true
+        },
+        {
+          "name": "publisherStakeAccountCustody",
+          "writable": true,
+          "optional": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116
+                ]
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                238,
+                3,
+                146,
+                152,
+                107,
+                157,
+                28,
+                54,
+                67,
+                73,
+                83,
+                242,
+                127,
+                149,
+                150,
+                136,
+                252,
+                32,
+                52,
+                78,
+                207,
+                149,
+                163,
+                58,
+                21,
+                36,
+                75,
+                60,
+                92,
+                222,
+                2,
+                95
+              ]
+            }
+          }
+        },
+        {
+          "name": "delegationRecord",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  108,
+                  101,
+                  103,
+                  97,
+                  116,
+                  105,
+                  111,
+                  110,
+                  95,
+                  114,
+                  101,
+                  99,
+                  111,
+                  114,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "coordinator"
+              }
+            ]
+          }
+        },
+        {
+          "name": "tokenProgram",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [],
+      "returns": "u64"
+    },
+    {
       "name": "delegate",
       "discriminator": [
         90,
@@ -571,7 +893,7 @@ export type CoordinatorPool = {
       ],
       "accounts": [
         {
-          "name": "owner",
+          "name": "signer",
           "writable": true,
           "signer": true
         },
@@ -664,10 +986,44 @@ export type CoordinatorPool = {
           "docs": [
             "CHECK : This AccountInfo is safe because it's a checked PDA"
           ],
-          "writable": true
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  105,
+                  111,
+                  110,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "stakeAccount"
+              }
+            ],
+            "program": {
+              "kind": "account",
+              "path": "stakingProgram"
+            }
+          }
         },
         {
-          "name": "stakeAccountMetadata",
+          "name": "stakeAccount",
           "docs": [
             "CHECK : This AccountInfo is safe because it's a checked PDA"
           ],
@@ -696,7 +1052,7 @@ export type CoordinatorPool = {
               },
               {
                 "kind": "account",
-                "path": "stakeAccountPositions"
+                "path": "signer"
               }
             ],
             "program": {
@@ -715,26 +1071,18 @@ export type CoordinatorPool = {
               {
                 "kind": "const",
                 "value": [
-                  115,
-                  116,
-                  97,
-                  107,
-                  105,
-                  110,
-                  103,
-                  95,
-                  97,
-                  99,
-                  99,
+                  100,
+                  101,
+                  112,
                   111,
-                  117,
-                  110,
+                  115,
+                  105,
                   116
                 ]
               },
               {
                 "kind": "account",
-                "path": "stakeAccountPositions"
+                "path": "signer"
               }
             ],
             "program": {
@@ -789,6 +1137,19 @@ export type CoordinatorPool = {
         159,
         241,
         182
+      ]
+    },
+    {
+      "name": "delegationRecord",
+      "discriminator": [
+        203,
+        185,
+        161,
+        226,
+        129,
+        251,
+        132,
+        155
       ]
     },
     {
@@ -1065,6 +1426,22 @@ export type CoordinatorPool = {
       }
     },
     {
+      "name": "delegationRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "lastEpoch",
+            "type": "u64"
+          },
+          {
+            "name": "nextSlashEventIndex",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
       "name": "delegationState",
       "repr": {
         "kind": "c"
@@ -1167,6 +1544,10 @@ export type CoordinatorPool = {
           },
           {
             "name": "stakingAdminAuthority",
+            "type": "pubkey"
+          },
+          {
+            "name": "poolAuthority",
             "type": "pubkey"
           },
           {

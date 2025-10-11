@@ -1,7 +1,6 @@
 use crate::constants::*;
 use crate::errors::ErrorCode;
 use crate::state::*;
-use crate::utils::clock::get_current_epoch;
 use anchor_lang::prelude::*;
 use anchor_spl::token::TokenAccount;
 

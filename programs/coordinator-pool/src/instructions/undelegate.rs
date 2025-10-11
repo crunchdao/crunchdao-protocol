@@ -6,7 +6,7 @@ use anchor_lang::prelude::*;
 use crate::constants::*;
 use crate::state::coordinator_pool::{CoordinatorPoolConfig, CoordinatorPoolData};
 use crate::utils::clock::get_current_epoch;
-use staking::constants::{STAKING_ACCOUNT_SEED, STAKING_CONFIG_SEED, STAKING_POSITIONS_SEED};
+use staking::constants::{DEPOSIT_SEED, STAKING_ACCOUNT_SEED, STAKING_CONFIG_SEED, STAKING_POSITIONS_SEED};
 use staking::program::Staking;
 use staking::state::StakingPositions;
 
@@ -19,7 +19,11 @@ pub struct Undelegate<'info> {
     #[account(mut)]
     pub coordinator_pool_data: AccountLoader<'info, CoordinatorPoolData>,
 
-    #[account(seeds = [COORDINATOR_POOL_CONFIG.as_bytes()], bump, has_one = coordinator_pool_data)]
+    #[account(
+        seeds = [COORDINATOR_POOL_CONFIG.as_bytes()], 
+        bump, 
+        has_one = coordinator_pool_data
+    )]
     pub pool_config: Account<'info, CoordinatorPoolConfig>,
 
     /// CHECK : The publisher will be checked against data in the pool_data
@@ -34,13 +38,22 @@ pub struct Undelegate<'info> {
     pub config_account: AccountInfo<'info>,
 
     /// CHECK : This AccountInfo is safe because it's a checked PDA
-    #[account(mut)]
+    #[account(
+        mut,
+        seeds = [
+            STAKING_POSITIONS_SEED.as_bytes(), 
+            stake_account.key().as_ref()
+        ], 
+        bump,
+        seeds::program = staking_program.key(),
+    )]
     pub stake_account_positions: AccountInfo<'info>,
+
     //TODO: use this --- pub stake_account_positions: AccountLoader<'info, staking::state::positions::PositionData>,
     /// CHECK : This AccountInfo is safe because it's a checked PDA
     #[account(
         mut,
-        seeds = [STAKING_ACCOUNT_SEED.as_bytes(), stake_account_positions.key().as_ref()],
+        seeds = [STAKING_ACCOUNT_SEED.as_bytes(), signer.key().as_ref()],
         bump,
         seeds::program = staking_program.key(),
     )]
@@ -48,7 +61,7 @@ pub struct Undelegate<'info> {
 
     /// CHECK : This AccountInfo is safe because it's a checked PDA
     #[account(
-        seeds = [STAKING_ACCOUNT_SEED.as_bytes(), stake_account_positions.key().as_ref()],
+        seeds = [DEPOSIT_SEED.as_bytes(), signer.key().as_ref()], // TODO: not sure if we can pin it to signer here. 
         bump,
         seeds::program = staking_program.key(),
     )]
@@ -70,7 +83,7 @@ pub fn undelegate(ctx: Context<Undelegate>, position_index: u8, amount: u64) -> 
     let stake_account_custody = ctx.accounts.stake_account_custody.clone();
     let stake_account_positions = ctx.accounts.stake_account_positions.clone();
     let system_program = ctx.accounts.system_program.to_account_info();
-
+/*
     // update coordinator accounting
     let position = stake_account_positions;
     let position_state = staking::state::PositionState::LOCKED; // TODO: make dynamic position.get_current_position(get_current_epoch()?)?;
@@ -106,6 +119,6 @@ pub fn undelegate(ctx: Context<Undelegate>, position_index: u8, amount: u64) -> 
         CpiContext::new(staking_program.to_account_info(), cpi_accounts).with_signer(signer_seeds);
 
     staking::cpi::close_position(cpi_ctx, position_index, target_with_parameters, amount)?;
-
+*/
     Ok(())
 }

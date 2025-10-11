@@ -47,4 +47,8 @@ pub mod coordinator_pool {
     pub fn undelegate(ctx: Context<Undelegate>, position_index: u8, amount: u64) -> Result<()> {
         instructions::undelegate::undelegate(ctx, position_index, amount)
     }
+
+    pub fn claim(ctx: Context<Claim>) -> Result<frac64> {
+        instructions::claim::claim(ctx)
+    }
 }
