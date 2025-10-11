@@ -2,6 +2,7 @@ use crate::constants::*;
 use crate::errors::ErrorCode;
 use crate::state::*;
 use anchor_lang::prelude::*;
+use crate::utils::clock::get_current_epoch;
 use anchor_spl::token::TokenAccount;
 
 #[derive(Accounts)]
@@ -45,31 +46,30 @@ pub struct ClosePosition<'info> {
 }
 
 pub fn close_position(
-    _ctx: Context<ClosePosition>,
-    _index: u8,
+    ctx: Context<ClosePosition>,
+    index: u8,
     amount: u64,
-    _target_with_parameters: TargetWithParameters,
+    target_with_parameters: TargetWithParameters,
 ) -> Result<()> {
     if amount == 0 {
         return Err(error!(ErrorCode::ClosePositionWithZero));
     }
     msg!("close position amount: {}", amount);
-/*
+
     let i: usize = index.into();
-    let stake_account_positions =
-        &mut DynamicPositionArray::load_mut(&ctx.accounts.stake_account_positions)?;
+    let stake_account_positions = &mut ctx.accounts.stake_account_positions;
     let config = &ctx.accounts.config;
-    let current_epoch = get_current_epoch(config)?;
+    let current_epoch = get_current_epoch()?;
     let maybe_target_account = &mut ctx.accounts.target_account;
 
-    if target_with_parameters == TargetWithParameters::Voting {
+    if target_with_parameters == TargetWithParameters::Governance {
         require!(
             maybe_target_account.is_some(),
             ErrorCode::MissingTargetAccount,
         )
     }
 
-    if let TargetWithParameters::IntegrityPool { .. } = target_with_parameters {
+    if let TargetWithParameters::Coordinator { .. } = target_with_parameters {
         require!(
             maybe_target_account.is_none(),
             ErrorCode::UnexpectedTargetAccount
@@ -82,18 +82,16 @@ pub fn close_position(
             ErrorCode::InvalidPoolAuthority
         )
     }
-    let mut current_position: StakingPosition = stake_account_positions
-        .read_position(i)?
-        .ok_or_else(|| error!(ErrorCode::PositionNotInUse))?;
+    let mut current_position: StakingPosition = stake_account_positions.positions[i].clone();
 
     if current_position.target_with_parameters != target_with_parameters {
         return Err(error!(ErrorCode::WrongTarget));
     }
 
-    let original_amount = current_position.amount;
+    let original_amount = current_position.crnch_staked;
 
     let remaining_amount = current_position
-        .amount
+        .crnch_staked
         .checked_sub(amount)
         .ok_or_else(|| error!(ErrorCode::AmountBiggerThanPosition))?;
 
@@ -102,7 +100,7 @@ pub fn close_position(
             // If remaining amount is 0 keep only 1 position
             if remaining_amount == 0 {
                 current_position.unlocking_start = Some(current_epoch + 1);
-                stake_account_positions.write_position(i, &current_position)?;
+                stake_account_positions.positions[i] = current_position;
                 // Otherwise leave remaining amount in the current position and
                 // create another position with the rest. The newly created position
                 // will unlock after unlocking_duration epochs.
@@ -110,67 +108,55 @@ pub fn close_position(
                 assert_eq!(
                     original_amount,
                     stake_account_positions
-                        .read_position(i)?
-                        .ok_or_else(|| error!(ErrorCode::PositionNotInUse))?
-                        .amount
+                        .positions[i]
+                        .crnch_staked
                 );
             } else {
-                current_position.amount = remaining_amount;
-                stake_account_positions.write_position(i, &current_position)?;
+                current_position.crnch_staked = remaining_amount;
+                stake_account_positions.positions[i] = current_position;
 
-                let j = stake_account_positions
-                    .reserve_new_index(&mut ctx.accounts.stake_account_metadata.next_index)?;
-                stake_account_positions.write_position(
-                    j,
-                    &StakingPosition {
-                        crnch_staked: amount,
-                        target_with_parameters: current_position.target_with_parameters,
-                        //activation_epoch: current_position.activation_epoch,
-                        epoch_created: current_epoch,
-                        //unlocking_start: Some(current_epoch + 1),
-                        shares_acquired: amount, 
-                    },
-                )?;
+                //let j = stake_account_positions
+                //    .reserve_new_index(&mut ctx.accounts.stake_account_metadata.next_index)?;
+                stake_account_positions.add_stake(current_epoch, amount, 
+                    amount, target_with_parameters); //check this, as it was current_position.target_with_parameters
 
-                assert_ne!(i, j);
+                //assert_ne!(i, j);
                 assert_eq!(
                     original_amount,
-                    stake_account_positions
-                        .read_position(i)?
-                        .ok_or_else(|| error!(ErrorCode::PositionNotInUse))?
-                        .amount
+                    stake_account_positions.positions[0]
+                        .crnch_staked
                         .checked_add(
-                            stake_account_positions
-                                .read_position(j)?
-                                .ok_or_else(|| error!(ErrorCode::PositionNotInUse))?
-                                .amount
+                            stake_account_positions.positions[i].crnch_staked
                         )
                         .ok_or_else(|| error!(ErrorCode::GenericOverflow))?
                 );
             }
 
-            if let Some(target_account) = maybe_target_account {
-                target_account.add_unlocking(amount, current_epoch)?;
-            }
+            //if let Some(target_account) = maybe_target_account {
+            //    target_account.add_unlocking(amount, current_epoch)?;
+            //}
         }
         PositionState::LOCKING => {
-            if remaining_amount == 0 {
-                stake_account_positions
-                    .make_none(i, &mut ctx.accounts.stake_account_metadata.next_index)?;
-            } else {
-                current_position.amount = remaining_amount;
-                stake_account_positions.write_position(i, &current_position)?;
-            }
-            if let Some(target_account) = maybe_target_account {
-                target_account.add_unlocking(amount, current_epoch)?;
-            }
+            
+            //if remaining_amount == 0 {
+            //    stake_account_positions
+            //        .make_none(i, &mut ctx.accounts.stake_account_metadata.next_index)?;
+            //} else {
+            //    current_position.amount = remaining_amount;
+            //    stake_account_positions.write_position(i, &current_position)?;
+            //}
+            //if let Some(target_account) = maybe_target_account {
+            //    target_account.add_unlocking(amount, current_epoch)?;
+            //}
+        }
+        PositionState::UNLOCKED => {
+            //return Err(error!(ErrorCode::AlreadyUnlocking));
         }
         //PositionState::UNLOCKING | PositionState::PREUNLOCKING | PositionState::UNLOCKED => {
         //    return Err(error!(ErrorCode::AlreadyUnlocking));
         //}
     }
 
-    stake_account_positions.adjust_rent_if_needed(&ctx.accounts.user_key.key())?;
- */
+    //stake_account_positions.adjust_rent_if_needed(&ctx.accounts.user_key.key())?;
     Ok(())
 }
