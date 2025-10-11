@@ -85,31 +85,7 @@ export type Staking = {
               },
               {
                 "kind": "account",
-                "path": "stakeAccountPositions"
-              }
-            ]
-          }
-        },
-        {
-          "name": "stakeAccountCustody",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  100,
-                  101,
-                  112,
-                  111,
-                  115,
-                  105,
-                  116
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "stake_account.user_key",
-                "account": "stakingAccount"
+                "path": "userKey"
               }
             ]
           }

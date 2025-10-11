@@ -100,14 +100,14 @@ pub fn undelegate(ctx: Context<Undelegate>, position_index: u8, amount: u64) -> 
     let target_with_parameters = staking::state::TargetWithParameters::Coordinator {
         coordinator: coordinator.key(),
     };
-/*
+
     // TODO: add CPI here
     let cpi_accounts = staking::cpi::accounts::ClosePosition {
         user_key: signer.to_account_info(),
         config: config_account.clone(),
         stake_account_positions: ctx.accounts.stake_account_positions.to_account_info(),
         stake_account: stake_account.clone(),
-        stake_account_custody: stake_account_custody.clone(),
+        //stake_account_custody: stake_account_custody.clone(),
         target_account: None,
         pool_authority: Some(pool_config.to_account_info()),
         system_program,
@@ -119,6 +119,6 @@ pub fn undelegate(ctx: Context<Undelegate>, position_index: u8, amount: u64) -> 
         CpiContext::new(staking_program.to_account_info(), cpi_accounts).with_signer(signer_seeds);
 
     staking::cpi::close_position(cpi_ctx, position_index, target_with_parameters, amount)?;
-*/
+
     Ok(())
 }

@@ -17,18 +17,19 @@ pub struct ClosePosition<'info> {
 
     #[account(mut, 
         seeds = [
-            STAKING_ACCOUNT_SEED.as_bytes(), stake_account_positions.key().as_ref()
+            STAKING_ACCOUNT_SEED.as_bytes(), 
+            user_key.key().as_ref()
         ], 
         bump = stake_account.bump, 
         has_one = user_key
     )]
     pub stake_account: Account<'info, StakingAccount>,
     
-    #[account(
-        seeds = [DEPOSIT_SEED.as_bytes(), stake_account.user_key.key().as_ref()],
-        bump = stake_account.authority_bump,
-    )]
-    pub stake_account_custody: Account<'info, TokenAccount>,
+    //#[account(
+    //    seeds = [DEPOSIT_SEED.as_bytes(), stake_account.user_key.key().as_ref()],
+    //    bump = stake_account.authority_bump,
+    //)]
+    //pub stake_account_custody: Account<'info, TokenAccount>,
 
     #[account(seeds = [STAKING_CONFIG_SEED.as_bytes()], bump = config.bump)]
     pub config: Account<'info, StakingConfig>,
