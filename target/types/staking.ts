@@ -1922,6 +1922,11 @@ export type Staking = {
       "code": 6015,
       "name": "invalidStreamData",
       "msg": "Stream metadata data is malformed"
+    },
+    {
+      "code": 6016,
+      "name": "createEmptyPosition",
+      "msg": "You cannot create an empty position"
     }
   ],
   "types": [

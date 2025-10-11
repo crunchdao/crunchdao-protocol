@@ -5,6 +5,7 @@ use crate::state::coordinator_pool::{CoordinatorPoolConfig, CoordinatorPoolData}
 use crate::utils::clock::get_current_epoch;
 use staking::constants::STAKING_CONFIG_SEED;
 use staking::program::Staking;
+use staking::state::StakingAccount;
 
 #[derive(Accounts)]
 #[instruction(amount: u64)]
@@ -64,7 +65,7 @@ pub fn delegate(ctx: Context<Delegate>, amount: u64) -> Result<()> {
     let config_account = ctx.accounts.config_account.clone();
     let staking_program = &ctx.accounts.staking_program;
     let stake_account_positions = ctx.accounts.stake_account_positions.clone();
-    let stake_account_metadata = ctx.accounts.stake_account_metadata.clone();
+    let stake_account = ctx.accounts.stake_account_metadata.clone();
     let stake_account_custody = ctx.accounts.stake_account_custody.clone();
     let system_program = ctx.accounts.system_program.to_account_info();
 
@@ -72,24 +73,25 @@ pub fn delegate(ctx: Context<Delegate>, amount: u64) -> Result<()> {
         staking_pool: coordinator.key(), // TODO: we need to update staking_pool to coordinator_pool
     };
 
-    // TODO: add create position CPI here
-    let cpi_accounts = staking::cpi::accounts::CreatePosition {
-        config: config_account,
-        stake_account_positions,
-        stake_account_metadata,
-        stake_account_custody,
-        owner: owner.to_account_info(),
-        target_account: None,
-        pool_authority: Some(pool_config.to_account_info()),
-        system_program,
-    };
+    /*
+       // TODO: add create position CPI here
+       let cpi_accounts = staking::cpi::accounts::CreatePosition {
+           config: config_account,
+           stake_account_positions,
+           stake_account,
+           stake_account_custody,
+           owner: owner.to_account_info(),
+           target_account: None,
+           pool_authority: Some(pool_config.to_account_info()),
+           system_program,
+       };
 
-    let signer_seeds: &[&[&[u8]]] = &[&[POOL_CONFIG.as_bytes(), &[ctx.bumps.pool_config]]];
-    let cpi_ctx =
-        CpiContext::new(staking_program.to_account_info(), cpi_accounts).with_signer(signer_seeds);
+       let signer_seeds: &[&[&[u8]]] = &[&[POOL_CONFIG.as_bytes(), &[ctx.bumps.pool_config]]];
+       let cpi_ctx =
+           CpiContext::new(staking_program.to_account_info(), cpi_accounts).with_signer(signer_seeds);
 
-    staking::cpi::create_position(cpi_ctx, target_with_parameters, amount)?;
-
+       staking::cpi::create_position(cpi_ctx, target_with_parameters, amount)?;
+    */
     // update publisher accounting
     coordinator_pool_data.add_delegation(
         coordinator.key,

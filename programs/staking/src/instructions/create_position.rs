@@ -58,7 +58,7 @@ pub fn create_position(
 
     // TODO: @borisnieuwenhuis here you could take over. Either static of dybamic array of positions
     // I don't think anyone has anything to gain from adding a position to a fake target
-    let stake_account_positions =
+    /*let stake_account_positions =
         &mut DynamicPositionArray::load_mut(&ctx.accounts.stake_account_positions)?;
     let stake_account_custody = &ctx.accounts.stake_account_custody;
     let config = &ctx.accounts.config;
@@ -105,6 +105,6 @@ pub fn create_position(
     }
 
     stake_account_positions.adjust_rent_if_needed(&ctx.accounts.owner)?;
-
+*/
     Ok(())
 }

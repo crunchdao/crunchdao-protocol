@@ -1916,6 +1916,11 @@
       "code": 6015,
       "name": "InvalidStreamData",
       "msg": "Stream metadata data is malformed"
+    },
+    {
+      "code": 6016,
+      "name": "CreateEmptyPosition",
+      "msg": "You cannot create an empty position"
     }
   ],
   "types": [
