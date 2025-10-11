@@ -205,5 +205,11 @@ describe("test the poolprogram with authority wallet", () => {
     expect(coordinatorPoolData.delState[0].deltaDelegation).toStrictEqual(new anchor.BN(0));
     expect(coordinatorPoolData.selfDelState[0].deltaDelegation).toStrictEqual(new anchor.BN(10000));
 
+const stakingPositionsAccountsAfter = await stakingProgram.account.stakingPositions.all();
+    expect(stakingPositionsAccountsAfter.length).toBe(1);
+    
+    const finalPositions = stakingPositionsAccountsAfter[0].account;
+    expect(finalPositions.totalCrnchStaked.toNumber()).toBe(amountToDelegate);
+
   }, 30000);
 });
