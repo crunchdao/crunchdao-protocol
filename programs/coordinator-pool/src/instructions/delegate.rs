@@ -98,6 +98,7 @@ pub fn delegate(ctx: Context<Delegate>, amount: u64) -> Result<()> {
 
     // update publisher accounting
     coordinator_pool_data.add_delegation(
+        &signer.key(),
         coordinator.key,
         //&ctx.accounts.stake_account_positions.key(),
         amount,

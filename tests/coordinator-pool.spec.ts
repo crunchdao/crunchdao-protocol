@@ -20,6 +20,7 @@ import { Program, AnchorProvider } from "@coral-xyz/anchor";
 import { assert } from "console";
 
 const COORDINATOR_KEYPAIR = loadKeypair("./accounts/staking_coordinator.json");
+const USER_KEYPAIR = loadKeypair("./accounts/user.json");
 
 log.setLevel("info");
 
@@ -103,6 +104,7 @@ describe("the stakingpool admin should setup the staking pool", () => {
 
     const stakingAccount = await stakingProgram.account.stakingAccount.all();
     assert(stakingAccount.length === 1);
+
     log.debug("stakingAccount", stakingAccount);
   }, 30000);
 
@@ -149,7 +151,7 @@ describe("the staking authority", () => {
 
 });
 
-describe("test the poolprogram with authority wallet", () => {
+describe("test the poolprogram with coordinator wallet", () => {
   let poolProgram: Program<CoordinatorPool>;
   let stakingProgram: Program<Staking>;
   
@@ -176,14 +178,16 @@ describe("test the poolprogram with authority wallet", () => {
     log.debug("setupCoordinatorStakingPoolAccount tx", tx);
   }, 30000);
 
-  it("delegate to the coordinator", async () => {
-    console.log("Start");
+
+  it("self delegates when calling delegate", async () => {
     const poolConfig = await getCoordinatorPoolConfig(poolProgram);
 
     const stakingPositionsAccounts = await stakingProgram.account.stakingPositions.all();
     expect(stakingPositionsAccounts.length).toBe(1);
 
-const amountToDelegate = 10000; // 10 CRNCH with 3 decimals
+    let coordinatorPoolData = await poolProgram.account.coordinatorPoolData.fetch(poolConfig.coordinatorPoolData);
+
+    const amountToDelegate = 10000; // 10 CRNCH with 3 decimals
     await poolProgram.methods
       .delegate(new anchor.BN(amountToDelegate))
       .accounts({
@@ -191,26 +195,91 @@ const amountToDelegate = 10000; // 10 CRNCH with 3 decimals
       })
       .rpc();
     
-    const stakingAccountsAfter = await stakingProgram.account.stakingAccount.all();
-    expect(stakingAccountsAfter.length).toBe(1);
-    
-    const stakingAccountAfter = stakingAccountsAfter[0].account;
-    expect(stakingAccountAfter.coordinatorKey.toBase58()).toBe(stakingAccountAfter.userKey.toBase58());
-
     // check if it was delegated, it should be in selfDelState, as I am delegating to myself
-    const coordinatorPoolData = await poolProgram.account.coordinatorPoolData.fetch(poolConfig.coordinatorPoolData);
-    //console.log("stake account[0]:", coordinatorPoolData.coordinatorStakeAccounts[0].toString());
-    expect(coordinatorPoolData.coordinatorStakeAccounts[0].toBase58()).toBe(stakingAccountsAfter[0].publicKey.toBase58());
-    expect(coordinatorPoolData.coordinators[0].toBase58()).toBe(stakingAccountAfter.coordinatorKey.toBase58());
+    coordinatorPoolData = await poolProgram.account.coordinatorPoolData.fetch(poolConfig.coordinatorPoolData);
+    
     //console.log("coordinator[0]:", coordinatorPoolData.coordinators[0].toString());
     expect(coordinatorPoolData.delState[0].deltaDelegation).toStrictEqual(new anchor.BN(0));
     expect(coordinatorPoolData.selfDelState[0].deltaDelegation).toStrictEqual(new anchor.BN(10000));
 
-const stakingPositionsAccountsAfter = await stakingProgram.account.stakingPositions.all();
+    const stakingPositionsAccountsAfter = await stakingProgram.account.stakingPositions.all();
     expect(stakingPositionsAccountsAfter.length).toBe(1);
     
     const finalPositions = stakingPositionsAccountsAfter[0].account;
     expect(finalPositions.totalCrnchStaked.toNumber()).toBe(amountToDelegate);
 
+  }, 30000);
+});
+
+describe("test the poolprogram with user wallet", () => {
+  let poolProgram: Program<CoordinatorPool>;
+  let stakingProgram: Program<Staking>;
+  let stakingService: StakingService;
+  let provider: AnchorProvider;
+  let customProvider: AnchorProvider;
+
+  beforeAll(async () => {
+    provider = anchor.AnchorProvider.env();
+    const wallet = new Wallet(USER_KEYPAIR);
+    customProvider = new AnchorProvider(provider.connection, wallet, provider.opts);
+    anchor.setProvider(customProvider);
+    //make sure to not get the program from the workspace, as it will use the initial wallet
+    stakingProgram = new Program(StakingIDL, customProvider);
+    stakingService = StakingServiceWithContext({
+      program: stakingProgram,
+      CRNCH_TOKEN,
+    });
+
+     poolProgram = await setupCoordinatorPoolProgram(USER_KEYPAIR);
+
+     await requestAirdrop(provider.connection, USER_KEYPAIR.publicKey, 10);
+  });
+
+  it("needs to deposit to create a staking account", async () => {
+    const stakingAccountBefore = await stakingProgram.account.stakingAccount.all();
+    expect(stakingAccountBefore.length).toBe(1); // coordinator's account exists
+
+    console.log("depositing amount with wallet", customProvider.wallet.publicKey.toBase58());
+    const tx = await stakingService.depositAmount(10);
+    await waitForConfirmation(tx, stakingProgram.provider.connection);
+
+    const stakingAccount = await stakingProgram.account.stakingAccount.all();
+    expect(stakingAccount.length).toBe(2); // new user account exists
+    log.debug("stakingAccount", stakingAccount);
+
+    
+  }
+  , 30000);
+
+  it("should delegate to the coordinator", async () => {
+    const poolConfig = await getCoordinatorPoolConfig(poolProgram);
+
+    const stakingPositionsAccounts = await stakingProgram.account.stakingPositions.all();
+    expect(stakingPositionsAccounts.length).toBe(2);
+
+    console.log("poolprogram with wallet", poolProgram.provider.wallet.publicKey.toBase58());
+    const amountToDelegate = 5000; 
+    const tx = await poolProgram.methods
+      .delegate(new anchor.BN(amountToDelegate))
+      .accounts({
+        coordinator: COORDINATOR_KEYPAIR.publicKey
+      })
+      .rpc();
+    
+    console.log("delegate tx", tx);
+
+    const coordinatorPoolData = await poolProgram.account.coordinatorPoolData.fetch(poolConfig.coordinatorPoolData);
+
+    //it is not self delegation so should stay 10000
+    expect(Number(coordinatorPoolData.selfDelState[0].deltaDelegation)).toStrictEqual(Number(10000));
+
+    // check if it was delegated, it should be in selfDelState, as I am delegating to someone else
+    expect(coordinatorPoolData.delState[0].deltaDelegation).toStrictEqual(new anchor.BN(amountToDelegate));
+
+    const stakingPositionsAccountsAfter = await stakingProgram.account.stakingPositions.all();
+    expect(stakingPositionsAccountsAfter.length).toBe(2);
+    
+    const finalPositions = stakingPositionsAccountsAfter[1].account;
+    expect(finalPositions.totalCrnchStaked.toNumber()).toBe(amountToDelegate);
   }, 30000);
 });

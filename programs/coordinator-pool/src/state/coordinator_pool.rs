@@ -251,6 +251,7 @@ impl CoordinatorPoolData {
 
     pub fn add_delegation(
         &mut self,
+        user_key: &Pubkey,
         coordinator: &Pubkey,
         //stake_account_positions_key: &Pubkey,
         amount: u64,
@@ -262,7 +263,7 @@ impl CoordinatorPoolData {
 
         let amount_i64: i64 = amount.try_into()?;
 
-        if coordinator == &self.coordinators[index] {
+        if user_key == &self.coordinators[index] {
             self.self_del_state[index].delta_delegation += amount_i64;
         } else {
             self.del_state[index].delta_delegation += amount_i64;
