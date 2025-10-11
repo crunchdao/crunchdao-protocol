@@ -299,5 +299,6 @@ describe("test the poolprogram with user wallet", () => {
 
       //it is not self delegation so should stay 10000
       expect(Number(coordinatorPoolData.selfDelState[0].deltaDelegation)).toStrictEqual(Number(10000));
+      expect(Number(coordinatorPoolData.delState[0].deltaDelegation)).toStrictEqual(Number(2500));
   });
 });

@@ -83,14 +83,14 @@ pub fn undelegate(ctx: Context<Undelegate>, position_index: u8, amount: u64) -> 
     let stake_account_custody = ctx.accounts.stake_account_custody.clone();
     let stake_account_positions = ctx.accounts.stake_account_positions.clone();
     let system_program = ctx.accounts.system_program.to_account_info();
-/*
+
     // update coordinator accounting
     let position = stake_account_positions;
     let position_state = staking::state::PositionState::LOCKED; // TODO: make dynamic position.get_current_position(get_current_epoch()?)?;
 
     coordinator_pool_data.remove_delegation(
         coordinator.key,
-        &ctx.accounts.stake_account_positions.key(),
+        &ctx.accounts.stake_account.key(),
         amount,
         position_state,
         get_current_epoch()?,
@@ -100,7 +100,7 @@ pub fn undelegate(ctx: Context<Undelegate>, position_index: u8, amount: u64) -> 
     let target_with_parameters = staking::state::TargetWithParameters::Coordinator {
         coordinator: coordinator.key(),
     };
-
+/*
     // TODO: add CPI here
     let cpi_accounts = staking::cpi::accounts::ClosePosition {
         user_key: signer.to_account_info(),
