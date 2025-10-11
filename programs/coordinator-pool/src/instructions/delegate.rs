@@ -1,11 +1,12 @@
 use anchor_lang::prelude::*;
+use staking::state::StakingPositions;
 
 use crate::constants::*;
 use crate::state::coordinator_pool::{CoordinatorPoolConfig, CoordinatorPoolData};
 use crate::utils::clock::get_current_epoch;
 use staking::constants::STAKING_CONFIG_SEED;
 use staking::program::Staking;
-use staking::state::StakingAccount;
+use staking::state::StakingConfig;
 
 #[derive(Accounts)]
 #[instruction(amount: u64)]
@@ -25,22 +26,15 @@ pub struct Delegate<'info> {
     /// CHECK : This AccountInfo is safe because it's a checked PDA
     #[account(
         seeds = [STAKING_CONFIG_SEED.as_bytes()],
-        bump,
+        bump = config_account.bump,
         seeds::program = staking_program.key(),
     )]
-    pub config_account: AccountInfo<'info>,
+    pub config_account: Account<'info, StakingConfig>,
 
-    /// CHECK : This AccountInfo is safe because it will checked in staking program
     #[account(
-        mut, 
-        seeds = [
-            staking::constants::STAKING_POSITIONS_SEED.as_bytes(), 
-            stake_account.key().as_ref()
-        ], 
-        bump,
-        seeds::program = staking_program.key()
+        constraint = staking_admin_authority.key() == config_account.staking_admin_authority
     )]
-    pub stake_account_positions: AccountInfo<'info>,
+    pub staking_admin_authority: Signer<'info>,
 
     /// CHECK : This AccountInfo is safe because it's a checked PDA
     #[account(
@@ -50,6 +44,18 @@ pub struct Delegate<'info> {
         seeds::program = staking_program.key(),
     )]
     pub stake_account: AccountInfo<'info>,
+
+    /// CHECK : This AccountInfo is safe because it will checked in staking program
+    #[account(
+        mut,
+        seeds = [
+            staking::constants::STAKING_POSITIONS_SEED.as_bytes(), 
+            stake_account.key().as_ref()
+        ], 
+        bump,
+        seeds::program = staking_program.key(),
+    )]
+    pub stake_account_positions: AccountInfo<'info>,
 
     pub staking_program: Program<'info, Staking>,
     pub system_program: Program<'info, System>,
@@ -61,11 +67,12 @@ pub fn delegate(ctx: Context<Delegate>, amount: u64) -> Result<()> {
     let coordinator = &ctx.accounts.coordinator;
     let coordinator_pool_data = &mut ctx.accounts.coordinator_pool_data.load_mut()?;
 
-    let config_account = ctx.accounts.config_account.clone();
+    let config_account = ctx.accounts.config_account.to_account_info();
     let staking_program = &ctx.accounts.staking_program;
     let stake_account_positions = ctx.accounts.stake_account_positions.clone();
     let stake_account = ctx.accounts.stake_account.clone();
     let system_program = ctx.accounts.system_program.to_account_info();
+    let staking_admin_authority = ctx.accounts.staking_admin_authority.to_account_info();
 
     let target_with_parameters = staking::state::TargetWithParameters::Coordinator {
         coordinator: coordinator.key(),
@@ -78,7 +85,7 @@ pub fn delegate(ctx: Context<Delegate>, amount: u64) -> Result<()> {
         stake_account: stake_account,
         stake_account_positions: stake_account_positions,
         target_account: None,
-        pool_authority: Some(pool_config.to_account_info()),
+        pool_authority: Some(staking_admin_authority),
         system_program,
     };
 

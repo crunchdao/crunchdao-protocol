@@ -160,7 +160,7 @@ export type CoordinatorPool = {
       ],
       "accounts": [
         {
-          "name": "owner",
+          "name": "signer",
           "writable": true,
           "signer": true
         },
@@ -249,14 +249,7 @@ export type CoordinatorPool = {
           }
         },
         {
-          "name": "stakeAccountPositions",
-          "docs": [
-            "CHECK : This AccountInfo is safe because it will checked in staking program"
-          ],
-          "writable": true
-        },
-        {
-          "name": "stakeAccountMetadata",
+          "name": "stakeAccount",
           "docs": [
             "CHECK : This AccountInfo is safe because it's a checked PDA"
           ],
@@ -285,7 +278,7 @@ export type CoordinatorPool = {
               },
               {
                 "kind": "account",
-                "path": "stakeAccountPositions"
+                "path": "signer"
               }
             ],
             "program": {
@@ -295,10 +288,11 @@ export type CoordinatorPool = {
           }
         },
         {
-          "name": "stakeAccountCustody",
+          "name": "stakeAccountPositions",
           "docs": [
-            "CHECK : This AccountInfo is safe because it's a checked PDA"
+            "CHECK : This AccountInfo is safe because it will checked in staking program"
           ],
+          "writable": true,
           "pda": {
             "seeds": [
               {
@@ -312,18 +306,20 @@ export type CoordinatorPool = {
                   110,
                   103,
                   95,
-                  97,
-                  99,
-                  99,
+                  112,
                   111,
-                  117,
+                  115,
+                  105,
+                  116,
+                  105,
+                  111,
                   110,
-                  116
+                  115
                 ]
               },
               {
                 "kind": "account",
-                "path": "stakeAccountPositions"
+                "path": "stakeAccount"
               }
             ],
             "program": {

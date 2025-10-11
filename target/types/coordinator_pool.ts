@@ -249,45 +249,8 @@ export type CoordinatorPool = {
           }
         },
         {
-          "name": "stakeAccountPositions",
-          "docs": [
-            "CHECK : This AccountInfo is safe because it will checked in staking program"
-          ],
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  115,
-                  116,
-                  97,
-                  107,
-                  105,
-                  110,
-                  103,
-                  95,
-                  112,
-                  111,
-                  115,
-                  105,
-                  116,
-                  105,
-                  111,
-                  110,
-                  115
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "stakeAccount"
-              }
-            ],
-            "program": {
-              "kind": "account",
-              "path": "stakingProgram"
-            }
-          }
+          "name": "stakingAdminAuthority",
+          "signer": true
         },
         {
           "name": "stakeAccount",
@@ -320,6 +283,47 @@ export type CoordinatorPool = {
               {
                 "kind": "account",
                 "path": "signer"
+              }
+            ],
+            "program": {
+              "kind": "account",
+              "path": "stakingProgram"
+            }
+          }
+        },
+        {
+          "name": "stakeAccountPositions",
+          "docs": [
+            "CHECK : This AccountInfo is safe because it will checked in staking program"
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  105,
+                  111,
+                  110,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "stakeAccount"
               }
             ],
             "program": {

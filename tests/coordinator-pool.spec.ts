@@ -175,23 +175,18 @@ describe("test the poolprogram with authority wallet", () => {
   it("delegate to the coordinator", async () => {
     console.log("Start");
     const poolConfig = await getCoordinatorPoolConfig(poolProgram);
-    const stakingAccount = await stakingProgram.account.stakingAccount.all();
-    
-    expect(stakingAccount.length).toBe(1);
+
+    const stakingPositionsAccounts = await stakingProgram.account.stakingPositions.all();
+    expect(stakingPositionsAccounts.length).toBe(1);
 
     const stakingConfig = await getStakingConfigPDA(stakingProgram);
-    
-    await poolProgram.methods.delegate(new anchor.BN(10000))
-    .accountsPartial({
-      owner: COORDINATOR_KEYPAIR.publicKey,
-      coordinatorPoolData: poolConfig.coordinatorPoolData,
-      poolConfig: await getCoordinatorPoolConfigPDA(poolProgram),
-      coordinator: stakingAccount[0].account.coordinatorKey, // TODOL: this isn't correct, we need to use a walled here I think
-      configAccount: stakingConfig,
-      stakeAccountPositions: stakingAccount[0].publicKey,
-      stakingProgram: stakingProgram.programId,
-    })
-    .rpc();
+
+    await poolProgram.methods
+      .delegate(new anchor.BN(10000))
+      .accounts({
+        coordinator: COORDINATOR_KEYPAIR.publicKey
+      })
+      .rpc();
     
     const stakingAccountsAfter = await stakingProgram.account.stakingAccount.all();
     expect(stakingAccountsAfter.length).toBe(1);

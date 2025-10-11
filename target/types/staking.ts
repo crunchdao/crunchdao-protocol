@@ -55,6 +55,38 @@ export type Staking = {
           ]
         },
         {
+          "name": "stakeAccount",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  97,
+                  99,
+                  99,
+                  111,
+                  117,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "userKey"
+              }
+            ]
+          }
+        },
+        {
           "name": "stakeAccountPositions",
           "writable": true,
           "pda": {
@@ -84,38 +116,6 @@ export type Staking = {
               {
                 "kind": "account",
                 "path": "stakeAccount"
-              }
-            ]
-          }
-        },
-        {
-          "name": "stakeAccount",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  115,
-                  116,
-                  97,
-                  107,
-                  105,
-                  110,
-                  103,
-                  95,
-                  97,
-                  99,
-                  99,
-                  111,
-                  117,
-                  110,
-                  116
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "stakeAccountPositions"
               }
             ]
           }
@@ -343,6 +343,40 @@ export type Staking = {
               {
                 "kind": "account",
                 "path": "payer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "stakingAccountPositions",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  105,
+                  111,
+                  110,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "stakingAccount"
               }
             ]
           }

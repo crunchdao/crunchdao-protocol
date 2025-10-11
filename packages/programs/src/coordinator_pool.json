@@ -154,7 +154,7 @@
       ],
       "accounts": [
         {
-          "name": "owner",
+          "name": "signer",
           "writable": true,
           "signer": true
         },
@@ -243,14 +243,7 @@
           }
         },
         {
-          "name": "stake_account_positions",
-          "docs": [
-            "CHECK : This AccountInfo is safe because it will checked in staking program"
-          ],
-          "writable": true
-        },
-        {
-          "name": "stake_account_metadata",
+          "name": "stake_account",
           "docs": [
             "CHECK : This AccountInfo is safe because it's a checked PDA"
           ],
@@ -279,7 +272,7 @@
               },
               {
                 "kind": "account",
-                "path": "stake_account_positions"
+                "path": "signer"
               }
             ],
             "program": {
@@ -289,10 +282,11 @@
           }
         },
         {
-          "name": "stake_account_custody",
+          "name": "stake_account_positions",
           "docs": [
-            "CHECK : This AccountInfo is safe because it's a checked PDA"
+            "CHECK : This AccountInfo is safe because it will checked in staking program"
           ],
+          "writable": true,
           "pda": {
             "seeds": [
               {
@@ -306,18 +300,20 @@
                   110,
                   103,
                   95,
-                  97,
-                  99,
-                  99,
+                  112,
                   111,
-                  117,
+                  115,
+                  105,
+                  116,
+                  105,
+                  111,
                   110,
-                  116
+                  115
                 ]
               },
               {
                 "kind": "account",
-                "path": "stake_account_positions"
+                "path": "stake_account"
               }
             ],
             "program": {

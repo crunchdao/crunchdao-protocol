@@ -12,24 +12,24 @@ pub struct CreatePosition<'info> {
     pub user_key: Signer<'info>, // TODO: had to rename it to match below
 
     // Stake program accounts:
-    #[account(
-        mut, 
+    #[account(mut,
         seeds = [
-            STAKING_POSITIONS_SEED.as_bytes(), 
-            stake_account.key().as_ref()
-        ], 
-        bump = stake_account_positions.bump
-    )]
-    pub stake_account_positions: Account<'info, StakingPositions>,
-    
-    #[account(mut, 
-        seeds = [
-            STAKING_ACCOUNT_SEED.as_bytes(), 
-            stake_account_positions.key().as_ref()
-        ], 
+            STAKING_ACCOUNT_SEED.as_bytes(),
+            user_key.key().as_ref()
+        ],
         bump = stake_account.bump, has_one = user_key // TODO: had to add this to match below
     )]
     pub stake_account: Account<'info, StakingAccount>,
+
+    #[account(
+        mut,
+        seeds = [
+            STAKING_POSITIONS_SEED.as_bytes(),
+            stake_account.key().as_ref()
+        ],
+        bump = stake_account_positions.bump
+    )]
+    pub stake_account_positions: Account<'info, StakingPositions>,
 
     #[account(
         mut,
