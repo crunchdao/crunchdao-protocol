@@ -21,7 +21,6 @@ pub struct SetupCoordinatorStakingPoolAccount<'info> {
     pub pool_config: Account<'info, CoordinatorPoolConfig>,
 
     pub new_stake_account_option: Option<Account<'info, staking::state::StakingAccount>>,
-
     pub current_stake_account_option: Option<Account<'info, staking::state::StakingAccount>>,
 }
 
