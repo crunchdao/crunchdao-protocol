@@ -37,6 +37,7 @@ pub struct Delegate<'info> {
     /// CHECK : This AccountInfo is safe because it's a checked PDA
     #[account(
         mut,
+        // TODO: THIS IS WRONG: should link to proper staking account, but uses positions key instead. is unchecked, so works for now.
         seeds = [staking::constants::STAKING_ACCOUNT_SEED.as_bytes(), stake_account_positions.key().as_ref()],
         bump,
         seeds::program = staking_program.key(),
@@ -45,7 +46,7 @@ pub struct Delegate<'info> {
 
     /// CHECK : This AccountInfo is safe because it's a checked PDA
     #[account(
-        // TODO: was CUSTODY_SEED, check if correct
+        // TODO: THIS IS WRONG: was CUSTODY_SEED, should link to our depost_seed account
         seeds = [staking::constants::STAKING_ACCOUNT_SEED.as_bytes(), stake_account_positions.key().as_ref()],
         bump,
         seeds::program = staking_program.key(),
