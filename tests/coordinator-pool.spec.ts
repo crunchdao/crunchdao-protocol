@@ -206,7 +206,7 @@ const amountToDelegate = 10000; // 10 CRNCH with 3 decimals
     expect(coordinatorPoolData.delState[0].deltaDelegation).toStrictEqual(new anchor.BN(0));
     expect(coordinatorPoolData.selfDelState[0].deltaDelegation).toStrictEqual(new anchor.BN(10000));
 
-const stakingPositionsAccountsAfter = await stakingProgram.account.stakingPositions.all();
+    const stakingPositionsAccountsAfter = await stakingProgram.account.stakingPositions.all();
     expect(stakingPositionsAccountsAfter.length).toBe(1);
     
     const finalPositions = stakingPositionsAccountsAfter[0].account;
