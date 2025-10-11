@@ -1,9 +1,8 @@
 use anchor_lang::prelude::*;
 
-use crate::constants::{DISCRIMINATOR, STAKING_POOL_SEED, STAKING_CONFIG_SEED};
-use crate::state::*;
+use crate::constants::{DISCRIMINATOR, STAKING_CONFIG_SEED, STAKING_POOL_SEED};
 use crate::errors::ErrorCode;
-
+use crate::state::*;
 
 #[derive(Accounts)]
 #[instruction(coordinator: Pubkey)]
@@ -26,7 +25,7 @@ pub struct CreateStakingPool<'info> {
         bump = config.bump,
     )]
     pub config: Account<'info, StakingConfig>,
-    
+
     #[account(mut)]
     pub signer: Signer<'info>,
 
@@ -38,7 +37,10 @@ pub fn create_staking_pool(ctx: Context<CreateStakingPool>, coordinator: Pubkey)
     let staking_pool = &mut ctx.accounts.staking_pool;
     let staking_account = &ctx.accounts.staking_account;
 
-    require!(*ctx.accounts.signer.key == config_account.staking_admin_authority, ErrorCode::OnlyAdminAllowed);
+    require!(
+        *ctx.accounts.signer.key == config_account.staking_admin_authority,
+        ErrorCode::OnlyAdminAllowed
+    );
 
     staking_pool.coordinator = coordinator;
     staking_pool.coordinator_staking_account = staking_account.key();

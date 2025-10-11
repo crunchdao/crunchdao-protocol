@@ -243,10 +243,6 @@
           }
         },
         {
-          "name": "staking_admin_authority",
-          "signer": true
-        },
-        {
           "name": "stake_account",
           "docs": [
             "CHECK : This AccountInfo is safe because it's a checked PDA"
@@ -1165,6 +1161,10 @@
           },
           {
             "name": "staking_admin_authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "pool_authority",
             "type": "pubkey"
           },
           {

@@ -1681,6 +1681,10 @@
             "type": "pubkey"
           },
           {
+            "name": "pool_authority",
+            "type": "pubkey"
+          },
+          {
             "name": "crnch_governance_realm",
             "type": "pubkey"
           }

@@ -2,7 +2,7 @@ import * as anchor from "@coral-xyz/anchor";
 import { Wallet } from "@coral-xyz/anchor";
 import { PublicKey } from "@solana/web3.js";
 import { loadKeypair } from "@crunchdao/shared-cli";
-import { createStakingConfig, getCoordinatorPoolConfig, requestAirdrop, StakingConfig, StakingService, StakingServiceWithContext } from "@crunchdao/sdk";
+import { COORDINATOR_POOL_CONFIG, createStakingConfig, getCoordinatorPoolConfig, requestAirdrop, StakingConfig, StakingService, StakingServiceWithContext } from "@crunchdao/sdk";
 import {
   getNetworkConstants,
   log,
@@ -12,10 +12,9 @@ import {
   initializeCoordinatorPool,
   setupCoordinatorStakingPoolAccount,
   addCoordinatorToPoolData,
-  markStakingAccountAsCoordinator,
-  getCoordinatorPoolConfigPDA
+  markStakingAccountAsCoordinator
 } from "@crunchdao/sdk";
-import { CoordinatorPool, Staking, StakingIDL } from "@crunchdao/programs";
+import { CoordinatorPool, CoordinatorPoolIDL, Staking, StakingIDL } from "@crunchdao/programs";
 import { setupCoordinatorPoolProgram } from "./spec.utils";
 import { Program, AnchorProvider } from "@coral-xyz/anchor";
 import { assert } from "console";
@@ -28,6 +27,11 @@ log.setLevel("info");
 const AUTHORITY_KEYPAIR = loadKeypair("./accounts/deploy-keypair.json");
 const { CRNCH_TOKEN } = getNetworkConstants("localnet");
 const CRUNCH_GOVERNANCE_REALM = new PublicKey("8ZsD6w5r7mHkR3w2d8bF7yV4v1vU6d8Z1z5X9yV3J7oK");
+const COORDINATOR_POOL_PROGRAM_ID = new PublicKey(CoordinatorPoolIDL.address);
+const [COORDINATOR_POOL_CONFIG_PDA] = PublicKey.findProgramAddressSync(
+  [Buffer.from(COORDINATOR_POOL_CONFIG)],
+  COORDINATOR_POOL_PROGRAM_ID
+);
 
 describe("Staking admin", () => {
   let stakingProgram: Program<Staking>;
@@ -43,6 +47,7 @@ describe("Staking admin", () => {
       bump: 255,
       crnchMint: CRNCH_TOKEN,
       stakingAdminAuthority: AUTHORITY_KEYPAIR.publicKey,
+      poolAuthority: COORDINATOR_POOL_CONFIG_PDA,
       crnchGovernanceRealm: CRUNCH_GOVERNANCE_REALM,
     };
     const tx = await createStakingConfig(stakingProgram, AUTHORITY_KEYPAIR, config);
@@ -205,4 +210,3 @@ describe("test the poolprogram with authority wallet", () => {
 
   }, 30000);
 });
-

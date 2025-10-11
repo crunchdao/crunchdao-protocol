@@ -1687,6 +1687,10 @@ export type Staking = {
             "type": "pubkey"
           },
           {
+            "name": "poolAuthority",
+            "type": "pubkey"
+          },
+          {
             "name": "crnchGovernanceRealm",
             "type": "pubkey"
           }

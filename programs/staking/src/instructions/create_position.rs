@@ -35,7 +35,7 @@ pub struct CreatePosition<'info> {
         mut,
         seeds = [TARGET_SEED.as_bytes(), VOTING_TARGET_SEED.as_bytes()],
         bump = target_account.bump)]
-    pub target_account:          Option<Account<'info, target::TargetMetadata>>,
+    pub target_account: Option<Account<'info, target::TargetMetadata>>,
     /*
     Used in risk assesement related to vesting we do not have that at the moment
     #[account(
@@ -43,7 +43,6 @@ pub struct CreatePosition<'info> {
         bump = stake_account.authority_bump,
     )]
     pub stake_account_custody: Account<'info, TokenAccount>,*/
-
     #[account(seeds = [STAKING_CONFIG_SEED.as_bytes()], bump = config.bump)]
     pub config: Account<'info, StakingConfig>,
 
@@ -70,24 +69,26 @@ pub fn create_position(
 
     //only accept Coordinator targets for now
     require!(
-        matches!(target_with_parameters, TargetWithParameters::Coordinator { .. }),
+        matches!(
+            target_with_parameters,
+            TargetWithParameters::Coordinator { .. }
+        ),
         ErrorCode::OnlyCoordinatorTargetAccountSupported
     );
 
     if let TargetWithParameters::Coordinator { .. } = target_with_parameters {
-        //for now we check that the pool authority is the staking admin
-        //in pyth they have a dedicated authority for pool management
+        // Ensure the provided pool authority matches the config
         require!(
             ctx.accounts
                 .pool_authority
                 .as_ref()
-                .map_or(false, |x| x.key() == config.staking_admin_authority),
+                .map_or(false, |x| x.key() == config.pool_authority),
             ErrorCode::InvalidPoolAuthority
         )
     }
 
-    /* Check if the user is a member of the LLC, this verifies that a user has signed the DAO LLC (Limited Liability Company) agreement before they can perform certain actions. 
-    ignore this for now, we might need something similar at some point 
+    /* Check if the user is a member of the LLC, this verifies that a user has signed the DAO LLC (Limited Liability Company) agreement before they can perform certain actions.
+    ignore this for now, we might need something similar at some point
 
     ctx.accounts
         .stake_account_metadata
@@ -96,12 +97,11 @@ pub fn create_position(
 
     //1:1 for now, later we might have a more complex formula
     //if we want to bring it back the bonding curve, should probably be at the pool program side
-    let shares = amount; 
+    let shares = amount;
     stake_account_positions.add_stake(current_epoch, amount, shares, target_with_parameters);
 
-
     /*
-    
+
     //TODO
     the dynamic position array way
     let i = stake_account_positions

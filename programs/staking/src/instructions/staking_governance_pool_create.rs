@@ -1,10 +1,11 @@
 use anchor_lang::prelude::*;
 
 use crate::constants::{
-    DEPOSIT_AUTHORITY_SEED, STAKING_CONFIG_SEED, ANCHOR_DISCRIMINATOR, STAKING_ACCOUNT_SEED, STAKING_POOL_GOVERNANCE_SEED,
+    ANCHOR_DISCRIMINATOR, DEPOSIT_AUTHORITY_SEED, STAKING_ACCOUNT_SEED, STAKING_CONFIG_SEED,
+    STAKING_POOL_GOVERNANCE_SEED,
 };
 use crate::errors::ErrorCode;
-use crate::state::{StakingAccount, StakingPoolGovernance, StakingConfig};
+use crate::state::{StakingAccount, StakingConfig, StakingPoolGovernance};
 
 #[derive(Accounts)]
 pub struct CreateStakingGovernancePoolContext<'info> {
@@ -48,7 +49,6 @@ pub struct CreateStakingGovernancePoolContext<'info> {
 pub fn create_staking_governance_pool(
     ctx: Context<CreateStakingGovernancePoolContext>,
 ) -> Result<()> {
-    
     require!(
         ctx.accounts.config.staking_admin_authority == ctx.accounts.payer.key(),
         ErrorCode::OnlyAdminAllowed

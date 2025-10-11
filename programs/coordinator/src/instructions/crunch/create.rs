@@ -1,14 +1,13 @@
 use anchor_lang::prelude::*;
 use anchor_spl::token::{Mint, Token, TokenAccount};
 
-use crate::state::{Crunch, CoordinatorConfig, CrunchState, Coordinator};
-use crate::{constants::*, CoordinatorState};
 use crate::errors::ErrorCode;
+use crate::state::{Coordinator, CoordinatorConfig, Crunch, CrunchState};
+use crate::{constants::*, CoordinatorState};
 
 #[derive(Accounts)]
 #[instruction(name: String)]
 pub struct CreateCrunch<'info> {
-    
     #[account(mut)]
     pub signer: Signer<'info>,
 
@@ -53,7 +52,7 @@ pub struct CreateCrunch<'info> {
     pub reward_vault_authority: AccountInfo<'info>,
 
     pub token_program: Program<'info, Token>,
-    pub system_program: Program<'info, System>
+    pub system_program: Program<'info, System>,
 }
 
 pub fn create_crunch(
@@ -62,7 +61,10 @@ pub fn create_crunch(
     payout_amount: u64,
     max_models_per_cruncher: u8,
 ) -> Result<()> {
-    require!(name.len() <= MAX_CRUNCH_NAME_LENGTH as usize, ErrorCode::NameTooLong);
+    require!(
+        name.len() <= MAX_CRUNCH_NAME_LENGTH as usize,
+        ErrorCode::NameTooLong
+    );
 
     let crunch = &mut ctx.accounts.crunch;
     crunch.name = name;

@@ -8,7 +8,7 @@ pub struct SqrtBondingCurve {
 }
 
 impl SqrtBondingCurve {
-    /// Create a new `SqrtBondingCurve`. A divides X and therefore 
+    /// Create a new `SqrtBondingCurve`. A divides X and therefore
     /// makes the curve steeper the lower it is.
     pub fn new(a: f64) -> Self {
         Self { a }
@@ -39,7 +39,7 @@ impl SqrtBondingCurve {
             let mid = (low + high) / 2.0;
             // Calculate the cost to buy `mid` shares.
             let cost = self.antiderivative(x0 + mid) - self.antiderivative(x0);
-            
+
             // Adjust our search range based on the cost.
             if cost < tokens_f64 {
                 low = mid;
@@ -85,10 +85,8 @@ impl BondingCurve<f64> for SqrtBondingCurve {
 
 #[cfg(test)]
 mod test {
-    use magic_curves::{
-        float_to_fixed_point,BondingCurve, OperationSide,
-    };
     use crate::sqrt_bonding_curve::SqrtBondingCurve;
+    use magic_curves::{float_to_fixed_point, BondingCurve, OperationSide};
 
     #[test]
     fn test_antiderivative_at_zero() {
@@ -141,14 +139,28 @@ mod test {
         let crunch_tokens_f64 = amount_crunch as f64;
         let shares_bought_u64 = curve.calculate_shares_for_tokens(starting_supply, amount_crunch);
 
-        println!("price quote of {} shares for {} crunch", shares_bought_u64, crunch_tokens_f64);
+        println!(
+            "price quote of {} shares for {} crunch",
+            shares_bought_u64, crunch_tokens_f64
+        );
 
-        assert_eq!(shares_bought_u64, 4463338855176, "Buy shares price is wrong");
+        assert_eq!(
+            shares_bought_u64, 4463338855176,
+            "Buy shares price is wrong"
+        );
         let cost_of_shares = curve.calculate_price_many(0, shares_bought_u64, OperationSide::Add);
-        print!("real price of {} shares is {}", shares_bought_u64, cost_of_shares);
+        print!(
+            "real price of {} shares is {}",
+            shares_bought_u64, cost_of_shares
+        );
 
-        assert_eq!(cost_of_shares.round(), 5000000000000.0, "Cost of shares is wrong");
-        let payback_for_sell = curve.calculate_price_many(shares_bought_u64, shares_bought_u64, OperationSide::Remove);
+        assert_eq!(
+            cost_of_shares.round(),
+            5000000000000.0,
+            "Cost of shares is wrong"
+        );
+        let payback_for_sell =
+            curve.calculate_price_many(shares_bought_u64, shares_bought_u64, OperationSide::Remove);
         assert_eq!(payback_for_sell, cost_of_shares, "Remove price is wrong");
     }
 

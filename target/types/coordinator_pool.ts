@@ -249,10 +249,6 @@ export type CoordinatorPool = {
           }
         },
         {
-          "name": "stakingAdminAuthority",
-          "signer": true
-        },
-        {
           "name": "stakeAccount",
           "docs": [
             "CHECK : This AccountInfo is safe because it's a checked PDA"
@@ -1171,6 +1167,10 @@ export type CoordinatorPool = {
           },
           {
             "name": "stakingAdminAuthority",
+            "type": "pubkey"
+          },
+          {
+            "name": "poolAuthority",
             "type": "pubkey"
           },
           {

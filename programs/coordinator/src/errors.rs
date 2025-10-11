@@ -57,5 +57,5 @@ pub enum ErrorCode {
     #[msg("One claimable prize per checkpoint per cruncher")]
     OneClaimablePrizePerCheckpointPerCruncher,
     #[msg("Invalid checkpoint index")]
-    InvalidCheckpointIndex
+    InvalidCheckpointIndex,
 }

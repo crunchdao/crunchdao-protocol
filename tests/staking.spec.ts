@@ -5,6 +5,7 @@ import {
   log,
   StakingServiceWithContext,
   StakingService,
+  COORDINATOR_POOL_CONFIG,
   createStakingConfig,
   updateStakingConfig,
   getStakingConfig,
@@ -15,7 +16,7 @@ import {
   getNetworkConstants,
   createStakingGovernancePool,
 } from "@crunchdao/sdk";
-import { Staking } from "@crunchdao/programs";
+import { CoordinatorPoolIDL, Staking } from "@crunchdao/programs";
 import { loadKeypair } from "@crunchdao/shared-cli";
 type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
 import { StakingIDL } from "@crunchdao/programs";
@@ -29,6 +30,12 @@ const INITIAL_DEPOSIT_AMOUNT = 5_000;
 
 const CRUNCH_GOVERNANCE_REALM = new PublicKey("8ZsD6w5r7mHkR3w2d8bF7yV4v1vU6d8Z1z5X9yV3J7oK");
 const STREAMFLOW_CONTRACT_ADDRESS = new PublicKey("8JMehcrSMbC7HSXVbVUX6siBTFhwMZHp2MtMCdHcoNbJ");
+
+const COORDINATOR_POOL_PROGRAM_ID = new PublicKey(CoordinatorPoolIDL.address);
+const [COORDINATOR_POOL_CONFIG_PDA] = PublicKey.findProgramAddressSync(
+  [Buffer.from(COORDINATOR_POOL_CONFIG)],
+  COORDINATOR_POOL_PROGRAM_ID
+);
 
 const convert_to_smallest_crunch_unit = async (connection: Connection, amount: number) => {
   const mint = await getMint(connection, CRNCH_TOKEN);
@@ -55,6 +62,7 @@ describe("Staking admin", () => {
       bump: 255,
       crnchMint: CRNCH_TOKEN,
       stakingAdminAuthority: AUTHORITY_KEYPAIR.publicKey,
+      poolAuthority: COORDINATOR_POOL_CONFIG_PDA,
       crnchGovernanceRealm: CRUNCH_GOVERNANCE_REALM,
     };
 
@@ -84,6 +92,7 @@ describe("Staking admin", () => {
       bump: 255,
       crnchMint: newMint,
       stakingAdminAuthority: PublicKey.default,
+      poolAuthority: PublicKey.default,
       crnchGovernanceRealm: CRUNCH_GOVERNANCE_REALM,
     };
     try {

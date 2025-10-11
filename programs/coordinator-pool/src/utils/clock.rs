@@ -1,8 +1,5 @@
 use {
-    anchor_lang::{
-        prelude::*,
-        solana_program::clock::UnixTimestamp,
-    },
+    anchor_lang::{prelude::*, solana_program::clock::UnixTimestamp},
     std::convert::TryInto,
 };
 
