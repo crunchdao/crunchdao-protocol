@@ -6,6 +6,7 @@ use crate::state::{Coordinator, CoordinatorConfig, CoordinatorState};
 
 #[derive(Accounts)]
 pub struct RejectCoordinator<'info> {
+
     #[account(mut)]
     pub signer: Signer<'info>,
 
@@ -15,6 +16,7 @@ pub struct RejectCoordinator<'info> {
         bump = coordinator.bump,
     )]
     pub coordinator: Account<'info, Coordinator>,
+
 
     /// CHECK: This is the authority of the coordinator, we don't need to load it
     #[account()]

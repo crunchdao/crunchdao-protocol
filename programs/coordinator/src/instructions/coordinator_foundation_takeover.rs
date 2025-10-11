@@ -7,6 +7,7 @@ use crate::state::{Coordinator, CoordinatorConfig, Crunch};
 #[derive(Accounts)]
 #[instruction(crunch_name: String)]
 pub struct CoordinatorFoundationTakeover<'info> {
+
     #[account(mut)]
     pub signer: Signer<'info>,
 

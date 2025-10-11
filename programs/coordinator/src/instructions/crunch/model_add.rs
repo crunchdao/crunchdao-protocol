@@ -1,16 +1,11 @@
-use crate::errors::ErrorCode;
-use crate::{
-    constants::{
-        ANCHOR_DISCRIMINATOR, CRUNCHER_SEED, CRUNCH_MODELS_SEED, CRUNCH_SEED,
-        MAX_METADATA_FIELD_LENGTH, MAX_MODEL_FIELD_LENGTH, MODEL_SEED,
-    },
-    state::{
-        ActiveModel, Crunch, CrunchModels, CrunchState, Cruncher, DesiredState, HardwareType,
-        Model, ModelHost,
-    },
-};
-use anchor_lang::prelude::*;
+
 use std::str::FromStr;
+use anchor_lang::prelude::*;
+use crate::{
+    constants::{ANCHOR_DISCRIMINATOR, CRUNCHER_SEED, CRUNCH_MODELS_SEED, CRUNCH_SEED, MAX_METADATA_FIELD_LENGTH, MAX_MODEL_FIELD_LENGTH, MODEL_SEED}, 
+    state::{ActiveModel, Crunch, CrunchModels, CrunchState, Cruncher, DesiredState, HardwareType, Model, ModelHost}
+};
+use crate::errors::ErrorCode;
 
 #[derive(Accounts)]
 #[instruction(crunch_name: String, model_id: String)]
@@ -55,41 +50,22 @@ pub struct AddModel<'info> {
     pub system_program: Program<'info, System>,
 }
 
-pub fn add_model(
-    ctx: Context<AddModel>,
-    model_id: String,
-    signature: String,
-    code_submission_id: String,
-    resource_id: String,
-    hardware_type: String,
-    desired_state: String,
-    model_host: ModelHost,
-    metadata: Option<Vec<u8>>,
-) -> Result<()> {
-    require!(
-        model_id.len() <= MAX_MODEL_FIELD_LENGTH as usize,
-        ErrorCode::NameTooLong
-    );
-    require!(
-        code_submission_id.len() <= MAX_MODEL_FIELD_LENGTH as usize,
-        ErrorCode::NameTooLong
-    );
-    require!(
-        resource_id.len() <= MAX_MODEL_FIELD_LENGTH as usize,
-        ErrorCode::NameTooLong
-    );
 
+pub fn add_model(ctx: Context<AddModel>, model_id: String, signature: String, code_submission_id: String, resource_id: String, hardware_type: String, 
+    desired_state: String, model_host: ModelHost, metadata: Option<Vec<u8>>) -> Result<()> {
+    
+    require!(model_id.len() <= MAX_MODEL_FIELD_LENGTH as usize, ErrorCode::NameTooLong);
+    require!(code_submission_id.len() <= MAX_MODEL_FIELD_LENGTH as usize, ErrorCode::NameTooLong);
+    require!(resource_id.len() <= MAX_MODEL_FIELD_LENGTH as usize, ErrorCode::NameTooLong);
+    
     let cruncher = &ctx.accounts.cruncher;
     let model = &mut ctx.accounts.model;
     let crunch_models = &mut ctx.accounts.crunch_models;
-
+    
     let crunch = &ctx.accounts.crunch;
     //find the index of the cruncher in the crunch
-    let index_of_cruncher_option = crunch
-        .crunchers
-        .iter()
-        .position(|&cruncher_key| cruncher_key == cruncher.key());
-
+    let index_of_cruncher_option = crunch.crunchers.iter().position(|&cruncher_key| cruncher_key == cruncher.key());
+    
     if index_of_cruncher_option.is_none() {
         return Err(ErrorCode::CruncherNotRegisteredForCrunch.into());
     }
@@ -107,17 +83,15 @@ pub fn add_model(
     }
 
     if let Some(metadata) = metadata {
-        require!(
-            metadata.len() <= MAX_METADATA_FIELD_LENGTH as usize,
-            ErrorCode::MetadataTooLong
-        );
+        require!(metadata.len() <= MAX_METADATA_FIELD_LENGTH as usize, ErrorCode::MetadataTooLong);
         model.metadata = metadata;
     }
 
     let index_of_cruncher = index_of_cruncher_option.unwrap();
-
+    
     let crunch = &mut ctx.accounts.crunch; // Borrow as mutable here
-
+    
+    
     if !crunch_models.initialized {
         crunch_models.initialized = true;
         crunch_models.bump = ctx.bumps.crunch_models;
@@ -126,11 +100,7 @@ pub fn add_model(
     }
 
     //count the number of models in the crunch for this cruncher
-    let number_of_models_in_crunch_for_cruncher = crunch_models
-        .models
-        .iter()
-        .filter(|model| model.cruncher_index == index_of_cruncher as u16)
-        .count();
+    let number_of_models_in_crunch_for_cruncher = crunch_models.models.iter().filter(|model| model.cruncher_index == index_of_cruncher as u16).count();
 
     if number_of_models_in_crunch_for_cruncher >= crunch.max_models_per_cruncher.into() {
         return Err(ErrorCode::CruncherAlreadyHasMaxModels.into());
@@ -143,6 +113,6 @@ pub fn add_model(
     };
 
     crunch_models.models.push(active_model);
-
+    
     Ok(())
 }

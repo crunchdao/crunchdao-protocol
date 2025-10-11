@@ -5,7 +5,7 @@ use crate::constants::*;
 use crate::errors::ErrorCode;
 use crate::events::CruncherMarginsPaidout;
 use crate::state::{CoordinatorState, Crunch};
-use crate::{Coordinator, CoordinatorConfig, CrunchState};
+use crate::{CoordinatorConfig, CrunchState, Coordinator};
 
 #[derive(Accounts)]
 #[instruction(crunch_name: String)]
@@ -78,9 +78,11 @@ fn execute_payout<'info>(
 }
 
 pub fn payout_margin(ctx: Context<PayoutMargin>) -> Result<()> {
+    
     let cruncher = &ctx.accounts.crunch;
     let config = &ctx.accounts.config;
 
+    
     let crunch_key = &ctx.accounts.crunch.key();
     let seeds = &[
         CRUNCH_AUTHORITY_SEED.as_bytes(),

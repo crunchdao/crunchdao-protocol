@@ -50,6 +50,7 @@ pub const MAX_MODEL_FIELD_LENGTH: u8 = 40;
 #[constant]
 pub const MAX_METADATA_FIELD_LENGTH: u16 = 1000;
 
+
 #[constant]
 pub const MAX_BURN_MARGIN_PERCENTAGE: u8 = 10;
 
@@ -66,3 +67,4 @@ pub const MAX_PRIZES_IN_BATCH: u8 = 60;
 pub const MAX_PRIZES_IN_CHECKPOINT: u16 = shared::checkpoint::MAX_PRIZES_IN_CHECKPOINT;
 
 pub const ANCHOR_DISCRIMINATOR: usize = 8;
+
