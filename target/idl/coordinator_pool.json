@@ -154,9 +154,15 @@
       ],
       "accounts": [
         {
-          "name": "payer",
+          "name": "user_key",
           "writable": true,
-          "signer": true
+          "signer": true,
+          "relations": [
+            "stake_account"
+          ]
+        },
+        {
+          "name": "stake_account_positions"
         },
         {
           "name": "coordinator_pool_data",
@@ -359,7 +365,39 @@
           "optional": true
         },
         {
-          "name": "publisher_stake_account_custody",
+          "name": "stake_account",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  97,
+                  99,
+                  99,
+                  111,
+                  117,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "user_key"
+              }
+            ]
+          }
+        },
+        {
+          "name": "coordinator_stake_account_custody",
           "writable": true,
           "optional": true,
           "pda": {
@@ -446,6 +484,10 @@
               {
                 "kind": "account",
                 "path": "coordinator"
+              },
+              {
+                "kind": "account",
+                "path": "stake_account"
               }
             ]
           }
@@ -1171,6 +1213,19 @@
         84,
         25
       ]
+    },
+    {
+      "name": "StakingPositions",
+      "discriminator": [
+        131,
+        122,
+        43,
+        21,
+        211,
+        48,
+        120,
+        64
+      ]
     }
   ],
   "errors": [
@@ -1547,6 +1602,90 @@
           {
             "name": "crnch_governance_realm",
             "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "StakingPosition",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "crnch_staked",
+            "type": "u64"
+          },
+          {
+            "name": "activation_epoch",
+            "type": "u64"
+          },
+          {
+            "name": "unlocking_start",
+            "type": {
+              "option": "u64"
+            }
+          },
+          {
+            "name": "shares_acquired",
+            "type": "u64"
+          },
+          {
+            "name": "target_with_parameters",
+            "type": {
+              "defined": {
+                "name": "TargetWithParameters"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "StakingPositions",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "stake_account_key",
+            "type": "pubkey"
+          },
+          {
+            "name": "positions",
+            "type": {
+              "vec": {
+                "defined": {
+                  "name": "StakingPosition"
+                }
+              }
+            }
+          },
+          {
+            "name": "total_crnch_staked",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TargetWithParameters",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Coordinator",
+            "fields": [
+              {
+                "name": "coordinator",
+                "type": "pubkey"
+              }
+            ]
+          },
+          {
+            "name": "Governance"
           }
         ]
       }

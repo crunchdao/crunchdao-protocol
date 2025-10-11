@@ -3,7 +3,6 @@ use crate::errors::ErrorCode;
 use crate::state::*;
 use anchor_lang::prelude::*;
 use crate::utils::clock::get_current_epoch;
-use anchor_spl::token::TokenAccount;
 
 #[derive(Accounts)]
 #[instruction(target_with_parameters: TargetWithParameters, amount : u64)]

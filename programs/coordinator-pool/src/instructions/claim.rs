@@ -12,14 +12,16 @@ use crate::{
     state::delegation_record::DelegationRecord,
 };
 use anchor_spl::token::{Token, TokenAccount};
+use staking::constants::{STAKING_ACCOUNT_SEED};
+use staking::state::StakingAccount;
 
 #[derive(Accounts)]
 pub struct Claim<'info> {
     #[account(mut)]
-    pub payer: Signer<'info>,
+    pub user_key: Signer<'info>,
 
     // TODO: This is where we need the Staking Account Positions
-    //pub stake_account_positions: AccountLoader<'info, staking::state::positions::PositionData>,
+    pub stake_account_positions: Account<'info, staking::state::StakingPositions>,
     
     #[account(mut)]
     pub coordinator_pool_data: AccountLoader<'info, CoordinatorPoolData>,
@@ -49,6 +51,16 @@ pub struct Claim<'info> {
     pub coordinator: AccountInfo<'info>,
 
     pub coordinator_stake_account_positions: Option<AccountInfo<'info>>,
+   
+    #[account(mut,
+        seeds = [
+            STAKING_ACCOUNT_SEED.as_bytes(),
+            user_key.key().as_ref()
+        ],
+        bump = stake_account.bump, 
+        has_one = user_key 
+    )]
+    pub stake_account: Account<'info, StakingAccount>,
 
     #[account(
         mut,
@@ -59,16 +71,16 @@ pub struct Claim<'info> {
         seeds::program = staking::id(),
         bump,
     )]
-    pub publisher_stake_account_custody: Option<Account<'info, TokenAccount>>,
+    pub coordinator_stake_account_custody: Option<Account<'info, TokenAccount>>,
 
     #[account(
         init_if_needed,
-        payer = payer,
+        payer = user_key,
         space = DelegationRecord::LEN,
         seeds = [
             DELEGATION_RECORD.as_bytes(),
             coordinator.key().as_ref(),
-            //stake_account_positions.key().as_ref() // TODO: @borisnieuwenhuis here we need to add the stake account positions key
+            stake_account.key().as_ref() // TODO: @borisnieuwenhuis here we need to add the stake account positions key
         ],
         bump,
     )]
@@ -79,30 +91,29 @@ pub struct Claim<'info> {
 }
 
 pub fn claim(ctx: Context<Claim>) -> Result<frac64> {
-    /*
+    
     let delegation_record = &mut ctx.accounts.delegation_record;
     let coordinator_pool_data = &mut ctx.accounts.coordinator_pool_data.load_mut()?;
     let pool_config = &ctx.accounts.pool_config;
-    let stake_account_positions =
-        &DynamicPositionArray::load(&ctx.accounts.stake_account_positions)?;
+    let stake_account_positions = &ctx.accounts.stake_account_positions;
     let pool_reward_custody = &ctx.accounts.pool_reward_custody;
     let stake_account_custody = &ctx.accounts.stake_account_custody;
     let token_program = &ctx.accounts.token_program;
-    let publisher = &ctx.accounts.publisher;
-    let publisher_stake_account_positions = &ctx.accounts.publisher_stake_account_positions;
-    let publisher_stake_account_custody = &ctx.accounts.publisher_stake_account_custody;
+    let coordinator = &ctx.accounts.coordinator;
+    let publisher_stake_account_positions = &ctx.accounts.coordinator_stake_account_positions;
+    let publisher_stake_account_custody = &ctx.accounts.coordinator_stake_account_custody;
 
-    let publisher_index = coordinator_pool_data.get_publisher_index(&publisher.key())?;
+    let publisher_index = coordinator_pool_data.get_coordinator_index(&coordinator.key())?;
 
-    // reward amount in PYTH with decimals
+    // reward amount in CRNCH with decimals
     let (delegator_reward, publisher_reward) = coordinator_pool_data.calculate_reward(
         delegation_record.last_epoch,
         &ctx.accounts.stake_account_positions.key(),
         stake_account_positions,
-        &publisher.key(),
+        &coordinator.key(),
         get_current_epoch()?,
     )?;
-    pool_data.claimable_rewards -= delegator_reward + publisher_reward;
+    coordinator_pool_data.claimable_rewards -= delegator_reward + publisher_reward;
 
     // transfer delegator reward from pool_reward_custody to stake_account_custody
     let cpi_accounts = anchor_spl::token::Transfer {
@@ -110,7 +121,7 @@ pub fn claim(ctx: Context<Claim>) -> Result<frac64> {
         to: stake_account_custody.to_account_info(),
         authority: pool_config.to_account_info(),
     };
-    let signer_seeds: &[&[&[u8]]] = &[&[POOL_CONFIG.as_bytes(), &[ctx.bumps.pool_config]]];
+    let signer_seeds: &[&[&[u8]]] = &[&[COORDINATOR_POOL_CONFIG.as_bytes(), &[ctx.bumps.pool_config]]];
 
     let transfer_ctx =
         CpiContext::new(token_program.to_account_info(), cpi_accounts).with_signer(signer_seeds);
@@ -119,14 +130,14 @@ pub fn claim(ctx: Context<Claim>) -> Result<frac64> {
     match publisher_stake_account_positions {
         Some(publisher_stake_account_positions) => {
             require_eq!(
-                coordinator_pool_data.publisher_stake_accounts[publisher_index],
+                coordinator_pool_data.coordinator_stake_accounts[publisher_index],
                 publisher_stake_account_positions.key(),
-                CoordinatorPoolError::PublisherStakeAccountMismatch
+                CoordinatorPoolError::CoordinatorStakeAccountMismatch
             );
 
             let destination = publisher_stake_account_custody
                 .as_ref()
-                .ok_or(CoordinatorPoolError::PublisherCustodyAccountRequired)?;
+                .ok_or(CoordinatorPoolError::CoordinatorCustodyAccountRequired)?;
 
             // transfer publisher reward from pool_reward_custody to
             // publisher_stake_account_custody
@@ -135,7 +146,7 @@ pub fn claim(ctx: Context<Claim>) -> Result<frac64> {
                 to: destination.to_account_info(),
                 authority: pool_config.to_account_info(),
             };
-            let signer_seeds: &[&[&[u8]]] = &[&[POOL_CONFIG.as_bytes(), &[ctx.bumps.pool_config]]];
+            let signer_seeds: &[&[&[u8]]] = &[&[COORDINATOR_POOL_CONFIG.as_bytes(), &[ctx.bumps.pool_config]]];
 
             let transfer_ctx = CpiContext::new(token_program.to_account_info(), cpi_accounts)
                 .with_signer(signer_seeds);
@@ -143,14 +154,14 @@ pub fn claim(ctx: Context<Claim>) -> Result<frac64> {
         }
         None => {
             require_eq!(
-                coordinator_pool_data.publisher_stake_accounts[publisher_index],
+                coordinator_pool_data.coordinator_stake_accounts[publisher_index],
                 Pubkey::default(),
-                CoordinatorPoolError::PublisherStakeAccountMismatch
+                CoordinatorPoolError::CoordinatorStakeAccountMismatch
             );
         }
     }
 
-    delegation_record.advance(get_current_epoch()?)?; */
+    delegation_record.advance(get_current_epoch()?)?; 
     //Ok(delegator_reward)
     Ok(0)
 }

@@ -3,7 +3,7 @@ use anchor_lang::prelude::*;
 use crate::constants::*;
 use crate::errors::CoordinatorPoolError;
 use crate::state::coordinator_pool::{CoordinatorPoolConfig, CoordinatorPoolData};
-use staking::state::{StakingAccount, TargetWithParameters};
+use staking::state::StakingAccount;
 
 //TODO revisit this with the coordinator account not the staking account targets
 // TODO: we might not need this. a reference to the coordinator might be enough
