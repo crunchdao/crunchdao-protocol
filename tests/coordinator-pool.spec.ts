@@ -183,8 +183,9 @@ describe("test the poolprogram with authority wallet", () => {
     const stakingPositionsAccounts = await stakingProgram.account.stakingPositions.all();
     expect(stakingPositionsAccounts.length).toBe(1);
 
+const amountToDelegate = 10000; // 10 CRNCH with 3 decimals
     await poolProgram.methods
-      .delegate(new anchor.BN(10000))
+      .delegate(new anchor.BN(amountToDelegate))
       .accounts({
         coordinator: COORDINATOR_KEYPAIR.publicKey
       })
