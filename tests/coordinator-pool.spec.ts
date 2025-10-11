@@ -18,7 +18,6 @@ import { CoordinatorPool, CoordinatorPoolIDL, Staking, StakingIDL } from "@crunc
 import { setupCoordinatorPoolProgram } from "./spec.utils";
 import { Program, AnchorProvider } from "@coral-xyz/anchor";
 import { assert } from "console";
-import { getStakingConfigPDA } from "@crunchdao/sdk";
 
 const COORDINATOR_KEYPAIR = loadKeypair("./accounts/staking_coordinator.json");
 
@@ -183,8 +182,6 @@ describe("test the poolprogram with authority wallet", () => {
 
     const stakingPositionsAccounts = await stakingProgram.account.stakingPositions.all();
     expect(stakingPositionsAccounts.length).toBe(1);
-
-    const stakingConfig = await getStakingConfigPDA(stakingProgram);
 
     await poolProgram.methods
       .delegate(new anchor.BN(10000))
