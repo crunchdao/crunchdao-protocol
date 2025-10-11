@@ -40,4 +40,6 @@ pub enum ErrorCode {
     BorrowFailed,
     #[msg("Stream metadata data is malformed")]
     InvalidStreamData,
+    #[msg("You cannot create an empty position")]
+    CreateEmptyPosition,
 }
