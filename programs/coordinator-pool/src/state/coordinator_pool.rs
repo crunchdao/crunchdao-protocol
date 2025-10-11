@@ -14,7 +14,7 @@ use {
     anchor_lang::prelude::*,
     borsh::BorshSchema,
     bytemuck::{Pod, Zeroable},
-    //staking::state::positions::{PositionState, TargetWithParameters}, TODO: add back later
+    staking::state::{PositionState, TargetWithParameters},
     std::{
         cmp::min,
         convert::{TryFrom, TryInto},
@@ -273,11 +273,33 @@ impl CoordinatorPoolData {
     pub fn remove_delegation(
         &mut self,
         coordinator: &Pubkey,
-        stake_account_positions_key: &Pubkey,
+        stake_account_key: &Pubkey,
         amount: u64,
-        // position_state: PositionState, TODO: add back later
+        position_state: PositionState, //TODO: add back later
         current_epoch: u64,
     ) -> Result<()> {
+        let index = self.get_coordinator_index(coordinator)?;
+        //self.assert_up_to_date(current_epoch)?;
+
+        let amount_i64: i64 = amount.try_into()?;
+
+        if stake_account_key == &self.coordinator_stake_accounts[index] {
+            match position_state {
+                PositionState::LOCKED | PositionState::LOCKING => {
+                    self.self_del_state[index].delta_delegation -= amount_i64;
+                }
+                PositionState::UNLOCKED => {}
+                _ => return err!(CoordinatorPoolError::UnexpectedPositionState),
+            }
+        } else {
+            match position_state {
+                PositionState::LOCKED | PositionState::LOCKING => {
+                    self.del_state[index].delta_delegation -= amount_i64;
+                }
+                PositionState::UNLOCKED => {}
+                _ => return err!(CoordinatorPoolError::UnexpectedPositionState),
+            }
+        }
         Ok(())
     }
 

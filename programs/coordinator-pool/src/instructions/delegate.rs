@@ -4,7 +4,7 @@ use crate::constants::*;
 use crate::errors::CoordinatorPoolError;
 use crate::state::coordinator_pool::{CoordinatorPoolConfig, CoordinatorPoolData};
 use crate::utils::clock::get_current_epoch;
-use staking::constants::STAKING_CONFIG_SEED;
+use staking::constants::{STAKING_ACCOUNT_SEED, STAKING_CONFIG_SEED, STAKING_POSITIONS_SEED};
 use staking::program::Staking;
 use staking::state::StakingConfig;
 
@@ -17,7 +17,11 @@ pub struct Delegate<'info> {
     #[account(mut)]
     pub coordinator_pool_data: AccountLoader<'info, CoordinatorPoolData>,
 
-    #[account(seeds = [COORDINATOR_POOL_CONFIG.as_bytes()], bump, has_one = coordinator_pool_data)]
+    #[account(
+        seeds = [COORDINATOR_POOL_CONFIG.as_bytes()], 
+        bump, 
+        has_one = coordinator_pool_data
+    )]
     pub pool_config: Account<'info, CoordinatorPoolConfig>,
 
     /// CHECK : The coordinator will be checked against data in the pool_data
@@ -34,7 +38,7 @@ pub struct Delegate<'info> {
     /// CHECK : This AccountInfo is safe because it's a checked PDA
     #[account(
         mut,
-        seeds = [staking::constants::STAKING_ACCOUNT_SEED.as_bytes(), signer.key().as_ref()],
+        seeds = [STAKING_ACCOUNT_SEED.as_bytes(), signer.key().as_ref()],
         bump,
         seeds::program = staking_program.key(),
     )]
@@ -44,7 +48,7 @@ pub struct Delegate<'info> {
     #[account(
         mut,
         seeds = [
-            staking::constants::STAKING_POSITIONS_SEED.as_bytes(), 
+            STAKING_POSITIONS_SEED.as_bytes(), 
             stake_account.key().as_ref()
         ], 
         bump,

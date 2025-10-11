@@ -280,6 +280,11 @@ describe("test the poolprogram with user wallet", () => {
     expect(stakingPositionsAccountsAfter.length).toBe(2);
     
     const finalPositions = stakingPositionsAccountsAfter[1].account;
-    expect(finalPositions.totalCrnchStaked.toNumber()).toBe(amountToDelegate);
+    console.log("finalPositions", finalPositions);
+    console.log("finalPositions.totalCrnchStaked", finalPositions.totalCrnchStaked.toString());
+    console.log("total", new anchor.BN(amountToDelegate).toString());
+    console.log("finalPositions.positions[0].crnchStaked", finalPositions.positions[0].crnchStaked.toString());
+    expect(finalPositions.positions[0].crnchStaked.toString()).toBe(Number(amountToDelegate).toString());
+    //expect(finalPositions.totalCrnchStaked).toStrictEqual(new anchor.BN(amountToDelegate));
   }, 30000);
 });

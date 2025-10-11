@@ -571,7 +571,7 @@ export type CoordinatorPool = {
       ],
       "accounts": [
         {
-          "name": "owner",
+          "name": "signer",
           "writable": true,
           "signer": true
         },
@@ -667,7 +667,7 @@ export type CoordinatorPool = {
           "writable": true
         },
         {
-          "name": "stakeAccountMetadata",
+          "name": "stakeAccount",
           "docs": [
             "CHECK : This AccountInfo is safe because it's a checked PDA"
           ],

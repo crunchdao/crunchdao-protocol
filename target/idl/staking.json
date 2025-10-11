@@ -28,6 +28,176 @@
       "args": []
     },
     {
+      "name": "close_position",
+      "discriminator": [
+        123,
+        134,
+        81,
+        0,
+        49,
+        68,
+        98,
+        98
+      ],
+      "accounts": [
+        {
+          "name": "user_key",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "stake_account"
+          ]
+        },
+        {
+          "name": "stake_account_positions",
+          "writable": true
+        },
+        {
+          "name": "stake_account",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  97,
+                  99,
+                  99,
+                  111,
+                  117,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "stake_account_positions"
+              }
+            ]
+          }
+        },
+        {
+          "name": "stake_account_custody",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "stake_account.user_key",
+                "account": "StakingAccount"
+              }
+            ]
+          }
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  50
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "target_account",
+          "writable": true,
+          "optional": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  97,
+                  114,
+                  103,
+                  101,
+                  116
+                ]
+              },
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  111,
+                  116,
+                  105,
+                  110,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "pool_authority",
+          "signer": true,
+          "optional": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "index",
+          "type": "u8"
+        },
+        {
+          "name": "target_with_parameters",
+          "type": {
+            "defined": {
+              "name": "TargetWithParameters"
+            }
+          }
+        },
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
       "name": "create_position",
       "discriminator": [
         48,
@@ -1632,6 +1802,26 @@
       "code": 6019,
       "name": "InvalidPoolAuthority",
       "msg": "The pool authority hasn't been passed or doesn't match the target"
+    },
+    {
+      "code": 6020,
+      "name": "ClosePositionWithZero"
+    },
+    {
+      "code": 6021,
+      "name": "UnexpectedTargetAccount"
+    },
+    {
+      "code": 6022,
+      "name": "AmountBiggerThanPosition"
+    },
+    {
+      "code": 6023,
+      "name": "PositionNotInUse"
+    },
+    {
+      "code": 6024,
+      "name": "WrongTarget"
     }
   ],
   "types": [
@@ -1825,8 +2015,14 @@
             "type": "u64"
           },
           {
-            "name": "epoch_created",
+            "name": "activation_epoch",
             "type": "u64"
+          },
+          {
+            "name": "unlocking_start",
+            "type": {
+              "option": "u64"
+            }
           },
           {
             "name": "shares_acquired",

@@ -34,6 +34,176 @@ export type Staking = {
       "args": []
     },
     {
+      "name": "closePosition",
+      "discriminator": [
+        123,
+        134,
+        81,
+        0,
+        49,
+        68,
+        98,
+        98
+      ],
+      "accounts": [
+        {
+          "name": "userKey",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "stakeAccount"
+          ]
+        },
+        {
+          "name": "stakeAccountPositions",
+          "writable": true
+        },
+        {
+          "name": "stakeAccount",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  97,
+                  99,
+                  99,
+                  111,
+                  117,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "stakeAccountPositions"
+              }
+            ]
+          }
+        },
+        {
+          "name": "stakeAccountCustody",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "stake_account.user_key",
+                "account": "stakingAccount"
+              }
+            ]
+          }
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  50
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "targetAccount",
+          "writable": true,
+          "optional": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  97,
+                  114,
+                  103,
+                  101,
+                  116
+                ]
+              },
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  111,
+                  116,
+                  105,
+                  110,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "poolAuthority",
+          "signer": true,
+          "optional": true
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "index",
+          "type": "u8"
+        },
+        {
+          "name": "targetWithParameters",
+          "type": {
+            "defined": {
+              "name": "targetWithParameters"
+            }
+          }
+        },
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
       "name": "createPosition",
       "discriminator": [
         48,
@@ -1638,6 +1808,26 @@ export type Staking = {
       "code": 6019,
       "name": "invalidPoolAuthority",
       "msg": "The pool authority hasn't been passed or doesn't match the target"
+    },
+    {
+      "code": 6020,
+      "name": "closePositionWithZero"
+    },
+    {
+      "code": 6021,
+      "name": "unexpectedTargetAccount"
+    },
+    {
+      "code": 6022,
+      "name": "amountBiggerThanPosition"
+    },
+    {
+      "code": 6023,
+      "name": "positionNotInUse"
+    },
+    {
+      "code": 6024,
+      "name": "wrongTarget"
     }
   ],
   "types": [
@@ -1831,8 +2021,14 @@ export type Staking = {
             "type": "u64"
           },
           {
-            "name": "epochCreated",
+            "name": "activationEpoch",
             "type": "u64"
+          },
+          {
+            "name": "unlockingStart",
+            "type": {
+              "option": "u64"
+            }
           },
           {
             "name": "sharesAcquired",

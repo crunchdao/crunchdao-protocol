@@ -24,3 +24,6 @@ pub use voter_record::*;
 
 pub mod create_position;
 pub use create_position::*;
+
+pub mod close_position;
+pub use close_position::*;

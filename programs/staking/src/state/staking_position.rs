@@ -1,5 +1,13 @@
 use anchor_lang::prelude::*;
 
+#[repr(u8)]
+#[derive(AnchorSerialize, AnchorDeserialize, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum PositionState {
+    UNLOCKED,
+    LOCKING,
+    LOCKED,
+}
+
 #[account]
 #[derive(InitSpace)]
 pub struct StakingPositions {
@@ -14,9 +22,47 @@ pub struct StakingPositions {
 #[derive(InitSpace, AnchorSerialize, AnchorDeserialize, Clone)]
 pub struct StakingPosition {
     pub crnch_staked: u64,
-    pub epoch_created: u64,
+    pub activation_epoch: u64,
+    pub unlocking_start: Option<u64>,
     pub shares_acquired: u64,
     pub target_with_parameters: TargetWithParameters,
+}
+
+impl StakingPosition {
+    pub fn get_current_position(&self, current_epoch: u64) -> Result<PositionState> {
+        if current_epoch < self.activation_epoch {
+            Ok(PositionState::LOCKING)
+        } else {
+            match self.unlocking_start {
+                None => Ok(PositionState::LOCKED),
+                Some(_unlocking_start) => {
+                    // If the unlock is signalled by being written then we immediately unlock the position
+                    Ok(PositionState::UNLOCKED)
+                }
+            }
+        }
+    }
+
+    /**
+     * Two positions are equivalent if they have the same state for the current and previous
+     * epoch. This is because we never check the state of a position for epochs further in
+     * the past than 1 epoch. An exception to this rule is claimimng rewards in integrity
+     * pool, therefore `pool_authority` should ensure rewards have been claimed before
+     * allowing merging positions.
+     */
+    pub fn is_equivalent(&self, other: &StakingPosition, current_epoch: u64) -> bool {
+        self.get_current_position(current_epoch) == other.get_current_position(current_epoch)
+            && self.get_current_position(current_epoch.saturating_sub(1))
+                == other.get_current_position(current_epoch.saturating_sub(1))
+            && self.target_with_parameters == other.target_with_parameters
+    }
+
+    pub fn is_voting(&self) -> bool {
+        matches!(
+            self.target_with_parameters,
+            TargetWithParameters::Governance
+        )
+    }
 }
 
 #[derive(AnchorSerialize, AnchorDeserialize, InitSpace, Debug, Clone, Copy, PartialEq, Eq)]
@@ -56,12 +102,14 @@ impl StakingPositions {
         target: TargetWithParameters,
     ) {
         self.total_crnch_staked += crnch_staked;
+        msg!("add_stake total_crnch_staked: {}", self.total_crnch_staked);
         //just push a new position for now even it might have the same target already
         self.positions.push(StakingPosition {
-            epoch_created: epoch,
+            activation_epoch: epoch + 1,
             crnch_staked: crnch_staked,
             shares_acquired: shares,
             target_with_parameters: target,
+            unlocking_start: None,
         });
     }
 

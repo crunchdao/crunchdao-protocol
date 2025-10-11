@@ -565,7 +565,7 @@
       ],
       "accounts": [
         {
-          "name": "owner",
+          "name": "signer",
           "writable": true,
           "signer": true
         },
@@ -661,7 +661,7 @@
           "writable": true
         },
         {
-          "name": "stake_account_metadata",
+          "name": "stake_account",
           "docs": [
             "CHECK : This AccountInfo is safe because it's a checked PDA"
           ],

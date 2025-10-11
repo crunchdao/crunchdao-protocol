@@ -93,4 +93,13 @@ pub mod staking {
     ) -> Result<()> {
         instructions::create_position::create_position(ctx, target_with_parameters, amount)
     }
+
+    pub fn close_position(
+        ctx: Context<ClosePosition>,
+        index: u8,
+        target_with_parameters: TargetWithParameters,
+        amount: u64,
+    ) -> Result<()> {
+        instructions::close_position::close_position(ctx, index, amount, target_with_parameters)
+    }
 }
