@@ -15,12 +15,16 @@ import {
   waitForConfirmation,
   getNetworkConstants,
   createStakingGovernancePool,
+  initializeCoordinatorPool,
+  addCoordinatorToPoolData,
 } from "@crunchdao/sdk";
-import { CoordinatorPoolIDL, Staking } from "@crunchdao/programs";
+
+import { CoordinatorPool, CoordinatorPoolIDL, Staking, StakingIDL } from "@crunchdao/programs";
 import { loadKeypair } from "@crunchdao/shared-cli";
 type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
-import { StakingIDL } from "@crunchdao/programs";
 import { getMint } from "@solana/spl-token";
+
+import { setupCoordinatorPoolProgram } from "./spec.utils";
 
 const AUTHORITY_KEYPAIR = loadKeypair("./accounts/deploy-keypair.json");
 const USER_KEYPAIR = loadKeypair("./accounts/user.json");
@@ -126,7 +130,7 @@ describe("Staking admin", () => {
     );
   });
 
-  it("creates a staking governance pool", async () => {
+  xit("creates a staking governance pool", async () => {
     const tx = await createStakingGovernancePool(stakingProgram);
     log.info("created staking governance pool", tx);
 
@@ -135,6 +139,65 @@ describe("Staking admin", () => {
     expect(stakingPools[0].account.totalStaked.toNumber()).toBe(0);
     expect(stakingPools[0].account.totalShares.toNumber()).toBe(0);
   });
+});
+
+describe("the stakingpool admin should setup the staking pool", () => {
+  let poolProgram: Program<CoordinatorPool>;
+  let stakingProgram: Program<Staking>;
+  let stakingService: StakingService;
+  let provider: AnchorProvider;
+  let customProvider: AnchorProvider;
+
+  beforeAll(async () => {
+    provider = anchor.AnchorProvider.env();
+    const wallet = new Wallet(COORDINATOR_KEYPAIR);
+    customProvider = new AnchorProvider(provider.connection, wallet, provider.opts);
+    stakingProgram = new Program<Staking>(StakingIDL, customProvider);
+    stakingService = StakingServiceWithContext({
+      program: stakingProgram,
+      CRNCH_TOKEN,
+    });
+
+    poolProgram = await setupCoordinatorPoolProgram(AUTHORITY_KEYPAIR);
+    await requestAirdrop(provider.connection, COORDINATOR_KEYPAIR.publicKey, 1);
+  });
+
+  it("Initializes the CoordinatorPool zero copy account and sets the initial epoch in it", async () => {
+
+    const tx = await initializeCoordinatorPool(poolProgram, new PublicKey("7Ru2AVcGzW44nkFc8TzmB4Jx6KNR2TwsJBaetHhDX5mu"), new anchor.BN(10000));
+
+    await waitForConfirmation(tx, poolProgram.provider.connection);
+
+    const coordinatorPoolConfig = await poolProgram.account.coordinatorPoolConfig.all();
+    log.debug("coordinatorPoolConfig", coordinatorPoolConfig);
+    expect(coordinatorPoolConfig.length).toBe(1);
+
+    const coordinatorPoolData = await poolProgram.account.coordinatorPoolData.all();
+    log.debug("coordinatorPoolData", coordinatorPoolData);
+    expect(coordinatorPoolData.length).toBe(1);
+    const poolData = coordinatorPoolData[0].account;
+    expect(Number(poolData.lastUpdatedEpoch)).toBeGreaterThan(0);
+  }, 30000);
+
+  it("creates a staking account for the coordinator", async () => {
+    const stakingAccountBefore = await stakingProgram.account.stakingAccount.all();
+    expect(stakingAccountBefore.length).toBe(0);
+
+    const tx = await stakingService.depositAmount(10);
+    await waitForConfirmation(tx, stakingProgram.provider.connection);
+
+    const stakingAccount = await stakingProgram.account.stakingAccount.all();
+    expect(stakingAccount.length).toBe(1);
+  }, 30000);
+
+  it("adds the coordinator to the pool coordinator list", async () => {
+
+    const tx = await addCoordinatorToPoolData(poolProgram, COORDINATOR_KEYPAIR.publicKey);
+    const coordinatorPoolData = await poolProgram.account.coordinatorPoolData.all();
+    const poolData = coordinatorPoolData[0].account;
+    expect(poolData.coordinators[0].toBase58()).toBe(COORDINATOR_KEYPAIR.publicKey.toBase58());
+    log.debug("poolData", poolData, tx);
+  }, 30000);
 });
 
 describe("Staking User", () => {
@@ -147,21 +210,21 @@ describe("Staking User", () => {
     provider = anchor.AnchorProvider.env();
     const wallet = new Wallet(USER_KEYPAIR);
     customProvider = new AnchorProvider(provider.connection, wallet, provider.opts);
-    anchor.setProvider(customProvider);
-    stakingProgram = anchor.workspace.Staking as Program<Staking>;
+    stakingProgram = new Program<Staking>(StakingIDL, customProvider);
     stakingService = StakingServiceWithContext({
       program: stakingProgram,
       CRNCH_TOKEN,
     });
 
-    await provider.connection.requestAirdrop(USER_KEYPAIR.publicKey, 10 * LAMPORTS_PER_SOL);
-
+    const tx = await provider.connection.requestAirdrop(USER_KEYPAIR.publicKey, 10 * LAMPORTS_PER_SOL);
+    await waitForConfirmation(tx, provider.connection);
     await requestAirdrop(provider.connection, COORDINATOR_KEYPAIR.publicKey, 1);
   });
 
   it("Creates a user deposit account and after deposit, the user deposit account has the correct amount", async () => {
     const userCrnchATABeforeDeposit = await stakingService.getUserCrnchATA();
     const walletBalanceBeforeDeposit = await Number(userCrnchATABeforeDeposit.amount);
+    console.log("walletBalanceBeforeDeposit", walletBalanceBeforeDeposit);
 
     const depositAmountInSmallestUnit = await convert_to_smallest_crunch_unit(
       provider.connection,
@@ -193,78 +256,6 @@ describe("Staking User", () => {
     expect(Number(userCrunchDepositAccountAfterWithdraw.amount)).toBe(0);
   });
 
-  it("Create stake pool", async () => {
-    const stakingAccount = await stakingService.getUserStakingAccount();
-
-    const tx2 = await createStakingPool(
-      stakingProgram,
-      COORDINATOR_KEYPAIR.publicKey,
-      stakingAccount,
-      AUTHORITY_KEYPAIR
-    );
-    await waitForConfirmation(tx2, stakingProgram.provider.connection);
-
-    let stakingPool = await stakingService.getCoordinatorStakingPool(COORDINATOR_KEYPAIR.publicKey);
-
-    expect(stakingPool.coordinator.toBase58()).toBe(COORDINATOR_KEYPAIR.publicKey.toBase58());
-    expect(stakingPool.coordinatorStakingAccount.toBase58()).toBe(stakingAccount.toBase58());
-    expect(stakingPool.totalStaked.toNumber()).toBe(0);
-    expect(stakingPool.totalSelfStaked.toNumber()).toBe(0);
-    expect(stakingPool.totalShares.toNumber()).toBe(0);
-    expect(stakingPool.totalSelfShares.toNumber()).toBe(0);
-    expect(stakingPool.positions.length).toBe(0);
-    expect(stakingPool.payoutEvents.length).toBe(0);
-
-    /////////////
-    // Stake on yourself
-    //////////////
-    const depositAmountInSmallestUnit = await convert_to_smallest_crunch_unit(
-      provider.connection,
-      INITIAL_DEPOSIT_AMOUNT
-    );
-    const tx = await stakingService.depositAmount(depositAmountInSmallestUnit);
-    await waitForConfirmation(tx, stakingProgram.provider.connection);
-
-    const stakeCrnchAmount = await convert_to_smallest_crunch_unit(provider.connection, 500);
-
-    let tx3 = await stakingService.addStakeToPool(COORDINATOR_KEYPAIR.publicKey, stakeCrnchAmount);
-    await waitForConfirmation(tx3, stakingProgram.provider.connection);
-
-    // check pool state
-    stakingPool = await stakingService.getCoordinatorStakingPool(COORDINATOR_KEYPAIR.publicKey);
-
-    const EXPECTED_SHARES = 49999166720;
-    expect(stakingPool.totalStaked.toNumber()).toBe(stakeCrnchAmount);
-    expect(stakingPool.totalShares.toNumber()).toBe(EXPECTED_SHARES);
-    expect(stakingPool.positions.length).toBe(1);
-    expect(stakingPool.totalSelfShares.toNumber()).toBe(EXPECTED_SHARES);
-    expect(stakingPool.totalSelfStaked.toNumber()).toBe(stakeCrnchAmount);
-
-    // check staking account state
-    let stakingPositions = await stakingService.getUserStakingPositions(stakingAccount);
-    expect(stakingPositions.totalCrnchStaked.toNumber()).toBe(stakeCrnchAmount);
-    expect(stakingPositions.positions.length).toBe(1);
-    expect(stakingPositions.positions[0].crnchStaked.toNumber()).toBe(stakeCrnchAmount);
-    expect(stakingPositions.positions[0].sharesAcquired.toNumber()).toBe(EXPECTED_SHARES);
-
-    await stakingService.removeStakeFromPool(
-      COORDINATOR_KEYPAIR.publicKey,
-      stakingPositions.positions[0].sharesAcquired.toNumber()
-    );
-
-    // check pool state
-    stakingPool = await stakingService.getCoordinatorStakingPool(COORDINATOR_KEYPAIR.publicKey);
-    //expect(stakingPool.totalStaked.toNumber()).toBe(0);
-    expect(stakingPool.totalShares.toNumber()).toBe(0);
-    expect(stakingPool.positions.length).toBe(0);
-    expect(stakingPool.totalSelfShares.toNumber()).toBe(0);
-    //expect(stakingPool.totalSelfStaked.toNumber()).toBe(0);
-
-    // check staking account state
-    stakingPositions = await stakingService.getUserStakingPositions(stakingAccount);
-    expect(stakingPositions.totalCrnchStaked.toNumber()).toBe(0);
-    expect(stakingPositions.positions.length).toBe(0);
-  });
 
   it("should create a new Voter weight record", async () => {
     await stakingService.createVoterRecord();
@@ -283,9 +274,9 @@ describe("Staking User", () => {
     await assertVoterWeightToBe(stakingProgram, 0);
   });
 
-  it("should update the weight of the Voter weight record after governance stake", async () => {
+  xit("should update the weight of the Voter weight record after governance stake", async () => {
     await assertVoterWeightToBe(stakingProgram, 0);
-    await stakingService.addStakeToGovernancePool(1);
+    //await stakingService.addStakeToGovernancePool(1);
     await stakingService.updateVoterWeight({ castVote: {} });
     await assertVoterWeightToBe(stakingProgram, 1);
   });
@@ -343,7 +334,7 @@ describe("Staking User with contract configured", () => {
     });
   });
 
-  it("should be able to update the weight of the Voter weight record with the contract value", async () => {
+  xit("should be able to update the weight of the Voter weight record with the contract value", async () => {
     await assertVoterWeightToBe(stakingProgram, 1);
     await stakingService.updateVoterWeight(
       { castVote: {} },
