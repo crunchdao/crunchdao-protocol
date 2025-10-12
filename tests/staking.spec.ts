@@ -24,7 +24,7 @@ import {
 import { CoordinatorPool, CoordinatorPoolIDL, Staking, StakingIDL } from "@crunchdao/programs";
 import { loadKeypair } from "@crunchdao/shared-cli";
 type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
-import { getMint } from "@solana/spl-token";
+import { getMint, getOrCreateAssociatedTokenAccount, mintTo } from "@solana/spl-token";
 
 import { setupCoordinatorPoolProgram } from "./spec.utils";
 
@@ -521,4 +521,60 @@ describe("test the poolprogram with user wallet", () => {
       // 5000 - 2500 = 2500
       expect(Number(coordinatorPoolData.delState[0].deltaDelegation)).toStrictEqual(Number(2500));
   });
+});
+
+
+describe("the staking authority manages the epoch", () => {
+  let poolProgram: Program<CoordinatorPool>;
+  let provider: AnchorProvider;
+  let customProvider: AnchorProvider;
+
+  beforeAll(async () => {
+    provider = anchor.AnchorProvider.env();
+    const wallet = new Wallet(AUTHORITY_KEYPAIR);
+    customProvider = new AnchorProvider(provider.connection, wallet, provider.opts);
+    anchor.setProvider(customProvider);
+    poolProgram = new Program(CoordinatorPoolIDL, customProvider);
+  });
+
+  it("creates a token account for the coordinator_pool_reward_custody", async () => {
+    const connection = provider.connection;
+
+    // Create the associated token account for the coordinator pool config
+    // This is where rewards will be deposited for distribution
+    const coordinatorPoolRewardCustody = await getOrCreateAssociatedTokenAccount(
+      connection,
+      AUTHORITY_KEYPAIR,
+      CRNCH_TOKEN,
+      COORDINATOR_POOL_CONFIG_PDA,
+      true // allowOwnerOffCurve - pool config PDA can be off the ed25519 curve
+    );
+
+    log.debug("Created coordinator_pool_reward_custody", coordinatorPoolRewardCustody.address.toBase58());
+
+    // Mint CRUNCH tokens to the pool's custody account
+    const amountToMint = await convert_to_smallest_crunch_unit(connection, 1000); // Mint 1000 CRUNCH
+
+    const mintSig = await mintTo(
+      connection,
+      AUTHORITY_KEYPAIR,
+      CRNCH_TOKEN,
+      coordinatorPoolRewardCustody.address,
+      AUTHORITY_KEYPAIR,
+      amountToMint
+    );
+
+    log.debug("Minted CRUNCH to custody account, signature:", mintSig);
+
+    expect(coordinatorPoolRewardCustody.address.toBase58()).toBeDefined();
+  }, 30000);
+  
+
+  it("advances the epoch", async () => {
+
+    const tx = await poolProgram.methods.advanceEpoch().rpc();
+    log.debug("markStakingAccountAsCoordinator tx", tx);
+
+  }, 30000);
+
 });
