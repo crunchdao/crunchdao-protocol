@@ -45,15 +45,6 @@ pub fn create_season(
         CoordinatorPoolError::TooManySeasons
     );
 
-    // Check for overlapping seasons
-    for season in seasons.seasons.iter() {
-        let overlaps = (start_epoch >= season.start_epoch && start_epoch < season.end_epoch)
-            || (end_epoch > season.start_epoch && end_epoch <= season.end_epoch)
-            || (start_epoch <= season.start_epoch && end_epoch >= season.end_epoch);
-
-        require!(!overlaps, CoordinatorPoolError::SeasonOverlap);
-    }
-
     // Create new season
     let new_season = Season {
         start_epoch,
