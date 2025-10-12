@@ -34,7 +34,8 @@ pub fn lock_season(ctx: Context<LockSeason>, season_index: u64) -> Result<()> {
     let pool_data = ctx.accounts.coordinator_pool_data.load()?;
 
     // Validate season_index is within bounds
-    let season_index_usize: usize = season_index.try_into()
+    let season_index_usize: usize = season_index
+        .try_into()
         .map_err(|_| CoordinatorPoolError::InvalidSeasonIndex)?;
 
     require!(

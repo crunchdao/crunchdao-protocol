@@ -62,7 +62,12 @@ pub mod coordinator_pool {
         end_epoch: u64,
         epoch_emission: u64,
     ) -> Result<()> {
-        instructions::seasons::create_season::create_season(ctx, start_epoch, end_epoch, epoch_emission)
+        instructions::seasons::create_season::create_season(
+            ctx,
+            start_epoch,
+            end_epoch,
+            epoch_emission,
+        )
     }
 
     pub fn lock_season(ctx: Context<LockSeason>, season_index: u64) -> Result<()> {
