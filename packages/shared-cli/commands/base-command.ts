@@ -8,7 +8,7 @@ import {
   MultisigService,
 } from "@crunchdao/sdk";
 import { getNetworkFromUrl, setLevel, log } from "@crunchdao/sdk";
-import { Coordinator, Staking, CoordinatorIDL, StakingIDL } from "@crunchdao/programs";
+import { Coordinator, Staking, CoordinatorIDL, StakingIDL, CoordinatorPool, CoordinatorPoolIDL } from "@crunchdao/programs";
 import { ConfigManager } from "../config";
 import { createAnchorProvider } from "../providers";
 import { formatAddressWithLink, formatTransactionWithLink } from "../utils/address-utils";
@@ -18,6 +18,7 @@ export abstract class BaseCommand {
   protected provider: anchor.AnchorProvider;
   protected program: anchor.Program<Coordinator>;
   protected stakingProgram: anchor.Program<Staking>;
+  protected coordinatorPoolProgram: anchor.Program<CoordinatorPool>;
   protected resolvedOptions: {
     network: string;
     wallet: string;
@@ -71,7 +72,8 @@ export abstract class BaseCommand {
     // Create program using imported IDL (will be inlined by tsup)
     this.program = new anchor.Program<Coordinator>(CoordinatorIDL, this.provider);
     this.stakingProgram = new anchor.Program<Staking>(StakingIDL, this.provider);
-
+    this.coordinatorPoolProgram = new anchor.Program<CoordinatorPool>(CoordinatorPoolIDL, this.provider);
+    
     // Initialize multisig service if multisig address is provided
     if (multisigAddress) {
       try {

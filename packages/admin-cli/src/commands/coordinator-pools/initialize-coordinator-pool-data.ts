@@ -1,7 +1,6 @@
 import { BaseCommand } from "@crunchdao/shared-cli";
 import { initializeCoordinatorPool } from "@crunchdao/sdk";
-import { Program, BN } from "@coral-xyz/anchor";
-import { CoordinatorPool, CoordinatorPoolIDL } from "@crunchdao/programs";
+import {  BN } from "@coral-xyz/anchor";
 import { PublicKey } from "@solana/web3.js";
 
 export class SetupCoordinatorDataPool extends BaseCommand {
@@ -9,15 +8,9 @@ export class SetupCoordinatorDataPool extends BaseCommand {
     try {
       this.displayAction("Setting up the coordinator pool data");
 
-      // Create CoordinatorPool program instance
-      const coordinatorPoolProgram = new Program<CoordinatorPool>(
-        CoordinatorPoolIDL,
-        this.provider
-      );
-
       // Call the SDK function
       const signature = await initializeCoordinatorPool(
-        coordinatorPoolProgram,
+        this.coordinatorPoolProgram,
         rewardProgramAuthority,
         y
       );

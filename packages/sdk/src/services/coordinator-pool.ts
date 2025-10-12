@@ -12,6 +12,12 @@ type CoordinatorPoolConfig = IdlAccounts<CoordinatorPool>["coordinatorPoolConfig
 
 const COORDINATOR_POOL_DATA_SPACE = 2_000_008;
 
+export async function advanceEpoch(coordinatorPoolProgram: Program<CoordinatorPool>): Promise<string> {
+  const tx = await coordinatorPoolProgram.methods.advanceEpoch()
+    .rpc();
+  return tx;
+}
+
 export async function getCoordinatorPoolConfigPDA(coordinatorPoolProgram: Program<CoordinatorPool>): Promise<PublicKey> {
   const [coordinatorPoolDataPDA] = PublicKey.findProgramAddressSync(
     [Buffer.from(COORDINATOR_POOL_CONFIG)],

@@ -5,6 +5,7 @@ pub mod claim;
 pub use claim::*;
 
 pub mod advance;
+pub use advance::*;
 
 pub mod setup_coordinator_staking_pool;
 pub use setup_coordinator_staking_pool::*;

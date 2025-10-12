@@ -39,6 +39,8 @@ import { MarkPayoutPaidCommand } from "./commands/tournament/mark-paid";
 import { SetupCoordinatorDataPool } from "./commands/coordinator-pools/initialize-coordinator-pool-data";
 import { AddCoordinatorCommand } from "./commands/coordinator-pools/add-coordinator";
 
+import { AdvanceEpochCommand } from "./commands/coordinator-pools/advance-epoch";
+
 const program = new Command();
 
 program
@@ -363,6 +365,15 @@ coordinatorPoolCommand
     const opts = program.opts();
     const cmd = new AddCoordinatorCommand(opts);
     await cmd.execute(new PublicKey(coordinatorPubkey));
+  });
+
+coordinatorPoolCommand
+  .command("advance-epoch")
+  .description("Advance the epoch for the coordinator pool")
+  .action(async () => {
+    const opts = program.opts();
+    const cmd = new AdvanceEpochCommand(opts);
+    await cmd.execute();
   });
 
 addAdminConfigCommands(program);

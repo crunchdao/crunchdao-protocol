@@ -24,12 +24,6 @@ pub mod coordinator_pool {
         instructions::admin::initialize_pool::initialize_pool(ctx, reward_program_authority, y)
     }
 
-    pub fn setup_coordinator_staking_pool_account(
-        ctx: Context<SetupCoordinatorStakingPoolAccount>,
-    ) -> Result<()> {
-        instructions::setup_coordinator_staking_pool::setup_coordinator_staking_pool_account(ctx)
-    }
-
     pub fn add_coordinator(
         ctx: Context<AddCoordinatorToPoolData>,
         coordinator: Pubkey,
@@ -40,12 +34,22 @@ pub mod coordinator_pool {
         )
     }
 
+    pub fn setup_coordinator_staking_pool_account(
+        ctx: Context<SetupCoordinatorStakingPoolAccount>,
+    ) -> Result<()> {
+        instructions::setup_coordinator_staking_pool::setup_coordinator_staking_pool_account(ctx)
+    }
+
     pub fn delegate(ctx: Context<Delegate>, amount: u64) -> Result<()> {
         instructions::delegate::delegate(ctx, amount)
     }
 
     pub fn undelegate(ctx: Context<Undelegate>, position_index: u8, amount: u64) -> Result<()> {
         instructions::undelegate::undelegate(ctx, position_index, amount)
+    }
+
+    pub fn advance_epoch(ctx: Context<AdvanceEpoch>) -> Result<()> {
+        instructions::advance::advance_epoch(ctx)
     }
 
     pub fn claim(ctx: Context<Claim>) -> Result<frac64> {
