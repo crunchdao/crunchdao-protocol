@@ -220,6 +220,14 @@ impl CoordinatorPoolData {
         coordinator_index: usize,
         reward_ratios: RewardRatios,
     ) -> Result<()> {
+        for epoch in epoch_from..epoch_to {
+            self.get_event_mut((self.num_events + epoch - self.last_updated_epoch).try_into()?)
+                .event_data[coordinator_index] = CoordinatorEventData {
+                self_reward_ratio: reward_ratios.self_reward_ratio,
+                other_reward_ratio: reward_ratios.other_reward_ratio,
+                delegation_fee: 0, // TODO: implement delegation fee
+            };
+        }
         Ok(())
     }
 
