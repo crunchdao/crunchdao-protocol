@@ -9,8 +9,10 @@ on:
       - "tests/**"
       - "cli/**"
       - "packages/**"
+      - "programs/**"
       - "*.js"
       - "*.ts"
+      - "*.rs"
 
 jobs:
   lint:
@@ -30,3 +32,17 @@ jobs:
 
       - name: Run ESLint
         run: yarn lint
+
+  rust-fmt:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Rust
+        uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          components: rustfmt
+
+      - name: Check Rust formatting
+        run: cargo fmt --all --check
