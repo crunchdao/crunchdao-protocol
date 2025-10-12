@@ -1,8 +1,8 @@
 use crate::constants::*;
 use crate::errors::ErrorCode;
 use crate::state::*;
-use anchor_lang::prelude::*;
 use crate::utils::clock::get_current_epoch;
+use anchor_lang::prelude::*;
 
 #[derive(Accounts)]
 #[instruction(target_with_parameters: TargetWithParameters, amount : u64)]
@@ -24,16 +24,15 @@ pub struct ClosePosition<'info> {
         has_one = user_key
     )]
     pub stake_account: Account<'info, StakingAccount>,
-    
+
     //#[account(
     //    seeds = [DEPOSIT_SEED.as_bytes(), stake_account.user_key.key().as_ref()],
     //    bump = stake_account.authority_bump,
     //)]
     //pub stake_account_custody: Account<'info, TokenAccount>,
-
     #[account(seeds = [STAKING_CONFIG_SEED.as_bytes()], bump = config.bump)]
     pub config: Account<'info, StakingConfig>,
-    
+
     // Target account :
     #[account(
         mut,
@@ -106,9 +105,7 @@ pub fn close_position(
 
                 assert_eq!(
                     original_amount,
-                    stake_account_positions
-                        .positions[i]
-                        .crnch_staked
+                    stake_account_positions.positions[i].crnch_staked
                 );
             } else {
                 current_position.crnch_staked = remaining_amount;
@@ -116,17 +113,19 @@ pub fn close_position(
 
                 //let j = stake_account_positions
                 //    .reserve_new_index(&mut ctx.accounts.stake_account_metadata.next_index)?;
-                stake_account_positions.add_stake(current_epoch, amount, 
-                    amount, target_with_parameters); //check this, as it was current_position.target_with_parameters
+                stake_account_positions.add_stake(
+                    current_epoch,
+                    amount,
+                    amount,
+                    target_with_parameters,
+                ); //check this, as it was current_position.target_with_parameters
 
                 //assert_ne!(i, j);
                 assert_eq!(
                     original_amount,
                     stake_account_positions.positions[0]
                         .crnch_staked
-                        .checked_add(
-                            stake_account_positions.positions[i].crnch_staked
-                        )
+                        .checked_add(stake_account_positions.positions[i].crnch_staked)
                         .ok_or_else(|| error!(ErrorCode::GenericOverflow))?
                 );
             }
@@ -136,7 +135,7 @@ pub fn close_position(
             //}
         }
         PositionState::LOCKING => {
-            
+
             //if remaining_amount == 0 {
             //    stake_account_positions
             //        .make_none(i, &mut ctx.accounts.stake_account_metadata.next_index)?;
@@ -150,10 +149,9 @@ pub fn close_position(
         }
         PositionState::UNLOCKED => {
             //return Err(error!(ErrorCode::AlreadyUnlocking));
-        }
-        //PositionState::UNLOCKING | PositionState::PREUNLOCKING | PositionState::UNLOCKED => {
-        //    return Err(error!(ErrorCode::AlreadyUnlocking));
-        //}
+        } //PositionState::UNLOCKING | PositionState::PREUNLOCKING | PositionState::UNLOCKED => {
+          //    return Err(error!(ErrorCode::AlreadyUnlocking));
+          //}
     }
 
     //stake_account_positions.adjust_rent_if_needed(&ctx.accounts.user_key.key())?;

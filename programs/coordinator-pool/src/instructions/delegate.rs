@@ -4,7 +4,7 @@ use crate::constants::*;
 use crate::errors::CoordinatorPoolError;
 use crate::state::coordinator_pool::{CoordinatorPoolConfig, CoordinatorPoolData};
 use crate::utils::clock::get_current_epoch;
-use staking::constants::{STAKING_CONFIG_SEED, STAKING_ACCOUNT_SEED};
+use staking::constants::{STAKING_ACCOUNT_SEED, STAKING_CONFIG_SEED};
 use staking::program::Staking;
 use staking::state::StakingConfig;
 

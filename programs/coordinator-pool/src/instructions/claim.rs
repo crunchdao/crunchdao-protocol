@@ -12,7 +12,7 @@ use crate::{
     state::delegation_record::DelegationRecord,
 };
 use anchor_spl::token::{Token, TokenAccount};
-use staking::constants::{STAKING_ACCOUNT_SEED};
+use staking::constants::STAKING_ACCOUNT_SEED;
 use staking::state::StakingAccount;
 
 #[derive(Accounts)]
@@ -22,7 +22,7 @@ pub struct Claim<'info> {
 
     // TODO: This is where we need the Staking Account Positions
     pub stake_account_positions: Account<'info, staking::state::StakingPositions>,
-    
+
     #[account(mut)]
     pub coordinator_pool_data: AccountLoader<'info, CoordinatorPoolData>,
 
@@ -51,7 +51,7 @@ pub struct Claim<'info> {
     pub coordinator: AccountInfo<'info>,
 
     pub coordinator_stake_account_positions: Option<AccountInfo<'info>>,
-   
+
     #[account(mut,
         seeds = [
             STAKING_ACCOUNT_SEED.as_bytes(),
@@ -91,7 +91,6 @@ pub struct Claim<'info> {
 }
 
 pub fn claim(ctx: Context<Claim>) -> Result<frac64> {
-    
     let delegation_record = &mut ctx.accounts.delegation_record;
     let coordinator_pool_data = &mut ctx.accounts.coordinator_pool_data.load_mut()?;
     let pool_config = &ctx.accounts.pool_config;
@@ -121,7 +120,8 @@ pub fn claim(ctx: Context<Claim>) -> Result<frac64> {
         to: stake_account_custody.to_account_info(),
         authority: pool_config.to_account_info(),
     };
-    let signer_seeds: &[&[&[u8]]] = &[&[COORDINATOR_POOL_CONFIG.as_bytes(), &[ctx.bumps.pool_config]]];
+    let signer_seeds: &[&[&[u8]]] =
+        &[&[COORDINATOR_POOL_CONFIG.as_bytes(), &[ctx.bumps.pool_config]]];
 
     let transfer_ctx =
         CpiContext::new(token_program.to_account_info(), cpi_accounts).with_signer(signer_seeds);
@@ -146,7 +146,8 @@ pub fn claim(ctx: Context<Claim>) -> Result<frac64> {
                 to: destination.to_account_info(),
                 authority: pool_config.to_account_info(),
             };
-            let signer_seeds: &[&[&[u8]]] = &[&[COORDINATOR_POOL_CONFIG.as_bytes(), &[ctx.bumps.pool_config]]];
+            let signer_seeds: &[&[&[u8]]] =
+                &[&[COORDINATOR_POOL_CONFIG.as_bytes(), &[ctx.bumps.pool_config]]];
 
             let transfer_ctx = CpiContext::new(token_program.to_account_info(), cpi_accounts)
                 .with_signer(signer_seeds);
@@ -161,7 +162,7 @@ pub fn claim(ctx: Context<Claim>) -> Result<frac64> {
         }
     }
 
-    delegation_record.advance(get_current_epoch()?)?; 
+    delegation_record.advance(get_current_epoch()?)?;
     //Ok(delegator_reward)
     Ok(0)
 }

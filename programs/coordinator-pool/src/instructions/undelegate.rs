@@ -6,7 +6,9 @@ use anchor_lang::prelude::*;
 use crate::constants::*;
 use crate::state::coordinator_pool::{CoordinatorPoolConfig, CoordinatorPoolData};
 use crate::utils::clock::get_current_epoch;
-use staking::constants::{DEPOSIT_SEED, STAKING_ACCOUNT_SEED, STAKING_CONFIG_SEED, STAKING_POSITIONS_SEED};
+use staking::constants::{
+    DEPOSIT_SEED, STAKING_ACCOUNT_SEED, STAKING_CONFIG_SEED, STAKING_POSITIONS_SEED,
+};
 use staking::program::Staking;
 use staking::state::StakingPositions;
 
