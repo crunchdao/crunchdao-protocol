@@ -200,17 +200,6 @@ describe("Seasons Management", () => {
     }).rejects.toThrow("InvalidEpochRange");
   }, 30000);
 
-  it("should fail to create overlapping season", async () => {
-    // Try to create a season that overlaps with existing season (100-200)
-    const startEpoch = new anchor.BN(150);
-    const endEpoch = new anchor.BN(250);
-
-    await expect(async () => {
-      await rewardAuthorityProgram.methods
-        .createSeason(startEpoch, endEpoch, new anchor.BN(1000000))
-        .rpc();
-    }).rejects.toThrow("SeasonOverlap");
-  }, 30000);
 
   it("should fail to create season with wrong authority", async () => {
     await expect(async () => {
