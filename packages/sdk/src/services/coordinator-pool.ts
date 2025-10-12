@@ -132,8 +132,7 @@ export async function addCoordinatorToPoolData(
 ): Promise<string> {
 
   const tx = await coordinatorPoolProgram.methods.addCoordinator(coordinator)
-    .accounts({
-    }).rpc();
+    .rpc();
 
   return tx;
 }
