@@ -27,9 +27,9 @@ pub struct DrainUsdc<'info> {
     )]
     pub config: Account<'info, CoordinatorConfig>,
 
-    #[account( 
+    #[account(
         mut,
-        token::mint = usdc_mint, 
+        token::mint = usdc_mint,
         token::authority = reward_vault_authority,
     )]
     pub reward_vault: Account<'info, TokenAccount>,
@@ -47,16 +47,16 @@ pub struct DrainUsdc<'info> {
     )]
     pub user_ata: Account<'info, TokenAccount>, // TODO: this needs to change to the coordinator wallet
 
-    #[account(mut, 
-        seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()], 
-        bump = crunch.bump, 
+    #[account(mut,
+        seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()],
+        bump = crunch.bump,
         close = signer,
         has_one = coordinator,
         constraint = crunch.state == CrunchState::MarginPaidout @ ErrorCode::CrunchMarginNotPaidout
     )]
     pub crunch: Account<'info, Crunch>,
 
-    #[account( 
+    #[account(
         seeds = [CHECKPOINT_SEED.as_bytes(), crunch.key().as_ref(), &crunch.last_checkpoint_index.to_le_bytes()],
         bump = checkpoint.bump
     )]

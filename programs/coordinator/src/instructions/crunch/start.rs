@@ -13,8 +13,8 @@ pub struct StartCrunch<'info> {
     #[account(mut)]
     pub signer: Signer<'info>,
 
-    #[account(mut, 
-        seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()], 
+    #[account(mut,
+        seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()],
         bump = crunch.bump,
         has_one = coordinator,
         has_one = reward_vault)]
@@ -34,8 +34,8 @@ pub struct StartCrunch<'info> {
     )]
     pub config: Account<'info, CoordinatorConfig>,
 
-    #[account( mut, 
-        token::mint = usdc_mint, 
+    #[account( mut,
+        token::mint = usdc_mint,
         token::authority = reward_vault_authority,
         constraint = reward_vault.key() == crunch.reward_vault
     )]

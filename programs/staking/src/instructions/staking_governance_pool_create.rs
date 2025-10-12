@@ -12,8 +12,8 @@ pub struct CreateStakingGovernancePoolContext<'info> {
     #[account(mut)]
     pub payer: Signer<'info>,
 
-    #[account( 
-        seeds = [STAKING_CONFIG_SEED.as_bytes()], 
+    #[account(
+        seeds = [STAKING_CONFIG_SEED.as_bytes()],
         bump = config.bump,
     )]
     pub config: Account<'info, StakingConfig>,

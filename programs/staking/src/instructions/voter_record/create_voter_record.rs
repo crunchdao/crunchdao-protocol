@@ -20,7 +20,7 @@ pub struct CreateVoterRecord<'info> {
     #[account(
       seeds = [
         STAKING_POSITIONS_SEED.as_bytes(),
-        staking_account.key().as_ref() 
+        staking_account.key().as_ref()
       ],
       bump
     )]
@@ -35,8 +35,8 @@ pub struct CreateVoterRecord<'info> {
     pub voter_record: Box<Account<'info, VoterWeightRecord>>,
 
     #[account(
-        mut, 
-        seeds = [STAKING_CONFIG_SEED.as_bytes()], 
+        mut,
+        seeds = [STAKING_CONFIG_SEED.as_bytes()],
         bump = config.bump,
     )]
     pub config: Account<'info, StakingConfig>,

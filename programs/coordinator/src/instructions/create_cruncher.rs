@@ -17,7 +17,7 @@ pub struct CreateCruncher<'info> {
 
     #[account(
         init,
-        payer = payer, 
+        payer = payer,
         space = ANCHOR_DISCRIMINATOR + Cruncher::INIT_SPACE,
         seeds = [CRUNCHER_SEED.as_bytes(), signer.key().as_ref()],
         bump,

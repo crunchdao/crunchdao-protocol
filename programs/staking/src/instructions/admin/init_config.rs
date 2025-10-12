@@ -11,7 +11,7 @@ pub struct InitStakingConfig<'info> {
         init,
         payer = signer,
         space = ANCHOR_DISCRIMINATOR + StakingConfig::INIT_SPACE,
-        seeds = [STAKING_CONFIG_SEED.as_bytes()], 
+        seeds = [STAKING_CONFIG_SEED.as_bytes()],
         bump,
     )]
     pub config: Account<'info, StakingConfig>,

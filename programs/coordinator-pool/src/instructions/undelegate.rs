@@ -22,8 +22,8 @@ pub struct Undelegate<'info> {
     pub coordinator_pool_data: AccountLoader<'info, CoordinatorPoolData>,
 
     #[account(
-        seeds = [COORDINATOR_POOL_CONFIG.as_bytes()], 
-        bump, 
+        seeds = [COORDINATOR_POOL_CONFIG.as_bytes()],
+        bump,
         has_one = coordinator_pool_data
     )]
     pub pool_config: Account<'info, CoordinatorPoolConfig>,
@@ -43,9 +43,9 @@ pub struct Undelegate<'info> {
     #[account(
         mut,
         seeds = [
-            STAKING_POSITIONS_SEED.as_bytes(), 
+            STAKING_POSITIONS_SEED.as_bytes(),
             stake_account.key().as_ref()
-        ], 
+        ],
         bump,
         seeds::program = staking_program.key(),
     )]
@@ -63,7 +63,7 @@ pub struct Undelegate<'info> {
 
     /// CHECK : This AccountInfo is safe because it's a checked PDA
     #[account(
-        seeds = [DEPOSIT_SEED.as_bytes(), signer.key().as_ref()], // TODO: not sure if we can pin it to signer here. 
+        seeds = [DEPOSIT_SEED.as_bytes(), signer.key().as_ref()], // TODO: not sure if we can pin it to signer here.
         bump,
         seeds::program = staking_program.key(),
     )]

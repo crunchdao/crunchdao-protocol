@@ -9,8 +9,8 @@ pub struct UpdateConfig<'info> {
     #[account(mut)]
     pub signer: Signer<'info>,
     #[account(
-        mut, 
-        seeds = [STAKING_CONFIG_SEED.as_bytes()], 
+        mut,
+        seeds = [STAKING_CONFIG_SEED.as_bytes()],
         bump = config.bump,
     )]
     pub config: Account<'info, StakingConfig>,

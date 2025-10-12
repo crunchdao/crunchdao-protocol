@@ -20,9 +20,9 @@ pub struct PayoutMargin<'info> {
     )]
     pub coordinator: Account<'info, Coordinator>,
 
-    #[account(mut, 
-        seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()], 
-        bump = crunch.bump, 
+    #[account(mut,
+        seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()],
+        bump = crunch.bump,
         has_one = reward_vault,
         has_one = coordinator,
         constraint = crunch.state == CrunchState::Ended @ ErrorCode::InvalidCrunchStateToPayoutMargin

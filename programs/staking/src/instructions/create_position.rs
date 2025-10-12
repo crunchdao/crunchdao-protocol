@@ -17,7 +17,7 @@ pub struct CreatePosition<'info> {
             STAKING_ACCOUNT_SEED.as_bytes(),
             user_key.key().as_ref()
         ],
-        bump = stake_account.bump, 
+        bump = stake_account.bump,
         has_one = user_key // TODO: had to add this to match below
     )]
     pub stake_account: Account<'info, StakingAccount>,

@@ -25,8 +25,8 @@ pub struct InitializePool<'info> {
     pub coordinator_pool_data: AccountLoader<'info, CoordinatorPoolData>,
 
     #[account(
-        init, 
-        payer = payer, 
+        init,
+        payer = payer,
         space = ANCHOR_DISCRIMINATOR + CoordinatorPoolConfig::INIT_SPACE,
         seeds = [COORDINATOR_POOL_CONFIG.as_bytes()], bump
     )]

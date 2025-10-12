@@ -30,7 +30,7 @@ pub struct UpdateVoterWeight<'info> {
     #[account(
       seeds = [
         STAKING_POSITIONS_SEED.as_bytes(),
-        staking_account.key().as_ref() 
+        staking_account.key().as_ref()
       ],
       bump
     )]
@@ -51,7 +51,7 @@ pub struct UpdateVoterWeight<'info> {
     pub streamflow_account: Option<AccountInfo<'info>>,
 
     #[account(
-        seeds = [STAKING_CONFIG_SEED.as_bytes()], 
+        seeds = [STAKING_CONFIG_SEED.as_bytes()],
         bump = config.bump,
     )]
     pub config: Account<'info, StakingConfig>,

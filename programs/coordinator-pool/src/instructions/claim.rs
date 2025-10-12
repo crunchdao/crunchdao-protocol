@@ -39,7 +39,7 @@ pub struct Claim<'info> {
     #[account(
         mut,
         seeds = [
-            staking::constants::DEPOSIT_SEED.as_bytes(), 
+            staking::constants::DEPOSIT_SEED.as_bytes(),
             // stake_account_positions.key().as_ref() // TODO: @borisnieuwenhuis here we need to add the stake account positions key
         ],
         bump,
@@ -57,8 +57,8 @@ pub struct Claim<'info> {
             STAKING_ACCOUNT_SEED.as_bytes(),
             user_key.key().as_ref()
         ],
-        bump = stake_account.bump, 
-        has_one = user_key 
+        bump = stake_account.bump,
+        has_one = user_key
     )]
     pub stake_account: Account<'info, StakingAccount>,
 

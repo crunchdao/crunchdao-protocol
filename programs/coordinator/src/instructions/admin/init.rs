@@ -11,10 +11,10 @@ pub struct InitConfig<'info> {
     #[account(mut)]
     pub signer: Signer<'info>,
     #[account(
-        init, 
-        payer = signer, 
+        init,
+        payer = signer,
         space = ANCHOR_DISCRIMINATOR + CoordinatorConfig::INIT_SPACE,
-        seeds = [CONFIG_SEED.as_bytes()], 
+        seeds = [CONFIG_SEED.as_bytes()],
         bump,
     )]
     pub config: Account<'info, CoordinatorConfig>,

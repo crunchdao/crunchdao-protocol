@@ -12,27 +12,27 @@ pub struct CreateCrunch<'info> {
     pub signer: Signer<'info>,
 
     #[account(
-        seeds = [COORDINATOR_SEED.as_bytes(), signer.key().as_ref()], 
+        seeds = [COORDINATOR_SEED.as_bytes(), signer.key().as_ref()],
         bump = coordinator.bump,
         constraint = coordinator.state == CoordinatorState::Approved @ ErrorCode::OnlyApprovedCoordinatorsAllowed
     )]
     pub coordinator: Account<'info, Coordinator>,
 
     #[account(
-        init, 
-        payer = signer, 
+        init,
+        payer = signer,
         space = ANCHOR_DISCRIMINATOR + Crunch::INIT_SPACE,
-        seeds = [CRUNCH_SEED.as_bytes(), name.as_bytes()], 
+        seeds = [CRUNCH_SEED.as_bytes(), name.as_bytes()],
         bump
     )]
     pub crunch: Box<Account<'info, Crunch>>,
 
-    #[account( 
+    #[account(
         init,
         seeds = [CRUNCH_VAULT_SEED.as_bytes(), crunch.key().as_ref()],
         bump,
         payer = signer,
-        token::mint = usdc_mint, 
+        token::mint = usdc_mint,
         token::authority = reward_vault_authority,
     )]
     pub reward_vault: Account<'info, TokenAccount>,

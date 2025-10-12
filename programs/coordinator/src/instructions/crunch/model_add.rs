@@ -22,7 +22,7 @@ pub struct AddModel<'info> {
     pub payer: Signer<'info>,
 
     #[account(mut,
-        seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()], 
+        seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()],
         bump = crunch.bump,
         constraint = crunch.state == CrunchState::Started @ ErrorCode::CrunchMustBeStarted
     )]
@@ -35,8 +35,8 @@ pub struct AddModel<'info> {
     pub cruncher: Account<'info, Cruncher>,
 
     #[account(
-        init_if_needed, 
-        payer = payer, 
+        init_if_needed,
+        payer = payer,
         space = ANCHOR_DISCRIMINATOR + Model::INIT_SPACE,
         seeds = [MODEL_SEED.as_bytes(), cruncher.key().as_ref(), model_id.as_bytes()],
         bump,
@@ -44,8 +44,8 @@ pub struct AddModel<'info> {
     pub model: Account<'info, Model>,
 
     #[account(
-        init_if_needed, 
-        payer = payer, 
+        init_if_needed,
+        payer = payer,
         space = ANCHOR_DISCRIMINATOR + CrunchModels::INIT_SPACE,
         seeds = [CRUNCH_MODELS_SEED.as_bytes(), crunch.key().as_ref()],
         bump,

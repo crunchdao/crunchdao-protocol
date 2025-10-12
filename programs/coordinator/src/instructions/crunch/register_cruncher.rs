@@ -21,7 +21,7 @@ pub struct RegisterCruncher<'info> {
 
     #[account(
         init_if_needed,
-        payer = payer, 
+        payer = payer,
         space = ANCHOR_DISCRIMINATOR + Cruncher::INIT_SPACE,
         seeds = [CRUNCHER_SEED.as_bytes(), signer.key().as_ref()],
         bump,
@@ -29,8 +29,8 @@ pub struct RegisterCruncher<'info> {
     pub cruncher: Account<'info, Cruncher>,
 
     #[account(
-        init, 
-        payer = payer, 
+        init,
+        payer = payer,
         space = ANCHOR_DISCRIMINATOR + CheckpointClaimRecord::INIT_SPACE,
         seeds = [CHECKPOINT_CLAIM_RECORD_SEED.as_bytes(), crunch.key().as_ref(), cruncher.key().as_ref()],
         bump,
@@ -38,8 +38,8 @@ pub struct RegisterCruncher<'info> {
     pub payout_claim_record: Account<'info, CheckpointClaimRecord>,
 
     #[account(mut,
-        seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()], 
-        bump = crunch.bump, 
+        seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()],
+        bump = crunch.bump,
         constraint = crunch.state == CrunchState::Started @ ErrorCode::CrunchMustBeStarted
     )]
     pub crunch: Account<'info, Crunch>,

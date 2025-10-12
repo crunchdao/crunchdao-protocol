@@ -12,7 +12,7 @@ pub struct CoordinatorFoundationTakeover<'info> {
 
     #[account(
         mut,
-        seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()], 
+        seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()],
         bump = crunch.bump)]
     pub crunch: Account<'info, Crunch>,
 

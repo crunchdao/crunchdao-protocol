@@ -8,8 +8,8 @@ pub struct UpdateCoordinatorConfig<'info> {
     #[account(mut)]
     pub signer: Signer<'info>,
     #[account(
-        mut, 
-        seeds = [CONFIG_SEED.as_bytes()], 
+        mut,
+        seeds = [CONFIG_SEED.as_bytes()],
         bump = config.bump,
     )]
     pub config: Account<'info, CoordinatorConfig>,

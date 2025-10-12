@@ -17,7 +17,7 @@ pub struct UpdateModel<'info> {
     pub signer: Signer<'info>,
 
     #[account(mut,
-        seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()], 
+        seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()],
         bump = crunch.bump,
         constraint = crunch.state == CrunchState::Started @ ErrorCode::CrunchMustBeStarted)]
     pub crunch: Account<'info, Crunch>,

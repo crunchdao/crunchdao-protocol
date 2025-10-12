@@ -25,16 +25,16 @@ pub struct CheckpointInitialize<'info> {
     pub coordinator: Account<'info, Coordinator>,
 
     #[account(
-        mut, 
-        seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()], 
+        mut,
+        seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()],
         bump = crunch.bump,
         has_one = coordinator
     )]
     pub crunch: Account<'info, Crunch>,
 
     #[account(
-        init, 
-        payer = signer, 
+        init,
+        payer = signer,
         space = ANCHOR_DISCRIMINATOR + Checkpoint::INIT_SPACE,
         seeds = [CHECKPOINT_SEED.as_bytes(), crunch.key().as_ref(), &(crunch.last_checkpoint_index + 1).to_le_bytes()],
         bump

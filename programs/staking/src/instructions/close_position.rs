@@ -15,12 +15,12 @@ pub struct ClosePosition<'info> {
     #[account(mut)]
     pub stake_account_positions: Account<'info, StakingPositions>,
 
-    #[account(mut, 
+    #[account(mut,
         seeds = [
-            STAKING_ACCOUNT_SEED.as_bytes(), 
+            STAKING_ACCOUNT_SEED.as_bytes(),
             user_key.key().as_ref()
-        ], 
-        bump = stake_account.bump, 
+        ],
+        bump = stake_account.bump,
         has_one = user_key
     )]
     pub stake_account: Account<'info, StakingAccount>,

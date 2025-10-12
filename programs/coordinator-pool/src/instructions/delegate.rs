@@ -18,8 +18,8 @@ pub struct Delegate<'info> {
     pub coordinator_pool_data: AccountLoader<'info, CoordinatorPoolData>,
 
     #[account(
-        seeds = [COORDINATOR_POOL_CONFIG.as_bytes()], 
-        bump, 
+        seeds = [COORDINATOR_POOL_CONFIG.as_bytes()],
+        bump,
         has_one = coordinator_pool_data
     )]
     pub pool_config: Account<'info, CoordinatorPoolConfig>,
@@ -48,9 +48,9 @@ pub struct Delegate<'info> {
     #[account(
         mut,
         seeds = [
-            staking::constants::STAKING_POSITIONS_SEED.as_bytes(), 
+            staking::constants::STAKING_POSITIONS_SEED.as_bytes(),
             stake_account.key().as_ref()
-        ], 
+        ],
         bump,
         seeds::program = staking_program.key(),
     )]

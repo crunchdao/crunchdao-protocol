@@ -20,8 +20,8 @@ pub struct CreateStakingPool<'info> {
     pub staking_pool: Account<'info, StakingPool>,
 
     #[account(
-        mut, 
-        seeds = [STAKING_CONFIG_SEED.as_bytes()], 
+        mut,
+        seeds = [STAKING_CONFIG_SEED.as_bytes()],
         bump = config.bump,
     )]
     pub config: Account<'info, StakingConfig>,

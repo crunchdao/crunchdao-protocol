@@ -20,8 +20,8 @@ pub struct EndCrunch<'info> {
     )]
     pub coordinator: Account<'info, Coordinator>,
 
-    #[account(mut, 
-        seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()], 
+    #[account(mut,
+        seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()],
         bump = crunch.bump,
         has_one = coordinator
     )]

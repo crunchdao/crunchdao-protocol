@@ -21,7 +21,7 @@ pub struct CheckpointClaim<'info> {
     pub payer: Signer<'info>,
 
     #[account(
-        seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()], 
+        seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()],
         bump = crunch.bump,
         has_one = reward_vault)]
     pub crunch: Account<'info, Crunch>,
@@ -32,7 +32,7 @@ pub struct CheckpointClaim<'info> {
     )]
     pub cruncher: Account<'info, Cruncher>,
 
-    #[account( 
+    #[account(
         mut,
         seeds = [CHECKPOINT_SEED.as_bytes(), crunch.key().as_ref(), &(checkpoint_claim_record.checkpoint_index + 1).to_le_bytes()],
         bump = checkpoint.bump)]
@@ -46,8 +46,8 @@ pub struct CheckpointClaim<'info> {
     pub checkpoint_claim_record: Account<'info, CheckpointClaimRecord>,
 
     //accounts for transfering the usdc
-    #[account( mut, 
-        token::mint = usdc_mint, 
+    #[account( mut,
+        token::mint = usdc_mint,
         token::authority = cruncher.wallet
     )]
     pub cruncher_wallet_ata: Account<'info, TokenAccount>,
