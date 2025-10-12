@@ -413,7 +413,7 @@ describe("test the poolprogram with coordinator wallet", () => {
 
     let coordinatorPoolData = await poolProgram.account.coordinatorPoolData.fetch(poolConfig.coordinatorPoolData);
 
-    const amountToDelegate = 10000; // 10 CRNCH with 3 decimals
+    const amountToDelegate = 10_000; // 10 CRNCH with 3 decimals
     await poolProgram.methods
       .delegate(new anchor.BN(amountToDelegate))
       .accounts({
@@ -573,7 +573,14 @@ describe("the staking authority manages the epoch", () => {
 
   it("advances the epoch", async () => {
     const poolConfig = await getCoordinatorPoolConfig(poolProgram);
+    log.debug("poolConfig pooldata", poolConfig.coordinatorPoolData.toBase58());
     const coordinatorPoolData = await poolProgram.account.coordinatorPoolData.fetch(poolConfig.coordinatorPoolData);
+
+    const del_state = coordinatorPoolData.delState[0];
+    const self_del_state = coordinatorPoolData.selfDelState[0];
+    expect(Number(del_state.deltaDelegation)).toBeGreaterThan(0);
+    expect(Number(self_del_state.deltaDelegation)).toBeGreaterThan(0);
+
     const starting_epoch = Number(coordinatorPoolData.lastUpdatedEpoch);
     log.debug("Starting epoch", starting_epoch);
     const tx = await poolProgram.methods.advanceEpoch().rpc();
@@ -582,6 +589,25 @@ describe("the staking authority manages the epoch", () => {
     const ending_epoch = Number(coordinatorPoolDataAfter.lastUpdatedEpoch);
     log.debug("Ending epoch", ending_epoch);
     expect(Number(ending_epoch)).toBeGreaterThan(starting_epoch);
+
+    //check if del_states are reset to 0
+    const del_state_after = coordinatorPoolDataAfter.delState[0];
+    const self_del_state_after = coordinatorPoolDataAfter.selfDelState[0];
+    //total delegation after first advance should reflect the stake/unstakes
+    expect(Number(del_state_after.totalDelegation)).toBe(2500);
+    expect(Number(self_del_state_after.totalDelegation)).toBe(10000);
+
+    expect(Number(del_state_after.deltaDelegation)).toBe(0);
+    expect(Number(self_del_state_after.deltaDelegation)).toBe(0);
+
+    const rewards = coordinatorPoolDataAfter.numEvents;
+    log.debug("Rewards distributed in epoch", Number(rewards));
+    expect (Number(rewards)).toBe(ending_epoch - starting_epoch);
+
+    expect(coordinatorPoolDataAfter.events.length).toBe(52);
+    const events = coordinatorPoolDataAfter.events[0];
+    expect(Number(events.epoch)).toBe(starting_epoch);
+    log.debug("Events in epoch", events);
   }, 30000);
 
 });
