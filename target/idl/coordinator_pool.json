@@ -505,6 +505,94 @@
       "returns": "u64"
     },
     {
+      "name": "create_season",
+      "discriminator": [
+        38,
+        108,
+        29,
+        127,
+        60,
+        126,
+        101,
+        3
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "signer": true
+        },
+        {
+          "name": "pool_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "seasons",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  97,
+                  115,
+                  111,
+                  110,
+                  115
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "start_epoch",
+          "type": "u64"
+        },
+        {
+          "name": "end_epoch",
+          "type": "u64"
+        },
+        {
+          "name": "epoch_emission",
+          "type": "u64"
+        }
+      ]
+    },
+    {
       "name": "delegate",
       "discriminator": [
         90,
@@ -703,6 +791,86 @@
       ]
     },
     {
+      "name": "initialise_seasons",
+      "discriminator": [
+        17,
+        156,
+        201,
+        93,
+        55,
+        97,
+        107,
+        111
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "pool_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "seasons",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  97,
+                  115,
+                  111,
+                  110,
+                  115
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "initialize_pool",
       "discriminator": [
         95,
@@ -838,6 +1006,92 @@
         },
         {
           "name": "y",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "lock_season",
+      "discriminator": [
+        55,
+        157,
+        55,
+        131,
+        130,
+        140,
+        215,
+        79
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "signer": true
+        },
+        {
+          "name": "pool_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "coordinator_pool_data",
+          "relations": [
+            "pool_config"
+          ]
+        },
+        {
+          "name": "seasons",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  97,
+                  115,
+                  111,
+                  110,
+                  115
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "season_index",
           "type": "u64"
         }
       ]
@@ -1189,6 +1443,19 @@
       ]
     },
     {
+      "name": "Seasons",
+      "discriminator": [
+        146,
+        66,
+        244,
+        105,
+        235,
+        8,
+        9,
+        156
+      ]
+    },
+    {
       "name": "StakingAccount",
       "discriminator": [
         52,
@@ -1343,6 +1610,41 @@
     {
       "code": 6026,
       "name": "CoordinatorAlreadyExists"
+    },
+    {
+      "code": 6027,
+      "name": "InvalidEpochRange",
+      "msg": "Invalid epoch range: end epoch must be greater than start epoch"
+    },
+    {
+      "code": 6028,
+      "name": "TooManySeasons",
+      "msg": "Maximum number of seasons (12) reached"
+    },
+    {
+      "code": 6029,
+      "name": "SeasonOverlap",
+      "msg": "Season overlaps with an existing season"
+    },
+    {
+      "code": 6030,
+      "name": "InvalidSeasonIndex",
+      "msg": "Invalid season index"
+    },
+    {
+      "code": 6031,
+      "name": "SeasonAlreadyLocked",
+      "msg": "Season is already locked with coordinators"
+    },
+    {
+      "code": 6032,
+      "name": "NoCoordinatorsToLock",
+      "msg": "No coordinators available to lock for the season"
+    },
+    {
+      "code": 6033,
+      "name": "TooManyCoordinatorsForSeason",
+      "msg": "Too many coordinators for season (max 20)"
     }
   ],
   "types": [
@@ -1545,6 +1847,54 @@
                 },
                 215
               ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Season",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "start_epoch",
+            "type": "u64"
+          },
+          {
+            "name": "end_epoch",
+            "type": "u64"
+          },
+          {
+            "name": "epoch_emission",
+            "type": "u64"
+          },
+          {
+            "name": "coordinators",
+            "type": {
+              "vec": "pubkey"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Seasons",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "seasons",
+            "type": {
+              "vec": {
+                "defined": {
+                  "name": "Season"
+                }
+              }
             }
           }
         ]

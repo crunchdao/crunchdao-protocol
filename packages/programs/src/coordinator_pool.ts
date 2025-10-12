@@ -511,6 +511,94 @@ export type CoordinatorPool = {
       "returns": "u64"
     },
     {
+      "name": "createSeason",
+      "discriminator": [
+        38,
+        108,
+        29,
+        127,
+        60,
+        126,
+        101,
+        3
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "signer": true
+        },
+        {
+          "name": "poolConfig",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "seasons",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  97,
+                  115,
+                  111,
+                  110,
+                  115
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "startEpoch",
+          "type": "u64"
+        },
+        {
+          "name": "endEpoch",
+          "type": "u64"
+        },
+        {
+          "name": "epochEmission",
+          "type": "u64"
+        }
+      ]
+    },
+    {
       "name": "delegate",
       "discriminator": [
         90,
@@ -709,6 +797,86 @@ export type CoordinatorPool = {
       ]
     },
     {
+      "name": "initialiseSeasons",
+      "discriminator": [
+        17,
+        156,
+        201,
+        93,
+        55,
+        97,
+        107,
+        111
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "poolConfig",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "seasons",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  97,
+                  115,
+                  111,
+                  110,
+                  115
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "initializePool",
       "discriminator": [
         95,
@@ -844,6 +1012,92 @@ export type CoordinatorPool = {
         },
         {
           "name": "y",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "lockSeason",
+      "discriminator": [
+        55,
+        157,
+        55,
+        131,
+        130,
+        140,
+        215,
+        79
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "signer": true
+        },
+        {
+          "name": "poolConfig",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "coordinatorPoolData",
+          "relations": [
+            "poolConfig"
+          ]
+        },
+        {
+          "name": "seasons",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  97,
+                  115,
+                  111,
+                  110,
+                  115
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "seasonIndex",
           "type": "u64"
         }
       ]
@@ -1195,6 +1449,19 @@ export type CoordinatorPool = {
       ]
     },
     {
+      "name": "seasons",
+      "discriminator": [
+        146,
+        66,
+        244,
+        105,
+        235,
+        8,
+        9,
+        156
+      ]
+    },
+    {
       "name": "stakingAccount",
       "discriminator": [
         52,
@@ -1349,6 +1616,41 @@ export type CoordinatorPool = {
     {
       "code": 6026,
       "name": "coordinatorAlreadyExists"
+    },
+    {
+      "code": 6027,
+      "name": "invalidEpochRange",
+      "msg": "Invalid epoch range: end epoch must be greater than start epoch"
+    },
+    {
+      "code": 6028,
+      "name": "tooManySeasons",
+      "msg": "Maximum number of seasons (12) reached"
+    },
+    {
+      "code": 6029,
+      "name": "seasonOverlap",
+      "msg": "Season overlaps with an existing season"
+    },
+    {
+      "code": 6030,
+      "name": "invalidSeasonIndex",
+      "msg": "Invalid season index"
+    },
+    {
+      "code": 6031,
+      "name": "seasonAlreadyLocked",
+      "msg": "Season is already locked with coordinators"
+    },
+    {
+      "code": 6032,
+      "name": "noCoordinatorsToLock",
+      "msg": "No coordinators available to lock for the season"
+    },
+    {
+      "code": 6033,
+      "name": "tooManyCoordinatorsForSeason",
+      "msg": "Too many coordinators for season (max 20)"
     }
   ],
   "types": [
@@ -1551,6 +1853,54 @@ export type CoordinatorPool = {
                 },
                 215
               ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "season",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "startEpoch",
+            "type": "u64"
+          },
+          {
+            "name": "endEpoch",
+            "type": "u64"
+          },
+          {
+            "name": "epochEmission",
+            "type": "u64"
+          },
+          {
+            "name": "coordinators",
+            "type": {
+              "vec": "pubkey"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "seasons",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "seasons",
+            "type": {
+              "vec": {
+                "defined": {
+                  "name": "season"
+                }
+              }
             }
           }
         ]

@@ -51,4 +51,21 @@ pub mod coordinator_pool {
     pub fn claim(ctx: Context<Claim>) -> Result<frac64> {
         instructions::claim::claim(ctx)
     }
+
+    pub fn initialise_seasons(ctx: Context<InitialiseSeasons>) -> Result<()> {
+        instructions::seasons::initialise_seasons::initialise_seasons(ctx)
+    }
+
+    pub fn create_season(
+        ctx: Context<CreateSeason>,
+        start_epoch: u64,
+        end_epoch: u64,
+        epoch_emission: u64,
+    ) -> Result<()> {
+        instructions::seasons::create_season::create_season(ctx, start_epoch, end_epoch, epoch_emission)
+    }
+
+    pub fn lock_season(ctx: Context<LockSeason>, season_index: u64) -> Result<()> {
+        instructions::seasons::lock_season::lock_season(ctx, season_index)
+    }
 }
