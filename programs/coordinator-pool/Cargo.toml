@@ -1,0 +1,21 @@
+[package]
+name = "coordinator-pool"
+version = "1.0.0"
+description = "Created with Anchor"
+edition = "2021"
+
+[features]
+mock-clock = []
+idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build"]
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "coordinator_pool"
+
+[dependencies]
+anchor-lang = {workspace = true, features = ["init-if-needed"]}
+anchor-spl = {workspace = true}
+bytemuck = {version = "1.4.0", features = ["derive", "min_const_generics"]} # m
+staking = {path = "../staking", features = ["cpi"]}
+
+

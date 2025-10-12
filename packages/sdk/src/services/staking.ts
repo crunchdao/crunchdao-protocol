@@ -1,6 +1,5 @@
 import { AnchorProvider, Program, IdlAccounts, IdlTypes, BN } from "@coral-xyz/anchor";
 import {
-  ComputeBudgetProgram,
   Keypair,
   PublicKey,
   Transaction,
@@ -35,9 +34,6 @@ export type StakingService = {
   depositAmount: (amount: number) => Promise<string>;
   withdrawAmount: (amount: number) => Promise<string>;
   getCoordinatorStakingPool: (coordinatorPublicKey: PublicKey) => Promise<StakingPool>;
-  addStakeToPool: (coordinator: PublicKey, amount_crnch: number) => Promise<string>;
-  addStakeToGovernancePool: (amount_crnch: number) => Promise<string>;
-  removeStakeFromPool: (coordinator: PublicKey, amount_shares: number) => Promise<string>;
   getUserStakingPositions: (stakingAccount: PublicKey) => Promise<StakingPositions>;
   createVoterRecord: () => Promise<string>;
   updateVoterWeight: (action: VoterWeightAction, streamflowAccount?: PublicKey) => Promise<string>;
@@ -64,6 +60,7 @@ export async function createStakingConfig(
   signer: Keypair,
   config: StakingConfig
 ): Promise<string> {
+
   return await program.methods
     .initConfig(config)
     .accounts({ signer: signer.publicKey })
@@ -77,6 +74,18 @@ export async function updateStakingConfig(
   config: StakingConfig
 ): Promise<string> {
   return await program.methods.updateConfig(config).accounts({ signer: signer.publicKey }).rpc();
+}
+
+export async function markStakingAccountAsCoordinator(
+  program: Program<Staking>,
+  stakingAccount: PublicKey
+): Promise<string> {
+  return await program.methods
+    .markStakingAccountAsCoordinator()
+    .accounts({
+      stakingAccount: stakingAccount,
+    })
+    .rpc();
 }
 
 export async function createStreamflowMetadata(
@@ -112,6 +121,15 @@ export async function getStakingConfig(program: Program<Staking>): Promise<Staki
   );
 
   return await program.account.stakingConfig.fetch(configAccount);
+}
+
+export async function getStakingConfigPDA(program: Program<Staking>): Promise<PublicKey> {
+  const [configAccount] = PublicKey.findProgramAddressSync(
+    [Buffer.from(STAKING_CONFIG_SEED)],
+    program.programId
+  );
+
+  return configAccount;
 }
 
 export async function createStakingPool(
@@ -260,58 +278,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     return await program.account.stakingPool.fetch(userDepositPDAAddress);
   }
 
-  async function addStakeToPool(coordinator: PublicKey, amount_crnch: number): Promise<string> {
-    const wallet = requireWallet();
-    const walletPublicKey = wallet.publicKey!;
-    const stakingAccount = await getUserStakingAccount();
-    const additionalComputeBudgetInstruction = ComputeBudgetProgram.setComputeUnitLimit({
-      units: 1_400_000,
-    });
-    return await program.methods
-      .stake(coordinator, new BN(amount_crnch))
-      .accounts({
-        stakingAccount: stakingAccount,
-        signer: walletPublicKey,
-        crunchMint: CRNCH_TOKEN,
-      })
-      .preInstructions([additionalComputeBudgetInstruction])
-      .rpc();
-  }
-
-  async function addStakeToGovernancePool(amount_crnch: number): Promise<string> {
-    const wallet = requireWallet();
-    const walletPublicKey = wallet.publicKey!;
-    const stakingAccount = await getUserStakingAccount();
-    const additionalComputeBudgetInstruction = ComputeBudgetProgram.setComputeUnitLimit({
-      units: 1_400_000,
-    });
-    return await program.methods
-      .stakeGovernance(new BN(amount_crnch))
-      .accounts({
-        stakingAccount: stakingAccount,
-        signer: walletPublicKey,
-        crunchMint: CRNCH_TOKEN,
-      })
-      .preInstructions([additionalComputeBudgetInstruction])
-      .rpc();
-  }
-
-  async function removeStakeFromPool(
-    coordinator: PublicKey,
-    amount_shares: number
-  ): Promise<string> {
-    const wallet = requireWallet();
-    const walletPublicKey = wallet.publicKey!;
-    const stakingAccount = await getUserStakingAccount();
-    return await program.methods
-      .unstake(coordinator, new BN(amount_shares))
-      .accounts({
-        stakingAccount: stakingAccount,
-        signer: walletPublicKey,
-      })
-      .rpc();
-  }
-
+  
   async function getUserStakingPositions(stakingAccount: PublicKey): Promise<StakingPositions> {
     const [stakingPositionsPDAAddress] = getPDAForSeed(STAKING_POSITIONS_SEED, stakingAccount);
     return await program.account.stakingPositions.fetch(stakingPositionsPDAAddress);
@@ -359,10 +326,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     withdrawAmount,
     getUserStakingAccount,
     getCoordinatorStakingPool,
-    addStakeToPool,
-    addStakeToGovernancePool,
     getUserStakingPositions,
-    removeStakeFromPool,
     createVoterRecord,
     updateVoterWeight,
   };

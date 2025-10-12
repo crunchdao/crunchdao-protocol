@@ -34,6 +34,324 @@ export type Staking = {
       "args": []
     },
     {
+      "name": "closePosition",
+      "discriminator": [
+        123,
+        134,
+        81,
+        0,
+        49,
+        68,
+        98,
+        98
+      ],
+      "accounts": [
+        {
+          "name": "userKey",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "stakeAccount"
+          ]
+        },
+        {
+          "name": "stakeAccountPositions",
+          "writable": true
+        },
+        {
+          "name": "stakeAccount",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  97,
+                  99,
+                  99,
+                  111,
+                  117,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "userKey"
+              }
+            ]
+          }
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  50
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "targetAccount",
+          "writable": true,
+          "optional": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  97,
+                  114,
+                  103,
+                  101,
+                  116
+                ]
+              },
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  111,
+                  116,
+                  105,
+                  110,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "poolAuthority",
+          "signer": true,
+          "optional": true
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "index",
+          "type": "u8"
+        },
+        {
+          "name": "targetWithParameters",
+          "type": {
+            "defined": {
+              "name": "targetWithParameters"
+            }
+          }
+        },
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "createPosition",
+      "discriminator": [
+        48,
+        215,
+        197,
+        153,
+        96,
+        203,
+        180,
+        133
+      ],
+      "accounts": [
+        {
+          "name": "userKey",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "stakeAccount"
+          ]
+        },
+        {
+          "name": "stakeAccount",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  97,
+                  99,
+                  99,
+                  111,
+                  117,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "userKey"
+              }
+            ]
+          }
+        },
+        {
+          "name": "stakeAccountPositions",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  105,
+                  111,
+                  110,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "stakeAccount"
+              }
+            ]
+          }
+        },
+        {
+          "name": "targetAccount",
+          "writable": true,
+          "optional": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  97,
+                  114,
+                  103,
+                  101,
+                  116
+                ]
+              },
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  111,
+                  116,
+                  105,
+                  110,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  50
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "poolAuthority",
+          "signer": true,
+          "optional": true
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "targetWithParameters",
+          "type": {
+            "defined": {
+              "name": "targetWithParameters"
+            }
+          }
+        },
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
       "name": "createStakeAccount",
       "discriminator": [
         105,
@@ -171,6 +489,40 @@ export type Staking = {
               {
                 "kind": "account",
                 "path": "payer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "stakingAccountPositions",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  105,
+                  111,
+                  110,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "stakingAccount"
               }
             ]
           }
@@ -784,6 +1136,59 @@ export type Staking = {
       ]
     },
     {
+      "name": "markStakingAccountAsCoordinator",
+      "discriminator": [
+        210,
+        208,
+        58,
+        6,
+        117,
+        102,
+        100,
+        253
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  50
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "stakingAccount",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "setCoordinatorStakeAccount",
       "discriminator": [
         249,
@@ -809,529 +1214,6 @@ export type Staking = {
         {
           "name": "coordinatorPda",
           "type": "pubkey"
-        }
-      ]
-    },
-    {
-      "name": "stake",
-      "discriminator": [
-        206,
-        176,
-        202,
-        18,
-        200,
-        209,
-        179,
-        108
-      ],
-      "accounts": [
-        {
-          "name": "signer",
-          "writable": true,
-          "signer": true
-        },
-        {
-          "name": "stakingAccount",
-          "writable": true
-        },
-        {
-          "name": "stakingPositions",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  115,
-                  116,
-                  97,
-                  107,
-                  105,
-                  110,
-                  103,
-                  95,
-                  112,
-                  111,
-                  115,
-                  105,
-                  116,
-                  105,
-                  111,
-                  110,
-                  115
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "stakingAccount"
-              }
-            ]
-          }
-        },
-        {
-          "name": "stakingPool",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  115,
-                  116,
-                  97,
-                  107,
-                  105,
-                  110,
-                  103,
-                  95,
-                  112,
-                  111,
-                  111,
-                  108
-                ]
-              },
-              {
-                "kind": "arg",
-                "path": "coordinator"
-              }
-            ]
-          }
-        },
-        {
-          "name": "config",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  115,
-                  116,
-                  97,
-                  107,
-                  105,
-                  110,
-                  103,
-                  95,
-                  99,
-                  111,
-                  110,
-                  102,
-                  105,
-                  103,
-                  95,
-                  118,
-                  50
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "crunchMint"
-        },
-        {
-          "name": "depositAuthority",
-          "docs": [
-            "CHECK not used"
-          ],
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  100,
-                  101,
-                  112,
-                  111,
-                  115,
-                  105,
-                  116,
-                  95,
-                  97,
-                  117,
-                  116,
-                  104,
-                  111,
-                  114,
-                  105,
-                  116,
-                  121
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "stakingAccount"
-              }
-            ]
-          }
-        },
-        {
-          "name": "userDepositTokenAccount",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  100,
-                  101,
-                  112,
-                  111,
-                  115,
-                  105,
-                  116
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "signer"
-              }
-            ]
-          }
-        },
-        {
-          "name": "tokenProgram",
-          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
-        },
-        {
-          "name": "systemProgram",
-          "address": "11111111111111111111111111111111"
-        }
-      ],
-      "args": [
-        {
-          "name": "coordinator",
-          "type": "pubkey"
-        },
-        {
-          "name": "amount",
-          "type": "u64"
-        }
-      ]
-    },
-    {
-      "name": "stakeGovernance",
-      "discriminator": [
-        8,
-        128,
-        78,
-        38,
-        168,
-        14,
-        182,
-        234
-      ],
-      "accounts": [
-        {
-          "name": "signer",
-          "writable": true,
-          "signer": true
-        },
-        {
-          "name": "stakingAccount",
-          "writable": true
-        },
-        {
-          "name": "stakingPositions",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  115,
-                  116,
-                  97,
-                  107,
-                  105,
-                  110,
-                  103,
-                  95,
-                  112,
-                  111,
-                  115,
-                  105,
-                  116,
-                  105,
-                  111,
-                  110,
-                  115
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "stakingAccount"
-              }
-            ]
-          }
-        },
-        {
-          "name": "stakingPoolGovernance",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  115,
-                  116,
-                  97,
-                  107,
-                  105,
-                  110,
-                  103,
-                  95,
-                  112,
-                  111,
-                  111,
-                  108,
-                  95,
-                  103,
-                  111,
-                  118,
-                  101,
-                  114,
-                  110,
-                  97,
-                  110,
-                  99,
-                  101
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "config",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  115,
-                  116,
-                  97,
-                  107,
-                  105,
-                  110,
-                  103,
-                  95,
-                  99,
-                  111,
-                  110,
-                  102,
-                  105,
-                  103,
-                  95,
-                  118,
-                  50
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "crunchMint"
-        },
-        {
-          "name": "depositAuthority",
-          "docs": [
-            "CHECK not used"
-          ],
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  100,
-                  101,
-                  112,
-                  111,
-                  115,
-                  105,
-                  116,
-                  95,
-                  97,
-                  117,
-                  116,
-                  104,
-                  111,
-                  114,
-                  105,
-                  116,
-                  121
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "stakingAccount"
-              }
-            ]
-          }
-        },
-        {
-          "name": "userDepositTokenAccount",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  100,
-                  101,
-                  112,
-                  111,
-                  115,
-                  105,
-                  116
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "signer"
-              }
-            ]
-          }
-        },
-        {
-          "name": "tokenProgram",
-          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
-        },
-        {
-          "name": "systemProgram",
-          "address": "11111111111111111111111111111111"
-        }
-      ],
-      "args": [
-        {
-          "name": "amount",
-          "type": "u64"
-        }
-      ]
-    },
-    {
-      "name": "unstake",
-      "discriminator": [
-        90,
-        95,
-        107,
-        42,
-        205,
-        124,
-        50,
-        225
-      ],
-      "accounts": [
-        {
-          "name": "signer",
-          "writable": true,
-          "signer": true
-        },
-        {
-          "name": "stakingAccount",
-          "writable": true
-        },
-        {
-          "name": "stakingPositions",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  115,
-                  116,
-                  97,
-                  107,
-                  105,
-                  110,
-                  103,
-                  95,
-                  112,
-                  111,
-                  115,
-                  105,
-                  116,
-                  105,
-                  111,
-                  110,
-                  115
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "stakingAccount"
-              }
-            ]
-          }
-        },
-        {
-          "name": "stakingPool",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  115,
-                  116,
-                  97,
-                  107,
-                  105,
-                  110,
-                  103,
-                  95,
-                  112,
-                  111,
-                  111,
-                  108
-                ]
-              },
-              {
-                "kind": "arg",
-                "path": "coordinator"
-              }
-            ]
-          }
-        },
-        {
-          "name": "stakerTokenAccount",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  100,
-                  101,
-                  112,
-                  111,
-                  115,
-                  105,
-                  116
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "signer"
-              }
-            ]
-          }
-        },
-        {
-          "name": "tokenProgram",
-          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
-        },
-        {
-          "name": "systemProgram",
-          "address": "11111111111111111111111111111111"
-        }
-      ],
-      "args": [
-        {
-          "name": "coordinator",
-          "type": "pubkey"
-        },
-        {
-          "name": "amount",
-          "type": "u64"
         }
       ]
     },
@@ -1776,6 +1658,19 @@ export type Staking = {
       ]
     },
     {
+      "name": "targetMetadata",
+      "discriminator": [
+        157,
+        23,
+        139,
+        117,
+        181,
+        44,
+        197,
+        130
+      ]
+    },
+    {
       "name": "voterWeightRecord",
       "discriminator": [
         46,
@@ -1869,6 +1764,46 @@ export type Staking = {
       "code": 6015,
       "name": "invalidStreamData",
       "msg": "Stream metadata data is malformed"
+    },
+    {
+      "code": 6016,
+      "name": "createEmptyPosition",
+      "msg": "You cannot create an empty position"
+    },
+    {
+      "code": 6017,
+      "name": "missingTargetAccount",
+      "msg": "The target account is missing"
+    },
+    {
+      "code": 6018,
+      "name": "onlyCoordinatorTargetAccountSupported",
+      "msg": "Only coordinator target accounts are supported"
+    },
+    {
+      "code": 6019,
+      "name": "invalidPoolAuthority",
+      "msg": "The pool authority hasn't been passed or doesn't match the target"
+    },
+    {
+      "code": 6020,
+      "name": "closePositionWithZero"
+    },
+    {
+      "code": 6021,
+      "name": "unexpectedTargetAccount"
+    },
+    {
+      "code": 6022,
+      "name": "amountBiggerThanPosition"
+    },
+    {
+      "code": 6023,
+      "name": "positionNotInUse"
+    },
+    {
+      "code": 6024,
+      "name": "wrongTarget"
     }
   ],
   "types": [
@@ -1915,6 +1850,10 @@ export type Staking = {
           },
           {
             "name": "stakingAdminAuthority",
+            "type": "pubkey"
+          },
+          {
+            "name": "poolAuthority",
             "type": "pubkey"
           },
           {
@@ -2058,16 +1997,18 @@ export type Staking = {
             "type": "u64"
           },
           {
-            "name": "epochCreated",
+            "name": "activationEpoch",
             "type": "u64"
+          },
+          {
+            "name": "unlockingStart",
+            "type": {
+              "option": "u64"
+            }
           },
           {
             "name": "sharesAcquired",
             "type": "u64"
-          },
-          {
-            "name": "stakingPoolKey",
-            "type": "pubkey"
           },
           {
             "name": "targetWithParameters",
@@ -2131,15 +2072,48 @@ export type Staking = {
       }
     },
     {
+      "name": "targetMetadata",
+      "docs": [
+        "This represents a target that users can stake to",
+        "Currently we store the last time the target account was updated, the current locked balance",
+        "and the amount by which the locked balance will change in the next epoch"
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "lastUpdateAt",
+            "type": "u64"
+          },
+          {
+            "name": "prevEpochLocked",
+            "type": "u64"
+          },
+          {
+            "name": "locked",
+            "type": "u64"
+          },
+          {
+            "name": "deltaLocked",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
       "name": "targetWithParameters",
       "type": {
         "kind": "enum",
         "variants": [
           {
-            "name": "stakingPool",
+            "name": "coordinator",
             "fields": [
               {
-                "name": "stakingPool",
+                "name": "coordinator",
                 "type": "pubkey"
               }
             ]
@@ -2337,6 +2311,11 @@ export type Staking = {
       "value": "\"streamflow_metadata\""
     },
     {
+      "name": "targetSeed",
+      "type": "string",
+      "value": "\"target\""
+    },
+    {
       "name": "tolerance",
       "type": "u64",
       "value": "1000000"
@@ -2345,6 +2324,11 @@ export type Staking = {
       "name": "voterRecordSeed",
       "type": "string",
       "value": "\"voter_record\""
+    },
+    {
+      "name": "votingTargetSeed",
+      "type": "string",
+      "value": "\"voting\""
     }
   ]
 };

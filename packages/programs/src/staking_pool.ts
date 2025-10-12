@@ -1,0 +1,513 @@
+/**
+ * Program IDL in camelCase format in order to be used in JS/TS.
+ *
+ * Note that this is only a type helper and is not the actual IDL. The original
+ * IDL can be found at `target/idl/staking_pool.json`.
+ */
+export type StakingPool = {
+  "address": "CRGhjZGv6ttKt8AiqEZd2ZBW7Kp14zXUKjUykoR29LbN",
+  "metadata": {
+    "name": "stakingPool",
+    "version": "1.0.0",
+    "spec": "0.1.0",
+    "description": "Created with Anchor"
+  },
+  "instructions": [
+    {
+      "name": "initializePool",
+      "discriminator": [
+        95,
+        180,
+        10,
+        172,
+        84,
+        174,
+        232,
+        40
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "configAccount",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                238,
+                3,
+                146,
+                152,
+                107,
+                157,
+                28,
+                54,
+                67,
+                73,
+                83,
+                242,
+                127,
+                149,
+                150,
+                136,
+                252,
+                32,
+                52,
+                78,
+                207,
+                149,
+                163,
+                58,
+                21,
+                36,
+                75,
+                60,
+                92,
+                222,
+                2,
+                95
+              ]
+            }
+          }
+        },
+        {
+          "name": "poolData",
+          "writable": true
+        },
+        {
+          "name": "poolConfig",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "rewardProgramAuthority",
+          "type": "pubkey"
+        },
+        {
+          "name": "y",
+          "type": "u64"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "stakingConfig",
+      "discriminator": [
+        45,
+        134,
+        252,
+        82,
+        37,
+        57,
+        84,
+        25
+      ]
+    },
+    {
+      "name": "stakingPoolConfig",
+      "discriminator": [
+        150,
+        157,
+        92,
+        253,
+        192,
+        67,
+        30,
+        123
+      ]
+    },
+    {
+      "name": "stakingPoolData",
+      "discriminator": [
+        25,
+        184,
+        28,
+        58,
+        50,
+        221,
+        39,
+        52
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "coordinatorNotFound"
+    },
+    {
+      "code": 6001,
+      "name": "coordinatorOrRewardAuthorityNeedsToSign"
+    },
+    {
+      "code": 6002,
+      "name": "stakeAccountOwnerNeedsToSign"
+    },
+    {
+      "code": 6003,
+      "name": "outdatedCoordinatorAccounting"
+    },
+    {
+      "code": 6004,
+      "name": "tooManyCoordinator"
+    },
+    {
+      "code": 6005,
+      "name": "unexpectedPositionState"
+    },
+    {
+      "code": 6006,
+      "name": "poolDataAlreadyUpToDate"
+    },
+    {
+      "code": 6007,
+      "name": "outdatedCoordinatorCaps"
+    },
+    {
+      "code": 6008,
+      "name": "outdatedDelegatorAccounting"
+    },
+    {
+      "code": 6009,
+      "name": "currentStakeAccountShouldBeUndelegated"
+    },
+    {
+      "code": 6010,
+      "name": "newStakeAccountShouldBeUndelegated"
+    },
+    {
+      "code": 6011,
+      "name": "coordinatorStakeAccountMismatch"
+    },
+    {
+      "code": 6012,
+      "name": "thisCodeShouldBeUnreachable"
+    },
+    {
+      "code": 6013,
+      "name": "insufficientRewards"
+    },
+    {
+      "code": 6014,
+      "name": "invalidStartEpoch",
+      "msg": "Start epoch of the reward program is before the current epoch"
+    },
+    {
+      "code": 6015,
+      "name": "unverifiedCoordinatorCaps"
+    },
+    {
+      "code": 6016,
+      "name": "invalidSlashEventIndex",
+      "msg": "Slash event indexes must be sequential and start at 0"
+    },
+    {
+      "code": 6017,
+      "name": "invalidRewardProgramAuthority"
+    },
+    {
+      "code": 6018,
+      "name": "invalidPoolDataAccount"
+    },
+    {
+      "code": 6019,
+      "name": "wrongSlashEventOrder",
+      "msg": "Slashes must be executed in order of slash event index"
+    },
+    {
+      "code": 6020,
+      "name": "coordinatorCustodyAccountRequired",
+      "msg": "Coordinator custody account required"
+    },
+    {
+      "code": 6021,
+      "name": "invalidDelegationFee",
+      "msg": "Delegation fee must not be greater than 100%"
+    },
+    {
+      "code": 6022,
+      "name": "invalidCoordinator"
+    },
+    {
+      "code": 6023,
+      "name": "invalidY",
+      "msg": "Y should not be greater than 1%"
+    },
+    {
+      "code": 6024,
+      "name": "invalidSlashCustodyAccount"
+    }
+  ],
+  "types": [
+    {
+      "name": "coordinatorEventData",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "selfRewardRatio",
+            "type": "u64"
+          },
+          {
+            "name": "otherRewardRatio",
+            "type": "u64"
+          },
+          {
+            "name": "delegationFee",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "delegationState",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "totalDelegation",
+            "type": "u64"
+          },
+          {
+            "name": "deltaDelegation",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "event",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "epoch",
+            "type": "u64"
+          },
+          {
+            "name": "y",
+            "type": "u64"
+          },
+          {
+            "name": "extraSpace",
+            "type": {
+              "array": [
+                "u64",
+                7
+              ]
+            }
+          },
+          {
+            "name": "eventData",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "coordinatorEventData"
+                  }
+                },
+                215
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "stakingConfig",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "crnchMint",
+            "type": "pubkey"
+          },
+          {
+            "name": "stakingAdminAuthority",
+            "type": "pubkey"
+          },
+          {
+            "name": "crnchGovernanceRealm",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "stakingPoolConfig",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "poolData",
+            "type": "pubkey"
+          },
+          {
+            "name": "rewardProgramAuthority",
+            "type": "pubkey"
+          },
+          {
+            "name": "crnchMint",
+            "type": "pubkey"
+          },
+          {
+            "name": "y",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "stakingPoolData",
+      "serialization": "bytemuck",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "coordinators",
+            "type": {
+              "array": [
+                "pubkey",
+                215
+              ]
+            }
+          },
+          {
+            "name": "coordinatorStakeAccounts",
+            "type": {
+              "array": [
+                "pubkey",
+                215
+              ]
+            }
+          },
+          {
+            "name": "lastUpdatedEpoch",
+            "type": "u64"
+          },
+          {
+            "name": "claimableRewards",
+            "type": "u64"
+          },
+          {
+            "name": "delState",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "delegationState"
+                  }
+                },
+                215
+              ]
+            }
+          },
+          {
+            "name": "selfDelState",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "delegationState"
+                  }
+                },
+                215
+              ]
+            }
+          },
+          {
+            "name": "events",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "event"
+                  }
+                },
+                52
+              ]
+            }
+          },
+          {
+            "name": "numEvents",
+            "type": "u64"
+          }
+        ]
+      }
+    }
+  ]
+};

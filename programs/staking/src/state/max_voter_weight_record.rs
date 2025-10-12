@@ -1,7 +1,4 @@
-use anchor_lang::prelude::{
-    borsh::BorshSchema,
-    *,
-};
+use anchor_lang::prelude::{borsh::BorshSchema, *};
 
 pub const MAX_VOTER_WEIGHT: u64 = 10_000_000_000_000_000; // 10 Billion with 6 decimals
 
@@ -38,7 +35,7 @@ pub struct MaxVoterWeightRecord {
 pub mod tests {
     use {
         crate::state::max_voter_weight_record::MaxVoterWeightRecord,
-        anchor_lang::{Discriminator, Space, InitSpace},
+        anchor_lang::{Discriminator, InitSpace, Space},
     };
 
     #[test]

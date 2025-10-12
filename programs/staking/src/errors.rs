@@ -40,4 +40,17 @@ pub enum ErrorCode {
     BorrowFailed,
     #[msg("Stream metadata data is malformed")]
     InvalidStreamData,
+    #[msg("You cannot create an empty position")]
+    CreateEmptyPosition,
+    #[msg("The target account is missing")] // 6037
+    MissingTargetAccount,
+    #[msg("Only coordinator target accounts are supported")] // 6038
+    OnlyCoordinatorTargetAccountSupported,
+    #[msg("The pool authority hasn't been passed or doesn't match the target")] // 6036
+    InvalidPoolAuthority,
+    ClosePositionWithZero,
+    UnexpectedTargetAccount,
+    AmountBiggerThanPosition,
+    PositionNotInUse,
+    WrongTarget,
 }

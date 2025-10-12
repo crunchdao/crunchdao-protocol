@@ -3,7 +3,9 @@
 // Full implementation would extend EnhancedBaseCommand and integrate with staking service
 
 import { BaseCommand } from "@crunchdao/shared-cli";
-import { createStakingConfig, StakingConfig } from "@crunchdao/sdk";
+import { COORDINATOR_POOL_CONFIG, createStakingConfig, StakingConfig } from "@crunchdao/sdk";
+import { PublicKey } from "@solana/web3.js";
+import { CoordinatorPoolIDL } from "@crunchdao/programs";
 
 export class StakingPoolSetupCommand extends BaseCommand {
   async execute(): Promise<void> {
@@ -11,11 +13,18 @@ export class StakingPoolSetupCommand extends BaseCommand {
       // Mimic displayAction behavior
       this.displayAction("Setting up staking config");
 
+      // Explicitly create new PublicKey instances to ensure they use the correct constructor
+      const [poolAuthority] = PublicKey.findProgramAddressSync(
+        [Buffer.from(COORDINATOR_POOL_CONFIG)],
+        new PublicKey(CoordinatorPoolIDL.address)
+      );
+
       const config: StakingConfig = {
-        crnchMint: this.networkConstants.CRNCH_TOKEN,
+        crnchMint: new PublicKey(this.networkConstants.CRNCH_TOKEN.toBase58()),
         bump: 0,
-        stakingAdminAuthority: this.provider.wallet.publicKey,
-        crnchGovernanceRealm: this.networkConstants.GOVERNANCE_ADDRESS,
+        stakingAdminAuthority: new PublicKey(this.provider.wallet.publicKey.toBase58()),
+        poolAuthority,
+        crnchGovernanceRealm: new PublicKey(this.networkConstants.GOVERNANCE_ADDRESS.toBase58()),
       };
 
       // Display the configuration data in a structured table (mimicking coordinator pattern)

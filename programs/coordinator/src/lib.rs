@@ -14,7 +14,7 @@ declare_id!("CRGhjZGv6ttKt8AiqEZd2ZBW7Kp14zXUKjUykoR29LbN");
 
 #[program]
 pub mod coordinator {
-    
+
     use super::*;
 
     ////////////////////////////////////////////////////////////
@@ -31,13 +31,11 @@ pub mod coordinator {
         instructions::propose_coordinator_authority(ctx, pub_key)
     }
 
-    pub fn accept_coordinator_authority(
-        ctx: Context<UpdateCoordinatorConfig>
-    ) -> Result<()> {
+    pub fn accept_coordinator_authority(ctx: Context<UpdateCoordinatorConfig>) -> Result<()> {
         instructions::accept_coordinator_authority(ctx)
     }
 
-     pub fn update_burn_margin_percentage(
+    pub fn update_burn_margin_percentage(
         ctx: Context<UpdateCoordinatorConfig>,
         burn_margin_percentage: u8,
     ) -> Result<()> {
@@ -79,36 +77,26 @@ pub mod coordinator {
         instructions::register_coordinator(ctx, name)
     }
 
-    pub fn approve_coordinator(
-        ctx: Context<ApproveCoordinator>
-    ) -> Result<()> {
+    pub fn approve_coordinator(ctx: Context<ApproveCoordinator>) -> Result<()> {
         instructions::approve_coordinator(ctx)
     }
 
-    pub fn reject_coordinator(
-        ctx: Context<RejectCoordinator>
-    ) -> Result<()> {
+    pub fn reject_coordinator(ctx: Context<RejectCoordinator>) -> Result<()> {
         instructions::reject_coordinator(ctx)
     }
 
     pub fn coordinator_foundation_takeover(
         ctx: Context<CoordinatorFoundationTakeover>,
-        _crunch_name: String
+        _crunch_name: String,
     ) -> Result<()> {
         instructions::coordinator_foundation_takeover(ctx)
     }
 
-    pub fn drain_usdc(
-        ctx: Context<DrainUsdc>,
-        _crunch_name: String
-    ) -> Result<()> {
+    pub fn drain_usdc(ctx: Context<DrainUsdc>, _crunch_name: String) -> Result<()> {
         instructions::drain_usdc(ctx)
     }
 
-    pub fn create_cruncher(
-        ctx: Context<CreateCruncher>, 
-        name: String,
-    ) -> Result<()>{
+    pub fn create_cruncher(ctx: Context<CreateCruncher>, name: String) -> Result<()> {
         instructions::create_cruncher(ctx, name)
     }
 
@@ -117,11 +105,23 @@ pub mod coordinator {
         _crunch_name: String, //just here for the instructions in the Context<AddModel>
         model_id: String,
         signature: String,
-        submission_id: String, resource_id: String, 
-        hardware_type: String, desired_state: String,
-        metadata: Option<Vec<u8>>
-    ) -> Result<()>{
-        instructions::add_model(ctx, model_id, signature, submission_id, resource_id, hardware_type, desired_state, ModelHost::AWSECS, metadata)
+        submission_id: String,
+        resource_id: String,
+        hardware_type: String,
+        desired_state: String,
+        metadata: Option<Vec<u8>>,
+    ) -> Result<()> {
+        instructions::add_model(
+            ctx,
+            model_id,
+            signature,
+            submission_id,
+            resource_id,
+            hardware_type,
+            desired_state,
+            ModelHost::AWSECS,
+            metadata,
+        )
     }
 
     // The `add_model_phala` function uses empty strings for `signature`, `submission_id`, and `resource_id`
@@ -132,9 +132,19 @@ pub mod coordinator {
         ctx: Context<AddModel>,
         _crunch_name: String, //just here for the instructions in the Context<AddModel>
         model_id: String,
-        metadata: Option<Vec<u8>>
-    ) -> Result<()>{
-        instructions::add_model(ctx, model_id, "".to_string(), "".to_string(), "".to_string(), "CPU".to_string(), "START".to_string(), ModelHost::PHALA, metadata)
+        metadata: Option<Vec<u8>>,
+    ) -> Result<()> {
+        instructions::add_model(
+            ctx,
+            model_id,
+            "".to_string(),
+            "".to_string(),
+            "".to_string(),
+            "CPU".to_string(),
+            "START".to_string(),
+            ModelHost::PHALA,
+            metadata,
+        )
     }
 
     pub fn update_model(
@@ -142,11 +152,22 @@ pub mod coordinator {
         _crunch_name: String, //just here for the instructions in the Context<UpdateModel>
         model_id: String,
         signature: String,
-        submission_id: Option<String>, resource_id: Option<String>, 
-        hardware_type: Option<String>, desired_state: Option<String>,
-        metadata: Option<Vec<u8>>
-    ) -> Result<()>{
-        instructions::update_model(ctx, model_id, signature, submission_id, resource_id, hardware_type, desired_state, metadata)
+        submission_id: Option<String>,
+        resource_id: Option<String>,
+        hardware_type: Option<String>,
+        desired_state: Option<String>,
+        metadata: Option<Vec<u8>>,
+    ) -> Result<()> {
+        instructions::update_model(
+            ctx,
+            model_id,
+            signature,
+            submission_id,
+            resource_id,
+            hardware_type,
+            desired_state,
+            metadata,
+        )
     }
 
     pub fn create_crunch(
@@ -158,17 +179,11 @@ pub mod coordinator {
         instructions::create_crunch(ctx, name, payout_amount, max_models_per_cruncher)
     }
 
-    pub fn start_crunch(
-        ctx: Context<StartCrunch>,
-        _crunch_name: String,
-    ) -> Result<()> {
+    pub fn start_crunch(ctx: Context<StartCrunch>, _crunch_name: String) -> Result<()> {
         instructions::start_crunch(ctx)
     }
 
-    pub fn end_crunch(
-        ctx: Context<EndCrunch>,
-        _crunch_name: String,
-    ) -> Result<()> {
+    pub fn end_crunch(ctx: Context<EndCrunch>, _crunch_name: String) -> Result<()> {
         instructions::end_crunch(ctx)
     }
 
@@ -183,7 +198,7 @@ pub mod coordinator {
     pub fn payout_margin(
         ctx: Context<PayoutMargin>,
         _crunch_name: String, //just here for the instructions in the Context<PayoutMargin>
-    ) -> Result<()>{
+    ) -> Result<()> {
         instructions::payout_margin(ctx)
     }
 
@@ -191,8 +206,8 @@ pub mod coordinator {
         ctx: Context<CheckpointInitialize>,
         _crunch_name: String, //just here for the instructions in the Context<PayoutCheckpointInitialize>
         prizes: Vec<CheckpointPrizeRequest>,
-        is_last_batch: bool
-    ) -> Result<()>{
+        is_last_batch: bool,
+    ) -> Result<()> {
         instructions::checkpoint_initialize(ctx, prizes, is_last_batch)
     }
 
@@ -201,15 +216,15 @@ pub mod coordinator {
         _crunch_name: String, //just here for the instructions in the Context<PayoutCheckpointInitialize>
         checkpoint_index: u16,
         prizes: Vec<CheckpointPrizeRequest>,
-        is_last_batch: bool
-    ) -> Result<()>{
+        is_last_batch: bool,
+    ) -> Result<()> {
         instructions::checkpoint_add_prizes(ctx, checkpoint_index, prizes, is_last_batch)
     }
 
     pub fn checkpoint_claim(
         ctx: Context<CheckpointClaim>,
         _crunch_name: String, //just here for the instructions in the Context<PayoutCheckpointInitialize>
-    ) -> Result<()>{
+    ) -> Result<()> {
         instructions::checkpoint_claim(ctx)
     }
 }

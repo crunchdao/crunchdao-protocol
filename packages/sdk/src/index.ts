@@ -1,4 +1,5 @@
 export * from "./services/coordinator";
+export * from "./services/coordinator-pool";
 export * from "./services/staking";
 export * from "./services/crunch";
 export * from "./services/crunch-account";

@@ -1,39 +1,38 @@
 use anchor_lang::prelude::*;
 use anchor_spl::token::{Mint, Token, TokenAccount};
 
-use crate::state::{Crunch, CoordinatorConfig, CrunchState, Coordinator};
-use crate::{constants::*, CoordinatorState};
 use crate::errors::ErrorCode;
+use crate::state::{Coordinator, CoordinatorConfig, Crunch, CrunchState};
+use crate::{constants::*, CoordinatorState};
 
 #[derive(Accounts)]
 #[instruction(name: String)]
 pub struct CreateCrunch<'info> {
-    
     #[account(mut)]
     pub signer: Signer<'info>,
 
     #[account(
-        seeds = [COORDINATOR_SEED.as_bytes(), signer.key().as_ref()], 
+        seeds = [COORDINATOR_SEED.as_bytes(), signer.key().as_ref()],
         bump = coordinator.bump,
         constraint = coordinator.state == CoordinatorState::Approved @ ErrorCode::OnlyApprovedCoordinatorsAllowed
     )]
     pub coordinator: Account<'info, Coordinator>,
 
     #[account(
-        init, 
-        payer = signer, 
+        init,
+        payer = signer,
         space = ANCHOR_DISCRIMINATOR + Crunch::INIT_SPACE,
-        seeds = [CRUNCH_SEED.as_bytes(), name.as_bytes()], 
+        seeds = [CRUNCH_SEED.as_bytes(), name.as_bytes()],
         bump
     )]
     pub crunch: Box<Account<'info, Crunch>>,
 
-    #[account( 
+    #[account(
         init,
         seeds = [CRUNCH_VAULT_SEED.as_bytes(), crunch.key().as_ref()],
         bump,
         payer = signer,
-        token::mint = usdc_mint, 
+        token::mint = usdc_mint,
         token::authority = reward_vault_authority,
     )]
     pub reward_vault: Account<'info, TokenAccount>,
@@ -53,7 +52,7 @@ pub struct CreateCrunch<'info> {
     pub reward_vault_authority: AccountInfo<'info>,
 
     pub token_program: Program<'info, Token>,
-    pub system_program: Program<'info, System>
+    pub system_program: Program<'info, System>,
 }
 
 pub fn create_crunch(
@@ -62,7 +61,10 @@ pub fn create_crunch(
     payout_amount: u64,
     max_models_per_cruncher: u8,
 ) -> Result<()> {
-    require!(name.len() <= MAX_CRUNCH_NAME_LENGTH as usize, ErrorCode::NameTooLong);
+    require!(
+        name.len() <= MAX_CRUNCH_NAME_LENGTH as usize,
+        ErrorCode::NameTooLong
+    );
 
     let crunch = &mut ctx.accounts.crunch;
     crunch.name = name;

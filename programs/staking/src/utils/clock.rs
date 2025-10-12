@@ -1,30 +1,23 @@
 use {
-    crate::errors::ErrorCode,
     anchor_lang::{prelude::*, solana_program::clock::UnixTimestamp},
     std::convert::TryInto,
 };
 
-const EPOCH_DURATION: u64 = 3600 * 24 * 7;
-const SEASON_START_EPOCH: u64 = 2914; // Just assumption that season 0 starts in 4 weeks
+//this just copy-pasted from pool/pyth
+//TODO in pyth they have 2 versions one in integrity-pool and one in staking
+// the first reads EPOCH_DURATION from constant the other from global config
+pub const EPOCH_DURATION: u64 = 60 * 60 * 24 * 7; // 1 week
 
-/// Returns the current epoch relative to SEASON_START_EPOCH
-/// Returns 0 if current time is before SEASON_START_EPOCH
+/// Computes Pyth clock.
+/// Right now it's just the current Unix timestamp divided by the epoch duration.
 pub fn get_current_epoch() -> Result<u64> {
-    let now_ts: i64 = get_current_time();
-    let absolute_epoch = time_to_epoch(now_ts)?;
-
-    if absolute_epoch < SEASON_START_EPOCH {
-        Ok(0)
-    } else {
-        Ok(absolute_epoch - SEASON_START_EPOCH)
-    }
+    let now_ts = get_current_time();
+    time_to_epoch(now_ts)
 }
 
 pub fn time_to_epoch(now_ts: UnixTimestamp) -> Result<u64> {
-    TryInto::<u64>::try_into(now_ts)
-        .map_err(|_| ErrorCode::GenericOverflow)?
-        .checked_div(EPOCH_DURATION)
-        .ok_or_else(|| error!(ErrorCode::ZeroEpochDuration))
+    // divide now_ts by EPOCH_DURATION
+    Ok(TryInto::<u64>::try_into(now_ts)? / EPOCH_DURATION)
 }
 
 pub fn get_current_time() -> UnixTimestamp {

@@ -47,6 +47,15 @@ pub struct CreateStakeAccount<'info> {
     )]
     pub staking_account: Account<'info, StakingAccount>,
 
+    #[account(
+        init,
+        seeds = [STAKING_POSITIONS_SEED.as_bytes(), staking_account.key().as_ref()],
+        bump,
+        payer = payer,
+        space = DISCRIMINATOR + StakingPositions::INIT_SPACE,
+    )]
+    pub staking_account_positions: Account<'info, StakingPositions>,
+
     pub rent: Sysvar<'info, Rent>,
     pub token_program: Program<'info, Token>,
     pub system_program: Program<'info, System>,
@@ -58,6 +67,10 @@ pub fn create_stake_account(ctx: Context<CreateStakeAccount>) -> Result<()> {
     staking_account.authority_bump = deposit_authority_bump; //why do we store here the deposit_authority_bump
     staking_account.bump = ctx.bumps.staking_account; //but not the staking_account bump?
     staking_account.user_key = ctx.accounts.payer.key();
+
+    let staking_positions = &mut ctx.accounts.staking_account_positions;
+    staking_positions.stake_account_key = staking_account.key();
+    staking_positions.bump = ctx.bumps.staking_account_positions;
 
     msg!(
         "User deposit accounts setup token {}, metadata {}",

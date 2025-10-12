@@ -3,6 +3,7 @@ import { AnchorProvider, Program } from "@coral-xyz/anchor";
 import * as anchor from "@coral-xyz/anchor";
 import { Coordinator, CoordinatorIDL } from "@crunchdao/programs";
 import { Prize, log } from "@crunchdao/sdk";
+import { CoordinatorPool, CoordinatorPoolIDL } from "@crunchdao/programs";
 
 import * as fs from "fs";
 
@@ -15,6 +16,17 @@ export async function setupProgram(walletKeypair: Keypair) {
   });
   return new Program<Coordinator>(CoordinatorIDL, provider);
 }
+
+export async function setupCoordinatorPoolProgram(walletKeypair: Keypair) {
+  let provider = anchor.AnchorProvider.env();
+  const walletWrapper = new anchor.Wallet(walletKeypair);
+  provider = new AnchorProvider(provider.connection, walletWrapper, {
+    commitment: "confirmed",
+    preflightCommitment: "confirmed",
+  });
+  return new Program<CoordinatorPool>(CoordinatorPoolIDL, provider);
+}
+
 
 //set it to now
 const LAST_PRIZE_TIMESTAMP = new Date().getTime();
