@@ -9,7 +9,6 @@ import {
   createStakingConfig,
   updateStakingConfig,
   getStakingConfig,
-  createStakingPool,
   createStreamflowMetadata,
   requestAirdrop,
   waitForConfirmation,
