@@ -21,6 +21,7 @@ import {
   getCoordinatorPoolConfig
 } from "@crunchdao/sdk";
 
+log.setLevel("debug");
 import { CoordinatorPool, CoordinatorPoolIDL, Staking, StakingIDL } from "@crunchdao/programs";
 import { loadKeypair } from "@crunchdao/shared-cli";
 type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
@@ -571,10 +572,16 @@ describe("the staking authority manages the epoch", () => {
   
 
   it("advances the epoch", async () => {
-
+    const poolConfig = await getCoordinatorPoolConfig(poolProgram);
+    const coordinatorPoolData = await poolProgram.account.coordinatorPoolData.fetch(poolConfig.coordinatorPoolData);
+    const starting_epoch = Number(coordinatorPoolData.lastUpdatedEpoch);
+    log.debug("Starting epoch", starting_epoch);
     const tx = await poolProgram.methods.advanceEpoch().rpc();
     log.debug("markStakingAccountAsCoordinator tx", tx);
-
+    const coordinatorPoolDataAfter = await poolProgram.account.coordinatorPoolData.fetch(poolConfig.coordinatorPoolData);
+    const ending_epoch = Number(coordinatorPoolDataAfter.lastUpdatedEpoch);
+    log.debug("Ending epoch", ending_epoch);
+    expect(Number(ending_epoch)).toBeGreaterThan(starting_epoch);
   }, 30000);
 
 });

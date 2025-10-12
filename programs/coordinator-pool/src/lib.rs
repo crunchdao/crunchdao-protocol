@@ -51,4 +51,8 @@ pub mod coordinator_pool {
     pub fn claim(ctx: Context<Claim>) -> Result<frac64> {
         instructions::claim::claim(ctx)
     }
+
+    pub fn advance_epoch(ctx: Context<AdvanceEpoch>) -> Result<()> {
+        instructions::advance_epoch::advance_epoch(ctx)
+    }
 }
