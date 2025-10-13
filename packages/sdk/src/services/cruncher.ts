@@ -315,28 +315,13 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     desiredState: DesiredState,
     metadata?: any | null
   ) {
-    const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
-    // Todo: fix the getModel function to check if the model exists
-    // This is not correct the first argument should be the cruncher address
-    const model = await getAccountService().getModel(crunchAddress, modelId);
-
-    if (model?.account) {
-      return await updateModel(crunchName, modelId, signature, {
-        submissionId,
-        resourceId,
-        desiredState,
-        hardwareType,
-        metadata,
-      });
-    } else {
-      return await addModel(crunchName, modelId, signature, {
-        submissionId,
-        resourceId,
-        desiredState,
-        hardwareType,
-        metadata,
-      });
-    }
+    return await addModel(crunchName, modelId, signature, {
+      submissionId,
+      resourceId,
+      desiredState,
+      hardwareType,
+      metadata,
+    });
   }
 
   const checkModelFieldsLength = (fields: string[]) => {
