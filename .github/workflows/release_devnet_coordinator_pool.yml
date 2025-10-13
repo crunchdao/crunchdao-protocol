@@ -1,4 +1,4 @@
-name: Devnet Build and Deploy Coordinator Pool Program
+name: Deploy Coordinator Pool Devnet Build and Deploy
 
 on:
   workflow_dispatch:
