@@ -126,8 +126,10 @@ pub fn add_or_update_model(
             model.submission_id = submission_id;
         }
 
-        if let Some(hardware_type) = hardware_type_option {
-            model.hardware_type = HardwareType::from_str(&hardware_type).unwrap();
+        if let Some(ref hardware_type) = hardware_type_option {
+            if hardware_type.len() > 0 {
+                model.hardware_type = HardwareType::from_str(hardware_type).unwrap();
+            }
         }
     }
 
