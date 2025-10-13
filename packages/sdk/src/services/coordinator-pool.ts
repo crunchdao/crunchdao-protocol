@@ -1,5 +1,5 @@
 import {Program, BN, AnchorProvider} from "@coral-xyz/anchor";
-import { CoordinatorPool } from "@crunchdao/programs";
+import { CoordinatorPool, CoordinatorPoolIDL } from "@crunchdao/programs";
 import { Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction } from "@solana/web3.js";
 import { log } from "../utils";
 import { IdlAccounts } from "@coral-xyz/anchor";
@@ -142,4 +142,51 @@ export async function addCoordinatorToPoolData(
 
   return tx;
 }
+
+export type CoordinatorPoolService = {
+  delegate: (amount: BN, coordinator: PublicKey) => Promise<string>;
+  undelegate: (positionIndex: number, amount: BN, coordinator: PublicKey) => Promise<string>;
+};
+
+type CoordinatorPoolContext = {
+  program: Program<CoordinatorPool>;
+};
+
+export const CoordinatorPoolServiceWithContext = function (context: CoordinatorPoolContext): CoordinatorPoolService {
+  const { program } = context;
+
+  async function delegate(
+    amount: BN,
+    coordinator: PublicKey
+  ): Promise<string> {
+    return await program.methods
+      .delegate(amount)
+      .accounts({
+        coordinator: coordinator,
+      })
+      .rpc();
+  }
+
+  async function undelegate(
+    positionIndex: number,
+    amount: BN,
+    coordinator: PublicKey
+  ): Promise<string> {
+    return await program.methods
+      .undelegate(positionIndex, amount)
+      .accounts({
+        coordinator: coordinator,
+      })
+      .rpc();
+  }
+
+  return {
+    delegate,
+    undelegate,
+  };
+};
+
+export const getCoordinatorPoolProgram = (provider: AnchorProvider) => {
+  return new Program(CoordinatorPoolIDL as CoordinatorPool, provider);
+};
  
