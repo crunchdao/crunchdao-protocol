@@ -640,7 +640,7 @@ describe("Crunch lifecycle", () => {
       model_id_1,
       signatureResponse.signature,
       {
-        submissionId: "updated",
+        submissionId: "submission1_updated",
         resourceId: "",
         hardwareType: "",
         desiredState: "STOP",
@@ -655,7 +655,7 @@ describe("Crunch lifecycle", () => {
     expect(activeModelUpdated.modelKey.toBase58()).toBe(model_1.address.toBase58());
 
     const model_1_updated = await crunchAccountService.getModel(cruncherData.cruncherAddress, model_id_1);
-    expect(model_1_updated.account.submissionId).toBe("updated");
+    expect(model_1_updated.account.submissionId).toBe("submission1_updated");
     expect(model_1_updated.account.resourceId).toBe("resource1");
     
     expect(
@@ -762,7 +762,7 @@ describe("Crunch lifecycle", () => {
 
     const model = await crunchAccountService.getModel(cruncherData.cruncherAddress, model_id_1);
     expect(model.account.resourceId).toBe("resource2");
-    expect(model.account.submissionId).toBe("submission1");
+    expect(model.account.submissionId).toBe("submission1_updated");
 
     crunchModels = await crunchAccountService.getCrunchModels(crunchAddress);
     activeModel = crunchModels.account.models[0];
