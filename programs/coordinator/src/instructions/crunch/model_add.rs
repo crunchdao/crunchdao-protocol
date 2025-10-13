@@ -104,6 +104,16 @@ pub fn add_model(
         model.resource_id = resource_id;
         model.id = model_id;
         model.signature = signature;
+    } else {
+        if code_submission_id.trim().len() > 0 {
+            model.submission_id = code_submission_id;
+        }
+        if resource_id.trim().len() > 0 {
+            model.resource_id = resource_id;
+        }
+        if hardware_type.trim().len() > 0 {
+            model.hardware_type = HardwareType::from_str(&hardware_type).unwrap();
+        }
     }
 
     if let Some(metadata) = metadata {
@@ -136,13 +146,25 @@ pub fn add_model(
         return Err(ErrorCode::CruncherAlreadyHasMaxModels.into());
     }
 
-    let active_model = ActiveModel {
-        model_key: model.key(),
-        desired_state: DesiredState::from_str(&desired_state).unwrap(),
-        cruncher_index: index_of_cruncher as u16,
-    };
+    let model_by_model_id_index_option = crunch_models.models.iter().position(|active_model| {
+        active_model.cruncher_index == index_of_cruncher as u16
+            && active_model.model_key == model.key()
+    });
 
-    crunch_models.models.push(active_model);
+    match model_by_model_id_index_option {
+        Some(_) => {
+            let active_model = &mut crunch_models.models[model_by_model_id_index_option.unwrap()];
+            active_model.desired_state = DesiredState::from_str(&desired_state).unwrap();
+        }
+        None => {
+            let active_model = ActiveModel {
+                model_key: model.key(),
+                desired_state: DesiredState::from_str(&desired_state).unwrap(),
+                cruncher_index: index_of_cruncher as u16,
+            };
+            crunch_models.models.push(active_model);
+        }
+    }
 
     Ok(())
 }
