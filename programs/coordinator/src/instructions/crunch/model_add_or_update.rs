@@ -59,23 +59,15 @@ pub fn add_or_update_model(
     ctx: Context<AddOrUpdateModel>,
     model_id: String,
     signature: String,
-    code_submission_id: String,
-    resource_id: String,
-    hardware_type: String,
-    desired_state: String,
+    code_submission_id_option: Option<String>,
+    resource_id_option: Option<String>,
+    hardware_type_option: Option<String>,
+    desired_state_option: Option<String>,
     model_host: ModelHost,
     metadata: Option<Vec<u8>>,
 ) -> Result<()> {
     require!(
         model_id.len() <= MAX_MODEL_FIELD_LENGTH as usize,
-        ErrorCode::NameTooLong
-    );
-    require!(
-        code_submission_id.len() <= MAX_MODEL_FIELD_LENGTH as usize,
-        ErrorCode::NameTooLong
-    );
-    require!(
-        resource_id.len() <= MAX_MODEL_FIELD_LENGTH as usize,
         ErrorCode::NameTooLong
     );
 
@@ -95,6 +87,18 @@ pub fn add_or_update_model(
     }
 
     if !model.initialized {
+        let code_submission_id = code_submission_id_option.unwrap_or("".to_string());
+        let resource_id = resource_id_option.unwrap_or("".to_string());
+        require!(
+            code_submission_id.len() <= MAX_MODEL_FIELD_LENGTH as usize,
+            ErrorCode::NameTooLong
+        );
+        require!(
+            resource_id.len() <= MAX_MODEL_FIELD_LENGTH as usize,
+            ErrorCode::NameTooLong
+        );
+
+        let hardware_type = hardware_type_option.unwrap();
         model.initialized = true;
         model.bump = ctx.bumps.model;
         model.owner = cruncher.key();
@@ -105,13 +109,24 @@ pub fn add_or_update_model(
         model.id = model_id;
         model.signature = signature;
     } else {
-        if code_submission_id.trim().len() > 0 {
-            model.submission_id = code_submission_id;
-        }
-        if resource_id.trim().len() > 0 {
+        if let Some(resource_id) = resource_id_option {
+            require!(
+                resource_id.len() <= MAX_MODEL_FIELD_LENGTH as usize,
+                ErrorCode::NameTooLong
+            );
             model.resource_id = resource_id;
         }
-        if hardware_type.trim().len() > 0 {
+
+        if let Some(submission_id) = code_submission_id_option {
+            require!(
+                submission_id.len() <= MAX_MODEL_FIELD_LENGTH as usize,
+                ErrorCode::NameTooLong
+            );
+
+            model.submission_id = submission_id;
+        }
+
+        if let Some(hardware_type) = hardware_type_option {
             model.hardware_type = HardwareType::from_str(&hardware_type).unwrap();
         }
     }
@@ -151,21 +166,23 @@ pub fn add_or_update_model(
             && active_model.model_key == model.key()
     });
 
-    match model_by_model_id_index_option {
-        Some(_) => {
-            if desired_state.trim().len() > 0 {
-                let active_model =
-                    &mut crunch_models.models[model_by_model_id_index_option.unwrap()];
-                active_model.desired_state = DesiredState::from_str(&desired_state).unwrap();
+    if let Some(desired_state) = desired_state_option {
+        match model_by_model_id_index_option {
+            Some(_) => {
+                if desired_state.trim().len() > 0 {
+                    let active_model =
+                        &mut crunch_models.models[model_by_model_id_index_option.unwrap()];
+                    active_model.desired_state = DesiredState::from_str(&desired_state).unwrap();
+                }
             }
-        }
-        None => {
-            let active_model = ActiveModel {
-                model_key: model.key(),
-                desired_state: DesiredState::from_str(&desired_state).unwrap(),
-                cruncher_index: index_of_cruncher as u16,
-            };
-            crunch_models.models.push(active_model);
+            None => {
+                let active_model = ActiveModel {
+                    model_key: model.key(),
+                    desired_state: DesiredState::from_str(&desired_state).unwrap(),
+                    cruncher_index: index_of_cruncher as u16,
+                };
+                crunch_models.models.push(active_model);
+            }
         }
     }
 

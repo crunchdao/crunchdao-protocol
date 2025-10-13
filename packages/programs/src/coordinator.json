@@ -513,19 +513,27 @@
         },
         {
           "name": "submission_id",
-          "type": "string"
+          "type": {
+            "option": "string"
+          }
         },
         {
           "name": "resource_id",
-          "type": "string"
+          "type": {
+            "option": "string"
+          }
         },
         {
           "name": "hardware_type",
-          "type": "string"
+          "type": {
+            "option": "string"
+          }
         },
         {
           "name": "desired_state",
-          "type": "string"
+          "type": {
+            "option": "string"
+          }
         },
         {
           "name": "metadata",
