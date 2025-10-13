@@ -8,7 +8,7 @@ export type CoordinatorPool = {
   "address": "EPub1ykNBPdYLSDfb8RV6iZ8EYFMvVs5fBvaWiCgdRnS",
   "metadata": {
     "name": "coordinatorPool",
-    "version": "1.0.0",
+    "version": "0.9.0",
     "spec": "0.1.0",
     "description": "Created with Anchor"
   },
@@ -53,7 +53,7 @@ export type CoordinatorPool = {
                   103,
                   95,
                   118,
-                  50
+                  51
                 ]
               }
             ],
@@ -843,7 +843,7 @@ export type CoordinatorPool = {
                   103,
                   95,
                   118,
-                  50
+                  51
                 ]
               }
             ],
@@ -1070,7 +1070,7 @@ export type CoordinatorPool = {
                   103,
                   95,
                   118,
-                  50
+                  51
                 ]
               }
             ],
@@ -1420,7 +1420,7 @@ export type CoordinatorPool = {
                   103,
                   95,
                   118,
-                  50
+                  51
                 ]
               }
             ],
