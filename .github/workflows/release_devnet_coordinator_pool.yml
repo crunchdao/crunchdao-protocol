@@ -1,0 +1,46 @@
+name: Devnet Build and Deploy Coordinator Pool Program
+
+on:
+  workflow_dispatch:
+    inputs:
+      priority_fee:
+        description: "Priority fee for transactions"
+        required: true
+        default: "300000"
+        type: string
+
+jobs:
+  build:
+    uses: solana-developers/github-workflows/.github/workflows/reusable-build.yaml@v0.2.11
+    with:
+      program: "coordinator-pool"
+      program-id: "EPub1ykNBPdYLSDfb8RV6iZ8EYFMvVs5fBvaWiCgdRnS"
+      network: "devnet"
+      deploy: true
+      upload_idl: true
+      verify: false
+      use-squads: false
+      priority-fee: ${{ github.event.inputs.priority_fee }}
+    secrets:
+      DEVNET_SOLANA_DEPLOY_URL: ${{ secrets.DEVNET_SOLANA_DEPLOY_URL }}
+      DEVNET_DEPLOYER_KEYPAIR: ${{ secrets.DEVNET_DEPLOYER_KEYPAIR }}
+      PROGRAM_ADDRESS_KEYPAIR: ${{ secrets.PROGRAM_ADDRESS_KEYPAIR_COORDINATOR_POOL }}
+
+  tag_version:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Required for tagging
+
+      - name: Extract version
+        id: get_version
+        run: echo "VERSION=$(grep '^version = ' programs/coordinator-pool/Cargo.toml | sed 's/version = "\(.*\)"/\1/')" >> $GITHUB_ENV # Adjust this as needed
+
+      - name: Create tag
+        run: |
+          TAG_NAME="v${VERSION}-crunchdao-coordinator-pool"
+          git tag $TAG_NAME
+          git push origin $TAG_NAME
