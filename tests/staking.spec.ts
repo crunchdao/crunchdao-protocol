@@ -5,6 +5,8 @@ import {
   log,
   StakingServiceWithContext,
   StakingService,
+  CoordinatorPoolServiceWithContext,
+  CoordinatorPoolService,
   COORDINATOR_POOL_CONFIG,
   createStakingConfig,
   updateStakingConfig,
@@ -381,6 +383,7 @@ describe("the staking authority", () => {
 describe("test the poolprogram with coordinator wallet", () => {
   let poolProgram: Program<CoordinatorPool>;
   let stakingProgram: Program<Staking>;
+  let poolService: CoordinatorPoolService;
   
   beforeAll(async () => {
     const provider = anchor.AnchorProvider.env();
@@ -389,6 +392,9 @@ describe("test the poolprogram with coordinator wallet", () => {
   
     stakingProgram = new Program<Staking>(StakingIDL, customProvider);
     poolProgram = await setupCoordinatorPoolProgram(COORDINATOR_KEYPAIR);
+    poolService = CoordinatorPoolServiceWithContext({
+      program: poolProgram,
+    });
   });
 
   it("can setup the coordinator pool in the CoordinatorPoolData account", async () => {
@@ -413,12 +419,10 @@ describe("test the poolprogram with coordinator wallet", () => {
     let coordinatorPoolData = await poolProgram.account.coordinatorPoolData.fetch(poolConfig.coordinatorPoolData);
 
     const amountToDelegate = 10000; // 10 CRNCH with 3 decimals
-    await poolProgram.methods
-      .delegate(new anchor.BN(amountToDelegate))
-      .accounts({
-        coordinator: COORDINATOR_KEYPAIR.publicKey
-      })
-      .rpc();
+    await poolService.delegate(
+      new anchor.BN(amountToDelegate),
+      COORDINATOR_KEYPAIR.publicKey
+    );
     
     // check if it was delegated, it should be in selfDelState, as I am delegating to myself
     coordinatorPoolData = await poolProgram.account.coordinatorPoolData.fetch(poolConfig.coordinatorPoolData);
@@ -439,6 +443,7 @@ describe("test the poolprogram with user wallet", () => {
   let poolProgram: Program<CoordinatorPool>;
   let stakingProgram: Program<Staking>;
   let stakingService: StakingService;
+  let poolService: CoordinatorPoolService;
   let provider: AnchorProvider;
   let customProvider: AnchorProvider;
 
@@ -454,6 +459,9 @@ describe("test the poolprogram with user wallet", () => {
       CRNCH_TOKEN,
     });
     poolProgram = await setupCoordinatorPoolProgram(USER_KEYPAIR);
+    poolService = CoordinatorPoolServiceWithContext({
+      program: poolProgram,
+    });
     await requestAirdrop(provider.connection, USER_KEYPAIR.publicKey, 10);
   });
 
@@ -478,12 +486,10 @@ describe("test the poolprogram with user wallet", () => {
 
     log.debug("poolprogram with wallet", poolProgram.provider.wallet.publicKey.toBase58());
     const amountToDelegate = 5000; 
-    const tx = await poolProgram.methods
-      .delegate(new anchor.BN(amountToDelegate))
-      .accounts({
-        coordinator: COORDINATOR_KEYPAIR.publicKey
-      })
-      .rpc();
+    const tx = await poolService.delegate(
+      new anchor.BN(amountToDelegate),
+      COORDINATOR_KEYPAIR.publicKey
+    );
     
     log.debug("delegate tx", tx);
 
@@ -506,13 +512,12 @@ describe("test the poolprogram with user wallet", () => {
   it("should undelegate from the coordinator", async () => {
     const poolConfig = await getCoordinatorPoolConfig(poolProgram);
     const amountToUnDelegate = 2500; 
-    const tx = await poolProgram.methods
-      .undelegate(0, new anchor.BN(amountToUnDelegate))
-      .accounts({
-        coordinator: COORDINATOR_KEYPAIR.publicKey
-      })
-      .rpc();
-      log.debug("undelegate tx", tx);
+    const tx = await poolService.undelegate(
+      0,
+      new anchor.BN(amountToUnDelegate),
+      COORDINATOR_KEYPAIR.publicKey
+    );
+    log.debug("undelegate tx", tx);
 
       const coordinatorPoolData = await poolProgram.account.coordinatorPoolData.fetch(poolConfig.coordinatorPoolData);
 
