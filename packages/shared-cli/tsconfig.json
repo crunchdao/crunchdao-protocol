@@ -5,10 +5,18 @@
     "rootDir": "./"
   },
   "include": [
-    "**/*.ts"
+    "index.ts",
+    "commands/**/*.ts",
+    "utils/**/*.ts",
+    "setup/**/*.ts",
+    "output/**/*.ts",
+    "config/**/*.ts",
+    "providers/**/*.ts"
   ],
   "exclude": [
     "node_modules",
-    "dist"
+    "dist",
+    "**/*.test.ts",
+    "tsup.config.ts"
   ]
 }
