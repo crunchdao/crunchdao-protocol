@@ -631,8 +631,33 @@ describe("Crunch lifecycle", () => {
 
     let crunchModels = await crunchAccountService.getCrunchModels(crunchAddress);
     expect(crunchModels.account.models.length).toBe(1);
-    expect(crunchModels.account.models[0].modelKey.toBase58()).toBe(model_1.address.toBase58());
+    const activeModel = crunchModels.account.models[0];
+    expect(activeModel.desiredState.start).not.toBeUndefined();
+    expect(activeModel.modelKey.toBase58()).toBe(model_1.address.toBase58());
 
+    await cruncherServiceWithUserWallet.updateModel(
+      crunchName,
+      model_id_1,
+      signatureResponse.signature,
+      {
+        submissionId: "submission1_updated",
+        resourceId: "resource1",
+        hardwareType: "GPU",
+        desiredState: "STOP",
+        metadata,
+      }
+    );
+    let crunchModelsUpdated = await crunchAccountService.getCrunchModels(crunchAddress);
+    expect(crunchModelsUpdated.account.models.length).toBe(1);
+    const activeModelUpdated = crunchModelsUpdated.account.models[0];
+    expect(activeModelUpdated.desiredState.start).toBeUndefined();
+    expect(activeModelUpdated.desiredState.stop).not.toBeUndefined();
+    expect(activeModelUpdated.modelKey.toBase58()).toBe(model_1.address.toBase58());
+
+    const model_1_updated = await crunchAccountService.getModel(cruncherData.cruncherAddress, model_id_1);
+    expect(model_1_updated.account.submissionId).toBe("submission1_updated");
+    expect(model_1_updated.account.resourceId).toBe("resource1");
+    
     expect(
       async () =>
         await cruncherServiceWithUserWallet.getCruncherModels(
@@ -711,8 +736,9 @@ describe("Crunch lifecycle", () => {
     let crunchModels = await crunchAccountService.getCrunchModels(crunchAddress);
     expect(crunchModels.account.models.length).toBe(3);
     let activeModel = crunchModels.account.models[0];
-    expect(activeModel.desiredState.start).not.toBeUndefined();
-    expect(activeModel.desiredState.stop).toBeUndefined();
+    //was already updated in the double addModel call above
+    expect(activeModel.desiredState.start).toBeUndefined();
+    expect(activeModel.desiredState.stop).not.toBeUndefined();
 
     const signatureResponse2 = signModelWithApiDataSigner(
       cruncherData.cruncherAddress,
@@ -736,7 +762,7 @@ describe("Crunch lifecycle", () => {
 
     const model = await crunchAccountService.getModel(cruncherData.cruncherAddress, model_id_1);
     expect(model.account.resourceId).toBe("resource2");
-    expect(model.account.submissionId).toBe("submission1");
+    expect(model.account.submissionId).toBe("submission1_updated");
 
     crunchModels = await crunchAccountService.getCrunchModels(crunchAddress);
     activeModel = crunchModels.account.models[0];

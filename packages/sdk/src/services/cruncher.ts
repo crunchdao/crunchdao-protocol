@@ -56,11 +56,13 @@ export type CruncherService = {
     crunchName: string,
     modelId: string,
     signature: string,
-    submissionId: string,
-    resourceId: string,
-    hardwareType: HardwareType,
-    desiredState: DesiredState,
-    metadata?: any | null
+    modelData: {
+      submissionId: string | null;
+      resourceId: string | null;
+      desiredState: DesiredState | null;
+      hardwareType: HardwareType | null;
+      metadata?: any | null;
+    }
   ) => Promise<string>;
   addModel: (
     crunchName: string,
@@ -309,34 +311,23 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     crunchName: string,
     modelId: string,
     signature: string,
-    resourceId: string,
-    submissionId: string,
-    hardwareType: HardwareType,
-    desiredState: DesiredState,
-    metadata?: any | null
-  ) {
-    const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
-    // Todo: fix the getModel function to check if the model exists
-    // This is not correct the first argument should be the cruncher address
-    const model = await getAccountService().getModel(crunchAddress, modelId);
-
-    if (model?.account) {
-      return await updateModel(crunchName, modelId, signature, {
-        submissionId,
-        resourceId,
-        desiredState,
-        hardwareType,
-        metadata,
-      });
-    } else {
-      return await addModel(crunchName, modelId, signature, {
-        submissionId,
-        resourceId,
-        desiredState,
-        hardwareType,
-        metadata,
-      });
+    modelData: {
+      submissionId: string | null;
+      resourceId: string | null;
+      desiredState: DesiredState | null;
+      hardwareType: HardwareType | null;
+      metadata?: any | null;
     }
+  ) {
+    const { submissionId, resourceId, desiredState, hardwareType, metadata } = modelData;
+
+    return await addModel(crunchName, modelId, signature, {
+      submissionId: submissionId || "",
+      resourceId: resourceId || "",
+      desiredState: desiredState || ("" as DesiredState),
+      hardwareType: hardwareType || ("" as HardwareType),
+      metadata,
+    });
   }
 
   const checkModelFieldsLength = (fields: string[]) => {
