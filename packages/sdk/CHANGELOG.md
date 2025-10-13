@@ -1,5 +1,11 @@
 # @crunchdao/sdk
 
+## 1.5.1
+
+### Patch Changes
+
+- [#147](https://github.com/crunchdao/crunchdao-protocol/pull/147) [`e280160`](https://github.com/crunchdao/crunchdao-protocol/commit/e28016062a2631560bbd1ce82c709f76556d39cd) Thanks [@Hunscuzzy](https://github.com/Hunscuzzy)! - Add delegate & undelegate methods
+
 ## 1.5.0
 
 ### Minor Changes
