@@ -56,11 +56,13 @@ export type CruncherService = {
     crunchName: string,
     modelId: string,
     signature: string,
-    submissionId: string,
-    resourceId: string,
-    hardwareType: HardwareType,
-    desiredState: DesiredState,
-    metadata?: any | null
+    modelData: {
+      submissionId: string | null;
+      resourceId: string | null;
+      desiredState: DesiredState | null;
+      hardwareType: HardwareType | null;
+      metadata?: any | null;
+    }
   ) => Promise<string>;
   addModel: (
     crunchName: string,
@@ -309,17 +311,21 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     crunchName: string,
     modelId: string,
     signature: string,
-    resourceId: string,
-    submissionId: string,
-    hardwareType: HardwareType,
-    desiredState: DesiredState,
-    metadata?: any | null
+    modelData: {
+      submissionId: string | null;
+      resourceId: string | null;
+      desiredState: DesiredState | null;
+      hardwareType: HardwareType | null;
+      metadata?: any | null;
+    }
   ) {
+    const { submissionId, resourceId, desiredState, hardwareType, metadata } = modelData;
+
     return await addModel(crunchName, modelId, signature, {
-      submissionId,
-      resourceId,
-      desiredState,
-      hardwareType,
+      submissionId: submissionId || "",
+      resourceId: resourceId || "",
+      desiredState: desiredState || ("" as DesiredState),
+      hardwareType: hardwareType || ("" as HardwareType),
       metadata,
     });
   }
