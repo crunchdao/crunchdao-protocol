@@ -126,7 +126,7 @@ pub mod coordinator {
 
     pub fn add_or_update_model(
         ctx: Context<AddOrUpdateModel>,
-        _crunch_name: String, //just here for the instructions in the Context<AddModel>
+        _crunch_name: String, //just here for the instructions in the Context<AddOrUpdateModel>
         model_id: String,
         signature: String,
         submission_id: String,
