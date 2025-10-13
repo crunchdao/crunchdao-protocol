@@ -2,6 +2,8 @@
 
 # Upload program IDLs to local validator
 # This script uploads the IDLs for coordinator, staking, and coordinator_pool programs
+# use this when you run tests then detach the validator and updload the IDLs 
+# to more easily read the account data
 
 set -e
 
