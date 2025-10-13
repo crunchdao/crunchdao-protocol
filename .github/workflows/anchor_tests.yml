@@ -10,7 +10,8 @@ on:
       - "Anchor.toml"
       - "Cargo.toml"
       - "Cargo.lock"
-      - "lib/**"
+      - "packages/sdk/**"
+      - "packages/programs/**"
       - "package.json"
   push:
     branches: [main]
