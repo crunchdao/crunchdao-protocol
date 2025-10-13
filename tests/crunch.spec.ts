@@ -635,7 +635,7 @@ describe("Crunch lifecycle", () => {
     expect(activeModel.desiredState.start).not.toBeUndefined();
     expect(activeModel.modelKey.toBase58()).toBe(model_1.address.toBase58());
 
-    const updateModel1tx = await cruncherServiceWithUserWallet.addModel(
+    await cruncherServiceWithUserWallet.addModel(
       crunchName,
       model_id_1,
       signatureResponse.signature,
