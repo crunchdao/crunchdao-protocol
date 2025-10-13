@@ -3,9 +3,9 @@
 // Full implementation would extend EnhancedBaseCommand and integrate with staking service
 
 import { BaseCommand } from "@crunchdao/shared-cli";
-import { COORDINATOR_POOL_CONFIG, createStakingConfig, StakingConfig } from "@crunchdao/sdk";
+import { createStakingConfig, StakingConfig } from "@crunchdao/sdk";
 import { PublicKey } from "@solana/web3.js";
-import { CoordinatorPoolIDL } from "@crunchdao/programs";
+import { getCoordinatorPoolConfigPDA } from "@crunchdao/sdk";
 
 export class StakingPoolSetupCommand extends BaseCommand {
   async execute(): Promise<void> {
@@ -13,12 +13,8 @@ export class StakingPoolSetupCommand extends BaseCommand {
       // Mimic displayAction behavior
       this.displayAction("Setting up staking config");
 
-      // Explicitly create new PublicKey instances to ensure they use the correct constructor
-      const [poolAuthority] = PublicKey.findProgramAddressSync(
-        [Buffer.from(COORDINATOR_POOL_CONFIG)],
-        new PublicKey(CoordinatorPoolIDL.address)
-      );
-
+      const poolAuthority = await getCoordinatorPoolConfigPDA(this.coordinatorPoolProgram);
+      
       const config: StakingConfig = {
         crnchMint: new PublicKey(this.networkConstants.CRNCH_TOKEN.toBase58()),
         bump: 0,
