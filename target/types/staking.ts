@@ -8,7 +8,7 @@ export type Staking = {
   "address": "H27C7y9p3rrotWJUULg6prrp8fCqxbFhNqdfeapHEvHc",
   "metadata": {
     "name": "staking",
-    "version": "0.1.1",
+    "version": "0.9.0",
     "spec": "0.1.0",
     "description": "Created with Anchor"
   },

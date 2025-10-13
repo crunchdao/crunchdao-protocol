@@ -48,10 +48,6 @@ pub mod coordinator_pool {
         instructions::undelegate::undelegate(ctx, position_index, amount)
     }
 
-    pub fn advance_epoch(ctx: Context<AdvanceEpoch>) -> Result<()> {
-        instructions::advance::advance_epoch(ctx)
-    }
-
     pub fn claim(ctx: Context<Claim>) -> Result<frac64> {
         instructions::claim::claim(ctx)
     }
@@ -59,7 +55,7 @@ pub mod coordinator_pool {
     pub fn advance_epoch(ctx: Context<AdvanceEpoch>) -> Result<()> {
         instructions::advance_epoch::advance_epoch(ctx)
     }
-  
+
     pub fn initialise_seasons(ctx: Context<InitialiseSeasons>) -> Result<()> {
         instructions::seasons::initialise_seasons::initialise_seasons(ctx)
     }
