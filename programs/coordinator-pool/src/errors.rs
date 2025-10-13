@@ -36,4 +36,18 @@ pub enum CoordinatorPoolError {
     #[msg("Only staking admin authority can perform this action")]
     StakingAdminAuthorityRequired,
     CoordinatorAlreadyExists,
+    #[msg("Invalid epoch range: end epoch must be greater than start epoch")]
+    InvalidEpochRange,
+    #[msg("Maximum number of seasons (12) reached")]
+    TooManySeasons,
+    #[msg("Season overlaps with an existing season")]
+    SeasonOverlap,
+    #[msg("Invalid season index")]
+    InvalidSeasonIndex,
+    #[msg("Season is already locked with coordinators")]
+    SeasonAlreadyLocked,
+    #[msg("No coordinators available to lock for the season")]
+    NoCoordinatorsToLock,
+    #[msg("Too many coordinators for season (max 20)")]
+    TooManyCoordinatorsForSeason,
 }
