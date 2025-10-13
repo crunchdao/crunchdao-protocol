@@ -21,8 +21,8 @@ import { ModelAccount, Prize } from "../types";
 
 type PayoutCheckpoint = IdlAccounts<Coordinator>["checkpoint"];
 
-export type HardwareType = "GPU" | "CPU";
-export type DesiredState = "START" | "STOP";
+export type HardwareType = "GPU" | "CPU" | "";
+export type DesiredState = "START" | "STOP" | "";
 
 type CrunchData = {
   name: string;

@@ -14,7 +14,7 @@ use std::str::FromStr;
 
 #[derive(Accounts)]
 #[instruction(crunch_name: String, model_id: String)]
-pub struct AddModel<'info> {
+pub struct AddOrUpdateModel<'info> {
     #[account(mut)]
     pub signer: Signer<'info>,
 
@@ -55,8 +55,8 @@ pub struct AddModel<'info> {
     pub system_program: Program<'info, System>,
 }
 
-pub fn add_model(
-    ctx: Context<AddModel>,
+pub fn add_or_update_model(
+    ctx: Context<AddOrUpdateModel>,
     model_id: String,
     signature: String,
     code_submission_id: String,
@@ -153,8 +153,11 @@ pub fn add_model(
 
     match model_by_model_id_index_option {
         Some(_) => {
-            let active_model = &mut crunch_models.models[model_by_model_id_index_option.unwrap()];
-            active_model.desired_state = DesiredState::from_str(&desired_state).unwrap();
+            if desired_state.trim().len() > 0 {
+                let active_model =
+                    &mut crunch_models.models[model_by_model_id_index_option.unwrap()];
+                active_model.desired_state = DesiredState::from_str(&desired_state).unwrap();
+            }
         }
         None => {
             let active_model = ActiveModel {

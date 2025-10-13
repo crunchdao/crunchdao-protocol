@@ -101,7 +101,31 @@ pub mod coordinator {
     }
 
     pub fn add_model(
-        ctx: Context<AddModel>,
+        ctx: Context<AddOrUpdateModel>,
+        _crunch_name: String, //just here for the instructions in the Context<AddOrUpdateModel>
+        model_id: String,
+        signature: String,
+        submission_id: String,
+        resource_id: String,
+        hardware_type: String,
+        desired_state: String,
+        metadata: Option<Vec<u8>>,
+    ) -> Result<()> {
+        instructions::add_or_update_model(
+            ctx,
+            model_id,
+            signature,
+            submission_id,
+            resource_id,
+            hardware_type,
+            desired_state,
+            ModelHost::AWSECS,
+            metadata,
+        )
+    }
+
+    pub fn add_or_update_model(
+        ctx: Context<AddOrUpdateModel>,
         _crunch_name: String, //just here for the instructions in the Context<AddModel>
         model_id: String,
         signature: String,
@@ -111,7 +135,7 @@ pub mod coordinator {
         desired_state: String,
         metadata: Option<Vec<u8>>,
     ) -> Result<()> {
-        instructions::add_model(
+        instructions::add_or_update_model(
             ctx,
             model_id,
             signature,
@@ -129,12 +153,12 @@ pub mod coordinator {
     // are used to satisfy the function signature of `add_model` while maintaining compatibility with
     // the broader system design.
     pub fn add_model_phala(
-        ctx: Context<AddModel>,
+        ctx: Context<AddOrUpdateModel>,
         _crunch_name: String, //just here for the instructions in the Context<AddModel>
         model_id: String,
         metadata: Option<Vec<u8>>,
     ) -> Result<()> {
-        instructions::add_model(
+        instructions::add_or_update_model(
             ctx,
             model_id,
             "".to_string(),
