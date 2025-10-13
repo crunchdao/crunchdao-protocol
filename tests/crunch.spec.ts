@@ -635,14 +635,14 @@ describe("Crunch lifecycle", () => {
     expect(activeModel.desiredState.start).not.toBeUndefined();
     expect(activeModel.modelKey.toBase58()).toBe(model_1.address.toBase58());
 
-    await cruncherServiceWithUserWallet.addModel(
+    await cruncherServiceWithUserWallet.updateModel(
       crunchName,
       model_id_1,
       signatureResponse.signature,
       {
         submissionId: "submission1_updated",
-        resourceId: "",
-        hardwareType: "",
+        resourceId: "resource1",
+        hardwareType: "GPU",
         desiredState: "STOP",
         metadata,
       }
