@@ -24,12 +24,6 @@ pub mod coordinator_pool {
         instructions::admin::initialize_pool::initialize_pool(ctx, reward_program_authority, y)
     }
 
-    pub fn setup_coordinator_staking_pool_account(
-        ctx: Context<SetupCoordinatorStakingPoolAccount>,
-    ) -> Result<()> {
-        instructions::setup_coordinator_staking_pool::setup_coordinator_staking_pool_account(ctx)
-    }
-
     pub fn add_coordinator(
         ctx: Context<AddCoordinatorToPoolData>,
         coordinator: Pubkey,
@@ -40,6 +34,12 @@ pub mod coordinator_pool {
         )
     }
 
+    pub fn setup_coordinator_staking_pool_account(
+        ctx: Context<SetupCoordinatorStakingPoolAccount>,
+    ) -> Result<()> {
+        instructions::setup_coordinator_staking_pool::setup_coordinator_staking_pool_account(ctx)
+    }
+
     pub fn delegate(ctx: Context<Delegate>, amount: u64) -> Result<()> {
         instructions::delegate::delegate(ctx, amount)
     }
@@ -48,11 +48,37 @@ pub mod coordinator_pool {
         instructions::undelegate::undelegate(ctx, position_index, amount)
     }
 
+    pub fn advance_epoch(ctx: Context<AdvanceEpoch>) -> Result<()> {
+        instructions::advance::advance_epoch(ctx)
+    }
+
     pub fn claim(ctx: Context<Claim>) -> Result<frac64> {
         instructions::claim::claim(ctx)
     }
 
     pub fn advance_epoch(ctx: Context<AdvanceEpoch>) -> Result<()> {
         instructions::advance_epoch::advance_epoch(ctx)
+    }
+  
+    pub fn initialise_seasons(ctx: Context<InitialiseSeasons>) -> Result<()> {
+        instructions::seasons::initialise_seasons::initialise_seasons(ctx)
+    }
+
+    pub fn create_season(
+        ctx: Context<CreateSeason>,
+        start_epoch: u64,
+        end_epoch: u64,
+        epoch_emission: u64,
+    ) -> Result<()> {
+        instructions::seasons::create_season::create_season(
+            ctx,
+            start_epoch,
+            end_epoch,
+            epoch_emission,
+        )
+    }
+
+    pub fn lock_season(ctx: Context<LockSeason>, season_index: u64) -> Result<()> {
+        instructions::seasons::lock_season::lock_season(ctx, season_index)
     }
 }

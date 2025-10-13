@@ -1,4 +1,4 @@
-name: Devnet Build and Deploy Staking
+name: Deploy Staking Devnet
 
 on:
   workflow_dispatch:

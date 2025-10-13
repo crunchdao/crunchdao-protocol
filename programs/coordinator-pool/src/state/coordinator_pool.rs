@@ -297,7 +297,6 @@ impl CoordinatorPoolData {
                     self.self_del_state[index].delta_delegation -= amount_i64;
                 }
                 PositionState::UNLOCKED => {}
-                _ => return err!(CoordinatorPoolError::UnexpectedPositionState),
             }
         } else {
             match position_state {
@@ -305,7 +304,6 @@ impl CoordinatorPoolData {
                     self.del_state[index].delta_delegation -= amount_i64;
                 }
                 PositionState::UNLOCKED => {}
-                _ => return err!(CoordinatorPoolError::UnexpectedPositionState),
             }
         }
         Ok(())
