@@ -168,7 +168,8 @@ describe("the stakingpool admin should setup the staking pool", () => {
 
   it("Initializes the CoordinatorPool zero copy account and sets the initial epoch in it", async () => {
 
-    const tx = await initializeCoordinatorPool(poolProgram, new PublicKey("7Ru2AVcGzW44nkFc8TzmB4Jx6KNR2TwsJBaetHhDX5mu"), new anchor.BN(10000));
+    
+    const tx = await initializeCoordinatorPool(poolProgram, new PublicKey("4xnqERu669swTYSTn37XU5ou44Bn9B8HrKXt2XfjcDvj"), new anchor.BN(10000));
 
     await waitForConfirmation(tx, poolProgram.provider.connection);
 
