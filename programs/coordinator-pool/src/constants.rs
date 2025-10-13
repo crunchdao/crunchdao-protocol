@@ -5,3 +5,5 @@ pub const COORDINATOR_POOL_CONFIG: &str = "coordinator_pool_config";
 pub const DELEGATION_RECORD: &str = "delegation_record";
 
 pub const ANCHOR_DISCRIMINATOR: usize = 8;
+
+pub const SEASONS_SEED: &str = "seasons";
