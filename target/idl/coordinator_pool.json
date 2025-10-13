@@ -2,7 +2,7 @@
   "address": "EPub1ykNBPdYLSDfb8RV6iZ8EYFMvVs5fBvaWiCgdRnS",
   "metadata": {
     "name": "coordinator_pool",
-    "version": "1.0.0",
+    "version": "0.9.0",
     "spec": "0.1.0",
     "description": "Created with Anchor"
   },
@@ -47,7 +47,7 @@
                   103,
                   95,
                   118,
-                  50
+                  51
                 ]
               }
             ],
@@ -837,7 +837,7 @@
                   103,
                   95,
                   118,
-                  50
+                  51
                 ]
               }
             ],
@@ -1064,7 +1064,7 @@
                   103,
                   95,
                   118,
-                  50
+                  51
                 ]
               }
             ],
@@ -1414,7 +1414,7 @@
                   103,
                   95,
                   118,
-                  50
+                  51
                 ]
               }
             ],
