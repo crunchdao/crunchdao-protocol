@@ -171,10 +171,7 @@ pub fn add_or_update_model(
                 let active_models_for_cruncher_count = crunch_models
                     .models
                     .iter()
-                    .position(|active_model| {
-                        active_model.cruncher_index == index_of_cruncher as u16
-                    })
-                    .iter()
+                    .filter(|active_model| active_model.cruncher_index == index_of_cruncher as u16)
                     .count();
 
                 //only add the model if we are not at max models for the cruncher
