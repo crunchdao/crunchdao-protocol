@@ -778,7 +778,7 @@ describe("Crunch lifecycle", () => {
     const wrong_model_id_1 = "id_1"; //this id is from a different crunch
     await expect(
       async () =>
-        await cruncherServiceWithUserWallet.addOrUpdateModel(
+        await cruncherServiceWithUserWallet.updateModel(
           crunchAddress2,
           wrong_model_id_1,
           "signature1",
