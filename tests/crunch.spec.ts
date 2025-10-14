@@ -647,16 +647,20 @@ describe("Crunch lifecycle", () => {
         metadata,
       }
     );
+
     let crunchModelsUpdated = await crunchAccountService.getCrunchModels(crunchAddress);
     expect(crunchModelsUpdated.account.models.length).toBe(1);
+    
     const activeModelUpdated = crunchModelsUpdated.account.models[0];
     expect(activeModelUpdated.desiredState.start).toBeUndefined();
     expect(activeModelUpdated.desiredState.stop).not.toBeUndefined();
     expect(activeModelUpdated.modelKey.toBase58()).toBe(model_1.address.toBase58());
+    
 
     const model_1_updated = await crunchAccountService.getModel(cruncherData.cruncherAddress, model_id_1);
     expect(model_1_updated.account.submissionId).toBe("submission1_updated");
     expect(model_1_updated.account.resourceId).toBe("resource1");
+    expect(model_1_updated.account.signature).toBe(signatureResponse.signature);
     
     expect(
       async () =>
