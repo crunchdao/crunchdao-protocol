@@ -76,13 +76,6 @@ export type CruncherService = {
       metadata?: any | null;
     }
   ) => Promise<string>;
-  addModelPhala: (
-    crunchAddress: PublicKey,
-    appId: string,
-    createModelData: {
-      metadata?: any | null;
-    }
-  ) => Promise<string>;
   updateModel: (
     crunchAddress: PublicKey,
     modelId: string,
@@ -323,13 +316,26 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
   ) {
     const { submissionId, resourceId, desiredState, hardwareType, metadata } = modelData;
 
-    return await addModel(crunchAddress, modelId, signature, {
-      submissionId: submissionId || "",
-      resourceId: resourceId || "",
-      desiredState: desiredState || ("" as DesiredState),
-      hardwareType: hardwareType || ("" as HardwareType),
-      metadata,
-    });
+    const crunch = await crunchAccountService.getCrunch(crunchAddress);
+
+    const transaction = await program.methods
+      .addOrUpdateModel(
+        crunch.name,
+        modelId,
+        signature,
+        submissionId,
+        resourceId,
+        hardwareType,
+        desiredState,
+        metadata ? Buffer.from(JSON.stringify(metadata)) : null
+      )
+      .accounts({
+        payer:
+          CRUNCH_FEE_RELAYER_WALLET || (getProgram().provider as AnchorProvider).wallet.publicKey,
+      })
+      .transaction();
+
+    return useCrunchFeeRelayerWallet(transaction);
   }
 
   const checkModelFieldsLength = (fields: string[]) => {
@@ -355,44 +361,18 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
 
     checkModelFieldsLength([modelId, resourceId, submissionId]);
 
-    const crunch = await crunchAccountService.getCrunch(crunchAddress);
-
-    const transaction = await program.methods
-      .addModel(
-        crunch.name,
-        modelId,
-        signature,
+    return addOrUpdateModel(
+      crunchAddress,
+      modelId,
+      signature,
+      {
         submissionId,
         resourceId,
-        hardwareType,
         desiredState,
-        metadata ? Buffer.from(JSON.stringify(metadata)) : null
-      )
-      .accounts({
-        payer:
-          CRUNCH_FEE_RELAYER_WALLET || (getProgram().provider as AnchorProvider).wallet.publicKey,
-      })
-      .transaction();
-
-    return useCrunchFeeRelayerWallet(transaction);
-  }
-
-  async function addModelPhala(
-    crunchAddress: PublicKey,
-    appId: string,
-    metadata?: any | null
-  ): Promise<string> {
-    const crunch = await crunchAccountService.getCrunch(crunchAddress);
-
-    const transaction = await program.methods
-      .addModelPhala(crunch.name, appId, metadata ? Buffer.from(JSON.stringify(metadata)) : null)
-      .accounts({
-        payer:
-          CRUNCH_FEE_RELAYER_WALLET || (getProgram().provider as AnchorProvider).wallet.publicKey,
-      })
-      .transaction();
-
-    return useCrunchFeeRelayerWallet(transaction);
+        hardwareType,
+        metadata,
+      }
+    );
   }
 
   async function updateModel(
@@ -412,22 +392,18 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
 
     checkModelFieldsLength([resourceId as string, submissionId as string]);
 
-    const crunch = await crunchAccountService.getCrunch(crunchAddress);
-
-    const transaction = await program.methods
-      .updateModel(
-        crunch.name,
-        modelId,
-        signature,
+    return addOrUpdateModel(
+      crunchAddress,
+      modelId,
+      signature,
+      {
         submissionId,
         resourceId,
-        hardwareType,
         desiredState,
-        metadata ? Buffer.from(JSON.stringify(metadata)) : null
-      )
-      .transaction();
-
-    return useCrunchFeeRelayerWallet(transaction);
+        hardwareType,
+        metadata,
+      }
+    );
   }
 
   async function getClaimableCheckpoints(crunchAddress: PublicKey): Promise<ClaimableCheckpoint[]> {
@@ -662,7 +638,6 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     addOrUpdateModel,
     registerCruncher,
     addModel,
-    addModelPhala,
     updateModel,
     useCrunchFeeRelayerWallet,
     getClaimableCheckpoints,
