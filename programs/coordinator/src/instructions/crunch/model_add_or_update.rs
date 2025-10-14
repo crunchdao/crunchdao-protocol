@@ -131,6 +131,7 @@ pub fn add_or_update_model(
                 model.hardware_type = HardwareType::from_str(hardware_type).unwrap();
             }
         }
+        model.signature = signature;
     }
 
     if let Some(metadata) = metadata {
@@ -152,17 +153,6 @@ pub fn add_or_update_model(
         crunch_models.models = Vec::new();
     }
 
-    //count the number of models in the crunch for this cruncher
-    let number_of_models_in_crunch_for_cruncher = crunch_models
-        .models
-        .iter()
-        .filter(|model| model.cruncher_index == index_of_cruncher as u16)
-        .count();
-
-    if number_of_models_in_crunch_for_cruncher >= crunch.max_models_per_cruncher.into() {
-        return Err(ErrorCode::CruncherAlreadyHasMaxModels.into());
-    }
-
     let model_by_model_id_index_option = crunch_models.models.iter().position(|active_model| {
         active_model.cruncher_index == index_of_cruncher as u16
             && active_model.model_key == model.key()
@@ -178,6 +168,19 @@ pub fn add_or_update_model(
                 }
             }
             None => {
+                //this is the path for adding a new model for a cruncher
+                //this assumes that when you add a model you always set the desired state
+                let active_models_for_cruncher_count = crunch_models
+                    .models
+                    .iter()
+                    .filter(|active_model| active_model.cruncher_index == index_of_cruncher as u16)
+                    .count();
+
+                //only add the model if we are not at max models for the cruncher
+                if active_models_for_cruncher_count >= crunch.max_models_per_cruncher.into() {
+                    return Err(ErrorCode::CruncherAlreadyHasMaxModels.into());
+                }
+
                 let active_model = ActiveModel {
                     model_key: model.key(),
                     desired_state: DesiredState::from_str(&desired_state).unwrap(),
