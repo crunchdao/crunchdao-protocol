@@ -1,6 +1,6 @@
 import { BaseCommand } from "@crunchdao/shared-cli";
 import { formatAddressWithLink, createTable } from "@crunchdao/shared-cli";
-import { getCoordinatorPoolConfig } from "@crunchdao/sdk";
+import { getCoordinatorPoolConfig, getCoordinatorPoolData } from "@crunchdao/sdk";
 import chalk from "chalk";
 import { PublicKey } from "@solana/web3.js";
 import * as readline from "readline";
@@ -19,10 +19,8 @@ export class GetCoordinatorPoolDataCommand extends BaseCommand {
       const config = await getCoordinatorPoolConfig(this.coordinatorPoolProgram);
       const coordinatorPoolDataAddress = config.coordinatorPoolData;
 
-      // Fetch the coordinator pool data account (zero-copy account)
-      const coordinatorPoolData = await this.coordinatorPoolProgram.account.coordinatorPoolData.fetch(
-        coordinatorPoolDataAddress
-      );
+      // Fetch the coordinator pool data account using the SDK method
+      const coordinatorPoolData = await getCoordinatorPoolData(this.coordinatorPoolProgram);
 
       // Count non-default public keys
       const coordinatorsCount = this.countNonDefaultPubkeys(coordinatorPoolData.coordinators);

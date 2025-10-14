@@ -15,6 +15,7 @@ export const DELEGATION_RECORD = "delegation_record";
 export const SEASONS_SEED = "seasons";
 
 type CoordinatorPoolConfig = IdlAccounts<CoordinatorPool>["coordinatorPoolConfig"];
+type CoordinatorPoolData = IdlAccounts<CoordinatorPool>["coordinatorPoolData"];
 
 const COORDINATOR_POOL_DATA_SPACE = 2_000_008;
 
@@ -40,6 +41,15 @@ export async function getCoordinatorPoolConfig(
 ): Promise<CoordinatorPoolConfig> {
   return await coordinatorPoolProgram.account.coordinatorPoolConfig.fetch(
     await getCoordinatorPoolConfigPDA(coordinatorPoolProgram)
+  );
+}
+
+export async function getCoordinatorPoolData(
+  coordinatorPoolProgram: Program<CoordinatorPool>
+): Promise<CoordinatorPoolData> {
+  const config = await getCoordinatorPoolConfig(coordinatorPoolProgram);
+  return await coordinatorPoolProgram.account.coordinatorPoolData.fetch(
+    config.coordinatorPoolData
   );
 }
 
