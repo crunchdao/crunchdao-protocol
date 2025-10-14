@@ -40,6 +40,7 @@ import { SetupCoordinatorDataPool } from "./commands/coordinator-pools/initializ
 import { AddCoordinatorCommand } from "./commands/coordinator-pools/add-coordinator";
 
 import { AdvanceEpochCommand } from "./commands/coordinator-pools/advance-epoch";
+import { GetCoordinatorPoolDataCommand } from "./commands/coordinator-pools/get-coordinator-pool-data";
 
 const program = new Command();
 
@@ -373,6 +374,15 @@ coordinatorPoolCommand
   .action(async () => {
     const opts = program.opts();
     const cmd = new AdvanceEpochCommand(opts);
+    await cmd.execute();
+  });
+
+coordinatorPoolCommand
+  .command("get-pool-data")
+  .description("Get coordinator pool data account details")
+  .action(async () => {
+    const opts = program.opts();
+    const cmd = new GetCoordinatorPoolDataCommand(opts);
     await cmd.execute();
   });
 
