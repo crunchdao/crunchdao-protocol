@@ -634,9 +634,10 @@ describe("Crunch lifecycle", () => {
     /* 
       A new submission gets a new submission id, which will also trigger a new signature
     */
+    const new_submission_id = "submission1_updated";
     const signatureResponseOnUpdate = signModelWithApiDataSigner(
         cruncherData.cruncherAddress,
-        "submission1_updated",
+        new_submission_id,
         "resource1",
         Date.now()
       );
@@ -645,7 +646,7 @@ describe("Crunch lifecycle", () => {
       model_id_1,
       signatureResponseOnUpdate.signature,
       {
-        submissionId: "submission1_updated",
+        submissionId: new_submission_id,
         resourceId: "resource1",
         hardwareType: "GPU",
         desiredState: "STOP",
@@ -663,7 +664,7 @@ describe("Crunch lifecycle", () => {
       cruncherData.cruncherAddress,
       model_id_1
     );
-    expect(model_1_updated.account.submissionId).toBe("submission1_updated");
+    expect(model_1_updated.account.submissionId).toBe(new_submission_id);
     expect(model_1_updated.account.resourceId).toBe("resource1");
     expect(model_1_updated.account.signature).toBe(signatureResponseOnUpdate.signature);
 
@@ -713,27 +714,6 @@ describe("Crunch lifecycle", () => {
     expect(crunchModels.account.models[1].modelKey.toBase58()).toBe(model_2.address.toBase58());
   });
 
-  xit("adds a phala external model", async () => {
-    const cruncherData = await cruncherDataFromService(cruncherServiceWithUserWallet);
-    const app_id = "app_id";
-    const tx = await cruncherServiceWithUserWallet.addModelPhala(crunchAddress, app_id, {
-      metadata: "test",
-    });
-    log.info("added phala external model", tx);
-
-    const model_phala = await crunchAccountService.getModel(cruncherData.cruncherAddress, app_id);
-    log.info("model_phala is", model_phala);
-    const modelPhalaAccount = model_phala.account;
-    //console.log("modelPhalaAccount", modelPhalaAccount);
-    expect(modelPhalaAccount.modelHost["phala"]).toBeDefined();
-    expect(modelPhalaAccount.id).toBe(app_id);
-    expect(modelPhalaAccount.metadata?.toString()).toBe(
-      JSON.stringify({
-        metadata: "test",
-      })
-    );
-  });
-
   it("updates a model by model_id", async () => {
     const cruncherData = await cruncherDataFromService(cruncherServiceWithUserWallet);
 
@@ -749,10 +729,11 @@ describe("Crunch lifecycle", () => {
     expect(activeModel.desiredState.start).toBeUndefined();
     expect(activeModel.desiredState.stop).not.toBeUndefined();
 
+    const new_resource_id = "resource2";
     const signatureResponse2 = signModelWithApiDataSigner(
       cruncherData.cruncherAddress,
       null,
-      "resource2",
+      new_resource_id,
       Date.now()
     );
 
@@ -762,7 +743,7 @@ describe("Crunch lifecycle", () => {
       signatureResponse2.signature,
       {
         submissionId: null,
-        resourceId: "resource2",
+        resourceId: new_resource_id,
         desiredState: "STOP",
         hardwareType: null,
       }
@@ -770,8 +751,9 @@ describe("Crunch lifecycle", () => {
     log.info("udpate model 1", tx);
 
     const model = await crunchAccountService.getModel(cruncherData.cruncherAddress, model_id_1);
-    expect(model.account.resourceId).toBe("resource2");
+    expect(model.account.resourceId).toBe(new_resource_id);
     expect(model.account.submissionId).toBe("submission1_updated");
+    expect(model.account.signature).toBe(signatureResponse2.signature);
 
     crunchModels = await crunchAccountService.getCrunchModels(crunchAddress);
     activeModel = crunchModels.account.models[0];
