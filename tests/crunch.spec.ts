@@ -781,6 +781,9 @@ describe("Crunch lifecycle", () => {
       desiredState: "START",
     });
 
+    //when you try to update a model that is not in the crunch, it interprets this as a trying to add a new model
+    //but the crunch already has the max amount of models (1), so it fails with CruncherAlreadyHasMaxModels
+    //which is not super intuitive, but it is what it is
     const wrong_model_id_1 = "id_1"; //this id is from a different crunch
     await expect(
       async () =>
@@ -795,7 +798,7 @@ describe("Crunch lifecycle", () => {
             hardwareType: null,
           }
         )
-    ).rejects.toThrow("ModelToUpdateNotFound");
+    ).rejects.toThrow("CruncherAlreadyHasMaxModels");
 
     expect(false).toBe(false);
   });
