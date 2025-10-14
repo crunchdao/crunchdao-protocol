@@ -152,17 +152,6 @@ pub fn add_or_update_model(
         crunch_models.models = Vec::new();
     }
 
-    //count the number of models in the crunch for this cruncher
-    let number_of_models_in_crunch_for_cruncher = crunch_models
-        .models
-        .iter()
-        .filter(|model| model.cruncher_index == index_of_cruncher as u16)
-        .count();
-
-    if number_of_models_in_crunch_for_cruncher >= crunch.max_models_per_cruncher.into() {
-        return Err(ErrorCode::CruncherAlreadyHasMaxModels.into());
-    }
-
     let model_by_model_id_index_option = crunch_models.models.iter().position(|active_model| {
         active_model.cruncher_index == index_of_cruncher as u16
             && active_model.model_key == model.key()
@@ -183,6 +172,12 @@ pub fn add_or_update_model(
                     desired_state: DesiredState::from_str(&desired_state).unwrap(),
                     cruncher_index: index_of_cruncher as u16,
                 };
+
+                //only add the model if we are not at max models for the cruncher
+                if crunch_models.models.len() >= crunch.max_models_per_cruncher.into() {
+                    return Err(ErrorCode::CruncherAlreadyHasMaxModels.into());
+                }
+
                 crunch_models.models.push(active_model);
             }
         }

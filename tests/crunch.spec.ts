@@ -234,7 +234,7 @@ describe("Crunch lifecycle", () => {
         {
           name: crunchName,
           payoutAmount: usdcInLowestDenomination(100),
-          maxModelsPerCruncher: 2,
+          maxModelsPerCruncher: 1,
         },
         COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey
       );
@@ -287,7 +287,7 @@ describe("Crunch lifecycle", () => {
       {
         name: crunchName,
         payoutAmount,
-        maxModelsPerCruncher: 2,
+        maxModelsPerCruncher: 1,
       },
       COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey
     );
@@ -309,7 +309,7 @@ describe("Crunch lifecycle", () => {
       {
         name: crunchName2,
         payoutAmount,
-        maxModelsPerCruncher: 2,
+        maxModelsPerCruncher: 1,
       },
       COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey
     );
