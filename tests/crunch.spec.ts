@@ -656,6 +656,7 @@ describe("Crunch lifecycle", () => {
     );
     expect(model_1_updated.account.submissionId).toBe("submission1_updated");
     expect(model_1_updated.account.resourceId).toBe("resource1");
+    expect(model_1_updated.account.signature).toBe(signatureResponse.signature);
 
     expect(
       async () =>
