@@ -354,7 +354,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     checkModelFieldsLength([modelId, resourceId, submissionId]);
 
     const transaction = await program.methods
-      .addModel(
+      .addOrUpdateModel(
         crunchName,
         modelId,
         signature,
@@ -407,7 +407,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     checkModelFieldsLength([resourceId as string, submissionId as string]);
 
     const transaction = await program.methods
-      .updateModel(
+      .addOrUpdateModel(
         crunchName,
         modelId,
         signature,
