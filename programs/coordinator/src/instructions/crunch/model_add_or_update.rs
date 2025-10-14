@@ -168,6 +168,7 @@ pub fn add_or_update_model(
             }
             None => {
                 //this is the path for adding a new model for a cruncher
+                //this assumes that when you add a model you always set the desired state
                 let active_models_for_cruncher_count = crunch_models
                     .models
                     .iter()
