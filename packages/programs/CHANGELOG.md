@@ -1,5 +1,11 @@
 # @crunchdao/programs
 
+## 1.6.0
+
+### Patch Changes
+
+- [#155](https://github.com/crunchdao/crunchdao-protocol/pull/155) [`1a1f9de`](https://github.com/crunchdao/crunchdao-protocol/commit/1a1f9dec7751d8d084ff6d1e46747152e058b0fc) Thanks [@Hunscuzzy](https://github.com/Hunscuzzy)! - Update programs package
+
 ## 1.5.0
 
 ### Minor Changes
