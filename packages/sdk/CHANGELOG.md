@@ -1,5 +1,18 @@
 # @crunchdao/sdk
 
+## 1.6.0
+
+### Minor Changes
+
+- [#155](https://github.com/crunchdao/crunchdao-protocol/pull/155) [`1a1f9de`](https://github.com/crunchdao/crunchdao-protocol/commit/1a1f9dec7751d8d084ff6d1e46747152e058b0fc) Thanks [@Hunscuzzy](https://github.com/Hunscuzzy)! - Replace all the crunchName to use the crunchAdress in cruncher service
+
+### Patch Changes
+
+- [#155](https://github.com/crunchdao/crunchdao-protocol/pull/155) [`1a1f9de`](https://github.com/crunchdao/crunchdao-protocol/commit/1a1f9dec7751d8d084ff6d1e46747152e058b0fc) Thanks [@Hunscuzzy](https://github.com/Hunscuzzy)! - Update programs package
+
+- Updated dependencies [[`1a1f9de`](https://github.com/crunchdao/crunchdao-protocol/commit/1a1f9dec7751d8d084ff6d1e46747152e058b0fc)]:
+  - @crunchdao/programs@1.6.0
+
 ## 1.5.1
 
 ### Patch Changes
