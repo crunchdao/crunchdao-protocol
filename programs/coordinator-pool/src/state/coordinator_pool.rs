@@ -6,6 +6,7 @@ use {
     crate::{
         constants::{MAX_COORDINATORS, MAX_EVENTS},
         errors::CoordinatorPoolError,
+        state::season::Season,
         utils::{
             clock::time_to_epoch,
             types::{frac64, BoolArray, FRAC_64_MULTIPLIER, FRAC_64_MULTIPLIER_U128},
@@ -131,6 +132,7 @@ impl CoordinatorPoolData {
         y: frac64,
         current_epoch: u64,
         pool_reward_custody_balance: u64,
+        season: &Season,
     ) -> Result<()> {
         require_gt!(
             current_epoch,
@@ -142,74 +144,83 @@ impl CoordinatorPoolData {
         let mut i = 0;
 
         let mut total_eligible_delegation: u64 = 0;
-        while i < MAX_COORDINATORS && self.coordinators[i] != Pubkey::default() {
-            let cap_index = 10000; // TODO: change this to the actual cap index
 
-            // create the reward event for last_updated_epoch using current del_state before
-            // updating which corresponds to del_state at the last_updated_epoch
-            let eligible_delegation_data = EligibleDelegationData::from_delegation_data(
-                self.self_del_state[i].total_delegation,
-                self.del_state[i].total_delegation,
-            );
+        // Initially we only pay for seasons
+        while i < season.coordinators.len() {}
 
-            self.create_reward_events_for_coordinator(
-                self.last_updated_epoch,
-                self.last_updated_epoch + 1,
-                i,
-                eligible_delegation_data.get_reward_ratios()?,
-            )?;
-            total_eligible_delegation += eligible_delegation_data.get_total_eligible_delegation();
-
-            // update del_state by mergeing delta delegation
-            self.del_state[i] = DelegationState {
-                total_delegation: (TryInto::<i64>::try_into(self.del_state[i].total_delegation)?
-                    + self.del_state[i].delta_delegation)
-                    .try_into()?,
-                delta_delegation: 0,
-            };
-
-            // update self_del_state by mergeing self_delta delegation
-            self.self_del_state[i] = DelegationState {
-                total_delegation: (TryInto::<i64>::try_into(
-                    self.self_del_state[i].total_delegation,
-                )? + self.self_del_state[i].delta_delegation)
-                    .try_into()?,
-                delta_delegation: 0,
-            };
-
-            // for every event that was missed, create a reward event using del_state after update
-            // which corresponds to the del_state of all the epochs after last_updated_epoch
-            let eligible_delegation_data = EligibleDelegationData::from_delegation_data(
-                self.self_del_state[i].total_delegation,
-                self.del_state[i].total_delegation,
-            );
-            self.create_reward_events_for_coordinator(
-                self.last_updated_epoch + 1,
-                current_epoch,
-                i,
-                eligible_delegation_data.get_reward_ratios()?,
-            )?;
-            total_eligible_delegation +=
-                eligible_delegation_data.get_total_eligible_delegation() * (epochs_passed - 1);
-            i += 1;
-        }
-
-        let (adjusted_y, adjusted_rewards_to_be_distributed) = self.adjust_rewards_if_needed(
-            y,
-            total_eligible_delegation,
-            pool_reward_custody_balance,
-        )?;
-        for epoch in self.last_updated_epoch..current_epoch {
-            let event =
-                self.get_event_mut((self.num_events + epoch - self.last_updated_epoch).try_into()?);
-            event.epoch = epoch;
-            event.y = adjusted_y;
-        }
         self.claimable_rewards += adjusted_rewards_to_be_distributed;
 
         self.num_events += epochs_passed;
         self.last_updated_epoch = current_epoch;
+        /*
+               while i < MAX_COORDINATORS && self.coordinators[i] != Pubkey::default() {
+                   let cap_index = 10000; // TODO: change this to the actual cap index
 
+                   // create the reward event for last_updated_epoch using current del_state before
+                   // updating which corresponds to del_state at the last_updated_epoch
+                   let eligible_delegation_data = EligibleDelegationData::from_delegation_data(
+                       self.self_del_state[i].total_delegation,
+                       self.del_state[i].total_delegation,
+                   );
+
+                   self.create_reward_events_for_coordinator(
+                       self.last_updated_epoch,
+                       self.last_updated_epoch + 1,
+                       i,
+                       eligible_delegation_data.get_reward_ratios()?,
+                   )?;
+                   total_eligible_delegation += eligible_delegation_data.get_total_eligible_delegation();
+
+                   // update del_state by mergeing delta delegation
+                   self.del_state[i] = DelegationState {
+                       total_delegation: (TryInto::<i64>::try_into(self.del_state[i].total_delegation)?
+                           + self.del_state[i].delta_delegation)
+                           .try_into()?,
+                       delta_delegation: 0,
+                   };
+
+                   // update self_del_state by mergeing self_delta delegation
+                   self.self_del_state[i] = DelegationState {
+                       total_delegation: (TryInto::<i64>::try_into(
+                           self.self_del_state[i].total_delegation,
+                       )? + self.self_del_state[i].delta_delegation)
+                           .try_into()?,
+                       delta_delegation: 0,
+                   };
+
+                   // for every event that was missed, create a reward event using del_state after update
+                   // which corresponds to the del_state of all the epochs after last_updated_epoch
+                   let eligible_delegation_data = EligibleDelegationData::from_delegation_data(
+                       self.self_del_state[i].total_delegation,
+                       self.del_state[i].total_delegation,
+                   );
+                   self.create_reward_events_for_coordinator(
+                       self.last_updated_epoch + 1,
+                       current_epoch,
+                       i,
+                       eligible_delegation_data.get_reward_ratios()?,
+                   )?;
+                   total_eligible_delegation +=
+                       eligible_delegation_data.get_total_eligible_delegation() * (epochs_passed - 1);
+                   i += 1;
+               }
+
+               let (adjusted_y, adjusted_rewards_to_be_distributed) = self.adjust_rewards_if_needed(
+                   y,
+                   total_eligible_delegation,
+                   pool_reward_custody_balance,
+               )?;
+               for epoch in self.last_updated_epoch..current_epoch {
+                   let event =
+                       self.get_event_mut((self.num_events + epoch - self.last_updated_epoch).try_into()?);
+                   event.epoch = epoch;
+                   event.y = adjusted_y;
+               }
+               self.claimable_rewards += adjusted_rewards_to_be_distributed;
+
+               self.num_events += epochs_passed;
+               self.last_updated_epoch = current_epoch;
+        */
         Ok(())
     }
 
