@@ -631,10 +631,19 @@ describe("Crunch lifecycle", () => {
     expect(activeModel.desiredState.start).not.toBeUndefined();
     expect(activeModel.modelKey.toBase58()).toBe(model_1.address.toBase58());
 
+    /* 
+      A new submission gets a new submission id, which will also trigger a new signature
+    */
+    const signatureResponseOnUpdate = signModelWithApiDataSigner(
+        cruncherData.cruncherAddress,
+        "submission1_updated",
+        "resource1",
+        Date.now()
+      );
     await cruncherServiceWithUserWallet.addOrUpdateModel(
       crunchAddress,
       model_id_1,
-      signatureResponse.signature,
+      signatureResponseOnUpdate.signature,
       {
         submissionId: "submission1_updated",
         resourceId: "resource1",
@@ -656,6 +665,7 @@ describe("Crunch lifecycle", () => {
     );
     expect(model_1_updated.account.submissionId).toBe("submission1_updated");
     expect(model_1_updated.account.resourceId).toBe("resource1");
+    expect(model_1_updated.account.signature).toBe(signatureResponseOnUpdate.signature);
 
     expect(
       async () =>

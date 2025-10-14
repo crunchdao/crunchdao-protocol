@@ -131,6 +131,7 @@ pub fn add_or_update_model(
                 model.hardware_type = HardwareType::from_str(hardware_type).unwrap();
             }
         }
+        model.signature = signature;
     }
 
     if let Some(metadata) = metadata {
