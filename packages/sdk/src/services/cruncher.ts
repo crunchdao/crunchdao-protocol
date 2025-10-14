@@ -375,7 +375,6 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     );
   }
 
-  
   async function updateModel(
     crunchAddress: PublicKey,
     modelId: string,
