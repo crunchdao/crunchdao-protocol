@@ -43,7 +43,7 @@ export type CruncherService = {
   claimCheckpoints: (crunchAddress: PublicKey) => Promise<string>;
   claimAllCheckpoints: () => Promise<Map<string, string>>;
   claimNextCheckpoint: (
-    crunchName: string,
+    crunchAddress: PublicKey,
     claimProgress: (commitment: Commitment) => void
   ) => Promise<{
     prizeAmount: number;
@@ -533,7 +533,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
   }
 
   async function claimNextCheckpoint(
-    crunchName: string,
+    crunchAddress: PublicKey,
     claimProgress: (commitment: Commitment, { prizeAmount }: { prizeAmount: number }) => void
   ): Promise<{
     prizeAmount: number;
@@ -546,7 +546,6 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     const cruncherAddress = crunchAccountService.getCruncherAddress(walletPublicKey);
     const cruncher = await getCruncher(walletPublicKey);
 
-    const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
     const config = await crunchAccountService.getCoordinatorConfig();
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
     const claimRecordAccountAndAddress = await crunchAccountService.getPayoutClaimRecordForCruncher(
@@ -571,7 +570,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     );
 
     const tx = await program.methods
-      .checkpointClaim(crunchName)
+      .checkpointClaim(crunch.name)
       .accounts({
         payer:
           CRUNCH_FEE_RELAYER_WALLET || (getProgram().provider as AnchorProvider).wallet.publicKey,

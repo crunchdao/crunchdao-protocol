@@ -1026,7 +1026,7 @@ describe("Crunch lifecycle", () => {
     setLevel("silent");
     const mockCallback = jest.fn();
     const result = await cruncherServiceWithUserWallet.claimNextCheckpoint(
-      crunchName,
+      crunchAddress,
       mockCallback
     );
     log.info("claimed next checkpoint", result);
