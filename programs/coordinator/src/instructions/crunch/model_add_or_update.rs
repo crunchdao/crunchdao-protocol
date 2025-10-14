@@ -167,17 +167,25 @@ pub fn add_or_update_model(
                 }
             }
             None => {
+                let active_models_for_cruncher_count = crunch_models
+                    .models
+                    .iter()
+                    .position(|active_model| {
+                        active_model.cruncher_index == index_of_cruncher as u16
+                    })
+                    .iter()
+                    .count();
+
+                //only add the model if we are not at max models for the cruncher
+                if active_models_for_cruncher_count >= crunch.max_models_per_cruncher.into() {
+                    return Err(ErrorCode::CruncherAlreadyHasMaxModels.into());
+                }
+
                 let active_model = ActiveModel {
                     model_key: model.key(),
                     desired_state: DesiredState::from_str(&desired_state).unwrap(),
                     cruncher_index: index_of_cruncher as u16,
                 };
-
-                //only add the model if we are not at max models for the cruncher
-                if crunch_models.models.len() >= crunch.max_models_per_cruncher.into() {
-                    return Err(ErrorCode::CruncherAlreadyHasMaxModels.into());
-                }
-
                 crunch_models.models.push(active_model);
             }
         }
