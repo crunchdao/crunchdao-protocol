@@ -3,7 +3,6 @@ import { Program } from "@coral-xyz/anchor";
 import { CoordinatorPool } from "@crunchdao/programs";
 import { PublicKey } from "@solana/web3.js";
 import { COORDINATOR_POOL_CONFIG } from "./constants";
-import { amount } from "@metaplex-foundation/js";
 
 type CoordinatorPoolConfig = IdlAccounts<CoordinatorPool>["coordinatorPoolConfig"];
 export type CoordinatorPoolData = IdlAccounts<CoordinatorPool>["coordinatorPoolData"];
