@@ -48,9 +48,13 @@ export class CoordinatorPoolDataProxy  {
     }
   }
 
+  private filterNonDefaultPublicKeys = (keys: PublicKey[]) => {
+    return keys.filter(key => !key.equals(PublicKey.default));
+  }
+
   getCoordinators = async () => {
     await this.loadCoordinatorPoolData();
-    return this.coordinatorPoolData!.coordinators;
+    return this.filterNonDefaultPublicKeys(this.coordinatorPoolData!.coordinators);
   }
 
   getLastUpdatedEpoch = async () => {
