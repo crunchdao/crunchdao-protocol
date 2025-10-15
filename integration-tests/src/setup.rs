@@ -1,5 +1,7 @@
+use solana_pubkey::Pubkey;
 use solana_sdk::signature::{Keypair, Signer};
-use std::str::FromStr;
+
+const TARGET_DIR: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../target/deploy");
 
 pub struct SetupProps {
     pub init_config: bool,
@@ -16,33 +18,40 @@ pub struct SetupResult {
     pub crunch_token_mint: Keypair,
 }
 
-pub fn setup(_props: SetupProps) -> SetupResult {
+pub fn setup(props: SetupProps) -> SetupResult {
+    let SetupProps {
+        init_config,
+        init_target,
+        init_mint,
+        init_pool_data,
+        init_publishers,
+        reward_amount_override,
+    } = props;
+
     let crunch_token_mint = Keypair::new();
     let mut svm = litesvm::LiteSVM::new();
     let payer = Keypair::new();
 
-    // Use the program IDs from the Anchor.toml - convert to solana_address::Address
-    let coordinator_pool_bytes: [u8; 32] = solana_sdk::pubkey::Pubkey::from_str("EPub1ykNBPdYLSDfb8RV6iZ8EYFMvVs5fBvaWiCgdRnS").unwrap().to_bytes();
-    let staking_bytes: [u8; 32] = solana_sdk::pubkey::Pubkey::from_str("H27C7y9p3rrotWJUULg6prrp8fCqxbFhNqdfeapHEvHc").unwrap().to_bytes();
-    let coordinator_bytes: [u8; 32] = solana_sdk::pubkey::Pubkey::from_str("CRGhjZGv6ttKt8AiqEZd2ZBW7Kp14zXUKjUykoR29LbN").unwrap().to_bytes();
-
     svm.add_program_from_file(
-        coordinator_pool_bytes,
-        "target/deploy/coordinator_pool.so",
+        coordinator_pool::ID.to_bytes(),
+        TARGET_DIR.to_string() + "/coordinator_pool.so",
     )
     .unwrap();
 
-    svm.add_program_from_file(staking_bytes, "target/deploy/staking.so")
-        .unwrap();
-
     svm.add_program_from_file(
-        coordinator_bytes,
-        "target/deploy/coordinator.so",
+        staking::ID.to_bytes(),
+        TARGET_DIR.to_string() + "/staking.so",
     )
     .unwrap();
 
-    let payer_address_bytes: [u8; 32] = payer.pubkey().to_bytes();
-    svm.airdrop(&payer_address_bytes.into(), 100_000_000_000).unwrap();
+    svm.add_program_from_file(
+        coordinator::ID.to_bytes(),
+        TARGET_DIR.to_string() + "/coordinator.so",
+    )
+    .unwrap();
+
+    let payer_pubkey = Pubkey::from(payer.pubkey().to_bytes());
+    svm.airdrop(&payer_pubkey, 100_000_000_000).unwrap();
 
     SetupResult {
         svm,

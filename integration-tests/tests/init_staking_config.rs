@@ -1,4 +1,4 @@
-use integration_tests::setup::{setup, SetupProps};
+use integration_tests::setup::{setup, SetupProps, SetupResult};
 
 #[test]
 fn test_init_staking_config() {
@@ -10,6 +10,12 @@ fn test_init_staking_config() {
         init_publishers: false,
         reward_amount_override: None,
     };
-    let _setup_result = setup(props);
+    let SetupResult {
+        mut svm,
+        payer,
+        crunch_token_mint,
+        ..
+    } = setup(props);
+
     assert_eq!(1, 2);
 }

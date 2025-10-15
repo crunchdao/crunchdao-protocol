@@ -11,6 +11,7 @@ coordinator = {path = "../programs/coordinator"}
 coordinator-pool = {path = "../programs/coordinator-pool"}
 staking = {path = "../programs/staking"}
 litesvm = "0.8.1"
+solana-pubkey = "3.0.0"
 bytemuck = {version = "1.4.0", features = ["derive", "min_const_generics"]}
 byteorder = "1.4.3"
 serde_json = "1.0.125"
