@@ -15,7 +15,7 @@
     "crunch-cruncher": "./bin/crunch-cruncher"
   },
   "scripts": {
-    "build": "tsup --dts",
+    "build": "tsup",
     "dev": "tsup --watch",
     "prepublishOnly": "npm run build"
   },
