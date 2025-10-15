@@ -1,10 +1,5 @@
 import { AnchorProvider, Program, IdlAccounts, IdlTypes, BN } from "@coral-xyz/anchor";
-import {
-  Keypair,
-  PublicKey,
-  Transaction,
-  TransactionInstruction,
-} from "@solana/web3.js";
+import { Keypair, PublicKey, Transaction, TransactionInstruction } from "@solana/web3.js";
 import {
   Account,
   createTransferInstruction,
@@ -26,7 +21,6 @@ const DEPOSIT_SEED = "deposit";
 const STAKING_ACCOUNT_SEED = "staking_account";
 const STAKING_POOL_SEED = "staking_pool";
 const STAKING_POSITIONS_SEED = "staking_positions";
-
 
 export type StakingService = {
   getUserCrnchATA: () => Promise<Account>;
@@ -62,7 +56,6 @@ export async function createStakingConfig(
   signer: Keypair,
   config: StakingConfig
 ): Promise<string> {
-
   return await program.methods
     .initConfig(config)
     .accounts({ signer: signer.publicKey })
@@ -280,7 +273,6 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     return await program.account.stakingPool.fetch(userDepositPDAAddress);
   }
 
-  
   async function getUserStakingPositions(stakingAccount: PublicKey): Promise<StakingPositions> {
     const [stakingPositionsPDAAddress] = getPDAForSeed(STAKING_POSITIONS_SEED, stakingAccount);
     return await program.account.stakingPositions.fetch(stakingPositionsPDAAddress);
@@ -331,8 +323,9 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     );
 
     // Use Anchor's fetchNullable pattern to check for existence
-    const stakingPositions =
-      await program.account.stakingPositions.fetchNullable(userStakingPositionsAccountPDA);
+    const stakingPositions = await program.account.stakingPositions.fetchNullable(
+      userStakingPositionsAccountPDA
+    );
     if (!stakingPositions) {
       log.info(`No staking positions account found for wallet ${walletPublicKey.toBase58()}`);
       return new Map();
