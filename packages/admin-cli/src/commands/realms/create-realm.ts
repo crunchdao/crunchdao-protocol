@@ -61,8 +61,9 @@ class CreateRealmCommand extends BaseCommand {
 export function createRealmCommand() {
   return new Command("create-realm")
     .description("Create governance realm for CrunchDAO")
-    .action(async function() {
-      const opts = this.parent?.opts() || {};
+    .action(async (...args) => {
+      const command = args[args.length - 1];
+      const opts = command.parent?.opts() || {};
       const cmd = new CreateRealmCommand(opts);
       await cmd.execute();
     });
