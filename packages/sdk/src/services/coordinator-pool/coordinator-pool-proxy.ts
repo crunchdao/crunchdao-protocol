@@ -59,7 +59,7 @@ export class CoordinatorPoolDataProxy  {
     return keys.filter(key => !key.equals(PublicKey.default));
   }
 
-  private findCoordinatorIndex = async (coordinator: PublicKey) => {
+  private findCoordinatorIndex = (coordinator: PublicKey) => {
     const index = this.coordinatorPoolData!.coordinators.findIndex(c => c.equals(coordinator));
     if (index === -1) {
       throw new Error(`Coordinator ${coordinator.toBase58()} not found in pool`);
@@ -84,7 +84,7 @@ export class CoordinatorPoolDataProxy  {
    */
   getStakedAmountsForCoordinator = async (coordinator: PublicKey) => {
     await this.loadCoordinatorPoolData();
-    const coordinatorIndex = await this.findCoordinatorIndex(coordinator);
+    const coordinatorIndex = this.findCoordinatorIndex(coordinator);
     const delState = this.coordinatorPoolData!.delState[coordinatorIndex]!;
     const selfDelState = this.coordinatorPoolData!.selfDelState[coordinatorIndex]!;
     return {
