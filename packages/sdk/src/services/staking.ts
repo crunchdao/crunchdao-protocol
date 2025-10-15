@@ -1,10 +1,5 @@
 import { AnchorProvider, Program, IdlAccounts, IdlTypes, BN } from "@coral-xyz/anchor";
-import {
-  Keypair,
-  PublicKey,
-  Transaction,
-  TransactionInstruction,
-} from "@solana/web3.js";
+import { Keypair, PublicKey, Transaction, TransactionInstruction } from "@solana/web3.js";
 import {
   Account,
   createTransferInstruction,
@@ -60,7 +55,6 @@ export async function createStakingConfig(
   signer: Keypair,
   config: StakingConfig
 ): Promise<string> {
-
   return await program.methods
     .initConfig(config)
     .accounts({ signer: signer.publicKey })
@@ -278,7 +272,6 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     return await program.account.stakingPool.fetch(userDepositPDAAddress);
   }
 
-  
   async function getUserStakingPositions(stakingAccount: PublicKey): Promise<StakingPositions> {
     const [stakingPositionsPDAAddress] = getPDAForSeed(STAKING_POSITIONS_SEED, stakingAccount);
     return await program.account.stakingPositions.fetch(stakingPositionsPDAAddress);

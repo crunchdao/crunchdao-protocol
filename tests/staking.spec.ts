@@ -21,7 +21,7 @@ import {
   addCoordinatorToPoolData,
   markStakingAccountAsCoordinator,
   setupCoordinatorStakingPoolAccount,
-  getCoordinatorPoolConfig
+  getCoordinatorPoolConfig,
 } from "@crunchdao/sdk";
 
 import { CoordinatorPool, CoordinatorPoolIDL, Staking, StakingIDL } from "@crunchdao/programs";
@@ -70,12 +70,12 @@ describe("Staking admin", () => {
 
   it("creates a staking config", async () => {
     const config: StakingConfig = {
-        bump: 255,
-        crnchMint: CRNCH_TOKEN,
-        stakingAdminAuthority: AUTHORITY_KEYPAIR.publicKey,
-        poolAuthority: COORDINATOR_POOL_CONFIG_PDA,
-        crnchGovernanceRealm: CRUNCH_GOVERNANCE_REALM,
-      };
+      bump: 255,
+      crnchMint: CRNCH_TOKEN,
+      stakingAdminAuthority: AUTHORITY_KEYPAIR.publicKey,
+      poolAuthority: COORDINATOR_POOL_CONFIG_PDA,
+      crnchGovernanceRealm: CRUNCH_GOVERNANCE_REALM,
+    };
 
     try {
       const tx = await createStakingConfig(stakingProgram, AUTHORITY_KEYPAIR, config);
@@ -178,7 +178,11 @@ describe("the stakingpool admin should setup the staking pool", () => {
     const poolConfig = await poolProgram.account.coordinatorPoolConfig.fetchNullable(poolConfigPDA);
 
     if (!poolConfig) {
-      const tx = await initializeCoordinatorPool(poolProgram, REWARD_AUTHORITY_KEYPAIR.publicKey, new anchor.BN(10000));
+      const tx = await initializeCoordinatorPool(
+        poolProgram,
+        REWARD_AUTHORITY_KEYPAIR.publicKey,
+        new anchor.BN(10000)
+      );
       await waitForConfirmation(tx, poolProgram.provider.connection);
     }
 
@@ -205,7 +209,6 @@ describe("the stakingpool admin should setup the staking pool", () => {
   }, 30000);
 
   it("adds the coordinator to the pool coordinator list", async () => {
-
     const tx = await addCoordinatorToPoolData(poolProgram, COORDINATOR_KEYPAIR.publicKey);
     const coordinatorPoolData = await poolProgram.account.coordinatorPoolData.all();
     const poolData = coordinatorPoolData[0].account;
@@ -239,7 +242,10 @@ describe("Staking User", () => {
       CRNCH_TOKEN,
     });
 
-    const tx = await provider.connection.requestAirdrop(USER_KEYPAIR.publicKey, 10 * LAMPORTS_PER_SOL);
+    const tx = await provider.connection.requestAirdrop(
+      USER_KEYPAIR.publicKey,
+      10 * LAMPORTS_PER_SOL
+    );
     await waitForConfirmation(tx, provider.connection);
     await requestAirdrop(provider.connection, COORDINATOR_KEYPAIR.publicKey, 1);
   });
@@ -277,7 +283,6 @@ describe("Staking User", () => {
 
     expect(Number(userCrunchDepositAccountAfterWithdraw.amount)).toBe(0);
   });
-
 
   it("should create a new Voter weight record", async () => {
     await stakingService.createVoterRecord();
@@ -383,32 +388,29 @@ describe("the staking authority", () => {
     const stakingAccount = await stakingProgram.account.stakingAccount.all();
     expect(stakingAccount.length).toBe(2);
 
-    const tx = await markStakingAccountAsCoordinator(
-      stakingProgram,
-      stakingAccount[0].publicKey
-    );
+    const tx = await markStakingAccountAsCoordinator(stakingProgram, stakingAccount[0].publicKey);
     log.debug("markStakingAccountAsCoordinator tx", tx);
 
     const stakingAccountsAfter = await stakingProgram.account.stakingAccount.all();
     expect(stakingAccountsAfter.length).toBe(2);
 
     const stakingAccountAfter = stakingAccountsAfter[0].account;
-    expect(stakingAccountAfter.coordinatorKey.toBase58()).toBe(stakingAccountAfter.userKey.toBase58());
+    expect(stakingAccountAfter.coordinatorKey.toBase58()).toBe(
+      stakingAccountAfter.userKey.toBase58()
+    );
   }, 30000);
-
 });
-
 
 describe("test the poolprogram with coordinator wallet", () => {
   let poolProgram: Program<CoordinatorPool>;
   let stakingProgram: Program<Staking>;
   let poolService: CoordinatorPoolService;
-  
+
   beforeAll(async () => {
     const provider = anchor.AnchorProvider.env();
     const wallet = new Wallet(COORDINATOR_KEYPAIR);
     const customProvider = new AnchorProvider(provider.connection, wallet, provider.opts);
-  
+
     stakingProgram = new Program<Staking>(StakingIDL, customProvider);
     poolProgram = await setupCoordinatorPoolProgram(COORDINATOR_KEYPAIR);
     poolService = CoordinatorPoolServiceWithContext({
@@ -424,10 +426,13 @@ describe("test the poolprogram with coordinator wallet", () => {
     const stakingAccount = await stakingProgram.account.stakingAccount.all();
     expect(stakingAccount.length).toBe(2);
 
-    const tx = await setupCoordinatorStakingPoolAccount(poolProgram, COORDINATOR_KEYPAIR, stakingAccount[0].publicKey);
+    const tx = await setupCoordinatorStakingPoolAccount(
+      poolProgram,
+      COORDINATOR_KEYPAIR,
+      stakingAccount[0].publicKey
+    );
     log.debug("setupCoordinatorStakingPoolAccount tx", tx);
   }, 30000);
-
 
   it("self delegates when calling delegate", async () => {
     const poolConfig = await getCoordinatorPoolConfig(poolProgram);
@@ -435,26 +440,26 @@ describe("test the poolprogram with coordinator wallet", () => {
     const stakingPositionsAccounts = await stakingProgram.account.stakingPositions.all();
     expect(stakingPositionsAccounts.length).toBe(2); // one for the user, one for the coordinator
 
-    let coordinatorPoolData = await poolProgram.account.coordinatorPoolData.fetch(poolConfig.coordinatorPoolData);
+    let coordinatorPoolData = await poolProgram.account.coordinatorPoolData.fetch(
+      poolConfig.coordinatorPoolData
+    );
 
     const amountToDelegate = 10000; // 10 CRNCH with 3 decimals
-    await poolService.delegate(
-      new anchor.BN(amountToDelegate),
-      COORDINATOR_KEYPAIR.publicKey
-    );
-    
+    await poolService.delegate(new anchor.BN(amountToDelegate), COORDINATOR_KEYPAIR.publicKey);
+
     // check if it was delegated, it should be in selfDelState, as I am delegating to myself
-    coordinatorPoolData = await poolProgram.account.coordinatorPoolData.fetch(poolConfig.coordinatorPoolData);
-    
+    coordinatorPoolData = await poolProgram.account.coordinatorPoolData.fetch(
+      poolConfig.coordinatorPoolData
+    );
+
     expect(coordinatorPoolData.delState[0].deltaDelegation).toStrictEqual(new anchor.BN(0));
     expect(coordinatorPoolData.selfDelState[0].deltaDelegation).toStrictEqual(new anchor.BN(10000));
 
     const stakingPositionsAccountsAfter = await stakingProgram.account.stakingPositions.all();
     expect(stakingPositionsAccountsAfter.length).toBe(2);
-    
+
     const finalPositions = stakingPositionsAccountsAfter[0].account;
     expect(finalPositions.totalCrnchStaked.toNumber()).toBe(amountToDelegate);
-
   }, 30000);
 });
 
@@ -494,8 +499,7 @@ describe("test the poolprogram with user wallet", () => {
 
     const stakingAccount = await stakingProgram.account.stakingAccount.all();
     expect(stakingAccount.length).toBe(2); // new user account exists
-  }
-  , 30000);
+  }, 30000);
 
   it("should delegate to the coordinator", async () => {
     const poolConfig = await getCoordinatorPoolConfig(poolProgram);
@@ -504,33 +508,43 @@ describe("test the poolprogram with user wallet", () => {
     expect(stakingPositionsAccounts.length).toBe(2);
 
     log.debug("poolprogram with wallet", poolProgram.provider.wallet.publicKey.toBase58());
-    const amountToDelegate = 5000; 
+    const amountToDelegate = 5000;
     const tx = await poolService.delegate(
       new anchor.BN(amountToDelegate),
       COORDINATOR_KEYPAIR.publicKey
     );
-    
+
     log.debug("delegate tx", tx);
 
-    const coordinatorPoolData = await poolProgram.account.coordinatorPoolData.fetch(poolConfig.coordinatorPoolData);
+    const coordinatorPoolData = await poolProgram.account.coordinatorPoolData.fetch(
+      poolConfig.coordinatorPoolData
+    );
 
     //it is not self delegation so should stay 10000
-    expect(Number(coordinatorPoolData.selfDelState[0].deltaDelegation)).toStrictEqual(Number(10000));
+    expect(Number(coordinatorPoolData.selfDelState[0].deltaDelegation)).toStrictEqual(
+      Number(10000)
+    );
 
     // check if it was delegated, it should be in selfDelState, as I am delegating to someone else
-    expect(coordinatorPoolData.delState[0].deltaDelegation).toStrictEqual(new anchor.BN(amountToDelegate));
+    expect(coordinatorPoolData.delState[0].deltaDelegation).toStrictEqual(
+      new anchor.BN(amountToDelegate)
+    );
 
     const stakingPositionsAccountsAfter = await stakingProgram.account.stakingPositions.all();
     expect(stakingPositionsAccountsAfter.length).toBe(2);
-    
+
     const finalPositions = stakingPositionsAccountsAfter[1].account;
-    expect(finalPositions.positions[0].crnchStaked.toString()).toBe(Number(amountToDelegate).toString());
-    expect(finalPositions.totalCrnchStaked.toString()).toBe(new anchor.BN(amountToDelegate).toString());
+    expect(finalPositions.positions[0].crnchStaked.toString()).toBe(
+      Number(amountToDelegate).toString()
+    );
+    expect(finalPositions.totalCrnchStaked.toString()).toBe(
+      new anchor.BN(amountToDelegate).toString()
+    );
   }, 30000);
 
   it("should undelegate from the coordinator", async () => {
     const poolConfig = await getCoordinatorPoolConfig(poolProgram);
-    const amountToUnDelegate = 2500; 
+    const amountToUnDelegate = 2500;
     const tx = await poolService.undelegate(
       0,
       new anchor.BN(amountToUnDelegate),
@@ -538,11 +552,15 @@ describe("test the poolprogram with user wallet", () => {
     );
     log.debug("undelegate tx", tx);
 
-      const coordinatorPoolData = await poolProgram.account.coordinatorPoolData.fetch(poolConfig.coordinatorPoolData);
+    const coordinatorPoolData = await poolProgram.account.coordinatorPoolData.fetch(
+      poolConfig.coordinatorPoolData
+    );
 
-      //it is not self delegation so should stay 10000
-      expect(Number(coordinatorPoolData.selfDelState[0].deltaDelegation)).toStrictEqual(Number(10000));
-      // 5000 - 2500 = 2500
-      expect(Number(coordinatorPoolData.delState[0].deltaDelegation)).toStrictEqual(Number(2500));
+    //it is not self delegation so should stay 10000
+    expect(Number(coordinatorPoolData.selfDelState[0].deltaDelegation)).toStrictEqual(
+      Number(10000)
+    );
+    // 5000 - 2500 = 2500
+    expect(Number(coordinatorPoolData.delState[0].deltaDelegation)).toStrictEqual(Number(2500));
   });
 });

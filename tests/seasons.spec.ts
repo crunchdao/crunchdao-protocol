@@ -55,7 +55,7 @@ describe("Seasons Management", () => {
   let rewardAuthorityProgram: Program<CoordinatorPool>; // For season operations
   let stakingAdminProgram: Program<CoordinatorPool>; // For add coordinator
   let seasonsAddress: PublicKey;
-  
+
   beforeAll(async () => {
     provider = anchor.AnchorProvider.env();
     stakingProgram = new Program<Staking>(StakingIDL, provider);
@@ -63,7 +63,7 @@ describe("Seasons Management", () => {
     rewardAuthorityProgram = await setupCoordinatorPoolProgram(REWARD_AUTHORITY_KEYPAIR);
     stakingAdminProgram = await setupCoordinatorPoolProgram(STAKING_ADMIN_KEYPAIR);
     seasonsAddress = getSeasonsAddress();
-    
+
     // Request airdrops for test accounts
     await requestAirdrop(provider.connection, REWARD_AUTHORITY_KEYPAIR.publicKey, 19);
     await requestAirdrop(provider.connection, STAKING_ADMIN_KEYPAIR.publicKey, 1);
@@ -88,7 +88,9 @@ describe("Seasons Management", () => {
     // Initialize the coordinator pool (required for seasons)
     // Check if pool exists first
     const poolConfigPDA = await getCoordinatorPoolConfigPDA(rewardAuthorityProgram);
-    const poolConfig = await rewardAuthorityProgram.account.coordinatorPoolConfig.fetchNullable(poolConfigPDA);
+    const poolConfig = await rewardAuthorityProgram.account.coordinatorPoolConfig.fetchNullable(
+      poolConfigPDA
+    );
 
     if (!poolConfig) {
       log.info("Initializing coordinator pool for seasons tests");
@@ -98,15 +100,18 @@ describe("Seasons Management", () => {
       await waitForConfirmation(tx, provider.connection);
       log.info("Initialized coordinator pool successfully");
     } else {
-      log.info("Coordinator pool already initialized with authority:", poolConfig.rewardProgramAuthority.toString());
-      log.info("Note: reward_program_authority and staking_admin_authority are different authorities");
+      log.info(
+        "Coordinator pool already initialized with authority:",
+        poolConfig.rewardProgramAuthority.toString()
+      );
+      log.info(
+        "Note: reward_program_authority and staking_admin_authority are different authorities"
+      );
     }
   }, 60000);
 
   it("should initialize the seasons account", async () => {
-    const tx = await rewardAuthorityProgram.methods
-      .initialiseSeasons()
-      .rpc();
+    const tx = await rewardAuthorityProgram.methods.initialiseSeasons().rpc();
 
     await waitForConfirmation(tx, provider.connection);
 
@@ -122,17 +127,13 @@ describe("Seasons Management", () => {
 
   it("should fail to initialize seasons account twice", async () => {
     await expect(async () => {
-      await rewardAuthorityProgram.methods
-        .initialiseSeasons()
-        .rpc();
+      await rewardAuthorityProgram.methods.initialiseSeasons().rpc();
     }).rejects.toThrow();
   }, 30000);
 
   it("should fail to initialize seasons with wrong authority", async () => {
     await expect(async () => {
-      await poolProgram.methods
-        .initialiseSeasons()
-        .rpc();
+      await poolProgram.methods.initialiseSeasons().rpc();
     }).rejects.toThrow();
   }, 30000);
 
@@ -197,7 +198,6 @@ describe("Seasons Management", () => {
     }).rejects.toThrow("InvalidEpochRange");
   }, 30000);
 
-
   it("should fail to create season with wrong authority", async () => {
     await expect(async () => {
       await poolProgram.methods
@@ -245,9 +245,7 @@ describe("Seasons Management", () => {
     // Now lock season 0 with the coordinators
     const seasonIndex = new anchor.BN(0);
 
-    const tx = await rewardAuthorityProgram.methods
-      .lockSeason(seasonIndex)
-      .rpc();
+    const tx = await rewardAuthorityProgram.methods.lockSeason(seasonIndex).rpc();
 
     await waitForConfirmation(tx, provider.connection);
 
@@ -270,9 +268,7 @@ describe("Seasons Management", () => {
     const seasonIndex = new anchor.BN(0);
 
     await expect(async () => {
-      await rewardAuthorityProgram.methods
-        .lockSeason(seasonIndex)
-        .rpc();
+      await rewardAuthorityProgram.methods.lockSeason(seasonIndex).rpc();
     }).rejects.toThrow("SeasonAlreadyLocked");
   }, 30000);
 
@@ -280,9 +276,7 @@ describe("Seasons Management", () => {
     const invalidSeasonIndex = new anchor.BN(999);
 
     await expect(async () => {
-      await rewardAuthorityProgram.methods
-        .lockSeason(invalidSeasonIndex)
-        .rpc();
+      await rewardAuthorityProgram.methods.lockSeason(invalidSeasonIndex).rpc();
     }).rejects.toThrow("InvalidSeasonIndex");
   }, 30000);
 
@@ -290,9 +284,7 @@ describe("Seasons Management", () => {
     const seasonIndex = new anchor.BN(1);
 
     await expect(async () => {
-      await poolProgram.methods
-        .lockSeason(seasonIndex)
-        .rpc();
+      await poolProgram.methods.lockSeason(seasonIndex).rpc();
     }).rejects.toThrow("StakingAdminAuthorityRequired");
   }, 30000);
 

@@ -16,7 +16,7 @@ const NETWORK_CONSTANTS: Record<string, NetworkConstants> = {
     CRNCH_TOKEN: new PublicKey("92yPc4VbwdrHo67eMAZfXS7PqvTEfbTQjogBnhVCqSkz"),
     USDC_TOKEN: new PublicKey("EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"),
     GOVERNANCE_ADDRESS: new PublicKey("GovER5Lthms3bLBqWub97yVrMmEogzX7xNjdXpPPCVZw"),
-    STAKING_ADDRESS: new PublicKey("H27C7y9p3rrotWJUULg6prrp8fCqxbFhNqdfeapHEvHc"), 
+    STAKING_ADDRESS: new PublicKey("H27C7y9p3rrotWJUULg6prrp8fCqxbFhNqdfeapHEvHc"),
   },
   devnet: {
     MULTISIG_ADDRESS: new PublicKey("3SHcgiWakTgqbSR7GjvGjC1CmvEfDsreHRvvJjNCmW3E"),
