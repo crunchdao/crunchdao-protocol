@@ -34,13 +34,13 @@ import { TransferTokenAuthorityCommand } from "./commands/token/transfer-authori
 import { TournamentPayoutCommand } from "./commands/tournament/payout";
 import { FetchTournamentPayoutCommand } from "./commands/tournament/fetch-payout";
 import { MarkPayoutPaidCommand } from "./commands/tournament/mark-paid";
-import { SetupCoordinatorDataPool } from "./commands/coordinator-pools/initialize-coordinator-pool-data";
-import { AddCoordinatorCommand } from "./commands/coordinator-pools/add-coordinator";
 
 // Coordinator pool commands
-import { AdvanceEpochCommand } from "./commands/coordinator-pools/advance-epoch";
-import { GetCoordinatorPoolDataCommand } from "./commands/coordinator-pools/get-coordinator-pool-data";
-import { MarkAsCoordinatorCommand } from "./commands/coordinator-pools/mark-as-coordinator";
+import { SetupCoordinatorDataPool } from "./commands/coordinator-pool/initialize-coordinator-pool-data";
+import { AddCoordinatorCommand } from "./commands/coordinator-pool/add-coordinator";
+import { AdvanceEpochCommand } from "./commands/coordinator-pool/advance-epoch";
+import { GetCoordinatorPoolDataCommand } from "./commands/coordinator-pool/get-coordinator-pool-data";
+import { MarkAsCoordinatorCommand } from "./commands/coordinator-pool/mark-as-coordinator";
 
 const program = new Command();
 
