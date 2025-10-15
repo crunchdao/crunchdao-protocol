@@ -38,7 +38,7 @@ export type StakingService = {
   getUserStakingPositions: (stakingAccount: PublicKey) => Promise<StakingPositions>;
   createVoterRecord: () => Promise<string>;
   updateVoterWeight: (action: VoterWeightAction, streamflowAccount?: PublicKey) => Promise<string>;
-  getUserStakingAmountPerCoordinator: () => Promise<Map<PublicKey, number>>;
+  getUserStakingAmountPerCoordinator: () => Promise<Map<string, number>>;
 };
 
 type StakingContext = {
@@ -321,7 +321,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     return await program.methods.updateVoterWeight(action).accounts(accounts).rpc();
   }
 
-  async function getUserStakingAmountPerCoordinator(): Promise<Map<PublicKey, number>> {
+  async function getUserStakingAmountPerCoordinator(): Promise<Map<string, number>> {
     const wallet = requireWallet();
     const walletPublicKey = wallet.publicKey!;
     const [userStakingAccountPDA] = getPDAForSeed(STAKING_ACCOUNT_SEED, walletPublicKey);
@@ -338,12 +338,12 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
       }
     }
 
-    const positionsMap: Map<PublicKey, number> = new Map();
+    const positionsMap: Map<string, number> = new Map();
     for (const position of stakingPositions.positions) {
       if (position.targetWithParameters.coordinator == undefined) {
         continue;
       }
-      const coordinatorPK = position.targetWithParameters.coordinator.coordinator;
+      const coordinatorPK = position.targetWithParameters.coordinator.coordinator.toBase58();
       let currentAmount = 0;
       if (positionsMap.has(coordinatorPK)) {
         currentAmount = positionsMap.get(coordinatorPK)!;
