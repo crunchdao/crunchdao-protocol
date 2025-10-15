@@ -15,7 +15,7 @@
     "crunch-coordinator": "./bin/crunch-coordinator"
   },
   "scripts": {
-    "build": "tsup --declarationMap",
+    "build": "tsup",
     "dev": "tsup --watch",
     "prepublishOnly": "npm run build"
   },
