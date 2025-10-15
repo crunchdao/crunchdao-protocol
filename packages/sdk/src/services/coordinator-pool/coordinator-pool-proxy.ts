@@ -60,7 +60,6 @@ export class CoordinatorPoolDataProxy  {
   }
 
   private findCoordinatorIndex = async (coordinator: PublicKey) => {
-    await this.loadCoordinatorPoolData();
     const index = this.coordinatorPoolData!.coordinators.findIndex(c => c.equals(coordinator));
     if (index === -1) {
       throw new Error(`Coordinator ${coordinator.toBase58()} not found in pool`);
