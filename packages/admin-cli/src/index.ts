@@ -22,10 +22,8 @@ import { CoordinatorUpgradeCommand } from "./commands/coordinator/upgrade";
 
 // Staking commands
 import { StakingPoolSetupCommand } from "./commands/staking/setup-config";
-import { CreatePoolCommand } from "./commands/staking/create-pool";
 import { SlashStakingPoolCommand } from "./commands/staking/slash-pool";
 import { StakingUpgradeCommand } from "./commands/staking/upgrade";
-import { MarkAsCoordinatorCommand } from "./commands/staking/mark-as-coordinator";
 
 // Token commands
 import { SetupTokenCommand } from "./commands/token/setup";
@@ -36,10 +34,13 @@ import { TransferTokenAuthorityCommand } from "./commands/token/transfer-authori
 import { TournamentPayoutCommand } from "./commands/tournament/payout";
 import { FetchTournamentPayoutCommand } from "./commands/tournament/fetch-payout";
 import { MarkPayoutPaidCommand } from "./commands/tournament/mark-paid";
-import { SetupCoordinatorDataPool } from "./commands/coordinator-pools/initialize-coordinator-pool-data";
-import { AddCoordinatorCommand } from "./commands/coordinator-pools/add-coordinator";
 
-import { AdvanceEpochCommand } from "./commands/coordinator-pools/advance-epoch";
+// Coordinator pool commands
+import { SetupCoordinatorDataPool } from "./commands/coordinator-pool/initialize-coordinator-pool-data";
+import { AddCoordinatorCommand } from "./commands/coordinator-pool/add-coordinator";
+import { AdvanceEpochCommand } from "./commands/coordinator-pool/advance-epoch";
+import { GetCoordinatorPoolDataCommand } from "./commands/coordinator-pool/get-coordinator-pool-data";
+import { MarkAsCoordinatorCommand } from "./commands/coordinator-pool/mark-as-coordinator";
 
 const program = new Command();
 
@@ -138,16 +139,6 @@ stakingPoolCommands
     const opts = program.opts();
     const cmd = new StakingPoolSetupCommand(opts);
     await cmd.execute();
-  });
-
-stakingPoolCommands
-  .command("create")
-  .description("Setup Staking Pool for Coordinator")
-  .argument("<coordinator-account>", "Coordinator Account Address (Base58)")
-  .action(async (configData) => {
-    const opts = program.opts();
-    const cmd = new CreatePoolCommand(opts);
-    await cmd.execute(configData);
   });
 
 stakingPoolCommands
@@ -373,6 +364,15 @@ coordinatorPoolCommand
   .action(async () => {
     const opts = program.opts();
     const cmd = new AdvanceEpochCommand(opts);
+    await cmd.execute();
+  });
+
+coordinatorPoolCommand
+  .command("get-pool-data")
+  .description("Get coordinator pool data account details")
+  .action(async () => {
+    const opts = program.opts();
+    const cmd = new GetCoordinatorPoolDataCommand(opts);
     await cmd.execute();
   });
 
