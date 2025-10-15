@@ -38,7 +38,7 @@ export type StakingService = {
   getUserStakingPositions: (stakingAccount: PublicKey) => Promise<StakingPositions>;
   createVoterRecord: () => Promise<string>;
   updateVoterWeight: (action: VoterWeightAction, streamflowAccount?: PublicKey) => Promise<string>;
-  getUserStakingState: () => Promise<Map<PublicKey, number>>;
+  getUserStakingAmountPerCoordinator: () => Promise<Map<PublicKey, number>>;
 };
 
 type StakingContext = {
@@ -321,7 +321,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     return await program.methods.updateVoterWeight(action).accounts(accounts).rpc();
   }
 
-  async function getUserStakingState(): Promise<Map<PublicKey, number>> {
+  async function getUserStakingAmountPerCoordinator(): Promise<Map<PublicKey, number>> {
     const wallet = requireWallet();
     const walletPublicKey = wallet.publicKey!;
     const [userStakingAccountPDA] = getPDAForSeed(STAKING_ACCOUNT_SEED, walletPublicKey);
@@ -363,7 +363,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     getUserStakingPositions,
     createVoterRecord,
     updateVoterWeight,
-    getUserStakingState
+    getUserStakingAmountPerCoordinator,
   };
 };
 

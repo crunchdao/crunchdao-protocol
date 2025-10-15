@@ -547,9 +547,17 @@ describe("test the poolprogram with user wallet", () => {
     expect(coordinators[0].toBase58()).toBe(COORDINATOR_KEYPAIR.publicKey.toBase58());
     log.debug("coordinators from proxy", coordinators);
 
-    const coordinatorStakes = await proxy.getStakedAmountForCoordinator(coordinators[0]);
+    const coordinatorStakes = await proxy.getStakedAmountsForCoordinator(coordinators[0]);
     expect(coordinatorStakes.self).toBe(10000);
-    expect(coordinatorStakes.total).toBe(2500);
+    expect(coordinatorStakes.delegated).toBe(2500);
     log.debug("coordinatorStakes from proxy", coordinatorStakes);
+  }, 30000);
+
+  it("returns the correct total position per coordinator", async () => {
+
+    const stakingForUserPerCoordinator = await stakingService.getUserStakingAmountPerCoordinator();
+    expect(stakingForUserPerCoordinator.size).toBe(1);
+    const amountStakedToCoordinator = stakingForUserPerCoordinator.get(COORDINATOR_KEYPAIR.publicKey);
+    expect(amountStakedToCoordinator).toBe(2500);
   }, 30000);
 });

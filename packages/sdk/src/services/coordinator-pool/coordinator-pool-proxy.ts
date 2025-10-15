@@ -78,17 +78,22 @@ export class CoordinatorPoolDataProxy  {
     return this.coordinatorPoolData!.lastUpdatedEpoch;
   }
 
-  getStakedAmountForCoordinator = async (coordinator: PublicKey) => {
+  /*
+   * Return the total staked amounts for a given coordinator, this is the amount at start of epoch + delta
+   * self - amount staked by the coordinator itself
+   * delegated - amount staked by delegators to this coordinator
+   */
+  getStakedAmountsForCoordinator = async (coordinator: PublicKey) => {
     await this.loadCoordinatorPoolData();
     const coordinatorIndex = await this.findCoordinatorIndex(coordinator);
     const delState = this.coordinatorPoolData!.delState[coordinatorIndex]!;
-    const selfDelState = this.coordinatorPoolData!.delState[coordinatorIndex]!;
+    const selfDelState = this.coordinatorPoolData!.selfDelState[coordinatorIndex]!;
     return {
-      self: selfDelState.totalDelegation,
-      total: delState.totalDelegation
-    };
+      self: Number(selfDelState.totalDelegation.add(selfDelState.deltaDelegation)),
+      delegated: Number(delState.totalDelegation.add(delState.deltaDelegation))
+    } as StakedAmount;
   }
-
+     
   getData = async () => {
     await this.loadCoordinatorPoolData();
     return this.coordinatorPoolData!;
