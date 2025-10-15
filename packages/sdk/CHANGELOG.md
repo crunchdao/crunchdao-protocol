@@ -1,5 +1,14 @@
 # @crunchdao/sdk
 
+## 1.6.1
+
+### Patch Changes
+
+- [#159](https://github.com/crunchdao/crunchdao-protocol/pull/159) [`51fee53`](https://github.com/crunchdao/crunchdao-protocol/commit/51fee53537ce6201a6c30f44d37aa20001f61127) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Proxied all addModel and updateModel calls to addOrUpdateModel
+
+- [#163](https://github.com/crunchdao/crunchdao-protocol/pull/163) [`320b4e7`](https://github.com/crunchdao/crunchdao-protocol/commit/320b4e77ea3ccf95447e0c4409678fc569067da8) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Compute a coordinator’s self and delegated stake
+  Add aggregation method returning the user’s staked amount per coordinator
+
 ## 1.6.0
 
 ### Minor Changes
