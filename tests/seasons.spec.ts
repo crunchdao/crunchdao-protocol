@@ -249,7 +249,7 @@ describe("Seasons Management", () => {
     const seasonIndex = new anchor.BN(0);
 
     const tx = await rewardAuthorityProgram.methods
-      .lockSeason(seasonIndex)
+      .lockSeason(seasonIndex, [new anchor.BN(0), new anchor.BN(1)])
       .rpc();
 
     await waitForConfirmation(tx, provider.connection);

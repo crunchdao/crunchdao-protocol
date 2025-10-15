@@ -74,7 +74,11 @@ pub mod coordinator_pool {
         )
     }
 
-    pub fn lock_season(ctx: Context<LockSeason>, season_index: u64) -> Result<()> {
-        instructions::seasons::lock_season::lock_season(ctx, season_index)
+    pub fn lock_season(
+        ctx: Context<LockSeason>,
+        season_index: u64,
+        coordinators: Vec<u64>,
+    ) -> Result<()> {
+        instructions::seasons::lock_season::lock_season(ctx, season_index, coordinators)
     }
 }

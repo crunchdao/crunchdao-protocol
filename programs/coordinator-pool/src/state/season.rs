@@ -6,7 +6,7 @@ pub struct Season {
     pub end_epoch: u64,
     pub epoch_emission: u64,
     #[max_len(20)]
-    pub coordinators: Vec<Pubkey>,
+    pub coordinators: Vec<u64>,
 }
 
 #[account]

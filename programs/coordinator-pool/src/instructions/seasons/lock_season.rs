@@ -29,7 +29,11 @@ pub struct LockSeason<'info> {
     pub seasons: Account<'info, Seasons>,
 }
 
-pub fn lock_season(ctx: Context<LockSeason>, season_index: u64) -> Result<()> {
+pub fn lock_season(
+    ctx: Context<LockSeason>,
+    season_index: u64,
+    coordinators: Vec<u64>,
+) -> Result<()> {
     let seasons = &mut ctx.accounts.seasons;
     let pool_data = ctx.accounts.coordinator_pool_data.load()?;
 
@@ -50,26 +54,6 @@ pub fn lock_season(ctx: Context<LockSeason>, season_index: u64) -> Result<()> {
     require!(
         season.coordinators.is_empty(),
         CoordinatorPoolError::SeasonAlreadyLocked
-    );
-
-    // Collect all non-default coordinators from the pool
-    let mut coordinators = Vec::new();
-    for i in 0..MAX_COORDINATORS {
-        if pool_data.coordinators[i] != Pubkey::default() {
-            coordinators.push(pool_data.coordinators[i]);
-        }
-    }
-
-    // Check if we have any coordinators to lock
-    require!(
-        !coordinators.is_empty(),
-        CoordinatorPoolError::NoCoordinatorsToLock
-    );
-
-    // Check if the number of coordinators exceeds the season's max capacity (20)
-    require!(
-        coordinators.len() <= 20,
-        CoordinatorPoolError::TooManyCoordinatorsForSeason
     );
 
     // Lock the coordinators to the season
