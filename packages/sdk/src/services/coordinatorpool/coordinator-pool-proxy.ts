@@ -6,7 +6,7 @@ import { PublicKey } from "@solana/web3.js";
 import {COORDINATOR_POOL_CONFIG } from "./constants";
 
 type CoordinatorPoolConfig = IdlAccounts<CoordinatorPool>["coordinatorPoolConfig"];
-type CoordinatorPoolData = IdlAccounts<CoordinatorPool>["coordinatorPoolData"];
+export type CoordinatorPoolData = IdlAccounts<CoordinatorPool>["coordinatorPoolData"];
 
 export async function getCoordinatorPoolConfigPDA(
   coordinatorPoolProgram: Program<CoordinatorPool>
@@ -56,5 +56,10 @@ export class CoordinatorPoolDataProxy  {
   getLastUpdatedEpoch = async () => {
     await this.loadCoordinatorPoolData();
     return this.coordinatorPoolData!.lastUpdatedEpoch;
+  }
+
+  getData = async () => {
+    await this.loadCoordinatorPoolData();
+    return this.coordinatorPoolData!;
   }
 }; 

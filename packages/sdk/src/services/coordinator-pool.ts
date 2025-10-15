@@ -8,7 +8,7 @@ import {
   TransactionInstruction,
 } from "@solana/web3.js";
 import { log } from "../utils";
-import { CoordinatorPoolDataProxy } from "./coordinatorpool/coordinator-pool-proxy";
+import { CoordinatorPoolDataProxy, CoordinatorPoolData } from "./coordinatorpool/coordinator-pool-proxy";
 export { getCoordinatorPoolConfigPDA, getCoordinatorPoolConfig } from "./coordinatorpool/coordinator-pool-proxy";
 export { COORDINATOR_POOL_CONFIG } from "./coordinatorpool/constants";
 export {SEASONS_SEED } from "./coordinatorpool/constants";
@@ -21,10 +21,17 @@ export async function advanceEpoch(
   return tx;
 }
 
-export function getCoordinatorPoolData(
+export function getCoordinatorPoolDataProxy(
   coordinatorPoolProgram: Program<CoordinatorPool>
 ): CoordinatorPoolDataProxy {
   return new CoordinatorPoolDataProxy(coordinatorPoolProgram);
+}
+
+export async function getCoordinatorPoolData(
+  coordinatorPoolProgram: Program<CoordinatorPool>
+): Promise<CoordinatorPoolData> {
+  const proxy = new CoordinatorPoolDataProxy(coordinatorPoolProgram);
+  return await proxy.getData();
 }
 
 export async function initializeCoordinatorPool(
