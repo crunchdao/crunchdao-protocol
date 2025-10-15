@@ -38,7 +38,7 @@ export type StakingService = {
   getUserStakingPositions: (stakingAccount: PublicKey) => Promise<StakingPositions>;
   createVoterRecord: () => Promise<string>;
   updateVoterWeight: (action: VoterWeightAction, streamflowAccount?: PublicKey) => Promise<string>;
-  getUserStakingAmountPerCoordinator: () => Promise<Map<string, number>>;
+  getUserStakingAmountPerCoordinator: () => Promise<Map<string, BN>>;
 };
 
 type StakingContext = {
@@ -321,29 +321,34 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     return await program.methods.updateVoterWeight(action).accounts(accounts).rpc();
   }
 
-  async function getUserStakingAmountPerCoordinator(): Promise<Map<string, number>> {
+  async function getUserStakingAmountPerCoordinator(): Promise<Map<string, BN>> {
     const wallet = requireWallet();
     const walletPublicKey = wallet.publicKey!;
     const [userStakingAccountPDA] = getPDAForSeed(STAKING_ACCOUNT_SEED, walletPublicKey);
-    
+    const [userStakingPositionsAccountPDA] = getPDAForSeed(
+      STAKING_POSITIONS_SEED,
+      userStakingAccountPDA
+    );
+
     // Use Anchor's fetchNullable pattern to check for existence
-    const stakingPositions = await program.account.stakingPositions.fetchNullable(userStakingAccountPDA);
+    const stakingPositions =
+      await program.account.stakingPositions.fetchNullable(userStakingPositionsAccountPDA);
     if (!stakingPositions) {
       log.info(`No staking positions account found for wallet ${walletPublicKey.toBase58()}`);
       return new Map();
     }
 
-    const positionsMap: Map<string, number> = new Map();
+    const positionsMap: Map<string, BN> = new Map();
     for (const position of stakingPositions.positions) {
       if (position.targetWithParameters.coordinator == undefined) {
         continue;
       }
       const coordinatorPK = position.targetWithParameters.coordinator.coordinator.toBase58();
-      let currentAmount = 0;
+      let currentAmount = new BN(0);
       if (positionsMap.has(coordinatorPK)) {
         currentAmount = positionsMap.get(coordinatorPK)!;
       }
-      positionsMap.set(coordinatorPK, currentAmount + Number(position.crnchStaked));
+      positionsMap.set(coordinatorPK, currentAmount.add(new BN(position.crnchStaked)));
     }
     return positionsMap;
   }
