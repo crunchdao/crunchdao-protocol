@@ -1,5 +1,5 @@
 [workspace]
-members = ["programs/*", "programs_shared"]
+members = ["integration-tests", "programs/*", "programs_shared"]
 resolver = "2"
 
 [profile.release]
@@ -15,3 +15,4 @@ codegen-units = 1
 [workspace.dependencies]
 anchor-spl = "0.31.1"
 anchor-lang = "0.31.1"
+solana-sdk = "2.1.0"
