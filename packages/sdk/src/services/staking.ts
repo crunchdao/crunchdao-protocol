@@ -27,6 +27,7 @@ const STAKING_ACCOUNT_SEED = "staking_account";
 const STAKING_POOL_SEED = "staking_pool";
 const STAKING_POSITIONS_SEED = "staking_positions";
 
+
 export type StakingService = {
   getUserCrnchATA: () => Promise<Account>;
   getUserStakingAccount: () => Promise<PublicKey>;
@@ -37,6 +38,7 @@ export type StakingService = {
   getUserStakingPositions: (stakingAccount: PublicKey) => Promise<StakingPositions>;
   createVoterRecord: () => Promise<string>;
   updateVoterWeight: (action: VoterWeightAction, streamflowAccount?: PublicKey) => Promise<string>;
+  getUserStakingState: () => Promise<Map<PublicKey, number>>;
 };
 
 type StakingContext = {
@@ -319,6 +321,38 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     return await program.methods.updateVoterWeight(action).accounts(accounts).rpc();
   }
 
+  async function getUserStakingState(): Promise<Map<PublicKey, number>> {
+    const wallet = requireWallet();
+    const walletPublicKey = wallet.publicKey!;
+    const [userStakingAccountPDA] = getPDAForSeed(STAKING_ACCOUNT_SEED, walletPublicKey);
+    
+    let stakingPositions: StakingPositions;
+    try {
+      stakingPositions = await getUserStakingPositions(userStakingAccountPDA);
+    } catch (e) {
+      if (e instanceof Error && e.message.includes("Account does not exist")) {
+        log.info(`No staking positions account found for wallet ${walletPublicKey.toBase58()}`);
+        return new Map();
+      } else {
+        throw e;
+      }
+    }
+
+    const positionsMap: Map<PublicKey, number> = new Map();
+    for (const position of stakingPositions.positions) {
+      if (position.targetWithParameters.coordinator == undefined) {
+        continue;
+      }
+      const coordinatorPK = position.targetWithParameters.coordinator.coordinator;
+      let currentAmount = 0;
+      if (positionsMap.has(coordinatorPK)) {
+        currentAmount = positionsMap.get(coordinatorPK)!;
+      }
+      positionsMap.set(coordinatorPK, currentAmount + Number(position.crnchStaked));
+    }
+    return positionsMap;
+  }
+
   return {
     getUserCrnchATA,
     getDepositCrnchAccount,
@@ -329,6 +363,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     getUserStakingPositions,
     createVoterRecord,
     updateVoterWeight,
+    getUserStakingState
   };
 };
 

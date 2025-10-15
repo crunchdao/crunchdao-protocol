@@ -21,7 +21,8 @@ import {
   addCoordinatorToPoolData,
   markStakingAccountAsCoordinator,
   setupCoordinatorStakingPoolAccount,
-  getCoordinatorPoolConfig
+  getCoordinatorPoolConfig,
+  getCoordinatorPoolDataProxy
 } from "@crunchdao/sdk";
 
 import { CoordinatorPool, CoordinatorPoolIDL, Staking, StakingIDL } from "@crunchdao/programs";
@@ -213,14 +214,7 @@ describe("the stakingpool admin should setup the staking pool", () => {
     log.debug("poolData", poolData, tx);
   }, 30000);
 
-  it("staking pool proxy manages the coordinators list", async () => {
-    const { getCoordinatorPoolDataProxy } = await import("@crunchdao/sdk");
-    const proxy = getCoordinatorPoolDataProxy(poolProgram);
-    const coordinators = await proxy.getCoordinators();
-    expect(coordinators.length).toBe(1);
-    expect(coordinators[0].toBase58()).toBe(COORDINATOR_KEYPAIR.publicKey.toBase58());
-    log.debug("coordinators from proxy", coordinators);
-  }, 30000);
+  
 });
 
 describe("Staking User", () => {
@@ -545,4 +539,17 @@ describe("test the poolprogram with user wallet", () => {
       // 5000 - 2500 = 2500
       expect(Number(coordinatorPoolData.delState[0].deltaDelegation)).toStrictEqual(Number(2500));
   });
+
+  it("staking pool proxy manages the coordinators list", async () => {
+    const proxy = getCoordinatorPoolDataProxy(poolProgram);
+    const coordinators = await proxy.getCoordinators();
+    expect(coordinators.length).toBe(1);
+    expect(coordinators[0].toBase58()).toBe(COORDINATOR_KEYPAIR.publicKey.toBase58());
+    log.debug("coordinators from proxy", coordinators);
+
+    const coordinatorStakes = await proxy.getStakedAmountForCoordinator(coordinators[0]);
+    expect(coordinatorStakes.self).toBe(10000);
+    expect(coordinatorStakes.total).toBe(2500);
+    log.debug("coordinatorStakes from proxy", coordinatorStakes);
+  }, 30000);
 });

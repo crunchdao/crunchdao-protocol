@@ -20,5 +20,11 @@
     "[rust]": {
         "editor.defaultFormatter": "rust-lang.rust-analyzer",
         "editor.formatOnSave": true
-    }
+    },
+    // TypeScript source navigation
+    "typescript.preferences.autoImportFileExcludePatterns": [
+        "**/node_modules/@crunchdao/sdk/dist/**"
+    ],
+    "typescript.tsdk": "node_modules/typescript/lib",
+    "javascript.preferences.importModuleSpecifierEnding": "auto"
 }

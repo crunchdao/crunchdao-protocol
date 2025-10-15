@@ -4,6 +4,7 @@ import { Program } from "@coral-xyz/anchor";
 import { CoordinatorPool } from "@crunchdao/programs";
 import { PublicKey } from "@solana/web3.js";
 import {COORDINATOR_POOL_CONFIG } from "./constants";
+import { amount } from "@metaplex-foundation/js";
 
 type CoordinatorPoolConfig = IdlAccounts<CoordinatorPool>["coordinatorPoolConfig"];
 export type CoordinatorPoolData = IdlAccounts<CoordinatorPool>["coordinatorPoolData"];
@@ -25,6 +26,12 @@ export async function getCoordinatorPoolConfig(
     await getCoordinatorPoolConfigPDA(coordinatorPoolProgram)
   );
 }
+
+type StakedAmount = {
+  self: number,
+  delegated: number
+}
+
 
 /* 
     Proxy class to interact with CoordinatorPoolData account 
@@ -52,6 +59,15 @@ export class CoordinatorPoolDataProxy  {
     return keys.filter(key => !key.equals(PublicKey.default));
   }
 
+  private findCoordinatorIndex = async (coordinator: PublicKey) => {
+    await this.loadCoordinatorPoolData();
+    const index = this.coordinatorPoolData!.coordinators.findIndex(c => c.equals(coordinator));
+    if (index === -1) {
+      throw new Error(`Coordinator ${coordinator.toBase58()} not found in pool`);
+    }
+    return index;
+  }
+
   getCoordinators = async () => {
     await this.loadCoordinatorPoolData();
     return this.filterNonDefaultPublicKeys(this.coordinatorPoolData!.coordinators);
@@ -60,6 +76,17 @@ export class CoordinatorPoolDataProxy  {
   getLastUpdatedEpoch = async () => {
     await this.loadCoordinatorPoolData();
     return this.coordinatorPoolData!.lastUpdatedEpoch;
+  }
+
+  getStakedAmountForCoordinator = async (coordinator: PublicKey) => {
+    await this.loadCoordinatorPoolData();
+    const coordinatorIndex = await this.findCoordinatorIndex(coordinator);
+    const delState = this.coordinatorPoolData!.delState[coordinatorIndex]!;
+    const selfDelState = this.coordinatorPoolData!.delState[coordinatorIndex]!;
+    return {
+      self: selfDelState.totalDelegation,
+      total: delState.totalDelegation
+    };
   }
 
   getData = async () => {
