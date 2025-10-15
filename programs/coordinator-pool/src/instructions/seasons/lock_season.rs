@@ -35,7 +35,7 @@ pub fn lock_season(
     coordinators: Vec<u64>,
 ) -> Result<()> {
     let seasons = &mut ctx.accounts.seasons;
-    let pool_data = ctx.accounts.coordinator_pool_data.load()?;
+    //let pool_data = ctx.accounts.coordinator_pool_data.load()?;
 
     // Validate season_index is within bounds
     let season_index_usize: usize = season_index

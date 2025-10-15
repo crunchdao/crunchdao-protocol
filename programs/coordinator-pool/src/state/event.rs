@@ -1,9 +1,9 @@
 use {
     crate::constants::MAX_COORDINATORS,
-    crate::utils::types::{frac64, FRAC_64_MULTIPLIER_U128},
+    crate::utils::types::frac64,
     anchor_lang::prelude::*,
     bytemuck::{Pod, Zeroable},
-    std::{convert::TryInto, fmt::Debug},
+    std::fmt::Debug,
 };
 
 #[derive(AnchorSerialize, AnchorDeserialize, Debug, Clone, Copy, Zeroable, Pod, PartialEq, Eq)]
@@ -32,7 +32,7 @@ impl Event {
         &self,
         amount: frac64,
         coordinator_index: usize,
-        is_coordinator: bool,
+        _is_coordinator: bool,
     ) -> Result<(frac64, frac64)> {
         Ok((
             amount * self.event_data[coordinator_index].self_reward_ratio,

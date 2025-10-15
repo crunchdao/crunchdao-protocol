@@ -21,7 +21,7 @@ import {
   getCoordinatorPoolConfig
 } from "@crunchdao/sdk";
 
-log.setLevel("debug");
+log.setLevel("warn");
 import { CoordinatorPool, CoordinatorPoolIDL, Staking, StakingIDL } from "@crunchdao/programs";
 import { loadKeypair } from "@crunchdao/shared-cli";
 type StakingConfig = IdlAccounts<Staking>["stakingConfig"];

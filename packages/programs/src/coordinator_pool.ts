@@ -206,6 +206,25 @@ export type CoordinatorPool = {
           }
         },
         {
+          "name": "seasons",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  97,
+                  115,
+                  111,
+                  110,
+                  115
+                ]
+              }
+            ]
+          }
+        },
+        {
           "name": "coordinatorPoolRewardCustody",
           "writable": true,
           "pda": {
@@ -1252,6 +1271,12 @@ export type CoordinatorPool = {
         {
           "name": "seasonIndex",
           "type": "u64"
+        },
+        {
+          "name": "coordinators",
+          "type": {
+            "vec": "u64"
+          }
         }
       ]
     },
@@ -1804,6 +1829,11 @@ export type CoordinatorPool = {
       "code": 6033,
       "name": "tooManyCoordinatorsForSeason",
       "msg": "Too many coordinators for season (max 20)"
+    },
+    {
+      "code": 6034,
+      "name": "noActiveSeason",
+      "msg": "No active season"
     }
   ],
   "types": [
@@ -1821,10 +1851,6 @@ export type CoordinatorPool = {
           },
           {
             "name": "otherRewardRatio",
-            "type": "u64"
-          },
-          {
-            "name": "delegationFee",
             "type": "u64"
           }
         ]
@@ -2031,7 +2057,7 @@ export type CoordinatorPool = {
           {
             "name": "coordinators",
             "type": {
-              "vec": "pubkey"
+              "vec": "u64"
             }
           }
         ]
