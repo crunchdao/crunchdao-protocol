@@ -8,15 +8,10 @@ import {
   TransactionInstruction,
 } from "@solana/web3.js";
 import { log } from "../utils";
-import { IdlAccounts } from "@coral-xyz/anchor";
-
-export const COORDINATOR_POOL_CONFIG = "coordinator_pool_config";
-export const DELEGATION_RECORD = "delegation_record";
-export const SEASONS_SEED = "seasons";
-
-type CoordinatorPoolConfig = IdlAccounts<CoordinatorPool>["coordinatorPoolConfig"];
-type CoordinatorPoolData = IdlAccounts<CoordinatorPool>["coordinatorPoolData"];
-
+import { CoordinatorPoolDataProxy } from "./coordinatorpool/coordinator-pool-proxy";
+export { getCoordinatorPoolConfigPDA, getCoordinatorPoolConfig } from "./coordinatorpool/coordinator-pool-proxy";
+export { COORDINATOR_POOL_CONFIG } from "./coordinatorpool/constants";
+export {SEASONS_SEED } from "./coordinatorpool/constants";
 const COORDINATOR_POOL_DATA_SPACE = 2_000_008;
 
 export async function advanceEpoch(
@@ -26,31 +21,10 @@ export async function advanceEpoch(
   return tx;
 }
 
-export async function getCoordinatorPoolConfigPDA(
+export function getCoordinatorPoolData(
   coordinatorPoolProgram: Program<CoordinatorPool>
-): Promise<PublicKey> {
-  const [coordinatorPoolDataPDA] = PublicKey.findProgramAddressSync(
-    [Buffer.from(COORDINATOR_POOL_CONFIG)],
-    coordinatorPoolProgram.programId
-  );
-  return coordinatorPoolDataPDA;
-}
-
-export async function getCoordinatorPoolConfig(
-  coordinatorPoolProgram: Program<CoordinatorPool>
-): Promise<CoordinatorPoolConfig> {
-  return await coordinatorPoolProgram.account.coordinatorPoolConfig.fetch(
-    await getCoordinatorPoolConfigPDA(coordinatorPoolProgram)
-  );
-}
-
-export async function getCoordinatorPoolData(
-  coordinatorPoolProgram: Program<CoordinatorPool>
-): Promise<CoordinatorPoolData> {
-  const config = await getCoordinatorPoolConfig(coordinatorPoolProgram);
-  return await coordinatorPoolProgram.account.coordinatorPoolData.fetch(
-    config.coordinatorPoolData
-  );
+): CoordinatorPoolDataProxy {
+  return new CoordinatorPoolDataProxy(coordinatorPoolProgram);
 }
 
 export async function initializeCoordinatorPool(

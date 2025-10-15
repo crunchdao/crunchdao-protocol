@@ -17,6 +17,7 @@ import {
   getNetworkConstants,
   createStakingGovernancePool,
   initializeCoordinatorPool,
+  getCoordinatorPoolConfigPDA,
   addCoordinatorToPoolData,
   markStakingAccountAsCoordinator,
   setupCoordinatorStakingPoolAccount,
@@ -69,15 +70,19 @@ describe("Staking admin", () => {
 
   it("creates a staking config", async () => {
     const config: StakingConfig = {
-      bump: 255,
-      crnchMint: CRNCH_TOKEN,
-      stakingAdminAuthority: AUTHORITY_KEYPAIR.publicKey,
-      poolAuthority: COORDINATOR_POOL_CONFIG_PDA,
-      crnchGovernanceRealm: CRUNCH_GOVERNANCE_REALM,
-    };
+        bump: 255,
+        crnchMint: CRNCH_TOKEN,
+        stakingAdminAuthority: AUTHORITY_KEYPAIR.publicKey,
+        poolAuthority: COORDINATOR_POOL_CONFIG_PDA,
+        crnchGovernanceRealm: CRUNCH_GOVERNANCE_REALM,
+      };
 
-    const tx = await createStakingConfig(stakingProgram, AUTHORITY_KEYPAIR, config);
-    log.info("created staking config", tx);
+    try {
+      const tx = await createStakingConfig(stakingProgram, AUTHORITY_KEYPAIR, config);
+      log.info("created staking config", tx);
+    } catch (error) {
+      log.info("error creating staking config, probably already created by other tests", error);
+    }
 
     const configOnChain = await getStakingConfig(stakingProgram);
     expect(configOnChain.crnchMint.toBase58()).toBe(CRNCH_TOKEN.toBase58());
@@ -169,11 +174,13 @@ describe("the stakingpool admin should setup the staking pool", () => {
   });
 
   it("Initializes the CoordinatorPool zero copy account and sets the initial epoch in it", async () => {
+    const poolConfigPDA = await getCoordinatorPoolConfigPDA(poolProgram);
+    const poolConfig = await poolProgram.account.coordinatorPoolConfig.fetchNullable(poolConfigPDA);
 
-    
-    const tx = await initializeCoordinatorPool(poolProgram, REWARD_AUTHORITY_KEYPAIR.publicKey, new anchor.BN(10000));
-
-    await waitForConfirmation(tx, poolProgram.provider.connection);
+    if (!poolConfig) {
+      const tx = await initializeCoordinatorPool(poolProgram, REWARD_AUTHORITY_KEYPAIR.publicKey, new anchor.BN(10000));
+      await waitForConfirmation(tx, poolProgram.provider.connection);
+    }
 
     const coordinatorPoolConfig = await poolProgram.account.coordinatorPoolConfig.all();
     log.debug("coordinatorPoolConfig", coordinatorPoolConfig);

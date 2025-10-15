@@ -22,10 +22,8 @@ import { CoordinatorUpgradeCommand } from "./commands/coordinator/upgrade";
 
 // Staking commands
 import { StakingPoolSetupCommand } from "./commands/staking/setup-config";
-import { CreatePoolCommand } from "./commands/staking/create-pool";
 import { SlashStakingPoolCommand } from "./commands/staking/slash-pool";
 import { StakingUpgradeCommand } from "./commands/staking/upgrade";
-import { MarkAsCoordinatorCommand } from "./commands/staking/mark-as-coordinator";
 
 // Token commands
 import { SetupTokenCommand } from "./commands/token/setup";
@@ -39,8 +37,10 @@ import { MarkPayoutPaidCommand } from "./commands/tournament/mark-paid";
 import { SetupCoordinatorDataPool } from "./commands/coordinator-pools/initialize-coordinator-pool-data";
 import { AddCoordinatorCommand } from "./commands/coordinator-pools/add-coordinator";
 
+// Coordinator pool commands
 import { AdvanceEpochCommand } from "./commands/coordinator-pools/advance-epoch";
 import { GetCoordinatorPoolDataCommand } from "./commands/coordinator-pools/get-coordinator-pool-data";
+import { MarkAsCoordinatorCommand } from "./commands/coordinator-pools/mark-as-coordinator";
 
 const program = new Command();
 
@@ -139,16 +139,6 @@ stakingPoolCommands
     const opts = program.opts();
     const cmd = new StakingPoolSetupCommand(opts);
     await cmd.execute();
-  });
-
-stakingPoolCommands
-  .command("create")
-  .description("Setup Staking Pool for Coordinator")
-  .argument("<coordinator-account>", "Coordinator Account Address (Base58)")
-  .action(async (configData) => {
-    const opts = program.opts();
-    const cmd = new CreatePoolCommand(opts);
-    await cmd.execute(configData);
   });
 
 stakingPoolCommands
