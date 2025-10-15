@@ -154,8 +154,8 @@ export function createGovernanceCommand() {
       "Number of deposit exempt proposals",
       "100"
     )
-    .action(async function(options) {
-      const opts = this.parent?.opts() || {};
+    .action(async (options, command) => {
+      const opts = command.parent?.opts() || {};
       const cmd = new CreateGovernanceCommand(opts);
       await cmd.execute(options);
     });
