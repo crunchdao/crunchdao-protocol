@@ -76,7 +76,7 @@
     "dist"
   ],
   "scripts": {
-    "build": "tsup --declarationMap",
+    "build": "tsup --dts",
     "dev": "tsup --watch",
     "clean": "rm -rf dist",
     "typecheck": "tsc --noEmit"
