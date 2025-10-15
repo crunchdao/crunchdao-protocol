@@ -15,7 +15,7 @@
     "crunch-admin": "./bin/crunch-admin"
   },
   "scripts": {
-    "build": "tsup --declarationMap",
+    "build": "tsup",
     "dev": "tsup --watch",
     "prepublishOnly": "npm run build"
   },
