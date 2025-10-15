@@ -57,4 +57,4 @@ export class CoordinatorPoolDataProxy  {
     await this.loadCoordinatorPoolData();
     return this.coordinatorPoolData!.lastUpdatedEpoch;
   }
-}; 
+} 
