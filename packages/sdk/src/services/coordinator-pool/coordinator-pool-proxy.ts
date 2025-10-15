@@ -1,4 +1,4 @@
-import { IdlAccounts } from "@coral-xyz/anchor";
+import { BN, IdlAccounts } from "@coral-xyz/anchor";
 import { Program } from "@coral-xyz/anchor";
 import { CoordinatorPool } from "@crunchdao/programs";
 import { PublicKey } from "@solana/web3.js";
@@ -26,8 +26,8 @@ export async function getCoordinatorPoolConfig(
 }
 
 type StakedAmount = {
-  self: number;
-  delegated: number;
+  self: BN;
+  delegated: BN;
 };
 
 /* 
@@ -86,8 +86,8 @@ export class CoordinatorPoolDataProxy {
     const delState = this.coordinatorPoolData!.delState[coordinatorIndex]!;
     const selfDelState = this.coordinatorPoolData!.selfDelState[coordinatorIndex]!;
     return {
-      self: Number(selfDelState.totalDelegation.add(selfDelState.deltaDelegation)),
-      delegated: Number(delState.totalDelegation.add(delState.deltaDelegation)),
+      self: selfDelState.totalDelegation.add(selfDelState.deltaDelegation),
+      delegated: delState.totalDelegation.add(delState.deltaDelegation),
     } as StakedAmount;
   };
 

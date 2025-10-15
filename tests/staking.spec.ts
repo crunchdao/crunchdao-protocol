@@ -564,8 +564,8 @@ describe("test the poolprogram with user wallet", () => {
     log.debug("coordinators from proxy", coordinators);
 
     const coordinatorStakes = await proxy.getStakedAmountsForCoordinator(coordinators[0]);
-    expect(coordinatorStakes.self).toBe(10000);
-    expect(coordinatorStakes.delegated).toBe(2500);
+    expect(Number(coordinatorStakes.self)).toBe(10000);
+    expect(Number(coordinatorStakes.delegated)).toBe(2500);
     log.debug("coordinatorStakes from proxy", coordinatorStakes);
   }, 30000);
 
