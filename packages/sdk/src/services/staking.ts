@@ -326,19 +326,19 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     const walletPublicKey = wallet.publicKey!;
     const [userStakingAccountPDA] = getPDAForSeed(STAKING_ACCOUNT_SEED, walletPublicKey);
     
-    let stakingPositions: StakingPositions;
-    try {
-      stakingPositions = await getUserStakingPositions(userStakingAccountPDA);
-    } catch (e) {
-      if (e instanceof Error && e.message.includes("Account does not exist")) {
-        log.info(`No staking positions account found for wallet ${walletPublicKey.toBase58()}`);
-        return new Map();
-
     // Use Anchor's fetchNullable pattern to check for existence
     const stakingPositions = await program.account.stakingPositions.fetchNullable(userStakingAccountPDA);
     if (!stakingPositions) {
       log.info(`No staking positions account found for wallet ${walletPublicKey.toBase58()}`);
       return new Map();
+    }
+
+    const positionsMap: Map<string, number> = new Map();
+    for (const position of stakingPositions.positions) {
+      if (position.targetWithParameters.coordinator == undefined) {
+        continue;
+      }
+      const coordinatorPK = position.targetWithParameters.coordinator.coordinator.toBase58();
       let currentAmount = 0;
       if (positionsMap.has(coordinatorPK)) {
         currentAmount = positionsMap.get(coordinatorPK)!;
