@@ -33,6 +33,8 @@ import { setupCoordinatorPoolProgram } from "./spec.utils";
 const AUTHORITY_KEYPAIR = loadKeypair("./accounts/deploy-keypair.json");
 const USER_KEYPAIR = loadKeypair("./accounts/user.json");
 const COORDINATOR_KEYPAIR = loadKeypair("./accounts/staking_coordinator.json");
+const REWARD_AUTHORITY_KEYPAIR = loadKeypair("./accounts/foundation_wallet.json"); // For season operations
+
 const { CRNCH_TOKEN } = getNetworkConstants("localnet");
 const INITIAL_DEPOSIT_AMOUNT = 5_000;
 
@@ -169,7 +171,7 @@ describe("the stakingpool admin should setup the staking pool", () => {
   it("Initializes the CoordinatorPool zero copy account and sets the initial epoch in it", async () => {
 
     
-    const tx = await initializeCoordinatorPool(poolProgram, new PublicKey("4xnqERu669swTYSTn37XU5ou44Bn9B8HrKXt2XfjcDvj"), new anchor.BN(10000));
+    const tx = await initializeCoordinatorPool(poolProgram, REWARD_AUTHORITY_KEYPAIR.publicKey, new anchor.BN(10000));
 
     await waitForConfirmation(tx, poolProgram.provider.connection);
 
