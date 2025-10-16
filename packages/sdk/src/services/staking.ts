@@ -187,7 +187,10 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
       const toAccount = await getAccount(connection, userDepositCrnchPDA);
       log.info(`User deposit account found ${toAccount.address.toBase58()}`);
     } catch (e) {
-      if (e instanceof TokenAccountNotFoundError) {
+      const isTokenAccountMissing =
+        e instanceof TokenAccountNotFoundError ||
+        (e as { message?: string })?.message?.includes("TokenAccountNotFoundError");
+      if (isTokenAccountMissing) {
         instructions.push(
           await program.methods
             .createStakeAccount()
