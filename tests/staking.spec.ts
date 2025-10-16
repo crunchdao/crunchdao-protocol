@@ -29,7 +29,7 @@ log.setLevel("warn");
 import { CoordinatorPool, CoordinatorPoolIDL, Staking, StakingIDL } from "@crunchdao/programs";
 import { loadKeypair } from "@crunchdao/shared-cli";
 type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
-import { getMint, getOrCreateAssociatedTokenAccount, mintTo } from "@solana/spl-token";
+import { getMint } from "@solana/spl-token";
 
 import { setupCoordinatorPoolProgram } from "./spec.utils";
 
