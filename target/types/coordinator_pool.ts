@@ -472,6 +472,10 @@ export type CoordinatorPool = {
                   105,
                   116
                 ]
+              },
+              {
+                "kind": "account",
+                "path": "stakeAccountPositions"
               }
             ],
             "program": {
@@ -572,6 +576,10 @@ export type CoordinatorPool = {
                   105,
                   116
                 ]
+              },
+              {
+                "kind": "account",
+                "path": "stakeAccount"
               }
             ],
             "program": {

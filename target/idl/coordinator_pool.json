@@ -466,6 +466,10 @@
                   105,
                   116
                 ]
+              },
+              {
+                "kind": "account",
+                "path": "stake_account_positions"
               }
             ],
             "program": {
@@ -566,6 +570,10 @@
                   105,
                   116
                 ]
+              },
+              {
+                "kind": "account",
+                "path": "stake_account"
               }
             ],
             "program": {
