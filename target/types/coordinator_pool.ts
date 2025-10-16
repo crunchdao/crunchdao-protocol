@@ -2185,7 +2185,7 @@ export type CoordinatorPool = {
         "kind": "enum",
         "variants": [
           {
-            "name": "coordinator",
+            "name": "coordinatorPool",
             "fields": [
               {
                 "name": "coordinator",
@@ -2194,7 +2194,7 @@ export type CoordinatorPool = {
             ]
           },
           {
-            "name": "governance"
+            "name": "voting"
           }
         ]
       }

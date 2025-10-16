@@ -99,7 +99,7 @@ pub fn undelegate(ctx: Context<Undelegate>, position_index: u8, amount: u64) -> 
     )?;
 
     //cpi
-    let target_with_parameters = staking::state::TargetWithParameters::Coordinator {
+    let target_with_parameters = staking::state::TargetWithParameters::CoordinatorPool {
         coordinator: coordinator.key(),
     };
 

@@ -1,15 +1,13 @@
 use {
     crate::errors::ErrorCode,
+    crate::state::{PositionState, Target, TargetWithParameters},
     anchor_lang::solana_program::system_instruction,
     anchor_lang::{
         prelude::{borsh::BorshSchema, ErrorCode as AnchorErrorCode, *},
         Discriminator,
     },
     arrayref::array_ref,
-    std::{
-        convert::TryInto,
-        fmt::{self, Debug},
-    },
+    std::fmt::Debug,
 };
 
 // Intentionally make the buffer for positions bigger than it needs for migrations
@@ -93,7 +91,7 @@ impl<'a> DynamicPositionArray<'a> {
             }
 
             let disc_bytes = array_ref![data, 0, 8];
-            if disc_bytes != &PositionData::DISCRIMINATOR.len() {
+            if disc_bytes != &PositionData::DISCRIMINATOR {
                 return Err(AnchorErrorCode::AccountDiscriminatorMismatch.into());
             }
         }
@@ -349,39 +347,6 @@ pub struct Position {
     pub target_with_parameters: TargetWithParameters,
 }
 
-#[derive(
-    AnchorSerialize,
-    AnchorDeserialize,
-    Debug,
-    Clone,
-    Copy,
-    BorshSchema,
-    PartialOrd,
-    Ord,
-    PartialEq,
-    Eq,
-)]
-pub enum Target {
-    Voting,
-    IntegrityPool,
-}
-
-#[derive(AnchorSerialize, AnchorDeserialize, Debug, Clone, Copy, BorshSchema, PartialEq, Eq)]
-#[cfg_attr(test, derive(Hash))]
-pub enum TargetWithParameters {
-    Voting,
-    IntegrityPool { publisher: Pubkey },
-}
-
-impl TargetWithParameters {
-    pub fn get_target(&self) -> Target {
-        match *self {
-            TargetWithParameters::Voting => Target::Voting,
-            TargetWithParameters::IntegrityPool { .. } => Target::IntegrityPool,
-        }
-    }
-}
-
 impl Position {
     /// Managing the state of a position is tricky because we can only update the data when a user
     /// makes a transaction but many of the state transitions take effect later, e.g. at the
@@ -415,26 +380,12 @@ impl Position {
     }
 }
 
-/// The core states that a position can be in
-#[repr(u8)]
-#[derive(AnchorSerialize, AnchorDeserialize, Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum PositionState {
-    UNLOCKED,
-    LOCKED,
-}
-
-impl std::fmt::Display for PositionState {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        write!(f, "{self:?}")
-    }
-}
-
 #[cfg(test)]
 pub mod tests {
     use {
         super::DynamicPositionArray,
         crate::state::{
-            dynamic_positions::{
+            staking_positions_dynamic::{
                 DynamicPositionArrayAccount, Position, PositionData, PositionState, SlashedAmounts,
                 Target, TargetWithParameters, TryBorsh, POSITION_BUFFER_SIZE,
             },
@@ -459,18 +410,8 @@ pub mod tests {
         };
         assert_eq!(PositionState::LOCKING, p.get_current_position(0).unwrap());
         assert_eq!(PositionState::LOCKING, p.get_current_position(7).unwrap());
-        assert_eq!(
-            PositionState::PREUNLOCKING,
-            p.get_current_position(8).unwrap()
-        );
-        assert_eq!(
-            PositionState::PREUNLOCKING,
-            p.get_current_position(11).unwrap()
-        );
-        assert_eq!(
-            PositionState::UNLOCKING,
-            p.get_current_position(12).unwrap()
-        );
+        assert_eq!(PositionState::LOCKED, p.get_current_position(8).unwrap());
+        assert_eq!(PositionState::LOCKED, p.get_current_position(11).unwrap());
         assert_eq!(PositionState::UNLOCKED, p.get_current_position(13).unwrap());
     }
 
@@ -517,8 +458,8 @@ pub mod tests {
             target_with_parameters: TargetWithParameters::Voting,
             amount: 10,
         };
-        let target_with_parameters = TargetWithParameters::IntegrityPool {
-            publisher: Pubkey::new_unique(),
+        let target_with_parameters = TargetWithParameters::CoordinatorPool {
+            coordinator: Pubkey::new_unique(),
         };
         let position_2 = Position {
             activation_epoch: 4,
@@ -535,8 +476,8 @@ pub mod tests {
             .has_target_with_parameters_exposure(target_with_parameters)
             .unwrap());
         assert!(!position_data
-            .has_target_with_parameters_exposure(TargetWithParameters::IntegrityPool {
-                publisher: Pubkey::new_unique(),
+            .has_target_with_parameters_exposure(TargetWithParameters::CoordinatorPool {
+                coordinator: Pubkey::new_unique(),
             })
             .unwrap());
     }
@@ -567,18 +508,18 @@ pub mod tests {
         }
     }
 
-    const FIRST_PUBLISHER: Pubkey = pubkey!("11111111111111111111111111111111");
-    const SECOND_PUBLISHER: Pubkey = pubkey!("1tJ93RwaVfE1PEMxd5rpZZuPtLCwbEaDCrNBhAy8Cw");
+    const FIRST_COORDINATOR: Pubkey = pubkey!("11111111111111111111111111111111");
+    const SECOND_COORDINATOR: Pubkey = pubkey!("1tJ93RwaVfE1PEMxd5rpZZuPtLCwbEaDCrNBhAy8Cw");
     impl Arbitrary for TargetWithParameters {
         fn arbitrary(g: &mut Gen) -> Self {
             if bool::arbitrary(g) {
                 if bool::arbitrary(g) {
-                    TargetWithParameters::IntegrityPool {
-                        publisher: FIRST_PUBLISHER,
+                    TargetWithParameters::CoordinatorPool {
+                        coordinator: FIRST_COORDINATOR,
                     }
                 } else {
-                    TargetWithParameters::IntegrityPool {
-                        publisher: SECOND_PUBLISHER,
+                    TargetWithParameters::CoordinatorPool {
+                        coordinator: SECOND_COORDINATOR,
                     }
                 }
             } else {
@@ -711,8 +652,8 @@ pub mod tests {
             .merge_target_positions(
                 epoch,
                 &mut next_index,
-                TargetWithParameters::IntegrityPool {
-                    publisher: FIRST_PUBLISHER,
+                TargetWithParameters::CoordinatorPool {
+                    coordinator: FIRST_COORDINATOR,
                 },
             )
             .unwrap();
@@ -723,8 +664,8 @@ pub mod tests {
             .merge_target_positions(
                 epoch,
                 &mut next_index,
-                TargetWithParameters::IntegrityPool {
-                    publisher: SECOND_PUBLISHER,
+                TargetWithParameters::CoordinatorPool {
+                    coordinator: SECOND_COORDINATOR,
                 },
             )
             .unwrap();
@@ -768,420 +709,6 @@ pub mod tests {
         }
 
         if pre_position_buckets != post_position_buckets {
-            return false;
-        }
-
-        true
-    }
-
-    #[quickcheck]
-    fn slash_position(positions: Vec<Position>, epoch: u8, slash_ratio: u64) -> bool {
-        let epoch = ((epoch % 7) + 1) as u64;
-        let mut fixture = DynamicPositionArrayAccount::default();
-        let mut dynamic_position_array = fixture.to_dynamic_position_array();
-        let mut next_index: u8 = 0;
-        let slash_ratio = slash_ratio % 1_000_000;
-
-        let mut amount_slashable_locked: u64 = 0;
-        let mut amount_slashable_preunlocking: u64 = 0;
-
-        let mut pre_position_buckets: HashMap<
-            (TargetWithParameters, PositionState, PositionState),
-            u64,
-        > = HashMap::new();
-        for &position in positions.iter() {
-            let current_state = position.get_current_position(epoch).unwrap();
-            let previous_state = position
-                .get_current_position(epoch.saturating_sub(1))
-                .unwrap();
-
-            pre_position_buckets
-                .entry((
-                    position.target_with_parameters,
-                    previous_state,
-                    current_state,
-                ))
-                .and_modify(|e| *e += position.amount)
-                .or_insert(position.amount);
-
-            if (position.target_with_parameters
-                == TargetWithParameters::IntegrityPool {
-                    publisher: FIRST_PUBLISHER,
-                })
-            {
-                if previous_state == PositionState::LOCKED {
-                    amount_slashable_locked += position.amount;
-                }
-                if (previous_state == PositionState::PREUNLOCKING)
-                    && (current_state == PositionState::PREUNLOCKING)
-                {
-                    amount_slashable_preunlocking += position.amount;
-                }
-            }
-
-            let index = dynamic_position_array
-                .reserve_new_index(&mut next_index)
-                .unwrap();
-            dynamic_position_array
-                .write_position(index, &position)
-                .unwrap();
-        }
-
-        let mut governance_target_account = {
-            let governance_prev_epoch_locked = pre_position_buckets
-                .iter()
-                .filter(|((target, prev_state, _), _)| {
-                    *target == TargetWithParameters::Voting
-                        && (*prev_state == PositionState::LOCKED
-                            || *prev_state == PositionState::PREUNLOCKING)
-                })
-                .map(|((_, _, _), amount)| *amount)
-                .sum::<u64>();
-
-            let governance_locked = pre_position_buckets
-                .iter()
-                .filter(|((target, _, curr_state), _)| {
-                    *target == TargetWithParameters::Voting
-                        && (*curr_state == PositionState::LOCKED
-                            || *curr_state == PositionState::PREUNLOCKING)
-                })
-                .map(|((_, _, _), amount)| *amount)
-                .sum::<u64>();
-
-            let governance_delta_locked = pre_position_buckets
-                .iter()
-                .filter(|((target, _, curr_state), _)| {
-                    *target == TargetWithParameters::Voting
-                        && (*curr_state == PositionState::PREUNLOCKING
-                            || *curr_state == PositionState::LOCKING)
-                })
-                .map(|((_, _, curr_state), amount)| {
-                    if *curr_state == PositionState::LOCKING {
-                        *amount as i64
-                    } else {
-                        -(*amount as i64)
-                    }
-                })
-                .sum::<i64>();
-
-            TargetMetadata {
-                bump: 0,
-                last_update_at: epoch,
-                prev_epoch_locked: governance_prev_epoch_locked,
-                locked: governance_locked,
-                delta_locked: governance_delta_locked,
-            }
-        };
-
-        let expected_slashed = {
-            let slashable_locked = pre_position_buckets
-                .iter()
-                .filter(|((target, prev_state, _), _)| {
-                    *target
-                        == TargetWithParameters::IntegrityPool {
-                            publisher: FIRST_PUBLISHER,
-                        }
-                        && (*prev_state == PositionState::LOCKED)
-                })
-                .map(|((_, _, _), amount)| *amount)
-                .sum::<u64>();
-
-            let slashable_preunlocking = pre_position_buckets
-                .iter()
-                .filter(|((target, prev_state, curr_state), _)| {
-                    *target
-                        == TargetWithParameters::IntegrityPool {
-                            publisher: FIRST_PUBLISHER,
-                        }
-                        && *prev_state == PositionState::PREUNLOCKING
-                        && *curr_state == PositionState::PREUNLOCKING
-                })
-                .map(|((_, _, _), amount)| *amount)
-                .sum::<u64>();
-
-            let slashable_total = pre_position_buckets
-                .iter()
-                .filter(|((target, prev_state, _), _)| {
-                    *target
-                        == TargetWithParameters::IntegrityPool {
-                            publisher: FIRST_PUBLISHER,
-                        }
-                        && (*prev_state == PositionState::LOCKED
-                            || *prev_state == PositionState::PREUNLOCKING)
-                })
-                .map(|((_, _, _), amount)| *amount)
-                .sum::<u64>();
-
-            let locked_slashed = (slash_ratio as u128 * slashable_locked as u128 / 1_000_000)
-                .try_into()
-                .unwrap();
-
-            let preunlocking_slashed = (slash_ratio as u128 * slashable_preunlocking as u128
-                / 1_000_000)
-                .try_into()
-                .unwrap();
-
-            let total_slashed = (slash_ratio as u128 * slashable_total as u128 / 1_000_000)
-                .try_into()
-                .unwrap();
-
-            SlashedAmounts {
-                total_slashed,
-                locked_slashed,
-                preunlocking_slashed,
-            }
-        };
-
-        let governance_exposure = dynamic_position_array
-            .get_target_exposure(&Target::Voting, epoch)
-            .unwrap();
-
-        let publisher_1_exposure = pre_position_buckets
-            .iter()
-            .filter(|((target, _, _), _)| {
-                *target
-                    == TargetWithParameters::IntegrityPool {
-                        publisher: FIRST_PUBLISHER,
-                    }
-            })
-            .map(|((_, _, _), amount)| *amount)
-            .sum::<u64>();
-
-        let publisher_2_exposure = pre_position_buckets
-            .iter()
-            .filter(|((target, _, _), _)| {
-                *target
-                    == TargetWithParameters::IntegrityPool {
-                        publisher: SECOND_PUBLISHER,
-                    }
-            })
-            .map(|((_, _, _), amount)| *amount)
-            .sum::<u64>();
-
-        let custody_account_amount = std::cmp::max(
-            governance_exposure,
-            publisher_1_exposure + publisher_2_exposure,
-        );
-
-        let SlashedAmounts {
-            total_slashed,
-            locked_slashed,
-            preunlocking_slashed,
-        } = dynamic_position_array
-            .slash_positions(
-                epoch,
-                &mut next_index,
-                custody_account_amount,
-                &FIRST_PUBLISHER,
-                slash_ratio,
-                &mut governance_target_account,
-            )
-            .unwrap();
-
-        let mut post_position_buckets: HashMap<
-            (TargetWithParameters, PositionState, PositionState),
-            u64,
-        > = HashMap::new();
-        for i in 0..next_index {
-            if let Some(position) = dynamic_position_array.read_position(i as usize).unwrap() {
-                let current_state = position.get_current_position(epoch).unwrap();
-                let previous_state = position
-                    .get_current_position(epoch.saturating_sub(1))
-                    .unwrap();
-
-                post_position_buckets
-                    .entry((
-                        position.target_with_parameters,
-                        previous_state,
-                        current_state,
-                    ))
-                    .and_modify(|e| *e += position.amount)
-                    .or_insert(position.amount);
-            }
-        }
-
-        // Check the returned amount slashed is as expected
-        if !((expected_slashed.total_slashed >= total_slashed)
-            && (total_slashed
-                >= expected_slashed
-                    .total_slashed
-                    .saturating_sub(next_index.into())))
-        {
-            return false;
-        }
-
-        if !((expected_slashed.locked_slashed >= locked_slashed)
-            && (locked_slashed
-                >= expected_slashed
-                    .locked_slashed
-                    .saturating_sub(next_index.into())))
-        {
-            return false;
-        }
-
-        if !((expected_slashed.preunlocking_slashed >= preunlocking_slashed)
-            && (preunlocking_slashed
-                >= expected_slashed
-                    .preunlocking_slashed
-                    .saturating_sub(next_index.into())))
-        {
-            return false;
-        }
-
-        // check governance exposure has been reduced by the correct amount
-        let post_governance_exposure = dynamic_position_array
-            .get_target_exposure(&Target::Voting, epoch)
-            .unwrap();
-
-        if post_governance_exposure
-            != std::cmp::min(governance_exposure, custody_account_amount - total_slashed)
-        {
-            return false;
-        }
-
-        // governance accounting update is correct
-        let post_governance_target_account = {
-            let governance_prev_epoch_locked = post_position_buckets
-                .iter()
-                .filter(|((target, prev_state, _), _)| {
-                    *target == TargetWithParameters::Voting
-                        && (*prev_state == PositionState::LOCKED
-                            || *prev_state == PositionState::PREUNLOCKING)
-                })
-                .map(|((_, _, _), amount)| *amount)
-                .sum::<u64>();
-
-            let governance_locked = post_position_buckets
-                .iter()
-                .filter(|((target, _, curr_state), _)| {
-                    *target == TargetWithParameters::Voting
-                        && (*curr_state == PositionState::LOCKED
-                            || *curr_state == PositionState::PREUNLOCKING)
-                })
-                .map(|((_, _, _), amount)| *amount)
-                .sum::<u64>();
-
-            let governance_delta_locked = post_position_buckets
-                .iter()
-                .filter(|((target, _, curr_state), _)| {
-                    *target == TargetWithParameters::Voting
-                        && (*curr_state == PositionState::PREUNLOCKING
-                            || *curr_state == PositionState::LOCKING)
-                })
-                .map(|((_, _, curr_state), amount)| {
-                    if *curr_state == PositionState::LOCKING {
-                        *amount as i64
-                    } else {
-                        -(*amount as i64)
-                    }
-                })
-                .sum::<i64>();
-
-            TargetMetadata {
-                bump: 0,
-                last_update_at: epoch,
-                prev_epoch_locked: governance_prev_epoch_locked,
-                locked: governance_locked,
-                delta_locked: governance_delta_locked,
-            }
-        };
-
-        if post_governance_target_account != governance_target_account {
-            return false;
-        }
-
-        let mut post_amount_slashable_locked = 0;
-        let mut post_amount_slashed_preunlocking = 0;
-
-        for (target, prev_state, curr_state) in pre_position_buckets.keys() {
-            // slashing doesn't affect this target
-            if (target
-                == &TargetWithParameters::IntegrityPool {
-                    publisher: SECOND_PUBLISHER,
-                })
-                && pre_position_buckets.get(&(*target, *prev_state, *curr_state))
-                    != post_position_buckets.get(&(*target, *prev_state, *curr_state))
-            {
-                return false;
-            }
-
-            // slashing doesn't affect positions that are not locked or preunlocking in the previous
-            // epoch
-            if (target
-                == &TargetWithParameters::IntegrityPool {
-                    publisher: FIRST_PUBLISHER,
-                })
-                && prev_state != &PositionState::LOCKED
-                && prev_state != &PositionState::PREUNLOCKING
-                && pre_position_buckets.get(&(*target, *prev_state, *curr_state))
-                    != post_position_buckets.get(&(*target, *prev_state, *curr_state))
-            {
-                return false;
-            }
-
-            // slashing affects positions that are locked or preunlocking with ratio slash_ratio
-            if (target
-                == &TargetWithParameters::IntegrityPool {
-                    publisher: FIRST_PUBLISHER,
-                })
-                && (prev_state == &PositionState::LOCKED
-                    || prev_state == &PositionState::PREUNLOCKING)
-            {
-                let expected_slashed: u64 = (*pre_position_buckets
-                    .get(&(*target, *prev_state, *curr_state))
-                    .unwrap() as u128
-                    * slash_ratio as u128
-                    / 1_000_000)
-                    .try_into()
-                    .unwrap();
-                let pre_slashable = *pre_position_buckets
-                    .get(&(*target, *prev_state, *curr_state))
-                    .unwrap();
-                let post_slashable = *post_position_buckets
-                    .get(&(*target, *prev_state, *curr_state))
-                    .unwrap_or(&0);
-                let slashed = pre_slashable - post_slashable;
-
-                if !((expected_slashed >= slashed)
-                    && (slashed >= expected_slashed.saturating_sub(next_index.into())))
-                {
-                    return false;
-                }
-
-                if prev_state == &PositionState::LOCKED {
-                    post_amount_slashable_locked += post_slashable;
-                }
-                if prev_state == &PositionState::PREUNLOCKING
-                    && curr_state == &PositionState::PREUNLOCKING
-                {
-                    post_amount_slashed_preunlocking += post_slashable;
-                }
-            }
-
-            // slashing reduces governance positions
-            if (target == &TargetWithParameters::Voting)
-                && pre_position_buckets.get(&(*target, *prev_state, *curr_state))
-                    < post_position_buckets.get(&(*target, *prev_state, *curr_state))
-            {
-                return false;
-            }
-
-            if target == &TargetWithParameters::Voting
-                && curr_state == &PositionState::UNLOCKED
-                && pre_position_buckets.get(&(*target, *prev_state, *curr_state))
-                    != post_position_buckets.get(&(*target, *prev_state, *curr_state))
-            {
-                return false;
-            }
-        }
-
-        // the returned values match the position updates
-        if locked_slashed != amount_slashable_locked - post_amount_slashable_locked {
-            return false;
-        }
-
-        if preunlocking_slashed != amount_slashable_preunlocking - post_amount_slashed_preunlocking
-        {
             return false;
         }
 

@@ -1,0 +1,45 @@
+use {
+    anchor_lang::prelude::{borsh::BorshSchema, *},
+    std::fmt::{self, Debug},
+};
+
+#[repr(u8)]
+#[derive(AnchorSerialize, AnchorDeserialize, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum PositionState {
+    UNLOCKED,
+    LOCKING,
+    LOCKED,
+}
+
+impl std::fmt::Display for PositionState {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "{self:?}")
+    }
+}
+
+#[derive(
+    AnchorSerialize, AnchorDeserialize, InitSpace, Debug, Clone, Copy, BorshSchema, PartialEq, Eq,
+)]
+#[cfg_attr(test, derive(Hash))]
+pub enum Target {
+    Voting,
+    Coordinator,
+}
+
+#[derive(
+    AnchorSerialize, AnchorDeserialize, InitSpace, Debug, Clone, Copy, BorshSchema, PartialEq, Eq,
+)]
+#[cfg_attr(test, derive(Hash))]
+pub enum TargetWithParameters {
+    CoordinatorPool { coordinator: Pubkey },
+    Voting,
+}
+
+impl TargetWithParameters {
+    pub fn get_target(&self) -> Target {
+        match *self {
+            TargetWithParameters::CoordinatorPool { .. } => Target::Coordinator,
+            TargetWithParameters::Voting { .. } => Target::Voting,
+        }
+    }
+}

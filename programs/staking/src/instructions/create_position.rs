@@ -72,12 +72,12 @@ pub fn create_position(
     require!(
         matches!(
             target_with_parameters,
-            TargetWithParameters::Coordinator { .. }
+            TargetWithParameters::CoordinatorPool { .. }
         ),
         ErrorCode::OnlyCoordinatorTargetAccountSupported
     );
 
-    if let TargetWithParameters::Coordinator { .. } = target_with_parameters {
+    if let TargetWithParameters::CoordinatorPool { .. } = target_with_parameters {
         // Ensure the provided pool authority matches the config
         require!(
             ctx.accounts
