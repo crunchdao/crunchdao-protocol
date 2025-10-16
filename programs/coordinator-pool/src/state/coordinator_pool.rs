@@ -133,29 +133,25 @@ impl CoordinatorPoolData {
         &self,
         from_epoch: u64,
         stake_account_positions_key: &Pubkey,
-        positions: &staking::state::StakingPositions, // TODO: @borisnieuwenhuis here we need to add the positions array
+        positions: &staking::state::StakingPositions,
         coordinator: &Pubkey,
         current_epoch: u64,
     ) -> Result<(frac64, frac64)> {
         self.assert_up_to_date(current_epoch)?;
-        /*
+
         let coordinator_index = self.get_coordinator_index(coordinator)?;
 
         let mut delegator_reward: frac64 = 0;
-        let mut publisher_reward: frac64 = 0;
+        let mut coordinator_reward: frac64 = 0;
 
         let mut event_amounts = [0_u64; MAX_EVENTS];
 
-        for i in 0..positions.get_position_capacity() {
-            let position = match positions.read_position(i)? {
-                Some(position) => position,
-                None => continue,
-            };
-
+        for position in positions.positions.iter() {
+            // Skip positions that are not for the coordinator
             match position.target_with_parameters {
-                TargetWithParameters::IntegrityPool {
-                    publisher: ref position_publisher,
-                } if position_publisher == publisher => {}
+                TargetWithParameters::Coordinator {
+                    coordinator: ref position_coordinator,
+                } if position_coordinator == coordinator => {}
                 _ => continue,
             }
 
@@ -180,12 +176,12 @@ impl CoordinatorPoolData {
                 let position_state = position.get_current_position(event.epoch)?;
 
                 match position_state {
-                    PositionState::LOCKED | PositionState::PREUNLOCKING => {}
-                    PositionState::UNLOCKED | PositionState::LOCKING | PositionState::UNLOCKING => {
+                    PositionState::LOCKED => {}
+                    PositionState::UNLOCKED | PositionState::LOCKING => {
                         continue;
                     }
                 }
-                event_amounts[last_event_index % MAX_EVENTS] += position.amount;
+                event_amounts[last_event_index % MAX_EVENTS] += position.crnch_staked;
             }
         }
 
@@ -193,16 +189,15 @@ impl CoordinatorPoolData {
             let event = self.get_event(i);
             let (delegator_reward_for_event, publisher_reward_for_event) = event.calculate_reward(
                 *amount,
-                publisher_index,
-                &self.publisher_stake_accounts[publisher_index] == stake_account_positions_key,
+                coordinator_index,
+                &self.coordinator_stake_accounts[coordinator_index] == stake_account_positions_key,
             )?;
 
             delegator_reward += delegator_reward_for_event;
-            publisher_reward += publisher_reward_for_event;
+            coordinator_reward += publisher_reward_for_event;
         }
-        */
-        //Ok((delegator_reward, publisher_reward))
-        Ok((0, 0))
+
+        Ok((delegator_reward, coordinator_reward))
     }
 
     pub fn advance(
@@ -617,30 +612,7 @@ mod tests {
         assert_eq!(pool_data.last_updated_epoch, 3);
 
         assert_eq!(pool_data.events.len(), 52);
-        msg!(
-            "event 0: {:?}",
-            pool_data.events[0].event_data[coordinator_1_index]
-        );
-        msg!(
-            "event 0: {:?}",
-            pool_data.events[0].event_data[coordinator_2_index]
-        );
-        msg!(
-            "event 1: {:?}",
-            pool_data.events[1].event_data[coordinator_1_index]
-        );
-        msg!(
-            "event 1: {:?}",
-            pool_data.events[1].event_data[coordinator_2_index]
-        );
-        msg!(
-            "event 2: {:?}",
-            pool_data.events[2].event_data[coordinator_1_index]
-        );
-        msg!(
-            "event 2: {:?}",
-            pool_data.events[2].event_data[coordinator_2_index]
-        );
+
         assert_eq!(pool_data.events[0].epoch, 0);
         assert_eq!(pool_data.events[1].epoch, 1);
         assert_eq!(pool_data.events[2].epoch, 2);
@@ -677,5 +649,43 @@ mod tests {
             + event_2_coordinator_2_data.other_reward_ratio;
         // Allow for small rounding errors (up to 2 parts per million)
         assert!(total_reward_ratio >= 999_998 && total_reward_ratio <= 1_000_002);
+
+        //////////////////////////////////////////////////////////////
+        // check the claimable rewards
+        // for delegator 1
+        let delegator_1_positions = test_staking_state
+            .get_positions(&delegator_1_stake_account)
+            .unwrap();
+
+        let (delegator_reward, coordinator_reward) = pool_data
+            .calculate_reward(
+                0,
+                &Pubkey::default(),
+                delegator_1_positions,
+                &coordinator_1_key,
+                3,
+            )
+            .unwrap();
+
+        // First epoch nobody had stake
+        assert_eq!(delegator_reward / FRAC_64_MULTIPLIER, 3_428_568);
+        assert_eq!(coordinator_reward / FRAC_64_MULTIPLIER, 1_028_568);
+
+        // Second epoch both had stake
+        // self delegation:                 100,000
+        // other delegation:                10,000
+        //
+        // TOTAL DELEGATION:                330,000
+        // TOTAL EMISSIONS:                 1,000,000
+
+        let (delegator_reward, coordinator_reward) = pool_data
+            .calculate_reward(
+                0,
+                &Pubkey::default(),
+                delegator_1_positions,
+                &coordinator_1_key,
+                3,
+            )
+            .unwrap();
     }
 }

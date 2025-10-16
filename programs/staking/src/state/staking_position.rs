@@ -102,7 +102,7 @@ impl StakingPositions {
         target: TargetWithParameters,
     ) {
         self.total_crnch_staked += crnch_staked;
-        msg!("add_stake total_crnch_staked: {}", self.total_crnch_staked);
+
         //just push a new position for now even it might have the same target already
         self.positions.push(StakingPosition {
             activation_epoch: epoch + 1,
