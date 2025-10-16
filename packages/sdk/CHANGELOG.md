@@ -1,5 +1,11 @@
 # @crunchdao/sdk
 
+## 1.6.3
+
+### Patch Changes
+
+- [#168](https://github.com/crunchdao/crunchdao-protocol/pull/168) [`ccb7bec`](https://github.com/crunchdao/crunchdao-protocol/commit/ccb7beccc27e7f3e293d568e4cfd1e0f5a1f129c) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - added getCoordinatorPoolDataProxy to the CoordinatorPoolService
+
 ## 1.6.2
 
 ### Patch Changes
