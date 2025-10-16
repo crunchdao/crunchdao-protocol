@@ -15,7 +15,7 @@ use {
     anchor_lang::prelude::*,
     borsh::BorshSchema,
     bytemuck::{Pod, Zeroable},
-    staking::state::{PositionState, TargetWithParameters},
+    staking::state::{PositionState, StakingPositions, TargetWithParameters},
     std::{
         cmp::min,
         convert::{TryFrom, TryInto},
@@ -114,6 +114,19 @@ impl CoordinatorPoolData {
         self.events.get(index % MAX_EVENTS).unwrap()
     }
 
+    pub fn get_coordinator_index(&self, coordinator: &Pubkey) -> Result<usize> {
+        if *coordinator == Pubkey::default() {
+            return err!(CoordinatorPoolError::InvalidCoordinator);
+        }
+
+        for i in 0..MAX_COORDINATORS {
+            if self.coordinators[i] == *coordinator {
+                return Ok(i);
+            }
+        }
+        err!(CoordinatorPoolError::CoordinatorNotFound)
+    }
+
     // calculate the reward in pyth with decimals
     // returns (delegator_reward, publisher_reward)
     pub fn calculate_reward(
@@ -208,7 +221,7 @@ impl CoordinatorPoolData {
         let epochs_passed = 1; //for now we just do one epoch for simplicitycurrent_epoch - self.last_updated_epoch;
 
         // For now we only process the active season
-        let total_stake: u64 = self.get_total_season_stake(season.clone());
+        let total_stake_of_epoch: u64 = self.get_total_season_stake(season.clone());
 
         // Simple initial approach just advances one epoch a time
         // We write one record per coordinator in the season
@@ -221,8 +234,8 @@ impl CoordinatorPoolData {
                 self.last_updated_epoch,
                 self.last_updated_epoch + 1,
                 coordinator_index,
-                coordinator_self_delegation / total_stake,
-                coordinator_other_delegation / total_stake,
+                season.epoch_emission * coordinator_self_delegation / total_stake_of_epoch,
+                season.epoch_emission * coordinator_other_delegation / total_stake_of_epoch,
             )?;
         }
 
@@ -293,32 +306,6 @@ impl CoordinatorPoolData {
         Ok(())
     }
 
-    /**
-     * Adjusts the rewards to be distributed if the pool reward custody balance is not enough to
-     * cover the rewards
-     */
-    pub fn adjust_rewards_if_needed(
-        &self,
-        y: u64,
-        total_eligible_delegation: u64,
-        pool_reward_custody_balance: u64,
-    ) -> Result<(u64, u64)> {
-        Ok((0, 0))
-    }
-
-    pub fn get_coordinator_index(&self, coordinator: &Pubkey) -> Result<usize> {
-        if *coordinator == Pubkey::default() {
-            return err!(CoordinatorPoolError::InvalidCoordinator);
-        }
-
-        for i in 0..MAX_COORDINATORS {
-            if self.coordinators[i] == *coordinator {
-                return Ok(i);
-            }
-        }
-        err!(CoordinatorPoolError::CoordinatorNotFound)
-    }
-
     pub fn add_delegation(
         &mut self,
         coordinator: &Pubkey,
@@ -378,5 +365,213 @@ impl CoordinatorPoolData {
             CoordinatorPoolError::OutdatedCoordinatorAccounting
         );
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::HashMap;
+    use {
+        super::*,
+        crate::{state::event::CoordinatorEventData, utils::types::FRAC_64_MULTIPLIER},
+        anchor_lang::Discriminator,
+        staking::state::staking_position::StakingPositions,
+    };
+
+    pub struct TestStakingState {
+        pub stake_positions: HashMap<Pubkey, StakingPositions>,
+    }
+
+    impl TestStakingState {
+        pub fn new() -> Self {
+            Self {
+                stake_positions: HashMap::new(),
+            }
+        }
+
+        pub fn create_stake_account(&mut self, pubkey: Pubkey) {
+            let mut positions = StakingPositions::new(pubkey, 0);
+            self.stake_positions.insert(pubkey, positions);
+        }
+
+        pub fn get_positions(&self, pubkey: &Pubkey) -> Option<&StakingPositions> {
+            self.stake_positions.get(pubkey)
+        }
+
+        pub fn get_positions_mut(&mut self, pubkey: &Pubkey) -> Option<&mut StakingPositions> {
+            self.stake_positions.get_mut(pubkey)
+        }
+
+        pub fn add_stake_position(
+            &mut self,
+            pool_data: &mut CoordinatorPoolData,
+            stake_account: &Pubkey,
+            coordinator: &Pubkey,
+            amount: u64,
+            current_epoch: u64,
+        ) -> Result<()> {
+            // Add delegation to pool data
+            pool_data.add_delegation(coordinator, stake_account, amount, current_epoch)?;
+
+            // Get or create staking positions account
+            if !self.stake_positions.contains_key(stake_account) {
+                self.create_stake_account(*stake_account);
+            }
+
+            // Add position to staking account
+            if let Some(positions) = self.get_positions_mut(stake_account) {
+                positions.add_stake(
+                    1,
+                    12 * FRAC_64_MULTIPLIER,
+                    amount,
+                    TargetWithParameters::Coordinator {
+                        coordinator: *coordinator,
+                    },
+                );
+            }
+
+            Ok(())
+        }
+    }
+
+    #[test]
+    #[allow(deprecated)]
+    fn test_circular_events() {
+        let mut pool_data = CoordinatorPoolData {
+            last_updated_epoch: 0,
+            claimable_rewards: 0,
+            coordinators: [Pubkey::default(); MAX_COORDINATORS],
+            del_state: [DelegationState::default(); MAX_COORDINATORS],
+            self_del_state: [DelegationState::default(); MAX_COORDINATORS],
+            coordinator_stake_accounts: [Pubkey::default(); MAX_COORDINATORS],
+            events: [Event::default(); MAX_EVENTS],
+            num_events: 0,
+        };
+
+        pool_data.get_event_mut(1).epoch = 123;
+        assert_eq!(pool_data.get_event(1 + MAX_EVENTS).epoch, 123);
+        assert_eq!(pool_data.get_event(2 + MAX_EVENTS).epoch, 0);
+        assert_eq!(pool_data.get_event(1 + 2 * MAX_EVENTS).epoch, 123);
+    }
+
+    fn add_stake_position(
+        pool_data: &mut CoordinatorPoolData,
+        coordinator: &Pubkey,
+        stake_account: &Pubkey,
+        amount: u64,
+    ) -> Result<()> {
+        pool_data.add_delegation(coordinator, stake_account, amount, 0)?;
+        Ok(())
+    }
+
+    #[test]
+    fn test_calculate_seasons_reward() {
+        let mut pool_data = CoordinatorPoolData {
+            last_updated_epoch: 0,
+            claimable_rewards: 0,
+            coordinators: [Pubkey::default(); MAX_COORDINATORS],
+            del_state: [DelegationState::default(); MAX_COORDINATORS],
+            self_del_state: [DelegationState::default(); MAX_COORDINATORS],
+            coordinator_stake_accounts: [Pubkey::default(); MAX_COORDINATORS],
+            events: [Event::default(); MAX_EVENTS],
+            num_events: 0,
+        };
+
+        let mut test_staking_state = TestStakingState::new();
+
+        // Create coordinator 1
+        let coordinator_1_key = Pubkey::new_unique();
+        let coordinator_1_stake_account = Pubkey::new_unique();
+        let coordinator_1_index = 123;
+        pool_data.coordinators[coordinator_1_index] = coordinator_1_key;
+        pool_data.coordinator_stake_accounts[coordinator_1_index] = coordinator_1_stake_account;
+        test_staking_state.create_stake_account(coordinator_1_stake_account);
+
+        // Create coordinator 2
+        let coordinator_2_key = Pubkey::new_unique();
+        let coordinator_2_stake_account = Pubkey::new_unique();
+        let coordinator_2_index = 4;
+        pool_data.coordinators[coordinator_2_index] = coordinator_2_key;
+        pool_data.coordinator_stake_accounts[coordinator_2_index] = coordinator_2_stake_account;
+        test_staking_state.create_stake_account(coordinator_2_stake_account);
+
+        // Set up the seasosn
+        let season = Season {
+            start_epoch: 0,
+            end_epoch: 10,
+            epoch_emission: 1_000_000,
+            coordinators: vec![coordinator_1_index as u64, coordinator_2_index as u64],
+        };
+
+        // Set up the stake positions for the coordinators
+        test_staking_state.add_stake_position(
+            &mut pool_data,
+            &coordinator_1_key,
+            &coordinator_1_stake_account,
+            100_000,
+            0,
+        );
+        test_staking_state.add_stake_position(
+            &mut pool_data,
+            &coordinator_2_key,
+            &coordinator_2_stake_account,
+            200_000,
+            0,
+        );
+
+        // Set up the stake position of the delegators
+        let delegator_1_stake_account = Pubkey::new_unique();
+        test_staking_state.create_stake_account(delegator_1_stake_account);
+        test_staking_state.add_stake_position(
+            &mut pool_data,
+            &coordinator_1_key,
+            &delegator_1_stake_account,
+            10_000,
+            0,
+        );
+
+        // Set up the stake position of the delegator
+        let delegator_2_stake_account = Pubkey::new_unique();
+        test_staking_state.add_stake_position(
+            &mut pool_data,
+            &coordinator_1_key,
+            &delegator_1_stake_account,
+            10_000,
+            0,
+        );
+
+        // advance the epoch
+        pool_data.advance(0, 1, 1000_000, season.clone());
+        pool_data.advance(0, 2, 1000_000, season.clone());
+        pool_data.advance(0, 3, 1000_000, season.clone());
+
+        assert!(pool_data.events.len() == 3);
+        assert_eq!(pool_data.events[0].epoch, 1);
+        assert_eq!(pool_data.events[1].epoch, 2);
+        assert_eq!(pool_data.events[2].epoch, 3);
+        assert_eq!(
+            pool_data.events[0].event_data[0].self_reward_ratio,
+            FRAC_64_MULTIPLIER
+        );
+        assert_eq!(
+            pool_data.events[0].event_data[0].other_reward_ratio,
+            FRAC_64_MULTIPLIER
+        );
+        assert_eq!(
+            pool_data.events[1].event_data[0].self_reward_ratio,
+            FRAC_64_MULTIPLIER
+        );
+        assert_eq!(
+            pool_data.events[1].event_data[0].other_reward_ratio,
+            FRAC_64_MULTIPLIER
+        );
+        assert_eq!(
+            pool_data.events[2].event_data[0].self_reward_ratio,
+            FRAC_64_MULTIPLIER
+        );
+        assert_eq!(
+            pool_data.events[2].event_data[0].other_reward_ratio,
+            FRAC_64_MULTIPLIER
+        );
     }
 }
