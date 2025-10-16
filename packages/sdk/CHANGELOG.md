@@ -1,5 +1,11 @@
 # @crunchdao/sdk
 
+## 1.6.2
+
+### Patch Changes
+
+- [#165](https://github.com/crunchdao/crunchdao-protocol/pull/165) [`bda4974`](https://github.com/crunchdao/crunchdao-protocol/commit/bda4974768fccb0171f96cb006dc1d3efaecbc1e) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Make the TokenAccountNotFoundError catching more robust
+
 ## 1.6.1
 
 ### Patch Changes
