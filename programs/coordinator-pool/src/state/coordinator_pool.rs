@@ -245,7 +245,7 @@ impl CoordinatorPoolData {
         // Now fold the delta_delegation into the total_delegation for the next epoch
         self.advance_delta_delegation()?;
 
-        self.claimable_rewards += y;
+        self.claimable_rewards += season.epoch_emission;
         self.num_events += epochs_passed;
         self.last_updated_epoch = current_epoch;
 
@@ -301,11 +301,6 @@ impl CoordinatorPoolData {
     ) -> Result<()> {
         for epoch in epoch_from..epoch_to {
             let event_index = (self.num_events + epoch - self.last_updated_epoch).try_into()?;
-            msg!(
-                "event_index: {}, coordinator_index: {}",
-                event_index,
-                coordinator_index
-            );
             self.get_event_mut(event_index).event_data[coordinator_index] = CoordinatorEventData {
                 self_reward_ratio: self_reward_ratio,
                 other_reward_ratio: other_reward_ratio,

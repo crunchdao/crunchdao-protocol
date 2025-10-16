@@ -3,9 +3,6 @@ use {
     std::convert::TryInto,
 };
 
-//this just copy-pasted from pool/pyth
-//TODO in pyth they have 2 versions one in integrity-pool and one in staking
-// the first reads EPOCH_DURATION from constant the other from global config
 pub const EPOCH_DURATION: u64 = 60 * 60 * 24 * 7; // 1 week
 
 /// Computes Pyth clock.

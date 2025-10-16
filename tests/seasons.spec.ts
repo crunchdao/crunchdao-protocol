@@ -258,40 +258,41 @@ describe("Seasons Management", () => {
     const lockedSeason = seasonsAccount.seasons[0];
 
     expect(lockedSeason.coordinators.length).toBeGreaterThan(0);
-    expect(lockedSeason.coordinators).toContainEqual(COORDINATOR_KEYPAIR.publicKey);
+    expect(lockedSeason.coordinators[1].toString()).toContainEqual(new anchor.BN(1).toString());
 
     log.info(
       "Season locked successfully with coordinators:",
-      lockedSeason.coordinators.map((c) => c.toBase58())
+      lockedSeason.coordinators.map((c) => c)
     );
   }, 30000);
 
   it("should fail to lock season twice", async () => {
     const seasonIndex = new anchor.BN(0);
+    const coordinators = [new anchor.BN(0), new anchor.BN(1)];
 
     await expect(async () => {
       await rewardAuthorityProgram.methods
-        .lockSeason(seasonIndex)
+        .lockSeason(seasonIndex, coordinators)
         .rpc();
     }).rejects.toThrow("SeasonAlreadyLocked");
   }, 30000);
 
   it("should fail to lock season with invalid index", async () => {
     const invalidSeasonIndex = new anchor.BN(999);
-
+    const coordinators = [new anchor.BN(0), new anchor.BN(1)];
     await expect(async () => {
       await rewardAuthorityProgram.methods
-        .lockSeason(invalidSeasonIndex)
+        .lockSeason(invalidSeasonIndex, coordinators)
         .rpc();
     }).rejects.toThrow("InvalidSeasonIndex");
   }, 30000);
 
   it("should fail to lock season with wrong authority", async () => {
     const seasonIndex = new anchor.BN(1);
-
+    const coordinators = [new anchor.BN(0), new anchor.BN(1)];
     await expect(async () => {
       await poolProgram.methods
-        .lockSeason(seasonIndex)
+        .lockSeason(seasonIndex, coordinators)
         .rpc();
     }).rejects.toThrow("StakingAdminAuthorityRequired");
   }, 30000);
