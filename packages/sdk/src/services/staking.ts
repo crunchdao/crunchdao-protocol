@@ -1,10 +1,5 @@
 import { AnchorProvider, Program, IdlAccounts, IdlTypes, BN } from "@coral-xyz/anchor";
-import {
-  Keypair,
-  PublicKey,
-  Transaction,
-  TransactionInstruction,
-} from "@solana/web3.js";
+import { Keypair, PublicKey, Transaction, TransactionInstruction } from "@solana/web3.js";
 import {
   Account,
   createTransferInstruction,
@@ -21,7 +16,7 @@ type StakingPositions = IdlAccounts<Staking>["stakingPositions"];
 
 export type VoterWeightAction = IdlTypes<Staking>["voterWeightAction"];
 
-const STAKING_CONFIG_SEED = "staking_config_v2";
+const STAKING_CONFIG_SEED = "staking_config_v3";
 const DEPOSIT_SEED = "deposit";
 const STAKING_ACCOUNT_SEED = "staking_account";
 const STAKING_POOL_SEED = "staking_pool";
@@ -37,6 +32,7 @@ export type StakingService = {
   getUserStakingPositions: (stakingAccount: PublicKey) => Promise<StakingPositions>;
   createVoterRecord: () => Promise<string>;
   updateVoterWeight: (action: VoterWeightAction, streamflowAccount?: PublicKey) => Promise<string>;
+  getUserStakingAmountPerCoordinator: () => Promise<Map<string, BN>>;
 };
 
 type StakingContext = {
@@ -60,7 +56,6 @@ export async function createStakingConfig(
   signer: Keypair,
   config: StakingConfig
 ): Promise<string> {
-
   return await program.methods
     .initConfig(config)
     .accounts({ signer: signer.publicKey })
@@ -278,7 +273,6 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     return await program.account.stakingPool.fetch(userDepositPDAAddress);
   }
 
-  
   async function getUserStakingPositions(stakingAccount: PublicKey): Promise<StakingPositions> {
     const [stakingPositionsPDAAddress] = getPDAForSeed(STAKING_POSITIONS_SEED, stakingAccount);
     return await program.account.stakingPositions.fetch(stakingPositionsPDAAddress);
@@ -319,6 +313,39 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     return await program.methods.updateVoterWeight(action).accounts(accounts).rpc();
   }
 
+  async function getUserStakingAmountPerCoordinator(): Promise<Map<string, BN>> {
+    const wallet = requireWallet();
+    const walletPublicKey = wallet.publicKey!;
+    const [userStakingAccountPDA] = getPDAForSeed(STAKING_ACCOUNT_SEED, walletPublicKey);
+    const [userStakingPositionsAccountPDA] = getPDAForSeed(
+      STAKING_POSITIONS_SEED,
+      userStakingAccountPDA
+    );
+
+    // Use Anchor's fetchNullable pattern to check for existence
+    const stakingPositions = await program.account.stakingPositions.fetchNullable(
+      userStakingPositionsAccountPDA
+    );
+    if (!stakingPositions) {
+      log.info(`No staking positions account found for wallet ${walletPublicKey.toBase58()}`);
+      return new Map();
+    }
+
+    const positionsMap: Map<string, BN> = new Map();
+    for (const position of stakingPositions.positions) {
+      if (position.targetWithParameters.coordinator == undefined) {
+        continue;
+      }
+      const coordinatorPK = position.targetWithParameters.coordinator.coordinator.toBase58();
+      let currentAmount = new BN(0);
+      if (positionsMap.has(coordinatorPK)) {
+        currentAmount = positionsMap.get(coordinatorPK)!;
+      }
+      positionsMap.set(coordinatorPK, currentAmount.add(new BN(position.crnchStaked)));
+    }
+    return positionsMap;
+  }
+
   return {
     getUserCrnchATA,
     getDepositCrnchAccount,
@@ -329,6 +356,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     getUserStakingPositions,
     createVoterRecord,
     updateVoterWeight,
+    getUserStakingAmountPerCoordinator,
   };
 };
 

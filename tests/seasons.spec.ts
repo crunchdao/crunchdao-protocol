@@ -7,6 +7,7 @@ import {
   waitForConfirmation,
   addCoordinatorToPoolData,
   getCoordinatorPoolConfig,
+  getCoordinatorPoolConfigPDA,
   SEASONS_SEED,
   initializeCoordinatorPool,
   createStakingConfig,
@@ -54,8 +55,7 @@ describe("Seasons Management", () => {
   let rewardAuthorityProgram: Program<CoordinatorPool>; // For season operations
   let stakingAdminProgram: Program<CoordinatorPool>; // For add coordinator
   let seasonsAddress: PublicKey;
-  let poolConfigPDA: PublicKey;
-
+  
   beforeAll(async () => {
     provider = anchor.AnchorProvider.env();
     stakingProgram = new Program<Staking>(StakingIDL, provider);
@@ -63,11 +63,7 @@ describe("Seasons Management", () => {
     rewardAuthorityProgram = await setupCoordinatorPoolProgram(REWARD_AUTHORITY_KEYPAIR);
     stakingAdminProgram = await setupCoordinatorPoolProgram(STAKING_ADMIN_KEYPAIR);
     seasonsAddress = getSeasonsAddress();
-    poolConfigPDA = PublicKey.findProgramAddressSync(
-      [Buffer.from("coordinator_pool_config")],
-      COORDINATOR_POOL_PROGRAM_ID
-    )[0];
-
+    
     // Request airdrops for test accounts
     await requestAirdrop(provider.connection, REWARD_AUTHORITY_KEYPAIR.publicKey, 19);
     await requestAirdrop(provider.connection, STAKING_ADMIN_KEYPAIR.publicKey, 1);
@@ -91,6 +87,7 @@ describe("Seasons Management", () => {
 
     // Initialize the coordinator pool (required for seasons)
     // Check if pool exists first
+    const poolConfigPDA = await getCoordinatorPoolConfigPDA(rewardAuthorityProgram);
     const poolConfig = await rewardAuthorityProgram.account.coordinatorPoolConfig.fetchNullable(poolConfigPDA);
 
     if (!poolConfig) {

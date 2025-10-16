@@ -113,7 +113,7 @@ export type Staking = {
                   103,
                   95,
                   118,
-                  50
+                  51
                 ]
               }
             ]
@@ -320,7 +320,7 @@ export type Staking = {
                   103,
                   95,
                   118,
-                  50
+                  51
                 ]
               }
             ]
@@ -392,7 +392,7 @@ export type Staking = {
                   103,
                   95,
                   118,
-                  50
+                  51
                 ]
               }
             ]
@@ -583,7 +583,7 @@ export type Staking = {
                   103,
                   95,
                   118,
-                  50
+                  51
                 ]
               }
             ]
@@ -769,7 +769,7 @@ export type Staking = {
                   103,
                   95,
                   118,
-                  50
+                  51
                 ]
               }
             ]
@@ -864,7 +864,7 @@ export type Staking = {
                   103,
                   95,
                   118,
-                  50
+                  51
                 ]
               }
             ]
@@ -1058,7 +1058,7 @@ export type Staking = {
                   103,
                   95,
                   118,
-                  50
+                  51
                 ]
               }
             ]
@@ -1113,7 +1113,7 @@ export type Staking = {
                   103,
                   95,
                   118,
-                  50
+                  51
                 ]
               }
             ]
@@ -1175,7 +1175,7 @@ export type Staking = {
                   103,
                   95,
                   118,
-                  50
+                  51
                 ]
               }
             ]
@@ -1259,7 +1259,7 @@ export type Staking = {
                   103,
                   95,
                   118,
-                  50
+                  51
                 ]
               }
             ]
@@ -1422,7 +1422,7 @@ export type Staking = {
                   103,
                   95,
                   118,
-                  50
+                  51
                 ]
               }
             ]
@@ -1481,7 +1481,7 @@ export type Staking = {
                   103,
                   95,
                   118,
-                  50
+                  51
                 ]
               }
             ]
@@ -2288,7 +2288,7 @@ export type Staking = {
     {
       "name": "stakingConfigSeed",
       "type": "string",
-      "value": "\"staking_config_v2\""
+      "value": "\"staking_config_v3\""
     },
     {
       "name": "stakingPoolGovernanceSeed",

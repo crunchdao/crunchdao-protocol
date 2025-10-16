@@ -1,5 +1,44 @@
 # @crunchdao/sdk
 
+## 1.6.1
+
+### Patch Changes
+
+- [#159](https://github.com/crunchdao/crunchdao-protocol/pull/159) [`51fee53`](https://github.com/crunchdao/crunchdao-protocol/commit/51fee53537ce6201a6c30f44d37aa20001f61127) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Proxied all addModel and updateModel calls to addOrUpdateModel
+
+- [#163](https://github.com/crunchdao/crunchdao-protocol/pull/163) [`320b4e7`](https://github.com/crunchdao/crunchdao-protocol/commit/320b4e77ea3ccf95447e0c4409678fc569067da8) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Compute a coordinator’s self and delegated stake
+  Add aggregation method returning the user’s staked amount per coordinator
+
+## 1.6.0
+
+### Minor Changes
+
+- [#155](https://github.com/crunchdao/crunchdao-protocol/pull/155) [`1a1f9de`](https://github.com/crunchdao/crunchdao-protocol/commit/1a1f9dec7751d8d084ff6d1e46747152e058b0fc) Thanks [@Hunscuzzy](https://github.com/Hunscuzzy)! - Replace all the crunchName to use the crunchAdress in cruncher service
+
+### Patch Changes
+
+- [#155](https://github.com/crunchdao/crunchdao-protocol/pull/155) [`1a1f9de`](https://github.com/crunchdao/crunchdao-protocol/commit/1a1f9dec7751d8d084ff6d1e46747152e058b0fc) Thanks [@Hunscuzzy](https://github.com/Hunscuzzy)! - Update programs package
+
+- Updated dependencies [[`1a1f9de`](https://github.com/crunchdao/crunchdao-protocol/commit/1a1f9dec7751d8d084ff6d1e46747152e058b0fc)]:
+  - @crunchdao/programs@1.6.0
+
+## 1.5.1
+
+### Patch Changes
+
+- [#147](https://github.com/crunchdao/crunchdao-protocol/pull/147) [`e280160`](https://github.com/crunchdao/crunchdao-protocol/commit/e28016062a2631560bbd1ce82c709f76556d39cd) Thanks [@Hunscuzzy](https://github.com/Hunscuzzy)! - Add delegate & undelegate methods
+
+## 1.5.0
+
+### Minor Changes
+
+- [#150](https://github.com/crunchdao/crunchdao-protocol/pull/150) [`ba0826e`](https://github.com/crunchdao/crunchdao-protocol/commit/ba0826e8f2bcd3a5833593eb6a4b5d029fff571f) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - addOrUpdateModel method using modelData object
+
+### Patch Changes
+
+- Updated dependencies [[`ba0826e`](https://github.com/crunchdao/crunchdao-protocol/commit/ba0826e8f2bcd3a5833593eb6a4b5d029fff571f)]:
+  - @crunchdao/programs@1.5.0
+
 ## 1.3.0
 
 ### Minor Changes

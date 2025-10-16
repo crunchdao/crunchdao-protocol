@@ -1,5 +1,23 @@
 # @crunchdao/programs
 
+## 1.6.0
+
+### Patch Changes
+
+- [#155](https://github.com/crunchdao/crunchdao-protocol/pull/155) [`1a1f9de`](https://github.com/crunchdao/crunchdao-protocol/commit/1a1f9dec7751d8d084ff6d1e46747152e058b0fc) Thanks [@Hunscuzzy](https://github.com/Hunscuzzy)! - Update programs package
+
+## 1.5.0
+
+### Minor Changes
+
+- [#150](https://github.com/crunchdao/crunchdao-protocol/pull/150) [`ba0826e`](https://github.com/crunchdao/crunchdao-protocol/commit/ba0826e8f2bcd3a5833593eb6a4b5d029fff571f) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - addOrUpdateModel method using modelData object
+
+## 1.4.0
+
+### Minor Changes
+
+- [#148](https://github.com/crunchdao/crunchdao-protocol/pull/148) [`ffba2d2`](https://github.com/crunchdao/crunchdao-protocol/commit/ffba2d22dc091ba058ff271868f15f70584ce156) Thanks [@Hunscuzzy](https://github.com/Hunscuzzy)! - Update programs to includes coordinator pools updates
+
 ## 1.1.2
 
 ### Patch Changes

@@ -30,6 +30,69 @@ jobs:
           anchor_version: ${{ steps.versions.outputs.anchor_version }}
           node_version: 20
 
+      - name: Check IDL files are in sync
+        run: |
+          echo "Checking that IDL files in target/ match those in packages/programs/src/"
+
+          for idl in target/idl/*.json; do
+            if [ -f "$idl" ]; then
+              filename=$(basename "$idl")
+              program_name="${filename%.json}"
+              target_file="$idl"
+              package_file="packages/programs/src/${program_name}.json"
+
+              echo "Checking $program_name..."
+
+              # Check if the corresponding file exists in packages
+              if [ ! -f "$package_file" ]; then
+                echo "❌ Error: $package_file does not exist!"
+                echo "⚠️ Run 'yarn build:anchor' to generate the IDL files in packages/programs"
+                exit 1
+              fi
+
+              # Compare the files
+              if ! diff -q "$target_file" "$package_file" > /dev/null 2>&1; then
+                echo "❌ Error: IDL files for $program_name are out of sync!"
+                echo "Run 'yarn build:anchor' to sync the IDL files"
+                echo "Differences:"
+                diff "$target_file" "$package_file" || true
+                exit 1
+              else
+                echo "✅ $program_name IDL files are in sync"
+              fi
+            fi
+          done
+
+          # Also check TypeScript files
+          for ts in target/types/*.ts; do
+            if [ -f "$ts" ]; then
+              filename=$(basename "$ts")
+              program_name="${filename%.ts}"
+              target_file="$ts"
+              package_file="packages/programs/src/${program_name}.ts"
+
+              echo "Checking $program_name TypeScript file..."
+
+              # Check if the corresponding file exists in packages
+              if [ ! -f "$package_file" ]; then
+                echo "❌ Error: $package_file does not exist!"
+                echo "⚠️ Run 'yarn build:anchor' to generate the TypeScript files in packages/programs"
+                exit 1
+              fi
+
+              # Compare the files
+              if ! diff -q "$target_file" "$package_file" > /dev/null 2>&1; then
+                echo "❌ Error: TypeScript files for $program_name are out of sync!"
+                echo "⚠️ Run 'yarn build:anchor' to sync the TypeScript files"
+                exit 1
+              else
+                echo "✅ $program_name TypeScript files are in sync"
+              fi
+            fi
+          done
+
+          echo "✅ All IDL and TypeScript files are in sync!"
+
       - uses: solana-developers/github-actions/run-tests@v0.2.5
         with:
           solana_version: ${{ steps.versions.outputs.solana_version }}
