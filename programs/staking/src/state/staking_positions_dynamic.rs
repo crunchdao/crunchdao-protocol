@@ -355,9 +355,16 @@ impl Position {
     /// state.
     pub fn get_current_position(&self, current_epoch: u64) -> Result<PositionState> {
         if current_epoch < self.activation_epoch {
-            Ok(PositionState::LOCKED)
+            Ok(PositionState::LOCKING)
+        } else if let Some(unlocking_start) = self.unlocking_start {
+            if current_epoch > unlocking_start {
+                Ok(PositionState::UNLOCKED)
+            } else {
+                Ok(PositionState::LOCKED)
+            }
         } else {
-            Ok(PositionState::UNLOCKED)
+            // If the unlock is signalled by being written then we immediately unlock the position
+            Ok(PositionState::LOCKED)
         }
     }
 
