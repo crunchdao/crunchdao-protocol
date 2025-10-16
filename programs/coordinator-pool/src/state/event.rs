@@ -1,6 +1,7 @@
 use {
     crate::constants::MAX_COORDINATORS,
     crate::utils::types::frac64,
+    crate::utils::types::FRAC_64_MULTIPLIER_U128,
     anchor_lang::prelude::*,
     bytemuck::{Pod, Zeroable},
     std::fmt::Debug,
@@ -32,12 +33,16 @@ impl Event {
         &self,
         amount: frac64,
         coordinator_index: usize,
-        _is_coordinator: bool,
+        is_coordinator: bool,
     ) -> Result<(frac64, frac64)> {
-        Ok((
-            amount * self.event_data[coordinator_index].self_reward_ratio,
-            amount * self.event_data[coordinator_index].other_reward_ratio,
-        ))
+        let reward_ratio = if is_coordinator {
+            self.event_data[coordinator_index].self_reward_ratio
+        } else {
+            self.event_data[coordinator_index].other_reward_ratio
+        };
+        let reward_rate = u128::from(self.y) * u128::from(reward_ratio) / FRAC_64_MULTIPLIER_U128;
+        let total_reward = u128::from(amount) * reward_rate / FRAC_64_MULTIPLIER_U128;
+        Ok((total_reward.try_into()?, total_reward.try_into()?))
     }
 }
 
