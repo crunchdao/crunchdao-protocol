@@ -22,7 +22,8 @@ pub enum ErrorCode {
 
     #[msg("An arithmetic operation unexpectedly overflowed")] //6015
     GenericOverflow,
-
+    #[msg("Epoch duration is 0")] //6011
+    ZeroEpochDuration,
     #[msg("Checkpoint staking rewards has already been paid out")]
     CheckpointAlreadyPaidOut,
     #[msg("Checkpoint coordinator does not match staking pool coordinator")]
@@ -47,4 +48,17 @@ pub enum ErrorCode {
     TooManyPositions,
     #[msg("The slash ratio should be between 0 and 1")] // 6038
     InvalidSlashRatio,
+    #[msg("You cannot create an empty position")]
+    CreateEmptyPosition,
+    #[msg("The target account is missing")] // 6037
+    MissingTargetAccount,
+    #[msg("Only coordinator target accounts are supported")] // 6038
+    OnlyCoordinatorTargetAccountSupported,
+    #[msg("The pool authority hasn't been passed or doesn't match the target")] // 6036
+    InvalidPoolAuthority,
+    ClosePositionWithZero,
+    UnexpectedTargetAccount,
+    AmountBiggerThanPosition,
+    PositionNotInUse,
+    WrongTarget,
 }

@@ -1,17 +1,19 @@
-
-
 use anchor_lang::prelude::*;
 use anchor_spl::token::{self, Mint, Token, TokenAccount, TransferChecked};
 
-use crate::constants::{CHECKPOINT_CLAIM_RECORD_SEED, CHECKPOINT_SEED, CONFIG_SEED, CRUNCHER_SEED, CRUNCH_AUTHORITY_SEED, CRUNCH_SEED};
-use crate::state::{ Checkpoint, CheckpointClaimRecord, CheckpointStatus, CoordinatorConfig, Crunch, Cruncher};
+use crate::constants::{
+    CHECKPOINT_CLAIM_RECORD_SEED, CHECKPOINT_SEED, CONFIG_SEED, CRUNCHER_SEED,
+    CRUNCH_AUTHORITY_SEED, CRUNCH_SEED,
+};
+use crate::state::{
+    Checkpoint, CheckpointClaimRecord, CheckpointStatus, CoordinatorConfig, Crunch, Cruncher,
+};
 
 use crate::errors::ErrorCode;
 
 #[derive(Accounts)]
 #[instruction(crunch_name: String)]
 pub struct CheckpointClaim<'info> {
-
     #[account(mut)]
     pub signer: Signer<'info>,
 
@@ -19,7 +21,7 @@ pub struct CheckpointClaim<'info> {
     pub payer: Signer<'info>,
 
     #[account(
-        seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()], 
+        seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()],
         bump = crunch.bump,
         has_one = reward_vault)]
     pub crunch: Account<'info, Crunch>,
@@ -30,7 +32,7 @@ pub struct CheckpointClaim<'info> {
     )]
     pub cruncher: Account<'info, Cruncher>,
 
-    #[account( 
+    #[account(
         mut,
         seeds = [CHECKPOINT_SEED.as_bytes(), crunch.key().as_ref(), &(checkpoint_claim_record.checkpoint_index + 1).to_le_bytes()],
         bump = checkpoint.bump)]
@@ -44,8 +46,8 @@ pub struct CheckpointClaim<'info> {
     pub checkpoint_claim_record: Account<'info, CheckpointClaimRecord>,
 
     //accounts for transfering the usdc
-    #[account( mut, 
-        token::mint = usdc_mint, 
+    #[account( mut,
+        token::mint = usdc_mint,
         token::authority = cruncher.wallet
     )]
     pub cruncher_wallet_ata: Account<'info, TokenAccount>,
@@ -60,33 +62,44 @@ pub struct CheckpointClaim<'info> {
     /// CHECK: This is the USDC mint
     #[account(address = config.usdc_mint)]
     pub usdc_mint: Account<'info, Mint>,
-    
+
     #[account(seeds = [CONFIG_SEED.as_bytes()], bump = config.bump,)]
     pub config: Account<'info, CoordinatorConfig>,
-    
+
     pub token_program: Program<'info, Token>,
     pub system_program: Program<'info, System>,
 }
 
 pub fn checkpoint_claim(ctx: Context<CheckpointClaim>) -> Result<()> {
-    
     let checkpoint = &mut ctx.accounts.checkpoint;
     let checkpoint_claim_record = &mut ctx.accounts.checkpoint_claim_record;
 
     let cruncher_index = checkpoint_claim_record.cruncher_index;
-    let prizes_to_claim_count = checkpoint.prizes.iter().filter(|p| !p.claimed && p.cruncher_index == cruncher_index as u16).count();
+    let prizes_to_claim_count = checkpoint
+        .prizes
+        .iter()
+        .filter(|p| !p.claimed && p.cruncher_index == cruncher_index as u16)
+        .count();
 
     if prizes_to_claim_count == 0 {
         checkpoint_claim_record.checkpoint_index = checkpoint.index;
         msg!("No prizes to claim for cruncher {}", cruncher_index);
         return Ok(());
     }
-    
-    require!(prizes_to_claim_count == 1, ErrorCode::OneClaimablePrizePerCheckpointPerCruncher);
+
+    require!(
+        prizes_to_claim_count == 1,
+        ErrorCode::OneClaimablePrizePerCheckpointPerCruncher
+    );
     checkpoint_claim_record.checkpoint_index = checkpoint.index;
 
-    let prize_to_claim = checkpoint.prizes.iter_mut().filter(|p| !p.claimed && p.cruncher_index == cruncher_index as u16).next().unwrap();
-    
+    let prize_to_claim = checkpoint
+        .prizes
+        .iter_mut()
+        .filter(|p| !p.claimed && p.cruncher_index == cruncher_index as u16)
+        .next()
+        .unwrap();
+
     let amount_to_claim = prize_to_claim.prize;
     let crunch_key = ctx.accounts.crunch.key();
     let seeds = &[
@@ -116,6 +129,6 @@ pub fn checkpoint_claim(ctx: Context<CheckpointClaim>) -> Result<()> {
     }
     let cruncher_key = ctx.accounts.cruncher.key();
     msg!("Amount claimed: {} by {}", amount_to_claim, cruncher_key);
-        
+
     Ok(())
 }

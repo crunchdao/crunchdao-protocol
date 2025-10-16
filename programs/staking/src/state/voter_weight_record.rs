@@ -1,8 +1,6 @@
 use {
-    crate::state::StakingConfig, anchor_lang::prelude::{
-        borsh::BorshSchema,
-        *,
-    }
+    crate::state::StakingConfig,
+    anchor_lang::prelude::{borsh::BorshSchema, *},
 };
 
 /// Copied this struct from https://github.com/solana-labs/solana-program-library/blob/master/governance/addin-api/src/voter_weight.rs
@@ -93,7 +91,7 @@ pub enum VoterWeightAction {
 pub mod tests {
     use {
         crate::state::voter_weight_record::VoterWeightRecord,
-        anchor_lang::{Discriminator, Space, InitSpace},
+        anchor_lang::{Discriminator, InitSpace, Space},
     };
 
     #[test]

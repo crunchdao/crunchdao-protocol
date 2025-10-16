@@ -9,7 +9,7 @@ import {
   PROGRAM_VERSION,
 } from "@solana/spl-governance";
 import { Transaction, PublicKey } from "@solana/web3.js";
-import BN from "bn.js";
+import { BN } from "@coral-xyz/anchor";
 import { BaseCommand } from "@crunchdao/shared-cli/commands/base-command";
 
 class CreateGovernanceCommand extends BaseCommand {
@@ -45,10 +45,10 @@ class CreateGovernanceCommand extends BaseCommand {
           type: VoteThresholdType.YesVotePercentage,
           value: parseInt(options.communityVoteThreshold),
         }),
-        minCommunityTokensToCreateProposal: minCommunityTokens,
         minInstructionHoldUpTime: parseInt(options.minInstructionHoldUpTime),
         baseVotingTime: parseInt(options.baseVotingTime),
         communityVoteTipping: VoteTipping.Strict,
+        minCommunityTokensToCreateProposal: new BN(minCommunityTokens),
         minCouncilTokensToCreateProposal: new BN(1),
 
         // V3 properties
@@ -154,8 +154,8 @@ export function createGovernanceCommand() {
       "Number of deposit exempt proposals",
       "100"
     )
-    .action(async (options) => {
-      const opts = this.parent?.opts() || {};
+    .action(async (options, command) => {
+      const opts = command.parent?.opts() || {};
       const cmd = new CreateGovernanceCommand(opts);
       await cmd.execute(options);
     });

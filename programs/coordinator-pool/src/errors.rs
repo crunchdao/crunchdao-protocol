@@ -1,0 +1,53 @@
+use anchor_lang::error_code;
+
+#[error_code]
+pub enum CoordinatorPoolError {
+    CoordinatorNotFound,
+    CoordinatorOrRewardAuthorityNeedsToSign,
+    StakeAccountOwnerNeedsToSign,
+    OutdatedCoordinatorAccounting,
+    TooManyCoordinator,
+    UnexpectedPositionState,
+    PoolDataAlreadyUpToDate,
+    OutdatedCoordinatorCaps,
+    OutdatedDelegatorAccounting,
+    CurrentStakeAccountShouldBeUndelegated,
+    NewStakeAccountShouldBeUndelegated,
+    CoordinatorStakeAccountMismatch,
+    ThisCodeShouldBeUnreachable,
+    InsufficientRewards,
+    #[msg("Start epoch of the reward program is before the current epoch")]
+    InvalidStartEpoch,
+    UnverifiedCoordinatorCaps,
+    #[msg("Slash event indexes must be sequential and start at 0")]
+    InvalidSlashEventIndex,
+    InvalidRewardProgramAuthority,
+    InvalidPoolDataAccount,
+    #[msg("Slashes must be executed in order of slash event index")]
+    WrongSlashEventOrder,
+    #[msg("Coordinator custody account required")]
+    CoordinatorCustodyAccountRequired,
+    #[msg("Delegation fee must not be greater than 100%")]
+    InvalidDelegationFee,
+    InvalidCoordinator,
+    #[msg("Y should not be greater than 1%")]
+    InvalidY,
+    InvalidSlashCustodyAccount,
+    #[msg("Only staking admin authority can perform this action")]
+    StakingAdminAuthorityRequired,
+    CoordinatorAlreadyExists,
+    #[msg("Invalid epoch range: end epoch must be greater than start epoch")]
+    InvalidEpochRange,
+    #[msg("Maximum number of seasons (12) reached")]
+    TooManySeasons,
+    #[msg("Season overlaps with an existing season")]
+    SeasonOverlap,
+    #[msg("Invalid season index")]
+    InvalidSeasonIndex,
+    #[msg("Season is already locked with coordinators")]
+    SeasonAlreadyLocked,
+    #[msg("No coordinators available to lock for the season")]
+    NoCoordinatorsToLock,
+    #[msg("Too many coordinators for season (max 20)")]
+    TooManyCoordinatorsForSeason,
+}

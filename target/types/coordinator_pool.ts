@@ -1,0 +1,2203 @@
+/**
+ * Program IDL in camelCase format in order to be used in JS/TS.
+ *
+ * Note that this is only a type helper and is not the actual IDL. The original
+ * IDL can be found at `target/idl/coordinator_pool.json`.
+ */
+export type CoordinatorPool = {
+  "address": "EPub1ykNBPdYLSDfb8RV6iZ8EYFMvVs5fBvaWiCgdRnS",
+  "metadata": {
+    "name": "coordinatorPool",
+    "version": "0.9.0",
+    "spec": "0.1.0",
+    "description": "Created with Anchor"
+  },
+  "instructions": [
+    {
+      "name": "addCoordinator",
+      "discriminator": [
+        99,
+        176,
+        86,
+        130,
+        54,
+        165,
+        66,
+        69
+      ],
+      "accounts": [
+        {
+          "name": "stakingAdminAuthority",
+          "signer": true
+        },
+        {
+          "name": "configAccount",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  51
+                ]
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                238,
+                3,
+                146,
+                152,
+                107,
+                157,
+                28,
+                54,
+                67,
+                73,
+                83,
+                242,
+                127,
+                149,
+                150,
+                136,
+                252,
+                32,
+                52,
+                78,
+                207,
+                149,
+                163,
+                58,
+                21,
+                36,
+                75,
+                60,
+                92,
+                222,
+                2,
+                95
+              ]
+            }
+          }
+        },
+        {
+          "name": "poolConfig",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "coordinatorPoolData",
+          "writable": true,
+          "relations": [
+            "poolConfig"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "coordinator",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "advanceEpoch",
+      "discriminator": [
+        93,
+        138,
+        234,
+        218,
+        241,
+        230,
+        132,
+        38
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "signer": true
+        },
+        {
+          "name": "coordinatorPoolData",
+          "writable": true,
+          "relations": [
+            "coordinatorPoolConfig"
+          ]
+        },
+        {
+          "name": "coordinatorPoolConfig",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "coordinatorPoolRewardCustody",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "coordinatorPoolConfig"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "coordinator_pool_config.crnch_mint",
+                "account": "coordinatorPoolConfig"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "claim",
+      "discriminator": [
+        62,
+        198,
+        214,
+        193,
+        213,
+        159,
+        108,
+        210
+      ],
+      "accounts": [
+        {
+          "name": "userKey",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "stakeAccount"
+          ]
+        },
+        {
+          "name": "stakeAccountPositions"
+        },
+        {
+          "name": "coordinatorPoolData",
+          "writable": true,
+          "relations": [
+            "poolConfig"
+          ]
+        },
+        {
+          "name": "poolConfig",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "poolRewardCustody",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "poolConfig"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool_config.crnch_mint",
+                "account": "coordinatorPoolConfig"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "stakeAccountCustody",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116
+                ]
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                238,
+                3,
+                146,
+                152,
+                107,
+                157,
+                28,
+                54,
+                67,
+                73,
+                83,
+                242,
+                127,
+                149,
+                150,
+                136,
+                252,
+                32,
+                52,
+                78,
+                207,
+                149,
+                163,
+                58,
+                21,
+                36,
+                75,
+                60,
+                92,
+                222,
+                2,
+                95
+              ]
+            }
+          }
+        },
+        {
+          "name": "coordinator",
+          "docs": [
+            "CHECK : The coordinator will be checked against data in the coordinator_pool_data"
+          ]
+        },
+        {
+          "name": "coordinatorStakeAccountPositions",
+          "optional": true
+        },
+        {
+          "name": "stakeAccount",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  97,
+                  99,
+                  99,
+                  111,
+                  117,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "userKey"
+              }
+            ]
+          }
+        },
+        {
+          "name": "coordinatorStakeAccountCustody",
+          "writable": true,
+          "optional": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116
+                ]
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                238,
+                3,
+                146,
+                152,
+                107,
+                157,
+                28,
+                54,
+                67,
+                73,
+                83,
+                242,
+                127,
+                149,
+                150,
+                136,
+                252,
+                32,
+                52,
+                78,
+                207,
+                149,
+                163,
+                58,
+                21,
+                36,
+                75,
+                60,
+                92,
+                222,
+                2,
+                95
+              ]
+            }
+          }
+        },
+        {
+          "name": "delegationRecord",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  108,
+                  101,
+                  103,
+                  97,
+                  116,
+                  105,
+                  111,
+                  110,
+                  95,
+                  114,
+                  101,
+                  99,
+                  111,
+                  114,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "coordinator"
+              },
+              {
+                "kind": "account",
+                "path": "stakeAccount"
+              }
+            ]
+          }
+        },
+        {
+          "name": "tokenProgram",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [],
+      "returns": "u64"
+    },
+    {
+      "name": "createSeason",
+      "discriminator": [
+        38,
+        108,
+        29,
+        127,
+        60,
+        126,
+        101,
+        3
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "signer": true
+        },
+        {
+          "name": "poolConfig",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "seasons",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  97,
+                  115,
+                  111,
+                  110,
+                  115
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "startEpoch",
+          "type": "u64"
+        },
+        {
+          "name": "endEpoch",
+          "type": "u64"
+        },
+        {
+          "name": "epochEmission",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "delegate",
+      "discriminator": [
+        90,
+        147,
+        75,
+        178,
+        85,
+        88,
+        4,
+        137
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "coordinatorPoolData",
+          "writable": true,
+          "relations": [
+            "poolConfig"
+          ]
+        },
+        {
+          "name": "poolConfig",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "coordinator",
+          "docs": [
+            "CHECK : The coordinator will be checked against data in the pool_data"
+          ]
+        },
+        {
+          "name": "configAccount",
+          "docs": [
+            "CHECK : This AccountInfo is safe because it's a checked PDA"
+          ],
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  51
+                ]
+              }
+            ],
+            "program": {
+              "kind": "account",
+              "path": "stakingProgram"
+            }
+          }
+        },
+        {
+          "name": "stakeAccount",
+          "docs": [
+            "CHECK : This AccountInfo is safe because it's a checked PDA"
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  97,
+                  99,
+                  99,
+                  111,
+                  117,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ],
+            "program": {
+              "kind": "account",
+              "path": "stakingProgram"
+            }
+          }
+        },
+        {
+          "name": "stakeAccountPositions",
+          "docs": [
+            "CHECK : This AccountInfo is safe because it will checked in staking program"
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  105,
+                  111,
+                  110,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "stakeAccount"
+              }
+            ],
+            "program": {
+              "kind": "account",
+              "path": "stakingProgram"
+            }
+          }
+        },
+        {
+          "name": "stakingProgram",
+          "address": "H27C7y9p3rrotWJUULg6prrp8fCqxbFhNqdfeapHEvHc"
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "initialiseSeasons",
+      "discriminator": [
+        17,
+        156,
+        201,
+        93,
+        55,
+        97,
+        107,
+        111
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "poolConfig",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "seasons",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  97,
+                  115,
+                  111,
+                  110,
+                  115
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "initializePool",
+      "discriminator": [
+        95,
+        180,
+        10,
+        172,
+        84,
+        174,
+        232,
+        40
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "configAccount",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  51
+                ]
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                238,
+                3,
+                146,
+                152,
+                107,
+                157,
+                28,
+                54,
+                67,
+                73,
+                83,
+                242,
+                127,
+                149,
+                150,
+                136,
+                252,
+                32,
+                52,
+                78,
+                207,
+                149,
+                163,
+                58,
+                21,
+                36,
+                75,
+                60,
+                92,
+                222,
+                2,
+                95
+              ]
+            }
+          }
+        },
+        {
+          "name": "coordinatorPoolData",
+          "writable": true
+        },
+        {
+          "name": "poolConfig",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "rewardProgramAuthority",
+          "type": "pubkey"
+        },
+        {
+          "name": "y",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "lockSeason",
+      "discriminator": [
+        55,
+        157,
+        55,
+        131,
+        130,
+        140,
+        215,
+        79
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "signer": true
+        },
+        {
+          "name": "poolConfig",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "coordinatorPoolData",
+          "relations": [
+            "poolConfig"
+          ]
+        },
+        {
+          "name": "seasons",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  97,
+                  115,
+                  111,
+                  110,
+                  115
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "seasonIndex",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "setupCoordinatorStakingPoolAccount",
+      "discriminator": [
+        238,
+        154,
+        25,
+        160,
+        53,
+        133,
+        158,
+        60
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "signer": true
+        },
+        {
+          "name": "stakingAccount"
+        },
+        {
+          "name": "coordinatorPoolData",
+          "writable": true,
+          "relations": [
+            "poolConfig"
+          ]
+        },
+        {
+          "name": "poolConfig",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "newStakeAccountOption",
+          "optional": true
+        },
+        {
+          "name": "currentStakeAccountOption",
+          "optional": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "undelegate",
+      "discriminator": [
+        131,
+        148,
+        180,
+        198,
+        91,
+        104,
+        42,
+        238
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "coordinatorPoolData",
+          "writable": true,
+          "relations": [
+            "poolConfig"
+          ]
+        },
+        {
+          "name": "poolConfig",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "coordinator",
+          "docs": [
+            "CHECK : The publisher will be checked against data in the pool_data"
+          ]
+        },
+        {
+          "name": "configAccount",
+          "docs": [
+            "CHECK : This AccountInfo is safe because it's a checked PDA"
+          ],
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  51
+                ]
+              }
+            ],
+            "program": {
+              "kind": "account",
+              "path": "stakingProgram"
+            }
+          }
+        },
+        {
+          "name": "stakeAccountPositions",
+          "docs": [
+            "CHECK : This AccountInfo is safe because it's a checked PDA"
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  105,
+                  111,
+                  110,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "stakeAccount"
+              }
+            ],
+            "program": {
+              "kind": "account",
+              "path": "stakingProgram"
+            }
+          }
+        },
+        {
+          "name": "stakeAccount",
+          "docs": [
+            "CHECK : This AccountInfo is safe because it's a checked PDA"
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  97,
+                  99,
+                  99,
+                  111,
+                  117,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ],
+            "program": {
+              "kind": "account",
+              "path": "stakingProgram"
+            }
+          }
+        },
+        {
+          "name": "stakeAccountCustody",
+          "docs": [
+            "CHECK : This AccountInfo is safe because it's a checked PDA"
+          ],
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ],
+            "program": {
+              "kind": "account",
+              "path": "stakingProgram"
+            }
+          }
+        },
+        {
+          "name": "stakingProgram",
+          "address": "H27C7y9p3rrotWJUULg6prrp8fCqxbFhNqdfeapHEvHc"
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "positionIndex",
+          "type": "u8"
+        },
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "coordinatorPoolConfig",
+      "discriminator": [
+        124,
+        199,
+        111,
+        60,
+        32,
+        22,
+        155,
+        244
+      ]
+    },
+    {
+      "name": "coordinatorPoolData",
+      "discriminator": [
+        25,
+        156,
+        116,
+        240,
+        144,
+        159,
+        241,
+        182
+      ]
+    },
+    {
+      "name": "delegationRecord",
+      "discriminator": [
+        203,
+        185,
+        161,
+        226,
+        129,
+        251,
+        132,
+        155
+      ]
+    },
+    {
+      "name": "seasons",
+      "discriminator": [
+        146,
+        66,
+        244,
+        105,
+        235,
+        8,
+        9,
+        156
+      ]
+    },
+    {
+      "name": "stakingAccount",
+      "discriminator": [
+        52,
+        178,
+        251,
+        157,
+        180,
+        186,
+        98,
+        234
+      ]
+    },
+    {
+      "name": "stakingConfig",
+      "discriminator": [
+        45,
+        134,
+        252,
+        82,
+        37,
+        57,
+        84,
+        25
+      ]
+    },
+    {
+      "name": "stakingPositions",
+      "discriminator": [
+        131,
+        122,
+        43,
+        21,
+        211,
+        48,
+        120,
+        64
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "coordinatorNotFound"
+    },
+    {
+      "code": 6001,
+      "name": "coordinatorOrRewardAuthorityNeedsToSign"
+    },
+    {
+      "code": 6002,
+      "name": "stakeAccountOwnerNeedsToSign"
+    },
+    {
+      "code": 6003,
+      "name": "outdatedCoordinatorAccounting"
+    },
+    {
+      "code": 6004,
+      "name": "tooManyCoordinator"
+    },
+    {
+      "code": 6005,
+      "name": "unexpectedPositionState"
+    },
+    {
+      "code": 6006,
+      "name": "poolDataAlreadyUpToDate"
+    },
+    {
+      "code": 6007,
+      "name": "outdatedCoordinatorCaps"
+    },
+    {
+      "code": 6008,
+      "name": "outdatedDelegatorAccounting"
+    },
+    {
+      "code": 6009,
+      "name": "currentStakeAccountShouldBeUndelegated"
+    },
+    {
+      "code": 6010,
+      "name": "newStakeAccountShouldBeUndelegated"
+    },
+    {
+      "code": 6011,
+      "name": "coordinatorStakeAccountMismatch"
+    },
+    {
+      "code": 6012,
+      "name": "thisCodeShouldBeUnreachable"
+    },
+    {
+      "code": 6013,
+      "name": "insufficientRewards"
+    },
+    {
+      "code": 6014,
+      "name": "invalidStartEpoch",
+      "msg": "Start epoch of the reward program is before the current epoch"
+    },
+    {
+      "code": 6015,
+      "name": "unverifiedCoordinatorCaps"
+    },
+    {
+      "code": 6016,
+      "name": "invalidSlashEventIndex",
+      "msg": "Slash event indexes must be sequential and start at 0"
+    },
+    {
+      "code": 6017,
+      "name": "invalidRewardProgramAuthority"
+    },
+    {
+      "code": 6018,
+      "name": "invalidPoolDataAccount"
+    },
+    {
+      "code": 6019,
+      "name": "wrongSlashEventOrder",
+      "msg": "Slashes must be executed in order of slash event index"
+    },
+    {
+      "code": 6020,
+      "name": "coordinatorCustodyAccountRequired",
+      "msg": "Coordinator custody account required"
+    },
+    {
+      "code": 6021,
+      "name": "invalidDelegationFee",
+      "msg": "Delegation fee must not be greater than 100%"
+    },
+    {
+      "code": 6022,
+      "name": "invalidCoordinator"
+    },
+    {
+      "code": 6023,
+      "name": "invalidY",
+      "msg": "Y should not be greater than 1%"
+    },
+    {
+      "code": 6024,
+      "name": "invalidSlashCustodyAccount"
+    },
+    {
+      "code": 6025,
+      "name": "stakingAdminAuthorityRequired",
+      "msg": "Only staking admin authority can perform this action"
+    },
+    {
+      "code": 6026,
+      "name": "coordinatorAlreadyExists"
+    },
+    {
+      "code": 6027,
+      "name": "invalidEpochRange",
+      "msg": "Invalid epoch range: end epoch must be greater than start epoch"
+    },
+    {
+      "code": 6028,
+      "name": "tooManySeasons",
+      "msg": "Maximum number of seasons (12) reached"
+    },
+    {
+      "code": 6029,
+      "name": "seasonOverlap",
+      "msg": "Season overlaps with an existing season"
+    },
+    {
+      "code": 6030,
+      "name": "invalidSeasonIndex",
+      "msg": "Invalid season index"
+    },
+    {
+      "code": 6031,
+      "name": "seasonAlreadyLocked",
+      "msg": "Season is already locked with coordinators"
+    },
+    {
+      "code": 6032,
+      "name": "noCoordinatorsToLock",
+      "msg": "No coordinators available to lock for the season"
+    },
+    {
+      "code": 6033,
+      "name": "tooManyCoordinatorsForSeason",
+      "msg": "Too many coordinators for season (max 20)"
+    }
+  ],
+  "types": [
+    {
+      "name": "coordinatorEventData",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "selfRewardRatio",
+            "type": "u64"
+          },
+          {
+            "name": "otherRewardRatio",
+            "type": "u64"
+          },
+          {
+            "name": "delegationFee",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "coordinatorPoolConfig",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "coordinatorPoolData",
+            "type": "pubkey"
+          },
+          {
+            "name": "rewardProgramAuthority",
+            "type": "pubkey"
+          },
+          {
+            "name": "crnchMint",
+            "type": "pubkey"
+          },
+          {
+            "name": "y",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "coordinatorPoolData",
+      "serialization": "bytemuck",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "lastUpdatedEpoch",
+            "type": "u64"
+          },
+          {
+            "name": "claimableRewards",
+            "type": "u64"
+          },
+          {
+            "name": "coordinators",
+            "type": {
+              "array": [
+                "pubkey",
+                215
+              ]
+            }
+          },
+          {
+            "name": "coordinatorStakeAccounts",
+            "type": {
+              "array": [
+                "pubkey",
+                215
+              ]
+            }
+          },
+          {
+            "name": "delState",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "delegationState"
+                  }
+                },
+                215
+              ]
+            }
+          },
+          {
+            "name": "selfDelState",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "delegationState"
+                  }
+                },
+                215
+              ]
+            }
+          },
+          {
+            "name": "events",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "event"
+                  }
+                },
+                52
+              ]
+            }
+          },
+          {
+            "name": "numEvents",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "delegationRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "lastEpoch",
+            "type": "u64"
+          },
+          {
+            "name": "nextSlashEventIndex",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "delegationState",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "totalDelegation",
+            "type": "u64"
+          },
+          {
+            "name": "deltaDelegation",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "event",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "epoch",
+            "type": "u64"
+          },
+          {
+            "name": "y",
+            "type": "u64"
+          },
+          {
+            "name": "extraSpace",
+            "type": {
+              "array": [
+                "u64",
+                7
+              ]
+            }
+          },
+          {
+            "name": "eventData",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "coordinatorEventData"
+                  }
+                },
+                215
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "season",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "startEpoch",
+            "type": "u64"
+          },
+          {
+            "name": "endEpoch",
+            "type": "u64"
+          },
+          {
+            "name": "epochEmission",
+            "type": "u64"
+          },
+          {
+            "name": "coordinators",
+            "type": {
+              "vec": "pubkey"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "seasons",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "seasons",
+            "type": {
+              "vec": {
+                "defined": {
+                  "name": "season"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "stakingAccount",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authorityBump",
+            "type": "u8"
+          },
+          {
+            "name": "userKey",
+            "type": "pubkey"
+          },
+          {
+            "name": "coordinatorKey",
+            "type": "pubkey"
+          },
+          {
+            "name": "voterBump",
+            "type": "u8"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "stakingConfig",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "crnchMint",
+            "type": "pubkey"
+          },
+          {
+            "name": "stakingAdminAuthority",
+            "type": "pubkey"
+          },
+          {
+            "name": "poolAuthority",
+            "type": "pubkey"
+          },
+          {
+            "name": "crnchGovernanceRealm",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "stakingPosition",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "crnchStaked",
+            "type": "u64"
+          },
+          {
+            "name": "activationEpoch",
+            "type": "u64"
+          },
+          {
+            "name": "unlockingStart",
+            "type": {
+              "option": "u64"
+            }
+          },
+          {
+            "name": "sharesAcquired",
+            "type": "u64"
+          },
+          {
+            "name": "targetWithParameters",
+            "type": {
+              "defined": {
+                "name": "targetWithParameters"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "stakingPositions",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "stakeAccountKey",
+            "type": "pubkey"
+          },
+          {
+            "name": "positions",
+            "type": {
+              "vec": {
+                "defined": {
+                  "name": "stakingPosition"
+                }
+              }
+            }
+          },
+          {
+            "name": "totalCrnchStaked",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "targetWithParameters",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "coordinator",
+            "fields": [
+              {
+                "name": "coordinator",
+                "type": "pubkey"
+              }
+            ]
+          },
+          {
+            "name": "governance"
+          }
+        ]
+      }
+    }
+  ]
+};

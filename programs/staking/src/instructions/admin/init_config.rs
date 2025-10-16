@@ -1,7 +1,7 @@
 use anchor_lang::prelude::*;
 
+use crate::constants::{ANCHOR_DISCRIMINATOR, STAKING_CONFIG_SEED};
 use crate::state::StakingConfig;
-use crate::constants::{STAKING_CONFIG_SEED, ANCHOR_DISCRIMINATOR};
 
 #[derive(Accounts)]
 pub struct InitStakingConfig<'info> {
@@ -11,7 +11,7 @@ pub struct InitStakingConfig<'info> {
         init,
         payer = signer,
         space = ANCHOR_DISCRIMINATOR + StakingConfig::INIT_SPACE,
-        seeds = [STAKING_CONFIG_SEED.as_bytes()], 
+        seeds = [STAKING_CONFIG_SEED.as_bytes()],
         bump,
     )]
     pub config: Account<'info, StakingConfig>,
@@ -19,11 +19,11 @@ pub struct InitStakingConfig<'info> {
 }
 
 pub fn init_config(ctx: Context<InitStakingConfig>, config: StakingConfig) -> Result<()> {
-  let staking_config = &mut ctx.accounts.config;
-  staking_config.bump = ctx.bumps.config;
-  staking_config.crnch_mint = config.crnch_mint;
-  staking_config.staking_admin_authority = config.staking_admin_authority;
-  staking_config.crnch_governance_realm = config.crnch_governance_realm;
-  Ok(())
+    let staking_config = &mut ctx.accounts.config;
+    staking_config.bump = ctx.bumps.config;
+    staking_config.crnch_mint = config.crnch_mint;
+    staking_config.staking_admin_authority = config.staking_admin_authority;
+    staking_config.pool_authority = config.pool_authority;
+    staking_config.crnch_governance_realm = config.crnch_governance_realm;
+    Ok(())
 }
-

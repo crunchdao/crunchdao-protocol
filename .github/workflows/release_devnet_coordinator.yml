@@ -1,4 +1,4 @@
-name: Devnet Build and Deploy Coordinator
+name: Deploy Coordinator Devnet
 
 on:
   workflow_dispatch:

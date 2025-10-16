@@ -12,7 +12,6 @@ import {
   CrunchServiceWithContext,
   CrunchService,
   CrunchAccountService,
-  signModel,
   approveCoordinator,
   registerCoordinator,
   getCoordinator,
@@ -23,6 +22,7 @@ import {
   log,
   setLevel,
 } from "@crunchdao/sdk";
+import { signModel } from "@crunchdao/sdk/model-sign";
 import { loadKeypair } from "@crunchdao/shared-cli";
 import {
   CruncherService,
@@ -234,7 +234,7 @@ describe("Crunch lifecycle", () => {
         {
           name: crunchName,
           payoutAmount: usdcInLowestDenomination(100),
-          maxModelsPerCruncher: 2,
+          maxModelsPerCruncher: 1,
         },
         COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey
       );
@@ -287,7 +287,7 @@ describe("Crunch lifecycle", () => {
       {
         name: crunchName,
         payoutAmount,
-        maxModelsPerCruncher: 2,
+        maxModelsPerCruncher: 1,
       },
       COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey
     );
@@ -297,9 +297,7 @@ describe("Crunch lifecycle", () => {
     const coordinatorAddress = crunchAccountService.getCoordinatorAddress(
       COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey
     );
-    const crunch = await crunchAccountService.getCrunch(
-      await crunchAccountService.getCrunchAddress(crunchName)
-    );
+    const crunch = await crunchAccountService.getCrunch(crunchAddress);
 
     expect(crunch.name).toBe(crunchName);
     expect(crunch.state.created).not.toBeNull();
@@ -309,15 +307,13 @@ describe("Crunch lifecycle", () => {
       {
         name: crunchName2,
         payoutAmount,
-        maxModelsPerCruncher: 2,
+        maxModelsPerCruncher: 1,
       },
       COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey
     );
     const tx2 = new Transaction().add(instruction2);
     await crunchServiceWithCoordinatorWallet.getProgram().provider.sendAndConfirm(tx2);
-    const crunch2 = await crunchAccountService.getCrunch(
-      await crunchAccountService.getCrunchAddress(crunchName2)
-    );
+    const crunch2 = await crunchAccountService.getCrunch(crunchAddress2);
     expect(crunch2.name).toBe(`${crunchName}_2`);
     expect(crunch2.state.created).not.toBeNull();
   });
@@ -333,7 +329,7 @@ describe("Crunch lifecycle", () => {
     await expect(
       async () =>
         await cruncherServiceWithUserWallet.addModel(
-          crunchName,
+          crunchAddress,
           "id1",
           signatureResponse.signature,
           {
@@ -453,7 +449,7 @@ describe("Crunch lifecycle", () => {
     await expect(
       async () =>
         await cruncherServiceWithUserWallet.registerCruncher(
-          crunchName2,
+          crunchAddress2,
           "cruncher for crunch spec"
         )
     ).rejects.toThrow("CrunchMustBeStarted");
@@ -536,7 +532,7 @@ describe("Crunch lifecycle", () => {
     await expect(
       async () =>
         await cruncherServiceWithUserWallet.addModel(
-          crunchName,
+          crunchAddress,
           "id1",
           signatureResponse.signature,
           {
@@ -554,7 +550,7 @@ describe("Crunch lifecycle", () => {
     const wallet = (program.provider as anchor.AnchorProvider).wallet;
 
     const tx = await cruncherServiceWithUserWallet.registerCruncher(
-      crunchName,
+      crunchAddress,
       "cruncher for crunch spec"
     );
     await waitForConfirmation(tx, (program.provider as AnchorProvider).connection, {
@@ -579,16 +575,16 @@ describe("Crunch lifecycle", () => {
     expect(claimRecord.account.cruncherIndex).toBe(0);
 
     await cruncherServiceWithUserWithoutTokenAccountsWallet.registerCruncher(
-      crunchName,
+      crunchAddress,
       "cruncher without atas"
     );
 
     await cruncherServiceWithUserWithoutTokenAccountsWallet.registerCruncher(
-      crunchName2,
+      crunchAddress2,
       "cruncher without atas"
     );
 
-    await cruncherServiceWithUserWallet.registerCruncher(crunchName2, "cruncher");
+    await cruncherServiceWithUserWallet.registerCruncher(crunchAddress2, "cruncher");
   }, 60000);
 
   it("adds a models by a cruncher that is registered for the crunch", async () => {
@@ -612,7 +608,7 @@ describe("Crunch lifecycle", () => {
       test: "test",
     };
     const addModel1tx = await cruncherServiceWithUserWallet.addModel(
-      crunchName,
+      crunchAddress,
       model_id_1,
       signatureResponse.signature,
       {
@@ -631,7 +627,46 @@ describe("Crunch lifecycle", () => {
 
     let crunchModels = await crunchAccountService.getCrunchModels(crunchAddress);
     expect(crunchModels.account.models.length).toBe(1);
-    expect(crunchModels.account.models[0].modelKey.toBase58()).toBe(model_1.address.toBase58());
+    const activeModel = crunchModels.account.models[0];
+    expect(activeModel.desiredState.start).not.toBeUndefined();
+    expect(activeModel.modelKey.toBase58()).toBe(model_1.address.toBase58());
+
+    /* 
+      A new submission gets a new submission id, which will also trigger a new signature
+    */
+    const new_submission_id = "submission1_updated";
+    const signatureResponseOnUpdate = signModelWithApiDataSigner(
+        cruncherData.cruncherAddress,
+        new_submission_id,
+        "resource1",
+        Date.now()
+      );
+    await cruncherServiceWithUserWallet.addOrUpdateModel(
+      crunchAddress,
+      model_id_1,
+      signatureResponseOnUpdate.signature,
+      {
+        submissionId: new_submission_id,
+        resourceId: "resource1",
+        hardwareType: "GPU",
+        desiredState: "STOP",
+        metadata,
+      }
+    );
+    let crunchModelsUpdated = await crunchAccountService.getCrunchModels(crunchAddress);
+    expect(crunchModelsUpdated.account.models.length).toBe(1);
+    const activeModelUpdated = crunchModelsUpdated.account.models[0];
+    expect(activeModelUpdated.desiredState.start).toBeUndefined();
+    expect(activeModelUpdated.desiredState.stop).not.toBeUndefined();
+    expect(activeModelUpdated.modelKey.toBase58()).toBe(model_1.address.toBase58());
+
+    const model_1_updated = await crunchAccountService.getModel(
+      cruncherData.cruncherAddress,
+      model_id_1
+    );
+    expect(model_1_updated.account.submissionId).toBe(new_submission_id);
+    expect(model_1_updated.account.resourceId).toBe("resource1");
+    expect(model_1_updated.account.signature).toBe(signatureResponseOnUpdate.signature);
 
     expect(
       async () =>
@@ -656,7 +691,7 @@ describe("Crunch lifecycle", () => {
     );
 
     await cruncherServiceWithUserWithoutTokenAccountsWallet.addModel(
-      crunchName,
+      crunchAddress,
       model_id_2,
       signatureResponse2.signature,
       {
@@ -679,27 +714,6 @@ describe("Crunch lifecycle", () => {
     expect(crunchModels.account.models[1].modelKey.toBase58()).toBe(model_2.address.toBase58());
   });
 
-  it("adds a phala external model", async () => {
-    const cruncherData = await cruncherDataFromService(cruncherServiceWithUserWallet);
-    const app_id = "app_id";
-    const tx = await cruncherServiceWithUserWallet.addModelPhala(crunchName, app_id, {
-      metadata: "test",
-    });
-    log.info("added phala external model", tx);
-
-    const model_phala = await crunchAccountService.getModel(cruncherData.cruncherAddress, app_id);
-    log.info("model_phala is", model_phala);
-    const modelPhalaAccount = model_phala.account;
-    //console.log("modelPhalaAccount", modelPhalaAccount);
-    expect(modelPhalaAccount.modelHost["phala"]).toBeDefined();
-    expect(modelPhalaAccount.id).toBe(app_id);
-    expect(modelPhalaAccount.metadata?.toString()).toBe(
-      JSON.stringify({
-        metadata: "test",
-      })
-    );
-  });
-
   it("updates a model by model_id", async () => {
     const cruncherData = await cruncherDataFromService(cruncherServiceWithUserWallet);
 
@@ -709,25 +723,27 @@ describe("Crunch lifecycle", () => {
     expect(model_1.account.resourceId).toBe("resource1");
 
     let crunchModels = await crunchAccountService.getCrunchModels(crunchAddress);
-    expect(crunchModels.account.models.length).toBe(3);
+    expect(crunchModels.account.models.length).toBe(2);
     let activeModel = crunchModels.account.models[0];
-    expect(activeModel.desiredState.start).not.toBeUndefined();
-    expect(activeModel.desiredState.stop).toBeUndefined();
+    //was already updated in the double addModel call above
+    expect(activeModel.desiredState.start).toBeUndefined();
+    expect(activeModel.desiredState.stop).not.toBeUndefined();
 
+    const new_resource_id = "resource2";
     const signatureResponse2 = signModelWithApiDataSigner(
       cruncherData.cruncherAddress,
       null,
-      "resource2",
+      new_resource_id,
       Date.now()
     );
 
     const tx = await cruncherServiceWithUserWallet.updateModel(
-      crunchName,
+      crunchAddress,
       model_id_1,
       signatureResponse2.signature,
       {
         submissionId: null,
-        resourceId: "resource2",
+        resourceId: new_resource_id,
         desiredState: "STOP",
         hardwareType: null,
       }
@@ -735,8 +751,9 @@ describe("Crunch lifecycle", () => {
     log.info("udpate model 1", tx);
 
     const model = await crunchAccountService.getModel(cruncherData.cruncherAddress, model_id_1);
-    expect(model.account.resourceId).toBe("resource2");
-    expect(model.account.submissionId).toBe("submission1");
+    expect(model.account.resourceId).toBe(new_resource_id);
+    expect(model.account.submissionId).toBe("submission1_updated");
+    expect(model.account.signature).toBe(signatureResponse2.signature);
 
     crunchModels = await crunchAccountService.getCrunchModels(crunchAddress);
     activeModel = crunchModels.account.models[0];
@@ -748,18 +765,21 @@ describe("Crunch lifecycle", () => {
   it("updates a model by model_id, but the model id passed in is not in crunch2, but was added to crunch1, should fail", async () => {
     const model_id_1 = "id_6";
     //first add a model to the crunch but with a different model_id
-    await cruncherServiceWithUserWallet.addModel(crunchName2, model_id_1, "signature1", {
+    await cruncherServiceWithUserWallet.addModel(crunchAddress2, model_id_1, "signature1", {
       submissionId: "submission1",
       resourceId: "resource2",
       hardwareType: "GPU",
       desiredState: "START",
     });
 
+    //when you try to update a model that is not in the crunch, it interprets this as a trying to add a new model
+    //but the crunch already has the max amount of models (1), so it fails with CruncherAlreadyHasMaxModels
+    //which is not super intuitive, but it is what it is
     const wrong_model_id_1 = "id_1"; //this id is from a different crunch
     await expect(
       async () =>
         await cruncherServiceWithUserWallet.updateModel(
-          crunchName2,
+          crunchAddress2,
           wrong_model_id_1,
           "signature1",
           {
@@ -769,7 +789,7 @@ describe("Crunch lifecycle", () => {
             hardwareType: null,
           }
         )
-    ).rejects.toThrow("ModelToUpdateNotFound");
+    ).rejects.toThrow("CruncherAlreadyHasMaxModels");
 
     expect(false).toBe(false);
   });
@@ -788,12 +808,10 @@ describe("Crunch lifecycle", () => {
       Date.now()
     );
 
-    //phala model is also added for this cruncher in previous test
-
     await expect(
       async () =>
         await cruncherServiceWithUserWallet.addModel(
-          crunchName,
+          crunchAddress,
           "id1",
           signatureResponse.signature,
           {
@@ -949,7 +967,7 @@ describe("Crunch lifecycle", () => {
   it("returns claimable checkpoints", async () => {
     setLevel("silent");
     const claimableCheckpoints = await cruncherServiceWithUserWallet.getClaimableCheckpoints(
-      crunchName
+      crunchAddress
     );
     log.info("claimable checkpoints", claimableCheckpoints);
     setLevel("silent");
@@ -1000,7 +1018,7 @@ describe("Crunch lifecycle", () => {
     setLevel("silent");
     const mockCallback = jest.fn();
     const result = await cruncherServiceWithUserWallet.claimNextCheckpoint(
-      crunchName,
+      crunchAddress,
       mockCallback
     );
     log.info("claimed next checkpoint", result);
@@ -1043,7 +1061,7 @@ describe("Crunch lifecycle", () => {
     log.info("reward vault in spec", rewardVault);
 
     const claimableCheckpoints = await cruncherServiceWithUserWallet.getClaimableCheckpoints(
-      crunchName
+      crunchAddress
     );
     expect(claimableCheckpoints.length).toBeGreaterThan(0);
     const totalAmountToClaim = claimableCheckpoints.reduce(
@@ -1054,13 +1072,13 @@ describe("Crunch lifecycle", () => {
     const cruncher = await crunchAccountService.getCruncher(wallet.publicKey);
     log.info("claiming checkpoint", cruncher.address.toBase58(), claimableCheckpoints[0]);
 
-    const tx = await cruncherServiceWithUserWallet.claimCheckpoints(crunchName);
+    const tx = await cruncherServiceWithUserWallet.claimCheckpoints(crunchAddress);
     if (tx) {
       await waitForConfirmation(tx, (program.provider as AnchorProvider).connection);
     }
 
     const claimableCheckpointsAfterClaim =
-      await cruncherServiceWithUserWallet.getClaimableCheckpoints(crunchName);
+      await cruncherServiceWithUserWallet.getClaimableCheckpoints(crunchAddress);
     expect(claimableCheckpointsAfterClaim.length).toBe(0);
 
     log.info("claimed checkpoint", tx);

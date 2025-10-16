@@ -15,14 +15,13 @@
     "build:anchor": "anchor build && cp -r target/types/* packages/programs/src/ && cp -r target/idl/* packages/programs/src/",
     "build:packages": "turbo run build",
     "build": "yarn build:anchor && turbo run build",
-    "build:cli": "turbo run build --filter=@crunchdao/admin-cli --filter=@crunchdao/coordinator-cli --filter=@crunchdao/cruncher-cli --filter=@crunchdao/staking-cli",
+    "build:cli": "turbo run build --filter=@crunchdao/admin-cli --filter=@crunchdao/coordinator-cli --filter=@crunchdao/cruncher-cli",
     "changeset": "changeset",
     "version-packages": "changeset version",
     "release": "yarn build && changeset publish",
-    "admin-cli": "ts-node ./packages/admin-cli/src/index.ts",
-    "coordinator-cli": "ts-node ./packages/coordinator-cli/src/index.ts",
-    "cruncher-cli": "ts-node ./packages/cruncher-cli/src/index.ts",
-    "staking-cli": "ts-node ./packages/staking-cli/src/index.ts"
+    "admin-cli": "npx tsx ./packages/admin-cli/src/index.ts",
+    "coordinator-cli": "npx tsx ./packages/coordinator-cli/src/index.ts",
+    "cruncher-cli": "npx tsx ./packages/cruncher-cli/src/index.ts"
   },
   "dependencies": {
     "@coral-xyz/anchor": "^0.31.1",
@@ -36,6 +35,7 @@
     "yargs": "^17.7.2"
   },
   "devDependencies": {
+    "@changesets/changelog-github": "^0.5.1",
     "@changesets/cli": "^2.28.0",
     "@types/jest": "^29.5.14",
     "@types/node": "^24.6.1",
@@ -59,7 +59,8 @@
     "axios": "^1.0.0"
   },
   "resolutions": {
-    "@solana/web3.js": "1.98.2"
+    "@solana/web3.js": "1.98.2",
+    "@types/bn.js": "^5.2.0"
   },
   "packageManager": "yarn@1.22.22+sha512.a6b2f7906b721bba3d67d4aff083df04dad64c399707841b7acf00f6b133b7ac24255f2652fa22ae3534329dc6180534e98d17432037ff6fd140556e2bb3137e"
 }

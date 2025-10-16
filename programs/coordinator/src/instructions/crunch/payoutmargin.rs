@@ -5,7 +5,7 @@ use crate::constants::*;
 use crate::errors::ErrorCode;
 use crate::events::CruncherMarginsPaidout;
 use crate::state::{CoordinatorState, Crunch};
-use crate::{CoordinatorConfig, CrunchState, Coordinator};
+use crate::{Coordinator, CoordinatorConfig, CrunchState};
 
 #[derive(Accounts)]
 #[instruction(crunch_name: String)]
@@ -20,9 +20,9 @@ pub struct PayoutMargin<'info> {
     )]
     pub coordinator: Account<'info, Coordinator>,
 
-    #[account(mut, 
-        seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()], 
-        bump = crunch.bump, 
+    #[account(mut,
+        seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()],
+        bump = crunch.bump,
         has_one = reward_vault,
         has_one = coordinator,
         constraint = crunch.state == CrunchState::Ended @ ErrorCode::InvalidCrunchStateToPayoutMargin
@@ -78,11 +78,9 @@ fn execute_payout<'info>(
 }
 
 pub fn payout_margin(ctx: Context<PayoutMargin>) -> Result<()> {
-    
     let cruncher = &ctx.accounts.crunch;
     let config = &ctx.accounts.config;
 
-    
     let crunch_key = &ctx.accounts.crunch.key();
     let seeds = &[
         CRUNCH_AUTHORITY_SEED.as_bytes(),

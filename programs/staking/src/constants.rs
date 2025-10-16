@@ -1,7 +1,7 @@
 use anchor_lang::prelude::*;
 
 #[constant]
-pub const STAKING_CONFIG_SEED: &str = "staking_config_v2";
+pub const STAKING_CONFIG_SEED: &str = "staking_config_v3";
 
 #[constant]
 pub const DEPOSIT_AUTHORITY_SEED: &str = "deposit_authority";
@@ -29,6 +29,12 @@ pub const MAX_VOTER_RECORD_SEED: &str = "max_voter_record";
 
 #[constant]
 pub const STREAMFLOW_METADATA_SEED: &str = "streamflow_metadata";
+
+#[constant]
+pub const TARGET_SEED: &str = "target";
+
+#[constant]
+pub const VOTING_TARGET_SEED: &str = "voting";
 
 pub const DISCRIMINATOR: usize = 8;
 //for consistency with coordinator programs, will rename later everything to ANCHOR_DISCRIMINATOR

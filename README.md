@@ -141,5 +141,6 @@ Whenever we deploy a new program, we just need to update the program ID in the p
 - [./docs/cli.md](./cli.md) - How to use the CLIs
 - [./docs/configuration.md](./configuration.md) - CLI configuration
 - [./docs/launch_crunch.md](./launch_crunch.md) - Start a new crunch
-- [./docs/updating_packages.md](./docs/updating_packages.md) - Update and release packages
+- [./docs/versioning_workflow.md](./docs/versioning_workflow.md) - Version & release packages
+- [./docs/manual_release_packages.md](./docs/manual_release_packages.md) - Manual release packages
 - [CLAUDE.md](./CLAUDE.md) - AI assistant instructions

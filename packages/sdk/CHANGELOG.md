@@ -1,5 +1,74 @@
 # @crunchdao/sdk
 
+## 1.6.3
+
+### Patch Changes
+
+- [#168](https://github.com/crunchdao/crunchdao-protocol/pull/168) [`ccb7bec`](https://github.com/crunchdao/crunchdao-protocol/commit/ccb7beccc27e7f3e293d568e4cfd1e0f5a1f129c) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - added getCoordinatorPoolDataProxy to the CoordinatorPoolService
+
+## 1.6.2
+
+### Patch Changes
+
+- [#165](https://github.com/crunchdao/crunchdao-protocol/pull/165) [`bda4974`](https://github.com/crunchdao/crunchdao-protocol/commit/bda4974768fccb0171f96cb006dc1d3efaecbc1e) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Make the TokenAccountNotFoundError catching more robust
+
+## 1.6.1
+
+### Patch Changes
+
+- [#159](https://github.com/crunchdao/crunchdao-protocol/pull/159) [`51fee53`](https://github.com/crunchdao/crunchdao-protocol/commit/51fee53537ce6201a6c30f44d37aa20001f61127) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Proxied all addModel and updateModel calls to addOrUpdateModel
+
+- [#163](https://github.com/crunchdao/crunchdao-protocol/pull/163) [`320b4e7`](https://github.com/crunchdao/crunchdao-protocol/commit/320b4e77ea3ccf95447e0c4409678fc569067da8) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Compute a coordinator’s self and delegated stake
+  Add aggregation method returning the user’s staked amount per coordinator
+
+## 1.6.0
+
+### Minor Changes
+
+- [#155](https://github.com/crunchdao/crunchdao-protocol/pull/155) [`1a1f9de`](https://github.com/crunchdao/crunchdao-protocol/commit/1a1f9dec7751d8d084ff6d1e46747152e058b0fc) Thanks [@Hunscuzzy](https://github.com/Hunscuzzy)! - Replace all the crunchName to use the crunchAdress in cruncher service
+
+### Patch Changes
+
+- [#155](https://github.com/crunchdao/crunchdao-protocol/pull/155) [`1a1f9de`](https://github.com/crunchdao/crunchdao-protocol/commit/1a1f9dec7751d8d084ff6d1e46747152e058b0fc) Thanks [@Hunscuzzy](https://github.com/Hunscuzzy)! - Update programs package
+
+- Updated dependencies [[`1a1f9de`](https://github.com/crunchdao/crunchdao-protocol/commit/1a1f9dec7751d8d084ff6d1e46747152e058b0fc)]:
+  - @crunchdao/programs@1.6.0
+
+## 1.5.1
+
+### Patch Changes
+
+- [#147](https://github.com/crunchdao/crunchdao-protocol/pull/147) [`e280160`](https://github.com/crunchdao/crunchdao-protocol/commit/e28016062a2631560bbd1ce82c709f76556d39cd) Thanks [@Hunscuzzy](https://github.com/Hunscuzzy)! - Add delegate & undelegate methods
+
+## 1.5.0
+
+### Minor Changes
+
+- [#150](https://github.com/crunchdao/crunchdao-protocol/pull/150) [`ba0826e`](https://github.com/crunchdao/crunchdao-protocol/commit/ba0826e8f2bcd3a5833593eb6a4b5d029fff571f) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - addOrUpdateModel method using modelData object
+
+### Patch Changes
+
+- Updated dependencies [[`ba0826e`](https://github.com/crunchdao/crunchdao-protocol/commit/ba0826e8f2bcd3a5833593eb6a4b5d029fff571f)]:
+  - @crunchdao/programs@1.5.0
+
+## 1.3.0
+
+### Minor Changes
+
+- [#141](https://github.com/crunchdao/crunchdao-protocol/pull/141) [`b2f5ead`](https://github.com/crunchdao/crunchdao-protocol/commit/b2f5ead84afff105804c794977c14e21c1a8e665) Thanks [@Hunscuzzy](https://github.com/Hunscuzzy)! - Remove bigint-buffer
+
+## 1.2.2
+
+### Patch Changes
+
+- [#138](https://github.com/crunchdao/crunchdao-protocol/pull/138) [`fd3e448`](https://github.com/crunchdao/crunchdao-protocol/commit/fd3e448bba91986117bcbc0992714ac7aab3b94b) Thanks [@Hunscuzzy](https://github.com/Hunscuzzy)! - Update package.json description
+
+## 1.2.1
+
+### Patch Changes
+
+- upgraded crunchdao programs dependency
+
 ## 1.2.0
 
 ### Minor Changes

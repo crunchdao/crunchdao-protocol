@@ -46,7 +46,7 @@ export class SetupGovernanceCommand extends BaseCommand {
         undefined // No council mint
       );
 
-      await this.provider.sendAndConfirm(realmsTx, [this.provider.wallet.publicKey]);
+      await this.provider.sendAndConfirm(realmsTx, [AUTHORITY_KEYPAIR]);
 
       ////////////////////////////////////
       // Setup Governance

@@ -22,7 +22,6 @@ import { CoordinatorUpgradeCommand } from "./commands/coordinator/upgrade";
 
 // Staking commands
 import { StakingPoolSetupCommand } from "./commands/staking/setup-config";
-import { CreatePoolCommand } from "./commands/staking/create-pool";
 import { SlashStakingPoolCommand } from "./commands/staking/slash-pool";
 import { StakingUpgradeCommand } from "./commands/staking/upgrade";
 
@@ -35,6 +34,13 @@ import { TransferTokenAuthorityCommand } from "./commands/token/transfer-authori
 import { TournamentPayoutCommand } from "./commands/tournament/payout";
 import { FetchTournamentPayoutCommand } from "./commands/tournament/fetch-payout";
 import { MarkPayoutPaidCommand } from "./commands/tournament/mark-paid";
+
+// Coordinator pool commands
+import { SetupCoordinatorDataPool } from "./commands/coordinator-pool/initialize-coordinator-pool-data";
+import { AddCoordinatorCommand } from "./commands/coordinator-pool/add-coordinator";
+import { AdvanceEpochCommand } from "./commands/coordinator-pool/advance-epoch";
+import { GetCoordinatorPoolDataCommand } from "./commands/coordinator-pool/get-coordinator-pool-data";
+import { MarkAsCoordinatorCommand } from "./commands/coordinator-pool/mark-as-coordinator";
 
 const program = new Command();
 
@@ -136,16 +142,6 @@ stakingPoolCommands
   });
 
 stakingPoolCommands
-  .command("create")
-  .description("Setup Staking Pool for Coordinator")
-  .argument("<coordinator-account>", "Coordinator Account Address (Base58)")
-  .action(async (configData) => {
-    const opts = program.opts();
-    const cmd = new CreatePoolCommand(opts);
-    await cmd.execute(configData);
-  });
-
-stakingPoolCommands
   .command("slash")
   .description("Slash Staking Pool")
   .argument("<coordinator-account>", "Coordinator Account Address (Base58)")
@@ -165,6 +161,16 @@ stakingPoolCommands
     const opts = program.opts();
     const cmd = new StakingUpgradeCommand(opts);
     await cmd.execute({ buffer, spillAddress, idlBuffer: options.idlBuffer });
+  });
+
+stakingPoolCommands
+  .command("mark-as-coordinator")
+  .description("Mark a staking account as belonging to a coordinator")
+  .argument("<staking-account>", "Staking account address (Base58)")
+  .action(async (stakingAccount) => {
+    const opts = program.opts();
+    const cmd = new MarkAsCoordinatorCommand(opts);
+    await cmd.execute(stakingAccount);
   });
 
 // CRNCH token management commands
@@ -326,6 +332,48 @@ tournamentCommand
     const opts = program.opts();
     const cmd = new MarkPayoutPaidCommand(opts);
     await cmd.execute(payoutId, transactionHash, apiKey, options.prod);
+  });
+
+// Coordinator pool management commands
+const coordinatorPoolCommand = program.command("coordinator-pool").description("Coordinator Pool Management");
+coordinatorPoolCommand
+  .command("initialize-pool-data")
+  .description("Initialize Coordinator Pool Data")
+  .argument("<reward-program-authority>", "Reward program authority public key (Base58)")
+  .argument("<y>", "Y parameter value")
+  .action(async (rewardProgramAuthority, y) => {
+    const opts = program.opts();
+    const cmd = new SetupCoordinatorDataPool(opts);
+    const { BN } = await import("@coral-xyz/anchor");
+    await cmd.execute(new PublicKey(rewardProgramAuthority), new BN(y));
+  });
+
+coordinatorPoolCommand
+  .command("add-coordinator")
+  .description("Add a coordinator to the coordinator pool data")
+  .argument("<coordinator-pubkey>", "Coordinator public key (Base58)")
+  .action(async (coordinatorPubkey) => {
+    const opts = program.opts();
+    const cmd = new AddCoordinatorCommand(opts);
+    await cmd.execute(new PublicKey(coordinatorPubkey));
+  });
+
+coordinatorPoolCommand
+  .command("advance-epoch")
+  .description("Advance the epoch for the coordinator pool")
+  .action(async () => {
+    const opts = program.opts();
+    const cmd = new AdvanceEpochCommand(opts);
+    await cmd.execute();
+  });
+
+coordinatorPoolCommand
+  .command("get-pool-data")
+  .description("Get coordinator pool data account details")
+  .action(async () => {
+    const opts = program.opts();
+    const cmd = new GetCoordinatorPoolDataCommand(opts);
+    await cmd.execute();
   });
 
 addAdminConfigCommands(program);
