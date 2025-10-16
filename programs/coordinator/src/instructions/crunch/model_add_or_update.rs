@@ -14,7 +14,7 @@ use std::str::FromStr;
 
 #[derive(Accounts)]
 #[instruction(crunch_name: String, model_id: String)]
-pub struct AddModel<'info> {
+pub struct AddOrUpdateModel<'info> {
     #[account(mut)]
     pub signer: Signer<'info>,
 
@@ -55,27 +55,19 @@ pub struct AddModel<'info> {
     pub system_program: Program<'info, System>,
 }
 
-pub fn add_model(
-    ctx: Context<AddModel>,
+pub fn add_or_update_model(
+    ctx: Context<AddOrUpdateModel>,
     model_id: String,
     signature: String,
-    code_submission_id: String,
-    resource_id: String,
-    hardware_type: String,
-    desired_state: String,
+    code_submission_id_option: Option<String>,
+    resource_id_option: Option<String>,
+    hardware_type_option: Option<String>,
+    desired_state_option: Option<String>,
     model_host: ModelHost,
     metadata: Option<Vec<u8>>,
 ) -> Result<()> {
     require!(
         model_id.len() <= MAX_MODEL_FIELD_LENGTH as usize,
-        ErrorCode::NameTooLong
-    );
-    require!(
-        code_submission_id.len() <= MAX_MODEL_FIELD_LENGTH as usize,
-        ErrorCode::NameTooLong
-    );
-    require!(
-        resource_id.len() <= MAX_MODEL_FIELD_LENGTH as usize,
         ErrorCode::NameTooLong
     );
 
@@ -95,6 +87,18 @@ pub fn add_model(
     }
 
     if !model.initialized {
+        let code_submission_id = code_submission_id_option.unwrap_or("".to_string());
+        let resource_id = resource_id_option.unwrap_or("".to_string());
+        require!(
+            code_submission_id.len() <= MAX_MODEL_FIELD_LENGTH as usize,
+            ErrorCode::NameTooLong
+        );
+        require!(
+            resource_id.len() <= MAX_MODEL_FIELD_LENGTH as usize,
+            ErrorCode::NameTooLong
+        );
+
+        let hardware_type = hardware_type_option.unwrap();
         model.initialized = true;
         model.bump = ctx.bumps.model;
         model.owner = cruncher.key();
@@ -103,6 +107,30 @@ pub fn add_model(
         model.submission_id = code_submission_id;
         model.resource_id = resource_id;
         model.id = model_id;
+        model.signature = signature;
+    } else {
+        if let Some(resource_id) = resource_id_option {
+            require!(
+                resource_id.len() <= MAX_MODEL_FIELD_LENGTH as usize,
+                ErrorCode::NameTooLong
+            );
+            model.resource_id = resource_id;
+        }
+
+        if let Some(submission_id) = code_submission_id_option {
+            require!(
+                submission_id.len() <= MAX_MODEL_FIELD_LENGTH as usize,
+                ErrorCode::NameTooLong
+            );
+
+            model.submission_id = submission_id;
+        }
+
+        if let Some(ref hardware_type) = hardware_type_option {
+            if hardware_type.len() > 0 {
+                model.hardware_type = HardwareType::from_str(hardware_type).unwrap();
+            }
+        }
         model.signature = signature;
     }
 
@@ -125,24 +153,43 @@ pub fn add_model(
         crunch_models.models = Vec::new();
     }
 
-    //count the number of models in the crunch for this cruncher
-    let number_of_models_in_crunch_for_cruncher = crunch_models
-        .models
-        .iter()
-        .filter(|model| model.cruncher_index == index_of_cruncher as u16)
-        .count();
+    let model_by_model_id_index_option = crunch_models.models.iter().position(|active_model| {
+        active_model.cruncher_index == index_of_cruncher as u16
+            && active_model.model_key == model.key()
+    });
 
-    if number_of_models_in_crunch_for_cruncher >= crunch.max_models_per_cruncher.into() {
-        return Err(ErrorCode::CruncherAlreadyHasMaxModels.into());
+    if let Some(desired_state) = desired_state_option {
+        match model_by_model_id_index_option {
+            Some(_) => {
+                if desired_state.trim().len() > 0 {
+                    let active_model =
+                        &mut crunch_models.models[model_by_model_id_index_option.unwrap()];
+                    active_model.desired_state = DesiredState::from_str(&desired_state).unwrap();
+                }
+            }
+            None => {
+                //this is the path for adding a new model for a cruncher
+                //this assumes that when you add a model you always set the desired state
+                let active_models_for_cruncher_count = crunch_models
+                    .models
+                    .iter()
+                    .filter(|active_model| active_model.cruncher_index == index_of_cruncher as u16)
+                    .count();
+
+                //only add the model if we are not at max models for the cruncher
+                if active_models_for_cruncher_count >= crunch.max_models_per_cruncher.into() {
+                    return Err(ErrorCode::CruncherAlreadyHasMaxModels.into());
+                }
+
+                let active_model = ActiveModel {
+                    model_key: model.key(),
+                    desired_state: DesiredState::from_str(&desired_state).unwrap(),
+                    cruncher_index: index_of_cruncher as u16,
+                };
+                crunch_models.models.push(active_model);
+            }
+        }
     }
-
-    let active_model = ActiveModel {
-        model_key: model.key(),
-        desired_state: DesiredState::from_str(&desired_state).unwrap(),
-        cruncher_index: index_of_cruncher as u16,
-    };
-
-    crunch_models.models.push(active_model);
 
     Ok(())
 }

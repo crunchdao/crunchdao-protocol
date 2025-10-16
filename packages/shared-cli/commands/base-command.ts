@@ -17,8 +17,8 @@ import { createTable, createTableWithoutBorders } from "../utils/table-utils";
 export abstract class BaseCommand {
   protected provider: anchor.AnchorProvider;
   protected program: anchor.Program<Coordinator>;
-  protected stakingProgram: anchor.Program<Staking>;
   protected coordinatorPoolProgram: anchor.Program<CoordinatorPool>;
+  protected stakingProgram: anchor.Program<Staking>;
   protected resolvedOptions: {
     network: string;
     wallet: string;

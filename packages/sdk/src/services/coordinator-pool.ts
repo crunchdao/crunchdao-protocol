@@ -1,33 +1,37 @@
-import {Program, BN, AnchorProvider} from "@coral-xyz/anchor";
-import { CoordinatorPool } from "@crunchdao/programs";
-import { Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction } from "@solana/web3.js";
+import { Program, BN, AnchorProvider } from "@coral-xyz/anchor";
+import { CoordinatorPool, CoordinatorPoolIDL } from "@crunchdao/programs";
+import {
+  Keypair,
+  PublicKey,
+  SystemProgram,
+  Transaction,
+  TransactionInstruction,
+} from "@solana/web3.js";
 import { log } from "../utils";
-import { IdlAccounts } from "@coral-xyz/anchor";
-
-export const COORDINATOR_POOL_CONFIG = "coordinator_pool_config";
-export const DELEGATION_RECORD = "delegation_record";
-export const SEASONS_SEED = "seasons";
-
-type CoordinatorPoolConfig = IdlAccounts<CoordinatorPool>["coordinatorPoolConfig"];
-
+import { CoordinatorPoolDataProxy, CoordinatorPoolData } from "./coordinator-pool/coordinator-pool-proxy";
+export { getCoordinatorPoolConfigPDA, getCoordinatorPoolConfig } from "./coordinator-pool/coordinator-pool-proxy";
+export { COORDINATOR_POOL_CONFIG } from "./coordinator-pool/constants";
+export {SEASONS_SEED } from "./coordinator-pool/constants";
 const COORDINATOR_POOL_DATA_SPACE = 2_000_008;
 
-export async function advanceEpoch(coordinatorPoolProgram: Program<CoordinatorPool>): Promise<string> {
-  const tx = await coordinatorPoolProgram.methods.advanceEpoch()
-    .rpc();
+export async function advanceEpoch(
+  coordinatorPoolProgram: Program<CoordinatorPool>
+): Promise<string> {
+  const tx = await coordinatorPoolProgram.methods.advanceEpoch().rpc();
   return tx;
 }
 
-export async function getCoordinatorPoolConfigPDA(coordinatorPoolProgram: Program<CoordinatorPool>): Promise<PublicKey> {
-  const [coordinatorPoolDataPDA] = PublicKey.findProgramAddressSync(
-    [Buffer.from(COORDINATOR_POOL_CONFIG)],
-    coordinatorPoolProgram.programId
-  );
-  return coordinatorPoolDataPDA;
+export function getCoordinatorPoolDataProxy(
+  coordinatorPoolProgram: Program<CoordinatorPool>
+): CoordinatorPoolDataProxy {
+  return new CoordinatorPoolDataProxy(coordinatorPoolProgram);
 }
 
-export async function getCoordinatorPoolConfig(coordinatorPoolProgram: Program<CoordinatorPool>): Promise<CoordinatorPoolConfig> {
-  return await coordinatorPoolProgram.account.coordinatorPoolConfig.fetch(await getCoordinatorPoolConfigPDA(coordinatorPoolProgram));
+export async function getCoordinatorPoolData(
+  coordinatorPoolProgram: Program<CoordinatorPool>
+): Promise<CoordinatorPoolData> {
+  const proxy = new CoordinatorPoolDataProxy(coordinatorPoolProgram);
+  return await proxy.getData();
 }
 
 export async function initializeCoordinatorPool(
@@ -53,11 +57,15 @@ export async function initializeCoordinatorPool(
 
   log.debug("poolDataKeypair", poolDataKeypair.publicKey.toBase58());
 
-  instructions.push(await coordinatorPoolProgram.methods.initializePool(rewardProgramAuthority, y)
-    .accounts({
+  instructions.push(
+    await coordinatorPoolProgram.methods
+      .initializePool(rewardProgramAuthority, y)
+      .accounts({
         payer: provider.wallet.publicKey,
-        coordinatorPoolData: poolDataKeypair.publicKey
-    }).instruction());
+        coordinatorPoolData: poolDataKeypair.publicKey,
+      })
+      .instruction()
+  );
 
   const transaction = new Transaction().add(...instructions);
 
@@ -74,7 +82,6 @@ export async function initializeCoordinatorPool(
   const signature = await connection.sendRawTransaction(signed.serialize());
   log.debug("Transaction sent: ", signature);
   return signature;
-
 }
 
 export async function withCreatePoolData(
@@ -109,13 +116,15 @@ export async function setupCoordinatorStakingPoolAccount(
   const provider = coordinatorPoolProgram.provider as AnchorProvider;
   const connection = provider.connection;
 
-  const tx = await coordinatorPoolProgram.methods.setupCoordinatorStakingPoolAccount()
+  const tx = await coordinatorPoolProgram.methods
+    .setupCoordinatorStakingPoolAccount()
     .accounts({
       signer: signer.publicKey,
       stakingAccount: stakingAccount,
       newStakeAccountOption: stakingAccount,
       currentStakeAccountOption: null,
-    }).transaction();
+    })
+    .transaction();
 
   // Sign transaction, broadcast, and confirm
   const blockhash = await connection.getLatestBlockhash();
@@ -136,10 +145,53 @@ export async function addCoordinatorToPoolData(
   coordinatorPoolProgram: Program<CoordinatorPool>,
   coordinator: PublicKey
 ): Promise<string> {
-
-  const tx = await coordinatorPoolProgram.methods.addCoordinator(coordinator)
-    .rpc();
+  const tx = await coordinatorPoolProgram.methods.addCoordinator(coordinator).rpc();
 
   return tx;
 }
- 
+
+export type CoordinatorPoolService = {
+  delegate: (amount: BN, coordinator: PublicKey) => Promise<string>;
+  undelegate: (positionIndex: number, amount: BN, coordinator: PublicKey) => Promise<string>;
+};
+
+type CoordinatorPoolContext = {
+  program: Program<CoordinatorPool>;
+};
+
+export const CoordinatorPoolServiceWithContext = function (
+  context: CoordinatorPoolContext
+): CoordinatorPoolService {
+  const { program } = context;
+
+  async function delegate(amount: BN, coordinator: PublicKey): Promise<string> {
+    return await program.methods
+      .delegate(amount)
+      .accounts({
+        coordinator,
+      })
+      .rpc();
+  }
+
+  async function undelegate(
+    positionIndex: number,
+    amount: BN,
+    coordinator: PublicKey
+  ): Promise<string> {
+    return await program.methods
+      .undelegate(positionIndex, amount)
+      .accounts({
+        coordinator,
+      })
+      .rpc();
+  }
+
+  return {
+    delegate,
+    undelegate,
+  };
+};
+
+export const getCoordinatorPoolProgram = (provider: AnchorProvider) => {
+  return new Program(CoordinatorPoolIDL as CoordinatorPool, provider);
+};
