@@ -584,7 +584,7 @@ describe("the staking authority manages the epoch", () => {
     const starting_epoch = Number(coordinatorPoolData.lastUpdatedEpoch);
     log.debug("Starting epoch", starting_epoch);
     const tx = await poolProgram.methods.advanceEpoch().rpc();
-    log.debug("markStakingAccountAsCoordinator tx", tx);
+    log.debug("advance_epoch tx", tx);
     const coordinatorPoolDataAfter = await poolProgram.account.coordinatorPoolData.fetch(poolConfig.coordinatorPoolData);
     const ending_epoch = Number(coordinatorPoolDataAfter.lastUpdatedEpoch);
     log.debug("Ending epoch", ending_epoch);
