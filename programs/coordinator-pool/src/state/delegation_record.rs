@@ -29,7 +29,7 @@ impl DelegationRecord {
 
 #[cfg(test)]
 mod tests {
-    use {super::*, anchor_lang::Discriminator};
+    use super::*;
 
     /*#[test]
     #[allow(deprecated)]
