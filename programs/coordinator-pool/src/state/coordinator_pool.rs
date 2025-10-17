@@ -706,5 +706,40 @@ mod tests {
         // First epoch nobody had stake
         assert_eq!(delegator_reward, 1_028_568);
         assert_eq!(coordinator_reward, 3_428_568);
+
+        //////////////////////////////////////////////////////////////
+        // check the claimable rewards
+        // for delegator 1
+        let delegator_2_positions = test_staking_state
+            .get_positions(&delegator_2_stake_account)
+            .unwrap();
+
+        let coordinator_2_positions = test_staking_state
+            .get_positions(&coordinator_2_stake_account)
+            .unwrap();
+
+        let delegator_2_reward = pool_data
+            .calculate_reward(
+                0,
+                &Pubkey::default(),
+                delegator_2_positions,
+                &coordinator_2_key,
+                3,
+            )
+            .unwrap();
+
+        let coordinator_2_reward = pool_data
+            .calculate_reward(
+                0,
+                &coordinator_2_stake_account,
+                coordinator_2_positions,
+                &coordinator_2_key,
+                3,
+            )
+            .unwrap();
+
+        // First epoch nobody had stake
+        assert_eq!(delegator_2_reward, 685_704);
+        assert_eq!(coordinator_2_reward, 6_857_136);
     }
 }
