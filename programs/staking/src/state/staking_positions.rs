@@ -39,7 +39,7 @@ impl TargetWithParameters {
     pub fn get_target(&self) -> Target {
         match *self {
             TargetWithParameters::CoordinatorPool { .. } => Target::Coordinator,
-            TargetWithParameters::Voting { .. } => Target::Voting,
+            TargetWithParameters::Voting => Target::Voting,
         }
     }
 }
