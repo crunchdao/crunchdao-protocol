@@ -23,7 +23,7 @@ const STAKING_ACCOUNT_SEED = "staking_account";
 const STAKING_POOL_SEED = "staking_pool";
 const STAKING_POSITIONS_SEED = "staking_positions";
 
-//const POSITION_ACCOUNT_SIZE = 40;
+//const POSITION_ACCOUNT_SIZE = 40; TODO we need to define the size of the stake account when creating it later
 
 export type StakingService = {
   getUserCrnchATA: () => Promise<Account>;
