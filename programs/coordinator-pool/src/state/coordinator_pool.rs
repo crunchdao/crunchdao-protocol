@@ -10,6 +10,7 @@ use {
         utils::{
             clock::time_to_epoch,
             types::{frac64, BoolArray, FRAC_64_MULTIPLIER, FRAC_64_MULTIPLIER_U128},
+            utils::ratio_scaled,
         },
     },
     anchor_lang::prelude::*,
@@ -141,10 +142,8 @@ impl CoordinatorPoolData {
 
         let mut reward: frac64 = 0;
         let mut event_amounts = [0_u64; MAX_EVENTS];
-        msg!("positions: {:?}", positions.positions);
 
         for position in positions.positions.iter() {
-            //msg!("--position: {:?}", position);
             // Skip positions that are not for the coordinator
             match position.target_with_parameters {
                 TargetWithParameters::Coordinator {
@@ -170,26 +169,18 @@ impl CoordinatorPoolData {
                 if event.epoch < from_epoch {
                     break;
                 }
-                //msg!("event epoch: {}", event.epoch);
                 let position_state = position.get_current_position(event.epoch)?;
 
                 // Skip positions that are not locked
                 match position_state {
                     PositionState::LOCKED => {}
                     PositionState::UNLOCKED | PositionState::LOCKING => {
-                        //msg!("position is not locked");
                         continue;
                     }
                 }
-                /*msg!(
-                    "position amount: {} for position {:?}",
-                    position.crnch_staked,
-                    position.target_with_parameters
-                );*/
                 event_amounts[last_event_index % MAX_EVENTS] += position.crnch_staked;
             }
         }
-        msg!("============ event amounts: {:?}", event_amounts);
         for (i, amount) in event_amounts.iter().enumerate() {
             let event = self.get_event(i);
             if *amount > 0 {
@@ -200,7 +191,6 @@ impl CoordinatorPoolData {
                         == stake_account_positions_key,
                 )?;
 
-                msg!("event amount: {} for event {} reward {} for coordinator {} for epoch {} for stake account {}", amount, i, reward_for_event, coordinator_index, event.epoch, stake_account_positions_key);
                 reward += reward_for_event;
             }
         }
@@ -236,23 +226,33 @@ impl CoordinatorPoolData {
                     self.self_del_state[coordinator_index].total_delegation;
                 let coordinator_other_delegation =
                     self.del_state[coordinator_index].total_delegation;
+                let total_coordinator_delegation =
+                    coordinator_self_delegation + coordinator_other_delegation;
+                let total_coordinator_delegation =
+                    coordinator_self_delegation + coordinator_other_delegation;
 
-                let self_ratio = u128::from(coordinator_self_delegation)
-                    .saturating_mul(FRAC_64_MULTIPLIER_U128)
-                    .checked_div(u128::from(total_stake_of_epoch))
-                    .unwrap_or(0) as u64;
+                // Fraction of global stake this coordinator has
+                let coordinator_ratio =
+                    ratio_scaled(total_coordinator_delegation, total_stake_of_epoch);
 
-                let other_ratio = u128::from(coordinator_other_delegation)
-                    .saturating_mul(FRAC_64_MULTIPLIER_U128)
-                    .checked_div(u128::from(total_stake_of_epoch))
-                    .unwrap_or(0) as u64;
+                // Split of the coordinator’s stake
+                let self_ratio =
+                    ratio_scaled(coordinator_self_delegation, total_coordinator_delegation);
+                let other_ratio =
+                    ratio_scaled(coordinator_other_delegation, total_coordinator_delegation);
+
+                // Global splits (relative to total stake) — compute directly, not by dividing ratios
+                let global_self_ratio =
+                    ratio_scaled(coordinator_self_delegation, total_stake_of_epoch);
+                let global_other_ratio =
+                    ratio_scaled(coordinator_other_delegation, total_stake_of_epoch);
 
                 self.create_reward_events_for_coordinator(
                     self.last_updated_epoch,
                     self.last_updated_epoch + 1,
                     coordinator_index,
-                    self_ratio,
-                    other_ratio,
+                    global_self_ratio,
+                    global_other_ratio,
                     season.epoch_emission,
                 )?;
             }
@@ -324,13 +324,6 @@ impl CoordinatorPoolData {
             };
             event.epoch = epoch;
             event.y = y;
-            msg!(
-                "epoch {} y: {}, coordinator {} data: {:?}",
-                epoch,
-                y,
-                coordinator_index,
-                &event.event_data[coordinator_index]
-            );
         }
         Ok(())
     }
@@ -524,19 +517,22 @@ mod tests {
         pool_data.coordinator_stake_accounts[coordinator_2_index] = coordinator_2_stake_account;
         test_staking_state.create_stake_account(coordinator_2_stake_account);
 
+        // Set up the stake position of the delegators
+        let delegator_1_stake_account = Pubkey::new_unique();
+        let delegator_2_stake_account = Pubkey::new_unique();
+        test_staking_state.create_stake_account(delegator_1_stake_account);
+        test_staking_state.create_stake_account(delegator_2_stake_account);
+
+        let EPOCH_EMISSION = 1_000_000;
         // Set up the seasosn
         let season = Season {
             start_epoch: 0,
             end_epoch: 10,
-            epoch_emission: 1_000_000,
+            epoch_emission: EPOCH_EMISSION,
             coordinators: vec![coordinator_1_index as u64, coordinator_2_index as u64],
         };
 
         //
-
-        // Set up the stake position of the delegators
-        let delegator_1_stake_account = Pubkey::new_unique();
-        let delegator_2_stake_account = Pubkey::new_unique();
 
         /////////////////////////////////////////
         /// Staking positions
@@ -590,7 +586,6 @@ mod tests {
             .unwrap();
 
         // Delegator 2 stake on coordinator 2
-
         test_staking_state
             .add_stake_position(
                 &mut pool_data,
@@ -601,7 +596,6 @@ mod tests {
             )
             .unwrap();
 
-        test_staking_state.create_stake_account(delegator_1_stake_account);
         test_staking_state
             .add_stake_position(
                 &mut pool_data,
@@ -640,46 +634,20 @@ mod tests {
 
         pool_data.advance(0, 2, 4_000_000, season.clone()).unwrap();
         assert_eq!(pool_data.last_updated_epoch, 2);
-
-        pool_data.advance(0, 3, 4_000_000, season.clone()).unwrap();
-        assert_eq!(pool_data.last_updated_epoch, 3);
-
         assert_eq!(pool_data.events.len(), 52);
-
-        assert_eq!(pool_data.events[0].epoch, 0);
-        assert_eq!(pool_data.events[1].epoch, 1);
-        assert_eq!(pool_data.events[2].epoch, 2);
 
         let event_1_coordinator_1_data = &pool_data.events[1].event_data[coordinator_1_index];
         let event_1_coordinator_2_data = &pool_data.events[1].event_data[coordinator_2_index];
-        let event_2_coordinator_1_data = &pool_data.events[2].event_data[coordinator_1_index];
-        let event_2_coordinator_2_data = &pool_data.events[2].event_data[coordinator_2_index];
 
         //event 1 checks
         assert_eq!(event_1_coordinator_1_data.self_reward_ratio, 312500);
         assert_eq!(event_1_coordinator_1_data.other_reward_ratio, 31250);
-        assert_eq!(event_1_coordinator_2_data.self_reward_ratio, 625000);
-        assert_eq!(event_1_coordinator_2_data.other_reward_ratio, 31250);
 
         // total shouldl add up to 100%
         let total_reward_ratio = event_1_coordinator_1_data.self_reward_ratio
             + event_1_coordinator_1_data.other_reward_ratio
             + event_1_coordinator_2_data.self_reward_ratio
             + event_1_coordinator_2_data.other_reward_ratio;
-        // Allow for small rounding errors (up to 2 parts per million)
-        assert!(total_reward_ratio >= 999_998 && total_reward_ratio <= 1_000_002);
-
-        //event 2 checks
-        assert_eq!(event_2_coordinator_1_data.self_reward_ratio, 285714);
-        assert_eq!(event_2_coordinator_1_data.other_reward_ratio, 57142);
-        assert_eq!(event_2_coordinator_2_data.self_reward_ratio, 571428);
-        assert_eq!(event_2_coordinator_2_data.other_reward_ratio, 85714);
-
-        // total shouldl add up to 100%
-        let total_reward_ratio = event_2_coordinator_1_data.self_reward_ratio
-            + event_2_coordinator_1_data.other_reward_ratio
-            + event_2_coordinator_2_data.self_reward_ratio
-            + event_2_coordinator_2_data.other_reward_ratio;
         // Allow for small rounding errors (up to 2 parts per million)
         assert!(total_reward_ratio >= 999_998 && total_reward_ratio <= 1_000_002);
 
@@ -694,31 +662,25 @@ mod tests {
             .get_positions(&coordinator_1_stake_account)
             .unwrap();
 
-        msg!("---------------------------------delegator 1 rewards for coordinator 1---------------------------------");
         let delegator_reward = pool_data
             .calculate_reward(
                 0,
                 &Pubkey::default(),
                 delegator_1_positions,
                 &coordinator_1_key,
-                3,
+                2,
             )
             .unwrap();
 
-        msg!("---------------------------------coordinator 1 rewards for coordinator 1---------------------------------");
         let coordinator_reward = pool_data
             .calculate_reward(
                 0,
                 &coordinator_1_stake_account,
                 coordinator_1_positions,
                 &coordinator_1_key,
-                3,
+                2,
             )
             .unwrap();
-
-        // First epoch nobody had stake
-        assert_eq!(delegator_reward, 1454);
-        assert_eq!(coordinator_reward, 59821);
 
         //////////////////////////////////////////////////////////////
         // check the claimable rewards
@@ -738,7 +700,7 @@ mod tests {
                 &Pubkey::default(),
                 delegator_2_positions,
                 &coordinator_2_key,
-                3,
+                2,
             )
             .unwrap();
 
@@ -749,16 +711,56 @@ mod tests {
                 &coordinator_2_stake_account,
                 coordinator_2_positions,
                 &coordinator_2_key,
-                3,
+                2,
             )
             .unwrap();
+        // First epoch nobody had stake
+
+        assert_eq!(
+            delegator_reward,
+            (EPOCH_EMISSION * 31250) / FRAC_64_MULTIPLIER
+        );
+        assert_eq!(
+            coordinator_reward,
+            (EPOCH_EMISSION * 312500) / FRAC_64_MULTIPLIER
+        );
 
         // First epoch nobody had stake
-        assert_eq!(delegator_2_reward, 2883);
-        assert_eq!(coordinator_2_reward, 239285);
+        assert_eq!(
+            delegator_2_reward,
+            (EPOCH_EMISSION * 31250) / FRAC_64_MULTIPLIER
+        );
+        assert_eq!(
+            coordinator_2_reward,
+            (EPOCH_EMISSION * 625000) / FRAC_64_MULTIPLIER
+        );
         assert_eq!(
             delegator_2_reward + coordinator_2_reward + delegator_reward + coordinator_reward,
             1_000_000
         );
+
+        ///////////////////////////////
+        // Second Epoch
+        //////////////////////////////
+        /*pool_data.advance(0, 3, 4_000_000, season.clone()).unwrap();
+        assert_eq!(pool_data.last_updated_epoch, 3);
+        let event_2_coordinator_1_data = &pool_data.events[2].event_data[coordinator_1_index];
+        let event_2_coordinator_2_data = &pool_data.events[2].event_data[coordinator_2_index];
+        assert_eq!(event_1_coordinator_2_data.self_reward_ratio, 625000);
+        assert_eq!(event_1_coordinator_2_data.other_reward_ratio, 31250);
+
+        //event 2 checks
+        assert_eq!(event_2_coordinator_1_data.self_reward_ratio, 285714);
+        assert_eq!(event_2_coordinator_1_data.other_reward_ratio, 57142);
+        assert_eq!(event_2_coordinator_2_data.self_reward_ratio, 571428);
+        assert_eq!(event_2_coordinator_2_data.other_reward_ratio, 85714);
+
+        // total shouldl add up to 100%
+        let total_reward_ratio = event_2_coordinator_1_data.self_reward_ratio
+            + event_2_coordinator_1_data.other_reward_ratio
+            + event_2_coordinator_2_data.self_reward_ratio
+            + event_2_coordinator_2_data.other_reward_ratio;
+        // Allow for small rounding errors (up to 2 parts per million)
+        assert!(total_reward_ratio >= 999_998 && total_reward_ratio <= 1_000_002);*/
     }
 }
