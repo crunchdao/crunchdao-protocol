@@ -1,6 +1,5 @@
 import { AnchorProvider, Program, IdlAccounts, IdlTypes, BN } from "@coral-xyz/anchor";
 import { Keypair, PublicKey, Transaction, TransactionInstruction } from "@solana/web3.js";
-//import * as crypto from "crypto";
 
 import {
   Account,
