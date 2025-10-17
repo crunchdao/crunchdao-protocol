@@ -187,7 +187,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
   }
 
   //in pyth this is permissionless, so anyone can create a stake account for anyone else
-  //we can do the same here, but for now we will assume that the signer will the owner
+  //we can do the same here, but for now we will assume that the signer will be the owner
   //also the seed of the stake_account is different. 
   //in pyth the position data account is seen as the parent
   //other stake_account accounts are derived from the position data account 
