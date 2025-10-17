@@ -1748,10 +1748,6 @@ export type Staking = {
             "type": "u64"
           },
           {
-            "name": "totalShares",
-            "type": "u64"
-          },
-          {
             "name": "bump",
             "type": "u8"
           }

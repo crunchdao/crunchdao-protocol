@@ -1742,10 +1742,6 @@
             "type": "u64"
           },
           {
-            "name": "total_shares",
-            "type": "u64"
-          },
-          {
             "name": "bump",
             "type": "u8"
           }
