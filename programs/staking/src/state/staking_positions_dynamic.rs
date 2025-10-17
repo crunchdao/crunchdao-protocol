@@ -37,6 +37,7 @@ pub struct DynamicPositionArray<'a> {
 }
 
 impl<'a> DynamicPositionArray<'a> {
+    /// Returns a mutable slice of the position buffers
     fn get_positions_slice(&self) -> Result<&mut [[u8; POSITION_BUFFER_SIZE]]> {
         let position_capacity = self.get_position_capacity();
         unsafe {
@@ -159,7 +160,7 @@ impl<'a> DynamicPositionArray<'a> {
         Ok(())
     }
 
-    // Makes position at index i none, and swaps positions to preserve the invariant
+    // make_none keeps the array packed by moving the last active position forward and clearing the old last slot.
     pub fn make_none(&mut self, i: usize, next_index: &mut u8) -> Result<()> {
         if usize::from(*next_index) <= i {
             return Err(error!(ErrorCode::PositionOutOfBounds));
@@ -221,9 +222,15 @@ impl<'a> DynamicPositionArray<'a> {
     /// will grow linearly. The trick therefore is to merge positions that have an
     /// `activation_epoch` that's enough in the past that they were both active in the previous
     /// epoch and in the current epoch. However this trick only works if the user has claimed
-    /// the rewards in integrity pool, otherwise we potentially need to know how far in the past the
+    /// the rewards in coordinator pool, otherwise we potentially need to know how far in the past the
     /// position was created to compute the rewards. Therefore the `pool_authority` should
     /// ensure rewards have been claimed before allowing merging positions.
+    ///
+    /// For Crunch the way we will actually be able to merge the postions will depend on the locking
+    /// We do not have locking for voting positions so those can be merged as soon as they are equivalent.
+    /// For coordinator pool positions we also not really have locking
+    /// Only for the boost postions we will have some form of locking,
+    /// will get back to this later when doing the boost locking implementation.
     pub fn merge_target_positions(
         &mut self,
         current_epoch: u64,
@@ -261,6 +268,7 @@ impl<'a> DynamicPositionArray<'a> {
     }
 }
 
+// not used for now, but may be useful in the future
 pub struct SlashedAmounts {
     pub total_slashed: u64,
     pub locked_slashed: u64,
@@ -393,8 +401,8 @@ pub mod tests {
         super::DynamicPositionArray,
         crate::state::{
             staking_positions_dynamic::{
-                DynamicPositionArrayAccount, Position, PositionData, PositionState, SlashedAmounts,
-                Target, TargetWithParameters, TryBorsh, POSITION_BUFFER_SIZE,
+                DynamicPositionArrayAccount, Position, PositionData, PositionState, Target,
+                TargetWithParameters, TryBorsh, POSITION_BUFFER_SIZE,
             },
             target::TargetMetadata,
         },

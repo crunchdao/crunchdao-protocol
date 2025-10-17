@@ -2083,6 +2083,10 @@ export type CoordinatorPool = {
           {
             "name": "bump",
             "type": "u8"
+          },
+          {
+            "name": "nextIndex",
+            "type": "u8"
           }
         ]
       }
@@ -2185,7 +2189,7 @@ export type CoordinatorPool = {
         "kind": "enum",
         "variants": [
           {
-            "name": "coordinator",
+            "name": "coordinatorPool",
             "fields": [
               {
                 "name": "coordinator",
@@ -2194,7 +2198,7 @@ export type CoordinatorPool = {
             ]
           },
           {
-            "name": "governance"
+            "name": "voting"
           }
         ]
       }

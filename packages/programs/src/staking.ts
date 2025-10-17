@@ -1767,42 +1767,62 @@ export type Staking = {
     },
     {
       "code": 6016,
+      "name": "positionSerDe",
+      "msg": "Error deserializing position"
+    },
+    {
+      "code": 6017,
+      "name": "positionOutOfBounds",
+      "msg": "Position out of bounds"
+    },
+    {
+      "code": 6018,
+      "name": "tooManyPositions",
+      "msg": "Number of position limit reached"
+    },
+    {
+      "code": 6019,
+      "name": "invalidSlashRatio",
+      "msg": "The slash ratio should be between 0 and 1"
+    },
+    {
+      "code": 6020,
       "name": "createEmptyPosition",
       "msg": "You cannot create an empty position"
     },
     {
-      "code": 6017,
+      "code": 6021,
       "name": "missingTargetAccount",
       "msg": "The target account is missing"
     },
     {
-      "code": 6018,
+      "code": 6022,
       "name": "onlyCoordinatorTargetAccountSupported",
       "msg": "Only coordinator target accounts are supported"
     },
     {
-      "code": 6019,
+      "code": 6023,
       "name": "invalidPoolAuthority",
       "msg": "The pool authority hasn't been passed or doesn't match the target"
     },
     {
-      "code": 6020,
+      "code": 6024,
       "name": "closePositionWithZero"
     },
     {
-      "code": 6021,
+      "code": 6025,
       "name": "unexpectedTargetAccount"
     },
     {
-      "code": 6022,
+      "code": 6026,
       "name": "amountBiggerThanPosition"
     },
     {
-      "code": 6023,
+      "code": 6027,
       "name": "positionNotInUse"
     },
     {
-      "code": 6024,
+      "code": 6028,
       "name": "wrongTarget"
     }
   ],
@@ -1830,6 +1850,10 @@ export type Staking = {
           },
           {
             "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "nextIndex",
             "type": "u8"
           }
         ]
@@ -2110,7 +2134,7 @@ export type Staking = {
         "kind": "enum",
         "variants": [
           {
-            "name": "coordinator",
+            "name": "coordinatorPool",
             "fields": [
               {
                 "name": "coordinator",
@@ -2119,7 +2143,7 @@ export type Staking = {
             ]
           },
           {
-            "name": "governance"
+            "name": "voting"
           }
         ]
       }

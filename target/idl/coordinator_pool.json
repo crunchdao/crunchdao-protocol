@@ -2077,6 +2077,10 @@
           {
             "name": "bump",
             "type": "u8"
+          },
+          {
+            "name": "next_index",
+            "type": "u8"
           }
         ]
       }
@@ -2179,7 +2183,7 @@
         "kind": "enum",
         "variants": [
           {
-            "name": "Coordinator",
+            "name": "CoordinatorPool",
             "fields": [
               {
                 "name": "coordinator",
@@ -2188,7 +2192,7 @@
             ]
           },
           {
-            "name": "Governance"
+            "name": "Voting"
           }
         ]
       }
