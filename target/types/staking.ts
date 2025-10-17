@@ -1767,62 +1767,42 @@ export type Staking = {
     },
     {
       "code": 6016,
-      "name": "positionSerDe",
-      "msg": "Error deserializing position"
-    },
-    {
-      "code": 6017,
-      "name": "positionOutOfBounds",
-      "msg": "Position out of bounds"
-    },
-    {
-      "code": 6018,
-      "name": "tooManyPositions",
-      "msg": "Number of position limit reached"
-    },
-    {
-      "code": 6019,
-      "name": "invalidSlashRatio",
-      "msg": "The slash ratio should be between 0 and 1"
-    },
-    {
-      "code": 6020,
       "name": "createEmptyPosition",
       "msg": "You cannot create an empty position"
     },
     {
-      "code": 6021,
+      "code": 6017,
       "name": "missingTargetAccount",
       "msg": "The target account is missing"
     },
     {
-      "code": 6022,
+      "code": 6018,
       "name": "onlyCoordinatorTargetAccountSupported",
       "msg": "Only coordinator target accounts are supported"
     },
     {
-      "code": 6023,
+      "code": 6019,
       "name": "invalidPoolAuthority",
       "msg": "The pool authority hasn't been passed or doesn't match the target"
     },
     {
-      "code": 6024,
+      "code": 6020,
       "name": "closePositionWithZero"
     },
     {
-      "code": 6025,
+      "code": 6021,
       "name": "unexpectedTargetAccount"
     },
     {
-      "code": 6026,
+      "code": 6022,
       "name": "amountBiggerThanPosition"
     },
     {
-      "code": 6027,
+      "code": 6023,
       "name": "positionNotInUse"
     },
     {
-      "code": 6028,
+      "code": 6024,
       "name": "wrongTarget"
     }
   ],
@@ -2130,7 +2110,7 @@ export type Staking = {
         "kind": "enum",
         "variants": [
           {
-            "name": "coordinatorPool",
+            "name": "coordinator",
             "fields": [
               {
                 "name": "coordinator",
@@ -2139,7 +2119,7 @@ export type Staking = {
             ]
           },
           {
-            "name": "voting"
+            "name": "governance"
           }
         ]
       }

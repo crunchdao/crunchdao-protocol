@@ -2179,7 +2179,7 @@
         "kind": "enum",
         "variants": [
           {
-            "name": "CoordinatorPool",
+            "name": "Coordinator",
             "fields": [
               {
                 "name": "coordinator",
@@ -2188,7 +2188,7 @@
             ]
           },
           {
-            "name": "Voting"
+            "name": "Governance"
           }
         ]
       }

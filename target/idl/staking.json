@@ -1761,62 +1761,42 @@
     },
     {
       "code": 6016,
-      "name": "PositionSerDe",
-      "msg": "Error deserializing position"
-    },
-    {
-      "code": 6017,
-      "name": "PositionOutOfBounds",
-      "msg": "Position out of bounds"
-    },
-    {
-      "code": 6018,
-      "name": "TooManyPositions",
-      "msg": "Number of position limit reached"
-    },
-    {
-      "code": 6019,
-      "name": "InvalidSlashRatio",
-      "msg": "The slash ratio should be between 0 and 1"
-    },
-    {
-      "code": 6020,
       "name": "CreateEmptyPosition",
       "msg": "You cannot create an empty position"
     },
     {
-      "code": 6021,
+      "code": 6017,
       "name": "MissingTargetAccount",
       "msg": "The target account is missing"
     },
     {
-      "code": 6022,
+      "code": 6018,
       "name": "OnlyCoordinatorTargetAccountSupported",
       "msg": "Only coordinator target accounts are supported"
     },
     {
-      "code": 6023,
+      "code": 6019,
       "name": "InvalidPoolAuthority",
       "msg": "The pool authority hasn't been passed or doesn't match the target"
     },
     {
-      "code": 6024,
+      "code": 6020,
       "name": "ClosePositionWithZero"
     },
     {
-      "code": 6025,
+      "code": 6021,
       "name": "UnexpectedTargetAccount"
     },
     {
-      "code": 6026,
+      "code": 6022,
       "name": "AmountBiggerThanPosition"
     },
     {
-      "code": 6027,
+      "code": 6023,
       "name": "PositionNotInUse"
     },
     {
-      "code": 6028,
+      "code": 6024,
       "name": "WrongTarget"
     }
   ],
@@ -2124,7 +2104,7 @@
         "kind": "enum",
         "variants": [
           {
-            "name": "CoordinatorPool",
+            "name": "Coordinator",
             "fields": [
               {
                 "name": "coordinator",
@@ -2133,7 +2113,7 @@
             ]
           },
           {
-            "name": "Voting"
+            "name": "Governance"
           }
         ]
       }
