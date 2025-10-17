@@ -127,8 +127,6 @@ impl CoordinatorPoolData {
         err!(CoordinatorPoolError::CoordinatorNotFound)
     }
 
-    // calculate the reward in pyth with decimals
-    // returns (delegator_reward, publisher_reward)
     pub fn calculate_reward(
         &self,
         from_epoch: u64,
@@ -143,8 +141,10 @@ impl CoordinatorPoolData {
 
         let mut reward: frac64 = 0;
         let mut event_amounts = [0_u64; MAX_EVENTS];
+        msg!("positions: {:?}", positions.positions);
 
         for position in positions.positions.iter() {
+            //msg!("--position: {:?}", position);
             // Skip positions that are not for the coordinator
             match position.target_with_parameters {
                 TargetWithParameters::Coordinator {
@@ -170,27 +170,39 @@ impl CoordinatorPoolData {
                 if event.epoch < from_epoch {
                     break;
                 }
-
+                //msg!("event epoch: {}", event.epoch);
                 let position_state = position.get_current_position(event.epoch)?;
 
+                // Skip positions that are not locked
                 match position_state {
                     PositionState::LOCKED => {}
                     PositionState::UNLOCKED | PositionState::LOCKING => {
+                        //msg!("position is not locked");
                         continue;
                     }
                 }
+                /*msg!(
+                    "position amount: {} for position {:?}",
+                    position.crnch_staked,
+                    position.target_with_parameters
+                );*/
                 event_amounts[last_event_index % MAX_EVENTS] += position.crnch_staked;
             }
         }
-
+        msg!("============ event amounts: {:?}", event_amounts);
         for (i, amount) in event_amounts.iter().enumerate() {
             let event = self.get_event(i);
-            let reward_for_event = event.calculate_reward(
-                *amount,
-                coordinator_index,
-                &self.coordinator_stake_accounts[coordinator_index] == stake_account_positions_key,
-            )?;
-            reward += reward_for_event;
+            if *amount > 0 {
+                let reward_for_event = event.calculate_reward(
+                    *amount,
+                    coordinator_index,
+                    &self.coordinator_stake_accounts[coordinator_index]
+                        == stake_account_positions_key,
+                )?;
+
+                msg!("event amount: {} for event {} reward {} for coordinator {} for epoch {} for stake account {}", amount, i, reward_for_event, coordinator_index, event.epoch, stake_account_positions_key);
+                reward += reward_for_event;
+            }
         }
 
         Ok(reward)
@@ -438,8 +450,8 @@ mod tests {
             // Add position to staking account
             if let Some(positions) = self.get_positions_mut(stake_account) {
                 positions.add_stake(
-                    1,
-                    12 * FRAC_64_MULTIPLIER,
+                    current_epoch,
+                    amount,
                     amount,
                     TargetWithParameters::Coordinator {
                         coordinator: *coordinator,
@@ -520,71 +532,11 @@ mod tests {
             coordinators: vec![coordinator_1_index as u64, coordinator_2_index as u64],
         };
 
-        // Set up the stake positions for the coordinators
-        test_staking_state
-            .add_stake_position(
-                &mut pool_data,
-                &coordinator_1_key,
-                &coordinator_1_stake_account,
-                100_000,
-                0,
-            )
-            .unwrap();
-
-        test_staking_state
-            .add_stake_position(
-                &mut pool_data,
-                &coordinator_2_key,
-                &coordinator_2_stake_account,
-                200_000,
-                0,
-            )
-            .unwrap();
+        //
 
         // Set up the stake position of the delegators
         let delegator_1_stake_account = Pubkey::new_unique();
-        test_staking_state.create_stake_account(delegator_1_stake_account);
-        test_staking_state
-            .add_stake_position(
-                &mut pool_data,
-                &coordinator_1_key,
-                &delegator_1_stake_account,
-                10_000,
-                0,
-            )
-            .unwrap();
-
-        test_staking_state
-            .add_stake_position(
-                &mut pool_data,
-                &coordinator_2_key,
-                &delegator_1_stake_account,
-                10_000,
-                1,
-            )
-            .unwrap();
-
-        // Set up the stake position of the delegator
         let delegator_2_stake_account = Pubkey::new_unique();
-        test_staking_state
-            .add_stake_position(
-                &mut pool_data,
-                &coordinator_2_key,
-                &delegator_2_stake_account,
-                10_000,
-                0,
-            )
-            .unwrap();
-
-        test_staking_state
-            .add_stake_position(
-                &mut pool_data,
-                &coordinator_1_key,
-                &delegator_2_stake_account,
-                20_000,
-                2,
-            )
-            .unwrap();
 
         /////////////////////////////////////////
         /// Staking positions
@@ -597,9 +549,7 @@ mod tests {
         ///     - other delegation:         10,000
         /// - Delegator 1
         ///     - Coordinator 1:            10,000
-        ///     - Coordinator 2:            0
         /// - Delegator 2
-        ///     - Coordinator 1:            0
         ///     - Coordinator 2:            10,000
         ///
         /// EPOCH 1
@@ -610,18 +560,83 @@ mod tests {
         ///     - self delegation:          200,000
         ///     - other delegation:         20,000
         /// - Delegator 1
-        ///     - Coordinator 1:            10,000
-        ///     - Coordinator 2:            10,000
+        ///     - Coordinator 1:            30,000
         /// - Delegator 2
-        ///     - Coordinator 1:            20,000
-        ///     - Coordinator 2:            10,000
+        ///     - Coordinator 2:            20,000
         ///
         // Move delta delegations to total delegations before advancing epochs
         //pool_data.advance_delta_delegation().unwrap();
 
+        // Coordinator 1 self stake
+        test_staking_state
+            .add_stake_position(
+                &mut pool_data,
+                &coordinator_1_key,
+                &coordinator_1_stake_account,
+                100_000,
+                0,
+            )
+            .unwrap();
+
+        // Coordinator 2 self stake
+        test_staking_state
+            .add_stake_position(
+                &mut pool_data,
+                &coordinator_2_key,
+                &coordinator_2_stake_account,
+                200_000,
+                0,
+            )
+            .unwrap();
+
+        // Delegator 2 stake on coordinator 2
+
+        test_staking_state
+            .add_stake_position(
+                &mut pool_data,
+                &coordinator_2_key,
+                &delegator_2_stake_account,
+                10_000,
+                0,
+            )
+            .unwrap();
+
+        test_staking_state.create_stake_account(delegator_1_stake_account);
+        test_staking_state
+            .add_stake_position(
+                &mut pool_data,
+                &coordinator_1_key,
+                &delegator_1_stake_account,
+                10_000,
+                0,
+            )
+            .unwrap();
+
         // advance the epoch
         pool_data.advance(0, 1, 4_000_000, season.clone()).unwrap();
         assert_eq!(pool_data.last_updated_epoch, 1);
+
+        // Add to delegator 2 stake on coordinator 2
+        test_staking_state
+            .add_stake_position(
+                &mut pool_data,
+                &coordinator_2_key,
+                &delegator_2_stake_account,
+                20_000,
+                1,
+            )
+            .unwrap();
+
+        // Add to delegator 1 stake on coordinator 1
+        test_staking_state
+            .add_stake_position(
+                &mut pool_data,
+                &coordinator_1_key,
+                &delegator_1_stake_account,
+                10_000,
+                1,
+            )
+            .unwrap();
 
         pool_data.advance(0, 2, 4_000_000, season.clone()).unwrap();
         assert_eq!(pool_data.last_updated_epoch, 2);
@@ -641,14 +656,10 @@ mod tests {
         let event_2_coordinator_2_data = &pool_data.events[2].event_data[coordinator_2_index];
 
         //event 1 checks
-        msg!(
-            "event 1 coordinator 1 data: {:?}",
-            &pool_data.events[1].event_data[coordinator_1_index]
-        );
-        assert_eq!(event_1_coordinator_1_data.self_reward_ratio, 285714);
-        assert_eq!(event_1_coordinator_1_data.other_reward_ratio, 85714);
-        assert_eq!(event_1_coordinator_2_data.self_reward_ratio, 571428);
-        assert_eq!(event_1_coordinator_2_data.other_reward_ratio, 57142);
+        assert_eq!(event_1_coordinator_1_data.self_reward_ratio, 312500);
+        assert_eq!(event_1_coordinator_1_data.other_reward_ratio, 31250);
+        assert_eq!(event_1_coordinator_2_data.self_reward_ratio, 625000);
+        assert_eq!(event_1_coordinator_2_data.other_reward_ratio, 31250);
 
         // total shouldl add up to 100%
         let total_reward_ratio = event_1_coordinator_1_data.self_reward_ratio
@@ -660,9 +671,9 @@ mod tests {
 
         //event 2 checks
         assert_eq!(event_2_coordinator_1_data.self_reward_ratio, 285714);
-        assert_eq!(event_2_coordinator_1_data.other_reward_ratio, 85714);
+        assert_eq!(event_2_coordinator_1_data.other_reward_ratio, 57142);
         assert_eq!(event_2_coordinator_2_data.self_reward_ratio, 571428);
-        assert_eq!(event_2_coordinator_2_data.other_reward_ratio, 57142);
+        assert_eq!(event_2_coordinator_2_data.other_reward_ratio, 85714);
 
         // total shouldl add up to 100%
         let total_reward_ratio = event_2_coordinator_1_data.self_reward_ratio
@@ -674,7 +685,7 @@ mod tests {
 
         //////////////////////////////////////////////////////////////
         // check the claimable rewards
-        // for delegator 1
+        // for delegator 1 and coordinator 1
         let delegator_1_positions = test_staking_state
             .get_positions(&delegator_1_stake_account)
             .unwrap();
@@ -683,6 +694,7 @@ mod tests {
             .get_positions(&coordinator_1_stake_account)
             .unwrap();
 
+        msg!("---------------------------------delegator 1 rewards for coordinator 1---------------------------------");
         let delegator_reward = pool_data
             .calculate_reward(
                 0,
@@ -693,6 +705,7 @@ mod tests {
             )
             .unwrap();
 
+        msg!("---------------------------------coordinator 1 rewards for coordinator 1---------------------------------");
         let coordinator_reward = pool_data
             .calculate_reward(
                 0,
@@ -704,8 +717,8 @@ mod tests {
             .unwrap();
 
         // First epoch nobody had stake
-        assert_eq!(delegator_reward, 1_028_568);
-        assert_eq!(coordinator_reward, 3_428_568);
+        assert_eq!(delegator_reward, 1454);
+        assert_eq!(coordinator_reward, 59821);
 
         //////////////////////////////////////////////////////////////
         // check the claimable rewards
@@ -718,6 +731,7 @@ mod tests {
             .get_positions(&coordinator_2_stake_account)
             .unwrap();
 
+        msg!("---------------------------------delegator 2 rewards for coordinator 2---------------------------------");
         let delegator_2_reward = pool_data
             .calculate_reward(
                 0,
@@ -728,6 +742,7 @@ mod tests {
             )
             .unwrap();
 
+        msg!("---------------------------------coordinator 2 rewards for coordinator 2---------------------------------");
         let coordinator_2_reward = pool_data
             .calculate_reward(
                 0,
@@ -739,7 +754,11 @@ mod tests {
             .unwrap();
 
         // First epoch nobody had stake
-        assert_eq!(delegator_2_reward, 685_704);
-        assert_eq!(coordinator_2_reward, 6_857_136);
+        assert_eq!(delegator_2_reward, 2883);
+        assert_eq!(coordinator_2_reward, 239285);
+        assert_eq!(
+            delegator_2_reward + coordinator_2_reward + delegator_reward + coordinator_reward,
+            1_000_000
+        );
     }
 }

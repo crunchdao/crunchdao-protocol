@@ -40,8 +40,11 @@ impl Event {
         } else {
             self.event_data[coordinator_index].other_reward_ratio
         };
-        let reward_rate = u128::from(self.y) * u128::from(reward_ratio) / FRAC_64_MULTIPLIER_U128;
-        let total_reward = u128::from(amount) * reward_rate / FRAC_64_MULTIPLIER_U128;
+        msg!("+++++++++++++++++++++++++++++++++");
+        msg!("+++++reward ratio: {}", reward_ratio);
+        msg!("+++++amount: {}", amount);
+        let total_reward = u128::from(amount) * u128::from(reward_ratio) / FRAC_64_MULTIPLIER_U128;
+        msg!("+++++total reward: {}", total_reward);
         Ok(total_reward.try_into()?)
     }
 }
