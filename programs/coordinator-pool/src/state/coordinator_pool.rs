@@ -136,14 +136,12 @@ impl CoordinatorPoolData {
         positions: &staking::state::StakingPositions,
         coordinator: &Pubkey,
         current_epoch: u64,
-    ) -> Result<(frac64, frac64)> {
+    ) -> Result<frac64> {
         self.assert_up_to_date(current_epoch)?;
 
         let coordinator_index = self.get_coordinator_index(coordinator)?;
 
-        let mut delegator_reward: frac64 = 0;
-        let mut coordinator_reward: frac64 = 0;
-
+        let mut reward: frac64 = 0;
         let mut event_amounts = [0_u64; MAX_EVENTS];
 
         for position in positions.positions.iter() {
@@ -187,19 +185,15 @@ impl CoordinatorPoolData {
 
         for (i, amount) in event_amounts.iter().enumerate() {
             let event = self.get_event(i);
-            let (delegator_reward_for_event, coordinator_reward_for_event) = event
-                .calculate_reward(
-                    *amount,
-                    coordinator_index,
-                    &self.coordinator_stake_accounts[coordinator_index]
-                        == stake_account_positions_key,
-                )?;
-
-            delegator_reward += delegator_reward_for_event;
-            coordinator_reward += coordinator_reward_for_event;
+            let reward_for_event = event.calculate_reward(
+                *amount,
+                coordinator_index,
+                &self.coordinator_stake_accounts[coordinator_index] == stake_account_positions_key,
+            )?;
+            reward += reward_for_event;
         }
 
-        Ok((delegator_reward, coordinator_reward))
+        Ok(reward)
     }
 
     pub fn advance(
@@ -685,7 +679,11 @@ mod tests {
             .get_positions(&delegator_1_stake_account)
             .unwrap();
 
-        let (delegator_reward, coordinator_reward) = pool_data
+        let coordinator_1_positions = test_staking_state
+            .get_positions(&coordinator_1_stake_account)
+            .unwrap();
+
+        let delegator_reward = pool_data
             .calculate_reward(
                 0,
                 &Pubkey::default(),
@@ -695,8 +693,18 @@ mod tests {
             )
             .unwrap();
 
+        let coordinator_reward = pool_data
+            .calculate_reward(
+                0,
+                &coordinator_1_stake_account,
+                coordinator_1_positions,
+                &coordinator_1_key,
+                3,
+            )
+            .unwrap();
+
         // First epoch nobody had stake
         assert_eq!(delegator_reward, 1_028_568);
-        assert_eq!(coordinator_reward, 1_028_568);
+        assert_eq!(coordinator_reward, 3_428_568);
     }
 }
