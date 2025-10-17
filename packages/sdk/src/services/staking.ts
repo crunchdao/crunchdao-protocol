@@ -1,6 +1,7 @@
 import { AnchorProvider, Program, IdlAccounts, IdlTypes, BN } from "@coral-xyz/anchor";
-import { Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction } from "@solana/web3.js";
-import * as crypto from "crypto";
+import { Keypair, PublicKey, Transaction, TransactionInstruction } from "@solana/web3.js";
+//import * as crypto from "crypto";
+
 import {
   Account,
   createTransferInstruction,
@@ -23,7 +24,7 @@ const STAKING_ACCOUNT_SEED = "staking_account";
 const STAKING_POOL_SEED = "staking_pool";
 const STAKING_POSITIONS_SEED = "staking_positions";
 
-const POSITION_ACCOUNT_SIZE = 40;
+//const POSITION_ACCOUNT_SIZE = 40;
 
 export type StakingService = {
   getUserCrnchATA: () => Promise<Account>;
@@ -172,11 +173,11 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     return await getAccount(connection, userDepositPDAAddress);
   };
 
-  function getUserPublicKey(): PublicKey {
+  /*function getUserPublicKey(): PublicKey {
     const wallet = requireWallet();
     const walletPublicKey = wallet.publicKey!;
     return walletPublicKey;
-  }
+  }*/
 
   async function getUserStakingAccount(): Promise<PublicKey> {
     const wallet = requireWallet();
