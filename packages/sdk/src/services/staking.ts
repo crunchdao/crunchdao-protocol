@@ -384,10 +384,10 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
 
     const positionsMap: Map<string, BN> = new Map();
     for (const position of stakingPositions.positions) {
-      if (position.targetWithParameters.coordinator == undefined) {
+      if (position.targetWithParameters.coordinatorPool == undefined) {
         continue;
       }
-      const coordinatorPK = position.targetWithParameters.coordinator.coordinator.toBase58();
+      const coordinatorPK = position.targetWithParameters.coordinatorPool.coordinator.toBase58();
       let currentAmount = new BN(0);
       if (positionsMap.has(coordinatorPK)) {
         currentAmount = positionsMap.get(coordinatorPK)!;
