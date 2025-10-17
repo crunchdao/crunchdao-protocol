@@ -40,13 +40,13 @@ pub enum ErrorCode {
     BorrowFailed,
     #[msg("Stream metadata data is malformed")]
     InvalidStreamData,
-    #[msg("Error deserializing position")] //6026
+    #[msg("Error deserializing position")] //6016
     PositionSerDe,
-    #[msg("Position out of bounds")] //6027
+    #[msg("Position out of bounds")] //6017
     PositionOutOfBounds,
-    #[msg("Number of position limit reached")] //6004
+    #[msg("Number of position limit reached")] //6018
     TooManyPositions,
-    #[msg("The slash ratio should be between 0 and 1")] // 6038
+    #[msg("The slash ratio should be between 0 and 1")] //6019
     InvalidSlashRatio,
     #[msg("You cannot create an empty position")]
     CreateEmptyPosition,
