@@ -3,7 +3,7 @@ use crate::sqrt_bonding_curve::SqrtBondingCurve;
 use anchor_lang::prelude::*;
 
 //TODO: revisit this when doing the governance
-//in Pyth this this solved by creating a TargetMetadata account that does this bookkeeping
+//In Pyth this is solved by creating a TargetMetadata account that does this bookkeeping
 //https://github.com/pyth-network/governance/blob/main/staking/programs/staking/src/state/target.rs#L15
 //check remarks https://github.com/crunchdao/crunchdao-protocol/pull/172#discussion_r2439057539
 
