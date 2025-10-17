@@ -1,6 +1,5 @@
 import { AnchorProvider, Program, IdlAccounts, IdlTypes, BN } from "@coral-xyz/anchor";
-import * as anchor from "@coral-xyz/anchor";
-import { ComputeBudgetProgram, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction } from "@solana/web3.js";
+import { Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction } from "@solana/web3.js";
 import * as crypto from "crypto";
 import {
   Account,
@@ -191,7 +190,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
   //also the seed of the stake_account is different. 
   //in pyth the position data account is seen as the parent
   //other stake_account accounts are derived from the position data account 
-  async function withCreateStakeAccount(instructions: TransactionInstruction[]): Promise<PublicKey> {
+  /*async function withCreateStakeAccount(instructions: TransactionInstruction[]): Promise<PublicKey> {
     const nonce = crypto.randomBytes(16).toString("hex");
     const stakePositionAccountAddress = await PublicKey.createWithSeed(
       getUserPublicKey(),
@@ -222,12 +221,8 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
         })
         .instruction()
     );
-    
-    
-  }
+  }*/
   
-  
-
   async function depositAmount(amount: number): Promise<string> {
     const wallet = requireWallet();
     const walletPublicKey = wallet.publicKey!;
