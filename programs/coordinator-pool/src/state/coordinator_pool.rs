@@ -820,6 +820,7 @@ mod tests {
             + coordinator_reward
             + delegator_2_reward
             + coordinator_2_reward;
+        msg!("total_distributed_epoch0: {}", total_distributed_epoch0);
         assert!(total_distributed_epoch0 <= epoch_emission);
 
         ///////////////////////////////
@@ -869,5 +870,6 @@ mod tests {
             event_epoch1_coordinator_2_data.self_reward_ratio,
             expected_epoch1_coordinator2_self_ratio
         );
+        assert_eq!(1, 2);
     }
 }
