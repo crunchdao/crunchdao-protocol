@@ -636,8 +636,10 @@ mod tests {
         assert_eq!(pool_data.last_updated_epoch, 2);
         assert_eq!(pool_data.events.len(), 52);
 
-        let event_1_coordinator_1_data = &pool_data.events[1].event_data[coordinator_1_index];
-        let event_1_coordinator_2_data = &pool_data.events[1].event_data[coordinator_2_index];
+        let event_1_coordinator_1_data =
+            pool_data.events[1].event_data[coordinator_1_index].clone();
+        let event_1_coordinator_2_data =
+            pool_data.events[1].event_data[coordinator_2_index].clone();
 
         //event 1 checks
         assert_eq!(event_1_coordinator_1_data.self_reward_ratio, 312500);
@@ -742,10 +744,13 @@ mod tests {
         ///////////////////////////////
         // Second Epoch
         //////////////////////////////
-        /*pool_data.advance(0, 3, 4_000_000, season.clone()).unwrap();
+        pool_data.advance(0, 3, 4_000_000, season.clone()).unwrap();
         assert_eq!(pool_data.last_updated_epoch, 3);
-        let event_2_coordinator_1_data = &pool_data.events[2].event_data[coordinator_1_index];
-        let event_2_coordinator_2_data = &pool_data.events[2].event_data[coordinator_2_index];
+        let event_2_coordinator_1_data =
+            pool_data.events[2].event_data[coordinator_1_index].clone();
+        let event_2_coordinator_2_data =
+            pool_data.events[2].event_data[coordinator_2_index].clone();
+
         assert_eq!(event_1_coordinator_2_data.self_reward_ratio, 625000);
         assert_eq!(event_1_coordinator_2_data.other_reward_ratio, 31250);
 
@@ -761,6 +766,6 @@ mod tests {
             + event_2_coordinator_2_data.self_reward_ratio
             + event_2_coordinator_2_data.other_reward_ratio;
         // Allow for small rounding errors (up to 2 parts per million)
-        assert!(total_reward_ratio >= 999_998 && total_reward_ratio <= 1_000_002);*/
+        assert!(total_reward_ratio >= 999_998 && total_reward_ratio <= 1_000_002);
     }
 }
