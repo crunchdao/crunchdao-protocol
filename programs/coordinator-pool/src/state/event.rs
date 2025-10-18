@@ -40,8 +40,11 @@ impl Event {
         } else {
             self.event_data[coordinator_index].other_reward_ratio
         };
-        let total_reward = u128::from(self.y) * u128::from(reward_ratio) / FRAC_64_MULTIPLIER_U128;
-        Ok(total_reward.try_into()?)
+        let reward = u128::from(amount)
+            .checked_mul(u128::from(reward_ratio))
+            .ok_or(ProgramError::InvalidArgument)?
+            / FRAC_64_MULTIPLIER_U128;
+        Ok(reward.try_into()?)
     }
 }
 
@@ -52,4 +55,27 @@ impl Event {
 pub struct CoordinatorEventData {
     pub self_reward_ratio: frac64,
     pub other_reward_ratio: frac64,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::utils::types::FRAC_64_MULTIPLIER;
+
+    #[test]
+    fn reward_scales_with_amount() {
+        let mut event = Event::default();
+        event.event_data[0] = CoordinatorEventData {
+            self_reward_ratio: FRAC_64_MULTIPLIER / 5, // 20% per token
+            other_reward_ratio: FRAC_64_MULTIPLIER / 10, // 10% per token
+        };
+
+        let amount = 1_000;
+        let reward = event.calculate_reward(amount, 0, false).unwrap();
+        assert_eq!(
+            reward,
+            (u128::from(amount) * u128::from(FRAC_64_MULTIPLIER / 10)
+                / u128::from(FRAC_64_MULTIPLIER)) as u64
+        );
+    }
 }
