@@ -147,24 +147,40 @@ export async function createSeason(
 
 /**
  * Create the standard initial season used in tests
- * Creates a season starting from the current epoch with 1M emission per epoch
+ *
+ * @param poolProgram - The coordinator pool program
+ * @param startEpochParam - Optional start epoch. If not provided, uses current epoch + 1
+ * @param endEpochParam - Optional end epoch. If not provided, uses start epoch + 100
+ * @param epochEmissionParam - Optional epoch emission. Defaults to 1M
  */
 export async function createInitialSeason(
-  poolProgram: Program<CoordinatorPool>
+  poolProgram: Program<CoordinatorPool>,
+  startEpochParam?: BN,
+  endEpochParam?: BN,
+  epochEmissionParam?: BN
 ): Promise<string> {
-  // Get the current epoch from the pool data
-  const configPDA = await getCoordinatorPoolConfigPDA(poolProgram);
-  const config = await poolProgram.account.coordinatorPoolConfig.fetch(configPDA);
-  const poolData = await poolProgram.account.coordinatorPoolData.fetch(config.coordinatorPoolData);
+  let startEpoch: BN;
+  let endEpoch: BN;
+  const epochEmission = epochEmissionParam || new BN(1000000);
 
-  // Start the season from the current epoch + 1 (so advanceEpoch will move into the season)
-  // and run for 100 epochs
-  const currentEpoch = poolData.lastUpdatedEpoch;
-  const startEpoch = new BN(currentEpoch.toString()).add(new BN(1));
-  const endEpoch = new BN(currentEpoch.toString()).add(new BN(100));
-  const epochEmission = new BN(1000000);
+  if (startEpochParam && endEpochParam) {
+    // Use provided values (for tests that expect specific epochs)
+    startEpoch = startEpochParam;
+    endEpoch = endEpochParam;
+  } else {
+    // Get the current epoch from the pool data and calculate dynamic values
+    const configPDA = await getCoordinatorPoolConfigPDA(poolProgram);
+    const config = await poolProgram.account.coordinatorPoolConfig.fetch(configPDA);
+    const poolData = await poolProgram.account.coordinatorPoolData.fetch(config.coordinatorPoolData);
 
-  log.debug(`Creating season from epoch ${startEpoch.toString()} to ${endEpoch.toString()}, current epoch is ${currentEpoch.toString()}`);
+    // Start the season from the current epoch + 1 (so advanceEpoch will move into the season)
+    // and run for 100 epochs
+    const currentEpoch = poolData.lastUpdatedEpoch;
+    startEpoch = new BN(currentEpoch.toString()).add(new BN(1));
+    endEpoch = new BN(currentEpoch.toString()).add(new BN(100));
+  }
+
+  log.debug(`Creating season from epoch ${startEpoch.toString()} to ${endEpoch.toString()}`);
 
   return await createSeason(poolProgram, startEpoch, endEpoch, epochEmission);
 }
