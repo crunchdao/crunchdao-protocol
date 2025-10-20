@@ -622,6 +622,9 @@ mod tests {
         // advance the epoch
         pool_data.advance(0, 1, 4_000_000, season.clone()).unwrap();
         assert_eq!(pool_data.last_updated_epoch, 1);
+        assert_eq!(pool_data.num_events, 1);
+        assert_eq!(pool_data.claimable_rewards, EPOCH_EMISSION);
+        assert_eq!(pool_data.last_updated_epoch, 1);
 
         // Add to delegator 2 stake on coordinator 2
         test_staking_state
@@ -647,7 +650,8 @@ mod tests {
 
         pool_data.advance(0, 2, 4_000_000, season.clone()).unwrap();
         assert_eq!(pool_data.last_updated_epoch, 2);
-        assert_eq!(pool_data.events.len(), 52);
+        assert_eq!(pool_data.num_events, 2);
+        assert_eq!(pool_data.claimable_rewards, EPOCH_EMISSION * 2);
 
         let event_1_coordinator_1_data =
             pool_data.events[1].event_data[coordinator_1_index].clone();
@@ -750,6 +754,10 @@ mod tests {
         //////////////////////////////
         pool_data.advance(0, 3, 4_000_000, season.clone()).unwrap();
         assert_eq!(pool_data.last_updated_epoch, 3);
+        assert_eq!(pool_data.num_events, 3);
+        assert_eq!(pool_data.claimable_rewards, EPOCH_EMISSION * 3);
+
+        assert_eq!(pool_data.last_updated_epoch, 3);
         let event_2_coordinator_1_data =
             pool_data.events[2].event_data[coordinator_1_index].clone();
         let event_2_coordinator_2_data =
@@ -772,5 +780,8 @@ mod tests {
         // Allow for small rounding errors (up to 2 parts per million)
         msg!("total_reward_ratio: {}", total_reward_ratio);
         //assert!(total_reward_ratio >= 999_998 && total_reward_ratio <= 1_000_002);
+
+        // TODO: Claim and check if rewards are correct
+        // TODO: what happens if no stake is set at first epoch? where do the claimable rewards go to? prob not a big issue
     }
 }
