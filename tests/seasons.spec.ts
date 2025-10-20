@@ -17,6 +17,7 @@ import {
   COORDINATOR_KEYPAIR,
   COORDINATOR_2_KEYPAIR,
   initializeTestAccounts,
+  createInitialSeason,
 } from "./spec.accounts.initialize";
 
 // Season instructions check pool_config.reward_program_authority (foundation_wallet)
@@ -85,15 +86,7 @@ describe("Seasons Management", () => {
   }, 30000);
 
   it("should create a new season", async () => {
-    const startEpoch = new anchor.BN(100);
-    const endEpoch = new anchor.BN(200);
-    const epochEmission = new anchor.BN(1000000);
-
-    const tx = await rewardAuthorityProgram.methods
-      .createSeason(startEpoch, endEpoch, epochEmission)
-      .rpc();
-
-    await waitForConfirmation(tx, provider.connection);
+    const tx = await createInitialSeason(rewardAuthorityProgram);
 
     log.info("Created season, tx:", tx);
 
@@ -102,9 +95,9 @@ describe("Seasons Management", () => {
     expect(seasonsAccount.seasons.length).toBe(1);
 
     const season = seasonsAccount.seasons[0];
-    expect(season.startEpoch.toString()).toBe(startEpoch.toString());
-    expect(season.endEpoch.toString()).toBe(endEpoch.toString());
-    expect(season.epochEmission.toString()).toBe(epochEmission.toString());
+    expect(season.startEpoch.toString()).toBe("100");
+    expect(season.endEpoch.toString()).toBe("200");
+    expect(season.epochEmission.toString()).toBe("1000000");
     expect(season.coordinators).toEqual([]);
 
     log.info("Season created successfully:", season);

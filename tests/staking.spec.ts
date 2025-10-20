@@ -39,7 +39,7 @@ import {
   COORDINATOR_POOL_CONFIG_PDA,
   initializeTestAccounts,
   initializeSeasons,
-  createSeason,
+  createInitialSeason,
 } from "./spec.accounts.initialize";
 
 const INITIAL_DEPOSIT_AMOUNT = 5_000;
@@ -78,8 +78,8 @@ describe("Staking admin", () => {
       poolProgram: rewardAuthorityProgram,
       provider,
       initializeStaking: true,
-      initializePool: false,
-      initializeSeasons: false,
+      initializePool: true,
+      initializeSeasons: true,
     });
 
     const config: StakingConfig = {
@@ -163,11 +163,7 @@ describe("Staking admin", () => {
     log.info("Seasons account initialized successfully:", seasonsAccount);
 
     // Create initial season
-    const startEpoch = new anchor.BN(100);
-    const endEpoch = new anchor.BN(200);
-    const epochEmission = new anchor.BN(1000000);
-
-    await createSeason(rewardAuthorityProgram, startEpoch, endEpoch, epochEmission);
+    await createInitialSeason(rewardAuthorityProgram);
   }, 30000);
 
   xit("creates a staking governance pool", async () => {

@@ -146,6 +146,20 @@ export async function createSeason(
 }
 
 /**
+ * Create the standard initial season used in tests
+ * Creates a season from epoch 100 to 200 with 1M emission per epoch
+ */
+export async function createInitialSeason(
+  poolProgram: Program<CoordinatorPool>
+): Promise<string> {
+  const startEpoch = new BN(100);
+  const endEpoch = new BN(200);
+  const epochEmission = new BN(1000000);
+
+  return await createSeason(poolProgram, startEpoch, endEpoch, epochEmission);
+}
+
+/**
  * Initialize all test accounts with standard configuration
  * This is a convenience function that sets up everything needed for most tests
  */
