@@ -31,7 +31,10 @@ pub enum Target {
 )]
 #[cfg_attr(test, derive(Hash))]
 pub enum TargetWithParameters {
-    CoordinatorPool { coordinator: Pubkey },
+    CoordinatorPool {
+        #[allow(dead_code)] //this attribute is used from other crates, so it is not really unused
+        coordinator: Pubkey,
+    },
     Voting,
 }
 

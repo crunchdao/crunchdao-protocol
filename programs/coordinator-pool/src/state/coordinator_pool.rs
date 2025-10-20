@@ -146,7 +146,7 @@ impl CoordinatorPoolData {
         for position in positions.positions.iter() {
             // Skip positions that are not for the coordinator
             match position.target_with_parameters {
-                TargetWithParameters::Coordinator {
+                TargetWithParameters::CoordinatorPool {
                     coordinator: ref position_coordinator,
                 } if position_coordinator == coordinator => {}
                 _ => continue,
@@ -410,7 +410,7 @@ mod tests {
         super::*,
         crate::{state::event::CoordinatorEventData, utils::types::FRAC_64_MULTIPLIER},
         anchor_lang::Discriminator,
-        staking::state::staking_position::StakingPositions,
+        staking::state::staking_positions_fixed_size::StakingPositions,
     };
 
     pub struct TestStakingState {
@@ -459,7 +459,7 @@ mod tests {
                     current_epoch,
                     amount,
                     amount,
-                    TargetWithParameters::Coordinator {
+                    TargetWithParameters::CoordinatorPool {
                         coordinator: *coordinator,
                     },
                 );
