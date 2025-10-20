@@ -150,7 +150,6 @@ describe("Staking admin", () => {
     const stakingPools = await stakingProgram.account.stakingPoolGovernance.all();
     expect(stakingPools.length).toBe(1);
     expect(stakingPools[0].account.totalStaked.toNumber()).toBe(0);
-    expect(stakingPools[0].account.totalShares.toNumber()).toBe(0);
   });
 });
 

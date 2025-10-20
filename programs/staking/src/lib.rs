@@ -25,10 +25,6 @@ pub mod staking {
         instructions::update_config::update_config(ctx, config)
     }
 
-    pub fn create_staking_pool(ctx: Context<CreateStakingPool>, coordinator: Pubkey) -> Result<()> {
-        instructions::staking_pool::create_staking_pool(ctx, coordinator)
-    }
-
     pub fn set_coordinator_stake_account(
         ctx: Context<SetCoordinatorStakeAccount>,
         coordinator_pda: Pubkey,
@@ -45,10 +41,6 @@ pub mod staking {
 
     pub fn withdraw(ctx: Context<Withdraw>, amount: u64) -> Result<()> {
         instructions::withdraw::withdraw(ctx, amount)
-    }
-
-    pub fn advance_staking_pool_record(ctx: Context<AdvanceStakingPool>) -> Result<()> {
-        instructions::advance_staking_pool::advance_staking_pool(ctx)
     }
 
     pub fn create_streamflow_metadata(
