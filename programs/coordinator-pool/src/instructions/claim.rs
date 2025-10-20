@@ -58,6 +58,7 @@ pub struct Claim<'info> {
             user_key.key().as_ref()
         ],
         bump = stake_account.bump,
+        seeds::program = staking::id(),
         has_one = user_key
     )]
     pub stake_account: Account<'info, StakingAccount>,
