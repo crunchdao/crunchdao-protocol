@@ -3,7 +3,8 @@ use {
     std::convert::TryInto,
 };
 
-pub const EPOCH_DURATION: u64 = 60 * 60 * 24 * 7; // 1 week
+//pub const EPOCH_DURATION: u64 = 60 * 60 * 24 * 7; // 1 week
+pub const EPOCH_DURATION: u64 = 60 * 60 * 24; // 1 day for testing
 
 /// Computes Pyth clock.
 /// Right now it's just the current Unix timestamp divided by the epoch duration.

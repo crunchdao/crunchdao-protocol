@@ -3,7 +3,8 @@ use {
     std::convert::TryInto,
 };
 
-pub const EPOCH_DURATION: u64 = 60 * 60 * 24 * 7; // 1 week
+//pub const EPOCH_DURATION: u64 = 60 * 60 * 24 * 7; // 1 week
+pub const EPOCH_DURATION: u64 = 60 * 60 * 24; // 1 day for testing
 
 pub fn get_current_epoch() -> Result<u64> {
     let now_ts = get_current_time();
