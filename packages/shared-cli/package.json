@@ -1,6 +1,6 @@
 {
   "name": "@crunchdao/shared-cli",
-  "version": "1.1.6",
+  "version": "1.1.7",
   "description": "Shared utilities for CrunchDAO CLI tools",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
@@ -82,7 +82,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@crunchdao/sdk": "^1.0.3",
+    "@crunchdao/sdk": "^2.0.0",
     "@coral-xyz/anchor": "^0.31.1",
     "bigint-buffer": "^1.1.5"
   },
