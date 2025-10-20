@@ -1,12 +1,6 @@
 use anchor_lang::prelude::*;
 
-#[repr(u8)]
-#[derive(AnchorSerialize, AnchorDeserialize, Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum PositionState {
-    UNLOCKED,
-    LOCKING,
-    LOCKED,
-}
+use crate::state::staking_positions::{PositionState, TargetWithParameters};
 
 #[account]
 #[derive(InitSpace, Debug)]
@@ -58,18 +52,8 @@ impl StakingPosition {
     }
 
     pub fn is_voting(&self) -> bool {
-        matches!(
-            self.target_with_parameters,
-            TargetWithParameters::Governance
-        )
+        matches!(self.target_with_parameters, TargetWithParameters::Voting)
     }
-}
-
-#[derive(AnchorSerialize, AnchorDeserialize, InitSpace, Debug, Clone, Copy, PartialEq, Eq)]
-#[cfg_attr(test, derive(Hash))]
-pub enum TargetWithParameters {
-    Coordinator { coordinator: Pubkey },
-    Governance,
 }
 
 impl StakingPositions {
@@ -148,7 +132,7 @@ mod tests {
             epoch,
             100,
             100,
-            TargetWithParameters::Coordinator {
+            TargetWithParameters::CoordinatorPool {
                 coordinator: coordinator1,
             },
         );
@@ -161,7 +145,7 @@ mod tests {
             epoch,
             200,
             200,
-            TargetWithParameters::Coordinator {
+            TargetWithParameters::CoordinatorPool {
                 coordinator: coordinator2,
             },
         );

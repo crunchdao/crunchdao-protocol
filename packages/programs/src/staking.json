@@ -1636,42 +1636,62 @@
     },
     {
       "code": 6016,
+      "name": "PositionSerDe",
+      "msg": "Error deserializing position"
+    },
+    {
+      "code": 6017,
+      "name": "PositionOutOfBounds",
+      "msg": "Position out of bounds"
+    },
+    {
+      "code": 6018,
+      "name": "TooManyPositions",
+      "msg": "Number of position limit reached"
+    },
+    {
+      "code": 6019,
+      "name": "InvalidSlashRatio",
+      "msg": "The slash ratio should be between 0 and 1"
+    },
+    {
+      "code": 6020,
       "name": "CreateEmptyPosition",
       "msg": "You cannot create an empty position"
     },
     {
-      "code": 6017,
+      "code": 6021,
       "name": "MissingTargetAccount",
       "msg": "The target account is missing"
     },
     {
-      "code": 6018,
+      "code": 6022,
       "name": "OnlyCoordinatorTargetAccountSupported",
       "msg": "Only coordinator target accounts are supported"
     },
     {
-      "code": 6019,
+      "code": 6023,
       "name": "InvalidPoolAuthority",
       "msg": "The pool authority hasn't been passed or doesn't match the target"
     },
     {
-      "code": 6020,
+      "code": 6024,
       "name": "ClosePositionWithZero"
     },
     {
-      "code": 6021,
+      "code": 6025,
       "name": "UnexpectedTargetAccount"
     },
     {
-      "code": 6022,
+      "code": 6026,
       "name": "AmountBiggerThanPosition"
     },
     {
-      "code": 6023,
+      "code": 6027,
       "name": "PositionNotInUse"
     },
     {
-      "code": 6024,
+      "code": 6028,
       "name": "WrongTarget"
     }
   ],
@@ -1699,6 +1719,10 @@
           },
           {
             "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "next_index",
             "type": "u8"
           }
         ]
@@ -1871,7 +1895,7 @@
         "kind": "enum",
         "variants": [
           {
-            "name": "Coordinator",
+            "name": "CoordinatorPool",
             "fields": [
               {
                 "name": "coordinator",
@@ -1880,7 +1904,7 @@
             ]
           },
           {
-            "name": "Governance"
+            "name": "Voting"
           }
         ]
       }

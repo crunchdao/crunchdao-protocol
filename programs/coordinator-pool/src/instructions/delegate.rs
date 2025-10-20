@@ -78,7 +78,7 @@ pub fn delegate(ctx: Context<Delegate>, amount: u64) -> Result<()> {
     let stake_account = ctx.accounts.stake_account.clone();
     let system_program = ctx.accounts.system_program.to_account_info();
 
-    let target_with_parameters = staking::state::TargetWithParameters::Coordinator {
+    let target_with_parameters = staking::state::TargetWithParameters::CoordinatorPool {
         coordinator: coordinator.key(),
     };
 

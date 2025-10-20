@@ -60,14 +60,14 @@ pub fn close_position(
     let current_epoch = get_current_epoch()?;
     let maybe_target_account = &mut ctx.accounts.target_account;
 
-    if target_with_parameters == TargetWithParameters::Governance {
+    if target_with_parameters == TargetWithParameters::Voting {
         require!(
             maybe_target_account.is_some(),
             ErrorCode::MissingTargetAccount,
         )
     }
 
-    if let TargetWithParameters::Coordinator { .. } = target_with_parameters {
+    if let TargetWithParameters::CoordinatorPool { .. } = target_with_parameters {
         require!(
             maybe_target_account.is_none(),
             ErrorCode::UnexpectedTargetAccount

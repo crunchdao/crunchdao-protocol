@@ -1,5 +1,6 @@
 import { AnchorProvider, Program, IdlAccounts, IdlTypes, BN } from "@coral-xyz/anchor";
 import { Keypair, PublicKey, Transaction, TransactionInstruction } from "@solana/web3.js";
+
 import {
   Account,
   createTransferInstruction,
@@ -19,6 +20,8 @@ const STAKING_CONFIG_SEED = "staking_config_v3";
 const DEPOSIT_SEED = "deposit";
 const STAKING_ACCOUNT_SEED = "staking_account";
 const STAKING_POSITIONS_SEED = "staking_positions";
+
+//const POSITION_ACCOUNT_SIZE = 40; TODO we need to define the size of the stake account when creating it later
 
 export type StakingService = {
   getUserCrnchATA: () => Promise<Account>;
@@ -151,6 +154,12 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     return await getAccount(connection, userDepositPDAAddress);
   };
 
+  /*function getUserPublicKey(): PublicKey {
+    const wallet = requireWallet();
+    const walletPublicKey = wallet.publicKey!;
+    return walletPublicKey;
+  }*/
+
   async function getUserStakingAccount(): Promise<PublicKey> {
     const wallet = requireWallet();
     const walletPublicKey = wallet.publicKey!;
@@ -158,6 +167,44 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     return userStakingAccountPDA;
   }
 
+  //in pyth this is permissionless, so anyone can create a stake account for anyone else
+  //we can do the same here, but for now we will assume that the signer will be the owner
+  //also the seed of the stake_account is different. 
+  //in pyth the position data account is seen as the parent
+  //other stake_account accounts are derived from the position data account 
+  /*async function withCreateStakeAccount(instructions: TransactionInstruction[]): Promise<PublicKey> {
+    const nonce = crypto.randomBytes(16).toString("hex");
+    const stakePositionAccountAddress = await PublicKey.createWithSeed(
+      getUserPublicKey(),
+      nonce,
+      program.programId
+    );
+    
+    instructions.push(
+      SystemProgram.createAccountWithSeed({
+        fromPubkey: getUserPublicKey(),
+        newAccountPubkey: stakePositionAccountAddress,
+        basePubkey: getUserPublicKey(),
+        seed: nonce,
+        lamports:
+          await program.provider.connection.getMinimumBalanceForRentExemption(
+            POSITION_ACCOUNT_SIZE
+          ),
+        space: POSITION_ACCOUNT_SIZE,
+        programId: program.programId,
+      })
+    );
+
+    instructions.push(
+      await program.methods
+        .createStakeAccount()
+        .accounts({
+          stakeAccountPositions: stakeAccountAddress,
+        })
+        .instruction()
+    );
+  }*/
+  
   async function depositAmount(amount: number): Promise<string> {
     const wallet = requireWallet();
     const walletPublicKey = wallet.publicKey!;
@@ -313,10 +360,10 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
 
     const positionsMap: Map<string, BN> = new Map();
     for (const position of stakingPositions.positions) {
-      if (position.targetWithParameters.coordinator == undefined) {
+      if (position.targetWithParameters.coordinatorPool == undefined) {
         continue;
       }
-      const coordinatorPK = position.targetWithParameters.coordinator.coordinator.toBase58();
+      const coordinatorPK = position.targetWithParameters.coordinatorPool.coordinator.toBase58();
       let currentAmount = new BN(0);
       if (positionsMap.has(coordinatorPK)) {
         currentAmount = positionsMap.get(coordinatorPK)!;

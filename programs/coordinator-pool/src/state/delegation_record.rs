@@ -29,17 +29,17 @@ impl DelegationRecord {
 
 #[cfg(test)]
 mod tests {
-    use {super::*, anchor_lang::Discriminator};
+    use super::*;
 
-    /*#[test]
+    #[test]
     #[allow(deprecated)]
     fn test_delegation_record_len() {
         assert!(
             anchor_lang::solana_program::borsh0_10::get_packed_len::<DelegationRecord>()
-                + DelegationRecord::discriminator().len()
+                + DelegationRecord::DISCRIMINATOR.len()
                 <= DelegationRecord::LEN
         );
-    }*/
+    }
 
     #[test]
     fn test_advance() {

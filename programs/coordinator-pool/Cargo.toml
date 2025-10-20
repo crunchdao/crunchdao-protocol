@@ -7,6 +7,13 @@ edition = "2021"
 [features]
 mock-clock = []
 idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build"]
+no-entrypoint = []
+no-idl = []
+solana = []
+no-log-ix-name = []
+anchor-debug = []
+cpi = ["no-entrypoint"]
+default = []
 
 [lib]
 crate-type = ["cdylib", "lib"]
