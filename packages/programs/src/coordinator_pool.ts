@@ -491,6 +491,10 @@ export type CoordinatorPool = {
                   105,
                   116
                 ]
+              },
+              {
+                "kind": "account",
+                "path": "userKey"
               }
             ],
             "program": {
@@ -591,6 +595,10 @@ export type CoordinatorPool = {
                   105,
                   116
                 ]
+              },
+              {
+                "kind": "account",
+                "path": "coordinator"
               }
             ],
             "program": {

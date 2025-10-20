@@ -230,7 +230,7 @@ export async function addCoordinatorToPoolData(
 export type CoordinatorPoolService = {
   delegate: (amount: BN, coordinator: PublicKey) => Promise<string>;
   undelegate: (positionIndex: number, amount: BN, coordinator: PublicKey) => Promise<string>;
-  claim: () => Promise<string>;
+  claim: (coordinator: PublicKey) => Promise<string>;
   getCoordinatorPoolDataProxy: () => CoordinatorPoolDataProxy;
 };
 
@@ -266,8 +266,43 @@ export const CoordinatorPoolServiceWithContext = function (
       .rpc();
   }
 
-  async function claim(): Promise<string> {
-    return await program.methods.claim().rpc();
+  async function claim(coordinator: PublicKey): Promise<string> {
+    const provider = program.provider as AnchorProvider;
+    const userKey = provider.wallet.publicKey;
+    const stakingProgramId = new PublicKey("H27C7y9p3rrotWJUULg6prrp8fCqxbFhNqdfeapHEvHc");
+
+    // First derive the user's stake account
+    const [userStakeAccount] = PublicKey.findProgramAddressSync(
+      [Buffer.from("staking_account"), userKey.toBuffer()],
+      stakingProgramId
+    );
+
+    // Then derive the user's staking positions PDA from the stake account
+    const [stakeAccountPositions] = PublicKey.findProgramAddressSync(
+      [Buffer.from("staking_positions"), userStakeAccount.toBuffer()],
+      stakingProgramId
+    );
+
+    // Derive the coordinator's stake account
+    const [coordinatorStakeAccount] = PublicKey.findProgramAddressSync(
+      [Buffer.from("staking_account"), coordinator.toBuffer()],
+      stakingProgramId
+    );
+
+    // Derive the coordinator's staking positions PDA from their stake account
+    const [coordinatorStakeAccountPositions] = PublicKey.findProgramAddressSync(
+      [Buffer.from("staking_positions"), coordinatorStakeAccount.toBuffer()],
+      stakingProgramId
+    );
+
+    return await program.methods
+      .claim()
+      .accounts({
+        coordinator,
+        stakeAccountPositions,
+        coordinatorStakeAccountPositions,
+      })
+      .rpc();
   }
 
   const getCoordinatorPoolDataProxy = (): CoordinatorPoolDataProxy => new CoordinatorPoolDataProxy(program);

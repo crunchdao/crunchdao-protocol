@@ -40,7 +40,7 @@ pub struct Claim<'info> {
         mut,
         seeds = [
             staking::constants::DEPOSIT_SEED.as_bytes(),
-            // stake_account_positions.key().as_ref() // TODO: @borisnieuwenhuis here we need to add the stake account positions key
+            user_key.key().as_ref()
         ],
         bump,
         seeds::program = staking::id(),
@@ -65,8 +65,8 @@ pub struct Claim<'info> {
     #[account(
         mut,
         seeds = [
-            staking::constants::DEPOSIT_SEED.as_bytes(), // TODO: Deposit seed correct? I think we need to change this to something matching our staking contracts
-            //publisher_stake_account_positions.as_ref().unwrap().key().as_ref() // TODO: @borisnieuwenhuis here we need to add the stake account positions key
+            staking::constants::DEPOSIT_SEED.as_bytes(),
+            coordinator.key().as_ref()
         ],
         seeds::program = staking::id(),
         bump,

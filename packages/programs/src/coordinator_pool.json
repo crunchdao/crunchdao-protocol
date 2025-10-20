@@ -485,6 +485,10 @@
                   105,
                   116
                 ]
+              },
+              {
+                "kind": "account",
+                "path": "user_key"
               }
             ],
             "program": {
@@ -585,6 +589,10 @@
                   105,
                   116
                 ]
+              },
+              {
+                "kind": "account",
+                "path": "coordinator"
               }
             ],
             "program": {
