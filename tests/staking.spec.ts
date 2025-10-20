@@ -24,7 +24,7 @@ import {
 
 log.setLevel("warn");
 
-import { CoordinatorPool, CoordinatorPoolIDL, Staking, StakingIDL } from "@crunchdao/programs";
+import { CoordinatorPool, Staking, StakingIDL } from "@crunchdao/programs";
 type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
 import { getMint } from "@solana/spl-token";
 

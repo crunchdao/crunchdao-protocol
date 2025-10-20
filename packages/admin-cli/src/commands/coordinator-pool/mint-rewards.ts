@@ -7,7 +7,6 @@ export class MintRewardsCommand extends BaseCommand {
   async execute(amount: number): Promise<void> {
     try {
       // Safety check: only allow on devnet
-      const cluster = await this.provider.connection.getClusterNodes();
       const endpoint = this.provider.connection.rpcEndpoint;
 
       if (!endpoint.includes("devnet") && !endpoint.includes("localhost") && !endpoint.includes("127.0.0.1")) {
