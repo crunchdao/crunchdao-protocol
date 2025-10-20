@@ -1,56 +1,49 @@
 import * as anchor from "@coral-xyz/anchor";
 import { AnchorProvider, IdlAccounts, Program, Wallet } from "@coral-xyz/anchor";
-import { Connection, LAMPORTS_PER_SOL, PublicKey } from "@solana/web3.js";
+import { Connection, PublicKey, LAMPORTS_PER_SOL } from "@solana/web3.js";
 import {
   log,
   StakingServiceWithContext,
   StakingService,
   CoordinatorPoolServiceWithContext,
   CoordinatorPoolService,
-  COORDINATOR_POOL_CONFIG,
-  createStakingConfig,
   updateStakingConfig,
   getStakingConfig,
   createStreamflowMetadata,
   requestAirdrop,
   waitForConfirmation,
-  getNetworkConstants,
   createStakingGovernancePool,
-  initializeCoordinatorPool,
-  getCoordinatorPoolConfigPDA,
   addCoordinatorToPoolData,
   markStakingAccountAsCoordinator,
   setupCoordinatorStakingPoolAccount,
   getCoordinatorPoolConfig,
   getCoordinatorPoolDataProxy,
-  advanceEpoch
+  advanceEpoch,
+  createStakingConfig,
 } from "@crunchdao/sdk";
 
 log.setLevel("debug");
 
 import { CoordinatorPool, CoordinatorPoolIDL, Staking, StakingIDL } from "@crunchdao/programs";
-import { loadKeypair } from "@crunchdao/shared-cli";
 type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
 import { getMint } from "@solana/spl-token";
 
 import { getSeasonsAddress, setupCoordinatorPoolProgram } from "./spec.utils";
+import {
+  AUTHORITY_KEYPAIR,
+  USER_KEYPAIR,
+  COORDINATOR_KEYPAIR,
+  REWARD_AUTHORITY_KEYPAIR,
+  CRNCH_TOKEN,
+  CRUNCH_GOVERNANCE_REALM,
+  COORDINATOR_POOL_CONFIG_PDA,
+  initializeTestAccounts,
+  initializeSeasons,
+  createSeason,
+} from "./spec.accounts.initialize";
 
-const AUTHORITY_KEYPAIR = loadKeypair("./accounts/deploy-keypair.json");
-const USER_KEYPAIR = loadKeypair("./accounts/user.json");
-const COORDINATOR_KEYPAIR = loadKeypair("./accounts/staking_coordinator.json");
-const REWARD_AUTHORITY_KEYPAIR = loadKeypair("./accounts/foundation_wallet.json"); // For season operations
-
-const { CRNCH_TOKEN } = getNetworkConstants("localnet");
 const INITIAL_DEPOSIT_AMOUNT = 5_000;
-
-const CRUNCH_GOVERNANCE_REALM = new PublicKey("8ZsD6w5r7mHkR3w2d8bF7yV4v1vU6d8Z1z5X9yV3J7oK");
 const STREAMFLOW_CONTRACT_ADDRESS = new PublicKey("8JMehcrSMbC7HSXVbVUX6siBTFhwMZHp2MtMCdHcoNbJ");
-
-const COORDINATOR_POOL_PROGRAM_ID = new PublicKey(CoordinatorPoolIDL.address);
-const [COORDINATOR_POOL_CONFIG_PDA] = PublicKey.findProgramAddressSync(
-  [Buffer.from(COORDINATOR_POOL_CONFIG)],
-  COORDINATOR_POOL_PROGRAM_ID
-);
 
 const convert_to_smallest_crunch_unit = async (connection: Connection, amount: number) => {
   const mint = await getMint(connection, CRNCH_TOKEN);
@@ -79,6 +72,16 @@ describe("Staking admin", () => {
   });
 
   it("creates a staking config", async () => {
+    // Use shared initialization function
+    await initializeTestAccounts({
+      stakingProgram,
+      poolProgram: rewardAuthorityProgram,
+      provider,
+      initializeStaking: true,
+      initializePool: false,
+      initializeSeasons: false,
+    });
+
     const config: StakingConfig = {
       bump: 255,
       crnchMint: CRNCH_TOKEN,
@@ -86,14 +89,6 @@ describe("Staking admin", () => {
       poolAuthority: COORDINATOR_POOL_CONFIG_PDA,
       crnchGovernanceRealm: CRUNCH_GOVERNANCE_REALM,
     };
-
-    try {
-      const tx = await createStakingConfig(stakingProgram, AUTHORITY_KEYPAIR, config);
-      log.info("created staking config", tx);
-    } catch (error) {
-      log.info("error creating staking config, probably already created by other tests", error);
-      throw error;
-    }
 
     const configOnChain = await getStakingConfig(stakingProgram);
     expect(configOnChain.crnchMint.toBase58()).toBe(CRNCH_TOKEN.toBase58());
@@ -157,35 +152,22 @@ describe("Staking admin", () => {
       log.info("Seasons account already initialized, skipping");
       return;
     }
-    log.info("Creating Seasons account for staking at address:", seasonsAddress.toBase58());
-    try {
-      const tx = await rewardAuthorityProgram.methods
-        .initialiseSeasons()
-        .rpc();
 
-      await waitForConfirmation(tx, provider.connection);
-      log.info("Initialized seasons account, tx:", tx);
+    await initializeSeasons(rewardAuthorityProgram, seasonsAddress);
 
-    } catch (error) {
-      log.error("Error initializing seasons account:", error);
-      throw error;
-    }
     // Fetch and verify the seasons account
     const seasonsAccount = await rewardAuthorityProgram.account.seasons.fetch(seasonsAddress);
     expect(seasonsAccount.seasons).toEqual([]);
     expect(seasonsAccount.bump).toBeGreaterThan(0);
 
     log.info("Seasons account initialized successfully:", seasonsAccount);
+
+    // Create initial season
     const startEpoch = new anchor.BN(100);
     const endEpoch = new anchor.BN(200);
     const epochEmission = new anchor.BN(1000000);
 
-    const tx = await rewardAuthorityProgram.methods
-      .createSeason(startEpoch, endEpoch, epochEmission)
-      .rpc();
-
-    await waitForConfirmation(tx, provider.connection);
-
+    await createSeason(rewardAuthorityProgram, startEpoch, endEpoch, epochEmission);
   }, 30000);
 
   xit("creates a staking governance pool", async () => {
@@ -220,17 +202,14 @@ describe("the stakingpool admin should setup the staking pool", () => {
   });
 
   it("Initializes the CoordinatorPool zero copy account and sets the initial epoch in it", async () => {
-    const poolConfigPDA = await getCoordinatorPoolConfigPDA(poolProgram);
-    const poolConfig = await poolProgram.account.coordinatorPoolConfig.fetchNullable(poolConfigPDA);
-
-    if (!poolConfig) {
-      const tx = await initializeCoordinatorPool(
-        poolProgram,
-        REWARD_AUTHORITY_KEYPAIR.publicKey,
-        new anchor.BN(10000)
-      );
-      await waitForConfirmation(tx, poolProgram.provider.connection);
-    }
+    await initializeTestAccounts({
+      stakingProgram,
+      poolProgram,
+      provider,
+      initializeStaking: false, // Already initialized in earlier test
+      initializePool: true,
+      initializeSeasons: false,
+    });
 
     const coordinatorPoolConfig = await poolProgram.account.coordinatorPoolConfig.all();
     log.debug("coordinatorPoolConfig", coordinatorPoolConfig);

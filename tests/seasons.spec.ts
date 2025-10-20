@@ -3,40 +3,25 @@ import { AnchorProvider, Program } from "@coral-xyz/anchor";
 import { PublicKey } from "@solana/web3.js";
 import {
   log,
-  requestAirdrop,
   waitForConfirmation,
   addCoordinatorToPoolData,
   getCoordinatorPoolConfig,
-  getCoordinatorPoolConfigPDA,
-  initializeCoordinatorPool,
-  createStakingConfig,
-  getNetworkConstants,
-  COORDINATOR_POOL_CONFIG,
 } from "@crunchdao/sdk";
 
-import { CoordinatorPool, CoordinatorPoolIDL, Staking, StakingIDL } from "@crunchdao/programs";
-import { IdlAccounts } from "@coral-xyz/anchor";
-
-type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
-import { loadKeypair } from "@crunchdao/shared-cli";
+import { CoordinatorPool, Staking, StakingIDL } from "@crunchdao/programs";
 
 import { getSeasonsAddress, setupCoordinatorPoolProgram } from "./spec.utils";
+import {
+  REWARD_AUTHORITY_KEYPAIR,
+  STAKING_ADMIN_KEYPAIR,
+  COORDINATOR_KEYPAIR,
+  COORDINATOR_2_KEYPAIR,
+  initializeTestAccounts,
+} from "./spec.accounts.initialize";
 
 // Season instructions check pool_config.reward_program_authority (foundation_wallet)
 // But addCoordinator checks staking_admin_authority (deploy-keypair)
 // So we need both keypairs
-const REWARD_AUTHORITY_KEYPAIR = loadKeypair("./accounts/foundation_wallet.json"); // For season operations
-const STAKING_ADMIN_KEYPAIR = loadKeypair("./accounts/deploy-keypair.json"); // For add coordinator
-const COORDINATOR_KEYPAIR = loadKeypair("./accounts/staking_coordinator.json");
-const COORDINATOR_2_KEYPAIR = loadKeypair("./accounts/user.json");
-
-const { CRNCH_TOKEN } = getNetworkConstants("localnet");
-const CRUNCH_GOVERNANCE_REALM = new PublicKey("8ZsD6w5r7mHkR3w2d8bF7yV4v1vU6d8Z1z5X9yV3J7oK");
-const COORDINATOR_POOL_PROGRAM_ID = new PublicKey(CoordinatorPoolIDL.address);
-const COORDINATOR_POOL_CONFIG_PDA = PublicKey.findProgramAddressSync(
-  [Buffer.from(COORDINATOR_POOL_CONFIG)],
-  COORDINATOR_POOL_PROGRAM_ID
-)[0];
 
 
 describe("Seasons Management", () => {
@@ -54,44 +39,16 @@ describe("Seasons Management", () => {
     rewardAuthorityProgram = await setupCoordinatorPoolProgram(REWARD_AUTHORITY_KEYPAIR);
     stakingAdminProgram = await setupCoordinatorPoolProgram(STAKING_ADMIN_KEYPAIR);
     seasonsAddress = getSeasonsAddress();
-    
-    // Request airdrops for test accounts
-    await requestAirdrop(provider.connection, REWARD_AUTHORITY_KEYPAIR.publicKey, 19);
-    await requestAirdrop(provider.connection, STAKING_ADMIN_KEYPAIR.publicKey, 1);
-    await requestAirdrop(provider.connection, COORDINATOR_KEYPAIR.publicKey, 1);
-    await requestAirdrop(provider.connection, COORDINATOR_2_KEYPAIR.publicKey, 1);
 
-    // Initialize staking config if not exists (required for season authority checks)
-    try {
-      const stakingConfig: StakingConfig = {
-        bump: 255,
-        crnchMint: CRNCH_TOKEN,
-        stakingAdminAuthority: STAKING_ADMIN_KEYPAIR.publicKey,
-        poolAuthority: COORDINATOR_POOL_CONFIG_PDA,
-        crnchGovernanceRealm: CRUNCH_GOVERNANCE_REALM,
-      };
-      await createStakingConfig(stakingProgram, STAKING_ADMIN_KEYPAIR, stakingConfig);
-      log.info("Initialized staking config");
-    } catch (error) {
-      log.debug("Staking config may already be initialized:", error);
-    }
-
-    // Initialize the coordinator pool (required for seasons)
-    // Check if pool exists first
-    const poolConfigPDA = await getCoordinatorPoolConfigPDA(rewardAuthorityProgram);
-    const poolConfig = await rewardAuthorityProgram.account.coordinatorPoolConfig.fetchNullable(poolConfigPDA);
-
-    if (!poolConfig) {
-      log.info("Initializing coordinator pool for seasons tests");
-      const rewardProgramAuthority = REWARD_AUTHORITY_KEYPAIR.publicKey;
-      const y = new anchor.BN(10000); // 0.01% in basis points
-      const tx = await initializeCoordinatorPool(rewardAuthorityProgram, rewardProgramAuthority, y);
-      await waitForConfirmation(tx, provider.connection);
-      log.info("Initialized coordinator pool successfully");
-    } else {
-      log.info("Coordinator pool already initialized with authority:", poolConfig.rewardProgramAuthority.toString());
-      log.info("Note: reward_program_authority and staking_admin_authority are different authorities");
-    }
+    // Initialize all test accounts with standard configuration
+    await initializeTestAccounts({
+      stakingProgram,
+      poolProgram: rewardAuthorityProgram,
+      provider,
+      initializeStaking: true,
+      initializePool: true,
+      initializeSeasons: false, // Will be tested explicitly
+    });
   }, 60000);
 
   it("should initialize the seasons account", async () => {
