@@ -1,7 +1,7 @@
 import { BaseCommand } from "@crunchdao/shared-cli";
 import { getCoordinatorPoolConfig, getCoordinatorPoolConfigPDA } from "@crunchdao/sdk";
-import { getAssociatedTokenAddressSync, mintTo, getMint } from "@solana/spl-token";
-import { Keypair } from "@solana/web3.js";
+import { getAssociatedTokenAddressSync, getMint, createMintToInstruction } from "@solana/spl-token";
+import { Transaction } from "@solana/web3.js";
 
 export class MintRewardsCommand extends BaseCommand {
   async execute(amount: number): Promise<void> {
@@ -45,19 +45,17 @@ export class MintRewardsCommand extends BaseCommand {
 
       console.log(`Minting ${amount} CRNCH (${amountWithDecimals} with decimals)...`);
 
-      // Mint authority must be the wallet's keypair
-      if (!this.provider.wallet.payer) {
-        throw new Error("Wallet payer not found");
-      }
-
-      const signature = await mintTo(
-        this.provider.connection,
-        this.provider.wallet.payer as Keypair,
+      // Create mint instruction
+      const mintIx = createMintToInstruction(
         config.crnchMint,
         rewardCustodyATA,
         this.provider.wallet.publicKey, // mint authority
         amountWithDecimals
       );
+
+      // Send transaction using provider
+      const transaction = new Transaction().add(mintIx);
+      const signature = await this.provider.sendAndConfirm(transaction);
 
       this.displayActionComplete(`Minted ${amount} CRNCH: ${signature}`);
       console.log(`Transaction: ${signature}`);
