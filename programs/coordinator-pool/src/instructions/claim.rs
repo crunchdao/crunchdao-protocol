@@ -99,20 +99,20 @@ pub fn claim(ctx: Context<Claim>) -> Result<frac64> {
     let stake_account_custody = &ctx.accounts.stake_account_custody;
     let token_program = &ctx.accounts.token_program;
     let coordinator = &ctx.accounts.coordinator;
-    let publisher_stake_account_positions = &ctx.accounts.coordinator_stake_account_positions;
-    let publisher_stake_account_custody = &ctx.accounts.coordinator_stake_account_custody;
+    let coordinator_stake_account_positions = &ctx.accounts.coordinator_stake_account_positions;
+    let coordinator_stake_account_custody = &ctx.accounts.coordinator_stake_account_custody;
 
-    let publisher_index = coordinator_pool_data.get_coordinator_index(&coordinator.key())?;
+    let coordinator_index = coordinator_pool_data.get_coordinator_index(&coordinator.key())?;
 
     // reward amount in CRNCH with decimals
-    let (delegator_reward, publisher_reward) = coordinator_pool_data.calculate_reward(
+    let reward = coordinator_pool_data.calculate_reward(
         delegation_record.last_epoch,
         &ctx.accounts.stake_account_positions.key(),
         stake_account_positions,
         &coordinator.key(),
         get_current_epoch()?,
     )?;
-    coordinator_pool_data.claimable_rewards -= delegator_reward + publisher_reward;
+    coordinator_pool_data.claimable_rewards -= reward;
 
     // transfer delegator reward from pool_reward_custody to stake_account_custody
     let cpi_accounts = anchor_spl::token::Transfer {
@@ -125,44 +125,9 @@ pub fn claim(ctx: Context<Claim>) -> Result<frac64> {
 
     let transfer_ctx =
         CpiContext::new(token_program.to_account_info(), cpi_accounts).with_signer(signer_seeds);
-    anchor_spl::token::transfer(transfer_ctx, delegator_reward)?;
 
-    match publisher_stake_account_positions {
-        Some(publisher_stake_account_positions) => {
-            require_eq!(
-                coordinator_pool_data.coordinator_stake_accounts[publisher_index],
-                publisher_stake_account_positions.key(),
-                CoordinatorPoolError::CoordinatorStakeAccountMismatch
-            );
-
-            let destination = publisher_stake_account_custody
-                .as_ref()
-                .ok_or(CoordinatorPoolError::CoordinatorCustodyAccountRequired)?;
-
-            // transfer publisher reward from pool_reward_custody to
-            // publisher_stake_account_custody
-            let cpi_accounts = anchor_spl::token::Transfer {
-                from: pool_reward_custody.to_account_info(),
-                to: destination.to_account_info(),
-                authority: pool_config.to_account_info(),
-            };
-            let signer_seeds: &[&[&[u8]]] =
-                &[&[COORDINATOR_POOL_CONFIG.as_bytes(), &[ctx.bumps.pool_config]]];
-
-            let transfer_ctx = CpiContext::new(token_program.to_account_info(), cpi_accounts)
-                .with_signer(signer_seeds);
-            anchor_spl::token::transfer(transfer_ctx, publisher_reward)?;
-        }
-        None => {
-            require_eq!(
-                coordinator_pool_data.coordinator_stake_accounts[publisher_index],
-                Pubkey::default(),
-                CoordinatorPoolError::CoordinatorStakeAccountMismatch
-            );
-        }
-    }
+    anchor_spl::token::transfer(transfer_ctx, reward)?;
 
     delegation_record.advance(get_current_epoch()?)?;
-    //Ok(delegator_reward)
-    Ok(0)
+    Ok(reward)
 }

@@ -7,17 +7,11 @@ pub use create_stake_account::*;
 pub mod withdraw;
 pub use withdraw::*;
 
-pub mod advance_claim_record;
-pub use advance_claim_record::*;
-
 pub mod staking_governance_pool_create;
 pub use staking_governance_pool_create::*;
 
 pub mod set_coordinator_stake_account;
 pub use set_coordinator_stake_account::*;
-
-pub mod advance_staking_pool;
-pub use advance_staking_pool::*;
 
 pub mod voter_record;
 pub use voter_record::*;

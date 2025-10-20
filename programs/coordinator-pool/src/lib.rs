@@ -48,12 +48,12 @@ pub mod coordinator_pool {
         instructions::undelegate::undelegate(ctx, position_index, amount)
     }
 
-    pub fn advance_epoch(ctx: Context<AdvanceEpoch>) -> Result<()> {
-        instructions::advance::advance_epoch(ctx)
-    }
-
     pub fn claim(ctx: Context<Claim>) -> Result<frac64> {
         instructions::claim::claim(ctx)
+    }
+
+    pub fn advance_epoch(ctx: Context<AdvanceEpoch>) -> Result<()> {
+        instructions::advance_epoch::advance_epoch(ctx)
     }
 
     pub fn initialise_seasons(ctx: Context<InitialiseSeasons>) -> Result<()> {
@@ -74,7 +74,11 @@ pub mod coordinator_pool {
         )
     }
 
-    pub fn lock_season(ctx: Context<LockSeason>, season_index: u64) -> Result<()> {
-        instructions::seasons::lock_season::lock_season(ctx, season_index)
+    pub fn lock_season(
+        ctx: Context<LockSeason>,
+        season_index: u64,
+        coordinators: Vec<u64>,
+    ) -> Result<()> {
+        instructions::seasons::lock_season::lock_season(ctx, season_index, coordinators)
     }
 }

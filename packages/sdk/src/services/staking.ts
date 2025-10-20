@@ -12,7 +12,6 @@ import { Staking, StakingIDL } from "@crunchdao/programs";
 import { getConstantValue, log } from "../utils";
 
 export type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
-type StakingPool = IdlAccounts<Staking>["stakingPool"];
 type StakingPositions = IdlAccounts<Staking>["stakingPositions"];
 
 export type VoterWeightAction = IdlTypes<Staking>["voterWeightAction"];
@@ -20,7 +19,6 @@ export type VoterWeightAction = IdlTypes<Staking>["voterWeightAction"];
 const STAKING_CONFIG_SEED = "staking_config_v3";
 const DEPOSIT_SEED = "deposit";
 const STAKING_ACCOUNT_SEED = "staking_account";
-const STAKING_POOL_SEED = "staking_pool";
 const STAKING_POSITIONS_SEED = "staking_positions";
 
 //const POSITION_ACCOUNT_SIZE = 40; TODO we need to define the size of the stake account when creating it later
@@ -31,7 +29,6 @@ export type StakingService = {
   getDepositCrnchAccount: () => Promise<Account>;
   depositAmount: (amount: number) => Promise<string>;
   withdrawAmount: (amount: number) => Promise<string>;
-  getCoordinatorStakingPool: (coordinatorPublicKey: PublicKey) => Promise<StakingPool>;
   getUserStakingPositions: (stakingAccount: PublicKey) => Promise<StakingPositions>;
   createVoterRecord: () => Promise<string>;
   updateVoterWeight: (action: VoterWeightAction, streamflowAccount?: PublicKey) => Promise<string>;
@@ -130,21 +127,6 @@ export async function getStakingConfigPDA(program: Program<Staking>): Promise<Pu
   return configAccount;
 }
 
-export async function createStakingPool(
-  program: Program<Staking>,
-  coordinatorAccount: PublicKey,
-  stakingAccount: PublicKey,
-  signer: Keypair
-): Promise<string> {
-  return await program.methods
-    .createStakingPool(coordinatorAccount)
-    .accounts({
-      stakingAccount: stakingAccount,
-      signer: signer.publicKey,
-    })
-    .signers([signer])
-    .rpc();
-}
 
 export async function createStakingGovernancePool(program: Program<Staking>): Promise<string> {
   return await program.methods.createStakingGovernancePool().rpc();
@@ -318,11 +300,6 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
   const getPDAForSeed = (seed: string, wallet: PublicKey) =>
     PublicKey.findProgramAddressSync([Buffer.from(seed), wallet.toBuffer()], program.programId);
 
-  async function getCoordinatorStakingPool(coordinatorPublicKey: PublicKey): Promise<StakingPool> {
-    const [userDepositPDAAddress] = getPDAForSeed(STAKING_POOL_SEED, coordinatorPublicKey);
-    return await program.account.stakingPool.fetch(userDepositPDAAddress);
-  }
-
   async function getUserStakingPositions(stakingAccount: PublicKey): Promise<StakingPositions> {
     const [stakingPositionsPDAAddress] = getPDAForSeed(STAKING_POSITIONS_SEED, stakingAccount);
     return await program.account.stakingPositions.fetch(stakingPositionsPDAAddress);
@@ -402,7 +379,6 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     depositAmount,
     withdrawAmount,
     getUserStakingAccount,
-    getCoordinatorStakingPool,
     getUserStakingPositions,
     createVoterRecord,
     updateVoterWeight,

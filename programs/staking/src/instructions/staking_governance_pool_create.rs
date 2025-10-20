@@ -57,7 +57,6 @@ pub fn create_staking_governance_pool(
 
     staking_pool.bump = ctx.bumps.staking_pool;
     staking_pool.total_staked = 0;
-    staking_pool.total_shares = 0;
     msg!("Created staking the governance pool {}", staking_pool.key());
     Ok(())
 }

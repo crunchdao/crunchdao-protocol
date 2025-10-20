@@ -8,26 +8,6 @@
   },
   "instructions": [
     {
-      "name": "advance_staking_pool_record",
-      "discriminator": [
-        89,
-        165,
-        239,
-        126,
-        40,
-        199,
-        22,
-        232
-      ],
-      "accounts": [
-        {
-          "name": "staking_pool",
-          "writable": true
-        }
-      ],
-      "args": []
-    },
-    {
       "name": "close_position",
       "discriminator": [
         123,
@@ -693,98 +673,6 @@
         }
       ],
       "args": []
-    },
-    {
-      "name": "create_staking_pool",
-      "discriminator": [
-        104,
-        58,
-        70,
-        37,
-        225,
-        212,
-        145,
-        93
-      ],
-      "accounts": [
-        {
-          "name": "staking_account"
-        },
-        {
-          "name": "staking_pool",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  115,
-                  116,
-                  97,
-                  107,
-                  105,
-                  110,
-                  103,
-                  95,
-                  112,
-                  111,
-                  111,
-                  108
-                ]
-              },
-              {
-                "kind": "arg",
-                "path": "coordinator"
-              }
-            ]
-          }
-        },
-        {
-          "name": "config",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  115,
-                  116,
-                  97,
-                  107,
-                  105,
-                  110,
-                  103,
-                  95,
-                  99,
-                  111,
-                  110,
-                  102,
-                  105,
-                  103,
-                  95,
-                  118,
-                  51
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "signer",
-          "writable": true,
-          "signer": true
-        },
-        {
-          "name": "system_program",
-          "address": "11111111111111111111111111111111"
-        }
-      ],
-      "args": [
-        {
-          "name": "coordinator",
-          "type": "pubkey"
-        }
-      ]
     },
     {
       "name": "create_streamflow_metadata",
@@ -1600,19 +1488,6 @@
       ]
     },
     {
-      "name": "StakingPool",
-      "discriminator": [
-        203,
-        19,
-        214,
-        220,
-        220,
-        154,
-        24,
-        102
-      ]
-    },
-    {
       "name": "StakingPoolGovernance",
       "discriminator": [
         230,
@@ -1882,62 +1757,6 @@
       }
     },
     {
-      "name": "StakingPool",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "coordinator",
-            "type": "pubkey"
-          },
-          {
-            "name": "coordinator_staking_account",
-            "type": "pubkey"
-          },
-          {
-            "name": "total_staked",
-            "type": "u64"
-          },
-          {
-            "name": "total_self_staked",
-            "type": "u64"
-          },
-          {
-            "name": "total_shares",
-            "type": "u64"
-          },
-          {
-            "name": "total_self_shares",
-            "type": "u64"
-          },
-          {
-            "name": "payout_events",
-            "type": {
-              "vec": {
-                "defined": {
-                  "name": "StakingPoolPayoutEvent"
-                }
-              }
-            }
-          },
-          {
-            "name": "positions",
-            "type": {
-              "vec": {
-                "defined": {
-                  "name": "StakingPoolShares"
-                }
-              }
-            }
-          },
-          {
-            "name": "bump",
-            "type": "u8"
-          }
-        ]
-      }
-    },
-    {
       "name": "StakingPoolGovernance",
       "type": {
         "kind": "struct",
@@ -1947,60 +1766,8 @@
             "type": "u64"
           },
           {
-            "name": "total_shares",
-            "type": "u64"
-          },
-          {
             "name": "bump",
             "type": "u8"
-          }
-        ]
-      }
-    },
-    {
-      "name": "StakingPoolPayoutEvent",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "crunch",
-            "type": "pubkey"
-          },
-          {
-            "name": "checkpoint_index",
-            "type": "u16"
-          },
-          {
-            "name": "total_crnch_distributed",
-            "type": "u64"
-          },
-          {
-            "name": "total_crnch_staked",
-            "type": "u64"
-          },
-          {
-            "name": "bump",
-            "type": "u8"
-          }
-        ]
-      }
-    },
-    {
-      "name": "StakingPoolShares",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "staking_account_key",
-            "type": "pubkey"
-          },
-          {
-            "name": "shares",
-            "type": "u64"
-          },
-          {
-            "name": "crnch_staked",
-            "type": "u64"
           }
         ]
       }

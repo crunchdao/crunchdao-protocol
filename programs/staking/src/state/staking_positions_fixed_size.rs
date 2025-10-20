@@ -3,7 +3,7 @@ use anchor_lang::prelude::*;
 use crate::state::staking_positions::{PositionState, TargetWithParameters};
 
 #[account]
-#[derive(InitSpace)]
+#[derive(InitSpace, Debug)]
 pub struct StakingPositions {
     pub stake_account_key: Pubkey, // Owner of the staker account
 
@@ -13,7 +13,7 @@ pub struct StakingPositions {
     pub bump: u8,
 }
 
-#[derive(InitSpace, AnchorSerialize, AnchorDeserialize, Clone)]
+#[derive(InitSpace, AnchorSerialize, AnchorDeserialize, Clone, Debug)]
 pub struct StakingPosition {
     pub crnch_staked: u64,
     pub activation_epoch: u64,
@@ -86,7 +86,7 @@ impl StakingPositions {
         target: TargetWithParameters,
     ) {
         self.total_crnch_staked += crnch_staked;
-        msg!("add_stake total_crnch_staked: {}", self.total_crnch_staked);
+
         //just push a new position for now even it might have the same target already
         self.positions.push(StakingPosition {
             activation_epoch: epoch + 1,

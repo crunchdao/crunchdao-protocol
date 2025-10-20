@@ -50,4 +50,6 @@ pub enum CoordinatorPoolError {
     NoCoordinatorsToLock,
     #[msg("Too many coordinators for season (max 20)")]
     TooManyCoordinatorsForSeason,
+    #[msg("No active season")]
+    NoActiveSeason,
 }

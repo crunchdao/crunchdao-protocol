@@ -13,8 +13,8 @@ pub use staking_positions_dynamic::*;
 pub mod staking_positions;
 pub use staking_positions::*;
 
-pub mod staking_pool;
-pub use staking_pool::*;
+pub mod staking_pool_governance;
+pub use staking_pool_governance::*;
 
 pub mod voter_weight_record;
 pub use voter_weight_record::*;
