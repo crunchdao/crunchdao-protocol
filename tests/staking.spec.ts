@@ -25,7 +25,7 @@ import {
   getCoordinatorPoolDataProxy,
 } from "@crunchdao/sdk";
 
-log.setLevel("warn");
+log.setLevel("debug");
 import { CoordinatorPool, CoordinatorPoolIDL, Staking, StakingIDL } from "@crunchdao/programs";
 import { loadKeypair } from "@crunchdao/shared-cli";
 type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
@@ -77,6 +77,7 @@ describe("Staking admin", () => {
       stakingAdminAuthority: AUTHORITY_KEYPAIR.publicKey,
       poolAuthority: COORDINATOR_POOL_CONFIG_PDA,
       crnchGovernanceRealm: CRUNCH_GOVERNANCE_REALM,
+      useDynamicPositionsAccount: true,
     };
 
     try {
@@ -111,6 +112,7 @@ describe("Staking admin", () => {
       stakingAdminAuthority: PublicKey.default,
       poolAuthority: PublicKey.default,
       crnchGovernanceRealm: CRUNCH_GOVERNANCE_REALM,
+      useDynamicPositionsAccount: true,
     };
     try {
       await updateStakingConfig(stakingProgram, AUTHORITY_KEYPAIR, config2);

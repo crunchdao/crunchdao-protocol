@@ -9,4 +9,5 @@ pub struct StakingConfig {
     pub pool_authority: Pubkey,
     //pub bonding_curve_coefficient: u64,
     pub crnch_governance_realm: Pubkey,
+    pub use_dynamic_positions_account: bool,
 }
