@@ -8,7 +8,6 @@ import {
   addCoordinatorToPoolData,
   getCoordinatorPoolConfig,
   getCoordinatorPoolConfigPDA,
-  SEASONS_SEED,
   initializeCoordinatorPool,
   createStakingConfig,
   getNetworkConstants,
@@ -21,7 +20,7 @@ import { IdlAccounts } from "@coral-xyz/anchor";
 type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
 import { loadKeypair } from "@crunchdao/shared-cli";
 
-import { setupCoordinatorPoolProgram } from "./spec.utils";
+import { getSeasonsAddress, setupCoordinatorPoolProgram } from "./spec.utils";
 
 // Season instructions check pool_config.reward_program_authority (foundation_wallet)
 // But addCoordinator checks staking_admin_authority (deploy-keypair)
@@ -39,14 +38,6 @@ const COORDINATOR_POOL_CONFIG_PDA = PublicKey.findProgramAddressSync(
   COORDINATOR_POOL_PROGRAM_ID
 )[0];
 
-// Helper to derive Seasons PDA
-const getSeasonsAddress = () => {
-  const [seasonsPda] = PublicKey.findProgramAddressSync(
-    [Buffer.from(SEASONS_SEED)],
-    COORDINATOR_POOL_PROGRAM_ID
-  );
-  return seasonsPda;
-};
 
 describe("Seasons Management", () => {
   let poolProgram: Program<CoordinatorPool>;

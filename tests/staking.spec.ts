@@ -23,15 +23,17 @@ import {
   setupCoordinatorStakingPoolAccount,
   getCoordinatorPoolConfig,
   getCoordinatorPoolDataProxy,
+  advanceEpoch
 } from "@crunchdao/sdk";
 
-log.setLevel("warn");
+log.setLevel("debug");
+
 import { CoordinatorPool, CoordinatorPoolIDL, Staking, StakingIDL } from "@crunchdao/programs";
 import { loadKeypair } from "@crunchdao/shared-cli";
 type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
 import { getMint } from "@solana/spl-token";
 
-import { setupCoordinatorPoolProgram } from "./spec.utils";
+import { getSeasonsAddress, setupCoordinatorPoolProgram } from "./spec.utils";
 
 const AUTHORITY_KEYPAIR = loadKeypair("./accounts/deploy-keypair.json");
 const USER_KEYPAIR = loadKeypair("./accounts/user.json");
@@ -64,10 +66,16 @@ const assertVoterWeightToBe = async (stakingProgram: Program<Staking>, value: nu
 describe("Staking admin", () => {
   let stakingProgram: Program<Staking>;
   let provider: AnchorProvider;
+  let rewardAuthorityProgram: Program<CoordinatorPool>; // For season operations
+  let seasonsAddress: PublicKey;
 
   beforeAll(async () => {
     provider = anchor.AnchorProvider.env();
     stakingProgram = new Program<Staking>(StakingIDL, provider);
+    rewardAuthorityProgram = await setupCoordinatorPoolProgram(REWARD_AUTHORITY_KEYPAIR);
+    seasonsAddress = getSeasonsAddress();
+
+    await requestAirdrop(provider.connection, REWARD_AUTHORITY_KEYPAIR.publicKey, 19);
   });
 
   it("creates a staking config", async () => {
@@ -84,6 +92,7 @@ describe("Staking admin", () => {
       log.info("created staking config", tx);
     } catch (error) {
       log.info("error creating staking config, probably already created by other tests", error);
+      throw error;
     }
 
     const configOnChain = await getStakingConfig(stakingProgram);
@@ -142,6 +151,42 @@ describe("Staking admin", () => {
       AUTHORITY_KEYPAIR.publicKey.toBase58()
     );
   });
+
+  it("should initialize the seasons account", async () => {
+    if (await rewardAuthorityProgram.account.seasons.fetchNullable(seasonsAddress)) {
+      log.info("Seasons account already initialized, skipping");
+      return;
+    }
+    log.info("Creating Seasons account for staking at address:", seasonsAddress.toBase58());
+    try {
+      const tx = await rewardAuthorityProgram.methods
+        .initialiseSeasons()
+        .rpc();
+
+      await waitForConfirmation(tx, provider.connection);
+      log.info("Initialized seasons account, tx:", tx);
+
+    } catch (error) {
+      log.error("Error initializing seasons account:", error);
+      throw error;
+    }
+    // Fetch and verify the seasons account
+    const seasonsAccount = await rewardAuthorityProgram.account.seasons.fetch(seasonsAddress);
+    expect(seasonsAccount.seasons).toEqual([]);
+    expect(seasonsAccount.bump).toBeGreaterThan(0);
+
+    log.info("Seasons account initialized successfully:", seasonsAccount);
+    const startEpoch = new anchor.BN(100);
+    const endEpoch = new anchor.BN(200);
+    const epochEmission = new anchor.BN(1000000);
+
+    const tx = await rewardAuthorityProgram.methods
+      .createSeason(startEpoch, endEpoch, epochEmission)
+      .rpc();
+
+    await waitForConfirmation(tx, provider.connection);
+
+  }, 30000);
 
   xit("creates a staking governance pool", async () => {
     const tx = await createStakingGovernancePool(stakingProgram);
@@ -414,7 +459,7 @@ describe("test the poolprogram with coordinator wallet", () => {
     // This test is covered in the previous describe block
 
     // First we need to create the staking config
-    log.debug("Coordinator Pool Program accounts before", poolProgram);
+    //log.debug("Coordinator Pool Program accounts before", poolProgram);
     const stakingAccount = await stakingProgram.account.stakingAccount.all();
     expect(stakingAccount.length).toBe(2);
 
@@ -576,6 +621,33 @@ describe("test the poolprogram with user wallet", () => {
     );
     //TODO this is wrong does not return adjusted for undelegation
     expect(amountStakedToCoordinator).toBe(5000);
+  }, 30000);
+
+  it("can advance the epoch", async () => {
+    const proxy = getCoordinatorPoolDataProxy(poolProgram);
+    const currentEpochBefore = await proxy.getLastUpdatedEpoch();
+    log.debug("currentEpochBefore", currentEpochBefore);
+
+    await advanceEpoch(poolProgram);
+
+    await proxy.reload();
+    const currentEpochAfter = await proxy.getLastUpdatedEpoch();
+    expect(Number(currentEpochAfter)).toBe(Number(currentEpochBefore) + 1);
+    log.debug("currentEpochAfter", currentEpochAfter);
+  }, 30000);
+
+  it("can then claim rewards after epoch advance", async () => {
+    const balanceBeforeClaim = await stakingService.getDepositCrnchAccount();
+    const numberBalanceBeforeClaim = Number(balanceBeforeClaim.amount);
+    log.debug("balanceBeforeClaim", numberBalanceBeforeClaim);
+
+    const tx = await poolService.claim();
+    log.debug("claimRewards tx", tx);
+    const balanceAfterClaim = await stakingService.getDepositCrnchAccount();
+    const numberBalanceAfterClaim = Number(balanceAfterClaim.amount);
+    log.debug("balanceAfterClaim", numberBalanceAfterClaim);
+
+    expect(numberBalanceAfterClaim).toBeGreaterThan(numberBalanceBeforeClaim);
   }, 30000);
 });
 
