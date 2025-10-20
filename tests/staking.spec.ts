@@ -22,7 +22,7 @@ import {
   createStakingConfig,
 } from "@crunchdao/sdk";
 
-log.setLevel("debug");
+log.setLevel("warn");
 
 import { CoordinatorPool, CoordinatorPoolIDL, Staking, StakingIDL } from "@crunchdao/programs";
 type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
@@ -40,6 +40,7 @@ import {
   initializeTestAccounts,
   initializeSeasons,
   createInitialSeason,
+  lockInitialSeason,
 } from "./spec.accounts.initialize";
 
 const INITIAL_DEPOSIT_AMOUNT = 5_000;
@@ -148,22 +149,29 @@ describe("Staking admin", () => {
   });
 
   it("should initialize the seasons account", async () => {
-    if (await rewardAuthorityProgram.account.seasons.fetchNullable(seasonsAddress)) {
-      log.info("Seasons account already initialized, skipping");
-      return;
+    const existingSeasons = await rewardAuthorityProgram.account.seasons.fetchNullable(seasonsAddress);
+
+    if (!existingSeasons) {
+      await initializeSeasons(rewardAuthorityProgram, seasonsAddress);
+
+      // Fetch and verify the seasons account
+      const seasonsAccount = await rewardAuthorityProgram.account.seasons.fetch(seasonsAddress);
+      expect(seasonsAccount.seasons).toEqual([]);
+      expect(seasonsAccount.bump).toBeGreaterThan(0);
+
+      log.info("Seasons account initialized successfully:", seasonsAccount);
+    } else {
+      log.info("Seasons account already initialized, skipping initialization");
     }
 
-    await initializeSeasons(rewardAuthorityProgram, seasonsAddress);
-
-    // Fetch and verify the seasons account
+    // Always check if season 0 exists, create if not
     const seasonsAccount = await rewardAuthorityProgram.account.seasons.fetch(seasonsAddress);
-    expect(seasonsAccount.seasons).toEqual([]);
-    expect(seasonsAccount.bump).toBeGreaterThan(0);
-
-    log.info("Seasons account initialized successfully:", seasonsAccount);
-
-    // Create initial season
-    await createInitialSeason(rewardAuthorityProgram);
+    if (seasonsAccount.seasons.length === 0) {
+      await createInitialSeason(rewardAuthorityProgram);
+      log.info("Created initial season");
+    } else {
+      log.info("Season 0 already exists, skipping creation");
+    }
   }, 30000);
 
   xit("creates a staking governance pool", async () => {
@@ -596,6 +604,16 @@ describe("test the poolprogram with user wallet", () => {
     );
     //TODO this is wrong does not return adjusted for undelegation
     expect(amountStakedToCoordinator).toBe(5000);
+  }, 30000);
+
+  it("locks the initial season to make it active", async () => {
+    // Need to use reward authority program to lock the season
+    const rewardAuthorityProgram = await setupCoordinatorPoolProgram(REWARD_AUTHORITY_KEYPAIR);
+
+    // Lock season 0 with the first coordinator (index 0)
+    // Only one coordinator (COORDINATOR_KEYPAIR) has been added to the pool at this point
+    const tx = await lockInitialSeason(rewardAuthorityProgram, [new anchor.BN(0)]);
+    log.debug("Locked initial season, tx:", tx);
   }, 30000);
 
   it("can advance the epoch", async () => {

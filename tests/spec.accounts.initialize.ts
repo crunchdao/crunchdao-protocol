@@ -147,16 +147,46 @@ export async function createSeason(
 
 /**
  * Create the standard initial season used in tests
- * Creates a season from epoch 100 to 200 with 1M emission per epoch
+ * Creates a season starting from the current epoch with 1M emission per epoch
  */
 export async function createInitialSeason(
   poolProgram: Program<CoordinatorPool>
 ): Promise<string> {
-  const startEpoch = new BN(100);
-  const endEpoch = new BN(200);
+  // Get the current epoch from the pool data
+  const configPDA = await getCoordinatorPoolConfigPDA(poolProgram);
+  const config = await poolProgram.account.coordinatorPoolConfig.fetch(configPDA);
+  const poolData = await poolProgram.account.coordinatorPoolData.fetch(config.coordinatorPoolData);
+
+  // Start the season from the current epoch + 1 (so advanceEpoch will move into the season)
+  // and run for 100 epochs
+  const currentEpoch = poolData.lastUpdatedEpoch;
+  const startEpoch = new BN(currentEpoch.toString()).add(new BN(1));
+  const endEpoch = new BN(currentEpoch.toString()).add(new BN(100));
   const epochEmission = new BN(1000000);
 
+  log.debug(`Creating season from epoch ${startEpoch.toString()} to ${endEpoch.toString()}, current epoch is ${currentEpoch.toString()}`);
+
   return await createSeason(poolProgram, startEpoch, endEpoch, epochEmission);
+}
+
+/**
+ * Lock the initial season (index 0) with the first two coordinators in the pool
+ * This makes the season "active" so advance_epoch can work
+ */
+export async function lockInitialSeason(
+  poolProgram: Program<CoordinatorPool>,
+  coordinatorIndices: BN[] = [new BN(0), new BN(1)]
+): Promise<string> {
+  const seasonIndex = new BN(0);
+
+  const tx = await poolProgram.methods
+    .lockSeason(seasonIndex, coordinatorIndices)
+    .rpc();
+
+  await waitForConfirmation(tx, poolProgram.provider.connection);
+  log.info("Locked initial season with coordinators, tx:", tx);
+
+  return tx;
 }
 
 /**
