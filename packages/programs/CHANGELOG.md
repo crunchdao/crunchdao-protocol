@@ -1,5 +1,11 @@
 # @crunchdao/programs
 
+## 2.0.0
+
+### Major Changes
+
+- [#172](https://github.com/crunchdao/crunchdao-protocol/pull/172) [`669a025`](https://github.com/crunchdao/crunchdao-protocol/commit/669a025d4c66e9f287b94d7dbdcb380d183aaea8) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Removed deprecated StakingPool and the related instructions
+
 ## 1.6.0
 
 ### Patch Changes
