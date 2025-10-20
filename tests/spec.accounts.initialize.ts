@@ -10,9 +10,10 @@ import {
   createStakingConfig,
   initializeCoordinatorPool,
   getCoordinatorPoolConfigPDA,
+  createRewardCustodyAccount,
 } from "@crunchdao/sdk";
 
-import { CoordinatorPool, CoordinatorPoolIDL, Staking, StakingIDL } from "@crunchdao/programs";
+import { CoordinatorPool, CoordinatorPoolIDL, Staking } from "@crunchdao/programs";
 import type { IdlAccounts } from "@coral-xyz/anchor";
 import { loadKeypair } from "@crunchdao/shared-cli";
 import { getSeasonsAddress } from "./spec.utils";
@@ -89,6 +90,18 @@ export async function initializeCoordinatorPoolIfNeeded(
     log.info("Initialized coordinator pool successfully");
   } else {
     log.info("Coordinator pool already initialized with authority:", poolConfig.rewardProgramAuthority.toString());
+  }
+
+  // Create reward custody account if needed
+  try {
+    const signature = await createRewardCustodyAccount(poolProgram);
+    if (signature) {
+      log.info("Created reward custody account:", signature);
+    } else {
+      log.debug("Reward custody account already exists");
+    }
+  } catch (error) {
+    log.debug("Error creating reward custody account (may already exist):", error);
   }
 }
 
