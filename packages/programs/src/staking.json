@@ -502,6 +502,10 @@
           }
         },
         {
+          "name": "stake_account_positions_dynamic",
+          "writable": true
+        },
+        {
           "name": "rent",
           "address": "SysvarRent111111111111111111111111111111111"
         },
@@ -1462,6 +1466,19 @@
   ],
   "accounts": [
     {
+      "name": "PositionData",
+      "discriminator": [
+        85,
+        195,
+        241,
+        79,
+        124,
+        192,
+        79,
+        11
+      ]
+    },
+    {
       "name": "StakingAccount",
       "discriminator": [
         52,
@@ -1697,6 +1714,25 @@
   ],
   "types": [
     {
+      "name": "PositionData",
+      "docs": [
+        "The header of DynamicPositionArray"
+      ],
+      "serialization": "bytemuck",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
       "name": "StakingAccount",
       "type": {
         "kind": "struct",
@@ -1752,6 +1788,10 @@
           {
             "name": "crnch_governance_realm",
             "type": "pubkey"
+          },
+          {
+            "name": "use_dynamic_positions_account",
+            "type": "bool"
           }
         ]
       }

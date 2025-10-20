@@ -2135,6 +2135,10 @@
           {
             "name": "crnch_governance_realm",
             "type": "pubkey"
+          },
+          {
+            "name": "use_dynamic_positions_account",
+            "type": "bool"
           }
         ]
       }

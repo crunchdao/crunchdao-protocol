@@ -508,6 +508,10 @@ export type Staking = {
           }
         },
         {
+          "name": "stakeAccountPositionsDynamic",
+          "writable": true
+        },
+        {
           "name": "rent",
           "address": "SysvarRent111111111111111111111111111111111"
         },
@@ -1468,6 +1472,19 @@ export type Staking = {
   ],
   "accounts": [
     {
+      "name": "positionData",
+      "discriminator": [
+        85,
+        195,
+        241,
+        79,
+        124,
+        192,
+        79,
+        11
+      ]
+    },
+    {
       "name": "stakingAccount",
       "discriminator": [
         52,
@@ -1703,6 +1720,25 @@ export type Staking = {
   ],
   "types": [
     {
+      "name": "positionData",
+      "docs": [
+        "The header of DynamicPositionArray"
+      ],
+      "serialization": "bytemuck",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
       "name": "stakingAccount",
       "type": {
         "kind": "struct",
@@ -1758,6 +1794,10 @@ export type Staking = {
           {
             "name": "crnchGovernanceRealm",
             "type": "pubkey"
+          },
+          {
+            "name": "useDynamicPositionsAccount",
+            "type": "bool"
           }
         ]
       }

@@ -2141,6 +2141,10 @@ export type CoordinatorPool = {
           {
             "name": "crnchGovernanceRealm",
             "type": "pubkey"
+          },
+          {
+            "name": "useDynamicPositionsAccount",
+            "type": "bool"
           }
         ]
       }

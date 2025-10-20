@@ -1,5 +1,5 @@
 import { AnchorProvider, Program, IdlAccounts, IdlTypes, BN } from "@coral-xyz/anchor";
-import { Keypair, PublicKey, Transaction, TransactionInstruction } from "@solana/web3.js";
+import { Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction } from "@solana/web3.js";
 
 import {
   Account,
@@ -10,7 +10,7 @@ import {
 } from "@solana/spl-token";
 import { Staking, StakingIDL } from "@crunchdao/programs";
 import { getConstantValue, log } from "../utils";
-
+log.setLevel("debug");
 export type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
 type StakingPositions = IdlAccounts<Staking>["stakingPositions"];
 
@@ -21,7 +21,8 @@ const DEPOSIT_SEED = "deposit";
 const STAKING_ACCOUNT_SEED = "staking_account";
 const STAKING_POSITIONS_SEED = "staking_positions";
 
-//const POSITION_ACCOUNT_SIZE = 40; TODO we need to define the size of the stake account when creating it later
+const POSITION_BUFFER_SIZE = 200;
+const POSITION_ACCOUNT_SIZE = 40 + POSITION_BUFFER_SIZE; // 40 bytes header + space for 1 position
 
 export type StakingService = {
   getUserCrnchATA: () => Promise<Account>;
@@ -138,7 +139,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
   const getUserCrnchATA = async () => {
     const wallet = requireWallet();
     const walletPublicKey = wallet.publicKey!;
-    const fromTokenAccount = await getAssociatedTokenAddressSync(
+    const fromTokenAccount = getAssociatedTokenAddressSync(
       CRNCH_TOKEN,
       walletPublicKey,
       false
@@ -154,11 +155,28 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     return await getAccount(connection, userDepositPDAAddress);
   };
 
-  /*function getUserPublicKey(): PublicKey {
+  function getUserPublicKey(): PublicKey {
     const wallet = requireWallet();
     const walletPublicKey = wallet.publicKey!;
     return walletPublicKey;
+  }
+
+  /*async function getDynamicPositionsAccountAddress(): Promise<PublicKey> {
+    return (await getDynamicPositionsAccountAddressWithSeed())[1];
   }*/
+
+  async function getDynamicPositionsAccountAddressWithSeed(): Promise<[string, PublicKey]> {
+    const userPublicKey = getUserPublicKey();
+    // Seed must be max 32 bytes for createAccountWithSeed
+    const seed = "staking-pos-dyn";
+    const stakePositionAccountAddress = await PublicKey.createWithSeed(
+      userPublicKey,
+      seed,
+      program.programId
+    );
+    log.debug(`Generating stake position account address with seed ${seed} and address ${stakePositionAccountAddress.toBase58()}`);
+    return [seed, stakePositionAccountAddress];
+  } 
 
   async function getUserStakingAccount(): Promise<PublicKey> {
     const wallet = requireWallet();
@@ -167,43 +185,58 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     return userStakingAccountPDA;
   }
 
-  //in pyth this is permissionless, so anyone can create a stake account for anyone else
-  //we can do the same here, but for now we will assume that the signer will be the owner
-  //also the seed of the stake_account is different. 
-  //in pyth the position data account is seen as the parent
-  //other stake_account accounts are derived from the position data account 
-  /*async function withCreateStakeAccount(instructions: TransactionInstruction[]): Promise<PublicKey> {
-    const nonce = crypto.randomBytes(16).toString("hex");
-    const stakePositionAccountAddress = await PublicKey.createWithSeed(
-      getUserPublicKey(),
-      nonce,
-      program.programId
-    );
-    
-    instructions.push(
-      SystemProgram.createAccountWithSeed({
-        fromPubkey: getUserPublicKey(),
-        newAccountPubkey: stakePositionAccountAddress,
-        basePubkey: getUserPublicKey(),
-        seed: nonce,
-        lamports:
-          await program.provider.connection.getMinimumBalanceForRentExemption(
-            POSITION_ACCOUNT_SIZE
-          ),
-        space: POSITION_ACCOUNT_SIZE,
-        programId: program.programId,
-      })
-    );
+  async function withCreateStakeAccount(instructions: TransactionInstruction[]): Promise<PublicKey> {
+
+    const [seed, stakePositionAccountAddress] = await getDynamicPositionsAccountAddressWithSeed();
+
+    log.debug(`Creating stake position account at address ${stakePositionAccountAddress.toBase58()} with seed ${seed}`);
+
+    // Check if the dynamic positions account already exists
+    const existingAccount = await program.provider.connection.getAccountInfo(stakePositionAccountAddress);
+    const rentLamports = await program.provider.connection.getMinimumBalanceForRentExemption(POSITION_ACCOUNT_SIZE);
+
+    log.debug(`Dynamic positions account check:
+      Address: ${stakePositionAccountAddress.toBase58()}
+      Exists: ${!!existingAccount}
+      Size: ${POSITION_ACCOUNT_SIZE} bytes
+      Rent: ${rentLamports} lamports
+      Program ID (owner): ${program.programId.toBase58()}
+      From/Base: ${getUserPublicKey().toBase58()}
+      Seed: ${seed}`);
+
+    if (!existingAccount) {
+      log.debug(`Dynamic positions account does not exist, creating it`);
+      instructions.push(
+        SystemProgram.createAccountWithSeed({
+          fromPubkey: getUserPublicKey(),
+          newAccountPubkey: stakePositionAccountAddress,
+          basePubkey: getUserPublicKey(),
+          seed: seed,
+          lamports: rentLamports,
+          space: POSITION_ACCOUNT_SIZE,
+          programId: program.programId,
+        })
+      );
+    } else {
+      log.debug(`Dynamic positions account already exists:
+        Owner: ${existingAccount.owner.toBase58()}
+        Size: ${existingAccount.data.length} bytes
+        Lamports: ${existingAccount.lamports}`);
+    }
 
     instructions.push(
-      await program.methods
-        .createStakeAccount()
-        .accounts({
-          stakeAccountPositions: stakeAccountAddress,
-        })
-        .instruction()
-    );
-  }*/
+          await program.methods
+            .createStakeAccount()
+            .accounts({
+              payer: getUserPublicKey(),
+              crunchMint: CRNCH_TOKEN,
+              stakeAccountPositionsDynamic: stakePositionAccountAddress,
+            })
+            .instruction()
+        );
+
+    return stakePositionAccountAddress;
+  }
   
   async function depositAmount(amount: number): Promise<string> {
     const wallet = requireWallet();
@@ -220,23 +253,15 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
         e instanceof TokenAccountNotFoundError ||
         (e as { message?: string })?.message?.includes("TokenAccountNotFoundError");
       if (isTokenAccountMissing) {
-        instructions.push(
-          await program.methods
-            .createStakeAccount()
-            .accounts({
-              payer: walletPublicKey,
-              crunchMint: CRNCH_TOKEN,
-            })
-            .instruction()
-        );
-        log.debug(`creating a CRNCH deposit account for ${walletPublicKey}`);
+        const dynamicPositionsAccountAddress = await withCreateStakeAccount(instructions);
+        log.debug(`creating a CRNCH deposit account for ${walletPublicKey}, dynamic account address is ${dynamicPositionsAccountAddress} `);
       } else {
         throw e;
       }
     }
 
     log.debug(`getting token account adddress for ${walletPublicKey.toBase58()}`);
-    const fromTokenAccount = await getAssociatedTokenAddressSync(
+    const fromTokenAccount = getAssociatedTokenAddressSync(
       CRNCH_TOKEN,
       walletPublicKey,
       false
@@ -273,7 +298,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
 
     //the user's token account is the destination account for the withdraw
     //this account is owned by the user's wallet
-    const toTokenAccountAddress = await getAssociatedTokenAddressSync(
+    const toTokenAccountAddress = getAssociatedTokenAddressSync(
       CRNCH_TOKEN,
       walletPublicKey,
       false
