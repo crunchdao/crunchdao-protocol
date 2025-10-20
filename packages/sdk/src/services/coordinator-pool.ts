@@ -9,6 +9,7 @@ import {
 } from "@solana/web3.js";
 import { log } from "../utils";
 import { CoordinatorPoolDataProxy, CoordinatorPoolData } from "./coordinator-pool/coordinator-pool-proxy";
+
 export { getCoordinatorPoolConfigPDA, getCoordinatorPoolConfig } from "./coordinator-pool/coordinator-pool-proxy";
 export { COORDINATOR_POOL_CONFIG } from "./coordinator-pool/constants";
 export {SEASONS_SEED } from "./coordinator-pool/constants";
@@ -179,6 +180,7 @@ export const CoordinatorPoolServiceWithContext = function (
     amount: BN,
     coordinator: PublicKey
   ): Promise<string> {
+
     return await program.methods
       .undelegate(positionIndex, amount)
       .accounts({
@@ -187,6 +189,7 @@ export const CoordinatorPoolServiceWithContext = function (
       .rpc();
   }
 
+ 
 
   const getCoordinatorPoolDataProxy = (): CoordinatorPoolDataProxy => new CoordinatorPoolDataProxy(program);
 
