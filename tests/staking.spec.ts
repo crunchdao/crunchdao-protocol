@@ -25,6 +25,7 @@ import {
   getCoordinatorPoolDataProxy,
 } from "@crunchdao/sdk";
 
+log.setLevel("warn");
 import { CoordinatorPool, CoordinatorPoolIDL, Staking, StakingIDL } from "@crunchdao/programs";
 import { loadKeypair } from "@crunchdao/shared-cli";
 type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
@@ -435,10 +436,8 @@ describe("test the poolprogram with coordinator wallet", () => {
     let coordinatorPoolData = await poolProgram.account.coordinatorPoolData.fetch(
       poolConfig.coordinatorPoolData
     );
-
     const amountToDelegate = 10000; // 10 CRNCH with 3 decimals
     await poolService.delegate(new anchor.BN(amountToDelegate), COORDINATOR_KEYPAIR.publicKey);
-
     // check if it was delegated, it should be in selfDelState, as I am delegating to myself
     coordinatorPoolData = await poolProgram.account.coordinatorPoolData.fetch(
       poolConfig.coordinatorPoolData
@@ -556,6 +555,7 @@ describe("test the poolprogram with user wallet", () => {
     expect(Number(coordinatorPoolData.delState[0].deltaDelegation)).toStrictEqual(Number(2500));
   });
 
+
   it("staking pool proxy manages the coordinators list", async () => {
     const proxy = getCoordinatorPoolDataProxy(poolProgram);
     const coordinators = await proxy.getCoordinators();
@@ -579,3 +579,4 @@ describe("test the poolprogram with user wallet", () => {
     expect(amountStakedToCoordinator).toBe(5000);
   }, 30000);
 });
+

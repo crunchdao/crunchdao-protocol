@@ -4,8 +4,8 @@ pub use admin::*;
 pub mod claim;
 pub use claim::*;
 
-pub mod advance;
-pub use advance::*;
+pub mod advance_epoch;
+pub use advance_epoch::*;
 
 pub mod setup_coordinator_staking_pool;
 pub use setup_coordinator_staking_pool::*;

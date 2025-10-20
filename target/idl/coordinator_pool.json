@@ -200,6 +200,25 @@
           }
         },
         {
+          "name": "seasons",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  97,
+                  115,
+                  111,
+                  110,
+                  115
+                ]
+              }
+            ]
+          }
+        },
+        {
           "name": "coordinator_pool_reward_custody",
           "writable": true,
           "pda": {
@@ -1246,6 +1265,12 @@
         {
           "name": "season_index",
           "type": "u64"
+        },
+        {
+          "name": "coordinators",
+          "type": {
+            "vec": "u64"
+          }
         }
       ]
     },
@@ -1798,6 +1823,11 @@
       "code": 6033,
       "name": "TooManyCoordinatorsForSeason",
       "msg": "Too many coordinators for season (max 20)"
+    },
+    {
+      "code": 6034,
+      "name": "NoActiveSeason",
+      "msg": "No active season"
     }
   ],
   "types": [
@@ -1815,10 +1845,6 @@
           },
           {
             "name": "other_reward_ratio",
-            "type": "u64"
-          },
-          {
-            "name": "delegation_fee",
             "type": "u64"
           }
         ]
@@ -2025,7 +2051,7 @@
           {
             "name": "coordinators",
             "type": {
-              "vec": "pubkey"
+              "vec": "u64"
             }
           }
         ]
