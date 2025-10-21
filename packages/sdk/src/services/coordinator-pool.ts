@@ -257,7 +257,6 @@ export const CoordinatorPoolServiceWithContext = function (
     amount: BN,
     coordinator: PublicKey
   ): Promise<string> {
-
     return await program.methods
       .undelegate(positionIndex, amount)
       .accounts({
