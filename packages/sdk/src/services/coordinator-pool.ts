@@ -269,7 +269,7 @@ export const CoordinatorPoolServiceWithContext = function (
     const provider = program.provider as AnchorProvider;
     const userKey = provider.wallet.publicKey;
 
-    const stakingProgramId = StakingIDL.address;
+    const stakingProgramId = new PublicKey(StakingIDL.address);
 
     // First derive the user's stake account
     const [userStakeAccount] = PublicKey.findProgramAddressSync(
