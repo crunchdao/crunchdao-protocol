@@ -8,7 +8,7 @@ import {
   getAssociatedTokenAddressSync,
   TokenAccountNotFoundError,
 } from "@solana/spl-token";
-import { Staking, StakingIDL } from "@crunchdao/programs";
+import { Staking, StakingIDL, CoordinatorPool, CoordinatorPoolIDL } from "@crunchdao/programs";
 import { getConstantValue, log } from "../utils";
 
 export type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
@@ -34,6 +34,7 @@ export type StakingService = {
   updateVoterWeight: (action: VoterWeightAction, streamflowAccount?: PublicKey) => Promise<string>;
   getUserStakingAmountPerCoordinator: () => Promise<Map<string, BN>>;
   getAvailableAmountToStake: () => Promise<BN>;
+  claimAllCoordinatorPoolRewards: () => Promise<{ coordinator: PublicKey; signature: string; amount: BN }[]>;
 };
 
 type StakingContext = {
@@ -393,6 +394,45 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     }
   }
 
+  async function claimAllCoordinatorPoolRewards(): Promise<{ coordinator: PublicKey; signature: string; amount: BN }[]> {
+    const provider = program.provider as AnchorProvider;
+    const stakedAmounts = await getUserStakingAmountPerCoordinator();
+
+    if (stakedAmounts.size === 0) {
+      log.debug("No staking positions found for user");
+      return [];
+    }
+
+    const results: { coordinator: PublicKey; signature: string; amount: BN }[] = [];
+    const coordinatorPoolProgram = new Program(CoordinatorPoolIDL as CoordinatorPool, provider);
+
+    // Get user's stake account positions for claim
+    const userStakeAccount = await getUserStakingAccount();
+    const [stakeAccountPositions] = getPDAForSeed(STAKING_POSITIONS_SEED, userStakeAccount);
+
+    for (const [coordinatorAddress, amount] of stakedAmounts) {
+      const coordinator = new PublicKey(coordinatorAddress);
+      try {
+        const signature = await coordinatorPoolProgram.methods
+          .claim()
+          .accounts({
+            coordinator,
+            stakeAccountPositions
+          })
+          .rpc();
+        
+        results.push({ coordinator, signature, amount });
+        log.debug(
+          `Claimed rewards for coordinator ${coordinator.toBase58()} (staked: ${amount.toString()}): ${signature}`
+        );
+      } catch (error) {
+        log.debug(`Failed to claim rewards for coordinator ${coordinator.toBase58()}: ${error}`);
+      }
+    }
+
+    return results;
+  }
+
   return {
     getUserCrnchATA,
     getDepositCrnchAccount,
@@ -404,6 +444,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     updateVoterWeight,
     getUserStakingAmountPerCoordinator,
     getAvailableAmountToStake,
+    claimAllCoordinatorPoolRewards,
   };
 };
 
