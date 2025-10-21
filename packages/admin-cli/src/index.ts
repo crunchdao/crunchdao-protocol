@@ -41,6 +41,8 @@ import { AddCoordinatorCommand } from "./commands/coordinator-pool/add-coordinat
 import { AdvanceEpochCommand } from "./commands/coordinator-pool/advance-epoch";
 import { GetCoordinatorPoolDataCommand } from "./commands/coordinator-pool/get-coordinator-pool-data";
 import { MarkAsCoordinatorCommand } from "./commands/coordinator-pool/mark-as-coordinator";
+import { CreateRewardCustodyCommand } from "./commands/coordinator-pool/create-reward-custody";
+import { MintRewardsCommand } from "./commands/coordinator-pool/mint-rewards";
 
 const program = new Command();
 
@@ -374,6 +376,25 @@ coordinatorPoolCommand
     const opts = program.opts();
     const cmd = new GetCoordinatorPoolDataCommand(opts);
     await cmd.execute();
+  });
+
+coordinatorPoolCommand
+  .command("create-reward-custody")
+  .description("Create the coordinator pool reward custody token account (ATA)")
+  .action(async () => {
+    const opts = program.opts();
+    const cmd = new CreateRewardCustodyCommand(opts);
+    await cmd.execute();
+  });
+
+coordinatorPoolCommand
+  .command("mint-rewards")
+  .description("Mint CRNCH tokens to the reward custody account (devnet only)")
+  .argument("<amount>", "Amount of CRNCH tokens to mint (in whole tokens, not smallest units)")
+  .action(async (amount) => {
+    const opts = program.opts();
+    const cmd = new MintRewardsCommand(opts);
+    await cmd.execute(parseFloat(amount));
   });
 
 addAdminConfigCommands(program);

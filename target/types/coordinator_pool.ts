@@ -491,6 +491,10 @@ export type CoordinatorPool = {
                   105,
                   116
                 ]
+              },
+              {
+                "kind": "account",
+                "path": "userKey"
               }
             ],
             "program": {
@@ -539,10 +543,6 @@ export type CoordinatorPool = {
           ]
         },
         {
-          "name": "coordinatorStakeAccountPositions",
-          "optional": true
-        },
-        {
           "name": "stakeAccount",
           "writable": true,
           "pda": {
@@ -570,27 +570,6 @@ export type CoordinatorPool = {
               {
                 "kind": "account",
                 "path": "userKey"
-              }
-            ]
-          }
-        },
-        {
-          "name": "coordinatorStakeAccountCustody",
-          "writable": true,
-          "optional": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  100,
-                  101,
-                  112,
-                  111,
-                  115,
-                  105,
-                  116
-                ]
               }
             ],
             "program": {
