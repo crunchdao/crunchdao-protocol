@@ -14,6 +14,7 @@ import { getConstantValue, log } from "../utils";
 import { PositionState } from "../types";
 import { getCurrentEpoch } from "../utils/clock";
 import { getPositionState } from "../utils/position";
+import { convertBNToBigInt } from "../utils/bn";
 
 export type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
 type StakingPositions = IdlAccounts<Staking>["stakingPositions"];
@@ -341,7 +342,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     return await program.methods.updateVoterWeight(action).accounts(accounts).rpc();
   }
 
-  async function getUserStakingAmountPerCoordinator(): Promise<Map<string, BN>> {
+  async function getUserStakingAmountPerCoordinator(): Promise<Map<string, bigint>> {
     const wallet = requireWallet();
     const walletPublicKey = wallet.publicKey!;
     
@@ -352,45 +353,43 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
       userStakingAccountPDA
     );
 
-    const stakingPositions = await program.account.stakingPositions.fetchNullable(
-      userStakingPositionsAccountPDA
-    );
+    const stakingPositions = convertBNToBigInt(await program.account.stakingPositions.fetchNullable(userStakingPositionsAccountPDA));
     if (!stakingPositions) {
       log.info(`No staking positions account found for wallet ${walletPublicKey.toBase58()}`);
       return new Map();
     }
 
-    const positionsMap: Map<string, BN> = new Map();
+    const positionsMap: Map<string, bigint> = new Map();
     for (const position of stakingPositions.positions) {
       if (position.targetWithParameters.coordinatorPool == undefined) {
         continue;
       }
       const coordinatorPK = position.targetWithParameters.coordinatorPool.coordinator.toBase58();
-      let currentAmount = new BN(0);
+      let currentAmount = 0n;
       if (positionsMap.has(coordinatorPK)) {
         currentAmount = positionsMap.get(coordinatorPK)!;
       }
-      positionsMap.set(coordinatorPK, currentAmount.add(new BN(position.crnchStaked)));
+      positionsMap.set(coordinatorPK, currentAmount + position.crnchStaked);
     }
     return positionsMap;
   }
 
-  async function getAvailableAmountToStake(): Promise<BN> {
+  async function getAvailableAmountToStake(): Promise<bigint> {
     try {
       const depositAccount = await getDepositCrnchAccount();
-      const depositAmount = new BN(depositAccount.amount.toString());
+      const depositAmount = depositAccount.amount;
 
       const stakedAmounts = await getUserStakingAmountPerCoordinator();
 
-      let totalStaked = new BN(0);
+      let totalStaked = 0n;
       for (const amount of stakedAmounts.values()) {
-        totalStaked = totalStaked.add(amount);
+        totalStaked += amount;
       }
 
-      return depositAmount.sub(totalStaked);
+      return depositAmount - totalStaked;
     } catch (error) {
       log.error(`Error getting available amount to stake: ${error}`);
-      return new BN(0);
+      return 0n;
     }
   }
 
