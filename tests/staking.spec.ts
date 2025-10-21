@@ -641,7 +641,10 @@ describe("test the poolprogram with user wallet", () => {
     const numberBalanceAfterClaim = Number(balanceAfterClaim.amount);
     log.debug("balanceAfterClaim", numberBalanceAfterClaim);
 
-    //expect(numberBalanceAfterClaim).toBeGreaterThan(numberBalanceBeforeClaim);
+    //this was the first epoch so no rewards should be given
+    //first advanceEpoch sees total_delegation == 0
+    //only after that the delta rewards get folded into total rewards
+    expect(numberBalanceAfterClaim).toBe(numberBalanceBeforeClaim);
   }, 30000);
 });
 

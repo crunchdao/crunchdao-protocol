@@ -64,17 +64,6 @@ pub struct Claim<'info> {
     pub stake_account: Account<'info, StakingAccount>,
 
     #[account(
-        mut,
-        seeds = [
-            staking::constants::DEPOSIT_SEED.as_bytes(),
-            coordinator.key().as_ref()
-        ],
-        seeds::program = staking::id(),
-        bump,
-    )]
-    pub coordinator_stake_account_custody: Option<Account<'info, TokenAccount>>,
-
-    #[account(
         init_if_needed,
         payer = user_key,
         space = DelegationRecord::LEN,
@@ -100,8 +89,6 @@ pub fn claim(ctx: Context<Claim>) -> Result<frac64> {
     let stake_account_custody = &ctx.accounts.stake_account_custody;
     let token_program = &ctx.accounts.token_program;
     let coordinator = &ctx.accounts.coordinator;
-    let coordinator_stake_account_positions = &ctx.accounts.coordinator_stake_account_positions;
-    let coordinator_stake_account_custody = &ctx.accounts.coordinator_stake_account_custody;
 
     let coordinator_index = coordinator_pool_data.get_coordinator_index(&coordinator.key())?;
 

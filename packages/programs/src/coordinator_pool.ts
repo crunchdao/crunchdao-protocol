@@ -616,68 +616,6 @@ export type CoordinatorPool = {
           }
         },
         {
-          "name": "coordinatorStakeAccountCustody",
-          "writable": true,
-          "optional": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  100,
-                  101,
-                  112,
-                  111,
-                  115,
-                  105,
-                  116
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "coordinator"
-              }
-            ],
-            "program": {
-              "kind": "const",
-              "value": [
-                238,
-                3,
-                146,
-                152,
-                107,
-                157,
-                28,
-                54,
-                67,
-                73,
-                83,
-                242,
-                127,
-                149,
-                150,
-                136,
-                252,
-                32,
-                52,
-                78,
-                207,
-                149,
-                163,
-                58,
-                21,
-                36,
-                75,
-                60,
-                92,
-                222,
-                2,
-                95
-              ]
-            }
-          }
-        },
-        {
           "name": "delegationRecord",
           "writable": true,
           "pda": {
