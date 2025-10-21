@@ -1,5 +1,20 @@
 # @crunchdao/sdk
 
+## 2.0.3
+
+### Patch Changes
+
+- [#176](https://github.com/crunchdao/crunchdao-protocol/pull/176) [`dfa9125`](https://github.com/crunchdao/crunchdao-protocol/commit/dfa9125a6a857c5d03d405aaca9978caaad45730) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Added createRewardCustodyAccount, getRewardCustodyAddress and claim to coordinator-pool service
+  Added admin commands to manage the reward custody
+- Updated dependencies [[`dfa9125`](https://github.com/crunchdao/crunchdao-protocol/commit/dfa9125a6a857c5d03d405aaca9978caaad45730)]:
+  - @crunchdao/programs@2.0.2
+
+## 2.0.2
+
+### Patch Changes
+
+- [#179](https://github.com/crunchdao/crunchdao-protocol/pull/179) [`43e1007`](https://github.com/crunchdao/crunchdao-protocol/commit/43e1007baa887f3e5d3aee9a4a7c65f1f8e7f53c) Thanks [@Hunscuzzy](https://github.com/Hunscuzzy)! - Add getAvailableAmountToStake
+
 ## 2.0.1
 
 ### Patch Changes

@@ -1,5 +1,5 @@
 import { Program, BN, AnchorProvider } from "@coral-xyz/anchor";
-import { CoordinatorPool, CoordinatorPoolIDL } from "@crunchdao/programs";
+import { CoordinatorPool, CoordinatorPoolIDL, StakingIDL } from "@crunchdao/programs";
 import {
   Keypair,
   PublicKey,
@@ -7,13 +7,90 @@ import {
   Transaction,
   TransactionInstruction,
 } from "@solana/web3.js";
+import {
+  getAssociatedTokenAddressSync,
+  createAssociatedTokenAccountInstruction,
+} from "@solana/spl-token";
 import { log } from "../utils";
 import { CoordinatorPoolDataProxy, CoordinatorPoolData } from "./coordinator-pool/coordinator-pool-proxy";
 import { getUserPositionsAccount } from "./staking";
+
 export { getCoordinatorPoolConfigPDA, getCoordinatorPoolConfig } from "./coordinator-pool/coordinator-pool-proxy";
 export { COORDINATOR_POOL_CONFIG } from "./coordinator-pool/constants";
 export {SEASONS_SEED } from "./coordinator-pool/constants";
 const COORDINATOR_POOL_DATA_SPACE = 2_000_008;
+
+/**
+ * Get the reward custody token account address for the coordinator pool
+ */
+export async function getRewardCustodyAddress(
+  coordinatorPoolProgram: Program<CoordinatorPool>
+): Promise<PublicKey> {
+  const { getCoordinatorPoolConfigPDA, getCoordinatorPoolConfig } = await import(
+    "./coordinator-pool/coordinator-pool-proxy"
+  );
+
+  const configPDA = await getCoordinatorPoolConfigPDA(coordinatorPoolProgram);
+  const config = await getCoordinatorPoolConfig(coordinatorPoolProgram);
+
+  return getAssociatedTokenAddressSync(
+    config.crnchMint,
+    configPDA,
+    true // allowOwnerOffCurve - PDA can be owner
+  );
+}
+
+/**
+ * Create the coordinator pool reward custody token account
+ * Returns the signature of the transaction, or null if account already exists
+ */
+export async function createRewardCustodyAccount(
+  coordinatorPoolProgram: Program<CoordinatorPool>
+): Promise<string | null> {
+  const provider = coordinatorPoolProgram.provider as AnchorProvider;
+  const { getCoordinatorPoolConfigPDA, getCoordinatorPoolConfig } = await import(
+    "./coordinator-pool/coordinator-pool-proxy"
+  );
+
+  // Get the coordinator pool config
+  const configPDA = await getCoordinatorPoolConfigPDA(coordinatorPoolProgram);
+  const config = await getCoordinatorPoolConfig(coordinatorPoolProgram);
+
+  // Derive the ATA for the coordinator pool config
+  const rewardCustodyATA = getAssociatedTokenAddressSync(
+    config.crnchMint,
+    configPDA,
+    true // allowOwnerOffCurve - PDA can be owner
+  );
+
+  log.debug(`Coordinator Pool Config: ${configPDA.toBase58()}`);
+  log.debug(`CRNCH Mint: ${config.crnchMint.toBase58()}`);
+  log.debug(`Reward Custody ATA: ${rewardCustodyATA.toBase58()}`);
+
+  // Check if account already exists
+  const accountInfo = await provider.connection.getAccountInfo(rewardCustodyATA);
+
+  if (accountInfo) {
+    log.debug("Reward custody account already exists");
+    return null;
+  }
+
+  // Create the associated token account
+  const createATAIx = createAssociatedTokenAccountInstruction(
+    provider.wallet.publicKey, // payer
+    rewardCustodyATA, // ata
+    configPDA, // owner (the config PDA)
+    config.crnchMint // mint
+  );
+
+  const transaction = new Transaction().add(createATAIx);
+  const signature = await provider.sendAndConfirm(transaction);
+
+  log.debug(`Reward custody created: ${signature}`);
+  log.debug(`ATA Address: ${rewardCustodyATA.toBase58()}`);
+
+  return signature;
+}
 
 export async function advanceEpoch(
   coordinatorPoolProgram: Program<CoordinatorPool>
@@ -154,6 +231,8 @@ export async function addCoordinatorToPoolData(
 export type CoordinatorPoolService = {
   delegate: (amount: BN, coordinator: PublicKey) => Promise<string>;
   undelegate: (positionIndex: number, amount: BN, coordinator: PublicKey) => Promise<string>;
+  undelegateAmount: (amount: BN, coordinator: PublicKey) => Promise<string>;
+  claim: (coordinator: PublicKey) => Promise<string>;
   getCoordinatorPoolDataProxy: () => CoordinatorPoolDataProxy;
 };
 
@@ -201,8 +280,6 @@ export const CoordinatorPoolServiceWithContext = function (
     else {
       for (let i = 0; i < positions.positions.length; i++) {
         const position = positions.positions[i];
-        if (positions.positions[i].stakedAmount.gte(amount)) {
-        const position = positions![i];
         if (position.stakedAmount.gte(amount)) {
           return await undelegate(i, amount, coordinator);
         }
@@ -210,13 +287,41 @@ export const CoordinatorPoolServiceWithContext = function (
     }
     throw new Error("No position has enough balance to undelegate the requested amount");
   }
-   
+
+  async function claim(coordinator: PublicKey): Promise<string> {
+    const provider = program.provider as AnchorProvider;
+    const userKey = provider.wallet.publicKey;
+
+    const stakingProgramId = new PublicKey(StakingIDL.address);
+
+    // First derive the user's stake account
+    const [userStakeAccount] = PublicKey.findProgramAddressSync(
+      [Buffer.from("staking_account"), userKey.toBuffer()],
+      stakingProgramId
+    );
+
+    // Then derive the user's staking positions PDA from the stake account
+    const [stakeAccountPositions] = PublicKey.findProgramAddressSync(
+      [Buffer.from("staking_positions"), userStakeAccount.toBuffer()],
+      stakingProgramId
+    );
+
+    return await program.methods
+      .claim()
+      .accounts({
+        coordinator,
+        stakeAccountPositions
+      })
+      .rpc();
+  }
+
   const getCoordinatorPoolDataProxy = (): CoordinatorPoolDataProxy => new CoordinatorPoolDataProxy(program);
 
   return {
     delegate,
     undelegate,
     undelegateAmount,
+    claim,
     getCoordinatorPoolDataProxy
   };
 };

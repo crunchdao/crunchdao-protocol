@@ -1,5 +1,12 @@
 # @crunchdao/programs
 
+## 2.0.2
+
+### Patch Changes
+
+- [#176](https://github.com/crunchdao/crunchdao-protocol/pull/176) [`dfa9125`](https://github.com/crunchdao/crunchdao-protocol/commit/dfa9125a6a857c5d03d405aaca9978caaad45730) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Added createRewardCustodyAccount, getRewardCustodyAddress and claim to coordinator-pool service
+  Added admin commands to manage the reward custody
+
 ## 2.0.1
 
 ### Patch Changes

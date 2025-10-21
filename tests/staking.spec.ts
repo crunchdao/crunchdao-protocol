@@ -1,54 +1,50 @@
 import * as anchor from "@coral-xyz/anchor";
 import { AnchorProvider, IdlAccounts, Program, Wallet } from "@coral-xyz/anchor";
-import { Connection, LAMPORTS_PER_SOL, PublicKey } from "@solana/web3.js";
+import { Connection, PublicKey, LAMPORTS_PER_SOL } from "@solana/web3.js";
 import {
   log,
   StakingServiceWithContext,
   StakingService,
   CoordinatorPoolServiceWithContext,
   CoordinatorPoolService,
-  COORDINATOR_POOL_CONFIG,
-  createStakingConfig,
   updateStakingConfig,
   getStakingConfig,
   createStreamflowMetadata,
   requestAirdrop,
   waitForConfirmation,
-  getNetworkConstants,
   createStakingGovernancePool,
-  initializeCoordinatorPool,
-  getCoordinatorPoolConfigPDA,
   addCoordinatorToPoolData,
   markStakingAccountAsCoordinator,
   setupCoordinatorStakingPoolAccount,
   getCoordinatorPoolConfig,
   getCoordinatorPoolDataProxy,
+  advanceEpoch,
+  createStakingConfig,
 } from "@crunchdao/sdk";
 
 log.setLevel("warn");
-import { CoordinatorPool, CoordinatorPoolIDL, Staking, StakingIDL } from "@crunchdao/programs";
-import { loadKeypair } from "@crunchdao/shared-cli";
+
+import { CoordinatorPool, Staking, StakingIDL } from "@crunchdao/programs";
 type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
 import { getMint } from "@solana/spl-token";
 
 import { setupCoordinatorPoolProgram } from "./spec.utils";
+import {
+  AUTHORITY_KEYPAIR,
+  USER_KEYPAIR,
+  COORDINATOR_KEYPAIR,
+  REWARD_AUTHORITY_KEYPAIR,
+  CRNCH_TOKEN,
+  CRUNCH_GOVERNANCE_REALM,
+  COORDINATOR_POOL_CONFIG_PDA,
+  initializeTestAccounts,
+  initializeSeasons,
+  createInitialSeason,
+  lockInitialSeason,
+} from "./spec.accounts.initialize";
 
-const AUTHORITY_KEYPAIR = loadKeypair("./accounts/deploy-keypair.json");
-const USER_KEYPAIR = loadKeypair("./accounts/user.json");
-const COORDINATOR_KEYPAIR = loadKeypair("./accounts/staking_coordinator.json");
-const REWARD_AUTHORITY_KEYPAIR = loadKeypair("./accounts/foundation_wallet.json"); // For season operations
-
-const { CRNCH_TOKEN } = getNetworkConstants("localnet");
 const INITIAL_DEPOSIT_AMOUNT = 5_000;
-
-const CRUNCH_GOVERNANCE_REALM = new PublicKey("8ZsD6w5r7mHkR3w2d8bF7yV4v1vU6d8Z1z5X9yV3J7oK");
 const STREAMFLOW_CONTRACT_ADDRESS = new PublicKey("8JMehcrSMbC7HSXVbVUX6siBTFhwMZHp2MtMCdHcoNbJ");
-
-const COORDINATOR_POOL_PROGRAM_ID = new PublicKey(CoordinatorPoolIDL.address);
-const [COORDINATOR_POOL_CONFIG_PDA] = PublicKey.findProgramAddressSync(
-  [Buffer.from(COORDINATOR_POOL_CONFIG)],
-  COORDINATOR_POOL_PROGRAM_ID
-);
 
 const convert_to_smallest_crunch_unit = async (connection: Connection, amount: number) => {
   const mint = await getMint(connection, CRNCH_TOKEN);
@@ -64,13 +60,27 @@ const assertVoterWeightToBe = async (stakingProgram: Program<Staking>, value: nu
 describe("Staking admin", () => {
   let stakingProgram: Program<Staking>;
   let provider: AnchorProvider;
+  let rewardAuthorityProgram: Program<CoordinatorPool>; // For season operations
 
   beforeAll(async () => {
     provider = anchor.AnchorProvider.env();
     stakingProgram = new Program<Staking>(StakingIDL, provider);
+    rewardAuthorityProgram = await setupCoordinatorPoolProgram(REWARD_AUTHORITY_KEYPAIR);
+
+    await requestAirdrop(provider.connection, REWARD_AUTHORITY_KEYPAIR.publicKey, 19);
   });
 
   it("creates a staking config", async () => {
+    // Use shared initialization function
+    await initializeTestAccounts({
+      stakingProgram,
+      poolProgram: rewardAuthorityProgram,
+      provider,
+      initializeStaking: true,
+      initializePool: true,
+      initializeSeasons: true,
+    });
+
     const config: StakingConfig = {
       bump: 255,
       crnchMint: CRNCH_TOKEN,
@@ -78,13 +88,6 @@ describe("Staking admin", () => {
       poolAuthority: COORDINATOR_POOL_CONFIG_PDA,
       crnchGovernanceRealm: CRUNCH_GOVERNANCE_REALM,
     };
-
-    try {
-      const tx = await createStakingConfig(stakingProgram, AUTHORITY_KEYPAIR, config);
-      log.info("created staking config", tx);
-    } catch (error) {
-      log.info("error creating staking config, probably already created by other tests", error);
-    }
 
     const configOnChain = await getStakingConfig(stakingProgram);
     expect(configOnChain.crnchMint.toBase58()).toBe(CRNCH_TOKEN.toBase58());
@@ -143,6 +146,19 @@ describe("Staking admin", () => {
     );
   });
 
+  it("should initialize the seasons account", async () => {
+    const seasonsAccount = await initializeSeasons(rewardAuthorityProgram);
+    expect(seasonsAccount.bump).toBeGreaterThan(0);
+
+    // Always check if season 0 exists, create if not
+    if (seasonsAccount.seasons.length === 0) {
+      await createInitialSeason(rewardAuthorityProgram);
+      log.info("Created initial season");
+    } else {
+      log.info("Season 0 already exists, skipping creation");
+    }
+  }, 30000);
+
   xit("creates a staking governance pool", async () => {
     const tx = await createStakingGovernancePool(stakingProgram);
     log.info("created staking governance pool", tx);
@@ -175,17 +191,14 @@ describe("the stakingpool admin should setup the staking pool", () => {
   });
 
   it("Initializes the CoordinatorPool zero copy account and sets the initial epoch in it", async () => {
-    const poolConfigPDA = await getCoordinatorPoolConfigPDA(poolProgram);
-    const poolConfig = await poolProgram.account.coordinatorPoolConfig.fetchNullable(poolConfigPDA);
-
-    if (!poolConfig) {
-      const tx = await initializeCoordinatorPool(
-        poolProgram,
-        REWARD_AUTHORITY_KEYPAIR.publicKey,
-        new anchor.BN(10000)
-      );
-      await waitForConfirmation(tx, poolProgram.provider.connection);
-    }
+    await initializeTestAccounts({
+      stakingProgram,
+      poolProgram,
+      provider,
+      initializeStaking: false, // Already initialized in earlier test
+      initializePool: true,
+      initializeSeasons: false,
+    });
 
     const coordinatorPoolConfig = await poolProgram.account.coordinatorPoolConfig.all();
     log.debug("coordinatorPoolConfig", coordinatorPoolConfig);
@@ -414,7 +427,6 @@ describe("test the poolprogram with coordinator wallet", () => {
     // This test is covered in the previous describe block
 
     // First we need to create the staking config
-    log.debug("Coordinator Pool Program accounts before", poolProgram);
     const stakingAccount = await stakingProgram.account.stakingAccount.all();
     expect(stakingAccount.length).toBe(2);
 
@@ -576,6 +588,47 @@ describe("test the poolprogram with user wallet", () => {
     );
     //TODO this is wrong does not return adjusted for undelegation
     expect(amountStakedToCoordinator).toBe(5000);
+  }, 30000);
+
+  it("locks the initial season to make it active", async () => {
+    // Need to use reward authority program to lock the season
+    const rewardAuthorityProgram = await setupCoordinatorPoolProgram(REWARD_AUTHORITY_KEYPAIR);
+
+    // Lock season 0 with the first coordinator (index 0)
+    // Only one coordinator (COORDINATOR_KEYPAIR) has been added to the pool at this point
+    const tx = await lockInitialSeason(rewardAuthorityProgram, [new anchor.BN(0)]);
+    log.debug("Locked initial season, tx:", tx);
+  }, 30000);
+
+  it("can advance the epoch", async () => {
+    const proxy = getCoordinatorPoolDataProxy(poolProgram);
+    const currentEpochBefore = await proxy.getLastUpdatedEpoch();
+    log.debug("currentEpochBefore", currentEpochBefore);
+
+    await advanceEpoch(poolProgram);
+
+    await proxy.reload();
+    const currentEpochAfter = await proxy.getLastUpdatedEpoch();
+    expect(Number(currentEpochAfter)).toBe(Number(currentEpochBefore) + 1);
+    log.debug("currentEpochAfter", currentEpochAfter);
+  }, 30000);
+
+  it("can then claim rewards after epoch advance", async () => {
+    const balanceBeforeClaim = await stakingService.getDepositCrnchAccount();
+    const numberBalanceBeforeClaim = Number(balanceBeforeClaim.amount);
+    log.debug("balanceBeforeClaim", numberBalanceBeforeClaim);
+
+    // Claim from the coordinator we delegated to
+    const tx = await poolService.claim(COORDINATOR_KEYPAIR.publicKey);
+    log.debug("claimRewards tx", tx);
+    const balanceAfterClaim = await stakingService.getDepositCrnchAccount();
+    const numberBalanceAfterClaim = Number(balanceAfterClaim.amount);
+    log.debug("balanceAfterClaim", numberBalanceAfterClaim);
+
+    //this was the first epoch so no rewards should be given
+    //first advanceEpoch sees total_delegation == 0
+    //only after that the delta rewards get folded into total rewards
+    expect(numberBalanceAfterClaim).toBe(numberBalanceBeforeClaim);
   }, 30000);
 });
 

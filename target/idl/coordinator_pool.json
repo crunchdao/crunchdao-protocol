@@ -485,6 +485,10 @@
                   105,
                   116
                 ]
+              },
+              {
+                "kind": "account",
+                "path": "user_key"
               }
             ],
             "program": {
@@ -533,10 +537,6 @@
           ]
         },
         {
-          "name": "coordinator_stake_account_positions",
-          "optional": true
-        },
-        {
           "name": "stake_account",
           "writable": true,
           "pda": {
@@ -564,27 +564,6 @@
               {
                 "kind": "account",
                 "path": "user_key"
-              }
-            ]
-          }
-        },
-        {
-          "name": "coordinator_stake_account_custody",
-          "writable": true,
-          "optional": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  100,
-                  101,
-                  112,
-                  111,
-                  115,
-                  105,
-                  116
-                ]
               }
             ],
             "program": {

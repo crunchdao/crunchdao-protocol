@@ -40,7 +40,7 @@ pub struct Claim<'info> {
         mut,
         seeds = [
             staking::constants::DEPOSIT_SEED.as_bytes(),
-            // stake_account_positions.key().as_ref() // TODO: @borisnieuwenhuis here we need to add the stake account positions key
+            user_key.key().as_ref()
         ],
         bump,
         seeds::program = staking::id(),
@@ -50,28 +50,16 @@ pub struct Claim<'info> {
     /// CHECK : The coordinator will be checked against data in the coordinator_pool_data
     pub coordinator: AccountInfo<'info>,
 
-    pub coordinator_stake_account_positions: Option<AccountInfo<'info>>,
-
     #[account(mut,
         seeds = [
             STAKING_ACCOUNT_SEED.as_bytes(),
             user_key.key().as_ref()
         ],
         bump = stake_account.bump,
+        seeds::program = staking::id(),
         has_one = user_key
     )]
     pub stake_account: Account<'info, StakingAccount>,
-
-    #[account(
-        mut,
-        seeds = [
-            staking::constants::DEPOSIT_SEED.as_bytes(), // TODO: Deposit seed correct? I think we need to change this to something matching our staking contracts
-            //publisher_stake_account_positions.as_ref().unwrap().key().as_ref() // TODO: @borisnieuwenhuis here we need to add the stake account positions key
-        ],
-        seeds::program = staking::id(),
-        bump,
-    )]
-    pub coordinator_stake_account_custody: Option<Account<'info, TokenAccount>>,
 
     #[account(
         init_if_needed,
@@ -99,8 +87,6 @@ pub fn claim(ctx: Context<Claim>) -> Result<frac64> {
     let stake_account_custody = &ctx.accounts.stake_account_custody;
     let token_program = &ctx.accounts.token_program;
     let coordinator = &ctx.accounts.coordinator;
-    let coordinator_stake_account_positions = &ctx.accounts.coordinator_stake_account_positions;
-    let coordinator_stake_account_custody = &ctx.accounts.coordinator_stake_account_custody;
 
     let coordinator_index = coordinator_pool_data.get_coordinator_index(&coordinator.key())?;
 

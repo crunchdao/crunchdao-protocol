@@ -115,6 +115,10 @@ crunch-admin update-burn-wallet <wallet-address>
 crunch-admin update-claim-expiry 86400
 crunch-admin propose-coordinator-authority <new-authority>
 crunch-admin accept-coordinator-authority
+
+# Coordinator pool reward management
+crunch-admin coordinator-pool create-reward-custody    # Create reward custody ATA (all networks)
+crunch-admin coordinator-pool mint-rewards 1000000     # Mint CRNCH to rewards (devnet only)
 ```
 
 ## Important Considerations

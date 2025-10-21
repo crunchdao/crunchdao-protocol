@@ -65,6 +65,11 @@ export class CoordinatorPoolDataProxy {
     return index;
   };
 
+  reload = async () => {
+    this.coordinatorPoolData = null;
+    await this.loadCoordinatorPoolData();
+  };
+
   getCoordinators = async () => {
     await this.loadCoordinatorPoolData();
     return this.filterNonDefaultPublicKeys(this.coordinatorPoolData!.coordinators);
