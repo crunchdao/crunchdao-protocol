@@ -149,23 +149,13 @@ describe("Staking admin", () => {
   });
 
   it("should initialize the seasons account", async () => {
-    const existingSeasons = await rewardAuthorityProgram.account.seasons.fetchNullable(seasonsAddress);
+    await initializeSeasons(rewardAuthorityProgram, seasonsAddress);
 
-    if (!existingSeasons) {
-      await initializeSeasons(rewardAuthorityProgram, seasonsAddress);
-
-      // Fetch and verify the seasons account
-      const seasonsAccount = await rewardAuthorityProgram.account.seasons.fetch(seasonsAddress);
-      expect(seasonsAccount.seasons).toEqual([]);
-      expect(seasonsAccount.bump).toBeGreaterThan(0);
-
-      log.info("Seasons account initialized successfully:", seasonsAccount);
-    } else {
-      log.info("Seasons account already initialized, skipping initialization");
-    }
+    // Fetch and verify the seasons account exists
+    const seasonsAccount = await rewardAuthorityProgram.account.seasons.fetch(seasonsAddress);
+    expect(seasonsAccount.bump).toBeGreaterThan(0);
 
     // Always check if season 0 exists, create if not
-    const seasonsAccount = await rewardAuthorityProgram.account.seasons.fetch(seasonsAddress);
     if (seasonsAccount.seasons.length === 0) {
       await createInitialSeason(rewardAuthorityProgram);
       log.info("Created initial season");

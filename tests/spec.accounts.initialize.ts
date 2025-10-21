@@ -116,18 +116,20 @@ export async function initializeSeasons(
     seasonsAddress = getSeasonsAddress();
   }
 
-  try {
-    const tx = await poolProgram.methods.initialiseSeasons().rpc();
-    await waitForConfirmation(tx, poolProgram.provider.connection);
-    log.info("Initialized seasons account, tx:", tx);
+  const existingSeasons = await poolProgram.account.seasons.fetchNullable(seasonsAddress);
 
-    // Verify initialization
-    const seasonsAccount = await poolProgram.account.seasons.fetch(seasonsAddress);
-    log.info("Seasons account initialized successfully:", seasonsAccount);
-  } catch (error) {
-    log.error("Error initializing seasons account:", error);
-    throw error;
+  if (existingSeasons) {
+    log.info("Seasons account already initialized");
+    return;
   }
+
+  const tx = await poolProgram.methods.initialiseSeasons().rpc();
+  await waitForConfirmation(tx, poolProgram.provider.connection);
+  log.info("Initialized seasons account, tx:", tx);
+
+  // Verify initialization
+  const seasonsAccount = await poolProgram.account.seasons.fetch(seasonsAddress);
+  log.info("Seasons account initialized successfully:", seasonsAccount);
 }
 
 /**
@@ -241,13 +243,6 @@ export async function initializeTestAccounts(params: {
 
   // Initialize seasons
   if (shouldInitializeSeasons) {
-    const seasonsAddress = getSeasonsAddress();
-    const existingSeasons = await poolProgram.account.seasons.fetchNullable(seasonsAddress);
-
-    if (existingSeasons) {
-      log.debug("Seasons account already initialized");
-    } else {
-      await initializeSeasons(poolProgram);
-    }
+    await initializeSeasons(poolProgram);
   }
 }
