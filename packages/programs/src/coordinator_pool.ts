@@ -543,10 +543,6 @@ export type CoordinatorPool = {
           ]
         },
         {
-          "name": "coordinatorStakeAccountPositions",
-          "optional": true
-        },
-        {
           "name": "stakeAccount",
           "writable": true,
           "pda": {

@@ -442,7 +442,6 @@ describe("test the poolprogram with coordinator wallet", () => {
     // This test is covered in the previous describe block
 
     // First we need to create the staking config
-    //log.debug("Coordinator Pool Program accounts before", poolProgram);
     const stakingAccount = await stakingProgram.account.stakingAccount.all();
     expect(stakingAccount.length).toBe(2);
 

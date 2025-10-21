@@ -537,10 +537,6 @@
           ]
         },
         {
-          "name": "coordinator_stake_account_positions",
-          "optional": true
-        },
-        {
           "name": "stake_account",
           "writable": true,
           "pda": {

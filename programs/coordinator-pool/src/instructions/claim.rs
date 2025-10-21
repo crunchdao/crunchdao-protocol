@@ -50,8 +50,6 @@ pub struct Claim<'info> {
     /// CHECK : The coordinator will be checked against data in the coordinator_pool_data
     pub coordinator: AccountInfo<'info>,
 
-    pub coordinator_stake_account_positions: Option<AccountInfo<'info>>,
-
     #[account(mut,
         seeds = [
             STAKING_ACCOUNT_SEED.as_bytes(),

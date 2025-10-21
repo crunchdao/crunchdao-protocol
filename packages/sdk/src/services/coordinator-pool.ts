@@ -1,5 +1,5 @@
 import { Program, BN, AnchorProvider } from "@coral-xyz/anchor";
-import { CoordinatorPool, CoordinatorPoolIDL } from "@crunchdao/programs";
+import { CoordinatorPool, CoordinatorPoolIDL, StakingIDL } from "@crunchdao/programs";
 import {
   Keypair,
   PublicKey,
@@ -269,7 +269,8 @@ export const CoordinatorPoolServiceWithContext = function (
   async function claim(coordinator: PublicKey): Promise<string> {
     const provider = program.provider as AnchorProvider;
     const userKey = provider.wallet.publicKey;
-    const stakingProgramId = new PublicKey("H27C7y9p3rrotWJUULg6prrp8fCqxbFhNqdfeapHEvHc");
+    StakingIDL.
+    const stakingProgramId = StakingIDL.address;
 
     // First derive the user's stake account
     const [userStakeAccount] = PublicKey.findProgramAddressSync(
@@ -283,24 +284,11 @@ export const CoordinatorPoolServiceWithContext = function (
       stakingProgramId
     );
 
-    // Derive the coordinator's stake account
-    const [coordinatorStakeAccount] = PublicKey.findProgramAddressSync(
-      [Buffer.from("staking_account"), coordinator.toBuffer()],
-      stakingProgramId
-    );
-
-    // Derive the coordinator's staking positions PDA from their stake account
-    const [coordinatorStakeAccountPositions] = PublicKey.findProgramAddressSync(
-      [Buffer.from("staking_positions"), coordinatorStakeAccount.toBuffer()],
-      stakingProgramId
-    );
-
     return await program.methods
       .claim()
       .accounts({
         coordinator,
-        stakeAccountPositions,
-        coordinatorStakeAccountPositions,
+        stakeAccountPositions
       })
       .rpc();
   }
