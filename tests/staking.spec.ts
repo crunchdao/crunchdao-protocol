@@ -28,7 +28,7 @@ import { CoordinatorPool, Staking, StakingIDL } from "@crunchdao/programs";
 type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
 import { getMint } from "@solana/spl-token";
 
-import { getSeasonsAddress, setupCoordinatorPoolProgram } from "./spec.utils";
+import { setupCoordinatorPoolProgram } from "./spec.utils";
 import {
   AUTHORITY_KEYPAIR,
   USER_KEYPAIR,
@@ -61,13 +61,11 @@ describe("Staking admin", () => {
   let stakingProgram: Program<Staking>;
   let provider: AnchorProvider;
   let rewardAuthorityProgram: Program<CoordinatorPool>; // For season operations
-  let seasonsAddress: PublicKey;
 
   beforeAll(async () => {
     provider = anchor.AnchorProvider.env();
     stakingProgram = new Program<Staking>(StakingIDL, provider);
     rewardAuthorityProgram = await setupCoordinatorPoolProgram(REWARD_AUTHORITY_KEYPAIR);
-    seasonsAddress = getSeasonsAddress();
 
     await requestAirdrop(provider.connection, REWARD_AUTHORITY_KEYPAIR.publicKey, 19);
   });
@@ -149,10 +147,7 @@ describe("Staking admin", () => {
   });
 
   it("should initialize the seasons account", async () => {
-    await initializeSeasons(rewardAuthorityProgram, seasonsAddress);
-
-    // Fetch and verify the seasons account exists
-    const seasonsAccount = await rewardAuthorityProgram.account.seasons.fetch(seasonsAddress);
+    const seasonsAccount = await initializeSeasons(rewardAuthorityProgram);
     expect(seasonsAccount.bump).toBeGreaterThan(0);
 
     // Always check if season 0 exists, create if not

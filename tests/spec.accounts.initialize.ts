@@ -105,22 +105,22 @@ export async function initializeCoordinatorPoolIfNeeded(
   }
 }
 
+type SeasonsAccount = IdlAccounts<CoordinatorPool>["seasons"];
+
 /**
  * Initialize seasons account
+ * Returns the seasons account (either existing or newly created)
  */
 export async function initializeSeasons(
-  poolProgram: Program<CoordinatorPool>,
-  seasonsAddress?: PublicKey
-): Promise<void> {
-  if (!seasonsAddress) {
-    seasonsAddress = getSeasonsAddress();
-  }
+  poolProgram: Program<CoordinatorPool>
+): Promise<SeasonsAccount> {
+  const seasonsAddress = getSeasonsAddress();
 
   const existingSeasons = await poolProgram.account.seasons.fetchNullable(seasonsAddress);
 
   if (existingSeasons) {
     log.info("Seasons account already initialized");
-    return;
+    return existingSeasons;
   }
 
   const tx = await poolProgram.methods.initialiseSeasons().rpc();
@@ -130,6 +130,8 @@ export async function initializeSeasons(
   // Verify initialization
   const seasonsAccount = await poolProgram.account.seasons.fetch(seasonsAddress);
   log.info("Seasons account initialized successfully:", seasonsAccount);
+
+  return seasonsAccount;
 }
 
 /**
