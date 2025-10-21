@@ -1,5 +1,11 @@
 # @crunchdao/sdk
 
+## 2.0.2
+
+### Patch Changes
+
+- [#179](https://github.com/crunchdao/crunchdao-protocol/pull/179) [`43e1007`](https://github.com/crunchdao/crunchdao-protocol/commit/43e1007baa887f3e5d3aee9a4a7c65f1f8e7f53c) Thanks [@Hunscuzzy](https://github.com/Hunscuzzy)! - Add getAvailableAmountToStake
+
 ## 2.0.1
 
 ### Patch Changes
