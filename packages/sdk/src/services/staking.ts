@@ -33,6 +33,7 @@ export type StakingService = {
   createVoterRecord: () => Promise<string>;
   updateVoterWeight: (action: VoterWeightAction, streamflowAccount?: PublicKey) => Promise<string>;
   getUserStakingAmountPerCoordinator: () => Promise<Map<string, BN>>;
+  getAvailableAmountToStake: () => Promise<BN>;
 };
 
 type StakingContext = {
@@ -373,6 +374,25 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     return positionsMap;
   }
 
+  async function getAvailableAmountToStake(): Promise<BN> {
+    try {
+      const depositAccount = await getDepositCrnchAccount();
+      const depositAmount = new BN(depositAccount.amount.toString());
+
+      const stakedAmounts = await getUserStakingAmountPerCoordinator();
+
+      let totalStaked = new BN(0);
+      for (const amount of stakedAmounts.values()) {
+        totalStaked = totalStaked.add(amount);
+      }
+
+      return depositAmount.sub(totalStaked);
+    } catch (error) {
+      log.error(`Error getting available amount to stake: ${error}`);
+      return new BN(0);
+    }
+  }
+
   return {
     getUserCrnchATA,
     getDepositCrnchAccount,
@@ -383,6 +403,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     createVoterRecord,
     updateVoterWeight,
     getUserStakingAmountPerCoordinator,
+    getAvailableAmountToStake,
   };
 };
 
