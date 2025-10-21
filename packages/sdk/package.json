@@ -2,7 +2,7 @@
   "name": "@crunchdao/sdk",
   "version": "2.0.0",
   "publishConfig": {
-    "access": "restricted"
+    "access": "public"
   },
   "description": "CrunchDAO Protocol SDK",
   "main": "./dist/index.js",
