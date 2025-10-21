@@ -10,6 +10,7 @@ const MAX_EVENTS = 52;
 
 export class GetCoordinatorPoolDataCommand extends BaseCommand {
   private expandedSections: Set<string> = new Set();
+  private lastUpdated: Date = new Date();
 
   async execute(): Promise<void> {
     try {
@@ -20,7 +21,7 @@ export class GetCoordinatorPoolDataCommand extends BaseCommand {
       const coordinatorPoolDataAddress = config.coordinatorPoolData;
 
       // Fetch the coordinator pool data account using the SDK method
-      const coordinatorPoolData = await getCoordinatorPoolData(this.coordinatorPoolProgram);
+      const coordinatorPoolData = await this.fetchPoolData();
 
       // Count non-default public keys
       const coordinatorsCount = this.countNonDefaultPubkeys(coordinatorPoolData.coordinators);
@@ -87,6 +88,11 @@ export class GetCoordinatorPoolDataCommand extends BaseCommand {
     }
   }
 
+  private async fetchPoolData(): Promise<any> {
+    this.lastUpdated = new Date();
+    return await getCoordinatorPoolData(this.coordinatorPoolProgram);
+  }
+
   private countNonDefaultPubkeys(pubkeys: PublicKey[]): number {
     return pubkeys.filter((pk) => !pk.equals(PublicKey.default)).length;
   }
@@ -99,32 +105,40 @@ export class GetCoordinatorPoolDataCommand extends BaseCommand {
 
   private async displayInteractive(
     address: PublicKey,
-    data: any,
+    initialData: any,
     coordinatorsCount: number,
     stakeAccountsCount: number,
     nonZeroDelegations: number,
     nonZeroSelfDelegations: number,
     activeEventsCount: number
   ): Promise<void> {
-    const sections = [
-      { key: "c", name: "coordinators", label: "Coordinators", count: coordinatorsCount },
-      {
-        key: "s",
-        name: "stakeAccounts",
-        label: "Coordinator Stake Accounts",
-        count: stakeAccountsCount,
-      },
-      { key: "d", name: "delegations", label: "Delegation States", count: nonZeroDelegations },
-      {
-        key: "f",
-        name: "selfDelegations",
-        label: "Self Delegation States",
-        count: nonZeroSelfDelegations,
-      },
-      { key: "e", name: "events", label: "Events", count: activeEventsCount },
-    ];
+    let data = initialData;
+    let counts = {
+      coordinators: coordinatorsCount,
+      stakeAccounts: stakeAccountsCount,
+      delegations: nonZeroDelegations,
+      selfDelegations: nonZeroSelfDelegations,
+      events: activeEventsCount,
+    };
 
     while (true) {
+      const sections = [
+        { key: "c", name: "coordinators", label: "Coordinators", count: counts.coordinators },
+        {
+          key: "s",
+          name: "stakeAccounts",
+          label: "Coordinator Stake Accounts",
+          count: counts.stakeAccounts,
+        },
+        { key: "d", name: "delegations", label: "Delegation States", count: counts.delegations },
+        {
+          key: "f",
+          name: "selfDelegations",
+          label: "Self Delegation States",
+          count: counts.selfDelegations,
+        },
+        { key: "e", name: "events", label: "Events", count: counts.events },
+      ];
       console.clear();
 
       // Header
@@ -143,7 +157,11 @@ export class GetCoordinatorPoolDataCommand extends BaseCommand {
           chalk.yellow("Claimable Rewards"),
           chalk.green(data.claimableRewards.toString()),
         ],
-        [chalk.yellow("Total Events"), chalk.white(data.numEvents.toString())]
+        [chalk.yellow("Total Events"), chalk.white(data.numEvents.toString())],
+        [
+          chalk.yellow("Data Refreshed"),
+          chalk.gray(this.lastUpdated.toLocaleTimeString()),
+        ]
       );
       console.log(mainTable.toString());
 
@@ -174,7 +192,7 @@ export class GetCoordinatorPoolDataCommand extends BaseCommand {
       // Display expanded sections
       for (const section of sections) {
         if (this.expandedSections.has(section.name)) {
-          this.displaySection(section.name, data, activeEventsCount);
+          this.displaySection(section.name, data, counts.events);
         }
       }
 
@@ -187,7 +205,12 @@ export class GetCoordinatorPoolDataCommand extends BaseCommand {
         chalk.cyan("[a]"),
         "to expand all,",
         chalk.cyan("[n]"),
-        "to collapse all,",
+        "to collapse all"
+      );
+      console.log(
+        chalk.yellow("       "),
+        chalk.cyan("[r]"),
+        "to reload data,",
         chalk.cyan("[q]"),
         "to quit"
       );
@@ -198,6 +221,21 @@ export class GetCoordinatorPoolDataCommand extends BaseCommand {
       if (key === "q") {
         console.log(chalk.gray("\n" + "═".repeat(80)));
         break;
+      } else if (key === "r") {
+        // Reload data
+        console.log(chalk.yellow("\n🔄 Reloading pool data..."));
+        try {
+          data = await this.fetchPoolData();
+          // Recalculate counts
+          counts.coordinators = this.countNonDefaultPubkeys(data.coordinators);
+          counts.stakeAccounts = this.countNonDefaultPubkeys(data.coordinatorStakeAccounts);
+          counts.delegations = this.countNonZeroDelegations(data.delState);
+          counts.selfDelegations = this.countNonZeroDelegations(data.selfDelState);
+          counts.events = Math.min(data.numEvents.toNumber(), MAX_EVENTS);
+        } catch (error) {
+          console.error(chalk.red("❌ Error reloading data:"), error);
+          await new Promise((resolve) => setTimeout(resolve, 2000));
+        }
       } else if (key === "a") {
         sections.forEach((s) => this.expandedSections.add(s.name));
       } else if (key === "n") {
