@@ -1,5 +1,6 @@
 import { AnchorProvider, Program, IdlAccounts, IdlTypes, BN } from "@coral-xyz/anchor";
 import { Keypair, PublicKey, Transaction, TransactionInstruction } from "@solana/web3.js";
+import * as anchor from "@coral-xyz/anchor";
 
 import {
   Account,
@@ -10,6 +11,8 @@ import {
 } from "@solana/spl-token";
 import { Staking, StakingIDL } from "@crunchdao/programs";
 import { getConstantValue, log } from "../utils";
+import { PositionState } from "../types";
+import { getCurrentEpoch } from "../utils/clock";
 
 export type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
 type StakingPositions = IdlAccounts<Staking>["stakingPositions"];
@@ -131,6 +134,7 @@ export async function getStakingConfigPDA(program: Program<Staking>): Promise<Pu
 export async function createStakingGovernancePool(program: Program<Staking>): Promise<string> {
   return await program.methods.createStakingGovernancePool().rpc();
 }
+
 
 export const StakingServiceWithContext = function (context: StakingContext): StakingService {
   const { program, CRNCH_TOKEN } = context;
@@ -343,13 +347,14 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
   async function getUserStakingAmountPerCoordinator(): Promise<Map<string, BN>> {
     const wallet = requireWallet();
     const walletPublicKey = wallet.publicKey!;
+    
     const [userStakingAccountPDA] = getPDAForSeed(STAKING_ACCOUNT_SEED, walletPublicKey);
+    
     const [userStakingPositionsAccountPDA] = getPDAForSeed(
       STAKING_POSITIONS_SEED,
       userStakingAccountPDA
     );
 
-    // Use Anchor's fetchNullable pattern to check for existence
     const stakingPositions = await program.account.stakingPositions.fetchNullable(
       userStakingPositionsAccountPDA
     );
@@ -371,6 +376,74 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
       positionsMap.set(coordinatorPK, currentAmount.add(new BN(position.crnchStaked)));
     }
     return positionsMap;
+  }
+
+  async function getUserPositionsAccount(): Promise<StakingPositions> {
+    const wallet = requireWallet();
+    const walletPublicKey = wallet.publicKey!;
+    const [userStakingAccountPDA] = getPDAForSeed(STAKING_ACCOUNT_SEED, walletPublicKey);
+
+    const [userStakingPositionsAccountPDA] = getPDAForSeed(
+      STAKING_POSITIONS_SEED,
+      userStakingAccountPDA
+    );
+
+    return await program.account.stakingPositions.fetch(userStakingPositionsAccountPDA);
+  }
+
+  async function unstakeFromCoordinator(
+    coordinator: PublicKey,
+    positionState: PositionState.LOCKED | PositionState.LOCKING,
+    amount: bigint,
+  ) {
+    const stakeAccountPositions = (await getUserPositionsAccount());
+    const connection = program.provider.connection;
+    const currentEpoch = await getCurrentEpoch(connection);
+
+    let remainingAmount = amount;
+    const instructionPromises: Promise<TransactionInstruction>[] = [];
+
+    const eligiblePositions = stakeAccountPositions.positions
+      .map((p, i) => ({ position: p, index: i }))
+      .reverse()
+      .filter(
+        ({ position }) =>
+          position.targetWithParameters.coordinatorPool?.coordinator !==
+            undefined &&
+          position.targetWithParameters.coordinatorPool.coordinator.equals(
+            coordinator,
+          ) &&
+          positionState === getPositionState(position, currentEpoch),
+      );
+
+    for (const { position, index } of eligiblePositions) {
+      if (position.amount < remainingAmount) {
+        instructionPromises.push(
+          this.integrityPoolProgram.methods
+            .undelegate(index, convertBigIntToBN(position.amount))
+            .accounts({
+              stakeAccountPositions,
+              publisher,
+            })
+            .instruction(),
+        );
+        remainingAmount -= position.amount;
+      } else {
+        instructionPromises.push(
+          this.integrityPoolProgram.methods
+            .undelegate(index, convertBigIntToBN(remainingAmount))
+            .accounts({
+              stakeAccountPositions,
+              publisher,
+            })
+            .instruction(),
+        );
+        break;
+      }
+    }
+
+    const instructions = await Promise.all(instructionPromises);
+    return sendTransaction(instructions, this.connection, this.wallet);
   }
 
   return {

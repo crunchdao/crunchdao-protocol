@@ -9,6 +9,7 @@ import {
 } from "@solana/web3.js";
 import { log } from "../utils";
 import { CoordinatorPoolDataProxy, CoordinatorPoolData } from "./coordinator-pool/coordinator-pool-proxy";
+import { getUserPositionsAccount } from "./staking";
 export { getCoordinatorPoolConfigPDA, getCoordinatorPoolConfig } from "./coordinator-pool/coordinator-pool-proxy";
 export { COORDINATOR_POOL_CONFIG } from "./coordinator-pool/constants";
 export {SEASONS_SEED } from "./coordinator-pool/constants";
@@ -187,12 +188,35 @@ export const CoordinatorPoolServiceWithContext = function (
       .rpc();
   }
 
-
+  async function undelegateAmount(
+    amount: BN,
+    coordinator: PublicKey
+  ): Promise<string> {
+    //fetch all positions and undelegate from the first one that has enough balance to cover the amount
+    const walletPK = (program.provider as AnchorProvider).wallet.publicKey;
+    const positions = await getUserPositionsAccount(walletPK);
+    if (!positions) {
+      throw new Error("No staking positions found for user");
+    }
+    else {
+      for (let i = 0; i < positions.positions.length; i++) {
+        const position = positions.positions[i];
+        if (positions.positions[i].stakedAmount.gte(amount)) {
+        const position = positions![i];
+        if (position.stakedAmount.gte(amount)) {
+          return await undelegate(i, amount, coordinator);
+        }
+      }
+    }
+    throw new Error("No position has enough balance to undelegate the requested amount");
+  }
+   
   const getCoordinatorPoolDataProxy = (): CoordinatorPoolDataProxy => new CoordinatorPoolDataProxy(program);
 
   return {
     delegate,
     undelegate,
+    undelegateAmount,
     getCoordinatorPoolDataProxy
   };
 };
