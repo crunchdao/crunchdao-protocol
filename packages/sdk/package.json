@@ -35,7 +35,7 @@
   },
   "scripts": {
     "build": "tsup",
-    "dev": "tsup --watch",
+    "dev": "tsc --declarationMap --watch",
     "clean": "rm -rf dist",
     "typecheck": "tsc --noEmit"
   },
