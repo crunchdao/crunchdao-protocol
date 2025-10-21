@@ -4,5 +4,5 @@
 "@crunchdao/sdk": patch
 ---
 
-Added createRewardCustodyAccount, getRewardCustodyAddress and claim to coordiantor-pool service
-Added amin commands to manabe the reward custody
+Added createRewardCustodyAccount, getRewardCustodyAddress and claim to coordinator-pool service
+Added admin commands to manage the reward custody
