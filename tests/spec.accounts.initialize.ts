@@ -10,6 +10,7 @@ import {
   initializeCoordinatorPool,
   getCoordinatorPoolConfigPDA,
   createRewardCustodyAccount,
+  getStakingConfigPDA,
 } from "@crunchdao/sdk";
 
 import { CoordinatorPool, CoordinatorPoolIDL, Staking } from "@crunchdao/programs";
@@ -55,6 +56,14 @@ export async function initializeStakingConfig(
   stakingProgram: Program<Staking>,
   authority: Keypair = STAKING_ADMIN_KEYPAIR
 ): Promise<void> {
+  const stakingConfigPDA = await getStakingConfigPDA(stakingProgram);
+  const existingConfig = await stakingProgram.account.stakingConfig.fetchNullable(stakingConfigPDA);
+
+  if (existingConfig) {
+    log.info("Staking config already initialized with admin:", existingConfig.stakingAdminAuthority.toString());
+    return;
+  }
+
   const config: StakingConfig = {
     bump: 255,
     crnchMint: CRNCH_TOKEN,
@@ -63,12 +72,8 @@ export async function initializeStakingConfig(
     crnchGovernanceRealm: CRUNCH_GOVERNANCE_REALM,
   };
 
-  try {
-    const tx = await createStakingConfig(stakingProgram, authority, config);
-    log.info("Initialized staking config", tx);
-  } catch (error) {
-    log.debug("Staking config may already be initialized:", error);
-  }
+  const tx = await createStakingConfig(stakingProgram, authority, config);
+  log.info("Initialized staking config", tx);
 }
 
 /**
@@ -92,15 +97,11 @@ export async function initializeCoordinatorPoolIfNeeded(
   }
 
   // Create reward custody account if needed
-  try {
-    const signature = await createRewardCustodyAccount(poolProgram);
-    if (signature) {
-      log.info("Created reward custody account:", signature);
-    } else {
-      log.debug("Reward custody account already exists");
-    }
-  } catch (error) {
-    log.debug("Error creating reward custody account (may already exist):", error);
+  const signature = await createRewardCustodyAccount(poolProgram);
+  if (signature) {
+    log.info("Created reward custody account:", signature);
+  } else {
+    log.debug("Reward custody account already exists");
   }
 }
 
@@ -240,10 +241,13 @@ export async function initializeTestAccounts(params: {
 
   // Initialize seasons
   if (shouldInitializeSeasons) {
-    try {
+    const seasonsAddress = getSeasonsAddress();
+    const existingSeasons = await poolProgram.account.seasons.fetchNullable(seasonsAddress);
+
+    if (existingSeasons) {
+      log.debug("Seasons account already initialized");
+    } else {
       await initializeSeasons(poolProgram);
-    } catch (error) {
-      log.debug("Seasons may already be initialized:", error);
     }
   }
 }
