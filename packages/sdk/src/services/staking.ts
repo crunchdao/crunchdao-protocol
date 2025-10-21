@@ -13,6 +13,7 @@ import { Staking, StakingIDL } from "@crunchdao/programs";
 import { getConstantValue, log } from "../utils";
 import { PositionState } from "../types";
 import { getCurrentEpoch } from "../utils/clock";
+import { getPositionState } from "../utils/position";
 
 export type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
 type StakingPositions = IdlAccounts<Staking>["stakingPositions"];
