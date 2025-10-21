@@ -1,5 +1,14 @@
 # @crunchdao/sdk
 
+## 2.0.1
+
+### Patch Changes
+
+- [#177](https://github.com/crunchdao/crunchdao-protocol/pull/177) [`b5c5b5b`](https://github.com/crunchdao/crunchdao-protocol/commit/b5c5b5bf05475858b0718dd4e4258e1126a8b636) Thanks [@Hunscuzzy](https://github.com/Hunscuzzy)! - Unlink SDK & programs packages
+
+- Updated dependencies [[`b5c5b5b`](https://github.com/crunchdao/crunchdao-protocol/commit/b5c5b5bf05475858b0718dd4e4258e1126a8b636)]:
+  - @crunchdao/programs@2.0.1
+
 ## 2.0.0
 
 ### Major Changes
