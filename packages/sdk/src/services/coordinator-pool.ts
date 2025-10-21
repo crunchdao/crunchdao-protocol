@@ -268,7 +268,7 @@ export const CoordinatorPoolServiceWithContext = function (
   async function claim(coordinator: PublicKey): Promise<string> {
     const provider = program.provider as AnchorProvider;
     const userKey = provider.wallet.publicKey;
-    StakingIDL.
+
     const stakingProgramId = StakingIDL.address;
 
     // First derive the user's stake account
