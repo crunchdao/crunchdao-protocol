@@ -1,23 +1,21 @@
 import { AnchorProvider, Program, IdlAccounts, IdlTypes, BN } from "@coral-xyz/anchor";
 import { Keypair, PublicKey, Transaction, TransactionInstruction } from "@solana/web3.js";
-import * as anchor from "@coral-xyz/anchor";
 
 import {
   Account,
   createTransferInstruction,
   getAccount,
   getAssociatedTokenAddressSync,
-  TokenAccountNotFoundError,
 } from "@solana/spl-token";
-import { Staking, StakingIDL } from "@crunchdao/programs";
+import { CoordinatorPool, Staking, StakingIDL } from "@crunchdao/programs";
 import { getConstantValue, log } from "../utils";
-import { PositionState } from "../types";
+import { PositionState, StakingPositions } from "../types";
 import { getCurrentEpoch } from "../utils/clock";
 import { getPositionState } from "../utils/position";
-import { convertBNToBigInt } from "../utils/bn";
+import { convertBigIntToBN, convertBNToBigInt } from "../utils/bn";
+import { sendTransaction } from "../utils/transaction";
 
 export type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
-type StakingPositions = IdlAccounts<Staking>["stakingPositions"];
 
 export type VoterWeightAction = IdlTypes<Staking>["voterWeightAction"];
 
@@ -37,12 +35,18 @@ export type StakingService = {
   getUserStakingPositions: (stakingAccount: PublicKey) => Promise<StakingPositions>;
   createVoterRecord: () => Promise<string>;
   updateVoterWeight: (action: VoterWeightAction, streamflowAccount?: PublicKey) => Promise<string>;
-  getUserStakingAmountPerCoordinator: () => Promise<Map<string, BN>>;
-  getAvailableAmountToStake: () => Promise<BN>;
+  getUserStakingAmountPerCoordinator: () => Promise<Map<string, bigint>>;
+  getAvailableAmountToStake: () => Promise<bigint>;
+  unstakeFromCoordinator: (
+    coordinator: PublicKey,
+    positionState: PositionState.LOCKED | PositionState.LOCKING,
+    amount: bigint,
+  ) => Promise<string>;
 };
 
 type StakingContext = {
   program: Program<Staking>;
+  coordinatorPoolProgram: Program<CoordinatorPool>;
   CRNCH_TOKEN: PublicKey;
 };
 
@@ -140,7 +144,7 @@ export async function createStakingGovernancePool(program: Program<Staking>): Pr
 
 
 export const StakingServiceWithContext = function (context: StakingContext): StakingService {
-  const { program, CRNCH_TOKEN } = context;
+  const { program, coordinatorPoolProgram, CRNCH_TOKEN } = context;
 
   const getUserCrnchATA = async () => {
     const wallet = requireWallet();
@@ -304,7 +308,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
 
   async function getUserStakingPositions(stakingAccount: PublicKey): Promise<StakingPositions> {
     const [stakingPositionsPDAAddress] = getPDAForSeed(STAKING_POSITIONS_SEED, stakingAccount);
-    return await program.account.stakingPositions.fetch(stakingPositionsPDAAddress);
+    return convertBNToBigInt(await program.account.stakingPositions.fetch(stakingPositionsPDAAddress));
   }
 
   async function createVoterRecord() {
@@ -379,12 +383,9 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
       const depositAccount = await getDepositCrnchAccount();
       const depositAmount = depositAccount.amount;
 
-      const stakedAmounts = await getUserStakingAmountPerCoordinator();
+      const stakedAmounts = await getUserPositionsAccount();
 
-      let totalStaked = 0n;
-      for (const amount of stakedAmounts.values()) {
-        totalStaked += amount;
-      }
+      let totalStaked = stakedAmounts.positions.reduce((a, b) => a + b.crnchStaked, 0n);
 
       return depositAmount - totalStaked;
     } catch (error) {
@@ -403,7 +404,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
       userStakingAccountPDA
     );
 
-    return await program.account.stakingPositions.fetch(userStakingPositionsAccountPDA);
+    return convertBNToBigInt(await program.account.stakingPositions.fetch(userStakingPositionsAccountPDA));
   }
 
   async function unstakeFromCoordinator(
@@ -432,24 +433,22 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
       );
 
     for (const { position, index } of eligiblePositions) {
-      if (position.amount < remainingAmount) {
+      if (position.crnchStaked < remainingAmount) {
         instructionPromises.push(
-          this.integrityPoolProgram.methods
-            .undelegate(index, convertBigIntToBN(position.amount))
+          coordinatorPoolProgram.methods
+            .undelegate(index, convertBigIntToBN(position.crnchStaked))
             .accounts({
-              stakeAccountPositions,
-              publisher,
+              coordinator,
             })
             .instruction(),
         );
-        remainingAmount -= position.amount;
+        remainingAmount -= position.crnchStaked;
       } else {
         instructionPromises.push(
-          this.integrityPoolProgram.methods
+          coordinatorPoolProgram.methods
             .undelegate(index, convertBigIntToBN(remainingAmount))
             .accounts({
-              stakeAccountPositions,
-              publisher,
+              coordinator
             })
             .instruction(),
         );
@@ -458,7 +457,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     }
 
     const instructions = await Promise.all(instructionPromises);
-    return sendTransaction(instructions, this.connection, this.wallet);
+    return sendTransaction(connection, (program.provider as AnchorProvider).wallet, instructions);
   }
 
   return {
@@ -470,6 +469,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     getUserStakingPositions,
     createVoterRecord,
     updateVoterWeight,
+    unstakeFromCoordinator,
     getUserStakingAmountPerCoordinator,
     getAvailableAmountToStake,
   };

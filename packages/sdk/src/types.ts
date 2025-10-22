@@ -56,6 +56,8 @@ export enum PositionState {
   PREUNLOCKING,
   UNLOCKING,
 }
+type StakingPositionsAnchor = IdlAccounts<Staking>["stakingPositions"];
+export type StakingPositions = ConvertBNToBigInt<StakingPositionsAnchor>;
 
 export type StakeAccountPositions = {
   stakeAccountKey: PublicKey;
