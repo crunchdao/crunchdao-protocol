@@ -230,7 +230,6 @@ export async function addCoordinatorToPoolData(
 export type CoordinatorPoolService = {
   delegate: (amount: BN, coordinator: PublicKey) => Promise<string>;
   undelegate: (positionIndex: number, amount: BN, coordinator: PublicKey) => Promise<string>;
-  undelegateAmount: (amount: BN, coordinator: PublicKey) => Promise<string>;
   claim: (coordinator: PublicKey) => Promise<string>;
   claimAll: () => Promise<{ coordinator: PublicKey; signature: string }[]>;
   getCoordinatorPoolDataProxy: () => CoordinatorPoolDataProxy;
@@ -320,7 +319,8 @@ export const CoordinatorPoolServiceWithContext = function (
     delegate,
     undelegate,
     claim,
-    getCoordinatorPoolDataProxy
+    getCoordinatorPoolDataProxy,
+    claimAll,
   };
 };
 
