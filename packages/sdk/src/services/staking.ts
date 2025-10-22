@@ -472,6 +472,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     unstakeFromCoordinator,
     getUserStakingAmountPerCoordinator,
     getAvailableAmountToStake,
+    claimAllCoordinatorPoolRewards,
   };
 };
 
