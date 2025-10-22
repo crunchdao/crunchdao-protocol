@@ -5,51 +5,78 @@
  * IDL can be found at `target/idl/staking.json`.
  */
 export type Staking = {
-  address: "H27C7y9p3rrotWJUULg6prrp8fCqxbFhNqdfeapHEvHc";
-  metadata: {
-    name: "staking";
-    version: "0.9.0";
-    spec: "0.1.0";
-    description: "Created with Anchor";
-  };
-  instructions: [
+  "address": "H27C7y9p3rrotWJUULg6prrp8fCqxbFhNqdfeapHEvHc",
+  "metadata": {
+    "name": "staking",
+    "version": "0.9.0",
+    "spec": "0.1.0",
+    "description": "Created with Anchor"
+  },
+  "instructions": [
     {
-      name: "closePosition";
-      discriminator: [123, 134, 81, 0, 49, 68, 98, 98];
-      accounts: [
+      "name": "closePosition",
+      "discriminator": [
+        123,
+        134,
+        81,
+        0,
+        49,
+        68,
+        98,
+        98
+      ],
+      "accounts": [
         {
-          name: "userKey";
-          writable: true;
-          signer: true;
-          relations: ["stakeAccount"];
+          "name": "userKey",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "stakeAccount"
+          ]
         },
         {
-          name: "stakeAccountPositions";
-          writable: true;
+          "name": "stakeAccountPositions",
+          "writable": true
         },
         {
-          name: "stakeAccount";
-          writable: true;
-          pda: {
-            seeds: [
+          "name": "stakeAccount",
+          "writable": true,
+          "pda": {
+            "seeds": [
               {
-                kind: "const";
-                value: [115, 116, 97, 107, 105, 110, 103, 95, 97, 99, 99, 111, 117, 110, 116];
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  97,
+                  99,
+                  99,
+                  111,
+                  117,
+                  110,
+                  116
+                ]
               },
               {
-                kind: "account";
-                path: "userKey";
+                "kind": "account",
+                "path": "userKey"
               }
-            ];
-          };
+            ]
+          }
         },
         {
-          name: "config";
-          pda: {
-            seeds: [
+          "name": "config",
+          "pda": {
+            "seeds": [
               {
-                kind: "const";
-                value: [
+                "kind": "const",
+                "value": [
                   115,
                   116,
                   97,
@@ -67,91 +94,132 @@ export type Staking = {
                   95,
                   118,
                   51
-                ];
+                ]
               }
-            ];
-          };
+            ]
+          }
         },
         {
-          name: "targetAccount";
-          writable: true;
-          optional: true;
-          pda: {
-            seeds: [
+          "name": "targetAccount",
+          "writable": true,
+          "optional": true,
+          "pda": {
+            "seeds": [
               {
-                kind: "const";
-                value: [116, 97, 114, 103, 101, 116];
+                "kind": "const",
+                "value": [
+                  116,
+                  97,
+                  114,
+                  103,
+                  101,
+                  116
+                ]
               },
               {
-                kind: "const";
-                value: [118, 111, 116, 105, 110, 103];
+                "kind": "const",
+                "value": [
+                  118,
+                  111,
+                  116,
+                  105,
+                  110,
+                  103
+                ]
               }
-            ];
-          };
+            ]
+          }
         },
         {
-          name: "poolAuthority";
-          signer: true;
-          optional: true;
+          "name": "poolAuthority",
+          "signer": true,
+          "optional": true
         },
         {
-          name: "systemProgram";
-          address: "11111111111111111111111111111111";
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
         }
-      ];
-      args: [
+      ],
+      "args": [
         {
-          name: "index";
-          type: "u8";
+          "name": "index",
+          "type": "u8"
         },
         {
-          name: "targetWithParameters";
-          type: {
-            defined: {
-              name: "targetWithParameters";
-            };
-          };
+          "name": "targetWithParameters",
+          "type": {
+            "defined": {
+              "name": "targetWithParameters"
+            }
+          }
         },
         {
-          name: "amount";
-          type: "u64";
+          "name": "amount",
+          "type": "u64"
         }
-      ];
+      ]
     },
     {
-      name: "createPosition";
-      discriminator: [48, 215, 197, 153, 96, 203, 180, 133];
-      accounts: [
+      "name": "createPosition",
+      "discriminator": [
+        48,
+        215,
+        197,
+        153,
+        96,
+        203,
+        180,
+        133
+      ],
+      "accounts": [
         {
-          name: "userKey";
-          writable: true;
-          signer: true;
-          relations: ["stakeAccount"];
+          "name": "userKey",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "stakeAccount"
+          ]
         },
         {
-          name: "stakeAccount";
-          writable: true;
-          pda: {
-            seeds: [
+          "name": "stakeAccount",
+          "writable": true,
+          "pda": {
+            "seeds": [
               {
-                kind: "const";
-                value: [115, 116, 97, 107, 105, 110, 103, 95, 97, 99, 99, 111, 117, 110, 116];
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  97,
+                  99,
+                  99,
+                  111,
+                  117,
+                  110,
+                  116
+                ]
               },
               {
-                kind: "account";
-                path: "userKey";
+                "kind": "account",
+                "path": "userKey"
               }
-            ];
-          };
+            ]
+          }
         },
         {
-          name: "stakeAccountPositions";
-          writable: true;
-          pda: {
-            seeds: [
+          "name": "stakeAccountPositions",
+          "writable": true,
+          "pda": {
+            "seeds": [
               {
-                kind: "const";
-                value: [
+                "kind": "const",
+                "value": [
                   115,
                   116,
                   97,
@@ -169,39 +237,53 @@ export type Staking = {
                   111,
                   110,
                   115
-                ];
+                ]
               },
               {
-                kind: "account";
-                path: "stakeAccount";
+                "kind": "account",
+                "path": "stakeAccount"
               }
-            ];
-          };
+            ]
+          }
         },
         {
-          name: "targetAccount";
-          writable: true;
-          optional: true;
-          pda: {
-            seeds: [
+          "name": "targetAccount",
+          "writable": true,
+          "optional": true,
+          "pda": {
+            "seeds": [
               {
-                kind: "const";
-                value: [116, 97, 114, 103, 101, 116];
+                "kind": "const",
+                "value": [
+                  116,
+                  97,
+                  114,
+                  103,
+                  101,
+                  116
+                ]
               },
               {
-                kind: "const";
-                value: [118, 111, 116, 105, 110, 103];
+                "kind": "const",
+                "value": [
+                  118,
+                  111,
+                  116,
+                  105,
+                  110,
+                  103
+                ]
               }
-            ];
-          };
+            ]
+          }
         },
         {
-          name: "config";
-          pda: {
-            seeds: [
+          "name": "config",
+          "pda": {
+            "seeds": [
               {
-                kind: "const";
-                value: [
+                "kind": "const",
+                "value": [
                   115,
                   116,
                   97,
@@ -219,52 +301,61 @@ export type Staking = {
                   95,
                   118,
                   51
-                ];
+                ]
               }
-            ];
-          };
+            ]
+          }
         },
         {
-          name: "poolAuthority";
-          signer: true;
-          optional: true;
+          "name": "poolAuthority",
+          "signer": true,
+          "optional": true
         },
         {
-          name: "systemProgram";
-          address: "11111111111111111111111111111111";
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
         }
-      ];
-      args: [
+      ],
+      "args": [
         {
-          name: "targetWithParameters";
-          type: {
-            defined: {
-              name: "targetWithParameters";
-            };
-          };
+          "name": "targetWithParameters",
+          "type": {
+            "defined": {
+              "name": "targetWithParameters"
+            }
+          }
         },
         {
-          name: "amount";
-          type: "u64";
+          "name": "amount",
+          "type": "u64"
         }
-      ];
+      ]
     },
     {
-      name: "createStakeAccount";
-      discriminator: [105, 24, 131, 19, 201, 250, 157, 73];
-      accounts: [
+      "name": "createStakeAccount",
+      "discriminator": [
+        105,
+        24,
+        131,
+        19,
+        201,
+        250,
+        157,
+        73
+      ],
+      "accounts": [
         {
-          name: "payer";
-          writable: true;
-          signer: true;
+          "name": "payer",
+          "writable": true,
+          "signer": true
         },
         {
-          name: "config";
-          pda: {
-            seeds: [
+          "name": "config",
+          "pda": {
+            "seeds": [
               {
-                kind: "const";
-                value: [
+                "kind": "const",
+                "value": [
                   115,
                   116,
                   97,
@@ -282,22 +373,24 @@ export type Staking = {
                   95,
                   118,
                   51
-                ];
+                ]
               }
-            ];
-          };
+            ]
+          }
         },
         {
-          name: "crunchMint";
+          "name": "crunchMint"
         },
         {
-          name: "depositAuthority";
-          docs: ["CHECK not used"];
-          pda: {
-            seeds: [
+          "name": "depositAuthority",
+          "docs": [
+            "CHECK not used"
+          ],
+          "pda": {
+            "seeds": [
               {
-                kind: "const";
-                value: [
+                "kind": "const",
+                "value": [
                   100,
                   101,
                   112,
@@ -315,55 +408,79 @@ export type Staking = {
                   105,
                   116,
                   121
-                ];
+                ]
               },
               {
-                kind: "account";
-                path: "stakingAccount";
+                "kind": "account",
+                "path": "stakingAccount"
               }
-            ];
-          };
+            ]
+          }
         },
         {
-          name: "userDeposit";
-          writable: true;
-          pda: {
-            seeds: [
+          "name": "userDeposit",
+          "writable": true,
+          "pda": {
+            "seeds": [
               {
-                kind: "const";
-                value: [100, 101, 112, 111, 115, 105, 116];
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116
+                ]
               },
               {
-                kind: "account";
-                path: "payer";
+                "kind": "account",
+                "path": "payer"
               }
-            ];
-          };
+            ]
+          }
         },
         {
-          name: "stakingAccount";
-          writable: true;
-          pda: {
-            seeds: [
+          "name": "stakingAccount",
+          "writable": true,
+          "pda": {
+            "seeds": [
               {
-                kind: "const";
-                value: [115, 116, 97, 107, 105, 110, 103, 95, 97, 99, 99, 111, 117, 110, 116];
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  97,
+                  99,
+                  99,
+                  111,
+                  117,
+                  110,
+                  116
+                ]
               },
               {
-                kind: "account";
-                path: "payer";
+                "kind": "account",
+                "path": "payer"
               }
-            ];
-          };
+            ]
+          }
         },
         {
-          name: "stakingAccountPositions";
-          writable: true;
-          pda: {
-            seeds: [
+          "name": "stakingAccountPositions",
+          "writable": true,
+          "pda": {
+            "seeds": [
               {
-                kind: "const";
-                value: [
+                "kind": "const",
+                "value": [
                   115,
                   116,
                   97,
@@ -381,46 +498,55 @@ export type Staking = {
                   111,
                   110,
                   115
-                ];
+                ]
               },
               {
-                kind: "account";
-                path: "stakingAccount";
+                "kind": "account",
+                "path": "stakingAccount"
               }
-            ];
-          };
+            ]
+          }
         },
         {
-          name: "rent";
-          address: "SysvarRent111111111111111111111111111111111";
+          "name": "rent",
+          "address": "SysvarRent111111111111111111111111111111111"
         },
         {
-          name: "tokenProgram";
-          address: "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
+          "name": "tokenProgram",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
         },
         {
-          name: "systemProgram";
-          address: "11111111111111111111111111111111";
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
         }
-      ];
-      args: [];
+      ],
+      "args": []
     },
     {
-      name: "createStakingGovernancePool";
-      discriminator: [115, 141, 37, 214, 180, 112, 48, 155];
-      accounts: [
+      "name": "createStakingGovernancePool",
+      "discriminator": [
+        115,
+        141,
+        37,
+        214,
+        180,
+        112,
+        48,
+        155
+      ],
+      "accounts": [
         {
-          name: "payer";
-          writable: true;
-          signer: true;
+          "name": "payer",
+          "writable": true,
+          "signer": true
         },
         {
-          name: "config";
-          pda: {
-            seeds: [
+          "name": "config",
+          "pda": {
+            "seeds": [
               {
-                kind: "const";
-                value: [
+                "kind": "const",
+                "value": [
                   115,
                   116,
                   97,
@@ -438,35 +564,53 @@ export type Staking = {
                   95,
                   118,
                   51
-                ];
+                ]
               }
-            ];
-          };
+            ]
+          }
         },
         {
-          name: "stakingAccount";
-          writable: true;
-          pda: {
-            seeds: [
+          "name": "stakingAccount",
+          "writable": true,
+          "pda": {
+            "seeds": [
               {
-                kind: "const";
-                value: [115, 116, 97, 107, 105, 110, 103, 95, 97, 99, 99, 111, 117, 110, 116];
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  97,
+                  99,
+                  99,
+                  111,
+                  117,
+                  110,
+                  116
+                ]
               },
               {
-                kind: "account";
-                path: "payer";
+                "kind": "account",
+                "path": "payer"
               }
-            ];
-          };
+            ]
+          }
         },
         {
-          name: "depositAuthority";
-          docs: ["CHECK not used"];
-          pda: {
-            seeds: [
+          "name": "depositAuthority",
+          "docs": [
+            "CHECK not used"
+          ],
+          "pda": {
+            "seeds": [
               {
-                kind: "const";
-                value: [
+                "kind": "const",
+                "value": [
                   100,
                   101,
                   112,
@@ -484,23 +628,23 @@ export type Staking = {
                   105,
                   116,
                   121
-                ];
+                ]
               },
               {
-                kind: "account";
-                path: "stakingAccount";
+                "kind": "account",
+                "path": "stakingAccount"
               }
-            ];
-          };
+            ]
+          }
         },
         {
-          name: "stakingPool";
-          writable: true;
-          pda: {
-            seeds: [
+          "name": "stakingPool",
+          "writable": true,
+          "pda": {
+            "seeds": [
               {
-                kind: "const";
-                value: [
+                "kind": "const",
+                "value": [
                   115,
                   116,
                   97,
@@ -524,49 +668,74 @@ export type Staking = {
                   110,
                   99,
                   101
-                ];
+                ]
               }
-            ];
-          };
+            ]
+          }
         },
         {
-          name: "systemProgram";
-          address: "11111111111111111111111111111111";
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
         }
-      ];
-      args: [];
+      ],
+      "args": []
     },
     {
-      name: "createStreamflowMetadata";
-      discriminator: [129, 76, 189, 124, 125, 25, 209, 212];
-      accounts: [
+      "name": "createStreamflowMetadata",
+      "discriminator": [
+        129,
+        76,
+        189,
+        124,
+        125,
+        25,
+        209,
+        212
+      ],
+      "accounts": [
         {
-          name: "signer";
-          writable: true;
-          signer: true;
+          "name": "signer",
+          "writable": true,
+          "signer": true
         },
         {
-          name: "stakingAccount";
-          pda: {
-            seeds: [
+          "name": "stakingAccount",
+          "pda": {
+            "seeds": [
               {
-                kind: "const";
-                value: [115, 116, 97, 107, 105, 110, 103, 95, 97, 99, 99, 111, 117, 110, 116];
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  97,
+                  99,
+                  99,
+                  111,
+                  117,
+                  110,
+                  116
+                ]
               },
               {
-                kind: "arg";
-                path: "streamflowOwnerWallet";
+                "kind": "arg",
+                "path": "streamflowOwnerWallet"
               }
-            ];
-          };
+            ]
+          }
         },
         {
-          name: "config";
-          pda: {
-            seeds: [
+          "name": "config",
+          "pda": {
+            "seeds": [
               {
-                kind: "const";
-                value: [
+                "kind": "const",
+                "value": [
                   115,
                   116,
                   97,
@@ -584,19 +753,19 @@ export type Staking = {
                   95,
                   118,
                   51
-                ];
+                ]
               }
-            ];
-          };
+            ]
+          }
         },
         {
-          name: "streamflowMetadata";
-          writable: true;
-          pda: {
-            seeds: [
+          "name": "streamflowMetadata",
+          "writable": true,
+          "pda": {
+            "seeds": [
               {
-                kind: "const";
-                value: [
+                "kind": "const",
+                "value": [
                   115,
                   116,
                   114,
@@ -616,63 +785,88 @@ export type Staking = {
                   97,
                   116,
                   97
-                ];
+                ]
               },
               {
-                kind: "account";
-                path: "stakingAccount";
+                "kind": "account",
+                "path": "stakingAccount"
               }
-            ];
-          };
+            ]
+          }
         },
         {
-          name: "systemProgram";
-          address: "11111111111111111111111111111111";
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
         }
-      ];
-      args: [
+      ],
+      "args": [
         {
-          name: "streamflowOwnerWallet";
-          type: "pubkey";
+          "name": "streamflowOwnerWallet",
+          "type": "pubkey"
         },
         {
-          name: "streamflowAccountKey";
-          type: "pubkey";
+          "name": "streamflowAccountKey",
+          "type": "pubkey"
         }
-      ];
+      ]
     },
     {
-      name: "createVoterRecord";
-      discriminator: [3, 12, 113, 222, 177, 4, 152, 165];
-      accounts: [
+      "name": "createVoterRecord",
+      "discriminator": [
+        3,
+        12,
+        113,
+        222,
+        177,
+        4,
+        152,
+        165
+      ],
+      "accounts": [
         {
-          name: "signer";
-          writable: true;
-          signer: true;
+          "name": "signer",
+          "writable": true,
+          "signer": true
         },
         {
-          name: "stakingAccount";
-          writable: true;
-          pda: {
-            seeds: [
+          "name": "stakingAccount",
+          "writable": true,
+          "pda": {
+            "seeds": [
               {
-                kind: "const";
-                value: [115, 116, 97, 107, 105, 110, 103, 95, 97, 99, 99, 111, 117, 110, 116];
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  97,
+                  99,
+                  99,
+                  111,
+                  117,
+                  110,
+                  116
+                ]
               },
               {
-                kind: "account";
-                path: "signer";
+                "kind": "account",
+                "path": "signer"
               }
-            ];
-          };
+            ]
+          }
         },
         {
-          name: "stakingPositions";
-          pda: {
-            seeds: [
+          "name": "stakingPositions",
+          "pda": {
+            "seeds": [
               {
-                kind: "const";
-                value: [
+                "kind": "const",
+                "value": [
                   115,
                   116,
                   97,
@@ -690,39 +884,52 @@ export type Staking = {
                   111,
                   110,
                   115
-                ];
+                ]
               },
               {
-                kind: "account";
-                path: "stakingAccount";
+                "kind": "account",
+                "path": "stakingAccount"
               }
-            ];
-          };
+            ]
+          }
         },
         {
-          name: "voterRecord";
-          writable: true;
-          pda: {
-            seeds: [
+          "name": "voterRecord",
+          "writable": true,
+          "pda": {
+            "seeds": [
               {
-                kind: "const";
-                value: [118, 111, 116, 101, 114, 95, 114, 101, 99, 111, 114, 100];
+                "kind": "const",
+                "value": [
+                  118,
+                  111,
+                  116,
+                  101,
+                  114,
+                  95,
+                  114,
+                  101,
+                  99,
+                  111,
+                  114,
+                  100
+                ]
               },
               {
-                kind: "account";
-                path: "stakingPositions";
+                "kind": "account",
+                "path": "stakingPositions"
               }
-            ];
-          };
+            ]
+          }
         },
         {
-          name: "config";
-          writable: true;
-          pda: {
-            seeds: [
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
               {
-                kind: "const";
-                value: [
+                "kind": "const",
+                "value": [
                   115,
                   116,
                   97,
@@ -740,35 +947,44 @@ export type Staking = {
                   95,
                   118,
                   51
-                ];
+                ]
               }
-            ];
-          };
+            ]
+          }
         },
         {
-          name: "systemProgram";
-          address: "11111111111111111111111111111111";
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
         }
-      ];
-      args: [];
+      ],
+      "args": []
     },
     {
-      name: "initConfig";
-      discriminator: [23, 235, 115, 232, 168, 96, 1, 231];
-      accounts: [
+      "name": "initConfig",
+      "discriminator": [
+        23,
+        235,
+        115,
+        232,
+        168,
+        96,
+        1,
+        231
+      ],
+      "accounts": [
         {
-          name: "signer";
-          writable: true;
-          signer: true;
+          "name": "signer",
+          "writable": true,
+          "signer": true
         },
         {
-          name: "config";
-          writable: true;
-          pda: {
-            seeds: [
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
               {
-                kind: "const";
-                value: [
+                "kind": "const",
+                "value": [
                   115,
                   116,
                   97,
@@ -786,42 +1002,51 @@ export type Staking = {
                   95,
                   118,
                   51
-                ];
+                ]
               }
-            ];
-          };
+            ]
+          }
         },
         {
-          name: "systemProgram";
-          address: "11111111111111111111111111111111";
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
         }
-      ];
-      args: [
+      ],
+      "args": [
         {
-          name: "config";
-          type: {
-            defined: {
-              name: "stakingConfig";
-            };
-          };
+          "name": "config",
+          "type": {
+            "defined": {
+              "name": "stakingConfig"
+            }
+          }
         }
-      ];
+      ]
     },
     {
-      name: "markStakingAccountAsCoordinator";
-      discriminator: [210, 208, 58, 6, 117, 102, 100, 253];
-      accounts: [
+      "name": "markStakingAccountAsCoordinator",
+      "discriminator": [
+        210,
+        208,
+        58,
+        6,
+        117,
+        102,
+        100,
+        253
+      ],
+      "accounts": [
         {
-          name: "signer";
-          signer: true;
+          "name": "signer",
+          "signer": true
         },
         {
-          name: "config";
-          pda: {
-            seeds: [
+          "name": "config",
+          "pda": {
+            "seeds": [
               {
-                kind: "const";
-                value: [
+                "kind": "const",
+                "value": [
                   115,
                   116,
                   97,
@@ -839,55 +1064,73 @@ export type Staking = {
                   95,
                   118,
                   51
-                ];
+                ]
               }
-            ];
-          };
+            ]
+          }
         },
         {
-          name: "stakingAccount";
-          writable: true;
+          "name": "stakingAccount",
+          "writable": true
         }
-      ];
-      args: [];
+      ],
+      "args": []
     },
     {
-      name: "setCoordinatorStakeAccount";
-      discriminator: [249, 39, 43, 237, 53, 62, 246, 142];
-      accounts: [
+      "name": "setCoordinatorStakeAccount",
+      "discriminator": [
+        249,
+        39,
+        43,
+        237,
+        53,
+        62,
+        246,
+        142
+      ],
+      "accounts": [
         {
-          name: "signer";
-          writable: true;
-          signer: true;
+          "name": "signer",
+          "writable": true,
+          "signer": true
         },
         {
-          name: "stakingAccount";
+          "name": "stakingAccount"
         }
-      ];
-      args: [
+      ],
+      "args": [
         {
-          name: "coordinatorPda";
-          type: "pubkey";
+          "name": "coordinatorPda",
+          "type": "pubkey"
         }
-      ];
+      ]
     },
     {
-      name: "updateConfig";
-      discriminator: [29, 158, 252, 191, 10, 83, 219, 99];
-      accounts: [
+      "name": "updateConfig",
+      "discriminator": [
+        29,
+        158,
+        252,
+        191,
+        10,
+        83,
+        219,
+        99
+      ],
+      "accounts": [
         {
-          name: "signer";
-          writable: true;
-          signer: true;
+          "name": "signer",
+          "writable": true,
+          "signer": true
         },
         {
-          name: "config";
-          writable: true;
-          pda: {
-            seeds: [
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
               {
-                kind: "const";
-                value: [
+                "kind": "const",
+                "value": [
                   115,
                   116,
                   97,
@@ -905,57 +1148,82 @@ export type Staking = {
                   95,
                   118,
                   51
-                ];
+                ]
               }
-            ];
-          };
+            ]
+          }
         },
         {
-          name: "systemProgram";
-          address: "11111111111111111111111111111111";
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
         }
-      ];
-      args: [
+      ],
+      "args": [
         {
-          name: "config";
-          type: {
-            defined: {
-              name: "stakingConfig";
-            };
-          };
+          "name": "config",
+          "type": {
+            "defined": {
+              "name": "stakingConfig"
+            }
+          }
         }
-      ];
+      ]
     },
     {
-      name: "updateVoterWeight";
-      discriminator: [92, 35, 133, 94, 230, 70, 14, 157];
-      accounts: [
+      "name": "updateVoterWeight",
+      "discriminator": [
+        92,
+        35,
+        133,
+        94,
+        230,
+        70,
+        14,
+        157
+      ],
+      "accounts": [
         {
-          name: "signer";
-          signer: true;
+          "name": "signer",
+          "signer": true
         },
         {
-          name: "stakingAccount";
-          pda: {
-            seeds: [
+          "name": "stakingAccount",
+          "pda": {
+            "seeds": [
               {
-                kind: "const";
-                value: [115, 116, 97, 107, 105, 110, 103, 95, 97, 99, 99, 111, 117, 110, 116];
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  97,
+                  99,
+                  99,
+                  111,
+                  117,
+                  110,
+                  116
+                ]
               },
               {
-                kind: "account";
-                path: "signer";
+                "kind": "account",
+                "path": "signer"
               }
-            ];
-          };
+            ]
+          }
         },
         {
-          name: "stakingPositions";
-          pda: {
-            seeds: [
+          "name": "stakingPositions",
+          "pda": {
+            "seeds": [
               {
-                kind: "const";
-                value: [
+                "kind": "const",
+                "value": [
                   115,
                   116,
                   97,
@@ -973,46 +1241,59 @@ export type Staking = {
                   111,
                   110,
                   115
-                ];
+                ]
               },
               {
-                kind: "account";
-                path: "stakingAccount";
+                "kind": "account",
+                "path": "stakingAccount"
               }
-            ];
-          };
+            ]
+          }
         },
         {
-          name: "voterRecord";
-          writable: true;
-          pda: {
-            seeds: [
+          "name": "voterRecord",
+          "writable": true,
+          "pda": {
+            "seeds": [
               {
-                kind: "const";
-                value: [118, 111, 116, 101, 114, 95, 114, 101, 99, 111, 114, 100];
+                "kind": "const",
+                "value": [
+                  118,
+                  111,
+                  116,
+                  101,
+                  114,
+                  95,
+                  114,
+                  101,
+                  99,
+                  111,
+                  114,
+                  100
+                ]
               },
               {
-                kind: "account";
-                path: "stakingPositions";
+                "kind": "account",
+                "path": "stakingPositions"
               }
-            ];
-          };
+            ]
+          }
         },
         {
-          name: "streamflowMetadata";
-          optional: true;
+          "name": "streamflowMetadata",
+          "optional": true
         },
         {
-          name: "streamflowAccount";
-          optional: true;
+          "name": "streamflowAccount",
+          "optional": true
         },
         {
-          name: "config";
-          pda: {
-            seeds: [
+          "name": "config",
+          "pda": {
+            "seeds": [
               {
-                kind: "const";
-                value: [
+                "kind": "const",
+                "value": [
                   115,
                   116,
                   97,
@@ -1030,39 +1311,48 @@ export type Staking = {
                   95,
                   118,
                   51
-                ];
+                ]
               }
-            ];
-          };
+            ]
+          }
         }
-      ];
-      args: [
+      ],
+      "args": [
         {
-          name: "action";
-          type: {
-            defined: {
-              name: "voterWeightAction";
-            };
-          };
+          "name": "action",
+          "type": {
+            "defined": {
+              "name": "voterWeightAction"
+            }
+          }
         }
-      ];
+      ]
     },
     {
-      name: "withdraw";
-      discriminator: [183, 18, 70, 156, 148, 109, 161, 34];
-      accounts: [
+      "name": "withdraw",
+      "discriminator": [
+        183,
+        18,
+        70,
+        156,
+        148,
+        109,
+        161,
+        34
+      ],
+      "accounts": [
         {
-          name: "payer";
-          writable: true;
-          signer: true;
+          "name": "payer",
+          "writable": true,
+          "signer": true
         },
         {
-          name: "stakingConfig";
-          pda: {
-            seeds: [
+          "name": "stakingConfig",
+          "pda": {
+            "seeds": [
               {
-                kind: "const";
-                value: [
+                "kind": "const",
+                "value": [
                   115,
                   116,
                   97,
@@ -1080,22 +1370,24 @@ export type Staking = {
                   95,
                   118,
                   51
-                ];
+                ]
               }
-            ];
-          };
+            ]
+          }
         },
         {
-          name: "crunchMint";
+          "name": "crunchMint"
         },
         {
-          name: "depositAuthority";
-          docs: ["CHECK not used"];
-          pda: {
-            seeds: [
+          "name": "depositAuthority",
+          "docs": [
+            "CHECK not used"
+          ],
+          "pda": {
+            "seeds": [
               {
-                kind: "const";
-                value: [
+                "kind": "const",
+                "value": [
                   100,
                   101,
                   112,
@@ -1113,635 +1405,721 @@ export type Staking = {
                   105,
                   116,
                   121
-                ];
+                ]
               },
               {
-                kind: "account";
-                path: "stakingAccount";
+                "kind": "account",
+                "path": "stakingAccount"
               }
-            ];
-          };
+            ]
+          }
         },
         {
-          name: "userWallet";
-          writable: true;
+          "name": "userWallet",
+          "writable": true
         },
         {
-          name: "userDeposit";
-          writable: true;
+          "name": "userDeposit",
+          "writable": true
         },
         {
-          name: "stakingAccount";
-          pda: {
-            seeds: [
+          "name": "stakingAccount",
+          "pda": {
+            "seeds": [
               {
-                kind: "const";
-                value: [115, 116, 97, 107, 105, 110, 103, 95, 97, 99, 99, 111, 117, 110, 116];
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  97,
+                  99,
+                  99,
+                  111,
+                  117,
+                  110,
+                  116
+                ]
               },
               {
-                kind: "account";
-                path: "payer";
+                "kind": "account",
+                "path": "payer"
               }
-            ];
-          };
+            ]
+          }
         },
         {
-          name: "tokenProgram";
-          address: "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
+          "name": "tokenProgram",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
         }
-      ];
-      args: [
+      ],
+      "args": [
         {
-          name: "amount";
-          type: "u64";
+          "name": "amount",
+          "type": "u64"
         }
-      ];
+      ]
     }
-  ];
-  accounts: [
+  ],
+  "accounts": [
     {
-      name: "stakingAccount";
-      discriminator: [52, 178, 251, 157, 180, 186, 98, 234];
+      "name": "stakingAccount",
+      "discriminator": [
+        52,
+        178,
+        251,
+        157,
+        180,
+        186,
+        98,
+        234
+      ]
     },
     {
-      name: "stakingConfig";
-      discriminator: [45, 134, 252, 82, 37, 57, 84, 25];
+      "name": "stakingConfig",
+      "discriminator": [
+        45,
+        134,
+        252,
+        82,
+        37,
+        57,
+        84,
+        25
+      ]
     },
     {
-      name: "stakingPoolGovernance";
-      discriminator: [230, 240, 196, 78, 145, 242, 163, 130];
+      "name": "stakingPoolGovernance",
+      "discriminator": [
+        230,
+        240,
+        196,
+        78,
+        145,
+        242,
+        163,
+        130
+      ]
     },
     {
-      name: "stakingPositions";
-      discriminator: [131, 122, 43, 21, 211, 48, 120, 64];
+      "name": "stakingPositions",
+      "discriminator": [
+        131,
+        122,
+        43,
+        21,
+        211,
+        48,
+        120,
+        64
+      ]
     },
     {
-      name: "streamflowMetadata";
-      discriminator: [234, 61, 101, 227, 207, 81, 54, 2];
+      "name": "streamflowMetadata",
+      "discriminator": [
+        234,
+        61,
+        101,
+        227,
+        207,
+        81,
+        54,
+        2
+      ]
     },
     {
-      name: "targetMetadata";
-      discriminator: [157, 23, 139, 117, 181, 44, 197, 130];
+      "name": "targetMetadata",
+      "discriminator": [
+        157,
+        23,
+        139,
+        117,
+        181,
+        44,
+        197,
+        130
+      ]
     },
     {
-      name: "voterWeightRecord";
-      discriminator: [46, 249, 155, 75, 153, 248, 116, 9];
+      "name": "voterWeightRecord",
+      "discriminator": [
+        46,
+        249,
+        155,
+        75,
+        153,
+        248,
+        116,
+        9
+      ]
     }
-  ];
-  errors: [
+  ],
+  "errors": [
     {
-      code: 6000;
-      name: "insufficientCrnchTokens";
-      msg: "Insufficient CRNCH Tokens";
+      "code": 6000,
+      "name": "insufficientCrnchTokens",
+      "msg": "Insufficient CRNCH Tokens"
     },
     {
-      code: 6001;
-      name: "insufficientShares";
-      msg: "Insufficient Shares";
+      "code": 6001,
+      "name": "insufficientShares",
+      "msg": "Insufficient Shares"
     },
     {
-      code: 6002;
-      name: "onlyAdminCanUpdateConfig";
-      msg: "Only Admin Can Update Config";
+      "code": 6002,
+      "name": "onlyAdminCanUpdateConfig",
+      "msg": "Only Admin Can Update Config"
     },
     {
-      code: 6003;
-      name: "onlyAdminAllowed";
-      msg: "Only Admin Allowed";
+      "code": 6003,
+      "name": "onlyAdminAllowed",
+      "msg": "Only Admin Allowed"
     },
     {
-      code: 6004;
-      name: "stakingPoolNotFound";
-      msg: "Staking Pool Not Found";
+      "code": 6004,
+      "name": "stakingPoolNotFound",
+      "msg": "Staking Pool Not Found"
     },
     {
-      code: 6005;
-      name: "stakingPoolPositionNotFound";
-      msg: "Staking Pool Position Not Found";
+      "code": 6005,
+      "name": "stakingPoolPositionNotFound",
+      "msg": "Staking Pool Position Not Found"
     },
     {
-      code: 6006;
-      name: "genericOverflow";
-      msg: "An arithmetic operation unexpectedly overflowed";
+      "code": 6006,
+      "name": "genericOverflow",
+      "msg": "An arithmetic operation unexpectedly overflowed"
     },
     {
-      code: 6007;
-      name: "zeroEpochDuration";
-      msg: "Epoch duration is 0";
+      "code": 6007,
+      "name": "zeroEpochDuration",
+      "msg": "Epoch duration is 0"
     },
     {
-      code: 6008;
-      name: "checkpointAlreadyPaidOut";
-      msg: "Checkpoint staking rewards has already been paid out";
+      "code": 6008,
+      "name": "checkpointAlreadyPaidOut",
+      "msg": "Checkpoint staking rewards has already been paid out"
     },
     {
-      code: 6009;
-      name: "checkpointCoordinatorMismatch";
-      msg: "Checkpoint coordinator does not match staking pool coordinator";
+      "code": 6009,
+      "name": "checkpointCoordinatorMismatch",
+      "msg": "Checkpoint coordinator does not match staking pool coordinator"
     },
     {
-      code: 6010;
-      name: "noStakersInPool";
-      msg: "No stakers in pool to distribute rewards";
+      "code": 6010,
+      "name": "noStakersInPool",
+      "msg": "No stakers in pool to distribute rewards"
     },
     {
-      code: 6011;
-      name: "streamflowAddressMismatch";
-      msg: "Streamflow address in the metadata does not match the provided account";
+      "code": 6011,
+      "name": "streamflowAddressMismatch",
+      "msg": "Streamflow address in the metadata does not match the provided account"
     },
     {
-      code: 6012;
-      name: "streamflowMetadataRequired";
-      msg: "Streamflow metadata account is required when providing a streamflow address";
+      "code": 6012,
+      "name": "streamflowMetadataRequired",
+      "msg": "Streamflow metadata account is required when providing a streamflow address"
     },
     {
-      code: 6013;
-      name: "invalidStreamDataSize";
-      msg: "Stream metadata account has an unexpected size";
+      "code": 6013,
+      "name": "invalidStreamDataSize",
+      "msg": "Stream metadata account has an unexpected size"
     },
     {
-      code: 6014;
-      name: "borrowFailed";
-      msg: "Failed to borrow account data";
+      "code": 6014,
+      "name": "borrowFailed",
+      "msg": "Failed to borrow account data"
     },
     {
-      code: 6015;
-      name: "invalidStreamData";
-      msg: "Stream metadata data is malformed";
+      "code": 6015,
+      "name": "invalidStreamData",
+      "msg": "Stream metadata data is malformed"
     },
     {
-      code: 6016;
-      name: "positionSerDe";
-      msg: "Error deserializing position";
+      "code": 6016,
+      "name": "positionSerDe",
+      "msg": "Error deserializing position"
     },
     {
-      code: 6017;
-      name: "positionOutOfBounds";
-      msg: "Position out of bounds";
+      "code": 6017,
+      "name": "positionOutOfBounds",
+      "msg": "Position out of bounds"
     },
     {
-      code: 6018;
-      name: "tooManyPositions";
-      msg: "Number of position limit reached";
+      "code": 6018,
+      "name": "tooManyPositions",
+      "msg": "Number of position limit reached"
     },
     {
-      code: 6019;
-      name: "invalidSlashRatio";
-      msg: "The slash ratio should be between 0 and 1";
+      "code": 6019,
+      "name": "invalidSlashRatio",
+      "msg": "The slash ratio should be between 0 and 1"
     },
     {
-      code: 6020;
-      name: "createEmptyPosition";
-      msg: "You cannot create an empty position";
+      "code": 6020,
+      "name": "createEmptyPosition",
+      "msg": "You cannot create an empty position"
     },
     {
-      code: 6021;
-      name: "missingTargetAccount";
-      msg: "The target account is missing";
+      "code": 6021,
+      "name": "missingTargetAccount",
+      "msg": "The target account is missing"
     },
     {
-      code: 6022;
-      name: "onlyCoordinatorTargetAccountSupported";
-      msg: "Only coordinator target accounts are supported";
+      "code": 6022,
+      "name": "onlyCoordinatorTargetAccountSupported",
+      "msg": "Only coordinator target accounts are supported"
     },
     {
-      code: 6023;
-      name: "invalidPoolAuthority";
-      msg: "The pool authority hasn't been passed or doesn't match the target";
+      "code": 6023,
+      "name": "invalidPoolAuthority",
+      "msg": "The pool authority hasn't been passed or doesn't match the target"
     },
     {
-      code: 6024;
-      name: "closePositionWithZero";
+      "code": 6024,
+      "name": "closePositionWithZero"
     },
     {
-      code: 6025;
-      name: "unexpectedTargetAccount";
+      "code": 6025,
+      "name": "unexpectedTargetAccount"
     },
     {
-      code: 6026;
-      name: "amountBiggerThanPosition";
+      "code": 6026,
+      "name": "amountBiggerThanPosition"
     },
     {
-      code: 6027;
-      name: "positionNotInUse";
+      "code": 6027,
+      "name": "positionNotInUse"
     },
     {
-      code: 6028;
-      name: "wrongTarget";
+      "code": 6028,
+      "name": "wrongTarget"
     }
-  ];
-  types: [
+  ],
+  "types": [
     {
-      name: "stakingAccount";
-      type: {
-        kind: "struct";
-        fields: [
+      "name": "stakingAccount",
+      "type": {
+        "kind": "struct",
+        "fields": [
           {
-            name: "authorityBump";
-            type: "u8";
+            "name": "authorityBump",
+            "type": "u8"
           },
           {
-            name: "userKey";
-            type: "pubkey";
+            "name": "userKey",
+            "type": "pubkey"
           },
           {
-            name: "coordinatorKey";
-            type: "pubkey";
+            "name": "coordinatorKey",
+            "type": "pubkey"
           },
           {
-            name: "voterBump";
-            type: "u8";
+            "name": "voterBump",
+            "type": "u8"
           },
           {
-            name: "bump";
-            type: "u8";
+            "name": "bump",
+            "type": "u8"
           },
           {
-            name: "nextIndex";
-            type: "u8";
+            "name": "nextIndex",
+            "type": "u8"
           }
-        ];
-      };
+        ]
+      }
     },
     {
-      name: "stakingConfig";
-      type: {
-        kind: "struct";
-        fields: [
+      "name": "stakingConfig",
+      "type": {
+        "kind": "struct",
+        "fields": [
           {
-            name: "bump";
-            type: "u8";
+            "name": "bump",
+            "type": "u8"
           },
           {
-            name: "crnchMint";
-            type: "pubkey";
+            "name": "crnchMint",
+            "type": "pubkey"
           },
           {
-            name: "stakingAdminAuthority";
-            type: "pubkey";
+            "name": "stakingAdminAuthority",
+            "type": "pubkey"
           },
           {
-            name: "poolAuthority";
-            type: "pubkey";
+            "name": "poolAuthority",
+            "type": "pubkey"
           },
           {
-            name: "crnchGovernanceRealm";
-            type: "pubkey";
+            "name": "crnchGovernanceRealm",
+            "type": "pubkey"
           }
-        ];
-      };
+        ]
+      }
     },
     {
-      name: "stakingPoolGovernance";
-      type: {
-        kind: "struct";
-        fields: [
+      "name": "stakingPoolGovernance",
+      "type": {
+        "kind": "struct",
+        "fields": [
           {
-            name: "totalStaked";
-            type: "u64";
+            "name": "totalStaked",
+            "type": "u64"
           },
           {
-            name: "bump";
-            type: "u8";
+            "name": "bump",
+            "type": "u8"
           }
-        ];
-      };
+        ]
+      }
     },
     {
-      name: "stakingPosition";
-      type: {
-        kind: "struct";
-        fields: [
+      "name": "stakingPosition",
+      "type": {
+        "kind": "struct",
+        "fields": [
           {
-            name: "crnchStaked";
-            type: "u64";
+            "name": "crnchStaked",
+            "type": "u64"
           },
           {
-            name: "activationEpoch";
-            type: "u64";
+            "name": "activationEpoch",
+            "type": "u64"
           },
           {
-            name: "unlockingStart";
-            type: {
-              option: "u64";
-            };
+            "name": "unlockingStart",
+            "type": {
+              "option": "u64"
+            }
           },
           {
-            name: "sharesAcquired";
-            type: "u64";
+            "name": "sharesAcquired",
+            "type": "u64"
           },
           {
-            name: "targetWithParameters";
-            type: {
-              defined: {
-                name: "targetWithParameters";
-              };
-            };
+            "name": "targetWithParameters",
+            "type": {
+              "defined": {
+                "name": "targetWithParameters"
+              }
+            }
           }
-        ];
-      };
+        ]
+      }
     },
     {
-      name: "stakingPositions";
-      type: {
-        kind: "struct";
-        fields: [
+      "name": "stakingPositions",
+      "type": {
+        "kind": "struct",
+        "fields": [
           {
-            name: "stakeAccountKey";
-            type: "pubkey";
+            "name": "stakeAccountKey",
+            "type": "pubkey"
           },
           {
-            name: "positions";
-            type: {
-              vec: {
-                defined: {
-                  name: "stakingPosition";
-                };
-              };
-            };
+            "name": "positions",
+            "type": {
+              "vec": {
+                "defined": {
+                  "name": "stakingPosition"
+                }
+              }
+            }
           },
           {
-            name: "totalCrnchStaked";
-            type: "u64";
+            "name": "totalCrnchStaked",
+            "type": "u64"
           },
           {
-            name: "bump";
-            type: "u8";
+            "name": "bump",
+            "type": "u8"
           }
-        ];
-      };
+        ]
+      }
     },
     {
-      name: "streamflowMetadata";
-      type: {
-        kind: "struct";
-        fields: [
+      "name": "streamflowMetadata",
+      "type": {
+        "kind": "struct",
+        "fields": [
           {
-            name: "streamflowOwnerWallet";
-            type: "pubkey";
+            "name": "streamflowOwnerWallet",
+            "type": "pubkey"
           },
           {
-            name: "streamflowAddress";
-            type: "pubkey";
+            "name": "streamflowAddress",
+            "type": "pubkey"
           },
           {
-            name: "bump";
-            type: "u8";
+            "name": "bump",
+            "type": "u8"
           }
-        ];
-      };
+        ]
+      }
     },
     {
-      name: "targetMetadata";
-      docs: [
+      "name": "targetMetadata",
+      "docs": [
         "This represents a target that users can stake to",
         "Currently we store the last time the target account was updated, the current locked balance",
         "and the amount by which the locked balance will change in the next epoch"
-      ];
-      type: {
-        kind: "struct";
-        fields: [
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
           {
-            name: "bump";
-            type: "u8";
+            "name": "bump",
+            "type": "u8"
           },
           {
-            name: "lastUpdateAt";
-            type: "u64";
+            "name": "lastUpdateAt",
+            "type": "u64"
           },
           {
-            name: "prevEpochLocked";
-            type: "u64";
+            "name": "prevEpochLocked",
+            "type": "u64"
           },
           {
-            name: "locked";
-            type: "u64";
+            "name": "locked",
+            "type": "u64"
           },
           {
-            name: "deltaLocked";
-            type: "i64";
+            "name": "deltaLocked",
+            "type": "i64"
           }
-        ];
-      };
+        ]
+      }
     },
     {
-      name: "targetWithParameters";
-      type: {
-        kind: "enum";
-        variants: [
+      "name": "targetWithParameters",
+      "type": {
+        "kind": "enum",
+        "variants": [
           {
-            name: "coordinatorPool";
-            fields: [
+            "name": "coordinatorPool",
+            "fields": [
               {
-                name: "coordinator";
-                type: "pubkey";
+                "name": "coordinator",
+                "type": "pubkey"
               }
-            ];
+            ]
           },
           {
-            name: "voting";
+            "name": "voting"
           }
-        ];
-      };
+        ]
+      }
     },
     {
-      name: "voterWeightAction";
-      docs: ["The governance action VoterWeight is evaluated for"];
-      type: {
-        kind: "enum";
-        variants: [
+      "name": "voterWeightAction",
+      "docs": [
+        "The governance action VoterWeight is evaluated for"
+      ],
+      "type": {
+        "kind": "enum",
+        "variants": [
           {
-            name: "castVote";
+            "name": "castVote"
           },
           {
-            name: "commentProposal";
+            "name": "commentProposal"
           },
           {
-            name: "createGovernance";
+            "name": "createGovernance"
           },
           {
-            name: "createProposal";
+            "name": "createProposal"
           },
           {
-            name: "signOffProposal";
+            "name": "signOffProposal"
           }
-        ];
-      };
+        ]
+      }
     },
     {
-      name: "voterWeightRecord";
-      docs: [
+      "name": "voterWeightRecord",
+      "docs": [
         "Copied this struct from https://github.com/solana-labs/solana-program-library/blob/master/governance/addin-api/src/voter_weight.rs",
         "Anchor has a macro (vote_weight_record) that is supposed to generate this struct, but it doesn't",
         "work because the error's macros are not updated for anchor 0.22.0.",
         "Even if it did work, the type wouldn't show up in the IDL. SPL doesn't produce an API, which",
         "means that means we'd need the equivalent of this code on the client side.",
         "If Anchor fixes the macro, we might consider changing it"
-      ];
-      type: {
-        kind: "struct";
-        fields: [
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
           {
-            name: "realm";
-            docs: [
-              'VoterWeightRecord discriminator sha256("account:VoterWeightRecord")[..8]',
+            "name": "realm",
+            "docs": [
+              "VoterWeightRecord discriminator sha256(\"account:VoterWeightRecord\")[..8]",
               "Note: The discriminator size must match the addin implementing program discriminator size",
               "to ensure it's stored in the private space of the account data and it's unique",
               "pub account_discriminator: [u8; 8],",
               "The Realm the VoterWeightRecord belongs to"
-            ];
-            type: "pubkey";
+            ],
+            "type": "pubkey"
           },
           {
-            name: "governingTokenMint";
-            docs: [
+            "name": "governingTokenMint",
+            "docs": [
               "Governing Token Mint the VoterWeightRecord is associated with",
               "Note: The addin can take deposits of any tokens and is not restricted to the community or",
               "council tokens only"
-            ];
-            type: "pubkey";
+            ],
+            "type": "pubkey"
           },
           {
-            name: "governingTokenOwner";
-            docs: [
+            "name": "governingTokenOwner",
+            "docs": [
               "The owner of the governing token and voter",
               "This is the actual owner (voter) and corresponds to TokenOwnerRecord.governing_token_owner"
-            ];
-            type: "pubkey";
+            ],
+            "type": "pubkey"
           },
           {
-            name: "voterWeight";
-            docs: [
+            "name": "voterWeight",
+            "docs": [
               "Voter's weight",
               "The weight of the voter provided by the addin for the given realm, governing_token_mint and",
               "governing_token_owner (voter)"
-            ];
-            type: "u64";
+            ],
+            "type": "u64"
           },
           {
-            name: "voterWeightExpiry";
-            docs: [
+            "name": "voterWeightExpiry",
+            "docs": [
               "The slot when the voting weight expires",
               "It should be set to None if the weight never expires",
               "If the voter weight decays with time, for example for time locked based weights, then the",
               "expiry must be set As a common pattern Revise instruction to update the weight should",
               "be invoked before governance instruction within the same transaction and the expiry set",
               "to the current slot to provide up to date weight"
-            ];
-            type: {
-              option: "u64";
-            };
+            ],
+            "type": {
+              "option": "u64"
+            }
           },
           {
-            name: "weightAction";
-            docs: [
+            "name": "weightAction",
+            "docs": [
               "The governance action the voter's weight pertains to",
               "It allows to provided voter's weight specific to the particular action the weight is",
               "evaluated for When the action is provided then the governance program asserts the",
               "executing action is the same as specified by the addin"
-            ];
-            type: {
-              option: {
-                defined: {
-                  name: "voterWeightAction";
-                };
-              };
-            };
+            ],
+            "type": {
+              "option": {
+                "defined": {
+                  "name": "voterWeightAction"
+                }
+              }
+            }
           },
           {
-            name: "weightActionTarget";
-            docs: [
+            "name": "weightActionTarget",
+            "docs": [
               "The target the voter's weight  action pertains to",
               "It allows to provided voter's weight specific to the target the weight is evaluated for",
               "For example when addin supplies weight to vote on a particular proposal then it must",
               "specify the proposal as the action target When the target is provided then the",
               "governance program asserts the target is the same as specified by the addin"
-            ];
-            type: {
-              option: "pubkey";
-            };
+            ],
+            "type": {
+              "option": "pubkey"
+            }
           },
           {
-            name: "reserved";
-            docs: ["Reserved space for future versions"];
-            type: {
-              array: ["u8", 8];
-            };
+            "name": "reserved",
+            "docs": [
+              "Reserved space for future versions"
+            ],
+            "type": {
+              "array": [
+                "u8",
+                8
+              ]
+            }
           }
-        ];
-      };
+        ]
+      }
     }
-  ];
-  constants: [
+  ],
+  "constants": [
     {
-      name: "depositAuthoritySeed";
-      type: "string";
-      value: '"deposit_authority"';
+      "name": "depositAuthoritySeed",
+      "type": "string",
+      "value": "\"deposit_authority\""
     },
     {
-      name: "depositSeed";
-      type: "string";
-      value: '"deposit"';
+      "name": "depositSeed",
+      "type": "string",
+      "value": "\"deposit\""
     },
     {
-      name: "maxVoterRecordSeed";
-      type: "string";
-      value: '"max_voter_record"';
+      "name": "maxVoterRecordSeed",
+      "type": "string",
+      "value": "\"max_voter_record\""
     },
     {
-      name: "sqrtBondingCurveScale";
-      type: "u64";
-      value: "5000000000000";
+      "name": "sqrtBondingCurveScale",
+      "type": "u64",
+      "value": "5000000000000"
     },
     {
-      name: "stakingAccountSeed";
-      type: "string";
-      value: '"staking_account"';
+      "name": "stakingAccountSeed",
+      "type": "string",
+      "value": "\"staking_account\""
     },
     {
-      name: "stakingConfigSeed";
-      type: "string";
-      value: '"staking_config_v3"';
+      "name": "stakingConfigSeed",
+      "type": "string",
+      "value": "\"staking_config_v3\""
     },
     {
-      name: "stakingPoolGovernanceSeed";
-      type: "string";
-      value: '"staking_pool_governance"';
+      "name": "stakingPoolGovernanceSeed",
+      "type": "string",
+      "value": "\"staking_pool_governance\""
     },
     {
-      name: "stakingPoolSeed";
-      type: "string";
-      value: '"staking_pool"';
+      "name": "stakingPoolSeed",
+      "type": "string",
+      "value": "\"staking_pool\""
     },
     {
-      name: "stakingPositionsSeed";
-      type: "string";
-      value: '"staking_positions"';
+      "name": "stakingPositionsSeed",
+      "type": "string",
+      "value": "\"staking_positions\""
     },
     {
-      name: "streamflowMetadataSeed";
-      type: "string";
-      value: '"streamflow_metadata"';
+      "name": "streamflowMetadataSeed",
+      "type": "string",
+      "value": "\"streamflow_metadata\""
     },
     {
-      name: "targetSeed";
-      type: "string";
-      value: '"target"';
+      "name": "targetSeed",
+      "type": "string",
+      "value": "\"target\""
     },
     {
-      name: "tolerance";
-      type: "u64";
-      value: "1000000";
+      "name": "tolerance",
+      "type": "u64",
+      "value": "1000000"
     },
     {
-      name: "voterRecordSeed";
-      type: "string";
-      value: '"voter_record"';
+      "name": "voterRecordSeed",
+      "type": "string",
+      "value": "\"voter_record\""
     },
     {
-      name: "votingTargetSeed";
-      type: "string";
-      value: '"voting"';
+      "name": "votingTargetSeed",
+      "type": "string",
+      "value": "\"voting\""
     }
-  ];
+  ]
 };
