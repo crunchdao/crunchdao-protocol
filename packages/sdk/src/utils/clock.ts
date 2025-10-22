@@ -1,6 +1,6 @@
 import { Connection } from "@solana/web3.js";
 
-import { EPOCH_DURATION } from "../constants.js";
+import { EPOCH_DURATION } from "../constants";
 
 export const getCurrentSolanaTimestamp = async (connection: Connection) => {
   const slot = await connection.getSlot("finalized");

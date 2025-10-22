@@ -233,6 +233,7 @@ describe("the stakingpool admin should setup the staking pool", () => {
 
 describe("Staking User", () => {
   let stakingProgram: Program<Staking>;
+  let coordinatorPoolProgram: Program<CoordinatorPool>;
   let stakingService: StakingService;
   let provider: AnchorProvider;
   let customProvider: AnchorProvider;
@@ -244,6 +245,7 @@ describe("Staking User", () => {
     stakingProgram = new Program<Staking>(StakingIDL, customProvider);
     stakingService = StakingServiceWithContext({
       program: stakingProgram,
+      coordinatorPoolProgram,
       CRNCH_TOKEN,
     });
 
@@ -482,6 +484,7 @@ describe("test the poolprogram with user wallet", () => {
     stakingProgram = new Program(StakingIDL, customProvider);
     stakingService = StakingServiceWithContext({
       program: stakingProgram,
+      coordinatorPoolProgram: poolProgram,
       CRNCH_TOKEN,
     });
     poolProgram = await setupCoordinatorPoolProgram(USER_KEYPAIR);
