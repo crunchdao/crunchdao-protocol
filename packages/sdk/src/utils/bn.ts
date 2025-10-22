@@ -19,9 +19,7 @@ export const convertBNToBigInt = <T>(obj: T): ConvertBNToBigInt<T> => {
   const newObj: any = {};
   for (const key in obj) {
     newObj[key] =
-      obj[key] instanceof BN
-        ? BigInt(obj[key].toString())
-        : convertBNToBigInt(obj[key]);
+      obj[key] instanceof BN ? BigInt(obj[key].toString()) : convertBNToBigInt(obj[key]);
   }
   return newObj;
 };
@@ -39,9 +37,7 @@ export const convertBigIntToBN = <T>(obj: T): ConvertBigIntToBN<T> => {
   const newObj: any = {};
   for (const key in obj) {
     newObj[key] =
-      typeof obj[key] === "bigint"
-        ? new BN(obj[key].toString())
-        : convertBigIntToBN(obj[key]);
+      typeof obj[key] === "bigint" ? new BN(obj[key].toString()) : convertBigIntToBN(obj[key]);
   }
   return newObj;
 };

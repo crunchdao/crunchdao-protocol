@@ -40,7 +40,7 @@ export type StakingService = {
   unstakeFromCoordinator: (
     coordinator: PublicKey,
     positionState: PositionState.LOCKED | PositionState.LOCKING,
-    amount: bigint,
+    amount: bigint
   ) => Promise<string>;
 };
 
@@ -137,11 +137,9 @@ export async function getStakingConfigPDA(program: Program<Staking>): Promise<Pu
   return configAccount;
 }
 
-
 export async function createStakingGovernancePool(program: Program<Staking>): Promise<string> {
   return await program.methods.createStakingGovernancePool().rpc();
 }
-
 
 export const StakingServiceWithContext = function (context: StakingContext): StakingService {
   const { program, coordinatorPoolProgram, CRNCH_TOKEN } = context;
@@ -180,9 +178,9 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
 
   //in pyth this is permissionless, so anyone can create a stake account for anyone else
   //we can do the same here, but for now we will assume that the signer will be the owner
-  //also the seed of the stake_account is different. 
+  //also the seed of the stake_account is different.
   //in pyth the position data account is seen as the parent
-  //other stake_account accounts are derived from the position data account 
+  //other stake_account accounts are derived from the position data account
   /*async function withCreateStakeAccount(instructions: TransactionInstruction[]): Promise<PublicKey> {
     const nonce = crypto.randomBytes(16).toString("hex");
     const stakePositionAccountAddress = await PublicKey.createWithSeed(
@@ -215,25 +213,28 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
         .instruction()
     );
   }*/
-  
+
   async function depositAmount(amount: number): Promise<string> {
     const wallet = requireWallet();
     const walletPublicKey = wallet.publicKey!;
     const connection = program.provider.connection;
-    
+
     const stakingAccountAddress = await getUserStakingAccount();
-    const stakingAccount = await program.account.stakingAccount.fetchNullable(stakingAccountAddress);
+    const stakingAccount = await program.account.stakingAccount.fetchNullable(
+      stakingAccountAddress
+    );
 
     const instructions: TransactionInstruction[] = [];
     if (!stakingAccount) {
       instructions.push(
-          await program.methods
-            .createStakeAccount()
-            .accounts({
-              payer: walletPublicKey,
-              crunchMint: CRNCH_TOKEN,
-            })
-            .instruction());
+        await program.methods
+          .createStakeAccount()
+          .accounts({
+            payer: walletPublicKey,
+            crunchMint: CRNCH_TOKEN,
+          })
+          .instruction()
+      );
       log.debug(`creating a staking account for ${walletPublicKey}`);
     }
 
@@ -254,7 +255,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     instructions.push(
       createTransferInstruction(fromTokenAccount, userDepositCrnchPDA, walletPublicKey, amount)
     );
-    
+
     log.debug(`added transfer instruction to transaction`);
     const transaction = new Transaction().add(...instructions);
 
@@ -308,7 +309,9 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
 
   async function getUserStakingPositions(stakingAccount: PublicKey): Promise<StakingPositions> {
     const [stakingPositionsPDAAddress] = getPDAForSeed(STAKING_POSITIONS_SEED, stakingAccount);
-    return convertBNToBigInt(await program.account.stakingPositions.fetch(stakingPositionsPDAAddress));
+    return convertBNToBigInt(
+      await program.account.stakingPositions.fetch(stakingPositionsPDAAddress)
+    );
   }
 
   async function createVoterRecord() {
@@ -349,15 +352,17 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
   async function getUserStakingAmountPerCoordinator(): Promise<Map<string, bigint>> {
     const wallet = requireWallet();
     const walletPublicKey = wallet.publicKey!;
-    
+
     const [userStakingAccountPDA] = getPDAForSeed(STAKING_ACCOUNT_SEED, walletPublicKey);
-    
+
     const [userStakingPositionsAccountPDA] = getPDAForSeed(
       STAKING_POSITIONS_SEED,
       userStakingAccountPDA
     );
 
-    const stakingPositions = convertBNToBigInt(await program.account.stakingPositions.fetchNullable(userStakingPositionsAccountPDA));
+    const stakingPositions = convertBNToBigInt(
+      await program.account.stakingPositions.fetchNullable(userStakingPositionsAccountPDA)
+    );
     if (!stakingPositions) {
       log.info(`No staking positions account found for wallet ${walletPublicKey.toBase58()}`);
       return new Map();
@@ -404,15 +409,17 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
       userStakingAccountPDA
     );
 
-    return convertBNToBigInt(await program.account.stakingPositions.fetch(userStakingPositionsAccountPDA));
+    return convertBNToBigInt(
+      await program.account.stakingPositions.fetch(userStakingPositionsAccountPDA)
+    );
   }
 
   async function unstakeFromCoordinator(
     coordinator: PublicKey,
     positionState: PositionState.LOCKED | PositionState.LOCKING,
-    amount: bigint,
+    amount: bigint
   ) {
-    const stakeAccountPositions = (await getUserPositionsAccount());
+    const stakeAccountPositions = await getUserPositionsAccount();
     const connection = program.provider.connection;
     const currentEpoch = await getCurrentEpoch(connection);
 
@@ -424,12 +431,9 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
       .reverse()
       .filter(
         ({ position }) =>
-          position.targetWithParameters.coordinatorPool?.coordinator !==
-            undefined &&
-          position.targetWithParameters.coordinatorPool.coordinator.equals(
-            coordinator,
-          ) &&
-          positionState === getPositionState(position, currentEpoch),
+          position.targetWithParameters.coordinatorPool?.coordinator !== undefined &&
+          position.targetWithParameters.coordinatorPool.coordinator.equals(coordinator) &&
+          positionState === getPositionState(position, currentEpoch)
       );
 
     for (const { position, index } of eligiblePositions) {
@@ -440,7 +444,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
             .accounts({
               coordinator,
             })
-            .instruction(),
+            .instruction()
         );
         remainingAmount -= position.crnchStaked;
       } else {
@@ -448,9 +452,9 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
           coordinatorPoolProgram.methods
             .undelegate(index, convertBigIntToBN(remainingAmount))
             .accounts({
-              coordinator
+              coordinator,
             })
-            .instruction(),
+            .instruction()
         );
         break;
       }

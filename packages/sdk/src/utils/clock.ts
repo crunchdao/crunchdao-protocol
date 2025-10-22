@@ -11,9 +11,9 @@ export const getCurrentSolanaTimestamp = async (connection: Connection) => {
   return BigInt(blockTime);
 };
 
-export const getCurrentEpoch: (
-  connection: Connection,
-) => Promise<bigint> = async (connection: Connection) => {
+export const getCurrentEpoch: (connection: Connection) => Promise<bigint> = async (
+  connection: Connection
+) => {
   const timestamp = await getCurrentSolanaTimestamp(connection);
   return timestamp / EPOCH_DURATION;
 };

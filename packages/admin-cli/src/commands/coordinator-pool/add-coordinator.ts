@@ -13,7 +13,6 @@ export class AddCoordinatorCommand extends BaseCommand {
       );
 
       this.displayActionComplete(`Coordinator added to pool data: ${signature}`);
-
     } catch (error) {
       console.error("❌ Error adding coordinator to pool data:", error);
       throw error;

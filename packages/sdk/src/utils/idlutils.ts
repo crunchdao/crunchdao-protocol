@@ -9,7 +9,11 @@ export const getConstantValue = (program: Program<any>, constantName: string) =>
   }
 
   // If the value is a string with surrounding quotes, parse it
-  if (typeof constant.value === 'string' && constant.value.startsWith('"') && constant.value.endsWith('"')) {
+  if (
+    typeof constant.value === "string" &&
+    constant.value.startsWith('"') &&
+    constant.value.endsWith('"')
+  ) {
     return JSON.parse(constant.value);
   }
 

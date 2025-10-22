@@ -49,23 +49,27 @@ export class GetCoordinatorPoolDataCommand extends BaseCommand {
             .filter((pk: PublicKey) => !pk.equals(PublicKey.default))
             .map((pk: PublicKey) => pk.toBase58()),
           delegations: coordinatorPoolData.delState
-            .filter((ds: any) => ds.totalDelegation.toNumber() !== 0 || ds.deltaDelegation.toNumber() !== 0)
+            .filter(
+              (ds: any) =>
+                ds.totalDelegation.toNumber() !== 0 || ds.deltaDelegation.toNumber() !== 0
+            )
             .map((ds: any) => ({
               totalDelegation: ds.totalDelegation.toString(),
               deltaDelegation: ds.deltaDelegation.toString(),
             })),
           selfDelegations: coordinatorPoolData.selfDelState
-            .filter((ds: any) => ds.totalDelegation.toNumber() !== 0 || ds.deltaDelegation.toNumber() !== 0)
+            .filter(
+              (ds: any) =>
+                ds.totalDelegation.toNumber() !== 0 || ds.deltaDelegation.toNumber() !== 0
+            )
             .map((ds: any) => ({
               totalDelegation: ds.totalDelegation.toString(),
               deltaDelegation: ds.deltaDelegation.toString(),
             })),
-          events: coordinatorPoolData.events
-            .slice(0, activeEventsCount)
-            .map((event: any) => ({
-              epoch: event.epoch.toString(),
-              y: event.y.toString(),
-            })),
+          events: coordinatorPoolData.events.slice(0, activeEventsCount).map((event: any) => ({
+            epoch: event.epoch.toString(),
+            y: event.y.toString(),
+          })),
           numEvents: coordinatorPoolData.numEvents.toString(),
         });
       } else {
@@ -149,19 +153,10 @@ export class GetCoordinatorPoolDataCommand extends BaseCommand {
       const mainTable = createTable({ colWidths: [30, 50] });
       mainTable.push(
         [chalk.yellow("Address"), formatAddressWithLink(address.toBase58(), this.network)],
-        [
-          chalk.yellow("Last Updated Epoch"),
-          chalk.white(data.lastUpdatedEpoch.toString()),
-        ],
-        [
-          chalk.yellow("Claimable Rewards"),
-          chalk.green(data.claimableRewards.toString()),
-        ],
+        [chalk.yellow("Last Updated Epoch"), chalk.white(data.lastUpdatedEpoch.toString())],
+        [chalk.yellow("Claimable Rewards"), chalk.green(data.claimableRewards.toString())],
         [chalk.yellow("Total Events"), chalk.white(data.numEvents.toString())],
-        [
-          chalk.yellow("Data Refreshed"),
-          chalk.gray(this.lastUpdated.toLocaleTimeString()),
-        ]
+        [chalk.yellow("Data Refreshed"), chalk.gray(this.lastUpdated.toLocaleTimeString())]
       );
       console.log(mainTable.toString());
 
@@ -317,10 +312,7 @@ export class GetCoordinatorPoolDataCommand extends BaseCommand {
     ]);
 
     delegations.forEach((delState, index) => {
-      if (
-        delState.totalDelegation.toNumber() !== 0 ||
-        delState.deltaDelegation.toNumber() !== 0
-      ) {
+      if (delState.totalDelegation.toNumber() !== 0 || delState.deltaDelegation.toNumber() !== 0) {
         table.push([
           chalk.white(index.toString()),
           chalk.green(delState.totalDelegation.toString()),

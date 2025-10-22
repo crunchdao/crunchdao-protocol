@@ -5,7 +5,7 @@ export { ConfigManager } from "./config/config-manager";
 export type { CrunchConfig } from "./config/types";
 export * from "./config";
 
-// Command exports  
+// Command exports
 export { BaseCommand } from "./commands/base-command";
 export { addConfigCommands } from "./commands/config-commands";
 export * from "./commands";
