@@ -33,9 +33,7 @@ export class CreateSeasonCommand extends BaseCommand {
       console.log(`  End Epoch: ${endEpoch}`);
       console.log(`  Epoch Emission: ${epochEmission}`);
       console.log(`\nTransaction: ${tx}`);
-      console.log(
-        `\n💡 Next step: Lock the season with coordinators using 'lock-season' command`
-      );
+      console.log(`\n💡 Next step: Lock the season with coordinators using 'lock-season' command`);
     } catch (error) {
       console.error("❌ Error creating season:", error);
       throw error;

@@ -34,8 +34,7 @@ export class GetSeasonsCommand extends BaseCommand {
 
       // Display each season
       seasonsAccount.seasons.forEach((season: any, index: number) => {
-        const isActive =
-          season.startEpoch <= currentEpoch && season.endEpoch >= currentEpoch;
+        const isActive = season.startEpoch <= currentEpoch && season.endEpoch >= currentEpoch;
         const status = isActive ? "✅ ACTIVE" : "  ";
 
         console.log(`${status} Season ${index}:`);
@@ -43,7 +42,9 @@ export class GetSeasonsCommand extends BaseCommand {
         console.log(`  End Epoch: ${season.endEpoch}`);
         console.log(`  Epoch Emission: ${season.epochEmission}`);
         console.log(
-          `  Coordinators: [${season.coordinators.join(", ")}]${season.coordinators.length === 0 ? " (UNLOCKED)" : ""}`
+          `  Coordinators: [${season.coordinators.join(", ")}]${
+            season.coordinators.length === 0 ? " (UNLOCKED)" : ""
+          }`
         );
         console.log();
       });

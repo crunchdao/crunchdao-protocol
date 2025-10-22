@@ -108,11 +108,7 @@ export async function advanceEpoch(
   const config = await getCoordinatorPoolConfig(coordinatorPoolProgram);
 
   // Derive reward custody ATA
-  const rewardCustodyAddress = getAssociatedTokenAddressSync(
-    config.crnchMint,
-    configPDA,
-    true
-  );
+  const rewardCustodyAddress = getAssociatedTokenAddressSync(config.crnchMint, configPDA, true);
 
   const tx = await coordinatorPoolProgram.methods
     .advanceEpoch()

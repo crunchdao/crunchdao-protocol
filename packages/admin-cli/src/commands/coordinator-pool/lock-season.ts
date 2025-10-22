@@ -20,9 +20,7 @@ export class LockSeasonCommand extends BaseCommand {
         .filter((idx) => !isNaN(idx));
 
       if (coordinatorIndicesArray.length === 0) {
-        throw new Error(
-          "No valid coordinator indices provided. Format: '0,1,2' or '0, 1, 2'"
-        );
+        throw new Error("No valid coordinator indices provided. Format: '0,1,2' or '0, 1, 2'");
       }
 
       console.log(`  Coordinator indices: [${coordinatorIndicesArray.join(", ")}]`);
@@ -37,9 +35,7 @@ export class LockSeasonCommand extends BaseCommand {
       this.displayActionComplete(`Season ${seasonIndex} locked: ${tx}`);
       console.log(`\nLocked with ${coordinatorIndicesArray.length} coordinator(s)`);
       console.log(`Transaction: ${tx}`);
-      console.log(
-        `\n💡 The season is now active and can be used for epoch advancement`
-      );
+      console.log(`\n💡 The season is now active and can be used for epoch advancement`);
     } catch (error) {
       console.error("❌ Error locking season:", error);
       throw error;
