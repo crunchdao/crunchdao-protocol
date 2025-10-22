@@ -16,7 +16,7 @@ import { CoordinatorPoolDataProxy, CoordinatorPoolData } from "./coordinator-poo
 
 export { getCoordinatorPoolConfigPDA, getCoordinatorPoolConfig } from "./coordinator-pool/coordinator-pool-proxy";
 export { COORDINATOR_POOL_CONFIG } from "./coordinator-pool/constants";
-export {SEASONS_SEED } from "./coordinator-pool/constants";
+export { SEASONS_SEED } from "./coordinator-pool/constants";
 const COORDINATOR_POOL_DATA_SPACE = 2_000_008;
 
 /**
@@ -232,6 +232,7 @@ export type CoordinatorPoolService = {
   undelegate: (positionIndex: number, amount: BN, coordinator: PublicKey) => Promise<string>;
   undelegateAmount: (amount: BN, coordinator: PublicKey) => Promise<string>;
   claim: (coordinator: PublicKey) => Promise<string>;
+  claimAll: () => Promise<{ coordinator: PublicKey; signature: string }[]>;
   getCoordinatorPoolDataProxy: () => CoordinatorPoolDataProxy;
 };
 
@@ -288,12 +289,32 @@ export const CoordinatorPoolServiceWithContext = function (
       .claim()
       .accounts({
         coordinator,
-        stakeAccountPositions
+        stakeAccountPositions,
       })
       .rpc();
   }
 
-  const getCoordinatorPoolDataProxy = (): CoordinatorPoolDataProxy => new CoordinatorPoolDataProxy(program);
+  async function claimAll(): Promise<{ coordinator: PublicKey; signature: string }[]> {
+    const proxy = getCoordinatorPoolDataProxy();
+    const coordinators = await proxy.getCoordinators();
+
+    const results: { coordinator: PublicKey; signature: string }[] = [];
+
+    for (const coordinator of coordinators) {
+      try {
+        const signature = await claim(coordinator);
+        results.push({ coordinator, signature });
+        log.debug(`Claimed rewards for coordinator ${coordinator.toBase58()}: ${signature}`);
+      } catch (error) {
+        log.debug(`Failed to claim rewards for coordinator ${coordinator.toBase58()}: ${error}`);
+      }
+    }
+
+    return results;
+  }
+
+  const getCoordinatorPoolDataProxy = (): CoordinatorPoolDataProxy =>
+    new CoordinatorPoolDataProxy(program);
 
   return {
     delegate,
