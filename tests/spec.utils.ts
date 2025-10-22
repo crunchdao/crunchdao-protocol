@@ -37,7 +37,6 @@ export async function setupCoordinatorPoolProgram(walletKeypair: Keypair) {
   return new Program<CoordinatorPool>(CoordinatorPoolIDL, provider);
 }
 
-
 //set it to now
 const LAST_PRIZE_TIMESTAMP = new Date().getTime();
 const NUMBER_OF_PRIZES = 10;

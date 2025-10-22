@@ -4,7 +4,7 @@ import { PublicKey } from "@solana/web3.js";
 import { Coordinator } from "@crunchdao/programs";
 import { IdlAccounts } from "@coral-xyz/anchor";
 import { DesiredState } from "./services/crunch";
-import type { Staking } from  "@crunchdao/programs";
+import type { Staking } from "@crunchdao/programs";
 
 export type CoordinatorConfig = IdlAccounts<Coordinator>["coordinatorConfig"];
 export type CrunchAccount = IdlAccounts<Coordinator>["crunch"];
@@ -18,12 +18,12 @@ export type CheckpointClaimRecord = IdlAccounts<Coordinator>["checkpointClaimRec
 export type Convert<T, From, To> = T extends From
   ? To
   : T extends (infer U)[]
-    ? Convert<U, From, To>[]
-    : T extends Record<string, unknown>
-      ? {
-          [K in keyof T]: Convert<T[K], From, To>;
-        }
-      : T;
+  ? Convert<U, From, To>[]
+  : T extends Record<string, unknown>
+  ? {
+      [K in keyof T]: Convert<T[K], From, To>;
+    }
+  : T;
 
 export type ConvertBNToBigInt<T> = Convert<T, BN, bigint>;
 export type ConvertBigIntToBN<T> = Convert<T, bigint, BN>;

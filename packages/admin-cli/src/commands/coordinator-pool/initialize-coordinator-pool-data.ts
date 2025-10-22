@@ -1,6 +1,6 @@
 import { BaseCommand } from "@crunchdao/shared-cli";
 import { initializeCoordinatorPool } from "@crunchdao/sdk";
-import {  BN } from "@coral-xyz/anchor";
+import { BN } from "@coral-xyz/anchor";
 import { PublicKey } from "@solana/web3.js";
 
 export class SetupCoordinatorDataPool extends BaseCommand {
@@ -16,7 +16,6 @@ export class SetupCoordinatorDataPool extends BaseCommand {
       );
 
       this.displayActionComplete(`Coordinator pool data initialized: ${signature}`);
-
     } catch (error) {
       console.error("❌ Error setting up data pool account:", error);
       throw error;

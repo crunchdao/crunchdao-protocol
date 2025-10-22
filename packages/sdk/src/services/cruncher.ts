@@ -361,18 +361,13 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
 
     checkModelFieldsLength([modelId, resourceId, submissionId]);
 
-    return addOrUpdateModel(
-      crunchAddress,
-      modelId,
-      signature,
-      {
-        submissionId,
-        resourceId,
-        desiredState,
-        hardwareType,
-        metadata,
-      }
-    );
+    return addOrUpdateModel(crunchAddress, modelId, signature, {
+      submissionId,
+      resourceId,
+      desiredState,
+      hardwareType,
+      metadata,
+    });
   }
 
   async function updateModel(
@@ -392,18 +387,13 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
 
     checkModelFieldsLength([resourceId as string, submissionId as string]);
 
-    return addOrUpdateModel(
-      crunchAddress,
-      modelId,
-      signature,
-      {
-        submissionId,
-        resourceId,
-        desiredState,
-        hardwareType,
-        metadata,
-      }
-    );
+    return addOrUpdateModel(crunchAddress, modelId, signature, {
+      submissionId,
+      resourceId,
+      desiredState,
+      hardwareType,
+      metadata,
+    });
   }
 
   async function getClaimableCheckpoints(crunchAddress: PublicKey): Promise<ClaimableCheckpoint[]> {

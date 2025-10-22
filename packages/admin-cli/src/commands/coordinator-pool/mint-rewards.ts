@@ -9,7 +9,11 @@ export class MintRewardsCommand extends BaseCommand {
       // Safety check: only allow on devnet
       const endpoint = this.provider.connection.rpcEndpoint;
 
-      if (!endpoint.includes("devnet") && !endpoint.includes("localhost") && !endpoint.includes("127.0.0.1")) {
+      if (
+        !endpoint.includes("devnet") &&
+        !endpoint.includes("localhost") &&
+        !endpoint.includes("127.0.0.1")
+      ) {
         throw new Error("⛔ Minting rewards is only allowed on devnet or localhost for safety");
       }
 
@@ -35,7 +39,9 @@ export class MintRewardsCommand extends BaseCommand {
       const accountInfo = await this.provider.connection.getAccountInfo(rewardCustodyATA);
 
       if (!accountInfo) {
-        throw new Error("❌ Reward custody account does not exist. Run 'create-reward-custody' first.");
+        throw new Error(
+          "❌ Reward custody account does not exist. Run 'create-reward-custody' first."
+        );
       }
 
       // Get mint info to determine decimals
@@ -58,7 +64,6 @@ export class MintRewardsCommand extends BaseCommand {
 
       this.displayActionComplete(`Minted ${amount} CRNCH: ${signature}`);
       console.log(`Transaction: ${signature}`);
-
     } catch (error) {
       console.error("❌ Error minting rewards:", error);
       throw error;

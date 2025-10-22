@@ -14,7 +14,7 @@ export class StakingPoolSetupCommand extends BaseCommand {
       this.displayAction("Setting up staking config");
 
       const poolAuthority = await getCoordinatorPoolConfigPDA(this.coordinatorPoolProgram);
-      
+
       const config: StakingConfig = {
         crnchMint: new PublicKey(this.networkConstants.CRNCH_TOKEN.toBase58()),
         bump: 0,

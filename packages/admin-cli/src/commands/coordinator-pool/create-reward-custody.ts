@@ -17,7 +17,6 @@ export class CreateRewardCustodyCommand extends BaseCommand {
       } else {
         console.log("✅ Reward custody account already exists");
       }
-
     } catch (error) {
       console.error("❌ Error creating reward custody account:", error);
       throw error;

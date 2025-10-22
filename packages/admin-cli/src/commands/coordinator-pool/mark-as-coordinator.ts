@@ -15,7 +15,8 @@ export class MarkAsCoordinatorCommand extends BaseCommand {
       }
 
       // Display action with shortened address for readability
-      const shortAddress = stakingAccountAddress.slice(0, 4) + "..." + stakingAccountAddress.slice(-4);
+      const shortAddress =
+        stakingAccountAddress.slice(0, 4) + "..." + stakingAccountAddress.slice(-4);
       this.displayAction(`Marking staking account ${shortAddress} as coordinator`);
 
       console.table({
@@ -24,10 +25,7 @@ export class MarkAsCoordinatorCommand extends BaseCommand {
       });
 
       // Call SDK function
-      const signature = await markStakingAccountAsCoordinator(
-        this.stakingProgram,
-        stakingAccount
-      );
+      const signature = await markStakingAccountAsCoordinator(this.stakingProgram, stakingAccount);
 
       this.displayActionComplete(`Staking account marked as coordinator: ${signature}`);
     } catch (error) {

@@ -573,7 +573,6 @@ describe("test the poolprogram with user wallet", () => {
     expect(Number(coordinatorPoolData.delState[0].deltaDelegation)).toStrictEqual(Number(2500));
   });
 
-
   it("staking pool proxy manages the coordinators list", async () => {
     const proxy = getCoordinatorPoolDataProxy(poolProgram);
     const coordinators = await proxy.getCoordinators();
@@ -638,4 +637,3 @@ describe("test the poolprogram with user wallet", () => {
     expect(numberBalanceAfterClaim).toBe(numberBalanceBeforeClaim);
   }, 30000);
 });
-

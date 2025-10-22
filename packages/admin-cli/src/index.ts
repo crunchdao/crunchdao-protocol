@@ -337,7 +337,9 @@ tournamentCommand
   });
 
 // Coordinator pool management commands
-const coordinatorPoolCommand = program.command("coordinator-pool").description("Coordinator Pool Management");
+const coordinatorPoolCommand = program
+  .command("coordinator-pool")
+  .description("Coordinator Pool Management");
 coordinatorPoolCommand
   .command("initialize-pool-data")
   .description("Initialize Coordinator Pool Data")

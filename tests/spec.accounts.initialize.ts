@@ -22,7 +22,9 @@ type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
 
 // Common constants
 export const { CRNCH_TOKEN } = getNetworkConstants("localnet");
-export const CRUNCH_GOVERNANCE_REALM = new PublicKey("8ZsD6w5r7mHkR3w2d8bF7yV4v1vU6d8Z1z5X9yV3J7oK");
+export const CRUNCH_GOVERNANCE_REALM = new PublicKey(
+  "8ZsD6w5r7mHkR3w2d8bF7yV4v1vU6d8Z1z5X9yV3J7oK"
+);
 export const COORDINATOR_POOL_PROGRAM_ID = new PublicKey(CoordinatorPoolIDL.address);
 export const COORDINATOR_POOL_CONFIG_PDA = PublicKey.findProgramAddressSync(
   [Buffer.from(COORDINATOR_POOL_CONFIG)],
@@ -60,7 +62,10 @@ export async function initializeStakingConfig(
   const existingConfig = await stakingProgram.account.stakingConfig.fetchNullable(stakingConfigPDA);
 
   if (existingConfig) {
-    log.info("Staking config already initialized with admin:", existingConfig.stakingAdminAuthority.toString());
+    log.info(
+      "Staking config already initialized with admin:",
+      existingConfig.stakingAdminAuthority.toString()
+    );
     return;
   }
 
@@ -93,7 +98,10 @@ export async function initializeCoordinatorPoolIfNeeded(
     await waitForConfirmation(tx, poolProgram.provider.connection);
     log.info("Initialized coordinator pool successfully");
   } else {
-    log.info("Coordinator pool already initialized with authority:", poolConfig.rewardProgramAuthority.toString());
+    log.info(
+      "Coordinator pool already initialized with authority:",
+      poolConfig.rewardProgramAuthority.toString()
+    );
   }
 
   // Create reward custody account if needed
@@ -175,7 +183,9 @@ export async function createInitialSeason(
     // Get the current epoch from the pool data and calculate dynamic values
     const configPDA = await getCoordinatorPoolConfigPDA(poolProgram);
     const config = await poolProgram.account.coordinatorPoolConfig.fetch(configPDA);
-    const poolData = await poolProgram.account.coordinatorPoolData.fetch(config.coordinatorPoolData);
+    const poolData = await poolProgram.account.coordinatorPoolData.fetch(
+      config.coordinatorPoolData
+    );
 
     // Start the season from the current epoch + 1 (so advanceEpoch will move into the season)
     // and run for 100 epochs
@@ -199,9 +209,7 @@ export async function lockInitialSeason(
 ): Promise<string> {
   const seasonIndex = new BN(0);
 
-  const tx = await poolProgram.methods
-    .lockSeason(seasonIndex, coordinatorIndices)
-    .rpc();
+  const tx = await poolProgram.methods.lockSeason(seasonIndex, coordinatorIndices).rpc();
 
   await waitForConfirmation(tx, poolProgram.provider.connection);
   log.info("Locked initial season with coordinators, tx:", tx);

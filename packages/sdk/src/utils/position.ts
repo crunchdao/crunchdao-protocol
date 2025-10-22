@@ -1,14 +1,7 @@
-import type {
-  Position,
-  StakeAccountPositions,
-  TargetWithParameters
-} from "../types.js";
+import type { Position, StakeAccountPositions, TargetWithParameters } from "../types.js";
 import { PositionState } from "../types";
 
-export const getPositionState = (
-  position: Position,
-  currentEpoch: bigint,
-): PositionState => {
+export const getPositionState = (position: Position, currentEpoch: bigint): PositionState => {
   if (currentEpoch < position.activationEpoch) {
     return PositionState.LOCKING;
   }
@@ -34,8 +27,7 @@ export const getAmountByTargetAndState = (options: {
   positionState: PositionState;
   epoch: bigint;
 }): bigint => {
-  const { stakeAccountPositions, targetWithParameters, positionState, epoch } =
-    options;
+  const { stakeAccountPositions, targetWithParameters, positionState, epoch } = options;
 
   return stakeAccountPositions.positions
     .filter((p) => getPositionState(p, epoch) === positionState)
@@ -46,11 +38,10 @@ export const getAmountByTargetAndState = (options: {
       return (
         p.targetWithParameters.coordinatorPool?.coordinator &&
         targetWithParameters.coordinatorPool.coordinator.equals(
-          p.targetWithParameters.coordinatorPool.coordinator,
+          p.targetWithParameters.coordinatorPool.coordinator
         )
       );
     })
     .map((p) => p.crnchStaked)
     .reduce((sum, amount) => sum + amount, 0n);
 };
-
