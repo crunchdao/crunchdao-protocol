@@ -1,5 +1,13 @@
 # @crunchdao/sdk
 
+## 2.0.4
+
+### Patch Changes
+
+- [#182](https://github.com/crunchdao/crunchdao-protocol/pull/182) [`8f220cc`](https://github.com/crunchdao/crunchdao-protocol/commit/8f220cc4fb3a7b4b3c9a17468ba973f5358a8f10) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Use bigint as external values, also added unstakeFromCoordinator
+
+- [#183](https://github.com/crunchdao/crunchdao-protocol/pull/183) [`b4ca7be`](https://github.com/crunchdao/crunchdao-protocol/commit/b4ca7be83eef2307a486e08c78d9c84698197f23) Thanks [@Hunscuzzy](https://github.com/Hunscuzzy)! - Add claimAll method in coordinator pool
+
 ## 2.0.3
 
 ### Patch Changes
