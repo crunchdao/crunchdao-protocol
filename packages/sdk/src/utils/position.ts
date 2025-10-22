@@ -3,7 +3,7 @@ import type {
   StakeAccountPositions,
   TargetWithParameters
 } from "../types.js";
-import { PositionState } from "../types.js";
+import { PositionState } from "../types";
 
 export const getPositionState = (
   position: Position,
