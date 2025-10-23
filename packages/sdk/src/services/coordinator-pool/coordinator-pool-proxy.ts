@@ -120,12 +120,12 @@ export class CoordinatorPoolDataProxy {
       stakeAccount: coordinatorPoolData.coordinatorStakeAccounts[index],
       totalDelegation:
         (coordinatorPoolData.delState[index]?.totalDelegation ?? 0n) +
-        (coordinatorPoolData.selfDelState[index].totalDelegation ?? 0n),
+        (coordinatorPoolData.selfDelState[index]?.totalDelegation ?? 0n),
       totalDelegationDelta:
         (coordinatorPoolData.delState[index]?.deltaDelegation ?? 0n) +
-        (coordinatorPoolData.selfDelState[index].deltaDelegation ?? 0n),
-      selfDelegation: coordinatorPoolData.selfDelState[index].totalDelegation ?? 0n,
-      selfDelegationDelta: coordinatorPoolData.selfDelState[index].deltaDelegation ?? 0n,
+        (coordinatorPoolData.selfDelState[index]?.deltaDelegation ?? 0n),
+      selfDelegation: coordinatorPoolData.selfDelState[index]?.totalDelegation ?? 0n,
+      selfDelegationDelta: coordinatorPoolData.selfDelState[index]?.deltaDelegation ?? 0n,
     }));
   };
 }
