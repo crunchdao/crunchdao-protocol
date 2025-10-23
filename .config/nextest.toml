@@ -1,4 +1,8 @@
 # Configuration for cargo-nextest
+# JUnit output configuration
+
+[profile.default]
 
 [profile.default.junit]
 path = "cargo-junit.xml"
+report-name = "Cargo Tests"

@@ -105,8 +105,13 @@ jobs:
           unset RUSTFLAGS
           # Clear any BPF build artifacts to ensure native build
           cargo clean
-          # Run tests with cargo-nextest (uses .config/nextest.toml in repo)
+          # Run tests with cargo-nextest
           cargo nextest run --workspace --no-fail-fast || true
+          # Check for any generated XML files
+          echo "Files in current directory after test:"
+          ls -la *.xml 2>/dev/null || echo "No XML files found in root"
+          ls -la target/*.xml 2>/dev/null || echo "No XML files in target/"
+          find . -name "*.xml" -type f 2>/dev/null || echo "No XML files found anywhere"
         continue-on-error: true
         env:
           CARGO_TERM_COLOR: always
