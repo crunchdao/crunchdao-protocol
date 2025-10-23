@@ -1,5 +1,11 @@
 # @crunchdao/sdk
 
+## 2.0.5
+
+### Patch Changes
+
+- [#187](https://github.com/crunchdao/crunchdao-protocol/pull/187) [`13239bf`](https://github.com/crunchdao/crunchdao-protocol/commit/13239bf28e974c01e3e91b530b01515379e1426d) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Added season managment admin cli commands
+
 ## 2.0.4
 
 ### Patch Changes
