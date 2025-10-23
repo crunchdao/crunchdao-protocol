@@ -3,9 +3,10 @@ import { Program } from "@coral-xyz/anchor";
 import { CoordinatorPool } from "@crunchdao/programs";
 import { PublicKey } from "@solana/web3.js";
 import { COORDINATOR_POOL_CONFIG } from "./constants";
+import { CoordinatorPoolData } from "../../types";
+import { convertBNToBigInt } from "../../utils/bn";
 
 type CoordinatorPoolConfig = IdlAccounts<CoordinatorPool>["coordinatorPoolConfig"];
-export type CoordinatorPoolData = IdlAccounts<CoordinatorPool>["coordinatorPoolData"];
 
 export async function getCoordinatorPoolConfigPDA(
   coordinatorPoolProgram: Program<CoordinatorPool>
@@ -26,9 +27,18 @@ export async function getCoordinatorPoolConfig(
 }
 
 type StakedAmount = {
-  self: BN;
-  delegated: BN;
+  self: bigint;
+  delegated: bigint;
 };
+
+export type CoordinatorData = {
+  pubkey: PublicKey;
+  stakeAccount: PublicKey | null;
+  totalDelegation: bigint;
+  totalDelegationDelta: bigint;
+  selfDelegation: bigint;
+  selfDelegationDelta: bigint;
+}[];
 
 /* 
     Proxy class to interact with CoordinatorPoolData account 
@@ -46,10 +56,11 @@ export class CoordinatorPoolDataProxy {
   private loadCoordinatorPoolData = async () => {
     if (!this.coordinatorPoolData) {
       const config = await getCoordinatorPoolConfig(this.coordinatorPoolProgram);
-      this.coordinatorPoolData =
+      this.coordinatorPoolData = convertBNToBigInt(
         await this.coordinatorPoolProgram.account.coordinatorPoolData.fetch(
           config.coordinatorPoolData
-        );
+        )
+      );
     }
   };
 
@@ -91,13 +102,30 @@ export class CoordinatorPoolDataProxy {
     const delState = this.coordinatorPoolData!.delState[coordinatorIndex]!;
     const selfDelState = this.coordinatorPoolData!.selfDelState[coordinatorIndex]!;
     return {
-      self: selfDelState.totalDelegation.add(selfDelState.deltaDelegation),
-      delegated: delState.totalDelegation.add(delState.deltaDelegation),
+      self: selfDelState.totalDelegation + selfDelState.deltaDelegation,
+      delegated: delState.totalDelegation + delState.deltaDelegation,
     } as StakedAmount;
   };
 
   getData = async () => {
     await this.loadCoordinatorPoolData();
     return this.coordinatorPoolData!;
+  };
+
+  extractCoordinatorData = async () => {
+    await this.loadCoordinatorPoolData();
+    const coordinatorPoolData = this.coordinatorPoolData!;
+    return (await this.getCoordinators()).map((coordinator, index) => ({
+      pubkey: coordinator,
+      stakeAccount: coordinatorPoolData.coordinatorStakeAccounts[index],
+      totalDelegation:
+        (coordinatorPoolData.delState[index]?.totalDelegation ?? 0n) +
+        (coordinatorPoolData.selfDelState[index].totalDelegation ?? 0n),
+      totalDelegationDelta:
+        (coordinatorPoolData.delState[index]?.deltaDelegation ?? 0n) +
+        (coordinatorPoolData.selfDelState[index].deltaDelegation ?? 0n),
+      selfDelegation: coordinatorPoolData.selfDelState[index].totalDelegation ?? 0n,
+      selfDelegationDelta: coordinatorPoolData.selfDelState[index].deltaDelegation ?? 0n,
+    }));
   };
 }

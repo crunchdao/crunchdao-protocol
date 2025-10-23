@@ -12,10 +12,8 @@ import {
   createAssociatedTokenAccountInstruction,
 } from "@solana/spl-token";
 import { log } from "../utils";
-import {
-  CoordinatorPoolDataProxy,
-  CoordinatorPoolData,
-} from "./coordinator-pool/coordinator-pool-proxy";
+import { CoordinatorPoolDataProxy } from "./coordinator-pool/coordinator-pool-proxy";
+import { CoordinatorPoolData } from "../types";
 
 export {
   getCoordinatorPoolConfigPDA,

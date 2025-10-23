@@ -1,26 +1,19 @@
 import { AnchorProvider, Program, IdlAccounts, IdlTypes, BN } from "@coral-xyz/anchor";
-import { Keypair, PublicKey, Transaction, TransactionInstruction } from "@solana/web3.js";
+import { Keypair, PublicKey } from "@solana/web3.js";
 
-import {
-  Account,
-  createTransferInstruction,
-  getAccount,
-  getAssociatedTokenAddressSync,
-} from "@solana/spl-token";
+import { Account, getAccount, getAssociatedTokenAddressSync } from "@solana/spl-token";
 import { Staking, StakingIDL } from "@crunchdao/programs";
 import { getConstantValue, log } from "../utils";
 import { StakingPositions } from "../types";
 
 import { convertBNToBigInt } from "../utils/bn";
+import { getStakingAccountAddress, getStakingPositionsAddress, getDepositAddress } from "../pdas";
 
 export type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
 
 export type VoterWeightAction = IdlTypes<Staking>["voterWeightAction"];
 
 const STAKING_CONFIG_SEED = "staking_config_v3";
-const DEPOSIT_SEED = "deposit";
-const STAKING_ACCOUNT_SEED = "staking_account";
-const STAKING_POSITIONS_SEED = "staking_positions";
 
 //const POSITION_ACCOUNT_SIZE = 40; TODO we need to define the size of the stake account when creating it later
 
@@ -32,9 +25,6 @@ export type StakingService = {
   createVoterRecord: () => Promise<string>;
   updateVoterWeight: (action: VoterWeightAction, streamflowAccount?: PublicKey) => Promise<string>;
   getUserStakingAmountPerCoordinator: () => Promise<Map<string, bigint>>;
-  getPDAForStakingAccount: (walletAddress: PublicKey) => PublicKey;
-  getPDAForStakingPositions: (stakingAccountAddress: PublicKey) => PublicKey;
-  getPDAForDeposit: (walletAddress: PublicKey) => PublicKey;
 };
 
 type StakingContext = {
@@ -151,7 +141,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     const wallet = requireWallet();
     const walletPublicKey = wallet.publicKey!;
     const connection = program.provider.connection;
-    const [userDepositPDAAddress] = getPDAForSeed(DEPOSIT_SEED, walletPublicKey);
+    const userDepositPDAAddress = getDepositAddress(walletPublicKey);
     return await getAccount(connection, userDepositPDAAddress);
   };
 
@@ -164,8 +154,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
   async function getUserStakingAccount(): Promise<PublicKey> {
     const wallet = requireWallet();
     const walletPublicKey = wallet.publicKey!;
-    const [userStakingAccountPDA] = getPDAForSeed(STAKING_ACCOUNT_SEED, walletPublicKey);
-    return userStakingAccountPDA;
+    return getStakingAccountAddress(walletPublicKey);
   }
 
   //in pyth this is permissionless, so anyone can create a stake account for anyone else
@@ -214,11 +203,8 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     return wallet;
   }
 
-  const getPDAForSeed = (seed: string, wallet: PublicKey) =>
-    PublicKey.findProgramAddressSync([Buffer.from(seed), wallet.toBuffer()], program.programId);
-
   async function getUserStakingPositions(stakingAccount: PublicKey): Promise<StakingPositions> {
-    const [stakingPositionsPDAAddress] = getPDAForSeed(STAKING_POSITIONS_SEED, stakingAccount);
+    const stakingPositionsPDAAddress = getStakingPositionsAddress(stakingAccount);
     return convertBNToBigInt(
       await program.account.stakingPositions.fetch(stakingPositionsPDAAddress)
     );
@@ -263,12 +249,9 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     const wallet = requireWallet();
     const walletPublicKey = wallet.publicKey!;
 
-    const [userStakingAccountPDA] = getPDAForSeed(STAKING_ACCOUNT_SEED, walletPublicKey);
+    const userStakingAccountPDA = getStakingAccountAddress(walletPublicKey);
 
-    const [userStakingPositionsAccountPDA] = getPDAForSeed(
-      STAKING_POSITIONS_SEED,
-      userStakingAccountPDA
-    );
+    const userStakingPositionsAccountPDA = getStakingPositionsAddress(userStakingAccountPDA);
 
     const stakingPositions = convertBNToBigInt(
       await program.account.stakingPositions.fetchNullable(userStakingPositionsAccountPDA)
@@ -301,11 +284,6 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     createVoterRecord,
     updateVoterWeight,
     getUserStakingAmountPerCoordinator,
-    getPDAForStakingAccount: (walletAddress: PublicKey) =>
-      getPDAForSeed(STAKING_ACCOUNT_SEED, walletAddress)[0],
-    getPDAForStakingPositions: (stakingAccountAddress: PublicKey) =>
-      getPDAForSeed(STAKING_POSITIONS_SEED, stakingAccountAddress)[0],
-    getPDAForDeposit: (walletAddress: PublicKey) => getPDAForSeed(DEPOSIT_SEED, walletAddress)[0],
   };
 };
 

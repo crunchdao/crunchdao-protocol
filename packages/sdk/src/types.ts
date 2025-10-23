@@ -1,10 +1,9 @@
 import type { BN, IdlTypes } from "@coral-xyz/anchor";
 
 import { PublicKey } from "@solana/web3.js";
-import { Coordinator } from "@crunchdao/programs";
 import { IdlAccounts } from "@coral-xyz/anchor";
 import { DesiredState } from "./services/crunch";
-import type { Staking } from "@crunchdao/programs";
+import type { Staking, CoordinatorPool, Coordinator } from "@crunchdao/programs";
 
 export type CoordinatorConfig = IdlAccounts<Coordinator>["coordinatorConfig"];
 export type CrunchAccount = IdlAccounts<Coordinator>["crunch"];
@@ -64,3 +63,6 @@ export type StakeAccountPositions = {
   positions: Position[];
   totalCrnchStaked: bigint;
 };
+
+export type CoordinatorPoolDataAnchor = IdlAccounts<CoordinatorPool>["coordinatorPoolData"];
+export type CoordinatorPoolData = ConvertBNToBigInt<CoordinatorPoolDataAnchor>;
