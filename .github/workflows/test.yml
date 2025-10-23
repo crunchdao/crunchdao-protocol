@@ -100,6 +100,9 @@ jobs:
 
       - name: Run Cargo tests and generate JUnit report
         run: |
+          # Unset BPF-related environment variables
+          unset CARGO_BUILD_TARGET
+          unset RUSTFLAGS
           # Clear any BPF build artifacts to ensure native build
           cargo clean
           # Run tests with nextest and output JUnit XML
@@ -107,8 +110,6 @@ jobs:
         continue-on-error: true
         env:
           CARGO_TERM_COLOR: always
-          CARGO_BUILD_TARGET: ""
-          RUSTFLAGS: ""
           NEXTEST_EXPERIMENTAL_JUNIT: "cargo-junit.xml"
 
       - uses: solana-developers/github-actions/run-tests@v0.2.5
