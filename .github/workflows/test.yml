@@ -105,8 +105,16 @@ jobs:
           unset RUSTFLAGS
           # Clear any BPF build artifacts to ensure native build
           cargo clean
-          # Run tests with cargo-nextest (uses .config/nextest.toml in repo)
+          # Run tests with cargo-nextest (generates JUnit in target/nextest/default/)
           cargo nextest run --workspace --no-fail-fast || true
+          # Copy JUnit XML to expected location for publishing
+          if [ -f target/nextest/default/junit.xml ]; then
+            cp target/nextest/default/junit.xml cargo-junit.xml
+            echo "JUnit XML copied to cargo-junit.xml"
+          else
+            echo "Warning: JUnit XML not found at target/nextest/default/junit.xml"
+            ls -la target/nextest/default/ || echo "Directory does not exist"
+          fi
         continue-on-error: true
         env:
           CARGO_TERM_COLOR: always
