@@ -98,14 +98,6 @@ jobs:
         with:
           tool: cargo-nextest
 
-      - name: Create nextest config for JUnit output
-        run: |
-          mkdir -p .config
-          cat > .config/nextest.toml << 'EOF'
-          [profile.ci.junit]
-          path = "cargo-junit.xml"
-          EOF
-
       - name: Run Cargo tests and generate JUnit report
         run: |
           # Unset BPF-related environment variables
@@ -113,8 +105,8 @@ jobs:
           unset RUSTFLAGS
           # Clear any BPF build artifacts to ensure native build
           cargo clean
-          # Run tests with nextest ci profile which outputs JUnit
-          cargo nextest run --workspace --no-fail-fast --profile ci || true
+          # Run tests with cargo-nextest (uses .config/nextest.toml in repo)
+          cargo nextest run --workspace --no-fail-fast || true
         continue-on-error: true
         env:
           CARGO_TERM_COLOR: always
