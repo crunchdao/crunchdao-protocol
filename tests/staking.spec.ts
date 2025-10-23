@@ -21,7 +21,6 @@ import {
   advanceEpoch,
   createStakingConfig,
   StakingClient,
-  StakingClientConfig,
 } from "@crunchdao/sdk";
 
 log.setLevel("warn");
@@ -169,7 +168,6 @@ describe("Staking admin", () => {
 describe("the stakingpool admin should setup the staking pool", () => {
   let poolProgram: Program<CoordinatorPool>;
   let stakingProgram: Program<Staking>;
-  let stakingService: StakingService;
   let provider: AnchorProvider;
   let customProvider: AnchorProvider;
   let stakingClient: StakingClient;
@@ -179,10 +177,6 @@ describe("the stakingpool admin should setup the staking pool", () => {
     const wallet = new Wallet(COORDINATOR_KEYPAIR);
     customProvider = new AnchorProvider(provider.connection, wallet, provider.opts);
     stakingProgram = new Program<Staking>(StakingIDL, customProvider);
-    stakingService = StakingServiceWithContext({
-      program: stakingProgram,
-      CRNCH_TOKEN,
-    });
 
     poolProgram = await setupCoordinatorPoolProgram(AUTHORITY_KEYPAIR);
     await requestAirdrop(provider.connection, COORDINATOR_KEYPAIR.publicKey, 1);
@@ -365,7 +359,6 @@ describe("Staking admin user setup", () => {
 
 describe("Staking User with contract configured", () => {
   let stakingProgram: Program<Staking>;
-  let coordinatorPoolProgram: Program<CoordinatorPool>;
   let stakingService: StakingService;
   let provider: AnchorProvider;
   let customProvider: AnchorProvider;
@@ -376,7 +369,6 @@ describe("Staking User with contract configured", () => {
     customProvider = new AnchorProvider(provider.connection, wallet, provider.opts);
     anchor.setProvider(customProvider);
     stakingProgram = anchor.workspace.Staking as Program<Staking>;
-    coordinatorPoolProgram = await setupCoordinatorPoolProgram(USER_KEYPAIR);
     stakingService = StakingServiceWithContext({
       program: stakingProgram,
       CRNCH_TOKEN,

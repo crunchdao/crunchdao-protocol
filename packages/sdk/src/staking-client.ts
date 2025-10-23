@@ -274,7 +274,7 @@ export class StakingClient {
     // anchor does not calculate the correct pda for other programs
     // therefore we need to manually calculate the pdas
     const advanceDelegationRecordInstructions = await Promise.all(
-      filteredCoordinators.map(({ pubkey, stakeAccount }) =>
+      filteredCoordinators.map(({ pubkey }) =>
         this.coordinatorPoolProgram.methods
           .claim()
           .accountsPartial({
@@ -314,7 +314,6 @@ export class StakingClient {
     for (const instruction of instructions.advanceDelegationRecordInstructions) {
       const tx = new Transaction().add(instruction);
       tx.feePayer = simulationPayer ?? this.wallet.publicKey;
-      // eslint-disable-next-line @typescript-eslint/no-deprecated
       const res = await this.connection.simulateTransaction(tx);
       const val = res.value.returnData?.data[0];
       if (val === undefined) {

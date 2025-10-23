@@ -1,4 +1,4 @@
-import { AnchorProvider, Program, IdlAccounts, IdlTypes, BN } from "@coral-xyz/anchor";
+import { AnchorProvider, Program, IdlAccounts, IdlTypes } from "@coral-xyz/anchor";
 import { Keypair, PublicKey } from "@solana/web3.js";
 
 import { Account, getAccount, getAssociatedTokenAddressSync } from "@solana/spl-token";
