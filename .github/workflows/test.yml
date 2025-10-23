@@ -93,16 +93,22 @@ jobs:
 
           echo "✅ All IDL and TypeScript files are in sync!"
 
-      - name: Install cargo2junit
-        run: |
-          cargo install cargo2junit
+      - name: Install cargo-nextest
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-nextest
 
       - name: Run Cargo tests and generate JUnit report
         run: |
-          cargo test --all-features --workspace --no-fail-fast -- -Z unstable-options --format json --report-time | cargo2junit > cargo-junit.xml
+          cargo nextest run --all-features --workspace --no-fail-fast --profile ci
         continue-on-error: true
         env:
           CARGO_TERM_COLOR: always
+
+      - name: Generate JUnit XML report
+        if: always()
+        run: |
+          cargo nextest run --all-features --workspace --no-fail-fast --profile ci -o junit > cargo-junit.xml || true
 
       - uses: solana-developers/github-actions/run-tests@v0.2.5
         with:
