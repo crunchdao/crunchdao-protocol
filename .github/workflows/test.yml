@@ -100,7 +100,7 @@ jobs:
 
       - name: Run Cargo tests and generate JUnit report
         run: |
-          cargo nextest run --all-features --workspace --no-fail-fast --profile ci
+          cargo nextest run --all-features --workspace --no-fail-fast
         continue-on-error: true
         env:
           CARGO_TERM_COLOR: always
@@ -108,7 +108,7 @@ jobs:
       - name: Generate JUnit XML report
         if: always()
         run: |
-          cargo nextest run --all-features --workspace --no-fail-fast --profile ci -o junit > cargo-junit.xml || true
+          cargo nextest run --all-features --workspace --no-fail-fast --message-format junit > cargo-junit.xml || true
 
       - uses: solana-developers/github-actions/run-tests@v0.2.5
         with:
