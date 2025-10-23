@@ -93,22 +93,23 @@ jobs:
 
           echo "✅ All IDL and TypeScript files are in sync!"
 
-      - name: Install cargo-nextest and junit conversion tool
+      - name: Install cargo-nextest
         uses: taiki-e/install-action@v2
         with:
-          tool: cargo-nextest,cargo2junit
+          tool: cargo-nextest
 
       - name: Run Cargo tests and generate JUnit report
         run: |
-          # Clear any BPF build artifacts
+          # Clear any BPF build artifacts to ensure native build
           cargo clean
-          # Run tests for native target and capture JSON output
-          cargo test --workspace --message-format json 2>&1 | tee test-output.json | cargo2junit > cargo-junit.xml || true
+          # Run tests with nextest and output JUnit XML
+          cargo nextest run --workspace --no-fail-fast || true
         continue-on-error: true
         env:
           CARGO_TERM_COLOR: always
           CARGO_BUILD_TARGET: ""
           RUSTFLAGS: ""
+          NEXTEST_EXPERIMENTAL_JUNIT: "cargo-junit.xml"
 
       - uses: solana-developers/github-actions/run-tests@v0.2.5
         with:
