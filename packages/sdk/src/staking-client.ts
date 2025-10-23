@@ -167,7 +167,7 @@ export class StakingClient {
     }
 
     const userDepositCrnchPDA = getDepositAddress(this.wallet.publicKey);
-    log.debug(`getting token account adddress for ${this.wallet.publicKey.toBase58()}`);
+    log.debug(`getting token account address for ${this.wallet.publicKey.toBase58()}`);
     const fromTokenAccount = await getAssociatedTokenAddressSync(
       crunchMint,
       this.wallet.publicKey,
