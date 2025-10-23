@@ -63,13 +63,16 @@ export class StakingClient {
     });
   }
 
-  async getUserPositionsAccount(): Promise<StakingPositions> {
+  getUserPositionsAccountAddress(): PublicKey {
     const userStakingAccountPDA = getStakingAccountAddress(this.wallet.publicKey);
+    return getStakingPositionsAddress(userStakingAccountPDA);
+  }
 
-    const userStakingPositionsAccountPDA = getStakingPositionsAddress(userStakingAccountPDA);
+  async getUserPositionsAccount(): Promise<StakingPositions> {
+    const userStakingPositionsAccountAddress = this.getUserPositionsAccountAddress();
 
     return convertBNToBigInt(
-      await this.stakingProgram.account.stakingPositions.fetch(userStakingPositionsAccountPDA)
+      await this.stakingProgram.account.stakingPositions.fetch(userStakingPositionsAccountAddress)
     );
   }
 
@@ -213,7 +216,7 @@ export class StakingClient {
       .rpc();
   }
 
-  public async getDelegationRecord(stakeAccountPositions: PublicKey, coordinator: PublicKey) {
+  public async getDelegationRecord(coordinator: PublicKey, stakeAccountPositions: PublicKey) {
     return this.coordinatorPoolProgram.account.delegationRecord
       .fetchNullable(getDelegationRecordAddress(coordinator, stakeAccountPositions))
       .then((record) => convertBNToBigInt(record));
@@ -225,16 +228,14 @@ export class StakingClient {
     return poolDataProxy;
   }
 
-  async getAdvanceDelegationRecordInstructions(
-    stakeAccountPositions: PublicKey,
-    payer?: PublicKey
-  ) {
+  async getAdvanceDelegationRecordInstructions(payer?: PublicKey) {
     const poolData = await this.getPoolDataAccount();
-    const stakeAccountPositionsData = await this.getUserPositionsAccount();
+    const stakeAccountPositionsAddress = this.getUserPositionsAccountAddress();
+    const stakeAccountPositions = await this.getUserPositionsAccount();
     const allCoordinators = await poolData.extractCoordinatorData();
     const coordinators = allCoordinators
       .map((coordinator) => {
-        const positionsWithCoordinator = stakeAccountPositionsData.positions.filter(
+        const positionsWithCoordinator = stakeAccountPositions.positions.filter(
           ({ targetWithParameters }) =>
             targetWithParameters.coordinatorPool?.coordinator.equals(coordinator.pubkey)
         );
@@ -252,7 +253,9 @@ export class StakingClient {
       .filter(({ lowestEpoch }) => lowestEpoch !== undefined);
 
     const delegationRecords = await Promise.all(
-      coordinators.map(({ pubkey }) => this.getDelegationRecord(pubkey, stakeAccountPositions))
+      coordinators.map(({ pubkey }) =>
+        this.getDelegationRecord(pubkey, stakeAccountPositionsAddress)
+      )
     );
 
     let lowestEpoch: bigint | undefined;
@@ -277,7 +280,7 @@ export class StakingClient {
           .accountsPartial({
             userKey: payer ?? this.wallet.publicKey,
             coordinator: pubkey,
-            stakeAccountPositions,
+            stakeAccountPositions: stakeAccountPositionsAddress,
           })
           .instruction()
       )
@@ -303,11 +306,8 @@ export class StakingClient {
     };
   }
 
-  public async getClaimableRewards(stakeAccountPositions: PublicKey, simulationPayer?: PublicKey) {
-    const instructions = await this.getAdvanceDelegationRecordInstructions(
-      stakeAccountPositions,
-      simulationPayer
-    );
+  public async getClaimableRewards(simulationPayer?: PublicKey) {
+    const instructions = await this.getAdvanceDelegationRecordInstructions(simulationPayer);
 
     let totalRewards = 0n;
 

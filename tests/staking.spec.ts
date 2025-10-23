@@ -651,5 +651,8 @@ describe("test the poolprogram with user wallet", () => {
     //first advanceEpoch sees total_delegation == 0
     //only after that the delta rewards get folded into total rewards
     expect(numberBalanceAfterClaim).toBe(numberBalanceBeforeClaim);
+
+    const claimableRewards = await stakingClient.getClaimableRewards();
+    expect(claimableRewards.totalRewards).toBe(0n);
   }, 30000);
 });
