@@ -45,6 +45,7 @@
     "@sqds/multisig": "^2.1.4"
   },
   "devDependencies": {
+    "@solana/wallet-adapter-react": "^0.15.39",
     "@types/node": "^20",
     "tsup": "^8.3.6",
     "typescript": "^5"

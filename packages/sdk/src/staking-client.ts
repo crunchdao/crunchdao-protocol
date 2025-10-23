@@ -2,6 +2,11 @@ import { AnchorProvider, BN, Program } from "@coral-xyz/anchor";
 import type { AnchorWallet } from "@solana/wallet-adapter-react";
 
 import { Connection, PublicKey, TransactionInstruction } from "@solana/web3.js";
+import {
+  createTransferInstruction,
+  getAssociatedTokenAddressSync,
+  TokenAccountNotFoundError,
+} from "@solana/spl-token";
 
 import { Staking, CoordinatorPool, StakingIDL, CoordinatorPoolIDL } from "@crunchdao/programs";
 import { getCurrentEpoch } from "./utils/clock";
@@ -11,12 +16,12 @@ import { sendTransaction } from "./utils/transaction";
 import { PositionState, StakingPositions } from "./types";
 import { StakingService, StakingServiceWithContext } from "./services/staking";
 import { getNetworkConstants } from "./config";
-import { log } from "../utils";
+import { log } from "./utils";
 
 export type StakingClientConfig = {
   connection: Connection;
-  network: "mainnet" | "devnet" | "localnet";
-  wallet?: AnchorWallet;
+  network?: "mainnet" | "devnet" | "localnet";
+  wallet: AnchorWallet;
 };
 
 export class StakingClient {
@@ -33,7 +38,7 @@ export class StakingClient {
 
     this.connection = connection;
     this.wallet = wallet;
-    this.network = network;
+    this.network = network || "localnet";
 
     this.provider = new AnchorProvider(this.connection, this.wallet, {
       skipPreflight: true,
@@ -71,6 +76,9 @@ export class StakingClient {
 
       return depositAmount - totalStaked;
     } catch (error) {
+      if (error instanceof TokenAccountNotFoundError) {
+        return 0n;
+      }
       log.error(`Error getting available amount to stake: ${error}`);
       throw error;
     }
@@ -124,5 +132,78 @@ export class StakingClient {
 
     const instructions = await Promise.all(instructionPromises);
     return sendTransaction(connection, this.wallet, instructions);
+  }
+
+  async depositAmount(amount: number): Promise<string> {
+    const userStakingAccountPDA = this.stakingService.getPDAForStakingAccount(
+      this.wallet.publicKey
+    );
+    const stakingAccount = await this.stakingProgram.account.stakingAccount.fetchNullable(
+      userStakingAccountPDA
+    );
+
+    const crunchMint = getNetworkConstants(this.network).CRNCH_TOKEN;
+    const instructions: TransactionInstruction[] = [];
+    if (!stakingAccount) {
+      instructions.push(
+        await this.stakingProgram.methods
+          .createStakeAccount()
+          .accounts({
+            payer: this.wallet.publicKey,
+            crunchMint: crunchMint,
+          })
+          .instruction()
+      );
+      log.debug(`creating a staking account for ${this.wallet.publicKey.toBase58()}`);
+    }
+
+    const userDepositCrnchPDA = this.stakingService.getPDAForDeposit(this.wallet.publicKey);
+    log.debug(`getting token account adddress for ${this.wallet.publicKey.toBase58()}`);
+    const fromTokenAccount = await getAssociatedTokenAddressSync(
+      crunchMint,
+      this.wallet.publicKey,
+      false
+    );
+
+    log.debug(
+      `fromTokenAccountAddress ${fromTokenAccount.toBase58()} toTokenAccountAddress ${userDepositCrnchPDA.toBase58()} fetching account`
+    );
+
+    // Add token transfer instructions to transaction
+    instructions.push(
+      createTransferInstruction(
+        fromTokenAccount,
+        userDepositCrnchPDA,
+        this.wallet.publicKey,
+        amount
+      )
+    );
+
+    return sendTransaction(this.connection, this.wallet, instructions);
+  }
+
+  async withdrawAmount(amount: number): Promise<string> {
+    const walletPublicKey = this.wallet.publicKey!;
+
+    //the user's deposit PDA token account is the source account for the withdraw
+    const userDepositPDAAddress = this.stakingService.getPDAForDeposit(this.wallet.publicKey);
+
+    const crunchMint = getNetworkConstants(this.network).CRNCH_TOKEN;
+    //the user's token account is the destination account for the withdraw
+    //this account is owned by the user's wallet
+    const toTokenAccountAddress = await getAssociatedTokenAddressSync(
+      crunchMint,
+      walletPublicKey,
+      false
+    );
+
+    return await this.stakingProgram.methods
+      .withdraw(new BN(amount))
+      .accounts({
+        userWallet: toTokenAccountAddress,
+        userDeposit: userDepositPDAAddress,
+        crunchMint: crunchMint,
+      })
+      .rpc();
   }
 }

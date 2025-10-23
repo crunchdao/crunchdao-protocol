@@ -28,14 +28,13 @@ export type StakingService = {
   getUserCrnchATA: () => Promise<Account>;
   getUserStakingAccount: () => Promise<PublicKey>;
   getDepositCrnchAccount: () => Promise<Account>;
-  depositAmount: (amount: number) => Promise<string>;
-  withdrawAmount: (amount: number) => Promise<string>;
   getUserStakingPositions: (stakingAccount: PublicKey) => Promise<StakingPositions>;
   createVoterRecord: () => Promise<string>;
   updateVoterWeight: (action: VoterWeightAction, streamflowAccount?: PublicKey) => Promise<string>;
   getUserStakingAmountPerCoordinator: () => Promise<Map<string, bigint>>;
   getPDAForStakingAccount: (walletAddress: PublicKey) => PublicKey;
   getPDAForStakingPositions: (stakingAccountAddress: PublicKey) => PublicKey;
+  getPDAForDeposit: (walletAddress: PublicKey) => PublicKey;
 };
 
 type StakingContext = {
@@ -207,88 +206,6 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     );
   }*/
 
-  async function depositAmount(amount: number): Promise<string> {
-    const wallet = requireWallet();
-    const walletPublicKey = wallet.publicKey!;
-    const connection = program.provider.connection;
-
-    const stakingAccountAddress = await getUserStakingAccount();
-    const stakingAccount = await program.account.stakingAccount.fetchNullable(
-      stakingAccountAddress
-    );
-
-    const instructions: TransactionInstruction[] = [];
-    if (!stakingAccount) {
-      instructions.push(
-        await program.methods
-          .createStakeAccount()
-          .accounts({
-            payer: walletPublicKey,
-            crunchMint: CRNCH_TOKEN,
-          })
-          .instruction()
-      );
-      log.debug(`creating a staking account for ${walletPublicKey}`);
-    }
-
-    const [userDepositCrnchPDA] = getPDAForSeed(DEPOSIT_SEED, walletPublicKey);
-
-    log.debug(`getting token account adddress for ${walletPublicKey.toBase58()}`);
-    const fromTokenAccount = await getAssociatedTokenAddressSync(
-      CRNCH_TOKEN,
-      walletPublicKey,
-      false
-    );
-
-    log.debug(
-      `fromTokenAccountAddress ${fromTokenAccount.toBase58()} toTokenAccountAddress ${userDepositCrnchPDA.toBase58()} fetching account`
-    );
-
-    // Add token transfer instructions to transaction
-    instructions.push(
-      createTransferInstruction(fromTokenAccount, userDepositCrnchPDA, walletPublicKey, amount)
-    );
-
-    log.debug(`added transfer instruction to transaction`);
-    const transaction = new Transaction().add(...instructions);
-
-    // Sign transaction, broadcast, and confirm
-    const blockhash = await connection.getLatestBlockhash();
-    transaction.recentBlockhash = blockhash.blockhash;
-    transaction.feePayer = walletPublicKey;
-
-    const signed = await wallet.signTransaction(transaction);
-    const signature = await connection.sendRawTransaction(signed.serialize());
-    log.debug("Transaction sent: ", signature);
-    return signature;
-  }
-
-  async function withdrawAmount(amount: number): Promise<string> {
-    const wallet = requireWallet();
-
-    const walletPublicKey = wallet.publicKey!;
-
-    //the user's deposit PDA token account is the source account for the withdraw
-    const [userDepositPDAAddress] = getPDAForSeed(DEPOSIT_SEED, walletPublicKey);
-
-    //the user's token account is the destination account for the withdraw
-    //this account is owned by the user's wallet
-    const toTokenAccountAddress = await getAssociatedTokenAddressSync(
-      CRNCH_TOKEN,
-      walletPublicKey,
-      false
-    );
-
-    return await program.methods
-      .withdraw(new BN(amount))
-      .accounts({
-        userWallet: toTokenAccountAddress,
-        userDeposit: userDepositPDAAddress,
-        crunchMint: CRNCH_TOKEN,
-      })
-      .rpc();
-  }
-
   function requireWallet() {
     const wallet = (program.provider as AnchorProvider).wallet;
     if (!wallet.publicKey) {
@@ -379,8 +296,6 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
   return {
     getUserCrnchATA,
     getDepositCrnchAccount,
-    depositAmount,
-    withdrawAmount,
     getUserStakingAccount,
     getUserStakingPositions,
     createVoterRecord,
@@ -390,6 +305,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
       getPDAForSeed(STAKING_ACCOUNT_SEED, walletAddress)[0],
     getPDAForStakingPositions: (stakingAccountAddress: PublicKey) =>
       getPDAForSeed(STAKING_POSITIONS_SEED, stakingAccountAddress)[0],
+    getPDAForDeposit: (walletAddress: PublicKey) => getPDAForSeed(DEPOSIT_SEED, walletAddress)[0],
   };
 };
 

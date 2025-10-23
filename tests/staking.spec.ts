@@ -20,6 +20,8 @@ import {
   getCoordinatorPoolDataProxy,
   advanceEpoch,
   createStakingConfig,
+  StakingClient,
+  StakingClientConfig,
 } from "@crunchdao/sdk";
 
 log.setLevel("warn");
@@ -170,6 +172,7 @@ describe("the stakingpool admin should setup the staking pool", () => {
   let stakingService: StakingService;
   let provider: AnchorProvider;
   let customProvider: AnchorProvider;
+  let stakingClient: StakingClient;
 
   beforeAll(async () => {
     provider = anchor.AnchorProvider.env();
@@ -183,6 +186,11 @@ describe("the stakingpool admin should setup the staking pool", () => {
 
     poolProgram = await setupCoordinatorPoolProgram(AUTHORITY_KEYPAIR);
     await requestAirdrop(provider.connection, COORDINATOR_KEYPAIR.publicKey, 1);
+
+    stakingClient = new StakingClient({
+      connection: customProvider.connection,
+      wallet,
+    });
   });
 
   it("Initializes the CoordinatorPool zero copy account and sets the initial epoch in it", async () => {
@@ -210,7 +218,7 @@ describe("the stakingpool admin should setup the staking pool", () => {
     const stakingAccountBefore = await stakingProgram.account.stakingAccount.all();
     expect(stakingAccountBefore.length).toBe(0);
 
-    const tx = await stakingService.depositAmount(10);
+    const tx = await stakingClient.depositAmount(10);
     await waitForConfirmation(tx, stakingProgram.provider.connection);
 
     const stakingAccount = await stakingProgram.account.stakingAccount.all();
@@ -236,10 +244,10 @@ describe("the stakingpool admin should setup the staking pool", () => {
 
 describe("Staking User", () => {
   let stakingProgram: Program<Staking>;
-  let coordinatorPoolProgram: Program<CoordinatorPool>;
   let stakingService: StakingService;
   let provider: AnchorProvider;
   let customProvider: AnchorProvider;
+  let stakingClient: StakingClient;
 
   beforeAll(async () => {
     provider = anchor.AnchorProvider.env();
@@ -250,7 +258,10 @@ describe("Staking User", () => {
       program: stakingProgram,
       CRNCH_TOKEN,
     });
-
+    stakingClient = new StakingClient({
+      connection: customProvider.connection,
+      wallet,
+    });
     const tx = await provider.connection.requestAirdrop(
       USER_KEYPAIR.publicKey,
       10 * LAMPORTS_PER_SOL
@@ -268,7 +279,7 @@ describe("Staking User", () => {
       INITIAL_DEPOSIT_AMOUNT
     );
 
-    const tx = await stakingService.depositAmount(depositAmountInSmallestUnit);
+    const tx = await stakingClient.depositAmount(depositAmountInSmallestUnit);
     await waitForConfirmation(tx, stakingProgram.provider.connection);
 
     const userCrnchDepositAccountAfterDeposit = await stakingService.getDepositCrnchAccount();
@@ -285,7 +296,7 @@ describe("Staking User", () => {
       provider.connection,
       INITIAL_DEPOSIT_AMOUNT
     );
-    const tx = await stakingService.withdrawAmount(withdrawAmountInSmallestUnit);
+    const tx = await stakingClient.withdrawAmount(withdrawAmountInSmallestUnit);
     await waitForConfirmation(tx, stakingProgram.provider.connection);
 
     const userCrunchDepositAccountAfterWithdraw = await stakingService.getDepositCrnchAccount();
@@ -478,6 +489,7 @@ describe("test the poolprogram with user wallet", () => {
   let poolService: CoordinatorPoolService;
   let provider: AnchorProvider;
   let customProvider: AnchorProvider;
+  let stakingClient: StakingClient;
 
   beforeAll(async () => {
     provider = anchor.AnchorProvider.env();
@@ -494,6 +506,10 @@ describe("test the poolprogram with user wallet", () => {
     poolService = CoordinatorPoolServiceWithContext({
       program: poolProgram,
     });
+    stakingClient = new StakingClient({
+      connection: customProvider.connection,
+      wallet,
+    });
     await requestAirdrop(provider.connection, USER_KEYPAIR.publicKey, 10);
   });
 
@@ -502,7 +518,7 @@ describe("test the poolprogram with user wallet", () => {
     expect(stakingAccountBefore.length).toBe(2); // coordinator's account exists
 
     log.debug("depositing amount with wallet", customProvider.wallet.publicKey.toBase58());
-    const tx = await stakingService.depositAmount(10);
+    const tx = await stakingClient.depositAmount(10);
     await waitForConfirmation(tx, stakingProgram.provider.connection);
 
     const stakingAccount = await stakingProgram.account.stakingAccount.all();
