@@ -43,6 +43,10 @@ import { GetCoordinatorPoolDataCommand } from "./commands/coordinator-pool/get-c
 import { MarkAsCoordinatorCommand } from "./commands/coordinator-pool/mark-as-coordinator";
 import { CreateRewardCustodyCommand } from "./commands/coordinator-pool/create-reward-custody";
 import { MintRewardsCommand } from "./commands/coordinator-pool/mint-rewards";
+import { InitialiseSeasonsCommand } from "./commands/coordinator-pool/initialise-seasons";
+import { CreateSeasonCommand } from "./commands/coordinator-pool/create-season";
+import { LockSeasonCommand } from "./commands/coordinator-pool/lock-season";
+import { GetSeasonsCommand } from "./commands/coordinator-pool/get-seasons";
 
 const program = new Command();
 
@@ -397,6 +401,47 @@ coordinatorPoolCommand
     const opts = program.opts();
     const cmd = new MintRewardsCommand(opts);
     await cmd.execute(parseFloat(amount));
+  });
+
+coordinatorPoolCommand
+  .command("initialise-seasons")
+  .description("Initialize the seasons account (one-time setup)")
+  .action(async () => {
+    const opts = program.opts();
+    const cmd = new InitialiseSeasonsCommand(opts);
+    await cmd.execute();
+  });
+
+coordinatorPoolCommand
+  .command("create-season")
+  .description("Create a new season for the coordinator pool")
+  .argument("<start-epoch>", "Starting epoch for the season")
+  .argument("<end-epoch>", "Ending epoch for the season")
+  .argument("<epoch-emission>", "CRNCH tokens to emit per epoch")
+  .action(async (startEpoch, endEpoch, epochEmission) => {
+    const opts = program.opts();
+    const cmd = new CreateSeasonCommand(opts);
+    await cmd.execute(startEpoch, endEpoch, epochEmission);
+  });
+
+coordinatorPoolCommand
+  .command("lock-season")
+  .description("Lock a season with specific coordinators")
+  .argument("<season-index>", "Index of the season to lock (0-based)")
+  .argument("<coordinator-indices>", "Comma-separated coordinator indices (e.g., '0,1,2')")
+  .action(async (seasonIndex, coordinatorIndices) => {
+    const opts = program.opts();
+    const cmd = new LockSeasonCommand(opts);
+    await cmd.execute(seasonIndex, coordinatorIndices);
+  });
+
+coordinatorPoolCommand
+  .command("get-seasons")
+  .description("Get and display all seasons from the seasons account")
+  .action(async () => {
+    const opts = program.opts();
+    const cmd = new GetSeasonsCommand(opts);
+    await cmd.execute();
   });
 
 addAdminConfigCommands(program);
