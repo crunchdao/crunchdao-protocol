@@ -93,13 +93,33 @@ jobs:
 
           echo "✅ All IDL and TypeScript files are in sync!"
 
+      - name: Install cargo2junit
+        run: |
+          cargo install cargo2junit
+
+      - name: Run Cargo tests and generate JUnit report
+        run: |
+          cargo test --all-features --workspace --no-fail-fast -- -Z unstable-options --format json --report-time | cargo2junit > cargo-junit.xml
+        continue-on-error: true
+        env:
+          CARGO_TERM_COLOR: always
+
       - uses: solana-developers/github-actions/run-tests@v0.2.5
         with:
           solana_version: ${{ steps.versions.outputs.solana_version }}
           anchor_version: ${{ steps.versions.outputs.anchor_version }}
           program: ${{ inputs.program }}
 
-      - name: Publish unit test results
+      - name: Publish Cargo test results
         uses: EnricoMi/publish-unit-test-result-action@v2
+        if: always()
+        with:
+          files: cargo-junit.xml
+          check_name: "Cargo Test Results"
+
+      - name: Publish Anchor test results
+        uses: EnricoMi/publish-unit-test-result-action@v2
+        if: always()
         with:
           files: ./junit.xml
+          check_name: "Anchor Test Results"
