@@ -1,0 +1,4 @@
+# Configuration for cargo-nextest
+
+[profile.default.junit]
+path = "cargo-junit.xml"
