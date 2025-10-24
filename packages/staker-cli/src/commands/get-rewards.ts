@@ -28,7 +28,9 @@ export class GetRewardsCommand extends BaseCommand {
         console.log(`Total Rewards: ${chalk.green.bold(totalRewardsCRNCH + " CRNCH")}`);
         console.log(`Raw amount: ${chalk.gray(rewardsData.totalRewards.toString())}`);
         if (rewardsData.expiry) {
-          console.log(`Expiry: ${chalk.yellow(new Date(rewardsData.expiry * 1000).toLocaleString())}`);
+          console.log(
+            `Expiry: ${chalk.yellow(new Date(rewardsData.expiry * 1000).toLocaleString())}`
+          );
         }
         console.log();
       }
