@@ -19,5 +19,5 @@ export const getCurrentEpoch: (connection: Connection) => Promise<bigint> = asyn
 };
 
 export const epochToDate = (epoch: bigint): Date => {
-  return new Date(Number(epoch * EPOCH_DURATION * 1000n));
+  return new Date(Number(BigInt(epoch) * EPOCH_DURATION * 1000n));
 };

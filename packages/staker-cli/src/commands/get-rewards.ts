@@ -1,6 +1,7 @@
 import { BaseCommand } from "@crunchdao/shared-cli";
 import { StakingClient } from "@crunchdao/sdk";
 import chalk from "chalk";
+import { formatCrunch } from "../utils/format";
 
 export class GetRewardsCommand extends BaseCommand {
   async execute(): Promise<void> {
@@ -14,7 +15,7 @@ export class GetRewardsCommand extends BaseCommand {
 
       const rewardsData = await stakingClient.getClaimableRewards();
 
-      const totalRewardsCRNCH = (Number(rewardsData.totalRewards) / 1e15).toFixed(9);
+      const totalRewardsCRNCH = formatCrunch(rewardsData.totalRewards, 8);
 
       if (this.resolvedOptions.output === "json") {
         this.output({

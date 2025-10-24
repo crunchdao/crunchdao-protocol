@@ -5,6 +5,7 @@ import { PublicKey } from "@solana/web3.js";
 import { COORDINATOR_POOL_CONFIG } from "./constants";
 import { CoordinatorPoolData } from "../../types";
 import { convertBNToBigInt } from "../../utils/bn";
+import { assert } from "../../utils";
 
 type CoordinatorPoolConfig = IdlAccounts<CoordinatorPool>["coordinatorPoolConfig"];
 
@@ -53,7 +54,7 @@ export class CoordinatorPoolDataProxy {
     this.coordinatorPoolProgram = coordinatorPoolProgram;
   }
 
-  private loadCoordinatorPoolData = async () => {
+  public loadCoordinatorPoolData = async () => {
     if (!this.coordinatorPoolData) {
       const config = await getCoordinatorPoolConfig(this.coordinatorPoolProgram);
       this.coordinatorPoolData = convertBNToBigInt(
@@ -62,6 +63,11 @@ export class CoordinatorPoolDataProxy {
         )
       );
     }
+  };
+
+  reload = async () => {
+    this.coordinatorPoolData = null;
+    await this.loadCoordinatorPoolData();
   };
 
   private filterNonDefaultPublicKeys = (keys: PublicKey[]) => {
@@ -76,19 +82,43 @@ export class CoordinatorPoolDataProxy {
     return index;
   };
 
-  reload = async () => {
-    this.coordinatorPoolData = null;
-    await this.loadCoordinatorPoolData();
-  };
-
-  getCoordinators = async () => {
-    await this.loadCoordinatorPoolData();
+  getCoordinators = () => {
+    assert(this.loadCoordinatorPoolData());
     return this.filterNonDefaultPublicKeys(this.coordinatorPoolData!.coordinators);
   };
 
-  getLastUpdatedEpoch = async () => {
-    await this.loadCoordinatorPoolData();
+  getDelegations = () => {
+    assert(this.loadCoordinatorPoolData());
+    return this.coordinatorPoolData?.delState.filter(
+      (_, index) => !this.coordinatorPoolData!.coordinators[index]!.equals(PublicKey.default)
+    );
+  };
+
+  getSelfDelegations = () => {
+    assert(this.loadCoordinatorPoolData());
+    return this.coordinatorPoolData?.selfDelState.filter(
+      (_, index) => !this.coordinatorPoolData!.coordinators[index]!.equals(PublicKey.default)
+    );
+  };
+
+  getClaimableRewards = () => {
+    assert(this.loadCoordinatorPoolData());
+    return this.coordinatorPoolData!.claimableRewards;
+  };
+
+  getLastUpdatedEpoch = () => {
+    assert(this.loadCoordinatorPoolData());
     return this.coordinatorPoolData!.lastUpdatedEpoch;
+  };
+
+  getEvents = () => {
+    assert(this.loadCoordinatorPoolData());
+    return this.coordinatorPoolData!.events;
+  };
+
+  getNumEvents = () => {
+    assert(this.loadCoordinatorPoolData());
+    return this.coordinatorPoolData!.numEvents;
   };
 
   /*

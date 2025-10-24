@@ -1,6 +1,7 @@
 import { BaseCommand, createTable } from "@crunchdao/shared-cli";
 import { StakingClient, epochToDate, getCurrentEpoch, getPositionState } from "@crunchdao/sdk";
 import chalk from "chalk";
+import { formatCrunch } from "../utils/format";
 
 export class GetPositionsCommand extends BaseCommand {
   async execute(): Promise<void> {
@@ -18,10 +19,9 @@ export class GetPositionsCommand extends BaseCommand {
           positions: positions.positions.map((p, i) => ({
             index: i,
             crnchStaked: p.crnchStaked.toString(),
-            lockedUntilEpoch: p.lockedUntilEpoch.toString(),
             coordinatorPool: p.targetWithParameters.coordinatorPool,
             state: getPositionState(p, currentEpoch),
-            unlockDate: epochToDate(p.lockedUntilEpoch).toISOString(),
+            activationDate: epochToDate(p.activationEpoch).toISOString(),
           })),
           currentEpoch,
         });
@@ -39,24 +39,24 @@ export class GetPositionsCommand extends BaseCommand {
           chalk.yellow("Amount (CRNCH)"),
           chalk.yellow("State"),
           chalk.yellow("Coordinator"),
-          chalk.yellow("Unlock Date"),
+          chalk.yellow("Activation Date"),
         ]);
 
         positions.positions.forEach((position, index) => {
           if (position.crnchStaked === 0n) return;
 
           const state = getPositionState(position, currentEpoch);
-          const amount = (Number(position.crnchStaked) / 1e9).toFixed(2);
+          const amount = formatCrunch(position.crnchStaked);
           const coordinator =
             position.targetWithParameters.coordinatorPool?.coordinator?.toBase58() || "N/A";
-          const unlockDate = epochToDate(position.lockedUntilEpoch).toLocaleDateString();
+          const activationDate = epochToDate(position.activationEpoch).toLocaleDateString();
 
           table.push([
             chalk.white(index.toString()),
             chalk.green(amount),
             chalk.cyan(state),
             chalk.gray(coordinator.slice(0, 8) + "..." + coordinator.slice(-8)),
-            chalk.white(unlockDate),
+            chalk.white(activationDate),
           ]);
         });
 

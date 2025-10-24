@@ -1,6 +1,7 @@
 import { BaseCommand } from "@crunchdao/shared-cli";
 import { StakingClient, PositionState } from "@crunchdao/sdk";
 import { PublicKey } from "@solana/web3.js";
+import { parseCrunch } from "../utils/format";
 
 export class UndelegateCommand extends BaseCommand {
   async execute(coordinator: PublicKey, amount: number, stateStr: string): Promise<void> {
@@ -16,7 +17,7 @@ export class UndelegateCommand extends BaseCommand {
       const state =
         stateStr.toLowerCase() === "locking" ? PositionState.LOCKING : PositionState.LOCKED;
 
-      const amountBigInt = BigInt(Math.floor(amount * 1e9));
+      const amountBigInt = parseCrunch(amount);
 
       const signature = await stakingClient.unstakeFromCoordinator(
         coordinator,

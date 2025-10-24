@@ -1,5 +1,6 @@
 import { BaseCommand } from "@crunchdao/shared-cli";
 import { StakingClient } from "@crunchdao/sdk";
+import { Network } from "@crunchdao/sdk/staking-client";
 
 export class DepositCommand extends BaseCommand {
   async execute(amount: number): Promise<void> {
@@ -9,6 +10,7 @@ export class DepositCommand extends BaseCommand {
       const stakingClient = new StakingClient({
         connection: this.provider.connection,
         wallet: this.provider.wallet,
+        network: this.network as Network,
       });
 
       const signature = await stakingClient.depositAmount(amount);

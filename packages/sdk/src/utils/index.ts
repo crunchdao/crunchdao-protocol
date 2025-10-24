@@ -6,3 +6,6 @@ export * from "./idlutils";
 export * from "./wait-for-confirmation";
 export * from "./rpc-resolver";
 export * from "./address-utils";
+export * from "./clock";
+export * from "./position";
+export * from "./bigint";

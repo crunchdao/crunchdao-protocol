@@ -29,9 +29,13 @@ import {
 
 log.setLevel("debug");
 
+export { CoordinatorPoolDataProxy };
+
+export type Network = "mainnet" | "devnet" | "localnet";
+
 export type StakingClientConfig = {
   connection: Connection;
-  network?: "mainnet" | "devnet" | "localnet";
+  network?: Network;
   wallet: AnchorWallet;
 };
 
@@ -39,7 +43,7 @@ export class StakingClient {
   connection: Connection;
   wallet: AnchorWallet;
   provider: AnchorProvider;
-  network: "mainnet" | "devnet" | "localnet";
+  network: Network;
   stakingProgram: Program<Staking>;
   coordinatorPoolProgram: Program<CoordinatorPool>;
   stakingService: StakingService;
@@ -223,8 +227,7 @@ export class StakingClient {
   }
 
   public async getPoolDataAccount(): Promise<CoordinatorPoolDataProxy> {
-    const poolDataProxy = getCoordinatorPoolDataProxy(this.coordinatorPoolProgram);
-    await poolDataProxy.reload();
+    const poolDataProxy = await getCoordinatorPoolDataProxy(this.coordinatorPoolProgram);
     return poolDataProxy;
   }
 

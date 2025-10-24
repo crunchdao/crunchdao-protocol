@@ -119,10 +119,12 @@ export async function advanceEpoch(
   return tx;
 }
 
-export function getCoordinatorPoolDataProxy(
+export async function getCoordinatorPoolDataProxy(
   coordinatorPoolProgram: Program<CoordinatorPool>
-): CoordinatorPoolDataProxy {
-  return new CoordinatorPoolDataProxy(coordinatorPoolProgram);
+): Promise<CoordinatorPoolDataProxy> {
+  const coordinatorPoolDataProxy = new CoordinatorPoolDataProxy(coordinatorPoolProgram);
+  await coordinatorPoolDataProxy.loadCoordinatorPoolData();
+  return coordinatorPoolDataProxy;
 }
 
 export async function getCoordinatorPoolData(
