@@ -143,21 +143,6 @@ export async function initializeSeasons(
 }
 
 /**
- * Create a season
- */
-export async function createSeason(
-  poolProgram: Program<CoordinatorPool>,
-  startEpoch: BN,
-  endEpoch: BN,
-  epochEmission: BN
-): Promise<string> {
-  const tx = await poolProgram.methods.createSeason(startEpoch, endEpoch, epochEmission).rpc();
-  await waitForConfirmation(tx, poolProgram.provider.connection);
-  log.info("Created season, tx:", tx);
-  return tx;
-}
-
-/**
  * Create the standard initial season used in tests
  *
  * @param poolProgram - The coordinator pool program
@@ -165,7 +150,7 @@ export async function createSeason(
  * @param endEpochParam - Optional end epoch. If not provided, uses start epoch + 100
  * @param epochEmissionParam - Optional epoch emission. Defaults to 1M
  */
-export async function createInitialSeason(
+export async function createSeason(
   poolProgram: Program<CoordinatorPool>,
   startEpochParam?: BN,
   endEpochParam?: BN,
@@ -195,8 +180,10 @@ export async function createInitialSeason(
   }
 
   log.debug(`Creating season from epoch ${startEpoch.toString()} to ${endEpoch.toString()}`);
-
-  return await createSeason(poolProgram, startEpoch, endEpoch, epochEmission);
+  const tx = await poolProgram.methods.createSeason(startEpoch, endEpoch, epochEmission).rpc();
+  await waitForConfirmation(tx, poolProgram.provider.connection);
+  log.info("Created season, tx:", tx);
+  return tx;
 }
 
 /**
@@ -207,9 +194,19 @@ export async function lockInitialSeason(
   poolProgram: Program<CoordinatorPool>,
   coordinatorIndices: BN[] = [new BN(0), new BN(1)]
 ): Promise<string> {
-  const seasonIndex = new BN(0);
+  const seasonIndex = 0;
+  const seasonsAccount = await poolProgram.account.seasons.fetch(getSeasonsAddress());
 
-  const tx = await poolProgram.methods.lockSeason(seasonIndex, coordinatorIndices).rpc();
+  if (seasonsAccount.seasons.length === 0) {
+    throw new Error("No seasons available to lock");
+  }
+
+  if (seasonsAccount.seasons[seasonIndex].coordinators.length > 0) {
+    log.info("Initial season already locked");
+    return "already_locked";
+  }
+
+  const tx = await poolProgram.methods.lockSeason(new BN(seasonIndex), coordinatorIndices).rpc();
 
   await waitForConfirmation(tx, poolProgram.provider.connection);
   log.info("Locked initial season with coordinators, tx:", tx);

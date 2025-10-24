@@ -17,7 +17,7 @@ import {
   COORDINATOR_KEYPAIR,
   COORDINATOR_2_KEYPAIR,
   initializeTestAccounts,
-  createInitialSeason,
+  createSeason,
 } from "./spec.accounts.initialize";
 
 // Season instructions check pool_config.reward_program_authority (foundation_wallet)
@@ -95,11 +95,7 @@ describe("Seasons Management", () => {
     const seasonCountBefore = seasonsBefore.seasons.length;
 
     // Pass specific epoch values for this test (100-200)
-    const tx = await createInitialSeason(
-      rewardAuthorityProgram,
-      new anchor.BN(100),
-      new anchor.BN(200)
-    );
+    const tx = await createSeason(rewardAuthorityProgram, new anchor.BN(100), new anchor.BN(200));
 
     log.info("Created season, tx:", tx);
 
