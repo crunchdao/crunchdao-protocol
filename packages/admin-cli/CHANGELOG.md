@@ -1,5 +1,13 @@
 # @crunchdao/admin-cli
 
+## 1.2.10
+
+### Patch Changes
+
+- Updated dependencies [[`d39a7f9`](https://github.com/crunchdao/crunchdao-protocol/commit/d39a7f9b98cb50784727de4cf6670a94d573293e)]:
+  - @crunchdao/sdk@3.0.0
+  - @crunchdao/shared-cli@1.1.8
+
 ## 1.2.9
 
 ### Patch Changes

@@ -1,5 +1,15 @@
 # @crunchdao/sdk
 
+## 3.0.0
+
+### Major Changes
+
+- [#193](https://github.com/crunchdao/crunchdao-protocol/pull/193) [`d39a7f9`](https://github.com/crunchdao/crunchdao-protocol/commit/d39a7f9b98cb50784727de4cf6670a94d573293e) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Introduced StakingClient, this is the class clients should use to access staking functionality.
+  First phase moved depositAmount and withdrawAmount to StakingClient
+  Added getClaimableRewards
+
+  Also a lot of internal changes and refactorings, eg. introducing pdas.ts for all pda calculation
+
 ## 2.0.5
 
 ### Patch Changes
