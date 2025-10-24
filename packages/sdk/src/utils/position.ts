@@ -21,6 +21,10 @@ export const getPositionState = (position: Position, currentEpoch: bigint): Posi
   }
 };
 
+export const getPositionStateName = (state: PositionState): string => {
+  return PositionState[state];
+};
+
 export const getAmountByTargetAndState = (options: {
   stakeAccountPositions: StakeAccountPositions;
   targetWithParameters: TargetWithParameters;

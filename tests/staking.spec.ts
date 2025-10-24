@@ -21,6 +21,7 @@ import {
   advanceEpoch,
   createStakingConfig,
   StakingClient,
+  PositionState,
 } from "@crunchdao/sdk";
 
 log.setLevel("warn");
@@ -483,6 +484,8 @@ describe("test the poolprogram with user wallet", () => {
   let customProvider: AnchorProvider;
   let stakingClient: StakingClient;
 
+  const AMOUNT_TO_DELEGATE = 5000n;
+
   beforeAll(async () => {
     provider = anchor.AnchorProvider.env();
     const wallet = new Wallet(USER_KEYPAIR);
@@ -524,9 +527,9 @@ describe("test the poolprogram with user wallet", () => {
     expect(stakingPositionsAccounts.length).toBe(2);
 
     log.debug("poolprogram with wallet", poolProgram.provider.wallet.publicKey.toBase58());
-    const amountToDelegate = 5000;
+
     const tx = await poolService.delegate(
-      new anchor.BN(amountToDelegate),
+      new anchor.BN(AMOUNT_TO_DELEGATE),
       COORDINATOR_KEYPAIR.publicKey
     );
 
@@ -543,30 +546,33 @@ describe("test the poolprogram with user wallet", () => {
 
     // check if it was delegated, it should be in selfDelState, as I am delegating to someone else
     expect(coordinatorPoolData.delState[0].deltaDelegation).toStrictEqual(
-      new anchor.BN(amountToDelegate)
+      new anchor.BN(AMOUNT_TO_DELEGATE)
     );
 
-    const stakingPositionsAccountsAfter = await stakingProgram.account.stakingPositions.all();
-    expect(stakingPositionsAccountsAfter.length).toBe(2);
+    const stakingPositionsAccountsAfter = await stakingClient.getUserPositionsAccount();
+    expect(stakingPositionsAccountsAfter.positions.length).toBe(1);
 
-    const finalPositions = stakingPositionsAccountsAfter[1].account;
-    expect(finalPositions.positions[0].crnchStaked.toString()).toBe(
-      Number(amountToDelegate).toString()
-    );
-    expect(finalPositions.totalCrnchStaked.toString()).toBe(
-      new anchor.BN(amountToDelegate).toString()
-    );
+    expect(stakingPositionsAccountsAfter.positions[0].crnchStaked).toBe(AMOUNT_TO_DELEGATE);
+    expect(stakingPositionsAccountsAfter.totalCrnchStaked).toBe(AMOUNT_TO_DELEGATE);
   }, 30000);
 
   it("should undelegate from the coordinator", async () => {
     const poolConfig = await getCoordinatorPoolConfig(poolProgram);
-    const amountToUnDelegate = 2500;
-    const tx = await poolService.undelegate(
-      0,
-      new anchor.BN(amountToUnDelegate),
-      COORDINATOR_KEYPAIR.publicKey
+    const amountToUnDelegate = 2500n;
+
+    const txLocked = await stakingClient.unstakeFromCoordinator(
+      COORDINATOR_KEYPAIR.publicKey,
+      PositionState.LOCKED,
+      amountToUnDelegate
     );
-    log.debug("undelegate tx", tx);
+    //advance is not called yet, so there are no Locked positions to undelegate from yet
+    expect(txLocked).toBeNull();
+
+    const tx = await stakingClient.unstakeFromCoordinator(
+      COORDINATOR_KEYPAIR.publicKey,
+      PositionState.LOCKING,
+      amountToUnDelegate
+    );
 
     const coordinatorPoolData = await poolProgram.account.coordinatorPoolData.fetch(
       poolConfig.coordinatorPoolData
@@ -578,6 +584,18 @@ describe("test the poolprogram with user wallet", () => {
     );
     // 5000 - 2500 = 2500
     expect(Number(coordinatorPoolData.delState[0].deltaDelegation)).toStrictEqual(Number(2500));
+
+    //verify the postion balance
+    const positions = (await stakingClient.getUserPositionsAccount()).positions;
+    //get the last position
+    const userPosition = positions[positions.length - 1];
+    expect(userPosition.crnchStaked).toEqual(AMOUNT_TO_DELEGATE - amountToUnDelegate);
+
+    const tx = await stakingClient.unstakeFromCoordinator(
+      COORDINATOR_KEYPAIR.publicKey,
+      PositionState.LOCKING,
+      amountToUnDelegate
+    );
   });
 
   it("staking pool proxy manages the coordinators list", async () => {

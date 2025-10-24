@@ -1,5 +1,11 @@
 import { BaseCommand, createTable } from "@crunchdao/shared-cli";
-import { StakingClient, epochToDate, getCurrentEpoch, getPositionState } from "@crunchdao/sdk";
+import {
+  StakingClient,
+  epochToDate,
+  getCurrentEpoch,
+  getPositionState,
+  getPositionStateName,
+} from "@crunchdao/sdk";
 import chalk from "chalk";
 import { formatCrunch } from "../utils/format";
 
@@ -16,13 +22,17 @@ export class GetPositionsCommand extends BaseCommand {
 
       if (this.resolvedOptions.output === "json") {
         this.output({
-          positions: positions.positions.map((p, i) => ({
-            index: i,
-            crnchStaked: p.crnchStaked.toString(),
-            coordinatorPool: p.targetWithParameters.coordinatorPool,
-            state: getPositionState(p, currentEpoch),
-            activationDate: epochToDate(p.activationEpoch).toISOString(),
-          })),
+          positions: positions.positions.map((p, i) => {
+            const state = getPositionState(p, currentEpoch);
+            return {
+              index: i,
+              crnchStaked: p.crnchStaked.toString(),
+              coordinatorPool: p.targetWithParameters.coordinatorPool,
+              state: getPositionStateName(state),
+              stateValue: state,
+              activationDate: epochToDate(p.activationEpoch).toISOString(),
+            };
+          }),
           currentEpoch,
         });
       } else {
@@ -46,6 +56,7 @@ export class GetPositionsCommand extends BaseCommand {
           if (position.crnchStaked === 0n) return;
 
           const state = getPositionState(position, currentEpoch);
+          const stateName = getPositionStateName(state);
           const amount = formatCrunch(position.crnchStaked);
           const coordinator =
             position.targetWithParameters.coordinatorPool?.coordinator?.toBase58() || "N/A";
@@ -54,7 +65,7 @@ export class GetPositionsCommand extends BaseCommand {
           table.push([
             chalk.white(index.toString()),
             chalk.green(amount),
-            chalk.cyan(state),
+            chalk.cyan(stateName),
             chalk.gray(coordinator.slice(0, 8) + "..." + coordinator.slice(-8)),
             chalk.white(activationDate),
           ]);

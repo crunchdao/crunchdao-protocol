@@ -135,12 +135,15 @@ pub fn close_position(
             //}
         }
         PositionState::LOCKING => {
-
-            //if remaining_amount == 0 {
-            //    stake_account_positions
-            //        .make_none(i, &mut ctx.accounts.stake_account_metadata.next_index)?;
+            current_position.crnch_staked = remaining_amount;
+            if remaining_amount == 0 {
+                //remove the position from the array
+                stake_account_positions.positions.remove(i);
+            }
+            //stake_account_positions
+            //    .make_none(i, &mut ctx.accounts.stake_account_metadata.next_index)?;
             //} else {
-            //    current_position.amount = remaining_amount;
+            //current_position.amount = remaining_amount;
             //    stake_account_positions.write_position(i, &current_position)?;
             //}
             //if let Some(target_account) = maybe_target_account {

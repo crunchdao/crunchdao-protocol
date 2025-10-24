@@ -86,6 +86,8 @@ pub fn undelegate(ctx: Context<Undelegate>, position_index: u8, amount: u64) -> 
     let stake_account_positions = ctx.accounts.stake_account_positions.clone();
     let system_program = ctx.accounts.system_program.to_account_info();
 
+    //TODO: validate the the coordinator does not undelegate from self below the min self-delegation
+
     // update coordinator accounting
     let position = stake_account_positions;
     let position_state = staking::state::PositionState::LOCKED; // TODO: make dynamic position.get_current_position(get_current_epoch()?)?;

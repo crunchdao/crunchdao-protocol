@@ -16,7 +16,7 @@ import { sendTransaction } from "./utils/transaction";
 import { PositionState, StakingPositions } from "./types";
 import { StakingService, StakingServiceWithContext } from "./services/staking";
 import { getNetworkConstants } from "./config";
-import { log } from "./utils";
+import { log, setLevel } from "./utils";
 import { getCoordinatorPoolDataProxy } from "./services/coordinator-pool";
 import { CoordinatorPoolDataProxy } from "./services/coordinator-pool/coordinator-pool-proxy";
 import { bigintMax, bigintMin } from "./utils/bigint";
@@ -27,7 +27,7 @@ import {
   getStakingPositionsAddress,
 } from "./pdas";
 
-log.setLevel("warn");
+setLevel("debug");
 
 export { CoordinatorPoolDataProxy };
 
@@ -147,8 +147,12 @@ export class StakingClient {
 
     const instructions = await Promise.all(instructionPromises);
     if (instructions.length === 0) {
-      throw new Error(
-        `No eligible positions found for coordinator ${coordinator.toBase58()} with state ${positionState}`
+      return null;
+    } else {
+      log.info(
+        `Unstaking ${amount} (left ${amount - remainingAmount}) from ${
+          instructions.length
+        } positions`
       );
     }
     return sendTransaction(connection, this.wallet, instructions);
