@@ -581,13 +581,11 @@ describe("test the poolprogram with user wallet", () => {
   });
 
   it("staking pool proxy manages the coordinators list", async () => {
-    const proxy = getCoordinatorPoolDataProxy(poolProgram);
-    const coordinators = await proxy.getCoordinators();
+    const proxy = await getCoordinatorPoolDataProxy(poolProgram);
+    const coordinators = proxy.getCoordinators();
     expect(coordinators.length).toBeGreaterThan(0);
 
-    const coordinatorStakes = await proxy.getStakedAmountsForCoordinator(
-      COORDINATOR_KEYPAIR.publicKey
-    );
+    const coordinatorStakes = proxy.getStakedAmountsForCoordinator(COORDINATOR_KEYPAIR.publicKey);
 
     expect(Number(coordinatorStakes.self)).toBe(10000);
     expect(Number(coordinatorStakes.delegated)).toBe(2500);
@@ -615,14 +613,14 @@ describe("test the poolprogram with user wallet", () => {
   }, 30000);
 
   it("can advance the epoch", async () => {
-    const proxy = getCoordinatorPoolDataProxy(poolProgram);
-    const currentEpochBefore = await proxy.getLastUpdatedEpoch();
+    const proxy = await getCoordinatorPoolDataProxy(poolProgram);
+    const currentEpochBefore = proxy.getLastUpdatedEpoch();
     log.debug("currentEpochBefore", currentEpochBefore);
 
     await advanceEpoch(poolProgram);
 
     await proxy.reload();
-    const currentEpochAfter = await proxy.getLastUpdatedEpoch();
+    const currentEpochAfter = proxy.getLastUpdatedEpoch();
     expect(Number(currentEpochAfter)).toBe(Number(currentEpochBefore) + 1);
     log.debug("currentEpochAfter", currentEpochAfter);
   }, 30000);

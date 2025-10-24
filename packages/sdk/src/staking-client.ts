@@ -146,6 +146,11 @@ export class StakingClient {
     }
 
     const instructions = await Promise.all(instructionPromises);
+    if (instructions.length === 0) {
+      throw new Error(
+        `No eligible positions found for coordinator ${coordinator.toBase58()} with state ${positionState}`
+      );
+    }
     return sendTransaction(connection, this.wallet, instructions);
   }
 
