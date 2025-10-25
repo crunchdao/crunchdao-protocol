@@ -91,7 +91,7 @@ pub fn close_position(
         .checked_sub(amount)
         .ok_or_else(|| error!(ErrorCode::AmountBiggerThanPosition))?;
 
-    match current_position.get_current_position(current_epoch)? {
+    match current_position.get_position_state_at_epoch(current_epoch)? {
         PositionState::LOCKED => {
             // If position is locked set unlocking_start epoch to current epoch
             stake_account_positions.positions[i].unlocking_start = Some(current_epoch);

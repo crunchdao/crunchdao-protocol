@@ -169,7 +169,7 @@ impl CoordinatorPoolData {
                 if event.epoch < from_epoch {
                     break;
                 }
-                let position_state = position.get_current_position(event.epoch)?;
+                let position_state = position.get_position_state_at_epoch(event.epoch)?;
 
                 // Skip positions that are not locked
                 match position_state {

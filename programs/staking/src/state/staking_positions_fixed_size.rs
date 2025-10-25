@@ -23,7 +23,7 @@ pub struct StakingPosition {
 }
 
 impl StakingPosition {
-    pub fn get_current_position(&self, current_epoch: u64) -> Result<PositionState> {
+    pub fn get_position_state_at_epoch(&self, current_epoch: u64) -> Result<PositionState> {
         if current_epoch < self.activation_epoch {
             Ok(PositionState::LOCKING)
         } else {
@@ -48,9 +48,10 @@ impl StakingPosition {
      * allowing merging positions.
      */
     pub fn is_equivalent(&self, other: &StakingPosition, current_epoch: u64) -> bool {
-        self.get_current_position(current_epoch) == other.get_current_position(current_epoch)
-            && self.get_current_position(current_epoch.saturating_sub(1))
-                == other.get_current_position(current_epoch.saturating_sub(1))
+        self.get_position_state_at_epoch(current_epoch)
+            == other.get_position_state_at_epoch(current_epoch)
+            && self.get_position_state_at_epoch(current_epoch.saturating_sub(1))
+                == other.get_position_state_at_epoch(current_epoch.saturating_sub(1))
             && self.target_with_parameters == other.target_with_parameters
     }
 
