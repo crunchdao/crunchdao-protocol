@@ -1,9 +1,17 @@
 # save as make_solana_keypair.py
 import json, base58
+import os, sys
 
 # Base58-encoded keys
 public_b58 = "8osLH9MfQUmHJioikJRT3Bzg9hdXopNGUXrAuGPVgMA"
-private_b58 = "2YUNv7Tntd5m5mKGYKcFjjt8osuminYvC77Mv3gT7bd6UT9dRfmbkV6Eav3KwcsS2kQFpuAYEy54aqZH2YoDqFVW"
+# Get private key from environment variable or command-line argument
+if len(sys.argv) > 1:
+    private_b58 = sys.argv[1]
+elif "SOLANA_PRIVATE_KEY_B58" in os.environ:
+    private_b58 = os.environ["SOLANA_PRIVATE_KEY_B58"]
+else:
+    print("❌ Error: Private key not provided. Set SOLANA_PRIVATE_KEY_B58 env variable or pass as first command-line argument.")
+    sys.exit(1)
 
 # Decode from base58 to bytes
 pub_bytes = base58.b58decode(public_b58)
