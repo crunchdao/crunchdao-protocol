@@ -84,7 +84,7 @@ export class CoordinatorPoolDataProxy {
 
   getCoordinators = () => {
     assert(this.coordinatorPoolData);
-    return this.filterNonDefaultPublicKeys(this.coordinatorPoolData!.coordinators);
+    return this.filterNonDefaultPublicKeys(this.coordinatorPoolData.coordinators);
   };
 
   getDelegations = () => {
