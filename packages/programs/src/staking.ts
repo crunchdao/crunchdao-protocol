@@ -40,7 +40,6 @@ export type Staking = {
         },
         {
           "name": "stakeAccount",
-          "writable": true,
           "pda": {
             "seeds": [
               {
