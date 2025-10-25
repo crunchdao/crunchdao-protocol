@@ -29,9 +29,12 @@ impl StakingPosition {
         } else {
             match self.unlocking_start {
                 None => Ok(PositionState::LOCKED),
-                Some(_unlocking_start) => {
-                    // If the unlock is signalled by being written then we immediately unlock the position
-                    Ok(PositionState::UNLOCKED)
+                Some(unlocking_start) => {
+                    if current_epoch >= unlocking_start {
+                        return Ok(PositionState::UNLOCKED);
+                    }
+                    //if we do not have a cooldown then this should be unlocked right away
+                    Ok(PositionState::UNLOCKING)
                 }
             }
         }

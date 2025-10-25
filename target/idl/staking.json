@@ -34,7 +34,6 @@
         },
         {
           "name": "stake_account",
-          "writable": true,
           "pda": {
             "seeds": [
               {

@@ -24,8 +24,6 @@ import {
   PositionState,
 } from "@crunchdao/sdk";
 
-log.setLevel("warn");
-
 import { CoordinatorPool, Staking, StakingIDL } from "@crunchdao/programs";
 type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
 import { getMint } from "@solana/spl-token";
@@ -44,8 +42,11 @@ import {
   createSeason,
   lockInitialSeason,
 } from "./spec.accounts.initialize";
+import { setLevel } from "loglevel";
+setLevel("warn");
 
 const INITIAL_DEPOSIT_AMOUNT = 5_000;
+const FINAL_DEPOSIT_AMOUNT = 5_000;
 const STREAMFLOW_CONTRACT_ADDRESS = new PublicKey("8JMehcrSMbC7HSXVbVUX6siBTFhwMZHp2MtMCdHcoNbJ");
 
 const convert_to_smallest_crunch_unit = async (connection: Connection, amount: number) => {
@@ -485,6 +486,7 @@ describe("test the poolprogram with user wallet", () => {
   let stakingClient: StakingClient;
 
   const AMOUNT_TO_DELEGATE = 5000n;
+  const AMOUNT_TO_DELEGATE_FINAL = 1000n;
 
   beforeAll(async () => {
     provider = anchor.AnchorProvider.env();
@@ -557,6 +559,7 @@ describe("test the poolprogram with user wallet", () => {
   }, 30000);
 
   it("should undelegate from the coordinator", async () => {
+    setLevel("warn");
     const poolConfig = await getCoordinatorPoolConfig(poolProgram);
     const amountToUnDelegate = 2500n;
 
@@ -573,7 +576,7 @@ describe("test the poolprogram with user wallet", () => {
       PositionState.LOCKING,
       amountToUnDelegate
     );
-
+    log.info("undelegate tx", tx);
     const coordinatorPoolData = await poolProgram.account.coordinatorPoolData.fetch(
       poolConfig.coordinatorPoolData
     );
@@ -591,10 +594,19 @@ describe("test the poolprogram with user wallet", () => {
     const userPosition = positions[positions.length - 1];
     expect(userPosition.crnchStaked).toEqual(AMOUNT_TO_DELEGATE - amountToUnDelegate);
 
-    const tx = await stakingClient.unstakeFromCoordinator(
+    const txUnstakeall = await stakingClient.unstakeFromCoordinator(
       COORDINATOR_KEYPAIR.publicKey,
       PositionState.LOCKING,
       amountToUnDelegate
+    );
+    log.info("unstake all tx", txUnstakeall);
+    setLevel("warn");
+    const positionsAfterAllUndelegated = (await stakingClient.getUserPositionsAccount()).positions;
+    expect(positionsAfterAllUndelegated.length).toBe(0);
+
+    await poolService.delegate(
+      new anchor.BN(AMOUNT_TO_DELEGATE_FINAL),
+      COORDINATOR_KEYPAIR.publicKey
     );
   });
 
@@ -605,19 +617,19 @@ describe("test the poolprogram with user wallet", () => {
 
     const coordinatorStakes = proxy.getStakedAmountsForCoordinator(COORDINATOR_KEYPAIR.publicKey);
 
-    expect(Number(coordinatorStakes.self)).toBe(10000);
-    expect(Number(coordinatorStakes.delegated)).toBe(2500);
+    expect(coordinatorStakes.self).toBe(10000n);
+    expect(coordinatorStakes.delegated).toBe(AMOUNT_TO_DELEGATE_FINAL);
     log.debug("coordinatorStakes from proxy", coordinatorStakes);
   }, 30000);
 
   it("returns the correct total position per coordinator", async () => {
     const stakingForUserPerCoordinator = await stakingService.getUserStakingAmountPerCoordinator();
     expect(stakingForUserPerCoordinator.size).toBe(1);
-    const amountStakedToCoordinator = Number(
-      stakingForUserPerCoordinator.get(COORDINATOR_KEYPAIR.publicKey.toBase58())
+    const amountStakedToCoordinator = stakingForUserPerCoordinator.get(
+      COORDINATOR_KEYPAIR.publicKey.toBase58()
     );
     //TODO this is wrong does not return adjusted for undelegation
-    expect(amountStakedToCoordinator).toBe(5000);
+    expect(amountStakedToCoordinator).toBe(AMOUNT_TO_DELEGATE_FINAL);
   }, 30000);
 
   it("locks the initial season to make it active", async () => {

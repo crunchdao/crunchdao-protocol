@@ -173,7 +173,7 @@ impl CoordinatorPoolData {
 
                 // Skip positions that are not locked
                 match position_state {
-                    PositionState::LOCKED => {}
+                    PositionState::LOCKED | PositionState::UNLOCKING => {}
                     PositionState::UNLOCKED | PositionState::LOCKING => {
                         continue;
                     }
@@ -380,14 +380,14 @@ impl CoordinatorPoolData {
                 PositionState::LOCKED | PositionState::LOCKING => {
                     self.self_del_state[index].delta_delegation -= amount_i64;
                 }
-                PositionState::UNLOCKED => {}
+                PositionState::UNLOCKED | PositionState::UNLOCKING => {}
             }
         } else {
             match position_state {
                 PositionState::LOCKED | PositionState::LOCKING => {
                     self.del_state[index].delta_delegation -= amount_i64;
                 }
-                PositionState::UNLOCKED => {}
+                PositionState::UNLOCKED | PositionState::UNLOCKING => {}
             }
         }
         Ok(())
