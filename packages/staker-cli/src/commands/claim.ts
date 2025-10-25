@@ -12,7 +12,7 @@ export class ClaimCommand extends BaseCommand {
       });
 
       // Get all coordinators
-      const poolDataProxy = getCoordinatorPoolDataProxy(this.coordinatorPoolProgram);
+      const poolDataProxy = await getCoordinatorPoolDataProxy(this.coordinatorPoolProgram);
       const coordinators = await poolDataProxy.getCoordinators();
 
       console.log(`Found ${coordinators.length} coordinator(s)`);
