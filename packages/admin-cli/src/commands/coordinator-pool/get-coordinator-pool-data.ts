@@ -1,7 +1,6 @@
 import { BaseCommand } from "@crunchdao/shared-cli";
 import { formatAddressWithLink, createTable } from "@crunchdao/shared-cli";
 import {
-  bigintMin,
   getCoordinatorPoolConfig,
   CoordinatorPoolDataProxy,
   getCoordinatorPoolDataProxy,

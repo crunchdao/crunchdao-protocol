@@ -46,7 +46,6 @@ import { setLevel } from "loglevel";
 setLevel("warn");
 
 const INITIAL_DEPOSIT_AMOUNT = 5_000;
-const FINAL_DEPOSIT_AMOUNT = 5_000;
 const STREAMFLOW_CONTRACT_ADDRESS = new PublicKey("8JMehcrSMbC7HSXVbVUX6siBTFhwMZHp2MtMCdHcoNbJ");
 
 const convert_to_smallest_crunch_unit = async (connection: Connection, amount: number) => {
