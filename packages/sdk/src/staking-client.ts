@@ -109,7 +109,7 @@ export class StakingClient {
     // Helper function to process positions of a given state
     // Returns the remaining amount after processing
     const processPositions = (
-      positions: Array<{ position: StakingPositions['positions'][number]; index: number }>,
+      positions: Array<{ position: StakingPositions["positions"][number]; index: number }>,
       stateName: string,
       amountToUnstake: bigint
     ): bigint => {
