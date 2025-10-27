@@ -1,5 +1,5 @@
 import { AnchorProvider, Program, IdlAccounts, IdlTypes } from "@coral-xyz/anchor";
-import { Keypair, PublicKey } from "@solana/web3.js";
+import { Keypair, PublicKey, TransactionInstruction } from "@solana/web3.js";
 
 import { Account, getAccount, getAssociatedTokenAddressSync } from "@solana/spl-token";
 import { Staking, StakingIDL } from "@crunchdao/programs";
@@ -61,6 +61,14 @@ export async function updateStakingConfig(
   config: StakingConfig
 ): Promise<string> {
   return await program.methods.updateConfig(config).accounts({ signer: signer.publicKey }).rpc();
+}
+
+export async function updateStakingConfigInstruction(
+  program: Program<Staking>,
+  config: StakingConfig,
+  signer: PublicKey
+): Promise<TransactionInstruction> {
+  return await program.methods.updateConfig(config).accounts({ signer }).instruction();
 }
 
 export async function markStakingAccountAsCoordinator(
@@ -129,7 +137,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
   const getUserCrnchATA = async () => {
     const wallet = requireWallet();
     const walletPublicKey = wallet.publicKey!;
-    const fromTokenAccount = await getAssociatedTokenAddressSync(
+    const fromTokenAccount = getAssociatedTokenAddressSync(
       CRNCH_TOKEN,
       walletPublicKey,
       false

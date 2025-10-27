@@ -24,6 +24,7 @@ import { CoordinatorUpgradeCommand } from "./commands/coordinator/upgrade";
 import { StakingPoolSetupCommand } from "./commands/staking/setup-config";
 import { SlashStakingPoolCommand } from "./commands/staking/slash-pool";
 import { StakingUpgradeCommand } from "./commands/staking/upgrade";
+import { UpdateStakingConfigCommand } from "./commands/staking/update-config";
 
 // Token commands
 import { SetupTokenCommand } from "./commands/token/setup";
@@ -168,6 +169,24 @@ stakingPoolCommands
     const opts = program.opts();
     const cmd = new StakingUpgradeCommand(opts);
     await cmd.execute({ buffer, spillAddress, idlBuffer: options.idlBuffer });
+  });
+
+stakingPoolCommands
+  .command("update-config")
+  .description("Update staking config parameters")
+  .option("--crnch-mint <address>", "Update CRNCH mint address")
+  .option("--admin-authority <address>", "Update admin authority address")
+  .option("--pool-authority <address>", "Update pool authority address")
+  .option("--governance-realm <address>", "Update governance realm address")
+  .action(async (options) => {
+    const opts = program.opts();
+    const cmd = new UpdateStakingConfigCommand(opts);
+    await cmd.execute({
+      crnchMint: options.crnchMint,
+      adminAuthority: options.adminAuthority,
+      poolAuthority: options.poolAuthority,
+      governanceRealm: options.governanceRealm,
+    });
   });
 
 stakingPoolCommands
