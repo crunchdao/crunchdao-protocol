@@ -104,23 +104,27 @@ export class StakingClient {
     const connection = this.connection;
     const currentEpoch = await getCurrentEpoch(connection);
 
-    let remainingAmount = amount;
     const instructionPromises: Promise<TransactionInstruction>[] = [];
 
     // Helper function to process positions of a given state
+    // Returns the remaining amount after processing
     const processPositions = (
       positions: Array<{ position: StakingPositions['positions'][number]; index: number }>,
-      stateName: string
-    ) => {
+      stateName: string,
+      amountToUnstake: bigint
+    ): bigint => {
       log.info(`Found ${positions.length} ${stateName} position(s) for undelegation`);
-      log.info(positions);
+      log.debug(positions);
+
+      let remaining = amountToUnstake;
 
       for (const { position, index } of positions) {
-        if (remainingAmount === 0n) {
+        if (remaining === 0n) {
           break;
         }
 
-        if (position.crnchStaked < remainingAmount) {
+        if (position.crnchStaked < remaining) {
+          // Position has less than we need - unstake entire position
           instructionPromises.push(
             this.coordinatorPoolProgram.methods
               .undelegate(index, convertBigIntToBN(position.crnchStaked))
@@ -129,20 +133,23 @@ export class StakingClient {
               })
               .instruction()
           );
-          remainingAmount -= position.crnchStaked;
+          remaining -= position.crnchStaked;
         } else {
+          // Position has enough - unstake only what we need
           instructionPromises.push(
             this.coordinatorPoolProgram.methods
-              .undelegate(index, convertBigIntToBN(remainingAmount))
+              .undelegate(index, convertBigIntToBN(remaining))
               .accounts({
                 coordinator,
               })
               .instruction()
           );
-          remainingAmount = 0n;
+          remaining = 0n;
           break;
         }
       }
+
+      return remaining;
     };
 
     // First, unstake from WARMUP positions
@@ -156,7 +163,7 @@ export class StakingClient {
           PositionState.WARMUP === getPositionState(position, currentEpoch)
       );
 
-    processPositions(warmupPositions, "WARMUP");
+    let remainingAmount = processPositions(warmupPositions, "WARMUP", amount);
 
     // If amount is still remaining, unstake from ACTIVE positions
     if (remainingAmount > 0n) {
@@ -170,7 +177,7 @@ export class StakingClient {
             PositionState.ACTIVE === getPositionState(position, currentEpoch)
         );
 
-      processPositions(activePositions, "ACTIVE");
+      remainingAmount = processPositions(activePositions, "ACTIVE", remainingAmount);
     }
 
     const instructions = await Promise.all(instructionPromises);
