@@ -1,5 +1,5 @@
 import { BaseCommand } from "@crunchdao/shared-cli";
-import { CoordinatorPoolServiceWithContext, getCoordinatorPoolDataProxy } from "@crunchdao/sdk";
+import { CoordinatorPoolServiceWithContext } from "@crunchdao/sdk";
 import chalk from "chalk";
 
 export class ClaimCommand extends BaseCommand {
