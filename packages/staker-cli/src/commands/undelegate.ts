@@ -1,12 +1,12 @@
-import { BaseCommand } from "@crunchdao/shared-cli";
+import { BaseCommand, formatCrunch, parseCrunch } from "@crunchdao/shared-cli";
 import { StakingClient, PositionState } from "@crunchdao/sdk";
 import { PublicKey } from "@solana/web3.js";
-import { parseCrunch } from "../utils/format";
 
 export class UndelegateCommand extends BaseCommand {
   async execute(coordinator: PublicKey, amount: number, stateStr: string): Promise<void> {
     try {
-      this.displayAction(`Undelegating ${amount} CRNCH from ${coordinator.toBase58()}`);
+      const formattedAmount = formatCrunch(parseCrunch(amount));
+      this.displayAction(`Undelegating ${formattedAmount} CRNCH from ${coordinator.toBase58()}`);
 
       const stakingClient = new StakingClient({
         connection: this.provider.connection,
@@ -25,7 +25,7 @@ export class UndelegateCommand extends BaseCommand {
         amountBigInt
       );
 
-      this.displayActionComplete(`Undelegated ${amount} CRNCH`);
+      this.displayActionComplete(`Undelegated ${formattedAmount} CRNCH`);
       console.log(`Transaction: ${signature}`);
     } catch (error) {
       console.error("❌ Error undelegating tokens:", error);

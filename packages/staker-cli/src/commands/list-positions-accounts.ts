@@ -1,6 +1,5 @@
-import { BaseCommand, createTable } from "@crunchdao/shared-cli";
+import { BaseCommand, createTable, formatCrunch } from "@crunchdao/shared-cli";
 import chalk from "chalk";
-import { formatCrunch } from "../utils/format";
 
 export class ListPositionsAccountsCommand extends BaseCommand {
   async execute(): Promise<void> {

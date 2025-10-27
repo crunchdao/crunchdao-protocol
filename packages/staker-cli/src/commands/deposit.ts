@@ -1,11 +1,11 @@
-import { BaseCommand } from "@crunchdao/shared-cli";
+import { BaseCommand, formatCrunch, parseCrunch } from "@crunchdao/shared-cli";
 import { StakingClient } from "@crunchdao/sdk";
 import { Network } from "@crunchdao/sdk/staking-client";
 
 export class DepositCommand extends BaseCommand {
   async execute(amount: number): Promise<void> {
     try {
-      this.displayAction(`Depositing ${amount} CRNCH`);
+      this.displayAction(`Depositing ${formatCrunch(parseCrunch(amount))} CRNCH`);
 
       const stakingClient = new StakingClient({
         connection: this.provider.connection,
@@ -15,7 +15,7 @@ export class DepositCommand extends BaseCommand {
 
       const signature = await stakingClient.depositAmount(amount);
 
-      this.displayActionComplete(`Deposited ${amount} CRNCH`);
+      this.displayActionComplete(`Deposited ${formatCrunch(parseCrunch(amount))} CRNCH`);
       console.log(`Transaction: ${signature}`);
     } catch (error) {
       console.error("❌ Error depositing tokens:", error);

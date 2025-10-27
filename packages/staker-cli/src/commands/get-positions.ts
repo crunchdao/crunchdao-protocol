@@ -1,4 +1,4 @@
-import { BaseCommand, createTable } from "@crunchdao/shared-cli";
+import { BaseCommand, createTable, formatCrunch } from "@crunchdao/shared-cli";
 import {
   StakingClient,
   epochToDate,
@@ -7,7 +7,6 @@ import {
   getPositionStateName,
 } from "@crunchdao/sdk";
 import chalk from "chalk";
-import { formatCrunch } from "../utils/format";
 
 export class GetPositionsCommand extends BaseCommand {
   async execute(): Promise<void> {

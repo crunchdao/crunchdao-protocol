@@ -1,6 +1,5 @@
-import { BaseCommand } from "@crunchdao/shared-cli";
+import { BaseCommand, formatCrunch } from "@crunchdao/shared-cli";
 import { StakingClient } from "@crunchdao/sdk";
-import { formatCrunch } from "../utils/format";
 
 export class GetAvailableCommand extends BaseCommand {
   async execute(): Promise<void> {

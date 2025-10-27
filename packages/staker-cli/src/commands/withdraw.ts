@@ -1,10 +1,10 @@
-import { BaseCommand } from "@crunchdao/shared-cli";
+import { BaseCommand, formatCrunch, parseCrunch } from "@crunchdao/shared-cli";
 import { StakingClient } from "@crunchdao/sdk";
 
 export class WithdrawCommand extends BaseCommand {
   async execute(amount: number): Promise<void> {
     try {
-      this.displayAction(`Withdrawing ${amount} CRNCH`);
+      this.displayAction(`Withdrawing ${formatCrunch(parseCrunch(amount))} CRNCH`);
 
       const stakingClient = new StakingClient({
         connection: this.provider.connection,
@@ -13,7 +13,7 @@ export class WithdrawCommand extends BaseCommand {
 
       const signature = await stakingClient.withdrawAmount(amount);
 
-      this.displayActionComplete(`Withdrew ${amount} CRNCH`);
+      this.displayActionComplete(`Withdrew ${formatCrunch(parseCrunch(amount))} CRNCH`);
       console.log(`Transaction: ${signature}`);
     } catch (error) {
       console.error("❌ Error withdrawing tokens:", error);
