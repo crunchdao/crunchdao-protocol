@@ -149,7 +149,7 @@ export class StakingClient {
 
     const instructions = await Promise.all(instructionPromises);
     if (instructions.length === 0) {
-      return null;
+      throw new Error("No eligible positions found for undelegation. Cannot create transaction.");
     } else {
       log.info(
         `Unstaking ${amount} (left ${amount - remainingAmount}) from ${
