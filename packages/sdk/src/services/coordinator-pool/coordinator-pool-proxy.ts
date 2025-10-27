@@ -50,7 +50,15 @@ export class CoordinatorPoolDataProxy {
   coordinatorPoolProgram: Program<CoordinatorPool>;
   coordinatorPoolData: CoordinatorPoolData | null = null;
 
-  constructor(coordinatorPoolProgram: Program<CoordinatorPool>) {
+  public static createCoordinatorPoolDataProxy = async (
+    coordinatorPoolProgram: Program<CoordinatorPool>
+  ): Promise<CoordinatorPoolDataProxy> => {
+    const proxy = new CoordinatorPoolDataProxy(coordinatorPoolProgram);
+    await proxy.loadCoordinatorPoolData();
+    return proxy;
+  };
+
+  private constructor(coordinatorPoolProgram: Program<CoordinatorPool>) {
     this.coordinatorPoolProgram = coordinatorPoolProgram;
   }
 
@@ -83,12 +91,12 @@ export class CoordinatorPoolDataProxy {
   };
 
   getCoordinators = () => {
-    assert(this.coordinatorPoolData);
+    assert(this.coordinatorPoolData !== null);
     return this.filterNonDefaultPublicKeys(this.coordinatorPoolData.coordinators);
   };
 
   getDelegations = () => {
-    assert(this.coordinatorPoolData);
+    assert(this.coordinatorPoolData !== null);
     return this.coordinatorPoolData?.delState.filter(
       (_, index) => !this.coordinatorPoolData!.coordinators[index]!.equals(PublicKey.default)
     );

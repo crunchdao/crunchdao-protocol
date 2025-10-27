@@ -1273,7 +1273,7 @@ export type CoordinatorPool = {
       ],
       "accounts": [
         {
-          "name": "authority",
+          "name": "signer",
           "writable": true,
           "signer": true
         },
