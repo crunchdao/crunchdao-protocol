@@ -58,6 +58,12 @@ export class CoordinatorPoolDataProxy {
     return proxy;
   };
 
+  /**
+   * Private constructor to enforce use of the static factory method.
+   * Direct instantiation is disallowed to ensure the instance is properly initialized
+   * with loaded CoordinatorPoolData. Please use {@link createCoordinatorPoolDataProxy}
+   * to create and initialize instances of this class.
+   */
   private constructor(coordinatorPoolProgram: Program<CoordinatorPool>) {
     this.coordinatorPoolProgram = coordinatorPoolProgram;
   }
