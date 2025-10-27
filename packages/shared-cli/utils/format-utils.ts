@@ -1,5 +1,5 @@
 /**
- * CRUNCH token has 8 decimal places
+ * CRUNCH token has 6 decimal places
  */
 // TODO: Change CRUNCH_DECIMALS to 6 (see PR description: "All CRNCH amounts properly formatted with 8 decimals, but this should go to 6 very soon.")
 const CRUNCH_DECIMALS = 6;
