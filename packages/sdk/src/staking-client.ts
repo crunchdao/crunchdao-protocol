@@ -109,7 +109,7 @@ export class StakingClient {
 
     // Helper function to process positions of a given state
     const processPositions = (
-      positions: Array<{ position: any; index: number }>,
+      positions: Array<{ position: StakingPositions['positions'][number]; index: number }>,
       stateName: string
     ) => {
       log.info(`Found ${positions.length} ${stateName} position(s) for undelegation`);
