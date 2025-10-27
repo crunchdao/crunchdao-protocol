@@ -121,8 +121,8 @@ export class StakingClient {
           positionState === getPositionState(position, currentEpoch)
       );
 
-    console.log(`Found ${eligiblePositions.length} eligible position(s) for undelegation`);
-    console.log(eligiblePositions);
+    log.info(`Found ${eligiblePositions.length} eligible position(s) for undelegation`);
+    log.info(eligiblePositions);
     for (const { position, index } of eligiblePositions) {
       if (position.crnchStaked < remainingAmount) {
         instructionPromises.push(
