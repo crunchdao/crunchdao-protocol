@@ -242,22 +242,18 @@ impl<'a> DynamicPositionArray<'a> {
             i -= 1;
             if let Some(position) = self.read_position(i)? {
                 if position.target_with_parameters == target_with_parameters {
-                    if position.get_current_position(current_epoch)? == PositionState::ACTIVE {
-                        self.make_none(i, next_index)?;
-                    } else {
-                        for j in 0..i {
-                            if let Some(mut other_position) = self.read_position(j)? {
-                                if position.is_equivalent(&other_position, current_epoch) {
-                                    self.make_none(i, next_index)?;
-                                    other_position.amount += position.amount;
-                                    other_position.activation_epoch = std::cmp::min(
-                                        other_position.activation_epoch,
-                                        position.activation_epoch,
-                                    ); // We keep the oldest activation epoch to keep information about
-                                       // how long the user has been a staker
-                                    self.write_position(j, &other_position)?;
-                                    break;
-                                }
+                    for j in 0..i {
+                        if let Some(mut other_position) = self.read_position(j)? {
+                            if position.is_equivalent(&other_position, current_epoch) {
+                                self.make_none(i, next_index)?;
+                                other_position.amount += position.amount;
+                                other_position.activation_epoch = std::cmp::min(
+                                    other_position.activation_epoch,
+                                    position.activation_epoch,
+                                ); // We keep the oldest activation epoch to keep information about
+                                   // how long the user has been a staker
+                                self.write_position(j, &other_position)?;
+                                break;
                             }
                         }
                     }
