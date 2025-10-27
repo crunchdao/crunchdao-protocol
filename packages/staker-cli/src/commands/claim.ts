@@ -11,12 +11,6 @@ export class ClaimCommand extends BaseCommand {
         program: this.coordinatorPoolProgram,
       });
 
-      // Get all coordinators
-      const poolDataProxy = await getCoordinatorPoolDataProxy(this.coordinatorPoolProgram);
-      const coordinators = await poolDataProxy.getCoordinators();
-
-      console.log(`Found ${coordinators.length} coordinator(s)`);
-
       const results = await coordinatorPoolService.claimAll();
 
       if (this.resolvedOptions.output === "json") {
