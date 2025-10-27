@@ -103,7 +103,7 @@ export class StakingClient {
     coordinator: PublicKey,
     positionState: PositionState.WARMUP | PositionState.ACTIVE,
     amount: bigint
-  ) {
+  ): Promise<string | null> {
     const stakeAccountPositions = await this.getUserPositionsAccount();
     const connection = this.connection;
     const currentEpoch = await getCurrentEpoch(connection);
@@ -149,7 +149,7 @@ export class StakingClient {
 
     const instructions = await Promise.all(instructionPromises);
     if (instructions.length === 0) {
-      throw new Error("No eligible positions found for undelegation. Cannot create transaction.");
+      return null;
     } else {
       log.info(
         `Unstaking ${amount} (left ${amount - remainingAmount}) from ${
