@@ -113,8 +113,10 @@ export class StakingClient {
       stateName: string,
       amountToUnstake: bigint
     ): bigint => {
-      log.info(`Found ${positions.length} ${stateName} position(s) for undelegation`);
-      log.debug(positions);
+      if (positions.length > 0) {
+        log.info(`Found ${positions.length} ${stateName} position(s) for undelegation`);
+        log.debug(positions);
+      }
 
       let remaining = amountToUnstake;
 
