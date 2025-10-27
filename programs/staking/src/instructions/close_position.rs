@@ -1,7 +1,6 @@
 use crate::constants::*;
 use crate::errors::ErrorCode;
 use crate::state::*;
-use crate::utils::clock::get_current_epoch;
 use anchor_lang::prelude::*;
 
 #[derive(Accounts)]
@@ -15,7 +14,7 @@ pub struct ClosePosition<'info> {
     #[account(mut)]
     pub stake_account_positions: Account<'info, StakingPositions>,
 
-    #[account(mut,
+    #[account(
         seeds = [
             STAKING_ACCOUNT_SEED.as_bytes(),
             user_key.key().as_ref()
@@ -57,7 +56,6 @@ pub fn close_position(
     let i: usize = index.into();
     let stake_account_positions = &mut ctx.accounts.stake_account_positions;
     let config = &ctx.accounts.config;
-    let current_epoch = get_current_epoch()?;
     let maybe_target_account = &mut ctx.accounts.target_account;
 
     if target_with_parameters == TargetWithParameters::Voting {
@@ -80,78 +78,30 @@ pub fn close_position(
             ErrorCode::InvalidPoolAuthority
         )
     }
-    let mut current_position: StakingPosition = stake_account_positions.positions[i].clone();
+    let current_position: StakingPosition = stake_account_positions.positions[i].clone();
 
     if current_position.target_with_parameters != target_with_parameters {
         return Err(error!(ErrorCode::WrongTarget));
     }
-
-    let original_amount = current_position.crnch_staked;
 
     let remaining_amount = current_position
         .crnch_staked
         .checked_sub(amount)
         .ok_or_else(|| error!(ErrorCode::AmountBiggerThanPosition))?;
 
-    match current_position.get_current_position(current_epoch)? {
-        PositionState::LOCKED => {
-            // If remaining amount is 0 keep only 1 position
-            if remaining_amount == 0 {
-                current_position.unlocking_start = Some(current_epoch + 1);
-                stake_account_positions.positions[i] = current_position;
-                // Otherwise leave remaining amount in the current position and
-                // create another position with the rest. The newly created position
-                // will unlock after unlocking_duration epochs.
+    stake_account_positions.total_crnch_staked =
+        stake_account_positions.total_crnch_staked - amount;
 
-                assert_eq!(
-                    original_amount,
-                    stake_account_positions.positions[i].crnch_staked
-                );
-            } else {
-                current_position.crnch_staked = remaining_amount;
-                stake_account_positions.positions[i] = current_position;
-
-                //let j = stake_account_positions
-                //    .reserve_new_index(&mut ctx.accounts.stake_account_metadata.next_index)?;
-                stake_account_positions.add_stake(
-                    current_epoch,
-                    amount,
-                    amount,
-                    target_with_parameters,
-                ); //check this, as it was current_position.target_with_parameters
-
-                //assert_ne!(i, j);
-                assert_eq!(
-                    original_amount,
-                    stake_account_positions.positions[0]
-                        .crnch_staked
-                        .checked_add(stake_account_positions.positions[i].crnch_staked)
-                        .ok_or_else(|| error!(ErrorCode::GenericOverflow))?
-                );
-            }
-
-            //if let Some(target_account) = maybe_target_account {
-            //    target_account.add_unlocking(amount, current_epoch)?;
-            //}
-        }
-        PositionState::LOCKING => {
-
-            //if remaining_amount == 0 {
-            //    stake_account_positions
-            //        .make_none(i, &mut ctx.accounts.stake_account_metadata.next_index)?;
-            //} else {
-            //    current_position.amount = remaining_amount;
-            //    stake_account_positions.write_position(i, &current_position)?;
-            //}
-            //if let Some(target_account) = maybe_target_account {
-            //    target_account.add_unlocking(amount, current_epoch)?;
-            //}
-        }
-        PositionState::UNLOCKED => {
-            //return Err(error!(ErrorCode::AlreadyUnlocking));
-        } //PositionState::UNLOCKING | PositionState::PREUNLOCKING | PositionState::UNLOCKED => {
-          //    return Err(error!(ErrorCode::AlreadyUnlocking));
-          //}
+    msg!(
+        "close warming position at index {} remaining amount: {}",
+        i,
+        remaining_amount
+    );
+    if remaining_amount == 0 {
+        //remove the position from the array
+        stake_account_positions.positions.remove(i);
+    } else {
+        stake_account_positions.positions[i].crnch_staked = remaining_amount;
     }
 
     //stake_account_positions.adjust_rent_if_needed(&ctx.accounts.user_key.key())?;

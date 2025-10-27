@@ -16,7 +16,7 @@ import { sendTransaction } from "./utils/transaction";
 import { PositionState, StakingPositions } from "./types";
 import { StakingService, StakingServiceWithContext } from "./services/staking";
 import { getNetworkConstants } from "./config";
-import { log } from "./utils";
+import { log, setLevel } from "./utils";
 import { getCoordinatorPoolDataProxy } from "./services/coordinator-pool";
 import { CoordinatorPoolDataProxy } from "./services/coordinator-pool/coordinator-pool-proxy";
 import { bigintMax, bigintMin } from "./utils/bigint";
@@ -27,11 +27,15 @@ import {
   getStakingPositionsAddress,
 } from "./pdas";
 
-log.setLevel("debug");
+setLevel("debug");
+
+export { CoordinatorPoolDataProxy };
+
+export type Network = "mainnet" | "devnet" | "localnet";
 
 export type StakingClientConfig = {
   connection: Connection;
-  network?: "mainnet" | "devnet" | "localnet";
+  network?: Network;
   wallet: AnchorWallet;
 };
 
@@ -39,7 +43,7 @@ export class StakingClient {
   connection: Connection;
   wallet: AnchorWallet;
   provider: AnchorProvider;
-  network: "mainnet" | "devnet" | "localnet";
+  network: Network;
   stakingProgram: Program<Staking>;
   coordinatorPoolProgram: Program<CoordinatorPool>;
   stakingService: StakingService;
@@ -97,9 +101,9 @@ export class StakingClient {
 
   async unstakeFromCoordinator(
     coordinator: PublicKey,
-    positionState: PositionState.LOCKED | PositionState.LOCKING,
+    positionState: PositionState.WARMUP | PositionState.ACTIVE,
     amount: bigint
-  ) {
+  ): Promise<string | null> {
     const stakeAccountPositions = await this.getUserPositionsAccount();
     const connection = this.connection;
     const currentEpoch = await getCurrentEpoch(connection);
@@ -117,6 +121,8 @@ export class StakingClient {
           positionState === getPositionState(position, currentEpoch)
       );
 
+    log.info(`Found ${eligiblePositions.length} eligible position(s) for undelegation`);
+    log.info(eligiblePositions);
     for (const { position, index } of eligiblePositions) {
       if (position.crnchStaked < remainingAmount) {
         instructionPromises.push(
@@ -142,6 +148,15 @@ export class StakingClient {
     }
 
     const instructions = await Promise.all(instructionPromises);
+    if (instructions.length === 0) {
+      return null;
+    } else {
+      log.info(
+        `Unstaking ${amount} (left ${amount - remainingAmount}) from ${
+          instructions.length
+        } positions`
+      );
+    }
     return sendTransaction(connection, this.wallet, instructions);
   }
 
@@ -223,8 +238,7 @@ export class StakingClient {
   }
 
   public async getPoolDataAccount(): Promise<CoordinatorPoolDataProxy> {
-    const poolDataProxy = getCoordinatorPoolDataProxy(this.coordinatorPoolProgram);
-    await poolDataProxy.reload();
+    const poolDataProxy = await getCoordinatorPoolDataProxy(this.coordinatorPoolProgram);
     return poolDataProxy;
   }
 
@@ -310,11 +324,17 @@ export class StakingClient {
     const instructions = await this.getAdvanceDelegationRecordInstructions(simulationPayer);
 
     let totalRewards = 0n;
+    const simulationLogs: string[][] = [];
 
     for (const instruction of instructions.advanceDelegationRecordInstructions) {
       const tx = new Transaction().add(instruction);
       tx.feePayer = simulationPayer ?? this.wallet.publicKey;
       const res = await this.connection.simulateTransaction(tx);
+
+      if (res.value.logs) {
+        simulationLogs.push(res.value.logs);
+      }
+
       const val = res.value.returnData?.data[0];
       if (val === undefined) {
         continue;
@@ -329,6 +349,7 @@ export class StakingClient {
         instructions.lowestEpoch === undefined
           ? undefined
           : epochToDate(instructions.lowestEpoch + 53n),
+      simulationLogs,
     };
   }
 }

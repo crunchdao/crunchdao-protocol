@@ -98,6 +98,12 @@ pub fn claim(ctx: Context<Claim>) -> Result<frac64> {
         &coordinator.key(),
         get_current_epoch()?,
     )?;
+
+    if reward == 0 {
+        delegation_record.advance(get_current_epoch()?)?;
+        return Ok(0);
+    }
+
     coordinator_pool_data.claimable_rewards -= reward;
 
     // transfer delegator reward from pool_reward_custody to stake_account_custody

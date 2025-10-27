@@ -2,23 +2,11 @@ import type { Position, StakeAccountPositions, TargetWithParameters } from "../t
 import { PositionState } from "../types";
 
 export const getPositionState = (position: Position, currentEpoch: bigint): PositionState => {
-  if (currentEpoch < position.activationEpoch) {
-    return PositionState.LOCKING;
-  }
-  if (!position.unlockingStart) {
-    return PositionState.LOCKED;
-  }
-  const hasActivated = position.activationEpoch <= currentEpoch;
-  const unlockStarted = position.unlockingStart <= currentEpoch;
-  const unlockEnded = position.unlockingStart + 1n <= currentEpoch;
+  return currentEpoch < position.activationEpoch ? PositionState.WARMUP : PositionState.ACTIVE;
+};
 
-  if (hasActivated && !unlockStarted) {
-    return PositionState.PREUNLOCKING;
-  } else if (unlockStarted && !unlockEnded) {
-    return PositionState.UNLOCKING;
-  } else {
-    return PositionState.UNLOCKED;
-  }
+export const getPositionStateName = (state: PositionState): string => {
+  return PositionState[state];
 };
 
 export const getAmountByTargetAndState = (options: {

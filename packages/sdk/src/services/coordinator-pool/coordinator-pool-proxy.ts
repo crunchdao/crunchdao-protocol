@@ -5,6 +5,7 @@ import { PublicKey } from "@solana/web3.js";
 import { COORDINATOR_POOL_CONFIG } from "./constants";
 import { CoordinatorPoolData } from "../../types";
 import { convertBNToBigInt } from "../../utils/bn";
+import { assert } from "../../utils";
 
 type CoordinatorPoolConfig = IdlAccounts<CoordinatorPool>["coordinatorPoolConfig"];
 
@@ -49,11 +50,25 @@ export class CoordinatorPoolDataProxy {
   coordinatorPoolProgram: Program<CoordinatorPool>;
   coordinatorPoolData: CoordinatorPoolData | null = null;
 
-  constructor(coordinatorPoolProgram: Program<CoordinatorPool>) {
+  public static createCoordinatorPoolDataProxy = async (
+    coordinatorPoolProgram: Program<CoordinatorPool>
+  ): Promise<CoordinatorPoolDataProxy> => {
+    const proxy = new CoordinatorPoolDataProxy(coordinatorPoolProgram);
+    await proxy.loadCoordinatorPoolData();
+    return proxy;
+  };
+
+  /**
+   * Private constructor to enforce use of the static factory method.
+   * Direct instantiation is disallowed to ensure the instance is properly initialized
+   * with loaded CoordinatorPoolData. Please use {@link createCoordinatorPoolDataProxy}
+   * to create and initialize instances of this class.
+   */
+  private constructor(coordinatorPoolProgram: Program<CoordinatorPool>) {
     this.coordinatorPoolProgram = coordinatorPoolProgram;
   }
 
-  private loadCoordinatorPoolData = async () => {
+  public loadCoordinatorPoolData = async () => {
     if (!this.coordinatorPoolData) {
       const config = await getCoordinatorPoolConfig(this.coordinatorPoolProgram);
       this.coordinatorPoolData = convertBNToBigInt(
@@ -62,6 +77,11 @@ export class CoordinatorPoolDataProxy {
         )
       );
     }
+  };
+
+  reload = async () => {
+    this.coordinatorPoolData = null;
+    await this.loadCoordinatorPoolData();
   };
 
   private filterNonDefaultPublicKeys = (keys: PublicKey[]) => {
@@ -76,19 +96,43 @@ export class CoordinatorPoolDataProxy {
     return index;
   };
 
-  reload = async () => {
-    this.coordinatorPoolData = null;
-    await this.loadCoordinatorPoolData();
+  getCoordinators = () => {
+    assert(this.coordinatorPoolData !== null);
+    return this.filterNonDefaultPublicKeys(this.coordinatorPoolData.coordinators);
   };
 
-  getCoordinators = async () => {
-    await this.loadCoordinatorPoolData();
-    return this.filterNonDefaultPublicKeys(this.coordinatorPoolData!.coordinators);
+  getDelegations = () => {
+    assert(this.coordinatorPoolData !== null);
+    return this.coordinatorPoolData?.delState.filter(
+      (_, index) => !this.coordinatorPoolData!.coordinators[index]!.equals(PublicKey.default)
+    );
   };
 
-  getLastUpdatedEpoch = async () => {
-    await this.loadCoordinatorPoolData();
+  getSelfDelegations = () => {
+    assert(this.coordinatorPoolData);
+    return this.coordinatorPoolData?.selfDelState.filter(
+      (_, index) => !this.coordinatorPoolData!.coordinators[index]!.equals(PublicKey.default)
+    );
+  };
+
+  getClaimableRewards = () => {
+    assert(this.coordinatorPoolData);
+    return this.coordinatorPoolData!.claimableRewards;
+  };
+
+  getLastUpdatedEpoch = () => {
+    assert(this.coordinatorPoolData);
     return this.coordinatorPoolData!.lastUpdatedEpoch;
+  };
+
+  getEvents = () => {
+    assert(this.coordinatorPoolData);
+    return this.coordinatorPoolData!.events;
+  };
+
+  getNumEvents = () => {
+    assert(this.coordinatorPoolData);
+    return this.coordinatorPoolData!.numEvents;
   };
 
   /*
@@ -96,8 +140,7 @@ export class CoordinatorPoolDataProxy {
    * self - amount staked by the coordinator itself
    * delegated - amount staked by delegators to this coordinator
    */
-  getStakedAmountsForCoordinator = async (coordinator: PublicKey) => {
-    await this.loadCoordinatorPoolData();
+  getStakedAmountsForCoordinator = (coordinator: PublicKey) => {
     const coordinatorIndex = this.findCoordinatorIndex(coordinator);
     const delState = this.coordinatorPoolData!.delState[coordinatorIndex]!;
     const selfDelState = this.coordinatorPoolData!.selfDelState[coordinatorIndex]!;

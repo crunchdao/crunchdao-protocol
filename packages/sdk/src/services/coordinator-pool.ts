@@ -119,16 +119,19 @@ export async function advanceEpoch(
   return tx;
 }
 
-export function getCoordinatorPoolDataProxy(
+export async function getCoordinatorPoolDataProxy(
   coordinatorPoolProgram: Program<CoordinatorPool>
-): CoordinatorPoolDataProxy {
-  return new CoordinatorPoolDataProxy(coordinatorPoolProgram);
+): Promise<CoordinatorPoolDataProxy> {
+  const coordinatorPoolDataProxy = await CoordinatorPoolDataProxy.createCoordinatorPoolDataProxy(
+    coordinatorPoolProgram
+  );
+  return coordinatorPoolDataProxy;
 }
 
 export async function getCoordinatorPoolData(
   coordinatorPoolProgram: Program<CoordinatorPool>
 ): Promise<CoordinatorPoolData> {
-  const proxy = new CoordinatorPoolDataProxy(coordinatorPoolProgram);
+  const proxy = await getCoordinatorPoolDataProxy(coordinatorPoolProgram);
   return await proxy.getData();
 }
 
@@ -253,7 +256,7 @@ export type CoordinatorPoolService = {
   undelegate: (positionIndex: number, amount: BN, coordinator: PublicKey) => Promise<string>;
   claim: (coordinator: PublicKey) => Promise<string>;
   claimAll: () => Promise<{ coordinator: PublicKey; signature: string }[]>;
-  getCoordinatorPoolDataProxy: () => CoordinatorPoolDataProxy;
+  getCoordinatorPoolDataProxy: () => Promise<CoordinatorPoolDataProxy>;
 };
 
 type CoordinatorPoolContext = {
@@ -315,8 +318,8 @@ export const CoordinatorPoolServiceWithContext = function (
   }
 
   async function claimAll(): Promise<{ coordinator: PublicKey; signature: string }[]> {
-    const proxy = getCoordinatorPoolDataProxy();
-    const coordinators = await proxy.getCoordinators();
+    const proxy = await getCoordinatorPoolDataProxy();
+    const coordinators = proxy.getCoordinators();
 
     const results: { coordinator: PublicKey; signature: string }[] = [];
 
@@ -333,8 +336,9 @@ export const CoordinatorPoolServiceWithContext = function (
     return results;
   }
 
-  const getCoordinatorPoolDataProxy = (): CoordinatorPoolDataProxy =>
-    new CoordinatorPoolDataProxy(program);
+  const getCoordinatorPoolDataProxy = async (): Promise<CoordinatorPoolDataProxy> => {
+    return await CoordinatorPoolDataProxy.createCoordinatorPoolDataProxy(program);
+  };
 
   return {
     delegate,

@@ -1,4 +1,4 @@
-import { BaseCommand } from "@crunchdao/shared-cli";
+import { BaseCommand, formatCrunch, parseCrunch } from "@crunchdao/shared-cli";
 import { getCoordinatorPoolConfig, getCoordinatorPoolConfigPDA } from "@crunchdao/sdk";
 import { getAssociatedTokenAddressSync, getMint, createMintToInstruction } from "@solana/spl-token";
 import { Transaction } from "@solana/web3.js";
@@ -17,7 +17,8 @@ export class MintRewardsCommand extends BaseCommand {
         throw new Error("⛔ Minting rewards is only allowed on devnet or localhost for safety");
       }
 
-      this.displayAction(`Minting ${amount} CRNCH tokens to reward custody (devnet only)`);
+      const formattedAmount = formatCrunch(parseCrunch(amount));
+      this.displayAction(`Minting ${formattedAmount} CRNCH tokens to reward custody (devnet only)`);
 
       // Get the coordinator pool config
       const configPDA = await getCoordinatorPoolConfigPDA(this.coordinatorPoolProgram);
@@ -48,7 +49,7 @@ export class MintRewardsCommand extends BaseCommand {
       const mintInfo = await getMint(this.provider.connection, config.crnchMint);
       const amountWithDecimals = amount * Math.pow(10, mintInfo.decimals);
 
-      console.log(`Minting ${amount} CRNCH (${amountWithDecimals} with decimals)...`);
+      console.log(`Minting ${formattedAmount} CRNCH (${amountWithDecimals} with decimals)...`);
 
       // Create mint instruction
       const mintIx = createMintToInstruction(
@@ -62,7 +63,7 @@ export class MintRewardsCommand extends BaseCommand {
       const transaction = new Transaction().add(mintIx);
       const signature = await this.provider.sendAndConfirm(transaction);
 
-      this.displayActionComplete(`Minted ${amount} CRNCH: ${signature}`);
+      this.displayActionComplete(`Minted ${formattedAmount} CRNCH: ${signature}`);
       console.log(`Transaction: ${signature}`);
     } catch (error) {
       console.error("❌ Error minting rewards:", error);

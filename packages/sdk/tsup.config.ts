@@ -3,7 +3,11 @@ import { defineConfig } from "tsup";
 export default defineConfig({
   entry: ["src/index.ts", "src/utils/index.ts", "src/model-sign.ts"],
   format: ["cjs", "esm"],
-  dts: true,
+  dts: {
+    compilerOptions: {
+      declarationMap: true,
+    },
+  },
   splitting: false,
   sourcemap: true,
   clean: true,

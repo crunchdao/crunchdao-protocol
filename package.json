@@ -8,7 +8,7 @@
     "packages/*"
   ],
   "scripts": {
-    "format": "prettier . --write",
+    "format": "prettier . --write && cargo fmt --all",
     "format:check": "prettier . --check",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
