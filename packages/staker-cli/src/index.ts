@@ -67,11 +67,10 @@ program
   .description("Undelegate tokens from a coordinator")
   .argument("<coordinator>", "Coordinator public key")
   .argument("<amount>", "Amount of CRNCH to undelegate")
-  .option("-s, --state <state>", "Position state (locked|locking)", "locked")
-  .action(async (coordinator, amount, options) => {
+  .action(async (coordinator, amount) => {
     const opts = program.opts();
     const cmd = new UndelegateCommand(opts);
-    await cmd.execute(new PublicKey(coordinator), parseFloat(amount), options.state);
+    await cmd.execute(new PublicKey(coordinator), parseFloat(amount));
   });
 
 // Get positions command
