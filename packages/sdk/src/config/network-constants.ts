@@ -21,7 +21,7 @@ const NETWORK_CONSTANTS: Record<string, NetworkConstants> = {
   devnet: {
     MULTISIG_ADDRESS: new PublicKey("3SHcgiWakTgqbSR7GjvGjC1CmvEfDsreHRvvJjNCmW3E"),
     MULTISIG_VAULT: new PublicKey("CfXdyjEe8uRwxYfuPbpYjUCRMENgxC67GFhGCKaiprnQ"),
-    CRNCH_TOKEN: new PublicKey("C4L4irVHGyuj9KvqaeuFwq6cVmkDw473RwGobM9cnfvC"),
+    CRNCH_TOKEN: new PublicKey("DpLg1Kj9V5VEYKDEFVEoHZtUh6aTmD86GYY4miebKBMC"),
     USDC_TOKEN: new PublicKey("B9yyYFe3S6i2LVrZeEpXtyVVMUr4vzrQquzzb7pLsNhy"),
     GOVERNANCE_ADDRESS: new PublicKey("GovER5Lthms3bLBqWub97yVrMmEogzX7xNjdXpPPCVZw"),
     STAKING_ADDRESS: new PublicKey("H27C7y9p3rrotWJUULg6prrp8fCqxbFhNqdfeapHEvHc"),

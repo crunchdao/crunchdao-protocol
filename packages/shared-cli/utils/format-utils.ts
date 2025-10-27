@@ -2,7 +2,7 @@
  * CRUNCH token has 8 decimal places
  */
 // TODO: Change CRUNCH_DECIMALS to 6 (see PR description: "All CRNCH amounts properly formatted with 8 decimals, but this should go to 6 very soon.")
-const CRUNCH_DECIMALS = 8;
+const CRUNCH_DECIMALS = 6;
 const CRUNCH_LAMPORTS_PER_TOKEN = 10 ** CRUNCH_DECIMALS;
 
 /**
