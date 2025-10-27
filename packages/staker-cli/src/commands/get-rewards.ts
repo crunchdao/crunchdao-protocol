@@ -22,6 +22,7 @@ export class GetRewardsCommand extends BaseCommand {
           totalRewards: rewardsData.totalRewards.toString(),
           formatted: totalRewardsCRNCH,
           expiry: rewardsData.expiry,
+          simulationLogs: rewardsData.simulationLogs,
         });
       } else {
         console.log(chalk.cyan.bold("\n💰 Claimable Rewards"));
@@ -30,9 +31,21 @@ export class GetRewardsCommand extends BaseCommand {
         console.log(`Raw amount: ${chalk.gray(rewardsData.totalRewards.toString())}`);
         if (rewardsData.expiry) {
           console.log(
-            `Expiry: ${chalk.yellow(new Date(rewardsData.expiry * 1000).toLocaleString())}`
+            `Expiry: ${chalk.yellow(new Date(Number(rewardsData.expiry) * 1000).toLocaleString())}`
           );
         }
+
+        if (rewardsData.simulationLogs && rewardsData.simulationLogs.length > 0) {
+          console.log(chalk.cyan.bold("\n📋 Simulation Logs"));
+          console.log(chalk.gray("═".repeat(60)));
+          rewardsData.simulationLogs.forEach((logs, index) => {
+            console.log(chalk.yellow(`\nSimulation ${index + 1}:`));
+            logs.forEach((log) => {
+              console.log(chalk.gray(`  ${log}`));
+            });
+          });
+        }
+
         console.log();
       }
     } catch (error) {

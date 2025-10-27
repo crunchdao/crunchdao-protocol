@@ -136,6 +136,14 @@ impl CoordinatorPoolData {
         coordinator: &Pubkey,
         current_epoch: u64,
     ) -> Result<frac64> {
+        msg!(
+            "calculate_reward: from_epoch={}, current_epoch={}, num_events={}, num_positions={}",
+            from_epoch,
+            current_epoch,
+            self.num_events,
+            positions.positions.len()
+        );
+
         self.assert_up_to_date(current_epoch)?;
 
         let coordinator_index = self.get_coordinator_index(coordinator)?;
@@ -143,16 +151,25 @@ impl CoordinatorPoolData {
         let mut reward: frac64 = 0;
         let mut event_amounts = [0_u64; MAX_EVENTS];
 
+        let mut matching_positions = 0;
         for position in positions.positions.iter() {
             // Skip positions that are not for the coordinator
             match position.target_with_parameters {
                 TargetWithParameters::CoordinatorPool {
                     coordinator: ref position_coordinator,
-                } if position_coordinator == coordinator => {}
+                } if position_coordinator == coordinator => {
+                    matching_positions += 1;
+                }
                 _ => continue,
             }
 
             let mut last_event_index: usize = self.num_events.try_into()?;
+            msg!(
+                "Processing position {} (activation_epoch={}, crnch_staked={})",
+                matching_positions,
+                position.activation_epoch,
+                position.crnch_staked
+            );
             loop {
                 // prevent infinite loop and double counting events
                 // by breaking the loop when visiting all events
@@ -170,7 +187,13 @@ impl CoordinatorPoolData {
                     break;
                 }
                 let position_state = position.get_position_state_at_epoch(event.epoch)?;
-
+                msg!(
+                    "Position {}, {} state at epoch {}: {:?}",
+                    position.activation_epoch,
+                    position.crnch_staked,
+                    event.epoch,
+                    position_state
+                );
                 // Skip positions that are not locked
                 match position_state {
                     PositionState::LOCKED | PositionState::UNLOCKING => {}
@@ -178,11 +201,23 @@ impl CoordinatorPoolData {
                         continue;
                     }
                 }
+                msg!(
+                    "Adding {} to event index {}",
+                    position.crnch_staked,
+                    last_event_index
+                );
                 event_amounts[last_event_index % MAX_EVENTS] += position.crnch_staked;
             }
         }
         for (i, amount) in event_amounts.iter().enumerate() {
             let event = self.get_event(i);
+            msg!(
+                "Event {}: amount={}, epoch={}, y={}",
+                i,
+                amount,
+                event.epoch,
+                event.y
+            );
             if *amount > 0 {
                 let reward_for_event = event.calculate_reward(
                     *amount,
@@ -190,7 +225,7 @@ impl CoordinatorPoolData {
                     &self.coordinator_stake_accounts[coordinator_index]
                         == stake_account_positions_key,
                 )?;
-
+                msg!("Reward for event {}: {}", i, reward_for_event);
                 reward += reward_for_event;
             }
         }
@@ -216,6 +251,14 @@ impl CoordinatorPoolData {
         // For now we only process the active season
         let total_stake_of_epoch: u64 = self.get_total_season_stake(season.clone());
 
+        msg!(
+            "advance: current_epoch={}, last_updated_epoch={}, total_stake_of_epoch={}, season_emission={}",
+            current_epoch,
+            self.last_updated_epoch,
+            total_stake_of_epoch,
+            season.epoch_emission
+        );
+
         // Only process if there is stake in the season
         if total_stake_of_epoch > 0 {
             // Simple initial approach just advances one epoch a time
@@ -229,6 +272,16 @@ impl CoordinatorPoolData {
                     self.del_state[coordinator_index].total_delegation;
                 let total_coordinator_delegation =
                     coordinator_self_delegation + coordinator_other_delegation;
+
+                msg!(
+                    "Coordinator {}: self_del={}, other_del={}, total={}, self_delta={}, other_delta={}",
+                    coordinator_index,
+                    coordinator_self_delegation,
+                    coordinator_other_delegation,
+                    total_coordinator_delegation,
+                    self.self_del_state[coordinator_index].delta_delegation,
+                    self.del_state[coordinator_index].delta_delegation
+                );
 
                 // Fraction of global stake this coordinator has
                 let coordinator_ratio =
@@ -259,6 +312,14 @@ impl CoordinatorPoolData {
                 } else {
                     0
                 };
+
+                msg!(
+                    "Coordinator {}: global_self_ratio={}, global_other_ratio={}, epoch_emission={}",
+                    coordinator_index,
+                    global_self_ratio,
+                    global_other_ratio,
+                    season.epoch_emission
+                );
 
                 self.create_reward_events_for_coordinator(
                     self.last_updated_epoch,

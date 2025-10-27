@@ -14,6 +14,7 @@ import { GetAvailableCommand } from "./commands/get-available";
 import { GetRewardsCommand } from "./commands/get-rewards";
 import { ClaimCommand } from "./commands/claim";
 import { ListAccountsCommand } from "./commands/list-accounts";
+import { ListPositionsAccountsCommand } from "./commands/list-positions-accounts";
 
 const program = new Command();
 
@@ -120,6 +121,16 @@ program
   .action(async () => {
     const opts = program.opts();
     const cmd = new ListAccountsCommand(opts);
+    await cmd.execute();
+  });
+
+// List all positions accounts command
+program
+  .command("list-positions-accounts")
+  .description("List all StakingPositions accounts")
+  .action(async () => {
+    const opts = program.opts();
+    const cmd = new ListPositionsAccountsCommand(opts);
     await cmd.execute();
   });
 

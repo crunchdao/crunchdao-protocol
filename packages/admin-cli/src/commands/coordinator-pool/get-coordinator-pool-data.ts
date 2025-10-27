@@ -55,8 +55,12 @@ export class GetCoordinatorPoolDataCommand extends BaseCommand {
           events: coordinatorPoolData.getEvents().map((event: any) => ({
             epoch: event.epoch.toString(),
             y: event.y.toString(),
+            eventData: event.eventData.map((data: any) => ({
+              selfRewardRatio: data.selfRewardRatio.toString(),
+              otherRewardRatio: data.otherRewardRatio.toString(),
+            })),
           })),
-          numEvents: coordinatorPoolData.numEvents.toString(),
+          numEvents: coordinatorPoolData.getEvents().length.toString(),
         });
       } else {
         // Interactive display
@@ -294,7 +298,7 @@ export class GetCoordinatorPoolDataCommand extends BaseCommand {
   }
 
   private displayEvents(events: any[], activeCount: number): void {
-    const table = createTable({ colWidths: [8, 25, 25] });
+    const table = createTable({ colWidths: [8, 15, 20] });
     table.push([chalk.yellow("Index"), chalk.yellow("Epoch"), chalk.yellow("Y")]);
 
     // Show most recent events first (up to 20)
@@ -315,6 +319,39 @@ export class GetCoordinatorPoolDataCommand extends BaseCommand {
     }
 
     console.log(table.toString());
+
+    // Display event data for most recent event
+    if (activeCount > 0) {
+      const mostRecentEvent = events[(activeCount - 1) % MAX_EVENTS];
+      if (mostRecentEvent && mostRecentEvent.eventData) {
+        console.log(
+          chalk.cyan.bold(
+            "\n📊 Event Data for Most Recent Event (Epoch " + mostRecentEvent.epoch + ")"
+          )
+        );
+        console.log(chalk.gray("─".repeat(80)));
+
+        const eventDataTable = createTable({ colWidths: [10, 25, 25] });
+        eventDataTable.push([
+          chalk.yellow("Coord #"),
+          chalk.yellow("Self Reward Ratio"),
+          chalk.yellow("Other Reward Ratio"),
+        ]);
+
+        mostRecentEvent.eventData.forEach((data: any, idx: number) => {
+          // Only show non-zero entries
+          if (data.selfRewardRatio !== 0 || data.otherRewardRatio !== 0) {
+            eventDataTable.push([
+              chalk.white(idx.toString()),
+              chalk.green(data.selfRewardRatio.toString()),
+              chalk.cyan(data.otherRewardRatio.toString()),
+            ]);
+          }
+        });
+
+        console.log(eventDataTable.toString());
+      }
+    }
   }
 
   private waitForKeypress(): Promise<string> {

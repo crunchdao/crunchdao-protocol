@@ -47,6 +47,7 @@ import { InitialiseSeasonsCommand } from "./commands/coordinator-pool/initialise
 import { CreateSeasonCommand } from "./commands/coordinator-pool/create-season";
 import { LockSeasonCommand } from "./commands/coordinator-pool/lock-season";
 import { GetSeasonsCommand } from "./commands/coordinator-pool/get-seasons";
+import { SetDelegationCommand } from "./commands/coordinator-pool/set-delegation";
 
 const program = new Command();
 
@@ -443,6 +444,34 @@ coordinatorPoolCommand
     const cmd = new GetSeasonsCommand(opts);
     await cmd.execute();
   });
+
+coordinatorPoolCommand
+  .command("set-delegation")
+  .description("Set delegation values for a coordinator by index")
+  .argument("<coordinator-index>", "Coordinator index (0-based)")
+  .argument("<total-delegation>", "Total delegation amount")
+  .argument("<delta-delegation>", "Delta delegation amount (can be negative)")
+  .argument("<total-self-delegation>", "Total self delegation amount")
+  .argument("<delta-self-delegation>", "Delta self delegation amount (can be negative)")
+  .action(
+    async (
+      coordinatorIndex,
+      totalDelegation,
+      deltaDelegation,
+      totalSelfDelegation,
+      deltaSelfDelegation
+    ) => {
+      const opts = program.opts();
+      const cmd = new SetDelegationCommand(opts);
+      await cmd.execute(
+        parseInt(coordinatorIndex),
+        parseInt(totalDelegation),
+        parseInt(deltaDelegation),
+        parseInt(totalSelfDelegation),
+        parseInt(deltaSelfDelegation)
+      );
+    }
+  );
 
 addAdminConfigCommands(program);
 

@@ -1260,6 +1260,90 @@ export type CoordinatorPool = {
       ]
     },
     {
+      "name": "setDelegation",
+      "discriminator": [
+        28,
+        231,
+        56,
+        197,
+        225,
+        173,
+        129,
+        74
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "poolConfig",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "coordinatorPoolData",
+          "writable": true,
+          "relations": [
+            "poolConfig"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "coordinatorIndex",
+          "type": "u8"
+        },
+        {
+          "name": "totalDelegation",
+          "type": "u64"
+        },
+        {
+          "name": "deltaDelegation",
+          "type": "i64"
+        },
+        {
+          "name": "totalSelfDelegation",
+          "type": "u64"
+        },
+        {
+          "name": "deltaSelfDelegation",
+          "type": "i64"
+        }
+      ]
+    },
+    {
       "name": "setupCoordinatorStakingPoolAccount",
       "discriminator": [
         238,

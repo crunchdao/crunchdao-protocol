@@ -30,10 +30,11 @@ export class GetPositionsCommand extends BaseCommand {
               coordinatorPool: p.targetWithParameters.coordinatorPool,
               state: getPositionStateName(state),
               stateValue: state,
+              activationEpoch: p.activationEpoch.toString(),
               activationDate: epochToDate(p.activationEpoch).toISOString(),
             };
           }),
-          currentEpoch,
+          currentEpoch: currentEpoch.toString(),
         });
       } else {
         console.log(chalk.cyan.bold("\n📊 Your Staking Positions"));
@@ -41,7 +42,7 @@ export class GetPositionsCommand extends BaseCommand {
         console.log(`Current Epoch: ${currentEpoch}\n`);
 
         const table = createTable({
-          colWidths: [8, 20, 15, 50, 15],
+          colWidths: [8, 20, 15, 50, 28],
         });
 
         table.push([
@@ -49,7 +50,7 @@ export class GetPositionsCommand extends BaseCommand {
           chalk.yellow("Amount (CRNCH)"),
           chalk.yellow("State"),
           chalk.yellow("Coordinator"),
-          chalk.yellow("Activation Date"),
+          chalk.yellow("Activation (Epoch)"),
         ]);
 
         positions.positions.forEach((position, index) => {
@@ -61,13 +62,14 @@ export class GetPositionsCommand extends BaseCommand {
           const coordinator =
             position.targetWithParameters.coordinatorPool?.coordinator?.toBase58() || "N/A";
           const activationDate = epochToDate(position.activationEpoch).toLocaleDateString();
+          const activationDisplay = `${activationDate} (${position.activationEpoch})`;
 
           table.push([
             chalk.white(index.toString()),
             chalk.green(amount),
             chalk.cyan(stateName),
             chalk.gray(coordinator.slice(0, 8) + "..." + coordinator.slice(-8)),
-            chalk.white(activationDate),
+            chalk.white(activationDisplay),
           ]);
         });
 

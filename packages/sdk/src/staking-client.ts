@@ -322,11 +322,17 @@ export class StakingClient {
     const instructions = await this.getAdvanceDelegationRecordInstructions(simulationPayer);
 
     let totalRewards = 0n;
+    const simulationLogs: string[][] = [];
 
     for (const instruction of instructions.advanceDelegationRecordInstructions) {
       const tx = new Transaction().add(instruction);
       tx.feePayer = simulationPayer ?? this.wallet.publicKey;
       const res = await this.connection.simulateTransaction(tx);
+
+      if (res.value.logs) {
+        simulationLogs.push(res.value.logs);
+      }
+
       const val = res.value.returnData?.data[0];
       if (val === undefined) {
         continue;
@@ -341,6 +347,7 @@ export class StakingClient {
         instructions.lowestEpoch === undefined
           ? undefined
           : epochToDate(instructions.lowestEpoch + 53n),
+      simulationLogs,
     };
   }
 }
