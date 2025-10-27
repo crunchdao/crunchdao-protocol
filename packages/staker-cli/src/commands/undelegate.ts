@@ -15,7 +15,7 @@ export class UndelegateCommand extends BaseCommand {
 
       // Parse state
       const state =
-        stateStr.toLowerCase() === "locking" ? PositionState.LOCKING : PositionState.LOCKED;
+        stateStr.toLowerCase() === "warmup" ? PositionState.WARMUP : PositionState.ACTIVE;
 
       const amountBigInt = parseCrunch(amount);
 
