@@ -798,16 +798,15 @@ mod tests {
             .unwrap();
         // First epoch nobody had stake
 
-        assert_eq!(delegator_reward, 31249960000);
-        assert_eq!(coordinator_reward, 312499600000);
+        assert_eq!(delegator_reward, 31249);
+        assert_eq!(coordinator_reward, 312499);
 
         // First epoch nobody had stake
-        assert_eq!(delegator_2_reward, 31249960000);
-        assert_eq!(coordinator_2_reward, 624999200000);
+        assert_eq!(delegator_2_reward, 31249);
+        assert_eq!(coordinator_2_reward, 624999);
         assert_eq!(
-            ((delegator_2_reward + coordinator_2_reward + delegator_reward + coordinator_reward)
-                / FRAC_64_MULTIPLIER),
-            999_998
+            (delegator_2_reward + coordinator_2_reward + delegator_reward + coordinator_reward),
+            999_996
         );
 
         ///////////////////////////////
