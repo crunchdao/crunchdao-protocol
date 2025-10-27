@@ -196,8 +196,8 @@ impl CoordinatorPoolData {
                 );
                 // Skip positions that are not locked
                 match position_state {
-                    PositionState::LOCKED | PositionState::UNLOCKING => {}
-                    PositionState::UNLOCKED | PositionState::LOCKING => {
+                    PositionState::ACTIVE => {}
+                    PositionState::WARMUP => {
                         continue;
                     }
                 }
@@ -428,7 +428,6 @@ impl CoordinatorPoolData {
         coordinator: &Pubkey,
         stake_account_key: &Pubkey,
         amount: u64,
-        position_state: PositionState, //TODO: add back later
         current_epoch: u64,
     ) -> Result<()> {
         let index = self.get_coordinator_index(coordinator)?;
@@ -437,19 +436,9 @@ impl CoordinatorPoolData {
         let amount_i64: i64 = amount.try_into()?;
 
         if stake_account_key == &self.coordinator_stake_accounts[index] {
-            match position_state {
-                PositionState::LOCKED | PositionState::LOCKING => {
-                    self.self_del_state[index].delta_delegation -= amount_i64;
-                }
-                PositionState::UNLOCKED | PositionState::UNLOCKING => {}
-            }
+            self.self_del_state[index].delta_delegation -= amount_i64;
         } else {
-            match position_state {
-                PositionState::LOCKED | PositionState::LOCKING => {
-                    self.del_state[index].delta_delegation -= amount_i64;
-                }
-                PositionState::UNLOCKED | PositionState::UNLOCKING => {}
-            }
+            self.del_state[index].delta_delegation -= amount_i64;
         }
         Ok(())
     }

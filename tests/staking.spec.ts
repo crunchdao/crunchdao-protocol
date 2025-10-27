@@ -22,6 +22,8 @@ import {
   createStakingConfig,
   StakingClient,
   PositionState,
+  getPositionState,
+  getCurrentEpoch,
 } from "@crunchdao/sdk";
 
 import { CoordinatorPool, Staking, StakingIDL } from "@crunchdao/programs";
@@ -43,6 +45,7 @@ import {
   lockInitialSeason,
 } from "./spec.accounts.initialize";
 import { setLevel } from "loglevel";
+import { get } from "http";
 setLevel("warn");
 
 const INITIAL_DEPOSIT_AMOUNT = 5_000;
@@ -523,7 +526,7 @@ describe("test the poolprogram with user wallet", () => {
 
   it("should delegate to the coordinator", async () => {
     const poolConfig = await getCoordinatorPoolConfig(poolProgram);
-
+    const connection = stakingProgram.provider.connection;
     const stakingPositionsAccounts = await stakingProgram.account.stakingPositions.all();
     expect(stakingPositionsAccounts.length).toBe(2);
 
@@ -555,6 +558,11 @@ describe("test the poolprogram with user wallet", () => {
 
     expect(stakingPositionsAccountsAfter.positions[0].crnchStaked).toBe(AMOUNT_TO_DELEGATE);
     expect(stakingPositionsAccountsAfter.totalCrnchStaked).toBe(AMOUNT_TO_DELEGATE);
+
+    const currentEpoch = await getCurrentEpoch(connection);
+    stakingPositionsAccountsAfter.positions.forEach((position) => {
+      expect(getPositionState(position, currentEpoch)).toBe(PositionState.WARMUP);
+    });
   }, 30000);
 
   it("should undelegate from the coordinator", async () => {
@@ -564,15 +572,15 @@ describe("test the poolprogram with user wallet", () => {
 
     const txLocked = await stakingClient.unstakeFromCoordinator(
       COORDINATOR_KEYPAIR.publicKey,
-      PositionState.LOCKED,
+      PositionState.ACTIVE,
       amountToUnDelegate
     );
-    //advance is not called yet, so there are no Locked positions to undelegate from yet
+    //advance is not called yet, so there are no active positions to undelegate from yet
     expect(txLocked).toBeNull();
 
     const tx = await stakingClient.unstakeFromCoordinator(
       COORDINATOR_KEYPAIR.publicKey,
-      PositionState.LOCKING,
+      PositionState.WARMUP,
       amountToUnDelegate
     );
     log.info("undelegate tx", tx);
@@ -595,7 +603,7 @@ describe("test the poolprogram with user wallet", () => {
 
     const txUnstakeall = await stakingClient.unstakeFromCoordinator(
       COORDINATOR_KEYPAIR.publicKey,
-      PositionState.LOCKING,
+      PositionState.WARMUP,
       amountToUnDelegate
     );
     log.info("unstake all tx", txUnstakeall);

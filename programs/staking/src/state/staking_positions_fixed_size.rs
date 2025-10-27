@@ -17,7 +17,6 @@ pub struct StakingPositions {
 pub struct StakingPosition {
     pub crnch_staked: u64,
     pub activation_epoch: u64,
-    pub unlocking_start: Option<u64>,
     pub shares_acquired: u64,
     pub target_with_parameters: TargetWithParameters,
 }
@@ -25,18 +24,9 @@ pub struct StakingPosition {
 impl StakingPosition {
     pub fn get_position_state_at_epoch(&self, current_epoch: u64) -> Result<PositionState> {
         if current_epoch < self.activation_epoch {
-            Ok(PositionState::LOCKING)
+            Ok(PositionState::WARMUP)
         } else {
-            match self.unlocking_start {
-                None => Ok(PositionState::LOCKED),
-                Some(unlocking_start) => {
-                    if current_epoch >= unlocking_start {
-                        return Ok(PositionState::UNLOCKED);
-                    }
-                    //if we do not have a cooldown then this should be unlocked right away
-                    Ok(PositionState::UNLOCKING)
-                }
-            }
+            Ok(PositionState::ACTIVE)
         }
     }
 
@@ -97,7 +87,6 @@ impl StakingPositions {
             crnch_staked: crnch_staked,
             shares_acquired: shares,
             target_with_parameters: target,
-            unlocking_start: None,
         });
     }
 

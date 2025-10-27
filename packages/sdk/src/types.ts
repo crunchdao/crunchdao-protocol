@@ -49,11 +49,8 @@ export type PositionAnchor = IdlTypes<Staking>["stakingPosition"];
 export type Position = ConvertBNToBigInt<PositionAnchor>;
 
 export enum PositionState {
-  UNLOCKED,
-  LOCKING,
-  LOCKED,
-  PREUNLOCKING,
-  UNLOCKING,
+  WARMUP,
+  ACTIVE,
 }
 type StakingPositionsAnchor = IdlAccounts<Staking>["stakingPositions"];
 export type StakingPositions = ConvertBNToBigInt<StakingPositionsAnchor>;

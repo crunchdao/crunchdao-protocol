@@ -204,7 +204,7 @@ impl<'a> DynamicPositionArray<'a> {
         for i in 0..self.get_position_capacity() {
             if let Some(position) = self.read_position(i)? {
                 if position.target_with_parameters.get_target() == *target
-                    && position.get_current_position(current_epoch)? != PositionState::UNLOCKED
+                    && position.get_current_position(current_epoch)? != PositionState::ACTIVE
                 {
                     exposure = exposure
                         .checked_add(position.amount)
@@ -242,7 +242,7 @@ impl<'a> DynamicPositionArray<'a> {
             i -= 1;
             if let Some(position) = self.read_position(i)? {
                 if position.target_with_parameters == target_with_parameters {
-                    if position.get_current_position(current_epoch)? == PositionState::UNLOCKED {
+                    if position.get_current_position(current_epoch)? == PositionState::ACTIVE {
                         self.make_none(i, next_index)?;
                     } else {
                         for j in 0..i {
@@ -363,16 +363,10 @@ impl Position {
     /// state.
     pub fn get_current_position(&self, current_epoch: u64) -> Result<PositionState> {
         if current_epoch < self.activation_epoch {
-            Ok(PositionState::LOCKING)
-        } else if let Some(unlocking_start) = self.unlocking_start {
-            if current_epoch > unlocking_start {
-                Ok(PositionState::UNLOCKED)
-            } else {
-                Ok(PositionState::LOCKED)
-            }
+            Ok(PositionState::WARMUP)
         } else {
             // If the unlock is signalled by being written then we immediately unlock the position
-            Ok(PositionState::LOCKED)
+            Ok(PositionState::ACTIVE)
         }
     }
 
@@ -415,35 +409,7 @@ pub mod tests {
             convert::TryInto,
         },
     };
-    #[test]
-    fn lifecycle_lock_unlock() {
-        let p = Position {
-            activation_epoch: 8,
-            unlocking_start: Some(12),
-            target_with_parameters: TargetWithParameters::Voting,
-            amount: 10,
-        };
-        assert_eq!(PositionState::LOCKING, p.get_current_position(0).unwrap());
-        assert_eq!(PositionState::LOCKING, p.get_current_position(7).unwrap());
-        assert_eq!(PositionState::LOCKED, p.get_current_position(8).unwrap());
-        assert_eq!(PositionState::LOCKED, p.get_current_position(11).unwrap());
-        assert_eq!(PositionState::UNLOCKED, p.get_current_position(13).unwrap());
-    }
 
-    #[test]
-    fn lifecycle_lock() {
-        let p = Position {
-            activation_epoch: 8,
-            unlocking_start: None,
-            target_with_parameters: TargetWithParameters::Voting,
-            amount: 10,
-        };
-        assert_eq!(PositionState::LOCKING, p.get_current_position(0).unwrap());
-        assert_eq!(PositionState::LOCKING, p.get_current_position(7).unwrap());
-        assert_eq!(PositionState::LOCKED, p.get_current_position(8).unwrap());
-        assert_eq!(PositionState::LOCKED, p.get_current_position(11).unwrap());
-        assert_eq!(PositionState::LOCKED, p.get_current_position(300).unwrap());
-    }
     #[test]
     #[allow(deprecated)]
     fn test_serialized_size() {
@@ -644,7 +610,7 @@ pub mod tests {
                 .get_current_position(epoch.saturating_sub(1))
                 .unwrap();
 
-            if current_state != PositionState::UNLOCKED {
+            if current_state != PositionState::ACTIVE {
                 pre_position_buckets
                     .entry((
                         position.target_with_parameters,
