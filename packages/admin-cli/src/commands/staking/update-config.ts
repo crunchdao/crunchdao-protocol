@@ -18,9 +18,7 @@ export class UpdateStakingConfigCommand extends BaseCommand {
       // Build updated config - only update fields that were provided
       const updatedConfig = {
         ...currentConfig,
-        crnchMint: options.crnchMint
-          ? new PublicKey(options.crnchMint)
-          : currentConfig.crnchMint,
+        crnchMint: options.crnchMint ? new PublicKey(options.crnchMint) : currentConfig.crnchMint,
         stakingAdminAuthority: options.adminAuthority
           ? new PublicKey(options.adminAuthority)
           : currentConfig.stakingAdminAuthority,

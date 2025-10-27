@@ -137,11 +137,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
   const getUserCrnchATA = async () => {
     const wallet = requireWallet();
     const walletPublicKey = wallet.publicKey!;
-    const fromTokenAccount = getAssociatedTokenAddressSync(
-      CRNCH_TOKEN,
-      walletPublicKey,
-      false
-    );
+    const fromTokenAccount = getAssociatedTokenAddressSync(CRNCH_TOKEN, walletPublicKey, false);
     return getAccount(program.provider.connection, fromTokenAccount);
   };
 
