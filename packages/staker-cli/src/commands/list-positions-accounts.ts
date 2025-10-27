@@ -38,7 +38,6 @@ export class ListPositionsAccountsCommand extends BaseCommand {
             positions: acc.account.positions.map((p: any) => ({
               crnchStaked: p.crnchStaked.toString(),
               activationEpoch: p.activationEpoch.toString(),
-              unlockingStart: p.unlockingStart?.toString(),
               sharesAcquired: p.sharesAcquired.toString(),
               targetWithParameters: p.targetWithParameters,
             })),
