@@ -1,8 +1,5 @@
 import { BN } from "@coral-xyz/anchor";
 import { BaseCommand } from "@crunchdao/shared-cli";
-import { PublicKey } from "@solana/web3.js";
-
-const COORDINATOR_POOL_CONFIG = "coordinator-pool-config";
 
 export class SetDelegationCommand extends BaseCommand {
   async execute(

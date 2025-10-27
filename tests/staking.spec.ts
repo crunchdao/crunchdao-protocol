@@ -45,7 +45,6 @@ import {
   lockInitialSeason,
 } from "./spec.accounts.initialize";
 import { setLevel } from "loglevel";
-import { get } from "http";
 setLevel("warn");
 
 const INITIAL_DEPOSIT_AMOUNT = 5_000;

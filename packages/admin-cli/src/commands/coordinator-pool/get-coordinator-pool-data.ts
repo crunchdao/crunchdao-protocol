@@ -125,7 +125,10 @@ export class GetCoordinatorPoolDataCommand extends BaseCommand {
       mainTable.push(
         [chalk.yellow("Address"), formatAddressWithLink(address.toBase58(), this.network)],
         [chalk.yellow("Last Updated Epoch"), chalk.white(data.getLastUpdatedEpoch().toString())],
-        [chalk.yellow("Claimable Rewards"), chalk.green(formatCrunch(data.getClaimableRewards()) + " CRNCH")],
+        [
+          chalk.yellow("Claimable Rewards"),
+          chalk.green(formatCrunch(data.getClaimableRewards()) + " CRNCH"),
+        ],
         [chalk.yellow("Total Events"), chalk.white(data.getNumEvents().toString())],
         [chalk.yellow("Data Refreshed"), chalk.gray(this.lastUpdated.toLocaleTimeString())]
       );

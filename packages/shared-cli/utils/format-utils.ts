@@ -21,7 +21,7 @@ export function formatCrunch(
   if (useThousandsSeparator) {
     // Use Intl.NumberFormat with explicit locale to ensure "." as decimal separator
     // We use 'en-US' to guarantee dot notation regardless of system locale
-    return new Intl.NumberFormat('en-US', {
+    return new Intl.NumberFormat("en-US", {
       minimumFractionDigits: decimals,
       maximumFractionDigits: decimals,
     }).format(amount);
