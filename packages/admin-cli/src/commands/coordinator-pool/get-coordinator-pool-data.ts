@@ -275,7 +275,7 @@ export class GetCoordinatorPoolDataCommand extends BaseCommand {
   }
 
   private displayDelegations(delegations: any[]): void {
-    const table = createTable({ colWidths: [8, 25, 25] });
+    const table = createTable({ colWidths: [8, 30, 30] });
     table.push([
       chalk.yellow("Index"),
       chalk.yellow("Total Delegation"),
@@ -286,10 +286,10 @@ export class GetCoordinatorPoolDataCommand extends BaseCommand {
       if (delState.totalDelegation !== 0 || delState.deltaDelegation !== 0) {
         table.push([
           chalk.white(index.toString()),
-          chalk.green(delState.totalDelegation.toString()),
+          chalk.green(formatCrunch(delState.totalDelegation) + " CRNCH"),
           delState.deltaDelegation >= 0
-            ? chalk.cyan("+" + delState.deltaDelegation.toString())
-            : chalk.red(delState.deltaDelegation.toString()),
+            ? chalk.cyan("+" + formatCrunch(delState.deltaDelegation) + " CRNCH")
+            : chalk.red(formatCrunch(delState.deltaDelegation) + " CRNCH"),
         ]);
       }
     });
