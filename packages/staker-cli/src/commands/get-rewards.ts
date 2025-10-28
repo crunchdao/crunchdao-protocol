@@ -1,5 +1,5 @@
-import { BaseCommand, formatCrunch } from "@crunchdao/shared-cli";
-import { StakingClient } from "@crunchdao/sdk";
+import { BaseCommand } from "@crunchdao/shared-cli";
+import { StakingClient, formatCrunch } from "@crunchdao/sdk";
 import chalk from "chalk";
 
 export class GetRewardsCommand extends BaseCommand {

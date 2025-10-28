@@ -1,5 +1,5 @@
-import { BaseCommand, formatCrunch, parseCrunch } from "@crunchdao/shared-cli";
-import { StakingClient } from "@crunchdao/sdk";
+import { BaseCommand } from "@crunchdao/shared-cli";
+import { StakingClient, formatCrunch, parseCrunch } from "@crunchdao/sdk";
 
 export class WithdrawCommand extends BaseCommand {
   async execute(amount: number): Promise<void> {

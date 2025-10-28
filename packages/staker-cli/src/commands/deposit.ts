@@ -1,5 +1,5 @@
-import { BaseCommand, formatCrunch, parseCrunch } from "@crunchdao/shared-cli";
-import { StakingClient } from "@crunchdao/sdk";
+import { BaseCommand } from "@crunchdao/shared-cli";
+import { StakingClient, formatCrunch, parseCrunch } from "@crunchdao/sdk";
 import { Network } from "@crunchdao/sdk/staking-client";
 
 export class DepositCommand extends BaseCommand {

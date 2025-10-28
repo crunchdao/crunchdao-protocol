@@ -10,9 +10,3 @@ export {
 export { createTable, createTableWithoutBorders } from "./table-utils";
 export { displayCoordinatorConfig } from "./global-utils";
 export { loadKeypair } from "./keys";
-export {
-  formatCrunch,
-  parseCrunch,
-  getCrunchDecimals,
-  getCrunchLamportsPerToken,
-} from "./format-utils";
