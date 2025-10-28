@@ -1,5 +1,11 @@
 # @crunchdao/sdk
 
+## 3.1.1
+
+### Patch Changes
+
+- [#208](https://github.com/crunchdao/crunchdao-protocol/pull/208) [`684959d`](https://github.com/crunchdao/crunchdao-protocol/commit/684959df40808ffd272820186bbd531c74fe768c) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Added claimRewards to staking client
+
 ## 3.1.0
 
 ### Minor Changes
