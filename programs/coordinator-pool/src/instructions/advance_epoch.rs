@@ -33,7 +33,6 @@ pub struct AdvanceEpoch<'info> {
 
 pub fn advance_epoch(ctx: Context<AdvanceEpoch>) -> Result<()> {
     let coordinator_pool_data = &mut ctx.accounts.coordinator_pool_data.load_mut()?;
-    let coordinator_pool_config = &ctx.accounts.coordinator_pool_config;
     let seasons = &mut ctx.accounts.seasons;
 
     // check if there are active seasons and if there are, advance the epoch with that extra information
@@ -42,7 +41,6 @@ pub fn advance_epoch(ctx: Context<AdvanceEpoch>) -> Result<()> {
         .ok_or(CoordinatorPoolError::NoActiveSeason)?;
 
     coordinator_pool_data.advance(
-        coordinator_pool_config.y,
         get_current_epoch()?,
         ctx.accounts.coordinator_pool_reward_custody.amount,
         active_season.clone(),

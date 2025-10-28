@@ -36,7 +36,7 @@ pub struct CoordinatorPoolConfig {
     pub coordinator_pool_data: Pubkey,
     pub reward_program_authority: Pubkey,
     pub crnch_mint: Pubkey,
-    pub y: u64,
+    pub y: u64, //TODO, remove this is not used anymore, replaced by season emissions.
 }
 
 // record of delegation state for an epoch
@@ -235,7 +235,6 @@ impl CoordinatorPoolData {
 
     pub fn advance(
         &mut self,
-        y: frac64,
         current_epoch: u64,
         pool_reward_custody_balance: u64,
         season: Season,
@@ -670,7 +669,7 @@ mod tests {
             .unwrap();
 
         // advance the epoch
-        pool_data.advance(0, 1, 4_000_000, season.clone()).unwrap();
+        pool_data.advance(1, 4_000_000, season.clone()).unwrap();
         assert_eq!(pool_data.last_updated_epoch, 1);
         assert_eq!(pool_data.num_events, 1);
         assert_eq!(pool_data.claimable_rewards, EPOCH_EMISSION);
@@ -698,7 +697,7 @@ mod tests {
             )
             .unwrap();
 
-        pool_data.advance(0, 2, 4_000_000, season.clone()).unwrap();
+        pool_data.advance(2, 4_000_000, season.clone()).unwrap();
         assert_eq!(pool_data.last_updated_epoch, 2);
         assert_eq!(pool_data.num_events, 2);
         assert_eq!(pool_data.claimable_rewards, EPOCH_EMISSION * 2);
@@ -801,7 +800,7 @@ mod tests {
         ///////////////////////////////
         // Second Epoch
         //////////////////////////////
-        pool_data.advance(0, 3, 4_000_000, season.clone()).unwrap();
+        pool_data.advance(3, 4_000_000, season.clone()).unwrap();
         assert_eq!(pool_data.last_updated_epoch, 3);
         assert_eq!(pool_data.num_events, 3);
         assert_eq!(pool_data.claimable_rewards, EPOCH_EMISSION * 3);
