@@ -1,4 +1,5 @@
-import { BaseCommand, formatCrunch, parseCrunch } from "@crunchdao/shared-cli";
+import { BaseCommand } from "@crunchdao/shared-cli";
+import { formatCrunch, parseCrunch } from "@crunchdao/sdk";
 import { PublicKey } from "@solana/web3.js";
 import BN from "bn.js";
 

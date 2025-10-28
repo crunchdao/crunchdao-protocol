@@ -1,9 +1,10 @@
 import { BaseCommand } from "@crunchdao/shared-cli";
-import { formatAddressWithLink, createTable, formatCrunch } from "@crunchdao/shared-cli";
+import { formatAddressWithLink, createTable } from "@crunchdao/shared-cli";
 import {
   getCoordinatorPoolConfig,
   CoordinatorPoolDataProxy,
   getCoordinatorPoolDataProxy,
+  formatCrunch,
 } from "@crunchdao/sdk";
 import chalk from "chalk";
 import { PublicKey } from "@solana/web3.js";

@@ -1,10 +1,11 @@
-import { BaseCommand, createTable, formatCrunch } from "@crunchdao/shared-cli";
+import { BaseCommand, createTable } from "@crunchdao/shared-cli";
 import {
   StakingClient,
   epochToDate,
   getCurrentEpoch,
   getPositionState,
   getPositionStateName,
+  formatCrunch,
 } from "@crunchdao/sdk";
 import chalk from "chalk";
 

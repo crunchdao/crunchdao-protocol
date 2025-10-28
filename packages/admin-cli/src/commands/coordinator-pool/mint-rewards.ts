@@ -1,5 +1,10 @@
-import { BaseCommand, formatCrunch, parseCrunch } from "@crunchdao/shared-cli";
-import { getCoordinatorPoolConfig, getCoordinatorPoolConfigPDA } from "@crunchdao/sdk";
+import { BaseCommand } from "@crunchdao/shared-cli";
+import {
+  getCoordinatorPoolConfig,
+  getCoordinatorPoolConfigPDA,
+  formatCrunch,
+  parseCrunch,
+} from "@crunchdao/sdk";
 import { getAssociatedTokenAddressSync, getMint, createMintToInstruction } from "@solana/spl-token";
 import { Transaction } from "@solana/web3.js";
 
