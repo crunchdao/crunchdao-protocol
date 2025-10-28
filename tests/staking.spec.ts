@@ -657,7 +657,7 @@ describe("test the poolprogram with user wallet", () => {
     log.debug("balanceBeforeClaim", numberBalanceBeforeClaim);
 
     // Claim from the coordinator we delegated to
-    const tx = await poolService.claim(COORDINATOR_KEYPAIR.publicKey);
+    const tx = await stakingClient.claimRewards();
     log.debug("claimRewards tx", tx);
     const balanceAfterClaim = await stakingService.getDepositCrnchAccount();
     const numberBalanceAfterClaim = Number(balanceAfterClaim.amount);
