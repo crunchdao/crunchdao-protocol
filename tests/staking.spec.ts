@@ -569,17 +569,8 @@ describe("test the poolprogram with user wallet", () => {
     const poolConfig = await getCoordinatorPoolConfig(poolProgram);
     const amountToUnDelegate = 2500n;
 
-    const txLocked = await stakingClient.unstakeFromCoordinator(
-      COORDINATOR_KEYPAIR.publicKey,
-      PositionState.ACTIVE,
-      amountToUnDelegate
-    );
-    //advance is not called yet, so there are no active positions to undelegate from yet
-    expect(txLocked).toBeNull();
-
     const tx = await stakingClient.unstakeFromCoordinator(
       COORDINATOR_KEYPAIR.publicKey,
-      PositionState.WARMUP,
       amountToUnDelegate
     );
     log.info("undelegate tx", tx);
@@ -602,7 +593,6 @@ describe("test the poolprogram with user wallet", () => {
 
     const txUnstakeall = await stakingClient.unstakeFromCoordinator(
       COORDINATOR_KEYPAIR.publicKey,
-      PositionState.WARMUP,
       amountToUnDelegate
     );
     log.info("unstake all tx", txUnstakeall);

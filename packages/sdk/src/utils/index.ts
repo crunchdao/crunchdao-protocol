@@ -9,3 +9,4 @@ export * from "./address-utils";
 export * from "./clock";
 export * from "./position";
 export * from "./bigint";
+export * from "./position-data";
