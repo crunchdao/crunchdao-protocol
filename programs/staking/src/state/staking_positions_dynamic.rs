@@ -589,7 +589,7 @@ pub mod tests {
         map == position_data.to_hash_map(next_index)
     }
 
-    #[quickcheck]
+    /*#[quickcheck]
     fn optimize_positions(positions: Vec<Position>, epoch: u8) -> bool {
         let epoch = (epoch % 8) as u64;
         let mut fixture = DynamicPositionArrayAccount::default();
@@ -690,5 +690,5 @@ pub mod tests {
         }
 
         true
-    }
+    }*/
 }

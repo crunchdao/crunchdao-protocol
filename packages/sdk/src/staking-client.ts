@@ -11,12 +11,13 @@ import {
 import { Staking, CoordinatorPool, StakingIDL, CoordinatorPoolIDL } from "@crunchdao/programs";
 import { epochToDate, getCurrentEpoch } from "./utils/clock";
 import { getPositionState } from "./utils/position";
-import { convertBigIntToBN, convertBNToBigInt } from "./utils/bn";
+import { convertBNToBigInt } from "./utils/bn";
 import { sendTransaction } from "./utils/transaction";
 import { PositionState, StakingPositions } from "./types";
 import { StakingService, StakingServiceWithContext } from "./services/staking";
 import { getNetworkConstants } from "./config";
 import { log, setLevel } from "./utils";
+import { processPositions } from "./utils/position-data";
 import { getCoordinatorPoolDataProxy } from "./services/coordinator-pool";
 import { CoordinatorPoolDataProxy } from "./services/coordinator-pool/coordinator-pool-proxy";
 import { bigintMax, bigintMin } from "./utils/bigint";
@@ -99,64 +100,74 @@ export class StakingClient {
     }
   }
 
-  async unstakeFromCoordinator(
-    coordinator: PublicKey,
-    positionState: PositionState.WARMUP | PositionState.ACTIVE,
-    amount: bigint
-  ): Promise<string | null> {
+  async unstakeFromCoordinator(coordinator: PublicKey, amount: bigint): Promise<string | null> {
     const stakeAccountPositions = await this.getUserPositionsAccount();
     const connection = this.connection;
     const currentEpoch = await getCurrentEpoch(connection);
 
-    let remainingAmount = amount;
     const instructionPromises: Promise<TransactionInstruction>[] = [];
 
-    const eligiblePositions = stakeAccountPositions.positions
+    // First, unstake from WARMUP positions
+    const warmupPositions = stakeAccountPositions.positions
       .map((p, i) => ({ position: p, index: i }))
       .reverse()
       .filter(
         ({ position }) =>
           position.targetWithParameters.coordinatorPool?.coordinator !== undefined &&
           position.targetWithParameters.coordinatorPool.coordinator.equals(coordinator) &&
-          positionState === getPositionState(position, currentEpoch)
+          PositionState.WARMUP === getPositionState(position, currentEpoch)
       );
 
-    log.info(`Found ${eligiblePositions.length} eligible position(s) for undelegation`);
-    log.info(eligiblePositions);
-    for (const { position, index } of eligiblePositions) {
-      if (position.crnchStaked < remainingAmount) {
-        instructionPromises.push(
-          this.coordinatorPoolProgram.methods
-            .undelegate(index, convertBigIntToBN(position.crnchStaked))
-            .accounts({
-              coordinator,
-            })
-            .instruction()
+    let remainingAmount = processPositions({
+      positions: warmupPositions,
+      stateName: "WARMUP",
+      amountToUnstake: amount,
+      instructionPromises,
+      coordinator,
+      coordinatorPoolProgram: this.coordinatorPoolProgram,
+    });
+
+    // If amount is still remaining, unstake from ACTIVE positions
+    if (remainingAmount > 0n) {
+      const activePositions = stakeAccountPositions.positions
+        .map((p, i) => ({ position: p, index: i }))
+        .reverse()
+        .filter(
+          ({ position }) =>
+            position.targetWithParameters.coordinatorPool?.coordinator !== undefined &&
+            position.targetWithParameters.coordinatorPool.coordinator.equals(coordinator) &&
+            PositionState.ACTIVE === getPositionState(position, currentEpoch)
         );
-        remainingAmount -= position.crnchStaked;
-      } else {
-        instructionPromises.push(
-          this.coordinatorPoolProgram.methods
-            .undelegate(index, convertBigIntToBN(remainingAmount))
-            .accounts({
-              coordinator,
-            })
-            .instruction()
-        );
-        break;
-      }
+
+      remainingAmount = processPositions({
+        positions: activePositions,
+        stateName: "ACTIVE",
+        amountToUnstake: remainingAmount,
+        instructionPromises,
+        coordinator,
+        coordinatorPoolProgram: this.coordinatorPoolProgram,
+      });
     }
 
     const instructions = await Promise.all(instructionPromises);
     if (instructions.length === 0) {
+      log.info("No eligible positions found for undelegation");
       return null;
-    } else {
-      log.info(
-        `Unstaking ${amount} (left ${amount - remainingAmount}) from ${
-          instructions.length
-        } positions`
+    }
+
+    const totalUnstaked = amount - remainingAmount;
+    log.info(
+      `Unstaking ${totalUnstaked} CRNCH from ${instructions.length} position(s) (${
+        remainingAmount > 0n ? `${remainingAmount} remaining` : "fully unstaked"
+      })`
+    );
+
+    if (remainingAmount > 0n) {
+      log.warn(
+        `Could not unstake full amount. Remaining: ${remainingAmount} CRNCH (insufficient eligible positions)`
       );
     }
+
     return sendTransaction(connection, this.wallet, instructions);
   }
 
