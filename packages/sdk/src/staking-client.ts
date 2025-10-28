@@ -363,4 +363,23 @@ export class StakingClient {
       simulationLogs,
     };
   }
+
+  public async claimRewards(): Promise<string> {
+    const instructions = await this.getAdvanceDelegationRecordInstructions();
+
+    if (instructions.advanceDelegationRecordInstructions.length === 0) {
+      log.info("No rewards to claim");
+      return "";
+    }
+
+    log.info(
+      `Claiming rewards from ${instructions.advanceDelegationRecordInstructions.length} coordinator(s)`
+    );
+
+    return sendTransaction(
+      this.connection,
+      this.wallet,
+      instructions.advanceDelegationRecordInstructions
+    );
+  }
 }
