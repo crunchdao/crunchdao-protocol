@@ -1,13 +1,7 @@
-import { AnchorProvider, Program, IdlAccounts, IdlTypes, BN } from "@coral-xyz/anchor";
-import { Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction } from "@solana/web3.js";
+import { AnchorProvider, Program, IdlAccounts, IdlTypes } from "@coral-xyz/anchor";
+import { Keypair, PublicKey, SystemProgram, TransactionInstruction } from "@solana/web3.js";
 
-import {
-  Account,
-  createTransferInstruction,
-  getAccount,
-  getAssociatedTokenAddressSync,
-  TokenAccountNotFoundError,
-} from "@solana/spl-token";
+import { Account, getAccount, getAssociatedTokenAddressSync } from "@solana/spl-token";
 import { Staking, StakingIDL } from "@crunchdao/programs";
 import { getConstantValue, log } from "../utils";
 import { StakingPositions } from "../types";
@@ -21,9 +15,6 @@ export type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
 export type VoterWeightAction = IdlTypes<Staking>["voterWeightAction"];
 
 const STAKING_CONFIG_SEED = "staking_config_v3";
-const DEPOSIT_SEED = "deposit";
-const STAKING_ACCOUNT_SEED = "staking_account";
-const STAKING_POSITIONS_SEED = "staking_positions";
 
 const POSITION_BUFFER_SIZE = 200;
 const POSITION_ACCOUNT_SIZE = 40 + POSITION_BUFFER_SIZE; // 40 bytes header + space for 1 position
@@ -36,6 +27,7 @@ export type StakingService = {
   createVoterRecord: () => Promise<string>;
   updateVoterWeight: (action: VoterWeightAction, streamflowAccount?: PublicKey) => Promise<string>;
   getUserStakingAmountPerCoordinator: () => Promise<Map<string, bigint>>;
+  withCreateStakeAccount: (instructions: TransactionInstruction[]) => Promise<PublicKey>;
 };
 
 type StakingContext = {
@@ -173,15 +165,17 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
   async function getDynamicPositionsAccountAddressWithSeed(): Promise<[string, PublicKey]> {
     const userPublicKey = getUserPublicKey();
     // Seed must be max 32 bytes for createAccountWithSeed
-    const seed = "staking-pos-dyn";
+    const seed = "staking-positions";
     const stakePositionAccountAddress = await PublicKey.createWithSeed(
       userPublicKey,
       seed,
       program.programId
     );
-    log.debug(`Generating stake position account address with seed ${seed} and address ${stakePositionAccountAddress.toBase58()}`);
+    log.debug(
+      `Generating stake position account address with seed ${seed} and address ${stakePositionAccountAddress.toBase58()}`
+    );
     return [seed, stakePositionAccountAddress];
-  } 
+  }
 
   async function getUserStakingAccount(): Promise<PublicKey> {
     const wallet = requireWallet();
@@ -189,15 +183,22 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     return getStakingAccountAddress(walletPublicKey);
   }
 
-  async function withCreateStakeAccount(instructions: TransactionInstruction[]): Promise<PublicKey> {
-
+  async function withCreateStakeAccount(
+    instructions: TransactionInstruction[]
+  ): Promise<PublicKey> {
     const [seed, stakePositionAccountAddress] = await getDynamicPositionsAccountAddressWithSeed();
 
-    log.debug(`Creating stake position account at address ${stakePositionAccountAddress.toBase58()} with seed ${seed}`);
+    log.debug(
+      `Creating stake position account at address ${stakePositionAccountAddress.toBase58()} with seed ${seed}`
+    );
 
     // Check if the dynamic positions account already exists
-    const existingAccount = await program.provider.connection.getAccountInfo(stakePositionAccountAddress);
-    const rentLamports = await program.provider.connection.getMinimumBalanceForRentExemption(POSITION_ACCOUNT_SIZE);
+    const existingAccount = await program.provider.connection.getAccountInfo(
+      stakePositionAccountAddress
+    );
+    const rentLamports = await program.provider.connection.getMinimumBalanceForRentExemption(
+      POSITION_ACCOUNT_SIZE
+    );
 
     log.debug(`Dynamic positions account check:
       Address: ${stakePositionAccountAddress.toBase58()}
@@ -229,93 +230,17 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     }
 
     instructions.push(
-          await program.methods
-            .createStakeAccount()
-            .accounts({
-              payer: getUserPublicKey(),
-              crunchMint: CRNCH_TOKEN,
-              stakeAccountPositionsDynamic: stakePositionAccountAddress,
-            })
-            .instruction()
-        );
+      await program.methods
+        .createStakeAccount()
+        .accounts({
+          payer: getUserPublicKey(),
+          crunchMint: CRNCH_TOKEN,
+          stakeAccountPositionsDynamic: stakePositionAccountAddress,
+        })
+        .instruction()
+    );
 
     return stakePositionAccountAddress;
-  }
-
-  async function depositAmount(amount: number): Promise<string> {
-    const wallet = requireWallet();
-    const walletPublicKey = wallet.publicKey!;
-    const connection = program.provider.connection;
-    const userDepositCrnchPDA = getDepositAddress(walletPublicKey);
-
-    const instructions: TransactionInstruction[] = [];
-    try {
-      const toAccount = await getAccount(connection, userDepositCrnchPDA);
-      log.info(`User deposit account found ${toAccount.address.toBase58()}`);
-    } catch (e) {
-      const isTokenAccountMissing =
-        e instanceof TokenAccountNotFoundError ||
-        (e as { message?: string })?.message?.includes("TokenAccountNotFoundError");
-      if (isTokenAccountMissing) {
-        const dynamicPositionsAccountAddress = await withCreateStakeAccount(instructions);
-        log.debug(`creating a CRNCH deposit account for ${walletPublicKey}, dynamic account address is ${dynamicPositionsAccountAddress} `);
-      } else {
-        throw e;
-      }
-    }
-
-    log.debug(`getting token account adddress for ${walletPublicKey.toBase58()}`);
-    const fromTokenAccount = getAssociatedTokenAddressSync(
-      CRNCH_TOKEN,
-      walletPublicKey,
-      false
-    );
-    log.debug(
-      `fromTokenAccountAddress ${fromTokenAccount.toBase58()} toTokenAccountAddress ${userDepositCrnchPDA.toBase58()} fetching account`
-    );
-
-    // Add token transfer instructions to transaction
-    instructions.push(
-      createTransferInstruction(fromTokenAccount, userDepositCrnchPDA, walletPublicKey, amount)
-    );
-    log.debug(`added transfer instruction to transaction`);
-    const transaction = new Transaction().add(...instructions);
-
-    // Sign transaction, broadcast, and confirm
-    const blockhash = await connection.getLatestBlockhash();
-    transaction.recentBlockhash = blockhash.blockhash;
-    transaction.feePayer = walletPublicKey;
-
-    const signed = await wallet.signTransaction(transaction);
-    const signature = await connection.sendRawTransaction(signed.serialize());
-    log.debug("Transaction sent: ", signature);
-    return signature;
-  }
-
-  async function withdrawAmount(amount: number): Promise<string> {
-    const wallet = requireWallet();
-
-    const walletPublicKey = wallet.publicKey!;
-
-    //the user's deposit PDA token account is the source account for the withdraw
-    const userDepositPDAAddress = getDepositAddress(walletPublicKey);
-
-    //the user's token account is the destination account for the withdraw
-    //this account is owned by the user's wallet
-    const toTokenAccountAddress = getAssociatedTokenAddressSync(
-      CRNCH_TOKEN,
-      walletPublicKey,
-      false
-    );
-
-    return await program.methods
-      .withdraw(new BN(amount))
-      .accounts({
-        userWallet: toTokenAccountAddress,
-        userDeposit: userDepositPDAAddress,
-        crunchMint: CRNCH_TOKEN,
-      })
-      .rpc();
   }
 
   function requireWallet() {
@@ -334,7 +259,27 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
   }
 
   async function createVoterRecord() {
-    return await program.methods.createVoterRecord().rpc();
+    const wallet = requireWallet();
+    const signer = wallet.publicKey!;
+    const stakingAccount = await getUserStakingAccount();
+    const voterRecordSeed = getConstantValue(program, "voterRecordSeed");
+    const [voterRecord] = PublicKey.findProgramAddressSync(
+      [Buffer.from(voterRecordSeed), stakingAccount.toBuffer()],
+      program.programId
+    );
+    const config = await getStakingConfigPDA(program);
+
+    return await program.methods
+      .createVoterRecord()
+      .accounts({
+        signer,
+        stakingAccount,
+        voterRecord,
+        config,
+        systemProgram: SystemProgram.programId,
+        // TODO: tighten typing when Anchor TS exposes PDA helpers for these overrides.
+      } as any)
+      .rpc();
   }
 
   async function updateVoterWeight(
@@ -407,6 +352,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     createVoterRecord,
     updateVoterWeight,
     getUserStakingAmountPerCoordinator,
+    withCreateStakeAccount,
   };
 };
 

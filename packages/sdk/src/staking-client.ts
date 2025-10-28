@@ -180,15 +180,7 @@ export class StakingClient {
     const crunchMint = getNetworkConstants(this.network).CRNCH_TOKEN;
     const instructions: TransactionInstruction[] = [];
     if (!stakingAccount) {
-      instructions.push(
-        await this.stakingProgram.methods
-          .createStakeAccount()
-          .accounts({
-            payer: this.wallet.publicKey,
-            crunchMint: crunchMint,
-          })
-          .instruction()
-      );
+      await this.stakingService.withCreateStakeAccount(instructions);
       log.debug(`creating a staking account for ${this.wallet.publicKey.toBase58()}`);
     }
 

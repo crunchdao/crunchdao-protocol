@@ -26,7 +26,6 @@ import {
   getCurrentEpoch,
 } from "@crunchdao/sdk";
 
-log.setLevel("debug");
 import { CoordinatorPool, CoordinatorPoolIDL, Staking, StakingIDL } from "@crunchdao/programs";
 import { loadKeypair } from "@crunchdao/shared-cli";
 type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
@@ -42,12 +41,14 @@ import {
   CRUNCH_GOVERNANCE_REALM,
   COORDINATOR_POOL_CONFIG_PDA,
   initializeTestAccounts,
+  initializeStakingConfig,
   initializeSeasons,
   createSeason,
   lockInitialSeason,
 } from "./spec.accounts.initialize";
+
 import { setLevel } from "loglevel";
-setLevel("warn");
+setLevel("debug");
 
 const INITIAL_DEPOSIT_AMOUNT = 5_000;
 const STREAMFLOW_CONTRACT_ADDRESS = new PublicKey("8JMehcrSMbC7HSXVbVUX6siBTFhwMZHp2MtMCdHcoNbJ");
@@ -93,7 +94,6 @@ describe("Staking admin", () => {
       stakingAdminAuthority: AUTHORITY_KEYPAIR.publicKey,
       poolAuthority: COORDINATOR_POOL_CONFIG_PDA,
       crnchGovernanceRealm: CRUNCH_GOVERNANCE_REALM,
-      useDynamicPositionsAccount: true,
     };
 
     const configOnChain = await getStakingConfig(stakingProgram);
@@ -121,7 +121,6 @@ describe("Staking admin", () => {
       stakingAdminAuthority: PublicKey.default,
       poolAuthority: PublicKey.default,
       crnchGovernanceRealm: CRUNCH_GOVERNANCE_REALM,
-      useDynamicPositionsAccount: true,
     };
     try {
       await updateStakingConfig(stakingProgram, AUTHORITY_KEYPAIR, config2);
@@ -269,6 +268,9 @@ describe("Staking User", () => {
     );
     await waitForConfirmation(tx, provider.connection);
     await requestAirdrop(provider.connection, COORDINATOR_KEYPAIR.publicKey, 1);
+
+    // Ensure global staking config exists for this provider context
+    await initializeStakingConfig(stakingProgram);
   });
 
   it("Creates a user deposit account and after deposit, the user deposit account has the correct amount", async () => {
@@ -306,6 +308,9 @@ describe("Staking User", () => {
   });
 
   it("should create a new Voter weight record", async () => {
+    const configOnChain = await getStakingConfig(stakingProgram);
+    expect(configOnChain.crnchMint.toBase58()).toBe(CRNCH_TOKEN.toBase58());
+
     await stakingService.createVoterRecord();
 
     const voterWeightRecords = await stakingProgram.account.voterWeightRecord.all();

@@ -473,40 +473,6 @@ export type Staking = {
           }
         },
         {
-          "name": "stakingAccountPositions",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  115,
-                  116,
-                  97,
-                  107,
-                  105,
-                  110,
-                  103,
-                  95,
-                  112,
-                  111,
-                  115,
-                  105,
-                  116,
-                  105,
-                  111,
-                  110,
-                  115
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "stakingAccount"
-              }
-            ]
-          }
-        },
-        {
           "name": "stakeAccountPositionsDynamic",
           "writable": true
         },
@@ -864,39 +830,6 @@ export type Staking = {
           }
         },
         {
-          "name": "stakingPositions",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  115,
-                  116,
-                  97,
-                  107,
-                  105,
-                  110,
-                  103,
-                  95,
-                  112,
-                  111,
-                  115,
-                  105,
-                  116,
-                  105,
-                  111,
-                  110,
-                  115
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "stakingAccount"
-              }
-            ]
-          }
-        },
-        {
           "name": "voterRecord",
           "writable": true,
           "pda": {
@@ -920,7 +853,7 @@ export type Staking = {
               },
               {
                 "kind": "account",
-                "path": "stakingPositions"
+                "path": "stakingAccount"
               }
             ]
           }
@@ -1793,10 +1726,6 @@ export type Staking = {
           {
             "name": "crnchGovernanceRealm",
             "type": "pubkey"
-          },
-          {
-            "name": "useDynamicPositionsAccount",
-            "type": "bool"
           }
         ]
       }
