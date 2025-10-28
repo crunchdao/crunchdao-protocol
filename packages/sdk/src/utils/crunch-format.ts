@@ -53,4 +53,3 @@ export function getCrunchDecimals(): number {
 export function getCrunchLamportsPerToken(): number {
   return CRUNCH_LAMPORTS_PER_TOKEN;
 }
-
