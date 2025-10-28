@@ -1,4 +1,9 @@
-export { StakingClient, StakingClientConfig, CoordinatorPoolDataProxy, Network } from "./staking-client";
+export {
+  StakingClient,
+  StakingClientConfig,
+  CoordinatorPoolDataProxy,
+  Network,
+} from "./staking-client";
 
 export * from "./services/coordinator";
 export * from "./services/coordinator-pool";
