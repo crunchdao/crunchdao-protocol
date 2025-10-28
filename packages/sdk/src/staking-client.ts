@@ -11,12 +11,13 @@ import {
 import { Staking, CoordinatorPool, StakingIDL, CoordinatorPoolIDL } from "@crunchdao/programs";
 import { epochToDate, getCurrentEpoch } from "./utils/clock";
 import { getPositionState } from "./utils/position";
-import { convertBigIntToBN, convertBNToBigInt } from "./utils/bn";
+import { convertBNToBigInt } from "./utils/bn";
 import { sendTransaction } from "./utils/transaction";
 import { PositionState, StakingPositions } from "./types";
 import { StakingService, StakingServiceWithContext } from "./services/staking";
 import { getNetworkConstants } from "./config";
 import { log, setLevel } from "./utils";
+import { processPositions } from "./utils/position-data";
 import { getCoordinatorPoolDataProxy } from "./services/coordinator-pool";
 import { CoordinatorPoolDataProxy } from "./services/coordinator-pool/coordinator-pool-proxy";
 import { bigintMax, bigintMin } from "./utils/bigint";
@@ -106,54 +107,6 @@ export class StakingClient {
 
     const instructionPromises: Promise<TransactionInstruction>[] = [];
 
-    // Helper function to process positions of a given state
-    // Returns the remaining amount after processing
-    const processPositions = (
-      positions: Array<{ position: StakingPositions["positions"][number]; index: number }>,
-      stateName: string,
-      amountToUnstake: bigint
-    ): bigint => {
-      if (positions.length > 0) {
-        log.info(`Found ${positions.length} ${stateName} position(s) for undelegation`);
-        log.debug(positions);
-      }
-
-      let remaining = amountToUnstake;
-
-      for (const { position, index } of positions) {
-        if (remaining === 0n) {
-          break;
-        }
-
-        if (position.crnchStaked < remaining) {
-          // Position has less than we need - unstake entire position
-          instructionPromises.push(
-            this.coordinatorPoolProgram.methods
-              .undelegate(index, convertBigIntToBN(position.crnchStaked))
-              .accounts({
-                coordinator,
-              })
-              .instruction()
-          );
-          remaining -= position.crnchStaked;
-        } else {
-          // Position has enough - unstake only what we need
-          instructionPromises.push(
-            this.coordinatorPoolProgram.methods
-              .undelegate(index, convertBigIntToBN(remaining))
-              .accounts({
-                coordinator,
-              })
-              .instruction()
-          );
-          remaining = 0n;
-          break;
-        }
-      }
-
-      return remaining;
-    };
-
     // First, unstake from WARMUP positions
     const warmupPositions = stakeAccountPositions.positions
       .map((p, i) => ({ position: p, index: i }))
@@ -165,7 +118,14 @@ export class StakingClient {
           PositionState.WARMUP === getPositionState(position, currentEpoch)
       );
 
-    let remainingAmount = processPositions(warmupPositions, "WARMUP", amount);
+    let remainingAmount = processPositions({
+      positions: warmupPositions,
+      stateName: "WARMUP",
+      amountToUnstake: amount,
+      instructionPromises,
+      coordinator,
+      coordinatorPoolProgram: this.coordinatorPoolProgram,
+    });
 
     // If amount is still remaining, unstake from ACTIVE positions
     if (remainingAmount > 0n) {
@@ -179,7 +139,14 @@ export class StakingClient {
             PositionState.ACTIVE === getPositionState(position, currentEpoch)
         );
 
-      remainingAmount = processPositions(activePositions, "ACTIVE", remainingAmount);
+      remainingAmount = processPositions({
+        positions: activePositions,
+        stateName: "ACTIVE",
+        amountToUnstake: remainingAmount,
+        instructionPromises,
+        coordinator,
+        coordinatorPoolProgram: this.coordinatorPoolProgram,
+      });
     }
 
     const instructions = await Promise.all(instructionPromises);
