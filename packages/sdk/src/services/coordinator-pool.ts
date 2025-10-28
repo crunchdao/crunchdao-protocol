@@ -1,5 +1,5 @@
 import { Program, BN, AnchorProvider } from "@coral-xyz/anchor";
-import { CoordinatorPool, CoordinatorPoolIDL, StakingIDL } from "@crunchdao/programs";
+import { CoordinatorPool, CoordinatorPoolIDL } from "@crunchdao/programs";
 import {
   Keypair,
   PublicKey,
