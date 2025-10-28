@@ -1,5 +1,11 @@
 # @crunchdao/programs
 
+## 3.0.0
+
+### Major Changes
+
+- [#202](https://github.com/crunchdao/crunchdao-protocol/pull/202) [`971c5e8`](https://github.com/crunchdao/crunchdao-protocol/commit/971c5e83b86ee6556428983cf5a0bc79b6426add) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Simplified the positions states
+
 ## 2.0.2
 
 ### Patch Changes
