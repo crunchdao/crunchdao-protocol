@@ -1,8 +1,8 @@
 {
   "name": "@crunchdao/sdk",
-  "version": "1.6.3",
+  "version": "3.1.1",
   "publishConfig": {
-    "access": "restricted"
+    "access": "public"
   },
   "description": "CrunchDAO Protocol SDK",
   "main": "./dist/index.js",
@@ -40,11 +40,12 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@crunchdao/programs": "^1.6.0",
+    "@crunchdao/programs": "^3.0.0",
     "@solana/web3.js": "^1.98.2",
     "@sqds/multisig": "^2.1.4"
   },
   "devDependencies": {
+    "@solana/wallet-adapter-react": "^0.15.39",
     "@types/node": "^20",
     "tsup": "^8.3.6",
     "typescript": "^5"

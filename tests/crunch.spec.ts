@@ -636,11 +636,11 @@ describe("Crunch lifecycle", () => {
     */
     const new_submission_id = "submission1_updated";
     const signatureResponseOnUpdate = signModelWithApiDataSigner(
-        cruncherData.cruncherAddress,
-        new_submission_id,
-        "resource1",
-        Date.now()
-      );
+      cruncherData.cruncherAddress,
+      new_submission_id,
+      "resource1",
+      Date.now()
+    );
     await cruncherServiceWithUserWallet.addOrUpdateModel(
       crunchAddress,
       model_id_1,

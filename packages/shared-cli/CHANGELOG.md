@@ -1,5 +1,34 @@
 # @crunchdao/shared-cli
 
+## 1.1.9
+
+### Patch Changes
+
+- [#202](https://github.com/crunchdao/crunchdao-protocol/pull/202) [`971c5e8`](https://github.com/crunchdao/crunchdao-protocol/commit/971c5e83b86ee6556428983cf5a0bc79b6426add) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Added formatCrunch function
+
+- [#206](https://github.com/crunchdao/crunchdao-protocol/pull/206) [`7c2a142`](https://github.com/crunchdao/crunchdao-protocol/commit/7c2a1422fcbe1a70f62a0346d778809ae1e4ab4b) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Moved crunch formatting to sdk package
+
+- [#205](https://github.com/crunchdao/crunchdao-protocol/pull/205) [`18357d5`](https://github.com/crunchdao/crunchdao-protocol/commit/18357d53fef42794aed661a97c908b17ff47e526) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - New mint for CRNCH with 6 decimals on devnet
+
+- [#202](https://github.com/crunchdao/crunchdao-protocol/pull/202) [`971c5e8`](https://github.com/crunchdao/crunchdao-protocol/commit/971c5e83b86ee6556428983cf5a0bc79b6426add) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Added formatCrunch and used it everywhere
+
+- Updated dependencies [[`31a5b91`](https://github.com/crunchdao/crunchdao-protocol/commit/31a5b91d7c1131ba4871070e15fd7722c6d1f4ee), [`7c2a142`](https://github.com/crunchdao/crunchdao-protocol/commit/7c2a1422fcbe1a70f62a0346d778809ae1e4ab4b), [`18357d5`](https://github.com/crunchdao/crunchdao-protocol/commit/18357d53fef42794aed661a97c908b17ff47e526), [`18357d5`](https://github.com/crunchdao/crunchdao-protocol/commit/18357d53fef42794aed661a97c908b17ff47e526)]:
+  - @crunchdao/sdk@3.1.0
+
+## 1.1.8
+
+### Patch Changes
+
+- Updated dependencies [[`d39a7f9`](https://github.com/crunchdao/crunchdao-protocol/commit/d39a7f9b98cb50784727de4cf6670a94d573293e)]:
+  - @crunchdao/sdk@3.0.0
+
+## 1.1.7
+
+### Patch Changes
+
+- Updated dependencies [[`669a025`](https://github.com/crunchdao/crunchdao-protocol/commit/669a025d4c66e9f287b94d7dbdcb380d183aaea8)]:
+  - @crunchdao/sdk@2.0.0
+
 ## 1.1.6
 
 ### Patch Changes

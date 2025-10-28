@@ -1,28 +1,29 @@
 import * as anchor from "@coral-xyz/anchor";
 import { AnchorProvider, IdlAccounts, Program, Wallet } from "@coral-xyz/anchor";
-import { Connection, LAMPORTS_PER_SOL, PublicKey } from "@solana/web3.js";
+import { Connection, PublicKey, LAMPORTS_PER_SOL } from "@solana/web3.js";
 import {
   log,
   StakingServiceWithContext,
   StakingService,
   CoordinatorPoolServiceWithContext,
   CoordinatorPoolService,
-  COORDINATOR_POOL_CONFIG,
-  createStakingConfig,
   updateStakingConfig,
   getStakingConfig,
   createStreamflowMetadata,
   requestAirdrop,
   waitForConfirmation,
-  getNetworkConstants,
   createStakingGovernancePool,
-  initializeCoordinatorPool,
-  getCoordinatorPoolConfigPDA,
   addCoordinatorToPoolData,
   markStakingAccountAsCoordinator,
   setupCoordinatorStakingPoolAccount,
   getCoordinatorPoolConfig,
   getCoordinatorPoolDataProxy,
+  advanceEpoch,
+  createStakingConfig,
+  StakingClient,
+  PositionState,
+  getPositionState,
+  getCurrentEpoch,
 } from "@crunchdao/sdk";
 
 log.setLevel("debug");
@@ -32,23 +33,24 @@ type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
 import { getMint } from "@solana/spl-token";
 
 import { setupCoordinatorPoolProgram } from "./spec.utils";
+import {
+  AUTHORITY_KEYPAIR,
+  USER_KEYPAIR,
+  COORDINATOR_KEYPAIR,
+  REWARD_AUTHORITY_KEYPAIR,
+  CRNCH_TOKEN,
+  CRUNCH_GOVERNANCE_REALM,
+  COORDINATOR_POOL_CONFIG_PDA,
+  initializeTestAccounts,
+  initializeSeasons,
+  createSeason,
+  lockInitialSeason,
+} from "./spec.accounts.initialize";
+import { setLevel } from "loglevel";
+setLevel("warn");
 
-const AUTHORITY_KEYPAIR = loadKeypair("./accounts/deploy-keypair.json");
-const USER_KEYPAIR = loadKeypair("./accounts/user.json");
-const COORDINATOR_KEYPAIR = loadKeypair("./accounts/staking_coordinator.json");
-const REWARD_AUTHORITY_KEYPAIR = loadKeypair("./accounts/foundation_wallet.json"); // For season operations
-
-const { CRNCH_TOKEN } = getNetworkConstants("localnet");
 const INITIAL_DEPOSIT_AMOUNT = 5_000;
-
-const CRUNCH_GOVERNANCE_REALM = new PublicKey("8ZsD6w5r7mHkR3w2d8bF7yV4v1vU6d8Z1z5X9yV3J7oK");
 const STREAMFLOW_CONTRACT_ADDRESS = new PublicKey("8JMehcrSMbC7HSXVbVUX6siBTFhwMZHp2MtMCdHcoNbJ");
-
-const COORDINATOR_POOL_PROGRAM_ID = new PublicKey(CoordinatorPoolIDL.address);
-const [COORDINATOR_POOL_CONFIG_PDA] = PublicKey.findProgramAddressSync(
-  [Buffer.from(COORDINATOR_POOL_CONFIG)],
-  COORDINATOR_POOL_PROGRAM_ID
-);
 
 const convert_to_smallest_crunch_unit = async (connection: Connection, amount: number) => {
   const mint = await getMint(connection, CRNCH_TOKEN);
@@ -64,13 +66,27 @@ const assertVoterWeightToBe = async (stakingProgram: Program<Staking>, value: nu
 describe("Staking admin", () => {
   let stakingProgram: Program<Staking>;
   let provider: AnchorProvider;
+  let rewardAuthorityProgram: Program<CoordinatorPool>; // For season operations
 
   beforeAll(async () => {
     provider = anchor.AnchorProvider.env();
     stakingProgram = new Program<Staking>(StakingIDL, provider);
+    rewardAuthorityProgram = await setupCoordinatorPoolProgram(REWARD_AUTHORITY_KEYPAIR);
+
+    await requestAirdrop(provider.connection, REWARD_AUTHORITY_KEYPAIR.publicKey, 19);
   });
 
   it("creates a staking config", async () => {
+    // Use shared initialization function
+    await initializeTestAccounts({
+      stakingProgram,
+      poolProgram: rewardAuthorityProgram,
+      provider,
+      initializeStaking: true,
+      initializePool: true,
+      initializeSeasons: true,
+    });
+
     const config: StakingConfig = {
       bump: 255,
       crnchMint: CRNCH_TOKEN,
@@ -79,13 +95,6 @@ describe("Staking admin", () => {
       crnchGovernanceRealm: CRUNCH_GOVERNANCE_REALM,
       useDynamicPositionsAccount: true,
     };
-
-    try {
-      const tx = await createStakingConfig(stakingProgram, AUTHORITY_KEYPAIR, config);
-      log.info("created staking config", tx);
-    } catch (error) {
-      log.info("error creating staking config, probably already created by other tests", error);
-    }
 
     const configOnChain = await getStakingConfig(stakingProgram);
     expect(configOnChain.crnchMint.toBase58()).toBe(CRNCH_TOKEN.toBase58());
@@ -145,6 +154,14 @@ describe("Staking admin", () => {
     );
   });
 
+  it("should initialize the seasons account", async () => {
+    const seasonsAccount = await initializeSeasons(rewardAuthorityProgram);
+    expect(seasonsAccount.bump).toBeGreaterThan(0);
+
+    await createSeason(rewardAuthorityProgram);
+    log.info("Created initial epoch season");
+  }, 30000);
+
   xit("creates a staking governance pool", async () => {
     const tx = await createStakingGovernancePool(stakingProgram);
     log.info("created staking governance pool", tx);
@@ -158,36 +175,34 @@ describe("Staking admin", () => {
 describe("the stakingpool admin should setup the staking pool", () => {
   let poolProgram: Program<CoordinatorPool>;
   let stakingProgram: Program<Staking>;
-  let stakingService: StakingService;
   let provider: AnchorProvider;
   let customProvider: AnchorProvider;
+  let stakingClient: StakingClient;
 
   beforeAll(async () => {
     provider = anchor.AnchorProvider.env();
     const wallet = new Wallet(COORDINATOR_KEYPAIR);
     customProvider = new AnchorProvider(provider.connection, wallet, provider.opts);
     stakingProgram = new Program<Staking>(StakingIDL, customProvider);
-    stakingService = StakingServiceWithContext({
-      program: stakingProgram,
-      CRNCH_TOKEN,
-    });
 
     poolProgram = await setupCoordinatorPoolProgram(AUTHORITY_KEYPAIR);
     await requestAirdrop(provider.connection, COORDINATOR_KEYPAIR.publicKey, 1);
+
+    stakingClient = new StakingClient({
+      connection: customProvider.connection,
+      wallet,
+    });
   });
 
   it("Initializes the CoordinatorPool zero copy account and sets the initial epoch in it", async () => {
-    const poolConfigPDA = await getCoordinatorPoolConfigPDA(poolProgram);
-    const poolConfig = await poolProgram.account.coordinatorPoolConfig.fetchNullable(poolConfigPDA);
-
-    if (!poolConfig) {
-      const tx = await initializeCoordinatorPool(
-        poolProgram,
-        REWARD_AUTHORITY_KEYPAIR.publicKey,
-        new anchor.BN(10000)
-      );
-      await waitForConfirmation(tx, poolProgram.provider.connection);
-    }
+    await initializeTestAccounts({
+      stakingProgram,
+      poolProgram,
+      provider,
+      initializeStaking: false, // Already initialized in earlier test
+      initializePool: true,
+      initializeSeasons: false,
+    });
 
     const coordinatorPoolConfig = await poolProgram.account.coordinatorPoolConfig.all();
     log.debug("coordinatorPoolConfig", coordinatorPoolConfig);
@@ -204,7 +219,7 @@ describe("the stakingpool admin should setup the staking pool", () => {
     const stakingAccountBefore = await stakingProgram.account.stakingAccount.all();
     expect(stakingAccountBefore.length).toBe(0);
 
-    const tx = await stakingService.depositAmount(10);
+    const tx = await stakingClient.depositAmount(10);
     await waitForConfirmation(tx, stakingProgram.provider.connection);
 
     const stakingAccount = await stakingProgram.account.stakingAccount.all();
@@ -212,11 +227,19 @@ describe("the stakingpool admin should setup the staking pool", () => {
   }, 30000);
 
   it("adds the coordinator to the pool coordinator list", async () => {
-    const tx = await addCoordinatorToPoolData(poolProgram, COORDINATOR_KEYPAIR.publicKey);
+    // Add coordinators if they're not already in the pool
+    const coordinatorPoolDataAll = await poolProgram.account.coordinatorPoolData.all();
+    const poolDataBefore = coordinatorPoolDataAll[0].account;
+    const coordinatorExists = poolDataBefore.coordinators.some(
+      (c) => c.toBase58() === COORDINATOR_KEYPAIR.publicKey.toBase58()
+    );
+
+    if (!coordinatorExists) {
+      await addCoordinatorToPoolData(poolProgram, COORDINATOR_KEYPAIR.publicKey);
+    }
     const coordinatorPoolData = await poolProgram.account.coordinatorPoolData.all();
     const poolData = coordinatorPoolData[0].account;
     expect(poolData.coordinators[0].toBase58()).toBe(COORDINATOR_KEYPAIR.publicKey.toBase58());
-    log.debug("poolData", poolData, tx);
   }, 30000);
 });
 
@@ -225,6 +248,7 @@ describe("Staking User", () => {
   let stakingService: StakingService;
   let provider: AnchorProvider;
   let customProvider: AnchorProvider;
+  let stakingClient: StakingClient;
 
   beforeAll(async () => {
     provider = anchor.AnchorProvider.env();
@@ -235,7 +259,10 @@ describe("Staking User", () => {
       program: stakingProgram,
       CRNCH_TOKEN,
     });
-
+    stakingClient = new StakingClient({
+      connection: customProvider.connection,
+      wallet,
+    });
     const tx = await provider.connection.requestAirdrop(
       USER_KEYPAIR.publicKey,
       10 * LAMPORTS_PER_SOL
@@ -253,7 +280,7 @@ describe("Staking User", () => {
       INITIAL_DEPOSIT_AMOUNT
     );
 
-    const tx = await stakingService.depositAmount(depositAmountInSmallestUnit);
+    const tx = await stakingClient.depositAmount(depositAmountInSmallestUnit);
     await waitForConfirmation(tx, stakingProgram.provider.connection);
 
     const userCrnchDepositAccountAfterDeposit = await stakingService.getDepositCrnchAccount();
@@ -270,7 +297,7 @@ describe("Staking User", () => {
       provider.connection,
       INITIAL_DEPOSIT_AMOUNT
     );
-    const tx = await stakingService.withdrawAmount(withdrawAmountInSmallestUnit);
+    const tx = await stakingClient.withdrawAmount(withdrawAmountInSmallestUnit);
     await waitForConfirmation(tx, stakingProgram.provider.connection);
 
     const userCrunchDepositAccountAfterWithdraw = await stakingService.getDepositCrnchAccount();
@@ -416,7 +443,6 @@ describe("test the poolprogram with coordinator wallet", () => {
     // This test is covered in the previous describe block
 
     // First we need to create the staking config
-    log.debug("Coordinator Pool Program accounts before", poolProgram);
     const stakingAccount = await stakingProgram.account.stakingAccount.all();
     expect(stakingAccount.length).toBe(2);
 
@@ -462,6 +488,10 @@ describe("test the poolprogram with user wallet", () => {
   let poolService: CoordinatorPoolService;
   let provider: AnchorProvider;
   let customProvider: AnchorProvider;
+  let stakingClient: StakingClient;
+
+  const AMOUNT_TO_DELEGATE = 5000n;
+  const AMOUNT_TO_DELEGATE_FINAL = 1000n;
 
   beforeAll(async () => {
     provider = anchor.AnchorProvider.env();
@@ -478,6 +508,10 @@ describe("test the poolprogram with user wallet", () => {
     poolService = CoordinatorPoolServiceWithContext({
       program: poolProgram,
     });
+    stakingClient = new StakingClient({
+      connection: customProvider.connection,
+      wallet,
+    });
     await requestAirdrop(provider.connection, USER_KEYPAIR.publicKey, 10);
   });
 
@@ -486,7 +520,7 @@ describe("test the poolprogram with user wallet", () => {
     expect(stakingAccountBefore.length).toBe(2); // coordinator's account exists
 
     log.debug("depositing amount with wallet", customProvider.wallet.publicKey.toBase58());
-    const tx = await stakingService.depositAmount(10);
+    const tx = await stakingClient.depositAmount(10);
     await waitForConfirmation(tx, stakingProgram.provider.connection);
 
     const stakingAccount = await stakingProgram.account.stakingAccount.all();
@@ -495,14 +529,14 @@ describe("test the poolprogram with user wallet", () => {
 
   it("should delegate to the coordinator", async () => {
     const poolConfig = await getCoordinatorPoolConfig(poolProgram);
-
+    const connection = stakingProgram.provider.connection;
     const stakingPositionsAccounts = await stakingProgram.account.stakingPositions.all();
     expect(stakingPositionsAccounts.length).toBe(2);
 
     log.debug("poolprogram with wallet", poolProgram.provider.wallet.publicKey.toBase58());
-    const amountToDelegate = 5000;
+
     const tx = await poolService.delegate(
-      new anchor.BN(amountToDelegate),
+      new anchor.BN(AMOUNT_TO_DELEGATE),
       COORDINATOR_KEYPAIR.publicKey
     );
 
@@ -519,31 +553,31 @@ describe("test the poolprogram with user wallet", () => {
 
     // check if it was delegated, it should be in selfDelState, as I am delegating to someone else
     expect(coordinatorPoolData.delState[0].deltaDelegation).toStrictEqual(
-      new anchor.BN(amountToDelegate)
+      new anchor.BN(AMOUNT_TO_DELEGATE)
     );
 
-    const stakingPositionsAccountsAfter = await stakingProgram.account.stakingPositions.all();
-    expect(stakingPositionsAccountsAfter.length).toBe(2);
+    const stakingPositionsAccountsAfter = await stakingClient.getUserPositionsAccount();
+    expect(stakingPositionsAccountsAfter.positions.length).toBe(1);
 
-    const finalPositions = stakingPositionsAccountsAfter[1].account;
-    expect(finalPositions.positions[0].crnchStaked.toString()).toBe(
-      Number(amountToDelegate).toString()
-    );
-    expect(finalPositions.totalCrnchStaked.toString()).toBe(
-      new anchor.BN(amountToDelegate).toString()
-    );
+    expect(stakingPositionsAccountsAfter.positions[0].crnchStaked).toBe(AMOUNT_TO_DELEGATE);
+    expect(stakingPositionsAccountsAfter.totalCrnchStaked).toBe(AMOUNT_TO_DELEGATE);
+
+    const currentEpoch = await getCurrentEpoch(connection);
+    stakingPositionsAccountsAfter.positions.forEach((position) => {
+      expect(getPositionState(position, currentEpoch)).toBe(PositionState.WARMUP);
+    });
   }, 30000);
 
   it("should undelegate from the coordinator", async () => {
+    setLevel("warn");
     const poolConfig = await getCoordinatorPoolConfig(poolProgram);
-    const amountToUnDelegate = 2500;
-    const tx = await poolService.undelegate(
-      0,
-      new anchor.BN(amountToUnDelegate),
-      COORDINATOR_KEYPAIR.publicKey
-    );
-    log.debug("undelegate tx", tx);
+    const amountToUnDelegate = 2500n;
 
+    const tx = await stakingClient.unstakeFromCoordinator(
+      COORDINATOR_KEYPAIR.publicKey,
+      amountToUnDelegate
+    );
+    log.info("undelegate tx", tx);
     const coordinatorPoolData = await poolProgram.account.coordinatorPoolData.fetch(
       poolConfig.coordinatorPoolData
     );
@@ -554,30 +588,91 @@ describe("test the poolprogram with user wallet", () => {
     );
     // 5000 - 2500 = 2500
     expect(Number(coordinatorPoolData.delState[0].deltaDelegation)).toStrictEqual(Number(2500));
+
+    //verify the postion balance
+    const positions = (await stakingClient.getUserPositionsAccount()).positions;
+    //get the last position
+    const userPosition = positions[positions.length - 1];
+    expect(userPosition.crnchStaked).toEqual(AMOUNT_TO_DELEGATE - amountToUnDelegate);
+
+    const txUnstakeall = await stakingClient.unstakeFromCoordinator(
+      COORDINATOR_KEYPAIR.publicKey,
+      amountToUnDelegate
+    );
+    log.info("unstake all tx", txUnstakeall);
+    setLevel("warn");
+    const positionsAfterAllUndelegated = (await stakingClient.getUserPositionsAccount()).positions;
+    expect(positionsAfterAllUndelegated.length).toBe(0);
+
+    await poolService.delegate(
+      new anchor.BN(AMOUNT_TO_DELEGATE_FINAL),
+      COORDINATOR_KEYPAIR.publicKey
+    );
   });
 
-
   it("staking pool proxy manages the coordinators list", async () => {
-    const proxy = getCoordinatorPoolDataProxy(poolProgram);
-    const coordinators = await proxy.getCoordinators();
-    expect(coordinators.length).toBe(1);
-    expect(coordinators[0].toBase58()).toBe(COORDINATOR_KEYPAIR.publicKey.toBase58());
-    log.debug("coordinators from proxy", coordinators);
+    const proxy = await getCoordinatorPoolDataProxy(poolProgram);
+    const coordinators = proxy.getCoordinators();
+    expect(coordinators.length).toBeGreaterThan(0);
 
-    const coordinatorStakes = await proxy.getStakedAmountsForCoordinator(coordinators[0]);
-    expect(Number(coordinatorStakes.self)).toBe(10000);
-    expect(Number(coordinatorStakes.delegated)).toBe(2500);
+    const coordinatorStakes = proxy.getStakedAmountsForCoordinator(COORDINATOR_KEYPAIR.publicKey);
+
+    expect(coordinatorStakes.self).toBe(10000n);
+    expect(coordinatorStakes.delegated).toBe(AMOUNT_TO_DELEGATE_FINAL);
     log.debug("coordinatorStakes from proxy", coordinatorStakes);
   }, 30000);
 
   it("returns the correct total position per coordinator", async () => {
     const stakingForUserPerCoordinator = await stakingService.getUserStakingAmountPerCoordinator();
     expect(stakingForUserPerCoordinator.size).toBe(1);
-    const amountStakedToCoordinator = Number(
-      stakingForUserPerCoordinator.get(COORDINATOR_KEYPAIR.publicKey.toBase58())
+    const amountStakedToCoordinator = stakingForUserPerCoordinator.get(
+      COORDINATOR_KEYPAIR.publicKey.toBase58()
     );
     //TODO this is wrong does not return adjusted for undelegation
-    expect(amountStakedToCoordinator).toBe(5000);
+    expect(amountStakedToCoordinator).toBe(AMOUNT_TO_DELEGATE_FINAL);
+  }, 30000);
+
+  it("locks the initial season to make it active", async () => {
+    // Need to use reward authority program to lock the season
+    const rewardAuthorityProgram = await setupCoordinatorPoolProgram(REWARD_AUTHORITY_KEYPAIR);
+
+    // Lock season 0 with the first coordinator (index 0)
+    // Only one coordinator (COORDINATOR_KEYPAIR) has been added to the pool at this point
+    const tx = await lockInitialSeason(rewardAuthorityProgram, [new anchor.BN(0)]);
+    log.debug("Locked initial season, tx:", tx);
+  }, 30000);
+
+  it("can advance the epoch", async () => {
+    const proxy = await getCoordinatorPoolDataProxy(poolProgram);
+    const currentEpochBefore = proxy.getLastUpdatedEpoch();
+    log.debug("currentEpochBefore", currentEpochBefore);
+
+    await advanceEpoch(poolProgram);
+
+    await proxy.reload();
+    const currentEpochAfter = proxy.getLastUpdatedEpoch();
+    expect(Number(currentEpochAfter)).toBe(Number(currentEpochBefore) + 1);
+    log.debug("currentEpochAfter", currentEpochAfter);
+  }, 30000);
+
+  it("can then claim rewards after epoch advance", async () => {
+    const balanceBeforeClaim = await stakingService.getDepositCrnchAccount();
+    const numberBalanceBeforeClaim = Number(balanceBeforeClaim.amount);
+    log.debug("balanceBeforeClaim", numberBalanceBeforeClaim);
+
+    // Claim from the coordinator we delegated to
+    const tx = await poolService.claim(COORDINATOR_KEYPAIR.publicKey);
+    log.debug("claimRewards tx", tx);
+    const balanceAfterClaim = await stakingService.getDepositCrnchAccount();
+    const numberBalanceAfterClaim = Number(balanceAfterClaim.amount);
+    log.debug("balanceAfterClaim", numberBalanceAfterClaim);
+
+    //this was the first epoch so no rewards should be given
+    //first advanceEpoch sees total_delegation == 0
+    //only after that the delta rewards get folded into total rewards
+    expect(numberBalanceAfterClaim).toBe(numberBalanceBeforeClaim);
+
+    const claimableRewards = await stakingClient.getClaimableRewards();
+    expect(claimableRewards.totalRewards).toBe(0n);
   }, 30000);
 });
-

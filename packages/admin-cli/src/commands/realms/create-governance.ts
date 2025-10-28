@@ -74,7 +74,7 @@ class CreateGovernanceCommand extends BaseCommand {
         new PublicKey(options.realm), // realm
         this.provider.wallet.publicKey, // governingTokenOwner
         this.networkConstants.CRNCH_TOKEN, // governingTokenMint
-        this.provider.wallet.publicKey  // payer
+        this.provider.wallet.publicKey // payer
       );
 
       // Then create the governance using the Token Owner Record
@@ -114,11 +114,7 @@ export function createGovernanceCommand() {
     .description("Create a governance for a realm (optionally governing a specific program)")
     .requiredOption("--realm <address>", "Address of the realm")
     .option("--governed-program <address>", "Address of the program to be governed (optional)")
-    .option(
-      "--community-vote-threshold <percentage>",
-      "Community vote threshold percentage",
-      "10"
-    )
+    .option("--community-vote-threshold <percentage>", "Community vote threshold percentage", "10")
     .option(
       "--min-community-tokens-percentage <percentage>",
       "Minimum community tokens percentage to create proposal",
@@ -129,31 +125,15 @@ export function createGovernanceCommand() {
       "Minimum instruction hold up time in seconds",
       "0"
     )
-    .option(
-      "--base-voting-time <seconds>",
-      "Base voting time in seconds",
-      "86400"
-    )
+    .option("--base-voting-time <seconds>", "Base voting time in seconds", "86400")
     .option(
       "--max-voter-weight <amount>",
       "Maximum voter weight for calculating percentages",
       "1000000000000"
     )
-    .option(
-      "--transfer-upgrade-authority",
-      "Transfer upgrade authority to governance",
-      false
-    )
-    .option(
-      "--voting-cool-off-time <seconds>",
-      "Voting cool off time in seconds",
-      "0"
-    )
-    .option(
-      "--deposit-exempt-proposal-count <count>",
-      "Number of deposit exempt proposals",
-      "100"
-    )
+    .option("--transfer-upgrade-authority", "Transfer upgrade authority to governance", false)
+    .option("--voting-cool-off-time <seconds>", "Voting cool off time in seconds", "0")
+    .option("--deposit-exempt-proposal-count <count>", "Number of deposit exempt proposals", "100")
     .action(async (options, command) => {
       const opts = command.parent?.opts() || {};
       const cmd = new CreateGovernanceCommand(opts);

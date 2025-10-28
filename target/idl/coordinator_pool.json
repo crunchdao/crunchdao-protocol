@@ -485,6 +485,10 @@
                   105,
                   116
                 ]
+              },
+              {
+                "kind": "account",
+                "path": "user_key"
               }
             ],
             "program": {
@@ -533,10 +537,6 @@
           ]
         },
         {
-          "name": "coordinator_stake_account_positions",
-          "optional": true
-        },
-        {
           "name": "stake_account",
           "writable": true,
           "pda": {
@@ -564,27 +564,6 @@
               {
                 "kind": "account",
                 "path": "user_key"
-              }
-            ]
-          }
-        },
-        {
-          "name": "coordinator_stake_account_custody",
-          "writable": true,
-          "optional": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  100,
-                  101,
-                  112,
-                  111,
-                  115,
-                  105,
-                  116
-                ]
               }
             ],
             "program": {
@@ -1271,6 +1250,90 @@
           "type": {
             "vec": "u64"
           }
+        }
+      ]
+    },
+    {
+      "name": "set_delegation",
+      "discriminator": [
+        28,
+        231,
+        56,
+        197,
+        225,
+        173,
+        129,
+        74
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "pool_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "coordinator_pool_data",
+          "writable": true,
+          "relations": [
+            "pool_config"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "coordinator_index",
+          "type": "u8"
+        },
+        {
+          "name": "total_delegation",
+          "type": "u64"
+        },
+        {
+          "name": "delta_delegation",
+          "type": "i64"
+        },
+        {
+          "name": "total_self_delegation",
+          "type": "u64"
+        },
+        {
+          "name": "delta_self_delegation",
+          "type": "i64"
         }
       ]
     },
@@ -2155,12 +2218,6 @@
           {
             "name": "activation_epoch",
             "type": "u64"
-          },
-          {
-            "name": "unlocking_start",
-            "type": {
-              "option": "u64"
-            }
           },
           {
             "name": "shares_acquired",

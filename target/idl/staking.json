@@ -34,7 +34,6 @@
         },
         {
           "name": "stake_account",
-          "writable": true,
           "pda": {
             "seeds": [
               {
@@ -1824,12 +1823,6 @@
           {
             "name": "activation_epoch",
             "type": "u64"
-          },
-          {
-            "name": "unlocking_start",
-            "type": {
-              "option": "u64"
-            }
           },
           {
             "name": "shares_acquired",

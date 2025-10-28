@@ -1,11 +1,13 @@
-import { BN, IdlAccounts } from "@coral-xyz/anchor";
+import { IdlAccounts } from "@coral-xyz/anchor";
 import { Program } from "@coral-xyz/anchor";
 import { CoordinatorPool } from "@crunchdao/programs";
 import { PublicKey } from "@solana/web3.js";
 import { COORDINATOR_POOL_CONFIG } from "./constants";
+import { CoordinatorPoolData } from "../../types";
+import { convertBNToBigInt } from "../../utils/bn";
+import { assert } from "../../utils";
 
 type CoordinatorPoolConfig = IdlAccounts<CoordinatorPool>["coordinatorPoolConfig"];
-export type CoordinatorPoolData = IdlAccounts<CoordinatorPool>["coordinatorPoolData"];
 
 export async function getCoordinatorPoolConfigPDA(
   coordinatorPoolProgram: Program<CoordinatorPool>
@@ -26,9 +28,18 @@ export async function getCoordinatorPoolConfig(
 }
 
 type StakedAmount = {
-  self: BN;
-  delegated: BN;
+  self: bigint;
+  delegated: bigint;
 };
+
+export type CoordinatorData = {
+  pubkey: PublicKey;
+  stakeAccount: PublicKey | null;
+  totalDelegation: bigint;
+  totalDelegationDelta: bigint;
+  selfDelegation: bigint;
+  selfDelegationDelta: bigint;
+}[];
 
 /* 
     Proxy class to interact with CoordinatorPoolData account 
@@ -39,18 +50,38 @@ export class CoordinatorPoolDataProxy {
   coordinatorPoolProgram: Program<CoordinatorPool>;
   coordinatorPoolData: CoordinatorPoolData | null = null;
 
-  constructor(coordinatorPoolProgram: Program<CoordinatorPool>) {
+  public static createCoordinatorPoolDataProxy = async (
+    coordinatorPoolProgram: Program<CoordinatorPool>
+  ): Promise<CoordinatorPoolDataProxy> => {
+    const proxy = new CoordinatorPoolDataProxy(coordinatorPoolProgram);
+    await proxy.loadCoordinatorPoolData();
+    return proxy;
+  };
+
+  /**
+   * Private constructor to enforce use of the static factory method.
+   * Direct instantiation is disallowed to ensure the instance is properly initialized
+   * with loaded CoordinatorPoolData. Please use {@link createCoordinatorPoolDataProxy}
+   * to create and initialize instances of this class.
+   */
+  private constructor(coordinatorPoolProgram: Program<CoordinatorPool>) {
     this.coordinatorPoolProgram = coordinatorPoolProgram;
   }
 
-  private loadCoordinatorPoolData = async () => {
+  public loadCoordinatorPoolData = async () => {
     if (!this.coordinatorPoolData) {
       const config = await getCoordinatorPoolConfig(this.coordinatorPoolProgram);
-      this.coordinatorPoolData =
+      this.coordinatorPoolData = convertBNToBigInt(
         await this.coordinatorPoolProgram.account.coordinatorPoolData.fetch(
           config.coordinatorPoolData
-        );
+        )
+      );
     }
+  };
+
+  reload = async () => {
+    this.coordinatorPoolData = null;
+    await this.loadCoordinatorPoolData();
   };
 
   private filterNonDefaultPublicKeys = (keys: PublicKey[]) => {
@@ -65,14 +96,43 @@ export class CoordinatorPoolDataProxy {
     return index;
   };
 
-  getCoordinators = async () => {
-    await this.loadCoordinatorPoolData();
-    return this.filterNonDefaultPublicKeys(this.coordinatorPoolData!.coordinators);
+  getCoordinators = () => {
+    assert(this.coordinatorPoolData !== null);
+    return this.filterNonDefaultPublicKeys(this.coordinatorPoolData.coordinators);
   };
 
-  getLastUpdatedEpoch = async () => {
-    await this.loadCoordinatorPoolData();
+  getDelegations = () => {
+    assert(this.coordinatorPoolData !== null);
+    return this.coordinatorPoolData?.delState.filter(
+      (_, index) => !this.coordinatorPoolData!.coordinators[index]!.equals(PublicKey.default)
+    );
+  };
+
+  getSelfDelegations = () => {
+    assert(this.coordinatorPoolData);
+    return this.coordinatorPoolData?.selfDelState.filter(
+      (_, index) => !this.coordinatorPoolData!.coordinators[index]!.equals(PublicKey.default)
+    );
+  };
+
+  getClaimableRewards = () => {
+    assert(this.coordinatorPoolData);
+    return this.coordinatorPoolData!.claimableRewards;
+  };
+
+  getLastUpdatedEpoch = () => {
+    assert(this.coordinatorPoolData);
     return this.coordinatorPoolData!.lastUpdatedEpoch;
+  };
+
+  getEvents = () => {
+    assert(this.coordinatorPoolData);
+    return this.coordinatorPoolData!.events;
+  };
+
+  getNumEvents = () => {
+    assert(this.coordinatorPoolData);
+    return this.coordinatorPoolData!.numEvents;
   };
 
   /*
@@ -80,19 +140,35 @@ export class CoordinatorPoolDataProxy {
    * self - amount staked by the coordinator itself
    * delegated - amount staked by delegators to this coordinator
    */
-  getStakedAmountsForCoordinator = async (coordinator: PublicKey) => {
-    await this.loadCoordinatorPoolData();
+  getStakedAmountsForCoordinator = (coordinator: PublicKey) => {
     const coordinatorIndex = this.findCoordinatorIndex(coordinator);
     const delState = this.coordinatorPoolData!.delState[coordinatorIndex]!;
     const selfDelState = this.coordinatorPoolData!.selfDelState[coordinatorIndex]!;
     return {
-      self: selfDelState.totalDelegation.add(selfDelState.deltaDelegation),
-      delegated: delState.totalDelegation.add(delState.deltaDelegation),
+      self: selfDelState.totalDelegation + selfDelState.deltaDelegation,
+      delegated: delState.totalDelegation + delState.deltaDelegation,
     } as StakedAmount;
   };
 
   getData = async () => {
     await this.loadCoordinatorPoolData();
     return this.coordinatorPoolData!;
+  };
+
+  extractCoordinatorData = async () => {
+    await this.loadCoordinatorPoolData();
+    const coordinatorPoolData = this.coordinatorPoolData!;
+    return (await this.getCoordinators()).map((coordinator, index) => ({
+      pubkey: coordinator,
+      stakeAccount: coordinatorPoolData.coordinatorStakeAccounts[index],
+      totalDelegation:
+        (coordinatorPoolData.delState[index]?.totalDelegation ?? 0n) +
+        (coordinatorPoolData.selfDelState[index]?.totalDelegation ?? 0n),
+      totalDelegationDelta:
+        (coordinatorPoolData.delState[index]?.deltaDelegation ?? 0n) +
+        (coordinatorPoolData.selfDelState[index]?.deltaDelegation ?? 0n),
+      selfDelegation: coordinatorPoolData.selfDelState[index]?.totalDelegation ?? 0n,
+      selfDelegationDelta: coordinatorPoolData.selfDelState[index]?.deltaDelegation ?? 0n,
+    }));
   };
 }

@@ -24,6 +24,7 @@ import { CoordinatorUpgradeCommand } from "./commands/coordinator/upgrade";
 import { StakingPoolSetupCommand } from "./commands/staking/setup-config";
 import { SlashStakingPoolCommand } from "./commands/staking/slash-pool";
 import { StakingUpgradeCommand } from "./commands/staking/upgrade";
+import { UpdateStakingConfigCommand } from "./commands/staking/update-config";
 
 // Token commands
 import { SetupTokenCommand } from "./commands/token/setup";
@@ -41,6 +42,13 @@ import { AddCoordinatorCommand } from "./commands/coordinator-pool/add-coordinat
 import { AdvanceEpochCommand } from "./commands/coordinator-pool/advance-epoch";
 import { GetCoordinatorPoolDataCommand } from "./commands/coordinator-pool/get-coordinator-pool-data";
 import { MarkAsCoordinatorCommand } from "./commands/coordinator-pool/mark-as-coordinator";
+import { CreateRewardCustodyCommand } from "./commands/coordinator-pool/create-reward-custody";
+import { MintRewardsCommand } from "./commands/coordinator-pool/mint-rewards";
+import { InitialiseSeasonsCommand } from "./commands/coordinator-pool/initialise-seasons";
+import { CreateSeasonCommand } from "./commands/coordinator-pool/create-season";
+import { LockSeasonCommand } from "./commands/coordinator-pool/lock-season";
+import { GetSeasonsCommand } from "./commands/coordinator-pool/get-seasons";
+import { SetDelegationCommand } from "./commands/coordinator-pool/set-delegation";
 
 const program = new Command();
 
@@ -161,6 +169,24 @@ stakingPoolCommands
     const opts = program.opts();
     const cmd = new StakingUpgradeCommand(opts);
     await cmd.execute({ buffer, spillAddress, idlBuffer: options.idlBuffer });
+  });
+
+stakingPoolCommands
+  .command("update-config")
+  .description("Update staking config parameters")
+  .option("--crnch-mint <address>", "Update CRNCH mint address")
+  .option("--admin-authority <address>", "Update admin authority address")
+  .option("--pool-authority <address>", "Update pool authority address")
+  .option("--governance-realm <address>", "Update governance realm address")
+  .action(async (options) => {
+    const opts = program.opts();
+    const cmd = new UpdateStakingConfigCommand(opts);
+    await cmd.execute({
+      crnchMint: options.crnchMint,
+      adminAuthority: options.adminAuthority,
+      poolAuthority: options.poolAuthority,
+      governanceRealm: options.governanceRealm,
+    });
   });
 
 stakingPoolCommands
@@ -335,7 +361,9 @@ tournamentCommand
   });
 
 // Coordinator pool management commands
-const coordinatorPoolCommand = program.command("coordinator-pool").description("Coordinator Pool Management");
+const coordinatorPoolCommand = program
+  .command("coordinator-pool")
+  .description("Coordinator Pool Management");
 coordinatorPoolCommand
   .command("initialize-pool-data")
   .description("Initialize Coordinator Pool Data")
@@ -375,6 +403,94 @@ coordinatorPoolCommand
     const cmd = new GetCoordinatorPoolDataCommand(opts);
     await cmd.execute();
   });
+
+coordinatorPoolCommand
+  .command("create-reward-custody")
+  .description("Create the coordinator pool reward custody token account (ATA)")
+  .action(async () => {
+    const opts = program.opts();
+    const cmd = new CreateRewardCustodyCommand(opts);
+    await cmd.execute();
+  });
+
+coordinatorPoolCommand
+  .command("mint-rewards")
+  .description("Mint CRNCH tokens to the reward custody account (devnet only)")
+  .argument("<amount>", "Amount of CRNCH tokens to mint (in whole tokens, not smallest units)")
+  .action(async (amount) => {
+    const opts = program.opts();
+    const cmd = new MintRewardsCommand(opts);
+    await cmd.execute(parseFloat(amount));
+  });
+
+coordinatorPoolCommand
+  .command("initialise-seasons")
+  .description("Initialize the seasons account (one-time setup)")
+  .action(async () => {
+    const opts = program.opts();
+    const cmd = new InitialiseSeasonsCommand(opts);
+    await cmd.execute();
+  });
+
+coordinatorPoolCommand
+  .command("create-season")
+  .description("Create a new season for the coordinator pool")
+  .argument("<start-epoch>", "Starting epoch for the season")
+  .argument("<end-epoch>", "Ending epoch for the season")
+  .argument("<epoch-emission>", "CRNCH tokens to emit per epoch")
+  .action(async (startEpoch, endEpoch, epochEmission) => {
+    const opts = program.opts();
+    const cmd = new CreateSeasonCommand(opts);
+    await cmd.execute(startEpoch, endEpoch, epochEmission);
+  });
+
+coordinatorPoolCommand
+  .command("lock-season")
+  .description("Lock a season with specific coordinators")
+  .argument("<season-index>", "Index of the season to lock (0-based)")
+  .argument("<coordinator-indices>", "Comma-separated coordinator indices (e.g., '0,1,2')")
+  .action(async (seasonIndex, coordinatorIndices) => {
+    const opts = program.opts();
+    const cmd = new LockSeasonCommand(opts);
+    await cmd.execute(seasonIndex, coordinatorIndices);
+  });
+
+coordinatorPoolCommand
+  .command("get-seasons")
+  .description("Get and display all seasons from the seasons account")
+  .action(async () => {
+    const opts = program.opts();
+    const cmd = new GetSeasonsCommand(opts);
+    await cmd.execute();
+  });
+
+coordinatorPoolCommand
+  .command("set-delegation")
+  .description("Set delegation values for a coordinator by index")
+  .argument("<coordinator-index>", "Coordinator index (0-based)")
+  .argument("<total-delegation>", "Total delegation amount")
+  .argument("<delta-delegation>", "Delta delegation amount (can be negative)")
+  .argument("<total-self-delegation>", "Total self delegation amount")
+  .argument("<delta-self-delegation>", "Delta self delegation amount (can be negative)")
+  .action(
+    async (
+      coordinatorIndex,
+      totalDelegation,
+      deltaDelegation,
+      totalSelfDelegation,
+      deltaSelfDelegation
+    ) => {
+      const opts = program.opts();
+      const cmd = new SetDelegationCommand(opts);
+      await cmd.execute(
+        parseInt(coordinatorIndex),
+        parseInt(totalDelegation),
+        parseInt(deltaDelegation),
+        parseInt(totalSelfDelegation),
+        parseInt(deltaSelfDelegation)
+      );
+    }
+  );
 
 addAdminConfigCommands(program);
 

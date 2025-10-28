@@ -9,12 +9,9 @@ export class AdvanceEpochCommand extends BaseCommand {
     try {
       this.displayAction(`Advance epoch`);
 
-      const signature = await advanceEpoch(
-        this.coordinatorPoolProgram
-      );
+      const signature = await advanceEpoch(this.coordinatorPoolProgram);
 
       this.displayActionComplete(`Successfully advanced epoch: ${signature}`);
-
     } catch (error) {
       console.error("❌ Error adding coordinator to pool data:", error);
       throw error;

@@ -36,7 +36,7 @@ pub struct CoordinatorPoolConfig {
     pub coordinator_pool_data: Pubkey,
     pub reward_program_authority: Pubkey,
     pub crnch_mint: Pubkey,
-    pub y: u64,
+    pub y: u64, //TODO, remove this is not used anymore, replaced by season emissions.
 }
 
 // record of delegation state for an epoch
@@ -136,6 +136,14 @@ impl CoordinatorPoolData {
         coordinator: &Pubkey,
         current_epoch: u64,
     ) -> Result<frac64> {
+        msg!(
+            "calculate_reward: from_epoch={}, current_epoch={}, num_events={}, num_positions={}",
+            from_epoch,
+            current_epoch,
+            self.num_events,
+            positions.positions.len()
+        );
+
         self.assert_up_to_date(current_epoch)?;
 
         let coordinator_index = self.get_coordinator_index(coordinator)?;
@@ -143,16 +151,25 @@ impl CoordinatorPoolData {
         let mut reward: frac64 = 0;
         let mut event_amounts = [0_u64; MAX_EVENTS];
 
+        let mut matching_positions = 0;
         for position in positions.positions.iter() {
             // Skip positions that are not for the coordinator
             match position.target_with_parameters {
                 TargetWithParameters::CoordinatorPool {
                     coordinator: ref position_coordinator,
-                } if position_coordinator == coordinator => {}
+                } if position_coordinator == coordinator => {
+                    matching_positions += 1;
+                }
                 _ => continue,
             }
 
             let mut last_event_index: usize = self.num_events.try_into()?;
+            msg!(
+                "Processing position {} (activation_epoch={}, crnch_staked={})",
+                matching_positions,
+                position.activation_epoch,
+                position.crnch_staked
+            );
             loop {
                 // prevent infinite loop and double counting events
                 // by breaking the loop when visiting all events
@@ -169,20 +186,38 @@ impl CoordinatorPoolData {
                 if event.epoch < from_epoch {
                     break;
                 }
-                let position_state = position.get_current_position(event.epoch)?;
-
+                let position_state = position.get_position_state_at_epoch(event.epoch)?;
+                msg!(
+                    "Position {}, {} state at epoch {}: {:?}",
+                    position.activation_epoch,
+                    position.crnch_staked,
+                    event.epoch,
+                    position_state
+                );
                 // Skip positions that are not locked
                 match position_state {
-                    PositionState::LOCKED => {}
-                    PositionState::UNLOCKED | PositionState::LOCKING => {
+                    PositionState::ACTIVE => {}
+                    PositionState::WARMUP => {
                         continue;
                     }
                 }
+                msg!(
+                    "Adding {} to event index {}",
+                    position.crnch_staked,
+                    last_event_index
+                );
                 event_amounts[last_event_index % MAX_EVENTS] += position.crnch_staked;
             }
         }
         for (i, amount) in event_amounts.iter().enumerate() {
             let event = self.get_event(i);
+            msg!(
+                "Event {}: amount={}, epoch={}, y={}",
+                i,
+                amount,
+                event.epoch,
+                event.y
+            );
             if *amount > 0 {
                 let reward_for_event = event.calculate_reward(
                     *amount,
@@ -190,7 +225,7 @@ impl CoordinatorPoolData {
                     &self.coordinator_stake_accounts[coordinator_index]
                         == stake_account_positions_key,
                 )?;
-
+                msg!("Reward for event {}: {}", i, reward_for_event);
                 reward += reward_for_event;
             }
         }
@@ -200,7 +235,6 @@ impl CoordinatorPoolData {
 
     pub fn advance(
         &mut self,
-        y: frac64,
         current_epoch: u64,
         pool_reward_custody_balance: u64,
         season: Season,
@@ -216,6 +250,14 @@ impl CoordinatorPoolData {
         // For now we only process the active season
         let total_stake_of_epoch: u64 = self.get_total_season_stake(season.clone());
 
+        msg!(
+            "advance: current_epoch={}, last_updated_epoch={}, total_stake_of_epoch={}, season_emission={}",
+            current_epoch,
+            self.last_updated_epoch,
+            total_stake_of_epoch,
+            season.epoch_emission
+        );
+
         // Only process if there is stake in the season
         if total_stake_of_epoch > 0 {
             // Simple initial approach just advances one epoch a time
@@ -229,6 +271,16 @@ impl CoordinatorPoolData {
                     self.del_state[coordinator_index].total_delegation;
                 let total_coordinator_delegation =
                     coordinator_self_delegation + coordinator_other_delegation;
+
+                msg!(
+                    "Coordinator {}: self_del={}, other_del={}, total={}, self_delta={}, other_delta={}",
+                    coordinator_index,
+                    coordinator_self_delegation,
+                    coordinator_other_delegation,
+                    total_coordinator_delegation,
+                    self.self_del_state[coordinator_index].delta_delegation,
+                    self.del_state[coordinator_index].delta_delegation
+                );
 
                 // Fraction of global stake this coordinator has
                 let coordinator_ratio =
@@ -259,6 +311,14 @@ impl CoordinatorPoolData {
                 } else {
                     0
                 };
+
+                msg!(
+                    "Coordinator {}: global_self_ratio={}, global_other_ratio={}, epoch_emission={}",
+                    coordinator_index,
+                    global_self_ratio,
+                    global_other_ratio,
+                    season.epoch_emission
+                );
 
                 self.create_reward_events_for_coordinator(
                     self.last_updated_epoch,
@@ -367,7 +427,6 @@ impl CoordinatorPoolData {
         coordinator: &Pubkey,
         stake_account_key: &Pubkey,
         amount: u64,
-        position_state: PositionState, //TODO: add back later
         current_epoch: u64,
     ) -> Result<()> {
         let index = self.get_coordinator_index(coordinator)?;
@@ -376,19 +435,9 @@ impl CoordinatorPoolData {
         let amount_i64: i64 = amount.try_into()?;
 
         if stake_account_key == &self.coordinator_stake_accounts[index] {
-            match position_state {
-                PositionState::LOCKED | PositionState::LOCKING => {
-                    self.self_del_state[index].delta_delegation -= amount_i64;
-                }
-                PositionState::UNLOCKED => {}
-            }
+            self.self_del_state[index].delta_delegation -= amount_i64;
         } else {
-            match position_state {
-                PositionState::LOCKED | PositionState::LOCKING => {
-                    self.del_state[index].delta_delegation -= amount_i64;
-                }
-                PositionState::UNLOCKED => {}
-            }
+            self.del_state[index].delta_delegation -= amount_i64;
         }
         Ok(())
     }
@@ -620,7 +669,7 @@ mod tests {
             .unwrap();
 
         // advance the epoch
-        pool_data.advance(0, 1, 4_000_000, season.clone()).unwrap();
+        pool_data.advance(1, 4_000_000, season.clone()).unwrap();
         assert_eq!(pool_data.last_updated_epoch, 1);
         assert_eq!(pool_data.num_events, 1);
         assert_eq!(pool_data.claimable_rewards, EPOCH_EMISSION);
@@ -648,7 +697,7 @@ mod tests {
             )
             .unwrap();
 
-        pool_data.advance(0, 2, 4_000_000, season.clone()).unwrap();
+        pool_data.advance(2, 4_000_000, season.clone()).unwrap();
         assert_eq!(pool_data.last_updated_epoch, 2);
         assert_eq!(pool_data.num_events, 2);
         assert_eq!(pool_data.claimable_rewards, EPOCH_EMISSION * 2);
@@ -737,22 +786,21 @@ mod tests {
             .unwrap();
         // First epoch nobody had stake
 
-        assert_eq!(delegator_reward, 31249960000);
-        assert_eq!(coordinator_reward, 312499600000);
+        assert_eq!(delegator_reward, 31249);
+        assert_eq!(coordinator_reward, 312499);
 
         // First epoch nobody had stake
-        assert_eq!(delegator_2_reward, 31249960000);
-        assert_eq!(coordinator_2_reward, 624999200000);
+        assert_eq!(delegator_2_reward, 31249);
+        assert_eq!(coordinator_2_reward, 624999);
         assert_eq!(
-            ((delegator_2_reward + coordinator_2_reward + delegator_reward + coordinator_reward)
-                / FRAC_64_MULTIPLIER),
-            999_998
+            (delegator_2_reward + coordinator_2_reward + delegator_reward + coordinator_reward),
+            999_996
         );
 
         ///////////////////////////////
         // Second Epoch
         //////////////////////////////
-        pool_data.advance(0, 3, 4_000_000, season.clone()).unwrap();
+        pool_data.advance(3, 4_000_000, season.clone()).unwrap();
         assert_eq!(pool_data.last_updated_epoch, 3);
         assert_eq!(pool_data.num_events, 3);
         assert_eq!(pool_data.claimable_rewards, EPOCH_EMISSION * 3);

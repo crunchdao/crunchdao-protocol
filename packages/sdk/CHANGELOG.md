@@ -1,5 +1,87 @@
 # @crunchdao/sdk
 
+## 3.1.1
+
+### Patch Changes
+
+- [#208](https://github.com/crunchdao/crunchdao-protocol/pull/208) [`684959d`](https://github.com/crunchdao/crunchdao-protocol/commit/684959df40808ffd272820186bbd531c74fe768c) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Added claimRewards to staking client
+
+## 3.1.0
+
+### Minor Changes
+
+- [#204](https://github.com/crunchdao/crunchdao-protocol/pull/204) [`31a5b91`](https://github.com/crunchdao/crunchdao-protocol/commit/31a5b91d7c1131ba4871070e15fd7722c6d1f4ee) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Refactor unstakeFromCoordinator so it does not take posistrion state anymore but figure it out itself
+
+### Patch Changes
+
+- [#206](https://github.com/crunchdao/crunchdao-protocol/pull/206) [`7c2a142`](https://github.com/crunchdao/crunchdao-protocol/commit/7c2a1422fcbe1a70f62a0346d778809ae1e4ab4b) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Moved crunch formatting to sdk package
+
+- [#205](https://github.com/crunchdao/crunchdao-protocol/pull/205) [`18357d5`](https://github.com/crunchdao/crunchdao-protocol/commit/18357d53fef42794aed661a97c908b17ff47e526) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - New mint for CRNCH with 6 decimals on devnet
+
+- [#205](https://github.com/crunchdao/crunchdao-protocol/pull/205) [`18357d5`](https://github.com/crunchdao/crunchdao-protocol/commit/18357d53fef42794aed661a97c908b17ff47e526) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Added UpdateStakingConfigCommand admin-cli command
+
+- Updated dependencies [[`971c5e8`](https://github.com/crunchdao/crunchdao-protocol/commit/971c5e83b86ee6556428983cf5a0bc79b6426add)]:
+  - @crunchdao/programs@3.0.0
+
+## 3.0.0
+
+### Major Changes
+
+- [#193](https://github.com/crunchdao/crunchdao-protocol/pull/193) [`d39a7f9`](https://github.com/crunchdao/crunchdao-protocol/commit/d39a7f9b98cb50784727de4cf6670a94d573293e) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Introduced StakingClient, this is the class clients should use to access staking functionality.
+  First phase moved depositAmount and withdrawAmount to StakingClient
+  Added getClaimableRewards
+
+  Also a lot of internal changes and refactorings, eg. introducing pdas.ts for all pda calculation
+
+## 2.0.5
+
+### Patch Changes
+
+- [#187](https://github.com/crunchdao/crunchdao-protocol/pull/187) [`13239bf`](https://github.com/crunchdao/crunchdao-protocol/commit/13239bf28e974c01e3e91b530b01515379e1426d) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Added season managment admin cli commands
+
+## 2.0.4
+
+### Patch Changes
+
+- [#182](https://github.com/crunchdao/crunchdao-protocol/pull/182) [`8f220cc`](https://github.com/crunchdao/crunchdao-protocol/commit/8f220cc4fb3a7b4b3c9a17468ba973f5358a8f10) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Use bigint as external values, also added unstakeFromCoordinator
+
+- [#183](https://github.com/crunchdao/crunchdao-protocol/pull/183) [`b4ca7be`](https://github.com/crunchdao/crunchdao-protocol/commit/b4ca7be83eef2307a486e08c78d9c84698197f23) Thanks [@Hunscuzzy](https://github.com/Hunscuzzy)! - Add claimAll method in coordinator pool
+
+## 2.0.3
+
+### Patch Changes
+
+- [#176](https://github.com/crunchdao/crunchdao-protocol/pull/176) [`dfa9125`](https://github.com/crunchdao/crunchdao-protocol/commit/dfa9125a6a857c5d03d405aaca9978caaad45730) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Added createRewardCustodyAccount, getRewardCustodyAddress and claim to coordinator-pool service
+  Added admin commands to manage the reward custody
+- Updated dependencies [[`dfa9125`](https://github.com/crunchdao/crunchdao-protocol/commit/dfa9125a6a857c5d03d405aaca9978caaad45730)]:
+  - @crunchdao/programs@2.0.2
+
+## 2.0.2
+
+### Patch Changes
+
+- [#179](https://github.com/crunchdao/crunchdao-protocol/pull/179) [`43e1007`](https://github.com/crunchdao/crunchdao-protocol/commit/43e1007baa887f3e5d3aee9a4a7c65f1f8e7f53c) Thanks [@Hunscuzzy](https://github.com/Hunscuzzy)! - Add getAvailableAmountToStake
+
+## 2.0.1
+
+### Patch Changes
+
+- [#177](https://github.com/crunchdao/crunchdao-protocol/pull/177) [`b5c5b5b`](https://github.com/crunchdao/crunchdao-protocol/commit/b5c5b5bf05475858b0718dd4e4258e1126a8b636) Thanks [@Hunscuzzy](https://github.com/Hunscuzzy)! - Unlink SDK & programs packages
+
+- Updated dependencies [[`b5c5b5b`](https://github.com/crunchdao/crunchdao-protocol/commit/b5c5b5bf05475858b0718dd4e4258e1126a8b636)]:
+  - @crunchdao/programs@2.0.1
+
+## 2.0.0
+
+### Major Changes
+
+- [#172](https://github.com/crunchdao/crunchdao-protocol/pull/172) [`669a025`](https://github.com/crunchdao/crunchdao-protocol/commit/669a025d4c66e9f287b94d7dbdcb380d183aaea8) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Removed deprecated StakingPool and the related instructions
+
+### Patch Changes
+
+- Updated dependencies [[`669a025`](https://github.com/crunchdao/crunchdao-protocol/commit/669a025d4c66e9f287b94d7dbdcb380d183aaea8)]:
+  - @crunchdao/programs@2.0.0
+
 ## 1.6.3
 
 ### Patch Changes

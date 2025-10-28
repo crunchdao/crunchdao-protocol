@@ -1,5 +1,30 @@
 # @crunchdao/programs
 
+## 3.0.0
+
+### Major Changes
+
+- [#202](https://github.com/crunchdao/crunchdao-protocol/pull/202) [`971c5e8`](https://github.com/crunchdao/crunchdao-protocol/commit/971c5e83b86ee6556428983cf5a0bc79b6426add) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Simplified the positions states
+
+## 2.0.2
+
+### Patch Changes
+
+- [#176](https://github.com/crunchdao/crunchdao-protocol/pull/176) [`dfa9125`](https://github.com/crunchdao/crunchdao-protocol/commit/dfa9125a6a857c5d03d405aaca9978caaad45730) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Added createRewardCustodyAccount, getRewardCustodyAddress and claim to coordinator-pool service
+  Added admin commands to manage the reward custody
+
+## 2.0.1
+
+### Patch Changes
+
+- [#177](https://github.com/crunchdao/crunchdao-protocol/pull/177) [`b5c5b5b`](https://github.com/crunchdao/crunchdao-protocol/commit/b5c5b5bf05475858b0718dd4e4258e1126a8b636) Thanks [@Hunscuzzy](https://github.com/Hunscuzzy)! - Unlink SDK & programs packages
+
+## 2.0.0
+
+### Major Changes
+
+- [#172](https://github.com/crunchdao/crunchdao-protocol/pull/172) [`669a025`](https://github.com/crunchdao/crunchdao-protocol/commit/669a025d4c66e9f287b94d7dbdcb380d183aaea8) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Removed deprecated StakingPool and the related instructions
+
 ## 1.6.0
 
 ### Patch Changes

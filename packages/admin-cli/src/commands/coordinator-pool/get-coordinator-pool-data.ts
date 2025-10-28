@@ -1,6 +1,11 @@
 import { BaseCommand } from "@crunchdao/shared-cli";
 import { formatAddressWithLink, createTable } from "@crunchdao/shared-cli";
-import { getCoordinatorPoolConfig, getCoordinatorPoolData } from "@crunchdao/sdk";
+import {
+  getCoordinatorPoolConfig,
+  CoordinatorPoolDataProxy,
+  getCoordinatorPoolDataProxy,
+  formatCrunch,
+} from "@crunchdao/sdk";
 import chalk from "chalk";
 import { PublicKey } from "@solana/web3.js";
 import * as readline from "readline";
@@ -10,6 +15,7 @@ const MAX_EVENTS = 52;
 
 export class GetCoordinatorPoolDataCommand extends BaseCommand {
   private expandedSections: Set<string> = new Set();
+  private lastUpdated: Date = new Date();
 
   async execute(): Promise<void> {
     try {
@@ -20,52 +26,42 @@ export class GetCoordinatorPoolDataCommand extends BaseCommand {
       const coordinatorPoolDataAddress = config.coordinatorPoolData;
 
       // Fetch the coordinator pool data account using the SDK method
-      const coordinatorPoolData = await getCoordinatorPoolData(this.coordinatorPoolProgram);
+      const coordinatorPoolData = await this.fetchPoolData();
 
       // Count non-default public keys
-      const coordinatorsCount = this.countNonDefaultPubkeys(coordinatorPoolData.coordinators);
-      const stakeAccountsCount = this.countNonDefaultPubkeys(
-        coordinatorPoolData.coordinatorStakeAccounts
-      );
+      const coordinatorsCount = coordinatorPoolData.getCoordinators().length;
 
       // Process delegation states
-      const nonZeroDelegations = this.countNonZeroDelegations(coordinatorPoolData.delState);
-      const nonZeroSelfDelegations = this.countNonZeroDelegations(coordinatorPoolData.selfDelState);
+      const nonZeroDelegations = coordinatorPoolData.getDelegations()?.length ?? 0;
+      const nonZeroSelfDelegations = coordinatorPoolData.getSelfDelegations()?.length ?? 0;
 
       // Process events
-      const activeEventsCount = Math.min(coordinatorPoolData.numEvents.toNumber(), MAX_EVENTS);
+      const activeEventsCount = coordinatorPoolData.getNumEvents();
 
       if (this.resolvedOptions.output === "json") {
         // JSON output
         this.output({
           address: coordinatorPoolDataAddress.toBase58(),
-          lastUpdatedEpoch: coordinatorPoolData.lastUpdatedEpoch.toString(),
-          claimableRewards: coordinatorPoolData.claimableRewards.toString(),
-          coordinators: coordinatorPoolData.coordinators
-            .filter((pk: PublicKey) => !pk.equals(PublicKey.default))
-            .map((pk: PublicKey) => pk.toBase58()),
-          coordinatorStakeAccounts: coordinatorPoolData.coordinatorStakeAccounts
-            .filter((pk: PublicKey) => !pk.equals(PublicKey.default))
-            .map((pk: PublicKey) => pk.toBase58()),
-          delegations: coordinatorPoolData.delState
-            .filter((ds: any) => ds.totalDelegation.toNumber() !== 0 || ds.deltaDelegation.toNumber() !== 0)
-            .map((ds: any) => ({
-              totalDelegation: ds.totalDelegation.toString(),
-              deltaDelegation: ds.deltaDelegation.toString(),
+          lastUpdatedEpoch: coordinatorPoolData.getLastUpdatedEpoch().toString(),
+          claimableRewards: coordinatorPoolData.getClaimableRewards().toString(),
+          coordinators: coordinatorPoolData.getCoordinators().map((pk: PublicKey) => pk.toBase58()),
+          delegations: coordinatorPoolData.getDelegations()!.map((ds: any) => ({
+            totalDelegation: ds.totalDelegation.toString(),
+            deltaDelegation: ds.deltaDelegation.toString(),
+          })),
+          selfDelegations: coordinatorPoolData.getSelfDelegations()!.map((ds: any) => ({
+            totalDelegation: ds.totalDelegation.toString(),
+            deltaDelegation: ds.deltaDelegation.toString(),
+          })),
+          events: coordinatorPoolData.getEvents().map((event: any) => ({
+            epoch: event.epoch.toString(),
+            y: event.y.toString(),
+            eventData: event.eventData.map((data: any) => ({
+              selfRewardRatio: data.selfRewardRatio.toString(),
+              otherRewardRatio: data.otherRewardRatio.toString(),
             })),
-          selfDelegations: coordinatorPoolData.selfDelState
-            .filter((ds: any) => ds.totalDelegation.toNumber() !== 0 || ds.deltaDelegation.toNumber() !== 0)
-            .map((ds: any) => ({
-              totalDelegation: ds.totalDelegation.toString(),
-              deltaDelegation: ds.deltaDelegation.toString(),
-            })),
-          events: coordinatorPoolData.events
-            .slice(0, activeEventsCount)
-            .map((event: any) => ({
-              epoch: event.epoch.toString(),
-              y: event.y.toString(),
-            })),
-          numEvents: coordinatorPoolData.numEvents.toString(),
+          })),
+          numEvents: coordinatorPoolData.getEvents().length.toString(),
         });
       } else {
         // Interactive display
@@ -73,10 +69,9 @@ export class GetCoordinatorPoolDataCommand extends BaseCommand {
           coordinatorPoolDataAddress,
           coordinatorPoolData,
           coordinatorsCount,
-          stakeAccountsCount,
           nonZeroDelegations,
           nonZeroSelfDelegations,
-          activeEventsCount
+          Number(activeEventsCount)
         );
       }
 
@@ -87,44 +82,39 @@ export class GetCoordinatorPoolDataCommand extends BaseCommand {
     }
   }
 
-  private countNonDefaultPubkeys(pubkeys: PublicKey[]): number {
-    return pubkeys.filter((pk) => !pk.equals(PublicKey.default)).length;
-  }
-
-  private countNonZeroDelegations(delegations: any[]): number {
-    return delegations.filter(
-      (ds) => ds.totalDelegation.toNumber() !== 0 || ds.deltaDelegation.toNumber() !== 0
-    ).length;
+  private async fetchPoolData(): Promise<CoordinatorPoolDataProxy> {
+    this.lastUpdated = new Date();
+    return await getCoordinatorPoolDataProxy(this.coordinatorPoolProgram);
   }
 
   private async displayInteractive(
     address: PublicKey,
-    data: any,
+    initialData: CoordinatorPoolDataProxy,
     coordinatorsCount: number,
-    stakeAccountsCount: number,
     nonZeroDelegations: number,
     nonZeroSelfDelegations: number,
     activeEventsCount: number
   ): Promise<void> {
-    const sections = [
-      { key: "c", name: "coordinators", label: "Coordinators", count: coordinatorsCount },
-      {
-        key: "s",
-        name: "stakeAccounts",
-        label: "Coordinator Stake Accounts",
-        count: stakeAccountsCount,
-      },
-      { key: "d", name: "delegations", label: "Delegation States", count: nonZeroDelegations },
-      {
-        key: "f",
-        name: "selfDelegations",
-        label: "Self Delegation States",
-        count: nonZeroSelfDelegations,
-      },
-      { key: "e", name: "events", label: "Events", count: activeEventsCount },
-    ];
+    let data = initialData;
+    let counts = {
+      coordinators: coordinatorsCount,
+      delegations: nonZeroDelegations,
+      selfDelegations: nonZeroSelfDelegations,
+      events: activeEventsCount,
+    };
 
     while (true) {
+      const sections = [
+        { key: "c", name: "coordinators", label: "Coordinators", count: counts.coordinators },
+        { key: "d", name: "delegations", label: "Delegation States", count: counts.delegations },
+        {
+          key: "f",
+          name: "selfDelegations",
+          label: "Self Delegation States",
+          count: counts.selfDelegations,
+        },
+        { key: "e", name: "events", label: "Events", count: counts.events },
+      ];
       console.clear();
 
       // Header
@@ -135,15 +125,13 @@ export class GetCoordinatorPoolDataCommand extends BaseCommand {
       const mainTable = createTable({ colWidths: [30, 50] });
       mainTable.push(
         [chalk.yellow("Address"), formatAddressWithLink(address.toBase58(), this.network)],
-        [
-          chalk.yellow("Last Updated Epoch"),
-          chalk.white(data.lastUpdatedEpoch.toString()),
-        ],
+        [chalk.yellow("Last Updated Epoch"), chalk.white(data.getLastUpdatedEpoch().toString())],
         [
           chalk.yellow("Claimable Rewards"),
-          chalk.green(data.claimableRewards.toString()),
+          chalk.green(formatCrunch(data.getClaimableRewards()) + " CRNCH"),
         ],
-        [chalk.yellow("Total Events"), chalk.white(data.numEvents.toString())]
+        [chalk.yellow("Total Events"), chalk.white(data.getNumEvents().toString())],
+        [chalk.yellow("Data Refreshed"), chalk.gray(this.lastUpdated.toLocaleTimeString())]
       );
       console.log(mainTable.toString());
 
@@ -174,7 +162,7 @@ export class GetCoordinatorPoolDataCommand extends BaseCommand {
       // Display expanded sections
       for (const section of sections) {
         if (this.expandedSections.has(section.name)) {
-          this.displaySection(section.name, data, activeEventsCount);
+          this.displaySection(section.name, data, counts.events);
         }
       }
 
@@ -187,7 +175,12 @@ export class GetCoordinatorPoolDataCommand extends BaseCommand {
         chalk.cyan("[a]"),
         "to expand all,",
         chalk.cyan("[n]"),
-        "to collapse all,",
+        "to collapse all"
+      );
+      console.log(
+        chalk.yellow("       "),
+        chalk.cyan("[r]"),
+        "to reload data,",
         chalk.cyan("[q]"),
         "to quit"
       );
@@ -198,6 +191,20 @@ export class GetCoordinatorPoolDataCommand extends BaseCommand {
       if (key === "q") {
         console.log(chalk.gray("\n" + "═".repeat(80)));
         break;
+      } else if (key === "r") {
+        // Reload data
+        console.log(chalk.yellow("\n🔄 Reloading pool data..."));
+        try {
+          data = await this.fetchPoolData();
+          // Recalculate counts
+          counts.coordinators = data.getCoordinators().length;
+          counts.delegations = data.getDelegations()!.length;
+          counts.selfDelegations = data.getSelfDelegations()!.length;
+          counts.events = data.getEvents().length;
+        } catch (error) {
+          console.error(chalk.red("❌ Error reloading data:"), error);
+          await new Promise((resolve) => setTimeout(resolve, 2000));
+        }
       } else if (key === "a") {
         sections.forEach((s) => this.expandedSections.add(s.name));
       } else if (key === "n") {
@@ -215,25 +222,26 @@ export class GetCoordinatorPoolDataCommand extends BaseCommand {
     }
   }
 
-  private displaySection(sectionName: string, data: any, activeEventsCount: number): void {
+  private displaySection(
+    sectionName: string,
+    data: CoordinatorPoolDataProxy,
+    activeEventsCount: number
+  ): void {
     console.log(chalk.cyan.bold(`\n🔍 ${sectionName.toUpperCase()}`));
     console.log(chalk.gray("─".repeat(80)));
 
     switch (sectionName) {
       case "coordinators":
-        this.displayCoordinators(data.coordinators);
-        break;
-      case "stakeAccounts":
-        this.displayStakeAccounts(data.coordinatorStakeAccounts);
+        this.displayCoordinators(data.getCoordinators());
         break;
       case "delegations":
-        this.displayDelegations(data.delState);
+        this.displayDelegations(data.getDelegations()!);
         break;
       case "selfDelegations":
-        this.displayDelegations(data.selfDelState);
+        this.displayDelegations(data.getSelfDelegations()!);
         break;
       case "events":
-        this.displayEvents(data.events, activeEventsCount);
+        this.displayEvents(data.getEvents()!, activeEventsCount);
         break;
     }
   }
@@ -271,7 +279,7 @@ export class GetCoordinatorPoolDataCommand extends BaseCommand {
   }
 
   private displayDelegations(delegations: any[]): void {
-    const table = createTable({ colWidths: [8, 25, 25] });
+    const table = createTable({ colWidths: [8, 30, 30] });
     table.push([
       chalk.yellow("Index"),
       chalk.yellow("Total Delegation"),
@@ -279,16 +287,13 @@ export class GetCoordinatorPoolDataCommand extends BaseCommand {
     ]);
 
     delegations.forEach((delState, index) => {
-      if (
-        delState.totalDelegation.toNumber() !== 0 ||
-        delState.deltaDelegation.toNumber() !== 0
-      ) {
+      if (delState.totalDelegation !== 0 || delState.deltaDelegation !== 0) {
         table.push([
           chalk.white(index.toString()),
-          chalk.green(delState.totalDelegation.toString()),
-          delState.deltaDelegation.toNumber() >= 0
-            ? chalk.cyan("+" + delState.deltaDelegation.toString())
-            : chalk.red(delState.deltaDelegation.toString()),
+          chalk.green(formatCrunch(delState.totalDelegation) + " CRNCH"),
+          delState.deltaDelegation >= 0
+            ? chalk.cyan("+" + formatCrunch(delState.deltaDelegation) + " CRNCH")
+            : chalk.red(formatCrunch(delState.deltaDelegation) + " CRNCH"),
         ]);
       }
     });
@@ -297,14 +302,14 @@ export class GetCoordinatorPoolDataCommand extends BaseCommand {
   }
 
   private displayEvents(events: any[], activeCount: number): void {
-    const table = createTable({ colWidths: [8, 25, 25] });
+    const table = createTable({ colWidths: [8, 15, 20] });
     table.push([chalk.yellow("Index"), chalk.yellow("Epoch"), chalk.yellow("Y")]);
 
     // Show most recent events first (up to 20)
     const startIndex = Math.max(0, activeCount - 20);
     for (let i = activeCount - 1; i >= startIndex; i--) {
       const event = events[i % MAX_EVENTS];
-      if (event && event.epoch.toNumber() !== 0) {
+      if (event && event.epoch !== 0) {
         table.push([
           chalk.white(i.toString()),
           chalk.white(event.epoch.toString()),
@@ -318,6 +323,39 @@ export class GetCoordinatorPoolDataCommand extends BaseCommand {
     }
 
     console.log(table.toString());
+
+    // Display event data for most recent event
+    if (activeCount > 0) {
+      const mostRecentEvent = events[(activeCount - 1) % MAX_EVENTS];
+      if (mostRecentEvent && mostRecentEvent.eventData) {
+        console.log(
+          chalk.cyan.bold(
+            "\n📊 Event Data for Most Recent Event (Epoch " + mostRecentEvent.epoch + ")"
+          )
+        );
+        console.log(chalk.gray("─".repeat(80)));
+
+        const eventDataTable = createTable({ colWidths: [10, 25, 25] });
+        eventDataTable.push([
+          chalk.yellow("Coord #"),
+          chalk.yellow("Self Reward Ratio"),
+          chalk.yellow("Other Reward Ratio"),
+        ]);
+
+        mostRecentEvent.eventData.forEach((data: any, idx: number) => {
+          // Only show non-zero entries
+          if (data.selfRewardRatio !== 0 || data.otherRewardRatio !== 0) {
+            eventDataTable.push([
+              chalk.white(idx.toString()),
+              chalk.green(data.selfRewardRatio.toString()),
+              chalk.cyan(data.otherRewardRatio.toString()),
+            ]);
+          }
+        });
+
+        console.log(eventDataTable.toString());
+      }
+    }
   }
 
   private waitForKeypress(): Promise<string> {

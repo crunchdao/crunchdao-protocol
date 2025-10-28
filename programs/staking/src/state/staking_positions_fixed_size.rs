@@ -17,23 +17,16 @@ pub struct StakingPositions {
 pub struct StakingPosition {
     pub crnch_staked: u64,
     pub activation_epoch: u64,
-    pub unlocking_start: Option<u64>,
     pub shares_acquired: u64,
     pub target_with_parameters: TargetWithParameters,
 }
 
 impl StakingPosition {
-    pub fn get_current_position(&self, current_epoch: u64) -> Result<PositionState> {
+    pub fn get_position_state_at_epoch(&self, current_epoch: u64) -> Result<PositionState> {
         if current_epoch < self.activation_epoch {
-            Ok(PositionState::LOCKING)
+            Ok(PositionState::WARMUP)
         } else {
-            match self.unlocking_start {
-                None => Ok(PositionState::LOCKED),
-                Some(_unlocking_start) => {
-                    // If the unlock is signalled by being written then we immediately unlock the position
-                    Ok(PositionState::UNLOCKED)
-                }
-            }
+            Ok(PositionState::ACTIVE)
         }
     }
 
@@ -45,9 +38,10 @@ impl StakingPosition {
      * allowing merging positions.
      */
     pub fn is_equivalent(&self, other: &StakingPosition, current_epoch: u64) -> bool {
-        self.get_current_position(current_epoch) == other.get_current_position(current_epoch)
-            && self.get_current_position(current_epoch.saturating_sub(1))
-                == other.get_current_position(current_epoch.saturating_sub(1))
+        self.get_position_state_at_epoch(current_epoch)
+            == other.get_position_state_at_epoch(current_epoch)
+            && self.get_position_state_at_epoch(current_epoch.saturating_sub(1))
+                == other.get_position_state_at_epoch(current_epoch.saturating_sub(1))
             && self.target_with_parameters == other.target_with_parameters
     }
 
@@ -93,7 +87,6 @@ impl StakingPositions {
             crnch_staked: crnch_staked,
             shares_acquired: shares,
             target_with_parameters: target,
-            unlocking_start: None,
         });
     }
 

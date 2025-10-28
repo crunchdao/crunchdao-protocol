@@ -40,7 +40,6 @@ export type Staking = {
         },
         {
           "name": "stakeAccount",
-          "writable": true,
           "pda": {
             "seeds": [
               {
@@ -1830,12 +1829,6 @@ export type Staking = {
           {
             "name": "activationEpoch",
             "type": "u64"
-          },
-          {
-            "name": "unlockingStart",
-            "type": {
-              "option": "u64"
-            }
           },
           {
             "name": "sharesAcquired",

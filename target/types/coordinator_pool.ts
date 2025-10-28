@@ -491,6 +491,10 @@ export type CoordinatorPool = {
                   105,
                   116
                 ]
+              },
+              {
+                "kind": "account",
+                "path": "userKey"
               }
             ],
             "program": {
@@ -539,10 +543,6 @@ export type CoordinatorPool = {
           ]
         },
         {
-          "name": "coordinatorStakeAccountPositions",
-          "optional": true
-        },
-        {
           "name": "stakeAccount",
           "writable": true,
           "pda": {
@@ -570,27 +570,6 @@ export type CoordinatorPool = {
               {
                 "kind": "account",
                 "path": "userKey"
-              }
-            ]
-          }
-        },
-        {
-          "name": "coordinatorStakeAccountCustody",
-          "writable": true,
-          "optional": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  100,
-                  101,
-                  112,
-                  111,
-                  115,
-                  105,
-                  116
-                ]
               }
             ],
             "program": {
@@ -1277,6 +1256,90 @@ export type CoordinatorPool = {
           "type": {
             "vec": "u64"
           }
+        }
+      ]
+    },
+    {
+      "name": "setDelegation",
+      "discriminator": [
+        28,
+        231,
+        56,
+        197,
+        225,
+        173,
+        129,
+        74
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "poolConfig",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "coordinatorPoolData",
+          "writable": true,
+          "relations": [
+            "poolConfig"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "coordinatorIndex",
+          "type": "u8"
+        },
+        {
+          "name": "totalDelegation",
+          "type": "u64"
+        },
+        {
+          "name": "deltaDelegation",
+          "type": "i64"
+        },
+        {
+          "name": "totalSelfDelegation",
+          "type": "u64"
+        },
+        {
+          "name": "deltaSelfDelegation",
+          "type": "i64"
         }
       ]
     },
@@ -2161,12 +2224,6 @@ export type CoordinatorPool = {
           {
             "name": "activationEpoch",
             "type": "u64"
-          },
-          {
-            "name": "unlockingStart",
-            "type": {
-              "option": "u64"
-            }
           },
           {
             "name": "sharesAcquired",
