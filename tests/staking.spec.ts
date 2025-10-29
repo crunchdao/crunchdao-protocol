@@ -476,9 +476,7 @@ describe("test the poolprogram with coordinator wallet", () => {
     const stakingPositionsAccounts = await stakingProgram.account.stakingPositions.all();
     expect(stakingPositionsAccounts.length).toBe(2); // one for the user, one for the coordinator
 
-    let coordinatorPoolData = convertBNToBigInt(
-      await poolProgram.account.coordinatorPoolData.fetch(poolConfig.coordinatorPoolData)
-    );
+    // Removed unused initial assignment to coordinatorPoolData
 
     const amountToDelegate = await convert_to_smallest_crunch_unit(
       provider.connection,
