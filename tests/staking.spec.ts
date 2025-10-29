@@ -704,9 +704,7 @@ describe("test the poolprogram with user wallet", () => {
 
   it("locks the initial season to make it active", async () => {
     // Need to use reward authority program to lock the season
-    const rewardAuthorityProgram = convertBNToBigInt(
-      await setupCoordinatorPoolProgram(REWARD_AUTHORITY_KEYPAIR)
-    );
+    const rewardAuthorityProgram = await setupCoordinatorPoolProgram(REWARD_AUTHORITY_KEYPAIR);
 
     // Lock season 0 with the first coordinator (index 0)
     // Only one coordinator (COORDINATOR_KEYPAIR) has been added to the pool at this point
