@@ -470,7 +470,7 @@ describe("test the poolprogram with coordinator wallet", () => {
       provider.connection,
       INITIAL_DEPOSIT_AMOUNT
     );
-    stakingClient.depositAmount(depositAmountInSmallestUnit);
+    await stakingClient.depositAmount(depositAmountInSmallestUnit);
     const poolConfig = await getCoordinatorPoolConfig(poolProgram);
 
     const stakingPositionsAccounts = await stakingProgram.account.stakingPositions.all();
