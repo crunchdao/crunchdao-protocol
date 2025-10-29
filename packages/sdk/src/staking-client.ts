@@ -72,9 +72,8 @@ export class StakingClient {
     return this.stakingService.getDepositCrnchAccount();
   }
 
-  getUserCrnchATA(): PublicKey {
-    const crunchMint = getNetworkConstants(this.network).CRNCH_TOKEN;
-    return getAssociatedTokenAddressSync(crunchMint, this.wallet.publicKey, false);
+  getUserCrnchATA() {
+    return this.stakingService.getUserCrnchATA();
   }
 
   getUserStakingAmountPerCoordinator(): Promise<Map<string, bigint>> {
