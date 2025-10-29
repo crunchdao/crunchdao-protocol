@@ -50,7 +50,7 @@ export class AirdropCommand extends BaseCommand {
       try {
         await getAccount(this.provider.connection, recipientATA);
         console.log("✅ Recipient ATA already exists");
-      } catch (error) {
+      } catch {
         console.log("Creating recipient ATA...");
         // Create ATA if it doesn't exist
         const createATAIx = createAssociatedTokenAccountInstruction(
