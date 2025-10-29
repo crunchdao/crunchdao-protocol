@@ -30,7 +30,7 @@ pub mod tests {
     use {
         crate::{
             state::{
-                staking_positions::{self, PositionState, TargetWithParameters},
+                staking_positions::TargetWithParameters,
                 staking_positions_fixed_size::{StakingPosition, StakingPositions},
             },
             utils::risk::validate,
