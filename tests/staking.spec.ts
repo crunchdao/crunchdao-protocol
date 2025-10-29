@@ -599,7 +599,6 @@ describe("test the poolprogram with user wallet", () => {
       //if no error is raised, the test should fail
       expect(false).toBe(true);
     } catch (error) {
-      console.log("Caught expected error:", error.msg);
       expect(error.msg).toContain("Too much exposure to coordinator pool");
     }
   });
