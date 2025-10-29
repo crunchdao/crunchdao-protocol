@@ -11,7 +11,7 @@ import {
 import { Staking, CoordinatorPool, StakingIDL, CoordinatorPoolIDL } from "@crunchdao/programs";
 import { epochToDate, getCurrentEpoch } from "./utils/clock";
 import { getPositionState } from "./utils/position";
-import { convertBNToBigInt } from "./utils/bn";
+import { convertBigIntToBN, convertBNToBigInt } from "./utils/bn";
 import { sendTransaction } from "./utils/transaction";
 import { PositionState, StakingPositions } from "./types";
 import { StakingService, StakingServiceWithContext } from "./services/staking";
@@ -75,10 +75,10 @@ export class StakingClient {
 
   async getUserPositionsAccount(): Promise<StakingPositions> {
     const userStakingPositionsAccountAddress = this.getUserPositionsAccountAddress();
-
-    return convertBNToBigInt(
-      await this.stakingProgram.account.stakingPositions.fetch(userStakingPositionsAccountAddress)
+    const positions = await this.stakingProgram.account.stakingPositions.fetch(
+      userStakingPositionsAccountAddress
     );
+    return convertBNToBigInt(positions);
   }
 
   async getAvailableAmountToStake(): Promise<bigint> {
@@ -98,6 +98,17 @@ export class StakingClient {
       log.error(`Error getting available amount to stake: ${error}`);
       throw error;
     }
+  }
+
+  async stakeToCoordinator(coordinator: PublicKey, amount: bigint): Promise<string> {
+    const signature = await this.coordinatorPoolProgram.methods
+      .delegate(convertBigIntToBN(amount))
+      .accounts({
+        coordinator,
+      })
+      .rpc();
+
+    return signature;
   }
 
   async unstakeFromCoordinator(coordinator: PublicKey, amount: bigint): Promise<string | null> {
@@ -184,23 +195,24 @@ export class StakingClient {
         await this.stakingProgram.methods
           .createStakeAccount()
           .accounts({
-            payer: this.wallet.publicKey,
             crunchMint: crunchMint,
           })
           .instruction()
       );
-      log.debug(`creating a staking account for ${this.wallet.publicKey.toBase58()}`);
+      log.info(`creating a staking account for ${this.wallet.publicKey.toBase58()}`);
     }
 
     const userDepositCrnchPDA = getDepositAddress(this.wallet.publicKey);
-    log.debug(`getting token account address for ${this.wallet.publicKey.toBase58()}`);
+    log.info(
+      `getting token account address for ${this.wallet.publicKey.toBase58()} and ${crunchMint.toBase58()}`
+    );
     const fromTokenAccount = await getAssociatedTokenAddressSync(
       crunchMint,
       this.wallet.publicKey,
       false
     );
 
-    log.debug(
+    log.info(
       `fromTokenAccountAddress ${fromTokenAccount.toBase58()} toTokenAccountAddress ${userDepositCrnchPDA.toBase58()} fetching account`
     );
 

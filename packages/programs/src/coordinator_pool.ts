@@ -2222,6 +2222,12 @@ export type CoordinatorPool = {
             "type": "u64"
           },
           {
+            "name": "unlockingStart",
+            "type": {
+              "option": "u64"
+            }
+          },
+          {
             "name": "sharesAcquired",
             "type": "u64"
           },
