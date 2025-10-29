@@ -1,8 +1,9 @@
-use crate::constants::*;
 use crate::errors::ErrorCode;
 use crate::state::*;
 use crate::utils::clock::get_current_epoch;
+use crate::{constants::*, utils};
 use anchor_lang::prelude::*;
+use anchor_spl::token::TokenAccount;
 
 #[derive(Accounts)]
 #[instruction(target_with_parameters: TargetWithParameters, amount : u64)]
@@ -37,13 +38,13 @@ pub struct CreatePosition<'info> {
         seeds = [TARGET_SEED.as_bytes(), VOTING_TARGET_SEED.as_bytes()],
         bump = target_account.bump)]
     pub target_account: Option<Account<'info, target::TargetMetadata>>,
-    /*
-    Used in risk assesement related to vesting we do not have that at the moment
+
     #[account(
-        seeds = [DEPOSIT_SEED.as_bytes(), stake_account.user_key.as_ref()],
+        seeds = [DEPOSIT_SEED.as_bytes(), user_key.key().as_ref()],
         bump = stake_account.authority_bump,
     )]
-    pub stake_account_custody: Account<'info, TokenAccount>,*/
+    pub stake_account_custody: Account<'info, TokenAccount>,
+
     #[account(seeds = [STAKING_CONFIG_SEED.as_bytes()], bump = config.bump)]
     pub config: Account<'info, StakingConfig>,
 
@@ -63,10 +64,13 @@ pub fn create_position(
         return Err(error!(ErrorCode::CreateEmptyPosition));
     }
 
-    // I don't think anyone has anything to gain from adding a position to a fake target
-    let stake_account_positions = &mut ctx.accounts.stake_account_positions;
-    let config = &ctx.accounts.config;
+    let stake_account_custody = &ctx.accounts.stake_account_custody;
     let current_epoch = get_current_epoch()?;
+
+    // I don't think anyone has anything to gain from adding a position to a fake target
+
+    let config = &ctx.accounts.config;
+    let stake_account_positions = &mut ctx.accounts.stake_account_positions;
 
     //only accept Coordinator targets for now
     require!(
@@ -101,6 +105,11 @@ pub fn create_position(
     let shares = amount;
     stake_account_positions.add_stake(current_epoch, amount, shares, target_with_parameters);
 
+    utils::risk::validate(
+        &stake_account_positions,
+        stake_account_custody.amount,
+        current_epoch,
+    )?;
     /*
 
     //TODO
