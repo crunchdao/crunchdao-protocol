@@ -464,15 +464,13 @@ describe("test the poolprogram with coordinator wallet", () => {
       provider.connection,
       INITIAL_DEPOSIT_AMOUNT
     );
-    stakingClient.depositAmount(depositAmountInSmallestUnit);
+    await stakingClient.depositAmount(depositAmountInSmallestUnit);
     const poolConfig = await getCoordinatorPoolConfig(poolProgram);
 
     const stakingPositionsAccounts = await stakingProgram.account.stakingPositions.all();
     expect(stakingPositionsAccounts.length).toBe(2); // one for the user, one for the coordinator
 
-    let coordinatorPoolData = convertBNToBigInt(
-      await poolProgram.account.coordinatorPoolData.fetch(poolConfig.coordinatorPoolData)
-    );
+    // Removed unused initial assignment to coordinatorPoolData
 
     const amountToDelegate = await convert_to_smallest_crunch_unit(
       provider.connection,
@@ -694,9 +692,7 @@ describe("test the poolprogram with user wallet", () => {
 
   it("locks the initial season to make it active", async () => {
     // Need to use reward authority program to lock the season
-    const rewardAuthorityProgram = convertBNToBigInt(
-      await setupCoordinatorPoolProgram(REWARD_AUTHORITY_KEYPAIR)
-    );
+    const rewardAuthorityProgram = await setupCoordinatorPoolProgram(REWARD_AUTHORITY_KEYPAIR);
 
     // Lock season 0 with the first coordinator (index 0)
     // Only one coordinator (COORDINATOR_KEYPAIR) has been added to the pool at this point
