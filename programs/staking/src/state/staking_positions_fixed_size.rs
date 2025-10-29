@@ -17,6 +17,7 @@ pub struct StakingPositions {
 pub struct StakingPosition {
     pub crnch_staked: u64,
     pub activation_epoch: u64,
+    pub unlocking_start: Option<u64>,
     pub shares_acquired: u64,
     pub target_with_parameters: TargetWithParameters,
 }
@@ -85,6 +86,7 @@ impl StakingPositions {
         self.positions.push(StakingPosition {
             activation_epoch: epoch + 1,
             crnch_staked: crnch_staked,
+            unlocking_start: None,
             shares_acquired: shares,
             target_with_parameters: target,
         });
