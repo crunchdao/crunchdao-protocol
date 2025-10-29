@@ -68,6 +68,19 @@ export class StakingClient {
     });
   }
 
+  getDepositCrnchAccount() {
+    return this.stakingService.getDepositCrnchAccount();
+  }
+
+  getUserCrnchATA(): PublicKey {
+    const crunchMint = getNetworkConstants(this.network).CRNCH_TOKEN;
+    return getAssociatedTokenAddressSync(crunchMint, this.wallet.publicKey, false);
+  }
+
+  getUserStakingAmountPerCoordinator(): Promise<Map<string, bigint>> {
+    return this.stakingService.getUserStakingAmountPerCoordinator();
+  }
+
   getUserPositionsAccountAddress(): PublicKey {
     const userStakingAccountPDA = getStakingAccountAddress(this.wallet.publicKey);
     return getStakingPositionsAddress(userStakingAccountPDA);
