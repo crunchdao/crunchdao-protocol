@@ -1,7 +1,6 @@
 use {
     crate::errors::ErrorCode, crate::state::staking_positions::Target,
     crate::state::staking_positions_fixed_size::StakingPositions, anchor_lang::prelude::*,
-    std::cmp,
 };
 
 /// Validates that a proposed set of positions meets all risk requirements
