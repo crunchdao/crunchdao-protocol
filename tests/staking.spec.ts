@@ -5,8 +5,6 @@ import {
   log,
   StakingServiceWithContext,
   StakingService,
-  CoordinatorPoolServiceWithContext,
-  CoordinatorPoolService,
   updateStakingConfig,
   getStakingConfig,
   createStreamflowMetadata,
@@ -430,7 +428,6 @@ describe("the staking authority", () => {
 describe("test the poolprogram with coordinator wallet", () => {
   let poolProgram: Program<CoordinatorPool>;
   let stakingProgram: Program<Staking>;
-  let poolService: CoordinatorPoolService;
   let stakingClient: StakingClient;
   let provider: AnchorProvider;
 
@@ -445,9 +442,6 @@ describe("test the poolprogram with coordinator wallet", () => {
     });
     stakingProgram = new Program<Staking>(StakingIDL, customProvider);
     poolProgram = await setupCoordinatorPoolProgram(COORDINATOR_KEYPAIR);
-    poolService = CoordinatorPoolServiceWithContext({
-      program: poolProgram,
-    });
   });
 
   it("can setup the coordinator pool in the CoordinatorPoolData account", async () => {
@@ -507,7 +501,6 @@ describe("test the poolprogram with user wallet", () => {
   let poolProgram: Program<CoordinatorPool>;
   let stakingProgram: Program<Staking>;
   let stakingService: StakingService;
-  let poolService: CoordinatorPoolService;
   let provider: AnchorProvider;
   let customProvider: AnchorProvider;
   let stakingClient: StakingClient;
@@ -528,9 +521,6 @@ describe("test the poolprogram with user wallet", () => {
       CRNCH_TOKEN,
     });
     poolProgram = await setupCoordinatorPoolProgram(USER_KEYPAIR);
-    poolService = CoordinatorPoolServiceWithContext({
-      program: poolProgram,
-    });
     stakingClient = new StakingClient({
       connection: customProvider.connection,
       wallet,
@@ -733,7 +723,7 @@ describe("test the poolprogram with user wallet", () => {
     log.debug("balanceBeforeClaim", numberBalanceBeforeClaim);
 
     // Claim from the coordinator we delegated to
-    const tx = await poolService.claim(COORDINATOR_KEYPAIR.publicKey);
+    const tx = await stakingClient.claimRewards();
     log.debug("claimRewards tx", tx);
     const balanceAfterClaim = await stakingService.getDepositCrnchAccount();
     const numberBalanceAfterClaim = balanceAfterClaim.amount;
