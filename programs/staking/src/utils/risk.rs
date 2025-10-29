@@ -77,7 +77,7 @@ pub mod tests {
             bump: 0,
         };
         assert!(validate(&staking_positions, 50, current_epoch).is_err());
-        // But 60 should be
+        // With balance of 125, all 60 staked should be locked (withdrawable = 0)
         assert_eq!(validate(&staking_positions, 125, current_epoch).unwrap(), 0);
         assert_eq!(
             validate(&staking_positions, 150, current_epoch).unwrap(),
