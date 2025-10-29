@@ -1,7 +1,6 @@
 import { BaseCommand } from "@crunchdao/shared-cli";
 import { formatCrunch, parseCrunch, StakingClient } from "@crunchdao/sdk";
 import { PublicKey } from "@solana/web3.js";
-import BN from "bn.js";
 
 export class DelegateCommand extends BaseCommand {
   async execute(coordinator: PublicKey, amount: number): Promise<void> {
