@@ -932,6 +932,36 @@ export type CoordinatorPool = {
           }
         },
         {
+          "name": "stakeAccountCustody",
+          "docs": [
+            "CHECK : This AccountInfo is safe because it will checked in staking program"
+          ],
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ],
+            "program": {
+              "kind": "account",
+              "path": "stakingProgram"
+            }
+          }
+        },
+        {
           "name": "stakingProgram",
           "address": "H27C7y9p3rrotWJUULg6prrp8fCqxbFhNqdfeapHEvHc"
         },

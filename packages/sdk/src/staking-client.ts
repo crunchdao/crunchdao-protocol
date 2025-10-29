@@ -28,7 +28,7 @@ import {
   getStakingPositionsAddress,
 } from "./pdas";
 
-setLevel("debug");
+setLevel("warn");
 
 export { CoordinatorPoolDataProxy };
 

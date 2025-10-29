@@ -56,6 +56,7 @@ pub struct Delegate<'info> {
     )]
     pub stake_account_positions: AccountInfo<'info>,
 
+    /// CHECK : This AccountInfo is safe because it will checked in staking program
     #[account(
         seeds = [staking::constants::DEPOSIT_SEED.as_bytes(), signer.key().as_ref()],
         bump,
