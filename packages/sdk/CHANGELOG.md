@@ -1,5 +1,11 @@
 # @crunchdao/sdk
 
+## 4.0.1
+
+### Patch Changes
+
+- [#216](https://github.com/crunchdao/crunchdao-protocol/pull/216) [`f71bde1`](https://github.com/crunchdao/crunchdao-protocol/commit/f71bde14c0e8e0c088a580a145820084d23d011d) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Made attributes private and provide staking-clients methods
+
 ## 4.0.0
 
 ### Major Changes
