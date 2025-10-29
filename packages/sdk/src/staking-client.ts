@@ -41,13 +41,13 @@ export type StakingClientConfig = {
 };
 
 export class StakingClient {
-  connection: Connection;
-  wallet: AnchorWallet;
-  provider: AnchorProvider;
-  network: Network;
-  stakingProgram: Program<Staking>;
-  coordinatorPoolProgram: Program<CoordinatorPool>;
-  stakingService: StakingService;
+  private connection: Connection;
+  private wallet: AnchorWallet;
+  private provider: AnchorProvider;
+  private network: Network;
+  private stakingProgram: Program<Staking>;
+  private coordinatorPoolProgram: Program<CoordinatorPool>;
+  private stakingService: StakingService;
 
   constructor(config: StakingClientConfig) {
     const { connection, network, wallet } = config;
