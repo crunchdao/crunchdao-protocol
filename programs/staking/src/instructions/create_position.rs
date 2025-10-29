@@ -41,7 +41,7 @@ pub struct CreatePosition<'info> {
 
     #[account(
         seeds = [DEPOSIT_SEED.as_bytes(), user_key.key().as_ref()],
-        bump = stake_account.authority_bump,
+        bump,
     )]
     pub stake_account_custody: Account<'info, TokenAccount>,
 
