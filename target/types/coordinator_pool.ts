@@ -932,6 +932,36 @@ export type CoordinatorPool = {
           }
         },
         {
+          "name": "stakeAccountCustody",
+          "docs": [
+            "CHECK : This AccountInfo is safe because it will checked in staking program"
+          ],
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ],
+            "program": {
+              "kind": "account",
+              "path": "stakingProgram"
+            }
+          }
+        },
+        {
           "name": "stakingProgram",
           "address": "H27C7y9p3rrotWJUULg6prrp8fCqxbFhNqdfeapHEvHc"
         },
@@ -1847,54 +1877,59 @@ export type CoordinatorPool = {
     },
     {
       "code": 6024,
-      "name": "invalidSlashCustodyAccount"
+      "name": "tooMuchExposureToCoordinatorPool",
+      "msg": "Too much exposure to coordinator pool"
     },
     {
       "code": 6025,
+      "name": "invalidSlashCustodyAccount"
+    },
+    {
+      "code": 6026,
       "name": "stakingAdminAuthorityRequired",
       "msg": "Only staking admin authority can perform this action"
     },
     {
-      "code": 6026,
+      "code": 6027,
       "name": "coordinatorAlreadyExists"
     },
     {
-      "code": 6027,
+      "code": 6028,
       "name": "invalidEpochRange",
       "msg": "Invalid epoch range: end epoch must be greater than start epoch"
     },
     {
-      "code": 6028,
+      "code": 6029,
       "name": "tooManySeasons",
       "msg": "Maximum number of seasons (12) reached"
     },
     {
-      "code": 6029,
+      "code": 6030,
       "name": "seasonOverlap",
       "msg": "Season overlaps with an existing season"
     },
     {
-      "code": 6030,
+      "code": 6031,
       "name": "invalidSeasonIndex",
       "msg": "Invalid season index"
     },
     {
-      "code": 6031,
+      "code": 6032,
       "name": "seasonAlreadyLocked",
       "msg": "Season is already locked with coordinators"
     },
     {
-      "code": 6032,
+      "code": 6033,
       "name": "noCoordinatorsToLock",
       "msg": "No coordinators available to lock for the season"
     },
     {
-      "code": 6033,
+      "code": 6034,
       "name": "tooManyCoordinatorsForSeason",
       "msg": "Too many coordinators for season (max 20)"
     },
     {
-      "code": 6034,
+      "code": 6035,
       "name": "noActiveSeason",
       "msg": "No active season"
     }

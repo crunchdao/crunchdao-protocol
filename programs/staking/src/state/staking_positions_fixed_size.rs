@@ -1,6 +1,10 @@
 use anchor_lang::prelude::*;
 
-use crate::state::staking_positions::{PositionState, TargetWithParameters};
+use crate::errors::ErrorCode;
+use crate::state::{
+    staking_positions::{PositionState, TargetWithParameters},
+    Target,
+};
 
 #[account]
 #[derive(InitSpace, Debug)]
@@ -59,6 +63,18 @@ impl StakingPositions {
             total_crnch_staked: 0,
             bump: bump,
         }
+    }
+
+    pub fn get_target_exposure(&self, target: &Target) -> Result<u64> {
+        let mut exposure: u64 = 0;
+        for position in &self.positions {
+            if position.target_with_parameters.get_target() == *target {
+                exposure = exposure
+                    .checked_add(position.crnch_staked)
+                    .ok_or_else(|| error!(ErrorCode::GenericOverflow))?;
+            }
+        }
+        Ok(exposure)
     }
 
     pub fn has_target_with_parameters_exposure(

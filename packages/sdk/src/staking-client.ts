@@ -28,7 +28,7 @@ import {
   getStakingPositionsAddress,
 } from "./pdas";
 
-setLevel("debug");
+setLevel("warn");
 
 export { CoordinatorPoolDataProxy };
 
@@ -195,7 +195,7 @@ export class StakingClient {
     return sendTransaction(connection, this.wallet, instructions);
   }
 
-  async depositAmount(amount: number): Promise<string> {
+  async depositAmount(amount: bigint): Promise<string> {
     const userStakingAccountPDA = getStakingAccountAddress(this.wallet.publicKey);
     const stakingAccount = await this.stakingProgram.account.stakingAccount.fetchNullable(
       userStakingAccountPDA
@@ -242,7 +242,7 @@ export class StakingClient {
     return sendTransaction(this.connection, this.wallet, instructions);
   }
 
-  async withdrawAmount(amount: number): Promise<string> {
+  async withdrawAmount(amount: bigint): Promise<string> {
     const walletPublicKey = this.wallet.publicKey!;
 
     //the user's deposit PDA token account is the source account for the withdraw

@@ -277,6 +277,29 @@ export type Staking = {
           }
         },
         {
+          "name": "stakeAccountCustody",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "userKey"
+              }
+            ]
+          }
+        },
+        {
           "name": "config",
           "pda": {
             "seeds": [
@@ -1681,22 +1704,27 @@ export type Staking = {
     },
     {
       "code": 6024,
-      "name": "closePositionWithZero"
+      "name": "tooMuchExposureToCoordinatorPool",
+      "msg": "Too much exposure to coordinator pool"
     },
     {
       "code": 6025,
-      "name": "unexpectedTargetAccount"
+      "name": "closePositionWithZero"
     },
     {
       "code": 6026,
-      "name": "amountBiggerThanPosition"
+      "name": "unexpectedTargetAccount"
     },
     {
       "code": 6027,
-      "name": "positionNotInUse"
+      "name": "amountBiggerThanPosition"
     },
     {
       "code": 6028,
+      "name": "positionNotInUse"
+    },
+    {
+      "code": 6029,
       "name": "wrongTarget"
     }
   ],

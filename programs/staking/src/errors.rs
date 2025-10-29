@@ -56,6 +56,8 @@ pub enum ErrorCode {
     OnlyCoordinatorTargetAccountSupported,
     #[msg("The pool authority hasn't been passed or doesn't match the target")] // 6036
     InvalidPoolAuthority,
+    #[msg("Too much exposure to coordinator pool")]
+    TooMuchExposureToCoordinatorPool,
     ClosePositionWithZero,
     UnexpectedTargetAccount,
     AmountBiggerThanPosition,
