@@ -119,6 +119,9 @@ crunch-admin accept-coordinator-authority
 # Coordinator pool reward management
 crunch-admin coordinator-pool create-reward-custody    # Create reward custody ATA (all networks)
 crunch-admin coordinator-pool mint-rewards 1000000     # Mint CRNCH to rewards (devnet only)
+
+# Token airdrop (devnet only)
+crunch-admin token airdrop <recipient-wallet> <amount>  # Mint and airdrop CRNCH to wallet
 ```
 
 ## Important Considerations
