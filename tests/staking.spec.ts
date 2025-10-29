@@ -597,6 +597,25 @@ describe("test the poolprogram with user wallet", () => {
     });
   }, 30000);
 
+  it("should raise an error when trying to delegate more than the deposited amount", async () => {
+    const excessiveAmountToDelegate = await convert_to_smallest_crunch_unit(
+      provider.connection,
+      20000
+    ); // more than deposited CRNCH
+
+    try {
+      await stakingClient.stakeToCoordinator(
+        COORDINATOR_KEYPAIR.publicKey,
+        excessiveAmountToDelegate
+      );
+      //if no error is raised, the test should fail
+      expect(false).toBe(true);
+    } catch (error) {
+      console.log("Caught expected error:", error.msg);
+      expect(error.msg).toContain("Too much exposure to coordinator pool");
+    }
+  });
+
   it("should undelegate from the coordinator", async () => {
     setLevel("warn");
     const poolConfig = await getCoordinatorPoolConfig(poolProgram);
