@@ -30,6 +30,7 @@ import { UpdateStakingConfigCommand } from "./commands/staking/update-config";
 import { SetupTokenCommand } from "./commands/token/setup";
 import { SetTokenMetadataCommand } from "./commands/token/set-metadata";
 import { TransferTokenAuthorityCommand } from "./commands/token/transfer-authority";
+import { AirdropCommand } from "./commands/token/airdrop";
 
 // Tournament commands
 import { TournamentPayoutCommand } from "./commands/tournament/payout";
@@ -228,6 +229,17 @@ tokenCommand
     const opts = program.opts();
     const cmd = new TransferTokenAuthorityCommand(opts);
     await cmd.execute(newAuthority);
+  });
+
+tokenCommand
+  .command("airdrop")
+  .description("Mint and airdrop CRNCH tokens to a wallet (devnet only)")
+  .argument("<recipient>", "Recipient wallet address (Base58)")
+  .argument("<amount>", "Amount of CRNCH tokens to airdrop (in whole tokens)")
+  .action(async (recipient, amount) => {
+    const opts = program.opts();
+    const cmd = new AirdropCommand(opts);
+    await cmd.execute(recipient, parseFloat(amount));
   });
 
 // Main parameters commands
