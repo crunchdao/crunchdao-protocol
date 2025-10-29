@@ -478,7 +478,7 @@ describe("test the poolprogram with coordinator wallet", () => {
     );
     await stakingClient.stakeToCoordinator(COORDINATOR_KEYPAIR.publicKey, amountToDelegate);
     // check if it was delegated, it should be in selfDelState, as I am delegating to myself
-    coordinatorPoolData = convertBNToBigInt(
+    const coordinatorPoolData = convertBNToBigInt(
       await poolProgram.account.coordinatorPoolData.fetch(poolConfig.coordinatorPoolData)
     );
 
