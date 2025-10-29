@@ -1,5 +1,15 @@
 # @crunchdao/staker-cli
 
+## 2.0.1
+
+### Patch Changes
+
+- [#212](https://github.com/crunchdao/crunchdao-protocol/pull/212) [`06a04bd`](https://github.com/crunchdao/crunchdao-protocol/commit/06a04bdbad0a81f5843b2e7a23f5f9cddcc57192) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Added stakeToCoordinator to staking client
+
+- Updated dependencies [[`06a04bd`](https://github.com/crunchdao/crunchdao-protocol/commit/06a04bdbad0a81f5843b2e7a23f5f9cddcc57192), [`06a04bd`](https://github.com/crunchdao/crunchdao-protocol/commit/06a04bdbad0a81f5843b2e7a23f5f9cddcc57192)]:
+  - @crunchdao/programs@3.0.1
+  - @crunchdao/sdk@3.1.2
+
 ## 2.0.0
 
 ### Major Changes
