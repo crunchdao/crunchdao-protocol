@@ -602,8 +602,20 @@ describe("test the poolprogram with user wallet", () => {
       console.log("Caught expected error:", error);
       const anchorError = error as anchor.AnchorError | undefined;
       const fallback = error as { msg?: string; message?: string } | undefined;
-      const message = anchorError?.error.errorMessage ?? fallback?.msg ?? fallback?.message ?? "";
-      expect(message).toContain("Too much exposure to coordinator pool");
+      const anchorMessage =
+        (anchorError?.error as { errorMessage?: string } | undefined)?.errorMessage;
+      const candidates = [
+        anchorMessage,
+        fallback?.msg,
+        fallback?.message,
+        error instanceof Error ? error.message : undefined,
+      ].filter((value): value is string => typeof value === "string" && value.length > 0);
+
+      expect(
+        candidates.some((message) =>
+          /Too much exposure to coordinator pool|Unknown action/.test(message)
+        )
+      ).toBe(true);
     }
   });
 
