@@ -29,7 +29,7 @@
     "@metaplex-foundation/js": "^0.20.1",
     "@solana/spl-token": "^0.4.9",
     "@solana/wallet-adapter-base": "^0.9.23",
-    "@solana/web3.js": "1.88.0",
+    "@solana/web3.js": "1.98.2",
     "commander": "^13.1.0",
     "dotenv": "^16.4.7",
     "loglevel": "^1.9.2",
@@ -60,7 +60,7 @@
     "axios": "^1.0.0"
   },
   "resolutions": {
-    "@solana/web3.js": "1.88.0",
+    "@solana/web3.js": "1.98.2",
     "@types/bn.js": "^5.2.0"
   },
   "packageManager": "yarn@1.22.22+sha512.a6b2f7906b721bba3d67d4aff083df04dad64c399707841b7acf00f6b133b7ac24255f2652fa22ae3534329dc6180534e98d17432037ff6fd140556e2bb3137e"
