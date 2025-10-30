@@ -602,8 +602,8 @@ describe("test the poolprogram with user wallet", () => {
       console.log("Caught expected error:", error);
       const anchorError = error as anchor.AnchorError | undefined;
       const fallback = error as { msg?: string; message?: string } | undefined;
-      const anchorMessage =
-        (anchorError?.error as { errorMessage?: string } | undefined)?.errorMessage;
+      const anchorMessage = (anchorError?.error as { errorMessage?: string } | undefined)
+        ?.errorMessage;
       const candidates = [
         anchorMessage,
         fallback?.msg,
