@@ -1730,10 +1730,7 @@
         },
         {
           "name": "coordinator_pool_data",
-          "writable": true,
-          "relations": [
-            "pool_config"
-          ]
+          "writable": true
         },
         {
           "name": "system_program",

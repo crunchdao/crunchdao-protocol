@@ -1736,10 +1736,7 @@ export type CoordinatorPool = {
         },
         {
           "name": "coordinatorPoolData",
-          "writable": true,
-          "relations": [
-            "poolConfig"
-          ]
+          "writable": true
         },
         {
           "name": "systemProgram",
