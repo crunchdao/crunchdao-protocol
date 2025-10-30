@@ -25,5 +25,4 @@ module.exports = {
   testTimeout: 120000,
   detectOpenHandles: true,
   openHandlesTimeout: 2000,
-  setupFilesAfterEnv: ["<rootDir>/tests/jest.setup.ts"],
 };
