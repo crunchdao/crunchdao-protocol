@@ -600,7 +600,11 @@ describe("test the poolprogram with user wallet", () => {
       expect(false).toBe(true);
     } catch (error) {
       console.log("Caught expected error:", error);
-      expect(error.msg).toContain("Too much exposure to coordinator pool");
+      const anchorError = error as anchor.AnchorError | undefined;
+      const fallback = error as { msg?: string; message?: string } | undefined;
+      const message =
+        anchorError?.error.errorMessage ?? fallback?.msg ?? fallback?.message ?? "";
+      expect(message).toContain("Too much exposure to coordinator pool");
     }
   });
 
