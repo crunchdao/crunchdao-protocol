@@ -65,7 +65,7 @@ pub struct UpdateCoordinatorPoolAccount<'info> {
     )]
     pub pool_config: Account<'info, CoordinatorPoolConfig>,
 
-    #[account(mut, zero)]
+    #[account(zero)]
     pub coordinator_pool_data: AccountLoader<'info, CoordinatorPoolData>,
 
     pub system_program: Program<'info, System>,

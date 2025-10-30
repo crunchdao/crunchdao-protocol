@@ -1693,7 +1693,10 @@ export type CoordinatorPool = {
       "accounts": [
         {
           "name": "rewardProgramAuthority",
-          "signer": true
+          "signer": true,
+          "relations": [
+            "poolConfig"
+          ]
         },
         {
           "name": "poolConfig",
@@ -1733,10 +1736,7 @@ export type CoordinatorPool = {
         },
         {
           "name": "coordinatorPoolData",
-          "writable": true,
-          "relations": [
-            "poolConfig"
-          ]
+          "writable": true
         },
         {
           "name": "systemProgram",
