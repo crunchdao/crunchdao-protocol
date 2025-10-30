@@ -32,6 +32,9 @@ pub enum CoordinatorPoolError {
     InvalidCoordinator,
     #[msg("Y should not be greater than 1%")]
     InvalidY,
+    //this one needs to be here for compatibility with staking errors, there should be a better way to do this
+    #[msg("Too much exposure to coordinator pool")]
+    TooMuchExposureToCoordinatorPool,
     InvalidSlashCustodyAccount,
     #[msg("Only staking admin authority can perform this action")]
     StakingAdminAuthorityRequired,

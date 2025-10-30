@@ -1,5 +1,17 @@
 # @crunchdao/programs
 
+## 3.0.2
+
+### Patch Changes
+
+- [#218](https://github.com/crunchdao/crunchdao-protocol/pull/218) [`a4038c1`](https://github.com/crunchdao/crunchdao-protocol/commit/a4038c1d55cf655f89f5bf8061b05bea3e16dde5) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Added staking custody account to delegate instruction
+
+## 3.0.1
+
+### Patch Changes
+
+- [#212](https://github.com/crunchdao/crunchdao-protocol/pull/212) [`06a04bd`](https://github.com/crunchdao/crunchdao-protocol/commit/06a04bdbad0a81f5843b2e7a23f5f9cddcc57192) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Bring back Unlocking Start
+
 ## 3.0.0
 
 ### Major Changes

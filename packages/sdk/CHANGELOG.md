@@ -1,5 +1,43 @@
 # @crunchdao/sdk
 
+## 4.0.3
+
+### Patch Changes
+
+- [#221](https://github.com/crunchdao/crunchdao-protocol/pull/221) [`b7cb4a2`](https://github.com/crunchdao/crunchdao-protocol/commit/b7cb4a294447c57f2ab3c41c5647a3979c620f19) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - return token account and not address from staking client getUserCrnchATA
+
+## 4.0.2
+
+### Patch Changes
+
+- [#218](https://github.com/crunchdao/crunchdao-protocol/pull/218) [`a4038c1`](https://github.com/crunchdao/crunchdao-protocol/commit/a4038c1d55cf655f89f5bf8061b05bea3e16dde5) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Use correct bigint type for amount values
+
+- Updated dependencies [[`a4038c1`](https://github.com/crunchdao/crunchdao-protocol/commit/a4038c1d55cf655f89f5bf8061b05bea3e16dde5)]:
+  - @crunchdao/programs@3.0.2
+
+## 4.0.1
+
+### Patch Changes
+
+- [#216](https://github.com/crunchdao/crunchdao-protocol/pull/216) [`f71bde1`](https://github.com/crunchdao/crunchdao-protocol/commit/f71bde14c0e8e0c088a580a145820084d23d011d) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Made attributes private and provide staking-clients methods
+
+## 4.0.0
+
+### Major Changes
+
+- [#214](https://github.com/crunchdao/crunchdao-protocol/pull/214) [`175d4d2`](https://github.com/crunchdao/crunchdao-protocol/commit/175d4d23e38ad7559f3ea158169e96ec746eac5e) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Made attributes private and provide staking-clients methods
+
+## 3.1.2
+
+### Patch Changes
+
+- [#212](https://github.com/crunchdao/crunchdao-protocol/pull/212) [`06a04bd`](https://github.com/crunchdao/crunchdao-protocol/commit/06a04bdbad0a81f5843b2e7a23f5f9cddcc57192) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Bring back Unlocking Start
+
+- [#212](https://github.com/crunchdao/crunchdao-protocol/pull/212) [`06a04bd`](https://github.com/crunchdao/crunchdao-protocol/commit/06a04bdbad0a81f5843b2e7a23f5f9cddcc57192) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Added stakeToCoordinator to staking client
+
+- Updated dependencies [[`06a04bd`](https://github.com/crunchdao/crunchdao-protocol/commit/06a04bdbad0a81f5843b2e7a23f5f9cddcc57192)]:
+  - @crunchdao/programs@3.0.1
+
 ## 3.1.1
 
 ### Patch Changes

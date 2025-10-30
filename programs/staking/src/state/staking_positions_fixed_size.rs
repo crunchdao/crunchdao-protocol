@@ -1,6 +1,10 @@
 use anchor_lang::prelude::*;
 
-use crate::state::staking_positions::{PositionState, TargetWithParameters};
+use crate::errors::ErrorCode;
+use crate::state::{
+    staking_positions::{PositionState, TargetWithParameters},
+    Target,
+};
 
 #[account]
 #[derive(InitSpace, Debug)]
@@ -17,6 +21,7 @@ pub struct StakingPositions {
 pub struct StakingPosition {
     pub crnch_staked: u64,
     pub activation_epoch: u64,
+    pub unlocking_start: Option<u64>,
     pub shares_acquired: u64,
     pub target_with_parameters: TargetWithParameters,
 }
@@ -60,6 +65,18 @@ impl StakingPositions {
         }
     }
 
+    pub fn get_target_exposure(&self, target: &Target) -> Result<u64> {
+        let mut exposure: u64 = 0;
+        for position in &self.positions {
+            if position.target_with_parameters.get_target() == *target {
+                exposure = exposure
+                    .checked_add(position.crnch_staked)
+                    .ok_or_else(|| error!(ErrorCode::GenericOverflow))?;
+            }
+        }
+        Ok(exposure)
+    }
+
     pub fn has_target_with_parameters_exposure(
         &self,
         target: TargetWithParameters,
@@ -85,6 +102,7 @@ impl StakingPositions {
         self.positions.push(StakingPosition {
             activation_epoch: epoch + 1,
             crnch_staked: crnch_staked,
+            unlocking_start: None,
             shares_acquired: shares,
             target_with_parameters: target,
         });

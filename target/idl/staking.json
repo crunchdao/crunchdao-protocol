@@ -271,6 +271,29 @@
           }
         },
         {
+          "name": "stake_account_custody",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "user_key"
+              }
+            ]
+          }
+        },
+        {
           "name": "config",
           "pda": {
             "seeds": [
@@ -1675,22 +1698,27 @@
     },
     {
       "code": 6024,
-      "name": "ClosePositionWithZero"
+      "name": "TooMuchExposureToCoordinatorPool",
+      "msg": "Too much exposure to coordinator pool"
     },
     {
       "code": 6025,
-      "name": "UnexpectedTargetAccount"
+      "name": "ClosePositionWithZero"
     },
     {
       "code": 6026,
-      "name": "AmountBiggerThanPosition"
+      "name": "UnexpectedTargetAccount"
     },
     {
       "code": 6027,
-      "name": "PositionNotInUse"
+      "name": "AmountBiggerThanPosition"
     },
     {
       "code": 6028,
+      "name": "PositionNotInUse"
+    },
+    {
+      "code": 6029,
       "name": "WrongTarget"
     }
   ],
@@ -1783,6 +1811,12 @@
           {
             "name": "activation_epoch",
             "type": "u64"
+          },
+          {
+            "name": "unlocking_start",
+            "type": {
+              "option": "u64"
+            }
           },
           {
             "name": "shares_acquired",
