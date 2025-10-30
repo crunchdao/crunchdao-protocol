@@ -6,7 +6,7 @@
  * restores backwards compatibility so Anchor can continue to surface
  * meaningful errors in tests.
  */
-import * as web3 from "@solana/web3.js";
+const web3 = require("@solana/web3.js");
 
 const OriginalSendTransactionError = web3.SendTransactionError;
 
