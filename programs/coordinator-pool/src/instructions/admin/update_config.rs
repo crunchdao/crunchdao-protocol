@@ -71,9 +71,7 @@ pub struct UpdateCoordinatorPoolAccount<'info> {
     pub system_program: Program<'info, System>,
 }
 
-pub fn update_coordinator_pool_account(
-    ctx: Context<UpdateCoordinatorPoolAccount>,
-) -> Result<()> {
+pub fn update_coordinator_pool_account(ctx: Context<UpdateCoordinatorPoolAccount>) -> Result<()> {
     ctx.accounts.pool_config.coordinator_pool_data = ctx.accounts.coordinator_pool_data.key();
 
     let mut coordinator_pool_data = ctx.accounts.coordinator_pool_data.load_init()?;
