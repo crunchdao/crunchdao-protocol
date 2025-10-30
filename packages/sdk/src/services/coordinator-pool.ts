@@ -185,6 +185,69 @@ export async function initializeCoordinatorPool(
   return signature;
 }
 
+export async function updateCoordinatorPoolAccount(
+  coordinatorPoolProgram: Program<CoordinatorPool>,
+  coordinatorPoolData: PublicKey
+): Promise<string> {
+  const provider = coordinatorPoolProgram.provider as AnchorProvider;
+
+  const tx = await coordinatorPoolProgram.methods
+    .updateCoordinatorPoolAccount()
+    .accountsPartial({
+      rewardProgramAuthority: provider.wallet.publicKey,
+      coordinatorPoolData,
+    })
+    .rpc();
+
+  log.debug("Updated coordinator pool account to", coordinatorPoolData.toBase58());
+  return tx;
+}
+
+export async function createCoordinatorPoolDataAccount(
+  coordinatorPoolProgram: Program<CoordinatorPool>
+): Promise<{ signature: string; poolDataPublicKey: PublicKey }> {
+  const provider = coordinatorPoolProgram.provider as AnchorProvider;
+  const connection = provider.connection;
+
+  const lamports = await connection.getMinimumBalanceForRentExemption(COORDINATOR_POOL_DATA_SPACE);
+
+  const instructions: TransactionInstruction[] = [];
+  const { poolDataKeypair } = await withCreatePoolData(
+    provider.wallet.publicKey,
+    lamports,
+    coordinatorPoolProgram.programId,
+    instructions
+  );
+
+  instructions.push(
+    await coordinatorPoolProgram.methods
+      .updateCoordinatorPoolAccount()
+      .accountsPartial({
+        rewardProgramAuthority: provider.wallet.publicKey,
+        coordinatorPoolData: poolDataKeypair.publicKey,
+      })
+      .instruction()
+  );
+
+  const transaction = new Transaction().add(...instructions);
+  const blockhash = await connection.getLatestBlockhash();
+  transaction.recentBlockhash = blockhash.blockhash;
+  transaction.feePayer = provider.wallet.publicKey;
+
+  transaction.partialSign(poolDataKeypair);
+
+  const signed = await provider.wallet.signTransaction(transaction);
+  const signature = await connection.sendRawTransaction(signed.serialize());
+
+  log.debug("Created new coordinator pool data account", poolDataKeypair.publicKey.toBase58());
+  log.debug("Transaction sent: ", signature);
+
+  return {
+    signature,
+    poolDataPublicKey: poolDataKeypair.publicKey,
+  };
+}
+
 export async function withCreatePoolData(
   payer: PublicKey,
   lamports: number,

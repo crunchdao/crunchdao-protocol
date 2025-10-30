@@ -50,6 +50,7 @@ import { CreateSeasonCommand } from "./commands/coordinator-pool/create-season";
 import { LockSeasonCommand } from "./commands/coordinator-pool/lock-season";
 import { GetSeasonsCommand } from "./commands/coordinator-pool/get-seasons";
 import { SetDelegationCommand } from "./commands/coordinator-pool/set-delegation";
+import { CreateCoordinatorPoolDataCommand } from "./commands/coordinator-pool/create-coordinator-pool-data";
 
 const program = new Command();
 
@@ -376,6 +377,14 @@ tournamentCommand
 const coordinatorPoolCommand = program
   .command("coordinator-pool")
   .description("Coordinator Pool Management");
+coordinatorPoolCommand
+  .command("create-pool-data")
+  .description("Create a fresh CoordinatorPoolData account and point the config to it")
+  .action(async () => {
+    const opts = program.opts();
+    const cmd = new CreateCoordinatorPoolDataCommand(opts);
+    await cmd.execute();
+  });
 coordinatorPoolCommand
   .command("initialize-pool-data")
   .description("Initialize Coordinator Pool Data")

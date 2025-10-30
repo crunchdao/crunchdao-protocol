@@ -1677,6 +1677,73 @@ export type CoordinatorPool = {
           "type": "u64"
         }
       ]
+    },
+    {
+      "name": "updateCoordinatorPoolAccount",
+      "discriminator": [
+        19,
+        39,
+        127,
+        188,
+        251,
+        83,
+        241,
+        38
+      ],
+      "accounts": [
+        {
+          "name": "rewardProgramAuthority",
+          "signer": true
+        },
+        {
+          "name": "poolConfig",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "coordinatorPoolData",
+          "writable": true,
+          "relations": [
+            "poolConfig"
+          ]
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
     }
   ],
   "accounts": [

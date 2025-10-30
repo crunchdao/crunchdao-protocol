@@ -34,6 +34,12 @@ pub mod coordinator_pool {
         )
     }
 
+    pub fn update_coordinator_pool_account(
+        ctx: Context<UpdateCoordinatorPoolAccount>,
+    ) -> Result<()> {
+        instructions::admin::update_config::update_coordinator_pool_account(ctx)
+    }
+
     pub fn setup_coordinator_staking_pool_account(
         ctx: Context<SetupCoordinatorStakingPoolAccount>,
     ) -> Result<()> {
