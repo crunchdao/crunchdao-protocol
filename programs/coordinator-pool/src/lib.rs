@@ -34,12 +34,6 @@ pub mod coordinator_pool {
         )
     }
 
-    pub fn setup_coordinator_staking_pool_account(
-        ctx: Context<SetupCoordinatorStakingPoolAccount>,
-    ) -> Result<()> {
-        instructions::setup_coordinator_staking_pool::setup_coordinator_staking_pool_account(ctx)
-    }
-
     pub fn delegate(ctx: Context<Delegate>, amount: u64) -> Result<()> {
         instructions::delegate::delegate(ctx, amount)
     }
