@@ -49,7 +49,6 @@ pub mod tests {
                 target_with_parameters: TargetWithParameters::CoordinatorPool {
                     coordinator: Pubkey::new_unique(),
                 },
-                unlocking_start: None,
             },
             StakingPosition {
                 activation_epoch: 42,
@@ -58,7 +57,6 @@ pub mod tests {
                 target_with_parameters: TargetWithParameters::CoordinatorPool {
                     coordinator: Pubkey::new_unique(),
                 },
-                unlocking_start: None,
             },
             StakingPosition {
                 activation_epoch: 43,
@@ -67,7 +65,6 @@ pub mod tests {
                 target_with_parameters: TargetWithParameters::CoordinatorPool {
                     coordinator: Pubkey::new_unique(),
                 },
-                unlocking_start: None,
             },
         ];
         let staking_positions = StakingPositions {
