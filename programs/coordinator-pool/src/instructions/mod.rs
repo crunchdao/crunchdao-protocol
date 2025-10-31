@@ -15,6 +15,3 @@ pub use delegate::*;
 
 pub mod seasons;
 pub use seasons::*;
-
-pub mod set_delegation;
-pub use set_delegation::*;
