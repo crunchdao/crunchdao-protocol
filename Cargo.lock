@@ -541,7 +541,7 @@ dependencies = [
 
 [[package]]
 name = "coordinator-pool"
-version = "0.9.0"
+version = "0.9.1"
 dependencies = [
  "anchor-lang",
  "anchor-spl",
@@ -2609,7 +2609,7 @@ dependencies = [
 
 [[package]]
 name = "staking"
-version = "0.9.0"
+version = "0.9.1"
 dependencies = [
  "anchor-lang",
  "anchor-spl",

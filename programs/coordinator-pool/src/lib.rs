@@ -10,7 +10,7 @@ use utils::types::frac64;
 
 pub use utils::*;
 
-declare_id!("EPub1ykNBPdYLSDfb8RV6iZ8EYFMvVs5fBvaWiCgdRnS");
+declare_id!("h6xvdujoHa6FNB42JeC3pktXyssShCUX5BKzeJGCKix");
 
 #[program]
 pub mod coordinator_pool {

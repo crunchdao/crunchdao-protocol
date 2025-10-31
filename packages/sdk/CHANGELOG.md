@@ -1,5 +1,12 @@
 # @crunchdao/sdk
 
+## 4.0.4
+
+### Patch Changes
+
+- Updated dependencies [[`87fdfef`](https://github.com/crunchdao/crunchdao-protocol/commit/87fdfef2091695c0bc36046ffbea5a60fecdd66a)]:
+  - @crunchdao/programs@4.0.0
+
 ## 4.0.3
 
 ### Patch Changes
