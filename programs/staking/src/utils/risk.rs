@@ -39,7 +39,7 @@ pub mod tests {
     };
 
     #[test]
-    fn test_multiple_integrity_pool() {
+    fn test_multiple_coordinator_pool() {
         let current_epoch = 44;
         let positions = vec![
             StakingPosition {
