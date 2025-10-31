@@ -217,8 +217,13 @@ export async function setupCoordinatorStakingPoolAccount(
   const provider = coordinatorPoolProgram.provider as AnchorProvider;
   const connection = provider.connection;
 
-  const tx = await coordinatorPoolProgram.methods
-    .setupCoordinatorStakingPoolAccount()
+  const method = (coordinatorPoolProgram as any)?.methods?.setupCoordinatorStakingPoolAccount;
+
+  if (!method) {
+    throw new Error("setupCoordinatorStakingPoolAccount instruction not available in coordinator_pool IDL");
+  }
+
+  const tx = await method()
     .accounts({
       signer: signer.publicKey,
       stakingAccount: stakingAccount,

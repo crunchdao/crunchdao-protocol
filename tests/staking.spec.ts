@@ -13,7 +13,6 @@ import {
   createStakingGovernancePool,
   addCoordinatorToPoolData,
   markStakingAccountAsCoordinator,
-  setupCoordinatorStakingPoolAccount,
   getCoordinatorPoolConfig,
   getCoordinatorPoolDataProxy,
   advanceEpoch,
@@ -443,21 +442,6 @@ describe("test the poolprogram with coordinator wallet", () => {
     stakingProgram = new Program<Staking>(StakingIDL, customProvider);
     poolProgram = await setupCoordinatorPoolProgram(COORDINATOR_KEYPAIR);
   });
-
-  it("can setup the coordinator pool in the CoordinatorPoolData account", async () => {
-    // This test is covered in the previous describe block
-
-    // First we need to create the staking config
-    const stakingAccount = await stakingProgram.account.stakingAccount.all();
-    expect(stakingAccount.length).toBe(2);
-
-    const tx = await setupCoordinatorStakingPoolAccount(
-      poolProgram,
-      COORDINATOR_KEYPAIR,
-      stakingAccount[0].publicKey
-    );
-    log.debug("setupCoordinatorStakingPoolAccount tx", tx);
-  }, 30000);
 
   it("self delegates when calling delegate", async () => {
     const depositAmountInSmallestUnit = await convert_to_smallest_crunch_unit(
