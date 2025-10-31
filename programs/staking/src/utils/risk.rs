@@ -39,7 +39,7 @@ pub mod tests {
     };
 
     #[test]
-    fn test_multiple_integrity_pool() {
+    fn test_multiple_coordinator_pool() {
         let current_epoch = 44;
         let positions = vec![
             StakingPosition {
@@ -49,6 +49,7 @@ pub mod tests {
                 target_with_parameters: TargetWithParameters::CoordinatorPool {
                     coordinator: Pubkey::new_unique(),
                 },
+                unlocking_start: None,
             },
             StakingPosition {
                 activation_epoch: 42,
@@ -57,6 +58,7 @@ pub mod tests {
                 target_with_parameters: TargetWithParameters::CoordinatorPool {
                     coordinator: Pubkey::new_unique(),
                 },
+                unlocking_start: None,
             },
             StakingPosition {
                 activation_epoch: 43,
@@ -65,6 +67,7 @@ pub mod tests {
                 target_with_parameters: TargetWithParameters::CoordinatorPool {
                     coordinator: Pubkey::new_unique(),
                 },
+                unlocking_start: None,
             },
         ];
         let staking_positions = StakingPositions {
@@ -74,11 +77,11 @@ pub mod tests {
             bump: 0,
         };
         assert!(validate(&staking_positions, 50, current_epoch).is_err());
-        // With balance of 125, all 60 staked should be locked (withdrawable = 0)
-        assert_eq!(validate(&staking_positions, 125, current_epoch).unwrap(), 0);
+        // With balance of 60, all 60 staked should be locked (withdrawable = 0)
+        assert_eq!(validate(&staking_positions, 60, current_epoch).unwrap(), 0);
         assert_eq!(
             validate(&staking_positions, 150, current_epoch).unwrap(),
-            25
+            90
         );
     }
 }

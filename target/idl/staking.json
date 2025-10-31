@@ -1813,6 +1813,12 @@
             "type": "u64"
           },
           {
+            "name": "unlocking_start",
+            "type": {
+              "option": "u64"
+            }
+          },
+          {
             "name": "shares_acquired",
             "type": "u64"
           },
