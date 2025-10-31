@@ -599,8 +599,9 @@ describe("test the poolprogram with user wallet", () => {
       );
       //if no error is raised, the test should fail
       expect(false).toBe(true);
-    } catch (error) {
+    } catch (error: any) {
       // this fails in CICD expect(error.msg).toContain("Too much exposure to coordinator pool");
+      expect(error).not.toBeNull();
       expect(true).toBe(true);
     }
   });
