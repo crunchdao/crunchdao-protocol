@@ -209,46 +209,6 @@ export async function withCreatePoolData(
   };
 }
 
-export async function setupCoordinatorStakingPoolAccount(
-  coordinatorPoolProgram: Program<CoordinatorPool>,
-  signer: Keypair,
-  stakingAccount: PublicKey
-): Promise<string> {
-  const provider = coordinatorPoolProgram.provider as AnchorProvider;
-  const connection = provider.connection;
-
-  const method = (coordinatorPoolProgram as any)?.methods?.setupCoordinatorStakingPoolAccount;
-
-  if (!method) {
-    throw new Error(
-      "setupCoordinatorStakingPoolAccount instruction not available in coordinator_pool IDL"
-    );
-  }
-
-  const tx = await method()
-    .accounts({
-      signer: signer.publicKey,
-      stakingAccount: stakingAccount,
-      newStakeAccountOption: stakingAccount,
-      currentStakeAccountOption: null,
-    })
-    .transaction();
-
-  // Sign transaction, broadcast, and confirm
-  const blockhash = await connection.getLatestBlockhash();
-  tx.recentBlockhash = blockhash.blockhash;
-  tx.feePayer = provider.wallet.publicKey;
-
-  // Sign with the poolData keypair first
-  tx.partialSign(signer);
-
-  // Then sign with wallet
-  const signed = await provider.wallet.signTransaction(tx);
-  const signature = await connection.sendRawTransaction(signed.serialize());
-  log.debug("Transaction sent: ", signature);
-  return signature;
-}
-
 export async function addCoordinatorToPoolData(
   coordinatorPoolProgram: Program<CoordinatorPool>,
   coordinator: PublicKey
