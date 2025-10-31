@@ -5,10 +5,10 @@
  * IDL can be found at `target/idl/staking.json`.
  */
 export type Staking = {
-  "address": "H27C7y9p3rrotWJUULg6prrp8fCqxbFhNqdfeapHEvHc",
+  "address": "F5JK739h8ADzhG5xGwezYcYVq4enYM1LPuCkbwQg13G2",
   "metadata": {
     "name": "staking",
-    "version": "0.9.0",
+    "version": "0.9.1",
     "spec": "0.1.0",
     "description": "Created with Anchor"
   },
