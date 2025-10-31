@@ -600,12 +600,12 @@ mod tests {
         test_staking_state.create_stake_account(delegator_1_stake_account);
         test_staking_state.create_stake_account(delegator_2_stake_account);
 
-        let EPOCH_EMISSION = 1_000_000;
+        let epoch_emission = 1_000_000;
         // Set up the seasosn
         let season = Season {
             start_epoch: 0,
             end_epoch: 10,
-            epoch_emission: EPOCH_EMISSION,
+            epoch_emission,
             coordinators: vec![coordinator_1_index as u64, coordinator_2_index as u64],
         };
 
@@ -687,7 +687,7 @@ mod tests {
         pool_data.advance(1, 4_000_000, season.clone()).unwrap();
         assert_eq!(pool_data.last_updated_epoch, 1);
         assert_eq!(pool_data.num_events, 1);
-        assert_eq!(pool_data.claimable_rewards, EPOCH_EMISSION);
+        assert_eq!(pool_data.claimable_rewards, epoch_emission);
         assert_eq!(pool_data.last_updated_epoch, 1);
 
         // Add to delegator 2 stake on coordinator 2
@@ -715,7 +715,7 @@ mod tests {
         pool_data.advance(2, 4_000_000, season.clone()).unwrap();
         assert_eq!(pool_data.last_updated_epoch, 2);
         assert_eq!(pool_data.num_events, 2);
-        assert_eq!(pool_data.claimable_rewards, EPOCH_EMISSION * 2);
+        assert_eq!(pool_data.claimable_rewards, epoch_emission * 2);
 
         let event_1_coordinator_1_data =
             pool_data.events[1].event_data[coordinator_1_index].clone();
@@ -818,7 +818,7 @@ mod tests {
         pool_data.advance(3, 4_000_000, season.clone()).unwrap();
         assert_eq!(pool_data.last_updated_epoch, 3);
         assert_eq!(pool_data.num_events, 3);
-        assert_eq!(pool_data.claimable_rewards, EPOCH_EMISSION * 3);
+        assert_eq!(pool_data.claimable_rewards, epoch_emission * 3);
 
         assert_eq!(pool_data.last_updated_epoch, 3);
         let event_2_coordinator_1_data =

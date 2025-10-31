@@ -220,7 +220,9 @@ export async function setupCoordinatorStakingPoolAccount(
   const method = (coordinatorPoolProgram as any)?.methods?.setupCoordinatorStakingPoolAccount;
 
   if (!method) {
-    throw new Error("setupCoordinatorStakingPoolAccount instruction not available in coordinator_pool IDL");
+    throw new Error(
+      "setupCoordinatorStakingPoolAccount instruction not available in coordinator_pool IDL"
+    );
   }
 
   const tx = await method()
