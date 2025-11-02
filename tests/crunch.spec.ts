@@ -566,11 +566,15 @@ describe("Crunch lifecycle", () => {
       cruncher.address
     );
 
+    const cruncherRegistration = await crunchAccountService.getCruncherRegistrations(
+      cruncher.address
+    );
     log.info("crunch", crunch);
     log.info("crunchers in crunch", crunch.crunchers);
     log.info("cruncher", cruncher);
-    expect(crunch.crunchers.length).toBe(1);
-    expect(crunch.crunchers[0].toBase58()).toBe(cruncher.address.toBase58());
+    const crunchRegistrations = cruncherRegistration.account;
+    expect(crunchRegistrations.registrations.length).toBe(1);
+    expect(crunchRegistrations.registrations[0].crunch.toBase58()).toBe(crunchAddress.toBase58());
     expect(claimRecord.account.checkpointIndex).toBe(0);
     expect(claimRecord.account.cruncherIndex).toBe(0);
 
