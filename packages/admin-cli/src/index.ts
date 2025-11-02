@@ -15,6 +15,7 @@ import { UpdateFoundationWalletCommand } from "./commands/update-foundation-wall
 import { UpdateBurnWalletCommand } from "./commands/update-burn-wallet";
 import { ListCoordinatorsCommand } from "./commands/coordinator/list-coordinators";
 import { BackfillCruncherRegistrationsCommand } from "./commands/coordinator/backfill-cruncher-registrations";
+import { GetCruncherRegistrationsCommand } from "./commands/coordinator/get-cruncher-registrations";
 import { createRealmCommand, getRealmCommand, createGovernanceCommand } from "./commands/realms";
 import { addAdminConfigCommands } from "./commands/config/admin-config-commands";
 
@@ -150,6 +151,16 @@ coordinatorCommand
       crunch: options.crunch,
       dryRun: options.dryRun,
     });
+  });
+
+coordinatorCommand
+  .command("get-cruncher-registrations")
+  .description("Display the crunch registrations and indices for a cruncher wallet")
+  .argument("<wallet>", "Cruncher owner wallet address (Base58)")
+  .action(async (wallet) => {
+    const opts = program.opts();
+    const cmd = new GetCruncherRegistrationsCommand(opts);
+    await cmd.execute(wallet);
   });
 
 // Staking pool management commands
