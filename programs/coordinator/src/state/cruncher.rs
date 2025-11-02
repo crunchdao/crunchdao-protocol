@@ -27,3 +27,11 @@ pub struct CruncherRegistrations {
     #[max_len(MAX_CRUNCH_REGISTRATIONS_PER_CRUNCHER)]
     pub registrations: Vec<CrunchRegistration>,
 }
+
+#[account]
+#[derive(InitSpace)]
+pub struct CrunchRegistrationState {
+    pub bump: u8,
+    pub crunch: Pubkey,
+    pub next_index: u16,
+}

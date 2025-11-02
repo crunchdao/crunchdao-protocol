@@ -66,7 +66,6 @@ pub fn update_model(
     metadata: Option<Vec<u8>>,
 ) -> Result<()> {
     let cruncher = &ctx.accounts.cruncher;
-    let crunch = &ctx.accounts.crunch;
 
     let model = &mut ctx.accounts.model;
     require!(
@@ -75,20 +74,15 @@ pub fn update_model(
     );
 
     let crunch_models = &mut ctx.accounts.crunch_models;
+    let crunch_key = ctx.accounts.crunch.key();
     let cruncher_registrations = &ctx.accounts.cruncher_registrations;
 
     //find the index of the cruncher in the crunch
     let index_of_cruncher_option = cruncher_registrations
         .registrations
         .iter()
-        .find(|registration| registration.crunch == crunch.key())
-        .map(|registration| registration.index as usize)
-        .or_else(|| {
-            crunch
-                .crunchers
-                .iter()
-                .position(|&cruncher_key| cruncher_key == cruncher.key())
-        });
+        .find(|registration| registration.crunch == crunch_key)
+        .map(|registration| registration.index as usize);
     require!(
         index_of_cruncher_option.is_some(),
         ErrorCode::CruncherNotRegisteredForCrunch

@@ -4,10 +4,13 @@ use crate::errors::ErrorCode;
 use crate::{
     constants::{
         ANCHOR_DISCRIMINATOR, CHECKPOINT_CLAIM_RECORD_SEED, CRUNCHER_REGISTRATIONS_SEED,
-        CRUNCHER_SEED, CRUNCH_SEED, MAX_CRUNCHER_NAME_LENGTH,
+        CRUNCHER_SEED, CRUNCH_REGISTRATION_STATE_SEED, CRUNCH_SEED, MAX_CRUNCHER_NAME_LENGTH,
         MAX_CRUNCH_REGISTRATIONS_PER_CRUNCHER,
     },
-    state::{CheckpointClaimRecord, CrunchRegistration, CrunchState, CruncherRegistrations},
+    state::{
+        CheckpointClaimRecord, CrunchRegistration, CrunchRegistrationState, CrunchState,
+        CruncherRegistrations,
+    },
     Crunch, Cruncher,
 };
 
@@ -39,6 +42,15 @@ pub struct RegisterCruncher<'info> {
     pub cruncher_registrations: Account<'info, CruncherRegistrations>,
 
     #[account(
+        init_if_needed,
+        payer = payer,
+        space = ANCHOR_DISCRIMINATOR + CrunchRegistrationState::INIT_SPACE,
+        seeds = [CRUNCH_REGISTRATION_STATE_SEED.as_bytes(), crunch.key().as_ref()],
+        bump,
+    )]
+    pub crunch_registration_state: Account<'info, CrunchRegistrationState>,
+
+    #[account(
         init,
         payer = payer,
         space = ANCHOR_DISCRIMINATOR + CheckpointClaimRecord::INIT_SPACE,
@@ -64,71 +76,54 @@ pub fn register_cruncher(ctx: Context<RegisterCruncher>, name: String) -> Result
     );
 
     let cruncher = &mut ctx.accounts.cruncher;
-    let crunch = &mut ctx.accounts.crunch;
     let cruncher_registrations = &mut ctx.accounts.cruncher_registrations;
+    let crunch_registration_state = &mut ctx.accounts.crunch_registration_state;
+    let crunch = &mut ctx.accounts.crunch;
 
     if cruncher_registrations.cruncher == Pubkey::default() {
         cruncher_registrations.bump = ctx.bumps.cruncher_registrations;
         cruncher_registrations.cruncher = cruncher.key();
     }
 
-    if !crunch.crunchers.contains(&cruncher.key()) {
-        crunch.crunchers.push(cruncher.key());
+    if crunch_registration_state.crunch == Pubkey::default() {
+        crunch_registration_state.bump = ctx.bumps.crunch_registration_state;
+        crunch_registration_state.crunch = crunch.key();
+        crunch_registration_state.next_index = 0;
+    }
+
+    let existing_registration = cruncher_registrations
+        .registrations
+        .iter()
+        .find(|registration| registration.crunch == crunch.key())
+        .cloned();
+
+    if existing_registration.is_none() {
         msg!("Registered Cruncher with crunch: {}", crunch.name);
 
-        let index_of_cruncher = crunch.crunchers.len() - 1;
+        if cruncher_registrations.registrations.len()
+            >= MAX_CRUNCH_REGISTRATIONS_PER_CRUNCHER.into()
+        {
+            return Err(ErrorCode::CruncherHasTooManyCrunches.into());
+        }
+
+        let index_of_cruncher = crunch_registration_state.next_index;
+        crunch_registration_state.next_index = crunch_registration_state
+            .next_index
+            .checked_add(1)
+            .ok_or(ErrorCode::CruncherHasTooManyCrunches)?;
+
+        cruncher_registrations
+            .registrations
+            .push(CrunchRegistration {
+                crunch: crunch.key(),
+                index: index_of_cruncher,
+            });
 
         let payout_claim_record = &mut ctx.accounts.payout_claim_record;
         payout_claim_record.bump = ctx.bumps.payout_claim_record;
         payout_claim_record.crunch = crunch.key();
-        payout_claim_record.cruncher_index = index_of_cruncher as u16;
+        payout_claim_record.cruncher_index = index_of_cruncher;
         payout_claim_record.checkpoint_index = crunch.last_checkpoint_index;
-
-        if !cruncher_registrations
-            .registrations
-            .iter()
-            .any(|registration| registration.crunch == crunch.key())
-        {
-            if cruncher_registrations.registrations.len()
-                >= MAX_CRUNCH_REGISTRATIONS_PER_CRUNCHER.into()
-            {
-                return Err(ErrorCode::CruncherHasTooManyCrunches.into());
-            }
-
-            cruncher_registrations
-                .registrations
-                .push(CrunchRegistration {
-                    crunch: crunch.key(),
-                    index: index_of_cruncher as u16,
-                });
-        }
-    }
-    // Backfill registration data if the cruncher was already registered but the new account
-    // has not been populated yet (e.g. during migration).
-    if crunch.crunchers.contains(&cruncher.key())
-        && !cruncher_registrations
-            .registrations
-            .iter()
-            .any(|registration| registration.crunch == crunch.key())
-    {
-        if let Some(index) = crunch
-            .crunchers
-            .iter()
-            .position(|registered_cruncher| *registered_cruncher == cruncher.key())
-        {
-            if cruncher_registrations.registrations.len()
-                >= MAX_CRUNCH_REGISTRATIONS_PER_CRUNCHER.into()
-            {
-                return Err(ErrorCode::CruncherHasTooManyCrunches.into());
-            }
-
-            cruncher_registrations
-                .registrations
-                .push(CrunchRegistration {
-                    crunch: crunch.key(),
-                    index: index as u16,
-                });
-        }
     }
 
     if !cruncher.initialized {
