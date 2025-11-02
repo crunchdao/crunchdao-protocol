@@ -58,4 +58,6 @@ pub enum ErrorCode {
     OneClaimablePrizePerCheckpointPerCruncher,
     #[msg("Invalid checkpoint index")]
     InvalidCheckpointIndex,
+    #[msg("Cruncher reached the maximum number of crunch registrations")]
+    CruncherHasTooManyCrunches,
 }
