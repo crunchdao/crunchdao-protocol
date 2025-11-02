@@ -71,9 +71,9 @@ export class BackfillCruncherRegistrationsCommand extends BaseCommand {
             continue;
           }
 
-          const message = `  ${dryRun ? "[DRY RUN] " : ""}Missing entry for cruncher ${
-            cruncherAddress.toBase58()
-          } (index ${index})`;
+          const message = `  ${
+            dryRun ? "[DRY RUN] " : ""
+          }Missing entry for cruncher ${cruncherAddress.toBase58()} (index ${index})`;
 
           if (dryRun) {
             console.log(message);
