@@ -12,7 +12,11 @@ async function main() {
     (coordinatorIdl as any).address ?? (coordinatorIdl as any).metadata?.address
   );
 
-  const program = new Program<CoordinatorIdl>(coordinatorIdl as CoordinatorIdl, programId, provider);
+  const program = new Program<CoordinatorIdl>(
+    coordinatorIdl as CoordinatorIdl,
+    programId,
+    provider
+  );
 
   const crunchAccounts = await program.account.crunch.all();
   console.log(`Found ${crunchAccounts.length} crunch accounts to process`);
@@ -20,7 +24,9 @@ async function main() {
   for (const { publicKey: crunchAddress, account: crunchAccount } of crunchAccounts) {
     const crunchName = crunchAccount.name;
     console.log(
-      `Processing crunch ${crunchName} (${crunchAddress.toBase58()}) with ${crunchAccount.crunchers.length} registered crunchers`
+      `Processing crunch ${crunchName} (${crunchAddress.toBase58()}) with ${
+        crunchAccount.crunchers.length
+      } registered crunchers`
     );
 
     for (let index = 0; index < crunchAccount.crunchers.length; index += 1) {
