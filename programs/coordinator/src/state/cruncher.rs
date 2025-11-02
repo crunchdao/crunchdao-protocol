@@ -1,8 +1,6 @@
 use anchor_lang::prelude::*;
 
-use crate::constants::{
-    MAX_CRUNCHER_NAME_LENGTH, MAX_CRUNCH_REGISTRATIONS_PER_CRUNCHER,
-};
+use crate::constants::{MAX_CRUNCHER_NAME_LENGTH, MAX_CRUNCH_REGISTRATIONS_PER_CRUNCHER};
 
 #[account]
 #[derive(InitSpace)]

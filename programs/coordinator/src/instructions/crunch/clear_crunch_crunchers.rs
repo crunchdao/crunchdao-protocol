@@ -1,6 +1,6 @@
+use crate::constants::CRUNCH_SEED;
 use crate::errors::ErrorCode;
 use crate::state::Crunch;
-use crate::constants::CRUNCH_SEED;
 use anchor_lang::prelude::*;
 
 #[derive(Accounts)]

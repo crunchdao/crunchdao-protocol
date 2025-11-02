@@ -4,9 +4,7 @@ use crate::{
         ANCHOR_DISCRIMINATOR, CRUNCHER_REGISTRATIONS_SEED, CRUNCH_REGISTRATION_STATE_SEED,
         CRUNCH_SEED, MAX_CRUNCH_REGISTRATIONS_PER_CRUNCHER,
     },
-    state::{
-        Crunch, Cruncher, CrunchRegistrationState, CruncherRegistrations,
-    },
+    state::{Crunch, CrunchRegistrationState, Cruncher, CruncherRegistrations},
 };
 use anchor_lang::prelude::*;
 
