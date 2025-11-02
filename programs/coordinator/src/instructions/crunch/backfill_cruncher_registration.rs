@@ -20,7 +20,6 @@ pub struct BackfillCruncherRegistration<'info> {
         mut,
         seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()],
         bump = crunch.bump,
-        constraint = crunch.coordinator == signer.key() @ ErrorCode::OnlyAdminAllowed,
     )]
     pub crunch: Account<'info, Crunch>,
 

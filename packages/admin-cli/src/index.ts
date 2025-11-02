@@ -145,12 +145,14 @@ coordinatorCommand
   .description("Backfill cruncher registration PDAs based on legacy crunch data")
   .option("--crunch <identifier>", "Optional crunch address or name to limit the operation")
   .option("--dry-run", "List missing registrations without submitting transactions")
+  .option("--force", "Re-run backfill even when entries already exist")
   .action(async (options) => {
     const opts = program.opts();
     const cmd = new BackfillCruncherRegistrationsCommand(opts);
     await cmd.execute({
       crunch: options.crunch,
       dryRun: options.dryRun,
+      force: options.force,
     });
   });
 

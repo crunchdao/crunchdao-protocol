@@ -6,6 +6,7 @@ import { PublicKey, SystemProgram } from "@solana/web3.js";
 type BackfillOptions = {
   crunch?: string;
   dryRun?: boolean;
+  force?: boolean;
 };
 
 export class BackfillCruncherRegistrationsCommand extends BaseCommand {
@@ -35,6 +36,7 @@ export class BackfillCruncherRegistrationsCommand extends BaseCommand {
       }
 
       const dryRun = !!options.dryRun;
+      const force = !!options.force;
       const summary: {
         crunch: string;
         processed: number;
@@ -71,14 +73,14 @@ export class BackfillCruncherRegistrationsCommand extends BaseCommand {
             crunchAddress
           );
 
-          if (alreadyRegistered) {
+          if (alreadyRegistered && !force) {
             skipped += 1;
             continue;
           }
 
           const message = `  ${
             dryRun ? "[DRY RUN] " : ""
-          }Missing entry for cruncher ${cruncherAddress.toBase58()} (index ${index})`;
+          }${alreadyRegistered ? "Refreshing" : "Missing entry for"} cruncher ${cruncherAddress.toBase58()} (index ${index})`;
 
           if (dryRun) {
             console.log(message);
