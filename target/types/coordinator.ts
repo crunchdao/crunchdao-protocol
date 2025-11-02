@@ -8,7 +8,7 @@ export type Coordinator = {
   "address": "CRGhjZGv6ttKt8AiqEZd2ZBW7Kp14zXUKjUykoR29LbN",
   "metadata": {
     "name": "coordinator",
-    "version": "1.0.5",
+    "version": "1.1.0",
     "spec": "0.1.0",
     "description": "Coordinator program for CrunchDAO"
   },
@@ -739,6 +739,101 @@ export type Coordinator = {
         }
       ],
       "args": []
+    },
+    {
+      "name": "backfillCruncherRegistration",
+      "discriminator": [
+        96,
+        21,
+        86,
+        127,
+        104,
+        66,
+        32,
+        116
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "crunch",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "crunchName"
+              }
+            ]
+          }
+        },
+        {
+          "name": "cruncher"
+        },
+        {
+          "name": "cruncherRegistrations",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  101,
+                  114,
+                  95,
+                  114,
+                  101,
+                  103,
+                  105,
+                  115,
+                  116,
+                  114,
+                  97,
+                  116,
+                  105,
+                  111,
+                  110,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "cruncher"
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "crunchName",
+          "type": "string"
+        }
+      ]
     },
     {
       "name": "checkpointAddPrizes",
