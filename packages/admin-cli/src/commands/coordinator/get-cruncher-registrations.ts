@@ -17,9 +17,8 @@ export class GetCruncherRegistrationsCommand extends BaseCommand {
         this.program.programId
       );
 
-      let cruncherAccount;
       try {
-        cruncherAccount = await this.program.account.cruncher.fetch(cruncherAddress);
+        await this.program.account.cruncher.fetch(cruncherAddress);
       } catch (error: any) {
         const message = error?.message ?? "";
         if (message.includes("Account does not exist")) {
