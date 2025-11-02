@@ -78,6 +78,8 @@ pub fn backfill_cruncher_registration(
         .position(|registration| registration.crunch == crunch.key());
     let registration_index = already_registered;
 
+    crunch_registration_state.next_index = index;
+
     if registration_index.is_some() && !force {
         return Ok(());
     }
@@ -99,12 +101,6 @@ pub fn backfill_cruncher_registration(
                 crunch: crunch.key(),
                 index,
             });
-    }
-
-    if crunch_registration_state.next_index <= index {
-        crunch_registration_state.next_index = index
-            .checked_add(1)
-            .ok_or(ErrorCode::CruncherHasTooManyCrunches)?;
     }
 
     Ok(())
