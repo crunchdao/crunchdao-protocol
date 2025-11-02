@@ -67,14 +67,15 @@ pub fn backfill_cruncher_registration(
     if crunch_registration_state.crunch == Pubkey::default() {
         crunch_registration_state.bump = ctx.bumps.crunch_registration_state;
         crunch_registration_state.crunch = crunch.key();
-        crunch_registration_state.next_index = 0;
+        crunch_registration_state.next_index = index + 1;
+    } else if crunch_registration_state.next_index <= index {
+        crunch_registration_state.next_index = index + 1;
     }
 
     let already_registered = cruncher_registrations
         .registrations
         .iter()
         .position(|registration| registration.crunch == crunch.key());
-    crunch_registration_state.next_index = index;
 
     if let Some(idx) = already_registered {
         let entry = &mut cruncher_registrations.registrations[idx];
