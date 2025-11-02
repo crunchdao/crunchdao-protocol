@@ -104,8 +104,9 @@ pub mod coordinator {
         ctx: Context<BackfillCruncherRegistration>,
         crunch_name: String,
         index: u16,
+        force: bool,
     ) -> Result<()> {
-        instructions::backfill_cruncher_registration(ctx, crunch_name, index)
+        instructions::backfill_cruncher_registration(ctx, crunch_name, index, force)
     }
 
     pub fn clear_crunch_crunchers(

@@ -11,7 +11,7 @@ use anchor_lang::prelude::*;
 use crate::state::CrunchRegistration;
 
 #[derive(Accounts)]
-#[instruction(crunch_name: String, index: u16)]
+#[instruction(crunch_name: String, index: u16, force: bool)]
 pub struct BackfillCruncherRegistration<'info> {
     #[account(mut)]
     pub signer: Signer<'info>,
@@ -38,6 +38,7 @@ pub struct BackfillCruncherRegistration<'info> {
     pub cruncher_registrations: Account<'info, CruncherRegistrations>,
 
     #[account(
+        mut,
         init_if_needed,
         payer = signer,
         space = ANCHOR_DISCRIMINATOR + CrunchRegistrationState::INIT_SPACE,
@@ -53,6 +54,7 @@ pub fn backfill_cruncher_registration(
     ctx: Context<BackfillCruncherRegistration>,
     _crunch_name: String,
     index: u16,
+    force: bool,
 ) -> Result<()> {
     let cruncher = &ctx.accounts.cruncher;
     let cruncher_registrations = &mut ctx.accounts.cruncher_registrations;
@@ -73,22 +75,31 @@ pub fn backfill_cruncher_registration(
     let already_registered = cruncher_registrations
         .registrations
         .iter()
-        .any(|registration| registration.crunch == crunch.key());
+        .position(|registration| registration.crunch == crunch.key());
+    let registration_index = already_registered;
 
-    if already_registered {
+    if registration_index.is_some() && !force {
         return Ok(());
     }
 
-    if cruncher_registrations.registrations.len() >= MAX_CRUNCH_REGISTRATIONS_PER_CRUNCHER.into() {
+    if registration_index.is_none()
+        && cruncher_registrations.registrations.len()
+            >= MAX_CRUNCH_REGISTRATIONS_PER_CRUNCHER.into()
+    {
         return Err(ErrorCode::CruncherHasTooManyCrunches.into());
     }
 
-    cruncher_registrations
-        .registrations
-        .push(CrunchRegistration {
-            crunch: crunch.key(),
-            index,
-        });
+    if let Some(idx) = registration_index {
+        let entry = &mut cruncher_registrations.registrations[idx];
+        entry.index = index;
+    } else {
+        cruncher_registrations
+            .registrations
+            .push(CrunchRegistration {
+                crunch: crunch.key(),
+                index,
+            });
+    }
 
     if crunch_registration_state.next_index <= index {
         crunch_registration_state.next_index = index
