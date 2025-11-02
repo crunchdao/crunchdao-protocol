@@ -75,13 +75,14 @@ pub fn update_model(
     );
 
     let crunch_models = &mut ctx.accounts.crunch_models;
+    let crunch_key = ctx.accounts.crunch.key();
     let cruncher_registrations = &ctx.accounts.cruncher_registrations;
 
     //find the index of the cruncher in the crunch
     let index_of_cruncher_option = cruncher_registrations
         .registrations
         .iter()
-        .find(|registration| registration.crunch == crunch.key())
+        .find(|registration| registration.crunch == crunch_key)
         .map(|registration| registration.index as usize);
     require!(
         index_of_cruncher_option.is_some(),

@@ -82,11 +82,12 @@ pub fn add_or_update_model(
     let model = &mut ctx.accounts.model;
     let crunch_models = &mut ctx.accounts.crunch_models;
 
+    let crunch_key = ctx.accounts.crunch.key();
     let cruncher_registrations = &ctx.accounts.cruncher_registrations;
     let index_of_cruncher_option = cruncher_registrations
         .registrations
         .iter()
-        .find(|registration| registration.crunch == crunch.key())
+        .find(|registration| registration.crunch == crunch_key)
         .map(|registration| registration.index as usize);
 
     if index_of_cruncher_option.is_none() {

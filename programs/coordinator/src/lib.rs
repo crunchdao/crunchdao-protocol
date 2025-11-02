@@ -115,13 +115,6 @@ pub mod coordinator {
         instructions::clear_crunch_crunchers(ctx, crunch_name)
     }
 
-    pub fn backfill_cruncher_registration(
-        ctx: Context<BackfillCruncherRegistration>,
-        crunch_name: String,
-    ) -> Result<()> {
-        instructions::backfill_cruncher_registration(ctx, crunch_name)
-    }
-
     pub fn add_model(
         ctx: Context<AddOrUpdateModel>,
         _crunch_name: String, //just here for the instructions in the Context<AddOrUpdateModel>
