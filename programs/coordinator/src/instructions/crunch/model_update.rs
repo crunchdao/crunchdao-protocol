@@ -82,13 +82,7 @@ pub fn update_model(
         .registrations
         .iter()
         .find(|registration| registration.crunch == crunch.key())
-        .map(|registration| registration.index as usize)
-        .or_else(|| {
-            crunch
-                .crunchers
-                .iter()
-                .position(|&cruncher_key| cruncher_key == cruncher.key())
-        });
+        .map(|registration| registration.index as usize);
     require!(
         index_of_cruncher_option.is_some(),
         ErrorCode::CruncherNotRegisteredForCrunch
