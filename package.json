@@ -22,7 +22,8 @@
     "release": "yarn build && changeset publish",
     "admin-cli": "npx tsx ./packages/admin-cli/src/index.ts",
     "coordinator-cli": "npx tsx ./packages/coordinator-cli/src/index.ts",
-    "cruncher-cli": "npx tsx ./packages/cruncher-cli/src/index.ts"
+    "cruncher-cli": "npx tsx ./packages/cruncher-cli/src/index.ts",
+    "backfill:cruncher-registrations": "npx tsx ./scripts/backfill-cruncher-registrations.ts"
   },
   "dependencies": {
     "@coral-xyz/anchor": "^0.31.1",
