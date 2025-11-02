@@ -122,6 +122,45 @@
           }
         },
         {
+          "name": "cruncher_registrations",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  101,
+                  114,
+                  95,
+                  114,
+                  101,
+                  103,
+                  105,
+                  115,
+                  116,
+                  114,
+                  97,
+                  116,
+                  105,
+                  111,
+                  110,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "cruncher"
+              }
+            ]
+          }
+        },
+        {
           "name": "model",
           "writable": true,
           "pda": {
@@ -290,6 +329,45 @@
           }
         },
         {
+          "name": "cruncher_registrations",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  101,
+                  114,
+                  95,
+                  114,
+                  101,
+                  103,
+                  105,
+                  115,
+                  116,
+                  114,
+                  97,
+                  116,
+                  105,
+                  111,
+                  110,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "cruncher"
+              }
+            ]
+          }
+        },
+        {
           "name": "model",
           "writable": true,
           "pda": {
@@ -433,6 +511,45 @@
               {
                 "kind": "account",
                 "path": "signer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "cruncher_registrations",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  101,
+                  114,
+                  95,
+                  114,
+                  101,
+                  103,
+                  105,
+                  115,
+                  116,
+                  114,
+                  97,
+                  116,
+                  105,
+                  111,
+                  110,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "cruncher"
               }
             ]
           }
@@ -2078,6 +2195,45 @@
           }
         },
         {
+          "name": "cruncher_registrations",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  101,
+                  114,
+                  95,
+                  114,
+                  101,
+                  103,
+                  105,
+                  115,
+                  116,
+                  114,
+                  97,
+                  116,
+                  105,
+                  111,
+                  110,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "cruncher"
+              }
+            ]
+          }
+        },
+        {
           "name": "payout_claim_record",
           "writable": true,
           "pda": {
@@ -2703,6 +2859,45 @@
           }
         },
         {
+          "name": "cruncher_registrations",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  101,
+                  114,
+                  95,
+                  114,
+                  101,
+                  103,
+                  105,
+                  115,
+                  116,
+                  114,
+                  97,
+                  116,
+                  105,
+                  111,
+                  110,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "cruncher"
+              }
+            ]
+          }
+        },
+        {
           "name": "model",
           "writable": true,
           "pda": {
@@ -2899,6 +3094,19 @@
         78,
         203,
         37
+      ]
+    },
+    {
+      "name": "CruncherRegistrations",
+      "discriminator": [
+        192,
+        33,
+        32,
+        123,
+        175,
+        145,
+        23,
+        148
       ]
     },
     {
@@ -3135,6 +3343,11 @@
       "code": 6027,
       "name": "InvalidCheckpointIndex",
       "msg": "Invalid checkpoint index"
+    },
+    {
+      "code": 6028,
+      "name": "CruncherHasTooManyCrunches",
+      "msg": "Cruncher reached the maximum number of crunch registrations"
     }
   ],
   "types": [
@@ -3501,6 +3714,22 @@
       }
     },
     {
+      "name": "CrunchRegistration",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "crunch",
+            "type": "pubkey"
+          },
+          {
+            "name": "index",
+            "type": "u16"
+          }
+        ]
+      }
+    },
+    {
       "name": "CrunchStarted",
       "type": {
         "kind": "struct",
@@ -3583,6 +3812,32 @@
           {
             "name": "cruncher_pubkey",
             "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CruncherRegistrations",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "cruncher",
+            "type": "pubkey"
+          },
+          {
+            "name": "registrations",
+            "type": {
+              "vec": {
+                "defined": {
+                  "name": "CrunchRegistration"
+                }
+              }
+            }
           }
         ]
       }
@@ -3720,6 +3975,11 @@
       "value": "\"coordinator\""
     },
     {
+      "name": "CRUNCHER_REGISTRATIONS_SEED",
+      "type": "string",
+      "value": "\"cruncher_registrations\""
+    },
+    {
       "name": "CRUNCHER_SEED",
       "type": "string",
       "value": "\"cruncher\""
@@ -3768,6 +4028,11 @@
       "name": "MAX_CRUNCH_NAME_LENGTH",
       "type": "u8",
       "value": "32"
+    },
+    {
+      "name": "MAX_CRUNCH_REGISTRATIONS_PER_CRUNCHER",
+      "type": "u8",
+      "value": "16"
     },
     {
       "name": "MAX_FOUNDATION_MARGIN_PERCENTAGE",
