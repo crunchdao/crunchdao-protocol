@@ -1,9 +1,12 @@
 use crate::{
     constants::{
-        CRUNCHER_SEED, CRUNCH_MODELS_SEED, CRUNCH_SEED, MAX_METADATA_FIELD_LENGTH,
-        MAX_MODEL_FIELD_LENGTH, MODEL_SEED,
+        CRUNCHER_REGISTRATIONS_SEED, CRUNCHER_SEED, CRUNCH_MODELS_SEED, CRUNCH_SEED,
+        MAX_METADATA_FIELD_LENGTH, MAX_MODEL_FIELD_LENGTH, MODEL_SEED,
     },
-    state::{Crunch, CrunchModels, CrunchState, Cruncher, DesiredState, HardwareType, Model},
+    state::{
+        Crunch, CrunchModels, CrunchState, Cruncher, CruncherRegistrations, DesiredState,
+        HardwareType, Model,
+    },
 };
 use anchor_lang::prelude::*;
 use std::str::FromStr;
@@ -27,6 +30,13 @@ pub struct UpdateModel<'info> {
         bump = cruncher.bump,
     )]
     pub cruncher: Account<'info, Cruncher>,
+
+    #[account(
+        mut,
+        seeds = [CRUNCHER_REGISTRATIONS_SEED.as_bytes(), cruncher.key().as_ref()],
+        bump = cruncher_registrations.bump,
+    )]
+    pub cruncher_registrations: Account<'info, CruncherRegistrations>,
 
     #[account(
         mut,
@@ -65,12 +75,20 @@ pub fn update_model(
     );
 
     let crunch_models = &mut ctx.accounts.crunch_models;
+    let cruncher_registrations = &ctx.accounts.cruncher_registrations;
 
     //find the index of the cruncher in the crunch
-    let index_of_cruncher_option = crunch
-        .crunchers
+    let index_of_cruncher_option = cruncher_registrations
+        .registrations
         .iter()
-        .position(|&cruncher_key| cruncher_key == cruncher.key());
+        .find(|registration| registration.crunch == crunch.key())
+        .map(|registration| registration.index as usize)
+        .or_else(|| {
+            crunch
+                .crunchers
+                .iter()
+                .position(|&cruncher_key| cruncher_key == cruncher.key())
+        });
     require!(
         index_of_cruncher_option.is_some(),
         ErrorCode::CruncherNotRegisteredForCrunch

@@ -27,6 +27,9 @@ pub const CRUNCHER_SEED: &str = "cruncher";
 pub const CRUNCH_MODELS_SEED: &str = "crunch_models";
 
 #[constant]
+pub const CRUNCHER_REGISTRATIONS_SEED: &str = "cruncher_registrations";
+
+#[constant]
 pub const MODEL_SEED: &str = "model";
 
 #[constant]
@@ -49,6 +52,9 @@ pub const MAX_MODEL_FIELD_LENGTH: u8 = 40;
 
 #[constant]
 pub const MAX_METADATA_FIELD_LENGTH: u16 = 1000;
+
+#[constant]
+pub const MAX_CRUNCH_REGISTRATIONS_PER_CRUNCHER: u8 = 16;
 
 #[constant]
 pub const MAX_BURN_MARGIN_PERCENTAGE: u8 = 10;

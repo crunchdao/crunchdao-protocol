@@ -139,17 +139,18 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
   ): Promise<CruncherModelWithDesiredState[]> {
     const cruncherWithAddress = await getRegisteredCruncher(wallet, crunchAddress);
 
-    const crunch = await getAccountService().getCrunch(crunchAddress);
-
-    const allCrunchers = crunch.crunchers;
-
-    const currentCruncherIndex = allCrunchers.findIndex((c) =>
-      c.equals(cruncherWithAddress.address)
+    const cruncherRegistrations = await getAccountService().getCruncherRegistrations(
+      cruncherWithAddress.address
+    );
+    const registration = cruncherRegistrations.account.registrations.find((entry) =>
+      entry.crunch.equals(crunchAddress)
     );
 
-    if (currentCruncherIndex === -1) {
-      throw new Error("Cruncher not found in the list of crunchers");
+    if (!registration) {
+      throw new Error("Cruncher not registered for the requested crunch");
     }
+
+    const currentCruncherIndex = registration.index;
 
     const crunchModels = await getAccountService().getCrunchModels(crunchAddress);
 
@@ -203,10 +204,23 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     crunchAddress: PublicKey
   ): Promise<AccountWithAddress<CruncherAccount>> {
     const cruncher = await getCruncher(wallet);
-    const crunch = await crunchAccountService.getCrunch(crunchAddress);
+    let cruncherRegistrations;
+    try {
+      cruncherRegistrations = await crunchAccountService.getCruncherRegistrations(cruncher.address);
+    } catch (e) {
+      if (isAccountDoesNotExistError(e)) {
+        throw new CruncherServiceNotRegisteredError(
+          `Cruncher not registered with key ${wallet.toBase58()} for crunch ${crunchAddress.toBase58()}, register with the crunch first`
+        );
+      }
+      throw e;
+    }
 
-    const cruncherKey = crunch.crunchers.find((c) => cruncher.address.toBase58() == c.toBase58());
-    if (cruncherKey == undefined) {
+    const registration = cruncherRegistrations.account.registrations.find(
+      (entry) => entry.crunch.toBase58() === crunchAddress.toBase58()
+    );
+
+    if (!registration) {
       throw new CruncherServiceNotRegisteredError(
         `Cruncher not registered with key ${wallet.toBase58()} for crunch ${crunchAddress.toBase58()}, register with the crunch first`
       );
@@ -292,11 +306,15 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     const payer = CRUNCH_FEE_RELAYER_WALLET || provider.wallet.publicKey;
 
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
+    const cruncherAddress = crunchAccountService.getCruncherAddress(provider.wallet.publicKey);
+    const cruncherRegistrationsAddress =
+      crunchAccountService.getCruncherRegistrationsAddress(cruncherAddress);
 
     const transaction = await program.methods
       .registerCruncher(crunch.name, name)
       .accounts({
         payer,
+        cruncherRegistrations: cruncherRegistrationsAddress,
       })
       .transaction();
     return useCrunchFeeRelayerWallet(transaction);
@@ -317,6 +335,10 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     const { submissionId, resourceId, desiredState, hardwareType, metadata } = modelData;
 
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
+    const provider = getProgram().provider as AnchorProvider;
+    const cruncherAddress = crunchAccountService.getCruncherAddress(provider.wallet.publicKey);
+    const cruncherRegistrationsAddress =
+      crunchAccountService.getCruncherRegistrationsAddress(cruncherAddress);
 
     const transaction = await program.methods
       .addOrUpdateModel(
@@ -331,7 +353,8 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
       )
       .accounts({
         payer:
-          CRUNCH_FEE_RELAYER_WALLET || (getProgram().provider as AnchorProvider).wallet.publicKey,
+          CRUNCH_FEE_RELAYER_WALLET || provider.wallet.publicKey,
+        cruncherRegistrations: cruncherRegistrationsAddress,
       })
       .transaction();
 
@@ -410,12 +433,29 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     const claimRecord = claimRecordAccountAndAddress.account;
 
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
+    let registration;
+    try {
+      const cruncherRegistrations = await crunchAccountService.getCruncherRegistrations(
+        cruncherAddress
+      );
+      registration = cruncherRegistrations.account.registrations.find((entry) =>
+        entry.crunch.equals(crunchAddress)
+      );
+    } catch (e) {
+      if (isAccountDoesNotExistError(e)) {
+        return [];
+      }
+      throw e;
+    }
+    if (!registration) {
+      return [];
+    }
 
     const claimableCheckpoints = checkpoints.filter(
       (checkpoint) => checkpoint.account.index > claimRecord.checkpointIndex
     );
 
-    const cruncherIndex = crunchAccountService.getCruncherIndexInCrunch(crunch, cruncherAddress);
+    const cruncherIndex = registration.index;
 
     return claimableCheckpoints.map((checkpoint) => ({
       amount: checkpoint.account.prizes
@@ -434,7 +474,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     const provider = getProgram().provider as AnchorProvider;
     const walletPublicKey = provider.wallet.publicKey;
     const cruncherAddress = crunchAccountService.getCruncherAddress(walletPublicKey);
-    const cruncher = await getCruncher(walletPublicKey);
+    const cruncher = await getRegisteredCruncher(walletPublicKey, crunchAddress);
 
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
     const config = await crunchAccountService.getCoordinatorConfig();
@@ -510,7 +550,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     const provider = getProgram().provider as AnchorProvider;
     const walletPublicKey = provider.wallet.publicKey;
     const cruncherAddress = crunchAccountService.getCruncherAddress(walletPublicKey);
-    const cruncher = await getCruncher(walletPublicKey);
+    const cruncher = await getRegisteredCruncher(walletPublicKey, crunchAddress);
 
     const config = await crunchAccountService.getCoordinatorConfig();
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
@@ -547,7 +587,16 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
       .transaction();
 
     const checkpoint = await crunchAccountService.getCheckpoint(checkpointPda);
-    const cruncherIndex = crunchAccountService.getCruncherIndexInCrunch(crunch, cruncherAddress);
+    const cruncherRegistrations = await crunchAccountService.getCruncherRegistrations(
+      cruncherAddress
+    );
+    const registration = cruncherRegistrations.account.registrations.find((entry) =>
+      entry.crunch.equals(crunchAddress)
+    );
+    if (!registration) {
+      throw new Error("Cruncher not registered for the requested crunch");
+    }
+    const cruncherIndex = registration.index;
     const prizeAmount = Number(
       checkpoint.prizes.find((prize) => prize.cruncherIndex === cruncherIndex)?.prize
     );
@@ -583,12 +632,20 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     const cruncherAddress = crunchAccountService.getCruncherAddress(walletPublicKey);
 
     const crunches = await getProgram().account.crunch.all();
-
     const crunchResults = new Map<string, any>();
+
+    let cruncherRegistrations;
+    try {
+      cruncherRegistrations = await getAccountService().getCruncherRegistrations(cruncherAddress);
+    } catch (e) {
+      if (isAccountDoesNotExistError(e)) {
+        return crunchResults;
+      }
+      throw e;
+    }
     for (const crunch of crunches) {
-      const cruncherIndex = crunchAccountService.getCruncherIndexInCrunch(
-        crunch.account,
-        cruncherAddress
+      const registration = cruncherRegistrations.account.registrations.find((entry) =>
+        entry.crunch.equals(crunch.publicKey)
       );
 
       if (crunch.account.state.drained != undefined) {
@@ -596,7 +653,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
         continue;
       }
 
-      if (cruncherIndex === -1) {
+      if (!registration) {
         //user is not registered for this crunch
         continue;
       }

@@ -313,8 +313,14 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     log.debug("creating modelMap", { crunchAddress, crunchName });
     const modelIdToModelKey = await getModelMap(crunchAddress, crunchName);
 
-    // Transform prizes to on-chain format
-    const onChainPrizes = prizes.map((prize) => {
+    const registrationIndexCache = new Map<string, number>();
+    const onChainPrizes: {
+      prize: number;
+      cruncherIndex: number;
+      cruncherAddress: PublicKey;
+    }[] = [];
+
+    for (const prize of prizes) {
       const model = modelIdToModelKey.get(prize.model);
       if (!model) {
         throw new ModelNotFoundError(
@@ -323,17 +329,26 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
         );
       }
 
-      const cruncher_index = crunchAccountService.getCruncherIndexInCrunch(crunch, model.owner);
-      if (cruncher_index == -1) {
-        throw new Error(`Cruncher not found for modelId ${prize.model}`);
+      const ownerKey = model.owner.toBase58();
+      let cruncherIndex = registrationIndexCache.get(ownerKey);
+      if (cruncherIndex === undefined) {
+        const registrations = await crunchAccountService.getCruncherRegistrations(model.owner);
+        const registration = registrations.account.registrations.find((entry) =>
+          entry.crunch.equals(crunchAddress)
+        );
+        if (!registration) {
+          throw new Error(`Cruncher not registered for modelId ${prize.model}`);
+        }
+        cruncherIndex = registration.index;
+        registrationIndexCache.set(ownerKey, cruncherIndex);
       }
 
-      return {
+      onChainPrizes.push({
         prize: usdcInLowestDenomination(prize.prize),
-        cruncherIndex: cruncher_index,
+        cruncherIndex,
         cruncherAddress: model.owner,
-      };
-    });
+      });
+    }
 
     // Get unique cruncher addresses for name fetching
     const uniqueCruncherAddresses = [
