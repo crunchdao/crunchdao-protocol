@@ -352,8 +352,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
         metadata ? Buffer.from(JSON.stringify(metadata)) : null
       )
       .accounts({
-        payer:
-          CRUNCH_FEE_RELAYER_WALLET || provider.wallet.publicKey,
+        payer: CRUNCH_FEE_RELAYER_WALLET || provider.wallet.publicKey,
         cruncherRegistrations: cruncherRegistrationsAddress,
       })
       .transaction();

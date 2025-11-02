@@ -308,7 +308,6 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     }
 
     const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
-    const crunch = await crunchAccountService.getCrunch(crunchAddress);
 
     log.debug("creating modelMap", { crunchAddress, crunchName });
     const modelIdToModelKey = await getModelMap(crunchAddress, crunchName);
