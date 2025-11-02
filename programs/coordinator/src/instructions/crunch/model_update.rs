@@ -66,7 +66,6 @@ pub fn update_model(
     metadata: Option<Vec<u8>>,
 ) -> Result<()> {
     let cruncher = &ctx.accounts.cruncher;
-    let crunch = &ctx.accounts.crunch;
 
     let model = &mut ctx.accounts.model;
     require!(
