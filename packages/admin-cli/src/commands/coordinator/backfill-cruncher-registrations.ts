@@ -91,10 +91,14 @@ export class BackfillCruncherRegistrationsCommand extends BaseCommand {
           console.log(`${message} – submitting backfill instruction...`);
           await this.executeOrProposeInstructions(async () => {
             const instruction = await this.program.methods
-              .backfillCruncherRegistration(crunchAccount.name, index, force)
+              .backfillCruncherRegistration(crunchAccount.name, index)
               .accounts({
                 signer: provider.wallet.publicKey,
+                crunch: crunchAddress,
                 cruncher: cruncherAddress,
+                cruncherRegistrations: cruncherRegistrationsAddress,
+                crunchRegistrationState: crunchRegistrationStateAddress,
+                systemProgram: SystemProgram.programId,
               })
               .instruction();
 
