@@ -1,5 +1,11 @@
 # @crunchdao/programs
 
+## 5.0.0
+
+### Major Changes
+
+- [#227](https://github.com/crunchdao/crunchdao-protocol/pull/227) [`908f176`](https://github.com/crunchdao/crunchdao-protocol/commit/908f176758a50cb3336bfab250b09cfde0113c29) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Introduced cruncher_registrations account
+
 ## 4.0.0
 
 ### Major Changes
