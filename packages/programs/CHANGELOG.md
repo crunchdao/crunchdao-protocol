@@ -1,5 +1,11 @@
 # @crunchdao/programs
 
+## 5.0.0
+
+### Major Changes
+
+- [#233](https://github.com/crunchdao/crunchdao-protocol/pull/233) [`7b24418`](https://github.com/crunchdao/crunchdao-protocol/commit/7b24418dcf3cbdb4661d246cdc61c531272d79bb) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - New program IDL release with purge_unused_crunchers instruction
+
 ## 4.0.0
 
 ### Major Changes
