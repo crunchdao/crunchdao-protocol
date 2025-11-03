@@ -15,6 +15,7 @@ import { UpdateFoundationWalletCommand } from "./commands/update-foundation-wall
 import { UpdateBurnWalletCommand } from "./commands/update-burn-wallet";
 import { ListCoordinatorsCommand } from "./commands/coordinator/list-coordinators";
 import { PurgeUnusedCrunchersCommand } from "./commands/coordinator/purge-unused-crunchers";
+import { CompactUnusedCrunchersCommand } from "./commands/coordinator/compact-unused-crunchers";
 import { createRealmCommand, getRealmCommand, createGovernanceCommand } from "./commands/realms";
 import { addAdminConfigCommands } from "./commands/config/admin-config-commands";
 
@@ -145,6 +146,16 @@ coordinatorCommand
   .action(async (crunch) => {
     const opts = program.opts();
     const cmd = new PurgeUnusedCrunchersCommand(opts);
+    await cmd.execute(crunch);
+  });
+
+coordinatorCommand
+  .command("compact-unused-crunchers")
+  .description("Remove crunchers without models and remap model indices")
+  .argument("<crunch>", "Crunch name or address")
+  .action(async (crunch) => {
+    const opts = program.opts();
+    const cmd = new CompactUnusedCrunchersCommand(opts);
     await cmd.execute(crunch);
   });
 

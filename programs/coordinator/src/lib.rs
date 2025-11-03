@@ -70,6 +70,13 @@ pub mod coordinator {
         instructions::update_claim_expiry_seconds(ctx, claim_expiry_seconds)
     }
 
+    pub fn compact_unused_crunchers(
+        ctx: Context<CompactUnusedCrunchers>,
+        crunch_name: String,
+    ) -> Result<()> {
+        instructions::compact_unused_crunchers(ctx, crunch_name)
+    }
+
     ////////////////////////////////////////////////////////////
     // Coordinator Instructions
     ////////////////////////////////////////////////////////////

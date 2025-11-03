@@ -110,7 +110,7 @@ mod tests {
 
         assert_eq!(
             crunchers.len(),
-            expected_len + 1,
+            expected_len,
             "Should keep only 3 crunchers (indices 0-2) since highest used index is 2"
         );
     }
