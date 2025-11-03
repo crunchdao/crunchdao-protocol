@@ -14,9 +14,6 @@ import { UpdateFoundationMarginPercentageCommand } from "./commands/update-found
 import { UpdateFoundationWalletCommand } from "./commands/update-foundation-wallet";
 import { UpdateBurnWalletCommand } from "./commands/update-burn-wallet";
 import { ListCoordinatorsCommand } from "./commands/coordinator/list-coordinators";
-import { BackfillCruncherRegistrationsCommand } from "./commands/coordinator/backfill-cruncher-registrations";
-import { ClearCrunchCrunchersCommand } from "./commands/coordinator/clear-crunch-crunchers";
-import { GetCruncherRegistrationsCommand } from "./commands/coordinator/get-cruncher-registrations";
 import { createRealmCommand, getRealmCommand, createGovernanceCommand } from "./commands/realms";
 import { addAdminConfigCommands } from "./commands/config/admin-config-commands";
 
@@ -138,42 +135,6 @@ coordinatorCommand
     const opts = program.opts();
     const cmd = new CoordinatorUpgradeCommand(opts);
     await cmd.execute({ buffer, idlBuffer: options.idlBuffer });
-  });
-
-coordinatorCommand
-  .command("backfill-cruncher-registrations")
-  .description("Backfill cruncher registration PDAs based on legacy crunch data")
-  .option("--crunch <identifier>", "Optional crunch address or name to limit the operation")
-  .option("--dry-run", "List missing registrations without submitting transactions")
-  .option("--force", "Re-run backfill even when entries already exist")
-  .action(async (options) => {
-    const opts = program.opts();
-    const cmd = new BackfillCruncherRegistrationsCommand(opts);
-    await cmd.execute({
-      crunch: options.crunch,
-      dryRun: options.dryRun,
-      force: options.force,
-    });
-  });
-
-coordinatorCommand
-  .command("get-cruncher-registrations")
-  .description("Display the crunch registrations and indices for a cruncher wallet")
-  .argument("<wallet>", "Cruncher owner wallet address (Base58)")
-  .action(async (wallet) => {
-    const opts = program.opts();
-    const cmd = new GetCruncherRegistrationsCommand(opts);
-    await cmd.execute(wallet);
-  });
-
-coordinatorCommand
-  .command("clear-crunch-crunchers")
-  .description("Clear the legacy crunch.crunchers vector for all or a specific crunch")
-  .option("--crunch <identifier>", "Optional crunch address or name to limit the operation")
-  .action(async (options) => {
-    const opts = program.opts();
-    const cmd = new ClearCrunchCrunchersCommand(opts);
-    await cmd.execute(options.crunch);
   });
 
 // Staking pool management commands

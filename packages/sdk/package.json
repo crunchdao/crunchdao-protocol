@@ -1,6 +1,6 @@
 {
   "name": "@crunchdao/sdk",
-  "version": "5.1.0",
+  "version": "4.0.4",
   "publishConfig": {
     "access": "public"
   },
@@ -40,7 +40,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@crunchdao/programs": "^5.2.0",
+    "@crunchdao/programs": "^4.0.0",
     "@solana/web3.js": "^1.98.2",
     "@sqds/multisig": "^2.1.4"
   },

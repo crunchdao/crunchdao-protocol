@@ -1,23 +1,5 @@
 # @crunchdao/programs
 
-## 5.2.0
-
-### Minor Changes
-
-- [`f537f6f`](https://github.com/crunchdao/crunchdao-protocol/commit/f537f6f246f6f3bd03af70811d835299c329f7e7) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - program update
-
-## 5.1.0
-
-### Minor Changes
-
-- [#229](https://github.com/crunchdao/crunchdao-protocol/pull/229) [`736b059`](https://github.com/crunchdao/crunchdao-protocol/commit/736b05910d874bbe701844c3919a1291fb10efc1) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Added crunch registration state for central management of cruncher index
-
-## 5.0.0
-
-### Major Changes
-
-- [#227](https://github.com/crunchdao/crunchdao-protocol/pull/227) [`908f176`](https://github.com/crunchdao/crunchdao-protocol/commit/908f176758a50cb3336bfab250b09cfde0113c29) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Introduced cruncher_registrations account
-
 ## 4.0.0
 
 ### Major Changes

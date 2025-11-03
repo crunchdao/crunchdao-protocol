@@ -19,7 +19,6 @@ import {
   CrunchAccount,
   CruncherAccount,
   CrunchModelsAccount,
-  CruncherRegistrationsAccount,
   ModelAccount,
 } from "../types";
 
@@ -31,7 +30,6 @@ const SEED_MODEL = "model";
 const SEED_CRUNCH_MODELS = "crunch_models";
 const SEED_PAYOUT_CHECKPOINT = "payout_checkpoint";
 const SEED_PAYOUT_CHECKPOINT_CLAIM_RECORD = "payout_checkpoint_claim_record";
-const SEED_CRUNCHER_REGISTRATIONS = "cruncher_registrations";
 
 type CrunchAccountServiceContext = {
   program: Program<Coordinator>;
@@ -64,11 +62,6 @@ export type CrunchAccountService = {
     crunch: PublicKey,
     commitment?: Commitment
   ) => Promise<AccountWithAddress<CrunchModelsAccount>>;
-  getCruncherRegistrationsAddress: (cruncher: PublicKey) => PublicKey;
-  getCruncherRegistrations: (
-    cruncher: PublicKey,
-    commitment?: Commitment
-  ) => Promise<AccountWithAddress<CruncherRegistrationsAccount>>;
   getCheckpointAddress: (crunchAddress: PublicKey, checkpointIndex: number) => PublicKey;
   getCheckpointsForCrunch: (crunchAddress: PublicKey) => Promise<AccountWithAddress<Checkpoint>[]>;
   getCheckpoint: (checkpointAddress: PublicKey, commitment?: Commitment) => Promise<Checkpoint>;
@@ -81,6 +74,7 @@ export type CrunchAccountService = {
     cruncherAddress: PublicKey,
     commitment?: Commitment
   ) => Promise<AccountWithAddress<CheckpointClaimRecord>>;
+  getCruncherIndexInCrunch: (crunch: CrunchAccount, cruncherAddress: PublicKey) => number;
 };
 
 export const CrunchAccountServiceWithContext = function (
@@ -107,12 +101,6 @@ export const CrunchAccountServiceWithContext = function (
   const throttledCruncherFetch = createThrottledFunction(
     (address: PublicKey, commitment?: Commitment) =>
       program.account.cruncher.fetch(address, commitment),
-    rateLimiter
-  );
-
-  const throttledCruncherRegistrationsFetch = createThrottledFunction(
-    (address: PublicKey, commitment?: Commitment) =>
-      program.account.cruncherRegistrations.fetch(address, commitment),
     rateLimiter
   );
 
@@ -243,24 +231,6 @@ export const CrunchAccountServiceWithContext = function (
     };
   };
 
-  const getCruncherRegistrationsAddress = (cruncher: PublicKey): PublicKey => {
-    return PublicKey.findProgramAddressSync(
-      [Buffer.from(SEED_CRUNCHER_REGISTRATIONS), cruncher.toBuffer()],
-      program.programId
-    )[0];
-  };
-
-  const getCruncherRegistrations = async (
-    cruncher: PublicKey,
-    commitment?: Commitment
-  ): Promise<AccountWithAddress<CruncherRegistrationsAccount>> => {
-    const cruncherRegistrationsAddress = getCruncherRegistrationsAddress(cruncher);
-    return {
-      address: cruncherRegistrationsAddress,
-      account: await throttledCruncherRegistrationsFetch(cruncherRegistrationsAddress, commitment),
-    };
-  };
-
   const getCheckpointAddress = (crunchAddress: PublicKey, checkpointIndex: number): PublicKey => {
     const checkpointIndexBytes = Buffer.alloc(2);
     checkpointIndexBytes.writeUInt16LE(checkpointIndex, 0);
@@ -347,6 +317,14 @@ export const CrunchAccountServiceWithContext = function (
     };
   };
 
+  const getCruncherIndexInCrunch = (crunch: CrunchAccount, cruncherAddress: PublicKey): number => {
+    let cruncher_index = crunch.crunchers.findIndex(
+      (cruncher) => cruncher.toBase58() === cruncherAddress.toBase58()
+    );
+
+    return cruncher_index;
+  };
+
   return {
     getCheckpointsForCrunch,
     getCoordinatorAddress,
@@ -361,11 +339,10 @@ export const CrunchAccountServiceWithContext = function (
     getModel,
     getCrunchModelsAddress,
     getCrunchModels,
-    getCruncherRegistrationsAddress,
-    getCruncherRegistrations,
     getCheckpointAddress,
     getCurrentCheckpoint,
     getCheckpoint,
     getPayoutClaimRecordForCruncher,
+    getCruncherIndexInCrunch,
   };
 };
