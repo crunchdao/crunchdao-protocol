@@ -1,5 +1,14 @@
 # @crunchdao/sdk
 
+## 5.0.1
+
+### Patch Changes
+
+- [`a30f677`](https://github.com/crunchdao/crunchdao-protocol/commit/a30f677a856f7ea89715e292e3731dd8adb28414) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Bump
+
+- Updated dependencies [[`a30f677`](https://github.com/crunchdao/crunchdao-protocol/commit/a30f677a856f7ea89715e292e3731dd8adb28414)]:
+  - @crunchdao/programs@5.0.1
+
 ## 5.0.0
 
 ### Major Changes
