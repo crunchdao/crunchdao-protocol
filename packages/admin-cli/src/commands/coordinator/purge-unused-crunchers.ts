@@ -16,6 +16,9 @@ export class PurgeUnusedCrunchersCommand extends BaseCommand {
       await this.executeOrProposeInstructions(async () => {
         const instruction = await program.methods
           .purgeUnusedCrunchers(preCrunch.name)
+          .accounts({
+            signer: this.getSigner(),
+          })
           .instruction();
 
         return [instruction];
