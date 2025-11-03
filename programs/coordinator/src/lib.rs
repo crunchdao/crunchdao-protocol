@@ -100,6 +100,13 @@ pub mod coordinator {
         instructions::create_cruncher(ctx, name)
     }
 
+    pub fn purge_unused_crunchers(
+        ctx: Context<PurgeUnusedCrunchers>,
+        crunch_name: String,
+    ) -> Result<()> {
+        instructions::purge_unused_crunchers(ctx, crunch_name)
+    }
+
     pub fn add_model(
         ctx: Context<AddOrUpdateModel>,
         _crunch_name: String, //just here for the instructions in the Context<AddOrUpdateModel>

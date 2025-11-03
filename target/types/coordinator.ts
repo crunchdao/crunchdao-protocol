@@ -8,7 +8,7 @@ export type Coordinator = {
   "address": "CRGhjZGv6ttKt8AiqEZd2ZBW7Kp14zXUKjUykoR29LbN",
   "metadata": {
     "name": "coordinator",
-    "version": "1.0.5",
+    "version": "1.0.6",
     "spec": "0.1.0",
     "description": "Coordinator program for CrunchDAO"
   },
@@ -1956,6 +1956,102 @@ export type Coordinator = {
         {
           "name": "pubKey",
           "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "purgeUnusedCrunchers",
+      "discriminator": [
+        63,
+        133,
+        22,
+        136,
+        245,
+        142,
+        246,
+        123
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "coordinatorConfig",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "crunch",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "crunchName"
+              }
+            ]
+          }
+        },
+        {
+          "name": "crunchModels",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  109,
+                  111,
+                  100,
+                  101,
+                  108,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "crunchName",
+          "type": "string"
         }
       ]
     },
