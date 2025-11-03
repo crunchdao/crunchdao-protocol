@@ -44,6 +44,7 @@ export class CompactUnusedCrunchersCommand extends BaseCommand {
   private parseCrunchIdentifier(identifier: string): PublicKey {
     try {
       return new PublicKey(identifier);
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
     } catch (error) {
       const [crunchAddress] = PublicKey.findProgramAddressSync(
         [Buffer.from("crunch"), Buffer.from(identifier)],
