@@ -13,17 +13,9 @@ export class PurgeUnusedCrunchersCommand extends BaseCommand {
       const preCrunch = await program.account.crunch.fetch(crunchAddress);
       const preCount = preCrunch.crunchers.length;
 
-      const coordinatorConfig = this.getCoordinatorConfigAddress();
-
       await this.executeOrProposeInstructions(async () => {
         const instruction = await program.methods
           .purgeUnusedCrunchers(preCrunch.name)
-          .accounts({
-            signer: (program.provider.wallet as any).publicKey,
-            coordinatorConfig,
-            crunch: crunchAddress,
-            crunchModels: this.getCrunchModelsAddress(crunchAddress),
-          })
           .instruction();
 
         return [instruction];
