@@ -14,6 +14,7 @@ import { UpdateFoundationMarginPercentageCommand } from "./commands/update-found
 import { UpdateFoundationWalletCommand } from "./commands/update-foundation-wallet";
 import { UpdateBurnWalletCommand } from "./commands/update-burn-wallet";
 import { ListCoordinatorsCommand } from "./commands/coordinator/list-coordinators";
+import { PurgeUnusedCrunchersCommand } from "./commands/coordinator/purge-unused-crunchers";
 import { createRealmCommand, getRealmCommand, createGovernanceCommand } from "./commands/realms";
 import { addAdminConfigCommands } from "./commands/config/admin-config-commands";
 
@@ -135,6 +136,16 @@ coordinatorCommand
     const opts = program.opts();
     const cmd = new CoordinatorUpgradeCommand(opts);
     await cmd.execute({ buffer, idlBuffer: options.idlBuffer });
+  });
+
+coordinatorCommand
+  .command("purge-unused-crunchers")
+  .description("Truncate trailing crunchers without active models")
+  .argument("<crunch>", "Crunch name or address")
+  .action(async (crunch) => {
+    const opts = program.opts();
+    const cmd = new PurgeUnusedCrunchersCommand(opts);
+    await cmd.execute(crunch);
   });
 
 // Staking pool management commands
