@@ -1,17 +1,17 @@
 use crate::errors::ErrorCode;
 use crate::{
     constants::{
-        ANCHOR_DISCRIMINATOR, CRUNCHER_REGISTRATIONS_SEED, CRUNCH_REGISTRATION_STATE_SEED,
-        CRUNCH_SEED, MAX_CRUNCH_REGISTRATIONS_PER_CRUNCHER,
+        ANCHOR_DISCRIMINATOR, CRUNCHER_REGISTRATIONS_SEED, CRUNCH_SEED,
+        MAX_CRUNCH_REGISTRATIONS_PER_CRUNCHER,
     },
-    state::{Crunch, CrunchRegistrationState, Cruncher, CruncherRegistrations},
+    state::{Crunch, Cruncher, CruncherRegistrations},
 };
 use anchor_lang::prelude::*;
 
 use crate::state::CrunchRegistration;
 
 #[derive(Accounts)]
-#[instruction(crunch_name: String, index: u16)]
+#[instruction(crunch_name: String)]
 pub struct BackfillCruncherRegistration<'info> {
     #[account(mut)]
     pub signer: Signer<'info>,
@@ -20,6 +20,7 @@ pub struct BackfillCruncherRegistration<'info> {
         mut,
         seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()],
         bump = crunch.bump,
+        constraint = crunch.coordinator == signer.key() @ ErrorCode::OnlyAdminAllowed,
     )]
     pub crunch: Account<'info, Crunch>,
 
@@ -37,49 +38,34 @@ pub struct BackfillCruncherRegistration<'info> {
     )]
     pub cruncher_registrations: Account<'info, CruncherRegistrations>,
 
-    #[account(
-        init_if_needed,
-        payer = signer,
-        space = ANCHOR_DISCRIMINATOR + CrunchRegistrationState::INIT_SPACE,
-        seeds = [CRUNCH_REGISTRATION_STATE_SEED.as_bytes(), crunch.key().as_ref()],
-        bump,
-    )]
-    pub crunch_registration_state: Account<'info, CrunchRegistrationState>,
-
     pub system_program: Program<'info, System>,
 }
 
 pub fn backfill_cruncher_registration(
     ctx: Context<BackfillCruncherRegistration>,
     _crunch_name: String,
-    index: u16,
 ) -> Result<()> {
+    let crunch = &ctx.accounts.crunch;
     let cruncher = &ctx.accounts.cruncher;
     let cruncher_registrations = &mut ctx.accounts.cruncher_registrations;
-    let crunch_registration_state = &mut ctx.accounts.crunch_registration_state;
-    let crunch = &ctx.accounts.crunch;
+
+    let index = crunch
+        .crunchers
+        .iter()
+        .position(|registered_cruncher| *registered_cruncher == cruncher.key())
+        .ok_or(ErrorCode::CruncherNotRegisteredForCrunch)?;
 
     if cruncher_registrations.cruncher == Pubkey::default() {
         cruncher_registrations.bump = ctx.bumps.cruncher_registrations;
         cruncher_registrations.cruncher = cruncher.key();
     }
 
-    if crunch_registration_state.crunch == Pubkey::default() {
-        crunch_registration_state.bump = ctx.bumps.crunch_registration_state;
-        crunch_registration_state.crunch = crunch.key();
-        crunch_registration_state.next_index = index + 1;
-    } else if crunch_registration_state.next_index <= index {
-        crunch_registration_state.next_index = index + 1;
-    }
-
     let already_registered = cruncher_registrations
         .registrations
         .iter()
-        .position(|registration| registration.crunch == crunch.key());
+        .any(|registration| registration.crunch == crunch.key());
 
-    if let Some(idx) = already_registered {
-        let entry = &mut cruncher_registrations.registrations[idx];
-        entry.index = index;
+    if already_registered {
         return Ok(());
     }
 
@@ -91,7 +77,7 @@ pub fn backfill_cruncher_registration(
         .registrations
         .push(CrunchRegistration {
             crunch: crunch.key(),
-            index,
+            index: index as u16,
         });
 
     Ok(())

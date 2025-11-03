@@ -30,9 +30,6 @@ pub const CRUNCH_MODELS_SEED: &str = "crunch_models";
 pub const CRUNCHER_REGISTRATIONS_SEED: &str = "cruncher_registrations";
 
 #[constant]
-pub const CRUNCH_REGISTRATION_STATE_SEED: &str = "crunch_registration_state";
-
-#[constant]
 pub const MODEL_SEED: &str = "model";
 
 #[constant]

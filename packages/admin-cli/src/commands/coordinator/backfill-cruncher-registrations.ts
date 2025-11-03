@@ -6,7 +6,6 @@ import { PublicKey, SystemProgram } from "@solana/web3.js";
 type BackfillOptions = {
   crunch?: string;
   dryRun?: boolean;
-  force?: boolean;
 };
 
 export class BackfillCruncherRegistrationsCommand extends BaseCommand {
@@ -36,7 +35,6 @@ export class BackfillCruncherRegistrationsCommand extends BaseCommand {
       }
 
       const dryRun = !!options.dryRun;
-      const force = !!options.force;
       const summary: {
         crunch: string;
         processed: number;
@@ -63,24 +61,19 @@ export class BackfillCruncherRegistrationsCommand extends BaseCommand {
             this.program.programId
           );
 
-          const [crunchRegistrationStateAddress] = PublicKey.findProgramAddressSync(
-            [Buffer.from("crunch_registration_state"), crunchAddress.toBuffer()],
-            this.program.programId
-          );
-
           const alreadyRegistered = await this.registrationExists(
             cruncherRegistrationsAddress,
             crunchAddress
           );
 
-          if (alreadyRegistered && !force) {
+          if (alreadyRegistered) {
             skipped += 1;
             continue;
           }
 
-          const message = `  ${dryRun ? "[DRY RUN] " : ""}${
-            alreadyRegistered ? "Refreshing" : "Missing entry for"
-          } cruncher ${cruncherAddress.toBase58()} (index ${index})`;
+          const message = `  ${
+            dryRun ? "[DRY RUN] " : ""
+          }Missing entry for cruncher ${cruncherAddress.toBase58()} (index ${index})`;
 
           if (dryRun) {
             console.log(message);
@@ -91,13 +84,12 @@ export class BackfillCruncherRegistrationsCommand extends BaseCommand {
           console.log(`${message} – submitting backfill instruction...`);
           await this.executeOrProposeInstructions(async () => {
             const instruction = await this.program.methods
-              .backfillCruncherRegistration(crunchAccount.name, index)
+              .backfillCruncherRegistration(crunchAccount.name)
               .accounts({
                 signer: provider.wallet.publicKey,
                 crunch: crunchAddress,
                 cruncher: cruncherAddress,
                 cruncherRegistrations: cruncherRegistrationsAddress,
-                crunchRegistrationState: crunchRegistrationStateAddress,
                 systemProgram: SystemProgram.programId,
               })
               .instruction();

@@ -8,7 +8,7 @@ export type Coordinator = {
   "address": "CRGhjZGv6ttKt8AiqEZd2ZBW7Kp14zXUKjUykoR29LbN",
   "metadata": {
     "name": "coordinator",
-    "version": "1.1.1",
+    "version": "1.1.0",
     "spec": "0.1.0",
     "description": "Coordinator program for CrunchDAO"
   },
@@ -824,48 +824,6 @@ export type Coordinator = {
           }
         },
         {
-          "name": "crunchRegistrationState",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  114,
-                  117,
-                  110,
-                  99,
-                  104,
-                  95,
-                  114,
-                  101,
-                  103,
-                  105,
-                  115,
-                  116,
-                  114,
-                  97,
-                  116,
-                  105,
-                  111,
-                  110,
-                  95,
-                  115,
-                  116,
-                  97,
-                  116,
-                  101
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "crunch"
-              }
-            ]
-          }
-        },
-        {
           "name": "systemProgram",
           "address": "11111111111111111111111111111111"
         }
@@ -874,10 +832,6 @@ export type Coordinator = {
         {
           "name": "crunchName",
           "type": "string"
-        },
-        {
-          "name": "index",
-          "type": "u16"
         }
       ]
     },
@@ -1330,55 +1284,6 @@ export type Coordinator = {
         {
           "name": "isLastBatch",
           "type": "bool"
-        }
-      ]
-    },
-    {
-      "name": "clearCrunchCrunchers",
-      "discriminator": [
-        146,
-        138,
-        105,
-        107,
-        74,
-        215,
-        49,
-        7
-      ],
-      "accounts": [
-        {
-          "name": "signer",
-          "writable": true,
-          "signer": true
-        },
-        {
-          "name": "crunch",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  114,
-                  117,
-                  110,
-                  99,
-                  104
-                ]
-              },
-              {
-                "kind": "arg",
-                "path": "crunchName"
-              }
-            ]
-          }
-        }
-      ],
-      "args": [
-        {
-          "name": "crunchName",
-          "type": "string"
         }
       ]
     },
@@ -2430,48 +2335,6 @@ export type Coordinator = {
           }
         },
         {
-          "name": "crunchRegistrationState",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  114,
-                  117,
-                  110,
-                  99,
-                  104,
-                  95,
-                  114,
-                  101,
-                  103,
-                  105,
-                  115,
-                  116,
-                  114,
-                  97,
-                  116,
-                  105,
-                  111,
-                  110,
-                  95,
-                  115,
-                  116,
-                  97,
-                  116,
-                  101
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "crunch"
-              }
-            ]
-          }
-        },
-        {
           "name": "payoutClaimRecord",
           "writable": true,
           "pda": {
@@ -3322,19 +3185,6 @@ export type Coordinator = {
       ]
     },
     {
-      "name": "crunchRegistrationState",
-      "discriminator": [
-        89,
-        6,
-        107,
-        46,
-        254,
-        107,
-        173,
-        8
-      ]
-    },
-    {
       "name": "cruncher",
       "discriminator": [
         11,
@@ -3981,26 +3831,6 @@ export type Coordinator = {
       }
     },
     {
-      "name": "crunchRegistrationState",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "bump",
-            "type": "u8"
-          },
-          {
-            "name": "crunch",
-            "type": "pubkey"
-          },
-          {
-            "name": "nextIndex",
-            "type": "u16"
-          }
-        ]
-      }
-    },
-    {
       "name": "crunchStarted",
       "type": {
         "kind": "struct",
@@ -4264,11 +4094,6 @@ export type Coordinator = {
       "name": "crunchModelsSeed",
       "type": "string",
       "value": "\"crunch_models\""
-    },
-    {
-      "name": "crunchRegistrationStateSeed",
-      "type": "string",
-      "value": "\"crunch_registration_state\""
     },
     {
       "name": "crunchSeed",
