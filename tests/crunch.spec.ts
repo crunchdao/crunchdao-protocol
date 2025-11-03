@@ -513,7 +513,7 @@ describe("Crunch lifecycle", () => {
             })
             .transaction()
         )
-    ).rejects.toThrow("AccountNotInitialized");
+    ).rejects.toThrow("CruncherNotRegisteredForCrunch");
   });
 
   it("adds a models by a cruncher that is not registered yet, should fail", async () => {
@@ -542,7 +542,7 @@ describe("Crunch lifecycle", () => {
             desiredState: "START",
           }
         )
-    ).rejects.toThrow("AccountNotInitialized");
+    ).rejects.toThrow("CruncherNotRegisteredForCrunch");
   });
 
   it("registers a cruncher", async () => {

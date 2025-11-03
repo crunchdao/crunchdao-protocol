@@ -10,7 +10,6 @@ export type CrunchAccount = IdlAccounts<Coordinator>["crunch"];
 export type CruncherAccount = IdlAccounts<Coordinator>["cruncher"];
 export type ModelAccount = IdlAccounts<Coordinator>["model"];
 export type CrunchModelsAccount = IdlAccounts<Coordinator>["crunchModels"];
-export type CruncherRegistrationsAccount = IdlAccounts<Coordinator>["cruncherRegistrations"];
 export type Checkpoint = IdlAccounts<Coordinator>["checkpoint"];
 export type CheckpointClaimRecord = IdlAccounts<Coordinator>["checkpointClaimRecord"];
 

@@ -1,12 +1,12 @@
 use crate::errors::ErrorCode;
 use crate::{
     constants::{
-        ANCHOR_DISCRIMINATOR, CRUNCHER_REGISTRATIONS_SEED, CRUNCHER_SEED, CRUNCH_MODELS_SEED,
-        CRUNCH_SEED, MAX_METADATA_FIELD_LENGTH, MAX_MODEL_FIELD_LENGTH, MODEL_SEED,
+        ANCHOR_DISCRIMINATOR, CRUNCHER_SEED, CRUNCH_MODELS_SEED, CRUNCH_SEED,
+        MAX_METADATA_FIELD_LENGTH, MAX_MODEL_FIELD_LENGTH, MODEL_SEED,
     },
     state::{
-        ActiveModel, Crunch, CrunchModels, CrunchState, Cruncher, CruncherRegistrations,
-        DesiredState, HardwareType, Model, ModelHost,
+        ActiveModel, Crunch, CrunchModels, CrunchState, Cruncher, DesiredState, HardwareType,
+        Model, ModelHost,
     },
 };
 use anchor_lang::prelude::*;
@@ -33,13 +33,6 @@ pub struct AddOrUpdateModel<'info> {
         bump = cruncher.bump,
     )]
     pub cruncher: Account<'info, Cruncher>,
-
-    #[account(
-        mut,
-        seeds = [CRUNCHER_REGISTRATIONS_SEED.as_bytes(), cruncher.key().as_ref()],
-        bump = cruncher_registrations.bump,
-    )]
-    pub cruncher_registrations: Account<'info, CruncherRegistrations>,
 
     #[account(
         init_if_needed,
@@ -83,19 +76,11 @@ pub fn add_or_update_model(
     let crunch_models = &mut ctx.accounts.crunch_models;
 
     let crunch = &ctx.accounts.crunch;
-    let cruncher_registrations = &ctx.accounts.cruncher_registrations;
     //find the index of the cruncher in the crunch
-    let index_of_cruncher_option = cruncher_registrations
-        .registrations
+    let index_of_cruncher_option = crunch
+        .crunchers
         .iter()
-        .find(|registration| registration.crunch == crunch.key())
-        .map(|registration| registration.index as usize)
-        .or_else(|| {
-            crunch
-                .crunchers
-                .iter()
-                .position(|&cruncher_key| cruncher_key == cruncher.key())
-        });
+        .position(|&cruncher_key| cruncher_key == cruncher.key());
 
     if index_of_cruncher_option.is_none() {
         return Err(ErrorCode::CruncherNotRegisteredForCrunch.into());

@@ -33,6 +33,3 @@ pub use checkpoint_util::*;
 
 pub mod register_cruncher;
 pub use register_cruncher::*;
-
-pub mod backfill_cruncher_registration;
-pub use backfill_cruncher_registration::*;
