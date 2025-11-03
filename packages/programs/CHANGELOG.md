@@ -1,11 +1,5 @@
 # @crunchdao/programs
 
-## 5.2.0
-
-### Minor Changes
-
-- [`f537f6f`](https://github.com/crunchdao/crunchdao-protocol/commit/f537f6f246f6f3bd03af70811d835299c329f7e7) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - program update
-
 ## 5.1.0
 
 ### Minor Changes
