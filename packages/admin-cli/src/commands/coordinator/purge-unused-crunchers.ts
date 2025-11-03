@@ -45,20 +45,4 @@ export class PurgeUnusedCrunchersCommand extends BaseCommand {
       return crunchAddress;
     }
   }
-
-  private getCrunchModelsAddress(crunch: PublicKey): PublicKey {
-    const [address] = PublicKey.findProgramAddressSync(
-      [Buffer.from("crunch_models"), crunch.toBuffer()],
-      this.program.programId
-    );
-    return address;
-  }
-
-  private getCoordinatorConfigAddress(): PublicKey {
-    const [address] = PublicKey.findProgramAddressSync(
-      [Buffer.from("config")],
-      this.program.programId
-    );
-    return address;
-  }
 }
