@@ -29,7 +29,7 @@ pub struct RegisterCruncher<'info> {
     pub cruncher: Account<'info, Cruncher>,
 
     #[account(
-        init,
+        init_if_needed,
         payer = payer,
         space = ANCHOR_DISCRIMINATOR + CheckpointClaimRecord::INIT_SPACE,
         seeds = [CHECKPOINT_CLAIM_RECORD_SEED.as_bytes(), crunch.key().as_ref(), cruncher.key().as_ref()],
@@ -63,10 +63,12 @@ pub fn register_cruncher(ctx: Context<RegisterCruncher>, name: String) -> Result
         let index_of_cruncher = crunch.crunchers.len() - 1;
 
         let payout_claim_record = &mut ctx.accounts.payout_claim_record;
-        payout_claim_record.bump = ctx.bumps.payout_claim_record;
-        payout_claim_record.crunch = crunch.key();
-        payout_claim_record.cruncher_index = index_of_cruncher as u16;
-        payout_claim_record.checkpoint_index = crunch.last_checkpoint_index;
+        if payout_claim_record.key() == Pubkey::default() {
+            payout_claim_record.bump = ctx.bumps.payout_claim_record;
+            payout_claim_record.crunch = crunch.key();
+            payout_claim_record.cruncher_index = index_of_cruncher as u16;
+            payout_claim_record.checkpoint_index = crunch.last_checkpoint_index;
+        }
     }
 
     if !cruncher.initialized {
