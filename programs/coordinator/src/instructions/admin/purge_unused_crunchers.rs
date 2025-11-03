@@ -44,6 +44,10 @@ pub fn purge_unused_crunchers(
         .map(|model| model.cruncher_index as usize)
         .max();
 
+    //retained len here is highest used index + 1
+    //truncate will truncate the keep the first retained_len elements
+    //it unwraps to 0 if there are no used indices, which we will not hit for birdgame
+    //since there are models
     let retained_len = highest_used_index
         .map(|idx| idx.saturating_add(1))
         .unwrap_or(0);
