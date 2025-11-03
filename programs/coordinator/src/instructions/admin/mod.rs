@@ -6,3 +6,6 @@ pub use init::*;
 
 pub mod purge_unused_crunchers;
 pub use purge_unused_crunchers::*;
+
+pub mod compact_unused_crunchers;
+pub use compact_unused_crunchers::*;
