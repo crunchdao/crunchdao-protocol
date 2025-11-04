@@ -1,4 +1,3 @@
-/* eslint-disable */
 import { AnchorProvider, Program } from "@coral-xyz/anchor";
 import { Commitment, ComputeBudgetProgram, PublicKey, Transaction } from "@solana/web3.js";
 import {
