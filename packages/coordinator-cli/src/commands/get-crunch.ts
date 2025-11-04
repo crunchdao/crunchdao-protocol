@@ -176,7 +176,6 @@ export class GetCrunchCommand extends BaseCommand {
 
       // Get additional information
       const crunchAddress = crunchAccountService.getCrunchAddress(name);
-      const fullCrunchAccount = await crunchAccountService.getCrunch(crunchAddress);
 
       // Get current checkpoint if available
       let currentCheckpoint = null;
