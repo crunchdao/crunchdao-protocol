@@ -54,6 +54,9 @@ pub const MAX_METADATA_FIELD_LENGTH: u16 = 1000;
 pub const MAX_BURN_MARGIN_PERCENTAGE: u8 = 10;
 
 #[constant]
+pub const CRUNCH_REGISTRATION_STATE_SEED: &str = "crunch_registration_state_2";
+
+#[constant]
 pub const MAX_FOUNDATION_MARGIN_PERCENTAGE: u8 = 10;
 
 //experimentally determined cutoff for transaction size is around 60

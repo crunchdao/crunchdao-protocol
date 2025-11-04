@@ -12,3 +12,11 @@ pub struct Cruncher {
     #[max_len(MAX_CRUNCHER_NAME_LENGTH)]
     pub name: String,
 }
+
+#[account]
+#[derive(InitSpace)]
+pub struct CrunchRegistrationState {
+    pub bump: u8,
+    pub crunch: Pubkey,
+    pub next_index: u16,
+}

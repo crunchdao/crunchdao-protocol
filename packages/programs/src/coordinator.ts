@@ -1076,6 +1076,103 @@ export type Coordinator = {
       ]
     },
     {
+      "name": "compactUnusedCrunchers",
+      "discriminator": [
+        227,
+        121,
+        105,
+        46,
+        162,
+        117,
+        50,
+        203
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "coordinatorConfig",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "crunch",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "crunchName"
+              }
+            ]
+          }
+        },
+        {
+          "name": "crunchModels",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  109,
+                  111,
+                  100,
+                  101,
+                  108,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "crunchName",
+          "type": "string"
+        }
+      ]
+    },
+    {
       "name": "coordinatorFoundationTakeover",
       "discriminator": [
         103,
@@ -1748,6 +1845,120 @@ export type Coordinator = {
       ]
     },
     {
+      "name": "initCrunchRegistrationState",
+      "discriminator": [
+        234,
+        196,
+        153,
+        228,
+        108,
+        139,
+        142,
+        190
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "coordinatorConfig",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "crunch",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "crunchName"
+              }
+            ]
+          }
+        },
+        {
+          "name": "crunchRegistrationState",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  114,
+                  101,
+                  103,
+                  105,
+                  115,
+                  116,
+                  114,
+                  97,
+                  116,
+                  105,
+                  111,
+                  110,
+                  95,
+                  115,
+                  116,
+                  97,
+                  116,
+                  101,
+                  95,
+                  50
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "crunchName",
+          "type": "string"
+        }
+      ]
+    },
+    {
       "name": "payoutMargin",
       "discriminator": [
         144,
@@ -2226,6 +2437,50 @@ export type Coordinator = {
               {
                 "kind": "account",
                 "path": "cruncher"
+              }
+            ]
+          }
+        },
+        {
+          "name": "crunchRegistrationState",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  114,
+                  101,
+                  103,
+                  105,
+                  115,
+                  116,
+                  114,
+                  97,
+                  116,
+                  105,
+                  111,
+                  110,
+                  95,
+                  115,
+                  116,
+                  97,
+                  116,
+                  101,
+                  95,
+                  50
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
               }
             ]
           }
@@ -2991,6 +3246,19 @@ export type Coordinator = {
       ]
     },
     {
+      "name": "crunchRegistrationState",
+      "discriminator": [
+        89,
+        6,
+        107,
+        46,
+        254,
+        107,
+        173,
+        8
+      ]
+    },
+    {
       "name": "cruncher",
       "discriminator": [
         11,
@@ -3603,6 +3871,26 @@ export type Coordinator = {
       }
     },
     {
+      "name": "crunchRegistrationState",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "crunch",
+            "type": "pubkey"
+          },
+          {
+            "name": "nextIndex",
+            "type": "u16"
+          }
+        ]
+      }
+    },
+    {
       "name": "crunchStarted",
       "type": {
         "kind": "struct",
@@ -3835,6 +4123,11 @@ export type Coordinator = {
       "name": "crunchModelsSeed",
       "type": "string",
       "value": "\"crunch_models\""
+    },
+    {
+      "name": "crunchRegistrationStateSeed",
+      "type": "string",
+      "value": "\"crunch_registration_state_2\""
     },
     {
       "name": "crunchSeed",

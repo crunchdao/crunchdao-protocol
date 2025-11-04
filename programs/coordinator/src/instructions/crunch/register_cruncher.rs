@@ -3,10 +3,10 @@ use anchor_lang::prelude::*;
 use crate::errors::ErrorCode;
 use crate::{
     constants::{
-        ANCHOR_DISCRIMINATOR, CHECKPOINT_CLAIM_RECORD_SEED, CRUNCHER_SEED, CRUNCH_SEED,
-        MAX_CRUNCHER_NAME_LENGTH,
+        ANCHOR_DISCRIMINATOR, CHECKPOINT_CLAIM_RECORD_SEED, CRUNCHER_SEED,
+        CRUNCH_REGISTRATION_STATE_SEED, CRUNCH_SEED, MAX_CRUNCHER_NAME_LENGTH,
     },
-    state::{CheckpointClaimRecord, CrunchState},
+    state::{CheckpointClaimRecord, CrunchRegistrationState, CrunchState},
     Crunch, Cruncher,
 };
 
@@ -37,6 +37,15 @@ pub struct RegisterCruncher<'info> {
     )]
     pub payout_claim_record: Account<'info, CheckpointClaimRecord>,
 
+    #[account(
+        init_if_needed,
+        payer = payer,
+        space = ANCHOR_DISCRIMINATOR + CrunchRegistrationState::INIT_SPACE,
+        seeds = [CRUNCH_REGISTRATION_STATE_SEED.as_bytes(), crunch.key().as_ref()],
+        bump,
+    )]
+    pub crunch_registration_state: Account<'info, CrunchRegistrationState>,
+
     #[account(mut,
         seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()],
         bump = crunch.bump,
@@ -55,6 +64,7 @@ pub fn register_cruncher(ctx: Context<RegisterCruncher>, name: String) -> Result
 
     let cruncher = &mut ctx.accounts.cruncher;
     let crunch = &mut ctx.accounts.crunch;
+    let crunch_registration_state = &mut ctx.accounts.crunch_registration_state;
 
     if !crunch.crunchers.contains(&cruncher.key()) {
         crunch.crunchers.push(cruncher.key());
@@ -69,6 +79,12 @@ pub fn register_cruncher(ctx: Context<RegisterCruncher>, name: String) -> Result
             payout_claim_record.cruncher_index = index_of_cruncher as u16;
             payout_claim_record.checkpoint_index = crunch.last_checkpoint_index;
         }
+
+        if crunch_registration_state.crunch == Pubkey::default() {
+            crunch_registration_state.bump = ctx.bumps.crunch_registration_state;
+            crunch_registration_state.crunch = crunch.key();
+        }
+        crunch_registration_state.next_index = (index_of_cruncher + 1) as u16;
     }
 
     if !cruncher.initialized {
