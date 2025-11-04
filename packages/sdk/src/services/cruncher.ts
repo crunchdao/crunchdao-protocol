@@ -324,7 +324,15 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
   ) {
     const { submissionId, resourceId, desiredState, hardwareType, metadata } = modelData;
 
+    const provider = getProgram().provider as AnchorProvider;
+    const signer = provider.wallet.publicKey;
+    const payer = CRUNCH_FEE_RELAYER_WALLET || signer;
+
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
+    const cruncherWithAddress = await getRegisteredCruncher(signer, crunchAddress);
+    const cruncherAddress = cruncherWithAddress.address;
+
+    await crunchAccountService.getPayoutClaimRecordForCruncher(crunchAddress, cruncherAddress);
 
     const transaction = await program.methods
       .addOrUpdateModel(
@@ -338,8 +346,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
         metadata ? Buffer.from(JSON.stringify(metadata)) : null
       )
       .accounts({
-        payer:
-          CRUNCH_FEE_RELAYER_WALLET || (getProgram().provider as AnchorProvider).wallet.publicKey,
+        payer,
       })
       .transaction();
 

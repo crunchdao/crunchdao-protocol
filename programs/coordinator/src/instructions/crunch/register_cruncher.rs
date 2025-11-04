@@ -74,15 +74,21 @@ pub fn register_cruncher(ctx: Context<RegisterCruncher>, name: String) -> Result
 
     let payout_claim_record = &mut ctx.accounts.payout_claim_record;
     if payout_claim_record.crunch == Pubkey::default() {
-        msg!("Registered Cruncher with crunch: {}", crunch.name);
+        msg!(
+            "Registered Cruncher with crunch: {} at index {}",
+            crunch.name,
+            crunch_registration_state.next_index
+        );
         payout_claim_record.bump = ctx.bumps.payout_claim_record;
         payout_claim_record.crunch = crunch.key();
         payout_claim_record.cruncher_index = crunch_registration_state.next_index;
         payout_claim_record.checkpoint_index = crunch.last_checkpoint_index;
-    }
 
-    crunch_registration_state.next_index =
-        crunch_registration_state.next_index.checked_add(1).unwrap();
+        crunch_registration_state.next_index = crunch_registration_state
+            .next_index
+            .checked_add(1)
+            .unwrap();
+    }
 
     if !cruncher.initialized {
         cruncher.bump = ctx.bumps.cruncher;
