@@ -40,13 +40,14 @@ pub struct InitCrunchRegistrationState<'info> {
 pub fn init_crunch_registration_state(
     ctx: Context<InitCrunchRegistrationState>,
     _crunch_name: String,
+    next_index: u16,
 ) -> Result<()> {
     let crunch = &ctx.accounts.crunch;
     let crunch_registration_state = &mut ctx.accounts.crunch_registration_state;
 
     crunch_registration_state.bump = ctx.bumps.crunch_registration_state;
     crunch_registration_state.crunch = crunch.key();
-    crunch_registration_state.next_index = crunch.crunchers.len() as u16;
+    crunch_registration_state.next_index = next_index;
 
     Ok(())
 }

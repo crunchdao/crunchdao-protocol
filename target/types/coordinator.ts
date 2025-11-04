@@ -128,6 +128,56 @@ export type Coordinator = {
           }
         },
         {
+          "name": "checkpointClaimRecord",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  97,
+                  121,
+                  111,
+                  117,
+                  116,
+                  95,
+                  99,
+                  104,
+                  101,
+                  99,
+                  107,
+                  112,
+                  111,
+                  105,
+                  110,
+                  116,
+                  95,
+                  99,
+                  108,
+                  97,
+                  105,
+                  109,
+                  95,
+                  114,
+                  101,
+                  99,
+                  111,
+                  114,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              },
+              {
+                "kind": "account",
+                "path": "cruncher"
+              }
+            ]
+          }
+        },
+        {
           "name": "model",
           "writable": true,
           "pda": {
@@ -296,6 +346,56 @@ export type Coordinator = {
           }
         },
         {
+          "name": "checkpointClaimRecord",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  97,
+                  121,
+                  111,
+                  117,
+                  116,
+                  95,
+                  99,
+                  104,
+                  101,
+                  99,
+                  107,
+                  112,
+                  111,
+                  105,
+                  110,
+                  116,
+                  95,
+                  99,
+                  108,
+                  97,
+                  105,
+                  109,
+                  95,
+                  114,
+                  101,
+                  99,
+                  111,
+                  114,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              },
+              {
+                "kind": "account",
+                "path": "cruncher"
+              }
+            ]
+          }
+        },
+        {
           "name": "model",
           "writable": true,
           "pda": {
@@ -439,6 +539,56 @@ export type Coordinator = {
               {
                 "kind": "account",
                 "path": "signer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "checkpointClaimRecord",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  97,
+                  121,
+                  111,
+                  117,
+                  116,
+                  95,
+                  99,
+                  104,
+                  101,
+                  99,
+                  107,
+                  112,
+                  111,
+                  105,
+                  110,
+                  116,
+                  95,
+                  99,
+                  108,
+                  97,
+                  105,
+                  109,
+                  95,
+                  114,
+                  101,
+                  99,
+                  111,
+                  114,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              },
+              {
+                "kind": "account",
+                "path": "cruncher"
               }
             ]
           }
@@ -1113,7 +1263,6 @@ export type Coordinator = {
         },
         {
           "name": "crunch",
-          "writable": true,
           "pda": {
             "seeds": [
               {
@@ -1955,6 +2104,10 @@ export type Coordinator = {
         {
           "name": "crunchName",
           "type": "string"
+        },
+        {
+          "name": "nextIndex",
+          "type": "u16"
         }
       ]
     },
@@ -2208,7 +2361,6 @@ export type Coordinator = {
         },
         {
           "name": "crunch",
-          "writable": true,
           "pda": {
             "seeds": [
               {
@@ -2249,6 +2401,50 @@ export type Coordinator = {
                   101,
                   108,
                   115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              }
+            ]
+          }
+        },
+        {
+          "name": "crunchRegistrationState",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  114,
+                  101,
+                  103,
+                  105,
+                  115,
+                  116,
+                  114,
+                  97,
+                  116,
+                  105,
+                  111,
+                  110,
+                  95,
+                  115,
+                  116,
+                  97,
+                  116,
+                  101,
+                  95,
+                  50
                 ]
               },
               {
@@ -3055,6 +3251,56 @@ export type Coordinator = {
               {
                 "kind": "account",
                 "path": "signer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "checkpointClaimRecord",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  97,
+                  121,
+                  111,
+                  117,
+                  116,
+                  95,
+                  99,
+                  104,
+                  101,
+                  99,
+                  107,
+                  112,
+                  111,
+                  105,
+                  110,
+                  116,
+                  95,
+                  99,
+                  108,
+                  97,
+                  105,
+                  109,
+                  95,
+                  114,
+                  101,
+                  99,
+                  111,
+                  114,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              },
+              {
+                "kind": "account",
+                "path": "cruncher"
               }
             ]
           }

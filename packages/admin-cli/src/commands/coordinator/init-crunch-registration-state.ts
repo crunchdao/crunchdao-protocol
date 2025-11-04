@@ -1,6 +1,7 @@
 import { BaseCommand } from "@crunchdao/shared-cli";
 import { log } from "@crunchdao/sdk";
 import { PublicKey } from "@solana/web3.js";
+import bs58 from "bs58";
 
 const CRUNCH_SEED = "crunch";
 const CRUNCH_REGISTRATION_STATE_SEED = "crunch_registration_state_2";
@@ -15,18 +16,44 @@ export class InitCrunchRegistrationStateCommand extends BaseCommand {
 
       log.info(`Initializing CrunchRegistrationState for ${crunch.name}`);
 
+      const coordinatorConfig = this.getCoordinatorConfigAddress();
       const crunchRegistrationStateAddress = this.getCrunchRegistrationStateAddress(crunchAddress);
+
+      // Determine the next index from existing claim records (highest index + 1)
+      let nextIndex = 0;
+      try {
+        const claimRecords = await program.account.checkpointClaimRecord.all([
+          {
+            memcmp: {
+              offset: 8 + 2, // discriminator + cruncher_index (u16)
+              bytes: bs58.encode(crunchAddress.toBuffer()),
+            },
+          },
+        ]);
+
+        if (claimRecords.length > 0) {
+          nextIndex =
+            Math.max(...claimRecords.map((record) => record.account.cruncherIndex)) + 1;
+        }
+      } catch (error) {
+        log.warn("Unable to fetch existing checkpoint claim records, defaulting next_index to 0", {
+          error,
+        });
+      }
 
       await this.executeOrProposeInstructions(async () => {
         const instruction = await program.methods
-          .initCrunchRegistrationState(crunch.name)
+          .initCrunchRegistrationState(crunch.name, nextIndex)
           .accounts({
-            signer: this.getSigner(),
+            signer: (program.provider.wallet as any).publicKey,
+            coordinatorConfig,
+            crunch: crunchAddress,
+            crunchRegistrationState: crunchRegistrationStateAddress,
           })
           .instruction();
 
         return [instruction];
-      }, `Initialize CrunchRegistrationState for ${crunch.name}`);
+      }, `Initialize CrunchRegistrationState for ${crunch.name} (next_index=${nextIndex})`);
 
       const registrationState = await program.account.crunchRegistrationState.fetch(
         crunchRegistrationStateAddress

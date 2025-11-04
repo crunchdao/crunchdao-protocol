@@ -159,7 +159,6 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
 
   async function getCrunch(crunchName: string): Promise<CrunchGetData> {
     const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
-    const crunch = await crunchAccountService.getCrunch(crunchAddress);
 
     return {
       name: crunch.name,
@@ -314,7 +313,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     const modelIdToModelKey = await getModelMap(crunchAddress, crunchName);
 
     // Transform prizes to on-chain format
-    const onChainPrizes = prizes.map((prize) => {
+    const onChainPrizes = await Promise.all(prizes.map(async (prize) => {
       const model = modelIdToModelKey.get(prize.model);
       if (!model) {
         throw new ModelNotFoundError(
@@ -323,7 +322,10 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
         );
       }
 
-      const cruncher_index = crunchAccountService.getCruncherIndexInCrunch(crunch, model.owner);
+      const cruncher_index = await crunchAccountService.getCruncherIndexInCrunch(
+        crunchAddress,
+        model.owner
+      );
       if (cruncher_index == -1) {
         throw new Error(`Cruncher not found for modelId ${prize.model}`);
       }
@@ -333,7 +335,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
         cruncherIndex: cruncher_index,
         cruncherAddress: model.owner,
       };
-    });
+    }));
 
     // Get unique cruncher addresses for name fetching
     const uniqueCruncherAddresses = [

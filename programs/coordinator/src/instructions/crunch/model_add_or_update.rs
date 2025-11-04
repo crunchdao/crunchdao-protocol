@@ -1,12 +1,12 @@
 use crate::errors::ErrorCode;
 use crate::{
     constants::{
-        ANCHOR_DISCRIMINATOR, CRUNCHER_SEED, CRUNCH_MODELS_SEED, CRUNCH_SEED,
-        MAX_METADATA_FIELD_LENGTH, MAX_MODEL_FIELD_LENGTH, MODEL_SEED,
+        ANCHOR_DISCRIMINATOR, CHECKPOINT_CLAIM_RECORD_SEED, CRUNCHER_SEED, CRUNCH_MODELS_SEED,
+        CRUNCH_SEED, MAX_METADATA_FIELD_LENGTH, MAX_MODEL_FIELD_LENGTH, MODEL_SEED,
     },
     state::{
-        ActiveModel, Crunch, CrunchModels, CrunchState, Cruncher, DesiredState, HardwareType,
-        Model, ModelHost,
+        ActiveModel, CheckpointClaimRecord, Crunch, CrunchModels, CrunchState, Cruncher,
+        DesiredState, HardwareType, Model, ModelHost,
     },
 };
 use anchor_lang::prelude::*;
@@ -33,6 +33,17 @@ pub struct AddOrUpdateModel<'info> {
         bump = cruncher.bump,
     )]
     pub cruncher: Account<'info, Cruncher>,
+
+    #[account(
+        seeds = [
+            CHECKPOINT_CLAIM_RECORD_SEED.as_bytes(),
+            crunch.key().as_ref(),
+            cruncher.key().as_ref()
+        ],
+        bump = checkpoint_claim_record.bump,
+        constraint = checkpoint_claim_record.crunch == crunch.key() @ ErrorCode::CruncherNotRegisteredForCrunch
+    )]
+    pub checkpoint_claim_record: Account<'info, CheckpointClaimRecord>,
 
     #[account(
         init_if_needed,
@@ -74,18 +85,15 @@ pub fn add_or_update_model(
     let cruncher = &ctx.accounts.cruncher;
     let model = &mut ctx.accounts.model;
     let crunch_models = &mut ctx.accounts.crunch_models;
+    let checkpoint_claim_record = &ctx.accounts.checkpoint_claim_record;
 
-    let crunch = &ctx.accounts.crunch;
-    //find the index of the cruncher in the crunch
-    let index_of_cruncher_option = crunch
-        .crunchers
-        .iter()
-        .position(|&cruncher_key| cruncher_key == cruncher.key());
+    let crunch_pubkey = ctx.accounts.crunch.key();
+    require!(
+        checkpoint_claim_record.crunch == crunch_pubkey,
+        ErrorCode::CruncherNotRegisteredForCrunch
+    );
 
-    if index_of_cruncher_option.is_none() {
-        return Err(ErrorCode::CruncherNotRegisteredForCrunch.into());
-    }
-
+    let crunch = &mut ctx.accounts.crunch;
     if !model.initialized {
         let code_submission_id = code_submission_id_option.unwrap_or("".to_string());
         let resource_id = resource_id_option.unwrap_or("".to_string());
@@ -142,10 +150,6 @@ pub fn add_or_update_model(
         model.metadata = metadata;
     }
 
-    let index_of_cruncher = index_of_cruncher_option.unwrap();
-
-    let crunch = &mut ctx.accounts.crunch; // Borrow as mutable here
-
     if !crunch_models.initialized {
         crunch_models.initialized = true;
         crunch_models.bump = ctx.bumps.crunch_models;
@@ -154,7 +158,7 @@ pub fn add_or_update_model(
     }
 
     let model_by_model_id_index_option = crunch_models.models.iter().position(|active_model| {
-        active_model.cruncher_index == index_of_cruncher as u16
+        active_model.cruncher_index == checkpoint_claim_record.cruncher_index
             && active_model.model_key == model.key()
     });
 
@@ -173,7 +177,9 @@ pub fn add_or_update_model(
                 let active_models_for_cruncher_count = crunch_models
                     .models
                     .iter()
-                    .filter(|active_model| active_model.cruncher_index == index_of_cruncher as u16)
+                    .filter(|active_model| {
+                        active_model.cruncher_index == checkpoint_claim_record.cruncher_index
+                    })
                     .count();
 
                 //only add the model if we are not at max models for the cruncher
@@ -184,7 +190,7 @@ pub fn add_or_update_model(
                 let active_model = ActiveModel {
                     model_key: model.key(),
                     desired_state: DesiredState::from_str(&desired_state).unwrap(),
-                    cruncher_index: index_of_cruncher as u16,
+                    cruncher_index: checkpoint_claim_record.cruncher_index,
                 };
                 crunch_models.models.push(active_model);
             }

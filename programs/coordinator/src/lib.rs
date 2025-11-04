@@ -73,8 +73,9 @@ pub mod coordinator {
     pub fn init_crunch_registration_state(
         ctx: Context<InitCrunchRegistrationState>,
         crunch_name: String,
+        next_index: u16,
     ) -> Result<()> {
-        instructions::init_crunch_registration_state(ctx, crunch_name)
+        instructions::init_crunch_registration_state(ctx, crunch_name, next_index)
     }
 
     pub fn compact_unused_crunchers(

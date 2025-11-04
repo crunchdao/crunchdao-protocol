@@ -11,7 +11,10 @@ export class PurgeUnusedCrunchersCommand extends BaseCommand {
       log.info(`Purging unused crunchers for ${crunchIdentifier}`);
 
       const preCrunch = await program.account.crunch.fetch(crunchAddress);
-      const preCount = preCrunch.crunchers.length;
+      const registrationStateAddress = this.getCrunchRegistrationStateAddress(crunchAddress);
+      const preRegistrationState =
+        await program.account.crunchRegistrationState.fetch(registrationStateAddress);
+      const preNextIndex = preRegistrationState.nextIndex;
 
       const coordinatorConfig = this.getCoordinatorConfigAddress();
       const crunchModelsAddress = this.getCrunchModelsAddress(crunchAddress);
@@ -24,17 +27,18 @@ export class PurgeUnusedCrunchersCommand extends BaseCommand {
             coordinatorConfig,
             crunch: crunchAddress,
             crunchModels: crunchModelsAddress,
+            crunchRegistrationState: registrationStateAddress,
           })
           .instruction();
 
         return [instruction];
       }, `Purge unused crunchers for ${preCrunch.name}`);
 
-      const postCrunch = await program.account.crunch.fetch(crunchAddress);
-      const postCount = postCrunch.crunchers.length;
+      const postRegistrationState =
+        await program.account.crunchRegistrationState.fetch(registrationStateAddress);
 
       log.info(
-        `Cruncher count reduced from ${preCount} to ${postCount} (purged ${preCount - postCount}).`
+        `Next available cruncher index updated from ${preNextIndex} to ${postRegistrationState.nextIndex}.`
       );
     } catch (error) {
       this.handleError(error);
@@ -66,6 +70,14 @@ export class PurgeUnusedCrunchersCommand extends BaseCommand {
   private getCoordinatorConfigAddress(): PublicKey {
     const [address] = PublicKey.findProgramAddressSync(
       [Buffer.from("config")],
+      this.program.programId
+    );
+    return address;
+  }
+
+  private getCrunchRegistrationStateAddress(crunch: PublicKey): PublicKey {
+    const [address] = PublicKey.findProgramAddressSync(
+      [Buffer.from("crunch_registration_state_2"), crunch.toBuffer()],
       this.program.programId
     );
     return address;

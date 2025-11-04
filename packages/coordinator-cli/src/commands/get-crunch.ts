@@ -5,6 +5,8 @@ import { createTable } from "@crunchdao/shared-cli";
 import { isAccountDoesNotExistError, formatMicroUsdcToUsdc } from "@crunchdao/sdk";
 import chalk from "chalk";
 import { getAccount } from "@solana/spl-token";
+import bs58 from "bs58";
+import { PublicKey } from "@solana/web3.js";
 
 export class GetCrunchCommand extends BaseCommand {
   private getCrunchService() {
@@ -227,53 +229,58 @@ export class GetCrunchCommand extends BaseCommand {
         }
       }
 
-      for (const walletPubkey of fullCrunchAccount.crunchers.slice(0, 10)) {
-        let cruncherName = "Unknown";
+      // Fetch claim records for this crunch to identify registered crunchers
+      let claimRecords = [];
+      try {
+        claimRecords = await this.program.account.checkpointClaimRecord.all([
+          {
+            memcmp: {
+              offset: 8 + 2, // discriminator + cruncher_index (u16)
+              bytes: bs58.encode(crunchAddress.toBuffer()),
+            },
+          },
+        ]);
+      } catch (e) {
+        console.warn("⚠️  Could not fetch checkpoint claim records for participants", e);
+        claimRecords = [];
+      }
+
+      // Precompute map from claim record PDA to cruncher account info
+      const claimRecordToCruncher = new Map<string, any>();
+      let allCrunchers: Array<{ publicKey: PublicKey; account: any }> = [];
+      try {
+        allCrunchers = await this.program.account.cruncher.all();
+        for (const cruncherAccount of allCrunchers) {
+          const [claimRecordAddress] = PublicKey.findProgramAddressSync(
+            [
+              Buffer.from("payout_checkpoint_claim_record"),
+              crunchAddress.toBuffer(),
+              cruncherAccount.publicKey.toBuffer(),
+            ],
+            this.program.programId
+          );
+          claimRecordToCruncher.set(claimRecordAddress.toBase58(), cruncherAccount);
+        }
+      } catch (e) {
+        console.warn("⚠️  Could not fetch cruncher accounts for participant lookup", e);
+      }
+
+      const sortedClaimRecords = claimRecords
+        .sort((a: any, b: any) => a.account.cruncherIndex - b.account.cruncherIndex)
+        .slice(0, 10);
+
+      for (const record of sortedClaimRecords) {
+        const cruncherInfo = claimRecordToCruncher.get(record.publicKey.toBase58());
+        const cruncherName = cruncherInfo?.account?.name || "Unknown";
+        const cruncherAddress = cruncherInfo?.publicKey || record.publicKey;
+
         let modelDetails = [];
         let modelCount = 0;
 
-        // Try to get cruncher name - the walletPubkey might be the cruncher account itself
-        try {
-          // First try the wallet address directly (it might be the cruncher account)
-          const accountInfo = await this.program.provider.connection.getAccountInfo(walletPubkey);
-          if (accountInfo && accountInfo.data) {
-            try {
-              const decoded = this.program.account.cruncher.coder.accounts.decode(
-                "cruncher",
-                accountInfo.data
-              );
-              cruncherName = decoded.name || "Unknown";
-            } catch {
-              // If that fails, try getting the derived cruncher address
-              try {
-                const cruncherAddress = crunchAccountService.getCruncherAddress(walletPubkey);
-                const cruncherAccountInfo = await this.program.provider.connection.getAccountInfo(
-                  cruncherAddress
-                );
-                if (cruncherAccountInfo && cruncherAccountInfo.data) {
-                  const cruncherDecoded = this.program.account.cruncher.coder.accounts.decode(
-                    "cruncher",
-                    cruncherAccountInfo.data
-                  );
-                  cruncherName = cruncherDecoded.name || "Unknown";
-                }
-              } catch {
-                // Still couldn't get the name, leave as Unknown
-              }
-            }
-          }
-        } catch {
-          // Account fetch failed, leave as Unknown
-        }
-
-        // Get models for this cruncher
         if (crunchModels) {
           try {
-            const cruncherIndex = fullCrunchAccount.crunchers.findIndex((c) =>
-              c.equals(walletPubkey)
-            );
             const cruncherModels = crunchModels.account.models.filter(
-              (m: any) => m.cruncherIndex === cruncherIndex
+              (m: any) => m.cruncherIndex === record.account.cruncherIndex
             );
             modelCount = cruncherModels.length;
 
@@ -293,7 +300,6 @@ export class GetCrunchCommand extends BaseCommand {
                   });
                 }
               } catch {
-                // Model fetch failed, add basic info with just the key
                 modelDetails.push({
                   id: "Unknown",
                   address: activeModel.modelKey.toString(),
@@ -305,14 +311,16 @@ export class GetCrunchCommand extends BaseCommand {
               }
             }
           } catch {
-            console.warn(`⚠️  Could not process models for cruncher ${walletPubkey.toString()}`);
+            console.warn(
+              `⚠️  Could not process models for cruncher ${cruncherAddress.toBase58()}`
+            );
           }
         }
 
         participantsWithDetails.push({
           name: cruncherName,
-          address: walletPubkey.toString(),
-          modelCount: modelCount,
+          address: cruncherAddress.toString(),
+          modelCount,
           models: modelDetails,
         });
       }
@@ -352,8 +360,11 @@ export class GetCrunchCommand extends BaseCommand {
         activeModelsCount: activeModelsCount,
 
         // Participant information
-        participantCount: fullCrunchAccount.crunchers.length,
-        participants: fullCrunchAccount.crunchers.map((p) => p.toBase58()),
+        participantCount: claimRecords.length,
+        participants: claimRecords.map((record: any) => {
+          const cruncherInfo = claimRecordToCruncher.get(record.publicKey.toBase58());
+          return (cruncherInfo?.publicKey || record.publicKey).toBase58();
+        }),
         participantsWithDetails: participantsWithDetails,
 
         // Checkpoint information

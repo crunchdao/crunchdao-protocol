@@ -18,7 +18,6 @@ pub struct CompactUnusedCrunchers<'info> {
     pub coordinator_config: Account<'info, CoordinatorConfig>,
 
     #[account(
-        mut,
         seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()],
         bump = crunch.bump,
     )]
@@ -32,101 +31,13 @@ pub struct CompactUnusedCrunchers<'info> {
     pub crunch_models: Account<'info, CrunchModels>,
 }
 
+/// This instruction is retained for backwards compatibility but no longer performs any action.
+/// Cruncher indexing is now derived from `CheckpointClaimRecord` accounts and cannot be compacted
+/// without additional context.
 pub fn compact_unused_crunchers(
-    ctx: Context<CompactUnusedCrunchers>,
+    _ctx: Context<CompactUnusedCrunchers>,
     _crunch_name: String,
 ) -> Result<()> {
-    let crunch = &mut ctx.accounts.crunch;
-    let crunch_models = &mut ctx.accounts.crunch_models;
-
-    remap_crunchers_and_models(&mut crunch.crunchers, &mut crunch_models.models)?;
-
+    msg!("compact_unused_crunchers is deprecated and now a no-op");
     Ok(())
-}
-
-fn remap_crunchers_and_models(
-    crunchers: &mut Vec<Pubkey>,
-    models: &mut Vec<crate::state::ActiveModel>,
-) -> Result<()> {
-    use std::collections::{HashMap, HashSet};
-
-    let used_indices: HashSet<u16> = models.iter().map(|model| model.cruncher_index).collect();
-
-    let mut index_map: HashMap<u16, u16> = HashMap::with_capacity(used_indices.len());
-    let mut compacted_crunchers: Vec<Pubkey> = Vec::with_capacity(used_indices.len());
-
-    for (old_index, cruncher) in crunchers.iter().enumerate() {
-        let old_index_u16 = old_index as u16;
-        if used_indices.contains(&old_index_u16) {
-            let new_index = compacted_crunchers.len() as u16;
-            index_map.insert(old_index_u16, new_index);
-            compacted_crunchers.push(*cruncher);
-        }
-    }
-
-    *crunchers = compacted_crunchers;
-
-    for model in models.iter_mut() {
-        let new_index = index_map
-            .get(&model.cruncher_index)
-            .ok_or(ErrorCode::CruncherNotRegisteredForCrunch)?;
-        model.cruncher_index = *new_index;
-    }
-
-    Ok(())
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::state::{ActiveModel, DesiredState};
-
-    fn active(cruncher_index: u16) -> ActiveModel {
-        ActiveModel {
-            model_key: Pubkey::new_unique(),
-            desired_state: DesiredState::START,
-            cruncher_index,
-        }
-    }
-
-    #[test]
-    fn compact_remaps_indices_and_removes_unused_crunchers() {
-        let mut crunchers = vec![
-            Pubkey::new_unique(),
-            Pubkey::new_unique(),
-            Pubkey::new_unique(),
-            Pubkey::new_unique(),
-            Pubkey::new_unique(),
-        ];
-
-        let mut models = vec![active(0), active(2), active(4)];
-
-        remap_crunchers_and_models(&mut crunchers, &mut models).unwrap();
-
-        assert_eq!(crunchers.len(), 3);
-        assert_eq!(
-            models.iter().map(|m| m.cruncher_index).collect::<Vec<_>>(),
-            vec![0, 1, 2]
-        );
-    }
-
-    #[test]
-    fn compact_handles_empty_models() {
-        let mut crunchers = vec![Pubkey::new_unique(), Pubkey::new_unique()];
-        let mut models: Vec<ActiveModel> = vec![];
-
-        remap_crunchers_and_models(&mut crunchers, &mut models).unwrap();
-
-        assert!(crunchers.is_empty());
-        assert!(models.is_empty());
-    }
-
-    #[test]
-    fn compact_errors_when_model_index_missing() {
-        let mut crunchers = vec![Pubkey::new_unique()];
-        let mut models = vec![active(5)];
-
-        let err = remap_crunchers_and_models(&mut crunchers, &mut models).unwrap_err();
-        assert_eq!(err, ErrorCode::CruncherNotRegisteredForCrunch.into());
-    }
 }

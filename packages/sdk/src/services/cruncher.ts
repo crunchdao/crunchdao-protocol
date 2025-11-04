@@ -139,16 +139,13 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
   ): Promise<CruncherModelWithDesiredState[]> {
     const cruncherWithAddress = await getRegisteredCruncher(wallet, crunchAddress);
 
-    const crunch = await getAccountService().getCrunch(crunchAddress);
-
-    const allCrunchers = crunch.crunchers;
-
-    const currentCruncherIndex = allCrunchers.findIndex((c) =>
-      c.equals(cruncherWithAddress.address)
+    const currentCruncherIndex = await getAccountService().getCruncherIndexInCrunch(
+      crunchAddress,
+      cruncherWithAddress.address
     );
 
     if (currentCruncherIndex === -1) {
-      throw new Error("Cruncher not found in the list of crunchers");
+      throw new Error("Cruncher not registered for the provided crunch");
     }
 
     const crunchModels = await getAccountService().getCrunchModels(crunchAddress);
@@ -203,10 +200,21 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     crunchAddress: PublicKey
   ): Promise<AccountWithAddress<CruncherAccount>> {
     const cruncher = await getCruncher(wallet);
-    const crunch = await crunchAccountService.getCrunch(crunchAddress);
-
-    const cruncherKey = crunch.crunchers.find((c) => cruncher.address.toBase58() == c.toBase58());
-    if (cruncherKey == undefined) {
+    try {
+      await crunchAccountService.getPayoutClaimRecordForCruncher(crunchAddress, cruncher.address);
+    } catch (e) {
+      if (isAccountDoesNotExistError(e)) {
+        throw new CruncherServiceNotRegisteredError(
+          `Cruncher not registered with key ${wallet.toBase58()} for crunch ${crunchAddress.toBase58()}, register with the crunch first`
+        );
+      }
+      throw e;
+    }
+    const index = await crunchAccountService.getCruncherIndexInCrunch(
+      crunchAddress,
+      cruncher.address
+    );
+    if (index === -1) {
       throw new CruncherServiceNotRegisteredError(
         `Cruncher not registered with key ${wallet.toBase58()} for crunch ${crunchAddress.toBase58()}, register with the crunch first`
       );
@@ -415,7 +423,10 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
       (checkpoint) => checkpoint.account.index > claimRecord.checkpointIndex
     );
 
-    const cruncherIndex = crunchAccountService.getCruncherIndexInCrunch(crunch, cruncherAddress);
+    const cruncherIndex = await crunchAccountService.getCruncherIndexInCrunch(
+      crunchAddress,
+      cruncherAddress
+    );
 
     return claimableCheckpoints.map((checkpoint) => ({
       amount: checkpoint.account.prizes
@@ -547,7 +558,10 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
       .transaction();
 
     const checkpoint = await crunchAccountService.getCheckpoint(checkpointPda);
-    const cruncherIndex = crunchAccountService.getCruncherIndexInCrunch(crunch, cruncherAddress);
+    const cruncherIndex = await crunchAccountService.getCruncherIndexInCrunch(
+      crunchAddress,
+      cruncherAddress
+    );
     const prizeAmount = Number(
       checkpoint.prizes.find((prize) => prize.cruncherIndex === cruncherIndex)?.prize
     );
@@ -586,8 +600,8 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
 
     const crunchResults = new Map<string, any>();
     for (const crunch of crunches) {
-      const cruncherIndex = crunchAccountService.getCruncherIndexInCrunch(
-        crunch.account,
+      const cruncherIndex = await crunchAccountService.getCruncherIndexInCrunch(
+        crunch.publicKey,
         cruncherAddress
       );
 
