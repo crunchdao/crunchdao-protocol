@@ -1,5 +1,11 @@
 import { AnchorProvider, Program } from "@coral-xyz/anchor";
-import { Commitment, ComputeBudgetProgram, PublicKey, Transaction } from "@solana/web3.js";
+import {
+  Commitment,
+  ComputeBudgetProgram,
+  PublicKey,
+  SystemProgram,
+  Transaction,
+} from "@solana/web3.js";
 import {
   getAssociatedTokenAddressSync,
   TOKEN_PROGRAM_ID,
@@ -332,7 +338,12 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     const cruncherWithAddress = await getRegisteredCruncher(signer, crunchAddress);
     const cruncherAddress = cruncherWithAddress.address;
 
-    await crunchAccountService.getPayoutClaimRecordForCruncher(crunchAddress, cruncherAddress);
+    const claimRecord = await crunchAccountService.getPayoutClaimRecordForCruncher(
+      crunchAddress,
+      cruncherAddress
+    );
+    const modelAddress = crunchAccountService.getModelAddress(cruncherAddress, modelId);
+    const crunchModelsAddress = crunchAccountService.getCrunchModelsAddress(crunchAddress);
 
     const transaction = await program.methods
       .addOrUpdateModel(
@@ -346,8 +357,15 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
         metadata ? Buffer.from(JSON.stringify(metadata)) : null
       )
       .accounts({
+        signer,
         payer,
-      })
+        crunch: crunchAddress,
+        cruncher: cruncherAddress,
+        checkpointClaimRecord: claimRecord.address,
+        model: modelAddress,
+        crunchModels: crunchModelsAddress,
+        systemProgram: SystemProgram.programId,
+      } as any)
       .transaction();
 
     return useCrunchFeeRelayerWallet(transaction);
