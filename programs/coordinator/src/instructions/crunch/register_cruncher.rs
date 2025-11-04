@@ -66,26 +66,23 @@ pub fn register_cruncher(ctx: Context<RegisterCruncher>, name: String) -> Result
     let crunch = &mut ctx.accounts.crunch;
     let crunch_registration_state = &mut ctx.accounts.crunch_registration_state;
 
-    if !crunch.crunchers.contains(&cruncher.key()) {
-        crunch.crunchers.push(cruncher.key());
-        msg!("Registered Cruncher with crunch: {}", crunch.name);
-
-        let index_of_cruncher = crunch.crunchers.len() - 1;
-
-        let payout_claim_record = &mut ctx.accounts.payout_claim_record;
-        if payout_claim_record.crunch == Pubkey::default() {
-            payout_claim_record.bump = ctx.bumps.payout_claim_record;
-            payout_claim_record.crunch = crunch.key();
-            payout_claim_record.cruncher_index = index_of_cruncher as u16;
-            payout_claim_record.checkpoint_index = crunch.last_checkpoint_index;
-        }
-
-        if crunch_registration_state.crunch == Pubkey::default() {
-            crunch_registration_state.bump = ctx.bumps.crunch_registration_state;
-            crunch_registration_state.crunch = crunch.key();
-        }
-        crunch_registration_state.next_index = (index_of_cruncher + 1) as u16;
+    if crunch_registration_state.crunch == Pubkey::default() {
+        crunch_registration_state.bump = ctx.bumps.crunch_registration_state;
+        crunch_registration_state.crunch = crunch.key();
+        crunch_registration_state.next_index = 0;
     }
+
+    let payout_claim_record = &mut ctx.accounts.payout_claim_record;
+    if payout_claim_record.crunch == Pubkey::default() {
+        msg!("Registered Cruncher with crunch: {}", crunch.name);
+        payout_claim_record.bump = ctx.bumps.payout_claim_record;
+        payout_claim_record.crunch = crunch.key();
+        payout_claim_record.cruncher_index = crunch_registration_state.next_index;
+        payout_claim_record.checkpoint_index = crunch.last_checkpoint_index;
+    }
+
+    crunch_registration_state.next_index =
+        crunch_registration_state.next_index.checked_add(1).unwrap();
 
     if !cruncher.initialized {
         cruncher.bump = ctx.bumps.cruncher;
