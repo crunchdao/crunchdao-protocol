@@ -11,6 +11,7 @@ export class CompactUnusedCrunchersCommand extends BaseCommand {
       log.info(`Compacting unused crunchers for ${crunchIdentifier}`);
 
       const preCrunch = await program.account.crunch.fetch(crunchAddress);
+      const preCount = preCrunch.crunchers.length;
 
       const coordinatorConfig = this.getCoordinatorConfigAddress();
       const crunchModelsAddress = this.getCrunchModelsAddress(crunchAddress);
@@ -29,7 +30,12 @@ export class CompactUnusedCrunchersCommand extends BaseCommand {
         return [instruction];
       }, `Compact unused crunchers for ${preCrunch.name}`);
 
-      log.info("compact-unused-crunchers executed (no state changes performed)");
+      const postCrunch = await program.account.crunch.fetch(crunchAddress);
+      const postCount = postCrunch.crunchers.length;
+
+      log.info(
+        `Cruncher count reduced from ${preCount} to ${postCount} (removed ${preCount - postCount}).`
+      );
     } catch (error) {
       this.handleError(error);
     }
