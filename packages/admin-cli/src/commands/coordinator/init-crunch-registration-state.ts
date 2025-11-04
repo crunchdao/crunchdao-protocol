@@ -24,7 +24,7 @@ export class InitCrunchRegistrationStateCommand extends BaseCommand {
         const instruction = await program.methods
           .initCrunchRegistrationState(crunch.name, nextIndex)
           .accounts({
-            signer: (program.provider.wallet as any).publicKey,
+            signer: this.getSigner(),
             coordinatorConfig,
             crunch: crunchAddress,
             crunchRegistrationState: crunchRegistrationStateAddress,
