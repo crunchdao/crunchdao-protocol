@@ -85,6 +85,13 @@ pub mod coordinator {
         instructions::compact_unused_crunchers(ctx, crunch_name)
     }
 
+    pub fn reset_crunch_crunchers(
+        ctx: Context<ResetCrunchCrunchers>,
+        crunch_name: String,
+    ) -> Result<()> {
+        instructions::reset_crunch_crunchers(ctx, crunch_name)
+    }
+
     ////////////////////////////////////////////////////////////
     // Coordinator Instructions
     ////////////////////////////////////////////////////////////

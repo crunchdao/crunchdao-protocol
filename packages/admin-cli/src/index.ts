@@ -16,6 +16,7 @@ import { UpdateBurnWalletCommand } from "./commands/update-burn-wallet";
 import { ListCoordinatorsCommand } from "./commands/coordinator/list-coordinators";
 import { PurgeUnusedCrunchersCommand } from "./commands/coordinator/purge-unused-crunchers";
 import { CompactUnusedCrunchersCommand } from "./commands/coordinator/compact-unused-crunchers";
+import { ResetCrunchCrunchersCommand } from "./commands/coordinator/reset-crunch-crunchers";
 import { InitCrunchRegistrationStateCommand } from "./commands/coordinator/init-crunch-registration-state";
 import { createRealmCommand, getRealmCommand, createGovernanceCommand } from "./commands/realms";
 import { addAdminConfigCommands } from "./commands/config/admin-config-commands";
@@ -167,6 +168,16 @@ coordinatorCommand
   .action(async (crunch) => {
     const opts = program.opts();
     const cmd = new InitCrunchRegistrationStateCommand(opts);
+    await cmd.execute(crunch);
+  });
+
+coordinatorCommand
+  .command("reset-crunch-crunchers")
+  .description("Force reset the crunchers list on the Crunch account")
+  .argument("<crunch>", "Crunch name or address")
+  .action(async (crunch) => {
+    const opts = program.opts();
+    const cmd = new ResetCrunchCrunchersCommand(opts);
     await cmd.execute(crunch);
   });
 
