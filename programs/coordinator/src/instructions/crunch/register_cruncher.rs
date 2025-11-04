@@ -84,10 +84,8 @@ pub fn register_cruncher(ctx: Context<RegisterCruncher>, name: String) -> Result
         payout_claim_record.cruncher_index = crunch_registration_state.next_index;
         payout_claim_record.checkpoint_index = crunch.last_checkpoint_index;
 
-        crunch_registration_state.next_index = crunch_registration_state
-            .next_index
-            .checked_add(1)
-            .unwrap();
+        crunch_registration_state.next_index =
+            crunch_registration_state.next_index.checked_add(1).unwrap();
     }
 
     if !cruncher.initialized {

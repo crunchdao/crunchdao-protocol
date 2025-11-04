@@ -25,7 +25,10 @@ pub struct ResetCrunchCrunchers<'info> {
     pub crunch: Account<'info, Crunch>,
 }
 
-pub fn reset_crunch_crunchers(ctx: Context<ResetCrunchCrunchers>, _crunch_name: String) -> Result<()> {
+pub fn reset_crunch_crunchers(
+    ctx: Context<ResetCrunchCrunchers>,
+    _crunch_name: String,
+) -> Result<()> {
     let crunch = &mut ctx.accounts.crunch;
     crunch.crunchers.clear();
     Ok(())

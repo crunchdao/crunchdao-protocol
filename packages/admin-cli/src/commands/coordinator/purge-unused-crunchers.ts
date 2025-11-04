@@ -12,8 +12,9 @@ export class PurgeUnusedCrunchersCommand extends BaseCommand {
 
       const preCrunch = await program.account.crunch.fetch(crunchAddress);
       const registrationStateAddress = this.getCrunchRegistrationStateAddress(crunchAddress);
-      const preRegistrationState =
-        await program.account.crunchRegistrationState.fetch(registrationStateAddress);
+      const preRegistrationState = await program.account.crunchRegistrationState.fetch(
+        registrationStateAddress
+      );
       const preNextIndex = preRegistrationState.nextIndex;
 
       const coordinatorConfig = this.getCoordinatorConfigAddress();
@@ -34,8 +35,9 @@ export class PurgeUnusedCrunchersCommand extends BaseCommand {
         return [instruction];
       }, `Purge unused crunchers for ${preCrunch.name}`);
 
-      const postRegistrationState =
-        await program.account.crunchRegistrationState.fetch(registrationStateAddress);
+      const postRegistrationState = await program.account.crunchRegistrationState.fetch(
+        registrationStateAddress
+      );
 
       log.info(
         `Next available cruncher index updated from ${preNextIndex} to ${postRegistrationState.nextIndex}.`

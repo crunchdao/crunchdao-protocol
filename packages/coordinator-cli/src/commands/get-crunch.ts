@@ -311,9 +311,7 @@ export class GetCrunchCommand extends BaseCommand {
               }
             }
           } catch {
-            console.warn(
-              `⚠️  Could not process models for cruncher ${cruncherAddress.toBase58()}`
-            );
+            console.warn(`⚠️  Could not process models for cruncher ${cruncherAddress.toBase58()}`);
           }
         }
 

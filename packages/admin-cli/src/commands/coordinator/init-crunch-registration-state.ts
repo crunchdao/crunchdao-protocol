@@ -32,8 +32,7 @@ export class InitCrunchRegistrationStateCommand extends BaseCommand {
         ]);
 
         if (claimRecords.length > 0) {
-          nextIndex =
-            Math.max(...claimRecords.map((record) => record.account.cruncherIndex)) + 1;
+          nextIndex = Math.max(...claimRecords.map((record) => record.account.cruncherIndex)) + 1;
         }
       } catch (error) {
         log.warn("Unable to fetch existing checkpoint claim records, defaulting next_index to 0", {
