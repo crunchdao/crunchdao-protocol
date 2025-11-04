@@ -1,11 +1,6 @@
+/* eslint-disable */
 import { AnchorProvider, Program } from "@coral-xyz/anchor";
-import {
-  Commitment,
-  ComputeBudgetProgram,
-  PublicKey,
-  SystemProgram,
-  Transaction,
-} from "@solana/web3.js";
+import { Commitment, ComputeBudgetProgram, PublicKey, Transaction } from "@solana/web3.js";
 import {
   getAssociatedTokenAddressSync,
   TOKEN_PROGRAM_ID,
@@ -16,11 +11,14 @@ import { DesiredState, HardwareType } from "./crunch";
 import { CrunchAccountService, CrunchAccountServiceWithContext } from "./crunch-account";
 import {
   log,
+  setLevel,
   waitForConfirmation,
   isAccountDoesNotExistError,
   getConstantIntValue,
 } from "../utils";
 import { AccountWithAddress, CruncherAccount, CruncherModelWithDesiredState } from "../types";
+
+setLevel("debug");
 
 const MOST_STRICT_COMMITMENT = "finalized";
 
@@ -329,21 +327,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     }
   ) {
     const { submissionId, resourceId, desiredState, hardwareType, metadata } = modelData;
-
-    const provider = getProgram().provider as AnchorProvider;
-    const signer = provider.wallet.publicKey;
-    const payer = CRUNCH_FEE_RELAYER_WALLET || signer;
-
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
-    const cruncherWithAddress = await getRegisteredCruncher(signer, crunchAddress);
-    const cruncherAddress = cruncherWithAddress.address;
-
-    const claimRecord = await crunchAccountService.getPayoutClaimRecordForCruncher(
-      crunchAddress,
-      cruncherAddress
-    );
-    const modelAddress = crunchAccountService.getModelAddress(cruncherAddress, modelId);
-    const crunchModelsAddress = crunchAccountService.getCrunchModelsAddress(crunchAddress);
 
     const transaction = await program.methods
       .addOrUpdateModel(
@@ -357,15 +341,9 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
         metadata ? Buffer.from(JSON.stringify(metadata)) : null
       )
       .accounts({
-        signer,
-        payer,
-        crunch: crunchAddress,
-        cruncher: cruncherAddress,
-        checkpointClaimRecord: claimRecord.address,
-        model: modelAddress,
-        crunchModels: crunchModelsAddress,
-        systemProgram: SystemProgram.programId,
-      } as any)
+        payer:
+          CRUNCH_FEE_RELAYER_WALLET || (getProgram().provider as AnchorProvider).wallet.publicKey,
+      })
       .transaction();
 
     return useCrunchFeeRelayerWallet(transaction);
