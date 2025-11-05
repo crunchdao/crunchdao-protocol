@@ -28,6 +28,12 @@ export class GetCrunchCommand extends BaseCommand {
       [chalk.yellow("Status"), this.formatStatus(data.state)],
       [chalk.yellow("Total Payout"), chalk.green(data.payoutAmount)],
       [chalk.yellow("Participants"), chalk.white(data.participantCount.toString())],
+      [
+        chalk.yellow("Next Cruncher Index"),
+        data.nextCruncherIndex !== null
+          ? chalk.cyan(data.nextCruncherIndex.toString())
+          : chalk.gray("Not initialized"),
+      ],
       [chalk.yellow("Max Models/Cruncher"), chalk.white(data.maxModelsPerCruncher.toString())],
       [chalk.yellow("Active Models"), chalk.white(data.activeModelsCount.toString())],
       [chalk.yellow("Total Checkpoints"), chalk.white(data.checkpointsTotal.toString())],
@@ -69,20 +75,31 @@ export class GetCrunchCommand extends BaseCommand {
       console.log(chalk.cyan.bold("\nParticipants"));
       console.log(chalk.gray("─".repeat(80)));
 
-      const participantTable = createTable({ colWidths: [5, 25, 30, 20] });
+      const participantTable = createTable({ colWidths: [5, 8, 22, 30, 30, 10] });
       participantTable.push([
         chalk.yellow("#"),
+        chalk.yellow("Index"),
         chalk.yellow("Name"),
-        chalk.yellow("Address"),
+        chalk.yellow("Cruncher Address"),
+        chalk.yellow("Claim Record"),
         chalk.yellow("Models"),
       ]);
 
       if (data.participantsWithDetails) {
-        data.participantsWithDetails.slice(0, 10).forEach((participant: any, index: number) => {
+        // Sort participants: those with models first, then by index
+        const sortedParticipants = [...data.participantsWithDetails].sort((a: any, b: any) => {
+          if (a.modelCount > 0 && b.modelCount === 0) return -1;
+          if (a.modelCount === 0 && b.modelCount > 0) return 1;
+          return a.cruncherIndex - b.cruncherIndex;
+        });
+
+        sortedParticipants.forEach((participant: any, index: number) => {
           participantTable.push([
-            chalk.white((index + 1).toString()),
+            chalk.white(index.toString()),
+            chalk.cyan(participant.cruncherIndex !== undefined ? participant.cruncherIndex.toString() : "-"),
             chalk.white(participant.name || "Unknown"),
             formatAddressWithLink(participant.address, this.network),
+            formatAddressWithLink(participant.claimRecordAddress || "-", this.network),
             chalk.cyan(participant.modelCount.toString()),
           ]);
 
@@ -91,8 +108,10 @@ export class GetCrunchCommand extends BaseCommand {
             participant.models.forEach((model: any) => {
               participantTable.push([
                 "",
+                "",
                 chalk.gray("  └─ " + (model.id || "Unknown")),
                 chalk.gray(formatAddressWithLink(model.address, this.network)),
+                "",
                 chalk.gray(model.state || "Unknown"),
               ]);
             });
@@ -100,11 +119,13 @@ export class GetCrunchCommand extends BaseCommand {
         });
       } else {
         // Fallback to basic display
-        data.participants.slice(0, 10).forEach((participant: string, index: number) => {
+        data.participants.forEach((participant: string, index: number) => {
           participantTable.push([
-            chalk.white((index + 1).toString()),
+            chalk.white(index.toString()),
+            chalk.gray("-"),
             chalk.gray("Unknown"),
             formatAddressWithLink(participant, this.network),
+            chalk.gray("-"),
             chalk.gray("0"),
           ]);
         });
@@ -113,7 +134,9 @@ export class GetCrunchCommand extends BaseCommand {
       if (data.participants.length > 10) {
         participantTable.push([
           chalk.gray("..."),
+          "",
           chalk.gray(`and ${data.participants.length - 10} more`),
+          "",
           "",
           "",
         ]);
@@ -191,7 +214,7 @@ export class GetCrunchCommand extends BaseCommand {
             timestamp: new Date(Number(checkpoint.account.timestamp) * 1000).toISOString(),
             prizesCount: checkpoint.account.prizes.length,
             totalPrizeAmount: checkpoint.account.prizes.reduce(
-              (sum, prize) => sum + Number(prize.prize),
+              (sum: number, prize: any) => sum + Number(prize.prize),
               0
             ),
           };
@@ -228,8 +251,26 @@ export class GetCrunchCommand extends BaseCommand {
         }
       }
 
+      // Fetch CrunchRegistrationState to get the current registration index
+      let nextCruncherIndex: number | null = null;
+      try {
+        const [registrationStateAddress] = PublicKey.findProgramAddressSync(
+          [Buffer.from("crunch_registration_state_2"), crunchAddress.toBuffer()],
+          this.program.programId
+        );
+        const registrationState = await this.program.account.crunchRegistrationState.fetch(
+          registrationStateAddress
+        );
+        nextCruncherIndex = registrationState.nextIndex;
+      } catch (e) {
+        // Registration state doesn't exist yet or RPC error
+        if (!isAccountDoesNotExistError(e)) {
+          console.warn("⚠️  Could not fetch crunch registration state");
+        }
+      }
+
       // Fetch claim records for this crunch to identify registered crunchers
-      let claimRecords = [];
+      let claimRecords: any[] = [];
       try {
         claimRecords = await this.program.account.checkpointClaimRecord.all([
           {
@@ -265,9 +306,50 @@ export class GetCrunchCommand extends BaseCommand {
       }
 
       const sortedClaimRecords = claimRecords
-        .sort((a: any, b: any) => a.account.cruncherIndex - b.account.cruncherIndex)
-        .slice(0, 10);
+        .sort((a: any, b: any) => a.account.cruncherIndex - b.account.cruncherIndex);
 
+      // Collect all model addresses to fetch in parallel
+      const modelAddressesToFetch: PublicKey[] = [];
+      const modelIndexMap = new Map<string, { cruncherIndex: number; desiredState: any }>();
+
+      if (crunchModels) {
+        for (const activeModel of crunchModels.account.models) {
+          modelAddressesToFetch.push(activeModel.modelKey);
+          modelIndexMap.set(activeModel.modelKey.toString(), {
+            cruncherIndex: activeModel.cruncherIndex,
+            desiredState: activeModel.desiredState,
+          });
+        }
+      }
+
+      // Batch fetch all model accounts in parallel
+      const modelAccountsData = new Map<string, any>();
+      if (modelAddressesToFetch.length > 0) {
+        try {
+          const accountsInfo = await this.program.provider.connection.getMultipleAccountsInfo(
+            modelAddressesToFetch
+          );
+
+          for (let i = 0; i < modelAddressesToFetch.length; i++) {
+            const accountInfo = accountsInfo[i];
+            if (accountInfo && accountInfo.data) {
+              try {
+                const decoded = this.program.coder.accounts.decode(
+                  "model",
+                  accountInfo.data
+                );
+                modelAccountsData.set(modelAddressesToFetch[i].toString(), decoded);
+              } catch (e) {
+                // Failed to decode, will use fallback data
+              }
+            }
+          }
+        } catch (e) {
+          console.warn("⚠️  Could not batch fetch model accounts", e);
+        }
+      }
+
+      // Build participant details with pre-fetched model data
       for (const record of sortedClaimRecords) {
         const cruncherInfo = claimRecordToCruncher.get(record.publicKey.toBase58());
         const cruncherName = cruncherInfo?.account?.name || "Unknown";
@@ -284,24 +366,22 @@ export class GetCrunchCommand extends BaseCommand {
             modelCount = cruncherModels.length;
 
             for (const activeModel of cruncherModels) {
-              try {
-                const modelAccount = await crunchAccountService.getModelByAddress(
-                  activeModel.modelKey
-                );
-                if (modelAccount) {
-                  modelDetails.push({
-                    id: modelAccount.id,
-                    address: activeModel.modelKey.toString(),
-                    state: Object.keys(activeModel.desiredState)[0] || "unknown",
-                    signature: modelAccount.signature,
-                    submissionId: modelAccount.submissionId,
-                    resourceId: modelAccount.resourceId,
-                  });
-                }
-              } catch {
+              const modelKey = activeModel.modelKey.toString();
+              const modelAccount = modelAccountsData.get(modelKey);
+
+              if (modelAccount) {
+                modelDetails.push({
+                  id: modelAccount.id,
+                  address: modelKey,
+                  state: Object.keys(activeModel.desiredState)[0] || "unknown",
+                  signature: modelAccount.signature,
+                  submissionId: modelAccount.submissionId,
+                  resourceId: modelAccount.resourceId,
+                });
+              } else {
                 modelDetails.push({
                   id: "Unknown",
-                  address: activeModel.modelKey.toString(),
+                  address: modelKey,
                   state: Object.keys(activeModel.desiredState)[0] || "unknown",
                   signature: "",
                   submissionId: "",
@@ -319,6 +399,8 @@ export class GetCrunchCommand extends BaseCommand {
           address: cruncherAddress.toString(),
           modelCount,
           models: modelDetails,
+          cruncherIndex: record.account.cruncherIndex,
+          claimRecordAddress: record.publicKey.toString(),
         });
       }
 
@@ -358,6 +440,7 @@ export class GetCrunchCommand extends BaseCommand {
 
         // Participant information
         participantCount: claimRecords.length,
+        nextCruncherIndex: nextCruncherIndex,
         participants: claimRecords.map((record: any) => {
           const cruncherInfo = claimRecordToCruncher.get(record.publicKey.toBase58());
           return (cruncherInfo?.publicKey || record.publicKey).toBase58();
@@ -377,6 +460,7 @@ export class GetCrunchCommand extends BaseCommand {
           lastCheckpointIndex: crunch.lastCheckpointIndex,
           maxModelsPerCruncher: crunch.maxModelsPerCruncher,
           payoutAmount: crunch.payoutAmount,
+          nextCruncherIndex: nextCruncherIndex,
         },
       };
 
