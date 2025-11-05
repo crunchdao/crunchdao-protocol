@@ -162,7 +162,9 @@ coordinatorCommand
 
 coordinatorCommand
   .command("fix-claim-record-index")
-  .description("Fix the cruncher index in a CheckpointClaimRecord to match the crunch.crunchers list")
+  .description(
+    "Fix the cruncher index in a CheckpointClaimRecord to match the crunch.crunchers list"
+  )
   .argument("<crunch>", "Crunch name or address")
   .argument("<cruncher>", "Cruncher public key address")
   .action(async (crunch, cruncher) => {
