@@ -339,7 +339,7 @@ export class GetCrunchCommand extends BaseCommand {
               try {
                 const decoded = this.program.coder.accounts.decode("model", accountInfo.data);
                 modelAccountsData.set(modelAddressesToFetch[i].toString(), decoded);
-              } catch (e) {
+              } catch {
                 // Failed to decode, will use fallback data
               }
             }
