@@ -1,5 +1,18 @@
 # @crunchdao/admin-cli
 
+## 3.0.0
+
+### Major Changes
+
+- [#238](https://github.com/crunchdao/crunchdao-protocol/pull/238) [`3012761`](https://github.com/crunchdao/crunchdao-protocol/commit/301276164d92304cc001349aeadd64e94bcb348d) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Move to cruncher_index reading from claimrecord in stead of crunch.crunchers
+
+### Patch Changes
+
+- Updated dependencies [[`3012761`](https://github.com/crunchdao/crunchdao-protocol/commit/301276164d92304cc001349aeadd64e94bcb348d)]:
+  - @crunchdao/programs@6.0.0
+  - @crunchdao/sdk@6.0.0
+  - @crunchdao/shared-cli@1.1.12
+
 ## 2.0.1
 
 ### Patch Changes
