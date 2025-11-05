@@ -229,7 +229,7 @@ export class GetCrunchCommand extends BaseCommand {
       }
 
       // Fetch claim records for this crunch to identify registered crunchers
-      let claimRecords = [];
+      let claimRecords: Array<{ publicKey: PublicKey; account: any }> = [];
       try {
         claimRecords = await this.program.account.checkpointClaimRecord.all([
           {
