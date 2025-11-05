@@ -16,6 +16,7 @@ import { UpdateBurnWalletCommand } from "./commands/update-burn-wallet";
 import { ListCoordinatorsCommand } from "./commands/coordinator/list-coordinators";
 import { PurgeUnusedCrunchersCommand } from "./commands/coordinator/purge-unused-crunchers";
 import { CompactUnusedCrunchersCommand } from "./commands/coordinator/compact-unused-crunchers";
+import { FixClaimRecordIndexCommand } from "./commands/coordinator/fix-claim-record-index";
 import { createRealmCommand, getRealmCommand, createGovernanceCommand } from "./commands/realms";
 import { addAdminConfigCommands } from "./commands/config/admin-config-commands";
 
@@ -157,6 +158,17 @@ coordinatorCommand
     const opts = program.opts();
     const cmd = new CompactUnusedCrunchersCommand(opts);
     await cmd.execute(crunch);
+  });
+
+coordinatorCommand
+  .command("fix-claim-record-index")
+  .description("Fix the cruncher index in a CheckpointClaimRecord to match the crunch.crunchers list")
+  .argument("<crunch>", "Crunch name or address")
+  .argument("<cruncher>", "Cruncher public key address")
+  .action(async (crunch, cruncher) => {
+    const opts = program.opts();
+    const cmd = new FixClaimRecordIndexCommand(opts);
+    await cmd.execute(crunch, cruncher);
   });
 
 // Staking pool management commands
