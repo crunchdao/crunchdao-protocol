@@ -13,7 +13,6 @@ export class ResetCrunchCrunchersCommand extends BaseCommand {
 
       log.info(`Resetting crunchers list for ${crunch.name}`);
 
-      const coordinatorConfig = this.getCoordinatorConfigAddress();
       const preCount = crunch.crunchers.length;
 
       await this.executeOrProposeInstructions(async () => {
@@ -21,8 +20,6 @@ export class ResetCrunchCrunchersCommand extends BaseCommand {
           .resetCrunchCrunchers(crunch.name)
           .accounts({
             signer: this.getSigner(),
-            coordinatorConfig,
-            crunch: crunchAddress,
           })
           .instruction();
 
