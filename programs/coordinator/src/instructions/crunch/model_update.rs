@@ -1,9 +1,12 @@
 use crate::{
     constants::{
-        CRUNCHER_SEED, CRUNCH_MODELS_SEED, CRUNCH_SEED, MAX_METADATA_FIELD_LENGTH,
-        MAX_MODEL_FIELD_LENGTH, MODEL_SEED,
+        CHECKPOINT_CLAIM_RECORD_SEED, CRUNCHER_SEED, CRUNCH_MODELS_SEED, CRUNCH_SEED,
+        MAX_METADATA_FIELD_LENGTH, MAX_MODEL_FIELD_LENGTH, MODEL_SEED,
     },
-    state::{Crunch, CrunchModels, CrunchState, Cruncher, DesiredState, HardwareType, Model},
+    state::{
+        CheckpointClaimRecord, Crunch, CrunchModels, CrunchState, Cruncher, DesiredState,
+        HardwareType, Model,
+    },
 };
 use anchor_lang::prelude::*;
 use std::str::FromStr;
@@ -27,6 +30,17 @@ pub struct UpdateModel<'info> {
         bump = cruncher.bump,
     )]
     pub cruncher: Account<'info, Cruncher>,
+
+    #[account(
+        seeds = [
+            CHECKPOINT_CLAIM_RECORD_SEED.as_bytes(),
+            crunch.key().as_ref(),
+            cruncher.key().as_ref()
+        ],
+        bump = checkpoint_claim_record.bump,
+        constraint = checkpoint_claim_record.crunch == crunch.key() @ ErrorCode::CruncherNotRegisteredForCrunch
+    )]
+    pub checkpoint_claim_record: Account<'info, CheckpointClaimRecord>,
 
     #[account(
         mut,
@@ -56,7 +70,7 @@ pub fn update_model(
     metadata: Option<Vec<u8>>,
 ) -> Result<()> {
     let cruncher = &ctx.accounts.cruncher;
-    let crunch = &ctx.accounts.crunch;
+    let checkpoint_claim_record = &ctx.accounts.checkpoint_claim_record;
 
     let model = &mut ctx.accounts.model;
     require!(
@@ -66,21 +80,15 @@ pub fn update_model(
 
     let crunch_models = &mut ctx.accounts.crunch_models;
 
-    //find the index of the cruncher in the crunch
-    let index_of_cruncher_option = crunch
-        .crunchers
-        .iter()
-        .position(|&cruncher_key| cruncher_key == cruncher.key());
     require!(
-        index_of_cruncher_option.is_some(),
+        checkpoint_claim_record.crunch == ctx.accounts.crunch.key(),
         ErrorCode::CruncherNotRegisteredForCrunch
     );
-    let index_of_cruncher = index_of_cruncher_option.unwrap();
+    let index_of_cruncher = checkpoint_claim_record.cruncher_index;
 
     //get the active model index by model_id
     let model_by_model_id_index_option = crunch_models.models.iter().position(|active_model| {
-        active_model.cruncher_index == index_of_cruncher as u16
-            && active_model.model_key == model.key()
+        active_model.cruncher_index == index_of_cruncher && active_model.model_key == model.key()
     });
     require!(
         model_by_model_id_index_option.is_some(),

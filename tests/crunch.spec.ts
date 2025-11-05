@@ -47,6 +47,7 @@ const USER_PUBKEY = new PublicKey("AKo4w2NtYWBH36DiWvduwLHvM3WvA7wNSmS4QJ3m9adG"
 const USER_KEYPAIR = loadKeypair("./accounts/user.json");
 const COORDINATOR_KEYPAIR_FOR_CRUNCH = loadKeypair("./accounts/staking_coordinator.json");
 const AUTHORITY_KEYPAIR = loadKeypair("./accounts/deploy-keypair.json");
+const CRUNCH_REGISTRATION_STATE_SEED = "crunch_registration_state_2";
 
 type SignatureResult = {
   publicKey: PublicKey;
@@ -513,7 +514,7 @@ describe("Crunch lifecycle", () => {
             })
             .transaction()
         )
-    ).rejects.toThrow("CruncherNotRegisteredForCrunch");
+    ).rejects.toThrow("AccountNotInitialized");
   });
 
   it("adds a models by a cruncher that is not registered yet, should fail", async () => {
@@ -542,7 +543,7 @@ describe("Crunch lifecycle", () => {
             desiredState: "START",
           }
         )
-    ).rejects.toThrow("CruncherNotRegisteredForCrunch");
+    ).rejects.toThrow("AccountNotInitialized");
   });
 
   it("registers a cruncher", async () => {
@@ -567,12 +568,18 @@ describe("Crunch lifecycle", () => {
     );
 
     log.info("crunch", crunch);
-    log.info("crunchers in crunch", crunch.crunchers);
     log.info("cruncher", cruncher);
-    expect(crunch.crunchers.length).toBe(1);
-    expect(crunch.crunchers[0].toBase58()).toBe(cruncher.address.toBase58());
     expect(claimRecord.account.checkpointIndex).toBe(0);
     expect(claimRecord.account.cruncherIndex).toBe(0);
+
+    const [registrationStateAddress] = PublicKey.findProgramAddressSync(
+      [Buffer.from(CRUNCH_REGISTRATION_STATE_SEED), crunchAddress.toBuffer()],
+      program.programId
+    );
+    const registrationState = await program.account.crunchRegistrationState.fetch(
+      registrationStateAddress
+    );
+    expect(registrationState.nextIndex).toBe(1);
 
     await cruncherServiceWithUserWithoutTokenAccountsWallet.registerCruncher(
       crunchAddress,

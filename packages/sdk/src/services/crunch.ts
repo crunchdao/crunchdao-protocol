@@ -160,7 +160,6 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
   async function getCrunch(crunchName: string): Promise<CrunchGetData> {
     const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
-
     return {
       name: crunch.name,
       rewardVault: crunch.rewardVault,
@@ -308,32 +307,36 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     }
 
     const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
-    const crunch = await crunchAccountService.getCrunch(crunchAddress);
 
     log.debug("creating modelMap", { crunchAddress, crunchName });
     const modelIdToModelKey = await getModelMap(crunchAddress, crunchName);
 
     // Transform prizes to on-chain format
-    const onChainPrizes = prizes.map((prize) => {
-      const model = modelIdToModelKey.get(prize.model);
-      if (!model) {
-        throw new ModelNotFoundError(
-          `Model address not found for modelId ${prize.model}`,
-          prize.model
+    const onChainPrizes = await Promise.all(
+      prizes.map(async (prize) => {
+        const model = modelIdToModelKey.get(prize.model);
+        if (!model) {
+          throw new ModelNotFoundError(
+            `Model address not found for modelId ${prize.model}`,
+            prize.model
+          );
+        }
+
+        const cruncher_index = await crunchAccountService.getCruncherIndexInCrunch(
+          crunchAddress,
+          model.owner
         );
-      }
+        if (cruncher_index == -1) {
+          throw new Error(`Cruncher not found for modelId ${prize.model}`);
+        }
 
-      const cruncher_index = crunchAccountService.getCruncherIndexInCrunch(crunch, model.owner);
-      if (cruncher_index == -1) {
-        throw new Error(`Cruncher not found for modelId ${prize.model}`);
-      }
-
-      return {
-        prize: usdcInLowestDenomination(prize.prize),
-        cruncherIndex: cruncher_index,
-        cruncherAddress: model.owner,
-      };
-    });
+        return {
+          prize: usdcInLowestDenomination(prize.prize),
+          cruncherIndex: cruncher_index,
+          cruncherAddress: model.owner,
+        };
+      })
+    );
 
     // Get unique cruncher addresses for name fetching
     const uniqueCruncherAddresses = [

@@ -28,7 +28,8 @@
     "@solana/spl-governance": "^0.3.28",
     "chalk": "^4.1.2",
     "cli-table3": "^0.6.5",
-    "bigint-buffer": "^1.1.5"
+    "bigint-buffer": "^1.1.5",
+    "bs58": "^5.0.0"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",

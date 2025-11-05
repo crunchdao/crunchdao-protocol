@@ -70,11 +70,26 @@ pub mod coordinator {
         instructions::update_claim_expiry_seconds(ctx, claim_expiry_seconds)
     }
 
+    pub fn init_crunch_registration_state(
+        ctx: Context<InitCrunchRegistrationState>,
+        crunch_name: String,
+        next_index: u16,
+    ) -> Result<()> {
+        instructions::init_crunch_registration_state(ctx, crunch_name, next_index)
+    }
+
     pub fn compact_unused_crunchers(
         ctx: Context<CompactUnusedCrunchers>,
         crunch_name: String,
     ) -> Result<()> {
         instructions::compact_unused_crunchers(ctx, crunch_name)
+    }
+
+    pub fn reset_crunch_crunchers(
+        ctx: Context<ResetCrunchCrunchers>,
+        crunch_name: String,
+    ) -> Result<()> {
+        instructions::reset_crunch_crunchers(ctx, crunch_name)
     }
 
     ////////////////////////////////////////////////////////////

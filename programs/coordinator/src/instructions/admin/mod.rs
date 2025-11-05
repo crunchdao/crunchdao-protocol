@@ -9,3 +9,9 @@ pub use purge_unused_crunchers::*;
 
 pub mod compact_unused_crunchers;
 pub use compact_unused_crunchers::*;
+
+pub mod init_crunch_registration_state;
+pub use init_crunch_registration_state::*;
+
+pub mod reset_crunch_crunchers;
+pub use reset_crunch_crunchers::*;

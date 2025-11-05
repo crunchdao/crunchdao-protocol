@@ -8,6 +8,14 @@ use crate::constants::MAX_CRUNCH_NAME_LENGTH;
 
 use super::CoordinatorConfig;
 
+#[account]
+#[derive(InitSpace)]
+pub struct CrunchRegistrationState {
+    pub bump: u8,
+    pub crunch: Pubkey,
+    pub next_index: u16,
+}
+
 #[derive(InitSpace, AnchorSerialize, AnchorDeserialize, Clone, Debug, PartialEq, Eq)]
 pub enum CrunchState {
     Created,

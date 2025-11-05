@@ -1,8 +1,10 @@
 use anchor_lang::prelude::*;
 
-use crate::constants::{CONFIG_SEED, CRUNCH_MODELS_SEED, CRUNCH_SEED};
+use crate::constants::{
+    CONFIG_SEED, CRUNCH_MODELS_SEED, CRUNCH_REGISTRATION_STATE_SEED, CRUNCH_SEED,
+};
 use crate::errors::ErrorCode;
-use crate::state::{CoordinatorConfig, Crunch, CrunchModels};
+use crate::state::{CoordinatorConfig, Crunch, CrunchModels, CrunchRegistrationState};
 
 #[derive(Accounts)]
 #[instruction(crunch_name: String)]
@@ -18,7 +20,6 @@ pub struct PurgeUnusedCrunchers<'info> {
     pub coordinator_config: Account<'info, CoordinatorConfig>,
 
     #[account(
-        mut,
         seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()],
         bump = crunch.bump,
     )]
@@ -29,49 +30,45 @@ pub struct PurgeUnusedCrunchers<'info> {
         bump = crunch_models.bump,
     )]
     pub crunch_models: Account<'info, CrunchModels>,
+
+    #[account(
+        mut,
+        seeds = [CRUNCH_REGISTRATION_STATE_SEED.as_bytes(), crunch.key().as_ref()],
+        bump = crunch_registration_state.bump,
+        constraint = crunch_registration_state.crunch == crunch.key() @ ErrorCode::CruncherNotRegisteredForCrunch
+    )]
+    pub crunch_registration_state: Account<'info, CrunchRegistrationState>,
 }
 
 pub fn purge_unused_crunchers(
     ctx: Context<PurgeUnusedCrunchers>,
     _crunch_name: String,
 ) -> Result<()> {
-    let crunch = &mut ctx.accounts.crunch;
     let crunch_models = &ctx.accounts.crunch_models;
+    let registration_state = &mut ctx.accounts.crunch_registration_state;
 
-    purge_crunchers_without_models(&mut crunch.crunchers, &crunch_models.models);
+    update_next_index_from_models(registration_state, &crunch_models.models);
 
     Ok(())
 }
 
-/// Purges crunchers from the end of the list that don't have any associated models.
-///
-/// This function finds the highest cruncher_index used in the models list and truncates
-/// the crunchers vector to only retain crunchers up to and including that index.
-/// Any crunchers beyond the highest used index are removed.
+/// Updates the `next_index` pointer based on the highest cruncher index used by active models.
 ///
 /// # Arguments
-/// * `crunchers` - Mutable reference to the vector of cruncher public keys
-/// * `models` - Reference to the vector of active models
-pub fn purge_crunchers_without_models(
-    crunchers: &mut Vec<Pubkey>,
+/// * `registration_state` - Mutable reference to the crunch registration state.
+/// * `models` - Reference to the vector of active models.
+pub fn update_next_index_from_models(
+    registration_state: &mut CrunchRegistrationState,
     models: &[crate::state::ActiveModel],
 ) {
-    let highest_used_index = models
+    let next_index = models
         .iter()
-        .map(|model| model.cruncher_index as usize)
-        .max();
-
-    // retained len here is highest used index + 1
-    // truncate will keep the first retained_len elements and remove the rest
-    // it unwraps to 0 if there are no used indices, which we will not hit for birdgame
-    // since there are models
-    let retained_len = highest_used_index
+        .map(|model| model.cruncher_index)
+        .max()
         .map(|idx| idx.saturating_add(1))
         .unwrap_or(0);
 
-    if retained_len < crunchers.len() {
-        crunchers.truncate(retained_len);
-    }
+    registration_state.next_index = next_index;
 }
 
 #[cfg(test)]
@@ -87,87 +84,58 @@ mod tests {
         }
     }
 
-    #[test]
-    fn test_purge_removes_end_entries_without_models() {
-        // Create 5 crunchers
-        let mut crunchers = vec![
-            Pubkey::new_unique(),
-            Pubkey::new_unique(),
-            Pubkey::new_unique(),
-            Pubkey::new_unique(),
-            Pubkey::new_unique(),
-        ];
+    fn registration_state() -> CrunchRegistrationState {
+        CrunchRegistrationState {
+            bump: 0,
+            crunch: Pubkey::new_unique(),
+            next_index: 0,
+        }
+    }
 
-        // Create models only for indices 0, 2
+    #[test]
+    fn test_updates_next_index_with_dense_models() {
+        let mut registration_state = registration_state();
         let models = vec![
             create_active_model(0),
             create_active_model(1),
             create_active_model(2),
         ];
 
-        let expected_len = 3;
-        purge_crunchers_without_models(&mut crunchers, &models);
+        update_next_index_from_models(&mut registration_state, &models);
 
         assert_eq!(
-            crunchers.len(),
-            expected_len,
-            "Should keep only 3 crunchers (indices 0-2) since highest used index is 2"
+            registration_state.next_index, 3,
+            "next_index should advance to the first unused index"
         );
     }
 
     #[test]
-    fn test_purge_with_gaps_in_model_indices() {
-        // Create 10 crunchers
-        let mut crunchers = vec![
-            Pubkey::new_unique(),
-            Pubkey::new_unique(),
-            Pubkey::new_unique(),
-            Pubkey::new_unique(),
-            Pubkey::new_unique(),
-            Pubkey::new_unique(),
-            Pubkey::new_unique(),
-            Pubkey::new_unique(),
-            Pubkey::new_unique(),
-            Pubkey::new_unique(),
-        ];
-
-        // Create models for indices 0, 2, 7 (gaps at 1, 3-6, 8-9)
+    fn test_updates_next_index_with_gaps() {
+        let mut registration_state = registration_state();
         let models = vec![
             create_active_model(0),
             create_active_model(2),
             create_active_model(7),
         ];
 
-        let expected_len = 8;
-        purge_crunchers_without_models(&mut crunchers, &models);
+        update_next_index_from_models(&mut registration_state, &models);
 
         assert_eq!(
-            crunchers.len(),
-            expected_len,
-            "Should keep 8 crunchers (indices 0-7) since highest used index is 7"
+            registration_state.next_index, 8,
+            "next_index should become highest index + 1 even with gaps"
         );
     }
 
     #[test]
-    fn test_purge_empty_models() {
-        // Create 5 crunchers
-        let mut crunchers = vec![
-            Pubkey::new_unique(),
-            Pubkey::new_unique(),
-            Pubkey::new_unique(),
-            Pubkey::new_unique(),
-            Pubkey::new_unique(),
-        ];
-
-        // No models
+    fn test_updates_next_index_with_empty_models() {
+        let mut registration_state = registration_state();
         let models: Vec<ActiveModel> = vec![];
 
-        purge_crunchers_without_models(&mut crunchers, &models);
+        update_next_index_from_models(&mut registration_state, &models);
 
         assert_eq!(
-            crunchers.len(),
-            0,
-            "Should remove all crunchers when there are no models"
+            registration_state.next_index, 0,
+            "next_index should reset to zero when there are no models"
         );
     }
 }
