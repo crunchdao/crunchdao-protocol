@@ -1070,6 +1070,103 @@
       ]
     },
     {
+      "name": "compact_unused_crunchers",
+      "discriminator": [
+        227,
+        121,
+        105,
+        46,
+        162,
+        117,
+        50,
+        203
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "coordinator_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "crunch",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "crunch_name"
+              }
+            ]
+          }
+        },
+        {
+          "name": "crunch_models",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  109,
+                  111,
+                  100,
+                  101,
+                  108,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "crunch_name",
+          "type": "string"
+        }
+      ]
+    },
+    {
       "name": "coordinator_foundation_takeover",
       "discriminator": [
         103,
@@ -1684,6 +1781,126 @@
       "args": [
         {
           "name": "_crunch_name",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "fix_claim_record_index",
+      "discriminator": [
+        150,
+        86,
+        207,
+        150,
+        86,
+        22,
+        66,
+        34
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "coordinator_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "crunch",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "crunch_name"
+              }
+            ]
+          }
+        },
+        {
+          "name": "claim_record",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  97,
+                  121,
+                  111,
+                  117,
+                  116,
+                  95,
+                  99,
+                  104,
+                  101,
+                  99,
+                  107,
+                  112,
+                  111,
+                  105,
+                  110,
+                  116,
+                  95,
+                  99,
+                  108,
+                  97,
+                  105,
+                  109,
+                  95,
+                  114,
+                  101,
+                  99,
+                  111,
+                  114,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              },
+              {
+                "kind": "account",
+                "path": "cruncher"
+              }
+            ]
+          }
+        },
+        {
+          "name": "cruncher"
+        }
+      ],
+      "args": [
+        {
+          "name": "crunch_name",
           "type": "string"
         }
       ]
@@ -3231,6 +3448,21 @@
       "code": 6027,
       "name": "InvalidCheckpointIndex",
       "msg": "Invalid checkpoint index"
+    },
+    {
+      "code": 6028,
+      "name": "CruncherNotFound",
+      "msg": "Cruncher not found in crunch crunchers list"
+    },
+    {
+      "code": 6029,
+      "name": "IndexOverflow",
+      "msg": "Index overflow when converting to u16"
+    },
+    {
+      "code": 6030,
+      "name": "InvalidClaimRecord",
+      "msg": "Invalid claim record"
     }
   ],
   "types": [
