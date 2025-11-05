@@ -32,14 +32,11 @@ async function getCheckpointClaimRecordAddress() {
     console.log("Cruncher Bump:", cruncherBump);
 
     // Step 2: Derive the CheckpointClaimRecord PDA from the crunch and cruncher addresses
-    const [checkpointClaimRecordAddress, checkpointClaimRecordBump] = PublicKey.findProgramAddressSync(
-      [
-        Buffer.from(CHECKPOINT_CLAIM_RECORD_SEED),
-        crunch.toBuffer(),
-        cruncherAddress.toBuffer()
-      ],
-      programId
-    );
+    const [checkpointClaimRecordAddress, checkpointClaimRecordBump] =
+      PublicKey.findProgramAddressSync(
+        [Buffer.from(CHECKPOINT_CLAIM_RECORD_SEED), crunch.toBuffer(), cruncherAddress.toBuffer()],
+        programId
+      );
 
     console.log("\nCheckpointClaimRecord PDA:", checkpointClaimRecordAddress.toString());
     console.log("CheckpointClaimRecord Bump:", checkpointClaimRecordBump);

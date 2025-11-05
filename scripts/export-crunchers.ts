@@ -31,17 +31,14 @@ async function exportCrunchers() {
   const dummyKeypair = new Uint8Array(64).fill(0);
   const wallet = new Wallet({
     publicKey: new PublicKey("11111111111111111111111111111111"),
-    secretKey: dummyKeypair
+    secretKey: dummyKeypair,
   } as any);
 
   const provider = new AnchorProvider(connection, wallet, {
     commitment: "confirmed",
   });
 
-  const program = new Program(
-    IDL,
-    provider
-  );
+  const program = new Program(IDL, provider);
 
   console.log(`Fetching crunch data from ${network}...`);
   console.log(`Crunch address: ${crunchAddress}`);
@@ -54,9 +51,7 @@ async function exportCrunchers() {
     console.log(`Total crunchers: ${crunch.crunchers.length}`);
 
     // Extract cruncher addresses
-    const cruncherAddresses = crunch.crunchers.map((cruncher: any) =>
-      cruncher.toString()
-    );
+    const cruncherAddresses = crunch.crunchers.map((cruncher: any) => cruncher.toString());
 
     // Write to file
     const outputPath = path.resolve(outputFile);

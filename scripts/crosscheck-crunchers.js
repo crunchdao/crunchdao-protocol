@@ -17,7 +17,9 @@ async function crosscheckCrunchers() {
   const network = process.argv[5] || "devnet";
 
   if (!crunchAddress || !inputFile || !outputFile) {
-    console.error("Usage: node crosscheck-crunchers.js <crunch-address> <input-file> <output-file> [network]");
+    console.error(
+      "Usage: node crosscheck-crunchers.js <crunch-address> <input-file> <output-file> [network]"
+    );
     process.exit(1);
   }
 
@@ -54,10 +56,11 @@ async function crosscheckCrunchers() {
 
     // Read cruncher addresses from file
     const inputPath = path.resolve(inputFile);
-    const cruncherAddresses = fs.readFileSync(inputPath, "utf-8")
+    const cruncherAddresses = fs
+      .readFileSync(inputPath, "utf-8")
       .split("\n")
-      .map(line => line.trim())
-      .filter(line => line.length > 0);
+      .map((line) => line.trim())
+      .filter((line) => line.length > 0);
 
     console.log(`Found ${cruncherAddresses.length} cruncher addresses to process`);
 
@@ -81,11 +84,7 @@ async function crosscheckCrunchers() {
 
         // Derive CheckpointClaimRecord PDA
         const [checkpointClaimRecordAddress] = PublicKey.findProgramAddressSync(
-          [
-            Buffer.from(CHECKPOINT_CLAIM_RECORD_SEED),
-            crunch.toBuffer(),
-            cruncher.toBuffer()
-          ],
+          [Buffer.from(CHECKPOINT_CLAIM_RECORD_SEED), crunch.toBuffer(), cruncher.toBuffer()],
           programId
         );
 
@@ -100,16 +99,20 @@ async function crosscheckCrunchers() {
           listIndex,
           cruncherAddress,
           cruncherIndex,
-          match: listIndex === cruncherIndex
+          match: listIndex === cruncherIndex,
         });
 
         const matchIndicator = listIndex === cruncherIndex ? "✓" : "✗ MISMATCH";
-        const line = `${listIndex.toString().padStart(3)} | ${cruncherAddress} | ${cruncherIndex.toString().padStart(3)} ${matchIndicator}`;
+        const line = `${listIndex.toString().padStart(3)} | ${cruncherAddress} | ${cruncherIndex
+          .toString()
+          .padStart(3)} ${matchIndicator}`;
         output.push(line);
 
         console.log(`[${i + 1}/${cruncherAddresses.length}] ${line}`);
       } catch (error) {
-        const line = `${listIndex.toString().padStart(3)} | ${cruncherAddress} | ERROR: ${error.message}`;
+        const line = `${listIndex.toString().padStart(3)} | ${cruncherAddress} | ERROR: ${
+          error.message
+        }`;
         output.push(line);
         console.log(`[${i + 1}/${cruncherAddresses.length}] ${line}`);
       }
@@ -119,8 +122,8 @@ async function crosscheckCrunchers() {
     output.push("");
     output.push("# Summary");
     const totalProcessed = results.length;
-    const matches = results.filter(r => r.match).length;
-    const mismatches = results.filter(r => !r.match).length;
+    const matches = results.filter((r) => r.match).length;
+    const mismatches = results.filter((r) => !r.match).length;
 
     output.push(`# Total processed: ${totalProcessed}`);
     output.push(`# Matches: ${matches}`);
@@ -129,9 +132,13 @@ async function crosscheckCrunchers() {
     if (mismatches > 0) {
       output.push("");
       output.push("# Mismatches:");
-      results.filter(r => !r.match).forEach(r => {
-        output.push(`#   List Index ${r.listIndex} -> Cruncher Index ${r.cruncherIndex} (${r.cruncherAddress})`);
-      });
+      results
+        .filter((r) => !r.match)
+        .forEach((r) => {
+          output.push(
+            `#   List Index ${r.listIndex} -> Cruncher Index ${r.cruncherIndex} (${r.cruncherAddress})`
+          );
+        });
     }
 
     // Write to output file
