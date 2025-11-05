@@ -18,7 +18,6 @@ export class FixClaimRecordIndexCommand extends BaseCommand {
 
       // Fetch current state
       const crunch = await program.account.crunch.fetch(crunchAddress);
-      const coordinatorConfig = this.getCoordinatorConfigAddress();
 
       // Derive the claim record address
       const [claimRecordAddress] = PublicKey.findProgramAddressSync(
@@ -78,13 +77,5 @@ export class FixClaimRecordIndexCommand extends BaseCommand {
       );
       return crunchAddress;
     }
-  }
-
-  private getCoordinatorConfigAddress(): PublicKey {
-    const [address] = PublicKey.findProgramAddressSync(
-      [Buffer.from("config")],
-      this.program.programId
-    );
-    return address;
   }
 }
