@@ -15,12 +15,19 @@ async function fetchCrunchRegistrationState() {
   }
 
   // Connect to Solana
-  const rpcUrl =
-    network === "mainnet"
-      ? "https://mainnet.helius-rpc.com/?api-key=4d96182e-e611-482d-b8dc-c29b19dc8f7a"
-      : network === "devnet"
-      ? "https://api.devnet.solana.com"
-      : "http://127.0.0.1:8899";
+  let rpcUrl;
+  if (network === "mainnet") {
+    const heliusApiKey = process.env.HELIUS_API_KEY;
+    if (!heliusApiKey) {
+      console.error("Error: HELIUS_API_KEY environment variable not set.");
+      process.exit(1);
+    }
+    rpcUrl = `https://mainnet.helius-rpc.com/?api-key=${heliusApiKey}`;
+  } else if (network === "devnet") {
+    rpcUrl = "https://api.devnet.solana.com";
+  } else {
+    rpcUrl = "http://127.0.0.1:8899";
+  }
 
   const connection = new Connection(rpcUrl, "confirmed");
 
