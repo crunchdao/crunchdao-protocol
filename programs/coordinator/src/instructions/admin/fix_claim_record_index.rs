@@ -55,8 +55,7 @@ pub fn fix_claim_record_index(
         .ok_or(ErrorCode::CruncherNotFound)?;
 
     // Convert to u16 safely
-    let correct_index_u16 = u16::try_from(correct_index)
-        .map_err(|_| ErrorCode::IndexOverflow)?;
+    let correct_index_u16 = u16::try_from(correct_index).map_err(|_| ErrorCode::IndexOverflow)?;
 
     msg!(
         "Fixing cruncher index for {:?}: {} -> {}",
