@@ -32,7 +32,7 @@ export class ShowClaimRecordCommand extends BaseCommand {
         [
           Buffer.from(CHECKPOINT_CLAIM_RECORD_SEED),
           crunchAddress.toBuffer(),
-          cruncherAddress.toBuffer()
+          cruncherAddress.toBuffer(),
         ],
         program.programId
       );
@@ -51,7 +51,9 @@ export class ShowClaimRecordCommand extends BaseCommand {
         log.info(`Bump: ${claimRecord.bump}`);
 
         // Verify the cruncher index matches the position in crunch.crunchers
-        const expectedIndex = crunch.crunchers.findIndex((c: PublicKey) => c.equals(cruncherAddress));
+        const expectedIndex = crunch.crunchers.findIndex((c: PublicKey) =>
+          c.equals(cruncherAddress)
+        );
         if (expectedIndex !== -1) {
           const isMatch = expectedIndex === claimRecord.cruncherIndex;
           log.info(`\nPosition in crunch.crunchers: ${expectedIndex}`);

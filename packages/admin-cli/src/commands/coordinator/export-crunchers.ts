@@ -18,9 +18,7 @@ export class ExportCrunchersCommand extends BaseCommand {
       log.info(`Total crunchers: ${crunch.crunchers.length}`);
 
       // Extract cruncher addresses
-      const cruncherAddresses = crunch.crunchers.map((cruncher: PublicKey) =>
-        cruncher.toString()
-      );
+      const cruncherAddresses = crunch.crunchers.map((cruncher: PublicKey) => cruncher.toString());
 
       // Write to file
       const outputPath = path.resolve(outputFile);
