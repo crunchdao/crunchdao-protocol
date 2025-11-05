@@ -114,6 +114,13 @@ pub mod coordinator {
         instructions::purge_unused_crunchers(ctx, crunch_name)
     }
 
+    pub fn fix_claim_record_index(
+        ctx: Context<FixClaimRecordIndex>,
+        crunch_name: String,
+    ) -> Result<()> {
+        instructions::fix_claim_record_index(ctx, crunch_name)
+    }
+
     pub fn add_model(
         ctx: Context<AddOrUpdateModel>,
         _crunch_name: String, //just here for the instructions in the Context<AddOrUpdateModel>

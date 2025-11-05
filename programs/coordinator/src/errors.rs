@@ -58,4 +58,10 @@ pub enum ErrorCode {
     OneClaimablePrizePerCheckpointPerCruncher,
     #[msg("Invalid checkpoint index")]
     InvalidCheckpointIndex,
+    #[msg("Cruncher not found in crunch crunchers list")]
+    CruncherNotFound,
+    #[msg("Index overflow when converting to u16")]
+    IndexOverflow,
+    #[msg("Invalid claim record")]
+    InvalidClaimRecord,
 }
