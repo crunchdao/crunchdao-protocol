@@ -1,5 +1,11 @@
 # @crunchdao/sdk
 
+## 6.1.0
+
+### Minor Changes
+
+- [#245](https://github.com/crunchdao/crunchdao-protocol/pull/245) [`b461e9f`](https://github.com/crunchdao/crunchdao-protocol/commit/b461e9f92be9da22e724a70aa3f28f4537a15164) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Updated rewards simulation to compile a legacy TransactionMessage
+
 ## 6.0.0
 
 ### Major Changes
