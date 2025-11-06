@@ -1,45 +1,81 @@
 import { PublicKey, TransactionInstruction, AccountMeta } from "@solana/web3.js";
 import { getIDLPDA, IDL_DISCRIMINATOR } from "@crunchdao/shared-cli";
 import { BaseCommand } from "@crunchdao/shared-cli";
+import { execSync } from "child_process";
+import * as fs from "fs";
+import * as path from "path";
 
 /**
  * Command to upgrade the IDL (Interface Definition Language) for the Staking program
  * This can be used independently of program upgrades, allowing IDL updates without
  * changing the program binary.
  *
+ * Workflow:
+ * 1. Create IDL buffer from IDL file (--idl-file)
+ * 2. Transfer buffer authority to multisig (--transfer-authority)
+ * 3. Execute upgrade via multisig
+ *
  * Usage:
- *   staking upgrade-idl <idl-buffer-address>
- *
- * Options:
- *   --url          RPC endpoint URL or network moniker (mainnet, devnet, localhost)
- *   --wallet       Path to wallet keypair
- *   --multisig     Squads multisig address (for mainnet operations)
- *
- * Examples:
- *   # Upgrade IDL on devnet (direct execution)
- *   crunch-admin staking upgrade-idl 5Kf8... --url devnet
- *
- *   # Propose IDL upgrade to multisig on mainnet
- *   crunch-admin staking upgrade-idl 5Kf8... \
+ *   # Full workflow: Create buffer, transfer to multisig, and upgrade
+ *   staking upgrade-idl --idl-file target/idl/staking.json \
  *     --url mainnet \
+ *     --wallet ~/.config/solana/deploy.json \
  *     --multisig GyNbz9cfYaSPJTVnWyUVwb3SJonFDhEZAqh2qPATwQPg
  *
- * The IDL buffer must be created first using:
- *   anchor idl write-buffer <program-id> --filepath target/idl/staking.json
+ *   # Just upgrade with existing buffer
+ *   staking upgrade-idl <buffer-address> --url devnet
+ *
+ * Options:
+ *   --idl-file     Path to IDL JSON file (creates buffer automatically)
+ *   --buffer-wallet Wallet to use for creating buffer (defaults to --wallet)
+ *   --url          RPC endpoint URL or network moniker
+ *   --wallet       Path to wallet keypair
+ *   --multisig     Squads multisig address (for mainnet operations)
  */
 export class StakingUpgradeIdlCommand extends BaseCommand {
-  async execute(idlBufferAddress: string): Promise<void> {
+  async execute(
+    idlBufferAddress?: string,
+    options?: { idlFile?: string; bufferWallet?: string }
+  ): Promise<void> {
     try {
-      if (!idlBufferAddress) {
-        throw new Error("IDL buffer address is required");
-      }
-
-      // Validate the buffer address
       let idlBuffer: PublicKey;
-      try {
-        idlBuffer = new PublicKey(idlBufferAddress);
-      } catch {
-        throw new Error(`Invalid IDL buffer address: ${idlBufferAddress}`);
+
+      // If --idl-file is provided, create buffer and transfer authority
+      if (options?.idlFile) {
+        console.log("\n═══════════════════════════════════════════════════════════");
+        console.log("Full IDL Upgrade Workflow");
+        console.log("═══════════════════════════════════════════════════════════\n");
+
+        // Step 1: Create IDL buffer
+        console.log("📝 Step 1: Creating IDL buffer...");
+        const bufferAddress = await this.createIdlBuffer(options.idlFile, options.bufferWallet);
+        idlBuffer = new PublicKey(bufferAddress);
+        console.log(`✅ Buffer created: ${bufferAddress}\n`);
+
+        // Step 2: Transfer buffer authority to multisig (if in multisig mode)
+        if (this.isMultisigMode()) {
+          console.log("🔐 Step 2: Transferring buffer authority to multisig...");
+          await this.transferBufferAuthority(bufferAddress, options.bufferWallet);
+          console.log(`✅ Buffer authority transferred to multisig\n`);
+        } else {
+          console.log("ℹ️  Step 2: Skipping authority transfer (not in multisig mode)\n");
+        }
+
+        // Step 3: Upgrade IDL
+        console.log("🚀 Step 3: Upgrading IDL...");
+      } else {
+        // Old workflow: just upgrade with provided buffer address
+        if (!idlBufferAddress) {
+          throw new Error(
+            "Either provide an IDL buffer address or use --idl-file to create one automatically"
+          );
+        }
+
+        try {
+          idlBuffer = new PublicKey(idlBufferAddress);
+        } catch {
+          throw new Error(`Invalid IDL buffer address: ${idlBufferAddress}`);
+        }
       }
 
       this.displayAction("Upgrading Staking IDL", this.stakingProgram.programId.toBase58());
@@ -72,6 +108,103 @@ export class StakingUpgradeIdlCommand extends BaseCommand {
       }
     } catch (error) {
       console.error("❌ Error upgrading Staking IDL:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Creates an IDL buffer from an IDL file using anchor CLI
+   */
+  private async createIdlBuffer(idlFilePath: string, bufferWallet?: string): Promise<string> {
+    // Verify IDL file exists
+    if (!fs.existsSync(idlFilePath)) {
+      throw new Error(`IDL file not found: ${idlFilePath}`);
+    }
+
+    const walletPath = bufferWallet || this.resolvedOptions.wallet;
+    const programId = this.stakingProgram.programId.toBase58();
+
+    console.log(`  IDL File: ${idlFilePath}`);
+    console.log(`  Buffer Wallet: ${walletPath}`);
+    console.log(`  Program ID: ${programId}`);
+
+    // Build anchor command
+    const cmd = [
+      "anchor",
+      "idl",
+      "write-buffer",
+      programId,
+      "--filepath",
+      idlFilePath,
+      "--provider.cluster",
+      this.network,
+      "--provider.wallet",
+      walletPath,
+    ].join(" ");
+
+    console.log(`  Command: ${cmd}\n`);
+
+    try {
+      const output = execSync(cmd, { encoding: "utf-8" });
+      console.log(output);
+
+      // Extract buffer address from output
+      const match = output.match(/Idl buffer created: ([A-Za-z0-9]+)/);
+      if (!match) {
+        throw new Error("Could not extract buffer address from anchor output");
+      }
+
+      return match[1];
+    } catch (error) {
+      if (error instanceof Error) {
+        throw new Error(`Failed to create IDL buffer: ${error.message}`);
+      }
+      throw error;
+    }
+  }
+
+  /**
+   * Transfers IDL buffer authority to the multisig
+   */
+  private async transferBufferAuthority(bufferAddress: string, bufferWallet?: string): Promise<void> {
+    if (!this.networkConstants?.MULTISIG_VAULT) {
+      throw new Error("Multisig vault address not configured for this network");
+    }
+
+    const walletPath = bufferWallet || this.resolvedOptions.wallet;
+    const programId = this.stakingProgram.programId.toBase58();
+    const newAuthority = this.networkConstants.MULTISIG_VAULT.toBase58();
+
+    console.log(`  Buffer: ${bufferAddress}`);
+    console.log(`  Current Authority Wallet: ${walletPath}`);
+    console.log(`  New Authority (Multisig Vault): ${newAuthority}`);
+    console.log(`  Program ID: ${programId}`);
+
+    // Build anchor command
+    const cmd = [
+      "anchor",
+      "idl",
+      "set-authority",
+      "--program-id",
+      programId,
+      "--new-authority",
+      newAuthority,
+      bufferAddress,
+      "--provider.cluster",
+      this.network,
+      "--provider.wallet",
+      walletPath,
+    ].join(" ");
+
+    console.log(`  Command: ${cmd}\n`);
+
+    try {
+      const output = execSync(cmd, { encoding: "utf-8" });
+      console.log(output);
+    } catch (error) {
+      if (error instanceof Error) {
+        throw new Error(`Failed to transfer buffer authority: ${error.message}`);
+      }
       throw error;
     }
   }
