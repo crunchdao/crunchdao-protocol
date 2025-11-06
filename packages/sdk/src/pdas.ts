@@ -40,9 +40,16 @@ export const getDelegationRecordAddress = (coordinator: PublicKey, stakingAccoun
   )[0];
 };
 
-export const getPayoutClaimRecordAddress = (crunchAddress: PublicKey, cruncherAddress: PublicKey) => {
+export const getPayoutClaimRecordAddress = (
+  crunchAddress: PublicKey,
+  cruncherAddress: PublicKey
+) => {
   return PublicKey.findProgramAddressSync(
-    [Buffer.from(PAYOUT_CHECKPOINT_CLAIM_RECORD_SEED), crunchAddress.toBuffer(), cruncherAddress.toBuffer()],
+    [
+      Buffer.from(PAYOUT_CHECKPOINT_CLAIM_RECORD_SEED),
+      crunchAddress.toBuffer(),
+      cruncherAddress.toBuffer(),
+    ],
     COORDINATOR_PROGRAM_ADDRESS
   )[0];
 };
