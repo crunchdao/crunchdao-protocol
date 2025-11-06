@@ -28,9 +28,9 @@ export class GetCruncherCommand extends BaseCommand {
     }
 
     // Validate cruncher wallet address
-    let cruncherAddress: PublicKey;
+    let cruncherWalletAddress: PublicKey;
     try {
-      cruncherAddress = new PublicKey(cruncherWallet);
+      cruncherWalletAddress = new PublicKey(cruncherWallet);
     } catch (error) {
       console.error(`Error: Invalid cruncher wallet address: ${cruncherWallet}`);
       process.exit(400);
@@ -43,6 +43,9 @@ export class GetCruncherCommand extends BaseCommand {
     try {
       // Get crunch address
       const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
+
+      // Derive the Cruncher PDA from the wallet address
+      const cruncherAddress = crunchAccountService.getCruncherAddress(cruncherWalletAddress);
 
       // Fetch cruncher account to get the name
       let cruncherName = "Unknown";
@@ -67,7 +70,7 @@ export class GetCruncherCommand extends BaseCommand {
         if (isAccountDoesNotExistError(error)) {
           console.error(
             chalk.red(
-              `\n❌ Cruncher ${cruncherAddress.toBase58()} is not registered in crunch "${crunchName}"`
+              `\n❌ Cruncher wallet ${cruncherWalletAddress.toBase58()} (PDA: ${cruncherAddress.toBase58()}) is not registered in crunch "${crunchName}"`
             )
           );
           process.exit(404);
@@ -155,7 +158,8 @@ export class GetCruncherCommand extends BaseCommand {
         crunchAddress: crunchAddress.toBase58(),
         cruncher: {
           name: cruncherName,
-          address: cruncherAddress.toBase58(),
+          walletAddress: cruncherWalletAddress.toBase58(),
+          pdaAddress: cruncherAddress.toBase58(),
           index: cruncherIndex,
         },
         claimRecord: {
@@ -207,7 +211,8 @@ export class GetCruncherCommand extends BaseCommand {
     const cruncherTable = createTable({ colWidths: [20, 60] });
     cruncherTable.push(
       [chalk.yellow("Name"), chalk.white(data.cruncher.name)],
-      [chalk.yellow("Address"), formatAddressWithLink(data.cruncher.address, this.network)],
+      [chalk.yellow("Wallet Address"), formatAddressWithLink(data.cruncher.walletAddress, this.network)],
+      [chalk.yellow("PDA Address"), formatAddressWithLink(data.cruncher.pdaAddress, this.network)],
       [chalk.yellow("Index"), chalk.cyan(data.cruncher.index.toString())]
     );
     console.log(cruncherTable.toString());
