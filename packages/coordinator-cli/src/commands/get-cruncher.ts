@@ -1,4 +1,4 @@
-import { CrunchAccountServiceWithContext, formatMicroUsdcToUsdc } from "@crunchdao/sdk";
+import { CrunchAccountServiceWithContext, formatMicroUsdcToUsdc, getPayoutClaimRecordAddress } from "@crunchdao/sdk";
 import { BaseCommand } from "@crunchdao/shared-cli";
 import { formatAddressWithLink } from "@crunchdao/shared-cli";
 import { createTable } from "@crunchdao/shared-cli";
@@ -163,9 +163,7 @@ export class GetCruncherCommand extends BaseCommand {
           index: cruncherIndex,
         },
         claimRecord: {
-          address: crunchAccountService
-            .getPayoutClaimRecordAddress(crunchAddress, cruncherAddress)
-            .toBase58(),
+          address: getPayoutClaimRecordAddress(crunchAddress, cruncherAddress).toBase58(),
           cruncherIndex: claimRecord.cruncherIndex,
           bump: claimRecord.bump,
         },
