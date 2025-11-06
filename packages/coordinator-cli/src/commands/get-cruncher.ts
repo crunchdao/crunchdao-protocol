@@ -1,4 +1,8 @@
-import { CrunchAccountServiceWithContext, formatMicroUsdcToUsdc, getPayoutClaimRecordAddress } from "@crunchdao/sdk";
+import {
+  CrunchAccountServiceWithContext,
+  formatMicroUsdcToUsdc,
+  getPayoutClaimRecordAddress,
+} from "@crunchdao/sdk";
 import { BaseCommand } from "@crunchdao/shared-cli";
 import { formatAddressWithLink } from "@crunchdao/shared-cli";
 import { createTable } from "@crunchdao/shared-cli";
@@ -31,7 +35,7 @@ export class GetCruncherCommand extends BaseCommand {
     let cruncherWalletAddress: PublicKey;
     try {
       cruncherWalletAddress = new PublicKey(cruncherWallet);
-    } catch (error) {
+    } catch {
       console.error(`Error: Invalid cruncher wallet address: ${cruncherWallet}`);
       process.exit(400);
     }
@@ -209,7 +213,10 @@ export class GetCruncherCommand extends BaseCommand {
     const cruncherTable = createTable({ colWidths: [20, 60] });
     cruncherTable.push(
       [chalk.yellow("Name"), chalk.white(data.cruncher.name)],
-      [chalk.yellow("Wallet Address"), formatAddressWithLink(data.cruncher.walletAddress, this.network)],
+      [
+        chalk.yellow("Wallet Address"),
+        formatAddressWithLink(data.cruncher.walletAddress, this.network),
+      ],
       [chalk.yellow("PDA Address"), formatAddressWithLink(data.cruncher.pdaAddress, this.network)],
       [chalk.yellow("Index"), chalk.cyan(data.cruncher.index.toString())]
     );
@@ -261,7 +268,9 @@ export class GetCruncherCommand extends BaseCommand {
     } else {
       console.log(
         chalk.white(
-          `  Total prizes: ${chalk.green(data.prizes.totalAmountFormatted)} (${data.prizes.count} checkpoint${data.prizes.count > 1 ? "s" : ""})`
+          `  Total prizes: ${chalk.green(data.prizes.totalAmountFormatted)} (${
+            data.prizes.count
+          } checkpoint${data.prizes.count > 1 ? "s" : ""})`
         )
       );
       console.log();
