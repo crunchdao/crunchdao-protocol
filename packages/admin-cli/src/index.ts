@@ -26,12 +26,14 @@ import { addAdminConfigCommands } from "./commands/config/admin-config-commands"
 // Coordinator commands
 import { CoordinatorUpgradeCommand } from "./commands/coordinator/upgrade";
 import { CoordinatorUpgradeIdlCommand } from "./commands/coordinator/upgrade-idl";
+import { CoordinatorDeployProgramCommand } from "./commands/coordinator/deploy-program";
 
 // Staking commands
 import { StakingPoolSetupCommand } from "./commands/staking/setup-config";
 import { SlashStakingPoolCommand } from "./commands/staking/slash-pool";
 import { StakingUpgradeCommand } from "./commands/staking/upgrade";
 import { StakingUpgradeIdlCommand } from "./commands/staking/upgrade-idl";
+import { StakingDeployProgramCommand } from "./commands/staking/deploy-program";
 import { UpdateStakingConfigCommand } from "./commands/staking/update-config";
 
 // Token commands
@@ -59,6 +61,7 @@ import { LockSeasonCommand } from "./commands/coordinator-pool/lock-season";
 import { GetSeasonsCommand } from "./commands/coordinator-pool/get-seasons";
 import { SetDelegationCommand } from "./commands/coordinator-pool/set-delegation";
 import { CoordinatorPoolUpgradeIdlCommand } from "./commands/coordinator-pool/upgrade-idl";
+import { CoordinatorPoolDeployProgramCommand } from "./commands/coordinator-pool/deploy-program";
 
 const program = new Command();
 
@@ -151,14 +154,24 @@ coordinatorCommand
   .description("Upgrade Coordinator Program IDL only (without program upgrade)")
   .argument("[idl-buffer]", "IDL buffer address (optional if using --idl-file)")
   .option("--idl-file <path>", "Path to IDL JSON file (creates buffer automatically)")
-  .option("--build", "Build programs before creating buffer (runs anchor build)")
   .option("--buffer-wallet <path>", "Wallet for creating buffer (defaults to --wallet)")
   .action(async (idlBuffer, cmdOptions) => {
     const opts = program.opts();
     const cmd = new CoordinatorUpgradeIdlCommand(opts);
     await cmd.execute(idlBuffer, {
       idlFile: cmdOptions.idlFile,
-      build: cmdOptions.build,
+      bufferWallet: cmdOptions.bufferWallet,
+    });
+  });
+
+coordinatorCommand
+  .command("deploy-program")
+  .description("Deploy Coordinator program to network")
+  .option("--buffer-wallet <path>", "Wallet for creating buffer (defaults to --wallet)")
+  .action(async (cmdOptions) => {
+    const opts = program.opts();
+    const cmd = new CoordinatorDeployProgramCommand(opts);
+    await cmd.execute({
       bufferWallet: cmdOptions.bufferWallet,
     });
   });
@@ -265,14 +278,24 @@ stakingPoolCommands
   .description("Upgrade Staking Program IDL only (without program upgrade)")
   .argument("[idl-buffer]", "IDL buffer address (optional if using --idl-file)")
   .option("--idl-file <path>", "Path to IDL JSON file (creates buffer automatically)")
-  .option("--build", "Build programs before creating buffer (runs anchor build)")
   .option("--buffer-wallet <path>", "Wallet for creating buffer (defaults to --wallet)")
   .action(async (idlBuffer, cmdOptions) => {
     const opts = program.opts();
     const cmd = new StakingUpgradeIdlCommand(opts);
     await cmd.execute(idlBuffer, {
       idlFile: cmdOptions.idlFile,
-      build: cmdOptions.build,
+      bufferWallet: cmdOptions.bufferWallet,
+    });
+  });
+
+stakingPoolCommands
+  .command("deploy-program")
+  .description("Deploy Staking program to network")
+  .option("--buffer-wallet <path>", "Wallet for creating buffer (defaults to --wallet)")
+  .action(async (cmdOptions) => {
+    const opts = program.opts();
+    const cmd = new StakingDeployProgramCommand(opts);
+    await cmd.execute({
       bufferWallet: cmdOptions.bufferWallet,
     });
   });
@@ -614,14 +637,24 @@ coordinatorPoolCommand
   .description("Upgrade Coordinator Pool Program IDL only (without program upgrade)")
   .argument("[idl-buffer]", "IDL buffer address (optional if using --idl-file)")
   .option("--idl-file <path>", "Path to IDL JSON file (creates buffer automatically)")
-  .option("--build", "Build programs before creating buffer (runs anchor build)")
   .option("--buffer-wallet <path>", "Wallet for creating buffer (defaults to --wallet)")
   .action(async (idlBuffer, cmdOptions) => {
     const opts = program.opts();
     const cmd = new CoordinatorPoolUpgradeIdlCommand(opts);
     await cmd.execute(idlBuffer, {
       idlFile: cmdOptions.idlFile,
-      build: cmdOptions.build,
+      bufferWallet: cmdOptions.bufferWallet,
+    });
+  });
+
+coordinatorPoolCommand
+  .command("deploy-program")
+  .description("Deploy Coordinator Pool program to network")
+  .option("--buffer-wallet <path>", "Wallet for creating buffer (defaults to --wallet)")
+  .action(async (cmdOptions) => {
+    const opts = program.opts();
+    const cmd = new CoordinatorPoolDeployProgramCommand(opts);
+    await cmd.execute({
       bufferWallet: cmdOptions.bufferWallet,
     });
   });
