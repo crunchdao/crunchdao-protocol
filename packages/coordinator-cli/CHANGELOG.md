@@ -1,5 +1,14 @@
 # @crunchdao/coordinator-cli
 
+## 3.0.1
+
+### Patch Changes
+
+- [#248](https://github.com/crunchdao/crunchdao-protocol/pull/248) [`535b6f6`](https://github.com/crunchdao/crunchdao-protocol/commit/535b6f6473842e31b73f05d3c91ccde83356fd0e) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Added get-cruncher coordinator command
+
+- Updated dependencies [[`535b6f6`](https://github.com/crunchdao/crunchdao-protocol/commit/535b6f6473842e31b73f05d3c91ccde83356fd0e)]:
+  - @crunchdao/sdk@6.1.1
+
 ## 3.0.0
 
 ### Major Changes
