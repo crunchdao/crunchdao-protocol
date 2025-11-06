@@ -3,7 +3,6 @@ import { getIDLPDA, IDL_DISCRIMINATOR } from "@crunchdao/shared-cli";
 import { BaseCommand } from "@crunchdao/shared-cli";
 import { execSync } from "child_process";
 import * as fs from "fs";
-import * as path from "path";
 
 /**
  * Command to upgrade the IDL (Interface Definition Language) for the Coordinator program
@@ -11,13 +10,15 @@ import * as path from "path";
  * changing the program binary.
  *
  * Workflow:
- * 1. Create IDL buffer from IDL file (--idl-file)
- * 2. Transfer buffer authority to multisig (--transfer-authority)
- * 3. Execute upgrade via multisig
+ * 1. Build programs (optional, --build flag)
+ * 2. Create IDL buffer from IDL file (--idl-file)
+ * 3. Transfer buffer authority to multisig (--transfer-authority)
+ * 4. Execute upgrade via multisig
  *
  * Usage:
- *   # Full workflow: Create buffer, transfer to multisig, and upgrade
+ *   # Full workflow: Build, create buffer, transfer to multisig, and upgrade
  *   coordinator upgrade-idl --idl-file target/idl/coordinator.json \
+ *     --build \
  *     --url mainnet \
  *     --wallet ~/.config/solana/deploy.json \
  *     --multisig GyNbz9cfYaSPJTVnWyUVwb3SJonFDhEZAqh2qPATwQPg
@@ -26,16 +27,17 @@ import * as path from "path";
  *   coordinator upgrade-idl <buffer-address> --url devnet
  *
  * Options:
- *   --idl-file     Path to IDL JSON file (creates buffer automatically)
+ *   --idl-file      Path to IDL JSON file (creates buffer automatically)
+ *   --build         Build programs before creating buffer (runs anchor build)
  *   --buffer-wallet Wallet to use for creating buffer (defaults to --wallet)
- *   --url          RPC endpoint URL or network moniker
- *   --wallet       Path to wallet keypair
- *   --multisig     Squads multisig address (for mainnet operations)
+ *   --url           RPC endpoint URL or network moniker
+ *   --wallet        Path to wallet keypair
+ *   --multisig      Squads multisig address (for mainnet operations)
  */
 export class CoordinatorUpgradeIdlCommand extends BaseCommand {
   async execute(
     idlBufferAddress?: string,
-    options?: { idlFile?: string; bufferWallet?: string }
+    options?: { idlFile?: string; bufferWallet?: string; build?: boolean }
   ): Promise<void> {
     try {
       let idlBuffer: PublicKey;
@@ -45,6 +47,13 @@ export class CoordinatorUpgradeIdlCommand extends BaseCommand {
         console.log("\n═══════════════════════════════════════════════════════════");
         console.log("Full IDL Upgrade Workflow");
         console.log("═══════════════════════════════════════════════════════════\n");
+
+        // Step 0: Build programs (optional)
+        if (options.build) {
+          console.log("🔨 Step 0: Building programs...");
+          await this.buildPrograms();
+          console.log(`✅ Programs built successfully\n`);
+        }
 
         // Step 1: Create IDL buffer
         console.log("📝 Step 1: Creating IDL buffer...");
@@ -108,6 +117,22 @@ export class CoordinatorUpgradeIdlCommand extends BaseCommand {
       }
     } catch (error) {
       console.error("❌ Error upgrading Coordinator IDL:", error);
+      throw error;
+    }
+  }
+
+  /**
+   * Builds all programs using anchor build
+   */
+  private async buildPrograms(): Promise<void> {
+    console.log(`  Running: anchor build\n`);
+
+    try {
+      execSync("anchor build", { encoding: "utf-8", stdio: "inherit" });
+    } catch (error) {
+      if (error instanceof Error) {
+        throw new Error(`Failed to build programs: ${error.message}`);
+      }
       throw error;
     }
   }

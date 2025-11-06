@@ -151,12 +151,14 @@ coordinatorCommand
   .description("Upgrade Coordinator Program IDL only (without program upgrade)")
   .argument("[idl-buffer]", "IDL buffer address (optional if using --idl-file)")
   .option("--idl-file <path>", "Path to IDL JSON file (creates buffer automatically)")
+  .option("--build", "Build programs before creating buffer (runs anchor build)")
   .option("--buffer-wallet <path>", "Wallet for creating buffer (defaults to --wallet)")
   .action(async (idlBuffer, cmdOptions) => {
     const opts = program.opts();
     const cmd = new CoordinatorUpgradeIdlCommand(opts);
     await cmd.execute(idlBuffer, {
       idlFile: cmdOptions.idlFile,
+      build: cmdOptions.build,
       bufferWallet: cmdOptions.bufferWallet,
     });
   });
@@ -263,12 +265,14 @@ stakingPoolCommands
   .description("Upgrade Staking Program IDL only (without program upgrade)")
   .argument("[idl-buffer]", "IDL buffer address (optional if using --idl-file)")
   .option("--idl-file <path>", "Path to IDL JSON file (creates buffer automatically)")
+  .option("--build", "Build programs before creating buffer (runs anchor build)")
   .option("--buffer-wallet <path>", "Wallet for creating buffer (defaults to --wallet)")
   .action(async (idlBuffer, cmdOptions) => {
     const opts = program.opts();
     const cmd = new StakingUpgradeIdlCommand(opts);
     await cmd.execute(idlBuffer, {
       idlFile: cmdOptions.idlFile,
+      build: cmdOptions.build,
       bufferWallet: cmdOptions.bufferWallet,
     });
   });
@@ -610,12 +614,14 @@ coordinatorPoolCommand
   .description("Upgrade Coordinator Pool Program IDL only (without program upgrade)")
   .argument("[idl-buffer]", "IDL buffer address (optional if using --idl-file)")
   .option("--idl-file <path>", "Path to IDL JSON file (creates buffer automatically)")
+  .option("--build", "Build programs before creating buffer (runs anchor build)")
   .option("--buffer-wallet <path>", "Wallet for creating buffer (defaults to --wallet)")
   .action(async (idlBuffer, cmdOptions) => {
     const opts = program.opts();
     const cmd = new CoordinatorPoolUpgradeIdlCommand(opts);
     await cmd.execute(idlBuffer, {
       idlFile: cmdOptions.idlFile,
+      build: cmdOptions.build,
       bufferWallet: cmdOptions.bufferWallet,
     });
   });
