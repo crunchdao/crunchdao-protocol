@@ -54,9 +54,7 @@ async function exportCrunchers() {
     console.log(`Total crunchers: ${crunch.crunchers.length}`);
 
     // Extract cruncher addresses
-    const cruncherAddresses = crunch.crunchers.map((cruncher) =>
-      cruncher.toString()
-    );
+    const cruncherAddresses = crunch.crunchers.map((cruncher) => cruncher.toString());
 
     // Write to file
     const outputPath = path.resolve(outputFile);

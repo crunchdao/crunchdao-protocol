@@ -78,7 +78,9 @@ async function verifyCrunch() {
     output.push(`# Generated: ${new Date().toISOString()}`);
     output.push(`# Total Crunchers: ${crunch.crunchers.length}`);
     output.push("#");
-    output.push("# Format: List Index | Cruncher Address | ClaimRecord Address | ClaimRecord Index | Status");
+    output.push(
+      "# Format: List Index | Cruncher Address | ClaimRecord Address | ClaimRecord Index | Status"
+    );
     output.push("");
 
     for (let i = 0; i < crunch.crunchers.length; i++) {
@@ -91,7 +93,7 @@ async function verifyCrunch() {
           [
             Buffer.from(CHECKPOINT_CLAIM_RECORD_SEED),
             crunchAddress.toBuffer(),
-            cruncherAddress.toBuffer()
+            cruncherAddress.toBuffer(),
           ],
           programId
         );
@@ -109,23 +111,31 @@ async function verifyCrunch() {
           cruncherAddress: cruncherAddress.toString(),
           claimRecordAddress: checkpointClaimRecordAddress.toString(),
           cruncherIndex,
-          match
+          match,
         });
 
         const matchIndicator = match ? "✓" : "✗ MISMATCH";
-        const line = `${listIndex.toString().padStart(4)} | ${cruncherAddress.toString()} | ${checkpointClaimRecordAddress.toString()} | ${cruncherIndex.toString().padStart(4)} | ${matchIndicator}`;
+        const line = `${listIndex
+          .toString()
+          .padStart(
+            4
+          )} | ${cruncherAddress.toString()} | ${checkpointClaimRecordAddress.toString()} | ${cruncherIndex
+          .toString()
+          .padStart(4)} | ${matchIndicator}`;
         output.push(line);
 
         console.log(`[${i + 1}/${crunch.crunchers.length}] ${line}`);
       } catch (error) {
-        const line = `${listIndex.toString().padStart(4)} | ${cruncherAddress.toString()} | ERROR | - | ${error.message}`;
+        const line = `${listIndex
+          .toString()
+          .padStart(4)} | ${cruncherAddress.toString()} | ERROR | - | ${error.message}`;
         output.push(line);
         console.log(`[${i + 1}/${crunch.crunchers.length}] ${line}`);
       }
 
       // Add a small delay to avoid rate limiting
       if ((i + 1) % 5 === 0) {
-        await new Promise(resolve => setTimeout(resolve, 500));
+        await new Promise((resolve) => setTimeout(resolve, 500));
       }
     }
 
@@ -133,8 +143,8 @@ async function verifyCrunch() {
     output.push("");
     output.push("# Summary");
     const totalProcessed = results.length;
-    const matches = results.filter(r => r.match).length;
-    const mismatches = results.filter(r => !r.match).length;
+    const matches = results.filter((r) => r.match).length;
+    const mismatches = results.filter((r) => !r.match).length;
 
     output.push(`# Total processed: ${totalProcessed}`);
     output.push(`# Matches: ${matches}`);
@@ -143,11 +153,13 @@ async function verifyCrunch() {
     if (mismatches > 0) {
       output.push("");
       output.push("# Mismatches:");
-      results.filter(r => !r.match).forEach(r => {
-        output.push(`#   List Index ${r.listIndex} -> ClaimRecord Index ${r.cruncherIndex}`);
-        output.push(`#       Cruncher: ${r.cruncherAddress}`);
-        output.push(`#       ClaimRecord: ${r.claimRecordAddress}`);
-      });
+      results
+        .filter((r) => !r.match)
+        .forEach((r) => {
+          output.push(`#   List Index ${r.listIndex} -> ClaimRecord Index ${r.cruncherIndex}`);
+          output.push(`#       Cruncher: ${r.cruncherAddress}`);
+          output.push(`#       ClaimRecord: ${r.claimRecordAddress}`);
+        });
     }
 
     // Write to output file

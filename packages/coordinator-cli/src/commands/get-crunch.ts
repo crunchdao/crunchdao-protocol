@@ -96,7 +96,9 @@ export class GetCrunchCommand extends BaseCommand {
         sortedParticipants.forEach((participant: any, index: number) => {
           participantTable.push([
             chalk.white(index.toString()),
-            chalk.cyan(participant.cruncherIndex !== undefined ? participant.cruncherIndex.toString() : "-"),
+            chalk.cyan(
+              participant.cruncherIndex !== undefined ? participant.cruncherIndex.toString() : "-"
+            ),
             chalk.white(participant.name || "Unknown"),
             formatAddressWithLink(participant.address, this.network),
             formatAddressWithLink(participant.claimRecordAddress || "-", this.network),
@@ -305,8 +307,9 @@ export class GetCrunchCommand extends BaseCommand {
         console.warn("⚠️  Could not fetch cruncher accounts for participant lookup", e);
       }
 
-      const sortedClaimRecords = claimRecords
-        .sort((a: any, b: any) => a.account.cruncherIndex - b.account.cruncherIndex);
+      const sortedClaimRecords = claimRecords.sort(
+        (a: any, b: any) => a.account.cruncherIndex - b.account.cruncherIndex
+      );
 
       // Collect all model addresses to fetch in parallel
       const modelAddressesToFetch: PublicKey[] = [];
@@ -334,12 +337,9 @@ export class GetCrunchCommand extends BaseCommand {
             const accountInfo = accountsInfo[i];
             if (accountInfo && accountInfo.data) {
               try {
-                const decoded = this.program.coder.accounts.decode(
-                  "model",
-                  accountInfo.data
-                );
+                const decoded = this.program.coder.accounts.decode("model", accountInfo.data);
                 modelAccountsData.set(modelAddressesToFetch[i].toString(), decoded);
-              } catch (e) {
+              } catch {
                 // Failed to decode, will use fallback data
               }
             }

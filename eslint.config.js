@@ -7,6 +7,9 @@ import globals from "globals";
 export default [
   js.configs.recommended,
   {
+    ignores: ["scripts/"],
+  },
+  {
     files: ["**/*.ts", "**/*.tsx"],
     languageOptions: {
       parser: typescriptParser,

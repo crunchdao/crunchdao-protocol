@@ -18,6 +18,8 @@ import { PurgeUnusedCrunchersCommand } from "./commands/coordinator/purge-unused
 import { CompactUnusedCrunchersCommand } from "./commands/coordinator/compact-unused-crunchers";
 import { ResetCrunchCrunchersCommand } from "./commands/coordinator/reset-crunch-crunchers";
 import { InitCrunchRegistrationStateCommand } from "./commands/coordinator/init-crunch-registration-state";
+import { ExportCrunchersCommand } from "./commands/coordinator/export-crunchers";
+import { ShowClaimRecordCommand } from "./commands/coordinator/show-claim-record";
 import { createRealmCommand, getRealmCommand, createGovernanceCommand } from "./commands/realms";
 import { addAdminConfigCommands } from "./commands/config/admin-config-commands";
 
@@ -179,6 +181,28 @@ coordinatorCommand
     const opts = program.opts();
     const cmd = new ResetCrunchCrunchersCommand(opts);
     await cmd.execute(crunch);
+  });
+
+coordinatorCommand
+  .command("export-crunchers")
+  .description("Export the list of cruncher addresses from a crunch")
+  .argument("<crunch>", "Crunch name or address")
+  .argument("<output-file>", "Output file path for the cruncher addresses")
+  .action(async (crunch, outputFile) => {
+    const opts = program.opts();
+    const cmd = new ExportCrunchersCommand(opts);
+    await cmd.execute(crunch, outputFile);
+  });
+
+coordinatorCommand
+  .command("show-claim-record")
+  .description("Show CheckpointClaimRecord for a wallet address and crunch")
+  .argument("<crunch>", "Crunch name or address")
+  .argument("<wallet>", "Wallet address (Base58)")
+  .action(async (crunch, wallet) => {
+    const opts = program.opts();
+    const cmd = new ShowClaimRecordCommand(opts);
+    await cmd.execute(crunch, wallet);
   });
 
 // Staking pool management commands
