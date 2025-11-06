@@ -21,6 +21,7 @@ import {
   CrunchModelsAccount,
   ModelAccount,
 } from "../types";
+import { getPayoutClaimRecordAddress } from "../pdas";
 
 const SEED_CONFIG = "config";
 const SEED_CRUNCH = "crunch";
@@ -29,7 +30,6 @@ const SEED_COORDINATOR = "coordinator";
 const SEED_MODEL = "model";
 const SEED_CRUNCH_MODELS = "crunch_models";
 const SEED_PAYOUT_CHECKPOINT = "payout_checkpoint";
-const SEED_PAYOUT_CHECKPOINT_CLAIM_RECORD = "payout_checkpoint_claim_record";
 
 type CrunchAccountServiceContext = {
   program: Program<Coordinator>;
@@ -293,20 +293,6 @@ export const CrunchAccountServiceWithContext = function (
         account: checkpoint.account,
       }))
       .sort((a, b) => a.account.index - b.account.index);
-  };
-
-  const getPayoutClaimRecordAddress = (
-    crunchAddress: PublicKey,
-    cruncherAddress: PublicKey
-  ): PublicKey => {
-    return PublicKey.findProgramAddressSync(
-      [
-        Buffer.from(SEED_PAYOUT_CHECKPOINT_CLAIM_RECORD),
-        crunchAddress.toBuffer(),
-        cruncherAddress.toBuffer(),
-      ],
-      program.programId
-    )[0];
   };
 
   const getPayoutClaimRecordForCruncher = async (
