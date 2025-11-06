@@ -25,11 +25,13 @@ import { addAdminConfigCommands } from "./commands/config/admin-config-commands"
 
 // Coordinator commands
 import { CoordinatorUpgradeCommand } from "./commands/coordinator/upgrade";
+import { CoordinatorUpgradeIdlCommand } from "./commands/coordinator/upgrade-idl";
 
 // Staking commands
 import { StakingPoolSetupCommand } from "./commands/staking/setup-config";
 import { SlashStakingPoolCommand } from "./commands/staking/slash-pool";
 import { StakingUpgradeCommand } from "./commands/staking/upgrade";
+import { StakingUpgradeIdlCommand } from "./commands/staking/upgrade-idl";
 import { UpdateStakingConfigCommand } from "./commands/staking/update-config";
 
 // Token commands
@@ -144,6 +146,16 @@ coordinatorCommand
   });
 
 coordinatorCommand
+  .command("upgrade-idl")
+  .description("Upgrade Coordinator Program IDL only (without program upgrade)")
+  .argument("<idl-buffer>", "IDL buffer address containing the new IDL")
+  .action(async (idlBuffer) => {
+    const opts = program.opts();
+    const cmd = new CoordinatorUpgradeIdlCommand(opts);
+    await cmd.execute(idlBuffer);
+  });
+
+coordinatorCommand
   .command("purge-unused-crunchers")
   .description("Truncate trailing crunchers without active models")
   .argument("<crunch>", "Crunch name or address")
@@ -238,6 +250,16 @@ stakingPoolCommands
     const opts = program.opts();
     const cmd = new StakingUpgradeCommand(opts);
     await cmd.execute({ buffer, spillAddress, idlBuffer: options.idlBuffer });
+  });
+
+stakingPoolCommands
+  .command("upgrade-idl")
+  .description("Upgrade Staking Program IDL only (without program upgrade)")
+  .argument("<idl-buffer>", "IDL buffer address containing the new IDL")
+  .action(async (idlBuffer) => {
+    const opts = program.opts();
+    const cmd = new StakingUpgradeIdlCommand(opts);
+    await cmd.execute(idlBuffer);
   });
 
 stakingPoolCommands
