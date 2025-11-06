@@ -58,10 +58,7 @@ export abstract class IDLUpgradeBase extends BaseCommand {
   /**
    * Execute full workflow: create buffer, transfer authority, upgrade
    */
-  private async executeFullWorkflow(
-    idlFile: string,
-    bufferWallet?: string
-  ): Promise<PublicKey> {
+  private async executeFullWorkflow(idlFile: string, bufferWallet?: string): Promise<PublicKey> {
     console.log("\n═══════════════════════════════════════════════════════════");
     console.log("Full IDL Upgrade Workflow");
     console.log("═══════════════════════════════════════════════════════════\n");
@@ -174,7 +171,10 @@ export abstract class IDLUpgradeBase extends BaseCommand {
   /**
    * Transfers IDL buffer authority to the multisig
    */
-  private async transferBufferAuthority(bufferAddress: string, bufferWallet?: string): Promise<void> {
+  private async transferBufferAuthority(
+    bufferAddress: string,
+    bufferWallet?: string
+  ): Promise<void> {
     if (!this.networkConstants?.MULTISIG_VAULT) {
       throw new Error("Multisig vault address not configured for this network");
     }

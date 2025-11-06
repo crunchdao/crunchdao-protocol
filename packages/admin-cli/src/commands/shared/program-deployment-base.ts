@@ -34,9 +34,7 @@ export abstract class ProgramDeploymentBase extends BaseCommand {
 
       // Verify program file exists
       if (!fs.existsSync(programPath)) {
-        throw new Error(
-          `Program file not found: ${programPath}\nRun 'yarn build:anchor' first`
-        );
+        throw new Error(`Program file not found: ${programPath}\nRun 'yarn build:anchor' first`);
       }
 
       if (this.isMultisigMode()) {
@@ -127,10 +125,7 @@ export abstract class ProgramDeploymentBase extends BaseCommand {
   /**
    * Writes program to a buffer
    */
-  private async writeProgramBuffer(
-    programPath: string,
-    bufferWallet?: string
-  ): Promise<string> {
+  private async writeProgramBuffer(programPath: string, bufferWallet?: string): Promise<string> {
     const walletPath = bufferWallet || this.resolvedOptions.wallet;
 
     console.log(`  Program: ${programPath}`);
