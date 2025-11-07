@@ -8,18 +8,18 @@ skip-lint = false
 
 [programs.devnet]
 coordinator = "CRGhjZGv6ttKt8AiqEZd2ZBW7Kp14zXUKjUykoR29LbN"
-staking = "H27C7y9p3rrotWJUULg6prrp8fCqxbFhNqdfeapHEvHc"
-coordinator_pool = "EPub1ykNBPdYLSDfb8RV6iZ8EYFMvVs5fBvaWiCgdRnS"
+staking = "F5JK739h8ADzhG5xGwezYcYVq4enYM1LPuCkbwQg13G2"
+coordinator_pool = "h6xvdujoHa6FNB42JeC3pktXyssShCUX5BKzeJGCKix"
 
 [programs.localnet]
 coordinator = "CRGhjZGv6ttKt8AiqEZd2ZBW7Kp14zXUKjUykoR29LbN"
-staking = "H27C7y9p3rrotWJUULg6prrp8fCqxbFhNqdfeapHEvHc"
-coordinator_pool = "EPub1ykNBPdYLSDfb8RV6iZ8EYFMvVs5fBvaWiCgdRnS"
+staking = "F5JK739h8ADzhG5xGwezYcYVq4enYM1LPuCkbwQg13G2"
+coordinator_pool = "h6xvdujoHa6FNB42JeC3pktXyssShCUX5BKzeJGCKix"
 
 [programs.mainnet]
 coordinator = "CRGhjZGv6ttKt8AiqEZd2ZBW7Kp14zXUKjUykoR29LbN"
-staking = "H27C7y9p3rrotWJUULg6prrp8fCqxbFhNqdfeapHEvHc"
-coordinator_pool = "EPub1ykNBPdYLSDfb8RV6iZ8EYFMvVs5fBvaWiCgdRnS"
+staking = "F5JK739h8ADzhG5xGwezYcYVq4enYM1LPuCkbwQg13G2"
+coordinator_pool = "h6xvdujoHa6FNB42JeC3pktXyssShCUX5BKzeJGCKix"
 
 [registry]
 url = "https://anchor.projectserum.com"

@@ -119,7 +119,7 @@ export function addAdminConfigCommands(program: Command) {
       // Show active profile hint if any profiles exist
       if (globalConfig.profiles && Object.keys(globalConfig.profiles).length > 0) {
         console.log(`\nAvailable profiles: ${Object.keys(globalConfig.profiles).join(", ")}`);
-        console.log("Use 'config use-profile <name>' to apply profile settings");
+        console.log("Use 'config use <name>' to apply profile settings");
       }
     });
 
@@ -151,7 +151,7 @@ export function addAdminConfigCommands(program: Command) {
     });
 
   configCmd
-    .command("use-profile")
+    .command("use")
     .description("Switch to a configuration profile")
     .argument("<profile>", "Profile name")
     .action((profile: string) => {

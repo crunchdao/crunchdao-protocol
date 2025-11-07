@@ -7,6 +7,7 @@ import { GetConfigCommand } from "./commands/get-config";
 import { CreateCommand } from "./commands/create";
 import { StartCommand } from "./commands/start";
 import { GetCrunchCommand } from "./commands/get-crunch";
+import { GetCruncherCommand } from "./commands/get-cruncher";
 import { DepositRewardCommand } from "./commands/deposit-reward";
 import { EndCommand } from "./commands/end";
 import { MarginCommand } from "./commands/margin";
@@ -142,6 +143,19 @@ crunchCommand
       const opts = program.opts();
       const cmd = new GetCrunchCommand(opts);
       await cmd.execute(name);
+    })
+  );
+
+crunchCommand
+  .command("get-cruncher")
+  .description("Get cruncher details for a specific crunch")
+  .argument("<crunchName>", "Name of the crunch")
+  .argument("<cruncherWallet>", "Cruncher wallet address (Base58)")
+  .action(
+    handleAsyncCommand(async (crunchName, cruncherWallet) => {
+      const opts = program.opts();
+      const cmd = new GetCruncherCommand(opts);
+      await cmd.execute(crunchName, cruncherWallet);
     })
   );
 

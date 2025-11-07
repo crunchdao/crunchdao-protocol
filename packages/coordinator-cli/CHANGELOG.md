@@ -1,5 +1,65 @@
 # @crunchdao/coordinator-cli
 
+## 4.0.0
+
+### Major Changes
+
+- [#225](https://github.com/crunchdao/crunchdao-protocol/pull/225) [`7bb5ba0`](https://github.com/crunchdao/crunchdao-protocol/commit/7bb5ba03f562320628717ff45c2f2d3ab55e4082) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Cleanup unnecessary instructions
+
+### Patch Changes
+
+- Updated dependencies [[`7bb5ba0`](https://github.com/crunchdao/crunchdao-protocol/commit/7bb5ba03f562320628717ff45c2f2d3ab55e4082)]:
+  - @crunchdao/programs@7.0.0
+  - @crunchdao/sdk@7.0.0
+  - @crunchdao/shared-cli@1.1.13
+
+## 3.0.1
+
+### Patch Changes
+
+- [#248](https://github.com/crunchdao/crunchdao-protocol/pull/248) [`535b6f6`](https://github.com/crunchdao/crunchdao-protocol/commit/535b6f6473842e31b73f05d3c91ccde83356fd0e) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Added get-cruncher coordinator command
+
+- Updated dependencies [[`535b6f6`](https://github.com/crunchdao/crunchdao-protocol/commit/535b6f6473842e31b73f05d3c91ccde83356fd0e)]:
+  - @crunchdao/sdk@6.1.1
+
+## 3.0.0
+
+### Major Changes
+
+- [#238](https://github.com/crunchdao/crunchdao-protocol/pull/238) [`3012761`](https://github.com/crunchdao/crunchdao-protocol/commit/301276164d92304cc001349aeadd64e94bcb348d) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Move to cruncher_index reading from claimrecord in stead of crunch.crunchers
+
+### Patch Changes
+
+- Updated dependencies [[`3012761`](https://github.com/crunchdao/crunchdao-protocol/commit/301276164d92304cc001349aeadd64e94bcb348d)]:
+  - @crunchdao/programs@6.0.0
+  - @crunchdao/sdk@6.0.0
+  - @crunchdao/shared-cli@1.1.12
+
+## 2.2.15
+
+### Patch Changes
+
+- Updated dependencies [[`7b24418`](https://github.com/crunchdao/crunchdao-protocol/commit/7b24418dcf3cbdb4661d246cdc61c531272d79bb)]:
+  - @crunchdao/programs@5.0.0
+  - @crunchdao/sdk@5.0.0
+  - @crunchdao/shared-cli@1.1.11
+
+## 2.2.14
+
+### Patch Changes
+
+- Updated dependencies [[`87fdfef`](https://github.com/crunchdao/crunchdao-protocol/commit/87fdfef2091695c0bc36046ffbea5a60fecdd66a)]:
+  - @crunchdao/programs@4.0.0
+  - @crunchdao/sdk@4.0.4
+
+## 2.2.13
+
+### Patch Changes
+
+- Updated dependencies [[`175d4d2`](https://github.com/crunchdao/crunchdao-protocol/commit/175d4d23e38ad7559f3ea158169e96ec746eac5e)]:
+  - @crunchdao/sdk@4.0.0
+  - @crunchdao/shared-cli@1.1.10
+
 ## 2.2.12
 
 ### Patch Changes

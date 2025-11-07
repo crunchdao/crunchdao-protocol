@@ -1,5 +1,33 @@
 # @crunchdao/shared-cli
 
+## 1.1.13
+
+### Patch Changes
+
+- Updated dependencies [[`7bb5ba0`](https://github.com/crunchdao/crunchdao-protocol/commit/7bb5ba03f562320628717ff45c2f2d3ab55e4082)]:
+  - @crunchdao/sdk@7.0.0
+
+## 1.1.12
+
+### Patch Changes
+
+- Updated dependencies [[`3012761`](https://github.com/crunchdao/crunchdao-protocol/commit/301276164d92304cc001349aeadd64e94bcb348d)]:
+  - @crunchdao/sdk@6.0.0
+
+## 1.1.11
+
+### Patch Changes
+
+- Updated dependencies [[`7b24418`](https://github.com/crunchdao/crunchdao-protocol/commit/7b24418dcf3cbdb4661d246cdc61c531272d79bb)]:
+  - @crunchdao/sdk@5.0.0
+
+## 1.1.10
+
+### Patch Changes
+
+- Updated dependencies [[`175d4d2`](https://github.com/crunchdao/crunchdao-protocol/commit/175d4d23e38ad7559f3ea158169e96ec746eac5e)]:
+  - @crunchdao/sdk@4.0.0
+
 ## 1.1.9
 
 ### Patch Changes

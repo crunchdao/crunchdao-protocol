@@ -56,6 +56,14 @@ pub struct Delegate<'info> {
     )]
     pub stake_account_positions: AccountInfo<'info>,
 
+    /// CHECK : This AccountInfo is safe because it will checked in staking program
+    #[account(
+        seeds = [staking::constants::DEPOSIT_SEED.as_bytes(), signer.key().as_ref()],
+        bump,
+        seeds::program = staking_program.key(),
+    )]
+    pub stake_account_custody: AccountInfo<'info>,
+
     pub staking_program: Program<'info, Staking>,
     pub system_program: Program<'info, System>,
 }
@@ -76,6 +84,7 @@ pub fn delegate(ctx: Context<Delegate>, amount: u64) -> Result<()> {
     let staking_program = &ctx.accounts.staking_program;
     let stake_account_positions = ctx.accounts.stake_account_positions.clone();
     let stake_account = ctx.accounts.stake_account.clone();
+    let stake_account_custody = ctx.accounts.stake_account_custody.clone();
     let system_program = ctx.accounts.system_program.to_account_info();
 
     let target_with_parameters = staking::state::TargetWithParameters::CoordinatorPool {
@@ -87,6 +96,7 @@ pub fn delegate(ctx: Context<Delegate>, amount: u64) -> Result<()> {
         user_key: signer.to_account_info(),
         config: config_account,
         stake_account: stake_account,
+        stake_account_custody: stake_account_custody,
         stake_account_positions: stake_account_positions,
         target_account: None,
         pool_authority: Some(pool_config.to_account_info()),

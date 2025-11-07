@@ -5,10 +5,10 @@
  * IDL can be found at `target/idl/staking.json`.
  */
 export type Staking = {
-  "address": "H27C7y9p3rrotWJUULg6prrp8fCqxbFhNqdfeapHEvHc",
+  "address": "F5JK739h8ADzhG5xGwezYcYVq4enYM1LPuCkbwQg13G2",
   "metadata": {
     "name": "staking",
-    "version": "0.9.0",
+    "version": "0.9.1",
     "spec": "0.1.0",
     "description": "Created with Anchor"
   },
@@ -272,6 +272,29 @@ export type Staking = {
                   110,
                   103
                 ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "stakeAccountCustody",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "userKey"
               }
             ]
           }
@@ -1631,22 +1654,27 @@ export type Staking = {
     },
     {
       "code": 6024,
-      "name": "closePositionWithZero"
+      "name": "tooMuchExposureToCoordinatorPool",
+      "msg": "Too much exposure to coordinator pool"
     },
     {
       "code": 6025,
-      "name": "unexpectedTargetAccount"
+      "name": "closePositionWithZero"
     },
     {
       "code": 6026,
-      "name": "amountBiggerThanPosition"
+      "name": "unexpectedTargetAccount"
     },
     {
       "code": 6027,
-      "name": "positionNotInUse"
+      "name": "amountBiggerThanPosition"
     },
     {
       "code": 6028,
+      "name": "positionNotInUse"
+    },
+    {
+      "code": 6029,
       "name": "wrongTarget"
     }
   ],
@@ -1758,6 +1786,12 @@ export type Staking = {
           {
             "name": "activationEpoch",
             "type": "u64"
+          },
+          {
+            "name": "unlockingStart",
+            "type": {
+              "option": "u64"
+            }
           },
           {
             "name": "sharesAcquired",

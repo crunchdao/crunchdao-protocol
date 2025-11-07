@@ -1,5 +1,58 @@
 # @crunchdao/staker-cli
 
+## 2.0.6
+
+### Patch Changes
+
+- Updated dependencies [[`7bb5ba0`](https://github.com/crunchdao/crunchdao-protocol/commit/7bb5ba03f562320628717ff45c2f2d3ab55e4082)]:
+  - @crunchdao/programs@7.0.0
+  - @crunchdao/sdk@7.0.0
+  - @crunchdao/shared-cli@1.1.13
+
+## 2.0.5
+
+### Patch Changes
+
+- Updated dependencies [[`3012761`](https://github.com/crunchdao/crunchdao-protocol/commit/301276164d92304cc001349aeadd64e94bcb348d)]:
+  - @crunchdao/programs@6.0.0
+  - @crunchdao/sdk@6.0.0
+  - @crunchdao/shared-cli@1.1.12
+
+## 2.0.4
+
+### Patch Changes
+
+- Updated dependencies [[`7b24418`](https://github.com/crunchdao/crunchdao-protocol/commit/7b24418dcf3cbdb4661d246cdc61c531272d79bb)]:
+  - @crunchdao/programs@5.0.0
+  - @crunchdao/sdk@5.0.0
+  - @crunchdao/shared-cli@1.1.11
+
+## 2.0.3
+
+### Patch Changes
+
+- Updated dependencies [[`87fdfef`](https://github.com/crunchdao/crunchdao-protocol/commit/87fdfef2091695c0bc36046ffbea5a60fecdd66a)]:
+  - @crunchdao/programs@4.0.0
+  - @crunchdao/sdk@4.0.4
+
+## 2.0.2
+
+### Patch Changes
+
+- Updated dependencies [[`175d4d2`](https://github.com/crunchdao/crunchdao-protocol/commit/175d4d23e38ad7559f3ea158169e96ec746eac5e)]:
+  - @crunchdao/sdk@4.0.0
+  - @crunchdao/shared-cli@1.1.10
+
+## 2.0.1
+
+### Patch Changes
+
+- [#212](https://github.com/crunchdao/crunchdao-protocol/pull/212) [`06a04bd`](https://github.com/crunchdao/crunchdao-protocol/commit/06a04bdbad0a81f5843b2e7a23f5f9cddcc57192) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Added stakeToCoordinator to staking client
+
+- Updated dependencies [[`06a04bd`](https://github.com/crunchdao/crunchdao-protocol/commit/06a04bdbad0a81f5843b2e7a23f5f9cddcc57192), [`06a04bd`](https://github.com/crunchdao/crunchdao-protocol/commit/06a04bdbad0a81f5843b2e7a23f5f9cddcc57192)]:
+  - @crunchdao/programs@3.0.1
+  - @crunchdao/sdk@3.1.2
+
 ## 2.0.0
 
 ### Major Changes

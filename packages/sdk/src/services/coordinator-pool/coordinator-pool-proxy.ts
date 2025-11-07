@@ -6,6 +6,7 @@ import { COORDINATOR_POOL_CONFIG } from "./constants";
 import { CoordinatorPoolData } from "../../types";
 import { convertBNToBigInt } from "../../utils/bn";
 import { assert } from "../../utils";
+import { getStakingAccountAddress } from "../../pdas";
 
 type CoordinatorPoolConfig = IdlAccounts<CoordinatorPool>["coordinatorPoolConfig"];
 
@@ -160,7 +161,7 @@ export class CoordinatorPoolDataProxy {
     const coordinatorPoolData = this.coordinatorPoolData!;
     return (await this.getCoordinators()).map((coordinator, index) => ({
       pubkey: coordinator,
-      stakeAccount: coordinatorPoolData.coordinatorStakeAccounts[index],
+      stakeAccount: getStakingAccountAddress(coordinator),
       totalDelegation:
         (coordinatorPoolData.delState[index]?.totalDelegation ?? 0n) +
         (coordinatorPoolData.selfDelState[index]?.totalDelegation ?? 0n),

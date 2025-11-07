@@ -5,10 +5,10 @@
  * IDL can be found at `target/idl/coordinator_pool.json`.
  */
 export type CoordinatorPool = {
-  "address": "EPub1ykNBPdYLSDfb8RV6iZ8EYFMvVs5fBvaWiCgdRnS",
+  "address": "h6xvdujoHa6FNB42JeC3pktXyssShCUX5BKzeJGCKix",
   "metadata": {
     "name": "coordinatorPool",
-    "version": "0.9.0",
+    "version": "0.9.1",
     "spec": "0.1.0",
     "description": "Created with Anchor"
   },
@@ -60,38 +60,38 @@ export type CoordinatorPool = {
             "program": {
               "kind": "const",
               "value": [
-                238,
-                3,
-                146,
-                152,
-                107,
-                157,
-                28,
-                54,
-                67,
-                73,
-                83,
-                242,
-                127,
+                209,
+                29,
+                131,
+                221,
+                214,
+                12,
+                244,
+                206,
+                203,
                 149,
-                150,
-                136,
-                252,
-                32,
+                189,
                 52,
-                78,
-                207,
-                149,
-                163,
-                58,
-                21,
-                36,
-                75,
-                60,
-                92,
-                222,
-                2,
-                95
+                135,
+                150,
+                129,
+                27,
+                6,
+                102,
+                50,
+                107,
+                252,
+                17,
+                109,
+                10,
+                8,
+                90,
+                212,
+                175,
+                48,
+                95,
+                187,
+                255
               ]
             }
           }
@@ -500,38 +500,38 @@ export type CoordinatorPool = {
             "program": {
               "kind": "const",
               "value": [
-                238,
-                3,
-                146,
-                152,
-                107,
-                157,
-                28,
-                54,
-                67,
-                73,
-                83,
-                242,
-                127,
+                209,
+                29,
+                131,
+                221,
+                214,
+                12,
+                244,
+                206,
+                203,
                 149,
-                150,
-                136,
-                252,
-                32,
+                189,
                 52,
-                78,
-                207,
-                149,
-                163,
-                58,
-                21,
-                36,
-                75,
-                60,
-                92,
-                222,
-                2,
-                95
+                135,
+                150,
+                129,
+                27,
+                6,
+                102,
+                50,
+                107,
+                252,
+                17,
+                109,
+                10,
+                8,
+                90,
+                212,
+                175,
+                48,
+                95,
+                187,
+                255
               ]
             }
           }
@@ -575,38 +575,38 @@ export type CoordinatorPool = {
             "program": {
               "kind": "const",
               "value": [
-                238,
-                3,
-                146,
-                152,
-                107,
-                157,
-                28,
-                54,
-                67,
-                73,
-                83,
-                242,
-                127,
+                209,
+                29,
+                131,
+                221,
+                214,
+                12,
+                244,
+                206,
+                203,
                 149,
-                150,
-                136,
-                252,
-                32,
+                189,
                 52,
-                78,
-                207,
-                149,
-                163,
-                58,
-                21,
-                36,
-                75,
-                60,
-                92,
-                222,
-                2,
-                95
+                135,
+                150,
+                129,
+                27,
+                6,
+                102,
+                50,
+                107,
+                252,
+                17,
+                109,
+                10,
+                8,
+                90,
+                212,
+                175,
+                48,
+                95,
+                187,
+                255
               ]
             }
           }
@@ -932,8 +932,38 @@ export type CoordinatorPool = {
           }
         },
         {
+          "name": "stakeAccountCustody",
+          "docs": [
+            "CHECK : This AccountInfo is safe because it will checked in staking program"
+          ],
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ],
+            "program": {
+              "kind": "account",
+              "path": "stakingProgram"
+            }
+          }
+        },
+        {
           "name": "stakingProgram",
-          "address": "H27C7y9p3rrotWJUULg6prrp8fCqxbFhNqdfeapHEvHc"
+          "address": "F5JK739h8ADzhG5xGwezYcYVq4enYM1LPuCkbwQg13G2"
         },
         {
           "name": "systemProgram",
@@ -1075,38 +1105,38 @@ export type CoordinatorPool = {
             "program": {
               "kind": "const",
               "value": [
-                238,
-                3,
-                146,
-                152,
-                107,
-                157,
-                28,
-                54,
-                67,
-                73,
-                83,
-                242,
-                127,
+                209,
+                29,
+                131,
+                221,
+                214,
+                12,
+                244,
+                206,
+                203,
                 149,
-                150,
-                136,
-                252,
-                32,
+                189,
                 52,
-                78,
-                207,
-                149,
-                163,
-                58,
-                21,
-                36,
-                75,
-                60,
-                92,
-                222,
-                2,
-                95
+                135,
+                150,
+                129,
+                27,
+                6,
+                102,
+                50,
+                107,
+                252,
+                17,
+                109,
+                10,
+                8,
+                90,
+                212,
+                175,
+                48,
+                95,
+                187,
+                255
               ]
             }
           }
@@ -1258,163 +1288,6 @@ export type CoordinatorPool = {
           }
         }
       ]
-    },
-    {
-      "name": "setDelegation",
-      "discriminator": [
-        28,
-        231,
-        56,
-        197,
-        225,
-        173,
-        129,
-        74
-      ],
-      "accounts": [
-        {
-          "name": "signer",
-          "writable": true,
-          "signer": true
-        },
-        {
-          "name": "poolConfig",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  111,
-                  114,
-                  100,
-                  105,
-                  110,
-                  97,
-                  116,
-                  111,
-                  114,
-                  95,
-                  112,
-                  111,
-                  111,
-                  108,
-                  95,
-                  99,
-                  111,
-                  110,
-                  102,
-                  105,
-                  103
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "coordinatorPoolData",
-          "writable": true,
-          "relations": [
-            "poolConfig"
-          ]
-        }
-      ],
-      "args": [
-        {
-          "name": "coordinatorIndex",
-          "type": "u8"
-        },
-        {
-          "name": "totalDelegation",
-          "type": "u64"
-        },
-        {
-          "name": "deltaDelegation",
-          "type": "i64"
-        },
-        {
-          "name": "totalSelfDelegation",
-          "type": "u64"
-        },
-        {
-          "name": "deltaSelfDelegation",
-          "type": "i64"
-        }
-      ]
-    },
-    {
-      "name": "setupCoordinatorStakingPoolAccount",
-      "discriminator": [
-        238,
-        154,
-        25,
-        160,
-        53,
-        133,
-        158,
-        60
-      ],
-      "accounts": [
-        {
-          "name": "signer",
-          "signer": true
-        },
-        {
-          "name": "stakingAccount"
-        },
-        {
-          "name": "coordinatorPoolData",
-          "writable": true,
-          "relations": [
-            "poolConfig"
-          ]
-        },
-        {
-          "name": "poolConfig",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  111,
-                  114,
-                  100,
-                  105,
-                  110,
-                  97,
-                  116,
-                  111,
-                  114,
-                  95,
-                  112,
-                  111,
-                  111,
-                  108,
-                  95,
-                  99,
-                  111,
-                  110,
-                  102,
-                  105,
-                  103
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "newStakeAccountOption",
-          "optional": true
-        },
-        {
-          "name": "currentStakeAccountOption",
-          "optional": true
-        }
-      ],
-      "args": []
     },
     {
       "name": "undelegate",
@@ -1630,7 +1503,7 @@ export type CoordinatorPool = {
         },
         {
           "name": "stakingProgram",
-          "address": "H27C7y9p3rrotWJUULg6prrp8fCqxbFhNqdfeapHEvHc"
+          "address": "F5JK739h8ADzhG5xGwezYcYVq4enYM1LPuCkbwQg13G2"
         },
         {
           "name": "systemProgram",
@@ -1847,54 +1720,59 @@ export type CoordinatorPool = {
     },
     {
       "code": 6024,
-      "name": "invalidSlashCustodyAccount"
+      "name": "tooMuchExposureToCoordinatorPool",
+      "msg": "Too much exposure to coordinator pool"
     },
     {
       "code": 6025,
+      "name": "invalidSlashCustodyAccount"
+    },
+    {
+      "code": 6026,
       "name": "stakingAdminAuthorityRequired",
       "msg": "Only staking admin authority can perform this action"
     },
     {
-      "code": 6026,
+      "code": 6027,
       "name": "coordinatorAlreadyExists"
     },
     {
-      "code": 6027,
+      "code": 6028,
       "name": "invalidEpochRange",
       "msg": "Invalid epoch range: end epoch must be greater than start epoch"
     },
     {
-      "code": 6028,
+      "code": 6029,
       "name": "tooManySeasons",
       "msg": "Maximum number of seasons (12) reached"
     },
     {
-      "code": 6029,
+      "code": 6030,
       "name": "seasonOverlap",
       "msg": "Season overlaps with an existing season"
     },
     {
-      "code": 6030,
+      "code": 6031,
       "name": "invalidSeasonIndex",
       "msg": "Invalid season index"
     },
     {
-      "code": 6031,
+      "code": 6032,
       "name": "seasonAlreadyLocked",
       "msg": "Season is already locked with coordinators"
     },
     {
-      "code": 6032,
+      "code": 6033,
       "name": "noCoordinatorsToLock",
       "msg": "No coordinators available to lock for the season"
     },
     {
-      "code": 6033,
+      "code": 6034,
       "name": "tooManyCoordinatorsForSeason",
       "msg": "Too many coordinators for season (max 20)"
     },
     {
-      "code": 6034,
+      "code": 6035,
       "name": "noActiveSeason",
       "msg": "No active season"
     }
@@ -2220,6 +2098,12 @@ export type CoordinatorPool = {
           {
             "name": "activationEpoch",
             "type": "u64"
+          },
+          {
+            "name": "unlockingStart",
+            "type": {
+              "option": "u64"
+            }
           },
           {
             "name": "sharesAcquired",

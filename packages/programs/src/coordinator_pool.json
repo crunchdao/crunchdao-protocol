@@ -1,8 +1,8 @@
 {
-  "address": "EPub1ykNBPdYLSDfb8RV6iZ8EYFMvVs5fBvaWiCgdRnS",
+  "address": "h6xvdujoHa6FNB42JeC3pktXyssShCUX5BKzeJGCKix",
   "metadata": {
     "name": "coordinator_pool",
-    "version": "0.9.0",
+    "version": "0.9.1",
     "spec": "0.1.0",
     "description": "Created with Anchor"
   },
@@ -54,38 +54,38 @@
             "program": {
               "kind": "const",
               "value": [
-                238,
-                3,
-                146,
-                152,
-                107,
-                157,
-                28,
-                54,
-                67,
-                73,
-                83,
-                242,
-                127,
+                209,
+                29,
+                131,
+                221,
+                214,
+                12,
+                244,
+                206,
+                203,
                 149,
-                150,
-                136,
-                252,
-                32,
+                189,
                 52,
-                78,
-                207,
-                149,
-                163,
-                58,
-                21,
-                36,
-                75,
-                60,
-                92,
-                222,
-                2,
-                95
+                135,
+                150,
+                129,
+                27,
+                6,
+                102,
+                50,
+                107,
+                252,
+                17,
+                109,
+                10,
+                8,
+                90,
+                212,
+                175,
+                48,
+                95,
+                187,
+                255
               ]
             }
           }
@@ -494,38 +494,38 @@
             "program": {
               "kind": "const",
               "value": [
-                238,
-                3,
-                146,
-                152,
-                107,
-                157,
-                28,
-                54,
-                67,
-                73,
-                83,
-                242,
-                127,
+                209,
+                29,
+                131,
+                221,
+                214,
+                12,
+                244,
+                206,
+                203,
                 149,
-                150,
-                136,
-                252,
-                32,
+                189,
                 52,
-                78,
-                207,
-                149,
-                163,
-                58,
-                21,
-                36,
-                75,
-                60,
-                92,
-                222,
-                2,
-                95
+                135,
+                150,
+                129,
+                27,
+                6,
+                102,
+                50,
+                107,
+                252,
+                17,
+                109,
+                10,
+                8,
+                90,
+                212,
+                175,
+                48,
+                95,
+                187,
+                255
               ]
             }
           }
@@ -569,38 +569,38 @@
             "program": {
               "kind": "const",
               "value": [
-                238,
-                3,
-                146,
-                152,
-                107,
-                157,
-                28,
-                54,
-                67,
-                73,
-                83,
-                242,
-                127,
+                209,
+                29,
+                131,
+                221,
+                214,
+                12,
+                244,
+                206,
+                203,
                 149,
-                150,
-                136,
-                252,
-                32,
+                189,
                 52,
-                78,
-                207,
-                149,
-                163,
-                58,
-                21,
-                36,
-                75,
-                60,
-                92,
-                222,
-                2,
-                95
+                135,
+                150,
+                129,
+                27,
+                6,
+                102,
+                50,
+                107,
+                252,
+                17,
+                109,
+                10,
+                8,
+                90,
+                212,
+                175,
+                48,
+                95,
+                187,
+                255
               ]
             }
           }
@@ -926,8 +926,38 @@
           }
         },
         {
+          "name": "stake_account_custody",
+          "docs": [
+            "CHECK : This AccountInfo is safe because it will checked in staking program"
+          ],
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ],
+            "program": {
+              "kind": "account",
+              "path": "staking_program"
+            }
+          }
+        },
+        {
           "name": "staking_program",
-          "address": "H27C7y9p3rrotWJUULg6prrp8fCqxbFhNqdfeapHEvHc"
+          "address": "F5JK739h8ADzhG5xGwezYcYVq4enYM1LPuCkbwQg13G2"
         },
         {
           "name": "system_program",
@@ -1069,38 +1099,38 @@
             "program": {
               "kind": "const",
               "value": [
-                238,
-                3,
-                146,
-                152,
-                107,
-                157,
-                28,
-                54,
-                67,
-                73,
-                83,
-                242,
-                127,
+                209,
+                29,
+                131,
+                221,
+                214,
+                12,
+                244,
+                206,
+                203,
                 149,
-                150,
-                136,
-                252,
-                32,
+                189,
                 52,
-                78,
-                207,
-                149,
-                163,
-                58,
-                21,
-                36,
-                75,
-                60,
-                92,
-                222,
-                2,
-                95
+                135,
+                150,
+                129,
+                27,
+                6,
+                102,
+                50,
+                107,
+                252,
+                17,
+                109,
+                10,
+                8,
+                90,
+                212,
+                175,
+                48,
+                95,
+                187,
+                255
               ]
             }
           }
@@ -1252,163 +1282,6 @@
           }
         }
       ]
-    },
-    {
-      "name": "set_delegation",
-      "discriminator": [
-        28,
-        231,
-        56,
-        197,
-        225,
-        173,
-        129,
-        74
-      ],
-      "accounts": [
-        {
-          "name": "signer",
-          "writable": true,
-          "signer": true
-        },
-        {
-          "name": "pool_config",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  111,
-                  114,
-                  100,
-                  105,
-                  110,
-                  97,
-                  116,
-                  111,
-                  114,
-                  95,
-                  112,
-                  111,
-                  111,
-                  108,
-                  95,
-                  99,
-                  111,
-                  110,
-                  102,
-                  105,
-                  103
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "coordinator_pool_data",
-          "writable": true,
-          "relations": [
-            "pool_config"
-          ]
-        }
-      ],
-      "args": [
-        {
-          "name": "coordinator_index",
-          "type": "u8"
-        },
-        {
-          "name": "total_delegation",
-          "type": "u64"
-        },
-        {
-          "name": "delta_delegation",
-          "type": "i64"
-        },
-        {
-          "name": "total_self_delegation",
-          "type": "u64"
-        },
-        {
-          "name": "delta_self_delegation",
-          "type": "i64"
-        }
-      ]
-    },
-    {
-      "name": "setup_coordinator_staking_pool_account",
-      "discriminator": [
-        238,
-        154,
-        25,
-        160,
-        53,
-        133,
-        158,
-        60
-      ],
-      "accounts": [
-        {
-          "name": "signer",
-          "signer": true
-        },
-        {
-          "name": "staking_account"
-        },
-        {
-          "name": "coordinator_pool_data",
-          "writable": true,
-          "relations": [
-            "pool_config"
-          ]
-        },
-        {
-          "name": "pool_config",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  111,
-                  114,
-                  100,
-                  105,
-                  110,
-                  97,
-                  116,
-                  111,
-                  114,
-                  95,
-                  112,
-                  111,
-                  111,
-                  108,
-                  95,
-                  99,
-                  111,
-                  110,
-                  102,
-                  105,
-                  103
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "new_stake_account_option",
-          "optional": true
-        },
-        {
-          "name": "current_stake_account_option",
-          "optional": true
-        }
-      ],
-      "args": []
     },
     {
       "name": "undelegate",
@@ -1624,7 +1497,7 @@
         },
         {
           "name": "staking_program",
-          "address": "H27C7y9p3rrotWJUULg6prrp8fCqxbFhNqdfeapHEvHc"
+          "address": "F5JK739h8ADzhG5xGwezYcYVq4enYM1LPuCkbwQg13G2"
         },
         {
           "name": "system_program",
@@ -1841,54 +1714,59 @@
     },
     {
       "code": 6024,
-      "name": "InvalidSlashCustodyAccount"
+      "name": "TooMuchExposureToCoordinatorPool",
+      "msg": "Too much exposure to coordinator pool"
     },
     {
       "code": 6025,
+      "name": "InvalidSlashCustodyAccount"
+    },
+    {
+      "code": 6026,
       "name": "StakingAdminAuthorityRequired",
       "msg": "Only staking admin authority can perform this action"
     },
     {
-      "code": 6026,
+      "code": 6027,
       "name": "CoordinatorAlreadyExists"
     },
     {
-      "code": 6027,
+      "code": 6028,
       "name": "InvalidEpochRange",
       "msg": "Invalid epoch range: end epoch must be greater than start epoch"
     },
     {
-      "code": 6028,
+      "code": 6029,
       "name": "TooManySeasons",
       "msg": "Maximum number of seasons (12) reached"
     },
     {
-      "code": 6029,
+      "code": 6030,
       "name": "SeasonOverlap",
       "msg": "Season overlaps with an existing season"
     },
     {
-      "code": 6030,
+      "code": 6031,
       "name": "InvalidSeasonIndex",
       "msg": "Invalid season index"
     },
     {
-      "code": 6031,
+      "code": 6032,
       "name": "SeasonAlreadyLocked",
       "msg": "Season is already locked with coordinators"
     },
     {
-      "code": 6032,
+      "code": 6033,
       "name": "NoCoordinatorsToLock",
       "msg": "No coordinators available to lock for the season"
     },
     {
-      "code": 6033,
+      "code": 6034,
       "name": "TooManyCoordinatorsForSeason",
       "msg": "Too many coordinators for season (max 20)"
     },
     {
-      "code": 6034,
+      "code": 6035,
       "name": "NoActiveSeason",
       "msg": "No active season"
     }
@@ -2214,6 +2092,12 @@
           {
             "name": "activation_epoch",
             "type": "u64"
+          },
+          {
+            "name": "unlocking_start",
+            "type": {
+              "option": "u64"
+            }
           },
           {
             "name": "shares_acquired",

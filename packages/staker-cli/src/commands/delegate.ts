@@ -1,7 +1,6 @@
 import { BaseCommand } from "@crunchdao/shared-cli";
-import { formatCrunch, parseCrunch } from "@crunchdao/sdk";
+import { formatCrunch, parseCrunch, StakingClient } from "@crunchdao/sdk";
 import { PublicKey } from "@solana/web3.js";
-import BN from "bn.js";
 
 export class DelegateCommand extends BaseCommand {
   async execute(coordinator: PublicKey, amount: number): Promise<void> {
@@ -9,14 +8,13 @@ export class DelegateCommand extends BaseCommand {
       const formattedAmount = formatCrunch(parseCrunch(amount));
       this.displayAction(`Delegating ${formattedAmount} CRNCH to ${coordinator.toBase58()}`);
 
-      const amountBN = new BN(parseCrunch(amount).toString());
+      const stakingClient = new StakingClient({
+        connection: this.provider.connection,
+        wallet: this.provider.wallet,
+      });
 
-      const signature = await this.coordinatorPoolProgram.methods
-        .delegate(amountBN)
-        .accounts({
-          coordinator,
-        })
-        .rpc();
+      const amountBigInt = parseCrunch(amount);
+      const signature = await stakingClient.stakeToCoordinator(coordinator, amountBigInt);
 
       this.displayActionComplete(`Delegated ${formattedAmount} CRNCH`);
       console.log(`Transaction: ${signature}`);

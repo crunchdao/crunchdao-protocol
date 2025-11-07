@@ -1,5 +1,5 @@
 import { Program, BN, AnchorProvider } from "@coral-xyz/anchor";
-import { CoordinatorPool, CoordinatorPoolIDL, StakingIDL } from "@crunchdao/programs";
+import { CoordinatorPool, CoordinatorPoolIDL } from "@crunchdao/programs";
 import {
   Keypair,
   PublicKey,
@@ -209,39 +209,6 @@ export async function withCreatePoolData(
   };
 }
 
-export async function setupCoordinatorStakingPoolAccount(
-  coordinatorPoolProgram: Program<CoordinatorPool>,
-  signer: Keypair,
-  stakingAccount: PublicKey
-): Promise<string> {
-  const provider = coordinatorPoolProgram.provider as AnchorProvider;
-  const connection = provider.connection;
-
-  const tx = await coordinatorPoolProgram.methods
-    .setupCoordinatorStakingPoolAccount()
-    .accounts({
-      signer: signer.publicKey,
-      stakingAccount: stakingAccount,
-      newStakeAccountOption: stakingAccount,
-      currentStakeAccountOption: null,
-    })
-    .transaction();
-
-  // Sign transaction, broadcast, and confirm
-  const blockhash = await connection.getLatestBlockhash();
-  tx.recentBlockhash = blockhash.blockhash;
-  tx.feePayer = provider.wallet.publicKey;
-
-  // Sign with the poolData keypair first
-  tx.partialSign(signer);
-
-  // Then sign with wallet
-  const signed = await provider.wallet.signTransaction(tx);
-  const signature = await connection.sendRawTransaction(signed.serialize());
-  log.debug("Transaction sent: ", signature);
-  return signature;
-}
-
 export async function addCoordinatorToPoolData(
   coordinatorPoolProgram: Program<CoordinatorPool>,
   coordinator: PublicKey
@@ -254,8 +221,6 @@ export async function addCoordinatorToPoolData(
 export type CoordinatorPoolService = {
   delegate: (amount: BN, coordinator: PublicKey) => Promise<string>;
   undelegate: (positionIndex: number, amount: BN, coordinator: PublicKey) => Promise<string>;
-  claim: (coordinator: PublicKey) => Promise<string>;
-  claimAll: () => Promise<{ coordinator: PublicKey; signature: string }[]>;
   getCoordinatorPoolDataProxy: () => Promise<CoordinatorPoolDataProxy>;
 };
 
@@ -290,52 +255,6 @@ export const CoordinatorPoolServiceWithContext = function (
       .rpc();
   }
 
-  async function claim(coordinator: PublicKey): Promise<string> {
-    const provider = program.provider as AnchorProvider;
-    const userKey = provider.wallet.publicKey;
-
-    const stakingProgramId = new PublicKey(StakingIDL.address);
-
-    // First derive the user's stake account
-    const [userStakeAccount] = PublicKey.findProgramAddressSync(
-      [Buffer.from("staking_account"), userKey.toBuffer()],
-      stakingProgramId
-    );
-
-    // Then derive the user's staking positions PDA from the stake account
-    const [stakeAccountPositions] = PublicKey.findProgramAddressSync(
-      [Buffer.from("staking_positions"), userStakeAccount.toBuffer()],
-      stakingProgramId
-    );
-
-    return await program.methods
-      .claim()
-      .accounts({
-        coordinator,
-        stakeAccountPositions,
-      })
-      .rpc();
-  }
-
-  async function claimAll(): Promise<{ coordinator: PublicKey; signature: string }[]> {
-    const proxy = await getCoordinatorPoolDataProxy();
-    const coordinators = proxy.getCoordinators();
-
-    const results: { coordinator: PublicKey; signature: string }[] = [];
-
-    for (const coordinator of coordinators) {
-      try {
-        const signature = await claim(coordinator);
-        results.push({ coordinator, signature });
-        log.debug(`Claimed rewards for coordinator ${coordinator.toBase58()}: ${signature}`);
-      } catch (error) {
-        log.debug(`Failed to claim rewards for coordinator ${coordinator.toBase58()}: ${error}`);
-      }
-    }
-
-    return results;
-  }
-
   const getCoordinatorPoolDataProxy = async (): Promise<CoordinatorPoolDataProxy> => {
     return await CoordinatorPoolDataProxy.createCoordinatorPoolDataProxy(program);
   };
@@ -343,9 +262,7 @@ export const CoordinatorPoolServiceWithContext = function (
   return {
     delegate,
     undelegate,
-    claim,
     getCoordinatorPoolDataProxy,
-    claimAll,
   };
 };
 

@@ -1,5 +1,53 @@
 # @crunchdao/programs
 
+## 7.0.1
+
+### Patch Changes
+
+- [#252](https://github.com/crunchdao/crunchdao-protocol/pull/252) [`60108fe`](https://github.com/crunchdao/crunchdao-protocol/commit/60108fe5ea6d1c76fa54d9eb0022d2d7cd5d8faf) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - bring back coordinator_stake_accounts in idl
+
+## 7.0.0
+
+### Major Changes
+
+- [#225](https://github.com/crunchdao/crunchdao-protocol/pull/225) [`7bb5ba0`](https://github.com/crunchdao/crunchdao-protocol/commit/7bb5ba03f562320628717ff45c2f2d3ab55e4082) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Cleanup unnecessary instructions
+
+## 6.0.0
+
+### Major Changes
+
+- [#238](https://github.com/crunchdao/crunchdao-protocol/pull/238) [`3012761`](https://github.com/crunchdao/crunchdao-protocol/commit/301276164d92304cc001349aeadd64e94bcb348d) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Move to cruncher_index reading from claimrecord in stead of crunch.crunchers
+
+## 5.0.1
+
+### Patch Changes
+
+- [`a30f677`](https://github.com/crunchdao/crunchdao-protocol/commit/a30f677a856f7ea89715e292e3731dd8adb28414) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Bump
+
+## 5.0.0
+
+### Major Changes
+
+- [#233](https://github.com/crunchdao/crunchdao-protocol/pull/233) [`7b24418`](https://github.com/crunchdao/crunchdao-protocol/commit/7b24418dcf3cbdb4661d246cdc61c531272d79bb) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - New program IDL release with purge_unused_crunchers instruction
+
+## 4.0.0
+
+### Major Changes
+
+- [#224](https://github.com/crunchdao/crunchdao-protocol/pull/224) [`87fdfef`](https://github.com/crunchdao/crunchdao-protocol/commit/87fdfef2091695c0bc36046ffbea5a60fecdd66a) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - New programsIds for staking and coordinator-pool programs
+
+## 3.0.2
+
+### Patch Changes
+
+- [#218](https://github.com/crunchdao/crunchdao-protocol/pull/218) [`a4038c1`](https://github.com/crunchdao/crunchdao-protocol/commit/a4038c1d55cf655f89f5bf8061b05bea3e16dde5) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Added staking custody account to delegate instruction
+
+## 3.0.1
+
+### Patch Changes
+
+- [#212](https://github.com/crunchdao/crunchdao-protocol/pull/212) [`06a04bd`](https://github.com/crunchdao/crunchdao-protocol/commit/06a04bdbad0a81f5843b2e7a23f5f9cddcc57192) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Bring back Unlocking Start
+
 ## 3.0.0
 
 ### Major Changes

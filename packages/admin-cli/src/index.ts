@@ -14,6 +14,12 @@ import { UpdateFoundationMarginPercentageCommand } from "./commands/update-found
 import { UpdateFoundationWalletCommand } from "./commands/update-foundation-wallet";
 import { UpdateBurnWalletCommand } from "./commands/update-burn-wallet";
 import { ListCoordinatorsCommand } from "./commands/coordinator/list-coordinators";
+import { PurgeUnusedCrunchersCommand } from "./commands/coordinator/purge-unused-crunchers";
+import { CompactUnusedCrunchersCommand } from "./commands/coordinator/compact-unused-crunchers";
+import { ResetCrunchCrunchersCommand } from "./commands/coordinator/reset-crunch-crunchers";
+import { InitCrunchRegistrationStateCommand } from "./commands/coordinator/init-crunch-registration-state";
+import { ExportCrunchersCommand } from "./commands/coordinator/export-crunchers";
+import { ShowClaimRecordCommand } from "./commands/coordinator/show-claim-record";
 import { createRealmCommand, getRealmCommand, createGovernanceCommand } from "./commands/realms";
 import { addAdminConfigCommands } from "./commands/config/admin-config-commands";
 
@@ -30,6 +36,7 @@ import { UpdateStakingConfigCommand } from "./commands/staking/update-config";
 import { SetupTokenCommand } from "./commands/token/setup";
 import { SetTokenMetadataCommand } from "./commands/token/set-metadata";
 import { TransferTokenAuthorityCommand } from "./commands/token/transfer-authority";
+import { AirdropCommand } from "./commands/token/airdrop";
 
 // Tournament commands
 import { TournamentPayoutCommand } from "./commands/tournament/payout";
@@ -136,6 +143,68 @@ coordinatorCommand
     await cmd.execute({ buffer, idlBuffer: options.idlBuffer });
   });
 
+coordinatorCommand
+  .command("purge-unused-crunchers")
+  .description("Truncate trailing crunchers without active models")
+  .argument("<crunch>", "Crunch name or address")
+  .action(async (crunch) => {
+    const opts = program.opts();
+    const cmd = new PurgeUnusedCrunchersCommand(opts);
+    await cmd.execute(crunch);
+  });
+
+coordinatorCommand
+  .command("compact-unused-crunchers")
+  .description("Remove crunchers without models and remap model indices")
+  .argument("<crunch>", "Crunch name or address")
+  .action(async (crunch) => {
+    const opts = program.opts();
+    const cmd = new CompactUnusedCrunchersCommand(opts);
+    await cmd.execute(crunch);
+  });
+
+coordinatorCommand
+  .command("init-crunch-registration-state")
+  .description("Initialize CrunchRegistrationState PDA with current cruncher count")
+  .argument("<crunch>", "Crunch name or address")
+  .action(async (crunch) => {
+    const opts = program.opts();
+    const cmd = new InitCrunchRegistrationStateCommand(opts);
+    await cmd.execute(crunch);
+  });
+
+coordinatorCommand
+  .command("reset-crunch-crunchers")
+  .description("Force reset the crunchers list on the Crunch account")
+  .argument("<crunch>", "Crunch name or address")
+  .action(async (crunch) => {
+    const opts = program.opts();
+    const cmd = new ResetCrunchCrunchersCommand(opts);
+    await cmd.execute(crunch);
+  });
+
+coordinatorCommand
+  .command("export-crunchers")
+  .description("Export the list of cruncher addresses from a crunch")
+  .argument("<crunch>", "Crunch name or address")
+  .argument("<output-file>", "Output file path for the cruncher addresses")
+  .action(async (crunch, outputFile) => {
+    const opts = program.opts();
+    const cmd = new ExportCrunchersCommand(opts);
+    await cmd.execute(crunch, outputFile);
+  });
+
+coordinatorCommand
+  .command("show-claim-record")
+  .description("Show CheckpointClaimRecord for a wallet address and crunch")
+  .argument("<crunch>", "Crunch name or address")
+  .argument("<wallet>", "Wallet address (Base58)")
+  .action(async (crunch, wallet) => {
+    const opts = program.opts();
+    const cmd = new ShowClaimRecordCommand(opts);
+    await cmd.execute(crunch, wallet);
+  });
+
 // Staking pool management commands
 const stakingPoolCommands = program.command("staking").description("Staking Management");
 
@@ -228,6 +297,17 @@ tokenCommand
     const opts = program.opts();
     const cmd = new TransferTokenAuthorityCommand(opts);
     await cmd.execute(newAuthority);
+  });
+
+tokenCommand
+  .command("airdrop")
+  .description("Mint and airdrop CRNCH tokens to a wallet (devnet only)")
+  .argument("<recipient>", "Recipient wallet address (Base58)")
+  .argument("<amount>", "Amount of CRNCH tokens to airdrop (in whole tokens)")
+  .action(async (recipient, amount) => {
+    const opts = program.opts();
+    const cmd = new AirdropCommand(opts);
+    await cmd.execute(recipient, parseFloat(amount));
   });
 
 // Main parameters commands
