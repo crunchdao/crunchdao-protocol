@@ -5,7 +5,6 @@ import { PublicKey } from "@solana/web3.js";
 export class ShowCoordinatorPoolConfigCommand extends BaseCommand {
   async execute(): Promise<void> {
     try {
-      
       // Check if JSON output is requested
       if (this.resolvedOptions.output === "json") {
         const poolConfig = await getCoordinatorPoolConfig(this.coordinatorPoolProgram);

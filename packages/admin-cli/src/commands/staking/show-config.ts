@@ -5,7 +5,6 @@ import { PublicKey } from "@solana/web3.js";
 export class ShowStakingConfigCommand extends BaseCommand {
   async execute(): Promise<void> {
     try {
-      
       // Check if JSON output is requested
       if (this.resolvedOptions.output === "json") {
         const stakingConfig = await getStakingConfig(this.stakingProgram);

@@ -46,9 +46,7 @@ describe("Staking Authority Handover", () => {
 
     // Propose USER_KEYPAIR as new admin
     log.info("Proposing new staking admin authority:", USER_KEYPAIR.publicKey.toBase58());
-    await adminStakingProgram.methods
-      .proposeStakingAdminAuthority(USER_KEYPAIR.publicKey)
-      .rpc();
+    await adminStakingProgram.methods.proposeStakingAdminAuthority(USER_KEYPAIR.publicKey).rpc();
 
     const configAfter = await getStakingConfig(adminStakingProgram);
     expect(configAfter.proposedStakingAdminAuthority).toEqual(USER_KEYPAIR.publicKey);
@@ -57,9 +55,7 @@ describe("Staking Authority Handover", () => {
 
   it("should fail when non-admin tries to propose new authority", async () => {
     await expect(async () => {
-      await userStakingProgram.methods
-        .proposeStakingAdminAuthority(PublicKey.unique())
-        .rpc();
+      await userStakingProgram.methods.proposeStakingAdminAuthority(PublicKey.unique()).rpc();
     }).rejects.toThrow("OnlyAdminAllowed");
   });
 
@@ -107,9 +103,7 @@ describe("Staking Authority Handover", () => {
   it("should fail when old admin tries to propose after handover", async () => {
     // USER_KEYPAIR is no longer admin, so this should fail
     await expect(async () => {
-      await userStakingProgram.methods
-        .proposeStakingAdminAuthority(USER_KEYPAIR.publicKey)
-        .rpc();
+      await userStakingProgram.methods.proposeStakingAdminAuthority(USER_KEYPAIR.publicKey).rpc();
     }).rejects.toThrow("OnlyAdminAllowed");
   });
 

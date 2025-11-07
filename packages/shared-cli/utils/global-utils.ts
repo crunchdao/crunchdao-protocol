@@ -75,10 +75,7 @@ export async function displayStakingConfig(program: any, network: string): Promi
 
     // Display as a table
     mainTable.push(
-      [
-        chalk.yellow("Config Address"),
-        formatAddressWithLink(configAddress.toBase58(), network),
-      ],
+      [chalk.yellow("Config Address"), formatAddressWithLink(configAddress.toBase58(), network)],
       [chalk.yellow("Bump"), stakingConfig.bump.toString()],
       [
         chalk.yellow("CRNCH Mint"),
@@ -91,10 +88,7 @@ export async function displayStakingConfig(program: any, network: string): Promi
       [
         chalk.yellow("Proposed Staking Admin Authority"),
         stakingConfig.proposedStakingAdminAuthority
-          ? formatAddressWithLink(
-              stakingConfig.proposedStakingAdminAuthority.toBase58(),
-              network
-            )
+          ? formatAddressWithLink(stakingConfig.proposedStakingAdminAuthority.toBase58(), network)
           : "None",
       ],
       [
@@ -113,10 +107,7 @@ export async function displayStakingConfig(program: any, network: string): Promi
   }
 }
 
-export async function displayCoordinatorPoolConfig(
-  program: any,
-  network: string
-): Promise<void> {
+export async function displayCoordinatorPoolConfig(program: any, network: string): Promise<void> {
   try {
     log.info("Fetching coordinator pool configuration...");
     const poolConfig = await getCoordinatorPoolConfig(program);
@@ -131,10 +122,7 @@ export async function displayCoordinatorPoolConfig(
 
     // Display as a table
     mainTable.push(
-      [
-        chalk.yellow("Config Address"),
-        formatAddressWithLink(configAddress.toBase58(), network),
-      ],
+      [chalk.yellow("Config Address"), formatAddressWithLink(configAddress.toBase58(), network)],
       [
         chalk.yellow("Coordinator Pool Data"),
         formatAddressWithLink(poolConfig.coordinatorPoolData.toBase58(), network),
@@ -146,16 +134,10 @@ export async function displayCoordinatorPoolConfig(
       [
         chalk.yellow("Proposed Reward Program Authority"),
         poolConfig.proposedRewardProgramAuthority
-          ? formatAddressWithLink(
-              poolConfig.proposedRewardProgramAuthority.toBase58(),
-              network
-            )
+          ? formatAddressWithLink(poolConfig.proposedRewardProgramAuthority.toBase58(), network)
           : "None",
       ],
-      [
-        chalk.yellow("CRNCH Mint"),
-        formatAddressWithLink(poolConfig.crnchMint.toBase58(), network),
-      ],
+      [chalk.yellow("CRNCH Mint"), formatAddressWithLink(poolConfig.crnchMint.toBase58(), network)],
       [chalk.yellow("Y (deprecated)"), poolConfig.y.toString()]
     );
 

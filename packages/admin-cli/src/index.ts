@@ -86,7 +86,7 @@ coordinatorCommand
     await cmd.execute();
   });
 
- coordinatorCommand
+coordinatorCommand
   .command("propose-authority")
   .description("Propose Coordinator Authority")
   .argument("<key>", "Base58 encoded public key")
