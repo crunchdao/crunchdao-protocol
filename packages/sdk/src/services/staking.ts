@@ -235,7 +235,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
         .accounts({
           payer: getUserPublicKey(),
           crunchMint: CRNCH_TOKEN,
-          stakeAccountPositionsDynamic: stakePositionAccountAddress,
+          stakeAccountPositions: stakePositionAccountAddress,
         })
         .instruction()
     );
@@ -269,17 +269,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     );
     const config = await getStakingConfigPDA(program);
 
-    return await program.methods
-      .createVoterRecord()
-      .accounts({
-        signer,
-        stakingAccount,
-        voterRecord,
-        config,
-        systemProgram: SystemProgram.programId,
-        // TODO: tighten typing when Anchor TS exposes PDA helpers for these overrides.
-      } as any)
-      .rpc();
+    return await program.methods.createVoterRecord().rpc();
   }
 
   async function updateVoterWeight(
@@ -304,11 +294,17 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     if (!streamflowMetadataAccountInfo) {
       log.debug(`No streamflow metadata account found for wallet ${walletPublicKey.toBase58()}`);
     }
-    const accounts: { streamflowMetadata: PublicKey | null; streamflowAccount: PublicKey | null } =
-      {
-        streamflowMetadata: streamflowMetadataAccountInfo ? streamflowMetadataPDA : null,
-        streamflowAccount: streamflowAccount ?? null,
-      };
+
+    const [seed, stakePositionAccountAddress] = await getDynamicPositionsAccountAddressWithSeed();
+    const accounts: {
+      stakingPositions: PublicKey;
+      streamflowMetadata: PublicKey | null;
+      streamflowAccount: PublicKey | null;
+    } = {
+      streamflowMetadata: streamflowMetadataAccountInfo ? streamflowMetadataPDA : null,
+      streamflowAccount: streamflowAccount ?? null,
+      stakingPositions: stakePositionAccountAddress,
+    };
 
     return await program.methods.updateVoterWeight(action).accounts(accounts).rpc();
   }

@@ -44,6 +44,8 @@ import {
   lockInitialSeason,
 } from "./spec.accounts.initialize";
 
+import { convertBNToBigInt } from "@crunchdao/sdk/utils/bn";
+import { getStakingAccountAddress, getStakingPositionsAddress } from "@crunchdao/sdk/pdas";
 import { setLevel } from "loglevel";
 setLevel("debug");
 

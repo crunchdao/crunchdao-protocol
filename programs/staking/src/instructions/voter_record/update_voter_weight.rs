@@ -1,12 +1,11 @@
 use anchor_lang::prelude::*;
 
 use crate::constants::{
-    STAKING_ACCOUNT_SEED, STAKING_CONFIG_SEED, STAKING_POSITIONS_SEED, STREAMFLOW_METADATA_SEED,
-    VOTER_RECORD_SEED,
+    STAKING_ACCOUNT_SEED, STAKING_CONFIG_SEED, STREAMFLOW_METADATA_SEED, VOTER_RECORD_SEED,
 };
 use crate::state::{
-    max_voter_weight_record::MAX_VOTER_WEIGHT, voter_weight_record, StakingAccount, StakingConfig,
-    StakingPositions, VoterWeightAction,
+    max_voter_weight_record::MAX_VOTER_WEIGHT, voter_weight_record, DynamicPositionArray,
+    PositionData, StakingAccount, StakingConfig, VoterWeightAction,
 };
 
 use crate::state::StreamflowMetadata;
@@ -28,17 +27,18 @@ pub struct UpdateVoterWeight<'info> {
     pub staking_account: Account<'info, StakingAccount>,
 
     #[account(
-      seeds = [
-        STAKING_POSITIONS_SEED.as_bytes(),
-        staking_account.key().as_ref()
-      ],
-      bump
+        owner = crate::ID,
+        address = Pubkey::create_with_seed(
+            &signer.key(),
+            "staking-positions",
+            &crate::ID
+        ).unwrap()
     )]
-    pub staking_positions: Box<Account<'info, StakingPositions>>,
+    pub staking_positions: AccountLoader<'info, PositionData>,
 
     #[account(
         mut,
-        seeds = [VOTER_RECORD_SEED.as_bytes(), staking_positions.key().as_ref()],
+        seeds = [VOTER_RECORD_SEED.as_bytes(), staking_account.key().as_ref()],
         bump = staking_account.voter_bump)]
     pub voter_record: Account<'info, voter_weight_record::VoterWeightRecord>,
 
@@ -61,14 +61,15 @@ pub fn update_voter_weight(
     ctx: Context<UpdateVoterWeight>,
     action: VoterWeightAction,
 ) -> Result<()> {
-    let staking_positions = &ctx.accounts.staking_positions;
     let voter_record = &mut ctx.accounts.voter_record;
+
+    let staking_account_positions = &DynamicPositionArray::load(&ctx.accounts.staking_positions)?;
 
     let streamflow_account_opt = &ctx.accounts.streamflow_account;
     if streamflow_account_opt.is_none() {
         voter_record.weight_action = Some(action);
         voter_record.voter_weight =
-            compute_voter_weight(&staking_positions.positions, MAX_VOTER_WEIGHT)?;
+            compute_voter_weight(&staking_account_positions, MAX_VOTER_WEIGHT)?;
         voter_record.voter_weight_expiry = Some(Clock::get()?.slot);
         return Ok(());
     }
@@ -118,7 +119,7 @@ pub fn update_voter_weight(
 
     voter_record.weight_action = Some(action);
     voter_record.voter_weight =
-        compute_voter_weight(&staking_positions.positions, MAX_VOTER_WEIGHT)? + stream_weight;
+        compute_voter_weight(&staking_account_positions, MAX_VOTER_WEIGHT)? + stream_weight;
     voter_record.voter_weight_expiry = Some(Clock::get()?.slot);
 
     Ok(())

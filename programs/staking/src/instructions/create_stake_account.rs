@@ -48,8 +48,7 @@ pub struct CreateStakeAccount<'info> {
     pub staking_account: Account<'info, StakingAccount>,
 
     #[account(zero)]
-    pub stake_account_positions_dynamic:
-        AccountLoader<'info, staking_positions_dynamic::PositionData>,
+    pub stake_account_positions: AccountLoader<'info, staking_positions_dynamic::PositionData>,
 
     pub rent: Sysvar<'info, Rent>,
     pub token_program: Program<'info, Token>,
@@ -62,7 +61,7 @@ pub fn create_stake_account(ctx: Context<CreateStakeAccount>) -> Result<()> {
     let owner = ctx.accounts.payer.key();
 
     let staking_account_positions =
-        DynamicPositionArray::load_init(&ctx.accounts.stake_account_positions_dynamic)?;
+        DynamicPositionArray::load_init(&ctx.accounts.stake_account_positions)?;
     staking_account_positions.set_owner(&owner)?;
 
     staking_account.authority_bump = deposit_authority_bump; //why do we store here the deposit_authority_bump
@@ -74,7 +73,7 @@ pub fn create_stake_account(ctx: Context<CreateStakeAccount>) -> Result<()> {
         "User deposit accounts setup token {}, metadata {}, positions {}",
         ctx.accounts.user_deposit.key(),
         staking_account.key(),
-        &ctx.accounts.stake_account_positions_dynamic.key(),
+        &ctx.accounts.staking_account.key(),
     );
     Ok(())
 }

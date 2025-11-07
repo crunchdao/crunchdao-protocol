@@ -496,7 +496,7 @@ export type Staking = {
           }
         },
         {
-          "name": "stakeAccountPositionsDynamic",
+          "name": "stakeAccountPositions",
           "writable": true
         },
         {
@@ -1177,37 +1177,7 @@ export type Staking = {
           }
         },
         {
-          "name": "stakingPositions",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  115,
-                  116,
-                  97,
-                  107,
-                  105,
-                  110,
-                  103,
-                  95,
-                  112,
-                  111,
-                  115,
-                  105,
-                  116,
-                  105,
-                  111,
-                  110,
-                  115
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "stakingAccount"
-              }
-            ]
-          }
+          "name": "stakingPositions"
         },
         {
           "name": "voterRecord",
@@ -1233,7 +1203,7 @@ export type Staking = {
               },
               {
                 "kind": "account",
-                "path": "stakingPositions"
+                "path": "stakingAccount"
               }
             ]
           }
