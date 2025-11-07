@@ -74,25 +74,6 @@ program
   .option("-o, --output <format>", "Output format (json)")
   .option("-m, --multisig <address>", "Squads multisig address for admin operations");
 
-program
-  .command("propose-coordinator-authority")
-  .description("Propose Coordinator Authority")
-  .argument("<key>", "Base58 encoded public key")
-  .action(async (configData) => {
-    const opts = program.opts();
-    const cmd = new ProposeCoordinatorAuthorityCommand(opts);
-    await cmd.execute(new PublicKey(configData));
-  });
-
-program
-  .command("accept-coordinator-authority")
-  .description("Accept Coordinator Authority")
-  .action(async () => {
-    const opts = program.opts();
-    const cmd = new AcceptCoordinatorAuthorityCommand(opts);
-    await cmd.execute();
-  });
-
 // Crunch management commands
 const coordinatorCommand = program.command("coordinator").description("Coordinator Management");
 
@@ -103,6 +84,84 @@ coordinatorCommand
     const opts = program.opts();
     const cmd = new ShowConfigCommand(opts);
     await cmd.execute();
+  });
+
+ coordinatorCommand
+  .command("propose-authority")
+  .description("Propose Coordinator Authority")
+  .argument("<key>", "Base58 encoded public key")
+  .action(async (configData) => {
+    const opts = program.opts();
+    const cmd = new ProposeCoordinatorAuthorityCommand(opts);
+    await cmd.execute(new PublicKey(configData));
+  });
+
+coordinatorCommand
+  .command("accept-authority")
+  .description("Accept Coordinator Authority")
+  .action(async () => {
+    const opts = program.opts();
+    const cmd = new AcceptCoordinatorAuthorityCommand(opts);
+    await cmd.execute();
+  });
+
+coordinatorCommand
+  .command("setup-margin-atas")
+  .description("Setup margin ATAs")
+  .action(async () => {
+    const opts = program.opts();
+    const cmd = new SetupMarginAtasCommand(opts);
+    await cmd.execute();
+  });
+
+coordinatorCommand
+  .command("update-claim-expiry")
+  .description("Update claim expiry seconds")
+  .argument("<expiry>", "Expiry time in seconds")
+  .action(async (expiry) => {
+    const opts = program.opts();
+    const cmd = new UpdateClaimExpiryCommand(opts);
+    await cmd.execute(expiry);
+  });
+
+coordinatorCommand
+  .command("update-burn-margin-percentage")
+  .description("Update burn margin percentage")
+  .argument("<percentage>", "Burn margin percentage (0-100)")
+  .action(async (percentage) => {
+    const opts = program.opts();
+    const cmd = new UpdateBurnMarginPercentageCommand(opts);
+    await cmd.execute(parseInt(percentage));
+  });
+
+coordinatorCommand
+  .command("update-foundation-margin-percentage")
+  .description("Update foundation margin percentage")
+  .argument("<percentage>", "Foundation margin percentage (0-100)")
+  .action(async (percentage) => {
+    const opts = program.opts();
+    const cmd = new UpdateFoundationMarginPercentageCommand(opts);
+    await cmd.execute(parseInt(percentage));
+  });
+
+coordinatorCommand
+  .command("update-foundation-wallet")
+  .description("Update foundation wallet address")
+  .argument("<wallet>", "Base58 encoded public key of the foundation wallet")
+  .action(async (wallet) => {
+    const opts = program.opts();
+    const cmd = new UpdateFoundationWalletCommand(opts);
+    await cmd.execute(new PublicKey(wallet));
+  });
+
+coordinatorCommand
+  .command("update-burn-wallet")
+  .description("Update burn wallet address")
+  .argument("<wallet>", "Base58 encoded public key of the burn wallet")
+  .action(async (wallet) => {
+    const opts = program.opts();
+    const cmd = new UpdateBurnWalletCommand(opts);
+    await cmd.execute(new PublicKey(wallet));
   });
 
 coordinatorCommand
@@ -319,66 +378,6 @@ tokenCommand
     const opts = program.opts();
     const cmd = new AirdropCommand(opts);
     await cmd.execute(recipient, parseFloat(amount));
-  });
-
-// Main parameters commands
-program
-  .command("setup-margin-atas")
-  .description("Setup margin ATAs")
-  .action(async () => {
-    const opts = program.opts();
-    const cmd = new SetupMarginAtasCommand(opts);
-    await cmd.execute();
-  });
-
-program
-  .command("update-claim-expiry")
-  .description("Update claim expiry seconds")
-  .argument("<expiry>", "Expiry time in seconds")
-  .action(async (expiry) => {
-    const opts = program.opts();
-    const cmd = new UpdateClaimExpiryCommand(opts);
-    await cmd.execute(expiry);
-  });
-
-program
-  .command("update-burn-margin-percentage")
-  .description("Update burn margin percentage")
-  .argument("<percentage>", "Burn margin percentage (0-100)")
-  .action(async (percentage) => {
-    const opts = program.opts();
-    const cmd = new UpdateBurnMarginPercentageCommand(opts);
-    await cmd.execute(parseInt(percentage));
-  });
-
-program
-  .command("update-foundation-margin-percentage")
-  .description("Update foundation margin percentage")
-  .argument("<percentage>", "Foundation margin percentage (0-100)")
-  .action(async (percentage) => {
-    const opts = program.opts();
-    const cmd = new UpdateFoundationMarginPercentageCommand(opts);
-    await cmd.execute(parseInt(percentage));
-  });
-
-program
-  .command("update-foundation-wallet")
-  .description("Update foundation wallet address")
-  .argument("<wallet>", "Base58 encoded public key of the foundation wallet")
-  .action(async (wallet) => {
-    const opts = program.opts();
-    const cmd = new UpdateFoundationWalletCommand(opts);
-    await cmd.execute(new PublicKey(wallet));
-  });
-
-program
-  .command("update-burn-wallet")
-  .description("Update burn wallet address")
-  .argument("<wallet>", "Base58 encoded public key of the burn wallet")
-  .action(async (wallet) => {
-    const opts = program.opts();
-    const cmd = new UpdateBurnWalletCommand(opts);
-    await cmd.execute(new PublicKey(wallet));
   });
 
 // Governance commands
