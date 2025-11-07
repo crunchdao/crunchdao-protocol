@@ -22,9 +22,9 @@ import {
   getPositionState,
   getCurrentEpoch,
 } from "@crunchdao/sdk";
+import { getStakingAccountAddress } from "@crunchdao/sdk/pdas";
 
 import { CoordinatorPool, CoordinatorPoolIDL, Staking, StakingIDL } from "@crunchdao/programs";
-import { loadKeypair } from "@crunchdao/shared-cli";
 type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
 import { getMint } from "@solana/spl-token";
 
@@ -45,9 +45,8 @@ import {
 } from "./spec.accounts.initialize";
 
 import { convertBNToBigInt } from "@crunchdao/sdk/utils/bn";
-import { getStakingAccountAddress, getStakingPositionsAddress } from "@crunchdao/sdk/pdas";
 import { setLevel } from "loglevel";
-setLevel("debug");
+setLevel("warn");
 
 const INITIAL_DEPOSIT_AMOUNT = 10; // 10 CRNCH
 const AMOUNT_TO_SELF_DELEGATE = 5; // 5 CRNCH
@@ -461,16 +460,27 @@ describe("test the poolprogram with coordinator wallet", () => {
     await stakingClient.depositAmount(depositAmountInSmallestUnit);
     const poolConfig = await getCoordinatorPoolConfig(poolProgram);
 
-    const stakingPositionsAccounts = await stakingProgram.account.stakingPositions.all();
-    expect(stakingPositionsAccounts.length).toBe(2); // one for the user, one for the coordinator
+    const stakingAccountAddress = getStakingAccountAddress(COORDINATOR_KEYPAIR.publicKey);
+    const stakingAccount = await stakingProgram.account.stakingAccount.fetch(stakingAccountAddress);
+    expect(stakingAccount.userKey.toBase58()).toBe(COORDINATOR_KEYPAIR.publicKey.toBase58());
+    expect(stakingAccount.nextIndex).toBe(0);
 
-    // Removed unused initial assignment to coordinatorPoolData
+    const account = await stakingClient.getStakingPositionsAccount();
+    console.log(account.owner.toBase58(), account.positions);
+    expect(account.filledPositionsCount).toBe(0);
 
     const amountToDelegate = await convert_to_smallest_crunch_unit(
       provider.connection,
       AMOUNT_TO_SELF_DELEGATE
     );
+    try {
+      await stakingClient.stakeToCoordinator(COORDINATOR_KEYPAIR.publicKey, amountToDelegate);
+    } catch (error) {
+      log.error("Error during self-delegation", error);
+      throw error;
+    }
     await stakingClient.stakeToCoordinator(COORDINATOR_KEYPAIR.publicKey, amountToDelegate);
+
     // check if it was delegated, it should be in selfDelState, as I am delegating to myself
     const coordinatorPoolData = convertBNToBigInt(
       await poolProgram.account.coordinatorPoolData.fetch(poolConfig.coordinatorPoolData)
@@ -479,13 +489,8 @@ describe("test the poolprogram with coordinator wallet", () => {
     expect(coordinatorPoolData.delState[0].deltaDelegation).toStrictEqual(0n);
     expect(coordinatorPoolData.selfDelState[0].deltaDelegation).toStrictEqual(amountToDelegate);
 
-    const stakingAccountAddress = getStakingAccountAddress(COORDINATOR_KEYPAIR.publicKey);
-    const stakeAccountPositionsAddress = getStakingPositionsAddress(stakingAccountAddress);
-    const stakingPositionsAccount = convertBNToBigInt(
-      await stakingProgram.account.stakingPositions.fetch(stakeAccountPositionsAddress)
-    );
-    expect(stakingPositionsAccount.positions.length).toBe(1);
-    expect(stakingPositionsAccount.totalCrnchStaked).toBe(amountToDelegate);
+    const positionsAfter = await stakingClient.getStakingPositionsAccount();
+    expect(positionsAfter.filledPositionsCount).toBe(1);
   }, 30000);
 });
 

@@ -27,6 +27,7 @@ import {
   getStakingAccountAddress,
   getStakingPositionsAddress,
 } from "./pdas";
+import { PositionAccountJs } from "./staking/PositionAccountJs";
 
 setLevel("warn");
 
@@ -192,6 +193,20 @@ export class StakingClient {
     }
 
     return sendTransaction(connection, this.wallet, instructions);
+  }
+
+  async getStakingPositionsAccount(): Promise<PositionAccountJs | null> {
+    const [seed, stakePositionAccountAddress] =
+      await this.stakingService.getDynamicPositionsAccountAddressWithSeed();
+
+    const inbuf = await this.stakingProgram.provider.connection.getAccountInfo(
+      stakePositionAccountAddress
+    );
+    if (!inbuf) {
+      return null;
+    }
+    const positionAccount = new PositionAccountJs(inbuf.data, this.stakingProgram.idl);
+    return convertBNToBigInt(positionAccount);
   }
 
   async depositAmount(amount: bigint): Promise<string> {

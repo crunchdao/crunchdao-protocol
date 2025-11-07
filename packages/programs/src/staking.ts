@@ -212,38 +212,7 @@ export type Staking = {
           }
         },
         {
-          "name": "stakeAccountPositions",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  115,
-                  116,
-                  97,
-                  107,
-                  105,
-                  110,
-                  103,
-                  95,
-                  112,
-                  111,
-                  115,
-                  105,
-                  116,
-                  105,
-                  111,
-                  110,
-                  115
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "stakeAccount"
-              }
-            ]
-          }
+          "name": "stakePositions"
         },
         {
           "name": "targetAccount",

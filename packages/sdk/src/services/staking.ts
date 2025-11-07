@@ -28,6 +28,7 @@ export type StakingService = {
   updateVoterWeight: (action: VoterWeightAction, streamflowAccount?: PublicKey) => Promise<string>;
   getUserStakingAmountPerCoordinator: () => Promise<Map<string, bigint>>;
   withCreateStakeAccount: (instructions: TransactionInstruction[]) => Promise<PublicKey>;
+  getDynamicPositionsAccountAddressWithSeed: () => Promise<[string, PublicKey]>;
 };
 
 type StakingContext = {
@@ -349,6 +350,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     updateVoterWeight,
     getUserStakingAmountPerCoordinator,
     withCreateStakeAccount,
+    getDynamicPositionsAccountAddressWithSeed,
   };
 };
 
