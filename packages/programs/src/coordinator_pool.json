@@ -8,6 +8,66 @@
   },
   "instructions": [
     {
+      "name": "accept_reward_program_authority",
+      "discriminator": [
+        125,
+        25,
+        55,
+        59,
+        36,
+        103,
+        102,
+        61
+      ],
+      "accounts": [
+        {
+          "name": "proposed_authority",
+          "signer": true
+        },
+        {
+          "name": "pool_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "add_coordinator",
       "discriminator": [
         99,
@@ -1284,6 +1344,74 @@
       ]
     },
     {
+      "name": "propose_reward_program_authority",
+      "discriminator": [
+        123,
+        190,
+        163,
+        65,
+        101,
+        14,
+        152,
+        167
+      ],
+      "accounts": [
+        {
+          "name": "reward_program_authority",
+          "signer": true,
+          "relations": [
+            "pool_config"
+          ]
+        },
+        {
+          "name": "pool_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "proposed_authority",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
       "name": "undelegate",
       "discriminator": [
         131,
@@ -1769,6 +1897,16 @@
       "code": 6035,
       "name": "NoActiveSeason",
       "msg": "No active season"
+    },
+    {
+      "code": 6036,
+      "name": "NoProposedRewardAuthority",
+      "msg": "No proposed reward program authority has been set"
+    },
+    {
+      "code": 6037,
+      "name": "OnlyProposedRewardAuthorityCanAccept",
+      "msg": "Only the proposed reward program authority can accept"
     }
   ],
   "types": [
@@ -1803,6 +1941,12 @@
           {
             "name": "reward_program_authority",
             "type": "pubkey"
+          },
+          {
+            "name": "proposed_reward_program_authority",
+            "type": {
+              "option": "pubkey"
+            }
           },
           {
             "name": "crnch_mint",
@@ -2068,6 +2212,12 @@
           {
             "name": "staking_admin_authority",
             "type": "pubkey"
+          },
+          {
+            "name": "proposed_staking_admin_authority",
+            "type": {
+              "option": "pubkey"
+            }
           },
           {
             "name": "pool_authority",

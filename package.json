@@ -21,11 +21,13 @@
     "version-packages": "changeset version",
     "release": "yarn build && changeset publish",
     "admin-cli": "npx tsx ./packages/admin-cli/src/index.ts",
+    "staking-cli": "npx tsx ./packages/staker-cli/src/index.ts",
     "coordinator-cli": "npx tsx ./packages/coordinator-cli/src/index.ts",
     "cruncher-cli": "npx tsx ./packages/cruncher-cli/src/index.ts"
   },
   "dependencies": {
     "@coral-xyz/anchor": "^0.31.1",
+    "@coral-xyz/anchor-errors": "^0.32.1",
     "@metaplex-foundation/js": "^0.20.1",
     "@solana/spl-token": "^0.4.9",
     "@solana/wallet-adapter-base": "^0.9.23",

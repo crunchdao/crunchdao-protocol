@@ -90,6 +90,7 @@ describe("Staking admin", () => {
       bump: 255,
       crnchMint: CRNCH_TOKEN,
       stakingAdminAuthority: AUTHORITY_KEYPAIR.publicKey,
+      proposedStakingAdminAuthority: null,
       poolAuthority: COORDINATOR_POOL_CONFIG_PDA,
       crnchGovernanceRealm: CRUNCH_GOVERNANCE_REALM,
     };
@@ -117,6 +118,7 @@ describe("Staking admin", () => {
       bump: 255,
       crnchMint: newMint,
       stakingAdminAuthority: PublicKey.default,
+      proposedStakingAdminAuthority: null,
       poolAuthority: PublicKey.default,
       crnchGovernanceRealm: CRUNCH_GOVERNANCE_REALM,
     };
