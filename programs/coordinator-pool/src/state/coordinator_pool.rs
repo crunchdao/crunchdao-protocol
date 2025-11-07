@@ -601,7 +601,7 @@ mod tests {
         test_staking_state.create_stake_account(delegator_2_stake_account);
 
         let epoch_emission = 1_000_000;
-        // Set up the seasosn
+        // Set up the season
         let season = Season {
             start_epoch: 0,
             end_epoch: 10,
