@@ -25,6 +25,17 @@ pub mod staking {
         instructions::update_config::update_config(ctx, config)
     }
 
+    pub fn propose_staking_admin_authority(
+        ctx: Context<UpdateAuthority>,
+        proposed_admin: Pubkey,
+    ) -> Result<()> {
+        instructions::propose_staking_admin_authority(ctx, proposed_admin)
+    }
+
+    pub fn accept_staking_admin_authority(ctx: Context<UpdateAuthority>) -> Result<()> {
+        instructions::accept_staking_admin_authority(ctx)
+    }
+
     pub fn set_coordinator_stake_account(
         ctx: Context<SetCoordinatorStakeAccount>,
         coordinator_pda: Pubkey,

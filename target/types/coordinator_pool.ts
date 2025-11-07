@@ -14,6 +14,66 @@ export type CoordinatorPool = {
   },
   "instructions": [
     {
+      "name": "acceptRewardProgramAuthority",
+      "discriminator": [
+        125,
+        25,
+        55,
+        59,
+        36,
+        103,
+        102,
+        61
+      ],
+      "accounts": [
+        {
+          "name": "proposedAuthority",
+          "signer": true
+        },
+        {
+          "name": "poolConfig",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "addCoordinator",
       "discriminator": [
         99,
@@ -1290,6 +1350,74 @@ export type CoordinatorPool = {
       ]
     },
     {
+      "name": "proposeRewardProgramAuthority",
+      "discriminator": [
+        123,
+        190,
+        163,
+        65,
+        101,
+        14,
+        152,
+        167
+      ],
+      "accounts": [
+        {
+          "name": "rewardProgramAuthority",
+          "signer": true,
+          "relations": [
+            "poolConfig"
+          ]
+        },
+        {
+          "name": "poolConfig",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "proposedAuthority",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
       "name": "undelegate",
       "discriminator": [
         131,
@@ -1775,6 +1903,16 @@ export type CoordinatorPool = {
       "code": 6035,
       "name": "noActiveSeason",
       "msg": "No active season"
+    },
+    {
+      "code": 6036,
+      "name": "noProposedRewardAuthority",
+      "msg": "No proposed reward program authority has been set"
+    },
+    {
+      "code": 6037,
+      "name": "onlyProposedRewardAuthorityCanAccept",
+      "msg": "Only the proposed reward program authority can accept"
     }
   ],
   "types": [
@@ -1809,6 +1947,12 @@ export type CoordinatorPool = {
           {
             "name": "rewardProgramAuthority",
             "type": "pubkey"
+          },
+          {
+            "name": "proposedRewardProgramAuthority",
+            "type": {
+              "option": "pubkey"
+            }
           },
           {
             "name": "crnchMint",
@@ -2074,6 +2218,12 @@ export type CoordinatorPool = {
           {
             "name": "stakingAdminAuthority",
             "type": "pubkey"
+          },
+          {
+            "name": "proposedStakingAdminAuthority",
+            "type": {
+              "option": "pubkey"
+            }
           },
           {
             "name": "poolAuthority",

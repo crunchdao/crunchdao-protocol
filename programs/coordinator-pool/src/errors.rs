@@ -55,4 +55,8 @@ pub enum CoordinatorPoolError {
     TooManyCoordinatorsForSeason,
     #[msg("No active season")]
     NoActiveSeason,
+    #[msg("No proposed reward program authority has been set")]
+    NoProposedRewardAuthority,
+    #[msg("Only the proposed reward program authority can accept")]
+    OnlyProposedRewardAuthorityCanAccept,
 }

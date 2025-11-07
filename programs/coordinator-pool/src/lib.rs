@@ -75,4 +75,15 @@ pub mod coordinator_pool {
     ) -> Result<()> {
         instructions::seasons::lock_season::lock_season(ctx, season_index, coordinators)
     }
+
+    pub fn propose_reward_program_authority(
+        ctx: Context<ProposeRewardAuthority>,
+        proposed_authority: Pubkey,
+    ) -> Result<()> {
+        instructions::admin::propose_reward_program_authority(ctx, proposed_authority)
+    }
+
+    pub fn accept_reward_program_authority(ctx: Context<AcceptRewardAuthority>) -> Result<()> {
+        instructions::admin::accept_reward_program_authority(ctx)
+    }
 }
