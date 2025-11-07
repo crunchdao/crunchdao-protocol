@@ -1,5 +1,5 @@
 import { BaseCommand } from "@crunchdao/shared-cli";
-import { CoordinatorPoolServiceWithContext } from "@crunchdao/sdk";
+import { StakingClient, Network } from "@crunchdao/sdk";
 import chalk from "chalk";
 
 export class ClaimCommand extends BaseCommand {
@@ -7,26 +7,26 @@ export class ClaimCommand extends BaseCommand {
     try {
       this.displayAction("Claiming rewards from all coordinators");
 
-      const coordinatorPoolService = CoordinatorPoolServiceWithContext({
-        program: this.coordinatorPoolProgram,
+      const stakingClient = new StakingClient({
+        connection: this.provider.connection,
+        wallet: this.provider.wallet,
+        network: this.network as Network,
       });
 
-      const results = await coordinatorPoolService.claimAll();
+      const signature = await stakingClient.claimRewards();
+
+      if (!signature) {
+        console.log(chalk.yellow("No rewards to claim"));
+        return;
+      }
 
       if (this.resolvedOptions.output === "json") {
         this.output({
-          claimedFrom: results.map((r) => ({
-            coordinator: r.coordinator.toBase58(),
-            signature: r.signature,
-          })),
+          signature: signature,
         });
       } else {
-        console.log(chalk.green.bold(`\n✅ Claimed rewards from ${results.length} coordinator(s)`));
-        results.forEach((result) => {
-          console.log(
-            `  ${chalk.cyan(result.coordinator.toBase58())}: ${chalk.gray(result.signature)}`
-          );
-        });
+        console.log(chalk.green.bold(`\n✅ Rewards claimed successfully`));
+        console.log(`  Transaction: ${chalk.gray(signature)}`);
         console.log();
       }
     } catch (error) {

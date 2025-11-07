@@ -21,6 +21,7 @@ import {
   CrunchModelsAccount,
   ModelAccount,
 } from "../types";
+import { getPayoutClaimRecordAddress } from "../pdas";
 
 const SEED_CONFIG = "config";
 const SEED_CRUNCH = "crunch";
@@ -29,7 +30,6 @@ const SEED_COORDINATOR = "coordinator";
 const SEED_MODEL = "model";
 const SEED_CRUNCH_MODELS = "crunch_models";
 const SEED_PAYOUT_CHECKPOINT = "payout_checkpoint";
-const SEED_PAYOUT_CHECKPOINT_CLAIM_RECORD = "payout_checkpoint_claim_record";
 
 type CrunchAccountServiceContext = {
   program: Program<Coordinator>;
@@ -74,7 +74,11 @@ export type CrunchAccountService = {
     cruncherAddress: PublicKey,
     commitment?: Commitment
   ) => Promise<AccountWithAddress<CheckpointClaimRecord>>;
-  getCruncherIndexInCrunch: (crunch: CrunchAccount, cruncherAddress: PublicKey) => number;
+  getCruncherIndexInCrunch: (
+    crunchAddress: PublicKey,
+    cruncherAddress: PublicKey,
+    commitment?: Commitment
+  ) => Promise<number>;
 };
 
 export const CrunchAccountServiceWithContext = function (
@@ -291,20 +295,6 @@ export const CrunchAccountServiceWithContext = function (
       .sort((a, b) => a.account.index - b.account.index);
   };
 
-  const getPayoutClaimRecordAddress = (
-    crunchAddress: PublicKey,
-    cruncherAddress: PublicKey
-  ): PublicKey => {
-    return PublicKey.findProgramAddressSync(
-      [
-        Buffer.from(SEED_PAYOUT_CHECKPOINT_CLAIM_RECORD),
-        crunchAddress.toBuffer(),
-        cruncherAddress.toBuffer(),
-      ],
-      program.programId
-    )[0];
-  };
-
   const getPayoutClaimRecordForCruncher = async (
     crunchAddress: PublicKey,
     cruncherAddress: PublicKey,
@@ -317,12 +307,24 @@ export const CrunchAccountServiceWithContext = function (
     };
   };
 
-  const getCruncherIndexInCrunch = (crunch: CrunchAccount, cruncherAddress: PublicKey): number => {
-    let cruncher_index = crunch.crunchers.findIndex(
-      (cruncher) => cruncher.toBase58() === cruncherAddress.toBase58()
-    );
-
-    return cruncher_index;
+  const getCruncherIndexInCrunch = async (
+    crunchAddress: PublicKey,
+    cruncherAddress: PublicKey,
+    commitment?: Commitment
+  ): Promise<number> => {
+    try {
+      const claimRecord = await getPayoutClaimRecordForCruncher(
+        crunchAddress,
+        cruncherAddress,
+        commitment
+      );
+      return claimRecord.account.cruncherIndex;
+    } catch (error) {
+      if (isAccountDoesNotExistError(error)) {
+        return -1;
+      }
+      throw error;
+    }
   };
 
   return {

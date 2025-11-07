@@ -1,5 +1,23 @@
 # @crunchdao/programs
 
+## 6.0.0
+
+### Major Changes
+
+- [#238](https://github.com/crunchdao/crunchdao-protocol/pull/238) [`3012761`](https://github.com/crunchdao/crunchdao-protocol/commit/301276164d92304cc001349aeadd64e94bcb348d) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Move to cruncher_index reading from claimrecord in stead of crunch.crunchers
+
+## 5.0.1
+
+### Patch Changes
+
+- [`a30f677`](https://github.com/crunchdao/crunchdao-protocol/commit/a30f677a856f7ea89715e292e3731dd8adb28414) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Bump
+
+## 5.0.0
+
+### Major Changes
+
+- [#233](https://github.com/crunchdao/crunchdao-protocol/pull/233) [`7b24418`](https://github.com/crunchdao/crunchdao-protocol/commit/7b24418dcf3cbdb4661d246cdc61c531272d79bb) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - New program IDL release with purge_unused_crunchers instruction
+
 ## 4.0.0
 
 ### Major Changes

@@ -105,7 +105,7 @@ export function addConfigCommands(program: Command) {
     });
 
   configCmd
-    .command("use-profile")
+    .command("use")
     .description("Switch to a configuration profile")
     .argument("<profile>", "Profile name")
     .action((profile: string) => {

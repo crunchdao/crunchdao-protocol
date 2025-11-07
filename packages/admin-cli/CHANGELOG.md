@@ -1,5 +1,41 @@
 # @crunchdao/admin-cli
 
+## 3.0.0
+
+### Major Changes
+
+- [#238](https://github.com/crunchdao/crunchdao-protocol/pull/238) [`3012761`](https://github.com/crunchdao/crunchdao-protocol/commit/301276164d92304cc001349aeadd64e94bcb348d) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Move to cruncher_index reading from claimrecord in stead of crunch.crunchers
+
+### Patch Changes
+
+- Updated dependencies [[`3012761`](https://github.com/crunchdao/crunchdao-protocol/commit/301276164d92304cc001349aeadd64e94bcb348d)]:
+  - @crunchdao/programs@6.0.0
+  - @crunchdao/sdk@6.0.0
+  - @crunchdao/shared-cli@1.1.12
+
+## 2.0.1
+
+### Patch Changes
+
+- [`a30f677`](https://github.com/crunchdao/crunchdao-protocol/commit/a30f677a856f7ea89715e292e3731dd8adb28414) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Bump
+
+- Updated dependencies [[`a30f677`](https://github.com/crunchdao/crunchdao-protocol/commit/a30f677a856f7ea89715e292e3731dd8adb28414)]:
+  - @crunchdao/programs@5.0.1
+  - @crunchdao/sdk@5.0.1
+
+## 2.0.0
+
+### Major Changes
+
+- [#233](https://github.com/crunchdao/crunchdao-protocol/pull/233) [`7b24418`](https://github.com/crunchdao/crunchdao-protocol/commit/7b24418dcf3cbdb4661d246cdc61c531272d79bb) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - New program IDL release with purge_unused_crunchers instruction
+
+### Patch Changes
+
+- Updated dependencies [[`7b24418`](https://github.com/crunchdao/crunchdao-protocol/commit/7b24418dcf3cbdb4661d246cdc61c531272d79bb)]:
+  - @crunchdao/programs@5.0.0
+  - @crunchdao/sdk@5.0.0
+  - @crunchdao/shared-cli@1.1.11
+
 ## 1.2.13
 
 ### Patch Changes

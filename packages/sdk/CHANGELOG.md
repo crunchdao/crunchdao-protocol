@@ -1,5 +1,48 @@
 # @crunchdao/sdk
 
+## 6.1.1
+
+### Patch Changes
+
+- [#248](https://github.com/crunchdao/crunchdao-protocol/pull/248) [`535b6f6`](https://github.com/crunchdao/crunchdao-protocol/commit/535b6f6473842e31b73f05d3c91ccde83356fd0e) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Added get-cruncher coordinator command
+
+## 6.1.0
+
+### Minor Changes
+
+- [#245](https://github.com/crunchdao/crunchdao-protocol/pull/245) [`b461e9f`](https://github.com/crunchdao/crunchdao-protocol/commit/b461e9f92be9da22e724a70aa3f28f4537a15164) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Updated rewards simulation to compile a legacy TransactionMessage
+
+## 6.0.0
+
+### Major Changes
+
+- [#238](https://github.com/crunchdao/crunchdao-protocol/pull/238) [`3012761`](https://github.com/crunchdao/crunchdao-protocol/commit/301276164d92304cc001349aeadd64e94bcb348d) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Move to cruncher_index reading from claimrecord in stead of crunch.crunchers
+
+### Patch Changes
+
+- Updated dependencies [[`3012761`](https://github.com/crunchdao/crunchdao-protocol/commit/301276164d92304cc001349aeadd64e94bcb348d)]:
+  - @crunchdao/programs@6.0.0
+
+## 5.0.1
+
+### Patch Changes
+
+- [`a30f677`](https://github.com/crunchdao/crunchdao-protocol/commit/a30f677a856f7ea89715e292e3731dd8adb28414) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Bump
+
+- Updated dependencies [[`a30f677`](https://github.com/crunchdao/crunchdao-protocol/commit/a30f677a856f7ea89715e292e3731dd8adb28414)]:
+  - @crunchdao/programs@5.0.1
+
+## 5.0.0
+
+### Major Changes
+
+- [#233](https://github.com/crunchdao/crunchdao-protocol/pull/233) [`7b24418`](https://github.com/crunchdao/crunchdao-protocol/commit/7b24418dcf3cbdb4661d246cdc61c531272d79bb) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - New program IDL release with purge_unused_crunchers instruction
+
+### Patch Changes
+
+- Updated dependencies [[`7b24418`](https://github.com/crunchdao/crunchdao-protocol/commit/7b24418dcf3cbdb4661d246cdc61c531272d79bb)]:
+  - @crunchdao/programs@5.0.0
+
 ## 4.0.4
 
 ### Patch Changes

@@ -1,7 +1,7 @@
 import { AnchorProvider, BN, Program } from "@coral-xyz/anchor";
 import type { AnchorWallet } from "@solana/wallet-adapter-react";
 
-import { Connection, PublicKey, Transaction, TransactionInstruction } from "@solana/web3.js";
+import { Connection, PublicKey, TransactionInstruction, TransactionMessage } from "@solana/web3.js";
 import {
   createTransferInstruction,
   getAssociatedTokenAddressSync,
@@ -360,11 +360,16 @@ export class StakingClient {
 
     let totalRewards = 0n;
     const simulationLogs: string[][] = [];
+    const payerKey = simulationPayer ?? this.wallet.publicKey;
 
     for (const instruction of instructions.advanceDelegationRecordInstructions) {
-      const tx = new Transaction().add(instruction);
-      tx.feePayer = simulationPayer ?? this.wallet.publicKey;
-      const res = await this.connection.simulateTransaction(tx);
+      const { blockhash } = await this.connection.getLatestBlockhash();
+      const message = new TransactionMessage({
+        payerKey,
+        recentBlockhash: blockhash,
+        instructions: [instruction],
+      }).compileToLegacyMessage();
+      const res = await this.connection.simulateTransaction(message);
 
       if (res.value.logs) {
         simulationLogs.push(res.value.logs);
