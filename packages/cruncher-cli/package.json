@@ -1,6 +1,6 @@
 {
   "name": "@crunchdao/cruncher-cli",
-  "version": "5.1.13",
+  "version": "5.1.14",
   "description": "CrunchDAO Cruncher Participation CLI - Model submission and claim operations",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -20,9 +20,9 @@
     "prepublishOnly": "npm run build"
   },
   "dependencies": {
-    "@crunchdao/sdk": "^6.0.0",
-    "@crunchdao/programs": "^6.0.0",
-    "@crunchdao/shared-cli": "^1.1.12",
+    "@crunchdao/sdk": "^7.0.0",
+    "@crunchdao/programs": "^7.0.0",
+    "@crunchdao/shared-cli": "^1.1.13",
     "@coral-xyz/anchor": "^0.31.1",
     "bigint-buffer": "^1.1.5"
   },

@@ -1,5 +1,16 @@
 # @crunchdao/sdk
 
+## 7.0.0
+
+### Major Changes
+
+- [#225](https://github.com/crunchdao/crunchdao-protocol/pull/225) [`7bb5ba0`](https://github.com/crunchdao/crunchdao-protocol/commit/7bb5ba03f562320628717ff45c2f2d3ab55e4082) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Cleanup unnecessary instructions
+
+### Patch Changes
+
+- Updated dependencies [[`7bb5ba0`](https://github.com/crunchdao/crunchdao-protocol/commit/7bb5ba03f562320628717ff45c2f2d3ab55e4082)]:
+  - @crunchdao/programs@7.0.0
+
 ## 6.1.1
 
 ### Patch Changes
