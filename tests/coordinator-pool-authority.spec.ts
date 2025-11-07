@@ -13,7 +13,6 @@ import {
 } from "./spec.accounts.initialize";
 
 describe("Coordinator Pool Authority Handover", () => {
-  let poolProgram: Program<CoordinatorPool>;
   let rewardAuthorityProgram: Program<CoordinatorPool>;
   let userPoolProgram: Program<CoordinatorPool>;
   let stakingProgram: Program<Staking>;
