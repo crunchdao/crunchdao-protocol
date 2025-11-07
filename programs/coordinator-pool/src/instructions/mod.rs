@@ -7,9 +7,6 @@ pub use claim::*;
 pub mod advance_epoch;
 pub use advance_epoch::*;
 
-pub mod setup_coordinator_staking_pool;
-pub use setup_coordinator_staking_pool::*;
-
 pub mod undelegate;
 pub use undelegate::*;
 
@@ -18,6 +15,3 @@ pub use delegate::*;
 
 pub mod seasons;
 pub use seasons::*;
-
-pub mod set_delegation;
-pub use set_delegation::*;

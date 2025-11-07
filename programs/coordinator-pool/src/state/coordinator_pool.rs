@@ -16,7 +16,11 @@ use {
     anchor_lang::prelude::*,
     borsh::BorshSchema,
     bytemuck::{Pod, Zeroable},
-    staking::state::{PositionState, StakingPositions, TargetWithParameters},
+    staking::{
+        constants::{STAKING_ACCOUNT_SEED, STAKING_POSITIONS_SEED},
+        state::{PositionState, StakingPositions, TargetWithParameters},
+        ID as STAKING_PROGRAM_ID,
+    },
     std::{
         cmp::min,
         convert::{TryFrom, TryInto},
@@ -94,7 +98,6 @@ pub struct CoordinatorPoolData {
     pub last_updated_epoch: u64,
     pub claimable_rewards: u64,
     pub coordinators: [Pubkey; MAX_COORDINATORS],
-    pub coordinator_stake_accounts: [Pubkey; MAX_COORDINATORS],
     pub del_state: [DelegationState; MAX_COORDINATORS],
     pub self_del_state: [DelegationState; MAX_COORDINATORS],
     pub events: [Event; MAX_EVENTS],
@@ -104,6 +107,18 @@ pub struct CoordinatorPoolData {
 impl CoordinatorPoolData {
     // Allow 2 MB of data
     pub const LEN: usize = 1 * 1024 * 1024;
+
+    fn derive_coordinator_accounts(coordinator: &Pubkey) -> (Pubkey, Pubkey) {
+        let (stake_account, _) = Pubkey::find_program_address(
+            &[STAKING_ACCOUNT_SEED.as_bytes(), coordinator.as_ref()],
+            &STAKING_PROGRAM_ID,
+        );
+        let (positions_account, _) = Pubkey::find_program_address(
+            &[STAKING_POSITIONS_SEED.as_bytes(), stake_account.as_ref()],
+            &STAKING_PROGRAM_ID,
+        );
+        (stake_account, positions_account)
+    }
 
     pub fn get_event_mut(&mut self, index: usize) -> &mut Event {
         // unwrap is safe because index is always in bounds
@@ -147,6 +162,7 @@ impl CoordinatorPoolData {
         self.assert_up_to_date(current_epoch)?;
 
         let coordinator_index = self.get_coordinator_index(coordinator)?;
+        let (_, coordinator_positions_key) = Self::derive_coordinator_accounts(coordinator);
 
         let mut reward: frac64 = 0;
         let mut event_amounts = [0_u64; MAX_EVENTS];
@@ -222,8 +238,7 @@ impl CoordinatorPoolData {
                 let reward_for_event = event.calculate_reward(
                     *amount,
                     coordinator_index,
-                    &self.coordinator_stake_accounts[coordinator_index]
-                        == stake_account_positions_key,
+                    coordinator_positions_key == *stake_account_positions_key,
                 )?;
                 msg!("Reward for event {}: {}", i, reward_for_event);
                 reward += reward_for_event;
@@ -413,8 +428,9 @@ impl CoordinatorPoolData {
         //self.assert_up_to_date(current_epoch)?;
 
         let amount_i64: i64 = amount.try_into()?;
+        let (coordinator_stake_account, _) = Self::derive_coordinator_accounts(coordinator);
 
-        if stake_account_key == &self.coordinator_stake_accounts[index] {
+        if stake_account_key == &coordinator_stake_account {
             self.self_del_state[index].delta_delegation += amount_i64;
         } else {
             self.del_state[index].delta_delegation += amount_i64;
@@ -433,8 +449,9 @@ impl CoordinatorPoolData {
         //self.assert_up_to_date(current_epoch)?;
 
         let amount_i64: i64 = amount.try_into()?;
+        let (coordinator_stake_account, _) = Self::derive_coordinator_accounts(coordinator);
 
-        if stake_account_key == &self.coordinator_stake_accounts[index] {
+        if stake_account_key == &coordinator_stake_account {
             self.self_del_state[index].delta_delegation -= amount_i64;
         } else {
             self.del_state[index].delta_delegation -= amount_i64;
@@ -527,7 +544,6 @@ mod tests {
             coordinators: [Pubkey::default(); MAX_COORDINATORS],
             del_state: [DelegationState::default(); MAX_COORDINATORS],
             self_del_state: [DelegationState::default(); MAX_COORDINATORS],
-            coordinator_stake_accounts: [Pubkey::default(); MAX_COORDINATORS],
             events: [Event::default(); MAX_EVENTS],
             num_events: 0,
         };
@@ -556,7 +572,6 @@ mod tests {
             coordinators: [Pubkey::default(); MAX_COORDINATORS],
             del_state: [DelegationState::default(); MAX_COORDINATORS],
             self_del_state: [DelegationState::default(); MAX_COORDINATORS],
-            coordinator_stake_accounts: [Pubkey::default(); MAX_COORDINATORS],
             events: [Event::default(); MAX_EVENTS],
             num_events: 0,
         };
@@ -565,18 +580,18 @@ mod tests {
 
         // Create coordinator 1
         let coordinator_1_key = Pubkey::new_unique();
-        let coordinator_1_stake_account = Pubkey::new_unique();
+        let (coordinator_1_stake_account, _) =
+            CoordinatorPoolData::derive_coordinator_accounts(&coordinator_1_key);
         let coordinator_1_index = 123;
         pool_data.coordinators[coordinator_1_index] = coordinator_1_key;
-        pool_data.coordinator_stake_accounts[coordinator_1_index] = coordinator_1_stake_account;
         test_staking_state.create_stake_account(coordinator_1_stake_account);
 
         // Create coordinator 2
         let coordinator_2_key = Pubkey::new_unique();
-        let coordinator_2_stake_account = Pubkey::new_unique();
+        let (coordinator_2_stake_account, _) =
+            CoordinatorPoolData::derive_coordinator_accounts(&coordinator_2_key);
         let coordinator_2_index = 4;
         pool_data.coordinators[coordinator_2_index] = coordinator_2_key;
-        pool_data.coordinator_stake_accounts[coordinator_2_index] = coordinator_2_stake_account;
         test_staking_state.create_stake_account(coordinator_2_stake_account);
 
         // Set up the stake position of the delegators
@@ -585,12 +600,12 @@ mod tests {
         test_staking_state.create_stake_account(delegator_1_stake_account);
         test_staking_state.create_stake_account(delegator_2_stake_account);
 
-        let EPOCH_EMISSION = 1_000_000;
-        // Set up the seasosn
+        let epoch_emission = 1_000_000;
+        // Set up the season
         let season = Season {
             start_epoch: 0,
             end_epoch: 10,
-            epoch_emission: EPOCH_EMISSION,
+            epoch_emission,
             coordinators: vec![coordinator_1_index as u64, coordinator_2_index as u64],
         };
 
@@ -672,7 +687,7 @@ mod tests {
         pool_data.advance(1, 4_000_000, season.clone()).unwrap();
         assert_eq!(pool_data.last_updated_epoch, 1);
         assert_eq!(pool_data.num_events, 1);
-        assert_eq!(pool_data.claimable_rewards, EPOCH_EMISSION);
+        assert_eq!(pool_data.claimable_rewards, epoch_emission);
         assert_eq!(pool_data.last_updated_epoch, 1);
 
         // Add to delegator 2 stake on coordinator 2
@@ -700,7 +715,7 @@ mod tests {
         pool_data.advance(2, 4_000_000, season.clone()).unwrap();
         assert_eq!(pool_data.last_updated_epoch, 2);
         assert_eq!(pool_data.num_events, 2);
-        assert_eq!(pool_data.claimable_rewards, EPOCH_EMISSION * 2);
+        assert_eq!(pool_data.claimable_rewards, epoch_emission * 2);
 
         let event_1_coordinator_1_data =
             pool_data.events[1].event_data[coordinator_1_index].clone();
@@ -803,7 +818,7 @@ mod tests {
         pool_data.advance(3, 4_000_000, season.clone()).unwrap();
         assert_eq!(pool_data.last_updated_epoch, 3);
         assert_eq!(pool_data.num_events, 3);
-        assert_eq!(pool_data.claimable_rewards, EPOCH_EMISSION * 3);
+        assert_eq!(pool_data.claimable_rewards, epoch_emission * 3);
 
         assert_eq!(pool_data.last_updated_epoch, 3);
         let event_2_coordinator_1_data =
