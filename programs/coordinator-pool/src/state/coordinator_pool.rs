@@ -98,6 +98,9 @@ pub struct CoordinatorPoolData {
     pub last_updated_epoch: u64,
     pub claimable_rewards: u64,
     pub coordinators: [Pubkey; MAX_COORDINATORS],
+    //this one is not used anymore
+    //but cannot remove this yet, only when create a new pool account
+    pub coordinator_stake_accounts: [Pubkey; MAX_COORDINATORS],
     pub del_state: [DelegationState; MAX_COORDINATORS],
     pub self_del_state: [DelegationState; MAX_COORDINATORS],
     pub events: [Event; MAX_EVENTS],
@@ -544,6 +547,7 @@ mod tests {
             coordinators: [Pubkey::default(); MAX_COORDINATORS],
             del_state: [DelegationState::default(); MAX_COORDINATORS],
             self_del_state: [DelegationState::default(); MAX_COORDINATORS],
+            coordinator_stake_accounts: [Pubkey::default(); MAX_COORDINATORS],
             events: [Event::default(); MAX_EVENTS],
             num_events: 0,
         };
@@ -571,6 +575,7 @@ mod tests {
             claimable_rewards: 0,
             coordinators: [Pubkey::default(); MAX_COORDINATORS],
             del_state: [DelegationState::default(); MAX_COORDINATORS],
+            coordinator_stake_accounts: [Pubkey::default(); MAX_COORDINATORS],
             self_del_state: [DelegationState::default(); MAX_COORDINATORS],
             events: [Event::default(); MAX_EVENTS],
             num_events: 0,

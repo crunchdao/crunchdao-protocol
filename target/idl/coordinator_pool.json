@@ -1842,6 +1842,15 @@
             }
           },
           {
+            "name": "coordinator_stake_accounts",
+            "type": {
+              "array": [
+                "pubkey",
+                215
+              ]
+            }
+          },
+          {
             "name": "del_state",
             "type": {
               "array": [

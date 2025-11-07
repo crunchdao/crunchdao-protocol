@@ -1848,6 +1848,15 @@ export type CoordinatorPool = {
             }
           },
           {
+            "name": "coordinatorStakeAccounts",
+            "type": {
+              "array": [
+                "pubkey",
+                215
+              ]
+            }
+          },
+          {
             "name": "delState",
             "type": {
               "array": [

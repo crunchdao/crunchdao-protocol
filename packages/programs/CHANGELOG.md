@@ -1,5 +1,17 @@
 # @crunchdao/programs
 
+## 7.0.1
+
+### Patch Changes
+
+- [#252](https://github.com/crunchdao/crunchdao-protocol/pull/252) [`60108fe`](https://github.com/crunchdao/crunchdao-protocol/commit/60108fe5ea6d1c76fa54d9eb0022d2d7cd5d8faf) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - bring back coordinator_stake_accounts in idl
+
+## 7.0.0
+
+### Major Changes
+
+- [#225](https://github.com/crunchdao/crunchdao-protocol/pull/225) [`7bb5ba0`](https://github.com/crunchdao/crunchdao-protocol/commit/7bb5ba03f562320628717ff45c2f2d3ab55e4082) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Cleanup unnecessary instructions
+
 ## 6.0.0
 
 ### Major Changes
