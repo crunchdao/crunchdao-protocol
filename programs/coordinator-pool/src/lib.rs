@@ -34,12 +34,6 @@ pub mod coordinator_pool {
         )
     }
 
-    pub fn setup_coordinator_staking_pool_account(
-        ctx: Context<SetupCoordinatorStakingPoolAccount>,
-    ) -> Result<()> {
-        instructions::setup_coordinator_staking_pool::setup_coordinator_staking_pool_account(ctx)
-    }
-
     pub fn delegate(ctx: Context<Delegate>, amount: u64) -> Result<()> {
         instructions::delegate::delegate(ctx, amount)
     }
@@ -80,23 +74,5 @@ pub mod coordinator_pool {
         coordinators: Vec<u64>,
     ) -> Result<()> {
         instructions::seasons::lock_season::lock_season(ctx, season_index, coordinators)
-    }
-
-    pub fn set_delegation(
-        ctx: Context<SetDelegation>,
-        coordinator_index: u8,
-        total_delegation: u64,
-        delta_delegation: i64,
-        total_self_delegation: u64,
-        delta_self_delegation: i64,
-    ) -> Result<()> {
-        instructions::set_delegation::set_delegation(
-            ctx,
-            coordinator_index,
-            total_delegation,
-            delta_delegation,
-            total_self_delegation,
-            delta_self_delegation,
-        )
     }
 }
