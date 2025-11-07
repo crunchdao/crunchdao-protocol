@@ -1,5 +1,12 @@
 # @crunchdao/shared-cli
 
+## 1.1.13
+
+### Patch Changes
+
+- Updated dependencies [[`7bb5ba0`](https://github.com/crunchdao/crunchdao-protocol/commit/7bb5ba03f562320628717ff45c2f2d3ab55e4082)]:
+  - @crunchdao/sdk@7.0.0
+
 ## 1.1.12
 
 ### Patch Changes
