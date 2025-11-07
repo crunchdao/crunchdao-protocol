@@ -27,10 +27,15 @@ export abstract class ProgramDeploymentBase extends BaseCommand {
   /**
    * Execute the deployment workflow
    */
-  async execute(options?: { bufferWallet?: string }): Promise<void> {
+  async execute(options?: { bufferWallet?: string; build?: boolean }): Promise<void> {
     try {
       const programName = this.getProgramName();
       const programPath = `target/deploy/${programName}.so`;
+
+      // Build program if --build flag is set
+      if (options?.build) {
+        await this.buildProgram(programPath);
+      }
 
       // Verify program file exists
       if (!fs.existsSync(programPath)) {
@@ -45,6 +50,33 @@ export abstract class ProgramDeploymentBase extends BaseCommand {
     } catch (error) {
       const displayName = this.getProgramDisplayName();
       console.error(chalk.red(`❌ Error deploying ${displayName} program:`), error);
+      throw error;
+    }
+  }
+
+  /**
+   * Build the program using yarn build:anchor
+   */
+  private async buildProgram(programPath: string): Promise<void> {
+    console.log("\n🔨 Building program...");
+
+    // Remove existing program binary if it exists
+    if (fs.existsSync(programPath)) {
+      console.log(`  Removing existing binary: ${programPath}`);
+      fs.unlinkSync(programPath);
+    }
+
+    // Run yarn build:anchor
+    const cmd = "yarn build:anchor";
+    console.log(`  Command: ${cmd}\n`);
+
+    try {
+      execSync(cmd, { encoding: "utf-8", stdio: "inherit" });
+      console.log(chalk.green("\n✅ Program built successfully!\n"));
+    } catch (error) {
+      if (error instanceof Error) {
+        throw new Error(`Failed to build program: ${error.message}`);
+      }
       throw error;
     }
   }
