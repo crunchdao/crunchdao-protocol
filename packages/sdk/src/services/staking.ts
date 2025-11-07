@@ -260,16 +260,6 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
   }
 
   async function createVoterRecord() {
-    const wallet = requireWallet();
-    const signer = wallet.publicKey!;
-    const stakingAccount = await getUserStakingAccount();
-    const voterRecordSeed = getConstantValue(program, "voterRecordSeed");
-    const [voterRecord] = PublicKey.findProgramAddressSync(
-      [Buffer.from(voterRecordSeed), stakingAccount.toBuffer()],
-      program.programId
-    );
-    const config = await getStakingConfigPDA(program);
-
     return await program.methods.createVoterRecord().rpc();
   }
 
@@ -296,7 +286,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
       log.debug(`No streamflow metadata account found for wallet ${walletPublicKey.toBase58()}`);
     }
 
-    const [seed, stakePositionAccountAddress] = await getDynamicPositionsAccountAddressWithSeed();
+    const [_, stakePositionAccountAddress] = await getDynamicPositionsAccountAddressWithSeed();
     const accounts: {
       stakingPositions: PublicKey;
       streamflowMetadata: PublicKey | null;

@@ -894,7 +894,8 @@ export type CoordinatorPool = {
           "name": "stakePositions",
           "docs": [
             "CHECK : This AccountInfo is safe because it will checked in staking program"
-          ]
+          ],
+          "writable": true
         },
         {
           "name": "stakeAccountCustody",

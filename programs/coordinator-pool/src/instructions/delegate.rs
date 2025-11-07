@@ -45,14 +45,7 @@ pub struct Delegate<'info> {
     pub stake_account: AccountInfo<'info>,
 
     /// CHECK : This AccountInfo is safe because it will checked in staking program
-    #[account(
-        owner = crate::ID,
-        address = Pubkey::create_with_seed(
-            &signer.key(),
-            "staking-positions",
-            &staking_program.key()
-        ).unwrap()
-    )]
+    #[account(mut)]
     pub stake_positions: AccountInfo<'info>,
 
     /// CHECK : This AccountInfo is safe because it will checked in staking program

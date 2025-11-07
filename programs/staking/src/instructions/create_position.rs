@@ -24,6 +24,7 @@ pub struct CreatePosition<'info> {
     pub stake_account: Account<'info, StakingAccount>,
 
     #[account(
+        mut,
         owner = crate::ID,
         address = Pubkey::create_with_seed(
             &user_key.key(),

@@ -21,12 +21,7 @@ import { processPositions } from "./utils/position-data";
 import { getCoordinatorPoolDataProxy } from "./services/coordinator-pool";
 import { CoordinatorPoolDataProxy } from "./services/coordinator-pool/coordinator-pool-proxy";
 import { bigintMax, bigintMin } from "./utils/bigint";
-import {
-  getDelegationRecordAddress,
-  getDepositAddress,
-  getStakingAccountAddress,
-  getStakingPositionsAddress,
-} from "./pdas";
+import { getDelegationRecordAddress, getDepositAddress, getStakingAccountAddress } from "./pdas";
 import { PositionAccountJs } from "./staking/PositionAccountJs";
 
 setLevel("warn");
@@ -81,13 +76,20 @@ export class StakingClient {
     return this.stakingService.getUserStakingAmountPerCoordinator();
   }
 
-  getUserPositionsAccountAddress(): PublicKey {
-    const userStakingAccountPDA = getStakingAccountAddress(this.wallet.publicKey);
-    return getStakingPositionsAddress(userStakingAccountPDA);
+  private async getDynamicPositionsAccountAddress(): Promise<PublicKey> {
+    return await PublicKey.createWithSeed(
+      this.wallet.publicKey,
+      "staking-positions",
+      this.stakingProgram.programId
+    );
+  }
+
+  async getUserPositionsAccountAddress(): Promise<PublicKey> {
+    return await this.getDynamicPositionsAccountAddress();
   }
 
   async getUserPositionsAccount(): Promise<StakingPositions> {
-    const userStakingPositionsAccountAddress = this.getUserPositionsAccountAddress();
+    const userStakingPositionsAccountAddress = await this.getUserPositionsAccountAddress();
     const positions = await this.stakingProgram.account.stakingPositions.fetch(
       userStakingPositionsAccountAddress
     );
@@ -118,6 +120,7 @@ export class StakingClient {
       .delegate(convertBigIntToBN(amount))
       .accounts({
         coordinator,
+        stakePositions: await this.getDynamicPositionsAccountAddress(),
       })
       .rpc();
 
@@ -196,7 +199,7 @@ export class StakingClient {
   }
 
   async getStakingPositionsAccount(): Promise<PositionAccountJs | null> {
-    const [seed, stakePositionAccountAddress] =
+    const [_, stakePositionAccountAddress] =
       await this.stakingService.getDynamicPositionsAccountAddressWithSeed();
 
     const inbuf = await this.stakingProgram.provider.connection.getAccountInfo(
@@ -287,7 +290,7 @@ export class StakingClient {
 
   async getAdvanceDelegationRecordInstructions(payer?: PublicKey) {
     const poolData = await this.getPoolDataAccount();
-    const stakeAccountPositionsAddress = this.getUserPositionsAccountAddress();
+    const stakeAccountPositionsAddress = await this.getUserPositionsAccountAddress();
     const stakeAccountPositions = await this.getUserPositionsAccount();
     const allCoordinators = await poolData.extractCoordinatorData();
     const coordinators = allCoordinators

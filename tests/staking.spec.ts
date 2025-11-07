@@ -479,7 +479,6 @@ describe("test the poolprogram with coordinator wallet", () => {
       log.error("Error during self-delegation", error);
       throw error;
     }
-    await stakingClient.stakeToCoordinator(COORDINATOR_KEYPAIR.publicKey, amountToDelegate);
 
     // check if it was delegated, it should be in selfDelState, as I am delegating to myself
     const coordinatorPoolData = convertBNToBigInt(
@@ -489,7 +488,8 @@ describe("test the poolprogram with coordinator wallet", () => {
     expect(coordinatorPoolData.delState[0].deltaDelegation).toStrictEqual(0n);
     expect(coordinatorPoolData.selfDelState[0].deltaDelegation).toStrictEqual(amountToDelegate);
 
-    const positionsAfter = await stakingClient.getStakingPositionsAccount();
+    const positionsAfter = convertBNToBigInt(await stakingClient.getStakingPositionsAccount());
+    console.log("positionsAfter", positionsAfter.owner.toBase58(), positionsAfter.positions);
     expect(positionsAfter.filledPositionsCount).toBe(1);
   }, 30000);
 });

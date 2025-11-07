@@ -206,7 +206,8 @@
           }
         },
         {
-          "name": "stake_positions"
+          "name": "stake_positions",
+          "writable": true
         },
         {
           "name": "target_account",
@@ -880,6 +881,70 @@
         }
       ],
       "args": []
+    },
+    {
+      "name": "export_position_type",
+      "discriminator": [
+        219,
+        172,
+        149,
+        212,
+        103,
+        230,
+        164,
+        179
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  51
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "_position",
+          "type": {
+            "defined": {
+              "name": "Position"
+            }
+          }
+        }
+      ]
     },
     {
       "name": "init_config",
@@ -1612,6 +1677,42 @@
     }
   ],
   "types": [
+    {
+      "name": "Position",
+      "docs": [
+        "This represents a staking position, i.e. an amount that someone has staked to a particular",
+        "target. This is one of the core pieces of our staking design, and stores all",
+        "of the state related to a position The voting position is a position where the",
+        "target_with_parameters is VOTING"
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "activation_epoch",
+            "type": "u64"
+          },
+          {
+            "name": "unlocking_start",
+            "type": {
+              "option": "u64"
+            }
+          },
+          {
+            "name": "target_with_parameters",
+            "type": {
+              "defined": {
+                "name": "TargetWithParameters"
+              }
+            }
+          }
+        ]
+      }
+    },
     {
       "name": "PositionData",
       "docs": [

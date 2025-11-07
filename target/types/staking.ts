@@ -212,7 +212,8 @@ export type Staking = {
           }
         },
         {
-          "name": "stakePositions"
+          "name": "stakePositions",
+          "writable": true
         },
         {
           "name": "targetAccount",
@@ -886,6 +887,70 @@ export type Staking = {
         }
       ],
       "args": []
+    },
+    {
+      "name": "exportPositionType",
+      "discriminator": [
+        219,
+        172,
+        149,
+        212,
+        103,
+        230,
+        164,
+        179
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  51
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "position",
+          "type": {
+            "defined": {
+              "name": "position"
+            }
+          }
+        }
+      ]
     },
     {
       "name": "initConfig",
@@ -1618,6 +1683,42 @@ export type Staking = {
     }
   ],
   "types": [
+    {
+      "name": "position",
+      "docs": [
+        "This represents a staking position, i.e. an amount that someone has staked to a particular",
+        "target. This is one of the core pieces of our staking design, and stores all",
+        "of the state related to a position The voting position is a position where the",
+        "target_with_parameters is VOTING"
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "activationEpoch",
+            "type": "u64"
+          },
+          {
+            "name": "unlockingStart",
+            "type": {
+              "option": "u64"
+            }
+          },
+          {
+            "name": "targetWithParameters",
+            "type": {
+              "defined": {
+                "name": "targetWithParameters"
+              }
+            }
+          }
+        ]
+      }
+    },
     {
       "name": "positionData",
       "docs": [
