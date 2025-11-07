@@ -86,4 +86,8 @@ pub mod coordinator_pool {
     pub fn accept_reward_program_authority(ctx: Context<AcceptRewardAuthority>) -> Result<()> {
         instructions::admin::accept_reward_program_authority(ctx)
     }
+
+    pub fn update_y(ctx: Context<UpdateConfig>, y: frac64) -> Result<()> {
+        instructions::admin::update_config::update_y(ctx, y)
+    }
 }

@@ -31,6 +31,7 @@ import { StakingPoolSetupCommand } from "./commands/staking/setup-config";
 import { SlashStakingPoolCommand } from "./commands/staking/slash-pool";
 import { StakingUpgradeCommand } from "./commands/staking/upgrade";
 import { UpdateStakingConfigCommand } from "./commands/staking/update-config";
+import { ShowStakingConfigCommand } from "./commands/staking/show-config";
 
 // Token commands
 import { SetupTokenCommand } from "./commands/token/setup";
@@ -56,6 +57,7 @@ import { CreateSeasonCommand } from "./commands/coordinator-pool/create-season";
 import { LockSeasonCommand } from "./commands/coordinator-pool/lock-season";
 import { GetSeasonsCommand } from "./commands/coordinator-pool/get-seasons";
 import { SetDelegationCommand } from "./commands/coordinator-pool/set-delegation";
+import { ShowCoordinatorPoolConfigCommand } from "./commands/coordinator-pool/show-config";
 
 const program = new Command();
 
@@ -71,15 +73,6 @@ program
   .option("-l, --loglevel <loglevel>", "Log level for program output")
   .option("-o, --output <format>", "Output format (json)")
   .option("-m, --multisig <address>", "Squads multisig address for admin operations");
-
-program
-  .command("show-coordinator-config")
-  .description("Show Coordinator Contract Config")
-  .action(async () => {
-    const opts = program.opts();
-    const cmd = new ShowConfigCommand(opts);
-    await cmd.execute();
-  });
 
 program
   .command("propose-coordinator-authority")
@@ -102,6 +95,15 @@ program
 
 // Crunch management commands
 const coordinatorCommand = program.command("coordinator").description("Coordinator Management");
+
+coordinatorCommand
+  .command("show-config")
+  .description("Show Coordinator Contract Config")
+  .action(async () => {
+    const opts = program.opts();
+    const cmd = new ShowConfigCommand(opts);
+    await cmd.execute();
+  });
 
 coordinatorCommand
   .command("setup-config")
@@ -266,6 +268,15 @@ stakingPoolCommands
     const opts = program.opts();
     const cmd = new MarkAsCoordinatorCommand(opts);
     await cmd.execute(stakingAccount);
+  });
+
+stakingPoolCommands
+  .command("show-config")
+  .description("Show staking configuration")
+  .action(async () => {
+    const opts = program.opts();
+    const cmd = new ShowStakingConfigCommand(opts);
+    await cmd.execute();
   });
 
 // CRNCH token management commands
@@ -481,6 +492,15 @@ coordinatorPoolCommand
   .action(async () => {
     const opts = program.opts();
     const cmd = new GetCoordinatorPoolDataCommand(opts);
+    await cmd.execute();
+  });
+
+coordinatorPoolCommand
+  .command("show-config")
+  .description("Show coordinator pool configuration")
+  .action(async () => {
+    const opts = program.opts();
+    const cmd = new ShowCoordinatorPoolConfigCommand(opts);
     await cmd.execute();
   });
 

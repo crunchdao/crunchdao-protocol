@@ -1,8 +1,14 @@
 import chalk from "chalk";
-import { getCoordinatorConfig, getCoordinatorConfigAddress } from "@crunchdao/sdk";
+import {
+  getCoordinatorConfig,
+  getCoordinatorConfigAddress,
+  getStakingConfig,
+  getCoordinatorPoolConfig,
+} from "@crunchdao/sdk";
 import { log } from "@crunchdao/sdk";
 import { formatAddressWithLink } from "./address-utils";
 import { createTable } from "./table-utils";
+import { PublicKey } from "@solana/web3.js";
 
 export async function displayCoordinatorConfig(program: any, network: string): Promise<void> {
   try {
@@ -51,5 +57,110 @@ export async function displayCoordinatorConfig(program: any, network: string): P
     console.log(mainTable.toString());
   } catch (error) {
     log.error("Error fetching coordinator config:", error);
+  }
+}
+
+export async function displayStakingConfig(program: any, network: string): Promise<void> {
+  try {
+    log.info("Fetching staking configuration...");
+    const stakingConfig = await getStakingConfig(program);
+
+    // Derive the config PDA address
+    const [configAddress] = PublicKey.findProgramAddressSync(
+      [Buffer.from("staking_config")],
+      program.programId
+    );
+
+    const mainTable = createTable({ colWidths: [35, 50] });
+
+    // Display as a table
+    mainTable.push(
+      [
+        chalk.yellow("Config Address"),
+        formatAddressWithLink(configAddress.toBase58(), network),
+      ],
+      [chalk.yellow("Bump"), stakingConfig.bump.toString()],
+      [
+        chalk.yellow("CRNCH Mint"),
+        formatAddressWithLink(stakingConfig.crnchMint.toBase58(), network),
+      ],
+      [
+        chalk.yellow("Staking Admin Authority"),
+        formatAddressWithLink(stakingConfig.stakingAdminAuthority.toBase58(), network),
+      ],
+      [
+        chalk.yellow("Proposed Staking Admin Authority"),
+        stakingConfig.proposedStakingAdminAuthority
+          ? formatAddressWithLink(
+              stakingConfig.proposedStakingAdminAuthority.toBase58(),
+              network
+            )
+          : "None",
+      ],
+      [
+        chalk.yellow("Pool Authority"),
+        formatAddressWithLink(stakingConfig.poolAuthority.toBase58(), network),
+      ],
+      [
+        chalk.yellow("CRNCH Governance Realm"),
+        formatAddressWithLink(stakingConfig.crnchGovernanceRealm.toBase58(), network),
+      ]
+    );
+
+    console.log(mainTable.toString());
+  } catch (error) {
+    log.error("Error fetching staking config:", error);
+  }
+}
+
+export async function displayCoordinatorPoolConfig(
+  program: any,
+  network: string
+): Promise<void> {
+  try {
+    log.info("Fetching coordinator pool configuration...");
+    const poolConfig = await getCoordinatorPoolConfig(program);
+
+    // Derive the config PDA address
+    const [configAddress] = PublicKey.findProgramAddressSync(
+      [Buffer.from("coordinator_pool_config")],
+      program.programId
+    );
+
+    const mainTable = createTable({ colWidths: [35, 50] });
+
+    // Display as a table
+    mainTable.push(
+      [
+        chalk.yellow("Config Address"),
+        formatAddressWithLink(configAddress.toBase58(), network),
+      ],
+      [
+        chalk.yellow("Coordinator Pool Data"),
+        formatAddressWithLink(poolConfig.coordinatorPoolData.toBase58(), network),
+      ],
+      [
+        chalk.yellow("Reward Program Authority"),
+        formatAddressWithLink(poolConfig.rewardProgramAuthority.toBase58(), network),
+      ],
+      [
+        chalk.yellow("Proposed Reward Program Authority"),
+        poolConfig.proposedRewardProgramAuthority
+          ? formatAddressWithLink(
+              poolConfig.proposedRewardProgramAuthority.toBase58(),
+              network
+            )
+          : "None",
+      ],
+      [
+        chalk.yellow("CRNCH Mint"),
+        formatAddressWithLink(poolConfig.crnchMint.toBase58(), network),
+      ],
+      [chalk.yellow("Y (deprecated)"), poolConfig.y.toString()]
+    );
+
+    console.log(mainTable.toString());
+  } catch (error) {
+    log.error("Error fetching coordinator pool config:", error);
   }
 }
