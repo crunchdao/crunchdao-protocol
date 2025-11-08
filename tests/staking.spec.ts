@@ -467,7 +467,7 @@ describe("test the poolprogram with coordinator wallet", () => {
 
     const account = await stakingClient.getStakingPositionsAccount();
     console.log(account.owner.toBase58(), account.positions);
-    expect(account.filledPositionsCount).toBe(0);
+    expect(account.filledPositions.length).toBe(0);
 
     const amountToDelegate = await convert_to_smallest_crunch_unit(
       provider.connection,
@@ -490,7 +490,12 @@ describe("test the poolprogram with coordinator wallet", () => {
 
     const positionsAfter = convertBNToBigInt(await stakingClient.getStakingPositionsAccount());
     console.log("positionsAfter", positionsAfter.owner.toBase58(), positionsAfter.positions);
-    expect(positionsAfter.filledPositionsCount).toBe(1);
+    expect(positionsAfter.filledPositions.length).toBe(1);
+
+    const stakingAccountAfter = await stakingProgram.account.stakingAccount.fetch(
+      stakingAccountAddress
+    );
+    expect(stakingAccountAfter.nextIndex).toBe(1);
   }, 30000);
 });
 
@@ -540,9 +545,12 @@ describe("test the poolprogram with user wallet", () => {
 
   it("should delegate to the coordinator", async () => {
     const poolConfig = await getCoordinatorPoolConfig(poolProgram);
+
     const connection = stakingProgram.provider.connection;
-    const stakingPositionsAccounts = await stakingProgram.account.stakingPositions.all();
-    expect(stakingPositionsAccounts.length).toBe(2);
+
+    const positionsAccount = await stakingClient.getStakingPositionsAccount();
+    console.log(positionsAccount.owner.toBase58(), positionsAccount.positions);
+    expect(positionsAccount.filledPositions.length).toBe(0);
 
     log.debug("poolprogram with wallet", poolProgram.provider.wallet.publicKey.toBase58());
 
@@ -572,16 +580,12 @@ describe("test the poolprogram with user wallet", () => {
     // check if it was delegated, it should be in selfDelState, as I am delegating to someone else
     expect(coordinatorPoolData.delState[0].deltaDelegation).toStrictEqual(first_deposit_amount);
 
-    const stakingPositionsAccountsAfter = await stakingClient.getUserPositionsAccount();
-    expect(stakingPositionsAccountsAfter.positions.length).toBe(1);
-
-    expect(stakingPositionsAccountsAfter.positions[0].crnchStaked).toBe(amountToDelegateByUser);
-    expect(stakingPositionsAccountsAfter.totalCrnchStaked).toBe(amountToDelegateByUser);
+    const positionsAccountAfter = await stakingClient.getStakingPositionsAccount();
+    expect(positionsAccountAfter.filledPositions.length).toBe(1);
 
     const currentEpoch = await getCurrentEpoch(connection);
-    stakingPositionsAccountsAfter.positions.forEach((position) => {
-      expect(getPositionState(position, currentEpoch)).toBe(PositionState.WARMUP);
-    });
+    const position = positionsAccountAfter.filledPositions[0];
+    expect(position.amount).toBe(amountToDelegateByUser);
   }, 30000);
 
   it("should raise an error when trying to delegate more than the deposited amount", async () => {

@@ -45,7 +45,7 @@ export type Prize = {
 
 export type TargetWithParameters = IdlTypes<Staking>["targetWithParameters"];
 
-export type PositionAnchor = IdlTypes<Staking>["stakingPosition"];
+export type PositionAnchor = IdlTypes<Staking>["position"];
 export type Position = ConvertBNToBigInt<PositionAnchor>;
 
 export enum PositionState {

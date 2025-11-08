@@ -9,7 +9,7 @@ const POSITIONS_ACCOUNT_SIZE = 40; //POSITION_DATA_LEN
 export class PositionAccountJs {
   public owner: PublicKey;
   public positions: (Position | null)[];
-  public filledPositionsCount: number = 0;
+  public filledPositions: Position[];
 
   constructor(buffer: Buffer, idl: Staking) {
     const coder = new BorshCoder(idl);
@@ -27,12 +27,14 @@ export class PositionAccountJs {
     );
     i += 32;
     this.positions = [];
+    this.filledPositions = [];
     for (let j = 0; j < numberOfPositions; j++) {
       if (buffer[i] === 1) {
         //The on-chain stakeAccountPositions structure stores each position as a borsh::Option<position>.
         // In that encoding the first byte is a discriminant: 0 means None, 1 means Some
-        this.positions.push(coder.types.decode("position", buffer.subarray(i + 1)));
-        this.filledPositionsCount++;
+        const position = coder.types.decode("position", buffer.subarray(i + 1));
+        this.positions.push(position);
+        this.filledPositions.push(position);
       } else {
         this.positions.push(null);
       }
