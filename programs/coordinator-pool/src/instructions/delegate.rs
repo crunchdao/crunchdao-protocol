@@ -80,6 +80,9 @@ pub fn delegate(ctx: Context<Delegate>, amount: u64) -> Result<()> {
         CoordinatorPoolError::InvalidPoolDataAccount
     );
 
+    // Validate coordinator exists before performing CPI - maybe we should have a dedicated function for checking this
+    let _coordinator_index = coordinator_pool_data.get_coordinator_index(&coordinator.key())?;
+
     let config_account = ctx.accounts.config_account.to_account_info();
     let staking_program = &ctx.accounts.staking_program;
     let stake_account_positions = ctx.accounts.stake_account_positions.clone();
@@ -91,7 +94,7 @@ pub fn delegate(ctx: Context<Delegate>, amount: u64) -> Result<()> {
         coordinator: coordinator.key(),
     };
 
-    // TODO: add create position CPI here
+    // Create Staking Position via CPI
     let cpi_accounts = staking::cpi::accounts::CreatePosition {
         user_key: signer.to_account_info(),
         config: config_account,
