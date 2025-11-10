@@ -24,6 +24,7 @@ export type StakingService = {
   createVoterRecord: () => Promise<string>;
   updateVoterWeight: (action: VoterWeightAction, streamflowAccount?: PublicKey) => Promise<string>;
   withCreateStakeAccount: (instructions: TransactionInstruction[]) => Promise<PublicKey>;
+  getDynamicPositionsAccountAddress: () => Promise<PublicKey>;
   getDynamicPositionsAccountAddressWithSeed: () => Promise<[string, PublicKey]>;
 };
 
@@ -155,10 +156,6 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     return walletPublicKey;
   }
 
-  /*async function getDynamicPositionsAccountAddress(): Promise<PublicKey> {
-    return (await getDynamicPositionsAccountAddressWithSeed())[1];
-  }*/
-
   async function getDynamicPositionsAccountAddressWithSeed(): Promise<[string, PublicKey]> {
     const userPublicKey = getUserPublicKey();
     // Seed must be max 32 bytes for createAccountWithSeed
@@ -172,6 +169,10 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
       `Generating stake position account address with seed ${seed} and address ${stakePositionAccountAddress.toBase58()}`
     );
     return [seed, stakePositionAccountAddress];
+  }
+
+  async function getDynamicPositionsAccountAddress(): Promise<PublicKey> {
+    return (await getDynamicPositionsAccountAddressWithSeed())[1];
   }
 
   async function getUserStakingAccount(): Promise<PublicKey> {
@@ -275,7 +276,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
       log.debug(`No streamflow metadata account found for wallet ${walletPublicKey.toBase58()}`);
     }
 
-    const [_, stakePositionAccountAddress] = await getDynamicPositionsAccountAddressWithSeed();
+    const stakePositionAccountAddress = await getDynamicPositionsAccountAddress();
     const accounts: {
       stakingPositions: PublicKey;
       streamflowMetadata: PublicKey | null;
@@ -296,6 +297,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     createVoterRecord,
     updateVoterWeight,
     withCreateStakeAccount,
+    getDynamicPositionsAccountAddress,
     getDynamicPositionsAccountAddressWithSeed,
   };
 };

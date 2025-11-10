@@ -18,11 +18,10 @@ import {
   advanceEpoch,
   createStakingConfig,
   StakingClient,
-  getCurrentEpoch,
 } from "@crunchdao/sdk";
 import { getStakingAccountAddress } from "@crunchdao/sdk/pdas";
 
-import { CoordinatorPool, CoordinatorPoolIDL, Staking, StakingIDL } from "@crunchdao/programs";
+import { CoordinatorPool, Staking, StakingIDL } from "@crunchdao/programs";
 type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
 import { getMint } from "@solana/spl-token";
 
@@ -543,8 +542,6 @@ describe("test the poolprogram with user wallet", () => {
 
   it("should delegate to the coordinator", async () => {
     const poolConfig = await getCoordinatorPoolConfig(poolProgram);
-
-    const connection = stakingProgram.provider.connection;
 
     const positionsAccount = (await stakingClient.getStakingPositionsAccount()).data;
     console.log(positionsAccount.owner.toBase58(), positionsAccount.positions);

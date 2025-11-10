@@ -98,8 +98,8 @@ export class StakingClient {
   }
 
   async getStakingPositionsAccount(): Promise<PositionsAccount | null> {
-    const [_, stakePositionAccountAddress] =
-      await this.stakingService.getDynamicPositionsAccountAddressWithSeed();
+    const stakePositionAccountAddress =
+      await this.stakingService.getDynamicPositionsAccountAddress();
 
     const inbuf = await this.stakingProgram.provider.connection.getAccountInfo(
       stakePositionAccountAddress
@@ -137,8 +137,7 @@ export class StakingClient {
   }
 
   async stakeToCoordinator(coordinator: PublicKey, amount: bigint): Promise<string> {
-    const [_, stakePositionsAddress] =
-      await this.stakingService.getDynamicPositionsAccountAddressWithSeed();
+    const stakePositionsAddress = await this.stakingService.getDynamicPositionsAccountAddress();
     const signature = await this.coordinatorPoolProgram.methods
       .delegate(convertBigIntToBN(amount))
       .accounts({
@@ -171,8 +170,7 @@ export class StakingClient {
           PositionState.WARMUP === getPositionState(position, currentEpoch)
       );
 
-    const [_, stakePositionsAddress] =
-      await this.stakingService.getDynamicPositionsAccountAddressWithSeed();
+    const stakePositionsAddress = await this.stakingService.getDynamicPositionsAccountAddress();
     let remainingAmount = processPositions({
       stakePositionsAddress,
       positions: warmupPositions,
@@ -330,8 +328,8 @@ export class StakingClient {
       })
       .filter(({ lowestEpoch }) => lowestEpoch !== undefined);
 
-    const [_, stakePositionAccountAddress] =
-      await this.stakingService.getDynamicPositionsAccountAddressWithSeed();
+    const stakePositionAccountAddress =
+      await this.stakingService.getDynamicPositionsAccountAddress();
     const delegationRecords = await Promise.all(
       coordinators.map(({ pubkey }) =>
         this.getDelegationRecord(pubkey, stakePositionAccountAddress)
@@ -360,7 +358,7 @@ export class StakingClient {
           .accountsPartial({
             userKey: payer ?? this.wallet.publicKey,
             coordinator: pubkey,
-            stakePositions: stakePositionAccountAddress,
+            stakeAccountPositions: stakePositionAccountAddress,
           })
           .instruction()
       )
