@@ -551,7 +551,7 @@ mod tests {
                     let mut positions_dynamic_array = positions.to_dynamic_position_array();
 
                     let position = Position {
-                        activation_epoch: current_epoch,
+                        activation_epoch: current_epoch + 1,
                         amount,
                         target_with_parameters: TargetWithParameters::CoordinatorPool {
                             coordinator: *coordinator,
@@ -563,7 +563,7 @@ mod tests {
                 }
 
                 let index = self.stake_positions_indices.get_mut(stake_account).unwrap();
-                index
+                *index = index
                     .checked_add(1)
                     .ok_or_else(|| error!(CoordinatorPoolError::GenericOverflow))?;
             }
