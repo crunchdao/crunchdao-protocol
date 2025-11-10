@@ -104,7 +104,17 @@ pub fn claim(ctx: Context<Claim>) -> Result<frac64> {
         return Ok(0);
     }
 
-    coordinator_pool_data.claimable_rewards -= reward;
+    require!(
+        coordinator_pool_data.claimable_rewards >= reward,
+        CoordinatorPoolError::InsufficientRewards
+    );
+
+    coordinator_pool_data.claimable_rewards = coordinator_pool_data
+        .claimable_rewards
+        .checked_sub(reward)
+        .ok_or(CoordinatorPoolError::InsufficientRewards)?;
+
+    delegation_record.advance(get_current_epoch()?)?;
 
     // transfer delegator reward from pool_reward_custody to stake_account_custody
     let cpi_accounts = anchor_spl::token::Transfer {
@@ -119,7 +129,5 @@ pub fn claim(ctx: Context<Claim>) -> Result<frac64> {
         CpiContext::new(token_program.to_account_info(), cpi_accounts).with_signer(signer_seeds);
 
     anchor_spl::token::transfer(transfer_ctx, reward)?;
-
-    delegation_record.advance(get_current_epoch()?)?;
     Ok(reward)
 }
