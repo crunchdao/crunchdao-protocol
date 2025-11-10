@@ -3,7 +3,12 @@ import { Keypair, PublicKey, SystemProgram, TransactionInstruction } from "@sola
 
 import { Account, getAccount, getAssociatedTokenAddressSync } from "@solana/spl-token";
 import { Staking, StakingIDL } from "@crunchdao/programs";
-import { getConstantValue, log } from "../utils";
+import {
+  getConstantValue,
+  log,
+  POSITION_BUFFER_SIZE,
+  POSITIONS_ACCOUNT_HEADER_SIZE,
+} from "../utils";
 
 import { getStakingAccountAddress, getDepositAddress } from "../pdas";
 
@@ -14,8 +19,7 @@ export type VoterWeightAction = IdlTypes<Staking>["voterWeightAction"];
 
 const STAKING_CONFIG_SEED = "staking_config_v3";
 
-const POSITION_BUFFER_SIZE = 200;
-const POSITION_ACCOUNT_SIZE = 40 + POSITION_BUFFER_SIZE; // 40 bytes header + space for 1 position
+const POSITION_ACCOUNT_SIZE = POSITIONS_ACCOUNT_HEADER_SIZE + POSITION_BUFFER_SIZE; // 40 bytes header + space for 1 position
 
 export type StakingService = {
   getUserCrnchATA: () => Promise<Account>;

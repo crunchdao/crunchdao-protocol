@@ -6,8 +6,8 @@ import type { Position, PositionAnchor } from "../types.js";
 import { PositionState } from "../types";
 import { convertBNToBigInt } from "./bn";
 
-const POSITION_BUFFER_SIZE = 200;
-const POSITIONS_ACCOUNT_HEADER_SIZE = 40; //POSITION_DATA_LEN
+export const POSITION_BUFFER_SIZE = 200;
+export const POSITIONS_ACCOUNT_HEADER_SIZE = 40; //POSITION_DATA_LEN
 
 export type PositionsAccount = {
   address: PublicKey;
