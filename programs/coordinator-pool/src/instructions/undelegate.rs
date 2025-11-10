@@ -10,7 +10,6 @@ use staking::constants::{
     DEPOSIT_SEED, STAKING_ACCOUNT_SEED, STAKING_CONFIG_SEED, STAKING_POSITIONS_SEED,
 };
 use staking::program::Staking;
-use staking::state::StakingPositions;
 
 #[derive(Accounts)]
 #[instruction(position_index: u8, amount: u64)]

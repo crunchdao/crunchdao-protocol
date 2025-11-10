@@ -13,15 +13,23 @@ use crate::{
 };
 use anchor_spl::token::{Token, TokenAccount};
 use staking::constants::STAKING_ACCOUNT_SEED;
-use staking::state::StakingAccount;
+use staking::state::{DynamicPositionArray, StakingAccount};
 
 #[derive(Accounts)]
 pub struct Claim<'info> {
     #[account(mut)]
     pub user_key: Signer<'info>,
 
-    // TODO: This is where we need the Staking Account Positions
-    pub stake_account_positions: Account<'info, staking::state::StakingPositions>,
+    #[account(
+        mut,
+        owner = crate::ID,
+        address = Pubkey::create_with_seed(
+            &user_key.key(),
+            "staking-positions",
+            &crate::ID
+        ).unwrap()
+    )]
+    pub stake_positions: AccountLoader<'info, staking::state::PositionData>,
 
     #[account(mut)]
     pub coordinator_pool_data: AccountLoader<'info, CoordinatorPoolData>,
@@ -82,7 +90,6 @@ pub fn claim(ctx: Context<Claim>) -> Result<frac64> {
     let delegation_record = &mut ctx.accounts.delegation_record;
     let coordinator_pool_data = &mut ctx.accounts.coordinator_pool_data.load_mut()?;
     let pool_config = &ctx.accounts.pool_config;
-    let stake_account_positions = &ctx.accounts.stake_account_positions;
     let pool_reward_custody = &ctx.accounts.pool_reward_custody;
     let stake_account_custody = &ctx.accounts.stake_account_custody;
     let token_program = &ctx.accounts.token_program;
@@ -90,11 +97,13 @@ pub fn claim(ctx: Context<Claim>) -> Result<frac64> {
 
     let coordinator_index = coordinator_pool_data.get_coordinator_index(&coordinator.key())?;
 
+    let stake_positions = &mut DynamicPositionArray::load_mut(&ctx.accounts.stake_positions)?;
+
     // reward amount in CRNCH with decimals
     let reward = coordinator_pool_data.calculate_reward(
         delegation_record.last_epoch,
-        &ctx.accounts.stake_account_positions.key(),
-        stake_account_positions,
+        &ctx.accounts.stake_positions.key(),
+        stake_positions,
         &coordinator.key(),
         get_current_epoch()?,
     )?;

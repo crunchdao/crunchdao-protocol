@@ -13,10 +13,10 @@ use {
 pub fn validate(
     stake_account_positions: &DynamicPositionArray,
     total_balance: u64,
-    current_epoch: u64,
+    _current_epoch: u64,
 ) -> Result<u64> {
     let coordinator_pool_exposure: u64 =
-        stake_account_positions.get_target_exposure(&Target::Coordinator, current_epoch)?;
+        stake_account_positions.get_target_exposure(&Target::Coordinator)?;
     msg!("coordinator_pool_exposure: {}", coordinator_pool_exposure);
     msg!("total_balance: {}", total_balance);
     let withdrawable_balance = total_balance

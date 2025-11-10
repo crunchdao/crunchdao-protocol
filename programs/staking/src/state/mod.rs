@@ -4,9 +4,6 @@ pub use staking_account::*;
 pub mod config;
 pub use config::*;
 
-pub mod staking_positions_fixed_size;
-pub use staking_positions_fixed_size::*;
-
 pub mod staking_positions_dynamic;
 pub use staking_positions_dynamic::*;
 
