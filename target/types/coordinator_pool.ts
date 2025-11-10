@@ -161,6 +161,9 @@ export type CoordinatorPool = {
       "accounts": [
         {
           "name": "signer",
+          "docs": [
+            "Anybody can call this instruction"
+          ],
           "signer": true
         },
         {

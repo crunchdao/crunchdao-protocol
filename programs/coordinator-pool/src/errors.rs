@@ -55,4 +55,6 @@ pub enum CoordinatorPoolError {
     TooManyCoordinatorsForSeason,
     #[msg("No active season")]
     NoActiveSeason,
+    DelegationUnderflow,
+    DelegationOverflow,
 }

@@ -9,6 +9,7 @@ use anchor_spl::token::TokenAccount;
 
 #[derive(Accounts)]
 pub struct AdvanceEpoch<'info> {
+    /// Anybody can call this instruction
     pub signer: Signer<'info>,
 
     #[account(mut)]

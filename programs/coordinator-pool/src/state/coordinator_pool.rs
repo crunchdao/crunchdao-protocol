@@ -379,18 +379,39 @@ impl CoordinatorPoolData {
 
     pub fn advance_delta_delegation(&mut self) -> Result<()> {
         for i in 0..MAX_COORDINATORS {
+            let del_total = self.del_state[i].total_delegation as i128;
+            let del_delta = self.del_state[i].delta_delegation as i128;
+            let del_new_total = del_total + del_delta;
+
+            require!(
+                del_new_total >= 0,
+                CoordinatorPoolError::DelegationUnderflow
+            );
+            require!(
+                del_new_total <= u64::MAX as i128,
+                CoordinatorPoolError::DelegationOverflow
+            );
+
             self.del_state[i] = DelegationState {
-                total_delegation: (TryInto::<i64>::try_into(self.del_state[i].total_delegation)?
-                    + self.del_state[i].delta_delegation)
-                    .try_into()?,
+                total_delegation: del_new_total.try_into()?,
                 delta_delegation: 0,
             };
 
+            let self_total = self.self_del_state[i].total_delegation as i128;
+            let self_delta = self.self_del_state[i].delta_delegation as i128;
+            let self_new_total = self_total + self_delta;
+
+            require!(
+                self_new_total >= 0,
+                CoordinatorPoolError::DelegationUnderflow
+            );
+            require!(
+                self_new_total <= u64::MAX as i128,
+                CoordinatorPoolError::DelegationOverflow
+            );
+
             self.self_del_state[i] = DelegationState {
-                total_delegation: (TryInto::<i64>::try_into(
-                    self.self_del_state[i].total_delegation,
-                )? + self.self_del_state[i].delta_delegation)
-                    .try_into()?,
+                total_delegation: self_new_total.try_into()?,
                 delta_delegation: 0,
             };
         }
