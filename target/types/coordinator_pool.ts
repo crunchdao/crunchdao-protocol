@@ -340,7 +340,8 @@ export type CoordinatorPool = {
           ]
         },
         {
-          "name": "stakeAccountPositions"
+          "name": "stakePositions",
+          "writable": true
         },
         {
           "name": "coordinatorPoolData",
@@ -1495,6 +1496,19 @@ export type CoordinatorPool = {
       ]
     },
     {
+      "name": "positionData",
+      "discriminator": [
+        85,
+        195,
+        241,
+        79,
+        124,
+        192,
+        79,
+        11
+      ]
+    },
+    {
       "name": "seasons",
       "discriminator": [
         146,
@@ -1531,19 +1545,6 @@ export type CoordinatorPool = {
         57,
         84,
         25
-      ]
-    },
-    {
-      "name": "stakingPositions",
-      "discriminator": [
-        131,
-        122,
-        43,
-        21,
-        211,
-        48,
-        120,
-        64
       ]
     }
   ],
@@ -1707,6 +1708,11 @@ export type CoordinatorPool = {
       "code": 6035,
       "name": "noActiveSeason",
       "msg": "No active season"
+    },
+    {
+      "code": 6036,
+      "name": "genericOverflow",
+      "msg": "An arithmetic operation unexpectedly overflowed"
     }
   ],
   "types": [
@@ -1911,6 +1917,25 @@ export type CoordinatorPool = {
       }
     },
     {
+      "name": "positionData",
+      "docs": [
+        "The header of DynamicPositionArray"
+      ],
+      "serialization": "bytemuck",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
       "name": "season",
       "type": {
         "kind": "struct",
@@ -2014,90 +2039,6 @@ export type CoordinatorPool = {
           {
             "name": "crnchGovernanceRealm",
             "type": "pubkey"
-          }
-        ]
-      }
-    },
-    {
-      "name": "stakingPosition",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "crnchStaked",
-            "type": "u64"
-          },
-          {
-            "name": "activationEpoch",
-            "type": "u64"
-          },
-          {
-            "name": "unlockingStart",
-            "type": {
-              "option": "u64"
-            }
-          },
-          {
-            "name": "sharesAcquired",
-            "type": "u64"
-          },
-          {
-            "name": "targetWithParameters",
-            "type": {
-              "defined": {
-                "name": "targetWithParameters"
-              }
-            }
-          }
-        ]
-      }
-    },
-    {
-      "name": "stakingPositions",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "stakeAccountKey",
-            "type": "pubkey"
-          },
-          {
-            "name": "positions",
-            "type": {
-              "vec": {
-                "defined": {
-                  "name": "stakingPosition"
-                }
-              }
-            }
-          },
-          {
-            "name": "totalCrnchStaked",
-            "type": "u64"
-          },
-          {
-            "name": "bump",
-            "type": "u8"
-          }
-        ]
-      }
-    },
-    {
-      "name": "targetWithParameters",
-      "type": {
-        "kind": "enum",
-        "variants": [
-          {
-            "name": "coordinatorPool",
-            "fields": [
-              {
-                "name": "coordinator",
-                "type": "pubkey"
-              }
-            ]
-          },
-          {
-            "name": "voting"
           }
         ]
       }

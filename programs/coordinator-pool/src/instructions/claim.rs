@@ -20,15 +20,7 @@ pub struct Claim<'info> {
     #[account(mut)]
     pub user_key: Signer<'info>,
 
-    #[account(
-        mut,
-        owner = crate::ID,
-        address = Pubkey::create_with_seed(
-            &user_key.key(),
-            "staking-positions",
-            &crate::ID
-        ).unwrap()
-    )]
+    #[account(mut)]
     pub stake_positions: AccountLoader<'info, staking::state::PositionData>,
 
     #[account(mut)]

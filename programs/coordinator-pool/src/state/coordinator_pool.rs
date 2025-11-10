@@ -778,70 +778,62 @@ mod tests {
         //////////////////////////////////////////////////////////////
         // check the claimable rewards
         // for delegator 1 and coordinator 1
-        let delegator_1_positions = test_staking_state
-            .get_positions(&delegator_1_stake_account)
-            .unwrap()
-            .to_dynamic_position_array();
+        let delegator_reward = {
+            let mut positions = test_staking_state
+                .get_positions_mut(&delegator_1_stake_account)
+                .unwrap()
+                .to_dynamic_position_array();
+            pool_data
+                .calculate_reward(0, &Pubkey::default(), &positions, &coordinator_1_key, 2)
+                .unwrap()
+        };
 
-        let coordinator_1_positions = test_staking_state
-            .get_positions(&coordinator_1_stake_account)
-            .unwrap()
-            .to_dynamic_position_array();
-
-        let delegator_reward = pool_data
-            .calculate_reward(
-                0,
-                &Pubkey::default(),
-                &delegator_1_positions,
-                &coordinator_1_key,
-                2,
-            )
-            .unwrap();
-
-        let coordinator_reward = pool_data
-            .calculate_reward(
-                0,
-                &coordinator_1_stake_account,
-                &coordinator_1_positions,
-                &coordinator_1_key,
-                2,
-            )
-            .unwrap();
+        let coordinator_reward = {
+            let mut positions = test_staking_state
+                .get_positions_mut(&coordinator_1_stake_account)
+                .unwrap()
+                .to_dynamic_position_array();
+            pool_data
+                .calculate_reward(
+                    0,
+                    &coordinator_1_stake_account,
+                    &positions,
+                    &coordinator_1_key,
+                    2,
+                )
+                .unwrap()
+        };
 
         //////////////////////////////////////////////////////////////
         // check the claimable rewards
         // for delegator 1
-        let delegator_2_positions = test_staking_state
-            .get_positions(&delegator_2_stake_account)
-            .unwrap()
-            .to_dynamic_position_array();
-
-        let coordinator_2_positions = test_staking_state
-            .get_positions(&coordinator_2_stake_account)
-            .unwrap()
-            .to_dynamic_position_array();
-
         msg!("---------------------------------delegator 2 rewards for coordinator 2---------------------------------");
-        let delegator_2_reward = pool_data
-            .calculate_reward(
-                0,
-                &Pubkey::default(),
-                &delegator_2_positions,
-                &coordinator_2_key,
-                2,
-            )
-            .unwrap();
+        let delegator_2_reward = {
+            let mut positions = test_staking_state
+                .get_positions_mut(&delegator_2_stake_account)
+                .unwrap()
+                .to_dynamic_position_array();
+            pool_data
+                .calculate_reward(0, &Pubkey::default(), &positions, &coordinator_2_key, 2)
+                .unwrap()
+        };
 
         msg!("---------------------------------coordinator 2 rewards for coordinator 2---------------------------------");
-        let coordinator_2_reward = pool_data
-            .calculate_reward(
-                0,
-                &coordinator_2_stake_account,
-                &coordinator_2_positions,
-                &coordinator_2_key,
-                2,
-            )
-            .unwrap();
+        let coordinator_2_reward = {
+            let mut positions = test_staking_state
+                .get_positions_mut(&coordinator_2_stake_account)
+                .unwrap()
+                .to_dynamic_position_array();
+            pool_data
+                .calculate_reward(
+                    0,
+                    &coordinator_2_stake_account,
+                    &positions,
+                    &coordinator_2_key,
+                    2,
+                )
+                .unwrap()
+        };
         // First epoch nobody had stake
 
         assert_eq!(delegator_reward, 31249);
