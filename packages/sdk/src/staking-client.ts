@@ -358,7 +358,7 @@ export class StakingClient {
           .accountsPartial({
             userKey: payer ?? this.wallet.publicKey,
             coordinator: pubkey,
-            stakeAccountPositions: stakePositionAccountAddress,
+            stakePositions: stakePositionAccountAddress,
           })
           .instruction()
       )

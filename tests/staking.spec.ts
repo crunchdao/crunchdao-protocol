@@ -463,7 +463,6 @@ describe("test the poolprogram with coordinator wallet", () => {
     expect(stakingAccount.nextIndex).toBe(0);
 
     const account = (await stakingClient.getStakingPositionsAccount()).data;
-    console.log(account.owner.toBase58(), account.positions);
     expect(account.positions.length).toBe(0);
 
     const amountToDelegate = await convert_to_smallest_crunch_unit(
@@ -544,7 +543,6 @@ describe("test the poolprogram with user wallet", () => {
     const poolConfig = await getCoordinatorPoolConfig(poolProgram);
 
     const positionsAccount = (await stakingClient.getStakingPositionsAccount()).data;
-    console.log(positionsAccount.owner.toBase58(), positionsAccount.positions);
     expect(positionsAccount.positions.length).toBe(0);
 
     log.debug("poolprogram with wallet", poolProgram.provider.wallet.publicKey.toBase58());
