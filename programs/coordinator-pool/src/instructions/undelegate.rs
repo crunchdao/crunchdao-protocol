@@ -39,17 +39,9 @@ pub struct Undelegate<'info> {
     )]
     pub config_account: AccountInfo<'info>,
 
-    /// CHECK : This AccountInfo is safe because it's a checked PDA
-    #[account(
-        mut,
-        seeds = [
-            STAKING_POSITIONS_SEED.as_bytes(),
-            stake_account.key().as_ref()
-        ],
-        bump,
-        seeds::program = staking_program.key(),
-    )]
-    pub stake_account_positions: AccountInfo<'info>,
+    /// CHECK : This AccountInfo is safe because it will checked in staking program
+    #[account(mut)]
+    pub stake_positions: AccountInfo<'info>,
 
     //TODO: use this --- pub stake_account_positions: AccountLoader<'info, staking::state::positions::PositionData>,
     /// CHECK : This AccountInfo is safe because it's a checked PDA
@@ -83,13 +75,13 @@ pub fn undelegate(ctx: Context<Undelegate>, position_index: u8, amount: u64) -> 
     let staking_program = &ctx.accounts.staking_program;
     let stake_account = ctx.accounts.stake_account.clone();
     let stake_account_custody = ctx.accounts.stake_account_custody.clone();
-    let stake_account_positions = ctx.accounts.stake_account_positions.clone();
+    let stake_positions = ctx.accounts.stake_positions.clone();
     let system_program = ctx.accounts.system_program.to_account_info();
 
     //TODO: validate the the coordinator does not undelegate from self below the min self-delegation
 
     // update coordinator accounting
-    let position = stake_account_positions;
+    let position = stake_positions;
 
     coordinator_pool_data.remove_delegation(
         coordinator.key,
@@ -107,7 +99,7 @@ pub fn undelegate(ctx: Context<Undelegate>, position_index: u8, amount: u64) -> 
     let cpi_accounts = staking::cpi::accounts::ClosePosition {
         user_key: signer.to_account_info(),
         config: config_account.clone(),
-        stake_account_positions: ctx.accounts.stake_account_positions.to_account_info(),
+        stake_positions: ctx.accounts.stake_positions.to_account_info(),
         stake_account: stake_account.clone(),
         //stake_account_custody: stake_account_custody.clone(),
         target_account: None,

@@ -1,9 +1,7 @@
 use anchor_lang::prelude::*;
 
-use crate::constants::{
-    STAKING_ACCOUNT_SEED, STAKING_CONFIG_SEED, STAKING_POSITIONS_SEED, VOTER_RECORD_SEED,
-};
-use crate::state::{StakingAccount, StakingConfig, StakingPositions, VoterWeightRecord};
+use crate::constants::{STAKING_ACCOUNT_SEED, STAKING_CONFIG_SEED, VOTER_RECORD_SEED};
+use crate::state::{StakingAccount, StakingConfig, VoterWeightRecord};
 
 #[derive(Accounts)]
 pub struct CreateVoterRecord<'info> {

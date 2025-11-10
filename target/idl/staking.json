@@ -29,7 +29,7 @@
           ]
         },
         {
-          "name": "stake_account_positions",
+          "name": "stake_positions",
           "writable": true
         },
         {
@@ -1477,19 +1477,6 @@
       ]
     },
     {
-      "name": "StakingPositions",
-      "discriminator": [
-        131,
-        122,
-        43,
-        21,
-        211,
-        48,
-        120,
-        64
-      ]
-    },
-    {
       "name": "StreamflowMetadata",
       "discriminator": [
         234,
@@ -1799,70 +1786,6 @@
         "fields": [
           {
             "name": "total_staked",
-            "type": "u64"
-          },
-          {
-            "name": "bump",
-            "type": "u8"
-          }
-        ]
-      }
-    },
-    {
-      "name": "StakingPosition",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "crnch_staked",
-            "type": "u64"
-          },
-          {
-            "name": "activation_epoch",
-            "type": "u64"
-          },
-          {
-            "name": "unlocking_start",
-            "type": {
-              "option": "u64"
-            }
-          },
-          {
-            "name": "shares_acquired",
-            "type": "u64"
-          },
-          {
-            "name": "target_with_parameters",
-            "type": {
-              "defined": {
-                "name": "TargetWithParameters"
-              }
-            }
-          }
-        ]
-      }
-    },
-    {
-      "name": "StakingPositions",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "stake_account_key",
-            "type": "pubkey"
-          },
-          {
-            "name": "positions",
-            "type": {
-              "vec": {
-                "defined": {
-                  "name": "StakingPosition"
-                }
-              }
-            }
-          },
-          {
-            "name": "total_crnch_staked",
             "type": "u64"
           },
           {

@@ -52,14 +52,6 @@ export enum PositionState {
   WARMUP,
   ACTIVE,
 }
-type StakingPositionsAnchor = IdlAccounts<Staking>["stakingPositions"];
-export type StakingPositions = ConvertBNToBigInt<StakingPositionsAnchor>;
-
-export type StakeAccountPositions = {
-  stakeAccountKey: PublicKey;
-  positions: Position[];
-  totalCrnchStaked: bigint;
-};
 
 export type CoordinatorPoolDataAnchor = IdlAccounts<CoordinatorPool>["coordinatorPoolData"];
 export type CoordinatorPoolData = ConvertBNToBigInt<CoordinatorPoolDataAnchor>;

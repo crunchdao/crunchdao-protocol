@@ -13,6 +13,7 @@ type PositionWithIndex = {
 };
 
 export type ProcessPositionsParams = {
+  stakePositionsAddress: PublicKey;
   positions: PositionWithIndex[];
   stateName: string;
   amountToUnstake: bigint;
@@ -22,6 +23,7 @@ export type ProcessPositionsParams = {
 };
 
 export const processPositions = ({
+  stakePositionsAddress,
   positions,
   stateName,
   amountToUnstake,
@@ -47,6 +49,7 @@ export const processPositions = ({
         .undelegate(index, convertBigIntToBN(unstakeAmount))
         .accounts({
           coordinator,
+          stakePositions: stakePositionsAddress,
         })
         .instruction()
     );

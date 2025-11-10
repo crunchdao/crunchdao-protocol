@@ -4,10 +4,8 @@ import { Keypair, PublicKey, SystemProgram, TransactionInstruction } from "@sola
 import { Account, getAccount, getAssociatedTokenAddressSync } from "@solana/spl-token";
 import { Staking, StakingIDL } from "@crunchdao/programs";
 import { getConstantValue, log } from "../utils";
-import { StakingPositions } from "../types";
 
-import { convertBNToBigInt } from "../utils/bn";
-import { getStakingAccountAddress, getStakingPositionsAddress, getDepositAddress } from "../pdas";
+import { getStakingAccountAddress, getDepositAddress } from "../pdas";
 
 log.setLevel("debug");
 export type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
@@ -23,10 +21,8 @@ export type StakingService = {
   getUserCrnchATA: () => Promise<Account>;
   getUserStakingAccount: () => Promise<PublicKey>;
   getDepositCrnchAccount: () => Promise<Account>;
-  getUserStakingPositions: (stakingAccount: PublicKey) => Promise<StakingPositions>;
   createVoterRecord: () => Promise<string>;
   updateVoterWeight: (action: VoterWeightAction, streamflowAccount?: PublicKey) => Promise<string>;
-  getUserStakingAmountPerCoordinator: () => Promise<Map<string, bigint>>;
   withCreateStakeAccount: (instructions: TransactionInstruction[]) => Promise<PublicKey>;
   getDynamicPositionsAccountAddressWithSeed: () => Promise<[string, PublicKey]>;
 };
@@ -252,13 +248,6 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     return wallet;
   }
 
-  async function getUserStakingPositions(stakingAccount: PublicKey): Promise<StakingPositions> {
-    const stakingPositionsPDAAddress = getStakingPositionsAddress(stakingAccount);
-    return convertBNToBigInt(
-      await program.account.stakingPositions.fetch(stakingPositionsPDAAddress)
-    );
-  }
-
   async function createVoterRecord() {
     return await program.methods.createVoterRecord().rpc();
   }
@@ -300,45 +289,12 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
     return await program.methods.updateVoterWeight(action).accounts(accounts).rpc();
   }
 
-  async function getUserStakingAmountPerCoordinator(): Promise<Map<string, bigint>> {
-    const wallet = requireWallet();
-    const walletPublicKey = wallet.publicKey!;
-
-    const userStakingAccountPDA = getStakingAccountAddress(walletPublicKey);
-
-    const userStakingPositionsAccountPDA = getStakingPositionsAddress(userStakingAccountPDA);
-
-    const stakingPositions = convertBNToBigInt(
-      await program.account.stakingPositions.fetchNullable(userStakingPositionsAccountPDA)
-    );
-    if (!stakingPositions) {
-      log.info(`No staking positions account found for wallet ${walletPublicKey.toBase58()}`);
-      return new Map();
-    }
-
-    const positionsMap: Map<string, bigint> = new Map();
-    for (const position of stakingPositions.positions) {
-      if (position.targetWithParameters.coordinatorPool == undefined) {
-        continue;
-      }
-      const coordinatorPK = position.targetWithParameters.coordinatorPool.coordinator.toBase58();
-      let currentAmount = 0n;
-      if (positionsMap.has(coordinatorPK)) {
-        currentAmount = positionsMap.get(coordinatorPK)!;
-      }
-      positionsMap.set(coordinatorPK, currentAmount + position.crnchStaked);
-    }
-    return positionsMap;
-  }
-
   return {
     getUserCrnchATA,
     getDepositCrnchAccount,
     getUserStakingAccount,
-    getUserStakingPositions,
     createVoterRecord,
     updateVoterWeight,
-    getUserStakingAmountPerCoordinator,
     withCreateStakeAccount,
     getDynamicPositionsAccountAddressWithSeed,
   };

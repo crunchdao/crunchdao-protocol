@@ -35,7 +35,7 @@ export type Staking = {
           ]
         },
         {
-          "name": "stakeAccountPositions",
+          "name": "stakePositions",
           "writable": true
         },
         {
@@ -1483,19 +1483,6 @@ export type Staking = {
       ]
     },
     {
-      "name": "stakingPositions",
-      "discriminator": [
-        131,
-        122,
-        43,
-        21,
-        211,
-        48,
-        120,
-        64
-      ]
-    },
-    {
       "name": "streamflowMetadata",
       "discriminator": [
         234,
@@ -1805,70 +1792,6 @@ export type Staking = {
         "fields": [
           {
             "name": "totalStaked",
-            "type": "u64"
-          },
-          {
-            "name": "bump",
-            "type": "u8"
-          }
-        ]
-      }
-    },
-    {
-      "name": "stakingPosition",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "crnchStaked",
-            "type": "u64"
-          },
-          {
-            "name": "activationEpoch",
-            "type": "u64"
-          },
-          {
-            "name": "unlockingStart",
-            "type": {
-              "option": "u64"
-            }
-          },
-          {
-            "name": "sharesAcquired",
-            "type": "u64"
-          },
-          {
-            "name": "targetWithParameters",
-            "type": {
-              "defined": {
-                "name": "targetWithParameters"
-              }
-            }
-          }
-        ]
-      }
-    },
-    {
-      "name": "stakingPositions",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "stakeAccountKey",
-            "type": "pubkey"
-          },
-          {
-            "name": "positions",
-            "type": {
-              "vec": {
-                "defined": {
-                  "name": "stakingPosition"
-                }
-              }
-            }
-          },
-          {
-            "name": "totalCrnchStaked",
             "type": "u64"
           },
           {
