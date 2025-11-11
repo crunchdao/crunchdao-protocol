@@ -161,6 +161,9 @@ export type CoordinatorPool = {
       "accounts": [
         {
           "name": "signer",
+          "docs": [
+            "Anybody can call this instruction"
+          ],
           "signer": true
         },
         {
@@ -1775,6 +1778,14 @@ export type CoordinatorPool = {
       "code": 6035,
       "name": "noActiveSeason",
       "msg": "No active season"
+    },
+    {
+      "code": 6036,
+      "name": "delegationUnderflow"
+    },
+    {
+      "code": 6037,
+      "name": "delegationOverflow"
     }
   ],
   "types": [

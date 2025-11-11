@@ -155,6 +155,9 @@
       "accounts": [
         {
           "name": "signer",
+          "docs": [
+            "Anybody can call this instruction"
+          ],
           "signer": true
         },
         {
@@ -1769,6 +1772,14 @@
       "code": 6035,
       "name": "NoActiveSeason",
       "msg": "No active season"
+    },
+    {
+      "code": 6036,
+      "name": "DelegationUnderflow"
+    },
+    {
+      "code": 6037,
+      "name": "DelegationOverflow"
     }
   ],
   "types": [
