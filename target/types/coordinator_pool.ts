@@ -332,12 +332,15 @@ export type CoordinatorPool = {
       ],
       "accounts": [
         {
-          "name": "userKey",
+          "name": "payer",
+          "docs": [
+            "Pays rent for delegation records; does not need to own the stake account.",
+            "This instruction needs to be permissionless so that the pool authority can claim on behalf of any delegator.",
+            "Needed to merge positions",
+            "CHECK : This AccountInfo is safe because it's a signer"
+          ],
           "writable": true,
-          "signer": true,
-          "relations": [
-            "stakeAccount"
-          ]
+          "signer": true
         },
         {
           "name": "stakePositions",
@@ -495,7 +498,8 @@ export type CoordinatorPool = {
               },
               {
                 "kind": "account",
-                "path": "userKey"
+                "path": "stake_account.user_key",
+                "account": "stakingAccount"
               }
             ],
             "program": {
@@ -570,7 +574,8 @@ export type CoordinatorPool = {
               },
               {
                 "kind": "account",
-                "path": "userKey"
+                "path": "stake_account.user_key",
+                "account": "stakingAccount"
               }
             ],
             "program": {
@@ -645,7 +650,7 @@ export type CoordinatorPool = {
               },
               {
                 "kind": "account",
-                "path": "stakeAccount"
+                "path": "stakePositions"
               }
             ]
           }
@@ -1713,6 +1718,11 @@ export type CoordinatorPool = {
       "code": 6036,
       "name": "genericOverflow",
       "msg": "An arithmetic operation unexpectedly overflowed"
+    },
+    {
+      "code": 6037,
+      "name": "invalidStakePositionsAccount",
+      "msg": "Stake positions account does not match the staking account owner"
     }
   ],
   "types": [

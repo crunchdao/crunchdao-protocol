@@ -326,12 +326,15 @@
       ],
       "accounts": [
         {
-          "name": "user_key",
+          "name": "payer",
+          "docs": [
+            "Pays rent for delegation records; does not need to own the stake account.",
+            "This instruction needs to be permissionless so that the pool authority can claim on behalf of any delegator.",
+            "Needed to merge positions",
+            "CHECK : This AccountInfo is safe because it's a signer"
+          ],
           "writable": true,
-          "signer": true,
-          "relations": [
-            "stake_account"
-          ]
+          "signer": true
         },
         {
           "name": "stake_positions",
@@ -489,7 +492,8 @@
               },
               {
                 "kind": "account",
-                "path": "user_key"
+                "path": "stake_account.user_key",
+                "account": "StakingAccount"
               }
             ],
             "program": {
@@ -564,7 +568,8 @@
               },
               {
                 "kind": "account",
-                "path": "user_key"
+                "path": "stake_account.user_key",
+                "account": "StakingAccount"
               }
             ],
             "program": {
@@ -639,7 +644,7 @@
               },
               {
                 "kind": "account",
-                "path": "stake_account"
+                "path": "stake_positions"
               }
             ]
           }
@@ -1707,6 +1712,11 @@
       "code": 6036,
       "name": "GenericOverflow",
       "msg": "An arithmetic operation unexpectedly overflowed"
+    },
+    {
+      "code": 6037,
+      "name": "InvalidStakePositionsAccount",
+      "msg": "Stake positions account does not match the staking account owner"
     }
   ],
   "types": [

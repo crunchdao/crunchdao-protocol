@@ -17,10 +17,14 @@ use staking::state::{DynamicPositionArray, StakingAccount};
 
 #[derive(Accounts)]
 pub struct Claim<'info> {
+    /// Pays rent for delegation records; does not need to own the stake account.
+    /// This instruction needs to be permissionless so that the pool authority can claim on behalf of any delegator.
+    /// Needed to merge positions
+    /// CHECK : This AccountInfo is safe because it's a signer
     #[account(mut)]
-    pub user_key: Signer<'info>,
+    pub payer: Signer<'info>,
 
-    #[account(mut)]
+    #[account(mut, owner = staking::id())]
     pub stake_positions: AccountLoader<'info, staking::state::PositionData>,
 
     #[account(mut)]
@@ -40,7 +44,7 @@ pub struct Claim<'info> {
         mut,
         seeds = [
             staking::constants::DEPOSIT_SEED.as_bytes(),
-            user_key.key().as_ref()
+            stake_account.user_key.as_ref()
         ],
         bump,
         seeds::program = staking::id(),
@@ -53,22 +57,21 @@ pub struct Claim<'info> {
     #[account(mut,
         seeds = [
             STAKING_ACCOUNT_SEED.as_bytes(),
-            user_key.key().as_ref()
+            stake_account.user_key.as_ref()
         ],
         bump = stake_account.bump,
-        seeds::program = staking::id(),
-        has_one = user_key
+        seeds::program = staking::id()
     )]
     pub stake_account: Account<'info, StakingAccount>,
 
     #[account(
         init_if_needed,
-        payer = user_key,
+        payer = payer,
         space = DelegationRecord::LEN,
         seeds = [
             DELEGATION_RECORD.as_bytes(),
             coordinator.key().as_ref(),
-            stake_account.key().as_ref() // TODO: @borisnieuwenhuis here we need to add the stake account positions key
+            stake_positions.key().as_ref()
         ],
         bump,
     )]
@@ -87,7 +90,17 @@ pub fn claim(ctx: Context<Claim>) -> Result<frac64> {
     let token_program = &ctx.accounts.token_program;
     let coordinator = &ctx.accounts.coordinator;
 
-    let coordinator_index = coordinator_pool_data.get_coordinator_index(&coordinator.key())?;
+    let expected_positions = Pubkey::create_with_seed(
+        &ctx.accounts.stake_account.user_key,
+        "staking-positions",
+        &staking::id(),
+    )
+    .map_err(|_| error!(CoordinatorPoolError::InvalidStakePositionsAccount))?;
+    require_keys_eq!(
+        expected_positions,
+        ctx.accounts.stake_positions.key(),
+        CoordinatorPoolError::InvalidStakePositionsAccount
+    );
 
     let stake_positions = &mut DynamicPositionArray::load_mut(&ctx.accounts.stake_positions)?;
 

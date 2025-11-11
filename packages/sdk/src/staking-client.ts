@@ -18,8 +18,12 @@ import { StakingService, StakingServiceWithContext } from "./services/staking";
 import { getNetworkConstants } from "./config";
 import { log, PositionsAccount, setLevel } from "./utils";
 import { processPositions } from "./utils/position-data";
-import { getCoordinatorPoolDataProxy } from "./services/coordinator-pool";
-import { CoordinatorPoolDataProxy } from "./services/coordinator-pool/coordinator-pool-proxy";
+import { getCoordinatorPoolDataProxy, getRewardCustodyAddress } from "./services/coordinator-pool";
+import {
+  CoordinatorPoolDataProxy,
+  getCoordinatorPoolConfig,
+  getCoordinatorPoolConfigPDA,
+} from "./services/coordinator-pool/coordinator-pool-proxy";
 import { bigintMax, bigintMin } from "./utils/bigint";
 import { getDelegationRecordAddress, getDepositAddress, getStakingAccountAddress } from "./pdas";
 import { deserializeStakeAccountPositions } from "./utils/position";
@@ -352,34 +356,43 @@ export class StakingClient {
     // anchor does not calculate the correct pda for other programs
     // therefore we need to manually calculate the pdas
     const advanceDelegationRecordInstructions = await Promise.all(
-      filteredCoordinators.map(({ pubkey }) =>
-        this.coordinatorPoolProgram.methods
+      filteredCoordinators.map(({ pubkey }) => {
+        const stakeAccountAddress = getStakingAccountAddress(this.wallet.publicKey);
+        const stakeAccountCustodyAddress = getDepositAddress(this.wallet.publicKey);
+        return this.coordinatorPoolProgram.methods
           .claim()
           .accountsPartial({
-            userKey: payer ?? this.wallet.publicKey,
-            coordinator: pubkey,
             stakePositions: stakePositionAccountAddress,
+            coordinator: pubkey,
+            stakeAccountCustody: stakeAccountCustodyAddress,
+            stakeAccount: stakeAccountAddress,
           })
-          .instruction()
-      )
+          .instruction();
+      })
     );
 
-    /* TODO: implement merging positions when we have the dynamic postions array
-    const mergePositionsInstruction = await Promise.all(
-      publishers.map(({ pubkey }) =>
-        this.integrityPoolProgram.methods
-          .mergeDelegationPositions()
-          .accounts({
-            owner: this.wallet.publicKey,
-            publisher: pubkey,
-            stakeAccountPositions,
-          })
-          .instruction()
-      )
-    );*/
+    let mergePositionsInstructions: TransactionInstruction[] = [];
+    const mergeDelegationPositionsFn = (
+      this.coordinatorPoolProgram.methods as Record<string, (() => any) | undefined>
+    ).mergeDelegationPositions;
+    if (typeof mergeDelegationPositionsFn === "function") {
+      mergePositionsInstructions = await Promise.all(
+        coordinators.map(({ pubkey }) =>
+          mergeDelegationPositionsFn
+            .call(this.coordinatorPoolProgram.methods)
+            .accounts({
+              owner: this.wallet.publicKey,
+              coordinator: pubkey,
+              stakeAccountPositions: stakePositionAccountAddress,
+            })
+            .instruction()
+        )
+      );
+    }
 
     return {
       advanceDelegationRecordInstructions,
+      mergePositionsInstructions,
       lowestEpoch,
     };
   }
@@ -425,19 +438,20 @@ export class StakingClient {
   public async claimRewards(): Promise<string> {
     const instructions = await this.getAdvanceDelegationRecordInstructions();
 
-    if (instructions.advanceDelegationRecordInstructions.length === 0) {
+    const instructionsToSend = [
+      ...instructions.advanceDelegationRecordInstructions,
+      ...instructions.mergePositionsInstructions,
+    ];
+
+    if (instructionsToSend.length === 0) {
       log.info("No rewards to claim");
       return "";
     }
 
     log.info(
-      `Claiming rewards from ${instructions.advanceDelegationRecordInstructions.length} coordinator(s)`
+      `Claiming rewards from ${instructions.advanceDelegationRecordInstructions.length} coordinator(s) and merging positions for ${instructions.mergePositionsInstructions.length} coordinator(s)`
     );
 
-    return sendTransaction(
-      this.connection,
-      this.wallet,
-      instructions.advanceDelegationRecordInstructions
-    );
+    return sendTransaction(this.connection, this.wallet, instructionsToSend);
   }
 }
