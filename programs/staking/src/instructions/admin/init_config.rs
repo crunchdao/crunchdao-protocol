@@ -23,6 +23,7 @@ pub fn init_config(ctx: Context<InitStakingConfig>, config: StakingConfig) -> Re
     staking_config.bump = ctx.bumps.config;
     staking_config.crnch_mint = config.crnch_mint;
     staking_config.staking_admin_authority = config.staking_admin_authority;
+    staking_config.proposed_staking_admin_authority = None;
     staking_config.pool_authority = config.pool_authority;
     staking_config.crnch_governance_realm = config.crnch_governance_realm;
     Ok(())

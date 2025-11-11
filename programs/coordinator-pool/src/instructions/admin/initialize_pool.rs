@@ -4,8 +4,8 @@ use crate::errors::CoordinatorPoolError;
 use crate::utils::clock::get_current_epoch;
 use crate::utils::types::{frac64, FRAC_64_MULTIPLIER};
 use crate::{
-    constants::*,
-    state::coordinator_pool::{CoordinatorPoolConfig, CoordinatorPoolData},
+    constants::*, state::config::CoordinatorPoolConfig,
+    state::coordinator_pool::CoordinatorPoolData,
 };
 use staking::constants::STAKING_CONFIG_SEED;
 
@@ -47,6 +47,7 @@ pub fn initialize_pool(
 
     pool_config.coordinator_pool_data = ctx.accounts.coordinator_pool_data.key();
     pool_config.reward_program_authority = reward_program_authority;
+    pool_config.proposed_reward_program_authority = None;
     pool_config.crnch_mint = global_config.crnch_mint;
     pool_config.y = y;
 

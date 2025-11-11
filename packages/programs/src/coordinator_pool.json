@@ -8,6 +8,69 @@
   },
   "instructions": [
     {
+      "name": "accept_reward_program_authority",
+      "discriminator": [
+        125,
+        25,
+        55,
+        59,
+        36,
+        103,
+        102,
+        61
+      ],
+      "accounts": [
+        {
+          "name": "proposed_authority",
+          "signer": true
+        },
+        {
+          "name": "pool_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  50
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "add_coordinator",
       "discriminator": [
         99,
@@ -47,7 +110,7 @@
                   103,
                   95,
                   118,
-                  51
+                  52
                 ]
               }
             ],
@@ -119,7 +182,10 @@
                   110,
                   102,
                   105,
-                  103
+                  103,
+                  95,
+                  118,
+                  50
                 ]
               }
             ]
@@ -196,7 +262,10 @@
                   110,
                   102,
                   105,
-                  103
+                  103,
+                  95,
+                  118,
+                  50
                 ]
               }
             ]
@@ -379,7 +448,10 @@
                   110,
                   102,
                   105,
-                  103
+                  103,
+                  95,
+                  118,
+                  50
                 ]
               }
             ]
@@ -710,7 +782,10 @@
                   110,
                   102,
                   105,
-                  103
+                  103,
+                  95,
+                  118,
+                  50
                 ]
               }
             ]
@@ -806,7 +881,10 @@
                   110,
                   102,
                   105,
-                  103
+                  103,
+                  95,
+                  118,
+                  50
                 ]
               }
             ]
@@ -844,7 +922,7 @@
                   103,
                   95,
                   118,
-                  51
+                  52
                 ]
               }
             ],
@@ -993,7 +1071,10 @@
                   110,
                   102,
                   105,
-                  103
+                  103,
+                  95,
+                  118,
+                  50
                 ]
               }
             ]
@@ -1067,7 +1148,7 @@
                   103,
                   95,
                   118,
-                  51
+                  52
                 ]
               }
             ],
@@ -1144,7 +1225,10 @@
                   110,
                   102,
                   105,
-                  103
+                  103,
+                  95,
+                  118,
+                  50
                 ]
               }
             ]
@@ -1212,7 +1296,10 @@
                   110,
                   102,
                   105,
-                  103
+                  103,
+                  95,
+                  118,
+                  50
                 ]
               }
             ]
@@ -1255,6 +1342,77 @@
           "type": {
             "vec": "u64"
           }
+        }
+      ]
+    },
+    {
+      "name": "propose_reward_program_authority",
+      "discriminator": [
+        123,
+        190,
+        163,
+        65,
+        101,
+        14,
+        152,
+        167
+      ],
+      "accounts": [
+        {
+          "name": "reward_program_authority",
+          "signer": true,
+          "relations": [
+            "pool_config"
+          ]
+        },
+        {
+          "name": "pool_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  50
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "proposed_authority",
+          "type": "pubkey"
         }
       ]
     },
@@ -1312,7 +1470,10 @@
                   110,
                   102,
                   105,
-                  103
+                  103,
+                  95,
+                  118,
+                  50
                 ]
               }
             ]
@@ -1350,7 +1511,7 @@
                   103,
                   95,
                   118,
-                  51
+                  52
                 ]
               }
             ],
@@ -1452,6 +1613,77 @@
         },
         {
           "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "update_y",
+      "discriminator": [
+        224,
+        14,
+        232,
+        96,
+        41,
+        230,
+        183,
+        18
+      ],
+      "accounts": [
+        {
+          "name": "reward_program_authority",
+          "signer": true,
+          "relations": [
+            "pool_config"
+          ]
+        },
+        {
+          "name": "pool_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  50
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "y",
           "type": "u64"
         }
       ]
@@ -1718,11 +1950,21 @@
     {
       "code": 6037,
       "name": "DelegationOverflow"
+      "name": "NoProposedRewardAuthority",
+      "msg": "No proposed reward program authority has been set"
+    },
+    {
+      "code": 6037,
+      "name": "OnlyProposedRewardAuthorityCanAccept",
+      "msg": "Only the proposed reward program authority can accept"
+    },
+    {
+      "code": 6038,
       "name": "GenericOverflow",
       "msg": "An arithmetic operation unexpectedly overflowed"
     },
     {
-      "code": 6037,
+      "code": 6039,
       "name": "InvalidStakePositionsAccount",
       "msg": "Stake positions account does not match the staking account owner"
     }
@@ -1759,6 +2001,12 @@
           {
             "name": "reward_program_authority",
             "type": "pubkey"
+          },
+          {
+            "name": "proposed_reward_program_authority",
+            "type": {
+              "option": "pubkey"
+            }
           },
           {
             "name": "crnch_mint",
@@ -2043,6 +2291,12 @@
           {
             "name": "staking_admin_authority",
             "type": "pubkey"
+          },
+          {
+            "name": "proposed_staking_admin_authority",
+            "type": {
+              "option": "pubkey"
+            }
           },
           {
             "name": "pool_authority",

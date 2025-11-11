@@ -1,7 +1,7 @@
 import { Keypair, PublicKey, Transaction } from "@solana/web3.js";
 import { AnchorProvider, Program } from "@coral-xyz/anchor";
 import * as anchor from "@coral-xyz/anchor";
-import { Coordinator, CoordinatorIDL } from "@crunchdao/programs";
+import { Coordinator, CoordinatorIDL, Staking, StakingIDL } from "@crunchdao/programs";
 import { Prize, log, SEASONS_SEED } from "@crunchdao/sdk";
 import { CoordinatorPool, CoordinatorPoolIDL } from "@crunchdao/programs";
 const COORDINATOR_POOL_PROGRAM_ID = new PublicKey(CoordinatorPoolIDL.address);
@@ -35,6 +35,16 @@ export async function setupCoordinatorPoolProgram(walletKeypair: Keypair) {
     preflightCommitment: "confirmed",
   });
   return new Program<CoordinatorPool>(CoordinatorPoolIDL, provider);
+}
+
+export async function setupStakingProgram(walletKeypair: Keypair) {
+  let provider = anchor.AnchorProvider.env();
+  const walletWrapper = new anchor.Wallet(walletKeypair);
+  provider = new AnchorProvider(provider.connection, walletWrapper, {
+    commitment: "confirmed",
+    preflightCommitment: "confirmed",
+  });
+  return new Program<Staking>(StakingIDL, provider);
 }
 
 //set it to now

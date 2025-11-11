@@ -17,7 +17,7 @@ export type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
 
 export type VoterWeightAction = IdlTypes<Staking>["voterWeightAction"];
 
-const STAKING_CONFIG_SEED = "staking_config_v3";
+const STAKING_CONFIG_SEED = "staking_config_v4";
 
 const POSITION_ACCOUNT_SIZE = POSITIONS_ACCOUNT_HEADER_SIZE + POSITION_BUFFER_SIZE; // 40 bytes header + space for 1 position
 
