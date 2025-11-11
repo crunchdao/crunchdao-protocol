@@ -108,7 +108,8 @@ impl CoordinatorPoolData {
             &STAKING_PROGRAM_ID,
         );
         let positions_account =
-            Pubkey::create_with_seed(&coordinator, STAKING_POSITIONS_SEED, &STAKING_PROGRAM_ID).unwrap();
+            Pubkey::create_with_seed(&coordinator, STAKING_POSITIONS_SEED, &STAKING_PROGRAM_ID)
+                .unwrap();
 
         (stake_account, positions_account)
     }
