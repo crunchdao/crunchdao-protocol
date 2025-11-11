@@ -1,9 +1,7 @@
 use anchor_lang::prelude::*;
 
-use crate::constants::{
-    STAKING_ACCOUNT_SEED, STAKING_CONFIG_SEED, STAKING_POSITIONS_SEED, VOTER_RECORD_SEED,
-};
-use crate::state::{StakingAccount, StakingConfig, StakingPositions, VoterWeightRecord};
+use crate::constants::{STAKING_ACCOUNT_SEED, STAKING_CONFIG_SEED, VOTER_RECORD_SEED};
+use crate::state::{StakingAccount, StakingConfig, VoterWeightRecord};
 
 #[derive(Accounts)]
 pub struct CreateVoterRecord<'info> {
@@ -18,19 +16,10 @@ pub struct CreateVoterRecord<'info> {
     pub staking_account: Account<'info, StakingAccount>,
 
     #[account(
-      seeds = [
-        STAKING_POSITIONS_SEED.as_bytes(),
-        staking_account.key().as_ref()
-      ],
-      bump
-    )]
-    pub staking_positions: Box<Account<'info, StakingPositions>>,
-
-    #[account(
         init,
         payer = signer,
         space = VoterWeightRecord::INIT_SPACE,
-        seeds = [VOTER_RECORD_SEED.as_bytes(), staking_positions.key().as_ref()],
+        seeds = [VOTER_RECORD_SEED.as_bytes(), staking_account.key().as_ref()],
         bump)]
     pub voter_record: Box<Account<'info, VoterWeightRecord>>,
 

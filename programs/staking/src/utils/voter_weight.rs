@@ -1,15 +1,18 @@
-use crate::errors::ErrorCode;
-use crate::state::{StakingPosition, TargetWithParameters};
+use crate::state::{DynamicPositionArray, TargetWithParameters};
+use anchor_lang::prelude::*;
 
 pub fn compute_voter_weight(
-    staking_positions: &Vec<StakingPosition>,
+    stake_account_positions: &DynamicPositionArray,
     _total_supply: u64,
-) -> Result<u64, ErrorCode> {
-    let raw_voter_weight: u64 = staking_positions
-        .iter()
-        .filter(|p| p.target_with_parameters == TargetWithParameters::Voting)
-        .map(|p| p.crnch_staked)
-        .sum();
+) -> Result<u64> {
+    let mut raw_voter_weight: u64 = 0;
+    for i in 0..stake_account_positions.get_position_capacity() {
+        if let Some(position) = stake_account_positions.read_position(i)? {
+            if position.is_voting() {
+                raw_voter_weight = raw_voter_weight.checked_add(position.amount).unwrap();
+            }
+        }
+    }
 
     let voter_weight: u64 = raw_voter_weight;
     Ok(voter_weight)

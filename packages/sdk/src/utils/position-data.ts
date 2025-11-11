@@ -5,14 +5,15 @@ import { CoordinatorPool } from "@crunchdao/programs";
 
 import { convertBigIntToBN } from "./bn";
 import { log } from "./logging";
-import type { StakingPositions } from "../types";
+import type { Position } from "../types";
 
 type PositionWithIndex = {
-  position: StakingPositions["positions"][number];
+  position: Position;
   index: number;
 };
 
 export type ProcessPositionsParams = {
+  stakePositionsAddress: PublicKey;
   positions: PositionWithIndex[];
   stateName: string;
   amountToUnstake: bigint;
@@ -22,6 +23,7 @@ export type ProcessPositionsParams = {
 };
 
 export const processPositions = ({
+  stakePositionsAddress,
   positions,
   stateName,
   amountToUnstake,
@@ -41,12 +43,13 @@ export const processPositions = ({
       break;
     }
 
-    const unstakeAmount = position.crnchStaked < remaining ? position.crnchStaked : remaining;
+    const unstakeAmount = position.amount < remaining ? position.amount : remaining;
     instructionPromises.push(
       coordinatorPoolProgram.methods
         .undelegate(index, convertBigIntToBN(unstakeAmount))
         .accounts({
           coordinator,
+          stakePositions: stakePositionsAddress,
         })
         .instruction()
     );

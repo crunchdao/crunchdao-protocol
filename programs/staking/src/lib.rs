@@ -94,4 +94,12 @@ pub mod staking {
     ) -> Result<()> {
         instructions::close_position::close_position(ctx, index, amount, target_with_parameters)
     }
+
+    // Hack to allow exporting the Position type in the IDL
+    pub fn export_position_type(
+        _ctx: Context<InitStakingConfig>,
+        _position: Position,
+    ) -> Result<()> {
+        Ok(())
+    }
 }

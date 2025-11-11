@@ -29,7 +29,7 @@
           ]
         },
         {
-          "name": "stake_account_positions",
+          "name": "stake_positions",
           "writable": true
         },
         {
@@ -206,38 +206,8 @@
           }
         },
         {
-          "name": "stake_account_positions",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  115,
-                  116,
-                  97,
-                  107,
-                  105,
-                  110,
-                  103,
-                  95,
-                  112,
-                  111,
-                  115,
-                  105,
-                  116,
-                  105,
-                  111,
-                  110,
-                  115
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "stake_account"
-              }
-            ]
-          }
+          "name": "stake_positions",
+          "writable": true
         },
         {
           "name": "target_account",
@@ -490,38 +460,8 @@
           }
         },
         {
-          "name": "staking_account_positions",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  115,
-                  116,
-                  97,
-                  107,
-                  105,
-                  110,
-                  103,
-                  95,
-                  112,
-                  111,
-                  115,
-                  105,
-                  116,
-                  105,
-                  111,
-                  110,
-                  115
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "staking_account"
-              }
-            ]
-          }
+          "name": "stake_account_positions",
+          "writable": true
         },
         {
           "name": "rent",
@@ -877,39 +817,6 @@
           }
         },
         {
-          "name": "staking_positions",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  115,
-                  116,
-                  97,
-                  107,
-                  105,
-                  110,
-                  103,
-                  95,
-                  112,
-                  111,
-                  115,
-                  105,
-                  116,
-                  105,
-                  111,
-                  110,
-                  115
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "staking_account"
-              }
-            ]
-          }
-        },
-        {
           "name": "voter_record",
           "writable": true,
           "pda": {
@@ -933,7 +840,7 @@
               },
               {
                 "kind": "account",
-                "path": "staking_positions"
+                "path": "staking_account"
               }
             ]
           }
@@ -974,6 +881,70 @@
         }
       ],
       "args": []
+    },
+    {
+      "name": "export_position_type",
+      "discriminator": [
+        219,
+        172,
+        149,
+        212,
+        103,
+        230,
+        164,
+        179
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  51
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "_position",
+          "type": {
+            "defined": {
+              "name": "Position"
+            }
+          }
+        }
+      ]
     },
     {
       "name": "init_config",
@@ -1234,37 +1205,7 @@
           }
         },
         {
-          "name": "staking_positions",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  115,
-                  116,
-                  97,
-                  107,
-                  105,
-                  110,
-                  103,
-                  95,
-                  112,
-                  111,
-                  115,
-                  105,
-                  116,
-                  105,
-                  111,
-                  110,
-                  115
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "staking_account"
-              }
-            ]
-          }
+          "name": "staking_positions"
         },
         {
           "name": "voter_record",
@@ -1290,7 +1231,7 @@
               },
               {
                 "kind": "account",
-                "path": "staking_positions"
+                "path": "staking_account"
               }
             ]
           }
@@ -1484,6 +1425,19 @@
   ],
   "accounts": [
     {
+      "name": "PositionData",
+      "discriminator": [
+        85,
+        195,
+        241,
+        79,
+        124,
+        192,
+        79,
+        11
+      ]
+    },
+    {
       "name": "StakingAccount",
       "discriminator": [
         52,
@@ -1520,19 +1474,6 @@
         242,
         163,
         130
-      ]
-    },
-    {
-      "name": "StakingPositions",
-      "discriminator": [
-        131,
-        122,
-        43,
-        21,
-        211,
-        48,
-        120,
-        64
       ]
     },
     {
@@ -1724,6 +1665,61 @@
   ],
   "types": [
     {
+      "name": "Position",
+      "docs": [
+        "This represents a staking position, i.e. an amount that someone has staked to a particular",
+        "target. This is one of the core pieces of our staking design, and stores all",
+        "of the state related to a position The voting position is a position where the",
+        "target_with_parameters is VOTING"
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "activation_epoch",
+            "type": "u64"
+          },
+          {
+            "name": "unlocking_start",
+            "type": {
+              "option": "u64"
+            }
+          },
+          {
+            "name": "target_with_parameters",
+            "type": {
+              "defined": {
+                "name": "TargetWithParameters"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "PositionData",
+      "docs": [
+        "The header of DynamicPositionArray"
+      ],
+      "serialization": "bytemuck",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
       "name": "StakingAccount",
       "type": {
         "kind": "struct",
@@ -1790,70 +1786,6 @@
         "fields": [
           {
             "name": "total_staked",
-            "type": "u64"
-          },
-          {
-            "name": "bump",
-            "type": "u8"
-          }
-        ]
-      }
-    },
-    {
-      "name": "StakingPosition",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "crnch_staked",
-            "type": "u64"
-          },
-          {
-            "name": "activation_epoch",
-            "type": "u64"
-          },
-          {
-            "name": "unlocking_start",
-            "type": {
-              "option": "u64"
-            }
-          },
-          {
-            "name": "shares_acquired",
-            "type": "u64"
-          },
-          {
-            "name": "target_with_parameters",
-            "type": {
-              "defined": {
-                "name": "TargetWithParameters"
-              }
-            }
-          }
-        ]
-      }
-    },
-    {
-      "name": "StakingPositions",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "stake_account_key",
-            "type": "pubkey"
-          },
-          {
-            "name": "positions",
-            "type": {
-              "vec": {
-                "defined": {
-                  "name": "StakingPosition"
-                }
-              }
-            }
-          },
-          {
-            "name": "total_crnch_staked",
             "type": "u64"
           },
           {
