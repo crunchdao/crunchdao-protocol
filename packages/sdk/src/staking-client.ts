@@ -18,12 +18,8 @@ import { StakingService, StakingServiceWithContext } from "./services/staking";
 import { getNetworkConstants } from "./config";
 import { log, PositionsAccount, setLevel } from "./utils";
 import { processPositions } from "./utils/position-data";
-import { getCoordinatorPoolDataProxy, getRewardCustodyAddress } from "./services/coordinator-pool";
-import {
-  CoordinatorPoolDataProxy,
-  getCoordinatorPoolConfig,
-  getCoordinatorPoolConfigPDA,
-} from "./services/coordinator-pool/coordinator-pool-proxy";
+import { getCoordinatorPoolDataProxy } from "./services/coordinator-pool";
+import { CoordinatorPoolDataProxy } from "./services/coordinator-pool/coordinator-pool-proxy";
 import { bigintMax, bigintMin } from "./utils/bigint";
 import { getDelegationRecordAddress, getDepositAddress, getStakingAccountAddress } from "./pdas";
 import { deserializeStakeAccountPositions } from "./utils/position";
@@ -353,6 +349,7 @@ export class StakingClient {
       return !(delegationRecords[index]?.lastEpoch === currentEpoch);
     });
 
+    payer = payer ?? this.wallet.publicKey;
     // anchor does not calculate the correct pda for other programs
     // therefore we need to manually calculate the pdas
     const advanceDelegationRecordInstructions = await Promise.all(
@@ -362,6 +359,7 @@ export class StakingClient {
         return this.coordinatorPoolProgram.methods
           .claim()
           .accountsPartial({
+            payer: payer!,
             stakePositions: stakePositionAccountAddress,
             coordinator: pubkey,
             stakeAccountCustody: stakeAccountCustodyAddress,
