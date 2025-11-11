@@ -14,6 +14,61 @@ export type Staking = {
   },
   "instructions": [
     {
+      "name": "acceptStakingAdminAuthority",
+      "discriminator": [
+        220,
+        104,
+        224,
+        170,
+        112,
+        193,
+        245,
+        212
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  52
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "closePosition",
       "discriminator": [
         123,
@@ -92,7 +147,7 @@ export type Staking = {
                   103,
                   95,
                   118,
-                  51
+                  52
                 ]
               }
             ]
@@ -292,7 +347,7 @@ export type Staking = {
                   103,
                   95,
                   118,
-                  51
+                  52
                 ]
               }
             ]
@@ -364,7 +419,7 @@ export type Staking = {
                   103,
                   95,
                   118,
-                  51
+                  52
                 ]
               }
             ]
@@ -525,7 +580,7 @@ export type Staking = {
                   103,
                   95,
                   118,
-                  51
+                  52
                 ]
               }
             ]
@@ -714,7 +769,7 @@ export type Staking = {
                   103,
                   95,
                   118,
-                  51
+                  52
                 ]
               }
             ]
@@ -875,7 +930,7 @@ export type Staking = {
                   103,
                   95,
                   118,
-                  51
+                  52
                 ]
               }
             ]
@@ -930,7 +985,7 @@ export type Staking = {
                   103,
                   95,
                   118,
-                  51
+                  52
                 ]
               }
             ]
@@ -994,7 +1049,7 @@ export type Staking = {
                   103,
                   95,
                   118,
-                  51
+                  52
                 ]
               }
             ]
@@ -1056,7 +1111,7 @@ export type Staking = {
                   103,
                   95,
                   118,
-                  51
+                  52
                 ]
               }
             ]
@@ -1068,6 +1123,66 @@ export type Staking = {
         }
       ],
       "args": []
+    },
+    {
+      "name": "proposeStakingAdminAuthority",
+      "discriminator": [
+        86,
+        182,
+        148,
+        73,
+        72,
+        74,
+        61,
+        63
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  52
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "proposedAdmin",
+          "type": "pubkey"
+        }
+      ]
     },
     {
       "name": "setCoordinatorStakeAccount",
@@ -1140,7 +1255,7 @@ export type Staking = {
                   103,
                   95,
                   118,
-                  51
+                  52
                 ]
               }
             ]
@@ -1273,7 +1388,7 @@ export type Staking = {
                   103,
                   95,
                   118,
-                  51
+                  52
                 ]
               }
             ]
@@ -1332,7 +1447,7 @@ export type Staking = {
                   103,
                   95,
                   118,
-                  51
+                  52
                 ]
               }
             ]
@@ -1667,6 +1782,16 @@ export type Staking = {
     {
       "code": 6029,
       "name": "wrongTarget"
+    },
+    {
+      "code": 6030,
+      "name": "noProposedAdmin",
+      "msg": "No proposed admin authority has been set"
+    },
+    {
+      "code": 6031,
+      "name": "onlyProposedAdminCanAccept",
+      "msg": "Only the proposed admin can accept the authority"
     }
   ],
   "types": [
@@ -1773,6 +1898,12 @@ export type Staking = {
           {
             "name": "stakingAdminAuthority",
             "type": "pubkey"
+          },
+          {
+            "name": "proposedStakingAdminAuthority",
+            "type": {
+              "option": "pubkey"
+            }
           },
           {
             "name": "poolAuthority",
@@ -2038,7 +2169,7 @@ export type Staking = {
     {
       "name": "stakingConfigSeed",
       "type": "string",
-      "value": "\"staking_config_v3\""
+      "value": "\"staking_config_v4\""
     },
     {
       "name": "stakingPoolGovernanceSeed",

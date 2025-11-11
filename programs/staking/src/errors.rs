@@ -63,4 +63,8 @@ pub enum ErrorCode {
     AmountBiggerThanPosition,
     PositionNotInUse,
     WrongTarget,
+    #[msg("No proposed admin authority has been set")]
+    NoProposedAdmin,
+    #[msg("Only the proposed admin can accept the authority")]
+    OnlyProposedAdminCanAccept,
 }

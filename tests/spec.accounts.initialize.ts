@@ -73,6 +73,7 @@ export async function initializeStakingConfig(
     bump: 255,
     crnchMint: CRNCH_TOKEN,
     stakingAdminAuthority: authority.publicKey,
+    proposedStakingAdminAuthority: null,
     poolAuthority: COORDINATOR_POOL_CONFIG_PDA,
     crnchGovernanceRealm: CRUNCH_GOVERNANCE_REALM,
   };

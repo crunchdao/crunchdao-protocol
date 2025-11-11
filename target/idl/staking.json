@@ -8,6 +8,61 @@
   },
   "instructions": [
     {
+      "name": "accept_staking_admin_authority",
+      "discriminator": [
+        220,
+        104,
+        224,
+        170,
+        112,
+        193,
+        245,
+        212
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  52
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "close_position",
       "discriminator": [
         123,
@@ -86,7 +141,7 @@
                   103,
                   95,
                   118,
-                  51
+                  52
                 ]
               }
             ]
@@ -286,7 +341,7 @@
                   103,
                   95,
                   118,
-                  51
+                  52
                 ]
               }
             ]
@@ -358,7 +413,7 @@
                   103,
                   95,
                   118,
-                  51
+                  52
                 ]
               }
             ]
@@ -519,7 +574,7 @@
                   103,
                   95,
                   118,
-                  51
+                  52
                 ]
               }
             ]
@@ -708,7 +763,7 @@
                   103,
                   95,
                   118,
-                  51
+                  52
                 ]
               }
             ]
@@ -869,7 +924,7 @@
                   103,
                   95,
                   118,
-                  51
+                  52
                 ]
               }
             ]
@@ -924,7 +979,7 @@
                   103,
                   95,
                   118,
-                  51
+                  52
                 ]
               }
             ]
@@ -988,7 +1043,7 @@
                   103,
                   95,
                   118,
-                  51
+                  52
                 ]
               }
             ]
@@ -1050,7 +1105,7 @@
                   103,
                   95,
                   118,
-                  51
+                  52
                 ]
               }
             ]
@@ -1062,6 +1117,66 @@
         }
       ],
       "args": []
+    },
+    {
+      "name": "propose_staking_admin_authority",
+      "discriminator": [
+        86,
+        182,
+        148,
+        73,
+        72,
+        74,
+        61,
+        63
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  52
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "proposed_admin",
+          "type": "pubkey"
+        }
+      ]
     },
     {
       "name": "set_coordinator_stake_account",
@@ -1134,7 +1249,7 @@
                   103,
                   95,
                   118,
-                  51
+                  52
                 ]
               }
             ]
@@ -1267,7 +1382,7 @@
                   103,
                   95,
                   118,
-                  51
+                  52
                 ]
               }
             ]
@@ -1326,7 +1441,7 @@
                   103,
                   95,
                   118,
-                  51
+                  52
                 ]
               }
             ]
@@ -1661,6 +1776,16 @@
     {
       "code": 6029,
       "name": "WrongTarget"
+    },
+    {
+      "code": 6030,
+      "name": "NoProposedAdmin",
+      "msg": "No proposed admin authority has been set"
+    },
+    {
+      "code": 6031,
+      "name": "OnlyProposedAdminCanAccept",
+      "msg": "Only the proposed admin can accept the authority"
     }
   ],
   "types": [
@@ -1767,6 +1892,12 @@
           {
             "name": "staking_admin_authority",
             "type": "pubkey"
+          },
+          {
+            "name": "proposed_staking_admin_authority",
+            "type": {
+              "option": "pubkey"
+            }
           },
           {
             "name": "pool_authority",
@@ -2032,7 +2163,7 @@
     {
       "name": "STAKING_CONFIG_SEED",
       "type": "string",
-      "value": "\"staking_config_v3\""
+      "value": "\"staking_config_v4\""
     },
     {
       "name": "STAKING_POOL_GOVERNANCE_SEED",

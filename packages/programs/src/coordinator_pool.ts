@@ -14,6 +14,69 @@ export type CoordinatorPool = {
   },
   "instructions": [
     {
+      "name": "acceptRewardProgramAuthority",
+      "discriminator": [
+        125,
+        25,
+        55,
+        59,
+        36,
+        103,
+        102,
+        61
+      ],
+      "accounts": [
+        {
+          "name": "proposedAuthority",
+          "signer": true
+        },
+        {
+          "name": "poolConfig",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  50
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "addCoordinator",
       "discriminator": [
         99,
@@ -53,7 +116,7 @@ export type CoordinatorPool = {
                   103,
                   95,
                   118,
-                  51
+                  52
                 ]
               }
             ],
@@ -125,7 +188,10 @@ export type CoordinatorPool = {
                   110,
                   102,
                   105,
-                  103
+                  103,
+                  95,
+                  118,
+                  50
                 ]
               }
             ]
@@ -199,7 +265,10 @@ export type CoordinatorPool = {
                   110,
                   102,
                   105,
-                  103
+                  103,
+                  95,
+                  118,
+                  50
                 ]
               }
             ]
@@ -382,7 +451,10 @@ export type CoordinatorPool = {
                   110,
                   102,
                   105,
-                  103
+                  103,
+                  95,
+                  118,
+                  50
                 ]
               }
             ]
@@ -713,7 +785,10 @@ export type CoordinatorPool = {
                   110,
                   102,
                   105,
-                  103
+                  103,
+                  95,
+                  118,
+                  50
                 ]
               }
             ]
@@ -809,7 +884,10 @@ export type CoordinatorPool = {
                   110,
                   102,
                   105,
-                  103
+                  103,
+                  95,
+                  118,
+                  50
                 ]
               }
             ]
@@ -847,7 +925,7 @@ export type CoordinatorPool = {
                   103,
                   95,
                   118,
-                  51
+                  52
                 ]
               }
             ],
@@ -996,7 +1074,10 @@ export type CoordinatorPool = {
                   110,
                   102,
                   105,
-                  103
+                  103,
+                  95,
+                  118,
+                  50
                 ]
               }
             ]
@@ -1070,7 +1151,7 @@ export type CoordinatorPool = {
                   103,
                   95,
                   118,
-                  51
+                  52
                 ]
               }
             ],
@@ -1147,7 +1228,10 @@ export type CoordinatorPool = {
                   110,
                   102,
                   105,
-                  103
+                  103,
+                  95,
+                  118,
+                  50
                 ]
               }
             ]
@@ -1215,7 +1299,10 @@ export type CoordinatorPool = {
                   110,
                   102,
                   105,
-                  103
+                  103,
+                  95,
+                  118,
+                  50
                 ]
               }
             ]
@@ -1258,6 +1345,77 @@ export type CoordinatorPool = {
           "type": {
             "vec": "u64"
           }
+        }
+      ]
+    },
+    {
+      "name": "proposeRewardProgramAuthority",
+      "discriminator": [
+        123,
+        190,
+        163,
+        65,
+        101,
+        14,
+        152,
+        167
+      ],
+      "accounts": [
+        {
+          "name": "rewardProgramAuthority",
+          "signer": true,
+          "relations": [
+            "poolConfig"
+          ]
+        },
+        {
+          "name": "poolConfig",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  50
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "proposedAuthority",
+          "type": "pubkey"
         }
       ]
     },
@@ -1315,7 +1473,10 @@ export type CoordinatorPool = {
                   110,
                   102,
                   105,
-                  103
+                  103,
+                  95,
+                  118,
+                  50
                 ]
               }
             ]
@@ -1353,7 +1514,7 @@ export type CoordinatorPool = {
                   103,
                   95,
                   118,
-                  51
+                  52
                 ]
               }
             ],
@@ -1455,6 +1616,77 @@ export type CoordinatorPool = {
         },
         {
           "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "updateY",
+      "discriminator": [
+        224,
+        14,
+        232,
+        96,
+        41,
+        230,
+        183,
+        18
+      ],
+      "accounts": [
+        {
+          "name": "rewardProgramAuthority",
+          "signer": true,
+          "relations": [
+            "poolConfig"
+          ]
+        },
+        {
+          "name": "poolConfig",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  50
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "y",
           "type": "u64"
         }
       ]
@@ -1716,11 +1948,21 @@ export type CoordinatorPool = {
     },
     {
       "code": 6036,
+      "name": "noProposedRewardAuthority",
+      "msg": "No proposed reward program authority has been set"
+    },
+    {
+      "code": 6037,
+      "name": "onlyProposedRewardAuthorityCanAccept",
+      "msg": "Only the proposed reward program authority can accept"
+    },
+    {
+      "code": 6038,
       "name": "genericOverflow",
       "msg": "An arithmetic operation unexpectedly overflowed"
     },
     {
-      "code": 6037,
+      "code": 6039,
       "name": "invalidStakePositionsAccount",
       "msg": "Stake positions account does not match the staking account owner"
     }
@@ -1757,6 +1999,12 @@ export type CoordinatorPool = {
           {
             "name": "rewardProgramAuthority",
             "type": "pubkey"
+          },
+          {
+            "name": "proposedRewardProgramAuthority",
+            "type": {
+              "option": "pubkey"
+            }
           },
           {
             "name": "crnchMint",
@@ -2041,6 +2289,12 @@ export type CoordinatorPool = {
           {
             "name": "stakingAdminAuthority",
             "type": "pubkey"
+          },
+          {
+            "name": "proposedStakingAdminAuthority",
+            "type": {
+              "option": "pubkey"
+            }
           },
           {
             "name": "poolAuthority",

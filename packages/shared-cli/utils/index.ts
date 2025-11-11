@@ -8,5 +8,9 @@ export {
   copyAddressToClipboard,
 } from "./address-utils";
 export { createTable, createTableWithoutBorders } from "./table-utils";
-export { displayCoordinatorConfig } from "./global-utils";
+export {
+  displayCoordinatorConfig,
+  displayStakingConfig,
+  displayCoordinatorPoolConfig,
+} from "./global-utils";
 export { loadKeypair } from "./keys";

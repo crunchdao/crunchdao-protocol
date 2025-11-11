@@ -55,6 +55,10 @@ pub enum CoordinatorPoolError {
     TooManyCoordinatorsForSeason,
     #[msg("No active season")]
     NoActiveSeason,
+    #[msg("No proposed reward program authority has been set")]
+    NoProposedRewardAuthority,
+    #[msg("Only the proposed reward program authority can accept")]
+    OnlyProposedRewardAuthorityCanAccept,
     #[msg("An arithmetic operation unexpectedly overflowed")] //6015
     GenericOverflow,
     #[msg("Stake positions account does not match the staking account owner")]
