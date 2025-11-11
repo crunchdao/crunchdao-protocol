@@ -160,7 +160,7 @@ export async function initializeCoordinatorPool(
 
   instructions.push(
     await coordinatorPoolProgram.methods
-      .initializePool(rewardProgramAuthority)
+      .initializePool(rewardProgramAuthority, y)
       .accounts({
         payer: provider.wallet.publicKey,
         coordinatorPoolData: poolDataKeypair.publicKey,

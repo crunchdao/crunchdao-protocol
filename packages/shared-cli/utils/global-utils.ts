@@ -137,7 +137,8 @@ export async function displayCoordinatorPoolConfig(program: any, network: string
           ? formatAddressWithLink(poolConfig.proposedRewardProgramAuthority.toBase58(), network)
           : "None",
       ],
-      [chalk.yellow("CRNCH Mint"), formatAddressWithLink(poolConfig.crnchMint.toBase58(), network)]
+      [chalk.yellow("CRNCH Mint"), formatAddressWithLink(poolConfig.crnchMint.toBase58(), network)],
+      [chalk.yellow("Y (deprecated)"), poolConfig.y.toString()]
     );
 
     console.log(mainTable.toString());
