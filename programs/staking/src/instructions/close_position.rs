@@ -16,7 +16,7 @@ pub struct ClosePosition<'info> {
         owner = crate::ID,
         address = Pubkey::create_with_seed(
             &user_key.key(),
-            "staking-positions",
+            STAKING_POSITIONS_SEED,
             &crate::ID
         ).unwrap()
     )]

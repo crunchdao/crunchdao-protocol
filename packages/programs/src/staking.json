@@ -1448,6 +1448,10 @@
           }
         },
         {
+          "name": "stake_positions",
+          "writable": true
+        },
+        {
           "name": "crunch_mint"
         },
         {
@@ -1487,11 +1491,11 @@
           }
         },
         {
-          "name": "user_wallet",
+          "name": "user_deposit",
           "writable": true
         },
         {
-          "name": "user_deposit",
+          "name": "user_wallet",
           "writable": true
         },
         {
@@ -1754,36 +1758,41 @@
     },
     {
       "code": 6024,
-      "name": "TooMuchExposureToCoordinatorPool",
-      "msg": "Too much exposure to coordinator pool"
+      "name": "TooMuchExposure",
+      "msg": "Too much exposure"
     },
     {
       "code": 6025,
-      "name": "ClosePositionWithZero"
+      "name": "InsufficientWithdrawableBalance",
+      "msg": "Insufficient withdrawable balance"
     },
     {
       "code": 6026,
-      "name": "UnexpectedTargetAccount"
+      "name": "ClosePositionWithZero"
     },
     {
       "code": 6027,
-      "name": "AmountBiggerThanPosition"
+      "name": "UnexpectedTargetAccount"
     },
     {
       "code": 6028,
-      "name": "PositionNotInUse"
+      "name": "AmountBiggerThanPosition"
     },
     {
       "code": 6029,
-      "name": "WrongTarget"
+      "name": "PositionNotInUse"
     },
     {
       "code": 6030,
+      "name": "WrongTarget"
+    },
+    {
+      "code": 6031,
       "name": "NoProposedAdmin",
       "msg": "No proposed admin authority has been set"
     },
     {
-      "code": 6031,
+      "code": 6032,
       "name": "OnlyProposedAdminCanAccept",
       "msg": "Only the proposed admin can accept the authority"
     }
@@ -2178,7 +2187,7 @@
     {
       "name": "STAKING_POSITIONS_SEED",
       "type": "string",
-      "value": "\"staking_positions\""
+      "value": "\"staking_positions-2\""
     },
     {
       "name": "STREAMFLOW_METADATA_SEED",

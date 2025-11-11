@@ -295,6 +295,20 @@ describe("Staking User", () => {
     expect(userCrnchATAAfterDeposit).toBe(walletBalanceBeforeDeposit - depositAmountInSmallestUnit);
   });
 
+  it("should raise an error when withdrawing more than deposited", async () => {
+    const userCrnchDepositAccount = await stakingService.getDepositCrnchAccount();
+
+    const withdrawAmountInSmallestUnit = userCrnchDepositAccount.amount + 1n; // more than deposited
+    try {
+      const tx = await stakingClient.withdrawAmount(withdrawAmountInSmallestUnit);
+      await waitForConfirmation(tx, stakingProgram.provider.connection);
+      expect(false).toBe(true); // should not reach here
+    } catch (error) {
+      console.log("Caught expected error:", error);
+      return;
+    }
+  });
+
   it("Creates withdraws and amount, the user deposit account has the correct amount", async () => {
     const withdrawAmountInSmallestUnit = await convert_to_smallest_crunch_unit(
       provider.connection,

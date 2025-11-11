@@ -107,10 +107,10 @@ impl CoordinatorPoolData {
             &[STAKING_ACCOUNT_SEED.as_bytes(), coordinator.as_ref()],
             &STAKING_PROGRAM_ID,
         );
-        let (positions_account, _) = Pubkey::find_program_address(
-            &[STAKING_POSITIONS_SEED.as_bytes(), stake_account.as_ref()],
-            &STAKING_PROGRAM_ID,
-        );
+        let positions_account =
+            Pubkey::create_with_seed(&coordinator, STAKING_POSITIONS_SEED, &STAKING_PROGRAM_ID)
+                .unwrap();
+
         (stake_account, positions_account)
     }
 

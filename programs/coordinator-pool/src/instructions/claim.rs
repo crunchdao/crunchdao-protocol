@@ -11,7 +11,7 @@ use crate::{
     state::coordinator_pool::CoordinatorPoolData, state::delegation_record::DelegationRecord,
 };
 use anchor_spl::token::{Token, TokenAccount};
-use staking::constants::STAKING_ACCOUNT_SEED;
+use staking::constants::{STAKING_ACCOUNT_SEED, STAKING_POSITIONS_SEED};
 use staking::state::{DynamicPositionArray, StakingAccount};
 
 #[derive(Accounts)]
@@ -91,7 +91,7 @@ pub fn claim(ctx: Context<Claim>) -> Result<frac64> {
 
     let expected_positions = Pubkey::create_with_seed(
         &ctx.accounts.stake_account.user_key,
-        "staking-positions",
+        STAKING_POSITIONS_SEED,
         &staking::id(),
     )
     .map_err(|_| error!(CoordinatorPoolError::InvalidStakePositionsAccount))?;
