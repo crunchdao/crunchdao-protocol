@@ -163,7 +163,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
   async function getDynamicPositionsAccountAddressWithSeed(): Promise<[string, PublicKey]> {
     const userPublicKey = getUserPublicKey();
     // Seed must be max 32 bytes for createAccountWithSeed
-    const seed = "staking-positions";
+    const seed = "staking_positions-2";
     const stakePositionAccountAddress = await PublicKey.createWithSeed(
       userPublicKey,
       seed,

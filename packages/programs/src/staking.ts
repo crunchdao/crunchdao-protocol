@@ -1454,6 +1454,10 @@ export type Staking = {
           }
         },
         {
+          "name": "stakePositions",
+          "writable": true
+        },
+        {
           "name": "crunchMint"
         },
         {
@@ -1493,11 +1497,11 @@ export type Staking = {
           }
         },
         {
-          "name": "userWallet",
+          "name": "userDeposit",
           "writable": true
         },
         {
-          "name": "userDeposit",
+          "name": "userWallet",
           "writable": true
         },
         {
@@ -1760,36 +1764,41 @@ export type Staking = {
     },
     {
       "code": 6024,
-      "name": "tooMuchExposureToCoordinatorPool",
-      "msg": "Too much exposure to coordinator pool"
+      "name": "tooMuchExposure",
+      "msg": "Too much exposure"
     },
     {
       "code": 6025,
-      "name": "closePositionWithZero"
+      "name": "insufficientWithdrawableBalance",
+      "msg": "Insufficient withdrawable balance"
     },
     {
       "code": 6026,
-      "name": "unexpectedTargetAccount"
+      "name": "closePositionWithZero"
     },
     {
       "code": 6027,
-      "name": "amountBiggerThanPosition"
+      "name": "unexpectedTargetAccount"
     },
     {
       "code": 6028,
-      "name": "positionNotInUse"
+      "name": "amountBiggerThanPosition"
     },
     {
       "code": 6029,
-      "name": "wrongTarget"
+      "name": "positionNotInUse"
     },
     {
       "code": 6030,
+      "name": "wrongTarget"
+    },
+    {
+      "code": 6031,
       "name": "noProposedAdmin",
       "msg": "No proposed admin authority has been set"
     },
     {
-      "code": 6031,
+      "code": 6032,
       "name": "onlyProposedAdminCanAccept",
       "msg": "Only the proposed admin can accept the authority"
     }
@@ -2184,7 +2193,7 @@ export type Staking = {
     {
       "name": "stakingPositionsSeed",
       "type": "string",
-      "value": "\"staking_positions\""
+      "value": "\"staking_positions-2\""
     },
     {
       "name": "streamflowMetadataSeed",

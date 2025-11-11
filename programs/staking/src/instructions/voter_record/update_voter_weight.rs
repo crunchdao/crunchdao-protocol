@@ -11,6 +11,7 @@ use crate::state::{
 use crate::state::StreamflowMetadata;
 use crate::utils::streamflow::{StreamflowDataRaw, STREAMFLOW_DATA_LEN};
 
+use crate::constants::STAKING_POSITIONS_SEED;
 use crate::errors::ErrorCode;
 use crate::utils::voter_weight::compute_voter_weight;
 
@@ -30,7 +31,7 @@ pub struct UpdateVoterWeight<'info> {
         owner = crate::ID,
         address = Pubkey::create_with_seed(
             &signer.key(),
-            "staking-positions",
+            STAKING_POSITIONS_SEED,
             &crate::ID
         ).unwrap()
     )]

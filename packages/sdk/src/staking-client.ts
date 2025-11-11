@@ -281,12 +281,15 @@ export class StakingClient {
       false
     );
 
+    const stakePositionsAddress = await this.stakingService.getDynamicPositionsAccountAddress();
+
     return await this.stakingProgram.methods
       .withdraw(new BN(amount))
       .accounts({
         userWallet: toTokenAccountAddress,
         userDeposit: userDepositPDAAddress,
         crunchMint: crunchMint,
+        stakePositions: stakePositionsAddress,
       })
       .rpc();
   }

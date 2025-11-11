@@ -13,7 +13,7 @@ pub const DEPOSIT_SEED: &str = "deposit";
 pub const STAKING_ACCOUNT_SEED: &str = "staking_account";
 
 #[constant]
-pub const STAKING_POSITIONS_SEED: &str = "staking_positions";
+pub const STAKING_POSITIONS_SEED: &str = "staking_positions-2";
 
 #[constant]
 pub const STAKING_POOL_SEED: &str = "staking_pool";

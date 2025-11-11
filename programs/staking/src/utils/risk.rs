@@ -10,18 +10,11 @@ use {
 /// that can be withdrawn without violating risk constraints.
 /// It's guaranteed that the returned value is between 0 and total_balance withdrawable
 /// for now it only validates the coordinator pool exposure rule
-pub fn validate(
-    stake_account_positions: &DynamicPositionArray,
-    total_balance: u64,
-    _current_epoch: u64,
-) -> Result<u64> {
-    let coordinator_pool_exposure: u64 =
-        stake_account_positions.get_target_exposure(&Target::Coordinator)?;
-    msg!("coordinator_pool_exposure: {}", coordinator_pool_exposure);
-    msg!("total_balance: {}", total_balance);
+pub fn validate(stake_account_positions: &DynamicPositionArray, total_balance: u64) -> Result<u64> {
+    let total_exposure: u64 = stake_account_positions.get_total_exposure()?;
     let withdrawable_balance = total_balance
-        .checked_sub(coordinator_pool_exposure)
-        .ok_or_else(|| error!(ErrorCode::TooMuchExposureToCoordinatorPool))?;
+        .checked_sub(total_exposure)
+        .ok_or_else(|| error!(ErrorCode::TooMuchExposure))?;
 
     Ok(withdrawable_balance)
 }
@@ -80,12 +73,9 @@ pub mod tests {
         );
 
         let staking_positions = &pd;
-        assert!(validate(&staking_positions, 50, current_epoch).is_err());
+        assert!(validate(&staking_positions, 50).is_err());
         // With balance of 60, all 60 staked should be locked (withdrawable = 0)
-        assert_eq!(validate(&staking_positions, 60, current_epoch).unwrap(), 0);
-        assert_eq!(
-            validate(&staking_positions, 150, current_epoch).unwrap(),
-            90
-        );
+        assert_eq!(validate(&staking_positions, 60).unwrap(), 0);
+        assert_eq!(validate(&staking_positions, 150).unwrap(), 90);
     }
 }

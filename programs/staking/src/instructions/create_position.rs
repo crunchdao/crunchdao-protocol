@@ -28,7 +28,7 @@ pub struct CreatePosition<'info> {
         owner = crate::ID,
         address = Pubkey::create_with_seed(
             &user_key.key(),
-            "staking-positions",
+            STAKING_POSITIONS_SEED,
             &crate::ID
         ).unwrap()
     )]
@@ -66,7 +66,6 @@ pub fn create_position(
     }
 
     let stake_account_custody = &ctx.accounts.stake_account_custody;
-    let current_epoch = get_current_epoch()?;
 
     // I don't think anyone has anything to gain from adding a position to a fake target
 
@@ -103,6 +102,7 @@ pub fn create_position(
 
     //1:1 for now, later we might have a more complex formula
     //if we want to bring it back the bonding curve, should probably be at the pool program side
+    let current_epoch = get_current_epoch()?;
     let new_position = Position {
         amount,
         target_with_parameters,
@@ -114,11 +114,7 @@ pub fn create_position(
     stake_positions.write_position(i, &new_position)?;
     stake_positions.adjust_rent_if_needed(&ctx.accounts.user_key)?;
 
-    utils::risk::validate(
-        &stake_positions,
-        stake_account_custody.amount,
-        current_epoch,
-    )?;
+    utils::risk::validate(&stake_positions, stake_account_custody.amount)?;
     msg!(
         "Created position of {} amount at index {} for stake account {}",
         amount,
