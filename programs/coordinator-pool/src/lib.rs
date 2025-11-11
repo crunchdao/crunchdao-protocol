@@ -19,9 +19,8 @@ pub mod coordinator_pool {
     pub fn initialize_pool(
         ctx: Context<InitializePool>,
         reward_program_authority: Pubkey,
-        y: frac64,
     ) -> Result<()> {
-        instructions::admin::initialize_pool::initialize_pool(ctx, reward_program_authority, y)
+        instructions::admin::initialize_pool::initialize_pool(ctx, reward_program_authority)
     }
 
     pub fn add_coordinator(
@@ -85,9 +84,5 @@ pub mod coordinator_pool {
 
     pub fn accept_reward_program_authority(ctx: Context<AcceptRewardAuthority>) -> Result<()> {
         instructions::admin::accept_reward_program_authority(ctx)
-    }
-
-    pub fn update_y(ctx: Context<UpdateConfig>, y: frac64) -> Result<()> {
-        instructions::admin::update_config::update_y(ctx, y)
     }
 }

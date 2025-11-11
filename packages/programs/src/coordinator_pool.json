@@ -1240,10 +1240,6 @@
         {
           "name": "reward_program_authority",
           "type": "pubkey"
-        },
-        {
-          "name": "y",
-          "type": "u64"
         }
       ]
     },
@@ -1613,77 +1609,6 @@
           "type": "u64"
         }
       ]
-    },
-    {
-      "name": "update_y",
-      "discriminator": [
-        224,
-        14,
-        232,
-        96,
-        41,
-        230,
-        183,
-        18
-      ],
-      "accounts": [
-        {
-          "name": "reward_program_authority",
-          "signer": true,
-          "relations": [
-            "pool_config"
-          ]
-        },
-        {
-          "name": "pool_config",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  111,
-                  114,
-                  100,
-                  105,
-                  110,
-                  97,
-                  116,
-                  111,
-                  114,
-                  95,
-                  112,
-                  111,
-                  111,
-                  108,
-                  95,
-                  99,
-                  111,
-                  110,
-                  102,
-                  105,
-                  103,
-                  95,
-                  118,
-                  50
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "system_program",
-          "address": "11111111111111111111111111111111"
-        }
-      ],
-      "args": [
-        {
-          "name": "y",
-          "type": "u64"
-        }
-      ]
     }
   ],
   "accounts": [
@@ -2003,10 +1928,6 @@
           {
             "name": "crnch_mint",
             "type": "pubkey"
-          },
-          {
-            "name": "y",
-            "type": "u64"
           }
         ]
       }

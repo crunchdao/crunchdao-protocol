@@ -41,7 +41,6 @@ pub struct CoordinatorPoolConfig {
     pub reward_program_authority: Pubkey,
     pub proposed_reward_program_authority: Option<Pubkey>,
     pub crnch_mint: Pubkey,
-    pub y: u64, //TODO, remove this is not used anymore, replaced by season emissions.
 }
 
 // record of delegation state for an epoch
