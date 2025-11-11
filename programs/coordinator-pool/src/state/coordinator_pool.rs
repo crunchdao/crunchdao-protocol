@@ -569,7 +569,6 @@ mod tests {
             coordinators: [Pubkey::default(); MAX_COORDINATORS],
             del_state: [DelegationState::default(); MAX_COORDINATORS],
             self_del_state: [DelegationState::default(); MAX_COORDINATORS],
-            coordinator_stake_accounts: [Pubkey::default(); MAX_COORDINATORS],
             events: [Event::default(); MAX_EVENTS],
             num_events: 0,
         };
@@ -597,7 +596,6 @@ mod tests {
             claimable_rewards: 0,
             coordinators: [Pubkey::default(); MAX_COORDINATORS],
             del_state: [DelegationState::default(); MAX_COORDINATORS],
-            coordinator_stake_accounts: [Pubkey::default(); MAX_COORDINATORS],
             self_del_state: [DelegationState::default(); MAX_COORDINATORS],
             events: [Event::default(); MAX_EVENTS],
             num_events: 0,
