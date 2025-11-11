@@ -392,15 +392,19 @@ export type CoordinatorPool = {
       ],
       "accounts": [
         {
-          "name": "userKey",
+          "name": "payer",
+          "docs": [
+            "Pays rent for delegation records; does not need to own the stake account.",
+            "This instruction needs to be permissionless so that the pool authority can claim on behalf of any delegator.",
+            "Needed to merge positions",
+            "CHECK : This AccountInfo is safe because it's a signer"
+          ],
           "writable": true,
-          "signer": true,
-          "relations": [
-            "stakeAccount"
-          ]
+          "signer": true
         },
         {
-          "name": "stakeAccountPositions"
+          "name": "stakePositions",
+          "writable": true
         },
         {
           "name": "coordinatorPoolData",
@@ -554,7 +558,8 @@ export type CoordinatorPool = {
               },
               {
                 "kind": "account",
-                "path": "userKey"
+                "path": "stake_account.user_key",
+                "account": "stakingAccount"
               }
             ],
             "program": {
@@ -629,7 +634,8 @@ export type CoordinatorPool = {
               },
               {
                 "kind": "account",
-                "path": "userKey"
+                "path": "stake_account.user_key",
+                "account": "stakingAccount"
               }
             ],
             "program": {
@@ -704,7 +710,7 @@ export type CoordinatorPool = {
               },
               {
                 "kind": "account",
-                "path": "stakeAccount"
+                "path": "stakePositions"
               }
             ]
           }
@@ -951,45 +957,11 @@ export type CoordinatorPool = {
           }
         },
         {
-          "name": "stakeAccountPositions",
+          "name": "stakePositions",
           "docs": [
             "CHECK : This AccountInfo is safe because it will checked in staking program"
           ],
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  115,
-                  116,
-                  97,
-                  107,
-                  105,
-                  110,
-                  103,
-                  95,
-                  112,
-                  111,
-                  115,
-                  105,
-                  116,
-                  105,
-                  111,
-                  110,
-                  115
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "stakeAccount"
-              }
-            ],
-            "program": {
-              "kind": "account",
-              "path": "stakingProgram"
-            }
-          }
+          "writable": true
         },
         {
           "name": "stakeAccountCustody",
@@ -1520,45 +1492,11 @@ export type CoordinatorPool = {
           }
         },
         {
-          "name": "stakeAccountPositions",
+          "name": "stakePositions",
           "docs": [
-            "CHECK : This AccountInfo is safe because it's a checked PDA"
+            "CHECK : This AccountInfo is safe because it will checked in staking program"
           ],
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  115,
-                  116,
-                  97,
-                  107,
-                  105,
-                  110,
-                  103,
-                  95,
-                  112,
-                  111,
-                  115,
-                  105,
-                  116,
-                  105,
-                  111,
-                  110,
-                  115
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "stakeAccount"
-              }
-            ],
-            "program": {
-              "kind": "account",
-              "path": "stakingProgram"
-            }
-          }
+          "writable": true
         },
         {
           "name": "stakeAccount",
@@ -1759,6 +1697,19 @@ export type CoordinatorPool = {
       ]
     },
     {
+      "name": "positionData",
+      "discriminator": [
+        85,
+        195,
+        241,
+        79,
+        124,
+        192,
+        79,
+        11
+      ]
+    },
+    {
       "name": "seasons",
       "discriminator": [
         146,
@@ -1795,19 +1746,6 @@ export type CoordinatorPool = {
         57,
         84,
         25
-      ]
-    },
-    {
-      "name": "stakingPositions",
-      "discriminator": [
-        131,
-        122,
-        43,
-        21,
-        211,
-        48,
-        120,
-        64
       ]
     }
   ],
@@ -1981,6 +1919,13 @@ export type CoordinatorPool = {
       "code": 6037,
       "name": "onlyProposedRewardAuthorityCanAccept",
       "msg": "Only the proposed reward program authority can accept"
+      "name": "genericOverflow",
+      "msg": "An arithmetic operation unexpectedly overflowed"
+    },
+    {
+      "code": 6037,
+      "name": "invalidStakePositionsAccount",
+      "msg": "Stake positions account does not match the staking account owner"
     }
   ],
   "types": [
@@ -2191,6 +2136,25 @@ export type CoordinatorPool = {
       }
     },
     {
+      "name": "positionData",
+      "docs": [
+        "The header of DynamicPositionArray"
+      ],
+      "serialization": "bytemuck",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
       "name": "season",
       "type": {
         "kind": "struct",
@@ -2300,90 +2264,6 @@ export type CoordinatorPool = {
           {
             "name": "crnchGovernanceRealm",
             "type": "pubkey"
-          }
-        ]
-      }
-    },
-    {
-      "name": "stakingPosition",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "crnchStaked",
-            "type": "u64"
-          },
-          {
-            "name": "activationEpoch",
-            "type": "u64"
-          },
-          {
-            "name": "unlockingStart",
-            "type": {
-              "option": "u64"
-            }
-          },
-          {
-            "name": "sharesAcquired",
-            "type": "u64"
-          },
-          {
-            "name": "targetWithParameters",
-            "type": {
-              "defined": {
-                "name": "targetWithParameters"
-              }
-            }
-          }
-        ]
-      }
-    },
-    {
-      "name": "stakingPositions",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "stakeAccountKey",
-            "type": "pubkey"
-          },
-          {
-            "name": "positions",
-            "type": {
-              "vec": {
-                "defined": {
-                  "name": "stakingPosition"
-                }
-              }
-            }
-          },
-          {
-            "name": "totalCrnchStaked",
-            "type": "u64"
-          },
-          {
-            "name": "bump",
-            "type": "u8"
-          }
-        ]
-      }
-    },
-    {
-      "name": "targetWithParameters",
-      "type": {
-        "kind": "enum",
-        "variants": [
-          {
-            "name": "coordinatorPool",
-            "fields": [
-              {
-                "name": "coordinator",
-                "type": "pubkey"
-              }
-            ]
-          },
-          {
-            "name": "voting"
           }
         ]
       }

@@ -42,9 +42,10 @@ describe("processPositions", () => {
     const instructionPromises: Promise<TransactionInstruction>[] = [];
 
     const remaining = processPositions({
+      stakePositionsAddress: PublicKey.default,
       positions: [
-        { position: { crnchStaked: 60n } as any, index: 0 },
-        { position: { crnchStaked: 100n } as any, index: 1 },
+        { position: { amount: 60n } as any, index: 0 },
+        { position: { amount: 100n } as any, index: 1 },
       ],
       stateName: "ACTIVE",
       amountToUnstake: 120n,
@@ -69,7 +70,8 @@ describe("processPositions", () => {
     const instructionPromises: Promise<TransactionInstruction>[] = [];
 
     const remaining = processPositions({
-      positions: [{ position: { crnchStaked: 40n } as any, index: 5 }],
+      stakePositionsAddress: PublicKey.default,
+      positions: [{ position: { amount: 40n } as any, index: 5 }],
       stateName: "WARMUP",
       amountToUnstake: 100n,
       instructionPromises,

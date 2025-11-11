@@ -11,8 +11,16 @@ pub struct ClosePosition<'info> {
     pub user_key: Signer<'info>,
 
     // Stake program accounts:
-    #[account(mut)]
-    pub stake_account_positions: Account<'info, StakingPositions>,
+    #[account(
+        mut,
+        owner = crate::ID,
+        address = Pubkey::create_with_seed(
+            &user_key.key(),
+            "staking-positions",
+            &crate::ID
+        ).unwrap()
+    )]
+    pub stake_positions: AccountLoader<'info, PositionData>,
 
     #[account(
         seeds = [
@@ -54,7 +62,8 @@ pub fn close_position(
     msg!("close position amount: {}", amount);
 
     let i: usize = index.into();
-    let stake_account_positions = &mut ctx.accounts.stake_account_positions;
+    let stake_positions = &mut DynamicPositionArray::load_mut(&ctx.accounts.stake_positions)?;
+
     let config = &ctx.accounts.config;
     let maybe_target_account = &mut ctx.accounts.target_account;
 
@@ -78,19 +87,18 @@ pub fn close_position(
             ErrorCode::InvalidPoolAuthority
         )
     }
-    let current_position: StakingPosition = stake_account_positions.positions[i].clone();
+    let mut current_position: Position = stake_positions
+        .read_position(i)?
+        .ok_or_else(|| error!(ErrorCode::PositionNotInUse))?;
 
     if current_position.target_with_parameters != target_with_parameters {
         return Err(error!(ErrorCode::WrongTarget));
     }
 
     let remaining_amount = current_position
-        .crnch_staked
+        .amount
         .checked_sub(amount)
         .ok_or_else(|| error!(ErrorCode::AmountBiggerThanPosition))?;
-
-    stake_account_positions.total_crnch_staked =
-        stake_account_positions.total_crnch_staked - amount;
 
     msg!(
         "close warming position at index {} remaining amount: {}",
@@ -99,11 +107,12 @@ pub fn close_position(
     );
     if remaining_amount == 0 {
         //remove the position from the array
-        stake_account_positions.positions.remove(i);
+        stake_positions.make_none(i, &mut ctx.accounts.stake_account.next_index)?;
     } else {
-        stake_account_positions.positions[i].crnch_staked = remaining_amount;
+        current_position.amount = remaining_amount;
+        stake_positions.write_position(i, &current_position)?;
     }
 
-    //stake_account_positions.adjust_rent_if_needed(&ctx.accounts.user_key.key())?;
+    stake_positions.adjust_rent_if_needed(&ctx.accounts.user_key)?;
     Ok(())
 }

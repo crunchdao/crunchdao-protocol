@@ -25,13 +25,14 @@ pub struct CreatePosition<'info> {
 
     #[account(
         mut,
-        seeds = [
-            STAKING_POSITIONS_SEED.as_bytes(),
-            stake_account.key().as_ref()
-        ],
-        bump = stake_account_positions.bump
+        owner = crate::ID,
+        address = Pubkey::create_with_seed(
+            &user_key.key(),
+            "staking-positions",
+            &crate::ID
+        ).unwrap()
     )]
-    pub stake_account_positions: Account<'info, StakingPositions>,
+    pub stake_positions: AccountLoader<'info, PositionData>,
 
     #[account(
         mut,
@@ -70,7 +71,7 @@ pub fn create_position(
     // I don't think anyone has anything to gain from adding a position to a fake target
 
     let config = &ctx.accounts.config;
-    let stake_account_positions = &mut ctx.accounts.stake_account_positions;
+    let stake_positions = &mut DynamicPositionArray::load_mut(&ctx.accounts.stake_positions)?;
 
     //only accept Coordinator targets for now
     require!(
@@ -102,26 +103,27 @@ pub fn create_position(
 
     //1:1 for now, later we might have a more complex formula
     //if we want to bring it back the bonding curve, should probably be at the pool program side
-    let shares = amount;
-    stake_account_positions.add_stake(current_epoch, amount, shares, target_with_parameters);
+    let new_position = Position {
+        amount,
+        target_with_parameters,
+        activation_epoch: current_epoch + 1,
+        unlocking_start: None,
+    };
+
+    let i = stake_positions.reserve_new_index(&mut ctx.accounts.stake_account.next_index)?;
+    stake_positions.write_position(i, &new_position)?;
+    stake_positions.adjust_rent_if_needed(&ctx.accounts.user_key)?;
 
     utils::risk::validate(
-        &stake_account_positions,
+        &stake_positions,
         stake_account_custody.amount,
         current_epoch,
     )?;
-    /*
-
-    //TODO
-    the dynamic position array way
-    let i = stake_account_positions
-        .reserve_new_index(&mut ctx.accounts.stake_account.next_index)?;
-    stake_account_positions.write_position(i, &new_position)?;
-
-
-    only for dynamic position array, we might bring it back when using that
-    stake_account_positions.adjust_rent_if_needed(&ctx.accounts.owner)?;
-    */
-
+    msg!(
+        "Created position of {} amount at index {} for stake account {}",
+        amount,
+        i,
+        ctx.accounts.stake_account.key()
+    );
     Ok(())
 }

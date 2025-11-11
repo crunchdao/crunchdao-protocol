@@ -386,15 +386,19 @@
       ],
       "accounts": [
         {
-          "name": "user_key",
+          "name": "payer",
+          "docs": [
+            "Pays rent for delegation records; does not need to own the stake account.",
+            "This instruction needs to be permissionless so that the pool authority can claim on behalf of any delegator.",
+            "Needed to merge positions",
+            "CHECK : This AccountInfo is safe because it's a signer"
+          ],
           "writable": true,
-          "signer": true,
-          "relations": [
-            "stake_account"
-          ]
+          "signer": true
         },
         {
-          "name": "stake_account_positions"
+          "name": "stake_positions",
+          "writable": true
         },
         {
           "name": "coordinator_pool_data",
@@ -548,7 +552,8 @@
               },
               {
                 "kind": "account",
-                "path": "user_key"
+                "path": "stake_account.user_key",
+                "account": "StakingAccount"
               }
             ],
             "program": {
@@ -623,7 +628,8 @@
               },
               {
                 "kind": "account",
-                "path": "user_key"
+                "path": "stake_account.user_key",
+                "account": "StakingAccount"
               }
             ],
             "program": {
@@ -698,7 +704,7 @@
               },
               {
                 "kind": "account",
-                "path": "stake_account"
+                "path": "stake_positions"
               }
             ]
           }
@@ -945,45 +951,11 @@
           }
         },
         {
-          "name": "stake_account_positions",
+          "name": "stake_positions",
           "docs": [
             "CHECK : This AccountInfo is safe because it will checked in staking program"
           ],
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  115,
-                  116,
-                  97,
-                  107,
-                  105,
-                  110,
-                  103,
-                  95,
-                  112,
-                  111,
-                  115,
-                  105,
-                  116,
-                  105,
-                  111,
-                  110,
-                  115
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "stake_account"
-              }
-            ],
-            "program": {
-              "kind": "account",
-              "path": "staking_program"
-            }
-          }
+          "writable": true
         },
         {
           "name": "stake_account_custody",
@@ -1514,45 +1486,11 @@
           }
         },
         {
-          "name": "stake_account_positions",
+          "name": "stake_positions",
           "docs": [
-            "CHECK : This AccountInfo is safe because it's a checked PDA"
+            "CHECK : This AccountInfo is safe because it will checked in staking program"
           ],
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  115,
-                  116,
-                  97,
-                  107,
-                  105,
-                  110,
-                  103,
-                  95,
-                  112,
-                  111,
-                  115,
-                  105,
-                  116,
-                  105,
-                  111,
-                  110,
-                  115
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "stake_account"
-              }
-            ],
-            "program": {
-              "kind": "account",
-              "path": "staking_program"
-            }
-          }
+          "writable": true
         },
         {
           "name": "stake_account",
@@ -1753,6 +1691,19 @@
       ]
     },
     {
+      "name": "PositionData",
+      "discriminator": [
+        85,
+        195,
+        241,
+        79,
+        124,
+        192,
+        79,
+        11
+      ]
+    },
+    {
       "name": "Seasons",
       "discriminator": [
         146,
@@ -1789,19 +1740,6 @@
         57,
         84,
         25
-      ]
-    },
-    {
-      "name": "StakingPositions",
-      "discriminator": [
-        131,
-        122,
-        43,
-        21,
-        211,
-        48,
-        120,
-        64
       ]
     }
   ],
@@ -1975,6 +1913,13 @@
       "code": 6037,
       "name": "OnlyProposedRewardAuthorityCanAccept",
       "msg": "Only the proposed reward program authority can accept"
+      "name": "GenericOverflow",
+      "msg": "An arithmetic operation unexpectedly overflowed"
+    },
+    {
+      "code": 6037,
+      "name": "InvalidStakePositionsAccount",
+      "msg": "Stake positions account does not match the staking account owner"
     }
   ],
   "types": [
@@ -2185,6 +2130,25 @@
       }
     },
     {
+      "name": "PositionData",
+      "docs": [
+        "The header of DynamicPositionArray"
+      ],
+      "serialization": "bytemuck",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
       "name": "Season",
       "type": {
         "kind": "struct",
@@ -2294,90 +2258,6 @@
           {
             "name": "crnch_governance_realm",
             "type": "pubkey"
-          }
-        ]
-      }
-    },
-    {
-      "name": "StakingPosition",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "crnch_staked",
-            "type": "u64"
-          },
-          {
-            "name": "activation_epoch",
-            "type": "u64"
-          },
-          {
-            "name": "unlocking_start",
-            "type": {
-              "option": "u64"
-            }
-          },
-          {
-            "name": "shares_acquired",
-            "type": "u64"
-          },
-          {
-            "name": "target_with_parameters",
-            "type": {
-              "defined": {
-                "name": "TargetWithParameters"
-              }
-            }
-          }
-        ]
-      }
-    },
-    {
-      "name": "StakingPositions",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "stake_account_key",
-            "type": "pubkey"
-          },
-          {
-            "name": "positions",
-            "type": {
-              "vec": {
-                "defined": {
-                  "name": "StakingPosition"
-                }
-              }
-            }
-          },
-          {
-            "name": "total_crnch_staked",
-            "type": "u64"
-          },
-          {
-            "name": "bump",
-            "type": "u8"
-          }
-        ]
-      }
-    },
-    {
-      "name": "TargetWithParameters",
-      "type": {
-        "kind": "enum",
-        "variants": [
-          {
-            "name": "CoordinatorPool",
-            "fields": [
-              {
-                "name": "coordinator",
-                "type": "pubkey"
-              }
-            ]
-          },
-          {
-            "name": "Voting"
           }
         ]
       }

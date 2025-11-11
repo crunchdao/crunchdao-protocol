@@ -219,8 +219,6 @@ export async function addCoordinatorToPoolData(
 }
 
 export type CoordinatorPoolService = {
-  delegate: (amount: BN, coordinator: PublicKey) => Promise<string>;
-  undelegate: (positionIndex: number, amount: BN, coordinator: PublicKey) => Promise<string>;
   getCoordinatorPoolDataProxy: () => Promise<CoordinatorPoolDataProxy>;
 };
 
@@ -233,35 +231,11 @@ export const CoordinatorPoolServiceWithContext = function (
 ): CoordinatorPoolService {
   const { program } = context;
 
-  async function delegate(amount: BN, coordinator: PublicKey): Promise<string> {
-    return await program.methods
-      .delegate(amount)
-      .accounts({
-        coordinator,
-      })
-      .rpc();
-  }
-
-  async function undelegate(
-    positionIndex: number,
-    amount: BN,
-    coordinator: PublicKey
-  ): Promise<string> {
-    return await program.methods
-      .undelegate(positionIndex, amount)
-      .accounts({
-        coordinator,
-      })
-      .rpc();
-  }
-
   const getCoordinatorPoolDataProxy = async (): Promise<CoordinatorPoolDataProxy> => {
     return await CoordinatorPoolDataProxy.createCoordinatorPoolDataProxy(program);
   };
 
   return {
-    delegate,
-    undelegate,
     getCoordinatorPoolDataProxy,
   };
 };
