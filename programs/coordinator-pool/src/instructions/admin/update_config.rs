@@ -7,8 +7,8 @@ use crate::errors::CoordinatorPoolError;
 use crate::utils::clock::get_current_epoch;
 use crate::utils::types::{frac64, FRAC_64_MULTIPLIER};
 use crate::{
-    constants::*,
-    state::coordinator_pool::{CoordinatorPoolConfig, CoordinatorPoolData},
+    constants::*, state::config::CoordinatorPoolConfig,
+    state::coordinator_pool::CoordinatorPoolData,
 };
 
 #[derive(Accounts)]

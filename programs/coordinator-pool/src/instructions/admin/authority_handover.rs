@@ -2,7 +2,7 @@ use anchor_lang::prelude::*;
 
 use crate::constants::*;
 use crate::errors::CoordinatorPoolError;
-use crate::state::coordinator_pool::CoordinatorPoolConfig;
+use crate::state::config::CoordinatorPoolConfig;
 
 #[derive(Accounts)]
 pub struct ProposeRewardAuthority<'info> {

@@ -2,8 +2,8 @@ use anchor_lang::prelude::*;
 
 use crate::errors::CoordinatorPoolError;
 use crate::{
-    constants::*,
-    state::coordinator_pool::{CoordinatorPoolConfig, CoordinatorPoolData},
+    constants::*, state::config::CoordinatorPoolConfig,
+    state::coordinator_pool::CoordinatorPoolData,
 };
 use staking::constants::STAKING_CONFIG_SEED;
 
