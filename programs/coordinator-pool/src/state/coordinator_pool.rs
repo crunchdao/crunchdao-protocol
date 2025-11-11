@@ -89,9 +89,6 @@ pub struct CoordinatorPoolData {
     pub last_updated_epoch: u64,
     pub claimable_rewards: u64,
     pub coordinators: [Pubkey; MAX_COORDINATORS],
-    //this one is not used anymore
-    //but cannot remove this yet, only when create a new pool account
-    pub coordinator_stake_accounts: [Pubkey; MAX_COORDINATORS],
     pub del_state: [DelegationState; MAX_COORDINATORS],
     pub self_del_state: [DelegationState; MAX_COORDINATORS],
     pub events: [Event; MAX_EVENTS],
