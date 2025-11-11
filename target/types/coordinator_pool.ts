@@ -60,7 +60,10 @@ export type CoordinatorPool = {
                   110,
                   102,
                   105,
-                  103
+                  103,
+                  95,
+                  118,
+                  50
                 ]
               }
             ]
@@ -113,7 +116,7 @@ export type CoordinatorPool = {
                   103,
                   95,
                   118,
-                  51
+                  52
                 ]
               }
             ],
@@ -185,7 +188,10 @@ export type CoordinatorPool = {
                   110,
                   102,
                   105,
-                  103
+                  103,
+                  95,
+                  118,
+                  50
                 ]
               }
             ]
@@ -259,7 +265,10 @@ export type CoordinatorPool = {
                   110,
                   102,
                   105,
-                  103
+                  103,
+                  95,
+                  118,
+                  50
                 ]
               }
             ]
@@ -442,7 +451,10 @@ export type CoordinatorPool = {
                   110,
                   102,
                   105,
-                  103
+                  103,
+                  95,
+                  118,
+                  50
                 ]
               }
             ]
@@ -773,7 +785,10 @@ export type CoordinatorPool = {
                   110,
                   102,
                   105,
-                  103
+                  103,
+                  95,
+                  118,
+                  50
                 ]
               }
             ]
@@ -869,7 +884,10 @@ export type CoordinatorPool = {
                   110,
                   102,
                   105,
-                  103
+                  103,
+                  95,
+                  118,
+                  50
                 ]
               }
             ]
@@ -907,7 +925,7 @@ export type CoordinatorPool = {
                   103,
                   95,
                   118,
-                  51
+                  52
                 ]
               }
             ],
@@ -1056,7 +1074,10 @@ export type CoordinatorPool = {
                   110,
                   102,
                   105,
-                  103
+                  103,
+                  95,
+                  118,
+                  50
                 ]
               }
             ]
@@ -1130,7 +1151,7 @@ export type CoordinatorPool = {
                   103,
                   95,
                   118,
-                  51
+                  52
                 ]
               }
             ],
@@ -1207,7 +1228,10 @@ export type CoordinatorPool = {
                   110,
                   102,
                   105,
-                  103
+                  103,
+                  95,
+                  118,
+                  50
                 ]
               }
             ]
@@ -1275,7 +1299,10 @@ export type CoordinatorPool = {
                   110,
                   102,
                   105,
-                  103
+                  103,
+                  95,
+                  118,
+                  50
                 ]
               }
             ]
@@ -1371,7 +1398,10 @@ export type CoordinatorPool = {
                   110,
                   102,
                   105,
-                  103
+                  103,
+                  95,
+                  118,
+                  50
                 ]
               }
             ]
@@ -1443,7 +1473,10 @@ export type CoordinatorPool = {
                   110,
                   102,
                   105,
-                  103
+                  103,
+                  95,
+                  118,
+                  50
                 ]
               }
             ]
@@ -1481,7 +1514,7 @@ export type CoordinatorPool = {
                   103,
                   95,
                   118,
-                  51
+                  52
                 ]
               }
             ],
@@ -1637,7 +1670,10 @@ export type CoordinatorPool = {
                   110,
                   102,
                   105,
-                  103
+                  103,
+                  95,
+                  118,
+                  50
                 ]
               }
             ]
@@ -1919,11 +1955,14 @@ export type CoordinatorPool = {
       "code": 6037,
       "name": "onlyProposedRewardAuthorityCanAccept",
       "msg": "Only the proposed reward program authority can accept"
+    },
+    {
+      "code": 6038,
       "name": "genericOverflow",
       "msg": "An arithmetic operation unexpectedly overflowed"
     },
     {
-      "code": 6037,
+      "code": 6039,
       "name": "invalidStakePositionsAccount",
       "msg": "Stake positions account does not match the staking account owner"
     }
