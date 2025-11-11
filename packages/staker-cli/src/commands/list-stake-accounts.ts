@@ -1,7 +1,7 @@
 import { BaseCommand, createTable } from "@crunchdao/shared-cli";
 import chalk from "chalk";
 
-export class ListAccountsCommand extends BaseCommand {
+export class ListStakeAccountsCommand extends BaseCommand {
   async execute(): Promise<void> {
     try {
       // Get all account infos first without decoding
