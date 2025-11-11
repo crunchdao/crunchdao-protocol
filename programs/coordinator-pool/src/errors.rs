@@ -57,4 +57,8 @@ pub enum CoordinatorPoolError {
     NoActiveSeason,
     DelegationUnderflow,
     DelegationOverflow,
+    #[msg("An arithmetic operation unexpectedly overflowed")] //6015
+    GenericOverflow,
+    #[msg("Stake positions account does not match the staking account owner")]
+    InvalidStakePositionsAccount,
 }

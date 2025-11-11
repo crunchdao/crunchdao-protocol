@@ -45,21 +45,13 @@ export type Prize = {
 
 export type TargetWithParameters = IdlTypes<Staking>["targetWithParameters"];
 
-export type PositionAnchor = IdlTypes<Staking>["stakingPosition"];
+export type PositionAnchor = IdlTypes<Staking>["position"];
 export type Position = ConvertBNToBigInt<PositionAnchor>;
 
 export enum PositionState {
   WARMUP,
   ACTIVE,
 }
-type StakingPositionsAnchor = IdlAccounts<Staking>["stakingPositions"];
-export type StakingPositions = ConvertBNToBigInt<StakingPositionsAnchor>;
-
-export type StakeAccountPositions = {
-  stakeAccountKey: PublicKey;
-  positions: Position[];
-  totalCrnchStaked: bigint;
-};
 
 export type CoordinatorPoolDataAnchor = IdlAccounts<CoordinatorPool>["coordinatorPoolData"];
 export type CoordinatorPoolData = ConvertBNToBigInt<CoordinatorPoolDataAnchor>;

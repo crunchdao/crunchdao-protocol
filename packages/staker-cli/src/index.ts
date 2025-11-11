@@ -13,7 +13,7 @@ import { GetPositionsCommand } from "./commands/get-positions";
 import { GetAvailableCommand } from "./commands/get-available";
 import { GetRewardsCommand } from "./commands/get-rewards";
 import { ClaimCommand } from "./commands/claim";
-import { ListAccountsCommand } from "./commands/list-accounts";
+import { ListStakeAccountsCommand } from "./commands/list-stake-accounts";
 import { ListPositionsAccountsCommand } from "./commands/list-positions-accounts";
 
 const program = new Command();
@@ -115,11 +115,11 @@ program
 
 // List all accounts command
 program
-  .command("list-accounts")
+  .command("list-stake-accounts")
   .description("List all staking accounts")
   .action(async () => {
     const opts = program.opts();
-    const cmd = new ListAccountsCommand(opts);
+    const cmd = new ListStakeAccountsCommand(opts);
     await cmd.execute();
   });
 

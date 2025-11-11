@@ -1,6 +1,7 @@
+use anchor_lang::prelude::*;
 use {
     crate::errors::ErrorCode, crate::state::staking_positions::Target,
-    crate::state::staking_positions_fixed_size::StakingPositions, anchor_lang::prelude::*,
+    crate::state::DynamicPositionArray,
 };
 
 /// Validates that a proposed set of positions meets all risk requirements
@@ -10,7 +11,7 @@ use {
 /// It's guaranteed that the returned value is between 0 and total_balance withdrawable
 /// for now it only validates the coordinator pool exposure rule
 pub fn validate(
-    stake_account_positions: &StakingPositions,
+    stake_account_positions: &DynamicPositionArray,
     total_balance: u64,
     _current_epoch: u64,
 ) -> Result<u64> {
@@ -29,10 +30,7 @@ pub fn validate(
 pub mod tests {
     use {
         crate::{
-            state::{
-                staking_positions::TargetWithParameters,
-                staking_positions_fixed_size::{StakingPosition, StakingPositions},
-            },
+            state::{DynamicPositionArrayAccount, Position, TargetWithParameters},
             utils::risk::validate,
         },
         anchor_lang::prelude::Pubkey,
@@ -41,41 +39,47 @@ pub mod tests {
     #[test]
     fn test_multiple_coordinator_pool() {
         let current_epoch = 44;
-        let positions = vec![
-            StakingPosition {
+
+        let mut fixture = DynamicPositionArrayAccount::default();
+        let mut pd = fixture.to_dynamic_position_array();
+
+        pd.write_position(
+            0,
+            &Position {
                 activation_epoch: 40,
-                crnch_staked: 10,
-                shares_acquired: 10,
+                amount: 10,
                 target_with_parameters: TargetWithParameters::CoordinatorPool {
                     coordinator: Pubkey::new_unique(),
                 },
                 unlocking_start: None,
             },
-            StakingPosition {
+        );
+
+        pd.write_position(
+            1,
+            &Position {
                 activation_epoch: 42,
-                crnch_staked: 20,
-                shares_acquired: 10,
+                amount: 20,
                 target_with_parameters: TargetWithParameters::CoordinatorPool {
                     coordinator: Pubkey::new_unique(),
                 },
                 unlocking_start: None,
             },
-            StakingPosition {
+        );
+
+        pd.write_position(
+            2,
+            &Position {
                 activation_epoch: 43,
-                shares_acquired: 10,
-                crnch_staked: 30,
+                amount: 30,
                 target_with_parameters: TargetWithParameters::CoordinatorPool {
                     coordinator: Pubkey::new_unique(),
                 },
                 unlocking_start: None,
             },
-        ];
-        let staking_positions = StakingPositions {
-            stake_account_key: Pubkey::new_unique(),
-            positions,
-            total_crnch_staked: 60,
-            bump: 0,
-        };
+        );
+
+        let staking_positions = &pd;
         assert!(validate(&staking_positions, 50, current_epoch).is_err());
         // With balance of 60, all 60 staked should be locked (withdrawable = 0)
         assert_eq!(validate(&staking_positions, 60, current_epoch).unwrap(), 0);

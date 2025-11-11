@@ -18,7 +18,7 @@ use {
     bytemuck::{Pod, Zeroable},
     staking::{
         constants::{STAKING_ACCOUNT_SEED, STAKING_POSITIONS_SEED},
-        state::{PositionState, StakingPositions, TargetWithParameters},
+        state::{DynamicPositionArray, PositionState, TargetWithParameters},
         ID as STAKING_PROGRAM_ID,
     },
     std::{
@@ -149,8 +149,8 @@ impl CoordinatorPoolData {
     pub fn calculate_reward(
         &self,
         from_epoch: u64,
-        stake_account_positions_key: &Pubkey,
-        positions: &staking::state::StakingPositions,
+        stake_positions_address: &Pubkey,
+        stake_positions: &DynamicPositionArray,
         coordinator: &Pubkey,
         current_epoch: u64,
     ) -> Result<frac64> {
@@ -159,7 +159,7 @@ impl CoordinatorPoolData {
             from_epoch,
             current_epoch,
             self.num_events,
-            positions.positions.len()
+            stake_positions.get_position_capacity()
         );
 
         self.assert_up_to_date(current_epoch)?;
@@ -170,24 +170,28 @@ impl CoordinatorPoolData {
         let mut reward: frac64 = 0;
         let mut event_amounts = [0_u64; MAX_EVENTS];
 
-        let mut matching_positions = 0;
-        for position in positions.positions.iter() {
-            // Skip positions that are not for the coordinator
+        let target = TargetWithParameters::CoordinatorPool {
+            coordinator: coordinator.clone(),
+        };
+
+        for i in 0..stake_positions.get_position_capacity() {
+            let position = match stake_positions.read_position(i)? {
+                Some(position) => position,
+                None => continue,
+            };
+
             match position.target_with_parameters {
                 TargetWithParameters::CoordinatorPool {
                     coordinator: ref position_coordinator,
-                } if position_coordinator == coordinator => {
-                    matching_positions += 1;
-                }
+                } if position_coordinator == coordinator => {}
                 _ => continue,
             }
 
             let mut last_event_index: usize = self.num_events.try_into()?;
             msg!(
-                "Processing position {} (activation_epoch={}, crnch_staked={})",
-                matching_positions,
+                "Processing position (activation_epoch={}, crnch_staked={})",
                 position.activation_epoch,
-                position.crnch_staked
+                position.amount
             );
             loop {
                 // prevent infinite loop and double counting events
@@ -205,11 +209,13 @@ impl CoordinatorPoolData {
                 if event.epoch < from_epoch {
                     break;
                 }
-                let position_state = position.get_position_state_at_epoch(event.epoch)?;
+
+                let position_state = position.get_current_position(event.epoch)?;
+
                 msg!(
                     "Position {}, {} state at epoch {}: {:?}",
                     position.activation_epoch,
-                    position.crnch_staked,
+                    position.amount,
                     event.epoch,
                     position_state
                 );
@@ -222,10 +228,10 @@ impl CoordinatorPoolData {
                 }
                 msg!(
                     "Adding {} to event index {}",
-                    position.crnch_staked,
+                    position.amount,
                     last_event_index
                 );
-                event_amounts[last_event_index % MAX_EVENTS] += position.crnch_staked;
+                event_amounts[last_event_index % MAX_EVENTS] += position.amount;
             }
         }
         for (i, amount) in event_amounts.iter().enumerate() {
@@ -241,7 +247,7 @@ impl CoordinatorPoolData {
                 let reward_for_event = event.calculate_reward(
                     *amount,
                     coordinator_index,
-                    coordinator_positions_key == *stake_account_positions_key,
+                    coordinator_positions_key == *stake_positions_address,
                 )?;
                 msg!("Reward for event {}: {}", i, reward_for_event);
                 reward += reward_for_event;
@@ -495,35 +501,45 @@ impl CoordinatorPoolData {
 
 #[cfg(test)]
 mod tests {
+    use staking::state::PositionData;
     use std::collections::HashMap;
+
     use {
         super::*,
         crate::{state::event::CoordinatorEventData, utils::types::FRAC_64_MULTIPLIER},
         anchor_lang::Discriminator,
-        staking::state::staking_positions_fixed_size::StakingPositions,
+        staking::state::staking_positions_dynamic::{
+            DynamicPositionArray, DynamicPositionArrayAccount, Position,
+        },
     };
 
     pub struct TestStakingState {
-        pub stake_positions: HashMap<Pubkey, StakingPositions>,
+        pub stake_positions: HashMap<Pubkey, DynamicPositionArrayAccount>,
+        pub stake_positions_indices: HashMap<Pubkey, u16>,
     }
 
-    impl TestStakingState {
+    impl<'a> TestStakingState {
         pub fn new() -> Self {
             Self {
                 stake_positions: HashMap::new(),
+                stake_positions_indices: HashMap::new(),
             }
         }
 
         pub fn create_stake_account(&mut self, pubkey: Pubkey) {
-            let positions = StakingPositions::new(pubkey, 0);
-            self.stake_positions.insert(pubkey, positions);
+            let stake_positions_account = DynamicPositionArrayAccount::default();
+            self.stake_positions.insert(pubkey, stake_positions_account);
+            self.stake_positions_indices.insert(pubkey, 0);
         }
 
-        pub fn get_positions(&self, pubkey: &Pubkey) -> Option<&StakingPositions> {
+        pub fn get_positions(&self, pubkey: &Pubkey) -> Option<&DynamicPositionArrayAccount> {
             self.stake_positions.get(pubkey)
         }
 
-        pub fn get_positions_mut(&mut self, pubkey: &Pubkey) -> Option<&mut StakingPositions> {
+        pub fn get_positions_mut(
+            &mut self,
+            pubkey: &Pubkey,
+        ) -> Option<&mut DynamicPositionArrayAccount> {
             self.stake_positions.get_mut(pubkey)
         }
 
@@ -543,16 +559,34 @@ mod tests {
                 self.create_stake_account(*stake_account);
             }
 
+            let mut staking_account_dynamic_array = self
+                .stake_positions
+                .get_mut(stake_account)
+                .map(|account| account.to_dynamic_position_array())
+                .ok_or_else(|| error!(CoordinatorPoolError::GenericOverflow))?;
             // Add position to staking account
+
+            let index_to_write = *self.stake_positions_indices.get(stake_account).unwrap();
             if let Some(positions) = self.get_positions_mut(stake_account) {
-                positions.add_stake(
-                    current_epoch,
-                    amount,
-                    amount,
-                    TargetWithParameters::CoordinatorPool {
-                        coordinator: *coordinator,
-                    },
-                );
+                {
+                    let mut positions_dynamic_array = positions.to_dynamic_position_array();
+
+                    let position = Position {
+                        activation_epoch: current_epoch + 1,
+                        amount,
+                        target_with_parameters: TargetWithParameters::CoordinatorPool {
+                            coordinator: *coordinator,
+                        },
+                        unlocking_start: None,
+                    };
+
+                    positions_dynamic_array.write_position(index_to_write as usize, &position)?;
+                }
+
+                let index = self.stake_positions_indices.get_mut(stake_account).unwrap();
+                *index = index
+                    .checked_add(1)
+                    .ok_or_else(|| error!(CoordinatorPoolError::GenericOverflow))?;
             }
 
             Ok(())
@@ -765,66 +799,62 @@ mod tests {
         //////////////////////////////////////////////////////////////
         // check the claimable rewards
         // for delegator 1 and coordinator 1
-        let delegator_1_positions = test_staking_state
-            .get_positions(&delegator_1_stake_account)
-            .unwrap();
+        let delegator_reward = {
+            let mut positions = test_staking_state
+                .get_positions_mut(&delegator_1_stake_account)
+                .unwrap()
+                .to_dynamic_position_array();
+            pool_data
+                .calculate_reward(0, &Pubkey::default(), &positions, &coordinator_1_key, 2)
+                .unwrap()
+        };
 
-        let coordinator_1_positions = test_staking_state
-            .get_positions(&coordinator_1_stake_account)
-            .unwrap();
-
-        let delegator_reward = pool_data
-            .calculate_reward(
-                0,
-                &Pubkey::default(),
-                delegator_1_positions,
-                &coordinator_1_key,
-                2,
-            )
-            .unwrap();
-
-        let coordinator_reward = pool_data
-            .calculate_reward(
-                0,
-                &coordinator_1_stake_account,
-                coordinator_1_positions,
-                &coordinator_1_key,
-                2,
-            )
-            .unwrap();
+        let coordinator_reward = {
+            let mut positions = test_staking_state
+                .get_positions_mut(&coordinator_1_stake_account)
+                .unwrap()
+                .to_dynamic_position_array();
+            pool_data
+                .calculate_reward(
+                    0,
+                    &coordinator_1_stake_account,
+                    &positions,
+                    &coordinator_1_key,
+                    2,
+                )
+                .unwrap()
+        };
 
         //////////////////////////////////////////////////////////////
         // check the claimable rewards
         // for delegator 1
-        let delegator_2_positions = test_staking_state
-            .get_positions(&delegator_2_stake_account)
-            .unwrap();
-
-        let coordinator_2_positions = test_staking_state
-            .get_positions(&coordinator_2_stake_account)
-            .unwrap();
-
         msg!("---------------------------------delegator 2 rewards for coordinator 2---------------------------------");
-        let delegator_2_reward = pool_data
-            .calculate_reward(
-                0,
-                &Pubkey::default(),
-                delegator_2_positions,
-                &coordinator_2_key,
-                2,
-            )
-            .unwrap();
+        let delegator_2_reward = {
+            let mut positions = test_staking_state
+                .get_positions_mut(&delegator_2_stake_account)
+                .unwrap()
+                .to_dynamic_position_array();
+            pool_data
+                .calculate_reward(0, &Pubkey::default(), &positions, &coordinator_2_key, 2)
+                .unwrap()
+        };
 
         msg!("---------------------------------coordinator 2 rewards for coordinator 2---------------------------------");
-        let coordinator_2_reward = pool_data
-            .calculate_reward(
-                0,
-                &coordinator_2_stake_account,
-                coordinator_2_positions,
-                &coordinator_2_key,
-                2,
-            )
-            .unwrap();
+        let coordinator_2_reward = {
+            let mut positions = test_staking_state
+                .get_positions_mut(&coordinator_2_stake_account)
+                .unwrap()
+                .to_dynamic_position_array();
+            pool_data
+                .calculate_reward(
+                    0,
+                    &coordinator_2_stake_account,
+                    &positions,
+                    &coordinator_2_key,
+                    2,
+                )
+                .unwrap()
+        };
         // First epoch nobody had stake
 
         assert_eq!(delegator_reward, 31249);
