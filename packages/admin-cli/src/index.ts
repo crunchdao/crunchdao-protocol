@@ -168,7 +168,10 @@ coordinatorCommand
   .command("deploy-program")
   .description("Deploy Coordinator program to network")
   .option("--buffer-wallet <path>", "Wallet for creating buffer (defaults to --wallet)")
-  .option("--build", "Build program before deploying (removes existing binary and runs yarn build:anchor)")
+  .option(
+    "--build",
+    "Build program before deploying (removes existing binary and runs yarn build:anchor)"
+  )
   .action(async (cmdOptions) => {
     const opts = program.opts();
     const cmd = new CoordinatorDeployProgramCommand(opts);
@@ -294,7 +297,10 @@ stakingPoolCommands
   .command("deploy-program")
   .description("Deploy Staking program to network")
   .option("--buffer-wallet <path>", "Wallet for creating buffer (defaults to --wallet)")
-  .option("--build", "Build program before deploying (removes existing binary and runs yarn build:anchor)")
+  .option(
+    "--build",
+    "Build program before deploying (removes existing binary and runs yarn build:anchor)"
+  )
   .action(async (cmdOptions) => {
     const opts = program.opts();
     const cmd = new StakingDeployProgramCommand(opts);
@@ -655,7 +661,10 @@ coordinatorPoolCommand
   .command("deploy-program")
   .description("Deploy Coordinator Pool program to network")
   .option("--buffer-wallet <path>", "Wallet for creating buffer (defaults to --wallet)")
-  .option("--build", "Build program before deploying (removes existing binary and runs yarn build:anchor)")
+  .option(
+    "--build",
+    "Build program before deploying (removes existing binary and runs yarn build:anchor)"
+  )
   .action(async (cmdOptions) => {
     const opts = program.opts();
     const cmd = new CoordinatorPoolDeployProgramCommand(opts);
