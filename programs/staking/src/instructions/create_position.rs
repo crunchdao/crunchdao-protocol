@@ -103,7 +103,6 @@ pub fn create_position(
 
     //1:1 for now, later we might have a more complex formula
     //if we want to bring it back the bonding curve, should probably be at the pool program side
-    let shares = amount;
     let new_position = Position {
         amount,
         target_with_parameters,
@@ -121,8 +120,7 @@ pub fn create_position(
         current_epoch,
     )?;
     msg!(
-        "Created position of {} shares ({} amount) at index {} for stake account {}",
-        shares,
+        "Created position of {} amount at index {} for stake account {}",
         amount,
         i,
         ctx.accounts.stake_account.key()
