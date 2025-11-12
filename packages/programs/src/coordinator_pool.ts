@@ -63,7 +63,7 @@ export type CoordinatorPool = {
                   103,
                   95,
                   118,
-                  50
+                  51
                 ]
               }
             ]
@@ -191,7 +191,7 @@ export type CoordinatorPool = {
                   103,
                   95,
                   118,
-                  50
+                  51
                 ]
               }
             ]
@@ -268,7 +268,7 @@ export type CoordinatorPool = {
                   103,
                   95,
                   118,
-                  50
+                  51
                 ]
               }
             ]
@@ -454,7 +454,7 @@ export type CoordinatorPool = {
                   103,
                   95,
                   118,
-                  50
+                  51
                 ]
               }
             ]
@@ -788,7 +788,7 @@ export type CoordinatorPool = {
                   103,
                   95,
                   118,
-                  50
+                  51
                 ]
               }
             ]
@@ -887,7 +887,7 @@ export type CoordinatorPool = {
                   103,
                   95,
                   118,
-                  50
+                  51
                 ]
               }
             ]
@@ -1077,7 +1077,7 @@ export type CoordinatorPool = {
                   103,
                   95,
                   118,
-                  50
+                  51
                 ]
               }
             ]
@@ -1231,7 +1231,7 @@ export type CoordinatorPool = {
                   103,
                   95,
                   118,
-                  50
+                  51
                 ]
               }
             ]
@@ -1302,7 +1302,7 @@ export type CoordinatorPool = {
                   103,
                   95,
                   118,
-                  50
+                  51
                 ]
               }
             ]
@@ -1401,7 +1401,7 @@ export type CoordinatorPool = {
                   103,
                   95,
                   118,
-                  50
+                  51
                 ]
               }
             ]
@@ -1476,7 +1476,7 @@ export type CoordinatorPool = {
                   103,
                   95,
                   118,
-                  50
+                  51
                 ]
               }
             ]
@@ -1673,7 +1673,7 @@ export type CoordinatorPool = {
                   103,
                   95,
                   118,
-                  50
+                  51
                 ]
               }
             ]
