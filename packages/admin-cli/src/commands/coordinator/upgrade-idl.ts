@@ -32,7 +32,7 @@ import { IDLUpgradeBase } from "../shared/idl-upgrade-base";
  */
 export class CoordinatorUpgradeIdlCommand extends IDLUpgradeBase {
   protected getProgramId(): PublicKey {
-    return this.coordinatorprogram.programId;
+    return this.coordinatorProgram.programId;
   }
 
   protected getProgramDisplayName(): string {

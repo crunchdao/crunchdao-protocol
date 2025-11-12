@@ -11,7 +11,7 @@ export class UpdateBurnMarginPercentageCommand extends BaseCommand {
       await this.executeOrProposeInstructions(async () => {
         return [
           await updateBurnMarginPercentageInstruction(
-            this.coordinatorprogram,
+            this.coordinatorProgram,
             burnMarginPercentage,
             this.getSigner()
           ),

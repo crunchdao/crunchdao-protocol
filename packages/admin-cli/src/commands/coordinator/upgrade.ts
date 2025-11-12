@@ -15,13 +15,13 @@ export class CoordinatorUpgradeCommand extends BaseCommand {
     try {
       this.displayAction(
         "Upgrading coordinator program",
-        this.coordinatorprogram.programId.toBase58()
+        this.coordinatorProgram.programId.toBase58()
       );
 
       console.log(`Network URL: ${this.network}`);
       console.log(`Multisig PDA: ${this.networkConstants?.MULTISIG_ADDRESS?.toBase58()}`);
       console.log(`Multisig Vault Index: 0`);
-      console.log(`Program ID: ${this.coordinatorprogram.programId.toBase58()}`);
+      console.log(`Program ID: ${this.coordinatorProgram.programId.toBase58()}`);
       console.log(`Buffer: ${upgradeOptions.buffer}`);
       console.log(`Spill Address: ${this.provider.wallet.publicKey.toBase58()}`);
       console.log(`IDL Buffer: ${upgradeOptions.idlBuffer ? upgradeOptions.idlBuffer : "None"}`);
@@ -29,11 +29,11 @@ export class CoordinatorUpgradeCommand extends BaseCommand {
 
       await this.executeOrProposeInstructions(async () => {
         const ugradeInstruction = await this.getUpgradeInstructions(
-          this.coordinatorprogram.programId,
+          this.coordinatorProgram.programId,
           upgradeOptions
         );
         const idlInstruction = await this.getIdlInstructions(
-          this.coordinatorprogram.programId,
+          this.coordinatorProgram.programId,
           upgradeOptions
         );
         return [ugradeInstruction, idlInstruction].filter(

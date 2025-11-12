@@ -9,7 +9,7 @@ type CoordinatorConfig = IdlAccounts<Coordinator>["coordinatorConfig"];
 
 export class CreateConfigCommand extends BaseCommand {
   async execute(configData: string): Promise<void> {
-    const walletKeypair = (this.coordinatorprogram.provider as AnchorProvider).wallet;
+    const walletKeypair = (this.coordinatorProgram.provider as AnchorProvider).wallet;
 
     try {
       const coordinatorConfigParsed = JSON.parse(configData);
@@ -33,12 +33,12 @@ export class CreateConfigCommand extends BaseCommand {
       }
 
       const maxBurnMarginPercentage = getConstantIntValue(
-        this.coordinatorprogram,
+        this.coordinatorProgram,
         "maxBurnMarginPercentage"
       );
 
       const maxFoundationMarginPercentage = getConstantIntValue(
-        this.coordinatorprogram,
+        this.coordinatorProgram,
         "maxFoundationMarginPercentage"
       );
 
@@ -64,9 +64,9 @@ export class CreateConfigCommand extends BaseCommand {
         claimExpirySeconds: coordinatorConfigParsed.claimExpirySeconds,
       };
 
-      const tx = await createCoordinatorConfig(this.coordinatorprogram, coordinatorConfig);
+      const tx = await createCoordinatorConfig(this.coordinatorProgram, coordinatorConfig);
       log.info("Coordinator config created:");
-      log.info("* Address:", getCoordinatorConfigAddress(this.coordinatorprogram).toBase58());
+      log.info("* Address:", getCoordinatorConfigAddress(this.coordinatorProgram).toBase58());
       log.info("* Transaction:", tx);
     } catch (error) {
       log.error("Error creating coordinator config:", error);

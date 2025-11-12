@@ -32,7 +32,7 @@ import { ProgramDeploymentBase } from "../shared/program-deployment-base";
  */
 export class CoordinatorDeployProgramCommand extends ProgramDeploymentBase {
   protected getProgramId(): PublicKey {
-    return this.coordinatorprogram.programId;
+    return this.coordinatorProgram.programId;
   }
 
   protected getProgramName(): string {

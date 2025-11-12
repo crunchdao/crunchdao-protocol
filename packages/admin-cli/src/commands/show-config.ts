@@ -3,6 +3,6 @@ import { displayCoordinatorConfig } from "@crunchdao/shared-cli";
 
 export class ShowConfigCommand extends BaseCommand {
   async execute(): Promise<void> {
-    await displayCoordinatorConfig(this.coordinatorprogram, this.network);
+    await displayCoordinatorConfig(this.coordinatorProgram, this.network);
   }
 }

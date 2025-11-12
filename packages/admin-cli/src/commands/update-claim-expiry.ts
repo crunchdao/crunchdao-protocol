@@ -19,7 +19,7 @@ export class UpdateClaimExpiryCommand extends EnhancedBaseCommand {
       await this.executeOrProposeInstructions(async () => {
         return [
           await updateClaimExpirySecondsInstruction(
-            this.coordinatorprogram,
+            this.coordinatorProgram,
             expirySeconds,
             this.getSigner()
           ),

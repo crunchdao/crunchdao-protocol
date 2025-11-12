@@ -10,7 +10,7 @@ export class UpdateBurnWalletCommand extends BaseCommand {
       // This instruction should be allowed to be executed directly or as a proposal in multisig mode
       await this.executeOrProposeInstructions(async () => {
         return [
-          await updateBurnWalletInstruction(this.coordinatorprogram, burnWallet, this.getSigner()),
+          await updateBurnWalletInstruction(this.coordinatorProgram, burnWallet, this.getSigner()),
         ];
       }, `Update burn wallet to ${burnWallet.toBase58()}`);
       this.displayActionComplete("Updating burn wallet", this.isMultisigMode());

@@ -7,7 +7,7 @@ const CRUNCH_SEED = "crunch";
 export class ResetCrunchCrunchersCommand extends BaseCommand {
   async execute(crunchIdentifier: string): Promise<void> {
     try {
-      const program = this.coordinatorprogram;
+      const program = this.coordinatorProgram;
       const crunchAddress = this.parseCrunchIdentifier(crunchIdentifier);
       const crunch = await program.account.crunch.fetch(crunchAddress);
 
@@ -42,7 +42,7 @@ export class ResetCrunchCrunchersCommand extends BaseCommand {
     } catch (error) {
       const [crunchAddress] = PublicKey.findProgramAddressSync(
         [Buffer.from(CRUNCH_SEED), Buffer.from(identifier)],
-        this.coordinatorprogram.programId
+        this.coordinatorProgram.programId
       );
       return crunchAddress;
     }
@@ -51,7 +51,7 @@ export class ResetCrunchCrunchersCommand extends BaseCommand {
   private getCoordinatorConfigAddress(): PublicKey {
     const [address] = PublicKey.findProgramAddressSync(
       [Buffer.from("config")],
-      this.coordinatorprogram.programId
+      this.coordinatorProgram.programId
     );
     return address;
   }

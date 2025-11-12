@@ -11,7 +11,7 @@ export class UpdateFoundationWalletCommand extends BaseCommand {
       await this.executeOrProposeInstructions(async () => {
         return [
           await updateFoundationWalletInstruction(
-            this.coordinatorprogram,
+            this.coordinatorProgram,
             foundationWallet,
             this.getSigner()
           ),

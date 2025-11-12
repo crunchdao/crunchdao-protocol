@@ -10,7 +10,7 @@ export class ProposeCoordinatorAuthorityCommand extends BaseCommand {
       await this.executeOrProposeInstructions(async () => {
         return [
           await proposeCoordinatorAuthorityInstruction(
-            this.coordinatorprogram,
+            this.coordinatorProgram,
             key,
             this.getSigner()
           ),
