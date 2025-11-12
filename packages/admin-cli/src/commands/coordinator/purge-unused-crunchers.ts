@@ -5,7 +5,7 @@ import { PublicKey } from "@solana/web3.js";
 export class PurgeUnusedCrunchersCommand extends BaseCommand {
   async execute(crunchIdentifier: string): Promise<void> {
     try {
-      const program = this.program;
+      const program = this.coordinatorprogram;
       const crunchAddress = this.parseCrunchIdentifier(crunchIdentifier);
 
       log.info(`Purging unused crunchers for ${crunchIdentifier}`);
@@ -43,7 +43,7 @@ export class PurgeUnusedCrunchersCommand extends BaseCommand {
       // Assume name and derive PDA
       const [crunchAddress] = PublicKey.findProgramAddressSync(
         [Buffer.from("crunch"), Buffer.from(identifier)],
-        this.program.programId
+        this.coordinatorprogram.programId
       );
       return crunchAddress;
     }
@@ -52,7 +52,7 @@ export class PurgeUnusedCrunchersCommand extends BaseCommand {
   private getCrunchModelsAddress(crunch: PublicKey): PublicKey {
     const [address] = PublicKey.findProgramAddressSync(
       [Buffer.from("crunch_models"), crunch.toBuffer()],
-      this.program.programId
+      this.coordinatorprogram.programId
     );
     return address;
   }
@@ -60,7 +60,7 @@ export class PurgeUnusedCrunchersCommand extends BaseCommand {
   private getCoordinatorConfigAddress(): PublicKey {
     const [address] = PublicKey.findProgramAddressSync(
       [Buffer.from("config")],
-      this.program.programId
+      this.coordinatorprogram.programId
     );
     return address;
   }

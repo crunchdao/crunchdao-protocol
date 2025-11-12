@@ -14,7 +14,7 @@ export class ApproveCommand extends EnhancedBaseCommand {
       await this.executeOrProposeInstructions(async () => {
         return [
           await approveCoordinatorInstruction(
-            this.program,
+            this.coordinatorprogram,
             new PublicKey(coordinatorAuhtorityAddress),
             this.getSigner()
           ),

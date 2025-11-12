@@ -8,7 +8,7 @@ export class ListCoordinatorsCommand extends BaseCommand {
   async execute(): Promise<void> {
     try {
       log.info("Fetching all coordinators...");
-      const coordinators = await getAllCoordinators(this.program);
+      const coordinators = await getAllCoordinators(this.coordinatorprogram);
 
       if (coordinators.length === 0) {
         console.log(chalk.yellow("\n⚠️  No coordinators found"));

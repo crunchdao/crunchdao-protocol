@@ -7,7 +7,7 @@ const CRUNCH_REGISTRATION_STATE_SEED = "crunch_registration_state_2";
 export class InitCrunchRegistrationStateCommand extends BaseCommand {
   async execute(crunchIdentifier: string): Promise<void> {
     try {
-      const program = this.program;
+      const program = this.coordinatorprogram;
       const crunchAddress = this.parseCrunchIdentifier(crunchIdentifier);
 
       const crunch = await program.account.crunch.fetch(crunchAddress);
@@ -53,7 +53,7 @@ export class InitCrunchRegistrationStateCommand extends BaseCommand {
     } catch (error) {
       const [crunchAddress] = PublicKey.findProgramAddressSync(
         [Buffer.from(CRUNCH_SEED), Buffer.from(identifier)],
-        this.program.programId
+        this.coordinatorprogram.programId
       );
       return crunchAddress;
     }
@@ -62,7 +62,7 @@ export class InitCrunchRegistrationStateCommand extends BaseCommand {
   private getCrunchRegistrationStateAddress(crunch: PublicKey): PublicKey {
     const [address] = PublicKey.findProgramAddressSync(
       [Buffer.from(CRUNCH_REGISTRATION_STATE_SEED), crunch.toBuffer()],
-      this.program.programId
+      this.coordinatorprogram.programId
     );
     return address;
   }
@@ -70,7 +70,7 @@ export class InitCrunchRegistrationStateCommand extends BaseCommand {
   private getCoordinatorConfigAddress(): PublicKey {
     const [address] = PublicKey.findProgramAddressSync(
       [Buffer.from("config")],
-      this.program.programId
+      this.coordinatorprogram.programId
     );
     return address;
   }
