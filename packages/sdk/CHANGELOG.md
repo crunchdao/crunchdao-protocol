@@ -1,5 +1,11 @@
 # @crunchdao/sdk
 
+## 8.0.0
+
+### Major Changes
+
+- [#210](https://github.com/crunchdao/crunchdao-protocol/pull/210) [`8361647`](https://github.com/crunchdao/crunchdao-protocol/commit/8361647dd3dafe605a05a41c876f31613cd46c7d) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Moved getUserStakingAmountPerCoordinator from stakingService to stakingClient
+
 ## 7.0.1
 
 ### Patch Changes

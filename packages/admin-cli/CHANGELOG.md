@@ -1,5 +1,17 @@
 # @crunchdao/admin-cli
 
+## 3.1.0
+
+### Minor Changes
+
+- [#247](https://github.com/crunchdao/crunchdao-protocol/pull/247) [`60c0ffe`](https://github.com/crunchdao/crunchdao-protocol/commit/60c0ffe52ec533dc5886d4d870ee77a081420e64) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Added commands to build program and deploy and separate command to upgrade the idl
+
+### Patch Changes
+
+- Updated dependencies [[`8361647`](https://github.com/crunchdao/crunchdao-protocol/commit/8361647dd3dafe605a05a41c876f31613cd46c7d)]:
+  - @crunchdao/sdk@8.0.0
+  - @crunchdao/shared-cli@1.1.14
+
 ## 3.0.1
 
 ### Patch Changes
