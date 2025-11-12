@@ -1,5 +1,13 @@
 # @crunchdao/cruncher-cli
 
+## 5.1.15
+
+### Patch Changes
+
+- Updated dependencies [[`8361647`](https://github.com/crunchdao/crunchdao-protocol/commit/8361647dd3dafe605a05a41c876f31613cd46c7d)]:
+  - @crunchdao/sdk@8.0.0
+  - @crunchdao/shared-cli@1.1.14
+
 ## 5.1.14
 
 ### Patch Changes
