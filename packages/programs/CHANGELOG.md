@@ -1,5 +1,11 @@
 # @crunchdao/programs
 
+## 8.0.0
+
+### Major Changes
+
+- [#259](https://github.com/crunchdao/crunchdao-protocol/pull/259) [`2305eea`](https://github.com/crunchdao/crunchdao-protocol/commit/2305eeaf813c37823eb34d7c6caa20e28dd04b2b) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Fixed seed on pool_config
+
 ## 7.0.1
 
 ### Patch Changes

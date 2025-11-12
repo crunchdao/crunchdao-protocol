@@ -1,5 +1,13 @@
 # @crunchdao/coordinator-cli
 
+## 4.0.2
+
+### Patch Changes
+
+- Updated dependencies [[`2305eea`](https://github.com/crunchdao/crunchdao-protocol/commit/2305eeaf813c37823eb34d7c6caa20e28dd04b2b)]:
+  - @crunchdao/programs@8.0.0
+  - @crunchdao/sdk@8.0.1
+
 ## 4.0.1
 
 ### Patch Changes
