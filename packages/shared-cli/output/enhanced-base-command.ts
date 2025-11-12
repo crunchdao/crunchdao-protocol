@@ -120,7 +120,9 @@ export abstract class EnhancedBaseCommand extends BaseCommand {
       if (crunchName && missingAddress !== "unknown") {
         try {
           // Import the service to get crunch address
-          const crunchAccountService = CrunchAccountServiceWithContext({ program: this.program });
+          const crunchAccountService = CrunchAccountServiceWithContext({
+            program: this.coordinatorProgram,
+          });
           const expectedCrunchAddress = crunchAccountService.getCrunchAddress(crunchName);
 
           // If the missing address matches the crunch address, it's a crunch not found error
