@@ -9,7 +9,7 @@ const CHECKPOINT_CLAIM_RECORD_SEED = "payout_checkpoint_claim_record";
 export class ShowClaimRecordCommand extends BaseCommand {
   async execute(crunchIdentifier: string, walletAddress: string): Promise<void> {
     try {
-      const program = this.program;
+      const program = this.coordinatorProgram;
       const crunchAddress = this.parseCrunchIdentifier(crunchIdentifier);
       const crunch = await program.account.crunch.fetch(crunchAddress);
       const wallet = new PublicKey(walletAddress);
@@ -80,7 +80,7 @@ export class ShowClaimRecordCommand extends BaseCommand {
     } catch (error) {
       const [crunchAddress] = PublicKey.findProgramAddressSync(
         [Buffer.from(CRUNCH_SEED), Buffer.from(identifier)],
-        this.program.programId
+        this.coordinatorProgram.programId
       );
       return crunchAddress;
     }

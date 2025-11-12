@@ -23,7 +23,7 @@ import { createTable, createTableWithoutBorders } from "../utils/table-utils";
 
 export abstract class BaseCommand {
   protected provider: anchor.AnchorProvider;
-  protected program: anchor.Program<Coordinator>;
+  protected coordinatorProgram: anchor.Program<Coordinator>;
   protected coordinatorPoolProgram: anchor.Program<CoordinatorPool>;
   protected stakingProgram: anchor.Program<Staking>;
   protected resolvedOptions: {
@@ -77,7 +77,7 @@ export abstract class BaseCommand {
     //log.info(`🔗 RPC Endpoint: ${this.provider.connection.rpcEndpoint}`);
 
     // Create program using imported IDL (will be inlined by tsup)
-    this.program = new anchor.Program<Coordinator>(CoordinatorIDL, this.provider);
+    this.coordinatorProgram = new anchor.Program<Coordinator>(CoordinatorIDL, this.provider);
     this.stakingProgram = new anchor.Program<Staking>(StakingIDL, this.provider);
     this.coordinatorPoolProgram = new anchor.Program<CoordinatorPool>(
       CoordinatorPoolIDL,

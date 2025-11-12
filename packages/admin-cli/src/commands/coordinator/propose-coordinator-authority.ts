@@ -8,7 +8,13 @@ export class ProposeCoordinatorAuthorityCommand extends BaseCommand {
     try {
       this.displayAction("Propose coordinator authority:", key.toBase58());
       await this.executeOrProposeInstructions(async () => {
-        return [await proposeCoordinatorAuthorityInstruction(this.program, key, this.getSigner())];
+        return [
+          await proposeCoordinatorAuthorityInstruction(
+            this.coordinatorProgram,
+            key,
+            this.getSigner()
+          ),
+        ];
       }, `Propose coordinator authority to ${key.toBase58()}`);
 
       this.displayActionComplete("Propose coordinator authority", this.isMultisigMode());

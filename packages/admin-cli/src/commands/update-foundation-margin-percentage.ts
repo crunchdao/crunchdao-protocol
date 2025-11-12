@@ -10,7 +10,7 @@ export class UpdateFoundationMarginPercentageCommand extends BaseCommand {
       await this.executeOrProposeInstructions(async () => {
         return [
           await updateFoundationMarginPercentageInstruction(
-            this.program,
+            this.coordinatorProgram,
             foundationMarginPercentage,
             this.getSigner()
           ),

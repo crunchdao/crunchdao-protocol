@@ -9,7 +9,7 @@ const CRUNCH_SEED = "crunch";
 export class ExportCrunchersCommand extends BaseCommand {
   async execute(crunchIdentifier: string, outputFile: string): Promise<void> {
     try {
-      const program = this.program;
+      const program = this.coordinatorProgram;
       const crunchAddress = this.parseCrunchIdentifier(crunchIdentifier);
       const crunch = await program.account.crunch.fetch(crunchAddress);
 
@@ -37,7 +37,7 @@ export class ExportCrunchersCommand extends BaseCommand {
     } catch (error) {
       const [crunchAddress] = PublicKey.findProgramAddressSync(
         [Buffer.from(CRUNCH_SEED), Buffer.from(identifier)],
-        this.program.programId
+        this.coordinatorProgram.programId
       );
       return crunchAddress;
     }
