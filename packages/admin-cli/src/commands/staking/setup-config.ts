@@ -18,6 +18,7 @@ export class StakingPoolSetupCommand extends BaseCommand {
       const config: StakingConfig = {
         crnchMint: new PublicKey(this.networkConstants.CRNCH_TOKEN.toBase58()),
         bump: 0,
+        proposedStakingAdminAuthority: null,
         stakingAdminAuthority: new PublicKey(this.provider.wallet.publicKey.toBase58()),
         poolAuthority,
         crnchGovernanceRealm: new PublicKey(this.networkConstants.GOVERNANCE_ADDRESS.toBase58()),
