@@ -97,19 +97,29 @@ export class StakingClient {
     return positionsMap;
   }
 
-  async getStakingPositionsAccount(): Promise<PositionsAccount | null> {
+  async getStakingPositionsBuffer(): Promise<Buffer | null> {
     const stakePositionAccountAddress =
       await this.stakingService.getDynamicPositionsAccountAddress();
 
-    const inbuf = await this.stakingProgram.provider.connection.getAccountInfo(
+    const accountInfo = await this.stakingProgram.provider.connection.getAccountInfo(
       stakePositionAccountAddress
     );
-    if (!inbuf) {
+    if (accountInfo == null) {
       return null;
     }
+    return accountInfo.data;
+  }
+
+  async getStakingPositionsAccount(): Promise<PositionsAccount | null> {
+    const inbuf = await this.getStakingPositionsBuffer();
+    if (inbuf == null) {
+      return null;
+    }
+    const stakePositionAccountAddress =
+      await this.stakingService.getDynamicPositionsAccountAddress();
     const positionsAccount = deserializeStakeAccountPositions(
       stakePositionAccountAddress,
-      inbuf.data,
+      inbuf,
       this.stakingProgram.idl
     );
     return positionsAccount;
@@ -227,14 +237,11 @@ export class StakingClient {
   }
 
   async depositAmount(amount: bigint): Promise<string> {
-    const userStakingAccountPDA = getStakingAccountAddress(this.wallet.publicKey);
-    const stakingAccount = await this.stakingProgram.account.stakingAccount.fetchNullable(
-      userStakingAccountPDA
-    );
+    const stakingPositionsBuffer = await this.getStakingPositionsBuffer();
 
     const crunchMint = getNetworkConstants(this.network).CRNCH_TOKEN;
     const instructions: TransactionInstruction[] = [];
-    if (!stakingAccount) {
+    if (!stakingPositionsBuffer) {
       await this.stakingService.withCreateStakeAccount(instructions);
       log.debug(`creating a staking account for ${this.wallet.publicKey.toBase58()}`);
     }

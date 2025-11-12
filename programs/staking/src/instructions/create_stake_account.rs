@@ -29,7 +29,7 @@ pub struct CreateStakeAccount<'info> {
     pub deposit_authority: AccountInfo<'info>,
 
     #[account(
-        init,
+        init_if_needed,
         seeds = [DEPOSIT_SEED.as_bytes(), payer.key().as_ref()],
         bump,
         payer = payer,
@@ -39,7 +39,7 @@ pub struct CreateStakeAccount<'info> {
     pub user_deposit: Account<'info, TokenAccount>,
 
     #[account(
-        init,
+        init_if_needed,
         seeds = [STAKING_ACCOUNT_SEED.as_bytes(), payer.key().as_ref()],
         bump,
         payer = payer,
@@ -64,10 +64,12 @@ pub fn create_stake_account(ctx: Context<CreateStakeAccount>) -> Result<()> {
         DynamicPositionArray::load_init(&ctx.accounts.stake_account_positions)?;
     staking_account_positions.set_owner(&owner)?;
 
-    staking_account.authority_bump = deposit_authority_bump; //why do we store here the deposit_authority_bump
-    staking_account.bump = ctx.bumps.staking_account; //but not the staking_account bump?
-    staking_account.user_key = ctx.accounts.payer.key();
-    staking_account.next_index = 0;
+    if staking_account.user_key == Pubkey::default() {
+        staking_account.authority_bump = deposit_authority_bump; //why do we store here the deposit_authority_bump
+        staking_account.bump = ctx.bumps.staking_account; //but not the staking_account bump?
+        staking_account.user_key = ctx.accounts.payer.key();
+        staking_account.next_index = 0;
+    }
 
     msg!(
         "User deposit accounts setup token {}, metadata {}, positions {}",
