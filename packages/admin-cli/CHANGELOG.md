@@ -1,5 +1,17 @@
 # @crunchdao/admin-cli
 
+## 3.2.0
+
+### Minor Changes
+
+- [#259](https://github.com/crunchdao/crunchdao-protocol/pull/259) [`2305eea`](https://github.com/crunchdao/crunchdao-protocol/commit/2305eeaf813c37823eb34d7c6caa20e28dd04b2b) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Use correct program everywhere, also rename program to coordinatorProgram
+
+### Patch Changes
+
+- Updated dependencies [[`2305eea`](https://github.com/crunchdao/crunchdao-protocol/commit/2305eeaf813c37823eb34d7c6caa20e28dd04b2b)]:
+  - @crunchdao/programs@8.0.0
+  - @crunchdao/sdk@8.0.1
+
 ## 3.1.0
 
 ### Minor Changes

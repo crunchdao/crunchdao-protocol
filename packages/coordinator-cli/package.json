@@ -1,6 +1,6 @@
 {
   "name": "@crunchdao/coordinator-cli",
-  "version": "4.0.1",
+  "version": "4.0.2",
   "description": "CrunchDAO Coordinator Management CLI - Competition lifecycle management",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -20,8 +20,8 @@
     "prepublishOnly": "npm run build"
   },
   "dependencies": {
-    "@crunchdao/sdk": "^8.0.0",
-    "@crunchdao/programs": "^7.0.0",
+    "@crunchdao/sdk": "^8.0.1",
+    "@crunchdao/programs": "^8.0.0",
     "@crunchdao/shared-cli": "^1.1.14",
     "@coral-xyz/anchor": "^0.31.1",
     "chalk": "^4.1.2",
