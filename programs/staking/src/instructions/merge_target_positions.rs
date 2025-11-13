@@ -12,7 +12,6 @@ pub struct MergeTargetPositions<'info> {
     pub user_key: AccountInfo<'info>,
 
     // Stake program accounts:
-    // Stake program accounts:
     #[account(
         mut,
         owner = crate::ID,
