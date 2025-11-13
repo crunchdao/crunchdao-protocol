@@ -15,3 +15,6 @@ pub use delegate::*;
 
 pub mod seasons;
 pub use seasons::*;
+
+pub mod merge_delegation_positions;
+pub use merge_delegation_positions::*;
