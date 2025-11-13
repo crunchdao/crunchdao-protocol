@@ -5,12 +5,7 @@ import { CoordinatorPool, Staking } from "@crunchdao/programs";
 
 import { convertBigIntToBN } from "./bn";
 import { log } from "./logging";
-import type { Position } from "../types";
-
-type PositionWithIndex = {
-  position: Position;
-  index: number;
-};
+import type { PositionWithIndex } from "./position";
 
 type BaseProcessPositionsParams = {
   positions: PositionWithIndex[];

@@ -14,7 +14,13 @@ export type PositionsAccount = {
   data: {
     owner: PublicKey;
     positions: Position[];
+    positionIndexes: number[];
   };
+};
+
+export type PositionWithIndex = {
+  position: Position;
+  index: number;
 };
 
 export const getPositionState = (position: Position, currentEpoch: bigint): PositionState => {
@@ -38,9 +44,11 @@ export const deserializeStakeAccountPositions = (
   );
   i += 32;
   const positions: PositionAnchor[] = [];
+  const positionIndexes: number[] = [];
   for (let j = 0; j < numberOfPositions; j++) {
     if (data[i] === 1) {
       positions.push(coder.types.decode("position", data.subarray(i + 1)));
+      positionIndexes.push(j);
     }
     i += POSITION_BUFFER_SIZE;
   }
@@ -50,6 +58,7 @@ export const deserializeStakeAccountPositions = (
     data: {
       owner,
       positions: positions.map((p) => convertBNToBigInt(p)),
+      positionIndexes,
     },
   };
 };
@@ -57,19 +66,32 @@ export const deserializeStakeAccountPositions = (
 export class PositionsData {
   private owner: PublicKey;
   private positions: Position[];
+  private positionIndexes: number[];
+  private positionsWithIndex: PositionWithIndex[];
   private address: PublicKey;
 
   public static fromPositionsAccount(positionsAccount: PositionsAccount) {
     return new PositionsData(
       positionsAccount.data.owner,
       convertBNToBigInt(positionsAccount.data.positions),
+      positionsAccount.data.positionIndexes,
       positionsAccount.address
     );
   }
 
-  private constructor(owner: PublicKey, positions: Position[], address: PublicKey) {
+  private constructor(
+    owner: PublicKey,
+    positions: Position[],
+    positionIndexes: number[],
+    address: PublicKey
+  ) {
     this.owner = owner;
     this.positions = positions;
+    this.positionIndexes = positionIndexes;
+    this.positionsWithIndex = positions.map((position, idx) => ({
+      position,
+      index: positionIndexes[idx] ?? idx,
+    }));
     this.address = address;
   }
 
@@ -77,21 +99,34 @@ export class PositionsData {
     return this.owner;
   }
 
+  private getPositionsWithIndex(): PositionWithIndex[] {
+    return this.positionsWithIndex;
+  }
+
+  public getVotingPositionsWithIndex(): PositionWithIndex[] {
+    return this.getPositionsWithIndex().filter(
+      ({ position }) => position.targetWithParameters.voting !== undefined
+    );
+  }
+
   public getVotingPositions(): Position[] {
-    return this.positions.filter((position) => position.targetWithParameters.voting !== undefined);
+    return this.getVotingPositionsWithIndex().map(({ position }) => position);
+  }
+
+  public getCoordinatorPositionsWithIndex(coordinator?: PublicKey): PositionWithIndex[] {
+    return this.getPositionsWithIndex().filter(({ position }) => {
+      const coordinatorPool = position.targetWithParameters.coordinatorPool;
+      if (!coordinatorPool) {
+        return false;
+      }
+      return coordinator ? coordinatorPool.coordinator.equals(coordinator) : true;
+    });
   }
 
   public getCoordinatorPositions(coordinator?: PublicKey): Position[] {
-    if (!coordinator) {
-      return this.positions.filter(
-        ({ targetWithParameters }) => targetWithParameters.coordinatorPool !== undefined
-      );
-    } else {
-      return this.positions.filter(({ targetWithParameters }) =>
-        targetWithParameters.coordinatorPool?.coordinator.equals(coordinator)
-      );
-    }
+    return this.getCoordinatorPositionsWithIndex(coordinator).map(({ position }) => position);
   }
+
   public getAddress(): PublicKey {
     return this.address;
   }

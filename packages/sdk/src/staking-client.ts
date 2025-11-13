@@ -162,8 +162,7 @@ export class StakingClient {
 
     // First, unstake from WARMUP positions
     const warmupPositions = stakeAccountPositions
-      .getCoordinatorPositions(coordinator)!
-      .map((p, i) => ({ position: p, index: i }))
+      .getCoordinatorPositionsWithIndex(coordinator)!
       .reverse()
       .filter(({ position }) => PositionState.WARMUP === getPositionState(position, currentEpoch));
 
@@ -181,8 +180,7 @@ export class StakingClient {
     // If amount is still remaining, unstake from ACTIVE positions
     if (remainingAmount > 0n) {
       const activePositions = stakeAccountPositions
-        .getCoordinatorPositions(coordinator)!
-        .map((p, i) => ({ position: p, index: i }))
+        .getCoordinatorPositionsWithIndex(coordinator)!
         .reverse()
         .filter(
           ({ position }) => PositionState.ACTIVE === getPositionState(position, currentEpoch)
@@ -298,8 +296,7 @@ export class StakingClient {
     const instructionPromises: Promise<TransactionInstruction>[] = [];
 
     const eligiblePositions = positionsData
-      .getVotingPositions()
-      .map((p, i) => ({ position: p, index: i }))
+      .getVotingPositionsWithIndex()
       .reverse()
       .filter(({ position }) => PositionState.WARMUP === getPositionState(position, currentEpoch));
 
