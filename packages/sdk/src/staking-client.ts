@@ -295,22 +295,37 @@ export class StakingClient {
     let remainingAmount = amount;
     const instructionPromises: Promise<TransactionInstruction>[] = [];
 
-    const eligiblePositions = positionsData
+    const votingPositionsWithIndex = positionsData
       .getVotingPositionsWithIndex()
-      .reverse()
-      .filter(({ position }) => PositionState.WARMUP === getPositionState(position, currentEpoch));
+      .reverse();
+
+    // Separate positions by state
+    const warmupPositions = votingPositionsWithIndex.filter(({ position }) => PositionState.WARMUP === getPositionState(position, currentEpoch));
+    const activePositions = votingPositionsWithIndex.filter(({ position }) => PositionState.ACTIVE === getPositionState(position, currentEpoch));
 
     const stakePositionsAddress = await this.stakingService.getDynamicPositionsAccountAddress();
 
+    // Process WARMUP positions first
     remainingAmount = processVotingPositions({
       stakePositionsAddress,
-      positions: eligiblePositions,
+      positions: warmupPositions,
       stateName: "WARMUP",
       amountToUnstake: remainingAmount,
       instructionPromises,
       stakingProgram: this.stakingProgram,
     });
 
+    // If there is still remaining amount, process ACTIVE positions
+    if (remainingAmount > 0n && activePositions.length > 0) {
+      remainingAmount = processVotingPositions({
+        stakePositionsAddress,
+        positions: activePositions,
+        stateName: "ACTIVE",
+        amountToUnstake: remainingAmount,
+        instructionPromises,
+        stakingProgram: this.stakingProgram,
+      });
+    }
     const instructions = await Promise.all(instructionPromises);
     if (instructions.length === 0) {
       log.info("No governance positions available to close");
