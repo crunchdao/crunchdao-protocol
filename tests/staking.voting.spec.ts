@@ -105,7 +105,7 @@ describe("Staking User", () => {
     const voteAmount = await convert_to_smallest_crunch_unit(connection, VOTE_AMOUNT);
     await stakingClient.unstakeFromGovernance(voteAmount);
 
-    const positionsAfter = convertBNToBigInt(await stakingClient.getStakingPositions());
+    const positionsAfter = await stakingClient.getStakingPositions();
     const votingPositions = positionsAfter.getVotingPositions();
     expect(votingPositions.length).toBe(1);
     expect(votingPositions[0].amount).toBe(voteAmount);
