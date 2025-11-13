@@ -96,6 +96,7 @@ describe("Staking User", () => {
     });
 
     const positionsAfter = await stakingClient.getStakingPositions();
+    expect(positionsAfter).not.toBeNull();
     const votingPositions = positionsAfter.getVotingPositions();
     expect(votingPositions.length).toBe(1);
     expect(votingPositions[0].amount).toBe(voteAmount * 2n);
