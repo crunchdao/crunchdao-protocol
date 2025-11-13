@@ -73,7 +73,7 @@ export class PositionsData {
   public static fromPositionsAccount(positionsAccount: PositionsAccount) {
     return new PositionsData(
       positionsAccount.data.owner,
-      convertBNToBigInt(positionsAccount.data.positions),
+      positionsAccount.data.positions,
       positionsAccount.data.positionIndexes,
       positionsAccount.address
     );
