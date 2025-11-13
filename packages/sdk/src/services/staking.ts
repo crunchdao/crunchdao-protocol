@@ -55,7 +55,9 @@ export async function createStakingConfig(
 ): Promise<string> {
   return await program.methods
     .initConfig(config)
-    .accounts({ signer: signer.publicKey })
+    .accounts({
+      signer: signer.publicKey,
+    })
     .signers([signer])
     .rpc();
 }

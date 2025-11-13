@@ -46,10 +46,12 @@ pub struct MergeDelegationPositions<'info> {
         seeds::program = staking_program.key(),
     )]
     pub config_account: Account<'info, StakingConfig>,
+
     /// CHECK : This AccountInfo is safe because it will checked in staking program
     #[account(mut)]
     pub stake_account_positions: AccountInfo<'info>,
 
+    /// CHECK : This AccountInfo is safe because it will checked in staking program
     #[account(
         mut,
         seeds = [STAKING_ACCOUNT_SEED.as_bytes(), owner.key().as_ref()],

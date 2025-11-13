@@ -246,11 +246,18 @@ export class StakingClient {
     return Boolean(voterAccountInfo);
   }
 
-  public async stakeToGovernance(amount: bigint) {
+  public async stakeToGovernance(
+    amount: bigint,
+    options?: {
+      createVoterRecordIfMissing: boolean;
+    }
+  ): Promise<string> {
+    options = options || { createVoterRecordIfMissing: true };
+
     const globalConfig = await getStakingConfig(this.stakingProgram);
     const instructions: TransactionInstruction[] = [];
 
-    if (!(await this.hasGovernanceRecord(globalConfig))) {
+    if (options.createVoterRecordIfMissing && !(await this.hasGovernanceRecord(globalConfig))) {
       await withCreateTokenOwnerRecord(
         instructions,
         GOVERNANCE_ADDRESS,
@@ -280,7 +287,8 @@ export class StakingClient {
 
       await this.stakingProgram.methods
         .mergeTargetPositions({ voting: {} })
-        .accounts({
+        .accountsPartial({
+          userKey: this.wallet.publicKey,
           stakePositions: stakeAccountPositionsAddress,
         })
         .instruction()

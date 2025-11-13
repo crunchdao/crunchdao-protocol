@@ -12,7 +12,16 @@ pub struct MergeTargetPositions<'info> {
     pub user_key: AccountInfo<'info>,
 
     // Stake program accounts:
-    #[account(mut)]
+    // Stake program accounts:
+    #[account(
+        mut,
+        owner = crate::ID,
+        address = Pubkey::create_with_seed(
+            &user_key.key(),
+            STAKING_POSITIONS_SEED,
+            &crate::ID
+        ).unwrap()
+    )]
     pub stake_positions: AccountLoader<'info, PositionData>,
 
     // Stake program accounts:

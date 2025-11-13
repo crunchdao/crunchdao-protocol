@@ -992,6 +992,36 @@ export type Staking = {
           }
         },
         {
+          "name": "votingTargetMetadata",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  97,
+                  114,
+                  103,
+                  101,
+                  116
+                ]
+              },
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  111,
+                  116,
+                  105,
+                  110,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
           "name": "systemProgram",
           "address": "11111111111111111111111111111111"
         }
@@ -1050,6 +1080,36 @@ export type Staking = {
                   95,
                   118,
                   52
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "votingTargetMetadata",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  97,
+                  114,
+                  103,
+                  101,
+                  116
+                ]
+              },
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  111,
+                  116,
+                  105,
+                  110,
+                  103
                 ]
               }
             ]
@@ -1123,6 +1183,111 @@ export type Staking = {
         }
       ],
       "args": []
+    },
+    {
+      "name": "mergeTargetPositions",
+      "discriminator": [
+        21,
+        136,
+        57,
+        2,
+        204,
+        219,
+        242,
+        141
+      ],
+      "accounts": [
+        {
+          "name": "userKey",
+          "docs": [
+            "CHECK : This AccountInfo is safe because it's checked against stake_account_metadata"
+          ],
+          "writable": true,
+          "relations": [
+            "stakeAccount"
+          ]
+        },
+        {
+          "name": "stakePositions",
+          "writable": true
+        },
+        {
+          "name": "stakeAccount",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  97,
+                  99,
+                  99,
+                  111,
+                  117,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "userKey"
+              }
+            ]
+          }
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  52
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "poolAuthority",
+          "signer": true,
+          "optional": true
+        }
+      ],
+      "args": [
+        {
+          "name": "targetWithParameters",
+          "type": {
+            "defined": {
+              "name": "targetWithParameters"
+            }
+          }
+        }
+      ]
     },
     {
       "name": "proposeStakingAdminAuthority",
@@ -1966,7 +2131,8 @@ export type Staking = {
       "docs": [
         "This represents a target that users can stake to",
         "Currently we store the last time the target account was updated, the current locked balance",
-        "and the amount by which the locked balance will change in the next epoch"
+        "and the amount by which the locked balance will change in the next epoch",
+        "for now this is only used for governance targets to track how much is staked to governance"
       ],
       "type": {
         "kind": "struct",

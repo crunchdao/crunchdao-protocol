@@ -80,15 +80,6 @@ pub fn create_position(
         )
     }
 
-    //only accept Coordinator targets for now
-    require!(
-        matches!(
-            target_with_parameters,
-            TargetWithParameters::CoordinatorPool { .. }
-        ),
-        ErrorCode::OnlyCoordinatorTargetAccountSupported
-    );
-
     if let TargetWithParameters::CoordinatorPool { .. } = target_with_parameters {
         require!(
             maybe_target_account.is_none(),
