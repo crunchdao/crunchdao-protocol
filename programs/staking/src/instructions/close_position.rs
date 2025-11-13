@@ -53,8 +53,8 @@ pub struct ClosePosition<'info> {
 pub fn close_position(
     ctx: Context<ClosePosition>,
     index: u8,
-    amount: u64,
     target_with_parameters: TargetWithParameters,
+    amount: u64,
 ) -> Result<()> {
     if amount == 0 {
         return Err(error!(ErrorCode::ClosePositionWithZero));

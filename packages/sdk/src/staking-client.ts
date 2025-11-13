@@ -21,8 +21,8 @@ import { sendTransaction } from "./utils/transaction";
 import { PositionState } from "./types";
 import { StakingConfig, StakingService, StakingServiceWithContext } from "./services/staking";
 import { getNetworkConstants } from "./config";
-import { log, PositionsAccount, setLevel } from "./utils";
-import { processPositions } from "./utils/position-data";
+import { log, PositionsAccount, PositionsData, setLevel } from "./utils";
+import { processDelegatePositions, processVotingPositions } from "./utils/position-data";
 import { getCoordinatorPoolDataProxy } from "./services/coordinator-pool";
 import { CoordinatorPoolDataProxy } from "./services/coordinator-pool/coordinator-pool-proxy";
 import { bigintMax, bigintMin } from "./utils/bigint";
@@ -103,7 +103,7 @@ export class StakingClient {
     return positionsMap;
   }
 
-  async getStakingPositionsAccount(): Promise<PositionsAccount | null> {
+  async getStakingPositions(): Promise<PositionsData | null> {
     const stakePositionAccountAddress =
       await this.stakingService.getDynamicPositionsAccountAddress();
 
@@ -118,7 +118,7 @@ export class StakingClient {
       inbuf.data,
       this.stakingProgram.idl
     );
-    return positionsAccount;
+    return PositionsData.fromPositionsAccount(positionsAccount);
   }
 
   async getAvailableAmountToStake(): Promise<bigint> {
@@ -156,7 +156,7 @@ export class StakingClient {
   }
 
   async unstakeFromCoordinator(coordinator: PublicKey, amount: bigint): Promise<string | null> {
-    const stakeAccountPositions = await this.getStakingPositionsAccount();
+    const stakeAccountPositions = await this.getStakingPositions();
     if (!stakeAccountPositions) {
       return null;
     }
@@ -166,18 +166,14 @@ export class StakingClient {
     const instructionPromises: Promise<TransactionInstruction>[] = [];
 
     // First, unstake from WARMUP positions
-    const warmupPositions = stakeAccountPositions.data.positions
+    const warmupPositions = stakeAccountPositions
+      .getCoordinatorPositions(coordinator)!
       .map((p, i) => ({ position: p, index: i }))
       .reverse()
-      .filter(
-        ({ position }) =>
-          position.targetWithParameters.coordinatorPool?.coordinator !== undefined &&
-          position.targetWithParameters.coordinatorPool.coordinator.equals(coordinator) &&
-          PositionState.WARMUP === getPositionState(position, currentEpoch)
-      );
+      .filter(({ position }) => PositionState.WARMUP === getPositionState(position, currentEpoch));
 
     const stakePositionsAddress = await this.stakingService.getDynamicPositionsAccountAddress();
-    let remainingAmount = processPositions({
+    let remainingAmount = processDelegatePositions({
       stakePositionsAddress,
       positions: warmupPositions,
       stateName: "WARMUP",
@@ -189,17 +185,15 @@ export class StakingClient {
 
     // If amount is still remaining, unstake from ACTIVE positions
     if (remainingAmount > 0n) {
-      const activePositions = stakeAccountPositions.data.positions
+      const activePositions = stakeAccountPositions
+        .getCoordinatorPositions(coordinator)!
         .map((p, i) => ({ position: p, index: i }))
         .reverse()
         .filter(
-          ({ position }) =>
-            position.targetWithParameters.coordinatorPool?.coordinator !== undefined &&
-            position.targetWithParameters.coordinatorPool.coordinator.equals(coordinator) &&
-            PositionState.ACTIVE === getPositionState(position, currentEpoch)
+          ({ position }) => PositionState.ACTIVE === getPositionState(position, currentEpoch)
         );
 
-      remainingAmount = processPositions({
+      remainingAmount = processDelegatePositions({
         stakePositionsAddress,
         positions: activePositions,
         stateName: "ACTIVE",
@@ -297,57 +291,48 @@ export class StakingClient {
     return sendTransaction(this.connection, this.wallet, instructions);
   }
 
-  /*public async unstakeFromGovernance(
-    stakeAccountPositions: PublicKey,
-    positionState: PositionState.LOCKED | PositionState.LOCKING,
-    amount: bigint
-  ) {
-    const stakeAccountPositionsData = await this.getStakeAccountPositions(stakeAccountPositions);
+  public async unstakeFromGovernance(amount: bigint) {
+    const positionsData = await this.getStakingPositions();
+    if (!positionsData) {
+      log.info("No staking positions found for governance unstake");
+      return "";
+    }
     const currentEpoch = await getCurrentEpoch(this.connection);
 
     let remainingAmount = amount;
     const instructionPromises: Promise<TransactionInstruction>[] = [];
 
-    const eligiblePositions = stakeAccountPositionsData.data.positions
+    const eligiblePositions = positionsData
+      .getVotingPositions()
       .map((p, i) => ({ position: p, index: i }))
       .reverse()
-      .filter(
-        ({ position }) =>
-          position.targetWithParameters.voting !== undefined &&
-          positionState === getPositionState(position, currentEpoch)
-      );
+      .filter(({ position }) => PositionState.WARMUP === getPositionState(position, currentEpoch));
 
-    for (const { position, index } of eligiblePositions) {
-      if (position.amount < remainingAmount) {
-        instructionPromises.push(
-          this.stakingProgram.methods
-            .closePosition(index, convertBigIntToBN(position.amount), {
-              voting: {},
-            })
-            .accounts({
-              stakeAccountPositions,
-            })
-            .instruction()
-        );
-        remainingAmount -= position.amount;
-      } else {
-        instructionPromises.push(
-          this.stakingProgram.methods
-            .closePosition(index, convertBigIntToBN(remainingAmount), {
-              voting: {},
-            })
-            .accounts({
-              stakeAccountPositions,
-            })
-            .instruction()
-        );
-        break;
-      }
-    }
+    const stakePositionsAddress = await this.stakingService.getDynamicPositionsAccountAddress();
+
+    remainingAmount = processVotingPositions({
+      stakePositionsAddress,
+      positions: eligiblePositions,
+      stateName: "WARMUP",
+      amountToUnstake: remainingAmount,
+      instructionPromises,
+      stakingProgram: this.stakingProgram,
+    });
 
     const instructions = await Promise.all(instructionPromises);
-    return sendTransaction(instructions, this.connection, this.wallet);
-  }*/
+    if (instructions.length === 0) {
+      log.info("No governance positions available to close");
+      return "";
+    }
+
+    if (remainingAmount > 0n) {
+      log.warn(
+        `Could not unstake full governance amount. Remaining: ${remainingAmount} CRNCH (insufficient eligible positions)`
+      );
+    }
+
+    return sendTransaction(this.connection, this.wallet, instructions);
+  }
 
   async depositAmount(amount: bigint): Promise<string> {
     const userStakingAccountPDA = getStakingAccountAddress(this.wallet.publicKey);
@@ -430,16 +415,15 @@ export class StakingClient {
 
   async getAdvanceDelegationRecordInstructions(payer?: PublicKey) {
     const poolData = await this.getPoolDataAccount();
-    const stakeAccountPositions = await this.getStakingPositionsAccount();
+    const stakeAccountPositions = await this.getStakingPositions();
     if (!stakeAccountPositions) {
       throw new Error("No stake account positions found");
     }
     const allCoordinators = await poolData.extractCoordinatorData();
     const coordinators = allCoordinators
       .map((coordinator) => {
-        const positionsWithCoordinator = stakeAccountPositions.data.positions.filter(
-          ({ targetWithParameters }) =>
-            targetWithParameters.coordinatorPool?.coordinator.equals(coordinator.pubkey)
+        const positionsWithCoordinator = stakeAccountPositions.getCoordinatorPositions(
+          coordinator.pubkey
         );
 
         let lowestEpoch;

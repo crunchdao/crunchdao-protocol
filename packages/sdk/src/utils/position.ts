@@ -53,3 +53,46 @@ export const deserializeStakeAccountPositions = (
     },
   };
 };
+
+export class PositionsData {
+  private owner: PublicKey;
+  private positions: Position[];
+  private address: PublicKey;
+
+  public static fromPositionsAccount(positionsAccount: PositionsAccount) {
+    return new PositionsData(
+      positionsAccount.data.owner,
+      convertBNToBigInt(positionsAccount.data.positions),
+      positionsAccount.address
+    );
+  }
+
+  private constructor(owner: PublicKey, positions: Position[], address: PublicKey) {
+    this.owner = owner;
+    this.positions = positions;
+    this.address = address;
+  }
+
+  public getOwner(): PublicKey {
+    return this.owner;
+  }
+
+  public getVotingPositions(): Position[] {
+    return this.positions.filter((position) => position.targetWithParameters.voting !== undefined);
+  }
+
+  public getCoordinatorPositions(coordinator?: PublicKey): Position[] {
+    if (!coordinator) {
+      return this.positions.filter(
+        ({ targetWithParameters }) => targetWithParameters.coordinatorPool !== undefined
+      );
+    } else {
+      return this.positions.filter(({ targetWithParameters }) =>
+        targetWithParameters.coordinatorPool?.coordinator.equals(coordinator)
+      );
+    }
+  }
+  public getAddress(): PublicKey {
+    return this.address;
+  }
+}

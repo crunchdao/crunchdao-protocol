@@ -1,7 +1,7 @@
 import { Program } from "@coral-xyz/anchor";
 import { PublicKey, TransactionInstruction } from "@solana/web3.js";
 
-import { CoordinatorPool } from "@crunchdao/programs";
+import { CoordinatorPool, Staking } from "@crunchdao/programs";
 
 import { convertBigIntToBN } from "./bn";
 import { log } from "./logging";
@@ -12,25 +12,38 @@ type PositionWithIndex = {
   index: number;
 };
 
-export type ProcessPositionsParams = {
-  stakePositionsAddress: PublicKey;
+type BaseProcessPositionsParams = {
   positions: PositionWithIndex[];
   stateName: string;
   amountToUnstake: bigint;
   instructionPromises: Array<Promise<TransactionInstruction>>;
+};
+
+export type ProcessDelegatePositionsParams = BaseProcessPositionsParams & {
+  stakePositionsAddress: PublicKey;
   coordinator: PublicKey;
   coordinatorPoolProgram: Program<CoordinatorPool>;
 };
 
-export const processPositions = ({
-  stakePositionsAddress,
+export type ProcessVotingPositionsParams = BaseProcessPositionsParams & {
+  stakePositionsAddress: PublicKey;
+  stakingProgram: Program<Staking>;
+};
+
+type HandlePositionsParams = BaseProcessPositionsParams & {
+  buildInstruction: (
+    positionWithIndex: PositionWithIndex,
+    unstakeAmount: bigint
+  ) => Promise<TransactionInstruction>;
+};
+
+const handlePositions = ({
   positions,
   stateName,
   amountToUnstake,
   instructionPromises,
-  coordinator,
-  coordinatorPoolProgram,
-}: ProcessPositionsParams): bigint => {
+  buildInstruction,
+}: HandlePositionsParams): bigint => {
   if (positions.length > 0) {
     log.info(`Found ${positions.length} ${stateName} position(s) for undelegation`);
     log.debug(positions);
@@ -38,21 +51,14 @@ export const processPositions = ({
 
   let remaining = amountToUnstake;
 
-  for (const { position, index } of positions) {
+  for (const positionWithIndex of positions) {
+    const { position, index } = positionWithIndex;
     if (remaining === 0n) {
       break;
     }
 
     const unstakeAmount = position.amount < remaining ? position.amount : remaining;
-    instructionPromises.push(
-      coordinatorPoolProgram.methods
-        .undelegate(index, convertBigIntToBN(unstakeAmount))
-        .accounts({
-          coordinator,
-          stakePositions: stakePositionsAddress,
-        })
-        .instruction()
-    );
+    instructionPromises.push(buildInstruction(positionWithIndex, unstakeAmount));
 
     if (unstakeAmount === remaining) {
       remaining = 0n;
@@ -61,6 +67,51 @@ export const processPositions = ({
 
     remaining -= unstakeAmount;
   }
-
   return remaining;
 };
+
+export const processDelegatePositions = ({
+  stakePositionsAddress,
+  positions,
+  stateName,
+  amountToUnstake,
+  instructionPromises,
+  coordinator,
+  coordinatorPoolProgram,
+}: ProcessDelegatePositionsParams): bigint =>
+  handlePositions({
+    positions,
+    stateName,
+    amountToUnstake,
+    instructionPromises,
+    buildInstruction: ({ index }, unstakeAmount) =>
+      coordinatorPoolProgram.methods
+        .undelegate(index, convertBigIntToBN(unstakeAmount))
+        .accounts({
+          coordinator,
+          stakePositions: stakePositionsAddress,
+        })
+        .instruction(),
+  });
+
+export const processVotingPositions = ({
+  stakePositionsAddress,
+  positions,
+  stateName,
+  amountToUnstake,
+  instructionPromises,
+  stakingProgram,
+}: ProcessVotingPositionsParams): bigint =>
+  handlePositions({
+    positions,
+    stateName,
+    amountToUnstake,
+    instructionPromises,
+    buildInstruction: ({ index, position }, unstakeAmount) =>
+      stakingProgram.methods
+        .closePosition(index, position.targetWithParameters, convertBigIntToBN(unstakeAmount))
+        .accounts({
+          stakePositions: stakePositionsAddress,
+        })
+        .instruction(),
+  });

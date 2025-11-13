@@ -103,7 +103,7 @@ pub mod staking {
         target_with_parameters: TargetWithParameters,
         amount: u64,
     ) -> Result<()> {
-        instructions::close_position::close_position(ctx, index, amount, target_with_parameters)
+        instructions::close_position::close_position(ctx, index, target_with_parameters, amount)
     }
 
     pub fn merge_target_positions(
