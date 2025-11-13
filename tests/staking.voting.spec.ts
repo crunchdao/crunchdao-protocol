@@ -19,7 +19,7 @@ import { setLevel } from "loglevel";
 setLevel("warn");
 
 const INITIAL_DEPOSIT_AMOUNT = 10; // 10 CRNCH
-const VOTE_AMOUNT = 2; // 5 CRNCH
+const VOTE_AMOUNT = 5; // 5 CRNCH
 
 const convert_to_smallest_crunch_unit = async (connection: Connection, amount: number) => {
   const mint = await getMint(connection, CRNCH_TOKEN);
