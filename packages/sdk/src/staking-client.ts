@@ -504,7 +504,6 @@ export class StakingClient {
     const sortedStakers = Array.from(stakerAmounts.entries())
       .map(([address, amount]) => ({ address, amount }))
       .sort((a, b) => {
-        // Sort by amount descending (b - a)
         if (b.amount > a.amount) return 1;
         if (b.amount < a.amount) return -1;
         return 0;
