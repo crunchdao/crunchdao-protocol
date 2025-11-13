@@ -52,7 +52,7 @@ const handlePositions = ({
   let remaining = amountToUnstake;
 
   for (const positionWithIndex of positions) {
-    const { position, index } = positionWithIndex;
+    const { position } = positionWithIndex;
     if (remaining === 0n) {
       break;
     }

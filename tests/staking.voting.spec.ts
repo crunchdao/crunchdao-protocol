@@ -124,28 +124,19 @@ describe("Staking User", () => {
       createVoterRecordIfMissing: false,
     });
 
-    const positionsAfter = await stakingClient.getStakingPositionsAccount();
+    const positionsAfter = await stakingClient.getStakingPositions();
     const votingPositions = positionsAfter.getVotingPositions();
     expect(votingPositions.length).toBe(1);
     expect(votingPositions[0].amount).toBe(voteAmount * 2n);
   });
 
-  /*it("should unstake some amount from voting", async () => {
+  it("should unstake some amount from voting", async () => {
     const voteAmount = await convert_to_smallest_crunch_unit(connection, VOTE_AMOUNT);
+    await stakingClient.unstakeFromGovernance(voteAmount);
 
-    await stakingClient.unstakeFromGovernance(voteAmount, {
-      createVoterRecordIfMissing: false,
-    });
-
-    await stakingClient.stakeToGovernance(voteAmount, {
-      createVoterRecordIfMissing: false,
-    });
-
-    const positionsAfter = convertBNToBigInt(await stakingClient.getStakingPositionsAccount()).data;
-    const votingPositions = positionsAfter.positions.filter(
-      (position) => position.targetWithParameters.voting !== undefined
-    );
+    const positionsAfter = convertBNToBigInt(await stakingClient.getStakingPositions());
+    const votingPositions = positionsAfter.getVotingPositions();
     expect(votingPositions.length).toBe(1);
-    expect(votingPositions[0].amount).toBe(voteAmount * 2n);
-  });*/
+    expect(votingPositions[0].amount).toBe(voteAmount);
+  });
 });

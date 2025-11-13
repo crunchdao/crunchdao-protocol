@@ -95,4 +95,8 @@ export class PositionsData {
   public getAddress(): PublicKey {
     return this.address;
   }
+
+  public getTotalStakedAmount(): bigint {
+    return this.positions.reduce((acc, position) => acc + position.amount, 0n);
+  }
 }

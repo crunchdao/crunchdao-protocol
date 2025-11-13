@@ -21,7 +21,7 @@ import { sendTransaction } from "./utils/transaction";
 import { PositionState } from "./types";
 import { StakingConfig, StakingService, StakingServiceWithContext } from "./services/staking";
 import { getNetworkConstants } from "./config";
-import { log, PositionsAccount, PositionsData, setLevel } from "./utils";
+import { log, PositionsData, setLevel } from "./utils";
 import { processDelegatePositions, processVotingPositions } from "./utils/position-data";
 import { getCoordinatorPoolDataProxy } from "./services/coordinator-pool";
 import { CoordinatorPoolDataProxy } from "./services/coordinator-pool/coordinator-pool-proxy";
@@ -79,7 +79,7 @@ export class StakingClient {
   }
 
   public async getUserStakingAmountPerCoordinator(): Promise<Map<string, bigint>> {
-    const stakingPositions = await this.getStakingPositionsAccount();
+    const stakingPositions = await this.getStakingPositions();
 
     if (!stakingPositions) {
       log.debug(
@@ -89,11 +89,8 @@ export class StakingClient {
     }
 
     const positionsMap: Map<string, bigint> = new Map();
-    for (const position of stakingPositions.data.positions) {
-      if (position.targetWithParameters.coordinatorPool == undefined) {
-        continue;
-      }
-      const coordinatorPK = position.targetWithParameters.coordinatorPool.coordinator.toBase58();
+    for (const position of stakingPositions.getCoordinatorPositions()) {
+      const coordinatorPK = position.targetWithParameters.coordinatorPool!.coordinator.toBase58();
       let currentAmount = 0n;
       if (positionsMap.has(coordinatorPK)) {
         currentAmount = positionsMap.get(coordinatorPK)!;
@@ -126,13 +123,11 @@ export class StakingClient {
       const depositAccount = await this.stakingService.getDepositCrnchAccount();
       const depositAmount = depositAccount.amount;
 
-      const stakedAmounts = await this.getStakingPositionsAccount();
-      if (!stakedAmounts) {
+      const positions = await this.getStakingPositions();
+      if (!positions) {
         return 0n;
       }
-      let totalStaked = stakedAmounts.data.positions.reduce((a, b) => a + b.amount, 0n);
-
-      return depositAmount - totalStaked;
+      return depositAmount - positions.getTotalStakedAmount();
     } catch (error) {
       if (error instanceof TokenAccountNotFoundError) {
         return 0n;
