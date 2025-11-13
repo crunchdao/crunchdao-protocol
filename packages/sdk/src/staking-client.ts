@@ -295,13 +295,15 @@ export class StakingClient {
     let remainingAmount = amount;
     const instructionPromises: Promise<TransactionInstruction>[] = [];
 
-    const votingPositionsWithIndex = positionsData
-      .getVotingPositionsWithIndex()
-      .reverse();
+    const votingPositionsWithIndex = positionsData.getVotingPositionsWithIndex().reverse();
 
     // Separate positions by state
-    const warmupPositions = votingPositionsWithIndex.filter(({ position }) => PositionState.WARMUP === getPositionState(position, currentEpoch));
-    const activePositions = votingPositionsWithIndex.filter(({ position }) => PositionState.ACTIVE === getPositionState(position, currentEpoch));
+    const warmupPositions = votingPositionsWithIndex.filter(
+      ({ position }) => PositionState.WARMUP === getPositionState(position, currentEpoch)
+    );
+    const activePositions = votingPositionsWithIndex.filter(
+      ({ position }) => PositionState.ACTIVE === getPositionState(position, currentEpoch)
+    );
 
     const stakePositionsAddress = await this.stakingService.getDynamicPositionsAccountAddress();
 

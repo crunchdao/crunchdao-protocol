@@ -14,7 +14,6 @@ import {
   initializeTestAccounts,
 } from "./spec.accounts.initialize";
 
-import { convertBNToBigInt } from "@crunchdao/sdk/utils/bn";
 import { setLevel } from "loglevel";
 setLevel("warn");
 
