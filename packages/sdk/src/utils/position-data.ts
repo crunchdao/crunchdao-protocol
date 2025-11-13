@@ -107,7 +107,7 @@ export const processVotingPositions = ({
     stateName,
     amountToUnstake,
     instructionPromises,
-    buildInstruction: ({ index, position }, unstakeAmount) =>
+    buildInstruction: ({ index }, unstakeAmount) =>
       stakingProgram.methods
         .closePosition(index, { voting: {} }, convertBigIntToBN(unstakeAmount))
         .accounts({

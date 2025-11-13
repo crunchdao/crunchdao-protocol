@@ -1,39 +1,16 @@
 import * as anchor from "@coral-xyz/anchor";
-import { AnchorProvider, IdlAccounts, Program, Wallet } from "@coral-xyz/anchor";
-import { Connection, PublicKey, LAMPORTS_PER_SOL } from "@solana/web3.js";
-import {
-  log,
-  StakingServiceWithContext,
-  StakingService,
-  updateStakingConfig,
-  getStakingConfig,
-  createStreamflowMetadata,
-  requestAirdrop,
-  waitForConfirmation,
-  createStakingGovernancePool,
-  addCoordinatorToPoolData,
-  markStakingAccountAsCoordinator,
-  getCoordinatorPoolConfig,
-  getCoordinatorPoolDataProxy,
-  advanceEpoch,
-  createStakingConfig,
-  StakingClient,
-} from "@crunchdao/sdk";
-import { getStakingAccountAddress } from "@crunchdao/sdk/pdas";
+import { AnchorProvider, Program, Wallet } from "@coral-xyz/anchor";
+import { Connection, LAMPORTS_PER_SOL } from "@solana/web3.js";
+import { requestAirdrop, waitForConfirmation, StakingClient } from "@crunchdao/sdk";
 
 import { CoordinatorPool, Staking, StakingIDL } from "@crunchdao/programs";
-type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
 import { getMint } from "@solana/spl-token";
 
 import { setupCoordinatorPoolProgram } from "./spec.utils";
 import {
-  AUTHORITY_KEYPAIR,
   USER_KEYPAIR,
-  COORDINATOR_KEYPAIR,
   REWARD_AUTHORITY_KEYPAIR,
   CRNCH_TOKEN,
-  CRUNCH_GOVERNANCE_REALM,
-  COORDINATOR_POOL_CONFIG_PDA,
   initializeTestAccounts,
 } from "./spec.accounts.initialize";
 
@@ -47,12 +24,6 @@ const VOTE_AMOUNT = 2; // 5 CRNCH
 const convert_to_smallest_crunch_unit = async (connection: Connection, amount: number) => {
   const mint = await getMint(connection, CRNCH_TOKEN);
   return BigInt(Math.floor(amount * Math.pow(10, mint.decimals)));
-};
-
-const assertVoterWeightToBe = async (stakingProgram: Program<Staking>, value: number) => {
-  const voterWeightRecords = await stakingProgram.account.voterWeightRecord.all();
-  const voterWeightRecord = voterWeightRecords[0].account;
-  expect(Number(voterWeightRecord.voterWeight)).toBe(value);
 };
 
 describe("Staking admin", () => {

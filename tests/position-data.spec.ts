@@ -112,7 +112,9 @@ describe("processDelegatePositions", () => {
 
     const remaining = processDelegatePositions({
       stakePositionsAddress: PublicKey.default,
-      positions: [{ position: { amount: 40n, targetWithParameters: { voting: {} } } as any, index: 5 }],
+      positions: [
+        { position: { amount: 40n, targetWithParameters: { voting: {} } } as any, index: 5 },
+      ],
       stateName: "WARMUP",
       amountToUnstake: 100n,
       instructionPromises,
@@ -165,7 +167,9 @@ describe("processVotingPositions", () => {
 
     const remaining = processVotingPositions({
       stakePositionsAddress: PublicKey.default,
-      positions: [{ position: { amount: 40n, targetWithParameters: { voting: {} } } as any, index: 5 }],
+      positions: [
+        { position: { amount: 40n, targetWithParameters: { voting: {} } } as any, index: 5 },
+      ],
       stateName: "WARMUP",
       amountToUnstake: 100n,
       instructionPromises,
