@@ -7,6 +7,11 @@ import {
   getAssociatedTokenAddressSync,
   TokenAccountNotFoundError,
 } from "@solana/spl-token";
+import {
+  getTokenOwnerRecordAddress,
+  PROGRAM_VERSION_V2,
+  withCreateTokenOwnerRecord,
+} from "@solana/spl-governance";
 
 import { Staking, CoordinatorPool, StakingIDL, CoordinatorPoolIDL } from "@crunchdao/programs";
 import { epochToDate, getCurrentEpoch } from "./utils/clock";
@@ -14,7 +19,7 @@ import { getPositionState } from "./utils/position";
 import { convertBigIntToBN, convertBNToBigInt } from "./utils/bn";
 import { sendTransaction } from "./utils/transaction";
 import { PositionState } from "./types";
-import { StakingService, StakingServiceWithContext } from "./services/staking";
+import { StakingConfig, StakingService, StakingServiceWithContext } from "./services/staking";
 import { getNetworkConstants } from "./config";
 import { log, PositionsAccount, setLevel } from "./utils";
 import { processPositions } from "./utils/position-data";
@@ -23,7 +28,8 @@ import { CoordinatorPoolDataProxy } from "./services/coordinator-pool/coordinato
 import { bigintMax, bigintMin } from "./utils/bigint";
 import { getDelegationRecordAddress, getDepositAddress, getStakingAccountAddress } from "./pdas";
 import { deserializeStakeAccountPositions } from "./utils/position";
-
+import { GOVERNANCE_ADDRESS } from "./constants";
+import { getStakingConfig } from "./services/staking";
 setLevel("warn");
 
 export { CoordinatorPoolDataProxy };
@@ -225,6 +231,115 @@ export class StakingClient {
 
     return sendTransaction(connection, this.wallet, instructions);
   }
+
+  public async hasGovernanceRecord(config: StakingConfig): Promise<boolean> {
+    const tokenOwnerRecordAddress = await getTokenOwnerRecordAddress(
+      GOVERNANCE_ADDRESS,
+      config.crnchGovernanceRealm,
+      config.crnchMint,
+      this.wallet.publicKey
+    );
+    const voterAccountInfo = await this.stakingProgram.provider.connection.getAccountInfo(
+      tokenOwnerRecordAddress
+    );
+
+    return Boolean(voterAccountInfo);
+  }
+
+  public async stakeToGovernance(amount: bigint) {
+    const globalConfig = await getStakingConfig(this.stakingProgram);
+    const instructions: TransactionInstruction[] = [];
+
+    if (!(await this.hasGovernanceRecord(globalConfig))) {
+      await withCreateTokenOwnerRecord(
+        instructions,
+        GOVERNANCE_ADDRESS,
+        PROGRAM_VERSION_V2,
+        globalConfig.crnchGovernanceRealm,
+        this.wallet.publicKey,
+        globalConfig.crnchMint,
+        this.wallet.publicKey
+      );
+    }
+
+    const stakeAccountPositionsAddress =
+      await this.stakingService.getDynamicPositionsAccountAddress();
+
+    instructions.push(
+      await this.stakingProgram.methods
+        .createPosition(
+          {
+            voting: {},
+          },
+          new BN(amount.toString())
+        )
+        .accounts({
+          stakePositions: stakeAccountPositionsAddress,
+        })
+        .instruction(),
+
+      await this.stakingProgram.methods
+        .mergeTargetPositions({ voting: {} })
+        .accounts({
+          stakePositions: stakeAccountPositionsAddress,
+        })
+        .instruction()
+    );
+
+    return sendTransaction(this.connection, this.wallet, instructions);
+  }
+
+  /*public async unstakeFromGovernance(
+    stakeAccountPositions: PublicKey,
+    positionState: PositionState.LOCKED | PositionState.LOCKING,
+    amount: bigint
+  ) {
+    const stakeAccountPositionsData = await this.getStakeAccountPositions(stakeAccountPositions);
+    const currentEpoch = await getCurrentEpoch(this.connection);
+
+    let remainingAmount = amount;
+    const instructionPromises: Promise<TransactionInstruction>[] = [];
+
+    const eligiblePositions = stakeAccountPositionsData.data.positions
+      .map((p, i) => ({ position: p, index: i }))
+      .reverse()
+      .filter(
+        ({ position }) =>
+          position.targetWithParameters.voting !== undefined &&
+          positionState === getPositionState(position, currentEpoch)
+      );
+
+    for (const { position, index } of eligiblePositions) {
+      if (position.amount < remainingAmount) {
+        instructionPromises.push(
+          this.stakingProgram.methods
+            .closePosition(index, convertBigIntToBN(position.amount), {
+              voting: {},
+            })
+            .accounts({
+              stakeAccountPositions,
+            })
+            .instruction()
+        );
+        remainingAmount -= position.amount;
+      } else {
+        instructionPromises.push(
+          this.stakingProgram.methods
+            .closePosition(index, convertBigIntToBN(remainingAmount), {
+              voting: {},
+            })
+            .accounts({
+              stakeAccountPositions,
+            })
+            .instruction()
+        );
+        break;
+      }
+    }
+
+    const instructions = await Promise.all(instructionPromises);
+    return sendTransaction(instructions, this.connection, this.wallet);
+  }*/
 
   async depositAmount(amount: bigint): Promise<string> {
     const userStakingAccountPDA = getStakingAccountAddress(this.wallet.publicKey);
