@@ -4,7 +4,6 @@ use crate::state::*;
 use anchor_lang::prelude::*;
 
 #[derive(Accounts)]
-#[instruction(target_with_parameters: TargetWithParameters, amount : u64)]
 pub struct ClosePosition<'info> {
     // Native payer:
     #[account(mut)]
