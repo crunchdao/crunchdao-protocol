@@ -17,16 +17,21 @@ export class GetPositionsCommand extends BaseCommand {
         wallet: this.provider.wallet,
       });
 
-      const positions = await stakingClient.getUserPositionsAccount();
+      const positionsAccount = await stakingClient.getStakingPositionsAccount();
+      if (!positionsAccount) {
+        console.log(chalk.yellow("No staking positions account found. Have you created one yet?"));
+        return;
+      }
+      const positions = positionsAccount.data.positions;
       const currentEpoch = await getCurrentEpoch(this.provider.connection);
 
       if (this.resolvedOptions.output === "json") {
         this.output({
-          positions: positions.positions.map((p, i) => {
+          positions: positions.map((p, i) => {
             const state = getPositionState(p, currentEpoch);
             return {
               index: i,
-              crnchStaked: p.crnchStaked.toString(),
+              amount: p.amount.toString(),
               coordinatorPool: p.targetWithParameters.coordinatorPool,
               state: getPositionStateName(state),
               stateValue: state,
@@ -53,12 +58,12 @@ export class GetPositionsCommand extends BaseCommand {
           chalk.yellow("Activation (Epoch)"),
         ]);
 
-        positions.positions.forEach((position, index) => {
-          if (position.crnchStaked === 0n) return;
+        positions.forEach((position, index) => {
+          if (position.amount === 0n) return;
 
           const state = getPositionState(position, currentEpoch);
           const stateName = getPositionStateName(state);
-          const amount = formatCrunch(position.crnchStaked);
+          const amount = formatCrunch(position.amount);
           const coordinator =
             position.targetWithParameters.coordinatorPool?.coordinator?.toBase58() || "N/A";
           const activationDate = epochToDate(position.activationEpoch).toLocaleDateString();
