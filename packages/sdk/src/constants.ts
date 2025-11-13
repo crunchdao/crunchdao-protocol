@@ -11,7 +11,7 @@ export const getCoordinatorProgram = (provider: AnchorProvider) => {
 
 //Shared instance of the governance program
 //Even with the correct default ID, **many DAOs deploy their own instance** of the governance program
-//(as the docs say: “Organizations can also deploy their own custom instance if they wish.”) :contentReference[oaicite:4]{index=4}
+//(as the docs say: “Organizations can also deploy their own custom instance if they wish.”)
 export const GOVERNANCE_ADDRESS = new PublicKey("GovER5Lthms3bLBqWub97yVrMmEogzX7xNjdXpPPCVZw");
 
 const ONE_MINUTE_IN_SECONDS = 60n;
