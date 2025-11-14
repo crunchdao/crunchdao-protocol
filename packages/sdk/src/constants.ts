@@ -1,12 +1,18 @@
 import { Program } from "@coral-xyz/anchor";
 import { AnchorProvider } from "@coral-xyz/anchor";
 import { CoordinatorIDL, Coordinator } from "@crunchdao/programs";
+import { PublicKey } from "@solana/web3.js";
 
 export const programId = CoordinatorIDL.address;
 
 export const getCoordinatorProgram = (provider: AnchorProvider) => {
   return new Program<Coordinator>(CoordinatorIDL, provider);
 };
+
+//Shared instance of the governance program
+//Even with the correct default ID, **many DAOs deploy their own instance** of the governance program
+//(as the docs say: “Organizations can also deploy their own custom instance if they wish.”)
+export const GOVERNANCE_ADDRESS = new PublicKey("GovER5Lthms3bLBqWub97yVrMmEogzX7xNjdXpPPCVZw");
 
 const ONE_MINUTE_IN_SECONDS = 60n;
 const ONE_HOUR_IN_SECONDS = 60n * ONE_MINUTE_IN_SECONDS;

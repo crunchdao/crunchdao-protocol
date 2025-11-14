@@ -901,9 +901,6 @@ export type CoordinatorPool = {
         },
         {
           "name": "configAccount",
-          "docs": [
-            "CHECK : This AccountInfo is safe because it's a checked PDA"
-          ],
           "pda": {
             "seeds": [
               {
@@ -1347,6 +1344,200 @@ export type CoordinatorPool = {
           }
         }
       ]
+    },
+    {
+      "name": "mergeDelegationPositions",
+      "discriminator": [
+        111,
+        59,
+        199,
+        177,
+        50,
+        231,
+        133,
+        228
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "docs": [
+            "CHECK : This instruction is permissionless, this account will be checked against",
+            "stake_account in the CPI"
+          ],
+          "writable": true
+        },
+        {
+          "name": "coordinatorPoolData",
+          "relations": [
+            "poolConfig"
+          ]
+        },
+        {
+          "name": "poolConfig",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  51
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "coordinator",
+          "docs": [
+            "CHECK : The coordinator will be checked against data in the pool_data"
+          ]
+        },
+        {
+          "name": "delegationRecord",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  108,
+                  101,
+                  103,
+                  97,
+                  116,
+                  105,
+                  111,
+                  110,
+                  95,
+                  114,
+                  101,
+                  99,
+                  111,
+                  114,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "coordinator"
+              },
+              {
+                "kind": "account",
+                "path": "stakeAccountPositions"
+              }
+            ]
+          }
+        },
+        {
+          "name": "configAccount",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  52
+                ]
+              }
+            ],
+            "program": {
+              "kind": "account",
+              "path": "stakingProgram"
+            }
+          }
+        },
+        {
+          "name": "stakeAccountPositions",
+          "docs": [
+            "CHECK : This AccountInfo is safe because it will checked in staking program"
+          ],
+          "writable": true
+        },
+        {
+          "name": "stakeAccount",
+          "docs": [
+            "CHECK : This AccountInfo is safe because it will checked in staking program"
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  97,
+                  99,
+                  99,
+                  111,
+                  117,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              }
+            ],
+            "program": {
+              "kind": "account",
+              "path": "stakingProgram"
+            }
+          }
+        },
+        {
+          "name": "stakingProgram",
+          "address": "F5JK739h8ADzhG5xGwezYcYVq4enYM1LPuCkbwQg13G2"
+        }
+      ],
+      "args": []
     },
     {
       "name": "proposeRewardProgramAuthority",

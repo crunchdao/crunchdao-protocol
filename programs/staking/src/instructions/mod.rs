@@ -21,3 +21,6 @@ pub use create_position::*;
 
 pub mod close_position;
 pub use close_position::*;
+
+pub mod merge_target_positions;
+pub use merge_target_positions::*;

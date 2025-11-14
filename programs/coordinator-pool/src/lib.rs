@@ -42,6 +42,10 @@ pub mod coordinator_pool {
         instructions::undelegate::undelegate(ctx, position_index, amount)
     }
 
+    pub fn merge_delegation_positions(ctx: Context<MergeDelegationPositions>) -> Result<()> {
+        instructions::merge_delegation_positions::merge_delegation_positions(ctx)
+    }
+
     pub fn claim(ctx: Context<Claim>) -> Result<frac64> {
         instructions::claim::claim(ctx)
     }
