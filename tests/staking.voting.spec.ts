@@ -109,5 +109,12 @@ describe("Staking User", () => {
     const votingPositions = positionsAfter.getVotingPositions();
     expect(votingPositions.length).toBe(1);
     expect(votingPositions[0].amount).toBe(voteAmount);
+
+    const voteAmount2 = await convert_to_smallest_crunch_unit(connection, 100 * VOTE_AMOUNT);
+    await stakingClient.unstakeFromGovernance(voteAmount2);
+
+    const positionsAfter2 = await stakingClient.getStakingPositions();
+    const votingPositions2 = positionsAfter2.getVotingPositions();
+    expect(votingPositions2.length).toBe(0);
   });
 });
