@@ -952,7 +952,7 @@ mod tests {
         );
         assert_eq!(
             coord2_global_self_ratio, 0,
-            "Expected 0 due to precision loss bug"
+            "Expected 0 because coord2_self_del is 0"
         );
         assert_eq!(
             coord2_global_other_ratio, 133332,
