@@ -1,4 +1,4 @@
-use crate::state::{DynamicPositionArray, TargetWithParameters};
+use crate::state::DynamicPositionArray;
 use anchor_lang::prelude::*;
 
 pub fn compute_voter_weight(

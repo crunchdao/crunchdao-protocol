@@ -1,8 +1,5 @@
 use anchor_lang::prelude::*;
-use {
-    crate::errors::ErrorCode, crate::state::staking_positions::Target,
-    crate::state::DynamicPositionArray,
-};
+use {crate::errors::ErrorCode, crate::state::DynamicPositionArray};
 
 /// Validates that a proposed set of positions meets all risk requirements
 /// stake_account_positions is untrusted, while everything else is trusted
