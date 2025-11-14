@@ -4,7 +4,6 @@ use crate::constants::*;
 use crate::errors::CoordinatorPoolError;
 use crate::state::config::CoordinatorPoolConfig;
 use crate::state::coordinator_pool::CoordinatorPoolData;
-use crate::utils::clock::get_current_epoch;
 use staking::constants::{STAKING_ACCOUNT_SEED, STAKING_CONFIG_SEED};
 use staking::program::Staking;
 use staking::state::StakingConfig;
@@ -107,7 +106,6 @@ pub fn delegate(ctx: Context<Delegate>, amount: u64) -> Result<()> {
         coordinator.key,
         &ctx.accounts.stake_account.key(),
         amount,
-        get_current_epoch()?,
     )?;
 
     Ok(())

@@ -88,10 +88,10 @@ pub enum VoterWeightAction {
 }
 
 #[cfg(test)]
-pub mod tests {
+mod tests {
     use {
         crate::state::voter_weight_record::VoterWeightRecord,
-        anchor_lang::{Discriminator, InitSpace, Space},
+        anchor_lang::{Discriminator, Space},
     };
 
     #[test]

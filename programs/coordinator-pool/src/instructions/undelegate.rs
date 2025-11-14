@@ -85,7 +85,6 @@ pub fn undelegate(ctx: Context<Undelegate>, position_index: u8, amount: u64) -> 
         coordinator.key,
         &ctx.accounts.stake_account.key(),
         amount,
-        get_current_epoch()?,
     )?;
 
     //cpi

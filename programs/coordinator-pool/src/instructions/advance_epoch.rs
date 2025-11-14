@@ -41,11 +41,7 @@ pub fn advance_epoch(ctx: Context<AdvanceEpoch>) -> Result<()> {
         .get_active_season(get_current_epoch()?)
         .ok_or(CoordinatorPoolError::NoActiveSeason)?;
 
-    coordinator_pool_data.advance(
-        get_current_epoch()?,
-        ctx.accounts.coordinator_pool_reward_custody.amount,
-        active_season.clone(),
-    )?;
+    coordinator_pool_data.advance(get_current_epoch()?, active_season.clone())?;
 
     Ok(())
 }
