@@ -1,6 +1,3 @@
-#![allow(unused_variables)]
-#![allow(unused_imports)]
-
 use {
     super::event::{CoordinatorEventData, Event},
     crate::{
@@ -8,13 +5,11 @@ use {
         errors::CoordinatorPoolError,
         state::season::Season,
         utils::{
-            clock::time_to_epoch,
-            types::{frac64, BoolArray, FRAC_64_MULTIPLIER, FRAC_64_MULTIPLIER_U128},
+            types::{frac64, FRAC_64_MULTIPLIER},
             utils::ratio_scaled,
         },
     },
     anchor_lang::prelude::*,
-    borsh::BorshSchema,
     bytemuck::{Pod, Zeroable},
     staking::{
         constants::{STAKING_ACCOUNT_SEED, STAKING_POSITIONS_SEED},
@@ -158,10 +153,6 @@ impl CoordinatorPoolData {
         let mut reward: frac64 = 0;
         let mut event_amounts = [0_u64; MAX_EVENTS];
 
-        let target = TargetWithParameters::CoordinatorPool {
-            coordinator: coordinator.clone(),
-        };
-
         for i in 0..stake_positions.get_position_capacity() {
             let position = match stake_positions.read_position(i)? {
                 Some(position) => position,
@@ -245,12 +236,7 @@ impl CoordinatorPoolData {
         Ok(reward)
     }
 
-    pub fn advance(
-        &mut self,
-        current_epoch: u64,
-        pool_reward_custody_balance: u64,
-        season: Season,
-    ) -> Result<()> {
+    pub fn advance(&mut self, current_epoch: u64, season: Season) -> Result<()> {
         require_gt!(
             current_epoch,
             self.last_updated_epoch,
@@ -294,35 +280,17 @@ impl CoordinatorPoolData {
                     self.del_state[coordinator_index].delta_delegation
                 );
 
-                // Fraction of global stake this coordinator has
-                let coordinator_ratio =
-                    ratio_scaled(total_coordinator_delegation, total_stake_of_epoch);
+                let global_self_ratio = Self::calculate_global_self_ratio(
+                    coordinator_self_delegation,
+                    total_coordinator_delegation,
+                    total_stake_of_epoch,
+                );
 
-                // Split of the coordinator’s stake
-                let self_ratio =
-                    ratio_scaled(coordinator_self_delegation, total_coordinator_delegation);
-                let other_ratio =
-                    ratio_scaled(coordinator_other_delegation, total_coordinator_delegation);
-
-                // Global rates calculate the emission per token for the two buckets of a coordinator
-                // Formula: (coordinator_ratio * self_ratio) / (FRAC_64_MULTIPLIER * coordinator_self_delegation)
-                // This gives us the reward rate per token for self-delegated tokens
-                // coordinator_ratio and self_ratio are both scaled by FRAC_64_MULTIPLIER
-                // Result is also scaled by FRAC_64_MULTIPLIER for precision
-                let global_self_ratio = if coordinator_self_delegation > 0 {
-                    ((coordinator_ratio as u128 * self_ratio as u128)
-                        / (coordinator_self_delegation as u128)) as u64
-                } else {
-                    0
-                };
-
-                // Similarly for other delegation ratio - reward rate per token for other-delegated tokens
-                let global_other_ratio = if coordinator_other_delegation > 0 {
-                    ((coordinator_ratio as u128 * other_ratio as u128)
-                        / (coordinator_other_delegation as u128)) as u64
-                } else {
-                    0
-                };
+                let global_other_ratio = Self::calculate_global_other_ratio(
+                    coordinator_other_delegation,
+                    total_coordinator_delegation,
+                    total_stake_of_epoch,
+                );
 
                 msg!(
                     "Coordinator {}: global_self_ratio={}, global_other_ratio={}, epoch_emission={}",
@@ -418,7 +386,6 @@ impl CoordinatorPoolData {
         coordinator: &Pubkey,
         stake_account_key: &Pubkey,
         amount: u64,
-        current_epoch: u64,
     ) -> Result<()> {
         let index = self.get_coordinator_index(coordinator)?;
 
@@ -440,7 +407,6 @@ impl CoordinatorPoolData {
         coordinator: &Pubkey,
         stake_account_key: &Pubkey,
         amount: u64,
-        current_epoch: u64,
     ) -> Result<()> {
         let index = self.get_coordinator_index(coordinator)?;
         //self.assert_up_to_date(current_epoch)?;
@@ -464,20 +430,76 @@ impl CoordinatorPoolData {
         );
         Ok(())
     }
+
+    /// Calculate the global reward ratio for self-delegated tokens
+    ///
+    /// Returns the reward rate per token for self-delegated tokens, scaled by FRAC_64_MULTIPLIER.
+    /// This represents how much reward each self-delegated token earns from the epoch emission.
+    pub fn calculate_global_self_ratio(
+        coordinator_self_delegation: u64,
+        total_coordinator_delegation: u64,
+        total_stake_of_epoch: u64,
+    ) -> u64 {
+        if coordinator_self_delegation == 0 {
+            return 0;
+        }
+
+        // Fraction of global stake this coordinator has
+        let coordinator_ratio = ratio_scaled(total_coordinator_delegation, total_stake_of_epoch);
+
+        // Split of the coordinator's stake that is self-delegated
+        let self_ratio = ratio_scaled(coordinator_self_delegation, total_coordinator_delegation);
+
+        // Global rate calculates the emission per token for self-delegated tokens
+        // Formula: (coordinator_ratio * self_ratio) / coordinator_self_delegation
+        // coordinator_ratio and self_ratio are both scaled by FRAC_64_MULTIPLIER
+        ((coordinator_ratio as u128 * self_ratio as u128) / (coordinator_self_delegation as u128))
+            as u64
+    }
+
+    /// Calculate the global reward ratio for other-delegated tokens
+    ///
+    /// Returns the reward rate per token for other-delegated tokens, scaled by FRAC_64_MULTIPLIER.
+    /// This represents how much reward each other-delegated token earns from the epoch emission.
+    pub fn calculate_global_other_ratio(
+        coordinator_other_delegation: u64,
+        total_coordinator_delegation: u64,
+        total_stake_of_epoch: u64,
+    ) -> u64 {
+        if coordinator_other_delegation == 0 {
+            return 0;
+        }
+
+        // Fraction of global stake this coordinator has
+        let coordinator_ratio = ratio_scaled(total_coordinator_delegation, total_stake_of_epoch);
+
+        // Split of the coordinator's stake that is other-delegated
+        let other_ratio = ratio_scaled(coordinator_other_delegation, total_coordinator_delegation);
+
+        msg!(
+            "calculate_global_other_ratio: coordinator_other_delegation={}, total_coordinator_delegation={}, total_stake_of_epoch={}, coordinator_ratio={}, other_ratio={}",
+            coordinator_other_delegation,
+            total_coordinator_delegation,
+            total_stake_of_epoch,
+            coordinator_ratio,
+            other_ratio
+        );
+        // Global rate calculates the emission per token for other-delegated tokens
+        // Formula: (coordinator_ratio * other_ratio) / coordinator_other_delegation
+        // coordinator_ratio and other_ratio are both scaled by FRAC_64_MULTIPLIER
+        ((coordinator_ratio as u128 * other_ratio as u128) / (coordinator_other_delegation as u128))
+            as u64
+    }
 }
 
 #[cfg(test)]
 mod tests {
-    use staking::state::PositionData;
     use std::collections::HashMap;
 
     use {
         super::*,
-        crate::{state::event::CoordinatorEventData, utils::types::FRAC_64_MULTIPLIER},
-        anchor_lang::Discriminator,
-        staking::state::staking_positions_dynamic::{
-            DynamicPositionArray, DynamicPositionArrayAccount, Position,
-        },
+        crate::utils::types::FRAC_64_MULTIPLIER,
+        staking::state::staking_positions_dynamic::{DynamicPositionArrayAccount, Position},
     };
 
     pub struct TestStakingState {
@@ -499,10 +521,6 @@ mod tests {
             self.stake_positions_indices.insert(pubkey, 0);
         }
 
-        pub fn get_positions(&self, pubkey: &Pubkey) -> Option<&DynamicPositionArrayAccount> {
-            self.stake_positions.get(pubkey)
-        }
-
         pub fn get_positions_mut(
             &mut self,
             pubkey: &Pubkey,
@@ -519,20 +537,14 @@ mod tests {
             current_epoch: u64,
         ) -> Result<()> {
             // Add delegation to pool data
-            pool_data.add_delegation(coordinator, stake_account, amount, current_epoch)?;
+            pool_data.add_delegation(coordinator, stake_account, amount)?;
 
             // Get or create staking positions account
             if !self.stake_positions.contains_key(stake_account) {
                 self.create_stake_account(*stake_account);
             }
 
-            let mut staking_account_dynamic_array = self
-                .stake_positions
-                .get_mut(stake_account)
-                .map(|account| account.to_dynamic_position_array())
-                .ok_or_else(|| error!(CoordinatorPoolError::GenericOverflow))?;
             // Add position to staking account
-
             let index_to_write = *self.stake_positions_indices.get(stake_account).unwrap();
             if let Some(positions) = self.get_positions_mut(stake_account) {
                 {
@@ -577,16 +589,6 @@ mod tests {
         assert_eq!(pool_data.get_event(1 + MAX_EVENTS).epoch, 123);
         assert_eq!(pool_data.get_event(2 + MAX_EVENTS).epoch, 0);
         assert_eq!(pool_data.get_event(1 + 2 * MAX_EVENTS).epoch, 123);
-    }
-
-    fn add_stake_position(
-        pool_data: &mut CoordinatorPoolData,
-        coordinator: &Pubkey,
-        stake_account: &Pubkey,
-        amount: u64,
-    ) -> Result<()> {
-        pool_data.add_delegation(coordinator, stake_account, amount, 0)?;
-        Ok(())
     }
 
     #[test]
@@ -637,33 +639,33 @@ mod tests {
         //
 
         /////////////////////////////////////////
-        /// Staking positions
-        /// EPOCH 0
-        /// - Coordinator 1
-        ///     - self delegation:          100,000
-        ///     - other delegation:         10,000
-        /// - Coordinator 2:
-        ///     - self delegation:          200,000
-        ///     - other delegation:         10,000
-        /// - Delegator 1
-        ///     - Coordinator 1:            10,000
-        /// - Delegator 2
-        ///     - Coordinator 2:            10,000
-        ///
-        /// EPOCH 1
-        /// - Coordinator 1
-        ///     - self delegation:          100,000
-        ///     - other delegation:         30,000
-        /// - Coordinator 2:
-        ///     - self delegation:          200,000
-        ///     - other delegation:         20,000
-        /// - Delegator 1
-        ///     - Coordinator 1:            30,000
-        /// - Delegator 2
-        ///     - Coordinator 2:            20,000
-        ///
+        // Staking positions
+        // EPOCH 0
+        // - Coordinator 1
+        //     - self delegation:          100,000
+        //     - other delegation:         10,000
+        // - Coordinator 2:
+        //     - self delegation:          200,000
+        //     - other delegation:         10,000
+        // - Delegator 1
+        //     - Coordinator 1:            10,000
+        // - Delegator 2
+        //     - Coordinator 2:            10,000
+        //
+        // EPOCH 1
+        // - Coordinator 1
+        //     - self delegation:          100,000
+        //     - other delegation:         30,000
+        // - Coordinator 2:
+        //     - self delegation:          200,000
+        //     - other delegation:         20,000
+        // - Delegator 1
+        //     - Coordinator 1:            30,000
+        // - Delegator 2
+        //     - Coordinator 2:            20,000
+        //
         // Move delta delegations to total delegations before advancing epochs
-        //pool_data.advance_delta_delegation().unwrap();
+        // pool_data.advance_delta_delegation().unwrap();
 
         // Coordinator 1 self stake
         test_staking_state
@@ -709,7 +711,7 @@ mod tests {
             .unwrap();
 
         // advance the epoch
-        pool_data.advance(1, 4_000_000, season.clone()).unwrap();
+        pool_data.advance(1, season.clone()).unwrap();
         assert_eq!(pool_data.last_updated_epoch, 1);
         assert_eq!(pool_data.num_events, 1);
         assert_eq!(pool_data.claimable_rewards, epoch_emission);
@@ -737,7 +739,7 @@ mod tests {
             )
             .unwrap();
 
-        pool_data.advance(2, 4_000_000, season.clone()).unwrap();
+        pool_data.advance(2, season.clone()).unwrap();
         assert_eq!(pool_data.last_updated_epoch, 2);
         assert_eq!(pool_data.num_events, 2);
         assert_eq!(pool_data.claimable_rewards, epoch_emission * 2);
@@ -765,7 +767,7 @@ mod tests {
         // check the claimable rewards
         // for delegator 1 and coordinator 1
         let delegator_reward = {
-            let mut positions = test_staking_state
+            let positions = test_staking_state
                 .get_positions_mut(&delegator_1_stake_account)
                 .unwrap()
                 .to_dynamic_position_array();
@@ -775,7 +777,7 @@ mod tests {
         };
 
         let coordinator_reward = {
-            let mut positions = test_staking_state
+            let positions = test_staking_state
                 .get_positions_mut(&coordinator_1_stake_account)
                 .unwrap()
                 .to_dynamic_position_array();
@@ -795,7 +797,7 @@ mod tests {
         // for delegator 1
         msg!("---------------------------------delegator 2 rewards for coordinator 2---------------------------------");
         let delegator_2_reward = {
-            let mut positions = test_staking_state
+            let positions = test_staking_state
                 .get_positions_mut(&delegator_2_stake_account)
                 .unwrap()
                 .to_dynamic_position_array();
@@ -806,7 +808,7 @@ mod tests {
 
         msg!("---------------------------------coordinator 2 rewards for coordinator 2---------------------------------");
         let coordinator_2_reward = {
-            let mut positions = test_staking_state
+            let positions = test_staking_state
                 .get_positions_mut(&coordinator_2_stake_account)
                 .unwrap()
                 .to_dynamic_position_array();
@@ -836,7 +838,7 @@ mod tests {
         ///////////////////////////////
         // Second Epoch
         //////////////////////////////
-        pool_data.advance(3, 4_000_000, season.clone()).unwrap();
+        pool_data.advance(3, season.clone()).unwrap();
         assert_eq!(pool_data.last_updated_epoch, 3);
         assert_eq!(pool_data.num_events, 3);
         assert_eq!(pool_data.claimable_rewards, epoch_emission * 3);
@@ -867,5 +869,105 @@ mod tests {
 
         // TODO: Claim and check if rewards are correct
         // TODO: what happens if no stake is set at first epoch? where do the claimable rewards go to? prob not a big issue
+    }
+
+    #[test]
+    fn test_global_ratio_calculation_with_real_world_values() {
+        // These values are from the actual advance_epoch logs:
+        // Program logged: "advance: current_epoch=20406, last_updated_epoch=20405, total_stake_of_epoch=7500046500003, season_emission=1000000000"
+        // Program logged: "Coordinator 1: self_del=0, other_del=2500003000000, total=2500003000000, self_delta=0, other_delta=0"
+        // Program logged: "Coordinator 1: global_self_ratio=0, global_other_ratio=0, epoch_emission=1000000000"
+        // Program logged: "Coordinator 2: self_del=0, other_del=5000043500003, total=5000043500003, self_delta=0, other_delta=0"
+        // Program logged: "Coordinator 2: global_self_ratio=0, global_other_ratio=0, epoch_emission=1000000000"
+
+        let total_stake_of_epoch = 7_500_046_500_003u64;
+        let coord1_self_del = 0u64;
+        let coord1_other_del = 2_500_003_000_000u64;
+        let coord1_total = coord1_self_del + coord1_other_del;
+
+        let coord1_global_self_ratio = CoordinatorPoolData::calculate_global_self_ratio(
+            coord1_self_del,
+            coord1_total,
+            total_stake_of_epoch,
+        );
+
+        let coord1_global_other_ratio = CoordinatorPoolData::calculate_global_other_ratio(
+            coord1_other_del,
+            coord1_total,
+            total_stake_of_epoch,
+        );
+
+        // Coordinator 2: ~5 CRNCH (5,000.0435 CRNCH = 5,000,043,500,003 lamports)
+        let coord2_self_del = 0u64;
+        let coord2_other_del = 5_000_043_500_003u64;
+        let coord2_total = coord2_self_del + coord2_other_del;
+
+        let coord2_global_self_ratio = CoordinatorPoolData::calculate_global_self_ratio(
+            coord2_self_del,
+            coord2_total,
+            total_stake_of_epoch,
+        );
+
+        let coord2_global_other_ratio = CoordinatorPoolData::calculate_global_other_ratio(
+            coord2_other_del,
+            coord2_total,
+            total_stake_of_epoch,
+        );
+
+        // Print the results for debugging
+        msg!("=== Real-world ratio calculation test ===");
+        msg!(
+            "Total stake: {} lamports (~{} CRNCH)",
+            total_stake_of_epoch,
+            total_stake_of_epoch / 1_000_000_000
+        );
+        msg!("");
+        msg!(
+            "Coordinator 1: {} lamports (~{} CRNCH)",
+            coord1_total,
+            coord1_total / 1_000_000_000
+        );
+        msg!("  global_self_ratio: {}", coord1_global_self_ratio);
+        msg!("  global_other_ratio: {}", coord1_global_other_ratio);
+        msg!("");
+        msg!(
+            "Coordinator 2: {} lamports (~{} CRNCH)",
+            coord2_total,
+            coord2_total / 1_000_000_000
+        );
+        msg!("  global_self_ratio: {}", coord2_global_self_ratio);
+        msg!("  global_other_ratio: {}", coord2_global_other_ratio);
+        msg!("");
+
+        // The current implementation results in 0 for all ratios due to precision loss
+        // This demonstrates the bug where FRAC_64_MULTIPLIER (1_000_000) is too small
+        // to handle lamport-scale delegation amounts
+        assert_eq!(
+            coord1_global_self_ratio, 0,
+            "Expected 0 due to precision loss bug"
+        );
+        assert_eq!(
+            coord1_global_other_ratio, 0,
+            "Expected 0 due to precision loss bug"
+        );
+        assert_eq!(
+            coord2_global_self_ratio, 0,
+            "Expected 0 due to precision loss bug"
+        );
+        assert_eq!(
+            coord2_global_other_ratio, 0,
+            "Expected 0 due to precision loss bug"
+        );
+
+        // To fix this, FRAC_64_MULTIPLIER would need to be increased from 1_000_000
+        // to something like 1_000_000_000_000_000 (10^15) to maintain precision
+        // with lamport-scale numbers (billions of lamports)
+
+        msg!("WARNING: All ratios are 0 due to precision loss!");
+        msg!("This is a critical bug - no rewards will be distributed!");
+        msg!(
+            "FRAC_64_MULTIPLIER ({}) is too small for lamport amounts",
+            FRAC_64_MULTIPLIER
+        );
     }
 }

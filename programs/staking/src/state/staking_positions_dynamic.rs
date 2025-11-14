@@ -397,24 +397,18 @@ impl Position {
 }
 
 #[cfg(test)]
-pub mod tests {
+mod tests {
     use {
         super::DynamicPositionArray,
-        crate::state::{
-            staking_positions_dynamic::{
-                DynamicPositionArrayAccount, Position, PositionData, PositionState, Target,
-                TargetWithParameters, TryBorsh, POSITION_BUFFER_SIZE,
-            },
-            target::TargetMetadata,
+        crate::state::staking_positions_dynamic::{
+            DynamicPositionArrayAccount, Position, PositionData, TargetWithParameters, TryBorsh,
+            POSITION_BUFFER_SIZE,
         },
         anchor_lang::prelude::*,
         quickcheck::{Arbitrary, Gen},
         quickcheck_macros::quickcheck,
         rand::Rng,
-        std::{
-            collections::{HashMap, HashSet},
-            convert::TryInto,
-        },
+        std::collections::HashMap,
     };
 
     #[test]
@@ -600,7 +594,7 @@ pub mod tests {
         map == position_data.to_hash_map(next_index)
     }
 
-    fn optimize_positions(positions: Vec<Position>, epoch: u8) -> bool {
+    /* fn optimize_positions(positions: Vec<Position>, epoch: u8) -> bool {
         let epoch = (epoch % 8) as u64;
         let mut fixture = DynamicPositionArrayAccount::default();
         let mut dynamic_position_array = fixture.to_dynamic_position_array();
@@ -700,5 +694,5 @@ pub mod tests {
         }
 
         true
-    }
+    }*/
 }

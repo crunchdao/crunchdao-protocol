@@ -32,10 +32,10 @@ pub struct MaxVoterWeightRecord {
 }
 
 #[cfg(test)]
-pub mod tests {
+mod tests {
     use {
         crate::state::max_voter_weight_record::MaxVoterWeightRecord,
-        anchor_lang::{Discriminator, InitSpace, Space},
+        anchor_lang::{Discriminator, Space},
     };
 
     #[test]
