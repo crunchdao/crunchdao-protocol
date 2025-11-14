@@ -47,7 +47,7 @@ export class StakingStatistics {
         const positionsAccount = deserializeStakeAccountPositions(
           positionDataAddresses[i],
           accountInfo.data,
-          stakingProgram.idl
+          this.stakingProgram.idl
         );
 
         const positionsData = PositionsData.fromPositionsAccount(positionsAccount);
