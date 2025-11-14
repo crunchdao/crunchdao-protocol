@@ -63,7 +63,7 @@ export class StakingStatistics {
           const userAddress = positionsAccount.data.owner.toBase58();
           stakerAmounts.set(userAddress, totalForCoordinator);
         }
-      } catch (error) {
+      } catch {
         // Skip accounts that fail to deserialize
         continue;
       }
