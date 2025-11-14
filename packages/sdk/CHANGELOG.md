@@ -1,5 +1,11 @@
 # @crunchdao/sdk
 
+## 8.1.0
+
+### Minor Changes
+
+- [#262](https://github.com/crunchdao/crunchdao-protocol/pull/262) [`2ce88fe`](https://github.com/crunchdao/crunchdao-protocol/commit/2ce88fe6950dc2fbd4c0ee0824009d016f3a5bc9) Thanks [@Hunscuzzy](https://github.com/Hunscuzzy)! - Add getTopStakersForCoordinator method in staking client
+
 ## 8.0.1
 
 ### Patch Changes
