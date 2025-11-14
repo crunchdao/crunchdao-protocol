@@ -28,7 +28,6 @@ pub struct Delegate<'info> {
     /// CHECK : The coordinator will be checked against data in the pool_data
     pub coordinator: AccountInfo<'info>,
 
-    /// CHECK : This AccountInfo is safe because it's a checked PDA
     #[account(
         seeds = [STAKING_CONFIG_SEED.as_bytes()],
         bump = config_account.bump,

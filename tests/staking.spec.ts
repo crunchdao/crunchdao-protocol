@@ -478,8 +478,8 @@ describe("test the poolprogram with coordinator wallet", () => {
     expect(stakingAccount.userKey.toBase58()).toBe(COORDINATOR_KEYPAIR.publicKey.toBase58());
     expect(stakingAccount.nextIndex).toBe(0);
 
-    const account = (await stakingClient.getStakingPositionsAccount()).data;
-    expect(account.positions.length).toBe(0);
+    const account = await stakingClient.getStakingPositions();
+    expect(account.getCoordinatorPositions().length).toBe(0);
 
     const amountToDelegate = await convert_to_smallest_crunch_unit(
       provider.connection,
@@ -500,9 +500,13 @@ describe("test the poolprogram with coordinator wallet", () => {
     expect(coordinatorPoolData.delState[0].deltaDelegation).toStrictEqual(0n);
     expect(coordinatorPoolData.selfDelState[0].deltaDelegation).toStrictEqual(amountToDelegate);
 
-    const positionsAfter = convertBNToBigInt(await stakingClient.getStakingPositionsAccount()).data;
-    log.info("positionsAfter", positionsAfter.owner.toBase58(), positionsAfter.positions);
-    expect(positionsAfter.positions.length).toBe(1);
+    const positionsAfter = convertBNToBigInt(await stakingClient.getStakingPositions());
+    log.info(
+      "positionsAfter",
+      positionsAfter.getOwner().toBase58(),
+      positionsAfter.getCoordinatorPositions()
+    );
+    expect(positionsAfter.getCoordinatorPositions().length).toBe(1);
 
     const stakingAccountAfter = await stakingProgram.account.stakingAccount.fetch(
       stakingAccountAddress
@@ -558,8 +562,8 @@ describe("test the poolprogram with user wallet", () => {
   it("should delegate to the coordinator", async () => {
     const poolConfig = await getCoordinatorPoolConfig(poolProgram);
 
-    const positionsAccount = (await stakingClient.getStakingPositionsAccount()).data;
-    expect(positionsAccount.positions.length).toBe(0);
+    const positionsAccount = await stakingClient.getStakingPositions();
+    expect(positionsAccount.getCoordinatorPositions().length).toBe(0);
 
     log.debug("poolprogram with wallet", poolProgram.provider.wallet.publicKey.toBase58());
 
@@ -589,10 +593,10 @@ describe("test the poolprogram with user wallet", () => {
     // check if it was delegated, it should be in selfDelState, as I am delegating to someone else
     expect(coordinatorPoolData.delState[0].deltaDelegation).toStrictEqual(first_deposit_amount);
 
-    const positionsAccountAfter = await stakingClient.getStakingPositionsAccount();
-    expect(positionsAccountAfter.data.positions.length).toBe(1);
+    const positionsAccountAfter = await stakingClient.getStakingPositions();
+    expect(positionsAccountAfter.getCoordinatorPositions().length).toBe(1);
 
-    const position = positionsAccountAfter.data.positions[0];
+    const position = positionsAccountAfter.getCoordinatorPositions()[0];
     log.info("position::delegated", position);
     expect(position.amount).toBe(amountToDelegateByUser);
   }, 30000);
@@ -628,7 +632,7 @@ describe("test the poolprogram with user wallet", () => {
     const beforeUnstake = coordinatorPoolDataBefore.delState[0].deltaDelegation;
     const amountToUnDelegate = await convert_to_smallest_crunch_unit(provider.connection, 5);
 
-    const positionsBefore = (await stakingClient.getStakingPositionsAccount()).data.positions;
+    const positionsBefore = (await stakingClient.getStakingPositions()).getCoordinatorPositions();
     log.info(
       "positionsBefore undelegate",
       positionsBefore,
@@ -658,7 +662,7 @@ describe("test the poolprogram with user wallet", () => {
     );
 
     //verify the postion balance
-    const positionsAfter = (await stakingClient.getStakingPositionsAccount()).data.positions;
+    const positionsAfter = (await stakingClient.getStakingPositions()).getCoordinatorPositions();
     log.info("positionsAfter undelegate", positionsAfter);
     //get the last position
     const userPosition = positionsAfter[positionsAfter.length - 1];
@@ -670,8 +674,9 @@ describe("test the poolprogram with user wallet", () => {
     );
     log.info("unstake all tx", txUnstakeall);
     setLevel("warn");
-    const positionsAfterAllUndelegated = (await stakingClient.getStakingPositionsAccount()).data
-      .positions;
+    const positionsAfterAllUndelegated = (
+      await stakingClient.getStakingPositions()
+    ).getCoordinatorPositions();
     expect(positionsAfterAllUndelegated.length).toBe(0);
 
     const finalAmountToDelegate = await convert_to_smallest_crunch_unit(

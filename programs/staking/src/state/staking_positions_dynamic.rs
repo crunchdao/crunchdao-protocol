@@ -235,6 +235,7 @@ impl<'a> DynamicPositionArray<'a> {
     /// the rewards in coordinator pool, otherwise we potentially need to know how far in the past the
     /// position was created to compute the rewards. Therefore the `pool_authority` should
     /// ensure rewards have been claimed before allowing merging positions.
+    /// This is enforced when calling merge_delegation_positions in the coordinator pool program.
     ///
     /// For Crunch the way we will actually be able to merge the postions will depend on the locking
     /// We do not have locking for voting positions so those can be merged as soon as they are equivalent.

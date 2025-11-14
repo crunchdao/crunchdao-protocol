@@ -71,18 +71,20 @@ pub fn create_position(
 
     let config = &ctx.accounts.config;
     let stake_positions = &mut DynamicPositionArray::load_mut(&ctx.accounts.stake_positions)?;
+    let maybe_target_account = &mut ctx.accounts.target_account;
 
-    //only accept Coordinator targets for now
-    require!(
-        matches!(
-            target_with_parameters,
-            TargetWithParameters::CoordinatorPool { .. }
-        ),
-        ErrorCode::OnlyCoordinatorTargetAccountSupported
-    );
+    if target_with_parameters == TargetWithParameters::Voting {
+        require!(
+            maybe_target_account.is_some(),
+            ErrorCode::MissingTargetAccount,
+        )
+    }
 
     if let TargetWithParameters::CoordinatorPool { .. } = target_with_parameters {
-        // Ensure the provided pool authority matches the config
+        require!(
+            maybe_target_account.is_none(),
+            ErrorCode::UnexpectedTargetAccount
+        );
         require!(
             ctx.accounts
                 .pool_authority
@@ -100,8 +102,6 @@ pub fn create_position(
         .check_is_llc_member(&config.agreement_hash)?;
     */
 
-    //1:1 for now, later we might have a more complex formula
-    //if we want to bring it back the bonding curve, should probably be at the pool program side
     let current_epoch = get_current_epoch()?;
     let new_position = Position {
         amount,

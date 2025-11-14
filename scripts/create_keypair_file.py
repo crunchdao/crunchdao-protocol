@@ -3,7 +3,7 @@ import json, base58
 import os, sys
 
 # Base58-encoded keys
-public_b58 = "8osLH9MfQUmHJioikJRT3Bzg9hdXopNGUXrAuGPVgMA"
+public_b58 = "2Vqdmtn4rLx6TkQ1S2NuniaM7EteMce7LE1hAG96mta9"
 # Get private key from environment variable or command-line argument
 if len(sys.argv) > 1:
     private_b58 = sys.argv[1]
