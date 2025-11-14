@@ -750,8 +750,8 @@ mod tests {
             pool_data.events[1].event_data[coordinator_2_index].clone();
 
         //event 1 checks
-        assert_eq!(event_1_coordinator_1_data.self_reward_ratio, 3124996);
-        assert_eq!(event_1_coordinator_1_data.other_reward_ratio, 3124996);
+        assert_eq!(event_1_coordinator_1_data.self_reward_ratio, 3124999999687);
+        assert_eq!(event_1_coordinator_1_data.other_reward_ratio, 3124999968750);
 
         // total shouldl add up to 100%
         let total_reward_ratio = event_1_coordinator_1_data.self_reward_ratio
@@ -849,14 +849,14 @@ mod tests {
         let event_2_coordinator_2_data =
             pool_data.events[2].event_data[coordinator_2_index].clone();
 
-        assert_eq!(event_1_coordinator_2_data.self_reward_ratio, 3124996);
-        assert_eq!(event_1_coordinator_2_data.other_reward_ratio, 3124996);
+        assert_eq!(event_1_coordinator_2_data.self_reward_ratio, 3124999998750);
+        assert_eq!(event_1_coordinator_2_data.other_reward_ratio, 3124999959375);
 
         //event 2 checks
-        assert_eq!(event_2_coordinator_1_data.self_reward_ratio, 2857140);
-        assert_eq!(event_2_coordinator_1_data.other_reward_ratio, 2857130);
-        assert_eq!(event_2_coordinator_2_data.self_reward_ratio, 2857138);
-        assert_eq!(event_2_coordinator_2_data.other_reward_ratio, 2857121);
+        assert_eq!(event_2_coordinator_1_data.self_reward_ratio, 2857142848857);
+        assert_eq!(event_2_coordinator_1_data.other_reward_ratio, 2857142838571);
+        assert_eq!(event_2_coordinator_2_data.self_reward_ratio, 2857142855236);
+        assert_eq!(event_2_coordinator_2_data.other_reward_ratio, 2857142843188);
         //
         // total shouldl add up to 100%
         let total_reward_ratio = event_2_coordinator_1_data.self_reward_ratio
@@ -947,16 +947,16 @@ mod tests {
             "Expected 0 due to precision loss bug"
         );
         assert_eq!(
-            coord1_global_other_ratio, 0,
-            "Expected 0 due to precision loss bug"
+            coord1_global_other_ratio, 133332,
+            "Increase precision reward rate per token scaled by FRAC_64_MULTIPLIER"
         );
         assert_eq!(
             coord2_global_self_ratio, 0,
             "Expected 0 due to precision loss bug"
         );
         assert_eq!(
-            coord2_global_other_ratio, 0,
-            "Expected 0 due to precision loss bug"
+            coord2_global_other_ratio, 133332,
+            "Increase precision reward rate per token scaled by FRAC_64_MULTIPLIER"
         );
 
         // To fix this, FRAC_64_MULTIPLIER would need to be increased from 1_000_000
