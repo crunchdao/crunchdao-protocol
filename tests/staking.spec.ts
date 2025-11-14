@@ -18,6 +18,7 @@ import {
   advanceEpoch,
   createStakingConfig,
   StakingClient,
+  getTopStakersForCoordinator,
 } from "@crunchdao/sdk";
 import { getStakingAccountAddress } from "@crunchdao/sdk/pdas";
 
@@ -759,5 +760,19 @@ describe("test the poolprogram with user wallet", () => {
 
     const claimableRewards = await stakingClient.getClaimableRewards();
     expect(claimableRewards.totalRewards).toBe(0n);
+  }, 30000);
+
+  it("returns sensible staking statistics", async () => {
+    const stakingStatistics = await getTopStakersForCoordinator(
+      stakingProgram,
+      COORDINATOR_KEYPAIR.publicKey,
+      10
+    );
+    log.debug("stakingStatistics", stakingStatistics);
+
+    console.log("stakingStatistics", stakingStatistics);
+    expect(stakingStatistics[0].address).toBe(COORDINATOR_KEYPAIR.publicKey.toBase58());
+    expect(stakingStatistics[0].amount).toBeGreaterThan(0n);
+    expect(stakingStatistics[0].amount).toBeGreaterThan(stakingStatistics[1].amount);
   }, 30000);
 });

@@ -66,7 +66,6 @@ export const deserializeStakeAccountPositions = (
 export class PositionsData {
   private owner: PublicKey;
   private positions: Position[];
-  private positionIndexes: number[];
   private positionsWithIndex: PositionWithIndex[];
   private address: PublicKey;
 
@@ -87,7 +86,6 @@ export class PositionsData {
   ) {
     this.owner = owner;
     this.positions = positions;
-    this.positionIndexes = positionIndexes;
     this.positionsWithIndex = positions.map((position, idx) => ({
       position,
       index: positionIndexes[idx] ?? idx,
