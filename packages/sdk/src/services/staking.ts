@@ -18,6 +18,7 @@ export type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
 export type VoterWeightAction = IdlTypes<Staking>["voterWeightAction"];
 
 const STAKING_CONFIG_SEED = "staking_config_v4";
+export const STAKING_POSITIONS_SEED = "staking_positions-2";
 
 const POSITION_ACCOUNT_SIZE = POSITIONS_ACCOUNT_HEADER_SIZE + POSITION_BUFFER_SIZE; // 40 bytes header + space for 1 position
 
@@ -165,16 +166,15 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
   async function getDynamicPositionsAccountAddressWithSeed(): Promise<[string, PublicKey]> {
     const userPublicKey = getUserPublicKey();
     // Seed must be max 32 bytes for createAccountWithSeed
-    const seed = "staking_positions-2";
     const stakePositionAccountAddress = await PublicKey.createWithSeed(
       userPublicKey,
-      seed,
+      STAKING_POSITIONS_SEED,
       program.programId
     );
     log.debug(
-      `Generating stake position account address with seed ${seed} and address ${stakePositionAccountAddress.toBase58()}`
+      `Generating stake position account address with seed ${STAKING_POSITIONS_SEED} and address ${stakePositionAccountAddress.toBase58()}`
     );
-    return [seed, stakePositionAccountAddress];
+    return [STAKING_POSITIONS_SEED, stakePositionAccountAddress];
   }
 
   async function getDynamicPositionsAccountAddress(): Promise<PublicKey> {

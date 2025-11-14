@@ -760,4 +760,17 @@ describe("test the poolprogram with user wallet", () => {
     const claimableRewards = await stakingClient.getClaimableRewards();
     expect(claimableRewards.totalRewards).toBe(0n);
   }, 30000);
+
+  it("returns sensible staking statistics", async () => {
+    const stakingStatistics = StakingClient.getStatistics();
+    const topStakers = await stakingStatistics.getTopStakersForCoordinator(
+      COORDINATOR_KEYPAIR.publicKey,
+      10
+    );
+    log.debug("topStakers", topStakers);
+
+    expect(topStakers[0].address).toBe(COORDINATOR_KEYPAIR.publicKey.toBase58());
+    expect(topStakers[0].amount).toBeGreaterThan(0n);
+    expect(topStakers[0].amount).toBeGreaterThan(topStakers[1].amount);
+  }, 30000);
 });

@@ -21,3 +21,4 @@ export * from "./utils";
 
 export * from "./constants";
 export * from "./pdas";
+export * from "./staking_statistics";

@@ -30,6 +30,8 @@ import { getDelegationRecordAddress, getDepositAddress, getStakingAccountAddress
 import { deserializeStakeAccountPositions } from "./utils/position";
 import { GOVERNANCE_ADDRESS } from "./constants";
 import { getStakingConfig } from "./services/staking";
+import { StakingStatistics } from "./staking_statistics";
+
 setLevel("warn");
 
 export { CoordinatorPoolDataProxy };
@@ -51,6 +53,9 @@ export class StakingClient {
   private coordinatorPoolProgram: Program<CoordinatorPool>;
   private stakingService: StakingService;
 
+  public static getStatistics(): StakingStatistics {
+    return new StakingStatistics(new Program(StakingIDL as Staking));
+  }
   constructor(config: StakingClientConfig) {
     const { connection, network, wallet } = config;
 
