@@ -753,7 +753,7 @@ mod tests {
         assert_eq!(event_1_coordinator_1_data.self_reward_ratio, 3124999999687);
         assert_eq!(event_1_coordinator_1_data.other_reward_ratio, 3124999968750);
 
-        // total shouldl add up to 100%
+        // total should add up to 100%
         let total_reward_ratio = event_1_coordinator_1_data.self_reward_ratio
             + event_1_coordinator_1_data.other_reward_ratio
             + event_1_coordinator_2_data.self_reward_ratio
