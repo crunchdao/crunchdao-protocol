@@ -1,12 +1,7 @@
 import * as anchor from "@coral-xyz/anchor";
 import { AnchorProvider, BN, Program, Wallet } from "@coral-xyz/anchor";
 import { PublicKey } from "@solana/web3.js";
-import {
-  log,
-  requestAirdrop,
-  getCoordinatorPoolConfig,
-  waitForConfirmation,
-} from "@crunchdao/sdk";
+import { log, requestAirdrop, getCoordinatorPoolConfig, waitForConfirmation } from "@crunchdao/sdk";
 import { CoordinatorPool, Staking, StakingIDL, CoordinatorPoolIDL } from "@crunchdao/programs";
 import { setupCoordinatorPoolProgram } from "./spec.utils";
 import {
@@ -44,11 +39,7 @@ describe("Coordinator Pool Slashing", () => {
     userPoolProgram = await setupCoordinatorPoolProgram(USER_KEYPAIR);
 
     const stakingWallet = new Wallet(REWARD_AUTHORITY_KEYPAIR);
-    const stakingProvider = new AnchorProvider(
-      provider.connection,
-      stakingWallet,
-      provider.opts
-    );
+    const stakingProvider = new AnchorProvider(provider.connection, stakingWallet, provider.opts);
     stakingProgram = new Program<Staking>(StakingIDL, stakingProvider);
 
     // Request airdrops

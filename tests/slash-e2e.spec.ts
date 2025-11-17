@@ -1,12 +1,7 @@
 import * as anchor from "@coral-xyz/anchor";
 import { AnchorProvider, BN, Program, Wallet } from "@coral-xyz/anchor";
 import { PublicKey } from "@solana/web3.js";
-import {
-  log,
-  requestAirdrop,
-  waitForConfirmation,
-  getCoordinatorPoolConfig,
-} from "@crunchdao/sdk";
+import { log, requestAirdrop, waitForConfirmation, getCoordinatorPoolConfig } from "@crunchdao/sdk";
 import { CoordinatorPool, Staking, StakingIDL, CoordinatorPoolIDL } from "@crunchdao/programs";
 import { setupCoordinatorPoolProgram } from "./spec.utils";
 import {
@@ -55,11 +50,7 @@ describe("End-to-End Slashing Flow", () => {
     rewardAuthorityProgram = await setupCoordinatorPoolProgram(REWARD_AUTHORITY_KEYPAIR);
 
     const stakingWallet = new Wallet(REWARD_AUTHORITY_KEYPAIR);
-    const stakingProvider = new AnchorProvider(
-      provider.connection,
-      stakingWallet,
-      provider.opts
-    );
+    const stakingProvider = new AnchorProvider(provider.connection, stakingWallet, provider.opts);
     stakingProgram = new Program<Staking>(StakingIDL, stakingProvider);
 
     const userStakingWallet = new Wallet(USER_KEYPAIR);
@@ -199,10 +190,7 @@ describe("End-to-End Slashing Flow", () => {
 
       try {
         const tx = await userStakingProgram.methods
-          .createPosition(
-            { coordinatorPool: { coordinator: coordinatorPubkey } },
-            delegateAmount
-          )
+          .createPosition({ coordinatorPool: { coordinator: coordinatorPubkey } }, delegateAmount)
           .accounts({
             user: USER_KEYPAIR.publicKey,
             stakeAccount: userStakeAccount,
@@ -216,8 +204,9 @@ describe("End-to-End Slashing Flow", () => {
         log.info("Created delegation position");
 
         // Verify position was created
-        const stakeAccountData =
-          await userStakingProgram.account.stakingAccount.fetch(userStakeAccount);
+        const stakeAccountData = await userStakingProgram.account.stakingAccount.fetch(
+          userStakeAccount
+        );
         log.info("Next position index:", stakeAccountData.nextIndex);
       } catch (error) {
         log.error("Failed to create position:", error);
