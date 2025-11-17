@@ -154,11 +154,11 @@ pub fn slash(ctx: Context<Slash>, coordinator: Pubkey, index: u64) -> Result<()>
 
     let signer_seeds: &[&[&[u8]]] =
         &[&[COORDINATOR_POOL_CONFIG.as_bytes(), &[ctx.bumps.pool_config]]];
-    let cpi_ctx =
-        CpiContext::new(ctx.accounts.staking_program.to_account_info(), cpi_accounts)
-            .with_signer(signer_seeds);
+    let cpi_ctx = CpiContext::new(ctx.accounts.staking_program.to_account_info(), cpi_accounts)
+        .with_signer(signer_seeds);
 
-    let slashed_amount = staking::cpi::slash_account(cpi_ctx, coordinator, slash_event.slash_ratio)?.get();
+    let slashed_amount =
+        staking::cpi::slash_account(cpi_ctx, coordinator, slash_event.slash_ratio)?.get();
 
     msg!(
         "Slashed {} tokens from stake account {} for coordinator {}",

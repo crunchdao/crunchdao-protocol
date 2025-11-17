@@ -296,10 +296,7 @@ impl<'a> DynamicPositionArray<'a> {
         slash_ratio: u64,
         next_index: &mut u8,
     ) -> Result<u64> {
-        require!(
-            slash_ratio <= 1_000_000,
-            ErrorCode::InvalidSlashRatio
-        );
+        require!(slash_ratio <= 1_000_000, ErrorCode::InvalidSlashRatio);
 
         let mut total_slashed: u64 = 0;
         let position_capacity = self.get_position_capacity();
@@ -349,7 +346,11 @@ impl<'a> DynamicPositionArray<'a> {
             }
         }
 
-        msg!("Total slashed: {} for coordinator: {}", total_slashed, coordinator);
+        msg!(
+            "Total slashed: {} for coordinator: {}",
+            total_slashed,
+            coordinator
+        );
         Ok(total_slashed)
     }
 }

@@ -57,10 +57,7 @@ pub fn slash_account(
     coordinator: Pubkey,
     slash_ratio: u64,
 ) -> Result<u64> {
-    require!(
-        slash_ratio <= 1_000_000,
-        ErrorCode::InvalidSlashRatio
-    );
+    require!(slash_ratio <= 1_000_000, ErrorCode::InvalidSlashRatio);
 
     // Get current epoch
     let current_epoch = get_current_epoch()?;
