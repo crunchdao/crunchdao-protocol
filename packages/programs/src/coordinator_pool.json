@@ -2198,6 +2198,10 @@
           {
             "name": "y",
             "type": "u64"
+          },
+          {
+            "name": "slash_custody",
+            "type": "pubkey"
           }
         ]
       }
@@ -2270,6 +2274,15 @@
           {
             "name": "num_events",
             "type": "u64"
+          },
+          {
+            "name": "num_slash_events",
+            "type": {
+              "array": [
+                "u64",
+                215
+              ]
+            }
           }
         ]
       }
