@@ -88,6 +88,7 @@ pub struct CoordinatorPoolData {
     pub self_del_state: [DelegationState; MAX_COORDINATORS],
     pub events: [Event; MAX_EVENTS],
     pub num_events: u64,
+    pub num_slash_events: [u64; MAX_COORDINATORS],
 }
 
 impl CoordinatorPoolData {
@@ -359,6 +360,32 @@ impl CoordinatorPoolData {
         Ok(())
     }
 
+    pub fn apply_slash(
+        &mut self,
+        coordinator: &Pubkey,
+        stake_account_key: &Pubkey,
+        slashed_amount: u64,
+        current_epoch: u64,
+    ) -> Result<()> {
+        self.assert_up_to_date(current_epoch)?;
+
+        let coordinator_index = self.get_coordinator_index(coordinator)?;
+
+        // Derive coordinator's stake account (1-to-1 relationship)
+        let (coordinator_stake_account, _) = Self::derive_coordinator_accounts(coordinator);
+
+        // Determine if self-stake or other-stake
+        let del_state = if stake_account_key == &coordinator_stake_account {
+            &mut self.self_del_state[coordinator_index]
+        } else {
+            &mut self.del_state[coordinator_index]
+        };
+
+        del_state.total_delegation -= slashed_amount;
+
+        Ok(())
+    }
+
     pub fn create_reward_events_for_coordinator(
         &mut self,
         epoch_from: u64,
@@ -583,6 +610,7 @@ mod tests {
             self_del_state: [DelegationState::default(); MAX_COORDINATORS],
             events: [Event::default(); MAX_EVENTS],
             num_events: 0,
+            num_slash_events: [0; MAX_COORDINATORS],
         };
 
         pool_data.get_event_mut(1).epoch = 123;
@@ -601,6 +629,7 @@ mod tests {
             self_del_state: [DelegationState::default(); MAX_COORDINATORS],
             events: [Event::default(); MAX_EVENTS],
             num_events: 0,
+            num_slash_events: [0; MAX_COORDINATORS],
         };
 
         let mut test_staking_state = TestStakingState::new();
@@ -968,6 +997,78 @@ mod tests {
         msg!(
             "FRAC_64_MULTIPLIER ({}) is too small for lamport amounts",
             FRAC_64_MULTIPLIER
+        );
+    }
+
+    #[test]
+    fn test_apply_slash() {
+        let mut pool_data = CoordinatorPoolData {
+            last_updated_epoch: 0,
+            claimable_rewards: 0,
+            coordinators: [Pubkey::default(); MAX_COORDINATORS],
+            del_state: [DelegationState::default(); MAX_COORDINATORS],
+            self_del_state: [DelegationState::default(); MAX_COORDINATORS],
+            events: [Event::default(); MAX_EVENTS],
+            num_events: 0,
+            num_slash_events: [0; MAX_COORDINATORS],
+        };
+
+        // Create a coordinator
+        let coordinator_key = Pubkey::new_unique();
+        let coordinator_index = 0;
+        pool_data.coordinators[coordinator_index] = coordinator_key;
+
+        // Set initial delegation amounts
+        pool_data.self_del_state[coordinator_index].total_delegation = 1000;
+        pool_data.del_state[coordinator_index].total_delegation = 2000;
+
+        // Derive coordinator's stake account (for self-stake)
+        let (coordinator_stake_account, _) =
+            CoordinatorPoolData::derive_coordinator_accounts(&coordinator_key);
+
+        // Create another stake account (for other-stake)
+        let other_stake_account = Pubkey::new_unique();
+
+        // Test 1: Slash self-stake (using coordinator's stake account)
+        pool_data
+            .apply_slash(&coordinator_key, &coordinator_stake_account, 300, 0)
+            .unwrap();
+
+        assert_eq!(
+            pool_data.self_del_state[coordinator_index].total_delegation, 700,
+            "Self-stake should be reduced from 1000 to 700"
+        );
+        assert_eq!(
+            pool_data.del_state[coordinator_index].total_delegation, 2000,
+            "Other-stake should remain unchanged at 2000"
+        );
+
+        // Test 2: Slash other-stake (using different stake account)
+        pool_data
+            .apply_slash(&coordinator_key, &other_stake_account, 500, 0)
+            .unwrap();
+
+        assert_eq!(
+            pool_data.self_del_state[coordinator_index].total_delegation, 700,
+            "Self-stake should remain unchanged at 700"
+        );
+        assert_eq!(
+            pool_data.del_state[coordinator_index].total_delegation, 1500,
+            "Other-stake should be reduced from 2000 to 1500"
+        );
+
+        // Test 3: Slash self-stake again
+        pool_data
+            .apply_slash(&coordinator_key, &coordinator_stake_account, 200, 0)
+            .unwrap();
+
+        assert_eq!(
+            pool_data.self_del_state[coordinator_index].total_delegation, 500,
+            "Self-stake should be reduced from 700 to 500"
+        );
+        assert_eq!(
+            pool_data.del_state[coordinator_index].total_delegation, 1500,
+            "Other-stake should remain unchanged at 1500"
         );
     }
 }

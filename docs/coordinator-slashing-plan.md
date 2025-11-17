@@ -450,19 +450,27 @@ pub fn apply_slash(
 pub fn apply_slash(
     &mut self,
     coordinator: &Pubkey,
-    slashed_amount: u64,  // Simpler: just total
+    stake_account_key: &Pubkey,
+    slashed_amount: u64,
     current_epoch: u64,
 ) -> Result<()> {
-    // Derive stake account positions (1-to-1 relationship)
-    let (_, positions_account) = Self::derive_coordinator_accounts(coordinator);
+    self.assert_up_to_date(current_epoch)?;
+
+    let coordinator_index = self.get_coordinator_index(coordinator)?;
+
+    // Derive coordinator's stake account (1-to-1 relationship)
+    let (coordinator_stake_account, _) = Self::derive_coordinator_accounts(coordinator);
 
     // Determine if self-stake or other-stake
-    let del_state = if positions_account == self.coordinator_stake_accounts[idx] {
-        &mut self.self_del_state[idx]
+    let del_state = if stake_account_key == &coordinator_stake_account {
+        &mut self.self_del_state[coordinator_index]
     } else {
-        &mut self.del_state[idx]
+        &mut self.del_state[coordinator_index]
     };
+
     del_state.total_delegation -= slashed_amount;
+
+    Ok(())
 }
 ```
 
