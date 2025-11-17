@@ -86,11 +86,30 @@ This plan is aligned with the Pyth Governance Staking slashing mechanism (https:
    ```
    - Derives stake account positions address from coordinator (1-to-1 relationship)
    - Determines if self-stake vs other-stake
-   - Reduces `del_state.total_delegation` by slashed amount
-   - Adjusts `del_state.delta_delegation` for epoch transition
+   - Reduces `del_state.total_delegation` by slashed amount **immediately in current epoch**
+   - **Note:** Does NOT modify `delta_delegation` - only affects active stake, not pending delegation changes
 
 6. **Token Transfer:**
    - Transfer slashed tokens from stake account custody to `slash_custody` via SPL Token CPI
+
+**Timing Semantics:**
+
+Slashing has different timing than normal delegation changes:
+
+| Operation | Modifies | Effect Timing | Rationale |
+|-----------|----------|---------------|-----------|
+| `add_delegation()` | `delta_delegation` | Next epoch (deferred) | Warmup period for new stake |
+| `remove_delegation()` | `delta_delegation` | Next epoch (deferred) | Cooldown period for withdrawals |
+| `apply_slash()` | `total_delegation` | **Current epoch (immediate)** | Punitive action must stop rewards ASAP |
+
+**Example:**
+- Epoch 100 start: `total_delegation = 1000`, `delta_delegation = 0`
+- During epoch 100: `add_delegation(500)` → `delta_delegation = +500`
+- During epoch 100: `apply_slash(300)` → `total_delegation = 700`
+- Epoch 100 rewards: Calculated using `total_delegation = 700` (slash already applied)
+- Epoch 100 end: `advance_delta_delegation()` → `total_delegation = 700 + 500 = 1200`, `delta_delegation = 0`
+
+This means pending delegations are NOT affected by slashes - only active stake at the time of slashing is penalized.
 
 **Key Differences from Pyth:**
 1. We need to handle both self-delegation and other-delegation separately in `apply_slash()`
@@ -450,19 +469,27 @@ pub fn apply_slash(
 pub fn apply_slash(
     &mut self,
     coordinator: &Pubkey,
-    slashed_amount: u64,  // Simpler: just total
+    stake_account_key: &Pubkey,
+    slashed_amount: u64,
     current_epoch: u64,
 ) -> Result<()> {
-    // Derive stake account positions (1-to-1 relationship)
-    let (_, positions_account) = Self::derive_coordinator_accounts(coordinator);
+    self.assert_up_to_date(current_epoch)?;
+
+    let coordinator_index = self.get_coordinator_index(coordinator)?;
+
+    // Derive coordinator's stake account (1-to-1 relationship)
+    let (coordinator_stake_account, _) = Self::derive_coordinator_accounts(coordinator);
 
     // Determine if self-stake or other-stake
-    let del_state = if positions_account == self.coordinator_stake_accounts[idx] {
-        &mut self.self_del_state[idx]
+    let del_state = if stake_account_key == &coordinator_stake_account {
+        &mut self.self_del_state[coordinator_index]
     } else {
-        &mut self.del_state[idx]
+        &mut self.del_state[coordinator_index]
     };
+
     del_state.total_delegation -= slashed_amount;
+
+    Ok(())
 }
 ```
 

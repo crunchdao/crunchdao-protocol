@@ -2204,6 +2204,10 @@ export type CoordinatorPool = {
           {
             "name": "y",
             "type": "u64"
+          },
+          {
+            "name": "slashCustody",
+            "type": "pubkey"
           }
         ]
       }
@@ -2276,6 +2280,15 @@ export type CoordinatorPool = {
           {
             "name": "numEvents",
             "type": "u64"
+          },
+          {
+            "name": "numSlashEvents",
+            "type": {
+              "array": [
+                "u64",
+                215
+              ]
+            }
           }
         ]
       }
