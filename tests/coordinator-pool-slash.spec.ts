@@ -1,6 +1,6 @@
 import * as anchor from "@coral-xyz/anchor";
 import { AnchorProvider, BN, Program, Wallet } from "@coral-xyz/anchor";
-import { PublicKey, Keypair } from "@solana/web3.js";
+import { PublicKey } from "@solana/web3.js";
 import {
   log,
   requestAirdrop,
@@ -8,14 +8,14 @@ import {
   waitForConfirmation,
 } from "@crunchdao/sdk";
 import { CoordinatorPool, Staking, StakingIDL, CoordinatorPoolIDL } from "@crunchdao/programs";
-import { setupCoordinatorPoolProgram, setupStakingProgram } from "./spec.utils";
+import { setupCoordinatorPoolProgram } from "./spec.utils";
 import {
   REWARD_AUTHORITY_KEYPAIR,
   USER_KEYPAIR,
   COORDINATOR_KEYPAIR,
   initializeTestAccounts,
 } from "./spec.accounts.initialize";
-import { getAccount, TOKEN_PROGRAM_ID } from "@solana/spl-token";
+import { TOKEN_PROGRAM_ID } from "@solana/spl-token";
 
 const COORDINATOR_POOL_PROGRAM_ID = new PublicKey(CoordinatorPoolIDL.address);
 const STAKING_PROGRAM_ID = new PublicKey(StakingIDL.address);
@@ -32,7 +32,6 @@ describe("Coordinator Pool Slashing", () => {
   let rewardAuthorityProgram: Program<CoordinatorPool>;
   let userPoolProgram: Program<CoordinatorPool>;
   let stakingProgram: Program<Staking>;
-  let userStakingProgram: Program<Staking>;
   let provider: AnchorProvider;
   let slashCustody: PublicKey;
   let coordinatorPubkey: PublicKey;
@@ -51,14 +50,6 @@ describe("Coordinator Pool Slashing", () => {
       provider.opts
     );
     stakingProgram = new Program<Staking>(StakingIDL, stakingProvider);
-
-    const userStakingWallet = new Wallet(USER_KEYPAIR);
-    const userStakingProvider = new AnchorProvider(
-      provider.connection,
-      userStakingWallet,
-      provider.opts
-    );
-    userStakingProgram = new Program<Staking>(StakingIDL, userStakingProvider);
 
     // Request airdrops
     await requestAirdrop(provider.connection, REWARD_AUTHORITY_KEYPAIR.publicKey, 2);

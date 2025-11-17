@@ -1,6 +1,6 @@
 import * as anchor from "@coral-xyz/anchor";
 import { AnchorProvider, BN, Program, Wallet } from "@coral-xyz/anchor";
-import { PublicKey, Keypair } from "@solana/web3.js";
+import { PublicKey } from "@solana/web3.js";
 import {
   log,
   requestAirdrop,
@@ -8,7 +8,7 @@ import {
   getCoordinatorPoolConfig,
 } from "@crunchdao/sdk";
 import { CoordinatorPool, Staking, StakingIDL, CoordinatorPoolIDL } from "@crunchdao/programs";
-import { setupCoordinatorPoolProgram, setupStakingProgram } from "./spec.utils";
+import { setupCoordinatorPoolProgram } from "./spec.utils";
 import {
   REWARD_AUTHORITY_KEYPAIR,
   USER_KEYPAIR,
@@ -177,19 +177,11 @@ describe("End-to-End Slashing Flow", () => {
         log.warn("Stake account may already exist:", error);
       }
 
-      // Deposit tokens to custody
-      const depositAmount = INITIAL_STAKE_AMOUNT.div(new BN(2)); // Deposit half
-
       try {
-        const [stakingConfigPDA] = PublicKey.findProgramAddressSync(
-          [Buffer.from(STAKING_CONFIG_SEED)],
-          STAKING_PROGRAM_ID
-        );
-
         // First need to get or create the custody account
         const custodyAccount = await getAccount(provider.connection, userCustody);
         log.info("Custody exists with balance:", custodyAccount.amount.toString());
-      } catch (error) {
+      } catch {
         log.info("Custody does not exist yet, will be created on deposit");
       }
 
