@@ -273,6 +273,85 @@ impl<'a> DynamicPositionArray<'a> {
         }
         Ok(())
     }
+
+    /// Slash all positions matching the specified coordinator
+    ///
+    /// Iterates through all positions and for each position targeting the coordinator:
+    /// - Calculates slash amount: (amount * slash_ratio) / 1,000,000
+    /// - Reduces position amount or deletes position if fully slashed
+    /// - Returns total amount slashed across all positions
+    ///
+    /// # Arguments
+    /// * `current_epoch` - The current epoch (for position state checks)
+    /// * `coordinator` - The coordinator pubkey to slash positions for
+    /// * `slash_ratio` - Ratio to slash (0-1,000,000 representing 0-100% with 6 decimals)
+    /// * `next_index` - Mutable reference to the next position index counter
+    ///
+    /// # Returns
+    /// Total amount slashed across all positions
+    pub fn slash_positions(
+        &mut self,
+        _current_epoch: u64,
+        coordinator: &Pubkey,
+        slash_ratio: u64,
+        next_index: &mut u8,
+    ) -> Result<u64> {
+        require!(
+            slash_ratio <= 1_000_000,
+            ErrorCode::InvalidSlashRatio
+        );
+
+        let mut total_slashed: u64 = 0;
+        let position_capacity = self.get_position_capacity();
+
+        // Iterate through all positions
+        for i in 0..position_capacity {
+            if let Some(mut position) = self.read_position(i)? {
+                // Check if this position targets the coordinator being slashed
+                if let TargetWithParameters::CoordinatorPool {
+                    coordinator: pos_coordinator,
+                } = position.target_with_parameters
+                {
+                    if pos_coordinator == *coordinator {
+                        // Calculate slash amount
+                        let slash_amount = position
+                            .amount
+                            .checked_mul(slash_ratio)
+                            .ok_or(ErrorCode::GenericOverflow)?
+                            .checked_div(1_000_000)
+                            .ok_or(ErrorCode::GenericOverflow)?;
+
+                        total_slashed = total_slashed
+                            .checked_add(slash_amount)
+                            .ok_or(ErrorCode::GenericOverflow)?;
+
+                        // Reduce or delete position
+                        if slash_amount >= position.amount {
+                            // Fully slashed - delete position
+                            self.make_none(i, next_index)?;
+                        } else {
+                            // Partially slashed - reduce amount
+                            position.amount = position
+                                .amount
+                                .checked_sub(slash_amount)
+                                .ok_or(ErrorCode::GenericOverflow)?;
+                            self.write_position(i, &position)?;
+                        }
+
+                        msg!(
+                            "Slashed {} from position {} (coordinator: {})",
+                            slash_amount,
+                            i,
+                            coordinator
+                        );
+                    }
+                }
+            }
+        }
+
+        msg!("Total slashed: {} for coordinator: {}", total_slashed, coordinator);
+        Ok(total_slashed)
+    }
 }
 
 // not used for now, but may be useful in the future

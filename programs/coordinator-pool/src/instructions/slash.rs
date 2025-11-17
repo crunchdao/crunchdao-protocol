@@ -142,19 +142,13 @@ pub fn slash(ctx: Context<Slash>, coordinator: Pubkey, index: u64) -> Result<()>
         .ok_or(CoordinatorPoolError::GenericOverflow)?;
 
     // 7. CPI to staking program to slash positions
-    // TODO: This will be implemented in Phase 3 when we add slash_account to staking program
-    // For now, we'll use a placeholder value
-    let slashed_amount: u64 = 0;
-
-    /*
-    // This is what the final implementation will look like:
     let cpi_accounts = staking::cpi::accounts::SlashAccount {
+        pool_authority: ctx.accounts.pool_config.to_account_info(),
         config: ctx.accounts.staking_config.to_account_info(),
         stake_account: ctx.accounts.stake_account.to_account_info(),
         stake_positions: ctx.accounts.stake_positions.to_account_info(),
         custody: ctx.accounts.stake_account_custody.to_account_info(),
         slash_custody: ctx.accounts.slash_custody.to_account_info(),
-        pool_authority: Some(ctx.accounts.pool_config.to_account_info()),
         token_program: ctx.accounts.token_program.to_account_info(),
     };
 
@@ -165,7 +159,6 @@ pub fn slash(ctx: Context<Slash>, coordinator: Pubkey, index: u64) -> Result<()>
             .with_signer(signer_seeds);
 
     let slashed_amount = staking::cpi::slash_account(cpi_ctx, coordinator, slash_event.slash_ratio)?.get();
-    */
 
     msg!(
         "Slashed {} tokens from stake account {} for coordinator {}",
