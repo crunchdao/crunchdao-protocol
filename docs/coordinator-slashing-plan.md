@@ -316,35 +316,21 @@ async getSlashEvents(
 **6.2 Admin CLI Commands** (`packages/admin-cli/src/commands/coordinator-pool/`)
 ```bash
 # Create slash event (authority only)
-crunch-admin coordinator-pool create-slash-event <coordinator> <ratio> --reason "fraud"
+crunch-admin coordinator-pool create-slash-event <coordinator> <index> <ratio>
 
 # Execute slash for a delegator (permissionless)
 crunch-admin coordinator-pool execute-slash <coordinator> <delegator> <index>
 
-# List slash events
+# List slash events for a coordinator
 crunch-admin coordinator-pool list-slash-events <coordinator>
-
-# Simulate slash impact
-crunch-admin coordinator-pool simulate-slash <coordinator> <ratio>
 ```
+
+**Note:** No `--reason` flag - reasons/justification should be published off-chain (governance forums, proposals, etc.) like Pyth does.
 
 **6.3 Helper Utilities** (`packages/sdk/lib/utils/slashing.ts` - NEW)
 - `calculateSlashImpact()` - Preview slashing effects
 - `fetchSlashHistory()` - Get all slash events for coordinator
 - `needsSlashProcessing()` - Check if delegator has pending slashes
-
-### Phase 7 – Documentation (≈2 files)
-
-**7.1 Slashing Guide** (`docs/slashing.md` - NEW)
-- Governance process for creating slash events
-- Security model and safeguards
-- Delegator responsibilities
-- Examples and scenarios
-
-**7.2 Update Existing Docs**
-- `README.md` - Add slashing overview
-- `CLAUDE.md` - Document new instructions and patterns
-- API reference for SDK methods
 
 ---
 
@@ -374,7 +360,7 @@ This section provides a comprehensive analysis of how our coordinator slashing i
 | Stake Account Mapping | Many-to-one (multiple stake accounts per publisher) | **One-to-one (coordinator → stake account)** |
 | Stake Account Lookup | Stored in pool_data, passed as parameter | **Derived from coordinator pubkey** |
 | Position States | UNLOCKED, LOCKING, LOCKED, PREUNLOCKING, UNLOCKING | WARMUP, ACTIVE |
-| Delegation Tracking | Single `del_state` | Separate `self_del_state` and `del_state` |
+| Delegation Tracking | Separate `self_del_state` and `del_state` | Same - separate tracking |
 | Fund Destination | `slash_custody` | Same - single `slash_custody` |
 | Governance Solvency Check | Has fallback to slash governance positions | Not implementing (unclear when needed) |
 
@@ -402,7 +388,7 @@ This section provides a comprehensive analysis of how our coordinator slashing i
 | Position iteration & slashing | ✅ | ✅ | Adopting |
 | Governance position fallback | ✅ | ❌ | Not needed (different model) |
 | Position lock/cooldown | ✅ | ❌ | **NOT implementing** (instant unstake) |
-| Self vs other delegation split | ❌ | ✅ | Our enhancement |
+| Self vs other delegation split | ✅ | ✅ | Adopting |
 | Property-based testing | ✅ | ✅ | Adopting (QuickCheck) |
 | CPI for slashing execution | ✅ | ✅ | Adopting |
 | Delegation record validation | ✅ | ✅ | Already implemented! |
@@ -524,7 +510,7 @@ pub fn apply_slash(
 
 **Key differences:**
 - Coordinators instead of publishers (naming only)
-- Self/other delegation split in accounting
+- One-to-one stake account mapping (vs many-to-one)
 - **Instant unstaking allowed** - delegators can escape slashing by closing positions quickly
 - Simpler position states (WARMUP/ACTIVE vs 5-state machine)
 
