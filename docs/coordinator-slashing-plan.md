@@ -80,12 +80,13 @@ This plan is aligned with the Pyth Governance Staking slashing mechanism (https:
    ```rust
    pool_data.apply_slash(
        &coordinator.key(),
+       &stake_account.key(),  // Identifies which stake account was slashed
        slashed_amount,
        current_epoch,
    )?;
    ```
-   - Derives stake account positions address from coordinator (1-to-1 relationship)
-   - Determines if self-stake vs other-stake
+   - Uses `stake_account_key` to determine if self-stake vs other-stake by comparing to coordinator's derived stake account
+   - Derives coordinator's stake account for comparison (1-to-1 relationship)
    - Reduces `del_state.total_delegation` by slashed amount **immediately in current epoch**
    - **Note:** Does NOT modify `delta_delegation` - only affects active stake, not pending delegation changes
 
