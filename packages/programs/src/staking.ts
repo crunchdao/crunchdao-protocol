@@ -1379,6 +1379,150 @@ export type Staking = {
       ]
     },
     {
+      "name": "slashAccount",
+      "discriminator": [
+        185,
+        97,
+        8,
+        208,
+        118,
+        205,
+        166,
+        2
+      ],
+      "accounts": [
+        {
+          "name": "poolAuthority",
+          "docs": [
+            "Pool authority (coordinator pool config PDA) - required to authorize slashing"
+          ],
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  52
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "stakeAccount",
+          "docs": [
+            "Stake account being slashed"
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  97,
+                  99,
+                  99,
+                  111,
+                  117,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "stake_account.user_key",
+                "account": "stakingAccount"
+              }
+            ]
+          }
+        },
+        {
+          "name": "stakePositions",
+          "writable": true
+        },
+        {
+          "name": "custody",
+          "docs": [
+            "Custody account holding staked tokens"
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "stake_account.user_key",
+                "account": "stakingAccount"
+              }
+            ]
+          }
+        },
+        {
+          "name": "slashCustody",
+          "docs": [
+            "Slash custody - destination for slashed tokens"
+          ],
+          "writable": true
+        },
+        {
+          "name": "tokenProgram",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": [
+        {
+          "name": "coordinator",
+          "type": "pubkey"
+        },
+        {
+          "name": "slashRatio",
+          "type": "u64"
+        }
+      ],
+      "returns": "u64"
+    },
+    {
       "name": "updateConfig",
       "discriminator": [
         29,
