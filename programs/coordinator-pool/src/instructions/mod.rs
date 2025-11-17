@@ -18,3 +18,6 @@ pub use seasons::*;
 
 pub mod merge_delegation_positions;
 pub use merge_delegation_positions::*;
+
+pub mod slash;
+pub use slash::*;

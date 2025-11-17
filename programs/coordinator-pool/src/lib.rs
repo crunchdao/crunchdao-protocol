@@ -94,4 +94,22 @@ pub mod coordinator_pool {
     pub fn update_y(ctx: Context<UpdateConfig>, y: frac64) -> Result<()> {
         instructions::admin::update_config::update_y(ctx, y)
     }
+
+    pub fn create_slash_event(
+        ctx: Context<CreateSlashEvent>,
+        coordinator: Pubkey,
+        index: u64,
+        slash_ratio: frac64,
+    ) -> Result<()> {
+        instructions::admin::create_slash_event::create_slash_event(
+            ctx,
+            coordinator,
+            index,
+            slash_ratio,
+        )
+    }
+
+    pub fn slash(ctx: Context<Slash>, coordinator: Pubkey, index: u64) -> Result<()> {
+        instructions::slash::slash(ctx, coordinator, index)
+    }
 }
