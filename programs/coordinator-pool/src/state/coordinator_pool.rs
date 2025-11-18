@@ -705,7 +705,7 @@ mod tests {
         test_staking_state.create_stake_account(delegator_2_stake_account);
 
         let epoch_emission = 1000_000_000;
-        let total_reward_delta = 20; //allow some rounding error, this is in parts per million
+        let total_reward_delta = 20; // allow some rounding error, this is in parts per million
 
         // Set up the season
         let season = Season {
