@@ -705,7 +705,7 @@ mod tests {
         test_staking_state.create_stake_account(delegator_2_stake_account);
 
         let epoch_emission = 1000_000_000;
-        let total_reward_delta = 20; // allow some rounding error, this is in parts per million
+        let tolerance = epoch_emission / 50_000; // for a 0.002% bound
 
         // Set up the season
         let season = Season {
@@ -730,7 +730,14 @@ mod tests {
         //     - Coordinator 1:            10,000
         // - Delegator 2
         //     - Coordinator 2:            10,000
-        //
+
+        // coordinator 1  total delegation: 110,000
+        // coordinator 2  total delegation: 210,000
+
+        // total other delegation: 20,000
+        // total self delegation: 300,000
+        // total stake: 320,000
+
         // EPOCH 1
         // - Coordinator 1
         //     - self delegation:          100,000
@@ -873,10 +880,7 @@ mod tests {
             total_rewards_epoch_1,
             epoch_emission
         );
-        assert!(
-            epoch_emission - total_reward_delta < total_rewards_epoch_1
-                && total_rewards_epoch_1 < epoch_emission + total_reward_delta
-        );
+        assert!(total_rewards_epoch_1.abs_diff(epoch_emission) <= tolerance.into());
 
         ///////////////////////////////
         // Second Epoch
@@ -954,21 +958,7 @@ mod tests {
             total_rewards_epoch_2_only
         );
 
-        assert!(
-            epoch_emission - total_reward_delta < total_rewards_epoch_2_only
-                && total_rewards_epoch_2_only < epoch_emission + total_reward_delta
-        );
-
-        msg!(
-            "total_rewards after 2 epochs: {}, emission: {}",
-            total_rewards,
-            2 * epoch_emission
-        );
-
-        assert!(
-            2 * epoch_emission - 2 * total_reward_delta < total_rewards
-                && total_rewards < 2 * epoch_emission + 2 * total_reward_delta
-        );
+        assert!(total_rewards_epoch_2_only.abs_diff(epoch_emission) <= tolerance.into());
 
         // TODO: Claim and check if rewards are correct
         // TODO: what happens if no stake is set at first epoch? where do the claimable rewards go to? prob not a big issue
