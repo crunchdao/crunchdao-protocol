@@ -11,7 +11,7 @@ import { PublicKey } from "@solana/web3.js";
 export class GetCrunchCommand extends BaseCommand {
   private getCrunchService() {
     return CrunchServiceWithContext({
-      program: this.program,
+      program: this.coordinatorProgram,
     });
   }
 
@@ -192,7 +192,7 @@ export class GetCrunchCommand extends BaseCommand {
     }
 
     const crunchAccountService = CrunchAccountServiceWithContext({
-      program: this.program,
+      program: this.coordinatorProgram,
     });
 
     try {
@@ -258,11 +258,12 @@ export class GetCrunchCommand extends BaseCommand {
       try {
         const [registrationStateAddress] = PublicKey.findProgramAddressSync(
           [Buffer.from("crunch_registration_state_2"), crunchAddress.toBuffer()],
-          this.program.programId
+          this.coordinatorProgram.programId
         );
-        const registrationState = await this.program.account.crunchRegistrationState.fetch(
-          registrationStateAddress
-        );
+        const registrationState =
+          await this.coordinatorProgram.account.crunchRegistrationState.fetch(
+            registrationStateAddress
+          );
         nextCruncherIndex = registrationState.nextIndex;
       } catch (e) {
         // Registration state doesn't exist yet or RPC error
@@ -274,7 +275,7 @@ export class GetCrunchCommand extends BaseCommand {
       // Fetch claim records for this crunch to identify registered crunchers
       let claimRecords: any[] = [];
       try {
-        claimRecords = await this.program.account.checkpointClaimRecord.all([
+        claimRecords = await this.coordinatorProgram.account.checkpointClaimRecord.all([
           {
             memcmp: {
               offset: 8 + 2, // discriminator + cruncher_index (u16)
@@ -291,7 +292,7 @@ export class GetCrunchCommand extends BaseCommand {
       const claimRecordToCruncher = new Map<string, any>();
       let allCrunchers: Array<{ publicKey: PublicKey; account: any }> = [];
       try {
-        allCrunchers = await this.program.account.cruncher.all();
+        allCrunchers = await this.coordinatorProgram.account.cruncher.all();
         for (const cruncherAccount of allCrunchers) {
           const [claimRecordAddress] = PublicKey.findProgramAddressSync(
             [
@@ -299,7 +300,7 @@ export class GetCrunchCommand extends BaseCommand {
               crunchAddress.toBuffer(),
               cruncherAccount.publicKey.toBuffer(),
             ],
-            this.program.programId
+            this.coordinatorProgram.programId
           );
           claimRecordToCruncher.set(claimRecordAddress.toBase58(), cruncherAccount);
         }
@@ -329,15 +330,19 @@ export class GetCrunchCommand extends BaseCommand {
       const modelAccountsData = new Map<string, any>();
       if (modelAddressesToFetch.length > 0) {
         try {
-          const accountsInfo = await this.program.provider.connection.getMultipleAccountsInfo(
-            modelAddressesToFetch
-          );
+          const accountsInfo =
+            await this.coordinatorProgram.provider.connection.getMultipleAccountsInfo(
+              modelAddressesToFetch
+            );
 
           for (let i = 0; i < modelAddressesToFetch.length; i++) {
             const accountInfo = accountsInfo[i];
             if (accountInfo && accountInfo.data) {
               try {
-                const decoded = this.program.coder.accounts.decode("model", accountInfo.data);
+                const decoded = this.coordinatorProgram.coder.accounts.decode(
+                  "model",
+                  accountInfo.data
+                );
                 modelAccountsData.set(modelAddressesToFetch[i].toString(), decoded);
               } catch {
                 // Failed to decode, will use fallback data
@@ -412,7 +417,10 @@ export class GetCrunchCommand extends BaseCommand {
       let rewardVaultBalance = 0;
       let rewardVaultDisplay = crunch.rewardVault.toBase58();
       try {
-        const vaultAccount = await getAccount(this.program.provider.connection, crunch.rewardVault);
+        const vaultAccount = await getAccount(
+          this.coordinatorProgram.provider.connection,
+          crunch.rewardVault
+        );
         rewardVaultBalance = Number(vaultAccount.amount);
         rewardVaultDisplay = `${crunch.rewardVault.toBase58()} (${formatMicroUsdcToUsdc(
           rewardVaultBalance

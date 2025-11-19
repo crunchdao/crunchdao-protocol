@@ -4,7 +4,7 @@ import { EnhancedBaseCommand } from "@crunchdao/shared-cli";
 export class StartCommand extends EnhancedBaseCommand {
   async execute(crunchName: string): Promise<void> {
     const crunchService = CrunchServiceWithContext({
-      program: this.program,
+      program: this.coordinatorProgram,
     });
 
     try {

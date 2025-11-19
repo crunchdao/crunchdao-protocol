@@ -41,7 +41,7 @@ export class GetCruncherCommand extends BaseCommand {
     }
 
     const crunchAccountService = CrunchAccountServiceWithContext({
-      program: this.program,
+      program: this.coordinatorProgram,
     });
 
     try {
@@ -54,7 +54,9 @@ export class GetCruncherCommand extends BaseCommand {
       // Fetch cruncher account to get the name
       let cruncherName = "Unknown";
       try {
-        const cruncherAccount = await this.program.account.cruncher.fetch(cruncherAddress);
+        const cruncherAccount = await this.coordinatorProgram.account.cruncher.fetch(
+          cruncherAddress
+        );
         cruncherName = cruncherAccount.name;
       } catch {
         // Cruncher account might not exist, that's okay

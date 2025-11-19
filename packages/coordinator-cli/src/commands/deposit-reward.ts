@@ -4,13 +4,13 @@ import { CrunchServiceWithContext, CrunchAccountServiceWithContext } from "@crun
 export class DepositRewardCommand extends EnhancedBaseCommand {
   private getCrunchService() {
     return CrunchServiceWithContext({
-      program: this.program,
+      program: this.coordinatorProgram,
     });
   }
 
   private getCrunchAccountService() {
     return CrunchAccountServiceWithContext({
-      program: this.program,
+      program: this.coordinatorProgram,
     });
   }
 
