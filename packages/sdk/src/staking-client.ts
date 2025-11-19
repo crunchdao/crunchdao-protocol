@@ -64,7 +64,9 @@ export class StakingClient {
       // When no provider is passed, create programs without provider
       // These programs use the environment's default provider
       stakingProgram = new Program(StakingIDL as Staking) as unknown as Program<Staking>;
-      coordinatorPoolProgram = new Program(CoordinatorPoolIDL as CoordinatorPool) as unknown as Program<CoordinatorPool>;
+      coordinatorPoolProgram = new Program(
+        CoordinatorPoolIDL as CoordinatorPool
+      ) as unknown as Program<CoordinatorPool>;
     }
 
     return new StakingStatistics(stakingProgram, coordinatorPoolProgram);

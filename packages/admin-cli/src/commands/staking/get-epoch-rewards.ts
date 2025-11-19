@@ -67,7 +67,12 @@ export class GetEpochRewardsCommand extends BaseCommand {
 
   private displayRewardsTable(
     epoch: bigint,
-    rewards: { address: string; selfRewards: bigint; delegateRewards: bigint; totalRewards: bigint }[]
+    rewards: {
+      address: string;
+      selfRewards: bigint;
+      delegateRewards: bigint;
+      totalRewards: bigint;
+    }[]
   ): void {
     // Header
     console.log(chalk.cyan.bold(`\n📊 Rewards for Epoch ${epoch}`));
