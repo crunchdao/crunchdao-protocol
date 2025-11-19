@@ -6,7 +6,7 @@ export class ClaimCommand extends BaseCommand {
   private getCruncherService() {
     const getPriorityFee = async () => 0;
     return CruncherServiceWithContext({
-      program: this.program,
+      program: this.coordinatorProgram,
       getPriorityFee: getPriorityFee,
     });
   }
