@@ -1,5 +1,11 @@
 # @crunchdao/coordinator-cli
 
+## 4.1.0
+
+### Minor Changes
+
+- [#269](https://github.com/crunchdao/crunchdao-protocol/pull/269) [`f1f8851`](https://github.com/crunchdao/crunchdao-protocol/commit/f1f88512fcb6709eaf819d84c7afa58ce71b0bcb) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Use this.coordinatorProgram not this.program
+
 ## 4.0.2
 
 ### Patch Changes
