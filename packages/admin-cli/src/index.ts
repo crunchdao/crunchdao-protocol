@@ -36,6 +36,7 @@ import { StakingUpgradeIdlCommand } from "./commands/staking/upgrade-idl";
 import { StakingDeployProgramCommand } from "./commands/staking/deploy-program";
 import { UpdateStakingConfigCommand } from "./commands/staking/update-config";
 import { ShowStakingConfigCommand } from "./commands/staking/show-config";
+import { GetEpochRewardsCommand } from "./commands/staking/get-epoch-rewards";
 
 // Token commands
 import { SetupTokenCommand } from "./commands/token/setup";
@@ -406,6 +407,16 @@ stakingPoolCommands
     const opts = program.opts();
     const cmd = new ShowStakingConfigCommand(opts);
     await cmd.execute();
+  });
+
+stakingPoolCommands
+  .command("get-epoch-rewards")
+  .description("Get rewards per cruncher for a specific epoch")
+  .argument("[epoch]", "Epoch number to query (defaults to last completed epoch)")
+  .action(async (epoch) => {
+    const opts = program.opts();
+    const cmd = new GetEpochRewardsCommand(opts);
+    await cmd.execute(epoch);
   });
 
 // CRNCH token management commands
