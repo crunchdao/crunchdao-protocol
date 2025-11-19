@@ -26,10 +26,7 @@ export class ListCrunchesCommand extends BaseCommand {
         crunchAccounts.map(async (crunchAccount) => {
           // Derive CrunchRegistrationState PDA
           const [registrationStatePda] = PublicKey.findProgramAddressSync(
-            [
-              Buffer.from(CRUNCH_REGISTRATION_STATE_SEED),
-              crunchAccount.publicKey.toBuffer(),
-            ],
+            [Buffer.from(CRUNCH_REGISTRATION_STATE_SEED), crunchAccount.publicKey.toBuffer()],
             this.coordinatorProgram.programId
           );
 
