@@ -14,6 +14,7 @@ import { UpdateFoundationMarginPercentageCommand } from "./commands/update-found
 import { UpdateFoundationWalletCommand } from "./commands/update-foundation-wallet";
 import { UpdateBurnWalletCommand } from "./commands/update-burn-wallet";
 import { ListCoordinatorsCommand } from "./commands/coordinator/list-coordinators";
+import { ListCrunchesCommand } from "./commands/coordinator/list-crunches";
 import { PurgeUnusedCrunchersCommand } from "./commands/coordinator/purge-unused-crunchers";
 import { CompactUnusedCrunchersCommand } from "./commands/coordinator/compact-unused-crunchers";
 import { ResetCrunchCrunchersCommand } from "./commands/coordinator/reset-crunch-crunchers";
@@ -196,6 +197,15 @@ coordinatorCommand
   .action(async () => {
     const opts = program.opts();
     const cmd = new ListCoordinatorsCommand(opts);
+    await cmd.execute();
+  });
+
+coordinatorCommand
+  .command("list-crunches")
+  .description("List all crunch accounts with their details")
+  .action(async () => {
+    const opts = program.opts();
+    const cmd = new ListCrunchesCommand(opts);
     await cmd.execute();
   });
 
