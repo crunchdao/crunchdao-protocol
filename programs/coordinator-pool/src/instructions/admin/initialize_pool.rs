@@ -43,6 +43,7 @@ pub fn initialize_pool(
     let global_config: &Account<'_, staking::state::StakingConfig> = &ctx.accounts.config_account;
     let pool_config = &mut ctx.accounts.pool_config;
 
+    //make sure that we will not yield more than 1% per epoch
     require_gte!(FRAC_64_MULTIPLIER / 100, y, CoordinatorPoolError::InvalidY);
 
     pool_config.coordinator_pool_data = ctx.accounts.coordinator_pool_data.key();
