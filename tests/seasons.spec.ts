@@ -11,7 +11,7 @@ import {
 import { CoordinatorPool, Staking, StakingIDL } from "@crunchdao/programs";
 
 import { setupCoordinatorPoolProgram } from "./spec.utils";
-import { getSeasonsAddress } from "@crunchdao/sdk/src/pdas";
+import { getSeasonsAddress } from "@crunchdao/sdk";
 
 import {
   REWARD_AUTHORITY_KEYPAIR,

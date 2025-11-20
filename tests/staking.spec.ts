@@ -761,7 +761,7 @@ describe("test the poolprogram with user wallet", () => {
     expect(claimableRewards.totalRewards).toBe(0n);
   }, 30000);
 
-  it("caclulate the correct staking APY", async () => {
+  it("calculate the correct staking APY", async () => {
     const apy = await stakingClient.getApyForCoordinator(COORDINATOR_KEYPAIR.publicKey);
     log.debug("staking APY", apy);
     expect(apy).toBeGreaterThan(0);
