@@ -112,7 +112,7 @@ export class StakingClient {
     return this.stakingService.getUserCrnchATA();
   }
 
-  /* eslint-disable-next-line no-unused-vars */
+  /* eslint-disable-next-line @typescript-eslint/no-unused-vars */
   public async getApyForCoordinator(_coordinatorAddress: PublicKey): Promise<number> {
     // Get coordinator pool data with events
     if (!this.activeSeason) {
