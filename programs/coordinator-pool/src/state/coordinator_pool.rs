@@ -572,6 +572,83 @@ mod tests {
         }
     }
 
+    fn calculate_reward_for_account(
+        pool_data: &CoordinatorPoolData,
+        staking_state: &mut TestStakingState,
+        stake_account: &Pubkey,
+        stake_positions_owner: &Pubkey,
+        coordinator: &Pubkey,
+        current_epoch: u64,
+    ) -> u64 {
+        let positions = staking_state
+            .get_positions_mut(stake_account)
+            .unwrap()
+            .to_dynamic_position_array();
+        pool_data
+            .calculate_reward(
+                0,
+                stake_positions_owner,
+                &positions,
+                coordinator,
+                current_epoch,
+            )
+            .unwrap()
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn calculate_rewards_snapshot(
+        pool_data: &CoordinatorPoolData,
+        staking_state: &mut TestStakingState,
+        delegator_1_stake_account: &Pubkey,
+        coordinator_1_stake_account: &Pubkey,
+        coordinator_1_key: &Pubkey,
+        delegator_2_stake_account: &Pubkey,
+        coordinator_2_stake_account: &Pubkey,
+        coordinator_2_key: &Pubkey,
+        current_epoch: u64,
+    ) -> (u64, u64, u64, u64) {
+        let zero_pubkey = Pubkey::default();
+        let delegator_reward = calculate_reward_for_account(
+            pool_data,
+            staking_state,
+            delegator_1_stake_account,
+            &zero_pubkey,
+            coordinator_1_key,
+            current_epoch,
+        );
+        let coordinator_reward = calculate_reward_for_account(
+            pool_data,
+            staking_state,
+            coordinator_1_stake_account,
+            coordinator_1_stake_account,
+            coordinator_1_key,
+            current_epoch,
+        );
+        let delegator_2_reward = calculate_reward_for_account(
+            pool_data,
+            staking_state,
+            delegator_2_stake_account,
+            &zero_pubkey,
+            coordinator_2_key,
+            current_epoch,
+        );
+        let coordinator_2_reward = calculate_reward_for_account(
+            pool_data,
+            staking_state,
+            coordinator_2_stake_account,
+            coordinator_2_stake_account,
+            coordinator_2_key,
+            current_epoch,
+        );
+
+        (
+            delegator_reward,
+            coordinator_reward,
+            delegator_2_reward,
+            coordinator_2_reward,
+        )
+    }
+
     #[test]
     #[allow(deprecated)]
     fn test_circular_events() {
@@ -627,7 +704,9 @@ mod tests {
         test_staking_state.create_stake_account(delegator_1_stake_account);
         test_staking_state.create_stake_account(delegator_2_stake_account);
 
-        let epoch_emission = 1_000_000;
+        let epoch_emission = 1000_000_000;
+        let tolerance = epoch_emission / 50_000; // for a 0.002% bound
+
         // Set up the season
         let season = Season {
             start_epoch: 0,
@@ -651,7 +730,14 @@ mod tests {
         //     - Coordinator 1:            10,000
         // - Delegator 2
         //     - Coordinator 2:            10,000
-        //
+
+        // coordinator 1  total delegation: 110,000
+        // coordinator 2  total delegation: 210,000
+
+        // total other delegation: 20,000
+        // total self delegation: 300,000
+        // total stake: 320,000
+
         // EPOCH 1
         // - Coordinator 1
         //     - self delegation:          100,000
@@ -766,74 +852,35 @@ mod tests {
         //////////////////////////////////////////////////////////////
         // check the claimable rewards
         // for delegator 1 and coordinator 1
-        let delegator_reward = {
-            let positions = test_staking_state
-                .get_positions_mut(&delegator_1_stake_account)
-                .unwrap()
-                .to_dynamic_position_array();
-            pool_data
-                .calculate_reward(0, &Pubkey::default(), &positions, &coordinator_1_key, 2)
-                .unwrap()
-        };
-
-        let coordinator_reward = {
-            let positions = test_staking_state
-                .get_positions_mut(&coordinator_1_stake_account)
-                .unwrap()
-                .to_dynamic_position_array();
-            pool_data
-                .calculate_reward(
-                    0,
-                    &coordinator_1_stake_account,
-                    &positions,
-                    &coordinator_1_key,
-                    2,
-                )
-                .unwrap()
-        };
-
         //////////////////////////////////////////////////////////////
         // check the claimable rewards
-        // for delegator 1
-        msg!("---------------------------------delegator 2 rewards for coordinator 2---------------------------------");
-        let delegator_2_reward = {
-            let positions = test_staking_state
-                .get_positions_mut(&delegator_2_stake_account)
-                .unwrap()
-                .to_dynamic_position_array();
-            pool_data
-                .calculate_reward(0, &Pubkey::default(), &positions, &coordinator_2_key, 2)
-                .unwrap()
-        };
+        let (delegator_reward, coordinator_reward, delegator_2_reward, coordinator_2_reward) =
+            calculate_rewards_snapshot(
+                &pool_data,
+                &mut test_staking_state,
+                &delegator_1_stake_account,
+                &coordinator_1_stake_account,
+                &coordinator_1_key,
+                &delegator_2_stake_account,
+                &coordinator_2_stake_account,
+                &coordinator_2_key,
+                2,
+            );
 
-        msg!("---------------------------------coordinator 2 rewards for coordinator 2---------------------------------");
-        let coordinator_2_reward = {
-            let positions = test_staking_state
-                .get_positions_mut(&coordinator_2_stake_account)
-                .unwrap()
-                .to_dynamic_position_array();
-            pool_data
-                .calculate_reward(
-                    0,
-                    &coordinator_2_stake_account,
-                    &positions,
-                    &coordinator_2_key,
-                    2,
-                )
-                .unwrap()
-        };
-        // First epoch nobody had stake
+        assert_eq!(delegator_reward, 31249999);
+        assert_eq!(coordinator_reward, 312499996);
 
-        assert_eq!(delegator_reward, 31249);
-        assert_eq!(coordinator_reward, 312499);
+        assert_eq!(delegator_2_reward, 31249999);
+        assert_eq!(coordinator_2_reward, 624999991);
 
-        // First epoch nobody had stake
-        assert_eq!(delegator_2_reward, 31249);
-        assert_eq!(coordinator_2_reward, 624999);
-        assert_eq!(
-            (delegator_2_reward + coordinator_2_reward + delegator_reward + coordinator_reward),
-            999_996
+        let total_rewards_epoch_1 =
+            delegator_2_reward + coordinator_2_reward + delegator_reward + coordinator_reward;
+        msg!(
+            "total_rewards_epoch_1: {}, emission: {}",
+            total_rewards_epoch_1,
+            epoch_emission
         );
+        assert!(total_rewards_epoch_1.abs_diff(epoch_emission) <= tolerance.into());
 
         ///////////////////////////////
         // Second Epoch
@@ -865,7 +912,53 @@ mod tests {
             + event_2_coordinator_2_data.other_reward_ratio;
         // Allow for small rounding errors (up to 2 parts per million)
         msg!("total_reward_ratio: {}", total_reward_ratio);
-        //assert!(total_reward_ratio >= 999_998 && total_reward_ratio <= 1_000_002);
+
+        let (
+            delegator_reward_epoch_2,
+            coordinator_reward_epoch_2,
+            delegator_2_reward_epoch_2,
+            coordinator_2_reward_epoch_2,
+        ) = calculate_rewards_snapshot(
+            &pool_data,
+            &mut test_staking_state,
+            &delegator_1_stake_account,
+            &coordinator_1_stake_account,
+            &coordinator_1_key,
+            &delegator_2_stake_account,
+            &coordinator_2_stake_account,
+            &coordinator_2_key,
+            3,
+        );
+
+        let delegator_reward_epoch_2_only =
+            delegator_reward_epoch_2.saturating_sub(delegator_reward);
+        let coordinator_reward_epoch_2_only =
+            coordinator_reward_epoch_2.saturating_sub(coordinator_reward);
+        let delegator_2_reward_epoch_2_only =
+            delegator_2_reward_epoch_2.saturating_sub(delegator_2_reward);
+        let coordinator_2_reward_epoch_2_only =
+            coordinator_2_reward_epoch_2.saturating_sub(coordinator_2_reward);
+
+        let total_rewards_epoch_2_only = delegator_reward_epoch_2_only
+            + coordinator_reward_epoch_2_only
+            + delegator_2_reward_epoch_2_only
+            + coordinator_2_reward_epoch_2_only;
+
+        let total_rewards = delegator_reward_epoch_2
+            + coordinator_reward_epoch_2
+            + delegator_2_reward_epoch_2
+            + coordinator_2_reward_epoch_2;
+
+        msg!(
+            "epoch_2 only rewards: delegator={} coordinator={} delegator2={} coordinator2={}, total={}",
+            delegator_reward_epoch_2_only,
+            coordinator_reward_epoch_2_only,
+            delegator_2_reward_epoch_2_only,
+            coordinator_2_reward_epoch_2_only,
+            total_rewards_epoch_2_only
+        );
+
+        assert!(total_rewards_epoch_2_only.abs_diff(epoch_emission) <= tolerance.into());
 
         // TODO: Claim and check if rewards are correct
         // TODO: what happens if no stake is set at first epoch? where do the claimable rewards go to? prob not a big issue

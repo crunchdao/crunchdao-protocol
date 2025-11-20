@@ -53,8 +53,31 @@ export class StakingClient {
   private coordinatorPoolProgram: Program<CoordinatorPool>;
   private stakingService: StakingService;
 
-  public static getStatistics(): StakingStatistics {
-    return new StakingStatistics(new Program(StakingIDL as Staking));
+  public static getStatistics(provider?: AnchorProvider): StakingStatistics {
+    let stakingProgram: Program<Staking>;
+    let coordinatorPoolProgram: Program<CoordinatorPool>;
+
+    if (provider) {
+      stakingProgram = new Program(StakingIDL as Staking, provider);
+      coordinatorPoolProgram = new Program(CoordinatorPoolIDL as CoordinatorPool, provider);
+    } else {
+      // When no provider is passed, create programs without provider
+      // These programs use the environment's default provider
+      stakingProgram = new Program(StakingIDL as Staking) as unknown as Program<Staking>;
+      coordinatorPoolProgram = new Program(
+        CoordinatorPoolIDL as CoordinatorPool
+      ) as unknown as Program<CoordinatorPool>;
+    }
+
+    return new StakingStatistics(stakingProgram, coordinatorPoolProgram);
+  }
+
+  /**
+   * Get staking statistics using the client's programs.
+   * Use this method when you need access to methods that require network calls.
+   */
+  public getStatisticsInstance(): StakingStatistics {
+    return new StakingStatistics(this.stakingProgram, this.coordinatorPoolProgram);
   }
   constructor(config: StakingClientConfig) {
     const { connection, network, wallet } = config;
