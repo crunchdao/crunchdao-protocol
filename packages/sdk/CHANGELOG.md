@@ -1,5 +1,11 @@
 # @crunchdao/sdk
 
+## 8.1.1
+
+### Patch Changes
+
+- [#272](https://github.com/crunchdao/crunchdao-protocol/pull/272) [`b4f3986`](https://github.com/crunchdao/crunchdao-protocol/commit/b4f398608568a6ca1efee5743278ca02fc45b129) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Added calculateCrunchApy
+
 ## 8.1.0
 
 ### Minor Changes
