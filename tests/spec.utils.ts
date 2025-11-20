@@ -18,15 +18,6 @@ export async function setupProgram(walletKeypair: Keypair) {
   return new Program<Coordinator>(CoordinatorIDL, provider);
 }
 
-// Helper to derive Seasons PDA
-export const getSeasonsAddress = () => {
-  const [seasonsPda] = PublicKey.findProgramAddressSync(
-    [Buffer.from(SEASONS_SEED)],
-    COORDINATOR_POOL_PROGRAM_ID
-  );
-  return seasonsPda;
-};
-
 export async function setupCoordinatorPoolProgram(walletKeypair: Keypair) {
   let provider = anchor.AnchorProvider.env();
   const walletWrapper = new anchor.Wallet(walletKeypair);

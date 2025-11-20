@@ -18,15 +18,20 @@ import { epochToDate, getCurrentEpoch } from "./utils/clock";
 import { getPositionState } from "./utils/position";
 import { convertBigIntToBN, convertBNToBigInt } from "./utils/bn";
 import { sendTransaction } from "./utils/transaction";
-import { PositionState } from "./types";
+import { PositionState, Season } from "./types";
 import { StakingConfig, StakingService, StakingServiceWithContext } from "./services/staking";
 import { getNetworkConstants } from "./config";
-import { log, PositionsData, setLevel } from "./utils";
+import { calculateCrunchApy, log, PositionsData, setLevel } from "./utils";
 import { processDelegatePositions, processVotingPositions } from "./utils/position-data";
 import { getCoordinatorPoolDataProxy } from "./services/coordinator-pool";
 import { CoordinatorPoolDataProxy } from "./services/coordinator-pool/coordinator-pool-proxy";
 import { bigintMax, bigintMin } from "./utils/bigint";
-import { getDelegationRecordAddress, getDepositAddress, getStakingAccountAddress } from "./pdas";
+import {
+  getDelegationRecordAddress,
+  getDepositAddress,
+  getSeasonsAddress,
+  getStakingAccountAddress,
+} from "./pdas";
 import { deserializeStakeAccountPositions } from "./utils/position";
 import { GOVERNANCE_ADDRESS } from "./constants";
 import { getStakingConfig } from "./services/staking";
@@ -52,6 +57,7 @@ export class StakingClient {
   private stakingProgram: Program<Staking>;
   private coordinatorPoolProgram: Program<CoordinatorPool>;
   private stakingService: StakingService;
+  private activeSeason: Season | null = null;
 
   public static getStatistics(provider?: AnchorProvider): StakingStatistics {
     let stakingProgram: Program<Staking>;
@@ -104,6 +110,28 @@ export class StakingClient {
 
   getUserCrnchATA() {
     return this.stakingService.getUserCrnchATA();
+  }
+
+  /* eslint-disable-next-line no-unused-vars */
+  public async getApyForCoordinator(_coordinatorAddress: PublicKey): Promise<number> {
+    // Get coordinator pool data with events
+    if (!this.activeSeason) {
+      const seasonsAddress = getSeasonsAddress();
+      const seasons = convertBNToBigInt(
+        await this.coordinatorPoolProgram.account.seasons.fetch(seasonsAddress)
+      );
+      const currentEpoch = await getCurrentEpoch(this.connection);
+      this.activeSeason =
+        seasons.seasons.find(
+          (season) => season.startEpoch <= currentEpoch && season.endEpoch >= currentEpoch
+        ) || null;
+      if (!this.activeSeason) {
+        throw new Error(`No active season found for epoch ${currentEpoch}`);
+      }
+    }
+
+    const poolDataProxy = await getCoordinatorPoolDataProxy(this.coordinatorPoolProgram);
+    return calculateCrunchApy(this.activeSeason.epochEmission, poolDataProxy.getTotalStaked());
   }
 
   public async getUserStakingAmountPerCoordinator(): Promise<Map<string, bigint>> {
