@@ -366,6 +366,8 @@ impl CoordinatorPoolData {
         coordinator_index: usize,
         self_reward_ratio: frac64,
         other_reward_ratio: frac64,
+        //this is not the yield rate but the total emission for the epoch
+        //so should be renamed to epoch_emission
         y: frac64,
     ) -> Result<()> {
         for epoch in epoch_from..epoch_to {
