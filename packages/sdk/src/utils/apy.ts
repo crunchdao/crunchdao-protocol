@@ -9,6 +9,6 @@ export const calculateCrunchApy = (
   // The reward formula is: (amount * epochEmission * reward_ratio) / FRAC_64²
   // Which simplifies to: (amount * epochEmission) / totalStake
 
-  const epochYieldRate = epochEmission / totalStake;
-  return Number(epochYieldRate) * epochsPerYear * 100;
+  const epochYieldRate = Number(epochEmission) / Number(totalStake);
+  return epochYieldRate * epochsPerYear * 100;
 };
