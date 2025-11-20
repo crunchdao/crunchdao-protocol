@@ -43,7 +43,7 @@ import {
 
 import { convertBNToBigInt } from "@crunchdao/sdk/utils/bn";
 import { setLevel } from "loglevel";
-setLevel("debug");
+setLevel("warn");
 
 const INITIAL_DEPOSIT_AMOUNT = 10; // 10 CRNCH
 const AMOUNT_TO_SELF_DELEGATE = 5; // 5 CRNCH
