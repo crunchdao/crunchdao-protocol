@@ -88,6 +88,7 @@ export async function initializeStakingConfig(
 export async function initializeCoordinatorPoolIfNeeded(
   poolProgram: Program<CoordinatorPool>,
   rewardAuthority: Keypair = REWARD_AUTHORITY_KEYPAIR,
+  minCoordinatorActivationAmount: BN = new BN(1000),
   y: BN = new BN(10000)
 ): Promise<void> {
   const poolConfigPDA = await getCoordinatorPoolConfigPDA(poolProgram);
@@ -95,7 +96,12 @@ export async function initializeCoordinatorPoolIfNeeded(
 
   if (!poolConfig) {
     log.info("Initializing coordinator pool");
-    const tx = await initializeCoordinatorPool(poolProgram, rewardAuthority.publicKey, y);
+    const tx = await initializeCoordinatorPool(
+      poolProgram,
+      rewardAuthority.publicKey,
+      y,
+      minCoordinatorActivationAmount
+    );
     await waitForConfirmation(tx, poolProgram.provider.connection);
     log.info("Initialized coordinator pool successfully");
   } else {

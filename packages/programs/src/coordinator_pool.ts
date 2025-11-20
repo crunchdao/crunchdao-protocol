@@ -1247,6 +1247,10 @@ export type CoordinatorPool = {
         {
           "name": "y",
           "type": "u64"
+        },
+        {
+          "name": "coordinatorMinActivationAmount",
+          "type": "u64"
         }
       ]
     },
@@ -2156,6 +2160,11 @@ export type CoordinatorPool = {
       "code": 6039,
       "name": "invalidStakePositionsAccount",
       "msg": "Stake positions account does not match the staking account owner"
+    },
+    {
+      "code": 6040,
+      "name": "coordinatorMinActivationAmountViolation",
+      "msg": "Coordinator's active stake is below the minimum required amount"
     }
   ],
   "types": [
@@ -2203,6 +2212,10 @@ export type CoordinatorPool = {
           },
           {
             "name": "y",
+            "type": "u64"
+          },
+          {
+            "name": "coordinatorMinActivationAmount",
             "type": "u64"
           }
         ]

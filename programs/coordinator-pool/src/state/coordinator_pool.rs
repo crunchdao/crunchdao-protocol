@@ -94,7 +94,7 @@ impl CoordinatorPoolData {
     // Allow 2 MB of data
     pub const LEN: usize = 1 * 1024 * 1024;
 
-    fn derive_coordinator_accounts(coordinator: &Pubkey) -> (Pubkey, Pubkey) {
+    pub fn derive_coordinator_accounts(coordinator: &Pubkey) -> (Pubkey, Pubkey) {
         let (stake_account, _) = Pubkey::find_program_address(
             &[STAKING_ACCOUNT_SEED.as_bytes(), coordinator.as_ref()],
             &STAKING_PROGRAM_ID,
@@ -407,16 +407,15 @@ impl CoordinatorPoolData {
     pub fn remove_delegation(
         &mut self,
         coordinator: &Pubkey,
-        stake_account_key: &Pubkey,
+        is_self_undelegation: bool,
         amount: u64,
     ) -> Result<()> {
         let index = self.get_coordinator_index(coordinator)?;
         //self.assert_up_to_date(current_epoch)?;
 
         let amount_i64: i64 = amount.try_into()?;
-        let (coordinator_stake_account, _) = Self::derive_coordinator_accounts(coordinator);
 
-        if stake_account_key == &coordinator_stake_account {
+        if is_self_undelegation {
             self.self_del_state[index].delta_delegation -= amount_i64;
         } else {
             self.del_state[index].delta_delegation -= amount_i64;

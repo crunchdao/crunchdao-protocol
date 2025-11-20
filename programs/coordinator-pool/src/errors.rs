@@ -63,4 +63,6 @@ pub enum CoordinatorPoolError {
     GenericOverflow,
     #[msg("Stake positions account does not match the staking account owner")]
     InvalidStakePositionsAccount,
+    #[msg("Coordinator's active stake is below the minimum required amount")]
+    CoordinatorMinActivationAmountViolation,
 }

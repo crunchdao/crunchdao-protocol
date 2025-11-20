@@ -20,8 +20,14 @@ pub mod coordinator_pool {
         ctx: Context<InitializePool>,
         reward_program_authority: Pubkey,
         y: frac64,
+        coordinator_min_activation_amount: u64,
     ) -> Result<()> {
-        instructions::admin::initialize_pool::initialize_pool(ctx, reward_program_authority, y)
+        instructions::admin::initialize_pool::initialize_pool(
+            ctx,
+            reward_program_authority,
+            y,
+            coordinator_min_activation_amount,
+        )
     }
 
     pub fn add_coordinator(

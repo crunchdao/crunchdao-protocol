@@ -1241,6 +1241,10 @@
         {
           "name": "y",
           "type": "u64"
+        },
+        {
+          "name": "coordinator_min_activation_amount",
+          "type": "u64"
         }
       ]
     },
@@ -2150,6 +2154,11 @@
       "code": 6039,
       "name": "InvalidStakePositionsAccount",
       "msg": "Stake positions account does not match the staking account owner"
+    },
+    {
+      "code": 6040,
+      "name": "CoordinatorMinActivationAmountViolation",
+      "msg": "Coordinator's active stake is below the minimum required amount"
     }
   ],
   "types": [
@@ -2197,6 +2206,10 @@
           },
           {
             "name": "y",
+            "type": "u64"
+          },
+          {
+            "name": "coordinator_min_activation_amount",
             "type": "u64"
           }
         ]
