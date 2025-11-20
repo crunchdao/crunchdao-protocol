@@ -76,37 +76,15 @@ pub fn undelegate(ctx: Context<Undelegate>, position_index: u8, amount: u64) -> 
     let stake_positions = ctx.accounts.stake_positions.clone();
     let system_program = ctx.accounts.system_program.to_account_info();
 
-    //TODO: validate the the coordinator does not undelegate from self below the min self-delegation
-
     // update coordinator accounting
     let position = stake_positions;
 
-    let (coordinator_stake_account, _) =
-        CoordinatorPoolData::derive_coordinator_accounts(coordinator.key);
-    let is_self_undelegation = coordinator_stake_account == stake_account.key();
-    let coordinator_index = coordinator_pool_data.get_coordinator_index(&coordinator.key())?;
-    let amount_before_undelegate = if is_self_undelegation {
-        coordinator_pool_data.self_del_state[coordinator_index].total_delegation
-            + coordinator_pool_data.del_state[coordinator_index].total_delegation
-    } else {
-        0
-    };
-    coordinator_pool_data.remove_delegation(coordinator.key, is_self_undelegation, amount)?;
-
-    if is_self_undelegation {
-        let min_amount_for_coordinator = pool_config.coordinator_min_activation_amount;
-        //assume you can withdraw anything when you are still below the min activation amount
-        //but once you are above it, you must stay above it
-        if amount_before_undelegate >= min_amount_for_coordinator {
-            let amount_after_undelegate = coordinator_pool_data.self_del_state[coordinator_index]
-                .total_delegation
-                + coordinator_pool_data.del_state[coordinator_index].total_delegation;
-            require!(
-                amount_after_undelegate >= min_amount_for_coordinator,
-                CoordinatorPoolError::CoordinatorMinActivationAmountViolation,
-            );
-        }
-    }
+    coordinator_pool_data.remove_delegation(
+        coordinator.key,
+        &ctx.accounts.stake_account.key(),
+        amount,
+        pool_config.coordinator_min_activation_amount,
+    )?;
 
     //cpi
     let target_with_parameters = staking::state::TargetWithParameters::CoordinatorPool {
