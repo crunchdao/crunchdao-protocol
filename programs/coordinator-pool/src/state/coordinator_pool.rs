@@ -420,13 +420,19 @@ impl CoordinatorPoolData {
         let is_self_undelegation = stake_account_key == &coordinator_stake_account;
 
         if is_self_undelegation {
-            let self_del_before_undelegate = self.self_del_state[index].total_delegation
-                + self.del_state[index].total_delegation;
+            // Calculate actual self-delegation including pending delta
+            let self_del_before_undelegate = self.self_del_state[index]
+                .total_delegation
+                .checked_add_signed(self.self_del_state[index].delta_delegation)
+                .ok_or(CoordinatorPoolError::GenericOverflow)?;
 
             //assume you can withdraw anything when you are still below the min activation amount
             //but once you are above it, you must stay above it
             if self_del_before_undelegate > min_amount_for_coordinator
-                && self_del_before_undelegate - amount < min_amount_for_coordinator
+                && self_del_before_undelegate
+                    .checked_sub(amount)
+                    .ok_or(CoordinatorPoolError::GenericOverflow)?
+                    < min_amount_for_coordinator
             {
                 return err!(CoordinatorPoolError::CoordinatorMinActivationAmountViolation);
             }
@@ -687,6 +693,8 @@ mod tests {
 
     #[test]
     fn test_min_activation_on_undelegate() {
+        // Tests minimum self-delegation requirement for coordinators
+        // Only self_del_state is checked, NOT del_state (other delegations)
         let mut pool_data = CoordinatorPoolData {
             last_updated_epoch: 0,
             claimable_rewards: 0,
@@ -700,38 +708,68 @@ mod tests {
         let coordinator_key = Pubkey::new_unique();
         let (coordinator_stake_account, _) =
             CoordinatorPoolData::derive_coordinator_accounts(&coordinator_key);
-        let coordinator_index = 0;
-        pool_data.coordinators[coordinator_index] = coordinator_key;
+        let idx = 0;
+        pool_data.coordinators[idx] = coordinator_key;
+        const MIN: u64 = 100_000;
 
-        pool_data.self_del_state[coordinator_index].total_delegation = 1_00;
-        let result =
-            pool_data.remove_delegation(&coordinator_key, &coordinator_stake_account, 5, 100_000);
-        assert!(result.is_ok());
+        // Test 1: Below min - can withdraw anything
+        pool_data.self_del_state[idx].total_delegation = 100;
+        assert!(pool_data
+            .remove_delegation(&coordinator_key, &coordinator_stake_account, 50, MIN)
+            .is_ok());
 
-        // Set initial self delegation above min activation amount
-        pool_data.self_del_state[coordinator_index].total_delegation = 1_000_000;
-
-        // Try to undelegate below min activation amount
-        let result = pool_data.remove_delegation(
-            &coordinator_key,
-            &coordinator_stake_account,
-            900_001,
-            100_000,
-        );
-        assert!(result.is_err());
+        // Test 2: Above min - cannot go below min
+        pool_data.self_del_state[idx] = DelegationState {
+            total_delegation: 1_000_000,
+            delta_delegation: 0,
+        };
         assert_eq!(
-            result.err().unwrap(),
+            pool_data
+                .remove_delegation(&coordinator_key, &coordinator_stake_account, 900_001, MIN)
+                .unwrap_err(),
             CoordinatorPoolError::CoordinatorMinActivationAmountViolation.into()
         );
 
-        // Undelegate to exactly min activation amount
-        let result = pool_data.remove_delegation(
-            &coordinator_key,
-            &coordinator_stake_account,
-            900_000,
-            100_000,
+        // Test 3: Above min - can go to exactly min
+        assert!(pool_data
+            .remove_delegation(&coordinator_key, &coordinator_stake_account, 900_000, MIN)
+            .is_ok());
+
+        // Test 4: Only delta_delegation (pending) - cannot go below min
+        pool_data.self_del_state[idx] = DelegationState {
+            total_delegation: 0,
+            delta_delegation: 500_000,
+        };
+        assert_eq!(
+            pool_data
+                .remove_delegation(&coordinator_key, &coordinator_stake_account, 400_001, MIN)
+                .unwrap_err(),
+            CoordinatorPoolError::CoordinatorMinActivationAmountViolation.into()
         );
-        assert!(result.is_ok());
+
+        // Test 5: Only delta_delegation - can go to exactly min
+        pool_data.self_del_state[idx].delta_delegation = 500_000;
+        assert!(pool_data
+            .remove_delegation(&coordinator_key, &coordinator_stake_account, 400_000, MIN)
+            .is_ok());
+        assert_eq!(pool_data.self_del_state[idx].delta_delegation, 100_000);
+
+        // Test 6: Mixed total + delta - cannot go below min
+        pool_data.self_del_state[idx] = DelegationState {
+            total_delegation: 300_000,
+            delta_delegation: 200_000, // Total: 500k
+        };
+        assert_eq!(
+            pool_data
+                .remove_delegation(&coordinator_key, &coordinator_stake_account, 400_001, MIN)
+                .unwrap_err(),
+            CoordinatorPoolError::CoordinatorMinActivationAmountViolation.into()
+        );
+
+        // Test 7: Mixed total + delta - can go to exactly min
+        assert!(pool_data
+            .remove_delegation(&coordinator_key, &coordinator_stake_account, 400_000, MIN)
+            .is_ok());
     }
 
     #[test]

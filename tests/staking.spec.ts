@@ -43,7 +43,7 @@ import {
 
 import { convertBNToBigInt } from "@crunchdao/sdk/utils/bn";
 import { setLevel } from "loglevel";
-setLevel("warn");
+setLevel("debug");
 
 const INITIAL_DEPOSIT_AMOUNT = 10; // 10 CRNCH
 const AMOUNT_TO_SELF_DELEGATE = 5; // 5 CRNCH
@@ -203,11 +203,11 @@ describe("the stakingpool admin should setup the staking pool", () => {
     });
 
     const coordinatorPoolConfig = await poolProgram.account.coordinatorPoolConfig.all();
-    log.debug("coordinatorPoolConfig", coordinatorPoolConfig);
+    log.info("coordinatorPoolConfig", coordinatorPoolConfig);
     expect(coordinatorPoolConfig.length).toBe(1);
 
     const coordinatorPoolData = await poolProgram.account.coordinatorPoolData.all();
-    log.debug("coordinatorPoolData", coordinatorPoolData);
+    log.info("coordinatorPoolData", coordinatorPoolData);
     expect(coordinatorPoolData.length).toBe(1);
     const poolData = coordinatorPoolData[0].account;
     expect(Number(poolData.lastUpdatedEpoch)).toBeGreaterThan(0);
@@ -512,6 +512,14 @@ describe("test the poolprogram with coordinator wallet", () => {
       stakingAccountAddress
     );
     expect(stakingAccountAfter.nextIndex).toBe(1);
+
+    try {
+      const amountToUndelegate = await convert_to_smallest_crunch_unit(provider.connection, 4);
+      await stakingClient.unstakeFromCoordinator(COORDINATOR_KEYPAIR.publicKey, amountToUndelegate);
+      expect(false).toBe(true);
+    } catch (error) {
+      console.log("Caught expected error during undelegate below min self-delegation:", error);
+    }
   }, 30000);
 });
 

@@ -138,7 +138,8 @@ export async function getCoordinatorPoolData(
 export async function initializeCoordinatorPool(
   coordinatorPoolProgram: Program<CoordinatorPool>,
   rewardProgramAuthority: PublicKey,
-  y: BN
+  y: BN,
+  coordinatorMinActivationAmount: BN
 ): Promise<string> {
   const provider = coordinatorPoolProgram.provider as AnchorProvider;
   const connection = provider.connection;
@@ -160,7 +161,7 @@ export async function initializeCoordinatorPool(
 
   instructions.push(
     await coordinatorPoolProgram.methods
-      .initializePool(rewardProgramAuthority, y)
+      .initializePool(rewardProgramAuthority, y, coordinatorMinActivationAmount)
       .accounts({
         payer: provider.wallet.publicKey,
         coordinatorPoolData: poolDataKeypair.publicKey,
