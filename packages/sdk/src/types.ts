@@ -55,3 +55,13 @@ export enum PositionState {
 
 export type CoordinatorPoolDataAnchor = IdlAccounts<CoordinatorPool>["coordinatorPoolData"];
 export type CoordinatorPoolData = ConvertBNToBigInt<CoordinatorPoolDataAnchor>;
+
+export type SeasonsAnchor = IdlAccounts<CoordinatorPool>["seasons"];
+export type Seasons = ConvertBNToBigInt<SeasonsAnchor>;
+
+export type Season = {
+  startEpoch: bigint;
+  endEpoch: bigint;
+  epochEmission: bigint;
+  coordinators: bigint[];
+};
