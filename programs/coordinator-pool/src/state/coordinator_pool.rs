@@ -420,7 +420,6 @@ impl CoordinatorPoolData {
         let is_self_undelegation = stake_account_key == &coordinator_stake_account;
 
         if is_self_undelegation {
-            // Calculate actual self-delegation including pending delta
             let self_del_before_undelegate = self.self_del_state[index]
                 .total_delegation
                 .checked_add_signed(self.self_del_state[index].delta_delegation)
@@ -694,7 +693,6 @@ mod tests {
     #[test]
     fn test_min_activation_on_undelegate() {
         // Tests minimum self-delegation requirement for coordinators
-        // Only self_del_state is checked, NOT del_state (other delegations)
         let mut pool_data = CoordinatorPoolData {
             last_updated_epoch: 0,
             claimable_rewards: 0,
