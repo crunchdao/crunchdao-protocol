@@ -301,7 +301,7 @@ export class CheckpointCommand extends EnhancedBaseCommand {
         .slice(0, 10)
         .map(
           (prize, index) =>
-            `${index + 1}. ${prize.cruncherName}: ${formatMicroUsdcToUsdc(prize.prize, 2)}`
+            `${index + 1}. ${prize.cruncherName}: ${formatMicroUsdcToUsdc(prize.prize, 6)}`
         )
         .join("\n");
 
@@ -310,7 +310,7 @@ export class CheckpointCommand extends EnhancedBaseCommand {
 
       const detailedMemo = `Create checkpoint for "${crunchName}" with ${
         preparedPrizes.length
-      } prizes (${formatMicroUsdcToUsdc(totalPayout, 2)} total):\n${prizeList}${remainingPrizes}`;
+      } prizes (${formatMicroUsdcToUsdc(totalPayout, 6)} total):\n${prizeList}${remainingPrizes}`;
 
       const output = await this.executeOrProposeInstructions(
         async () => {

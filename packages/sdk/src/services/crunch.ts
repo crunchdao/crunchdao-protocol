@@ -331,7 +331,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
         }
 
         return {
-          prize: usdcInLowestDenomination(prize.prize),
+          prize: prize.prize,
           cruncherIndex: cruncher_index,
           cruncherAddress: model.owner,
         };
