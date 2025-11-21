@@ -17,12 +17,12 @@ export class GetPositionsCommand extends BaseCommand {
         wallet: this.provider.wallet,
       });
 
-      const positionsAccount = await stakingClient.getStakingPositionsAccount();
-      if (!positionsAccount) {
+      const positionsData = await stakingClient.getStakingPositions();
+      if (!positionsData) {
         console.log(chalk.yellow("No staking positions account found. Have you created one yet?"));
         return;
       }
-      const positions = positionsAccount.data.positions;
+      const positions = positionsData.getPositions();
       const currentEpoch = await getCurrentEpoch(this.provider.connection);
 
       if (this.resolvedOptions.output === "json") {

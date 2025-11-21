@@ -1,12 +1,20 @@
-import { Keypair, PublicKey, Transaction } from "@solana/web3.js";
+import { Connection, Keypair, PublicKey, Transaction } from "@solana/web3.js";
 import { AnchorProvider, Program } from "@coral-xyz/anchor";
 import * as anchor from "@coral-xyz/anchor";
 import { Coordinator, CoordinatorIDL, Staking, StakingIDL } from "@crunchdao/programs";
 import { Prize, log, SEASONS_SEED } from "@crunchdao/sdk";
 import { CoordinatorPool, CoordinatorPoolIDL } from "@crunchdao/programs";
+import { getMint } from "@solana/spl-token";
+
 const COORDINATOR_POOL_PROGRAM_ID = new PublicKey(CoordinatorPoolIDL.address);
 
 import * as fs from "fs";
+import { CRNCH_TOKEN } from "./spec.accounts.initialize";
+
+export const convert_to_smallest_crunch_unit = async (connection: Connection, amount: number) => {
+  const mint = await getMint(connection, CRNCH_TOKEN);
+  return BigInt(Math.floor(amount * Math.pow(10, mint.decimals)));
+};
 
 export async function setupProgram(walletKeypair: Keypair) {
   let provider = anchor.AnchorProvider.env();

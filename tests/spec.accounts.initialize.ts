@@ -2,6 +2,7 @@ import { AnchorProvider, Program, BN } from "@coral-xyz/anchor";
 import { Connection, Keypair, PublicKey } from "@solana/web3.js";
 import {
   log,
+  setLevel,
   requestAirdrop,
   waitForConfirmation,
   getNetworkConstants,
@@ -17,6 +18,8 @@ import { CoordinatorPool, CoordinatorPoolIDL, Staking } from "@crunchdao/program
 import type { IdlAccounts } from "@coral-xyz/anchor";
 import { loadKeypair } from "@crunchdao/shared-cli";
 import { getSeasonsAddress } from "./spec.utils";
+
+setLevel("debug");
 
 type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
 
@@ -62,7 +65,7 @@ export async function initializeStakingConfig(
   const existingConfig = await stakingProgram.account.stakingConfig.fetchNullable(stakingConfigPDA);
 
   if (existingConfig) {
-    log.info(
+    console.log(
       "Staking config already initialized with admin:",
       existingConfig.stakingAdminAuthority.toString()
     );
@@ -79,7 +82,7 @@ export async function initializeStakingConfig(
   };
 
   const tx = await createStakingConfig(stakingProgram, authority, config);
-  log.info("Initialized staking config", tx);
+  console.log("Initialized staking config", tx);
 }
 
 /**
@@ -89,23 +92,32 @@ export async function initializeCoordinatorPoolIfNeeded(
   poolProgram: Program<CoordinatorPool>,
   rewardAuthority: Keypair = REWARD_AUTHORITY_KEYPAIR,
   y: BN = new BN(10000),
-  coordinatorMinActivationAmount: BN = new BN(200_000_000) // 2 CRNCH (8 decimals in test mint)
+  coordinatorMinActivationAmount: BN = new BN(2_000_000) // 2 CRNCH (6 decimals in test mint)
 ): Promise<void> {
   const poolConfigPDA = await getCoordinatorPoolConfigPDA(poolProgram);
   const poolConfig = await poolProgram.account.coordinatorPoolConfig.fetchNullable(poolConfigPDA);
 
   if (!poolConfig) {
-    log.info("Initializing coordinator pool");
-    const tx = await initializeCoordinatorPool(
-      poolProgram,
-      rewardAuthority.publicKey,
-      y,
-      coordinatorMinActivationAmount
-    );
-    await waitForConfirmation(tx, poolProgram.provider.connection);
-    log.info("Initialized coordinator pool successfully");
+    try {
+      const tx = await initializeCoordinatorPool(
+        poolProgram,
+        rewardAuthority.publicKey,
+        y,
+        coordinatorMinActivationAmount
+      );
+      await waitForConfirmation(tx, poolProgram.provider.connection);
+      console.log("Initialized coordinator pool", tx);
+    } catch (e) {
+      console.error(
+        "Error initializing coordinator pool with wallet:",
+        poolProgram.provider.wallet.publicKey.toBase58(),
+        e
+      );
+      throw e;
+    }
+    console.log("Initialized coordinator pool successfully");
   } else {
-    log.info(
+    console.log(
       "Coordinator pool already initialized with authority:",
       poolConfig.rewardProgramAuthority.toString()
     );
@@ -114,9 +126,9 @@ export async function initializeCoordinatorPoolIfNeeded(
   // Create reward custody account if needed
   const signature = await createRewardCustodyAccount(poolProgram);
   if (signature) {
-    log.info("Created reward custody account:", signature);
+    console.log("Created reward custody account:", signature);
   } else {
-    log.debug("Reward custody account already exists");
+    console.log("Reward custody account already exists");
   }
 }
 
@@ -134,17 +146,17 @@ export async function initializeSeasons(
   const existingSeasons = await poolProgram.account.seasons.fetchNullable(seasonsAddress);
 
   if (existingSeasons) {
-    log.info("Seasons account already initialized");
+    console.log("Seasons account already initialized");
     return existingSeasons;
   }
 
   const tx = await poolProgram.methods.initialiseSeasons().rpc();
   await waitForConfirmation(tx, poolProgram.provider.connection);
-  log.info("Initialized seasons account, tx:", tx);
+  console.log("Initialized seasons account, tx:", tx);
 
   // Verify initialization
   const seasonsAccount = await poolProgram.account.seasons.fetch(seasonsAddress);
-  log.info("Seasons account initialized successfully:", seasonsAccount);
+  console.log("Seasons account initialized successfully:", seasonsAccount);
 
   return seasonsAccount;
 }
@@ -186,10 +198,10 @@ export async function createSeason(
     endEpoch = new BN(currentEpoch.toString()).add(new BN(100));
   }
 
-  log.debug(`Creating season from epoch ${startEpoch.toString()} to ${endEpoch.toString()}`);
+  console.log(`Creating season from epoch ${startEpoch.toString()} to ${endEpoch.toString()}`);
   const tx = await poolProgram.methods.createSeason(startEpoch, endEpoch, epochEmission).rpc();
   await waitForConfirmation(tx, poolProgram.provider.connection);
-  log.info("Created season, tx:", tx);
+  console.log("Created season, tx:", tx);
   return tx;
 }
 
@@ -209,14 +221,14 @@ export async function lockInitialSeason(
   }
 
   if (seasonsAccount.seasons[seasonIndex].coordinators.length > 0) {
-    log.info("Initial season already locked");
+    console.log("Initial season already locked");
     return "already_locked";
   }
 
   const tx = await poolProgram.methods.lockSeason(new BN(seasonIndex), coordinatorIndices).rpc();
 
   await waitForConfirmation(tx, poolProgram.provider.connection);
-  log.info("Locked initial season with coordinators, tx:", tx);
+  console.log("Locked initial season with coordinators, tx:", tx);
 
   return tx;
 }
@@ -242,21 +254,25 @@ export async function initializeTestAccounts(params: {
     initializeSeasons: shouldInitializeSeasons = true,
   } = params;
 
+  console.log("Initializing test accounts...");
   // Request airdrops
   await requestTestAccountAirdrops(provider.connection);
 
   // Initialize staking config
   if (initializeStaking) {
+    console.log("Initializing staking config...");
     await initializeStakingConfig(stakingProgram);
   }
 
   // Initialize coordinator pool
   if (initializePool) {
+    console.log("Initializing coordinator pool...");
     await initializeCoordinatorPoolIfNeeded(poolProgram);
   }
 
   // Initialize seasons
   if (shouldInitializeSeasons) {
+    console.log("Initializing seasons...");
     await initializeSeasons(poolProgram);
   }
 }

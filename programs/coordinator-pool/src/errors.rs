@@ -65,4 +65,6 @@ pub enum CoordinatorPoolError {
     InvalidStakePositionsAccount,
     #[msg("Coordinator's active stake is below the minimum required amount")]
     CoordinatorMinActivationAmountViolation,
+    #[msg("Insufficient self-stake for coordinator activation")]
+    InsufficientSelfStakeForCoordinator,
 }

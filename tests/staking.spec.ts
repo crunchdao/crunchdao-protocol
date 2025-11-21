@@ -23,9 +23,8 @@ import { getStakingAccountAddress } from "@crunchdao/sdk/pdas";
 
 import { CoordinatorPool, Staking, StakingIDL } from "@crunchdao/programs";
 type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
-import { getMint } from "@solana/spl-token";
 
-import { setupCoordinatorPoolProgram } from "./spec.utils";
+import { convert_to_smallest_crunch_unit, setupCoordinatorPoolProgram } from "./spec.utils";
 import {
   AUTHORITY_KEYPAIR,
   USER_KEYPAIR,
@@ -49,11 +48,6 @@ const INITIAL_DEPOSIT_AMOUNT = 10; // 10 CRNCH
 const AMOUNT_TO_SELF_DELEGATE = 5; // 5 CRNCH
 
 const STREAMFLOW_CONTRACT_ADDRESS = new PublicKey("8JMehcrSMbC7HSXVbVUX6siBTFhwMZHp2MtMCdHcoNbJ");
-
-const convert_to_smallest_crunch_unit = async (connection: Connection, amount: number) => {
-  const mint = await getMint(connection, CRNCH_TOKEN);
-  return BigInt(Math.floor(amount * Math.pow(10, mint.decimals)));
-};
 
 const assertVoterWeightToBe = async (stakingProgram: Program<Staking>, value: number) => {
   const voterWeightRecords = await stakingProgram.account.voterWeightRecord.all();

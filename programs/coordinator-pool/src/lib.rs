@@ -100,4 +100,8 @@ pub mod coordinator_pool {
     pub fn update_y(ctx: Context<UpdateConfig>, y: frac64) -> Result<()> {
         instructions::admin::update_config::update_y(ctx, y)
     }
+
+    pub fn validate_min_stake(ctx: Context<ValidateMinStake>, coordinator: Pubkey) -> Result<()> {
+        instructions::validate_min_stake::validate_min_stake(ctx, coordinator)
+    }
 }

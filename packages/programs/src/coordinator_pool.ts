@@ -1885,6 +1885,71 @@ export type CoordinatorPool = {
           "type": "u64"
         }
       ]
+    },
+    {
+      "name": "validateMinStake",
+      "discriminator": [
+        31,
+        146,
+        240,
+        94,
+        13,
+        234,
+        114,
+        8
+      ],
+      "accounts": [
+        {
+          "name": "coordinatorPoolData",
+          "relations": [
+            "poolConfig"
+          ]
+        },
+        {
+          "name": "poolConfig",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  51
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "coordinator",
+          "type": "pubkey"
+        }
+      ]
     }
   ],
   "accounts": [
@@ -2165,6 +2230,11 @@ export type CoordinatorPool = {
       "code": 6040,
       "name": "coordinatorMinActivationAmountViolation",
       "msg": "Coordinator's active stake is below the minimum required amount"
+    },
+    {
+      "code": 6041,
+      "name": "insufficientSelfStakeForCoordinator",
+      "msg": "Insufficient self-stake for coordinator activation"
     }
   ],
   "types": [
