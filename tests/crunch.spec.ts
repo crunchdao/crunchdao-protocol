@@ -35,13 +35,12 @@ import {
 } from "@crunchdao/sdk";
 import { cruncherDataFromService } from "./crunch.spec.helpers";
 import {
-  convert_to_smallest_crunch_unit,
   getPrizes,
   setupCoordinatorPoolProgram,
   setupProgram,
   signRemotePayer,
 } from "./spec.utils";
-import { initializeTestAccounts } from "./spec.accounts.initialize";
+import { initializeTestAccounts, preparePoolForCoordinator } from "./spec.accounts.initialize";
 
 setLevel("silent");
 
@@ -330,29 +329,7 @@ describe("Crunch lifecycle", () => {
   });
 
   it("will register the coordinator in the coordinator pool and stake enough to pass the min self stake requirement", async () => {
-    const poolProgram = await setupCoordinatorPoolProgram(AUTHORITY_KEYPAIR);
-    await addCoordinatorToPoolData(poolProgram, COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey);
-
-    const wallet = new anchor.Wallet(COORDINATOR_KEYPAIR_FOR_CRUNCH);
-    const connection = coordinatorPoolProgram.provider.connection;
-    const stakingClient = new StakingClient({
-      connection,
-      wallet,
-    });
-
-    const amountToDelegate = await convert_to_smallest_crunch_unit(connection, 4);
-    const amountToDeposit = await convert_to_smallest_crunch_unit(connection, 5);
-    //first deposit to create stake account, positions account etc
-    await stakingClient.depositAmount(amountToDeposit);
-    try {
-      await stakingClient.stakeToCoordinator(
-        COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey,
-        amountToDelegate
-      );
-    } catch (e) {
-      console.error("Error staking to coordinator:", e);
-      throw e;
-    }
+    await preparePoolForCoordinator(COORDINATOR_KEYPAIR_FOR_CRUNCH);
   });
 
   it("creates a crunch with state created after approval", async () => {

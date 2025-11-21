@@ -2,6 +2,7 @@ import * as anchor from "@coral-xyz/anchor";
 import { PublicKey, Transaction } from "@solana/web3.js";
 import { loadKeypair } from "@crunchdao/shared-cli";
 import { rejectCoordinator, requestAirdrop } from "@crunchdao/sdk";
+import { AnchorProvider, Program } from "@coral-xyz/anchor";
 import {
   getNetworkConstants,
   CrunchService,
@@ -19,12 +20,13 @@ import {
   usdcInLowestDenomination,
   CruncherServiceWithContext,
 } from "@crunchdao/sdk";
-import { CoordinatorIDL } from "@crunchdao/programs";
-import { setupProgram, signRemotePayer } from "./spec.utils";
+import { CoordinatorIDL, CoordinatorPool, Staking, StakingIDL } from "@crunchdao/programs";
+import { setupCoordinatorPoolProgram, setupProgram, signRemotePayer } from "./spec.utils";
+import { initializeTestAccounts, preparePoolForCoordinator } from "./spec.accounts.initialize";
 
 const AUTHORITY_KEYPAIR = loadKeypair("./accounts/deploy-keypair.json");
 const TEMP_ADMIN_AUTHORITY_KEYPAIR = loadKeypair("./accounts/user.json");
-const COORDINATOR_KEYPAIR = loadKeypair("./accounts/coordinator.json");
+const COORDINATOR_KEYPAIR = loadKeypair("./accounts/staking-coordinator.json");
 const USER_KEYPAIR = loadKeypair("./accounts/user.json");
 const { USDC_TOKEN } = getNetworkConstants("localnet");
 
@@ -37,6 +39,9 @@ describe("coordinator", () => {
   let wallet;
   let crunchService: CrunchService;
   let crunchServiceWithAuthorityWallet;
+
+  let stakingProgram: Program<Staking>;
+  let coordinatorPoolProgram: Program<CoordinatorPool>;
 
   beforeAll(async () => {
     // 4xnqER ...
@@ -70,18 +75,30 @@ describe("coordinator", () => {
     await requestAirdrop(
       adminCoordinatorProgram.provider.connection,
       AUTHORITY_KEYPAIR.publicKey,
-      1
+      100
     );
     await requestAirdrop(
       adminCoordinatorProgram.provider.connection,
       TEMP_ADMIN_AUTHORITY_KEYPAIR.publicKey,
-      1
+      100
     );
     await requestAirdrop(
       adminCoordinatorProgram.provider.connection,
       COORDINATOR_KEYPAIR.publicKey,
-      1
+      100
     );
+    const provider = adminCoordinatorProgram.provider as AnchorProvider;
+    stakingProgram = new Program<Staking>(StakingIDL, provider);
+    coordinatorPoolProgram = await setupCoordinatorPoolProgram(TEMP_ADMIN_AUTHORITY_KEYPAIR);
+
+    await initializeTestAccounts({
+      stakingProgram,
+      poolProgram: coordinatorPoolProgram,
+      provider,
+      initializeStaking: true,
+      initializePool: true,
+      initializeSeasons: false,
+    });
   });
 
   it("Setup and update Config", async () => {
@@ -256,6 +273,7 @@ describe("coordinator", () => {
     const activeCoordinators = await getActiveCoordinator(coordinatorProgram);
     expect(activeCoordinators).toHaveLength(currentCoordinators + 2);
 
+    await preparePoolForCoordinator(COORDINATOR_KEYPAIR);
     const crunchName = "test coordinator rejection";
     const createInstruction = await crunchService.createCrunchInstruction(
       {
