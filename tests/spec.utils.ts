@@ -2,7 +2,7 @@ import { Connection, Keypair, PublicKey, Transaction } from "@solana/web3.js";
 import { AnchorProvider, Program } from "@coral-xyz/anchor";
 import * as anchor from "@coral-xyz/anchor";
 import { Coordinator, CoordinatorIDL, Staking, StakingIDL } from "@crunchdao/programs";
-import { Prize, log, SEASONS_SEED } from "@crunchdao/sdk";
+import { Prize, log } from "@crunchdao/sdk";
 import { CoordinatorPool, CoordinatorPoolIDL } from "@crunchdao/programs";
 import { getMint } from "@solana/spl-token";
 
@@ -25,15 +25,6 @@ export async function setupProgram(walletKeypair: Keypair) {
   });
   return new Program<Coordinator>(CoordinatorIDL, provider);
 }
-
-// Helper to derive Seasons PDA
-export const getSeasonsAddress = () => {
-  const [seasonsPda] = PublicKey.findProgramAddressSync(
-    [Buffer.from(SEASONS_SEED)],
-    COORDINATOR_POOL_PROGRAM_ID
-  );
-  return seasonsPda;
-};
 
 export async function setupCoordinatorPoolProgram(walletKeypair: Keypair) {
   let provider = anchor.AnchorProvider.env();

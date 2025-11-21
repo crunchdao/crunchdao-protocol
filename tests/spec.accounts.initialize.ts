@@ -17,7 +17,7 @@ import {
 import { CoordinatorPool, CoordinatorPoolIDL, Staking } from "@crunchdao/programs";
 import type { IdlAccounts } from "@coral-xyz/anchor";
 import { loadKeypair } from "@crunchdao/shared-cli";
-import { getSeasonsAddress } from "./spec.utils";
+import { getSeasonsAddress } from "@crunchdao/sdk";
 
 setLevel("debug");
 
