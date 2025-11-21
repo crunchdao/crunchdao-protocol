@@ -1,12 +1,13 @@
-use anchor_lang::prelude::*;
-
 use crate::errors::CoordinatorPoolError;
+use crate::instructions::slash;
 use crate::utils::clock::get_current_epoch;
 use crate::utils::types::{frac64, FRAC_64_MULTIPLIER};
 use crate::{
     constants::*, state::config::CoordinatorPoolConfig,
     state::coordinator_pool::CoordinatorPoolData,
 };
+use anchor_lang::prelude::*;
+use anchor_spl::token::TokenAccount;
 use staking::constants::STAKING_CONFIG_SEED;
 
 #[derive(Accounts)]
@@ -32,6 +33,11 @@ pub struct InitializePool<'info> {
     )]
     pub pool_config: Account<'info, CoordinatorPoolConfig>,
 
+    #[account(
+        token::mint = config_account.crnch_mint,
+    )]
+    pub slash_custody: Account<'info, TokenAccount>,
+
     pub system_program: Program<'info, System>,
 }
 
@@ -50,6 +56,7 @@ pub fn initialize_pool(
     pool_config.proposed_reward_program_authority = None;
     pool_config.crnch_mint = global_config.crnch_mint;
     pool_config.y = y;
+    pool_config.slash_custody = ctx.accounts.slash_custody.key();
 
     let mut coordinator_pool_data = ctx.accounts.coordinator_pool_data.load_init()?;
     coordinator_pool_data.last_updated_epoch = get_current_epoch()? - 1;

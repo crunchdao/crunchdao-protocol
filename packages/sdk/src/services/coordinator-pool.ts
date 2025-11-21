@@ -14,6 +14,7 @@ import {
 import { log } from "../utils";
 import { CoordinatorPoolDataProxy } from "./coordinator-pool/coordinator-pool-proxy";
 import { CoordinatorPoolData } from "../types";
+import { getStakingConfig } from "./staking";
 
 export {
   getCoordinatorPoolConfigPDA,
@@ -38,6 +39,27 @@ export async function getRewardCustodyAddress(
 
   return getAssociatedTokenAddressSync(
     config.crnchMint,
+    configPDA,
+    true // allowOwnerOffCurve - PDA can be owner
+  );
+}
+
+/**
+ * Get the slash custody token account address for the coordinator pool
+ * Uses the same derivation as reward custody (ATA owned by config PDA)
+ */
+export async function getSlashCustodyAddress(
+  coordinatorPoolProgram: Program<CoordinatorPool>,
+  crunchMint: PublicKey
+): Promise<PublicKey> {
+  const { getCoordinatorPoolConfigPDA, getCoordinatorPoolConfig } = await import(
+    "./coordinator-pool/coordinator-pool-proxy"
+  );
+
+  const configPDA = await getCoordinatorPoolConfigPDA(coordinatorPoolProgram);
+
+  return getAssociatedTokenAddressSync(
+    crunchMint,
     configPDA,
     true // allowOwnerOffCurve - PDA can be owner
   );
@@ -95,6 +117,76 @@ export async function createRewardCustodyAccount(
   return signature;
 }
 
+/**
+ * Create and set the slash custody token account for the coordinator pool
+ * This creates the ATA and calls the update_slash_custody instruction to register it
+ * Returns the signature of the transaction, or null if account already exists and is set
+ */
+export async function createAndSetSlashCustodyAccount(
+  coordinatorPoolProgram: Program<CoordinatorPool>
+): Promise<string | null> {
+  const provider = coordinatorPoolProgram.provider as AnchorProvider;
+  const { getCoordinatorPoolConfigPDA, getCoordinatorPoolConfig } = await import(
+    "./coordinator-pool/coordinator-pool-proxy"
+  );
+
+  // Get the coordinator pool config
+  const configPDA = await getCoordinatorPoolConfigPDA(coordinatorPoolProgram);
+  const config = await getCoordinatorPoolConfig(coordinatorPoolProgram);
+
+  // Derive the ATA for the coordinator pool config
+  const slashCustodyATA = getAssociatedTokenAddressSync(
+    config.crnchMint,
+    configPDA,
+    true // allowOwnerOffCurve - PDA can be owner
+  );
+
+  log.debug(`Coordinator Pool Config: ${configPDA.toBase58()}`);
+  log.debug(`CRNCH Mint: ${config.crnchMint.toBase58()}`);
+  log.debug(`Slash Custody ATA: ${slashCustodyATA.toBase58()}`);
+
+  // Check if account already exists and is already set in config
+  const accountInfo = await provider.connection.getAccountInfo(slashCustodyATA);
+  const isAlreadySet = config.slashCustody.equals(slashCustodyATA);
+
+  if (accountInfo && isAlreadySet) {
+    log.debug("Slash custody account already exists and is set in config");
+    return null;
+  }
+
+  const instructions: TransactionInstruction[] = [];
+
+  // Create the ATA if it doesn't exist
+  if (!accountInfo) {
+    log.debug("Creating slash custody ATA");
+    const createATAIx = createAssociatedTokenAccountInstruction(
+      provider.wallet.publicKey, // payer
+      slashCustodyATA, // ata
+      configPDA, // owner (the config PDA)
+      config.crnchMint // mint
+    );
+    instructions.push(createATAIx);
+  }
+
+  // Update the config to point to the slash custody
+  log.debug("Setting slash custody in config");
+  const updateSlashCustodyIx = await coordinatorPoolProgram.methods
+    .updateSlashCustody()
+    .accounts({
+      slashCustody: slashCustodyATA,
+    })
+    .instruction();
+  instructions.push(updateSlashCustodyIx);
+
+  const transaction = new Transaction().add(...instructions);
+  const signature = await provider.sendAndConfirm(transaction);
+
+  log.debug(`Slash custody created and set: ${signature}`);
+  log.debug(`ATA Address: ${slashCustodyATA.toBase58()}`);
+
+  return signature;
+}
+
 export async function advanceEpoch(
   coordinatorPoolProgram: Program<CoordinatorPool>
 ): Promise<string> {
@@ -138,7 +230,8 @@ export async function getCoordinatorPoolData(
 export async function initializeCoordinatorPool(
   coordinatorPoolProgram: Program<CoordinatorPool>,
   rewardProgramAuthority: PublicKey,
-  y: BN
+  y: BN,
+  crunchMint: PublicKey
 ): Promise<string> {
   const provider = coordinatorPoolProgram.provider as AnchorProvider;
   const connection = provider.connection;
@@ -158,12 +251,14 @@ export async function initializeCoordinatorPool(
 
   log.debug("poolDataKeypair", poolDataKeypair.publicKey.toBase58());
 
+  const slashCustodyAddress = await getSlashCustodyAddress(coordinatorPoolProgram, crunchMint);
   instructions.push(
     await coordinatorPoolProgram.methods
       .initializePool(rewardProgramAuthority, y)
       .accounts({
         payer: provider.wallet.publicKey,
         coordinatorPoolData: poolDataKeypair.publicKey,
+        slashCustody: slashCustodyAddress,
       })
       .instruction()
   );

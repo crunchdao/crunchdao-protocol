@@ -839,7 +839,10 @@
       "accounts": [
         {
           "name": "reward_program_authority",
-          "signer": true
+          "signer": true,
+          "relations": [
+            "pool_config"
+          ]
         },
         {
           "name": "pool_config",
@@ -925,10 +928,11 @@
           }
         },
         {
-          "name": "slash_custody"
-        },
-        {
-          "name": "crnch_mint"
+          "name": "slash_custody",
+          "writable": true,
+          "relations": [
+            "pool_config"
+          ]
         },
         {
           "name": "payer",
@@ -1358,6 +1362,9 @@
               }
             ]
           }
+        },
+        {
+          "name": "slash_custody"
         },
         {
           "name": "system_program",
@@ -2204,6 +2211,71 @@
           "type": "u64"
         }
       ]
+    },
+    {
+      "name": "update_slash_custody",
+      "discriminator": [
+        107,
+        161,
+        6,
+        85,
+        217,
+        97,
+        14,
+        91
+      ],
+      "accounts": [
+        {
+          "name": "reward_program_authority",
+          "signer": true
+        },
+        {
+          "name": "pool_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  51
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "slash_custody"
+        },
+        {
+          "name": "crnch_mint"
+        }
+      ],
+      "args": []
     },
     {
       "name": "update_y",

@@ -95,7 +95,12 @@ export async function initializeCoordinatorPoolIfNeeded(
 
   if (!poolConfig) {
     log.info("Initializing coordinator pool");
-    const tx = await initializeCoordinatorPool(poolProgram, rewardAuthority.publicKey, y);
+    const tx = await initializeCoordinatorPool(
+      poolProgram,
+      rewardAuthority.publicKey,
+      y,
+      CRNCH_TOKEN
+    );
     await waitForConfirmation(tx, poolProgram.provider.connection);
     log.info("Initialized coordinator pool successfully");
   } else {

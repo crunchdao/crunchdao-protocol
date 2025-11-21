@@ -95,6 +95,10 @@ pub mod coordinator_pool {
         instructions::admin::update_config::update_y(ctx, y)
     }
 
+    pub fn update_slash_custody(ctx: Context<UpdateSlashCustody>) -> Result<()> {
+        instructions::admin::update_slash_custody::update_slash_custody(ctx)
+    }
+
     pub fn create_slash_event(
         ctx: Context<CreateSlashEvent>,
         coordinator: Pubkey,

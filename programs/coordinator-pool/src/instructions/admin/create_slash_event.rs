@@ -19,8 +19,9 @@ pub struct CreateSlashEvent<'info> {
     #[account(
         seeds = [COORDINATOR_POOL_CONFIG.as_bytes()],
         bump,
+        has_one = reward_program_authority @ CoordinatorPoolError::InvalidRewardProgramAuthority,
         has_one = coordinator_pool_data @ CoordinatorPoolError::InvalidPoolDataAccount,
-        constraint = pool_config.slash_custody == slash_custody.key() @ CoordinatorPoolError::InvalidSlashCustody,
+        has_one = slash_custody @ CoordinatorPoolError::InvalidSlashCustodyAccount,
     )]
     pub pool_config: Account<'info, CoordinatorPoolConfig>,
 
@@ -40,15 +41,10 @@ pub struct CreateSlashEvent<'info> {
     )]
     pub slash_event: Account<'info, SlashEvent>,
 
-    #[account(
-        constraint = slash_custody.mint == pool_config.crnch_mint @ CoordinatorPoolError::InvalidSlashCustody,
+    #[account( mut,
+        token::mint = pool_config.crnch_mint,
     )]
     pub slash_custody: Account<'info, TokenAccount>,
-
-    #[account(
-        constraint = crnch_mint.key() == pool_config.crnch_mint @ CoordinatorPoolError::InvalidMint,
-    )]
-    pub crnch_mint: Account<'info, Mint>,
 
     #[account(mut)]
     pub payer: Signer<'info>,

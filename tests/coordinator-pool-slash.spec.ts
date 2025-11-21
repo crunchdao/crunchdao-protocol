@@ -1,7 +1,14 @@
 import * as anchor from "@coral-xyz/anchor";
 import { AnchorProvider, BN, Program, Wallet } from "@coral-xyz/anchor";
 import { PublicKey } from "@solana/web3.js";
-import { log, requestAirdrop, getCoordinatorPoolConfig, waitForConfirmation } from "@crunchdao/sdk";
+import {
+  log,
+  requestAirdrop,
+  getCoordinatorPoolConfig,
+  waitForConfirmation,
+  StakingClient,
+  getCoordinatorPoolConfigPDA,
+} from "@crunchdao/sdk";
 import { CoordinatorPool, Staking, StakingIDL, CoordinatorPoolIDL } from "@crunchdao/programs";
 import { setupCoordinatorPoolProgram } from "./spec.utils";
 import {
@@ -24,18 +31,32 @@ const DEPOSIT_SEED = "deposit";
 const COORDINATOR_POOL_CONFIG_SEED = "coordinator-pool-config";
 
 describe("Coordinator Pool Slashing", () => {
-  let rewardAuthorityProgram: Program<CoordinatorPool>;
+  let coordinatorPoolProgram: Program<CoordinatorPool>;
   let userPoolProgram: Program<CoordinatorPool>;
   let stakingProgram: Program<Staking>;
   let provider: AnchorProvider;
   let slashCustody: PublicKey;
   let coordinatorPubkey: PublicKey;
 
+  const createSlashEvent = async (
+    program: Program<CoordinatorPool>,
+    coordinator: PublicKey,
+    index: BN,
+    slashRatio: BN
+  ) => {
+    return await program.methods
+      .createSlashEvent(coordinator, index, slashRatio)
+      .accounts({
+        coordinator,
+      })
+      .rpc();
+  };
+
   beforeAll(async () => {
     provider = anchor.AnchorProvider.env();
 
     // Setup programs with different signers
-    rewardAuthorityProgram = await setupCoordinatorPoolProgram(REWARD_AUTHORITY_KEYPAIR);
+    coordinatorPoolProgram = await setupCoordinatorPoolProgram(REWARD_AUTHORITY_KEYPAIR);
     userPoolProgram = await setupCoordinatorPoolProgram(USER_KEYPAIR);
 
     const stakingWallet = new Wallet(REWARD_AUTHORITY_KEYPAIR);
@@ -52,7 +73,7 @@ describe("Coordinator Pool Slashing", () => {
     // Initialize test accounts
     await initializeTestAccounts({
       stakingProgram,
-      poolProgram: rewardAuthorityProgram,
+      poolProgram: coordinatorPoolProgram,
       provider,
       initializeStaking: true,
       initializePool: true,
@@ -60,7 +81,7 @@ describe("Coordinator Pool Slashing", () => {
     });
 
     // Get or create slash custody token account
-    const config = await getCoordinatorPoolConfig(rewardAuthorityProgram);
+    const config = await getCoordinatorPoolConfig(coordinatorPoolProgram);
     slashCustody = config.slashCustody;
 
     log.info("Test setup complete");
@@ -82,29 +103,15 @@ describe("Coordinator Pool Slashing", () => {
         COORDINATOR_POOL_PROGRAM_ID
       );
 
-      const [configPDA] = PublicKey.findProgramAddressSync(
-        [Buffer.from(COORDINATOR_POOL_CONFIG_SEED)],
-        COORDINATOR_POOL_PROGRAM_ID
+      var tx = await createSlashEvent(
+        coordinatorPoolProgram,
+        coordinatorPubkey,
+        index,
+        new BN(slashRatio)
       );
 
-      const config = await rewardAuthorityProgram.account.coordinatorPoolConfig.fetch(configPDA);
-
-      const tx = await rewardAuthorityProgram.methods
-        .createSlashEvent(coordinatorPubkey, index, new BN(slashRatio))
-        .accounts({
-          rewardProgramAuthority: REWARD_AUTHORITY_KEYPAIR.publicKey,
-          poolConfig: configPDA,
-          coordinatorPoolData: config.coordinatorPoolData,
-          coordinator: coordinatorPubkey,
-          slashEvent: slashEventPDA,
-          slashCustody,
-          systemProgram: anchor.web3.SystemProgram.programId,
-        })
-        .rpc();
-
-      await waitForConfirmation(tx, provider.connection);
-
-      const slashEvent = await rewardAuthorityProgram.account.slashEvent.fetch(slashEventPDA);
+      log.debug("Slash event creation tx:", tx);
+      const slashEvent = await coordinatorPoolProgram.account.slashEvent.fetch(slashEventPDA);
       expect(slashEvent.slashRatio.toNumber()).toBe(slashRatio);
       expect(slashEvent.slashCustody.toBase58()).toBe(slashCustody.toBase58());
       expect(slashEvent.epoch.toNumber()).toBeGreaterThan(0);
@@ -130,21 +137,10 @@ describe("Coordinator Pool Slashing", () => {
         COORDINATOR_POOL_PROGRAM_ID
       );
 
-      const config = await rewardAuthorityProgram.account.coordinatorPoolConfig.fetch(configPDA);
+      const config = await coordinatorPoolProgram.account.coordinatorPoolConfig.fetch(configPDA);
 
       await expect(async () => {
-        await userPoolProgram.methods
-          .createSlashEvent(coordinatorPubkey, index, new BN(slashRatio))
-          .accounts({
-            rewardProgramAuthority: USER_KEYPAIR.publicKey,
-            poolConfig: configPDA,
-            coordinatorPoolData: config.coordinatorPoolData,
-            coordinator: coordinatorPubkey,
-            slashEvent: slashEventPDA,
-            slashCustody,
-            systemProgram: anchor.web3.SystemProgram.programId,
-          })
-          .rpc();
+        await createSlashEvent(userPoolProgram, coordinatorPubkey, index, new BN(slashRatio));
       }).rejects.toThrow();
     });
 
@@ -166,21 +162,15 @@ describe("Coordinator Pool Slashing", () => {
         COORDINATOR_POOL_PROGRAM_ID
       );
 
-      const config = await rewardAuthorityProgram.account.coordinatorPoolConfig.fetch(configPDA);
+      const config = await coordinatorPoolProgram.account.coordinatorPoolConfig.fetch(configPDA);
 
       await expect(async () => {
-        await rewardAuthorityProgram.methods
-          .createSlashEvent(coordinatorPubkey, index, new BN(slashRatio))
-          .accounts({
-            rewardProgramAuthority: REWARD_AUTHORITY_KEYPAIR.publicKey,
-            poolConfig: configPDA,
-            coordinatorPoolData: config.coordinatorPoolData,
-            coordinator: coordinatorPubkey,
-            slashEvent: slashEventPDA,
-            slashCustody,
-            systemProgram: anchor.web3.SystemProgram.programId,
-          })
-          .rpc();
+        await createSlashEvent(
+          coordinatorPoolProgram,
+          coordinatorPubkey,
+          index,
+          new BN(slashRatio)
+        );
       }).rejects.toThrow("InvalidSlashRatio");
     });
 
@@ -202,21 +192,15 @@ describe("Coordinator Pool Slashing", () => {
         COORDINATOR_POOL_PROGRAM_ID
       );
 
-      const config = await rewardAuthorityProgram.account.coordinatorPoolConfig.fetch(configPDA);
+      const config = await coordinatorPoolProgram.account.coordinatorPoolConfig.fetch(configPDA);
 
       await expect(async () => {
-        await rewardAuthorityProgram.methods
-          .createSlashEvent(coordinatorPubkey, wrongIndex, new BN(slashRatio))
-          .accounts({
-            rewardProgramAuthority: REWARD_AUTHORITY_KEYPAIR.publicKey,
-            poolConfig: configPDA,
-            coordinatorPoolData: config.coordinatorPoolData,
-            coordinator: coordinatorPubkey,
-            slashEvent: slashEventPDA,
-            slashCustody,
-            systemProgram: anchor.web3.SystemProgram.programId,
-          })
-          .rpc();
+        await createSlashEvent(
+          coordinatorPoolProgram,
+          coordinatorPubkey,
+          wrongIndex,
+          new BN(slashRatio)
+        );
       }).rejects.toThrow("InvalidSlashEventIndex");
     });
   });
@@ -226,6 +210,7 @@ describe("Coordinator Pool Slashing", () => {
     let userStakePositions: PublicKey;
     let userCustody: PublicKey;
     let delegationRecord: PublicKey;
+    let stakingClient: StakingClient;
 
     beforeAll(async () => {
       // Derive user's stake account addresses
@@ -234,12 +219,17 @@ describe("Coordinator Pool Slashing", () => {
         STAKING_PROGRAM_ID
       );
 
-      userStakePositions = PublicKey.createWithSeedSync(
-        USER_KEYPAIR.publicKey,
-        STAKING_POSITIONS_SEED,
-        STAKING_PROGRAM_ID
-      );
+      provider = anchor.AnchorProvider.env();
+      const wallet = new Wallet(COORDINATOR_KEYPAIR);
+      const customProvider = new AnchorProvider(provider.connection, wallet, provider.opts);
 
+      stakingClient = new StakingClient({
+        connection: customProvider.connection,
+        wallet,
+      });
+
+      await stakingClient.depositAmount(1_00n); // 1,000 tokens
+      const userStakePositions = await stakingClient.getStakingPositionsAddress();
       [userCustody] = PublicKey.findProgramAddressSync(
         [Buffer.from(DEPOSIT_SEED), USER_KEYPAIR.publicKey.toBuffer()],
         STAKING_PROGRAM_ID
@@ -279,27 +269,17 @@ describe("Coordinator Pool Slashing", () => {
         STAKING_PROGRAM_ID
       );
 
-      const config = await rewardAuthorityProgram.account.coordinatorPoolConfig.fetch(configPDA);
+      const config = await coordinatorPoolProgram.account.coordinatorPoolConfig.fetch(configPDA);
 
       await expect(async () => {
-        await rewardAuthorityProgram.methods
+        await coordinatorPoolProgram.methods
           .slash(coordinatorPubkey, wrongIndex)
           .accounts({
             executor: REWARD_AUTHORITY_KEYPAIR.publicKey,
-            poolConfig: configPDA,
-            coordinatorPoolData: config.coordinatorPoolData,
             coordinator: coordinatorPubkey,
-            slashEvent: slashEventPDA,
-            delegationRecord,
-            stakingConfig: stakingConfigPDA,
-            stakeAccount: userStakeAccount,
             stakePositions: userStakePositions,
             stakeAccountOwner: USER_KEYPAIR.publicKey,
-            stakeAccountCustody: userCustody,
             slashCustody,
-            stakingProgram: STAKING_PROGRAM_ID,
-            tokenProgram: TOKEN_PROGRAM_ID,
-            systemProgram: anchor.web3.SystemProgram.programId,
           })
           .rpc();
       }).rejects.toThrow("WrongSlashEventOrder");
