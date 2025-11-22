@@ -1435,6 +1435,7 @@
         },
         {
           "name": "coordinator",
+          "writable": true,
           "pda": {
             "seeds": [
               {
@@ -4035,6 +4036,12 @@
           {
             "name": "bump",
             "type": "u8"
+          },
+          {
+            "name": "last_crunch",
+            "type": {
+              "option": "pubkey"
+            }
           },
           {
             "name": "name",
