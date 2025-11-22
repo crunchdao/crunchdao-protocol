@@ -80,7 +80,7 @@ pub fn undelegate(ctx: Context<Undelegate>, position_index: u8, amount: u64) -> 
     let position = stake_positions;
 
     coordinator_pool_data.remove_delegation(
-        &coordinator.key(),
+        &coordinator.owner,
         &ctx.accounts.stake_account.key(),
         amount,
         pool_config.coordinator_min_activation_amount,

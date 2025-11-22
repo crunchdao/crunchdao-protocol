@@ -406,17 +406,17 @@ impl CoordinatorPoolData {
 
     pub fn remove_delegation(
         &mut self,
-        coordinator: &Pubkey,
+        coordinator_wallet: &Pubkey,
         stake_account_key: &Pubkey,
         amount: u64,
         min_amount_for_coordinator: u64,
         has_active_crunch: bool,
     ) -> Result<()> {
-        let index = self.get_coordinator_index(coordinator)?;
+        let index = self.get_coordinator_index(coordinator_wallet)?;
         //self.assert_up_to_date(current_epoch)?;
 
         let amount_i64: i64 = amount.try_into()?;
-        let (coordinator_stake_account, _) = Self::derive_coordinator_accounts(coordinator);
+        let (coordinator_stake_account, _) = Self::derive_coordinator_accounts(coordinator_wallet);
 
         let is_self_undelegation = stake_account_key == &coordinator_stake_account;
 
