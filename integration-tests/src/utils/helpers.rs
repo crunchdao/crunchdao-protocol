@@ -2,10 +2,7 @@ use {
     anchor_lang::{AccountDeserialize, ZeroCopy},
     solana_program_test::BanksClient,
     solana_sdk::{
-        instruction::Instruction,
-        pubkey::Pubkey,
-        signature::Keypair,
-        transaction::Transaction,
+        instruction::Instruction, pubkey::Pubkey, signature::Keypair, transaction::Transaction,
     },
 };
 
@@ -64,12 +61,8 @@ pub async fn submit_transaction(
     operation_name: &str,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let recent_blockhash = banks_client.get_latest_blockhash().await?;
-    let transaction = Transaction::new_signed_with_payer(
-        instructions,
-        Some(payer),
-        signers,
-        recent_blockhash,
-    );
+    let transaction =
+        Transaction::new_signed_with_payer(instructions, Some(payer), signers, recent_blockhash);
 
     banks_client
         .process_transaction(transaction)
@@ -85,8 +78,8 @@ macro_rules! assert_anchor_error {
                 let error_code = $error as u32 + anchor_lang::error::ERROR_CODE_OFFSET;
                 let error_msg = format!("{:?}", e);
                 assert!(
-                    error_msg.contains(&format!("0x{:x}", error_code)) ||
-                    error_msg.contains(&format!("{}", error_code)),
+                    error_msg.contains(&format!("0x{:x}", error_code))
+                        || error_msg.contains(&format!("{}", error_code)),
                     "Expected error code 0x{:x} ({}) but got: {}",
                     error_code,
                     error_code,

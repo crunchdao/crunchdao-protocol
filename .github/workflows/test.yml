@@ -105,6 +105,14 @@ jobs:
           unset RUSTFLAGS
           # Clear any BPF build artifacts to ensure native build
           cargo clean
+
+          # Build all BPF programs for integration tests
+          # Build coordinator with test-helpers feature (required for test-only instructions like set_last_crunch)
+          # Build other programs normally
+          # Must be done after cargo clean to ensure programs are available for integration tests
+          anchor build
+          (cd programs/coordinator && cargo build-sbf --features test-helpers)
+
           # Run tests with cargo-nextest (generates JUnit in target/nextest/default/)
           cargo nextest run --workspace --no-fail-fast || true
           # Copy JUnit XML to expected location for publishing

@@ -3,7 +3,9 @@ use {
     coordinator_pool::constants::COORDINATOR_POOL_CONFIG,
     solana_program_test::{BanksClient, ProgramTest},
     solana_sdk::{
-        account::Account, pubkey::Pubkey, signature::{Keypair, Signer},
+        account::Account,
+        pubkey::Pubkey,
+        signature::{Keypair, Signer},
     },
     staking::constants::STAKING_CONFIG_SEED,
 };
@@ -46,23 +48,11 @@ pub async fn setup(props: SetupProps) -> TestContext {
     let mut program_test = ProgramTest::default();
 
     // Add programs - they will be loaded from SBF_OUT_DIR
-    program_test.add_program(
-        "coordinator_pool",
-        coordinator_pool::ID,
-        None,
-    );
+    program_test.add_program("coordinator_pool", coordinator_pool::ID, None);
 
-    program_test.add_program(
-        "staking",
-        staking::ID,
-        None,
-    );
+    program_test.add_program("staking", staking::ID, None);
 
-    program_test.add_program(
-        "coordinator",
-        coordinator::ID,
-        None,
-    );
+    program_test.add_program("coordinator", coordinator::ID, None);
 
     program_test.prefer_bpf(true);
 
@@ -97,11 +87,9 @@ pub async fn setup(props: SetupProps) -> TestContext {
     );
 
     // Derive PDAs
-    let pool_config_pubkey = Pubkey::find_program_address(
-        &[COORDINATOR_POOL_CONFIG.as_bytes()],
-        &coordinator_pool::ID,
-    )
-    .0;
+    let pool_config_pubkey =
+        Pubkey::find_program_address(&[COORDINATOR_POOL_CONFIG.as_bytes()], &coordinator_pool::ID)
+            .0;
 
     let pool_data_pubkey = pool_data.pubkey();
 
@@ -119,12 +107,7 @@ pub async fn setup(props: SetupProps) -> TestContext {
 
     if init_mint {
         // Initialize CRNCH mint
-        crate::utils::token::init_mint_account(
-            &mut banks_client,
-            &payer,
-            &crnch_mint,
-            6,
-        ).await;
+        crate::utils::token::init_mint_account(&mut banks_client, &payer, &crnch_mint, 6).await;
     }
 
     if init_staking {

@@ -1,14 +1,13 @@
 use {
+    crate::utils::helpers::submit_transaction,
     anchor_lang::{InstructionData, ToAccountMetas},
     coordinator_pool::constants::COORDINATOR_POOL_CONFIG,
-    crate::utils::helpers::submit_transaction,
     solana_program_test::BanksClient,
     solana_sdk::{
         instruction::Instruction,
         pubkey::Pubkey,
         signature::{Keypair, Signer},
-        system_instruction,
-        system_program,
+        system_instruction, system_program,
     },
     staking::constants::{
         DEPOSIT_SEED, STAKING_ACCOUNT_SEED, STAKING_CONFIG_SEED, STAKING_POSITIONS_SEED,
@@ -136,15 +135,14 @@ pub async fn add_delegation(
     )
     .0;
 
-    let stake_positions = Pubkey::create_with_seed(
-        &signer.pubkey(),
-        STAKING_POSITIONS_SEED,
-        &staking::ID,
-    )?;
+    let stake_positions =
+        Pubkey::create_with_seed(&signer.pubkey(), STAKING_POSITIONS_SEED, &staking::ID)?;
 
-    let user_deposit =
-        Pubkey::find_program_address(&[DEPOSIT_SEED.as_bytes(), signer.pubkey().as_ref()], &staking::ID)
-            .0;
+    let user_deposit = Pubkey::find_program_address(
+        &[DEPOSIT_SEED.as_bytes(), signer.pubkey().as_ref()],
+        &staking::ID,
+    )
+    .0;
 
     let accounts = coordinator_pool::accounts::Delegate {
         signer: signer.pubkey(),
@@ -193,7 +191,6 @@ pub async fn remove_delegation(
     position_index: u8,
     amount: u64,
 ) -> Result<(), Box<dyn std::error::Error>> {
-
     let pool_config =
         Pubkey::find_program_address(&[COORDINATOR_POOL_CONFIG.as_bytes()], &coordinator_pool::ID)
             .0;
@@ -207,15 +204,14 @@ pub async fn remove_delegation(
     )
     .0;
 
-    let stake_positions = Pubkey::create_with_seed(
-        &signer.pubkey(),
-        STAKING_POSITIONS_SEED,
-        &staking::ID,
-    )?;
+    let stake_positions =
+        Pubkey::create_with_seed(&signer.pubkey(), STAKING_POSITIONS_SEED, &staking::ID)?;
 
-    let user_deposit =
-        Pubkey::find_program_address(&[DEPOSIT_SEED.as_bytes(), signer.pubkey().as_ref()], &staking::ID)
-            .0;
+    let user_deposit = Pubkey::find_program_address(
+        &[DEPOSIT_SEED.as_bytes(), signer.pubkey().as_ref()],
+        &staking::ID,
+    )
+    .0;
 
     let accounts = coordinator_pool::accounts::Undelegate {
         signer: signer.pubkey(),

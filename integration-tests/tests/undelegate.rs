@@ -64,9 +64,14 @@ async fn test_undelegate_below_min_with_active_crunch() {
     .await;
 
     // Add coordinator owner to pool (coordinators array stores owner addresses, not PDAs)
-    add_coordinator_to_pool(&mut ctx.banks_client, &ctx.payer, &ctx.pool_data_pubkey, &ctx.coordinator.pubkey())
-        .await
-        .unwrap();
+    add_coordinator_to_pool(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        &ctx.pool_data_pubkey,
+        &ctx.coordinator.pubkey(),
+    )
+    .await
+    .unwrap();
 
     // Add self-delegation of 500,000 CRNCH (5x the minimum of 100,000)
     add_delegation(
@@ -80,8 +85,11 @@ async fn test_undelegate_below_min_with_active_crunch() {
     .unwrap();
 
     // Verify delegation was added
-    let pool_data =
-        fetch_zero_copy_account::<CoordinatorPoolData>(&mut ctx.banks_client, &ctx.pool_data_pubkey).await;
+    let pool_data = fetch_zero_copy_account::<CoordinatorPoolData>(
+        &mut ctx.banks_client,
+        &ctx.pool_data_pubkey,
+    )
+    .await;
 
     // Check delta_delegation (changes in current epoch)
     assert_eq!(pool_data.self_del_state[0].delta_delegation, 500_000);
@@ -106,8 +114,11 @@ async fn test_undelegate_below_min_with_active_crunch() {
     );
 
     // Verify delegation was NOT changed (should still be 500k in delta)
-    let pool_data =
-        fetch_zero_copy_account::<CoordinatorPoolData>(&mut ctx.banks_client, &ctx.pool_data_pubkey).await;
+    let pool_data = fetch_zero_copy_account::<CoordinatorPoolData>(
+        &mut ctx.banks_client,
+        &ctx.pool_data_pubkey,
+    )
+    .await;
     assert_eq!(pool_data.self_del_state[0].total_delegation, 0); // No epoch advance yet
     assert_eq!(pool_data.self_del_state[0].delta_delegation, 500_000); // Still 500k pending
 }
@@ -131,13 +142,9 @@ async fn test_undelegate_below_min_without_active_crunch() {
     let coordinator_pubkey = ctx.coordinator_pubkey;
 
     // Create stake account for payer
-    create_stake_account(
-        &mut ctx.banks_client,
-        &ctx.payer,
-        ctx.crnch_mint.pubkey(),
-    )
-    .await
-    .unwrap();
+    create_stake_account(&mut ctx.banks_client, &ctx.payer, ctx.crnch_mint.pubkey())
+        .await
+        .unwrap();
 
     // Mint CRNCH to the payer's deposit account
     let user_deposit = Pubkey::find_program_address(
@@ -155,9 +162,14 @@ async fn test_undelegate_below_min_without_active_crunch() {
     .await;
 
     // Add coordinator owner to pool (coordinators array stores owner addresses, not PDAs)
-    add_coordinator_to_pool(&mut ctx.banks_client, &ctx.payer, &ctx.pool_data_pubkey, &ctx.coordinator.pubkey())
-        .await
-        .unwrap();
+    add_coordinator_to_pool(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        &ctx.pool_data_pubkey,
+        &ctx.coordinator.pubkey(),
+    )
+    .await
+    .unwrap();
 
     // Add delegation of 500,000 CRNCH
     add_delegation(
@@ -171,8 +183,11 @@ async fn test_undelegate_below_min_without_active_crunch() {
     .unwrap();
 
     // Verify initial delegation
-    let pool_data =
-        fetch_zero_copy_account::<CoordinatorPoolData>(&mut ctx.banks_client, &ctx.pool_data_pubkey).await;
+    let pool_data = fetch_zero_copy_account::<CoordinatorPoolData>(
+        &mut ctx.banks_client,
+        &ctx.pool_data_pubkey,
+    )
+    .await;
     assert_eq!(pool_data.del_state[0].delta_delegation, 500_000);
 
     // Try to undelegate 450,000 CRNCH (leaving only 50,000)
@@ -193,8 +208,11 @@ async fn test_undelegate_below_min_without_active_crunch() {
     result.unwrap();
 
     // Verify delegation was reduced
-    let pool_data =
-        fetch_zero_copy_account::<CoordinatorPoolData>(&mut ctx.banks_client, &ctx.pool_data_pubkey).await;
+    let pool_data = fetch_zero_copy_account::<CoordinatorPoolData>(
+        &mut ctx.banks_client,
+        &ctx.pool_data_pubkey,
+    )
+    .await;
 
     // Delta delegation should be 50_000 (net change: +500_000 - 450_000 = 50_000)
     assert_eq!(pool_data.del_state[0].delta_delegation, 50_000);
@@ -224,13 +242,9 @@ async fn test_undelegate_with_mixed_total_and_delta() {
     let coordinator_pubkey = ctx.coordinator_pubkey;
 
     // Create stake account for payer
-    create_stake_account(
-        &mut ctx.banks_client,
-        &ctx.payer,
-        ctx.crnch_mint.pubkey(),
-    )
-    .await
-    .unwrap();
+    create_stake_account(&mut ctx.banks_client, &ctx.payer, ctx.crnch_mint.pubkey())
+        .await
+        .unwrap();
 
     // Mint CRNCH to the payer's deposit account
     let user_deposit = Pubkey::find_program_address(
@@ -248,9 +262,14 @@ async fn test_undelegate_with_mixed_total_and_delta() {
     .await;
 
     // Add coordinator owner to pool (coordinators array stores owner addresses, not PDAs)
-    add_coordinator_to_pool(&mut ctx.banks_client, &ctx.payer, &ctx.pool_data_pubkey, &ctx.coordinator.pubkey())
-        .await
-        .unwrap();
+    add_coordinator_to_pool(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        &ctx.pool_data_pubkey,
+        &ctx.coordinator.pubkey(),
+    )
+    .await
+    .unwrap();
 
     // Single delegation: 500,000 CRNCH
     add_delegation(
@@ -264,8 +283,11 @@ async fn test_undelegate_with_mixed_total_and_delta() {
     .unwrap();
 
     // Verify delegation
-    let pool_data =
-        fetch_zero_copy_account::<CoordinatorPoolData>(&mut ctx.banks_client, &ctx.pool_data_pubkey).await;
+    let pool_data = fetch_zero_copy_account::<CoordinatorPoolData>(
+        &mut ctx.banks_client,
+        &ctx.pool_data_pubkey,
+    )
+    .await;
     assert_eq!(pool_data.del_state[0].delta_delegation, 500_000);
 
     // Undelegate 100,000 CRNCH
@@ -282,8 +304,11 @@ async fn test_undelegate_with_mixed_total_and_delta() {
     .unwrap();
 
     // Verify delegation change
-    let pool_data =
-        fetch_zero_copy_account::<CoordinatorPoolData>(&mut ctx.banks_client, &ctx.pool_data_pubkey).await;
+    let pool_data = fetch_zero_copy_account::<CoordinatorPoolData>(
+        &mut ctx.banks_client,
+        &ctx.pool_data_pubkey,
+    )
+    .await;
 
     // Delta should now be 400,000 (net: +500,000 - 100,000 = 400,000)
     assert_eq!(pool_data.del_state[0].delta_delegation, 400_000);
@@ -304,8 +329,11 @@ async fn test_undelegate_with_mixed_total_and_delta() {
     .unwrap();
 
     // Verify delegation was reduced
-    let pool_data =
-        fetch_zero_copy_account::<CoordinatorPoolData>(&mut ctx.banks_client, &ctx.pool_data_pubkey).await;
+    let pool_data = fetch_zero_copy_account::<CoordinatorPoolData>(
+        &mut ctx.banks_client,
+        &ctx.pool_data_pubkey,
+    )
+    .await;
     // Delta should now be 50,000 (net: +500,000 - 100,000 - 350,000 = 50,000)
     assert_eq!(pool_data.del_state[0].delta_delegation, 50_000);
 }

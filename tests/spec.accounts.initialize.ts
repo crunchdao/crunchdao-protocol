@@ -22,7 +22,6 @@ import type { IdlAccounts } from "@coral-xyz/anchor";
 import { loadKeypair } from "@crunchdao/shared-cli";
 import { getSeasonsAddress } from "@crunchdao/sdk";
 import { convert_to_smallest_crunch_unit, setupCoordinatorPoolProgram } from "./spec.utils";
-import { Key } from "readline";
 
 setLevel("debug");
 

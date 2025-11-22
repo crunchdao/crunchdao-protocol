@@ -1,7 +1,8 @@
 use {
+    crate::utils::helpers::submit_transaction,
     anchor_lang::{AnchorSerialize, InstructionData, ToAccountMetas},
     coordinator::constants::{CONFIG_SEED, COORDINATOR_SEED},
-    crate::utils::helpers::submit_transaction,
+    sha2::{Digest, Sha256},
     solana_program_test::BanksClient,
     solana_sdk::{
         instruction::Instruction,
@@ -9,7 +10,6 @@ use {
         signature::{Keypair, Signer},
         system_program,
     },
-    sha2::{Digest, Sha256},
 };
 
 /// Initialize the coordinator config
@@ -92,8 +92,7 @@ pub async fn register_coordinator(
     name: String,
 ) -> Result<Pubkey, Box<dyn std::error::Error>> {
     // Derive PDAs
-    let config =
-        Pubkey::find_program_address(&[CONFIG_SEED.as_bytes()], &coordinator::ID).0;
+    let config = Pubkey::find_program_address(&[CONFIG_SEED.as_bytes()], &coordinator::ID).0;
 
     let coordinator = Pubkey::find_program_address(
         &[COORDINATOR_SEED.as_bytes(), signer.pubkey().as_ref()],
@@ -143,11 +142,13 @@ pub async fn set_last_crunch(
     crunch_pubkey: Option<Pubkey>,
 ) -> Result<(), Box<dyn std::error::Error>> {
     // Derive PDAs
-    let config =
-        Pubkey::find_program_address(&[CONFIG_SEED.as_bytes()], &coordinator::ID).0;
+    let config = Pubkey::find_program_address(&[CONFIG_SEED.as_bytes()], &coordinator::ID).0;
 
     let coordinator = Pubkey::find_program_address(
-        &[COORDINATOR_SEED.as_bytes(), coordinator_owner.pubkey().as_ref()],
+        &[
+            COORDINATOR_SEED.as_bytes(),
+            coordinator_owner.pubkey().as_ref(),
+        ],
         &coordinator::ID,
     )
     .0;

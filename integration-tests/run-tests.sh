@@ -7,6 +7,11 @@
 
 set -e
 
+# Build coordinator program with test-helpers feature
+# This is required for test-only instructions like set_last_crunch
+echo "Building coordinator program with test-helpers feature..."
+(cd ../programs/coordinator && cargo build-sbf --features test-helpers) > /dev/null 2>&1
+
 # Set BPF_OUT_DIR to find compiled .so files
 export BPF_OUT_DIR=../target/deploy
 

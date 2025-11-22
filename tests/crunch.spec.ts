@@ -21,8 +21,6 @@ import {
   usdcInLowestDenomination,
   log,
   setLevel,
-  addCoordinatorToPoolData,
-  StakingClient,
 } from "@crunchdao/sdk";
 import { signModel } from "@crunchdao/sdk/model-sign";
 import { loadKeypair } from "@crunchdao/shared-cli";

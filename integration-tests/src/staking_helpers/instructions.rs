@@ -2,12 +2,8 @@ use {
     crate::utils::helpers::submit_transaction,
     solana_program_test::BanksClient,
     solana_sdk::{
-        instruction::Instruction,
-        pubkey::Pubkey,
-        signature::Keypair,
-        signer::Signer,
-        system_instruction,
-        system_program,
+        instruction::Instruction, pubkey::Pubkey, signature::Keypair, signer::Signer,
+        system_instruction, system_program,
     },
     staking::constants::{
         DEPOSIT_AUTHORITY_SEED, DEPOSIT_SEED, STAKING_ACCOUNT_SEED, STAKING_CONFIG_SEED,
@@ -119,10 +115,7 @@ pub async fn create_stake_account(
     .0;
 
     let deposit_authority = Pubkey::find_program_address(
-        &[
-            DEPOSIT_AUTHORITY_SEED.as_bytes(),
-            staking_account.as_ref(),
-        ],
+        &[DEPOSIT_AUTHORITY_SEED.as_bytes(), staking_account.as_ref()],
         &staking::ID,
     )
     .0;
@@ -135,11 +128,8 @@ pub async fn create_stake_account(
 
     // Derive the positions account address using create_with_seed
     // This matches what the staking program expects
-    let positions_pubkey = Pubkey::create_with_seed(
-        &payer.pubkey(),
-        STAKING_POSITIONS_SEED,
-        &staking::ID,
-    )?;
+    let positions_pubkey =
+        Pubkey::create_with_seed(&payer.pubkey(), STAKING_POSITIONS_SEED, &staking::ID)?;
 
     // First, create the positions account (zero-initialized)
     // Size needs to match what the program expects for PositionData

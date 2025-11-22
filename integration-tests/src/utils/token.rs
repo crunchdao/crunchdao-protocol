@@ -69,13 +69,9 @@ pub async fn create_token_account(
     );
 
     // Initialize token account
-    let init_account_ix = spl_token::instruction::initialize_account(
-        &spl_token::ID,
-        &account.pubkey(),
-        mint,
-        owner,
-    )
-    .unwrap();
+    let init_account_ix =
+        spl_token::instruction::initialize_account(&spl_token::ID, &account.pubkey(), mint, owner)
+            .unwrap();
 
     let recent_blockhash = banks_client.get_latest_blockhash().await.unwrap();
     let transaction = Transaction::new_signed_with_payer(
