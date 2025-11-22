@@ -5,6 +5,7 @@ edition = "2021"
 
 [dependencies]
 coordinator-pool = { path = "../programs/coordinator-pool" }
+coordinator = { path = "../programs/coordinator" }
 staking = { path = "../programs/staking" }
 anchor-lang = "0.31.1"
 anchor-spl = "0.31.1"
@@ -14,5 +15,6 @@ solana-program = "2.1.0"
 spl-token = "7.0.0"
 tokio = { version = "1", features = ["full"] }
 bytemuck = "1.14"
+sha2 = "0.10"
 
 [dev-dependencies]

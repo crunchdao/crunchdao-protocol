@@ -1,4 +1,5 @@
 use {
+    coordinator::constants::COORDINATOR_SEED,
     coordinator_pool::constants::COORDINATOR_POOL_CONFIG,
     solana_program_test::{BanksClient, ProgramTest},
     solana_sdk::{
@@ -14,6 +15,7 @@ pub struct TestContext {
     pub payer: Keypair,
     pub crnch_mint: Keypair,
     pub coordinator: Keypair,
+    pub coordinator_pubkey: Pubkey,
     pub pool_data: Keypair,
     pub pool_config_pubkey: Pubkey,
     pub pool_data_pubkey: Pubkey,
@@ -22,6 +24,7 @@ pub struct TestContext {
 
 pub struct SetupProps {
     pub init_coordinator_pool: bool,
+    pub init_coordinator: bool,
     pub init_staking: bool,
     pub init_mint: bool,
 }
@@ -29,26 +32,39 @@ pub struct SetupProps {
 pub async fn setup(props: SetupProps) -> TestContext {
     let SetupProps {
         init_coordinator_pool,
+        init_coordinator,
         init_staking,
         init_mint,
     } = props;
 
     // Create a new program test
+    // Set the SBF_OUT_DIR to point to the correct deploy directory
+    let manifest_dir = env!("CARGO_MANIFEST_DIR");
+    let deploy_dir = format!("{}/../target/deploy", manifest_dir);
+    std::env::set_var("SBF_OUT_DIR", &deploy_dir);
+
     let mut program_test = ProgramTest::default();
 
-    // Add the coordinator-pool program from compiled .so file
+    // Add programs - they will be loaded from SBF_OUT_DIR
     program_test.add_program(
         "coordinator_pool",
         coordinator_pool::ID,
-        None, // Use default BPF loader - will load from ../target/deploy/coordinator_pool.so
+        None,
     );
 
-    // Add the staking program
     program_test.add_program(
         "staking",
         staking::ID,
-        None, // Will load from ../target/deploy/staking.so
+        None,
     );
+
+    program_test.add_program(
+        "coordinator",
+        coordinator::ID,
+        None,
+    );
+
+    program_test.prefer_bpf(true);
 
     // Create keypairs
     let payer = Keypair::new();
@@ -92,6 +108,12 @@ pub async fn setup(props: SetupProps) -> TestContext {
     let staking_config_pubkey =
         Pubkey::find_program_address(&[STAKING_CONFIG_SEED.as_bytes()], &staking::ID).0;
 
+    let coordinator_pubkey = Pubkey::find_program_address(
+        &[COORDINATOR_SEED.as_bytes(), coordinator.pubkey().as_ref()],
+        &coordinator::ID,
+    )
+    .0;
+
     // Start the test runtime
     let (mut banks_client, _payer_from_test, _recent_blockhash) = program_test.start().await;
 
@@ -117,6 +139,26 @@ pub async fn setup(props: SetupProps) -> TestContext {
         .unwrap();
     }
 
+    if init_coordinator {
+        // Initialize coordinator config (requires a USDC mint, we'll use CRNCH for testing)
+        crate::coordinator_helpers::instructions::init_coordinator_config(
+            &mut banks_client,
+            &payer,
+            crnch_mint.pubkey(),
+        )
+        .await
+        .unwrap();
+
+        // Register the coordinator
+        crate::coordinator_helpers::instructions::register_coordinator(
+            &mut banks_client,
+            &coordinator,
+            "Test Coordinator".to_string(),
+        )
+        .await
+        .unwrap();
+    }
+
     if init_coordinator_pool {
         // Initialize coordinator pool
         crate::coordinator_pool::instructions::init_coordinator_pool(
@@ -135,6 +177,7 @@ pub async fn setup(props: SetupProps) -> TestContext {
         payer,
         crnch_mint,
         coordinator,
+        coordinator_pubkey,
         pool_data,
         pool_config_pubkey,
         pool_data_pubkey,

@@ -23,12 +23,13 @@ async fn test_undelegate_below_min_with_active_crunch() {
     // Setup with full initialization
     let mut ctx = setup(SetupProps {
         init_coordinator_pool: true,
+        init_coordinator: true,
         init_staking: true,
         init_mint: true,
     })
     .await;
 
-    let coordinator_pubkey = ctx.coordinator.pubkey();
+    let coordinator_pubkey = ctx.coordinator_pubkey;
 
     // Create stake account for coordinator (they will self-delegate)
     create_stake_account(
@@ -113,12 +114,13 @@ async fn test_undelegate_below_min_without_active_crunch() {
     // Setup with full initialization
     let mut ctx = setup(SetupProps {
         init_coordinator_pool: true,
+        init_coordinator: true,
         init_staking: true,
         init_mint: true,
     })
     .await;
 
-    let coordinator_pubkey = ctx.coordinator.pubkey();
+    let coordinator_pubkey = ctx.coordinator_pubkey;
 
     // Create stake account for payer
     create_stake_account(
@@ -205,12 +207,13 @@ async fn test_undelegate_with_mixed_total_and_delta() {
     // Setup with full initialization
     let mut ctx = setup(SetupProps {
         init_coordinator_pool: true,
+        init_coordinator: true,
         init_staking: true,
         init_mint: true,
     })
     .await;
 
-    let coordinator_pubkey = ctx.coordinator.pubkey();
+    let coordinator_pubkey = ctx.coordinator_pubkey;
 
     // Create stake account for payer
     create_stake_account(
@@ -324,6 +327,7 @@ async fn test_basic_setup() {
     // Setup the test environment with full initialization
     let ctx = setup(SetupProps {
         init_coordinator_pool: true,
+        init_coordinator: true,
         init_staking: true,
         init_mint: true,
     })
