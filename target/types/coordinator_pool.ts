@@ -1678,10 +1678,7 @@ export type CoordinatorPool = {
           }
         },
         {
-          "name": "coordinator",
-          "docs": [
-            "CHECK : The publisher will be checked against data in the pool_data"
-          ]
+          "name": "coordinator"
         },
         {
           "name": "configAccount",
@@ -1953,6 +1950,19 @@ export type CoordinatorPool = {
     }
   ],
   "accounts": [
+    {
+      "name": "coordinator",
+      "discriminator": [
+        234,
+        133,
+        61,
+        140,
+        173,
+        3,
+        10,
+        188
+      ]
+    },
     {
       "name": "coordinatorPoolConfig",
       "discriminator": [
@@ -2239,6 +2249,40 @@ export type CoordinatorPool = {
   ],
   "types": [
     {
+      "name": "coordinator",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "state",
+            "type": {
+              "defined": {
+                "name": "coordinatorState"
+              }
+            }
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "lastCrunch",
+            "type": {
+              "option": "pubkey"
+            }
+          },
+          {
+            "name": "name",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
       "name": "coordinatorEventData",
       "repr": {
         "kind": "c"
@@ -2359,6 +2403,23 @@ export type CoordinatorPool = {
           {
             "name": "numEvents",
             "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "coordinatorState",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "pending"
+          },
+          {
+            "name": "approved"
+          },
+          {
+            "name": "rejected"
           }
         ]
       }

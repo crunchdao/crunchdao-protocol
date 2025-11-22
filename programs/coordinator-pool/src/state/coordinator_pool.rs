@@ -410,6 +410,7 @@ impl CoordinatorPoolData {
         stake_account_key: &Pubkey,
         amount: u64,
         min_amount_for_coordinator: u64,
+        has_active_crunch: bool,
     ) -> Result<()> {
         let index = self.get_coordinator_index(coordinator)?;
         //self.assert_up_to_date(current_epoch)?;
@@ -425,9 +426,8 @@ impl CoordinatorPoolData {
                 .checked_add_signed(self.self_del_state[index].delta_delegation)
                 .ok_or(CoordinatorPoolError::GenericOverflow)?;
 
-            //assume you can withdraw anything when you are still below the min activation amount
-            //but once you are above it, you must stay above it
-            if self_del_before_undelegate > min_amount_for_coordinator
+            //when the coordinator undelegates self stake, we need to make sure they don't go below the min
+            if has_active_crunch
                 && self_del_before_undelegate
                     .checked_sub(amount)
                     .ok_or(CoordinatorPoolError::GenericOverflow)?
@@ -709,46 +709,48 @@ mod tests {
         let idx = 0;
         pool_data.coordinators[idx] = coordinator_key;
         const MIN_COORDINATOR_ACTIVATION: u64 = 100_000;
-
-        // Test 1: Below min - can withdraw anything
-        pool_data.self_del_state[idx].total_delegation = 100;
+        // Test 1: without active crunch - can go below min
         assert!(pool_data
             .remove_delegation(
                 &coordinator_key,
                 &coordinator_stake_account,
-                50,
-                MIN_COORDINATOR_ACTIVATION
+                950_000,
+                MIN_COORDINATOR_ACTIVATION,
+                false,
             )
-            .is_ok());
+            .is_ok(),);
 
-        // Test 2: Above min - cannot go below min
+        // Test 2: Above min with active crunch - cannot go below min
         pool_data.self_del_state[idx] = DelegationState {
             total_delegation: 1_000_000,
             delta_delegation: 0,
         };
+
         assert_eq!(
             pool_data
                 .remove_delegation(
                     &coordinator_key,
                     &coordinator_stake_account,
                     900_001,
-                    MIN_COORDINATOR_ACTIVATION
+                    MIN_COORDINATOR_ACTIVATION,
+                    true
                 )
                 .unwrap_err(),
             CoordinatorPoolError::CoordinatorMinActivationAmountViolation.into()
         );
 
-        // Test 3: Above min - can go to exactly min
+        // Test 3: Above min with active crunch - can go to exactly min
         assert!(pool_data
             .remove_delegation(
                 &coordinator_key,
                 &coordinator_stake_account,
                 900_000,
-                MIN_COORDINATOR_ACTIVATION
+                MIN_COORDINATOR_ACTIVATION,
+                true
             )
             .is_ok());
 
-        // Test 4: Only delta_delegation (pending) - cannot go below min
+        // Test 4: Only delta_delegation (pending) with active crunch - cannot go below min
         pool_data.self_del_state[idx] = DelegationState {
             total_delegation: 0,
             delta_delegation: 500_000,
@@ -759,25 +761,27 @@ mod tests {
                     &coordinator_key,
                     &coordinator_stake_account,
                     400_001,
-                    MIN_COORDINATOR_ACTIVATION
+                    MIN_COORDINATOR_ACTIVATION,
+                    true
                 )
                 .unwrap_err(),
             CoordinatorPoolError::CoordinatorMinActivationAmountViolation.into()
         );
 
-        // Test 5: Only delta_delegation - can go to exactly min
+        // Test 5: Only delta_delegation with active crunch - can go to exactly min
         pool_data.self_del_state[idx].delta_delegation = 500_000;
         assert!(pool_data
             .remove_delegation(
                 &coordinator_key,
                 &coordinator_stake_account,
                 400_000,
-                MIN_COORDINATOR_ACTIVATION
+                MIN_COORDINATOR_ACTIVATION,
+                true
             )
             .is_ok());
         assert_eq!(pool_data.self_del_state[idx].delta_delegation, 100_000);
 
-        // Test 6: Mixed total + delta - cannot go below min
+        // Test 6: Mixed total + delta with active crunch - cannot go below min
         pool_data.self_del_state[idx] = DelegationState {
             total_delegation: 300_000,
             delta_delegation: 200_000, // Total: 500k
@@ -788,19 +792,21 @@ mod tests {
                     &coordinator_key,
                     &coordinator_stake_account,
                     400_001,
-                    MIN_COORDINATOR_ACTIVATION
+                    MIN_COORDINATOR_ACTIVATION,
+                    true
                 )
                 .unwrap_err(),
             CoordinatorPoolError::CoordinatorMinActivationAmountViolation.into()
         );
 
-        // Test 7: Mixed total + delta - can go to exactly min
+        // Test 7: Mixed total + delta with active crunch - can go to exactly min
         assert!(pool_data
             .remove_delegation(
                 &coordinator_key,
                 &coordinator_stake_account,
                 400_000,
-                MIN_COORDINATOR_ACTIVATION
+                MIN_COORDINATOR_ACTIVATION,
+                true
             )
             .is_ok());
     }

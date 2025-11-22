@@ -14,6 +14,7 @@ pub struct CreateCrunch<'info> {
     pub signer: Signer<'info>,
 
     #[account(
+        mut,
         seeds = [COORDINATOR_SEED.as_bytes(), signer.key().as_ref()],
         bump = coordinator.bump,
         constraint = coordinator.state == CoordinatorState::Approved @ ErrorCode::OnlyApprovedCoordinatorsAllowed
@@ -111,6 +112,10 @@ pub fn create_crunch(
     crunch.reward_vault = ctx.accounts.reward_vault.key();
     crunch.max_models_per_cruncher = max_models_per_cruncher;
     crunch.crunchers = Vec::new();
+
+    let coordinator = &mut ctx.accounts.coordinator;
+    coordinator.last_crunch = Some(crunch.key());
+
     msg!("Created Crunch: {}", crunch.name);
     Ok(())
 }

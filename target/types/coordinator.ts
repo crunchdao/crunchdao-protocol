@@ -1441,6 +1441,7 @@ export type Coordinator = {
         },
         {
           "name": "coordinator",
+          "writable": true,
           "pda": {
             "seeds": [
               {
@@ -4041,6 +4042,12 @@ export type Coordinator = {
           {
             "name": "bump",
             "type": "u8"
+          },
+          {
+            "name": "lastCrunch",
+            "type": {
+              "option": "pubkey"
+            }
           },
           {
             "name": "name",

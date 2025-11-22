@@ -1672,10 +1672,7 @@
           }
         },
         {
-          "name": "coordinator",
-          "docs": [
-            "CHECK : The publisher will be checked against data in the pool_data"
-          ]
+          "name": "coordinator"
         },
         {
           "name": "config_account",
@@ -1947,6 +1944,19 @@
     }
   ],
   "accounts": [
+    {
+      "name": "Coordinator",
+      "discriminator": [
+        234,
+        133,
+        61,
+        140,
+        173,
+        3,
+        10,
+        188
+      ]
+    },
     {
       "name": "CoordinatorPoolConfig",
       "discriminator": [
@@ -2233,6 +2243,40 @@
   ],
   "types": [
     {
+      "name": "Coordinator",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "state",
+            "type": {
+              "defined": {
+                "name": "CoordinatorState"
+              }
+            }
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "last_crunch",
+            "type": {
+              "option": "pubkey"
+            }
+          },
+          {
+            "name": "name",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
       "name": "CoordinatorEventData",
       "repr": {
         "kind": "c"
@@ -2353,6 +2397,23 @@
           {
             "name": "num_events",
             "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CoordinatorState",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Pending"
+          },
+          {
+            "name": "Approved"
+          },
+          {
+            "name": "Rejected"
           }
         ]
       }
