@@ -1,4 +1,5 @@
 use {
+    crate::utils::helpers::submit_transaction,
     solana_program_test::BanksClient,
     solana_sdk::{
         instruction::Instruction,
@@ -7,7 +8,6 @@ use {
         signer::Signer,
         system_instruction,
         system_program,
-        transaction::Transaction,
     },
     staking::constants::{
         DEPOSIT_AUTHORITY_SEED, DEPOSIT_SEED, STAKING_ACCOUNT_SEED, STAKING_CONFIG_SEED,
@@ -78,18 +78,14 @@ pub async fn init_staking_config(
         data,
     };
 
-    let recent_blockhash = banks_client.get_latest_blockhash().await?;
-    let transaction = Transaction::new_signed_with_payer(
+    submit_transaction(
+        banks_client,
         &[instruction],
-        Some(&payer.pubkey()),
+        &payer.pubkey(),
         &[payer],
-        recent_blockhash,
-    );
-
-    banks_client
-        .process_transaction(transaction)
-        .await
-        .map_err(|e| format!("Init staking config failed: {:?}", e).into())
+        "Init staking config",
+    )
+    .await
 }
 
 /// Create a stake account for a user
@@ -161,18 +157,14 @@ pub async fn create_stake_account(
         &staking::ID,
     );
 
-    let recent_blockhash = banks_client.get_latest_blockhash().await?;
-    let create_transaction = Transaction::new_signed_with_payer(
+    submit_transaction(
+        banks_client,
         &[create_positions_ix],
-        Some(&payer.pubkey()),
+        &payer.pubkey(),
         &[payer],
-        recent_blockhash,
-    );
-
-    banks_client
-        .process_transaction(create_transaction)
-        .await
-        .map_err(|e| format!("Create positions account failed: {:?}", e))?;
+        "Create positions account",
+    )
+    .await?;
 
     // Build the accounts using Anchor's ToAccountMetas trait
     use anchor_lang::ToAccountMetas;
@@ -200,16 +192,12 @@ pub async fn create_stake_account(
         data,
     };
 
-    let recent_blockhash = banks_client.get_latest_blockhash().await?;
-    let transaction = Transaction::new_signed_with_payer(
+    submit_transaction(
+        banks_client,
         &[instruction],
-        Some(&payer.pubkey()),
+        &payer.pubkey(),
         &[payer],
-        recent_blockhash,
-    );
-
-    banks_client
-        .process_transaction(transaction)
-        .await
-        .map_err(|e| format!("Create stake account failed: {:?}", e).into())
+        "Create stake account",
+    )
+    .await
 }

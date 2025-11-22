@@ -1,7 +1,12 @@
 use {
     anchor_lang::{AccountDeserialize, ZeroCopy},
     solana_program_test::BanksClient,
-    solana_sdk::pubkey::Pubkey,
+    solana_sdk::{
+        instruction::Instruction,
+        pubkey::Pubkey,
+        signature::Keypair,
+        transaction::Transaction,
+    },
 };
 
 pub async fn fetch_account_data<T: AccountDeserialize>(
@@ -35,6 +40,41 @@ pub async fn fetch_zero_copy_account<T: ZeroCopy>(
     Box::new(*bytemuck::from_bytes::<T>(
         &data_slice[..std::mem::size_of::<T>()],
     ))
+}
+
+/// Submit a transaction to the banks client
+///
+/// This helper function encapsulates the common pattern of:
+/// 1. Getting the latest blockhash
+/// 2. Creating a signed transaction
+/// 3. Processing the transaction
+/// 4. Formatting errors with context
+///
+/// # Arguments
+/// * `banks_client` - The banks client to submit the transaction to
+/// * `instructions` - Slice of instructions to include in the transaction
+/// * `payer` - The transaction fee payer pubkey
+/// * `signers` - Slice of keypairs that will sign the transaction
+/// * `operation_name` - Description of the operation for error messages (e.g., "Register coordinator")
+pub async fn submit_transaction(
+    banks_client: &mut BanksClient,
+    instructions: &[Instruction],
+    payer: &Pubkey,
+    signers: &[&Keypair],
+    operation_name: &str,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let recent_blockhash = banks_client.get_latest_blockhash().await?;
+    let transaction = Transaction::new_signed_with_payer(
+        instructions,
+        Some(payer),
+        signers,
+        recent_blockhash,
+    );
+
+    banks_client
+        .process_transaction(transaction)
+        .await
+        .map_err(|e| format!("{} failed: {:?}", operation_name, e).into())
 }
 
 #[macro_export]

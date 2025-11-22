@@ -1,6 +1,7 @@
 use {
     anchor_lang::{InstructionData, ToAccountMetas},
     coordinator_pool::constants::COORDINATOR_POOL_CONFIG,
+    crate::utils::helpers::submit_transaction,
     solana_program_test::BanksClient,
     solana_sdk::{
         instruction::Instruction,
@@ -8,7 +9,6 @@ use {
         signature::{Keypair, Signer},
         system_instruction,
         system_program,
-        transaction::Transaction,
     },
     staking::constants::{
         DEPOSIT_SEED, STAKING_ACCOUNT_SEED, STAKING_CONFIG_SEED, STAKING_POSITIONS_SEED,
@@ -54,18 +54,14 @@ pub async fn init_coordinator_pool(
         &coordinator_pool::ID,
     );
 
-    let recent_blockhash = banks_client.get_latest_blockhash().await?;
-    let create_transaction = Transaction::new_signed_with_payer(
+    submit_transaction(
+        banks_client,
         &[create_account_ix],
-        Some(&payer.pubkey()),
+        &payer.pubkey(),
         &[payer, pool_data],
-        recent_blockhash,
-    );
-
-    banks_client
-        .process_transaction(create_transaction)
-        .await
-        .map_err(|e| format!("Create pool data account failed: {:?}", e))?;
+        "Create pool data account",
+    )
+    .await?;
 
     let accounts = coordinator_pool::accounts::InitializePool {
         payer: payer.pubkey(),
@@ -98,18 +94,14 @@ pub async fn init_coordinator_pool(
         data,
     };
 
-    let recent_blockhash = banks_client.get_latest_blockhash().await?;
-    let transaction = Transaction::new_signed_with_payer(
+    submit_transaction(
+        banks_client,
         &[instruction],
-        Some(&payer.pubkey()),
+        &payer.pubkey(),
         &[payer],
-        recent_blockhash,
-    );
-
-    banks_client
-        .process_transaction(transaction)
-        .await
-        .map_err(|e| format!("Init coordinator pool failed: {:?}", e).into())
+        "Init coordinator pool",
+    )
+    .await
 }
 
 /// Add delegation to a coordinator
@@ -180,18 +172,14 @@ pub async fn add_delegation(
     use solana_sdk::compute_budget::ComputeBudgetInstruction;
     let compute_budget_ix = ComputeBudgetInstruction::set_compute_unit_limit(1_400_000);
 
-    let recent_blockhash = banks_client.get_latest_blockhash().await?;
-    let transaction = Transaction::new_signed_with_payer(
+    submit_transaction(
+        banks_client,
         &[compute_budget_ix, instruction],
-        Some(&signer.pubkey()),
+        &signer.pubkey(),
         &[signer],
-        recent_blockhash,
-    );
-
-    banks_client
-        .process_transaction(transaction)
-        .await
-        .map_err(|e| format!("Delegate failed: {:?}", e).into())
+        "Delegate",
+    )
+    .await
 }
 
 /// Remove delegation from a coordinator
@@ -258,18 +246,14 @@ pub async fn remove_delegation(
     use solana_sdk::compute_budget::ComputeBudgetInstruction;
     let compute_budget_ix = ComputeBudgetInstruction::set_compute_unit_limit(1_400_000);
 
-    let recent_blockhash = banks_client.get_latest_blockhash().await?;
-    let transaction = Transaction::new_signed_with_payer(
+    submit_transaction(
+        banks_client,
         &[compute_budget_ix, instruction],
-        Some(&signer.pubkey()),
+        &signer.pubkey(),
         &[signer],
-        recent_blockhash,
-    );
-
-    banks_client
-        .process_transaction(transaction)
-        .await
-        .map_err(|e| e.into())
+        "Undelegate",
+    )
+    .await
 }
 
 /// Add a coordinator to the pool
@@ -309,16 +293,12 @@ pub async fn add_coordinator_to_pool(
         data: data.data(),
     };
 
-    let recent_blockhash = banks_client.get_latest_blockhash().await?;
-    let transaction = Transaction::new_signed_with_payer(
+    submit_transaction(
+        banks_client,
         &[instruction],
-        Some(&payer.pubkey()),
+        &payer.pubkey(),
         &[payer],
-        recent_blockhash,
-    );
-
-    banks_client
-        .process_transaction(transaction)
-        .await
-        .map_err(|e| format!("Add coordinator failed: {:?}", e).into())
+        "Add coordinator",
+    )
+    .await
 }

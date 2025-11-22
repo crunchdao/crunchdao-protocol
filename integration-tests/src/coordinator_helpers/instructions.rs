@@ -1,13 +1,13 @@
 use {
     anchor_lang::{AnchorSerialize, InstructionData, ToAccountMetas},
     coordinator::constants::{CONFIG_SEED, COORDINATOR_SEED},
+    crate::utils::helpers::submit_transaction,
     solana_program_test::BanksClient,
     solana_sdk::{
         instruction::Instruction,
         pubkey::Pubkey,
         signature::{Keypair, Signer},
         system_program,
-        transaction::Transaction,
     },
     sha2::{Digest, Sha256},
 };
@@ -67,18 +67,14 @@ pub async fn init_coordinator_config(
         data,
     };
 
-    let recent_blockhash = banks_client.get_latest_blockhash().await?;
-    let transaction = Transaction::new_signed_with_payer(
+    submit_transaction(
+        banks_client,
         &[instruction],
-        Some(&payer.pubkey()),
+        &payer.pubkey(),
         &[payer],
-        recent_blockhash,
-    );
-
-    banks_client
-        .process_transaction(transaction)
-        .await
-        .map_err(|e| format!("Init coordinator config failed: {:?}", e).into())
+        "Init coordinator config",
+    )
+    .await
 }
 
 /// Register a coordinator
@@ -125,18 +121,14 @@ pub async fn register_coordinator(
         data,
     };
 
-    let recent_blockhash = banks_client.get_latest_blockhash().await?;
-    let transaction = Transaction::new_signed_with_payer(
+    submit_transaction(
+        banks_client,
         &[instruction],
-        Some(&signer.pubkey()),
+        &signer.pubkey(),
         &[signer],
-        recent_blockhash,
-    );
-
-    banks_client
-        .process_transaction(transaction)
-        .await
-        .map_err(|e| format!("Register coordinator failed: {:?}", e))?;
+        "Register coordinator",
+    )
+    .await?;
 
     Ok(coordinator)
 }
@@ -177,18 +169,12 @@ pub async fn set_last_crunch(
         data,
     };
 
-    let recent_blockhash = banks_client.get_latest_blockhash().await?;
-    let transaction = Transaction::new_signed_with_payer(
+    submit_transaction(
+        banks_client,
         &[instruction],
-        Some(&coordinator_owner.pubkey()),
+        &coordinator_owner.pubkey(),
         &[coordinator_owner],
-        recent_blockhash,
-    );
-
-    banks_client
-        .process_transaction(transaction)
-        .await
-        .map_err(|e| format!("Set last crunch failed: {:?}", e))?;
-
-    Ok(())
+        "Set last crunch",
+    )
+    .await
 }
