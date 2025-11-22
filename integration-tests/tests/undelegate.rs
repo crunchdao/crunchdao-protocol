@@ -2,6 +2,7 @@ use {
     coordinator_pool::state::coordinator_pool::CoordinatorPoolData,
     integration_tests::{
         assert_anchor_error,
+        coordinator_helpers::instructions::set_last_crunch,
         coordinator_pool::instructions::{
             add_coordinator_to_pool, add_delegation, remove_delegation,
         },
@@ -9,7 +10,7 @@ use {
         staking_helpers::instructions::create_stake_account,
         utils::{helpers::fetch_zero_copy_account, token::mint_to},
     },
-    solana_sdk::{pubkey::Pubkey, signature::Keypair, signer::Signer},
+    solana_sdk::{pubkey::Pubkey, signer::Signer},
     staking::constants::DEPOSIT_SEED,
 };
 
@@ -18,11 +19,7 @@ use {
 ///
 /// This test verifies the core safety constraint: coordinators participating in
 /// active crunches must maintain their minimum stake commitment.
-///
-/// NOTE: Marked as ignored because it requires setting up an active crunch for the coordinator.
-/// The coordinator.last_crunch field needs to be set to trigger the minimum activation check.
 #[tokio::test]
-#[ignore]
 async fn test_undelegate_below_min_with_active_crunch() {
     // Setup with full initialization
     let mut ctx = setup(SetupProps {
@@ -34,6 +31,13 @@ async fn test_undelegate_below_min_with_active_crunch() {
     .await;
 
     let coordinator_pubkey = ctx.coordinator_pubkey;
+
+    // Set last_crunch to simulate an active crunch
+    // We just need last_crunch to be Some(_) to trigger the minimum activation check
+    let dummy_crunch = Pubkey::new_unique();
+    set_last_crunch(&mut ctx.banks_client, &ctx.coordinator, Some(dummy_crunch))
+        .await
+        .unwrap();
 
     // Create stake account for coordinator (they will self-delegate)
     create_stake_account(
@@ -101,11 +105,11 @@ async fn test_undelegate_below_min_with_active_crunch() {
         coordinator_pool::errors::CoordinatorPoolError::CoordinatorMinActivationAmountViolation
     );
 
-    // Verify delegation was NOT changed
+    // Verify delegation was NOT changed (should still be 500k in delta)
     let pool_data =
         fetch_zero_copy_account::<CoordinatorPoolData>(&mut ctx.banks_client, &ctx.pool_data_pubkey).await;
-    assert_eq!(pool_data.self_del_state[0].total_delegation, 500_000);
-    assert_eq!(pool_data.self_del_state[0].delta_delegation, 500_000);
+    assert_eq!(pool_data.self_del_state[0].total_delegation, 0); // No epoch advance yet
+    assert_eq!(pool_data.self_del_state[0].delta_delegation, 500_000); // Still 500k pending
 }
 
 /// Test that coordinators CAN undelegate below the minimum activation amount

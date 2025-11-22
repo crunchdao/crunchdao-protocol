@@ -280,4 +280,15 @@ pub mod coordinator {
     ) -> Result<()> {
         instructions::checkpoint_claim(ctx)
     }
+
+    ////////////////////////////////////////////////////////////
+    // Test Helper Instructions
+    ////////////////////////////////////////////////////////////
+    #[cfg(feature = "test-helpers")]
+    pub fn set_last_crunch(
+        ctx: Context<SetLastCrunch>,
+        crunch_pubkey: Option<Pubkey>,
+    ) -> Result<()> {
+        instructions::set_last_crunch(ctx, crunch_pubkey)
+    }
 }

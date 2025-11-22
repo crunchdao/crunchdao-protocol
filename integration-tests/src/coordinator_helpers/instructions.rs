@@ -140,3 +140,55 @@ pub async fn register_coordinator(
 
     Ok(coordinator)
 }
+
+/// Set last_crunch field on a coordinator account (test helper)
+///
+/// This is a test-only helper function that allows setting the last_crunch field
+/// on a coordinator account to simulate an active crunch state.
+pub async fn set_last_crunch(
+    banks_client: &mut BanksClient,
+    coordinator_owner: &Keypair,
+    crunch_pubkey: Option<Pubkey>,
+) -> Result<(), Box<dyn std::error::Error>> {
+    // Derive PDAs
+    let config =
+        Pubkey::find_program_address(&[CONFIG_SEED.as_bytes()], &coordinator::ID).0;
+
+    let coordinator = Pubkey::find_program_address(
+        &[COORDINATOR_SEED.as_bytes(), coordinator_owner.pubkey().as_ref()],
+        &coordinator::ID,
+    )
+    .0;
+
+    // Build the accounts
+    let accounts = coordinator::accounts::SetLastCrunch {
+        signer: coordinator_owner.pubkey(),
+        coordinator,
+        config,
+    };
+
+    // Use Anchor's InstructionData trait
+    let data = coordinator::instruction::SetLastCrunch { crunch_pubkey }.data();
+
+    // Build the instruction
+    let instruction = Instruction {
+        program_id: coordinator::ID,
+        accounts: accounts.to_account_metas(None),
+        data,
+    };
+
+    let recent_blockhash = banks_client.get_latest_blockhash().await?;
+    let transaction = Transaction::new_signed_with_payer(
+        &[instruction],
+        Some(&coordinator_owner.pubkey()),
+        &[coordinator_owner],
+        recent_blockhash,
+    );
+
+    banks_client
+        .process_transaction(transaction)
+        .await
+        .map_err(|e| format!("Set last crunch failed: {:?}", e))?;
+
+    Ok(())
+}
