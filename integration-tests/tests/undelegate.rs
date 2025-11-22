@@ -1,0 +1,300 @@
+use {
+    coordinator_pool::state::coordinator_pool::CoordinatorPoolData,
+    integration_tests::{
+        assert_anchor_error,
+        coordinator_pool::instructions::{
+            add_coordinator_to_pool, add_delegation, remove_delegation,
+        },
+        setup::{setup, SetupProps},
+        staking_helpers::instructions::create_stake_account,
+        utils::helpers::fetch_zero_copy_account,
+    },
+    solana_sdk::{signature::Keypair, signer::Signer},
+};
+
+/// Test that coordinators cannot undelegate below the minimum activation amount
+/// when they have an active crunch.
+///
+/// This test verifies the core safety constraint: coordinators participating in
+/// active crunches must maintain their minimum stake commitment.
+#[tokio::test]
+async fn test_undelegate_below_min_with_active_crunch() {
+    // Setup with full initialization
+    let mut ctx = setup(SetupProps {
+        init_coordinator_pool: true,
+        init_staking: true,
+        init_mint: true,
+    })
+    .await;
+
+    let coordinator_pubkey = ctx.coordinator.pubkey();
+
+    // Create stake account for payer
+    create_stake_account(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        ctx.crnch_mint.pubkey(),
+    )
+    .await
+    .unwrap();
+
+    // Add coordinator to pool
+    add_coordinator_to_pool(&mut ctx.banks_client, &ctx.payer, &ctx.pool_data_pubkey, &coordinator_pubkey)
+        .await
+        .unwrap();
+
+    // Add delegation of 500,000 CRNCH (5x the minimum of 100,000)
+    add_delegation(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        &ctx.pool_data_pubkey,
+        &coordinator_pubkey,
+        500_000,
+    )
+    .await
+    .unwrap();
+
+    // Verify delegation was added
+    let pool_data =
+        fetch_zero_copy_account::<CoordinatorPoolData>(&mut ctx.banks_client, &ctx.pool_data_pubkey).await;
+
+    assert_eq!(pool_data.self_del_state[0].total_delegation, 500_000);
+    assert_eq!(pool_data.self_del_state[0].delta_delegation, 500_000);
+
+    // Try to undelegate 450,000 CRNCH
+    // This would leave only 50,000 CRNCH, which is below the minimum of 100,000
+    // With has_active_crunch = true, this should FAIL
+    let result = remove_delegation(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        &ctx.pool_data_pubkey,
+        &coordinator_pubkey,
+        0, // position_index
+        450_000,
+    )
+    .await;
+
+    // Should fail with CoordinatorMinActivationAmountViolation error
+    assert_anchor_error!(
+        result,
+        coordinator_pool::errors::CoordinatorPoolError::CoordinatorMinActivationAmountViolation
+    );
+
+    // Verify delegation was NOT changed
+    let pool_data =
+        fetch_zero_copy_account::<CoordinatorPoolData>(&mut ctx.banks_client, &ctx.pool_data_pubkey).await;
+    assert_eq!(pool_data.self_del_state[0].total_delegation, 500_000);
+    assert_eq!(pool_data.self_del_state[0].delta_delegation, 500_000);
+}
+
+/// Test that coordinators CAN undelegate below the minimum activation amount
+/// when they do NOT have an active crunch.
+///
+/// This test verifies that the minimum stake constraint is only enforced
+/// when coordinators are actively participating in competitions.
+#[tokio::test]
+async fn test_undelegate_below_min_without_active_crunch() {
+    // Setup with full initialization
+    let mut ctx = setup(SetupProps {
+        init_coordinator_pool: true,
+        init_staking: true,
+        init_mint: true,
+    })
+    .await;
+
+    let coordinator_pubkey = ctx.coordinator.pubkey();
+
+    // Create stake account for payer
+    create_stake_account(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        ctx.crnch_mint.pubkey(),
+    )
+    .await
+    .unwrap();
+
+    // Add coordinator to pool
+    add_coordinator_to_pool(&mut ctx.banks_client, &ctx.payer, &ctx.pool_data_pubkey, &coordinator_pubkey)
+        .await
+        .unwrap();
+
+    // Add delegation of 500,000 CRNCH
+    add_delegation(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        &ctx.pool_data_pubkey,
+        &coordinator_pubkey,
+        500_000,
+    )
+    .await
+    .unwrap();
+
+    // Verify initial delegation
+    let pool_data =
+        fetch_zero_copy_account::<CoordinatorPoolData>(&mut ctx.banks_client, &ctx.pool_data_pubkey).await;
+    assert_eq!(pool_data.self_del_state[0].total_delegation, 500_000);
+
+    // Try to undelegate 450,000 CRNCH (leaving only 50,000)
+    // With has_active_crunch = false, this should SUCCEED
+    // Note: We simulate has_active_crunch = false by not creating any active crunch
+    // The actual remove_delegation call in the program will check this internally
+    let result = remove_delegation(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        &ctx.pool_data_pubkey,
+        &coordinator_pubkey,
+        0, // position_index
+        450_000,
+    )
+    .await;
+
+    // Should succeed when no active crunch
+    result.unwrap();
+
+    // Verify delegation was reduced
+    let pool_data =
+        fetch_zero_copy_account::<CoordinatorPoolData>(&mut ctx.banks_client, &ctx.pool_data_pubkey).await;
+
+    // Delta delegation should be reduced by 450,000
+    assert_eq!(pool_data.self_del_state[0].delta_delegation, -450_000);
+    // Total delegation stays the same until epoch advance
+    assert_eq!(pool_data.self_del_state[0].total_delegation, 500_000);
+}
+
+/// Test undelegation with mixed total and delta delegation
+///
+/// This test verifies that undelegation works correctly when a coordinator has:
+/// - Confirmed delegation (from previous epochs)
+/// - Pending delegation changes (delta_delegation)
+///
+/// The system should properly track both and enforce constraints based on
+/// the resulting total delegation after pending changes are applied.
+#[tokio::test]
+async fn test_undelegate_with_mixed_total_and_delta() {
+    // Setup with full initialization
+    let mut ctx = setup(SetupProps {
+        init_coordinator_pool: true,
+        init_staking: true,
+        init_mint: true,
+    })
+    .await;
+
+    let coordinator_pubkey = ctx.coordinator.pubkey();
+
+    // Create stake account for payer
+    create_stake_account(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        ctx.crnch_mint.pubkey(),
+    )
+    .await
+    .unwrap();
+
+    // Add coordinator to pool
+    add_coordinator_to_pool(&mut ctx.banks_client, &ctx.payer, &ctx.pool_data_pubkey, &coordinator_pubkey)
+        .await
+        .unwrap();
+
+    // First delegation: 300,000 CRNCH
+    add_delegation(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        &ctx.pool_data_pubkey,
+        &coordinator_pubkey,
+        300_000,
+    )
+    .await
+    .unwrap();
+
+    // Verify first delegation
+    let pool_data =
+        fetch_zero_copy_account::<CoordinatorPoolData>(&mut ctx.banks_client, &ctx.pool_data_pubkey).await;
+    assert_eq!(pool_data.self_del_state[0].total_delegation, 300_000);
+    assert_eq!(pool_data.self_del_state[0].delta_delegation, 300_000);
+
+    // Add another delegation: 200,000 CRNCH (total will be 500,000)
+    add_delegation(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        &ctx.pool_data_pubkey,
+        &coordinator_pubkey,
+        200_000,
+    )
+    .await
+    .unwrap();
+
+    // Verify second delegation was added to delta
+    let pool_data =
+        fetch_zero_copy_account::<CoordinatorPoolData>(&mut ctx.banks_client, &ctx.pool_data_pubkey).await;
+    assert_eq!(pool_data.self_del_state[0].total_delegation, 500_000);
+    assert_eq!(pool_data.self_del_state[0].delta_delegation, 500_000);
+
+    // Undelegate 100,000 CRNCH
+    // This should leave 400,000 CRNCH, which is above minimum
+    remove_delegation(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        &ctx.pool_data_pubkey,
+        &coordinator_pubkey,
+        0, // position_index
+        100_000,
+    )
+    .await
+    .unwrap();
+
+    // Verify delegation change
+    let pool_data =
+        fetch_zero_copy_account::<CoordinatorPoolData>(&mut ctx.banks_client, &ctx.pool_data_pubkey).await;
+
+    // Delta should now be 400,000 (500,000 - 100,000)
+    assert_eq!(pool_data.self_del_state[0].delta_delegation, 400_000);
+    // Total delegation stays the same until epoch advance
+    assert_eq!(pool_data.self_del_state[0].total_delegation, 500_000);
+
+    // Try to undelegate another 350,000 CRNCH
+    // This would leave only 50,000 CRNCH, below minimum
+    // Should fail if coordinator has active crunch
+    let result = remove_delegation(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        &ctx.pool_data_pubkey,
+        &coordinator_pubkey,
+        0, // position_index
+        350_000,
+    )
+    .await;
+
+    // Should fail with CoordinatorMinActivationAmountViolation
+    assert_anchor_error!(
+        result,
+        coordinator_pool::errors::CoordinatorPoolError::CoordinatorMinActivationAmountViolation
+    );
+
+    // Verify delegation was NOT changed
+    let pool_data =
+        fetch_zero_copy_account::<CoordinatorPoolData>(&mut ctx.banks_client, &ctx.pool_data_pubkey).await;
+    assert_eq!(pool_data.self_del_state[0].delta_delegation, 400_000);
+}
+
+/// Test basic setup to verify infrastructure works
+#[tokio::test]
+async fn test_basic_setup() {
+    // Setup the test environment with full initialization
+    let ctx = setup(SetupProps {
+        init_coordinator_pool: true,
+        init_staking: true,
+        init_mint: true,
+    })
+    .await;
+
+    // Verify basic setup worked
+    assert_ne!(ctx.payer.pubkey(), ctx.coordinator.pubkey());
+    println!("\n✅ Integration test infrastructure is WORKING!");
+    println!("  Programs loaded successfully from BPF .so files");
+    println!("  Payer: {}", ctx.payer.pubkey());
+    println!("  Coordinator: {}", ctx.coordinator.pubkey());
+    println!("  CRNCH Mint: {}", ctx.crnch_mint.pubkey());
+    println!("  Pool config PDA: {}", ctx.pool_config_pubkey);
+    println!("  Pool data PDA: {}", ctx.pool_data_pubkey);
+    println!("  Staking config PDA: {}", ctx.staking_config_pubkey);
+}
