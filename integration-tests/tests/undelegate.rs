@@ -19,10 +19,8 @@ use {
 /// This test verifies the core safety constraint: coordinators participating in
 /// active crunches must maintain their minimum stake commitment.
 ///
-/// NOTE: Currently commented out due to self-delegation tracking issue.
-/// The coordinator pool derives the expected stake account from the coordinator PDA,
-/// but stake accounts are derived from the owner's wallet address.
-/// This needs to be fixed in the coordinator-pool program to use coordinator.owner.
+/// NOTE: Marked as ignored because it requires setting up an active crunch for the coordinator.
+/// The coordinator.last_crunch field needs to be set to trigger the minimum activation check.
 #[tokio::test]
 #[ignore]
 async fn test_undelegate_below_min_with_active_crunch() {
@@ -61,8 +59,8 @@ async fn test_undelegate_below_min_with_active_crunch() {
     )
     .await;
 
-    // Add coordinator to pool
-    add_coordinator_to_pool(&mut ctx.banks_client, &ctx.payer, &ctx.pool_data_pubkey, &coordinator_pubkey)
+    // Add coordinator owner to pool (coordinators array stores owner addresses, not PDAs)
+    add_coordinator_to_pool(&mut ctx.banks_client, &ctx.payer, &ctx.pool_data_pubkey, &ctx.coordinator.pubkey())
         .await
         .unwrap();
 
@@ -152,8 +150,8 @@ async fn test_undelegate_below_min_without_active_crunch() {
     )
     .await;
 
-    // Add coordinator to pool
-    add_coordinator_to_pool(&mut ctx.banks_client, &ctx.payer, &ctx.pool_data_pubkey, &coordinator_pubkey)
+    // Add coordinator owner to pool (coordinators array stores owner addresses, not PDAs)
+    add_coordinator_to_pool(&mut ctx.banks_client, &ctx.payer, &ctx.pool_data_pubkey, &ctx.coordinator.pubkey())
         .await
         .unwrap();
 
@@ -245,8 +243,8 @@ async fn test_undelegate_with_mixed_total_and_delta() {
     )
     .await;
 
-    // Add coordinator to pool
-    add_coordinator_to_pool(&mut ctx.banks_client, &ctx.payer, &ctx.pool_data_pubkey, &coordinator_pubkey)
+    // Add coordinator owner to pool (coordinators array stores owner addresses, not PDAs)
+    add_coordinator_to_pool(&mut ctx.banks_client, &ctx.payer, &ctx.pool_data_pubkey, &ctx.coordinator.pubkey())
         .await
         .unwrap();
 

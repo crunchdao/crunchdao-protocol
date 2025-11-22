@@ -894,10 +894,7 @@ export type CoordinatorPool = {
           }
         },
         {
-          "name": "coordinator",
-          "docs": [
-            "CHECK : The coordinator will be checked against data in the pool_data"
-          ]
+          "name": "coordinator"
         },
         {
           "name": "configAccount",

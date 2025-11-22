@@ -385,16 +385,16 @@ impl CoordinatorPoolData {
 
     pub fn add_delegation(
         &mut self,
-        coordinator: &Pubkey,
+        coordinator_owner: &Pubkey,
         stake_account_key: &Pubkey,
         amount: u64,
     ) -> Result<()> {
-        let index = self.get_coordinator_index(coordinator)?;
+        let index = self.get_coordinator_index(coordinator_owner)?;
 
         //self.assert_up_to_date(current_epoch)?;
 
         let amount_i64: i64 = amount.try_into()?;
-        let (coordinator_stake_account, _) = Self::derive_coordinator_accounts(coordinator);
+        let (coordinator_stake_account, _) = Self::derive_coordinator_accounts(coordinator_owner);
 
         if stake_account_key == &coordinator_stake_account {
             self.self_del_state[index].delta_delegation += amount_i64;
@@ -406,17 +406,17 @@ impl CoordinatorPoolData {
 
     pub fn remove_delegation(
         &mut self,
-        coordinator_wallet: &Pubkey,
+        coordinator_owner: &Pubkey,
         stake_account_key: &Pubkey,
         amount: u64,
         min_amount_for_coordinator: u64,
         has_active_crunch: bool,
     ) -> Result<()> {
-        let index = self.get_coordinator_index(coordinator_wallet)?;
+        let index = self.get_coordinator_index(coordinator_owner)?;
         //self.assert_up_to_date(current_epoch)?;
 
         let amount_i64: i64 = amount.try_into()?;
-        let (coordinator_stake_account, _) = Self::derive_coordinator_accounts(coordinator_wallet);
+        let (coordinator_stake_account, _) = Self::derive_coordinator_accounts(coordinator_owner);
 
         let is_self_undelegation = stake_account_key == &coordinator_stake_account;
 
@@ -559,6 +559,7 @@ mod tests {
             current_epoch: u64,
         ) -> Result<()> {
             // Add delegation to pool data
+            // In tests, coordinator represents the owner address
             pool_data.add_delegation(coordinator, stake_account, amount)?;
 
             // Get or create staking positions account
