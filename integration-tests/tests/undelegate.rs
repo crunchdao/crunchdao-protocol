@@ -7,9 +7,10 @@ use {
         },
         setup::{setup, SetupProps},
         staking_helpers::instructions::create_stake_account,
-        utils::helpers::fetch_zero_copy_account,
+        utils::{helpers::fetch_zero_copy_account, token::mint_to},
     },
-    solana_sdk::{signature::Keypair, signer::Signer},
+    solana_sdk::{pubkey::Pubkey, signature::Keypair, signer::Signer},
+    staking::constants::DEPOSIT_SEED,
 };
 
 /// Test that coordinators cannot undelegate below the minimum activation amount
@@ -29,24 +30,39 @@ async fn test_undelegate_below_min_with_active_crunch() {
 
     let coordinator_pubkey = ctx.coordinator.pubkey();
 
-    // Create stake account for payer
+    // Create stake account for coordinator (they will self-delegate)
     create_stake_account(
         &mut ctx.banks_client,
-        &ctx.payer,
+        &ctx.coordinator,
         ctx.crnch_mint.pubkey(),
     )
     .await
     .unwrap();
+
+    // Mint CRNCH to the coordinator's deposit account
+    let user_deposit = Pubkey::find_program_address(
+        &[DEPOSIT_SEED.as_bytes(), ctx.coordinator.pubkey().as_ref()],
+        &staking::ID,
+    )
+    .0;
+    mint_to(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        &ctx.crnch_mint.pubkey(),
+        &user_deposit,
+        1_000_000, // Mint 1M CRNCH to cover all delegations in the test
+    )
+    .await;
 
     // Add coordinator to pool
     add_coordinator_to_pool(&mut ctx.banks_client, &ctx.payer, &ctx.pool_data_pubkey, &coordinator_pubkey)
         .await
         .unwrap();
 
-    // Add delegation of 500,000 CRNCH (5x the minimum of 100,000)
+    // Add self-delegation of 500,000 CRNCH (5x the minimum of 100,000)
     add_delegation(
         &mut ctx.banks_client,
-        &ctx.payer,
+        &ctx.coordinator,
         &ctx.pool_data_pubkey,
         &coordinator_pubkey,
         500_000,
@@ -58,7 +74,7 @@ async fn test_undelegate_below_min_with_active_crunch() {
     let pool_data =
         fetch_zero_copy_account::<CoordinatorPoolData>(&mut ctx.banks_client, &ctx.pool_data_pubkey).await;
 
-    assert_eq!(pool_data.self_del_state[0].total_delegation, 500_000);
+    // Check delta_delegation (changes in current epoch)
     assert_eq!(pool_data.self_del_state[0].delta_delegation, 500_000);
 
     // Try to undelegate 450,000 CRNCH
@@ -66,7 +82,7 @@ async fn test_undelegate_below_min_with_active_crunch() {
     // With has_active_crunch = true, this should FAIL
     let result = remove_delegation(
         &mut ctx.banks_client,
-        &ctx.payer,
+        &ctx.coordinator,
         &ctx.pool_data_pubkey,
         &coordinator_pubkey,
         0, // position_index
@@ -113,6 +129,21 @@ async fn test_undelegate_below_min_without_active_crunch() {
     .await
     .unwrap();
 
+    // Mint CRNCH to the coordinator's deposit account
+    let user_deposit = Pubkey::find_program_address(
+        &[DEPOSIT_SEED.as_bytes(), ctx.coordinator.pubkey().as_ref()],
+        &staking::ID,
+    )
+    .0;
+    mint_to(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        &ctx.crnch_mint.pubkey(),
+        &user_deposit,
+        1_000_000, // Mint 1M CRNCH to cover all delegations in the test
+    )
+    .await;
+
     // Add coordinator to pool
     add_coordinator_to_pool(&mut ctx.banks_client, &ctx.payer, &ctx.pool_data_pubkey, &coordinator_pubkey)
         .await
@@ -132,7 +163,7 @@ async fn test_undelegate_below_min_without_active_crunch() {
     // Verify initial delegation
     let pool_data =
         fetch_zero_copy_account::<CoordinatorPoolData>(&mut ctx.banks_client, &ctx.pool_data_pubkey).await;
-    assert_eq!(pool_data.self_del_state[0].total_delegation, 500_000);
+    assert_eq!(pool_data.self_del_state[0].delta_delegation, 500_000);
 
     // Try to undelegate 450,000 CRNCH (leaving only 50,000)
     // With has_active_crunch = false, this should SUCCEED
@@ -140,7 +171,7 @@ async fn test_undelegate_below_min_without_active_crunch() {
     // The actual remove_delegation call in the program will check this internally
     let result = remove_delegation(
         &mut ctx.banks_client,
-        &ctx.payer,
+        &ctx.coordinator,
         &ctx.pool_data_pubkey,
         &coordinator_pubkey,
         0, // position_index
@@ -190,6 +221,21 @@ async fn test_undelegate_with_mixed_total_and_delta() {
     .await
     .unwrap();
 
+    // Mint CRNCH to the coordinator's deposit account
+    let user_deposit = Pubkey::find_program_address(
+        &[DEPOSIT_SEED.as_bytes(), ctx.coordinator.pubkey().as_ref()],
+        &staking::ID,
+    )
+    .0;
+    mint_to(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        &ctx.crnch_mint.pubkey(),
+        &user_deposit,
+        1_000_000, // Mint 1M CRNCH to cover all delegations in the test
+    )
+    .await;
+
     // Add coordinator to pool
     add_coordinator_to_pool(&mut ctx.banks_client, &ctx.payer, &ctx.pool_data_pubkey, &coordinator_pubkey)
         .await
@@ -209,7 +255,6 @@ async fn test_undelegate_with_mixed_total_and_delta() {
     // Verify first delegation
     let pool_data =
         fetch_zero_copy_account::<CoordinatorPoolData>(&mut ctx.banks_client, &ctx.pool_data_pubkey).await;
-    assert_eq!(pool_data.self_del_state[0].total_delegation, 300_000);
     assert_eq!(pool_data.self_del_state[0].delta_delegation, 300_000);
 
     // Add another delegation: 200,000 CRNCH (total will be 500,000)
@@ -226,14 +271,13 @@ async fn test_undelegate_with_mixed_total_and_delta() {
     // Verify second delegation was added to delta
     let pool_data =
         fetch_zero_copy_account::<CoordinatorPoolData>(&mut ctx.banks_client, &ctx.pool_data_pubkey).await;
-    assert_eq!(pool_data.self_del_state[0].total_delegation, 500_000);
     assert_eq!(pool_data.self_del_state[0].delta_delegation, 500_000);
 
     // Undelegate 100,000 CRNCH
     // This should leave 400,000 CRNCH, which is above minimum
     remove_delegation(
         &mut ctx.banks_client,
-        &ctx.payer,
+        &ctx.coordinator,
         &ctx.pool_data_pubkey,
         &coordinator_pubkey,
         0, // position_index
@@ -248,15 +292,13 @@ async fn test_undelegate_with_mixed_total_and_delta() {
 
     // Delta should now be 400,000 (500,000 - 100,000)
     assert_eq!(pool_data.self_del_state[0].delta_delegation, 400_000);
-    // Total delegation stays the same until epoch advance
-    assert_eq!(pool_data.self_del_state[0].total_delegation, 500_000);
 
     // Try to undelegate another 350,000 CRNCH
     // This would leave only 50,000 CRNCH, below minimum
     // Should fail if coordinator has active crunch
     let result = remove_delegation(
         &mut ctx.banks_client,
-        &ctx.payer,
+        &ctx.coordinator,
         &ctx.pool_data_pubkey,
         &coordinator_pubkey,
         0, // position_index

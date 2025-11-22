@@ -175,9 +175,14 @@ pub async fn add_delegation(
         data: data.data(),
     };
 
+    // Add compute budget instruction to increase compute units
+    // The staking program's create_position/close_position instruction (nested) requires significant compute
+    use solana_sdk::compute_budget::ComputeBudgetInstruction;
+    let compute_budget_ix = ComputeBudgetInstruction::set_compute_unit_limit(1_400_000);
+
     let recent_blockhash = banks_client.get_latest_blockhash().await?;
     let transaction = Transaction::new_signed_with_payer(
-        &[instruction],
+        &[compute_budget_ix, instruction],
         Some(&signer.pubkey()),
         &[signer],
         recent_blockhash,
@@ -248,9 +253,14 @@ pub async fn remove_delegation(
         data: data.data(),
     };
 
+    // Add compute budget instruction to increase compute units
+    // The staking program's create_position/close_position instruction (nested) requires significant compute
+    use solana_sdk::compute_budget::ComputeBudgetInstruction;
+    let compute_budget_ix = ComputeBudgetInstruction::set_compute_unit_limit(1_400_000);
+
     let recent_blockhash = banks_client.get_latest_blockhash().await?;
     let transaction = Transaction::new_signed_with_payer(
-        &[instruction],
+        &[compute_budget_ix, instruction],
         Some(&signer.pubkey()),
         &[signer],
         recent_blockhash,
