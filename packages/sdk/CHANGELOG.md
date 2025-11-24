@@ -1,5 +1,11 @@
 # @crunchdao/sdk
 
+## 8.1.2
+
+### Patch Changes
+
+- [#274](https://github.com/crunchdao/crunchdao-protocol/pull/274) [`cccd6c6`](https://github.com/crunchdao/crunchdao-protocol/commit/cccd6c65079057bc34580797bea0ad228c54245f) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Added getApyForCoordinator in staking client
+
 ## 8.1.1
 
 ### Patch Changes
