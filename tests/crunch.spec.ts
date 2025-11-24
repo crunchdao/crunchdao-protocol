@@ -980,7 +980,7 @@ describe("Crunch lifecycle", () => {
     setLevel("silent");
     //there is 1 claimable checkpoint
     expect(claimableCheckpoints.length).toBe(2);
-    const amountForCruncher1 = usdcInLowestDenomination(1 + 3 + 5 + 7 + 9);
+    const amountForCruncher1 = 1 + 3 + 5 + 7 + 9;
     expect(claimableCheckpoints[0].amount).toBe(amountForCruncher1);
     //checkpoint 2 has 2x the prize amount
     expect(claimableCheckpoints[1].amount).toBe(2 * amountForCruncher1);
@@ -1032,9 +1032,9 @@ describe("Crunch lifecycle", () => {
     expect(result.checkpointIndex).toBe(1);
     expect(result.lastCheckpointIndex).toBe(3);
 
-    expect(mockCallback).toHaveBeenCalledWith("finalized", { prizeAmount: 25000000 });
-    expect(mockCallback).toHaveBeenCalledWith("confirmed", { prizeAmount: 25000000 });
-    expect(mockCallback).toHaveBeenCalledWith("processed", { prizeAmount: 25000000 });
+    expect(mockCallback).toHaveBeenCalledWith("finalized", { prizeAmount: 25 });
+    expect(mockCallback).toHaveBeenCalledWith("confirmed", { prizeAmount: 25 });
+    expect(mockCallback).toHaveBeenCalledWith("processed", { prizeAmount: 25 });
 
     setLevel("silent");
   }, 100000);
