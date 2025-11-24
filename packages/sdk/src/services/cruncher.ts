@@ -2,6 +2,7 @@ import { AnchorProvider, Program } from "@coral-xyz/anchor";
 import { Commitment, ComputeBudgetProgram, PublicKey, Transaction } from "@solana/web3.js";
 import {
   getAssociatedTokenAddressSync,
+  createAssociatedTokenAccountInstruction,
   TOKEN_PROGRAM_ID,
   ASSOCIATED_TOKEN_PROGRAM_ID,
 } from "@solana/spl-token";
@@ -548,6 +549,17 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
       ASSOCIATED_TOKEN_PROGRAM_ID
     );
 
+    // Check if the USDC ATA exists, if not we'll create it in the same transaction
+    const connection = provider.connection;
+    const ataAccountInfo = await connection.getAccountInfo(cruncherTokenAccountAddress);
+    const needsAtaCreation = ataAccountInfo === null;
+
+    if (needsAtaCreation) {
+      log.info(
+        `USDC ATA does not exist for cruncher wallet ${cruncher.account.wallet.toBase58()}, will create it in the same transaction`
+      );
+    }
+
     const tx = await program.methods
       .checkpointClaim(crunch.name)
       .accounts({
@@ -558,6 +570,20 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
         checkpoint: checkpointPda,
       })
       .transaction();
+
+    // If ATA doesn't exist, prepend the creation instruction
+    if (needsAtaCreation) {
+      const payer =
+        CRUNCH_FEE_RELAYER_WALLET || (getProgram().provider as AnchorProvider).wallet.publicKey;
+      const createAtaIx = createAssociatedTokenAccountInstruction(
+        payer, // payer
+        cruncherTokenAccountAddress, // ATA address
+        cruncher.account.wallet, // owner
+        config.usdcMint // mint
+      );
+      tx.instructions.unshift(createAtaIx);
+      log.info("Added createAssociatedTokenAccount instruction to transaction");
+    }
 
     const checkpoint = await crunchAccountService.getCheckpoint(checkpointPda);
     const cruncherIndex = await crunchAccountService.getCruncherIndexInCrunch(
