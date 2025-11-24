@@ -1,5 +1,11 @@
 # @crunchdao/sdk
 
+## 8.2.0
+
+### Minor Changes
+
+- [#278](https://github.com/crunchdao/crunchdao-protocol/pull/278) [`b6cafa1`](https://github.com/crunchdao/crunchdao-protocol/commit/b6cafa16abf472c0b29d50f46944d1898e33267f) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - before transferring the claim verify that USDC ATA exists if not create
+
 ## 8.1.2
 
 ### Patch Changes
