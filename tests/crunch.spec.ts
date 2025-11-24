@@ -889,7 +889,7 @@ describe("Crunch lifecycle", () => {
       (acc, prize) => acc + Number(prize.prize),
       0
     );
-    expect(totalAmountInCheckpoint).toBe(usdcInLowestDenomination(totalPrizeAmount));
+    expect(totalAmountInCheckpoint).toBe(totalPrizeAmount);
 
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
     log.info("crunch in spec", crunchAddress.toBase58(), checkpoint.index, crunch);
