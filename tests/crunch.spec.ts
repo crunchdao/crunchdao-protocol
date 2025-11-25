@@ -242,7 +242,6 @@ describe("Crunch lifecycle", () => {
     );
 
     const coordinatorAddress = getCoordinatorAddress(
-      crunchServiceWithAuthorityWallet.getProgram(),
       COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey
     );
     log.info(

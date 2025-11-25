@@ -7,8 +7,8 @@ import { Coordinator } from "@crunchdao/programs";
 import { log, getConstantIntValue } from "../utils";
 import { getOrCreateAssociatedTokenAccountWithWallet } from "./crunch-token";
 import { CrunchAccount } from "../types";
+import { getCoordinatorAddress } from "../pdas";
 
-const COORDINATOR_SEED = "coordinator";
 const COORDINATOR_CONFIG_SEED = "config";
 
 type CoordinatorConfig = IdlAccounts<Coordinator>["coordinatorConfig"];
@@ -77,7 +77,7 @@ export async function getCrunchesForCoordinatorWallet(
   coordinatorProgram: anchor.Program<Coordinator>,
   ownerWallet: PublicKey
 ): Promise<CrunchAccount[]> {
-  const coordinatorAddress = getCoordinatorAddress(coordinatorProgram, ownerWallet);
+  const coordinatorAddress = getCoordinatorAddress(ownerWallet);
   return await getCrunchesForCoordinator(coordinatorProgram, coordinatorAddress);
 }
 
@@ -145,7 +145,7 @@ export async function rejectCoordinator(
   coordinatorProgram: anchor.Program<Coordinator>,
   coordinatorWalletPubkey: PublicKey
 ): Promise<string> {
-  const coordinatorPubkey = getCoordinatorAddress(coordinatorProgram, coordinatorWalletPubkey);
+  const coordinatorPubkey = getCoordinatorAddress(coordinatorWalletPubkey);
   const crunches = await getCrunchesForCoordinator(coordinatorProgram, coordinatorPubkey);
   log.info("found crunches for coordinator", crunches.length);
 
@@ -286,18 +286,8 @@ export async function updateBurnWalletInstruction(
     .instruction();
 }
 
-export const getCoordinatorAddress = (
-  program: anchor.Program<Coordinator>,
-  ownerKey: PublicKey
-) => {
-  return PublicKey.findProgramAddressSync(
-    [Buffer.from(COORDINATOR_SEED), ownerKey.toBuffer()],
-    program.programId
-  )[0];
-};
-
 export const getCoordinator = async (program: anchor.Program<Coordinator>, ownerKey: PublicKey) => {
-  const address = getCoordinatorAddress(program, ownerKey);
+  const address = getCoordinatorAddress(ownerKey);
   log.debug("coordinatorAccount", address.toBase58());
   return await program.account.coordinator.fetch(address);
 };
