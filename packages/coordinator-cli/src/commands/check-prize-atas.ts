@@ -133,9 +133,9 @@ export class CheckPrizeAtasCommand extends EnhancedBaseCommand {
               );
 
               console.log(
-                `${chalk.green("✓")} Created USDC ATA for ${preparedPrize.cruncherName} (${chalk.gray(
-                  preparedPrize.cruncherAddress.toBase58().slice(0, 8)
-                )}...)`
+                `${chalk.green("✓")} Created USDC ATA for ${
+                  preparedPrize.cruncherName
+                } (${chalk.gray(preparedPrize.cruncherAddress.toBase58().slice(0, 8))}...)`
               );
             }
 
@@ -194,7 +194,9 @@ export class CheckPrizeAtasCommand extends EnhancedBaseCommand {
       }
 
       if (createMissing && results.some((r) => r.hasAccount)) {
-        console.log(`\n${chalk.green.bold("✅ All cruncher USDC Associated Token Accounts ready")}`);
+        console.log(
+          `\n${chalk.green.bold("✅ All cruncher USDC Associated Token Accounts ready")}`
+        );
       }
 
       this.displayActionComplete("USDC ATA check", false);
