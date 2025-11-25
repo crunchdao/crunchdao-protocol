@@ -216,7 +216,10 @@ export class StakingClient {
     return signature;
   }
 
-  async unstakeFromCoordinator(coordinatorWallet: PublicKey, amount: bigint): Promise<string | null> {
+  async unstakeFromCoordinator(
+    coordinatorWallet: PublicKey,
+    amount: bigint
+  ): Promise<string | null> {
     const stakeAccountPositions = await this.getStakingPositions();
     if (!stakeAccountPositions) {
       return null;

@@ -21,7 +21,6 @@ import {
   usdcInLowestDenomination,
   log,
   setLevel,
-  getCoordinatorPoolConfigPDA,
   getCoordinatorPoolConfig,
 } from "@crunchdao/sdk";
 import { signModel } from "@crunchdao/sdk/model-sign";
@@ -241,9 +240,7 @@ describe("Crunch lifecycle", () => {
       COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey
     );
 
-    const coordinatorAddress = getCoordinatorAddress(
-      COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey
-    );
+    const coordinatorAddress = getCoordinatorAddress(COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey);
     log.info(
       "coordinator registered",
       coordinatorAddress.toBase58(),

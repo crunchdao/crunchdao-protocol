@@ -22,7 +22,7 @@ import {
 } from "@crunchdao/sdk";
 import { getStakingAccountAddress } from "@crunchdao/sdk/pdas";
 
-import { Coordinator, CoordinatorPool, Staking, StakingIDL } from "@crunchdao/programs";
+import { CoordinatorPool, Staking, StakingIDL } from "@crunchdao/programs";
 type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
 
 import {
@@ -51,7 +51,6 @@ setLevel("warn");
 
 const INITIAL_DEPOSIT_AMOUNT = 10;
 const AMOUNT_TO_SELF_DELEGATE = 5;
-const AMOUNT_TO_DELEGATE = 5;
 const AMOUNT_TO_UNDELEGATE = 3;
 const AMOUNT_TO_DELEGATE_BY_USER = 10;
 
@@ -305,7 +304,7 @@ describe("Staking User", () => {
       const tx = await stakingClient.withdrawAmount(withdrawAmountInSmallestUnit);
       await waitForConfirmation(tx, stakingProgram.provider.connection);
       expect(false).toBe(true); // should not reach here
-    } catch (error) {
+    } catch {
       //expected error
     }
   });
