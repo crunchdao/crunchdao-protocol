@@ -84,13 +84,20 @@ export async function getCrunchesForCoordinatorWallet(
 export async function registerCoordinator(
   coordinatorProgram: anchor.Program<Coordinator>,
   name: string
-): Promise<string> {
+): Promise<string | null> {
   const maxCoordinatorNameLength = getConstantIntValue(
     coordinatorProgram,
     "maxCoordinatorNameLength"
   );
   if (name.length > maxCoordinatorNameLength) {
     throw new Error(`Coordinator name can be maximal ${maxCoordinatorNameLength} characters`);
+  }
+  const coordinatorAddress = getCoordinatorAddress(coordinatorProgram.provider.wallet!.publicKey);
+  const coordinatorAccount = await coordinatorProgram.account.coordinator.fetchNullable(
+    coordinatorAddress
+  );
+  if (coordinatorAccount) {
+    return null;
   }
   return await coordinatorProgram.methods.registerCoordinator(name).rpc();
 }

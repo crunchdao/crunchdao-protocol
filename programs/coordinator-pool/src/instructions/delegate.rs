@@ -93,7 +93,7 @@ pub fn delegate(ctx: Context<Delegate>, amount: u64) -> Result<()> {
     let system_program = ctx.accounts.system_program.to_account_info();
 
     let target_with_parameters = staking::state::TargetWithParameters::CoordinatorPool {
-        coordinator: coordinator_account_info.key(),
+        coordinator: coordinator.owner,
     };
 
     // TODO: add create position CPI here

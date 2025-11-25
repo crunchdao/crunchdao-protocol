@@ -230,8 +230,9 @@ export class StakingClient {
     const instructionPromises: Promise<TransactionInstruction>[] = [];
 
     // First, unstake from WARMUP positions
+    // Note: Positions are stored with coordinator.owner (wallet), not the PDA
     const warmupPositions = stakeAccountPositions
-      .getCoordinatorPositionsWithIndex(coordinatorPDA)!
+      .getCoordinatorPositionsWithIndex(coordinatorWallet)!
       .reverse()
       .filter(({ position }) => PositionState.WARMUP === getPositionState(position, currentEpoch));
 
@@ -248,8 +249,9 @@ export class StakingClient {
 
     // If amount is still remaining, unstake from ACTIVE positions
     if (remainingAmount > 0n) {
+      // Note: Positions are stored with coordinator.owner (wallet), not the PDA
       const activePositions = stakeAccountPositions
-        .getCoordinatorPositionsWithIndex(coordinatorPDA)!
+        .getCoordinatorPositionsWithIndex(coordinatorWallet)!
         .reverse()
         .filter(
           ({ position }) => PositionState.ACTIVE === getPositionState(position, currentEpoch)
