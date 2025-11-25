@@ -20,5 +20,12 @@ export * from "./config";
 export * from "./utils";
 
 export * from "./constants";
-export * from "./pdas";
+export {
+  getStakingAccountAddress,
+  getStakingPositionsAddress,
+  getDepositAddress,
+  getDelegationRecordAddress,
+  getPayoutClaimRecordAddress,
+  getSeasonsAddress,
+} from "./pdas";
 export * from "./staking_statistics";

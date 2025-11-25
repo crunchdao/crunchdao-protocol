@@ -292,3 +292,17 @@ pub mod coordinator {
         instructions::set_last_crunch(ctx, crunch_pubkey)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_program_id_matches_shared_constant() {
+        assert_eq!(
+            crate::ID,
+            shared::constants::COORDINATOR_PROGRAM_ID,
+            "Coordinator program ID must match shared::constants::COORDINATOR_PROGRAM_ID"
+        );
+    }
+}

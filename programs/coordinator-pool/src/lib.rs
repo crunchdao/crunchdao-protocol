@@ -105,3 +105,17 @@ pub mod coordinator_pool {
         instructions::validate_min_stake::validate_min_stake(ctx, coordinator)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_program_id_matches_shared_constant() {
+        assert_eq!(
+            crate::ID,
+            shared::constants::COORDINATOR_POOL_PROGRAM_ID,
+            "Coordinator pool program ID must match shared::constants::COORDINATOR_POOL_PROGRAM_ID"
+        );
+    }
+}

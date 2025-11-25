@@ -894,7 +894,10 @@ export type CoordinatorPool = {
           }
         },
         {
-          "name": "coordinator"
+          "name": "coordinator",
+          "docs": [
+            "Owner and discriminator validated manually in instruction logic."
+          ]
         },
         {
           "name": "configAccount",

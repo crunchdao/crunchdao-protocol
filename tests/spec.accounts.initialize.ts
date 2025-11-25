@@ -295,9 +295,14 @@ export async function preparePoolForCoordinator(coordinatorKeypair: Keypair): Pr
   const amountToDelegate = await convert_to_smallest_crunch_unit(connection, 4);
   const amountToDeposit = await convert_to_smallest_crunch_unit(connection, 5);
   //first deposit to create stake account, positions account etc
-  await stakingClient.depositAmount(amountToDeposit);
+  const tx = await stakingClient.depositAmount(amountToDeposit);
+  await waitForConfirmation(tx, connection);
   try {
-    await stakingClient.stakeToCoordinator(coordinatorKeypair.publicKey, amountToDelegate);
+    const stakeTx = await stakingClient.stakeToCoordinator(
+      coordinatorKeypair.publicKey,
+      amountToDelegate
+    );
+    await waitForConfirmation(stakeTx, connection);
   } catch (e) {
     console.error("Error staking to coordinator:", e);
     throw e;

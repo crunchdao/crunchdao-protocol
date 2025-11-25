@@ -27,6 +27,7 @@ import { getCoordinatorPoolDataProxy } from "./services/coordinator-pool";
 import { CoordinatorPoolDataProxy } from "./services/coordinator-pool/coordinator-pool-proxy";
 import { bigintMax, bigintMin } from "./utils/bigint";
 import {
+  getCoordinatorAddress,
   getDelegationRecordAddress,
   getDepositAddress,
   getSeasonsAddress,
@@ -198,12 +199,16 @@ export class StakingClient {
     }
   }
 
-  async stakeToCoordinator(coordinator: PublicKey, amount: bigint): Promise<string> {
+  async stakeToCoordinator(coordinatorWallet: PublicKey, amount: bigint): Promise<string> {
     const stakePositionsAddress = await this.stakingService.getDynamicPositionsAccountAddress();
+
+    // Derive the coordinator PDA from the wallet address
+    const coordinatorPDA = getCoordinatorAddress(coordinatorWallet);
+
     const signature = await this.coordinatorPoolProgram.methods
       .delegate(convertBigIntToBN(amount))
       .accounts({
-        coordinator,
+        coordinator: coordinatorPDA,
         stakePositions: stakePositionsAddress,
       })
       .rpc();
@@ -211,7 +216,7 @@ export class StakingClient {
     return signature;
   }
 
-  async unstakeFromCoordinator(coordinator: PublicKey, amount: bigint): Promise<string | null> {
+  async unstakeFromCoordinator(coordinatorWallet: PublicKey, amount: bigint): Promise<string | null> {
     const stakeAccountPositions = await this.getStakingPositions();
     if (!stakeAccountPositions) {
       return null;
@@ -219,11 +224,14 @@ export class StakingClient {
     const connection = this.connection;
     const currentEpoch = await getCurrentEpoch(connection);
 
+    // Derive the coordinator PDA from the wallet address
+    const coordinatorPDA = getCoordinatorAddress(coordinatorWallet);
+
     const instructionPromises: Promise<TransactionInstruction>[] = [];
 
     // First, unstake from WARMUP positions
     const warmupPositions = stakeAccountPositions
-      .getCoordinatorPositionsWithIndex(coordinator)!
+      .getCoordinatorPositionsWithIndex(coordinatorPDA)!
       .reverse()
       .filter(({ position }) => PositionState.WARMUP === getPositionState(position, currentEpoch));
 
@@ -234,14 +242,14 @@ export class StakingClient {
       stateName: "WARMUP",
       amountToUnstake: amount,
       instructionPromises,
-      coordinator,
+      coordinator: coordinatorPDA,
       coordinatorPoolProgram: this.coordinatorPoolProgram,
     });
 
     // If amount is still remaining, unstake from ACTIVE positions
     if (remainingAmount > 0n) {
       const activePositions = stakeAccountPositions
-        .getCoordinatorPositionsWithIndex(coordinator)!
+        .getCoordinatorPositionsWithIndex(coordinatorPDA)!
         .reverse()
         .filter(
           ({ position }) => PositionState.ACTIVE === getPositionState(position, currentEpoch)
@@ -253,7 +261,7 @@ export class StakingClient {
         stateName: "ACTIVE",
         amountToUnstake: remainingAmount,
         instructionPromises,
-        coordinator,
+        coordinator: coordinatorPDA,
         coordinatorPoolProgram: this.coordinatorPoolProgram,
       });
     }

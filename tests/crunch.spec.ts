@@ -21,6 +21,8 @@ import {
   usdcInLowestDenomination,
   log,
   setLevel,
+  getCoordinatorPoolConfigPDA,
+  getCoordinatorPoolConfig,
 } from "@crunchdao/sdk";
 import { signModel } from "@crunchdao/sdk/model-sign";
 import { loadKeypair } from "@crunchdao/shared-cli";
@@ -331,6 +333,9 @@ describe("Crunch lifecycle", () => {
   });
 
   it("creates a crunch with state created after approval", async () => {
+    const poolConfig = await getCoordinatorPoolConfig(coordinatorPoolProgram);
+    console.log("min self stake", poolConfig.coordinatorMinActivationAmount.toString());
+
     const payoutAmount = 100;
     const instruction = await crunchServiceWithCoordinatorWallet.createCrunchInstruction(
       {
