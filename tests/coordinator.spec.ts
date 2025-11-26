@@ -26,7 +26,7 @@ import { initializeTestAccounts, preparePoolForCoordinator } from "./spec.accoun
 
 const AUTHORITY_KEYPAIR = loadKeypair("./accounts/deploy-keypair.json");
 const TEMP_ADMIN_AUTHORITY_KEYPAIR = loadKeypair("./accounts/user.json");
-const COORDINATOR_KEYPAIR = loadKeypair("./accounts/staking-coordinator.json");
+const COORDINATOR_KEYPAIR = loadKeypair("./accounts/coordinator.json");
 const USER_KEYPAIR = loadKeypair("./accounts/user.json");
 const { USDC_TOKEN } = getNetworkConstants("localnet");
 
