@@ -330,7 +330,7 @@ describe("Crunch lifecycle", () => {
 
   it("creates a crunch with state created after approval", async () => {
     const poolConfig = await getCoordinatorPoolConfig(coordinatorPoolProgram);
-    console.log("min self stake", poolConfig.coordinatorMinActivationAmount.toString());
+    log.info("min self stake", poolConfig.coordinatorMinActivationAmount.toString());
 
     const payoutAmount = 100;
     const instruction = await crunchServiceWithCoordinatorWallet.createCrunchInstruction(
