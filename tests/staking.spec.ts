@@ -298,7 +298,15 @@ describe("Staking User", () => {
     const userCrnchATABeforeDeposit = await stakingService.getUserCrnchATA();
     const walletBalanceBeforeDeposit = userCrnchATABeforeDeposit.amount;
 
-    const depositAccountBefore = await stakingService.getDepositCrnchAccount();
+    // Try to get existing deposit account, or assume 0 if it doesn't exist yet
+    let depositAccountBalanceBefore = 0n;
+    try {
+      const depositAccountBefore = await stakingService.getDepositCrnchAccount();
+      depositAccountBalanceBefore = depositAccountBefore.amount;
+    } catch (error) {
+      // Account doesn't exist yet, will be created on first deposit
+    }
+
     const depositAmountInSmallestUnit = await convert_to_smallest_crunch_unit(
       provider.connection,
       INITIAL_DEPOSIT_AMOUNT
@@ -308,9 +316,9 @@ describe("Staking User", () => {
     await waitForConfirmation(tx, stakingProgram.provider.connection);
 
     const userCrnchDepositAccountAfterDeposit = await stakingService.getDepositCrnchAccount();
-    // Deposit account should contain only what was deposited
+    // Deposit account should accumulate deposits
     expect(userCrnchDepositAccountAfterDeposit.amount).toBe(
-      depositAccountBefore.amount + depositAmountInSmallestUnit
+      depositAccountBalanceBefore + depositAmountInSmallestUnit
     );
 
     const userCrnchATAAfterDeposit = (await stakingService.getUserCrnchATA()).amount;
