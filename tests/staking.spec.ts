@@ -303,7 +303,7 @@ describe("Staking User", () => {
     try {
       const depositAccountBefore = await stakingService.getDepositCrnchAccount();
       depositAccountBalanceBefore = depositAccountBefore.amount;
-    } catch (error) {
+    } catch {
       // Account doesn't exist yet, will be created on first deposit
     }
 
