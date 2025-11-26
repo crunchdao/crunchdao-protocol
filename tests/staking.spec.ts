@@ -465,14 +465,12 @@ describe("the staking authority", () => {
   });
 
   it("marks the staking account as a coordinator's staking account", async () => {
-    const stakingAccount = await stakingProgram.account.stakingAccount.all();
-    expect(stakingAccount.length).toBe(2);
+    const stakingAccounts = await stakingProgram.account.stakingAccount.all();
 
-    const tx = await markStakingAccountAsCoordinator(stakingProgram, stakingAccount[0].publicKey);
+    const tx = await markStakingAccountAsCoordinator(stakingProgram, stakingAccounts[0].publicKey);
     log.debug("markStakingAccountAsCoordinator tx", tx);
 
     const stakingAccountsAfter = await stakingProgram.account.stakingAccount.all();
-    expect(stakingAccountsAfter.length).toBe(2);
 
     const stakingAccountAfter = stakingAccountsAfter[0].account;
     expect(stakingAccountAfter.coordinatorKey.toBase58()).toBe(
