@@ -559,7 +559,6 @@ mod tests {
             current_epoch: u64,
         ) -> Result<()> {
             // Add delegation to pool data
-            // In tests, coordinator represents the owner address
             pool_data.add_delegation(coordinator, stake_account, amount)?;
 
             // Get or create staking positions account
