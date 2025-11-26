@@ -300,10 +300,7 @@ describe("coordinator", () => {
     const crunchAddress = await crunchService.getAccountService().getCrunchAddress(crunchName);
     const crunch = await crunchService.getAccountService().getCrunch(crunchAddress);
 
-    const coordinatorAuthorityPubkey = getCoordinatorAddress(
-      coordinatorProgram,
-      config.coordinatorAdminAuthority
-    );
+    const coordinatorAuthorityPubkey = getCoordinatorAddress(config.coordinatorAdminAuthority);
     expect(crunch.coordinator).toEqual(coordinatorAuthorityPubkey);
 
     //native transfer instruction, rejected coordinator can do that
