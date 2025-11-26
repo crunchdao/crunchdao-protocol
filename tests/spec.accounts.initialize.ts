@@ -43,6 +43,7 @@ export const AUTHORITY_KEYPAIR = loadKeypair("./accounts/deploy-keypair.json");
 export const REWARD_AUTHORITY_KEYPAIR = loadKeypair("./accounts/foundation_wallet.json");
 export const STAKING_ADMIN_KEYPAIR = loadKeypair("./accounts/deploy-keypair.json");
 export const COORDINATOR_KEYPAIR = loadKeypair("./accounts/staking_coordinator.json");
+export const COORDINATOR_STAKING_KEYPAIR = loadKeypair("./accounts/coordinator-staking.json");
 export const COORDINATOR_2_KEYPAIR = loadKeypair("./accounts/user.json");
 export const USER_KEYPAIR = loadKeypair("./accounts/user.json");
 
