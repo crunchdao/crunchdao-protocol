@@ -2,6 +2,8 @@ use std::u16;
 
 use anchor_lang::prelude::*;
 
+use shared::constants::MAX_COORDINATOR_NAME_LENGTH_SHARED;
+
 #[constant]
 pub const COORDINATOR_SEED: &str = "coordinator";
 
@@ -39,7 +41,7 @@ pub const CHECKPOINT_CLAIM_RECORD_SEED: &str = "payout_checkpoint_claim_record";
 pub const MAX_CRUNCH_NAME_LENGTH: u8 = 32;
 
 #[constant]
-pub const MAX_COORDINATOR_NAME_LENGTH: u8 = 32;
+pub const MAX_COORDINATOR_NAME_LENGTH: u8 = MAX_COORDINATOR_NAME_LENGTH_SHARED;
 
 #[constant]
 pub const MAX_CRUNCHER_NAME_LENGTH: u8 = 32;

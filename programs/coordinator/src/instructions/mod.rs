@@ -18,3 +18,8 @@ pub use coordinator_reject::*;
 
 pub mod coordinator_foundation_takeover;
 pub use coordinator_foundation_takeover::*;
+
+#[cfg(feature = "test-helpers")]
+pub mod test_helpers;
+#[cfg(feature = "test-helpers")]
+pub use test_helpers::*;

@@ -1,7 +1,9 @@
 import { AnchorProvider, Program, BN } from "@coral-xyz/anchor";
+import * as anchor from "@coral-xyz/anchor";
 import { Connection, Keypair, PublicKey } from "@solana/web3.js";
 import {
   log,
+  setLevel,
   requestAirdrop,
   waitForConfirmation,
   getNetworkConstants,
@@ -11,12 +13,17 @@ import {
   getCoordinatorPoolConfigPDA,
   createRewardCustodyAccount,
   getStakingConfigPDA,
+  addCoordinatorToPoolData,
+  StakingClient,
 } from "@crunchdao/sdk";
 
 import { CoordinatorPool, CoordinatorPoolIDL, Staking } from "@crunchdao/programs";
 import type { IdlAccounts } from "@coral-xyz/anchor";
 import { loadKeypair } from "@crunchdao/shared-cli";
 import { getSeasonsAddress } from "@crunchdao/sdk";
+import { convert_to_smallest_crunch_unit, setupCoordinatorPoolProgram } from "./spec.utils";
+
+setLevel("debug");
 
 type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
 
@@ -36,6 +43,7 @@ export const AUTHORITY_KEYPAIR = loadKeypair("./accounts/deploy-keypair.json");
 export const REWARD_AUTHORITY_KEYPAIR = loadKeypair("./accounts/foundation_wallet.json");
 export const STAKING_ADMIN_KEYPAIR = loadKeypair("./accounts/deploy-keypair.json");
 export const COORDINATOR_KEYPAIR = loadKeypair("./accounts/staking_coordinator.json");
+export const COORDINATOR_STAKING_KEYPAIR = loadKeypair("./accounts/coordinator-staking.json");
 export const COORDINATOR_2_KEYPAIR = loadKeypair("./accounts/user.json");
 export const USER_KEYPAIR = loadKeypair("./accounts/user.json");
 
@@ -62,7 +70,7 @@ export async function initializeStakingConfig(
   const existingConfig = await stakingProgram.account.stakingConfig.fetchNullable(stakingConfigPDA);
 
   if (existingConfig) {
-    log.info(
+    log.debug(
       "Staking config already initialized with admin:",
       existingConfig.stakingAdminAuthority.toString()
     );
@@ -79,7 +87,7 @@ export async function initializeStakingConfig(
   };
 
   const tx = await createStakingConfig(stakingProgram, authority, config);
-  log.info("Initialized staking config", tx);
+  log.debug("Initialized staking config", tx);
 }
 
 /**
@@ -88,18 +96,33 @@ export async function initializeStakingConfig(
 export async function initializeCoordinatorPoolIfNeeded(
   poolProgram: Program<CoordinatorPool>,
   rewardAuthority: Keypair = REWARD_AUTHORITY_KEYPAIR,
-  y: BN = new BN(10000)
+  y: BN = new BN(10000),
+  coordinatorMinActivationAmount: BN = new BN(2_000_000) // 2 CRNCH (6 decimals in test mint)
 ): Promise<void> {
   const poolConfigPDA = await getCoordinatorPoolConfigPDA(poolProgram);
   const poolConfig = await poolProgram.account.coordinatorPoolConfig.fetchNullable(poolConfigPDA);
 
   if (!poolConfig) {
-    log.info("Initializing coordinator pool");
-    const tx = await initializeCoordinatorPool(poolProgram, rewardAuthority.publicKey, y);
-    await waitForConfirmation(tx, poolProgram.provider.connection);
-    log.info("Initialized coordinator pool successfully");
+    try {
+      const tx = await initializeCoordinatorPool(
+        poolProgram,
+        rewardAuthority.publicKey,
+        y,
+        coordinatorMinActivationAmount
+      );
+      await waitForConfirmation(tx, poolProgram.provider.connection);
+      log.debug("Initialized coordinator pool", tx);
+    } catch (e) {
+      console.error(
+        "Error initializing coordinator pool with wallet:",
+        poolProgram.provider.wallet.publicKey.toBase58(),
+        e
+      );
+      throw e;
+    }
+    log.debug("Initialized coordinator pool successfully");
   } else {
-    log.info(
+    log.debug(
       "Coordinator pool already initialized with authority:",
       poolConfig.rewardProgramAuthority.toString()
     );
@@ -108,7 +131,7 @@ export async function initializeCoordinatorPoolIfNeeded(
   // Create reward custody account if needed
   const signature = await createRewardCustodyAccount(poolProgram);
   if (signature) {
-    log.info("Created reward custody account:", signature);
+    log.debug("Created reward custody account:", signature);
   } else {
     log.debug("Reward custody account already exists");
   }
@@ -128,17 +151,17 @@ export async function initializeSeasons(
   const existingSeasons = await poolProgram.account.seasons.fetchNullable(seasonsAddress);
 
   if (existingSeasons) {
-    log.info("Seasons account already initialized");
+    log.debug("Seasons account already initialized");
     return existingSeasons;
   }
 
   const tx = await poolProgram.methods.initialiseSeasons().rpc();
   await waitForConfirmation(tx, poolProgram.provider.connection);
-  log.info("Initialized seasons account, tx:", tx);
+  log.debug("Initialized seasons account, tx:", tx);
 
   // Verify initialization
   const seasonsAccount = await poolProgram.account.seasons.fetch(seasonsAddress);
-  log.info("Seasons account initialized successfully:", seasonsAccount);
+  log.debug("Seasons account initialized successfully:", seasonsAccount);
 
   return seasonsAccount;
 }
@@ -183,7 +206,7 @@ export async function createSeason(
   log.debug(`Creating season from epoch ${startEpoch.toString()} to ${endEpoch.toString()}`);
   const tx = await poolProgram.methods.createSeason(startEpoch, endEpoch, epochEmission).rpc();
   await waitForConfirmation(tx, poolProgram.provider.connection);
-  log.info("Created season, tx:", tx);
+  log.debug("Created season, tx:", tx);
   return tx;
 }
 
@@ -203,14 +226,14 @@ export async function lockInitialSeason(
   }
 
   if (seasonsAccount.seasons[seasonIndex].coordinators.length > 0) {
-    log.info("Initial season already locked");
+    log.debug("Initial season already locked");
     return "already_locked";
   }
 
   const tx = await poolProgram.methods.lockSeason(new BN(seasonIndex), coordinatorIndices).rpc();
 
   await waitForConfirmation(tx, poolProgram.provider.connection);
-  log.info("Locked initial season with coordinators, tx:", tx);
+  log.debug("Locked initial season with coordinators, tx:", tx);
 
   return tx;
 }
@@ -236,21 +259,53 @@ export async function initializeTestAccounts(params: {
     initializeSeasons: shouldInitializeSeasons = true,
   } = params;
 
+  log.debug("Initializing test accounts...");
   // Request airdrops
   await requestTestAccountAirdrops(provider.connection);
 
   // Initialize staking config
   if (initializeStaking) {
+    log.debug("Initializing staking config...");
     await initializeStakingConfig(stakingProgram);
   }
 
   // Initialize coordinator pool
   if (initializePool) {
+    log.debug("Initializing coordinator pool...");
     await initializeCoordinatorPoolIfNeeded(poolProgram);
   }
 
   // Initialize seasons
   if (shouldInitializeSeasons) {
+    log.debug("Initializing seasons...");
     await initializeSeasons(poolProgram);
+  }
+}
+
+export async function preparePoolForCoordinator(coordinatorKeypair: Keypair): Promise<void> {
+  const poolProgram = await setupCoordinatorPoolProgram(AUTHORITY_KEYPAIR);
+  await addCoordinatorToPoolData(poolProgram, coordinatorKeypair.publicKey);
+
+  const wallet = new anchor.Wallet(coordinatorKeypair);
+  const connection = poolProgram.provider.connection;
+  const stakingClient = new StakingClient({
+    connection,
+    wallet,
+  });
+
+  const amountToDelegate = await convert_to_smallest_crunch_unit(connection, 4);
+  const amountToDeposit = await convert_to_smallest_crunch_unit(connection, 5);
+  //first deposit to create stake account, positions account etc
+  const tx = await stakingClient.depositAmount(amountToDeposit);
+  await waitForConfirmation(tx, connection);
+  try {
+    const stakeTx = await stakingClient.stakeToCoordinator(
+      coordinatorKeypair.publicKey,
+      amountToDelegate
+    );
+    await waitForConfirmation(stakeTx, connection);
+  } catch (e) {
+    console.error("Error staking to coordinator:", e);
+    throw e;
   }
 }

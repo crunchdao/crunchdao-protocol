@@ -32,3 +32,11 @@ pub fn update_y(ctx: Context<UpdateConfig>, y: frac64) -> Result<()> {
     ctx.accounts.pool_config.y = y;
     Ok(())
 }
+
+pub fn update_coordinator_min_activation_amount(
+    ctx: Context<UpdateConfig>,
+    coordinator_min_activation_amount: u64,
+) -> Result<()> {
+    ctx.accounts.pool_config.coordinator_min_activation_amount = coordinator_min_activation_amount;
+    Ok(())
+}

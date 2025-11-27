@@ -280,4 +280,28 @@ pub mod coordinator {
     ) -> Result<()> {
         instructions::checkpoint_claim(ctx)
     }
+
+    ////////////////////////////////////////////////////////////
+    // Test Helper Instructions
+    ////////////////////////////////////////////////////////////
+    #[cfg(feature = "test-helpers")]
+    pub fn set_last_crunch(
+        ctx: Context<SetLastCrunch>,
+        crunch_pubkey: Option<Pubkey>,
+    ) -> Result<()> {
+        instructions::set_last_crunch(ctx, crunch_pubkey)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_program_id_matches_shared_constant() {
+        assert!(
+            shared::check_id(&crate::ID),
+            "Coordinator program ID must match shared::ID because shared structs use crate::ID for account discriminators"
+        );
+    }
 }

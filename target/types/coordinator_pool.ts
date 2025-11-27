@@ -894,10 +894,7 @@ export type CoordinatorPool = {
           }
         },
         {
-          "name": "coordinator",
-          "docs": [
-            "CHECK : The coordinator will be checked against data in the pool_data"
-          ]
+          "name": "coordinator"
         },
         {
           "name": "configAccount",
@@ -1246,6 +1243,10 @@ export type CoordinatorPool = {
         },
         {
           "name": "y",
+          "type": "u64"
+        },
+        {
+          "name": "coordinatorMinActivationAmount",
           "type": "u64"
         }
       ]
@@ -1674,10 +1675,7 @@ export type CoordinatorPool = {
           }
         },
         {
-          "name": "coordinator",
-          "docs": [
-            "CHECK : The publisher will be checked against data in the pool_data"
-          ]
+          "name": "coordinator"
         },
         {
           "name": "configAccount",
@@ -1812,6 +1810,77 @@ export type CoordinatorPool = {
       ]
     },
     {
+      "name": "updateCoordinatorMinActivationAmount",
+      "discriminator": [
+        230,
+        136,
+        87,
+        122,
+        77,
+        22,
+        167,
+        190
+      ],
+      "accounts": [
+        {
+          "name": "rewardProgramAuthority",
+          "signer": true,
+          "relations": [
+            "poolConfig"
+          ]
+        },
+        {
+          "name": "poolConfig",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  51
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "coordinatorMinActivationAmount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
       "name": "updateY",
       "discriminator": [
         224,
@@ -1881,9 +1950,87 @@ export type CoordinatorPool = {
           "type": "u64"
         }
       ]
+    },
+    {
+      "name": "validateMinStake",
+      "discriminator": [
+        31,
+        146,
+        240,
+        94,
+        13,
+        234,
+        114,
+        8
+      ],
+      "accounts": [
+        {
+          "name": "coordinatorPoolData",
+          "relations": [
+            "poolConfig"
+          ]
+        },
+        {
+          "name": "poolConfig",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  51
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "coordinator",
+          "type": "pubkey"
+        }
+      ]
     }
   ],
   "accounts": [
+    {
+      "name": "coordinator",
+      "discriminator": [
+        234,
+        133,
+        61,
+        140,
+        173,
+        3,
+        10,
+        188
+      ]
+    },
     {
       "name": "coordinatorPoolConfig",
       "discriminator": [
@@ -2156,9 +2303,53 @@ export type CoordinatorPool = {
       "code": 6039,
       "name": "invalidStakePositionsAccount",
       "msg": "Stake positions account does not match the staking account owner"
+    },
+    {
+      "code": 6040,
+      "name": "coordinatorMinActivationAmountViolation",
+      "msg": "Coordinator's active stake is below the minimum required amount"
+    },
+    {
+      "code": 6041,
+      "name": "insufficientSelfStakeForCoordinator",
+      "msg": "Insufficient self-stake for coordinator activation"
     }
   ],
   "types": [
+    {
+      "name": "coordinator",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "state",
+            "type": {
+              "defined": {
+                "name": "coordinatorState"
+              }
+            }
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "lastCrunch",
+            "type": {
+              "option": "pubkey"
+            }
+          },
+          {
+            "name": "name",
+            "type": "string"
+          }
+        ]
+      }
+    },
     {
       "name": "coordinatorEventData",
       "repr": {
@@ -2203,6 +2394,10 @@ export type CoordinatorPool = {
           },
           {
             "name": "y",
+            "type": "u64"
+          },
+          {
+            "name": "coordinatorMinActivationAmount",
             "type": "u64"
           }
         ]
@@ -2276,6 +2471,23 @@ export type CoordinatorPool = {
           {
             "name": "numEvents",
             "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "coordinatorState",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "pending"
+          },
+          {
+            "name": "approved"
+          },
+          {
+            "name": "rejected"
           }
         ]
       }

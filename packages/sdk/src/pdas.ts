@@ -12,6 +12,14 @@ const DEPOSIT_SEED = "deposit";
 const STAKING_POSITIONS_SEED = "staking_positions";
 const DELEGATION_RECORD_SEED = "delegation_record";
 const PAYOUT_CHECKPOINT_CLAIM_RECORD_SEED = "payout_checkpoint_claim_record";
+const COORDINATOR_SEED = "coordinator";
+
+export const getCoordinatorAddress = (walletAddress: PublicKey) => {
+  return PublicKey.findProgramAddressSync(
+    [Buffer.from(COORDINATOR_SEED), walletAddress.toBuffer()],
+    COORDINATOR_PROGRAM_ADDRESS
+  )[0];
+};
 
 export const getStakingAccountAddress = (walletAddress: PublicKey) => {
   return PublicKey.findProgramAddressSync(

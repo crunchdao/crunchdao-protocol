@@ -7,6 +7,7 @@ use crate::constants::*;
 use crate::state::config::CoordinatorPoolConfig;
 use crate::state::coordinator_pool::CoordinatorPoolData;
 use crate::utils::clock::get_current_epoch;
+pub use shared::coordinator::Coordinator;
 use staking::constants::{DEPOSIT_SEED, STAKING_ACCOUNT_SEED, STAKING_CONFIG_SEED};
 use staking::program::Staking;
 
@@ -26,8 +27,7 @@ pub struct Undelegate<'info> {
     )]
     pub pool_config: Account<'info, CoordinatorPoolConfig>,
 
-    /// CHECK : The publisher will be checked against data in the pool_data
-    pub coordinator: AccountInfo<'info>,
+    pub coordinator: Account<'info, Coordinator>,
 
     /// CHECK : This AccountInfo is safe because it's a checked PDA
     #[account(
@@ -76,20 +76,20 @@ pub fn undelegate(ctx: Context<Undelegate>, position_index: u8, amount: u64) -> 
     let stake_positions = ctx.accounts.stake_positions.clone();
     let system_program = ctx.accounts.system_program.to_account_info();
 
-    //TODO: validate the the coordinator does not undelegate from self below the min self-delegation
-
     // update coordinator accounting
     let position = stake_positions;
 
     coordinator_pool_data.remove_delegation(
-        coordinator.key,
+        &coordinator.owner,
         &ctx.accounts.stake_account.key(),
         amount,
+        pool_config.coordinator_min_activation_amount,
+        coordinator.last_crunch.is_some(),
     )?;
 
     //cpi
     let target_with_parameters = staking::state::TargetWithParameters::CoordinatorPool {
-        coordinator: coordinator.key(),
+        coordinator: coordinator.owner,
     };
 
     // TODO: add CPI here

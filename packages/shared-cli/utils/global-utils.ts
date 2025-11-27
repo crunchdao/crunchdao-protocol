@@ -138,7 +138,11 @@ export async function displayCoordinatorPoolConfig(program: any, network: string
           : "None",
       ],
       [chalk.yellow("CRNCH Mint"), formatAddressWithLink(poolConfig.crnchMint.toBase58(), network)],
-      [chalk.yellow("Y (deprecated)"), poolConfig.y.toString()]
+      [chalk.yellow("Y (deprecated)"), poolConfig.y.toString()],
+      [
+        chalk.yellow("Coordinator Min Activation Amount"),
+        poolConfig.coordinatorMinActivationAmount.toString(),
+      ]
     );
 
     console.log(mainTable.toString());

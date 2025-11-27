@@ -25,6 +25,7 @@ export class ShowCoordinatorPoolConfigCommand extends BaseCommand {
             : null,
           crnchMint: poolConfig.crnchMint.toBase58(),
           y: poolConfig.y.toString(),
+          coordinatorMinActivationAmount: poolConfig.coordinatorMinActivationAmount.toString(),
         };
 
         this.output(output);
