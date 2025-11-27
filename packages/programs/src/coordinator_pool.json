@@ -888,10 +888,7 @@
           }
         },
         {
-          "name": "coordinator",
-          "docs": [
-            "Owner and discriminator validated manually in instruction logic."
-          ]
+          "name": "coordinator"
         },
         {
           "name": "config_account",

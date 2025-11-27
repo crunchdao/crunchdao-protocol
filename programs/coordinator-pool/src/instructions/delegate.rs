@@ -25,9 +25,7 @@ pub struct Delegate<'info> {
     )]
     pub pool_config: Account<'info, CoordinatorPoolConfig>,
 
-    /// CHECK: Cross-program account owned by coordinator program (shared::ID).
-    /// Owner and discriminator validated manually in instruction logic.
-    pub coordinator: UncheckedAccount<'info>,
+    pub coordinator: Account<'info, Coordinator>,
 
     #[account(
         seeds = [STAKING_CONFIG_SEED.as_bytes()],
@@ -64,7 +62,7 @@ pub struct Delegate<'info> {
 pub fn delegate(ctx: Context<Delegate>, amount: u64) -> Result<()> {
     let signer = ctx.accounts.signer.clone();
     let pool_config = &ctx.accounts.pool_config;
-    let coordinator_account_info = &ctx.accounts.coordinator;
+    let coordinator = &ctx.accounts.coordinator;
     let coordinator_pool_data = &mut ctx.accounts.coordinator_pool_data.load_mut()?;
 
     require_keys_eq!(
@@ -72,18 +70,6 @@ pub fn delegate(ctx: Context<Delegate>, amount: u64) -> Result<()> {
         pool_config.key(),
         CoordinatorPoolError::InvalidPoolDataAccount
     );
-
-    // Validate coordinator account owner (must be owned by coordinator program)
-    require_keys_eq!(
-        *coordinator_account_info.owner,
-        shared::ID,
-        CoordinatorPoolError::InvalidCoordinator
-    );
-
-    // Deserialize coordinator account (skip discriminator from different program)
-    let data = coordinator_account_info.try_borrow_data()?;
-    let mut data_slice: &[u8] = &data[8..];
-    let coordinator = Coordinator::deserialize(&mut data_slice)?;
 
     let config_account = ctx.accounts.config_account.to_account_info();
     let staking_program = &ctx.accounts.staking_program;
