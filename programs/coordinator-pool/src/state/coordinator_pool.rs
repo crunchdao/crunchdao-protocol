@@ -94,7 +94,7 @@ impl CoordinatorPoolData {
     // Allow 2 MB of data
     pub const LEN: usize = 1 * 1024 * 1024;
 
-    fn derive_coordinator_accounts(coordinator: &Pubkey) -> (Pubkey, Pubkey) {
+    pub fn derive_coordinator_accounts(coordinator: &Pubkey) -> (Pubkey, Pubkey) {
         let (stake_account, _) = Pubkey::find_program_address(
             &[STAKING_ACCOUNT_SEED.as_bytes(), coordinator.as_ref()],
             &STAKING_PROGRAM_ID,
@@ -385,16 +385,16 @@ impl CoordinatorPoolData {
 
     pub fn add_delegation(
         &mut self,
-        coordinator: &Pubkey,
+        coordinator_owner: &Pubkey,
         stake_account_key: &Pubkey,
         amount: u64,
     ) -> Result<()> {
-        let index = self.get_coordinator_index(coordinator)?;
+        let index = self.get_coordinator_index(coordinator_owner)?;
 
         //self.assert_up_to_date(current_epoch)?;
 
         let amount_i64: i64 = amount.try_into()?;
-        let (coordinator_stake_account, _) = Self::derive_coordinator_accounts(coordinator);
+        let (coordinator_stake_account, _) = Self::derive_coordinator_accounts(coordinator_owner);
 
         if stake_account_key == &coordinator_stake_account {
             self.self_del_state[index].delta_delegation += amount_i64;
@@ -406,21 +406,41 @@ impl CoordinatorPoolData {
 
     pub fn remove_delegation(
         &mut self,
-        coordinator: &Pubkey,
+        coordinator_owner: &Pubkey,
         stake_account_key: &Pubkey,
         amount: u64,
+        min_amount_for_coordinator: u64,
+        has_active_crunch: bool,
     ) -> Result<()> {
-        let index = self.get_coordinator_index(coordinator)?;
+        let index = self.get_coordinator_index(coordinator_owner)?;
         //self.assert_up_to_date(current_epoch)?;
 
         let amount_i64: i64 = amount.try_into()?;
-        let (coordinator_stake_account, _) = Self::derive_coordinator_accounts(coordinator);
+        let (coordinator_stake_account, _) = Self::derive_coordinator_accounts(coordinator_owner);
 
-        if stake_account_key == &coordinator_stake_account {
+        let is_self_undelegation = stake_account_key == &coordinator_stake_account;
+
+        if is_self_undelegation {
+            let self_del_before_undelegate = self.self_del_state[index]
+                .total_delegation
+                .checked_add_signed(self.self_del_state[index].delta_delegation)
+                .ok_or(CoordinatorPoolError::GenericOverflow)?;
+
+            //when the coordinator undelegates self stake, we need to make sure they don't go below the min
+            if has_active_crunch
+                && self_del_before_undelegate
+                    .checked_sub(amount)
+                    .ok_or(CoordinatorPoolError::GenericOverflow)?
+                    < min_amount_for_coordinator
+            {
+                return err!(CoordinatorPoolError::CoordinatorMinActivationAmountViolation);
+            }
+
             self.self_del_state[index].delta_delegation -= amount_i64;
         } else {
             self.del_state[index].delta_delegation -= amount_i64;
         }
+
         Ok(())
     }
 
@@ -668,6 +688,127 @@ mod tests {
         assert_eq!(pool_data.get_event(1 + MAX_EVENTS).epoch, 123);
         assert_eq!(pool_data.get_event(2 + MAX_EVENTS).epoch, 0);
         assert_eq!(pool_data.get_event(1 + 2 * MAX_EVENTS).epoch, 123);
+    }
+
+    #[test]
+    fn test_min_activation_on_undelegate() {
+        // Tests minimum self-delegation requirement for coordinators
+        let mut pool_data = CoordinatorPoolData {
+            last_updated_epoch: 0,
+            claimable_rewards: 0,
+            coordinators: [Pubkey::default(); MAX_COORDINATORS],
+            del_state: [DelegationState::default(); MAX_COORDINATORS],
+            self_del_state: [DelegationState::default(); MAX_COORDINATORS],
+            events: [Event::default(); MAX_EVENTS],
+            num_events: 0,
+        };
+
+        let coordinator_key = Pubkey::new_unique();
+        let (coordinator_stake_account, _) =
+            CoordinatorPoolData::derive_coordinator_accounts(&coordinator_key);
+        let idx = 0;
+        pool_data.coordinators[idx] = coordinator_key;
+        const MIN_COORDINATOR_ACTIVATION: u64 = 100_000;
+        // Test 1: without active crunch - can go below min
+        assert!(pool_data
+            .remove_delegation(
+                &coordinator_key,
+                &coordinator_stake_account,
+                950_000,
+                MIN_COORDINATOR_ACTIVATION,
+                false,
+            )
+            .is_ok(),);
+
+        // Test 2: Above min with active crunch - cannot go below min
+        pool_data.self_del_state[idx] = DelegationState {
+            total_delegation: 1_000_000,
+            delta_delegation: 0,
+        };
+
+        assert_eq!(
+            pool_data
+                .remove_delegation(
+                    &coordinator_key,
+                    &coordinator_stake_account,
+                    900_001,
+                    MIN_COORDINATOR_ACTIVATION,
+                    true
+                )
+                .unwrap_err(),
+            CoordinatorPoolError::CoordinatorMinActivationAmountViolation.into()
+        );
+
+        // Test 3: Above min with active crunch - can go to exactly min
+        assert!(pool_data
+            .remove_delegation(
+                &coordinator_key,
+                &coordinator_stake_account,
+                900_000,
+                MIN_COORDINATOR_ACTIVATION,
+                true
+            )
+            .is_ok());
+
+        // Test 4: Only delta_delegation (pending) with active crunch - cannot go below min
+        pool_data.self_del_state[idx] = DelegationState {
+            total_delegation: 0,
+            delta_delegation: 500_000,
+        };
+        assert_eq!(
+            pool_data
+                .remove_delegation(
+                    &coordinator_key,
+                    &coordinator_stake_account,
+                    400_001,
+                    MIN_COORDINATOR_ACTIVATION,
+                    true
+                )
+                .unwrap_err(),
+            CoordinatorPoolError::CoordinatorMinActivationAmountViolation.into()
+        );
+
+        // Test 5: Only delta_delegation with active crunch - can go to exactly min
+        pool_data.self_del_state[idx].delta_delegation = 500_000;
+        assert!(pool_data
+            .remove_delegation(
+                &coordinator_key,
+                &coordinator_stake_account,
+                400_000,
+                MIN_COORDINATOR_ACTIVATION,
+                true
+            )
+            .is_ok());
+        assert_eq!(pool_data.self_del_state[idx].delta_delegation, 100_000);
+
+        // Test 6: Mixed total + delta with active crunch - cannot go below min
+        pool_data.self_del_state[idx] = DelegationState {
+            total_delegation: 300_000,
+            delta_delegation: 200_000, // Total: 500k
+        };
+        assert_eq!(
+            pool_data
+                .remove_delegation(
+                    &coordinator_key,
+                    &coordinator_stake_account,
+                    400_001,
+                    MIN_COORDINATOR_ACTIVATION,
+                    true
+                )
+                .unwrap_err(),
+            CoordinatorPoolError::CoordinatorMinActivationAmountViolation.into()
+        );
+
+        // Test 7: Mixed total + delta with active crunch - can go to exactly min
+        assert!(pool_data
+            .remove_delegation(
+                &coordinator_key,
+                &coordinator_stake_account,
+                400_000,
+                MIN_COORDINATOR_ACTIVATION,
+                true
+            )
+            .is_ok());
     }
 
     #[test]

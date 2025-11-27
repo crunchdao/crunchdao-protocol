@@ -107,6 +107,10 @@ export class PositionsData {
     );
   }
 
+  public getPositions(): Position[] {
+    return this.getPositionsWithIndex().map(({ position }) => position);
+  }
+
   public getVotingPositions(): Position[] {
     return this.getVotingPositionsWithIndex().map(({ position }) => position);
   }

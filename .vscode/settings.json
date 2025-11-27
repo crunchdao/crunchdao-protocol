@@ -1,6 +1,13 @@
 {
+    // Rust Analyzer - Solana/Anchor optimized settings
     "rust-analyzer.check.command": "check",
+    "rust-analyzer.check.extraArgs": [
+        "--target-dir",
+        "target/rust-analyzer"
+    ],
+    "rust-analyzer.cargo.target": null,
     "rust-analyzer.cargo.buildScripts.enable": true,
+    "rust-analyzer.cargo.buildScripts.overrideCommand": null,
     "rust-analyzer.procMacro.enable": true,
     "rust-analyzer.procMacro.attributes.enable": true,
     "rust-analyzer.completion.autoimport.enable": true,
@@ -13,6 +20,9 @@
     "rust-analyzer.checkOnSave.allTargets": false,
     "rust-analyzer.lens.enable": true,
     "rust-analyzer.cargo.loadOutDirsFromCheck": true,
+    "rust-analyzer.cargo.extraEnv": {
+        "RUSTFLAGS": ""
+    },
     "rust-analyzer.diagnostics.disabled": [
         "unresolved-proc-macro",
         "macro-error"

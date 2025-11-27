@@ -21,12 +21,11 @@ import {
   CrunchModelsAccount,
   ModelAccount,
 } from "../types";
-import { getPayoutClaimRecordAddress } from "../pdas";
+import { getPayoutClaimRecordAddress, getCoordinatorAddress } from "../pdas";
 
 const SEED_CONFIG = "config";
 const SEED_CRUNCH = "crunch";
 const SEED_CRUNCHER = "cruncher";
-const SEED_COORDINATOR = "coordinator";
 const SEED_MODEL = "model";
 const SEED_CRUNCH_MODELS = "crunch_models";
 const SEED_PAYOUT_CHECKPOINT = "payout_checkpoint";
@@ -140,13 +139,6 @@ export const CrunchAccountServiceWithContext = function (
   const getCrunchAddress = (name: string): PublicKey => {
     return PublicKey.findProgramAddressSync(
       [Buffer.from(SEED_CRUNCH), Buffer.from(name)],
-      program.programId
-    )[0];
-  };
-
-  const getCoordinatorAddress = (wallet: PublicKey): PublicKey => {
-    return PublicKey.findProgramAddressSync(
-      [Buffer.from(SEED_COORDINATOR), wallet.toBuffer()],
       program.programId
     )[0];
   };

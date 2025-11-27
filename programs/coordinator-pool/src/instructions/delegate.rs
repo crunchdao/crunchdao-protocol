@@ -4,6 +4,7 @@ use crate::constants::*;
 use crate::errors::CoordinatorPoolError;
 use crate::state::config::CoordinatorPoolConfig;
 use crate::state::coordinator_pool::CoordinatorPoolData;
+use shared::coordinator::Coordinator;
 use staking::constants::{STAKING_ACCOUNT_SEED, STAKING_CONFIG_SEED};
 use staking::program::Staking;
 use staking::state::StakingConfig;
@@ -24,8 +25,7 @@ pub struct Delegate<'info> {
     )]
     pub pool_config: Account<'info, CoordinatorPoolConfig>,
 
-    /// CHECK : The coordinator will be checked against data in the pool_data
-    pub coordinator: AccountInfo<'info>,
+    pub coordinator: Account<'info, Coordinator>,
 
     #[account(
         seeds = [STAKING_CONFIG_SEED.as_bytes()],
@@ -79,7 +79,7 @@ pub fn delegate(ctx: Context<Delegate>, amount: u64) -> Result<()> {
     let system_program = ctx.accounts.system_program.to_account_info();
 
     let target_with_parameters = staking::state::TargetWithParameters::CoordinatorPool {
-        coordinator: coordinator.key(),
+        coordinator: coordinator.owner,
     };
 
     // TODO: add create position CPI here
@@ -103,7 +103,7 @@ pub fn delegate(ctx: Context<Delegate>, amount: u64) -> Result<()> {
 
     // update publisher accounting
     coordinator_pool_data.add_delegation(
-        coordinator.key,
+        &coordinator.owner,
         &ctx.accounts.stake_account.key(),
         amount,
     )?;

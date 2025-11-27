@@ -82,5 +82,13 @@ filename = "./accounts/staking_coordinator_usdc_ata.json"
 address = "8JMehcrSMbC7HSXVbVUX6siBTFhwMZHp2MtMCdHcoNbJ"
 filename = "./accounts/streamflow_vesting.json"
 
+[[test.validator.account]]
+address = "7wmqg5gwnpvBA3xgGtntyM3A3biYpTmHNPCLRFEWragF"
+filename = "./accounts/coordinator-staking_crunch_ata.json"
+
+[[test.validator.account]]
+address = "4zdomgmyh8RupQm52ZLFdKDEjKW1XjHLwkEWCsYijfHt"
+filename = "./accounts/coordinator-staking_usdc_ata.json"
+
 [[test.validator.clone]]
 address = "L2TExMFKdjpN9kozasaurPirfHy9P8sbXoAN1qA3S95"
