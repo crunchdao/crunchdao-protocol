@@ -299,10 +299,9 @@ mod tests {
 
     #[test]
     fn test_program_id_matches_shared_constant() {
-        assert_eq!(
-            crate::ID,
-            shared::constants::COORDINATOR_PROGRAM_ID,
-            "Coordinator program ID must match shared::constants::COORDINATOR_PROGRAM_ID"
+        assert!(
+            shared::check_id(&crate::ID),
+            "Coordinator program ID must match shared::ID because shared structs use crate::ID for account discriminators"
         );
     }
 }

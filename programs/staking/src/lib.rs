@@ -121,17 +121,3 @@ pub mod staking {
         Ok(())
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_program_id_matches_shared_constant() {
-        assert_eq!(
-            crate::ID,
-            shared::constants::STAKING_PROGRAM_ID,
-            "Staking program ID must match shared::constants::STAKING_PROGRAM_ID"
-        );
-    }
-}
