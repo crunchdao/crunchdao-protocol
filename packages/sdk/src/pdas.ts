@@ -1,6 +1,7 @@
 import { PublicKey } from "@solana/web3.js";
 
 import { CoordinatorIDL, CoordinatorPoolIDL, StakingIDL } from "@crunchdao/programs";
+import { SEASONS_SEED } from "./services/coordinator-pool";
 
 const STAKING_PROGRAM_ADDRESS = new PublicKey(StakingIDL.address);
 const COORDINATOR_POOL_PROGRAM_ADDRESS = new PublicKey(CoordinatorPoolIDL.address);
@@ -11,6 +12,14 @@ const DEPOSIT_SEED = "deposit";
 const STAKING_POSITIONS_SEED = "staking_positions";
 const DELEGATION_RECORD_SEED = "delegation_record";
 const PAYOUT_CHECKPOINT_CLAIM_RECORD_SEED = "payout_checkpoint_claim_record";
+const COORDINATOR_SEED = "coordinator";
+
+export const getCoordinatorAddress = (walletAddress: PublicKey) => {
+  return PublicKey.findProgramAddressSync(
+    [Buffer.from(COORDINATOR_SEED), walletAddress.toBuffer()],
+    COORDINATOR_PROGRAM_ADDRESS
+  )[0];
+};
 
 export const getStakingAccountAddress = (walletAddress: PublicKey) => {
   return PublicKey.findProgramAddressSync(
@@ -52,4 +61,12 @@ export const getPayoutClaimRecordAddress = (
     ],
     COORDINATOR_PROGRAM_ADDRESS
   )[0];
+};
+
+export const getSeasonsAddress = () => {
+  const [seasonsPda] = PublicKey.findProgramAddressSync(
+    [Buffer.from(SEASONS_SEED)],
+    COORDINATOR_POOL_PROGRAM_ADDRESS
+  );
+  return seasonsPda;
 };

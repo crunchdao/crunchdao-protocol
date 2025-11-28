@@ -30,6 +30,17 @@ jobs:
           anchor_version: ${{ steps.versions.outputs.anchor_version }}
           node_version: 20
 
+      - name: Free up disk space
+        run: |
+          echo "Disk space before cleanup:"
+          df -h
+          sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /opt/ghc
+          sudo rm -rf /usr/local/share/boost
+          sudo rm -rf "$AGENT_TOOLSDIRECTORY"
+          echo "Disk space after cleanup:"
+          df -h
+
       - name: Check IDL files are in sync
         run: |
           echo "Checking that IDL files in target/ match those in packages/programs/src/"
@@ -105,6 +116,14 @@ jobs:
           unset RUSTFLAGS
           # Clear any BPF build artifacts to ensure native build
           cargo clean
+
+          # Build all BPF programs for integration tests
+          # Build coordinator with test-helpers feature (required for test-only instructions like set_last_crunch)
+          # Build other programs normally
+          # Must be done after cargo clean to ensure programs are available for integration tests
+          anchor build
+          (cd programs/coordinator && cargo build-sbf --features test-helpers)
+
           # Run tests with cargo-nextest (generates JUnit in target/nextest/default/)
           cargo nextest run --workspace --no-fail-fast || true
           # Copy JUnit XML to expected location for publishing

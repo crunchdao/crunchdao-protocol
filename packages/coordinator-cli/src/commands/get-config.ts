@@ -7,8 +7,8 @@ export class GetConfigCommand extends BaseCommand {
     try {
       // Check if JSON output is requested
       if (this.resolvedOptions.output === "json") {
-        const coordinatorConfig = await getCoordinatorConfig(this.program);
-        const configAddress = getCoordinatorConfigAddress(this.program);
+        const coordinatorConfig = await getCoordinatorConfig(this.coordinatorProgram);
+        const configAddress = getCoordinatorConfigAddress(this.coordinatorProgram);
 
         // Format for JSON output
         const output = {
@@ -28,7 +28,7 @@ export class GetConfigCommand extends BaseCommand {
         this.output(output);
       } else {
         // Use the existing table display
-        await displayCoordinatorConfig(this.program, this.network);
+        await displayCoordinatorConfig(this.coordinatorProgram, this.network);
       }
     } catch (error) {
       this.handleError(error);

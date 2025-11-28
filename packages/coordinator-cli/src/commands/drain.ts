@@ -10,13 +10,13 @@ import { EnhancedBaseCommand } from "@crunchdao/shared-cli";
 export class DrainCommand extends EnhancedBaseCommand {
   private getCrunchService() {
     return CrunchServiceWithContext({
-      program: this.program,
+      program: this.coordinatorProgram,
     });
   }
 
   private getCrunchAccountService() {
     return CrunchAccountServiceWithContext({
-      program: this.program,
+      program: this.coordinatorProgram,
     });
   }
 
@@ -94,7 +94,7 @@ export class DrainCommand extends EnhancedBaseCommand {
       const crunchAccountService = this.getCrunchAccountService();
 
       // Get coordinator config for claimExpirySeconds
-      const coordinatorConfig = await getCoordinatorConfig(this.program);
+      const coordinatorConfig = await getCoordinatorConfig(this.coordinatorProgram);
       const claimExpirySeconds = Number(coordinatorConfig.claimExpirySeconds);
 
       // Get current checkpoint for timestamp

@@ -1,5 +1,5 @@
 use anchor_lang::prelude::*;
-use anchor_spl::token::{Mint, TokenAccount};
+use anchor_spl::token::TokenAccount;
 
 use crate::errors::CoordinatorPoolError;
 use crate::state::config::CoordinatorPoolConfig;

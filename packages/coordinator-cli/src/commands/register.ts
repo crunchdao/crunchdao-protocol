@@ -5,7 +5,9 @@ export class RegisterCommand extends EnhancedBaseCommand {
   async execute(name: string): Promise<void> {
     try {
       await this.executeOrProposeInstructions(async () => {
-        return [await registerCoordinatorInstruction(this.program, name, this.getSigner())];
+        return [
+          await registerCoordinatorInstruction(this.coordinatorProgram, name, this.getSigner()),
+        ];
       }, `Registering coordinator ${name}`);
 
       if (!this.isMultisigMode()) {

@@ -1,5 +1,23 @@
 # @crunchdao/sdk
 
+## 8.2.0
+
+### Minor Changes
+
+- [#278](https://github.com/crunchdao/crunchdao-protocol/pull/278) [`b6cafa1`](https://github.com/crunchdao/crunchdao-protocol/commit/b6cafa16abf472c0b29d50f46944d1898e33267f) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - before transferring the claim verify that USDC ATA exists if not create
+
+## 8.1.2
+
+### Patch Changes
+
+- [#274](https://github.com/crunchdao/crunchdao-protocol/pull/274) [`cccd6c6`](https://github.com/crunchdao/crunchdao-protocol/commit/cccd6c65079057bc34580797bea0ad228c54245f) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Added getApyForCoordinator in staking client
+
+## 8.1.1
+
+### Patch Changes
+
+- [#272](https://github.com/crunchdao/crunchdao-protocol/pull/272) [`b4f3986`](https://github.com/crunchdao/crunchdao-protocol/commit/b4f398608568a6ca1efee5743278ca02fc45b129) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Added calculateCrunchApy
+
 ## 8.1.0
 
 ### Minor Changes

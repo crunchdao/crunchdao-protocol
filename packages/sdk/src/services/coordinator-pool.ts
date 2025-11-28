@@ -231,6 +231,7 @@ export async function initializeCoordinatorPool(
   coordinatorPoolProgram: Program<CoordinatorPool>,
   rewardProgramAuthority: PublicKey,
   y: BN,
+  coordinatorMinActivationAmount: BN,
   crunchMint: PublicKey
 ): Promise<string> {
   const provider = coordinatorPoolProgram.provider as AnchorProvider;
@@ -254,7 +255,7 @@ export async function initializeCoordinatorPool(
   const slashCustodyAddress = await getSlashCustodyAddress(coordinatorPoolProgram, crunchMint);
   instructions.push(
     await coordinatorPoolProgram.methods
-      .initializePool(rewardProgramAuthority, y)
+      .initializePool(rewardProgramAuthority, y, coordinatorMinActivationAmount)
       .accounts({
         payer: provider.wallet.publicKey,
         coordinatorPoolData: poolDataKeypair.publicKey,

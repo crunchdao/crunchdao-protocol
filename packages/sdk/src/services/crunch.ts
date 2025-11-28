@@ -8,7 +8,7 @@ import {
   TOKEN_PROGRAM_ID,
 } from "@solana/spl-token";
 import { bs58 } from "@coral-xyz/anchor/dist/cjs/utils/bytes";
-import { Coordinator } from "@crunchdao/programs";
+import { Coordinator, CoordinatorPool, CoordinatorPoolIDL } from "@crunchdao/programs";
 import { CrunchAccountService, CrunchAccountServiceWithContext } from "./crunch-account";
 import { getOrCreateAssociatedTokenAccountWithWallet } from "./crunch-token";
 import {
@@ -18,6 +18,7 @@ import {
   log,
 } from "../utils";
 import { ModelAccount, Prize } from "../types";
+import { getCoordinatorPoolConfig } from "./coordinator-pool";
 
 type PayoutCheckpoint = IdlAccounts<Coordinator>["checkpoint"];
 
@@ -126,7 +127,14 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       throw new Error(`Crunch name can be maximal ${maxCrunchNameLength} characters`);
     }
 
+    const coordinatorPoolProgram = new Program<CoordinatorPool>(
+      CoordinatorPoolIDL,
+      program.provider
+    );
+
+    const poolConfig = await getCoordinatorPoolConfig(coordinatorPoolProgram);
     const config = await crunchAccountService.getCoordinatorConfig();
+
     return await program.methods
       .createCrunch(
         crunchData.name,
@@ -136,6 +144,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       .accounts({
         usdcMint: config.usdcMint,
         signer: signer,
+        coordinatorPoolData: poolConfig.coordinatorPoolData,
       })
       .instruction();
   }
@@ -331,7 +340,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
         }
 
         return {
-          prize: usdcInLowestDenomination(prize.prize),
+          prize: prize.prize,
           cruncherIndex: cruncher_index,
           cruncherAddress: model.owner,
         };

@@ -4,11 +4,11 @@ import { EnhancedBaseCommand } from "@crunchdao/shared-cli";
 export class CreateCommand extends EnhancedBaseCommand {
   async execute(name: string, payoutAmount: string, maxModelsPerCruncher: string): Promise<void> {
     const crunchService = CrunchServiceWithContext({
-      program: this.program,
+      program: this.coordinatorProgram,
     });
 
     const crunchAccountService = CrunchAccountServiceWithContext({
-      program: this.program,
+      program: this.coordinatorProgram,
     });
 
     const crunchData = {

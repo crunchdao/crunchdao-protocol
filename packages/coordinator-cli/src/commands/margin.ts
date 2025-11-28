@@ -4,7 +4,7 @@ import { EnhancedBaseCommand } from "@crunchdao/shared-cli";
 export class MarginCommand extends EnhancedBaseCommand {
   private getCrunchService() {
     return CrunchServiceWithContext({
-      program: this.program,
+      program: this.coordinatorProgram,
     });
   }
 

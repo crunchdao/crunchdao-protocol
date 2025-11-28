@@ -1,11 +1,8 @@
-#![allow(unused_variables)]
-#![allow(unused_imports)]
-
 use anchor_lang::prelude::*;
 
 use crate::errors::CoordinatorPoolError;
 use crate::utils::clock::get_current_epoch;
-use crate::utils::types::{frac64, FRAC_64_MULTIPLIER};
+use crate::utils::types::frac64;
 use crate::{
     constants::*, state::config::CoordinatorPoolConfig,
     state::coordinator_pool::CoordinatorPoolData, state::delegation_record::DelegationRecord,

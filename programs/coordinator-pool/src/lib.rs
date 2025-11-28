@@ -20,8 +20,14 @@ pub mod coordinator_pool {
         ctx: Context<InitializePool>,
         reward_program_authority: Pubkey,
         y: frac64,
+        coordinator_min_activation_amount: u64,
     ) -> Result<()> {
-        instructions::admin::initialize_pool::initialize_pool(ctx, reward_program_authority, y)
+        instructions::admin::initialize_pool::initialize_pool(
+            ctx,
+            reward_program_authority,
+            y,
+            coordinator_min_activation_amount,
+        )
     }
 
     pub fn add_coordinator(
@@ -116,4 +122,23 @@ pub mod coordinator_pool {
     pub fn slash(ctx: Context<Slash>, coordinator: Pubkey, index: u64) -> Result<()> {
         instructions::slash::slash(ctx, coordinator, index)
     }
+
+    pub fn update_coordinator_min_activation_amount(
+        ctx: Context<UpdateConfig>,
+        coordinator_min_activation_amount: u64,
+    ) -> Result<()> {
+        instructions::admin::update_config::update_coordinator_min_activation_amount(
+            ctx,
+            coordinator_min_activation_amount,
+        )
+    }
+
+    pub fn validate_min_stake(ctx: Context<ValidateMinStake>, coordinator: Pubkey) -> Result<()> {
+        instructions::validate_min_stake::validate_min_stake(ctx, coordinator)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
 }

@@ -1441,6 +1441,7 @@ export type Coordinator = {
         },
         {
           "name": "coordinator",
+          "writable": true,
           "pda": {
             "seeds": [
               {
@@ -1465,6 +1466,55 @@ export type Coordinator = {
               }
             ]
           }
+        },
+        {
+          "name": "coordinatorPoolConfigAccount",
+          "docs": [
+            "CHECK : This AccountInfo is safe because it's a checked PDA"
+          ],
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  51
+                ]
+              }
+            ],
+            "program": {
+              "kind": "account",
+              "path": "coordinatorPoolProgram"
+            }
+          }
+        },
+        {
+          "name": "coordinatorPoolData",
+          "writable": true
         },
         {
           "name": "crunch",
@@ -1578,6 +1628,10 @@ export type Coordinator = {
               }
             ]
           }
+        },
+        {
+          "name": "coordinatorPoolProgram",
+          "address": "h6xvdujoHa6FNB42JeC3pktXyssShCUX5BKzeJGCKix"
         },
         {
           "name": "tokenProgram",
@@ -3988,6 +4042,12 @@ export type Coordinator = {
           {
             "name": "bump",
             "type": "u8"
+          },
+          {
+            "name": "lastCrunch",
+            "type": {
+              "option": "pubkey"
+            }
           },
           {
             "name": "name",

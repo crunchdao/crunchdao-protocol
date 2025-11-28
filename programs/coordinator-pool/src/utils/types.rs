@@ -1,7 +1,7 @@
 #[allow(non_camel_case_types)]
 pub type frac64 = u64;
 
-pub const FRAC_64_MULTIPLIER: u64 = 1_000_000;
+pub const FRAC_64_MULTIPLIER: u64 = 1_000_000_000;
 pub const FRAC_64_MULTIPLIER_U128: u128 = FRAC_64_MULTIPLIER as u128;
 
 pub struct BoolArray {

@@ -7,14 +7,14 @@ export class CruncherCommand extends BaseCommand {
   private getCruncherService() {
     const getPriorityFee = async () => 0;
     return CruncherServiceWithContext({
-      program: this.program,
+      program: this.coordinatorProgram,
       getPriorityFee: getPriorityFee,
     });
   }
 
   private getCrunchAccountService() {
     return CrunchAccountServiceWithContext({
-      program: this.program,
+      program: this.coordinatorProgram,
     });
   }
 

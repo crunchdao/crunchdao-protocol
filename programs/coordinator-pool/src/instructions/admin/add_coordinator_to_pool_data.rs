@@ -46,7 +46,7 @@ pub fn add_coordinator_to_pool_data(
     // Check if coordinator already exists
     for i in 0..MAX_COORDINATORS {
         if coordinator_pool_config.coordinators[i] == coordinator {
-            return err!(CoordinatorPoolError::CoordinatorAlreadyExists);
+            return Ok(());
         }
     }
 

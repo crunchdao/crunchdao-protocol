@@ -1,5 +1,4 @@
 use crate::errors::CoordinatorPoolError;
-use crate::instructions::slash;
 use crate::utils::clock::get_current_epoch;
 use crate::utils::types::{frac64, FRAC_64_MULTIPLIER};
 use crate::{
@@ -45,6 +44,7 @@ pub fn initialize_pool(
     ctx: Context<InitializePool>,
     reward_program_authority: Pubkey,
     y: frac64,
+    coordinator_min_activation_amount: u64,
 ) -> Result<()> {
     let global_config: &Account<'_, staking::state::StakingConfig> = &ctx.accounts.config_account;
     let pool_config = &mut ctx.accounts.pool_config;
@@ -57,6 +57,7 @@ pub fn initialize_pool(
     pool_config.crnch_mint = global_config.crnch_mint;
     pool_config.y = y;
     pool_config.slash_custody = ctx.accounts.slash_custody.key();
+    pool_config.coordinator_min_activation_amount = coordinator_min_activation_amount;
 
     let mut coordinator_pool_data = ctx.accounts.coordinator_pool_data.load_init()?;
     coordinator_pool_data.last_updated_epoch = get_current_epoch()? - 1;

@@ -9,4 +9,5 @@ pub struct CoordinatorPoolConfig {
     pub crnch_mint: Pubkey,
     pub y: u64, //TODO, this will become the base emission at some point.
     pub slash_custody: Pubkey,
+    pub coordinator_min_activation_amount: u64,
 }

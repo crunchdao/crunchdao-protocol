@@ -116,6 +116,18 @@ export class CoordinatorPoolDataProxy {
     );
   };
 
+  getTotalStaked = () => {
+    assert(this.coordinatorPoolData);
+    let totalStaked = 0n;
+    for (let i = 0; i < this.getCoordinators().length; i++) {
+      const delState = this.coordinatorPoolData!.delState[i]!;
+      const selfDelState = this.coordinatorPoolData!.selfDelState[i]!;
+      totalStaked += delState.totalDelegation + delState.deltaDelegation;
+      totalStaked += selfDelState.totalDelegation + selfDelState.deltaDelegation;
+    }
+    return totalStaked;
+  };
+
   getClaimableRewards = () => {
     assert(this.coordinatorPoolData);
     return this.coordinatorPoolData!.claimableRewards;

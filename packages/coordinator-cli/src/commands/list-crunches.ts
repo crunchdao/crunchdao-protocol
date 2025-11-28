@@ -62,7 +62,10 @@ export class ListCrunchesCommand extends BaseCommand {
         : this.provider.wallet.publicKey;
       log.info(`Fetching crunches for coordinator wallet: ${walletAddress.toBase58()}`);
 
-      const crunches = await getCrunchesForCoordinatorWallet(this.program, walletAddress);
+      const crunches = await getCrunchesForCoordinatorWallet(
+        this.coordinatorProgram,
+        walletAddress
+      );
 
       const crunchList = crunches.map((crunch) => ({
         name: crunch.name,

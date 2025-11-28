@@ -95,7 +95,7 @@ impl CoordinatorPoolData {
     // Allow 2 MB of data
     pub const LEN: usize = 1 * 1024 * 1024;
 
-    fn derive_coordinator_accounts(coordinator: &Pubkey) -> (Pubkey, Pubkey) {
+    pub fn derive_coordinator_accounts(coordinator: &Pubkey) -> (Pubkey, Pubkey) {
         let (stake_account, _) = Pubkey::find_program_address(
             &[STAKING_ACCOUNT_SEED.as_bytes(), coordinator.as_ref()],
             &STAKING_PROGRAM_ID,
@@ -404,6 +404,8 @@ impl CoordinatorPoolData {
         coordinator_index: usize,
         self_reward_ratio: frac64,
         other_reward_ratio: frac64,
+        //this is not the yield rate but the total emission for the epoch
+        //so should be renamed to epoch_emission
         y: frac64,
     ) -> Result<()> {
         for epoch in epoch_from..epoch_to {
@@ -421,16 +423,16 @@ impl CoordinatorPoolData {
 
     pub fn add_delegation(
         &mut self,
-        coordinator: &Pubkey,
+        coordinator_owner: &Pubkey,
         stake_account_key: &Pubkey,
         amount: u64,
     ) -> Result<()> {
-        let index = self.get_coordinator_index(coordinator)?;
+        let index = self.get_coordinator_index(coordinator_owner)?;
 
         //self.assert_up_to_date(current_epoch)?;
 
         let amount_i64: i64 = amount.try_into()?;
-        let (coordinator_stake_account, _) = Self::derive_coordinator_accounts(coordinator);
+        let (coordinator_stake_account, _) = Self::derive_coordinator_accounts(coordinator_owner);
 
         if stake_account_key == &coordinator_stake_account {
             self.self_del_state[index].delta_delegation += amount_i64;
@@ -442,21 +444,41 @@ impl CoordinatorPoolData {
 
     pub fn remove_delegation(
         &mut self,
-        coordinator: &Pubkey,
+        coordinator_owner: &Pubkey,
         stake_account_key: &Pubkey,
         amount: u64,
+        min_amount_for_coordinator: u64,
+        has_active_crunch: bool,
     ) -> Result<()> {
-        let index = self.get_coordinator_index(coordinator)?;
+        let index = self.get_coordinator_index(coordinator_owner)?;
         //self.assert_up_to_date(current_epoch)?;
 
         let amount_i64: i64 = amount.try_into()?;
-        let (coordinator_stake_account, _) = Self::derive_coordinator_accounts(coordinator);
+        let (coordinator_stake_account, _) = Self::derive_coordinator_accounts(coordinator_owner);
 
-        if stake_account_key == &coordinator_stake_account {
+        let is_self_undelegation = stake_account_key == &coordinator_stake_account;
+
+        if is_self_undelegation {
+            let self_del_before_undelegate = self.self_del_state[index]
+                .total_delegation
+                .checked_add_signed(self.self_del_state[index].delta_delegation)
+                .ok_or(CoordinatorPoolError::GenericOverflow)?;
+
+            //when the coordinator undelegates self stake, we need to make sure they don't go below the min
+            if has_active_crunch
+                && self_del_before_undelegate
+                    .checked_sub(amount)
+                    .ok_or(CoordinatorPoolError::GenericOverflow)?
+                    < min_amount_for_coordinator
+            {
+                return err!(CoordinatorPoolError::CoordinatorMinActivationAmountViolation);
+            }
+
             self.self_del_state[index].delta_delegation -= amount_i64;
         } else {
             self.del_state[index].delta_delegation -= amount_i64;
         }
+
         Ok(())
     }
 
@@ -610,6 +632,83 @@ mod tests {
         }
     }
 
+    fn calculate_reward_for_account(
+        pool_data: &CoordinatorPoolData,
+        staking_state: &mut TestStakingState,
+        stake_account: &Pubkey,
+        stake_positions_owner: &Pubkey,
+        coordinator: &Pubkey,
+        current_epoch: u64,
+    ) -> u64 {
+        let positions = staking_state
+            .get_positions_mut(stake_account)
+            .unwrap()
+            .to_dynamic_position_array();
+        pool_data
+            .calculate_reward(
+                0,
+                stake_positions_owner,
+                &positions,
+                coordinator,
+                current_epoch,
+            )
+            .unwrap()
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn calculate_rewards_snapshot(
+        pool_data: &CoordinatorPoolData,
+        staking_state: &mut TestStakingState,
+        delegator_1_stake_account: &Pubkey,
+        coordinator_1_stake_account: &Pubkey,
+        coordinator_1_key: &Pubkey,
+        delegator_2_stake_account: &Pubkey,
+        coordinator_2_stake_account: &Pubkey,
+        coordinator_2_key: &Pubkey,
+        current_epoch: u64,
+    ) -> (u64, u64, u64, u64) {
+        let zero_pubkey = Pubkey::default();
+        let delegator_reward = calculate_reward_for_account(
+            pool_data,
+            staking_state,
+            delegator_1_stake_account,
+            &zero_pubkey,
+            coordinator_1_key,
+            current_epoch,
+        );
+        let coordinator_reward = calculate_reward_for_account(
+            pool_data,
+            staking_state,
+            coordinator_1_stake_account,
+            coordinator_1_stake_account,
+            coordinator_1_key,
+            current_epoch,
+        );
+        let delegator_2_reward = calculate_reward_for_account(
+            pool_data,
+            staking_state,
+            delegator_2_stake_account,
+            &zero_pubkey,
+            coordinator_2_key,
+            current_epoch,
+        );
+        let coordinator_2_reward = calculate_reward_for_account(
+            pool_data,
+            staking_state,
+            coordinator_2_stake_account,
+            coordinator_2_stake_account,
+            coordinator_2_key,
+            current_epoch,
+        );
+
+        (
+            delegator_reward,
+            coordinator_reward,
+            delegator_2_reward,
+            coordinator_2_reward,
+        )
+    }
+
     #[test]
     #[allow(deprecated)]
     fn test_circular_events() {
@@ -628,6 +727,128 @@ mod tests {
         assert_eq!(pool_data.get_event(1 + MAX_EVENTS).epoch, 123);
         assert_eq!(pool_data.get_event(2 + MAX_EVENTS).epoch, 0);
         assert_eq!(pool_data.get_event(1 + 2 * MAX_EVENTS).epoch, 123);
+    }
+
+    #[test]
+    fn test_min_activation_on_undelegate() {
+        // Tests minimum self-delegation requirement for coordinators
+        let mut pool_data = CoordinatorPoolData {
+            last_updated_epoch: 0,
+            claimable_rewards: 0,
+            coordinators: [Pubkey::default(); MAX_COORDINATORS],
+            del_state: [DelegationState::default(); MAX_COORDINATORS],
+            self_del_state: [DelegationState::default(); MAX_COORDINATORS],
+            events: [Event::default(); MAX_EVENTS],
+            num_events: 0,
+            num_slash_events: [0; MAX_COORDINATORS],
+        };
+
+        let coordinator_key = Pubkey::new_unique();
+        let (coordinator_stake_account, _) =
+            CoordinatorPoolData::derive_coordinator_accounts(&coordinator_key);
+        let idx = 0;
+        pool_data.coordinators[idx] = coordinator_key;
+        const MIN_COORDINATOR_ACTIVATION: u64 = 100_000;
+        // Test 1: without active crunch - can go below min
+        assert!(pool_data
+            .remove_delegation(
+                &coordinator_key,
+                &coordinator_stake_account,
+                950_000,
+                MIN_COORDINATOR_ACTIVATION,
+                false,
+            )
+            .is_ok(),);
+
+        // Test 2: Above min with active crunch - cannot go below min
+        pool_data.self_del_state[idx] = DelegationState {
+            total_delegation: 1_000_000,
+            delta_delegation: 0,
+        };
+
+        assert_eq!(
+            pool_data
+                .remove_delegation(
+                    &coordinator_key,
+                    &coordinator_stake_account,
+                    900_001,
+                    MIN_COORDINATOR_ACTIVATION,
+                    true
+                )
+                .unwrap_err(),
+            CoordinatorPoolError::CoordinatorMinActivationAmountViolation.into()
+        );
+
+        // Test 3: Above min with active crunch - can go to exactly min
+        assert!(pool_data
+            .remove_delegation(
+                &coordinator_key,
+                &coordinator_stake_account,
+                900_000,
+                MIN_COORDINATOR_ACTIVATION,
+                true
+            )
+            .is_ok());
+
+        // Test 4: Only delta_delegation (pending) with active crunch - cannot go below min
+        pool_data.self_del_state[idx] = DelegationState {
+            total_delegation: 0,
+            delta_delegation: 500_000,
+        };
+        assert_eq!(
+            pool_data
+                .remove_delegation(
+                    &coordinator_key,
+                    &coordinator_stake_account,
+                    400_001,
+                    MIN_COORDINATOR_ACTIVATION,
+                    true
+                )
+                .unwrap_err(),
+            CoordinatorPoolError::CoordinatorMinActivationAmountViolation.into()
+        );
+
+        // Test 5: Only delta_delegation with active crunch - can go to exactly min
+        pool_data.self_del_state[idx].delta_delegation = 500_000;
+        assert!(pool_data
+            .remove_delegation(
+                &coordinator_key,
+                &coordinator_stake_account,
+                400_000,
+                MIN_COORDINATOR_ACTIVATION,
+                true
+            )
+            .is_ok());
+        assert_eq!(pool_data.self_del_state[idx].delta_delegation, 100_000);
+
+        // Test 6: Mixed total + delta with active crunch - cannot go below min
+        pool_data.self_del_state[idx] = DelegationState {
+            total_delegation: 300_000,
+            delta_delegation: 200_000, // Total: 500k
+        };
+        assert_eq!(
+            pool_data
+                .remove_delegation(
+                    &coordinator_key,
+                    &coordinator_stake_account,
+                    400_001,
+                    MIN_COORDINATOR_ACTIVATION,
+                    true
+                )
+                .unwrap_err(),
+            CoordinatorPoolError::CoordinatorMinActivationAmountViolation.into()
+        );
+
+        // Test 7: Mixed total + delta with active crunch - can go to exactly min
+        assert!(pool_data
+            .remove_delegation(
+                &coordinator_key,
+                &coordinator_stake_account,
+                400_000,
+                MIN_COORDINATOR_ACTIVATION,
+                true
+            )
+            .is_ok());
     }
 
     #[test]
@@ -667,7 +888,9 @@ mod tests {
         test_staking_state.create_stake_account(delegator_1_stake_account);
         test_staking_state.create_stake_account(delegator_2_stake_account);
 
-        let epoch_emission = 1_000_000;
+        let epoch_emission = 1000_000_000;
+        let tolerance = epoch_emission / 50_000; // for a 0.002% bound
+
         // Set up the season
         let season = Season {
             start_epoch: 0,
@@ -691,7 +914,14 @@ mod tests {
         //     - Coordinator 1:            10,000
         // - Delegator 2
         //     - Coordinator 2:            10,000
-        //
+
+        // coordinator 1  total delegation: 110,000
+        // coordinator 2  total delegation: 210,000
+
+        // total other delegation: 20,000
+        // total self delegation: 300,000
+        // total stake: 320,000
+
         // EPOCH 1
         // - Coordinator 1
         //     - self delegation:          100,000
@@ -790,10 +1020,10 @@ mod tests {
             pool_data.events[1].event_data[coordinator_2_index].clone();
 
         //event 1 checks
-        assert_eq!(event_1_coordinator_1_data.self_reward_ratio, 3124996);
-        assert_eq!(event_1_coordinator_1_data.other_reward_ratio, 3124996);
+        assert_eq!(event_1_coordinator_1_data.self_reward_ratio, 3124999999687);
+        assert_eq!(event_1_coordinator_1_data.other_reward_ratio, 3124999968750);
 
-        // total shouldl add up to 100%
+        // total should add up to 100%
         let total_reward_ratio = event_1_coordinator_1_data.self_reward_ratio
             + event_1_coordinator_1_data.other_reward_ratio
             + event_1_coordinator_2_data.self_reward_ratio
@@ -806,74 +1036,35 @@ mod tests {
         //////////////////////////////////////////////////////////////
         // check the claimable rewards
         // for delegator 1 and coordinator 1
-        let delegator_reward = {
-            let positions = test_staking_state
-                .get_positions_mut(&delegator_1_stake_account)
-                .unwrap()
-                .to_dynamic_position_array();
-            pool_data
-                .calculate_reward(0, &Pubkey::default(), &positions, &coordinator_1_key, 2)
-                .unwrap()
-        };
-
-        let coordinator_reward = {
-            let positions = test_staking_state
-                .get_positions_mut(&coordinator_1_stake_account)
-                .unwrap()
-                .to_dynamic_position_array();
-            pool_data
-                .calculate_reward(
-                    0,
-                    &coordinator_1_stake_account,
-                    &positions,
-                    &coordinator_1_key,
-                    2,
-                )
-                .unwrap()
-        };
-
         //////////////////////////////////////////////////////////////
         // check the claimable rewards
-        // for delegator 1
-        msg!("---------------------------------delegator 2 rewards for coordinator 2---------------------------------");
-        let delegator_2_reward = {
-            let positions = test_staking_state
-                .get_positions_mut(&delegator_2_stake_account)
-                .unwrap()
-                .to_dynamic_position_array();
-            pool_data
-                .calculate_reward(0, &Pubkey::default(), &positions, &coordinator_2_key, 2)
-                .unwrap()
-        };
+        let (delegator_reward, coordinator_reward, delegator_2_reward, coordinator_2_reward) =
+            calculate_rewards_snapshot(
+                &pool_data,
+                &mut test_staking_state,
+                &delegator_1_stake_account,
+                &coordinator_1_stake_account,
+                &coordinator_1_key,
+                &delegator_2_stake_account,
+                &coordinator_2_stake_account,
+                &coordinator_2_key,
+                2,
+            );
 
-        msg!("---------------------------------coordinator 2 rewards for coordinator 2---------------------------------");
-        let coordinator_2_reward = {
-            let positions = test_staking_state
-                .get_positions_mut(&coordinator_2_stake_account)
-                .unwrap()
-                .to_dynamic_position_array();
-            pool_data
-                .calculate_reward(
-                    0,
-                    &coordinator_2_stake_account,
-                    &positions,
-                    &coordinator_2_key,
-                    2,
-                )
-                .unwrap()
-        };
-        // First epoch nobody had stake
+        assert_eq!(delegator_reward, 31249999);
+        assert_eq!(coordinator_reward, 312499996);
 
-        assert_eq!(delegator_reward, 31249);
-        assert_eq!(coordinator_reward, 312499);
+        assert_eq!(delegator_2_reward, 31249999);
+        assert_eq!(coordinator_2_reward, 624999991);
 
-        // First epoch nobody had stake
-        assert_eq!(delegator_2_reward, 31249);
-        assert_eq!(coordinator_2_reward, 624999);
-        assert_eq!(
-            (delegator_2_reward + coordinator_2_reward + delegator_reward + coordinator_reward),
-            999_996
+        let total_rewards_epoch_1 =
+            delegator_2_reward + coordinator_2_reward + delegator_reward + coordinator_reward;
+        msg!(
+            "total_rewards_epoch_1: {}, emission: {}",
+            total_rewards_epoch_1,
+            epoch_emission
         );
+        assert!(total_rewards_epoch_1.abs_diff(epoch_emission) <= tolerance.into());
 
         ///////////////////////////////
         // Second Epoch
@@ -889,14 +1080,14 @@ mod tests {
         let event_2_coordinator_2_data =
             pool_data.events[2].event_data[coordinator_2_index].clone();
 
-        assert_eq!(event_1_coordinator_2_data.self_reward_ratio, 3124996);
-        assert_eq!(event_1_coordinator_2_data.other_reward_ratio, 3124996);
+        assert_eq!(event_1_coordinator_2_data.self_reward_ratio, 3124999998750);
+        assert_eq!(event_1_coordinator_2_data.other_reward_ratio, 3124999959375);
 
         //event 2 checks
-        assert_eq!(event_2_coordinator_1_data.self_reward_ratio, 2857140);
-        assert_eq!(event_2_coordinator_1_data.other_reward_ratio, 2857130);
-        assert_eq!(event_2_coordinator_2_data.self_reward_ratio, 2857138);
-        assert_eq!(event_2_coordinator_2_data.other_reward_ratio, 2857121);
+        assert_eq!(event_2_coordinator_1_data.self_reward_ratio, 2857142848857);
+        assert_eq!(event_2_coordinator_1_data.other_reward_ratio, 2857142838571);
+        assert_eq!(event_2_coordinator_2_data.self_reward_ratio, 2857142855236);
+        assert_eq!(event_2_coordinator_2_data.other_reward_ratio, 2857142843188);
         //
         // total shouldl add up to 100%
         let total_reward_ratio = event_2_coordinator_1_data.self_reward_ratio
@@ -905,7 +1096,53 @@ mod tests {
             + event_2_coordinator_2_data.other_reward_ratio;
         // Allow for small rounding errors (up to 2 parts per million)
         msg!("total_reward_ratio: {}", total_reward_ratio);
-        //assert!(total_reward_ratio >= 999_998 && total_reward_ratio <= 1_000_002);
+
+        let (
+            delegator_reward_epoch_2,
+            coordinator_reward_epoch_2,
+            delegator_2_reward_epoch_2,
+            coordinator_2_reward_epoch_2,
+        ) = calculate_rewards_snapshot(
+            &pool_data,
+            &mut test_staking_state,
+            &delegator_1_stake_account,
+            &coordinator_1_stake_account,
+            &coordinator_1_key,
+            &delegator_2_stake_account,
+            &coordinator_2_stake_account,
+            &coordinator_2_key,
+            3,
+        );
+
+        let delegator_reward_epoch_2_only =
+            delegator_reward_epoch_2.saturating_sub(delegator_reward);
+        let coordinator_reward_epoch_2_only =
+            coordinator_reward_epoch_2.saturating_sub(coordinator_reward);
+        let delegator_2_reward_epoch_2_only =
+            delegator_2_reward_epoch_2.saturating_sub(delegator_2_reward);
+        let coordinator_2_reward_epoch_2_only =
+            coordinator_2_reward_epoch_2.saturating_sub(coordinator_2_reward);
+
+        let total_rewards_epoch_2_only = delegator_reward_epoch_2_only
+            + coordinator_reward_epoch_2_only
+            + delegator_2_reward_epoch_2_only
+            + coordinator_2_reward_epoch_2_only;
+
+        let total_rewards = delegator_reward_epoch_2
+            + coordinator_reward_epoch_2
+            + delegator_2_reward_epoch_2
+            + coordinator_2_reward_epoch_2;
+
+        msg!(
+            "epoch_2 only rewards: delegator={} coordinator={} delegator2={} coordinator2={}, total={}",
+            delegator_reward_epoch_2_only,
+            coordinator_reward_epoch_2_only,
+            delegator_2_reward_epoch_2_only,
+            coordinator_2_reward_epoch_2_only,
+            total_rewards_epoch_2_only
+        );
+
+        assert!(total_rewards_epoch_2_only.abs_diff(epoch_emission) <= tolerance.into());
 
         // TODO: Claim and check if rewards are correct
         // TODO: what happens if no stake is set at first epoch? where do the claimable rewards go to? prob not a big issue
@@ -987,16 +1224,16 @@ mod tests {
             "Expected 0 due to precision loss bug"
         );
         assert_eq!(
-            coord1_global_other_ratio, 0,
-            "Expected 0 due to precision loss bug"
+            coord1_global_other_ratio, 133332,
+            "Increase precision reward rate per token scaled by FRAC_64_MULTIPLIER"
         );
         assert_eq!(
             coord2_global_self_ratio, 0,
-            "Expected 0 due to precision loss bug"
+            "Expected 0 because coord2_self_del is 0"
         );
         assert_eq!(
-            coord2_global_other_ratio, 0,
-            "Expected 0 due to precision loss bug"
+            coord2_global_other_ratio, 133332,
+            "Increase precision reward rate per token scaled by FRAC_64_MULTIPLIER"
         );
 
         // To fix this, FRAC_64_MULTIPLIER would need to be increased from 1_000_000

@@ -7,7 +7,7 @@ import {
   getAssociatedTokenAddressSync,
   getOrCreateAssociatedTokenAccount,
 } from "@solana/spl-token/";
-import { Coordinator } from "@crunchdao/programs";
+import { Coordinator, CoordinatorPool, Staking, StakingIDL } from "@crunchdao/programs";
 import {
   CrunchServiceWithContext,
   CrunchService,
@@ -21,6 +21,7 @@ import {
   usdcInLowestDenomination,
   log,
   setLevel,
+  getCoordinatorPoolConfig,
 } from "@crunchdao/sdk";
 import { signModel } from "@crunchdao/sdk/model-sign";
 import { loadKeypair } from "@crunchdao/shared-cli";
@@ -32,7 +33,13 @@ import {
   waitForConfirmation,
 } from "@crunchdao/sdk";
 import { cruncherDataFromService } from "./crunch.spec.helpers";
-import { getPrizes, setupProgram, signRemotePayer } from "./spec.utils";
+import {
+  getPrizes,
+  setupCoordinatorPoolProgram,
+  setupProgram,
+  signRemotePayer,
+} from "./spec.utils";
+import { initializeTestAccounts, preparePoolForCoordinator } from "./spec.accounts.initialize";
 
 setLevel("silent");
 
@@ -91,6 +98,9 @@ describe("Crunch lifecycle", () => {
   let programWithUserKeypair: Program<Coordinator>;
 
   let cruncherServiceWithUserWallet: CruncherService;
+
+  let stakingProgram: Program<Staking>;
+  let coordinatorPoolProgram: Program<CoordinatorPool>; // For season operations
 
   beforeAll(async () => {
     // ***** SETUP COORDINATOR WALLET AND PROGRAM *****
@@ -159,7 +169,8 @@ describe("Crunch lifecycle", () => {
 
     await requestAirdrop(connection, AUTHORITY_KEYPAIR.publicKey, 100);
 
-    await requestAirdrop(connection, COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey, 1);
+    //needs a lot of sold to fund the coordinator pool account
+    await requestAirdrop(connection, COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey, 100);
 
     //only this user needs to have some sol, otherwise cannot create a TokenAccount
     await requestAirdrop(connection, USER_HACKER_UNREGISTERED_KEYPAIR.publicKey, 1);
@@ -201,6 +212,19 @@ describe("Crunch lifecycle", () => {
       TOKEN_PROGRAM_ID,
       ASSOCIATED_TOKEN_PROGRAM_ID
     );
+
+    const provider = program.provider as AnchorProvider;
+    stakingProgram = new Program<Staking>(StakingIDL, provider);
+    coordinatorPoolProgram = await setupCoordinatorPoolProgram(COORDINATOR_KEYPAIR_FOR_CRUNCH);
+
+    await initializeTestAccounts({
+      stakingProgram,
+      poolProgram: coordinatorPoolProgram,
+      provider,
+      initializeStaking: true,
+      initializePool: true,
+      initializeSeasons: false,
+    });
   });
 
   it("creates a registered coordinator", async () => {
@@ -216,10 +240,7 @@ describe("Crunch lifecycle", () => {
       COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey
     );
 
-    const coordinatorAddress = getCoordinatorAddress(
-      crunchServiceWithAuthorityWallet.getProgram(),
-      COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey
-    );
+    const coordinatorAddress = getCoordinatorAddress(COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey);
     log.info(
       "coordinator registered",
       coordinatorAddress.toBase58(),
@@ -270,7 +291,7 @@ describe("Crunch lifecycle", () => {
     ).rejects.toThrow("OnlyAdminCanManageCoordinator");
   });
 
-  it("creates a crunch with state created after approval", async () => {
+  it("will approve a coordinator registration with the correct authority", async () => {
     const program = crunchServiceWithAuthorityWallet.getProgram();
     log.info(
       "approving coordinator with authority wallet",
@@ -282,6 +303,34 @@ describe("Crunch lifecycle", () => {
       COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey
     );
     log.info("approved coordinator tx", approvedTx);
+  });
+
+  it("will still fail now because the coordinator is not registered and has no self stake in the coordinator pool", async () => {
+    try {
+      const payoutAmount = 100;
+      const instruction = await crunchServiceWithCoordinatorWallet.createCrunchInstruction(
+        {
+          name: crunchName,
+          payoutAmount,
+          maxModelsPerCruncher: 1,
+        },
+        COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey
+      );
+      const tx = new Transaction().add(instruction);
+      await crunchServiceWithCoordinatorWallet.getProgram().provider.sendAndConfirm(tx);
+      expect(true).toBe(false); //should not reach here
+    } catch (e) {
+      log.info("expected error on create crunch without self stake", e);
+    }
+  });
+
+  it("will register the coordinator in the coordinator pool and stake enough to pass the min self stake requirement", async () => {
+    await preparePoolForCoordinator(COORDINATOR_KEYPAIR_FOR_CRUNCH);
+  });
+
+  it("creates a crunch with state created after approval", async () => {
+    const poolConfig = await getCoordinatorPoolConfig(coordinatorPoolProgram);
+    log.info("min self stake", poolConfig.coordinatorMinActivationAmount.toString());
 
     const payoutAmount = 100;
     const instruction = await crunchServiceWithCoordinatorWallet.createCrunchInstruction(
@@ -889,7 +938,7 @@ describe("Crunch lifecycle", () => {
       (acc, prize) => acc + Number(prize.prize),
       0
     );
-    expect(totalAmountInCheckpoint).toBe(usdcInLowestDenomination(totalPrizeAmount));
+    expect(totalAmountInCheckpoint).toBe(totalPrizeAmount);
 
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
     log.info("crunch in spec", crunchAddress.toBase58(), checkpoint.index, crunch);
@@ -980,7 +1029,7 @@ describe("Crunch lifecycle", () => {
     setLevel("silent");
     //there is 1 claimable checkpoint
     expect(claimableCheckpoints.length).toBe(2);
-    const amountForCruncher1 = usdcInLowestDenomination(1 + 3 + 5 + 7 + 9);
+    const amountForCruncher1 = 1 + 3 + 5 + 7 + 9;
     expect(claimableCheckpoints[0].amount).toBe(amountForCruncher1);
     //checkpoint 2 has 2x the prize amount
     expect(claimableCheckpoints[1].amount).toBe(2 * amountForCruncher1);
@@ -1032,9 +1081,9 @@ describe("Crunch lifecycle", () => {
     expect(result.checkpointIndex).toBe(1);
     expect(result.lastCheckpointIndex).toBe(3);
 
-    expect(mockCallback).toHaveBeenCalledWith("finalized", { prizeAmount: 25000000 });
-    expect(mockCallback).toHaveBeenCalledWith("confirmed", { prizeAmount: 25000000 });
-    expect(mockCallback).toHaveBeenCalledWith("processed", { prizeAmount: 25000000 });
+    expect(mockCallback).toHaveBeenCalledWith("finalized", { prizeAmount: 25 });
+    expect(mockCallback).toHaveBeenCalledWith("confirmed", { prizeAmount: 25 });
+    expect(mockCallback).toHaveBeenCalledWith("processed", { prizeAmount: 25 });
 
     setLevel("silent");
   }, 100000);

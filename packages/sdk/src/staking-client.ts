@@ -18,15 +18,21 @@ import { epochToDate, getCurrentEpoch } from "./utils/clock";
 import { getPositionState } from "./utils/position";
 import { convertBigIntToBN, convertBNToBigInt } from "./utils/bn";
 import { sendTransaction } from "./utils/transaction";
-import { PositionState } from "./types";
+import { PositionState, Season } from "./types";
 import { StakingConfig, StakingService, StakingServiceWithContext } from "./services/staking";
 import { getNetworkConstants } from "./config";
-import { log, PositionsData, setLevel } from "./utils";
+import { calculateCrunchApy, log, PositionsData, setLevel } from "./utils";
 import { processDelegatePositions, processVotingPositions } from "./utils/position-data";
 import { getCoordinatorPoolDataProxy } from "./services/coordinator-pool";
 import { CoordinatorPoolDataProxy } from "./services/coordinator-pool/coordinator-pool-proxy";
 import { bigintMax, bigintMin } from "./utils/bigint";
-import { getDelegationRecordAddress, getDepositAddress, getStakingAccountAddress } from "./pdas";
+import {
+  getCoordinatorAddress,
+  getDelegationRecordAddress,
+  getDepositAddress,
+  getSeasonsAddress,
+  getStakingAccountAddress,
+} from "./pdas";
 import { deserializeStakeAccountPositions } from "./utils/position";
 import { GOVERNANCE_ADDRESS } from "./constants";
 import { getStakingConfig } from "./services/staking";
@@ -52,9 +58,33 @@ export class StakingClient {
   private stakingProgram: Program<Staking>;
   private coordinatorPoolProgram: Program<CoordinatorPool>;
   private stakingService: StakingService;
+  private activeSeason: Season | null = null;
 
-  public static getStatistics(): StakingStatistics {
-    return new StakingStatistics(new Program(StakingIDL as Staking));
+  public static getStatistics(provider?: AnchorProvider): StakingStatistics {
+    let stakingProgram: Program<Staking>;
+    let coordinatorPoolProgram: Program<CoordinatorPool>;
+
+    if (provider) {
+      stakingProgram = new Program(StakingIDL as Staking, provider);
+      coordinatorPoolProgram = new Program(CoordinatorPoolIDL as CoordinatorPool, provider);
+    } else {
+      // When no provider is passed, create programs without provider
+      // These programs use the environment's default provider
+      stakingProgram = new Program(StakingIDL as Staking) as unknown as Program<Staking>;
+      coordinatorPoolProgram = new Program(
+        CoordinatorPoolIDL as CoordinatorPool
+      ) as unknown as Program<CoordinatorPool>;
+    }
+
+    return new StakingStatistics(stakingProgram, coordinatorPoolProgram);
+  }
+
+  /**
+   * Get staking statistics using the client's programs.
+   * Use this method when you need access to methods that require network calls.
+   */
+  public getStatisticsInstance(): StakingStatistics {
+    return new StakingStatistics(this.stakingProgram, this.coordinatorPoolProgram);
   }
   constructor(config: StakingClientConfig) {
     const { connection, network, wallet } = config;
@@ -81,6 +111,33 @@ export class StakingClient {
 
   getUserCrnchATA() {
     return this.stakingService.getUserCrnchATA();
+  }
+
+  /**
+   *
+   * @param _coordinatorAddress
+   * @returns for now unused but later calculation per coordinator might differ
+   */
+  /* eslint-disable-next-line @typescript-eslint/no-unused-vars */
+  public async getApyForCoordinator(_coordinatorAddress: PublicKey): Promise<number> {
+    // Get coordinator pool data with events
+    if (!this.activeSeason) {
+      const seasonsAddress = getSeasonsAddress();
+      const seasons = convertBNToBigInt(
+        await this.coordinatorPoolProgram.account.seasons.fetch(seasonsAddress)
+      );
+      const currentEpoch = await getCurrentEpoch(this.connection);
+      this.activeSeason =
+        seasons.seasons.find(
+          (season) => season.startEpoch <= currentEpoch && season.endEpoch >= currentEpoch
+        ) || null;
+      if (!this.activeSeason) {
+        throw new Error(`No active season found for epoch ${currentEpoch}`);
+      }
+    }
+
+    const poolDataProxy = await getCoordinatorPoolDataProxy(this.coordinatorPoolProgram);
+    return calculateCrunchApy(this.activeSeason.epochEmission, poolDataProxy.getTotalStaked());
   }
 
   public async getUserStakingAmountPerCoordinator(): Promise<Map<string, bigint>> {
@@ -145,12 +202,16 @@ export class StakingClient {
     }
   }
 
-  async stakeToCoordinator(coordinator: PublicKey, amount: bigint): Promise<string> {
+  async stakeToCoordinator(coordinatorWallet: PublicKey, amount: bigint): Promise<string> {
     const stakePositionsAddress = await this.stakingService.getDynamicPositionsAccountAddress();
+
+    // Derive the coordinator PDA from the wallet address
+    const coordinatorPDA = getCoordinatorAddress(coordinatorWallet);
+
     const signature = await this.coordinatorPoolProgram.methods
       .delegate(convertBigIntToBN(amount))
       .accounts({
-        coordinator,
+        coordinator: coordinatorPDA,
         stakePositions: stakePositionsAddress,
       })
       .rpc();
@@ -158,7 +219,10 @@ export class StakingClient {
     return signature;
   }
 
-  async unstakeFromCoordinator(coordinator: PublicKey, amount: bigint): Promise<string | null> {
+  async unstakeFromCoordinator(
+    coordinatorWallet: PublicKey,
+    amount: bigint
+  ): Promise<string | null> {
     const stakeAccountPositions = await this.getStakingPositions();
     if (!stakeAccountPositions) {
       return null;
@@ -166,11 +230,15 @@ export class StakingClient {
     const connection = this.connection;
     const currentEpoch = await getCurrentEpoch(connection);
 
+    // Derive the coordinator PDA from the wallet address
+    const coordinatorPDA = getCoordinatorAddress(coordinatorWallet);
+
     const instructionPromises: Promise<TransactionInstruction>[] = [];
 
     // First, unstake from WARMUP positions
+    // Note: Positions are stored with coordinator.owner (wallet), not the PDA
     const warmupPositions = stakeAccountPositions
-      .getCoordinatorPositionsWithIndex(coordinator)!
+      .getCoordinatorPositionsWithIndex(coordinatorWallet)!
       .reverse()
       .filter(({ position }) => PositionState.WARMUP === getPositionState(position, currentEpoch));
 
@@ -181,14 +249,15 @@ export class StakingClient {
       stateName: "WARMUP",
       amountToUnstake: amount,
       instructionPromises,
-      coordinator,
+      coordinator: coordinatorPDA,
       coordinatorPoolProgram: this.coordinatorPoolProgram,
     });
 
     // If amount is still remaining, unstake from ACTIVE positions
     if (remainingAmount > 0n) {
+      // Note: Positions are stored with coordinator.owner (wallet), not the PDA
       const activePositions = stakeAccountPositions
-        .getCoordinatorPositionsWithIndex(coordinator)!
+        .getCoordinatorPositionsWithIndex(coordinatorWallet)!
         .reverse()
         .filter(
           ({ position }) => PositionState.ACTIVE === getPositionState(position, currentEpoch)
@@ -200,7 +269,7 @@ export class StakingClient {
         stateName: "ACTIVE",
         amountToUnstake: remainingAmount,
         instructionPromises,
-        coordinator,
+        coordinator: coordinatorPDA,
         coordinatorPoolProgram: this.coordinatorPoolProgram,
       });
     }

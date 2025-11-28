@@ -204,7 +204,7 @@ export class CheckpointCommand extends EnhancedBaseCommand {
   async create(crunchName: string, prizeFileName: string, dryrun: boolean = false): Promise<void> {
     try {
       const crunchService = CrunchServiceWithContext({
-        program: this.program,
+        program: this.coordinatorProgram,
       });
 
       // Check if prize file exists
@@ -301,7 +301,7 @@ export class CheckpointCommand extends EnhancedBaseCommand {
         .slice(0, 10)
         .map(
           (prize, index) =>
-            `${index + 1}. ${prize.cruncherName}: ${formatMicroUsdcToUsdc(prize.prize, 2)}`
+            `${index + 1}. ${prize.cruncherName}: ${formatMicroUsdcToUsdc(prize.prize, 6)}`
         )
         .join("\n");
 
@@ -310,7 +310,7 @@ export class CheckpointCommand extends EnhancedBaseCommand {
 
       const detailedMemo = `Create checkpoint for "${crunchName}" with ${
         preparedPrizes.length
-      } prizes (${formatMicroUsdcToUsdc(totalPayout, 2)} total):\n${prizeList}${remainingPrizes}`;
+      } prizes (${formatMicroUsdcToUsdc(totalPayout, 6)} total):\n${prizeList}${remainingPrizes}`;
 
       const output = await this.executeOrProposeInstructions(
         async () => {
@@ -394,7 +394,7 @@ export class CheckpointCommand extends EnhancedBaseCommand {
   async getCurrent(crunchName: string): Promise<void> {
     try {
       const crunchAccountService = CrunchAccountServiceWithContext({
-        program: this.program,
+        program: this.coordinatorProgram,
       });
 
       const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
@@ -432,7 +432,7 @@ export class CheckpointCommand extends EnhancedBaseCommand {
   async getByIndex(crunchName: string, checkpointIndex: string): Promise<void> {
     try {
       const crunchAccountService = CrunchAccountServiceWithContext({
-        program: this.program,
+        program: this.coordinatorProgram,
       });
 
       const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
@@ -442,7 +442,9 @@ export class CheckpointCommand extends EnhancedBaseCommand {
       );
 
       // Get the checkpoint account
-      const checkpointAccount = await this.program.account.checkpoint.fetch(checkpointAddress);
+      const checkpointAccount = await this.coordinatorProgram.account.checkpoint.fetch(
+        checkpointAddress
+      );
 
       if (!checkpointAccount) {
         const customError = this.createEnhancedError(
@@ -483,7 +485,7 @@ export class CheckpointCommand extends EnhancedBaseCommand {
   async getAddress(crunchName: string, checkpointIndex: string): Promise<void> {
     try {
       const crunchAccountService = CrunchAccountServiceWithContext({
-        program: this.program,
+        program: this.coordinatorProgram,
       });
 
       const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
