@@ -1,5 +1,11 @@
 # @crunchdao/coordinator-cli
 
+## 4.2.0
+
+### Minor Changes
+
+- [`4234b0a`](https://github.com/crunchdao/crunchdao-protocol/commit/4234b0a1a9f82facc04c6ef034f1258a1ed1f404) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Added token account management commands from prize files
+
 ## 4.1.0
 
 ### Minor Changes
