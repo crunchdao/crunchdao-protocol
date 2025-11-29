@@ -141,3 +141,99 @@ Summary
 ✨  Done in 10.69s.
 (base) ➜  ~/projects/crunch/crunchdao-protocol git:(force_ata_test) ✗
 ```
+
+4. create checkpoint
+```
+(base) ➜  ~/projects/crunch/crunchdao-protocol git:(main) yarn coordinator-cli crunch checkpoint-create bird-game-1.0 ./coordinator/prize_payout_20251129.json
+yarn run v1.22.22
+$ npx tsx ./packages/coordinator-cli/src/index.ts crunch checkpoint-create bird-game-1.0 ./coordinator/prize_payout_20251129.json
+🔄 Preparing prizes...
+✅ Prepared 21 prizes
+
+Prepared Prizes Preview for: bird-game-1.0
+════════════════════════════════════════════════════════════════════════════════
+┌─────┬───────────────┬────────────┬──────────────────┬─────────────────────────┐
+│ #   │ Amount (USDC) │ Cruncher … │ Cruncher Name    │ Status                  │
+├─────┼───────────────┼────────────┼──────────────────┼─────────────────────────┤
+│ 1   │ 343.640000    │ 358        │ dusty-bluey      │ ✓ Ready                 │
+├─────┼───────────────┼────────────┼──────────────────┼─────────────────────────┤
+│ 2   │ 300.690000    │ 177        │ plutos-farm      │ ✓ Ready                 │
+├─────┼───────────────┼────────────┼──────────────────┼─────────────────────────┤
+│ 3   │ 300.690000    │ 325        │ smoggy-mahcih    │ ✓ Ready                 │
+├─────┼───────────────┼────────────┼──────────────────┼─────────────────────────┤
+│ 4   │ 214.780000    │ 375        │ stone-river      │ ✓ Ready                 │
+├─────┼───────────────┼────────────┼──────────────────┼─────────────────────────┤
+│ 5   │ 137.460000    │ 186        │ closed-charles   │ ✓ Ready                 │
+├─────┼───────────────┼────────────┼──────────────────┼─────────────────────────┤
+│ ... │ +1202.800000  │            │ +16 more         │                         │
+└─────┴───────────────┴────────────┴──────────────────┴─────────────────────────┘
+
+Prepared Prizes Summary
+──────────────────────────────────────────────────
+┌─────────────────────────┬──────────────────────────────┐
+│ Original Prizes         │ 21                           │
+├─────────────────────────┼──────────────────────────────┤
+│ Prepared Prizes         │ 21                           │
+├─────────────────────────┼──────────────────────────────┤
+│ Unique Crunchers        │ 21                           │
+├─────────────────────────┼──────────────────────────────┤
+│ Grouping Reduction      │ 0                            │
+├─────────────────────────┼──────────────────────────────┤
+│ Total Payout            │ 2500.060000 USDC             │
+├─────────────────────────┼──────────────────────────────┤
+│ Token Accounts          │ ✓ Created                    │
+└─────────────────────────┴──────────────────────────────┘
+════════════════════════════════════════════════════════════════════════════════
+
+Do you want to create this checkpoint with 21 prepared prizes? (y/N): y
+Preparing multisig batch proposal
+
+Multisig Details
+  Address:      jTXt...KQZE
+  Vault:        Hgi5...FZvw
+  Proposer:     7N7R...VvTS
+  Threshold:    2/3 signatures required
+  Next Batch:   #21
+
+Creating batch with 1 instruction(s)...
+
+✅ Batch proposal created successfully!
+
+┌────────────────────┬───────────────────────────────────────────────────────────────────────────────────────────┐
+│ Batch ID           │ #21                                                                                       │
+├────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────┤
+│ Transactions       │ 1                                                                                         │
+├────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────┤
+│ Review URL         │ https://app.squads.so/squads/Hgi54e1hkcfbRD2gJq5fDfVUoF4AGZUy5Yoq3m3tFZvw/transactions/21 │
+├────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────┤
+│ Proposal Signature │ 48ynEB3gmmibABVHYEMrDssw4RMhKmYFim6vQQKYer7ZhAmKbDK44quLtu9rJwd3VfzxBT1PYPsXW32csx4TDpC   │
+├────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────┤
+│ Description:       │ Create checkpoint for "bird-game-1.0" with 21 prizes (2500.060000 USDC total):            │
+│                    │ 1. dusty-bluey: 343.640000 USDC                                                           │
+│                    │ 2. plutos-farm: 300.690000 USDC                                                           │
+│                    │ 3. smoggy-mahcih: 300.690000 USDC                                                         │
+│                    │ 4. stone-river: 214.780000 USDC                                                           │
+│                    │ 5. closed-charles: 137.460000 USDC                                                        │
+│                    │ 6. artistic-ivan: 128.870000 USDC                                                         │
+│                    │ 7. multiple-t: 128.870000 USDC                                                            │
+│                    │ 8. trottefox: 128.870000 USDC                                                             │
+│                    │ 9. narrow-dmitry: 128.870000 USDC                                                         │
+│                    │ 10. lcrm: 85.910000 USDC                                                                  │
+│                    │ ... and 11 more prizes                                                                    │
+├────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────┤
+│ Status             │ Awaiting Approvals                                                                        │
+├────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────┤
+│ Required           │ 2 of 3 signatures                                                                         │
+└────────────────────┴───────────────────────────────────────────────────────────────────────────────────────────┘
+
+💡 Next: Ask other multisig members to approve this batch proposal
+⚠️  Note: All transactions execute atomically after 2 approvals
+
+✅ Checkpoint created successfully proposal created
+✨  Done in 33.90s.
+(base) ➜  ~/projects/crunch/crunchdao-protocol git:(main)
+```
+
+```
+https://app.squads.so/squads/Hgi54e1hkcfbRD2gJq5fDfVUoF4AGZUy5Yoq3m3tFZvw/transactions/7FKV6DMxX2CqrcYMdM7PsD3K72wdmZmqdYyrV2jqWppj
+```
