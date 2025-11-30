@@ -14,6 +14,7 @@ import { MarginCommand } from "./commands/margin";
 import { DrainCommand } from "./commands/drain";
 import { CheckpointCommand } from "./commands/checkpoint";
 import { ListCrunchesCommand } from "./commands/list-crunches";
+import { CheckPrizeAtasCommand } from "./commands/check-prize-atas";
 import packageJson from "../package.json";
 import chalk from "chalk";
 
@@ -258,6 +259,20 @@ crunchCommand
       const opts = program.opts();
       const cmd = new CheckpointCommand(opts);
       await cmd.getAddress(crunchName, checkpointIndex);
+    })
+  );
+
+crunchCommand
+  .command("check-prize-atas")
+  .description("Check if crunchers in prize file have USDC Associated Token Accounts")
+  .argument("<crunchName>", "Name of the crunch")
+  .argument("<prizeFileName>", "Path to prize JSON file")
+  .option("-c, --create", "Create missing USDC Associated Token Accounts")
+  .action(
+    handleAsyncCommand(async (crunchName, prizeFileName, options) => {
+      const opts = program.opts();
+      const cmd = new CheckPrizeAtasCommand(opts);
+      await cmd.execute(crunchName, prizeFileName, options.create || false);
     })
   );
 
