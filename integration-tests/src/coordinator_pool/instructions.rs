@@ -7,7 +7,7 @@ use {
     },
     solana_program_test::BanksClient,
     solana_sdk::{
-        instruction::{AccountMeta, Instruction},
+        instruction::Instruction,
         pubkey::Pubkey,
         signature::{Keypair, Signer},
         system_instruction, system_program,
