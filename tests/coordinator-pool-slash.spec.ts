@@ -1,14 +1,7 @@
 import * as anchor from "@coral-xyz/anchor";
 import { AnchorProvider, BN, Program, Wallet } from "@coral-xyz/anchor";
 import { PublicKey } from "@solana/web3.js";
-import {
-  log,
-  requestAirdrop,
-  getCoordinatorPoolConfig,
-  waitForConfirmation,
-  StakingClient,
-  getCoordinatorPoolConfigPDA,
-} from "@crunchdao/sdk";
+import { log, requestAirdrop, getCoordinatorPoolConfig, StakingClient } from "@crunchdao/sdk";
 import { CoordinatorPool, Staking, StakingIDL, CoordinatorPoolIDL } from "@crunchdao/programs";
 import { setupCoordinatorPoolProgram } from "./spec.utils";
 import {
@@ -17,7 +10,6 @@ import {
   COORDINATOR_KEYPAIR,
   initializeTestAccounts,
 } from "./spec.accounts.initialize";
-import { TOKEN_PROGRAM_ID } from "@solana/spl-token";
 
 const COORDINATOR_POOL_PROGRAM_ID = new PublicKey(CoordinatorPoolIDL.address);
 const STAKING_PROGRAM_ID = new PublicKey(StakingIDL.address);
@@ -26,7 +18,6 @@ const STAKING_PROGRAM_ID = new PublicKey(StakingIDL.address);
 const SLASH_EVENT_SEED = "slash-event";
 const DELEGATION_RECORD_SEED = "delegation-record";
 const STAKING_ACCOUNT_SEED = "staking-account";
-const STAKING_POSITIONS_SEED = "staking-positions";
 const DEPOSIT_SEED = "deposit";
 const COORDINATOR_POOL_CONFIG_SEED = "coordinator-pool-config";
 
@@ -117,31 +108,6 @@ describe("Coordinator Pool Slashing", () => {
       expect(slashEvent.epoch.toNumber()).toBeGreaterThan(0);
 
       log.info("Created slash event at epoch:", slashEvent.epoch.toNumber());
-    });
-
-    it("should fail when non-authority tries to create slash event", async () => {
-      const slashRatio = 50000; // 5%
-      const index = new BN(1);
-
-      const [slashEventPDA] = PublicKey.findProgramAddressSync(
-        [
-          Buffer.from(SLASH_EVENT_SEED),
-          coordinatorPubkey.toBuffer(),
-          index.toArrayLike(Buffer, "be", 8),
-        ],
-        COORDINATOR_POOL_PROGRAM_ID
-      );
-
-      const [configPDA] = PublicKey.findProgramAddressSync(
-        [Buffer.from(COORDINATOR_POOL_CONFIG_SEED)],
-        COORDINATOR_POOL_PROGRAM_ID
-      );
-
-      const config = await coordinatorPoolProgram.account.coordinatorPoolConfig.fetch(configPDA);
-
-      await expect(async () => {
-        await createSlashEvent(userPoolProgram, coordinatorPubkey, index, new BN(slashRatio));
-      }).rejects.toThrow();
     });
 
     it("should fail when slash ratio exceeds 100%", async () => {

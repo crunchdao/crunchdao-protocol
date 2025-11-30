@@ -1,9 +1,9 @@
 use anchor_lang::prelude::*;
 use anchor_spl::token::{Mint, TokenAccount};
 
+use crate::constants::*;
 use crate::errors::CoordinatorPoolError;
 use crate::state::config::CoordinatorPoolConfig;
-use crate::constants::*;
 
 #[derive(Accounts)]
 pub struct UpdateSlashCustody<'info> {

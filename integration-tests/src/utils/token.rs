@@ -8,8 +8,7 @@ use {
         transaction::Transaction,
     },
     spl_associated_token_account::{
-        get_associated_token_address,
-        instruction::create_associated_token_account as create_ata_ix,
+        get_associated_token_address, instruction::create_associated_token_account as create_ata_ix,
     },
     spl_token::state::{Account as TokenAccount, Mint},
 };
