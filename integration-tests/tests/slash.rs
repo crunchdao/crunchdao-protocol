@@ -1,11 +1,11 @@
 use {
     coordinator_pool::state::coordinator_pool::CoordinatorPoolData,
     integration_tests::{
-        coordinator_pool::instructions::create_slash_event,
+        coordinator_pool::instructions::{add_coordinator_to_pool, create_slash_event},
         setup::{setup, SetupProps},
         utils::helpers::fetch_zero_copy_account,
     },
-    solana_sdk::{pubkey::Pubkey, signer::Signer},
+    solana_sdk::signer::Signer,
 };
 
 #[tokio::test]
@@ -19,14 +19,24 @@ async fn test_create_slash_event() {
     })
     .await;
 
+    // Add coordinator to the pool first
+    add_coordinator_to_pool(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        &ctx.pool_data_pubkey,
+        &ctx.coordinator_pubkey,
+    )
+    .await
+    .unwrap();
+
     // Create slash event
     let slash_ratio = 500_000; // 50%
     let index = 0;
     let result = create_slash_event(
         &mut ctx.banks_client,
-        &ctx.slash_custody,
+        &ctx.payer,
         &ctx.pool_data_pubkey,
-        &ctx.coordinator.pubkey(),
+        &ctx.coordinator_pubkey,
         index,
         slash_ratio,
     )

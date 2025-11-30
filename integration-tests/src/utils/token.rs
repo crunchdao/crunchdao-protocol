@@ -7,6 +7,10 @@ use {
         system_instruction,
         transaction::Transaction,
     },
+    spl_associated_token_account::{
+        get_associated_token_address,
+        instruction::create_associated_token_account as create_ata_ix,
+    },
     spl_token::state::{Account as TokenAccount, Mint},
 };
 
@@ -116,4 +120,29 @@ pub async fn get_token_balance(banks_client: &mut BanksClient, account: &Pubkey)
     let account_data = banks_client.get_account(*account).await.unwrap().unwrap();
     let token_account = TokenAccount::unpack(&account_data.data).unwrap();
     token_account.amount
+}
+
+/// Create an Associated Token Account (ATA)
+pub async fn create_associated_token_account(
+    banks_client: &mut BanksClient,
+    payer: &Keypair,
+    owner: &Pubkey,
+    mint: &Pubkey,
+) -> Result<Pubkey, Box<dyn std::error::Error>> {
+    let ata_address = get_associated_token_address(owner, mint);
+
+    // Create the ATA instruction
+    let instruction = create_ata_ix(&payer.pubkey(), owner, mint, &spl_token::ID);
+
+    let recent_blockhash = banks_client.get_latest_blockhash().await?;
+    let transaction = Transaction::new_signed_with_payer(
+        &[instruction],
+        Some(&payer.pubkey()),
+        &[payer],
+        recent_blockhash,
+    );
+
+    banks_client.process_transaction(transaction).await?;
+
+    Ok(ata_address)
 }

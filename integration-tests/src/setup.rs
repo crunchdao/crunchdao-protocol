@@ -16,7 +16,7 @@ pub const STARTING_EPOCH: u64 = 1;
 pub struct TestContext {
     pub banks_client: BanksClient,
     pub payer: Keypair,
-    pub slash_custody: Keypair,
+    pub slash_custody: Pubkey,
     pub crnch_mint: Keypair,
     pub coordinator: Keypair,
     pub coordinator_pubkey: Pubkey,
@@ -63,7 +63,6 @@ pub async fn setup(props: SetupProps) -> TestContext {
     let crnch_mint = Keypair::new();
     let coordinator = Keypair::new();
     let pool_data = Keypair::new();
-    let slash_custody = Keypair::new();
 
     // Fund the payer account
     program_test.add_account(
@@ -145,14 +144,27 @@ pub async fn setup(props: SetupProps) -> TestContext {
         .unwrap();
     }
 
+    // Derive the slash custody ATA (owned by pool_config PDA)
+    let slash_custody = get_associated_token_address(&pool_config_pubkey, &crnch_mint.pubkey());
+
     if init_coordinator_pool {
+        // Create the slash custody ATA before initializing the pool
+        crate::utils::token::create_associated_token_account(
+            &mut banks_client,
+            &payer,
+            &pool_config_pubkey,
+            &crnch_mint.pubkey(),
+        )
+        .await
+        .unwrap();
+
         // Initialize coordinator pool
         crate::coordinator_pool::instructions::init_coordinator_pool(
             &mut banks_client,
             &payer,
             &pool_data,
             crnch_mint.pubkey(),
-            slash_custody.pubkey(),
+            slash_custody,
             100_000, // min_coordinator_activation_amount
         )
         .await

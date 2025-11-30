@@ -7,7 +7,7 @@ use {
     },
     solana_program_test::BanksClient,
     solana_sdk::{
-        instruction::Instruction,
+        instruction::{AccountMeta, Instruction},
         pubkey::Pubkey,
         signature::{Keypair, Signer},
         system_instruction, system_program,
@@ -339,7 +339,7 @@ pub async fn create_slash_event(
     .0;
 
     let accounts = coordinator_pool::accounts::CreateSlashEvent {
-        reward_program_authority: pool_config_data.reward_program_authority,
+        reward_program_authority: payer.pubkey(),
         pool_config,
         coordinator_pool_data: *pool_data_pubkey,
         coordinator: *coordinator,
@@ -347,11 +347,13 @@ pub async fn create_slash_event(
         slash_custody,
         system_program: system_program::ID,
     };
+
     let data = coordinator_pool::instruction::CreateSlashEvent {
         coordinator: *coordinator,
         index,
         slash_ratio,
     };
+
     let instruction = Instruction {
         program_id: coordinator_pool::ID,
         accounts: accounts.to_account_metas(None),
