@@ -7,6 +7,7 @@ use {
         pubkey::Pubkey,
         signature::{Keypair, Signer},
     },
+    spl_associated_token_account::get_associated_token_address,
     staking::constants::STAKING_CONFIG_SEED,
 };
 
@@ -15,6 +16,7 @@ pub const STARTING_EPOCH: u64 = 1;
 pub struct TestContext {
     pub banks_client: BanksClient,
     pub payer: Keypair,
+    pub slash_custody: Keypair,
     pub crnch_mint: Keypair,
     pub coordinator: Keypair,
     pub coordinator_pubkey: Pubkey,
@@ -61,6 +63,7 @@ pub async fn setup(props: SetupProps) -> TestContext {
     let crnch_mint = Keypair::new();
     let coordinator = Keypair::new();
     let pool_data = Keypair::new();
+    let slash_custody = Keypair::new();
 
     // Fund the payer account
     program_test.add_account(
@@ -149,6 +152,7 @@ pub async fn setup(props: SetupProps) -> TestContext {
             &payer,
             &pool_data,
             crnch_mint.pubkey(),
+            slash_custody.pubkey(),
             100_000, // min_coordinator_activation_amount
         )
         .await
@@ -158,6 +162,7 @@ pub async fn setup(props: SetupProps) -> TestContext {
     TestContext {
         banks_client,
         payer,
+        slash_custody,
         crnch_mint,
         coordinator,
         coordinator_pubkey,

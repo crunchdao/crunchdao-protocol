@@ -1,5 +1,6 @@
 use anchor_lang::prelude::*;
 use anchor_spl::token::TokenAccount;
+use shared::coordinator::Coordinator;
 
 use crate::errors::CoordinatorPoolError;
 use crate::state::config::CoordinatorPoolConfig;
@@ -12,6 +13,7 @@ use crate::{constants::*, utils::get_current_epoch};
 #[instruction(coordinator: Pubkey, index: u64)]
 pub struct CreateSlashEvent<'info> {
     #[account(
+        mut,
         constraint = reward_program_authority.key() == pool_config.reward_program_authority @ CoordinatorPoolError::RewardProgramAuthorityRequired
     )]
     pub reward_program_authority: Signer<'info>,
@@ -28,13 +30,11 @@ pub struct CreateSlashEvent<'info> {
     #[account(mut)]
     pub coordinator_pool_data: AccountLoader<'info, CoordinatorPoolData>,
 
-    /// The coordinator being slashed
-    /// CHECK: Validated against coordinator_pool_data.coordinators array
-    pub coordinator: UncheckedAccount<'info>,
+    pub coordinator: Account<'info, Coordinator>,
 
     #[account(
         init,
-        payer = payer,
+        payer = reward_program_authority,
         space = 8 + SlashEvent::LEN,
         seeds = [b"slash-event", coordinator.key().as_ref(), index.to_be_bytes().as_ref()],
         bump,
@@ -45,9 +45,6 @@ pub struct CreateSlashEvent<'info> {
         token::mint = pool_config.crnch_mint,
     )]
     pub slash_custody: Account<'info, TokenAccount>,
-
-    #[account(mut)]
-    pub payer: Signer<'info>,
 
     pub system_program: Program<'info, System>,
 }
