@@ -839,6 +839,7 @@
       "accounts": [
         {
           "name": "reward_program_authority",
+          "writable": true,
           "signer": true,
           "relations": [
             "pool_config"
@@ -890,10 +891,7 @@
           ]
         },
         {
-          "name": "coordinator",
-          "docs": [
-            "The coordinator being slashed"
-          ]
+          "name": "coordinator"
         },
         {
           "name": "slash_event",
@@ -933,11 +931,6 @@
           "relations": [
             "pool_config"
           ]
-        },
-        {
-          "name": "payer",
-          "writable": true,
-          "signer": true
         },
         {
           "name": "system_program",

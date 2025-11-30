@@ -845,6 +845,7 @@ export type CoordinatorPool = {
       "accounts": [
         {
           "name": "rewardProgramAuthority",
+          "writable": true,
           "signer": true,
           "relations": [
             "poolConfig"
@@ -896,10 +897,7 @@ export type CoordinatorPool = {
           ]
         },
         {
-          "name": "coordinator",
-          "docs": [
-            "The coordinator being slashed"
-          ]
+          "name": "coordinator"
         },
         {
           "name": "slashEvent",
@@ -939,11 +937,6 @@ export type CoordinatorPool = {
           "relations": [
             "poolConfig"
           ]
-        },
-        {
-          "name": "payer",
-          "writable": true,
-          "signer": true
         },
         {
           "name": "systemProgram",
