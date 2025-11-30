@@ -18,7 +18,8 @@ pub async fn create_slash_event(
     banks_client: &mut BanksClient,
     payer: &Keypair,
     pool_data_pubkey: &Pubkey,
-    coordinator: &Pubkey,
+    coordinator_pda: &Pubkey,
+    coordinator_owner: &Pubkey,
     index: u64,
     slash_ratio: u64,
 ) -> Result<(), Box<dyn std::error::Error>> {
@@ -37,11 +38,11 @@ pub async fn create_slash_event(
     let pool_config_data = CoordinatorPoolConfig::try_deserialize(&mut data)?;
     let slash_custody = pool_config_data.slash_custody;
 
-    // Derive the slash_event PDA using the seeds from the program
+    // Derive the slash_event PDA using the coordinator PDA (not owner)
     let slash_event = Pubkey::find_program_address(
         &[
             SLASH_EVENT_SEED.as_bytes(),
-            coordinator.as_ref(),
+            coordinator_pda.as_ref(),
             index.to_be_bytes().as_ref(),
         ],
         &coordinator_pool::ID,
@@ -52,14 +53,14 @@ pub async fn create_slash_event(
         reward_program_authority: payer.pubkey(),
         pool_config,
         coordinator_pool_data: *pool_data_pubkey,
-        coordinator: *coordinator,
+        coordinator: *coordinator_pda, // Coordinator account PDA
         slash_event,
         slash_custody,
         system_program: system_program::ID,
     };
 
     let data = coordinator_pool::instruction::CreateSlashEvent {
-        coordinator: *coordinator,
+        coordinator: *coordinator_owner, // Coordinator owner pubkey (in pool data)
         index,
         slash_ratio,
     };
