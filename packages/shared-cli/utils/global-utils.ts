@@ -142,6 +142,14 @@ export async function displayCoordinatorPoolConfig(program: any, network: string
       [
         chalk.yellow("Coordinator Min Activation Selfstake"),
         poolConfig.coordinatorMinActivationSelfstake.toString(),
+      ],
+      [
+        chalk.yellow("Coordinator Min Crunch Stake"),
+        poolConfig.coordinatorMinCrunchStake.toString(),
+      ],
+      [
+        chalk.yellow("Coordinator Max Effective Stake"),
+        poolConfig.coordinatorMaxEffectiveStake.toString(),
       ]
     );
 
