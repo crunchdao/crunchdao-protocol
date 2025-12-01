@@ -138,10 +138,10 @@ export async function displayCoordinatorPoolConfig(program: any, network: string
           : "None",
       ],
       [chalk.yellow("CRNCH Mint"), formatAddressWithLink(poolConfig.crnchMint.toBase58(), network)],
-      [chalk.yellow("Y (deprecated)"), poolConfig.y.toString()],
+      [chalk.yellow("Base Emission"), poolConfig.baseEmission.toString()],
       [
-        chalk.yellow("Coordinator Min Activation Amount"),
-        poolConfig.coordinatorMinActivationAmount.toString(),
+        chalk.yellow("Coordinator Min Activation Selfstake"),
+        poolConfig.coordinatorMinActivationSelfstake.toString(),
       ]
     );
 

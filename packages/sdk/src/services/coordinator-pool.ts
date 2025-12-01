@@ -135,11 +135,17 @@ export async function getCoordinatorPoolData(
   return await proxy.getData();
 }
 
+export type CoordinatorPoolConfigOptions = {
+  rewardAuthority: Keypair;
+  base_emission: BN;
+  coordinatorMinActivationSelfstake: BN;
+  coordinatorMinCrunchStake: BN;
+  coordinatorMaxEffectiveStake: BN;
+};
+
 export async function initializeCoordinatorPool(
   coordinatorPoolProgram: Program<CoordinatorPool>,
-  rewardProgramAuthority: PublicKey,
-  y: BN,
-  coordinatorMinActivationAmount: BN
+  coordinatorPoolConfigOptions: CoordinatorPoolConfigOptions
 ): Promise<string> {
   const provider = coordinatorPoolProgram.provider as AnchorProvider;
   const connection = provider.connection;
@@ -154,14 +160,22 @@ export async function initializeCoordinatorPool(
   );
 
   //only here so build does not trip over unused variable
-  log.debug("rewardProgramAuthority", rewardProgramAuthority.toBase58());
-  log.debug("y", y.toString());
+  log.debug(
+    "rewardProgramAuthority",
+    coordinatorPoolConfigOptions.rewardAuthority.publicKey.toBase58()
+  );
 
   log.debug("poolDataKeypair", poolDataKeypair.publicKey.toBase58());
 
   instructions.push(
     await coordinatorPoolProgram.methods
-      .initializePool(rewardProgramAuthority, y, coordinatorMinActivationAmount)
+      .initializePool(
+        coordinatorPoolConfigOptions.rewardAuthority.publicKey,
+        coordinatorPoolConfigOptions.base_emission,
+        coordinatorPoolConfigOptions.coordinatorMinActivationSelfstake,
+        coordinatorPoolConfigOptions.coordinatorMinCrunchStake,
+        coordinatorPoolConfigOptions.coordinatorMaxEffectiveStake
+      )
       .accounts({
         payer: provider.wallet.publicKey,
         coordinatorPoolData: poolDataKeypair.publicKey,
