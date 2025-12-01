@@ -25,7 +25,8 @@ export class ShowCoordinatorPoolConfigCommand extends BaseCommand {
             : null,
           crnchMint: poolConfig.crnchMint.toBase58(),
           baseEmission: poolConfig.baseEmission.toString(),
-          coordinatorMinActivationSelfstake: poolConfig.coordinatorMinActivationSelfstake.toString(),
+          coordinatorMinActivationSelfstake:
+            poolConfig.coordinatorMinActivationSelfstake.toString(),
           coordinatorMinCrunchStake: poolConfig.coordinatorMinCrunchStake.toString(),
           coordinatorMaxEffectiveStake: poolConfig.coordinatorMaxEffectiveStake.toString(),
         };
