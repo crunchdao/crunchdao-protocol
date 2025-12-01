@@ -25,7 +25,11 @@ pub fn validate_min_stake(ctx: Context<ValidateMinStake>, coordinator: Pubkey) -
         .ok_or(crate::errors::CoordinatorPoolError::GenericOverflow)?;
 
     require!(
-        actual_self_stake >= ctx.accounts.pool_config.coordinator_min_activation_amount,
+        actual_self_stake
+            >= ctx
+                .accounts
+                .pool_config
+                .coordinator_min_activation_selfstake,
         crate::errors::CoordinatorPoolError::InsufficientSelfStakeForCoordinator
     );
     Ok(())

@@ -1242,11 +1242,19 @@ export type CoordinatorPool = {
           "type": "pubkey"
         },
         {
-          "name": "y",
+          "name": "baseEmission",
           "type": "u64"
         },
         {
-          "name": "coordinatorMinActivationAmount",
+          "name": "coordinatorMinActivationSelfstake",
+          "type": "u64"
+        },
+        {
+          "name": "coordinatorMinCrunchStake",
+          "type": "u64"
+        },
+        {
+          "name": "coordinatorMaxEffectiveStake",
           "type": "u64"
         }
       ]
@@ -1810,16 +1818,16 @@ export type CoordinatorPool = {
       ]
     },
     {
-      "name": "updateCoordinatorMinActivationAmount",
+      "name": "updateBaseEmission",
       "discriminator": [
-        230,
-        136,
-        87,
-        122,
-        77,
-        22,
-        167,
-        190
+        128,
+        40,
+        209,
+        171,
+        109,
+        204,
+        26,
+        41
       ],
       "accounts": [
         {
@@ -1875,22 +1883,22 @@ export type CoordinatorPool = {
       ],
       "args": [
         {
-          "name": "coordinatorMinActivationAmount",
+          "name": "baseEmission",
           "type": "u64"
         }
       ]
     },
     {
-      "name": "updateY",
+      "name": "updateCoordinatorMaxEffectiveStake",
       "discriminator": [
-        224,
-        14,
-        232,
-        96,
-        41,
-        230,
-        183,
-        18
+        50,
+        94,
+        214,
+        223,
+        176,
+        71,
+        141,
+        109
       ],
       "accounts": [
         {
@@ -1946,7 +1954,149 @@ export type CoordinatorPool = {
       ],
       "args": [
         {
-          "name": "y",
+          "name": "coordinatorMaxEffectiveStake",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "updateCoordinatorMinActivationSelfstake",
+      "discriminator": [
+        209,
+        60,
+        112,
+        115,
+        97,
+        121,
+        50,
+        39
+      ],
+      "accounts": [
+        {
+          "name": "rewardProgramAuthority",
+          "signer": true,
+          "relations": [
+            "poolConfig"
+          ]
+        },
+        {
+          "name": "poolConfig",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  51
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "coordinatorMinActivationSelfstake",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "updateCoordinatorMinCrunchStake",
+      "discriminator": [
+        176,
+        26,
+        80,
+        30,
+        74,
+        109,
+        48,
+        17
+      ],
+      "accounts": [
+        {
+          "name": "rewardProgramAuthority",
+          "signer": true,
+          "relations": [
+            "poolConfig"
+          ]
+        },
+        {
+          "name": "poolConfig",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  51
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "coordinatorMinCrunchStake",
           "type": "u64"
         }
       ]
@@ -2223,94 +2373,89 @@ export type CoordinatorPool = {
     },
     {
       "code": 6023,
-      "name": "invalidY",
-      "msg": "Y should not be greater than 1%"
-    },
-    {
-      "code": 6024,
       "name": "tooMuchExposureToCoordinatorPool",
       "msg": "Too much exposure to coordinator pool"
     },
     {
-      "code": 6025,
+      "code": 6024,
       "name": "invalidSlashCustodyAccount"
     },
     {
-      "code": 6026,
+      "code": 6025,
       "name": "stakingAdminAuthorityRequired",
       "msg": "Only staking admin authority can perform this action"
     },
     {
-      "code": 6027,
+      "code": 6026,
       "name": "coordinatorAlreadyExists"
     },
     {
-      "code": 6028,
+      "code": 6027,
       "name": "invalidEpochRange",
       "msg": "Invalid epoch range: end epoch must be greater than start epoch"
     },
     {
-      "code": 6029,
+      "code": 6028,
       "name": "tooManySeasons",
       "msg": "Maximum number of seasons (12) reached"
     },
     {
-      "code": 6030,
+      "code": 6029,
       "name": "seasonOverlap",
       "msg": "Season overlaps with an existing season"
     },
     {
-      "code": 6031,
+      "code": 6030,
       "name": "invalidSeasonIndex",
       "msg": "Invalid season index"
     },
     {
-      "code": 6032,
+      "code": 6031,
       "name": "seasonAlreadyLocked",
       "msg": "Season is already locked with coordinators"
     },
     {
-      "code": 6033,
+      "code": 6032,
       "name": "noCoordinatorsToLock",
       "msg": "No coordinators available to lock for the season"
     },
     {
-      "code": 6034,
+      "code": 6033,
       "name": "tooManyCoordinatorsForSeason",
       "msg": "Too many coordinators for season (max 20)"
     },
     {
-      "code": 6035,
+      "code": 6034,
       "name": "noActiveSeason",
       "msg": "No active season"
     },
     {
-      "code": 6036,
+      "code": 6035,
       "name": "noProposedRewardAuthority",
       "msg": "No proposed reward program authority has been set"
     },
     {
-      "code": 6037,
+      "code": 6036,
       "name": "onlyProposedRewardAuthorityCanAccept",
       "msg": "Only the proposed reward program authority can accept"
     },
     {
-      "code": 6038,
+      "code": 6037,
       "name": "genericOverflow",
       "msg": "An arithmetic operation unexpectedly overflowed"
     },
     {
-      "code": 6039,
+      "code": 6038,
       "name": "invalidStakePositionsAccount",
       "msg": "Stake positions account does not match the staking account owner"
     },
     {
-      "code": 6040,
+      "code": 6039,
       "name": "coordinatorMinActivationAmountViolation",
       "msg": "Coordinator's active stake is below the minimum required amount"
     },
     {
-      "code": 6041,
+      "code": 6040,
       "name": "insufficientSelfStakeForCoordinator",
       "msg": "Insufficient self-stake for coordinator activation"
     }
@@ -2393,11 +2538,19 @@ export type CoordinatorPool = {
             "type": "pubkey"
           },
           {
-            "name": "y",
+            "name": "baseEmission",
             "type": "u64"
           },
           {
-            "name": "coordinatorMinActivationAmount",
+            "name": "coordinatorMinActivationSelfstake",
+            "type": "u64"
+          },
+          {
+            "name": "coordinatorMinCrunchStake",
+            "type": "u64"
+          },
+          {
+            "name": "coordinatorMaxEffectiveStake",
             "type": "u64"
           }
         ]
