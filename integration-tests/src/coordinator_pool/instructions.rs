@@ -30,7 +30,10 @@ pub async fn init_coordinator_pool(
     payer: &Keypair,
     pool_data: &Keypair,
     _crnch_mint: Pubkey,
-    min_coordinator_activation_amount: u64,
+    base_emission: u64,
+    coordinator_min_activation_selfstake: u64,
+    coordinator_min_crunch_stake: u64,
+    coordinator_max_effective_stake: u64,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let pool_config =
         Pubkey::find_program_address(&[COORDINATOR_POOL_CONFIG.as_bytes()], &coordinator_pool::ID)
@@ -74,18 +77,23 @@ pub async fn init_coordinator_pool(
     // Discriminator for initialize_pool: sha256("global:initialize_pool")[..8]
     let mut data = vec![95, 180, 10, 172, 84, 174, 232, 40];
 
-    // Serialize parameters: reward_program_authority (Pubkey), y (u64), coordinator_min_activation_amount (u64)
     use anchor_lang::AnchorSerialize;
     payer
         .pubkey()
         .serialize(&mut data)
         .expect("Failed to serialize reward_program_authority");
-    10000u64
+    base_emission
         .serialize(&mut data)
-        .expect("Failed to serialize y");
-    min_coordinator_activation_amount
+        .expect("Failed to serialize base_emission");
+    coordinator_min_activation_selfstake
         .serialize(&mut data)
-        .expect("Failed to serialize coordinator_min_activation_amount");
+        .expect("Failed to serialize coordinator_activation_selfstake");
+    coordinator_min_crunch_stake
+        .serialize(&mut data)
+        .expect("Failed to serialize coordinator_min_crunch_stake");
+    coordinator_max_effective_stake
+        .serialize(&mut data)
+        .expect("Failed to serialize coordinator_max_effective_stake");
 
     let instruction = Instruction {
         program_id: coordinator_pool::ID,
