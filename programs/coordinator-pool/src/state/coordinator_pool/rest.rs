@@ -1,33 +1,21 @@
+use super::CoordinatorPoolData;
+
 use {
-    super::event::{CoordinatorEventData, Event},
     crate::{
         constants::{MAX_COORDINATORS, MAX_EVENTS},
         errors::CoordinatorPoolError,
-        state::season::Season,
-        utils::{
-            types::{frac64, FRAC_64_MULTIPLIER},
-            utils::ratio_scaled,
-        },
+        state::event::CoordinatorEventData,
+        state::event::Event,
+        utils::{types::frac64, utils::ratio_scaled},
     },
     anchor_lang::prelude::*,
     bytemuck::{Pod, Zeroable},
     staking::{
         constants::{STAKING_ACCOUNT_SEED, STAKING_POSITIONS_SEED},
-        state::{DynamicPositionArray, PositionState, TargetWithParameters},
         ID as STAKING_PROGRAM_ID,
     },
-    std::{
-        cmp::min,
-        convert::{TryFrom, TryInto},
-    },
+    std::convert::TryInto,
 };
-
-#[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Zeroable, Pod, Eq, Debug, PartialEq)]
-#[repr(C)]
-pub struct CoordinatorData {
-    pub public_key: Pubkey,
-    pub cap: u64,
-}
 
 // record of delegation state for an epoch
 #[derive(
@@ -42,52 +30,9 @@ pub struct DelegationState {
     pub delta_delegation: i64,
 }
 
-pub struct EligibleDelegationData {
-    pub self_delegation: u64,
-    pub other_delegation: u64,
-    pub self_eligible_delegation: u64,
-    pub other_eligible_delegation: u64,
-}
-
 pub struct RewardRatios {
     pub self_reward_ratio: frac64,
     pub other_reward_ratio: frac64,
-}
-
-impl EligibleDelegationData {
-    pub fn from_delegation_data(self_delegation: u64, other_delegation: u64) -> Self {
-        let self_eligible_delegation = min(other_delegation, self_delegation);
-        Self {
-            self_delegation,
-            other_delegation,
-            self_eligible_delegation,
-            other_eligible_delegation: other_delegation,
-        }
-    }
-
-    pub fn get_reward_ratios(&self) -> Result<RewardRatios> {
-        // 100% for all for now to keep things simple
-        Ok(RewardRatios {
-            self_reward_ratio: FRAC_64_MULTIPLIER,
-            other_reward_ratio: FRAC_64_MULTIPLIER,
-        })
-    }
-
-    pub fn get_total_eligible_delegation(&self) -> u64 {
-        self.self_eligible_delegation + self.other_eligible_delegation
-    }
-}
-
-#[account(zero_copy)]
-#[repr(C)]
-pub struct CoordinatorPoolData {
-    pub last_updated_epoch: u64,
-    pub claimable_rewards: u64,
-    pub coordinators: [Pubkey; MAX_COORDINATORS],
-    pub del_state: [DelegationState; MAX_COORDINATORS],
-    pub self_del_state: [DelegationState; MAX_COORDINATORS],
-    pub events: [Event; MAX_EVENTS],
-    pub num_events: u64,
 }
 
 impl CoordinatorPoolData {
@@ -129,236 +74,6 @@ impl CoordinatorPoolData {
         err!(CoordinatorPoolError::CoordinatorNotFound)
     }
 
-    pub fn calculate_reward(
-        &self,
-        from_epoch: u64,
-        stake_positions_address: &Pubkey,
-        stake_positions: &DynamicPositionArray,
-        coordinator: &Pubkey,
-        current_epoch: u64,
-    ) -> Result<frac64> {
-        msg!(
-            "calculate_reward: from_epoch={}, current_epoch={}, num_events={}, num_positions={}",
-            from_epoch,
-            current_epoch,
-            self.num_events,
-            stake_positions.get_position_capacity()
-        );
-
-        self.assert_up_to_date(current_epoch)?;
-
-        let coordinator_index = self.get_coordinator_index(coordinator)?;
-        let (_, coordinator_positions_key) = Self::derive_coordinator_accounts(coordinator);
-
-        let mut reward: frac64 = 0;
-        let mut event_amounts = [0_u64; MAX_EVENTS];
-
-        for i in 0..stake_positions.get_position_capacity() {
-            let position = match stake_positions.read_position(i)? {
-                Some(position) => position,
-                None => continue,
-            };
-
-            match position.target_with_parameters {
-                TargetWithParameters::CoordinatorPool {
-                    coordinator: ref position_coordinator,
-                } if position_coordinator == coordinator => {}
-                _ => continue,
-            }
-
-            let mut last_event_index: usize = self.num_events.try_into()?;
-            msg!(
-                "Processing position (activation_epoch={}, crnch_staked={})",
-                position.activation_epoch,
-                position.amount
-            );
-            loop {
-                // prevent infinite loop and double counting events
-                // by breaking the loop when visiting all events
-                if usize::try_from(self.num_events)? == last_event_index + MAX_EVENTS {
-                    break;
-                }
-
-                match last_event_index {
-                    0 => break,
-                    _ => last_event_index -= 1,
-                }
-
-                let event = self.get_event(last_event_index);
-                if event.epoch < from_epoch {
-                    break;
-                }
-
-                let position_state = position.get_current_position(event.epoch)?;
-
-                msg!(
-                    "Position {}, {} state at epoch {}: {:?}",
-                    position.activation_epoch,
-                    position.amount,
-                    event.epoch,
-                    position_state
-                );
-                // Skip positions that are not locked
-                match position_state {
-                    PositionState::ACTIVE => {}
-                    PositionState::WARMUP => {
-                        continue;
-                    }
-                }
-                msg!(
-                    "Adding {} to event index {}",
-                    position.amount,
-                    last_event_index
-                );
-                event_amounts[last_event_index % MAX_EVENTS] += position.amount;
-            }
-        }
-        for (i, amount) in event_amounts.iter().enumerate() {
-            let event = self.get_event(i);
-            msg!(
-                "Event {}: amount={}, epoch={}, y={}",
-                i,
-                amount,
-                event.epoch,
-                event.y
-            );
-            if *amount > 0 {
-                let reward_for_event = event.calculate_reward(
-                    *amount,
-                    coordinator_index,
-                    coordinator_positions_key == *stake_positions_address,
-                )?;
-                msg!("Reward for event {}: {}", i, reward_for_event);
-                reward += reward_for_event;
-            }
-        }
-
-        Ok(reward)
-    }
-
-    pub fn advance(&mut self, current_epoch: u64, season: Season) -> Result<()> {
-        require_gt!(
-            current_epoch,
-            self.last_updated_epoch,
-            CoordinatorPoolError::PoolDataAlreadyUpToDate
-        );
-
-        let epochs_passed = 1; //for now we just do one epoch for simplicitycurrent_epoch - self.last_updated_epoch;
-
-        // For now we only process the active season
-        let total_stake_of_epoch: u64 = self.get_total_season_stake(season.clone());
-
-        msg!(
-            "advance: current_epoch={}, last_updated_epoch={}, total_stake_of_epoch={}, season_emission={}",
-            current_epoch,
-            self.last_updated_epoch,
-            total_stake_of_epoch,
-            season.epoch_emission
-        );
-
-        // Only process if there is stake in the season
-        if total_stake_of_epoch > 0 {
-            // Simple initial approach just advances one epoch a time
-            // We write one record per coordinator in the season
-            for season_coordinator in season.coordinators.iter() {
-                let coordinator_index = *season_coordinator as usize;
-
-                let coordinator_self_delegation =
-                    self.self_del_state[coordinator_index].total_delegation;
-                let coordinator_other_delegation =
-                    self.del_state[coordinator_index].total_delegation;
-                let total_coordinator_delegation =
-                    coordinator_self_delegation + coordinator_other_delegation;
-
-                msg!(
-                    "Coordinator {}: self_del={}, other_del={}, total={}, self_delta={}, other_delta={}",
-                    coordinator_index,
-                    coordinator_self_delegation,
-                    coordinator_other_delegation,
-                    total_coordinator_delegation,
-                    self.self_del_state[coordinator_index].delta_delegation,
-                    self.del_state[coordinator_index].delta_delegation
-                );
-
-                let global_self_ratio = Self::calculate_global_self_ratio(
-                    coordinator_self_delegation,
-                    total_coordinator_delegation,
-                    total_stake_of_epoch,
-                );
-
-                let global_other_ratio = Self::calculate_global_other_ratio(
-                    coordinator_other_delegation,
-                    total_coordinator_delegation,
-                    total_stake_of_epoch,
-                );
-
-                msg!(
-                    "Coordinator {}: global_self_ratio={}, global_other_ratio={}, epoch_emission={}",
-                    coordinator_index,
-                    global_self_ratio,
-                    global_other_ratio,
-                    season.epoch_emission
-                );
-
-                self.create_reward_events_for_coordinator(
-                    self.last_updated_epoch,
-                    self.last_updated_epoch + 1,
-                    coordinator_index,
-                    global_self_ratio,
-                    global_other_ratio,
-                    season.epoch_emission,
-                )?;
-            }
-        }
-        // Now fold the delta_delegation into the total_delegation for the next epoch
-        self.advance_delta_delegation()?;
-
-        self.claimable_rewards += season.epoch_emission;
-        self.num_events += epochs_passed;
-        self.last_updated_epoch = current_epoch;
-
-        Ok(())
-    }
-
-    pub fn get_total_stake(&self) -> u64 {
-        let mut total_stake: u64 = 0;
-        for i in 0..MAX_COORDINATORS {
-            total_stake +=
-                self.self_del_state[i].total_delegation + self.del_state[i].total_delegation;
-        }
-        total_stake
-    }
-
-    pub fn get_total_season_stake(&self, season: Season) -> u64 {
-        let mut total_stake: u64 = 0;
-        for index in season.coordinators.iter() {
-            let i = *index as usize;
-            total_stake += self.self_del_state[i].total_delegation;
-            total_stake += self.del_state[i].total_delegation;
-        }
-        total_stake
-    }
-
-    pub fn advance_delta_delegation(&mut self) -> Result<()> {
-        for i in 0..MAX_COORDINATORS {
-            self.del_state[i] = DelegationState {
-                total_delegation: (TryInto::<i64>::try_into(self.del_state[i].total_delegation)?
-                    + self.del_state[i].delta_delegation)
-                    .try_into()?,
-                delta_delegation: 0,
-            };
-
-            self.self_del_state[i] = DelegationState {
-                total_delegation: (TryInto::<i64>::try_into(
-                    self.self_del_state[i].total_delegation,
-                )? + self.self_del_state[i].delta_delegation)
-                    .try_into()?,
-                delta_delegation: 0,
-            };
-        }
-        Ok(())
-    }
-
     pub fn create_reward_events_for_coordinator(
         &mut self,
         epoch_from: u64,
@@ -380,67 +95,6 @@ impl CoordinatorPoolData {
             event.epoch = epoch;
             event.y = y;
         }
-        Ok(())
-    }
-
-    pub fn add_delegation(
-        &mut self,
-        coordinator_owner: &Pubkey,
-        stake_account_key: &Pubkey,
-        amount: u64,
-    ) -> Result<()> {
-        let index = self.get_coordinator_index(coordinator_owner)?;
-
-        //self.assert_up_to_date(current_epoch)?;
-
-        let amount_i64: i64 = amount.try_into()?;
-        let (coordinator_stake_account, _) = Self::derive_coordinator_accounts(coordinator_owner);
-
-        if stake_account_key == &coordinator_stake_account {
-            self.self_del_state[index].delta_delegation += amount_i64;
-        } else {
-            self.del_state[index].delta_delegation += amount_i64;
-        }
-        Ok(())
-    }
-
-    pub fn remove_delegation(
-        &mut self,
-        coordinator_owner: &Pubkey,
-        stake_account_key: &Pubkey,
-        amount: u64,
-        min_amount_for_coordinator: u64,
-        has_active_crunch: bool,
-    ) -> Result<()> {
-        let index = self.get_coordinator_index(coordinator_owner)?;
-        //self.assert_up_to_date(current_epoch)?;
-
-        let amount_i64: i64 = amount.try_into()?;
-        let (coordinator_stake_account, _) = Self::derive_coordinator_accounts(coordinator_owner);
-
-        let is_self_undelegation = stake_account_key == &coordinator_stake_account;
-
-        if is_self_undelegation {
-            let self_del_before_undelegate = self.self_del_state[index]
-                .total_delegation
-                .checked_add_signed(self.self_del_state[index].delta_delegation)
-                .ok_or(CoordinatorPoolError::GenericOverflow)?;
-
-            //when the coordinator undelegates self stake, we need to make sure they don't go below the min
-            if has_active_crunch
-                && self_del_before_undelegate
-                    .checked_sub(amount)
-                    .ok_or(CoordinatorPoolError::GenericOverflow)?
-                    < min_amount_for_coordinator
-            {
-                return err!(CoordinatorPoolError::CoordinatorMinActivationAmountViolation);
-            }
-
-            self.self_del_state[index].delta_delegation -= amount_i64;
-        } else {
-            self.del_state[index].delta_delegation -= amount_i64;
-        }
-
         Ok(())
     }
 
@@ -669,6 +323,44 @@ mod tests {
             delegator_2_reward,
             coordinator_2_reward,
         )
+    }
+
+    #[test]
+    fn test_calculate_tes_and_ces() {
+        let mut pool_data = CoordinatorPoolData {
+            last_updated_epoch: 0,
+            claimable_rewards: 0,
+            coordinators: [Pubkey::default(); MAX_COORDINATORS],
+            del_state: [DelegationState::default(); MAX_COORDINATORS],
+            self_del_state: [DelegationState::default(); MAX_COORDINATORS],
+            events: [Event::default(); MAX_EVENTS],
+            num_events: 0,
+        };
+
+        pool_data.coordinators[0] = Pubkey::new_unique();
+        pool_data.self_del_state[0] = DelegationState {
+            total_delegation: 6_000_000,
+            delta_delegation: 0,
+        };
+        pool_data.del_state[0] = DelegationState {
+            total_delegation: 3_000_000,
+            delta_delegation: 0,
+        };
+
+        pool_data.coordinators[1] = Pubkey::new_unique();
+        pool_data.self_del_state[1] = DelegationState {
+            total_delegation: 2_000_000,
+            delta_delegation: 0,
+        };
+        pool_data.del_state[1] = DelegationState {
+            total_delegation: 1_000_000,
+            delta_delegation: 0,
+        };
+
+        let (tes, ces) = pool_data.calculate_tes_and_ces(4_000_000);
+        assert_eq!(tes, 7_000_000);
+        assert_eq!(ces[0], 4_000_000);
+        assert_eq!(ces[1], 3_000_000);
     }
 
     #[test]

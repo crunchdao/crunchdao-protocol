@@ -3,7 +3,7 @@ use anchor_lang::prelude::*;
 use crate::constants::*;
 use crate::errors::CoordinatorPoolError;
 use crate::state::config::CoordinatorPoolConfig;
-use crate::state::coordinator_pool::CoordinatorPoolData;
+use crate::state::coordinator_pool::{AdvancedEpochParams, CoordinatorPoolData};
 use crate::state::season::Seasons;
 use crate::utils::clock::get_current_epoch;
 use anchor_spl::token::TokenAccount;
@@ -41,7 +41,15 @@ pub fn advance_epoch(ctx: Context<AdvanceEpoch>) -> Result<()> {
         .get_active_season(get_current_epoch()?)
         .ok_or(CoordinatorPoolError::NoActiveSeason)?;
 
-    coordinator_pool_data.advance(get_current_epoch()?, active_season.clone())?;
+    let advance_params = AdvancedEpochParams {
+        current_epoch: get_current_epoch()?,
+        season: active_season.clone(),
+        max_effective_stake: ctx
+            .accounts
+            .coordinator_pool_config
+            .coordinator_max_effective_stake,
+    };
+    coordinator_pool_data.advance(advance_params)?;
 
     Ok(())
 }
