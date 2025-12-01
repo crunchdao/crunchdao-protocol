@@ -7,7 +7,7 @@ use {
 use super::CoordinatorPoolData;
 use super::DelegationState;
 
-pub struct AdvancedEpochParams {
+pub struct AdvanceEpochParams {
     pub current_epoch: u64,
     pub season: Season,
     pub max_effective_stake: u64,
@@ -35,7 +35,7 @@ impl CoordinatorPoolData {
         (tes, ces_per_coordinator)
     }
 
-    pub fn advance(&mut self, params: AdvancedEpochParams) -> Result<()> {
+    pub fn advance(&mut self, params: AdvanceEpochParams) -> Result<()> {
         let current_epoch = params.current_epoch;
         let season = params.season;
         require_gt!(
@@ -75,5 +75,49 @@ impl CoordinatorPoolData {
             };
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::state::coordinator_pool::{AdvanceEpochParams, MAX_COORDINATORS};
+
+    #[test]
+    fn test_calculate_tes_and_ces() {
+        let mut pool_data = CoordinatorPoolData {
+            last_updated_epoch: 0,
+            claimable_rewards: 0,
+            coordinators: [Pubkey::default(); MAX_COORDINATORS],
+            del_state: [DelegationState::default(); MAX_COORDINATORS],
+            self_del_state: [DelegationState::default(); MAX_COORDINATORS],
+            events: [Event::default(); MAX_EVENTS],
+            num_events: 0,
+        };
+
+        pool_data.coordinators[0] = Pubkey::new_unique();
+        pool_data.self_del_state[0] = DelegationState {
+            total_delegation: 6_000_000,
+            delta_delegation: 0,
+        };
+        pool_data.del_state[0] = DelegationState {
+            total_delegation: 3_000_000,
+            delta_delegation: 0,
+        };
+
+        pool_data.coordinators[1] = Pubkey::new_unique();
+        pool_data.self_del_state[1] = DelegationState {
+            total_delegation: 2_000_000,
+            delta_delegation: 0,
+        };
+        pool_data.del_state[1] = DelegationState {
+            total_delegation: 1_000_000,
+            delta_delegation: 0,
+        };
+
+        let (tes, ces) = pool_data.calculate_tes_and_ces(4_000_000);
+        assert_eq!(tes, 7_000_000);
+        assert_eq!(ces[0], 4_000_000);
+        assert_eq!(ces[1], 3_000_000);
     }
 }

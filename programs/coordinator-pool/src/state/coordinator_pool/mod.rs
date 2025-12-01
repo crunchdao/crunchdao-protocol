@@ -55,7 +55,7 @@ impl CoordinatorPoolData {
 }
 
 pub mod advance;
-pub use advance::AdvancedEpochParams;
+pub use advance::AdvanceEpochParams;
 
 mod delegation;
 mod rest;
