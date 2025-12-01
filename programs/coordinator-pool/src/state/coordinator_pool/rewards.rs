@@ -120,11 +120,16 @@ impl CoordinatorPoolData {
 mod tests {
 
     use super::*;
-    use crate::state::{
-        coordinator_pool::{AdvanceEpochParams, MAX_COORDINATORS},
-        Event,
+    use crate::{
+        constants::{MAX_COORDINATORS, MAX_EVENTS},
+        state::{
+            coordinator_pool::{AdvanceEpochParams, DelegationState},
+            event::Event,
+            season::Season,
+        },
+        utils::types::{FRAC_64_MULTIPLIER, FRAC_64_MULTIPLIER_U128},
     };
-    use crate::utils::types::{FRAC_64_MULTIPLIER, FRAC_64_MULTIPLIER_U128};
+    use super::super::rest::tests::TestStakingState;
 
     fn calculate_reward_for_account(
         pool_data: &CoordinatorPoolData,
@@ -335,7 +340,7 @@ mod tests {
         pool_data
             .advance(AdvanceEpochParams {
                 current_epoch: 1,
-                season,
+                season: season.clone(),
                 max_effective_stake: u64::MAX,
             })
             .unwrap();
@@ -369,7 +374,7 @@ mod tests {
         pool_data
             .advance(AdvanceEpochParams {
                 current_epoch: 2,
-                season,
+                season: season.clone(),
                 max_effective_stake: u64::MAX,
             })
             .unwrap();

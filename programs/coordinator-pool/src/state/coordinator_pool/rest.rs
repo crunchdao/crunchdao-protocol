@@ -1,15 +1,15 @@
 use super::CoordinatorPoolData;
+#[cfg(test)]
+use super::DelegationState;
 
 use {
     crate::{
         constants::{MAX_COORDINATORS, MAX_EVENTS},
         errors::CoordinatorPoolError,
-        state::event::CoordinatorEventData,
-        state::event::Event,
+        state::event::{CoordinatorEventData, Event},
         utils::{types::frac64, utils::ratio_scaled},
     },
     anchor_lang::prelude::*,
-    bytemuck::{Pod, Zeroable},
     staking::{
         constants::{STAKING_ACCOUNT_SEED, STAKING_POSITIONS_SEED},
         ID as STAKING_PROGRAM_ID,
@@ -17,6 +17,7 @@ use {
     std::convert::TryInto,
 };
 
+#[allow(dead_code)]
 pub struct RewardRatios {
     pub self_reward_ratio: frac64,
     pub other_reward_ratio: frac64,
@@ -156,7 +157,7 @@ impl CoordinatorPoolData {
 }
 
 #[cfg(test)]
-mod tests {
+pub mod tests {
     use std::collections::HashMap;
 
     use {

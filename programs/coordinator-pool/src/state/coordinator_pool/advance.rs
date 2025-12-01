@@ -45,7 +45,7 @@ impl CoordinatorPoolData {
         );
 
         let epochs_passed = 1; //for now we just do one epoch for simplicitycurrent_epoch - self.last_updated_epoch;
-        let (tes, ces) = self.calculate_tes_and_ces(params.max_effective_stake);
+        let (_tes, _ces) = self.calculate_tes_and_ces(params.max_effective_stake);
 
         // Now fold the delta_delegation into the total_delegation for the next epoch
         self.advance_delta_delegation()?;
@@ -81,7 +81,10 @@ impl CoordinatorPoolData {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::state::coordinator_pool::{AdvanceEpochParams, MAX_COORDINATORS};
+    use crate::{
+        constants::{MAX_COORDINATORS, MAX_EVENTS},
+        state::event::Event,
+    };
 
     #[test]
     fn test_calculate_tes_and_ces() {
