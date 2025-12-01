@@ -119,6 +119,7 @@ impl CoordinatorPoolData {
 #[cfg(test)]
 mod tests {
 
+    use super::super::rest::tests::TestStakingState;
     use super::*;
     use crate::{
         constants::{MAX_COORDINATORS, MAX_EVENTS},
@@ -129,7 +130,6 @@ mod tests {
         },
         utils::types::{FRAC_64_MULTIPLIER, FRAC_64_MULTIPLIER_U128},
     };
-    use super::super::rest::tests::TestStakingState;
 
     fn calculate_reward_for_account(
         pool_data: &CoordinatorPoolData,
