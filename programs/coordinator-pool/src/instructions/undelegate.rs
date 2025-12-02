@@ -83,7 +83,7 @@ pub fn undelegate(ctx: Context<Undelegate>, position_index: u8, amount: u64) -> 
         &coordinator.owner,
         &ctx.accounts.stake_account.key(),
         amount,
-        pool_config.coordinator_min_activation_amount,
+        pool_config.coordinator_min_activation_selfstake,
         coordinator.last_crunch.is_some(),
     )?;
 

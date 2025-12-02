@@ -7,6 +7,10 @@ pub struct CoordinatorPoolConfig {
     pub reward_program_authority: Pubkey,
     pub proposed_reward_program_authority: Option<Pubkey>,
     pub crnch_mint: Pubkey,
-    pub y: u64, //TODO, this will become the base emission at some point.
-    pub coordinator_min_activation_amount: u64,
+    pub base_emission: u64,
+    pub coordinator_min_activation_selfstake: u64,
+    pub coordinator_min_active_stake: u64,
+    pub coordinator_max_effective_stake: u64,
+    pub coordinator_fund_pct: u64,
+    pub staker_fund_pct: u64,
 }

@@ -19,14 +19,22 @@ pub mod coordinator_pool {
     pub fn initialize_pool(
         ctx: Context<InitializePool>,
         reward_program_authority: Pubkey,
-        y: frac64,
-        coordinator_min_activation_amount: u64,
+        base_emission: u64,
+        coordinator_min_activation_selfstake: u64,
+        coordinator_min_active_stake: u64,
+        coordinator_max_effective_stake: u64,
+        coordinator_fund_pct: u64,
+        staker_fund_pct: u64,
     ) -> Result<()> {
         instructions::admin::initialize_pool::initialize_pool(
             ctx,
             reward_program_authority,
-            y,
-            coordinator_min_activation_amount,
+            base_emission,
+            coordinator_min_activation_selfstake,
+            coordinator_min_active_stake,
+            coordinator_max_effective_stake,
+            coordinator_fund_pct,
+            staker_fund_pct,
         )
     }
 
@@ -97,18 +105,49 @@ pub mod coordinator_pool {
         instructions::admin::accept_reward_program_authority(ctx)
     }
 
-    pub fn update_y(ctx: Context<UpdateConfig>, y: frac64) -> Result<()> {
-        instructions::admin::update_config::update_y(ctx, y)
+    pub fn update_base_emission(ctx: Context<UpdateConfig>, base_emission: u64) -> Result<()> {
+        instructions::admin::update_config::update_base_emission(ctx, base_emission)
     }
 
-    pub fn update_coordinator_min_activation_amount(
+    pub fn update_coordinator_min_activation_selfstake(
         ctx: Context<UpdateConfig>,
-        coordinator_min_activation_amount: u64,
+        coordinator_min_activation_selfstake: u64,
     ) -> Result<()> {
-        instructions::admin::update_config::update_coordinator_min_activation_amount(
+        instructions::admin::update_config::update_coordinator_min_activation_selfstake(
             ctx,
-            coordinator_min_activation_amount,
+            coordinator_min_activation_selfstake,
         )
+    }
+
+    pub fn update_coordinator_min_active_stake(
+        ctx: Context<UpdateConfig>,
+        coordinator_min_active_stake: u64,
+    ) -> Result<()> {
+        instructions::admin::update_config::update_coordinator_min_active_stake(
+            ctx,
+            coordinator_min_active_stake,
+        )
+    }
+
+    pub fn update_coordinator_max_effective_stake(
+        ctx: Context<UpdateConfig>,
+        coordinator_max_effective_stake: u64,
+    ) -> Result<()> {
+        instructions::admin::update_config::update_coordinator_max_effective_stake(
+            ctx,
+            coordinator_max_effective_stake,
+        )
+    }
+
+    pub fn update_coordinator_fund_pct(
+        ctx: Context<UpdateConfig>,
+        coordinator_fund_pct: u64,
+    ) -> Result<()> {
+        instructions::admin::update_config::update_coordinator_fund_pct(ctx, coordinator_fund_pct)
+    }
+
+    pub fn update_staker_fund_pct(ctx: Context<UpdateConfig>, staker_fund_pct: u64) -> Result<()> {
+        instructions::admin::update_config::update_staker_fund_pct(ctx, staker_fund_pct)
     }
 
     pub fn validate_min_stake(ctx: Context<ValidateMinStake>, coordinator: Pubkey) -> Result<()> {
