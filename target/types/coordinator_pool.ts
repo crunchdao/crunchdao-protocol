@@ -2608,6 +2608,11 @@ export type CoordinatorPool = {
       "code": 6040,
       "name": "insufficientSelfStakeForCoordinator",
       "msg": "Insufficient self-stake for coordinator activation"
+    },
+    {
+      "code": 6041,
+      "name": "baseEmissionTooHigh",
+      "msg": "Base emission value is too high"
     }
   ],
   "types": [

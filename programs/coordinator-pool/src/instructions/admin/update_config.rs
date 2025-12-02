@@ -27,6 +27,10 @@ pub struct UpdateConfig<'info> {
 }
 
 pub fn update_base_emission(ctx: Context<UpdateConfig>, base_emission: u64) -> Result<()> {
+    require!(
+        base_emission <= MAX_BASE_EMISSION,
+        CoordinatorPoolError::BaseEmissionTooHigh
+    );
     ctx.accounts.pool_config.base_emission = base_emission;
     Ok(())
 }

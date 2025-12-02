@@ -65,4 +65,6 @@ pub enum CoordinatorPoolError {
     CoordinatorMinActivationAmountViolation,
     #[msg("Insufficient self-stake for coordinator activation")]
     InsufficientSelfStakeForCoordinator,
+    #[msg("Base emission value is too high")]
+    BaseEmissionTooHigh,
 }
