@@ -1,6 +1,8 @@
-use shared::coordinator;
-
-use crate::{types::FRAC_64_MULTIPLIER, utils::utils::ratio_scaled};
+use crate::{
+    state::{coordinator_pool::CoordinatorEmissionConfig, season},
+    types::FRAC_64_MULTIPLIER,
+    utils::utils::ratio_scaled,
+};
 
 use {
     crate::{constants::MAX_COORDINATORS, errors::CoordinatorPoolError, state::season::Season},
@@ -18,6 +20,16 @@ pub struct AdvanceEpochParams {
     pub max_effective_stake: u64,
     pub coordinator_fund_pct: u64,
     pub staker_fund_pct: u64,
+    pub coordinator_min_activation_selfstake: u64,
+    pub coordinator_min_active_stake: u64,
+}
+
+pub struct EmissionBuckets {
+    pub coordinator_fund: u64,
+    pub staker_fund: u64,
+    pub crunch_fund: u64,
+    pub coordinator_emission: u64,
+    pub staker_emission: u64,
 }
 
 impl CoordinatorPoolData {
@@ -42,25 +54,102 @@ impl CoordinatorPoolData {
         (tes, ces_per_coordinator)
     }
 
-    fn calculate_base_emission_shares(
+    fn calculate_coordinator_emission(&self, tes: u64, ces: u64, emission: u64) -> u64 {
+        let coordinator_ratio = ratio_scaled(ces, tes) as u64;
+        let coordinator_emission =
+            (emission as u128 * coordinator_ratio as u128 / FRAC_64_MULTIPLIER as u128) as u64;
+        coordinator_emission
+    }
+
+    fn is_active_coordinator(
         &self,
+        coordinator_index: usize,
+        coordinator_min_active_stake: u64,
+    ) -> bool {
+        let delegated_stake = self.del_state[coordinator_index].total_delegation;
+        delegated_stake > coordinator_min_active_stake
+    }
+
+    fn calculate_coordinator_total_emission(
+        &self,
+        coordinator_index: usize,
+        coordinator_min_activation_selfstake: u64,
+        coordinator_min_active_stake: u64,
         tes: u64,
-        ces: u64,
+        ces: [u64; MAX_COORDINATORS],
         base_emission: u64,
+        season_emission: u64,
+    ) -> u64 {
+        let self_stake = self.self_del_state[coordinator_index].total_delegation;
+        if self_stake < coordinator_min_activation_selfstake {
+            return 0;
+        }
+
+        let mut total_emission =
+            self.calculate_coordinator_emission(tes, ces[coordinator_index], base_emission);
+
+        if self.is_active_coordinator(coordinator_index, coordinator_min_active_stake) {
+            let coordinator_season_stake =
+                self.calculate_coordinator_emission(tes, ces[coordinator_index], season_emission);
+            total_emission += coordinator_season_stake;
+        }
+        total_emission
+    }
+
+    fn fill_emission_buckets(
+        &self,
+        coordinator_index: usize,
+        coordinator_total_emission: u64,
         coordinator_fund_pct: u64,
         staker_fund_pct: u64,
-    ) -> (u64, u64) {
-        let coordinator_ratio = ratio_scaled(ces, tes) as u64;
-        let coordinator_base_emission =
-            (base_emission as u128 * coordinator_ratio as u128 / FRAC_64_MULTIPLIER as u128) as u64;
+        coordinator_min_active_stake: u64,
+    ) -> EmissionBuckets {
+        let coordinator_emissions_config = self.coordinator_emissions_config[coordinator_index];
+        //partition emissions according to coordinator config
+        let staker_emission = coordinator_total_emission as u128
+            * coordinator_emissions_config.staker_pct as u128
+            / FRAC_64_MULTIPLIER as u128;
 
-        let base_coordinator_share = (coordinator_base_emission as u128
-            * coordinator_fund_pct as u128
-            / FRAC_64_MULTIPLIER as u128) as u64;
-        let base_staker_share = (coordinator_base_emission as u128 * staker_fund_pct as u128
-            / FRAC_64_MULTIPLIER as u128) as u64;
+        let coordinator_emission = coordinator_total_emission as u128
+            * coordinator_emissions_config.coordinator_pct as u128
+            / FRAC_64_MULTIPLIER as u128;
 
-        (base_coordinator_share, base_staker_share)
+        //this is DAO governed percentage of coordinator and staker emissions
+        let coordinator_fund = coordinator_emission as u128 * coordinator_fund_pct as u128
+            / FRAC_64_MULTIPLIER as u128;
+
+        let staker_fund =
+            staker_emission as u128 * staker_fund_pct as u128 / FRAC_64_MULTIPLIER as u128;
+
+        let coordinator_emission = coordinator_emission
+            .checked_sub(coordinator_fund)
+            .ok_or_else(|| error!(CoordinatorPoolError::GenericUnderflow));
+        let staker_emission = staker_emission
+            .checked_sub(staker_fund)
+            .ok_or_else(|| error!(CoordinatorPoolError::GenericUnderflow));
+
+        if !self.is_active_coordinator(coordinator_index, coordinator_min_active_stake) {
+            return EmissionBuckets {
+                coordinator_fund: 0,
+                staker_fund: 0,
+                crunch_fund: 0,
+                coordinator_emission: coordinator_emission.unwrap() as u64,
+                staker_emission: staker_emission.unwrap() as u64,
+            };
+        }
+
+        //and partition to crunch fund
+        let crunch_fund = coordinator_total_emission as u128
+            * coordinator_emissions_config.crunch_fund_pct as u128
+            / FRAC_64_MULTIPLIER as u128;
+
+        EmissionBuckets {
+            coordinator_fund: coordinator_fund as u64,
+            staker_fund: staker_fund as u64,
+            crunch_fund: crunch_fund as u64,
+            coordinator_emission: coordinator_emission.unwrap() as u64,
+            staker_emission: staker_emission.unwrap() as u64,
+        }
     }
 
     pub fn advance(&mut self, params: AdvanceEpochParams) -> Result<()> {
@@ -80,12 +169,25 @@ impl CoordinatorPoolData {
                 continue;
             }
 
-            let (base_coordinator_share, base_staker_share) = self.calculate_base_emission_shares(
+            let emission_for_coordinator = self.calculate_coordinator_total_emission(
+                coordinator_index,
+                params.coordinator_min_activation_selfstake,
+                params.coordinator_min_active_stake,
                 tes,
-                ces[coordinator_index],
+                ces,
                 params.base_emission,
+                season.epoch_emission,
+            );
+            if emission_for_coordinator == 0 {
+                continue;
+            }
+
+            let _coordinator_buckets = self.fill_emission_buckets(
+                coordinator_index,
+                emission_for_coordinator,
                 params.coordinator_fund_pct,
                 params.staker_fund_pct,
+                params.coordinator_min_active_stake,
             );
         }
 
@@ -136,6 +238,7 @@ mod tests {
             coordinators: [Pubkey::default(); MAX_COORDINATORS],
             del_state: [DelegationState::default(); MAX_COORDINATORS],
             self_del_state: [DelegationState::default(); MAX_COORDINATORS],
+            coordinator_emissions_config: [CoordinatorEmissionConfig::default(); MAX_COORDINATORS],
             events: [Event::default(); MAX_EVENTS],
             num_events: 0,
         };
@@ -188,19 +291,76 @@ mod tests {
     }
 
     #[test]
-    fn test_base_emmision_partition() {
+    fn test_calculate_coordinator_emission() {
         let pool_data = setup_pool_and_delegation();
         // 10% = 0.1 * FRAC_64_MULTIPLIER = 100_000_000
         // 50% = 0.5 * FRAC_64_MULTIPLIER = 500_000_000
-        let (coordinator_base_emission, staker_base_emission) = pool_data
-            .calculate_base_emission_shares(
-                8_000_000,
-                4_000_000,
-                100_000 * CRUNCH_DECIMALS_MULTIPLIER,
-                100_000_000, // 10%
-                500_000_000, // 50%
-            );
-        assert_eq!(coordinator_base_emission, 5_000 * CRUNCH_DECIMALS_MULTIPLIER);
-        assert_eq!(staker_base_emission, 25_000 * CRUNCH_DECIMALS_MULTIPLIER);
+        let coordinator_emission = pool_data.calculate_coordinator_emission(
+            8_000_000,
+            4_000_000,
+            100_000 * CRUNCH_DECIMALS_MULTIPLIER,
+        );
+        assert_eq!(coordinator_emission, 50_000 * CRUNCH_DECIMALS_MULTIPLIER);
+    }
+
+    #[test]
+    fn test_is_active_coordinator() {
+        let pool_data = setup_pool_and_delegation();
+        let coordinator_min_active_stake = 2_000_000;
+        assert!(pool_data.is_active_coordinator(0, coordinator_min_active_stake));
+        assert!(!pool_data.is_active_coordinator(1, coordinator_min_active_stake));
+    }
+
+    #[test]
+    fn test_calculate_coordinator_total_emission() {
+        let pool_data = setup_pool_and_delegation();
+
+        let coordinator_min_activation_self_stake = 2_000_000;
+        let coordinator_min_active_stake = 2_000_000;
+        let (tes, ces) = pool_data.calculate_tes_and_ces(4_000_000);
+
+        let base_emission = 100_000 * CRUNCH_DECIMALS_MULTIPLIER;
+        let season_emission = 200_000 * CRUNCH_DECIMALS_MULTIPLIER;
+
+        let emission_for_coordinator_2 = pool_data.calculate_coordinator_total_emission(
+            2,
+            coordinator_min_activation_self_stake,
+            coordinator_min_active_stake,
+            tes,
+            ces,
+            base_emission,
+            season_emission,
+        );
+
+        //below coordinator_min_activation_self_stake, so should be 0
+        assert_eq!(emission_for_coordinator_2, 0);
+
+        let emission_for_coordinator_1 = pool_data.calculate_coordinator_total_emission(
+            1,
+            coordinator_min_activation_self_stake,
+            coordinator_min_active_stake,
+            tes,
+            ces,
+            base_emission,
+            season_emission,
+        );
+        //over min activation self stake but not active coordinator
+        //only base emission
+        assert_eq!(emission_for_coordinator_1, 22222222200); //100_000 * 2/9
+
+        let emission_for_coordinator_0 = pool_data.calculate_coordinator_total_emission(
+            0,
+            coordinator_min_activation_self_stake,
+            coordinator_min_active_stake,
+            tes,
+            ces,
+            base_emission,
+            season_emission,
+        );
+        //over min activation self stake, and active coordinator
+        assert_eq!(
+            emission_for_coordinator_0,
+            133333333200 //300_000 * 4/9
+        );
     }
 }

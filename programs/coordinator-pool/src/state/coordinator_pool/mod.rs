@@ -21,6 +21,24 @@ pub struct DelegationState {
     pub delta_delegation: i64,
 }
 
+#[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Zeroable, Pod, Eq, Debug, PartialEq)]
+#[repr(C)]
+pub struct CoordinatorEmissionConfig {
+    pub coordinator_pct: u64,
+    pub staker_pct: u64,
+    pub crunch_fund_pct: u64,
+}
+
+impl Default for CoordinatorEmissionConfig {
+    fn default() -> Self {
+        Self {
+            coordinator_pct: 500_000_000,
+            staker_pct: 400_000_000,
+            crunch_fund_pct: 100_000_000,
+        }
+    }
+}
+
 #[account(zero_copy)]
 #[repr(C)]
 pub struct CoordinatorPoolData {
@@ -29,8 +47,24 @@ pub struct CoordinatorPoolData {
     pub coordinators: [Pubkey; MAX_COORDINATORS],
     pub del_state: [DelegationState; MAX_COORDINATORS],
     pub self_del_state: [DelegationState; MAX_COORDINATORS],
+    pub coordinator_emissions_config: [CoordinatorEmissionConfig; MAX_COORDINATORS],
     pub events: [Event; MAX_EVENTS],
     pub num_events: u64,
+}
+
+impl Default for CoordinatorPoolData {
+    fn default() -> Self {
+        Self {
+            last_updated_epoch: 0,
+            claimable_rewards: 0,
+            coordinators: [Pubkey::default(); MAX_COORDINATORS],
+            del_state: [DelegationState::default(); MAX_COORDINATORS],
+            self_del_state: [DelegationState::default(); MAX_COORDINATORS],
+            coordinator_emissions_config: [CoordinatorEmissionConfig::default(); MAX_COORDINATORS],
+            events: [Event::default(); MAX_EVENTS],
+            num_events: 0,
+        }
+    }
 }
 
 impl CoordinatorPoolData {

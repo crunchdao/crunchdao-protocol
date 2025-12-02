@@ -49,6 +49,8 @@ pub fn advance_epoch(ctx: Context<AdvanceEpoch>) -> Result<()> {
         base_emission: pool_config.base_emission,
         coordinator_fund_pct: pool_config.coordinator_fund_pct,
         staker_fund_pct: pool_config.staker_fund_pct,
+        coordinator_min_activation_selfstake: pool_config.coordinator_min_activation_selfstake,
+        coordinator_min_active_stake: pool_config.coordinator_min_active_stake,
     };
     coordinator_pool_data.advance(advance_params)?;
 

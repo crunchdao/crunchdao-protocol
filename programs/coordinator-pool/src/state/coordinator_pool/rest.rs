@@ -240,15 +240,7 @@ pub mod tests {
     #[test]
     #[allow(deprecated)]
     fn test_circular_events() {
-        let mut pool_data = CoordinatorPoolData {
-            last_updated_epoch: 0,
-            claimable_rewards: 0,
-            coordinators: [Pubkey::default(); MAX_COORDINATORS],
-            del_state: [DelegationState::default(); MAX_COORDINATORS],
-            self_del_state: [DelegationState::default(); MAX_COORDINATORS],
-            events: [Event::default(); MAX_EVENTS],
-            num_events: 0,
-        };
+        let mut pool_data = CoordinatorPoolData::default();
 
         pool_data.get_event_mut(1).epoch = 123;
         assert_eq!(pool_data.get_event(1 + MAX_EVENTS).epoch, 123);
@@ -259,15 +251,7 @@ pub mod tests {
     #[test]
     fn test_min_activation_on_undelegate() {
         // Tests minimum self-delegation requirement for coordinators
-        let mut pool_data = CoordinatorPoolData {
-            last_updated_epoch: 0,
-            claimable_rewards: 0,
-            coordinators: [Pubkey::default(); MAX_COORDINATORS],
-            del_state: [DelegationState::default(); MAX_COORDINATORS],
-            self_del_state: [DelegationState::default(); MAX_COORDINATORS],
-            events: [Event::default(); MAX_EVENTS],
-            num_events: 0,
-        };
+        let mut pool_data = CoordinatorPoolData::default();
 
         let coordinator_key = Pubkey::new_unique();
         let (coordinator_stake_account, _) =

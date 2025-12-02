@@ -122,13 +122,12 @@ mod tests {
     use super::super::rest::tests::TestStakingState;
     use super::*;
     use crate::{
-        constants::{MAX_COORDINATORS, MAX_EVENTS},
         state::{
             coordinator_pool::{AdvanceEpochParams, DelegationState},
             event::Event,
             season::Season,
         },
-        utils::types::{FRAC_64_MULTIPLIER, FRAC_64_MULTIPLIER_U128},
+        utils::types::{CRUNCH_DECIMALS_MULTIPLIER, FRAC_64_MULTIPLIER, FRAC_64_MULTIPLIER_U128},
     };
 
     fn calculate_reward_for_account(
@@ -210,15 +209,7 @@ mod tests {
 
     #[test]
     fn test_calculate_seasons_reward() {
-        let mut pool_data = CoordinatorPoolData {
-            last_updated_epoch: 0,
-            claimable_rewards: 0,
-            coordinators: [Pubkey::default(); MAX_COORDINATORS],
-            del_state: [DelegationState::default(); MAX_COORDINATORS],
-            self_del_state: [DelegationState::default(); MAX_COORDINATORS],
-            events: [Event::default(); MAX_EVENTS],
-            num_events: 0,
-        };
+        let mut pool_data = CoordinatorPoolData::default();
 
         let mut test_staking_state = TestStakingState::new();
 
@@ -345,6 +336,8 @@ mod tests {
                 base_emission: epoch_emission,
                 coordinator_fund_pct: 10 * FRAC_64_MULTIPLIER,
                 staker_fund_pct: 90 * FRAC_64_MULTIPLIER,
+                coordinator_min_activation_selfstake: 100 * CRUNCH_DECIMALS_MULTIPLIER,
+                coordinator_min_active_stake: 100 * CRUNCH_DECIMALS_MULTIPLIER,
             })
             .unwrap();
         assert_eq!(pool_data.last_updated_epoch, 1);
@@ -382,6 +375,8 @@ mod tests {
                 base_emission: epoch_emission,
                 coordinator_fund_pct: 10 * FRAC_64_MULTIPLIER,
                 staker_fund_pct: 90 * FRAC_64_MULTIPLIER,
+                coordinator_min_activation_selfstake: 100 * CRUNCH_DECIMALS_MULTIPLIER,
+                coordinator_min_active_stake: 100 * CRUNCH_DECIMALS_MULTIPLIER,
             })
             .unwrap();
         assert_eq!(pool_data.last_updated_epoch, 2);
@@ -452,6 +447,8 @@ mod tests {
                 base_emission: epoch_emission,
                 coordinator_fund_pct: 10 * FRAC_64_MULTIPLIER,
                 staker_fund_pct: 90 * FRAC_64_MULTIPLIER,
+                coordinator_min_activation_selfstake: 100 * CRUNCH_DECIMALS_MULTIPLIER,
+                coordinator_min_active_stake: 100 * CRUNCH_DECIMALS_MULTIPLIER,
             })
             .unwrap();
         assert_eq!(pool_data.last_updated_epoch, 3);
