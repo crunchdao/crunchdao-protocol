@@ -153,6 +153,8 @@ pub async fn setup(props: SetupProps) -> TestContext {
             100_000_000,
             100_000_000,
             500_000_000,
+            50,
+            50,
         )
         .await
         .unwrap();

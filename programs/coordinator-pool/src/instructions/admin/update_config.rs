@@ -56,3 +56,16 @@ pub fn update_coordinator_max_effective_stake(
     ctx.accounts.pool_config.coordinator_max_effective_stake = coordinator_max_effective_stake;
     Ok(())
 }
+
+pub fn update_coordinator_fund_pct(
+    ctx: Context<UpdateConfig>,
+    coordinator_fund_pct: u64,
+) -> Result<()> {
+    ctx.accounts.pool_config.coordinator_fund_pct = coordinator_fund_pct;
+    Ok(())
+}
+
+pub fn update_staker_fund_pct(ctx: Context<UpdateConfig>, staker_fund_pct: u64) -> Result<()> {
+    ctx.accounts.pool_config.staker_fund_pct = staker_fund_pct;
+    Ok(())
+}

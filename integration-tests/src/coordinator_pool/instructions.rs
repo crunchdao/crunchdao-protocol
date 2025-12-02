@@ -34,6 +34,8 @@ pub async fn init_coordinator_pool(
     coordinator_min_activation_selfstake: u64,
     coordinator_min_crunch_stake: u64,
     coordinator_max_effective_stake: u64,
+    coordinator_fund_pct: u64,
+    staker_fund_pct: u64,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let pool_config =
         Pubkey::find_program_address(&[COORDINATOR_POOL_CONFIG.as_bytes()], &coordinator_pool::ID)
@@ -94,6 +96,12 @@ pub async fn init_coordinator_pool(
     coordinator_max_effective_stake
         .serialize(&mut data)
         .expect("Failed to serialize coordinator_max_effective_stake");
+    coordinator_fund_pct
+        .serialize(&mut data)
+        .expect("Failed to serialize coordinator_fund_pct");
+    staker_fund_pct
+        .serialize(&mut data)
+        .expect("Failed to serialize staker_fund_pct");
 
     let instruction = Instruction {
         program_id: coordinator_pool::ID,

@@ -1256,6 +1256,14 @@ export type CoordinatorPool = {
         {
           "name": "coordinatorMaxEffectiveStake",
           "type": "u64"
+        },
+        {
+          "name": "coordinatorFundPct",
+          "type": "u64"
+        },
+        {
+          "name": "stakerFundPct",
+          "type": "u64"
         }
       ]
     },
@@ -1889,6 +1897,77 @@ export type CoordinatorPool = {
       ]
     },
     {
+      "name": "updateCoordinatorFundPct",
+      "discriminator": [
+        74,
+        123,
+        49,
+        234,
+        20,
+        24,
+        147,
+        103
+      ],
+      "accounts": [
+        {
+          "name": "rewardProgramAuthority",
+          "signer": true,
+          "relations": [
+            "poolConfig"
+          ]
+        },
+        {
+          "name": "poolConfig",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  51
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "coordinatorFundPct",
+          "type": "u64"
+        }
+      ]
+    },
+    {
       "name": "updateCoordinatorMaxEffectiveStake",
       "discriminator": [
         50,
@@ -2097,6 +2176,77 @@ export type CoordinatorPool = {
       "args": [
         {
           "name": "coordinatorMinCrunchStake",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "updateStakerFundPct",
+      "discriminator": [
+        238,
+        197,
+        201,
+        176,
+        139,
+        76,
+        213,
+        15
+      ],
+      "accounts": [
+        {
+          "name": "rewardProgramAuthority",
+          "signer": true,
+          "relations": [
+            "poolConfig"
+          ]
+        },
+        {
+          "name": "poolConfig",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  51
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "stakerFundPct",
           "type": "u64"
         }
       ]
@@ -2551,6 +2701,14 @@ export type CoordinatorPool = {
           },
           {
             "name": "coordinatorMaxEffectiveStake",
+            "type": "u64"
+          },
+          {
+            "name": "coordinatorFundPct",
+            "type": "u64"
+          },
+          {
+            "name": "stakerFundPct",
             "type": "u64"
           }
         ]

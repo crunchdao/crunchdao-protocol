@@ -1250,6 +1250,14 @@
         {
           "name": "coordinator_max_effective_stake",
           "type": "u64"
+        },
+        {
+          "name": "coordinator_fund_pct",
+          "type": "u64"
+        },
+        {
+          "name": "staker_fund_pct",
+          "type": "u64"
         }
       ]
     },
@@ -1883,6 +1891,77 @@
       ]
     },
     {
+      "name": "update_coordinator_fund_pct",
+      "discriminator": [
+        74,
+        123,
+        49,
+        234,
+        20,
+        24,
+        147,
+        103
+      ],
+      "accounts": [
+        {
+          "name": "reward_program_authority",
+          "signer": true,
+          "relations": [
+            "pool_config"
+          ]
+        },
+        {
+          "name": "pool_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  51
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "coordinator_fund_pct",
+          "type": "u64"
+        }
+      ]
+    },
+    {
       "name": "update_coordinator_max_effective_stake",
       "discriminator": [
         50,
@@ -2091,6 +2170,77 @@
       "args": [
         {
           "name": "coordinator_min_crunch_stake",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "update_staker_fund_pct",
+      "discriminator": [
+        238,
+        197,
+        201,
+        176,
+        139,
+        76,
+        213,
+        15
+      ],
+      "accounts": [
+        {
+          "name": "reward_program_authority",
+          "signer": true,
+          "relations": [
+            "pool_config"
+          ]
+        },
+        {
+          "name": "pool_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  51
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "staker_fund_pct",
           "type": "u64"
         }
       ]
@@ -2545,6 +2695,14 @@
           },
           {
             "name": "coordinator_max_effective_stake",
+            "type": "u64"
+          },
+          {
+            "name": "coordinator_fund_pct",
+            "type": "u64"
+          },
+          {
+            "name": "staker_fund_pct",
             "type": "u64"
           }
         ]
