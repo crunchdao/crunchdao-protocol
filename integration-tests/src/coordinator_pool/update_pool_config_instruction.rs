@@ -103,3 +103,23 @@ pub async fn update_coordinator_max_effective_stake(
     )
     .await
 }
+
+pub async fn update_coordinator_fund_pct(
+    banks_client: &mut BanksClient,
+    signer: &Keypair,
+    coordinator_fund_pct: u64,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let data = coordinator_pool::instruction::UpdateCoordinatorFundPct {
+        coordinator_fund_pct,
+    };
+    execute_pool_config_update(banks_client, signer, data, "UpdateCoordinatorFundPct").await
+}
+
+pub async fn update_staker_fund_pct(
+    banks_client: &mut BanksClient,
+    signer: &Keypair,
+    staker_fund_pct: u64,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let data = coordinator_pool::instruction::UpdateStakerFundPct { staker_fund_pct };
+    execute_pool_config_update(banks_client, signer, data, "UpdateStakerFundPct").await
+}

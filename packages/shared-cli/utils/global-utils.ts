@@ -150,7 +150,9 @@ export async function displayCoordinatorPoolConfig(program: any, network: string
       [
         chalk.yellow("Coordinator Max Effective Stake"),
         poolConfig.coordinatorMaxEffectiveStake.toString(),
-      ]
+      ],
+      [chalk.yellow("Coordinator Fund Pct"), poolConfig.coordinatorFundPct.toString()],
+      [chalk.yellow("Staker Fund Pct"), poolConfig.stakerFundPct.toString()]
     );
 
     console.log(mainTable.toString());

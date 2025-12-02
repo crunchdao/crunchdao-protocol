@@ -11,4 +11,6 @@ pub struct CoordinatorPoolConfig {
     pub coordinator_min_activation_selfstake: u64,
     pub coordinator_min_crunch_stake: u64,
     pub coordinator_max_effective_stake: u64,
+    pub coordinator_fund_pct: u64,
+    pub staker_fund_pct: u64,
 }

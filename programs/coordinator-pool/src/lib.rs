@@ -23,6 +23,8 @@ pub mod coordinator_pool {
         coordinator_min_activation_selfstake: u64,
         coordinator_min_crunch_stake: u64,
         coordinator_max_effective_stake: u64,
+        coordinator_fund_pct: u64,
+        staker_fund_pct: u64,
     ) -> Result<()> {
         instructions::admin::initialize_pool::initialize_pool(
             ctx,
@@ -31,6 +33,8 @@ pub mod coordinator_pool {
             coordinator_min_activation_selfstake,
             coordinator_min_crunch_stake,
             coordinator_max_effective_stake,
+            coordinator_fund_pct,
+            staker_fund_pct,
         )
     }
 
@@ -133,6 +137,17 @@ pub mod coordinator_pool {
             ctx,
             coordinator_max_effective_stake,
         )
+    }
+
+    pub fn update_coordinator_fund_pct(
+        ctx: Context<UpdateConfig>,
+        coordinator_fund_pct: u64,
+    ) -> Result<()> {
+        instructions::admin::update_config::update_coordinator_fund_pct(ctx, coordinator_fund_pct)
+    }
+
+    pub fn update_staker_fund_pct(ctx: Context<UpdateConfig>, staker_fund_pct: u64) -> Result<()> {
+        instructions::admin::update_config::update_staker_fund_pct(ctx, staker_fund_pct)
     }
 
     pub fn validate_min_stake(ctx: Context<ValidateMinStake>, coordinator: Pubkey) -> Result<()> {
