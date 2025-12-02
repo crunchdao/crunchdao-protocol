@@ -98,6 +98,7 @@ mod tests {
             num_events: 0,
         };
 
+        //first coordinator goes over max effective stake
         pool_data.coordinators[0] = Pubkey::new_unique();
         pool_data.self_del_state[0] = DelegationState {
             total_delegation: 6_000_000,
@@ -108,6 +109,8 @@ mod tests {
             delta_delegation: 0,
         };
 
+        //first coordinator stays below max effective stake, but other stake is below self stake
+        //so self stake is not entirely effective
         pool_data.coordinators[1] = Pubkey::new_unique();
         pool_data.self_del_state[1] = DelegationState {
             total_delegation: 2_000_000,
@@ -118,9 +121,22 @@ mod tests {
             delta_delegation: 0,
         };
 
+        //coordinator stays below max effective stake, and other stake is above self stake
+        //so self stake is entirely effective
+        pool_data.coordinators[2] = Pubkey::new_unique();
+        pool_data.self_del_state[2] = DelegationState {
+            total_delegation: 1_000_000,
+            delta_delegation: 0,
+        };
+        pool_data.del_state[2] = DelegationState {
+            total_delegation: 2_000_000,
+            delta_delegation: 0,
+        };
+
         let (tes, ces) = pool_data.calculate_tes_and_ces(4_000_000);
-        assert_eq!(tes, 7_000_000);
         assert_eq!(ces[0], 4_000_000);
-        assert_eq!(ces[1], 3_000_000);
+        assert_eq!(ces[1], 2_000_000);
+        assert_eq!(ces[2], 3_000_000);
+        assert_eq!(tes, 9_000_000);
     }
 }
