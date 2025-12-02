@@ -1250,7 +1250,7 @@ export type CoordinatorPool = {
           "type": "u64"
         },
         {
-          "name": "coordinatorMinCrunchStake",
+          "name": "coordinatorMinActiveStake",
           "type": "u64"
         },
         {
@@ -2110,16 +2110,16 @@ export type CoordinatorPool = {
       ]
     },
     {
-      "name": "updateCoordinatorMinCrunchStake",
+      "name": "updateCoordinatorMinActiveStake",
       "discriminator": [
-        176,
-        26,
-        80,
-        30,
-        74,
-        109,
-        48,
-        17
+        14,
+        60,
+        119,
+        121,
+        179,
+        215,
+        128,
+        26
       ],
       "accounts": [
         {
@@ -2175,7 +2175,7 @@ export type CoordinatorPool = {
       ],
       "args": [
         {
-          "name": "coordinatorMinCrunchStake",
+          "name": "coordinatorMinActiveStake",
           "type": "u64"
         }
       ]
@@ -2701,7 +2701,7 @@ export type CoordinatorPool = {
             "type": "u64"
           },
           {
-            "name": "coordinatorMinCrunchStake",
+            "name": "coordinatorMinActiveStake",
             "type": "u64"
           },
           {

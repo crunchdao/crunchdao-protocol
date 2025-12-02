@@ -3,7 +3,7 @@ use integration_tests::{
     assert_anchor_error,
     coordinator_pool::update_pool_config_instruction::{
         update_base_emission, update_coordinator_fund_pct, update_coordinator_max_effective_stake,
-        update_coordinator_min_activation_selfstake, update_coordinator_min_crunch_stake,
+        update_coordinator_min_activation_selfstake, update_coordinator_min_active_stake,
         update_staker_fund_pct,
     },
     setup::{setup, SetupProps, TestContext},
@@ -63,11 +63,11 @@ async fn test_pool_config_update_coordinator_min_activation_selfstake_wrong_auth
 }
 
 #[tokio::test]
-async fn test_pool_config_update_coordinator_min_crunch_stake_wrong_authority() {
+async fn test_pool_config_update_coordinator_min_active_stake_wrong_authority() {
     let mut ctx = setup_pool_config_test().await;
 
     let result =
-        update_coordinator_min_crunch_stake(&mut ctx.banks_client, &ctx.coordinator, 600_000).await;
+        update_coordinator_min_active_stake(&mut ctx.banks_client, &ctx.coordinator, 600_000).await;
 
     // Should fail with InvalidRewardProgramAuthority error
     assert_anchor_error!(
@@ -148,15 +148,15 @@ async fn test_pool_config_update_base_emission_too_high() {
 }
 
 #[tokio::test]
-async fn test_pool_config_update_coordinator_min_crunch_stake() {
+async fn test_pool_config_update_coordinator_min_active_stake() {
     let mut ctx = setup_pool_config_test().await;
 
-    // Update coordinator min activation selfstake with the correct authority (payer)
-    let coordinator_min_crunch_stake = 634_253;
-    let result = update_coordinator_min_crunch_stake(
+    // Update coordinator min active stake with the correct authority (payer)
+    let coordinator_min_active_stake = 634_253;
+    let result = update_coordinator_min_active_stake(
         &mut ctx.banks_client,
         &ctx.payer,
-        coordinator_min_crunch_stake,
+        coordinator_min_active_stake,
     )
     .await;
     assert!(result.is_ok());
@@ -164,8 +164,8 @@ async fn test_pool_config_update_coordinator_min_crunch_stake() {
     // Fetch and verify the pool config was updated
     let pool_config = fetch_pool_config(&mut ctx.banks_client).await;
     assert_eq!(
-        pool_config.coordinator_min_crunch_stake,
-        coordinator_min_crunch_stake
+        pool_config.coordinator_min_active_stake,
+        coordinator_min_active_stake
     );
 }
 

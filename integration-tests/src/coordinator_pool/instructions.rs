@@ -32,7 +32,7 @@ pub async fn init_coordinator_pool(
     _crnch_mint: Pubkey,
     base_emission: u64,
     coordinator_min_activation_selfstake: u64,
-    coordinator_min_crunch_stake: u64,
+    coordinator_min_active_stake: u64,
     coordinator_max_effective_stake: u64,
     coordinator_fund_pct: u64,
     staker_fund_pct: u64,
@@ -90,9 +90,9 @@ pub async fn init_coordinator_pool(
     coordinator_min_activation_selfstake
         .serialize(&mut data)
         .expect("Failed to serialize coordinator_activation_selfstake");
-    coordinator_min_crunch_stake
+    coordinator_min_active_stake
         .serialize(&mut data)
-        .expect("Failed to serialize coordinator_min_crunch_stake");
+        .expect("Failed to serialize coordinator_min_active_stake");
     coordinator_max_effective_stake
         .serialize(&mut data)
         .expect("Failed to serialize coordinator_max_effective_stake");

@@ -21,7 +21,7 @@ pub mod coordinator_pool {
         reward_program_authority: Pubkey,
         base_emission: u64,
         coordinator_min_activation_selfstake: u64,
-        coordinator_min_crunch_stake: u64,
+        coordinator_min_active_stake: u64,
         coordinator_max_effective_stake: u64,
         coordinator_fund_pct: u64,
         staker_fund_pct: u64,
@@ -31,7 +31,7 @@ pub mod coordinator_pool {
             reward_program_authority,
             base_emission,
             coordinator_min_activation_selfstake,
-            coordinator_min_crunch_stake,
+            coordinator_min_active_stake,
             coordinator_max_effective_stake,
             coordinator_fund_pct,
             staker_fund_pct,
@@ -119,13 +119,13 @@ pub mod coordinator_pool {
         )
     }
 
-    pub fn update_coordinator_min_crunch_stake(
+    pub fn update_coordinator_min_active_stake(
         ctx: Context<UpdateConfig>,
-        coordinator_min_crunch_stake: u64,
+        coordinator_min_active_stake: u64,
     ) -> Result<()> {
-        instructions::admin::update_config::update_coordinator_min_crunch_stake(
+        instructions::admin::update_config::update_coordinator_min_active_stake(
             ctx,
-            coordinator_min_crunch_stake,
+            coordinator_min_active_stake,
         )
     }
 

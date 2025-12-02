@@ -45,11 +45,11 @@ pub fn update_coordinator_min_activation_selfstake(
     Ok(())
 }
 
-pub fn update_coordinator_min_crunch_stake(
+pub fn update_coordinator_min_active_stake(
     ctx: Context<UpdateConfig>,
-    coordinator_min_crunch_stake: u64,
+    coordinator_min_active_stake: u64,
 ) -> Result<()> {
-    ctx.accounts.pool_config.coordinator_min_crunch_stake = coordinator_min_crunch_stake;
+    ctx.accounts.pool_config.coordinator_min_active_stake = coordinator_min_active_stake;
     Ok(())
 }
 
