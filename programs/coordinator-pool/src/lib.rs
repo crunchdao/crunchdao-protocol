@@ -146,10 +146,7 @@ pub mod coordinator_pool {
         instructions::admin::update_config::update_coordinator_fund_pct(ctx, coordinator_fund_pct)
     }
 
-    pub fn update_staker_fund_pct(
-        ctx: Context<UpdateConfig>,
-        staker_fund_pct: u64,
-    ) -> Result<()> {
+    pub fn update_staker_fund_pct(ctx: Context<UpdateConfig>, staker_fund_pct: u64) -> Result<()> {
         instructions::admin::update_config::update_staker_fund_pct(ctx, staker_fund_pct)
     }
 
