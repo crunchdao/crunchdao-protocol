@@ -363,4 +363,46 @@ mod tests {
             133333333200 //300_000 * 4/9
         );
     }
+
+    fn test_fill_emission_buckets() {
+        let pool_data = setup_pool_and_delegation();
+
+        let coordinator_index = 0;
+        let coordinator_total_emission = 90_000 * CRUNCH_DECIMALS_MULTIPLIER; //90_000_000_000
+        let coordinator_fund_pct = 300_000_000; //30%
+        let staker_fund_pct = 100_000_000; //10%
+        let coordinator_min_active_stake = 2_000_000;
+
+        let buckets = pool_data.fill_emission_buckets(
+            coordinator_index,
+            coordinator_total_emission,
+            coordinator_fund_pct,
+            staker_fund_pct,
+            coordinator_min_active_stake,
+        );
+
+        //using CoordinatorEmissionConfig::default()
+        //coordinator_pct = 50%
+        //staker_pct = 40%
+        //crunch_fund_pct = 10%
+
+        //coordinator emission = 90_000 * 50% = 45_000
+        //staker emission = 90_000 * 40% = 36_000
+        //crunch fund = 90_000 * 10% = 9_000
+
+        //coordinator fund = 45_000 * 30% = 13_500
+        //staker fund = 36_000 * 10% = 3_600
+
+        assert_eq!(buckets.crunch_fund, 9_000 * CRUNCH_DECIMALS_MULTIPLIER);
+        assert_eq!(
+            buckets.coordinator_fund,
+            13_500 * CRUNCH_DECIMALS_MULTIPLIER
+        );
+        assert_eq!(buckets.staker_fund, 3_600 * CRUNCH_DECIMALS_MULTIPLIER);
+        assert_eq!(
+            buckets.coordinator_emission,
+            31_500 * CRUNCH_DECIMALS_MULTIPLIER
+        );
+        assert_eq!(buckets.staker_emission, 32_400 * CRUNCH_DECIMALS_MULTIPLIER);
+    }
 }
