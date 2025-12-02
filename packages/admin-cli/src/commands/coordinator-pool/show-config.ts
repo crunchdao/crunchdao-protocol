@@ -27,7 +27,7 @@ export class ShowCoordinatorPoolConfigCommand extends BaseCommand {
           baseEmission: poolConfig.baseEmission.toString(),
           coordinatorMinActivationSelfstake:
             poolConfig.coordinatorMinActivationSelfstake.toString(),
-          coordinatorMinCrunchStake: poolConfig.coordinatorMinCrunchStake.toString(),
+          coordinatorMinActiveStake: poolConfig.coordinatorMinActiveStake.toString(),
           coordinatorMaxEffectiveStake: poolConfig.coordinatorMaxEffectiveStake.toString(),
           coordinatorFundPct: poolConfig.coordinatorFundPct.toString(),
           stakerFundPct: poolConfig.stakerFundPct.toString(),

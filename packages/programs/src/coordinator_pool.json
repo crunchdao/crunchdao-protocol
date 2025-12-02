@@ -1244,7 +1244,7 @@
           "type": "u64"
         },
         {
-          "name": "coordinator_min_crunch_stake",
+          "name": "coordinator_min_active_stake",
           "type": "u64"
         },
         {
@@ -2104,16 +2104,16 @@
       ]
     },
     {
-      "name": "update_coordinator_min_crunch_stake",
+      "name": "update_coordinator_min_active_stake",
       "discriminator": [
-        176,
-        26,
-        80,
-        30,
-        74,
-        109,
-        48,
-        17
+        14,
+        60,
+        119,
+        121,
+        179,
+        215,
+        128,
+        26
       ],
       "accounts": [
         {
@@ -2169,7 +2169,7 @@
       ],
       "args": [
         {
-          "name": "coordinator_min_crunch_stake",
+          "name": "coordinator_min_active_stake",
           "type": "u64"
         }
       ]
@@ -2602,6 +2602,11 @@
       "code": 6040,
       "name": "InsufficientSelfStakeForCoordinator",
       "msg": "Insufficient self-stake for coordinator activation"
+    },
+    {
+      "code": 6041,
+      "name": "BaseEmissionTooHigh",
+      "msg": "Base emission value is too high"
     }
   ],
   "types": [
@@ -2690,7 +2695,7 @@
             "type": "u64"
           },
           {
-            "name": "coordinator_min_crunch_stake",
+            "name": "coordinator_min_active_stake",
             "type": "u64"
           },
           {

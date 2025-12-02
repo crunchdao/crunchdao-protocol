@@ -27,6 +27,10 @@ pub struct UpdateConfig<'info> {
 }
 
 pub fn update_base_emission(ctx: Context<UpdateConfig>, base_emission: u64) -> Result<()> {
+    require!(
+        base_emission <= MAX_BASE_EMISSION,
+        CoordinatorPoolError::BaseEmissionTooHigh
+    );
     ctx.accounts.pool_config.base_emission = base_emission;
     Ok(())
 }
@@ -41,11 +45,11 @@ pub fn update_coordinator_min_activation_selfstake(
     Ok(())
 }
 
-pub fn update_coordinator_min_crunch_stake(
+pub fn update_coordinator_min_active_stake(
     ctx: Context<UpdateConfig>,
-    coordinator_min_crunch_stake: u64,
+    coordinator_min_active_stake: u64,
 ) -> Result<()> {
-    ctx.accounts.pool_config.coordinator_min_crunch_stake = coordinator_min_crunch_stake;
+    ctx.accounts.pool_config.coordinator_min_active_stake = coordinator_min_active_stake;
     Ok(())
 }
 

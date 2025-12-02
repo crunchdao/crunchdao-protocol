@@ -70,19 +70,19 @@ pub async fn update_coordinator_min_activation_selfstake(
     .await
 }
 
-pub async fn update_coordinator_min_crunch_stake(
+pub async fn update_coordinator_min_active_stake(
     banks_client: &mut BanksClient,
     signer: &Keypair,
-    coordinator_min_crunch_stake: u64,
+    coordinator_min_active_stake: u64,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let data = coordinator_pool::instruction::UpdateCoordinatorMinCrunchStake {
-        coordinator_min_crunch_stake,
+    let data = coordinator_pool::instruction::UpdateCoordinatorMinActiveStake {
+        coordinator_min_active_stake,
     };
     execute_pool_config_update(
         banks_client,
         signer,
         data,
-        "UpdateCoordinatorMinCrunchStake",
+        "UpdateCoordinatorMinActiveStake",
     )
     .await
 }

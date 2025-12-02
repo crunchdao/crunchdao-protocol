@@ -38,7 +38,7 @@ pub fn initialize_pool(
     reward_program_authority: Pubkey,
     base_emission: u64,
     coordinator_min_activation_selfstake: u64,
-    coordinator_min_crunch_stake: u64,
+    coordinator_min_active_stake: u64,
     coordinator_max_effective_stake: u64,
     coordinator_fund_pct: u64,
     staker_fund_pct: u64,
@@ -52,7 +52,7 @@ pub fn initialize_pool(
     pool_config.crnch_mint = global_config.crnch_mint;
     pool_config.base_emission = base_emission;
     pool_config.coordinator_min_activation_selfstake = coordinator_min_activation_selfstake;
-    pool_config.coordinator_min_crunch_stake = coordinator_min_crunch_stake;
+    pool_config.coordinator_min_active_stake = coordinator_min_active_stake;
     pool_config.coordinator_max_effective_stake = coordinator_max_effective_stake;
     pool_config.coordinator_fund_pct = coordinator_fund_pct;
     pool_config.staker_fund_pct = staker_fund_pct;

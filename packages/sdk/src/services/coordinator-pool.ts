@@ -139,7 +139,7 @@ export type CoordinatorPoolConfigOptions = {
   rewardAuthority: Keypair;
   base_emission: BN;
   coordinatorMinActivationSelfstake: BN;
-  coordinatorMinCrunchStake: BN;
+  coordinatorMinActiveStake: BN;
   coordinatorMaxEffectiveStake: BN;
   coordinatorFundPct: BN;
   stakerFundPct: BN;
@@ -175,7 +175,7 @@ export async function initializeCoordinatorPool(
         coordinatorPoolConfigOptions.rewardAuthority.publicKey,
         coordinatorPoolConfigOptions.base_emission,
         coordinatorPoolConfigOptions.coordinatorMinActivationSelfstake,
-        coordinatorPoolConfigOptions.coordinatorMinCrunchStake,
+        coordinatorPoolConfigOptions.coordinatorMinActiveStake,
         coordinatorPoolConfigOptions.coordinatorMaxEffectiveStake,
         coordinatorPoolConfigOptions.coordinatorFundPct,
         coordinatorPoolConfigOptions.stakerFundPct
