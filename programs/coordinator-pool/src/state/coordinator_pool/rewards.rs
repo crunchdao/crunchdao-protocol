@@ -342,6 +342,9 @@ mod tests {
                 current_epoch: 1,
                 season: season.clone(),
                 max_effective_stake: u64::MAX,
+                base_emission: epoch_emission,
+                coordinator_fund_pct: 10 * FRAC_64_MULTIPLIER,
+                staker_fund_pct: 90 * FRAC_64_MULTIPLIER,
             })
             .unwrap();
         assert_eq!(pool_data.last_updated_epoch, 1);
@@ -376,6 +379,9 @@ mod tests {
                 current_epoch: 2,
                 season: season.clone(),
                 max_effective_stake: u64::MAX,
+                base_emission: epoch_emission,
+                coordinator_fund_pct: 10 * FRAC_64_MULTIPLIER,
+                staker_fund_pct: 90 * FRAC_64_MULTIPLIER,
             })
             .unwrap();
         assert_eq!(pool_data.last_updated_epoch, 2);
@@ -443,6 +449,9 @@ mod tests {
                 current_epoch: 3,
                 season: season.clone(),
                 max_effective_stake: 1000000,
+                base_emission: epoch_emission,
+                coordinator_fund_pct: 10 * FRAC_64_MULTIPLIER,
+                staker_fund_pct: 90 * FRAC_64_MULTIPLIER,
             })
             .unwrap();
         assert_eq!(pool_data.last_updated_epoch, 3);

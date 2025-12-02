@@ -4,6 +4,7 @@ pub type frac64 = u64;
 pub const FRAC_64_MULTIPLIER: u64 = 1_000_000_000;
 pub const FRAC_64_MULTIPLIER_U128: u128 = FRAC_64_MULTIPLIER as u128;
 
+pub const CRUNCH_DECIMALS_MULTIPLIER: u64 = 1_000_000;
 pub struct BoolArray {
     pub data: Vec<u8>,
 }

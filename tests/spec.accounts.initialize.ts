@@ -109,8 +109,8 @@ export async function initializeCoordinatorPoolIfNeeded(
         coordinatorMinActivationSelfstake: new BN(1),
         coordinatorMinCrunchStake: new BN(1),
         coordinatorMaxEffectiveStake: new BN(1000000),
-        coordinatorFundPct: new BN(50),
-        stakerFundPct: new BN(50),
+        coordinatorFundPct: new BN(500_000_000), // 50% (0.5 * 1_000_000_000)
+        stakerFundPct: new BN(500_000_000), // 50% (0.5 * 1_000_000_000)
       };
       const tx = await initializeCoordinatorPool(poolProgram, coordinatorPoolConfigOptions);
       await waitForConfirmation(tx, poolProgram.provider.connection);
