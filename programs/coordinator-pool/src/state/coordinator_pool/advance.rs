@@ -18,14 +18,6 @@ pub struct AdvanceEpochParams {
     pub coordinator_min_active_stake: u64,
 }
 
-pub struct EmissionBuckets {
-    pub coordinator_fund: u64,
-    pub staker_fund: u64,
-    pub crunch_fund: u64,
-    pub coordinator_emission: u64,
-    pub staker_emission: u64,
-}
-
 impl CoordinatorPoolData {
     pub fn advance(&mut self, params: AdvanceEpochParams) -> Result<()> {
         let current_epoch = params.current_epoch;
