@@ -21,8 +21,8 @@ pub struct EmissionBuckets {
 pub fn calculate_tes_and_ces(
     coordinator_pool_data: &CoordinatorPoolData,
     max_effective_stake: u64,
-) -> (u64, [u64; MAX_COORDINATORS]) {
-    let mut ces_per_coordinator = [0_u64; MAX_COORDINATORS];
+) -> (u64, Vec<u64>) {
+    let mut ces_per_coordinator = vec![0_u64; MAX_COORDINATORS];
     let mut tes = 0;
 
     for coordinator_index in 0..MAX_COORDINATORS {
@@ -42,95 +42,98 @@ pub fn calculate_tes_and_ces(
     (tes, ces_per_coordinator)
 }
 
-pub fn calculate_coordinator_emission_buckets(
+/// Calculate emission per coordinator for season participants
+/// Season emissions are divided equally among all coordinators locked in the season
+pub fn calculate_season_emission_per_coordinator(
     coordinator_pool_data: &CoordinatorPoolData,
+    season: &Season,
+) -> u64 {
+    if season.coordinators.is_empty() {
+        return 0;
+    }
+
+    // Count valid coordinators in the season
+    let mut valid_coordinator_count = 0;
+    for &coordinator_idx in season.coordinators.iter() {
+        let coordinator_index = coordinator_idx as usize;
+
+        if coordinator_index >= MAX_COORDINATORS {
+            continue;
+        }
+
+        if coordinator_pool_data.coordinators[coordinator_index] == Pubkey::default() {
+            continue;
+        }
+
+        valid_coordinator_count += 1;
+    }
+
+    if valid_coordinator_count == 0 {
+        return 0;
+    }
+
+    // Divide season emissions equally among locked coordinators
+    season.epoch_emission / valid_coordinator_count
+}
+
+/// Check if a coordinator is participating in the season
+pub fn is_coordinator_in_season(coordinator_index: usize, season: &Season) -> bool {
+    season
+        .coordinators
+        .iter()
+        .any(|&idx| idx as usize == coordinator_index)
+}
+
+/// Calculate emission bucket for a single coordinator
+/// This approach avoids large heap allocations by processing one coordinator at a time
+pub fn calculate_coordinator_emission_bucket(
+    coordinator_pool_data: &CoordinatorPoolData,
+    coordinator_index: usize,
+    tes: u64,
+    ces: u64,
+    season_emission_per_coordinator: u64,
     params: &AdvanceEpochParams,
-    season: &Season,
-) -> [Option<EmissionBuckets>; MAX_COORDINATORS] {
-    let mut coordinator_emissions: [Option<EmissionBuckets>; MAX_COORDINATORS] =
-        [None; MAX_COORDINATORS];
-
-    let coordinator_base_emissions = calculate_base_emission(
-        coordinator_pool_data,
-        params.max_effective_stake,
-        params.coordinator_min_active_stake,
-        params.base_emission,
-    );
-
-    // now get the season emissions
-    let coordinator_season_emissions = calculate_season_emission(
-        coordinator_pool_data,
-        params.max_effective_stake,
-        params.coordinator_min_active_stake,
-        season,
-    );
-
-    // combine into total emissions per coordinator
-    let mut coordinator_total_emissions = [0_u64; MAX_COORDINATORS];
-    for coordinator_index in 0..MAX_COORDINATORS {
-        coordinator_total_emissions[coordinator_index] = coordinator_base_emissions
-            [coordinator_index]
-            + coordinator_season_emissions[coordinator_index];
+) -> Option<EmissionBuckets> {
+    if coordinator_pool_data.coordinators[coordinator_index] == Pubkey::default() {
+        return None;
     }
 
-    for coordinator_index in 0..MAX_COORDINATORS {
-        if (coordinator_total_emissions[coordinator_index] == 0) {
-            continue;
-        }
+    let is_active = coordinator_pool_data
+        .is_active_coordinator(coordinator_index, params.coordinator_min_active_stake);
 
-        let emissions_config =
-            coordinator_pool_data.coordinator_emissions_config[coordinator_index];
+    // Calculate base emission only if coordinator is active
+    let base_emission = if is_active {
+        calculate_coordinator_emission(tes, ces, params.base_emission)
+    } else {
+        0
+    };
 
-        coordinator_emissions[coordinator_index] = Some(fill_emission_buckets(
-            true,
-            coordinator_total_emissions[coordinator_index],
-            params.coordinator_fund_pct,
-            params.staker_fund_pct,
-            emissions_config.staker_pct,
-            emissions_config.coordinator_pct,
-            emissions_config.crunch_fund_pct,
-        ));
+    // Season emission is the equal share if this coordinator is in the season
+    let season_emission = if is_coordinator_in_season(coordinator_index, &params.season) {
+        season_emission_per_coordinator
+    } else {
+        0
+    };
+
+    let total_emission = base_emission + season_emission;
+
+    if total_emission == 0 {
+        return None;
     }
-    coordinator_emissions
+
+    let emissions_config = coordinator_pool_data.coordinator_emissions_config[coordinator_index];
+
+    Some(fill_emission_buckets(
+        is_active,
+        total_emission,
+        params.coordinator_fund_pct,
+        params.staker_fund_pct,
+        emissions_config.staker_pct,
+        emissions_config.coordinator_pct,
+        emissions_config.crunch_fund_pct,
+    ))
 }
 
-pub fn calculate_base_emission(
-    coordinator_pool_data: &CoordinatorPoolData,
-    max_effective_stake: u64,
-    min_active_stake: u64,
-    base_emission: u64,
-) -> [u64; MAX_COORDINATORS] {
-    let (tes, ces) = calculate_tes_and_ces(coordinator_pool_data, max_effective_stake);
-    let mut coordinator_emissions = [0_u64; MAX_COORDINATORS];
-    for coordinator_index in 0..MAX_COORDINATORS {
-        // skip if coordinator is not set
-        if coordinator_pool_data.coordinators[coordinator_index] == Pubkey::default() {
-            continue;
-        }
-        // don't emit to inactive coordinators
-        if !coordinator_pool_data.is_active_coordinator(coordinator_index, min_active_stake) {
-            continue;
-        }
-        coordinator_emissions[coordinator_index] =
-            calculate_coordinator_emission(tes, ces[coordinator_index], base_emission);
-    }
-    return coordinator_emissions;
-}
-
-pub fn calculate_season_emission(
-    coordinator_pool_data: &CoordinatorPoolData,
-    max_effective_stake: u64,
-    min_active_stake: u64,
-    season: &Season,
-) -> [u64; MAX_COORDINATORS] {
-    let mut coordinator_emissions = [0_u64; MAX_COORDINATORS];
-    for coordinator_index in 0..MAX_COORDINATORS {
-        if coordinator_pool_data.coordinators[coordinator_index] == Pubkey::default() {
-            continue;
-        }
-    }
-    return coordinator_emissions;
-}
 pub fn calculate_coordinator_emission(tes: u64, ces: u64, emission: u64) -> u64 {
     let coordinator_ratio = ratio_scaled(ces, tes) as u64;
     let coordinator_emission =
@@ -218,8 +221,9 @@ mod tests {
     use crate::state::fund_budget::FundBudget;
     use anchor_lang::prelude::Pubkey;
 
-    fn setup_pool_and_delegation_for_emission_test() -> CoordinatorPoolData {
-        let mut pool_data = CoordinatorPoolData {
+    fn setup_pool_and_delegation_for_emission_test() -> Box<CoordinatorPoolData> {
+        // Allocate on heap to avoid stack overflow in tests
+        let mut pool_data = Box::new(CoordinatorPoolData {
             last_updated_epoch: 0,
             claimable_rewards: 0,
             coordinators: [Pubkey::default(); MAX_COORDINATORS],
@@ -229,7 +233,7 @@ mod tests {
             fund_budget: [FundBudget::default(); MAX_COORDINATORS],
             events: [Event::default(); MAX_EVENTS],
             num_events: 0,
-        };
+        });
 
         // First coordinator goes over max effective stake
         // self=4M, other=4M -> CES=min(max_effective_stake=4M, other + min(self, other))

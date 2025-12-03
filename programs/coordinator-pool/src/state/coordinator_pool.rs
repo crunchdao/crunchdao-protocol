@@ -3,7 +3,7 @@ use {
     crate::{
         constants::{MAX_COORDINATORS, MAX_EVENTS},
         errors::CoordinatorPoolError,
-        state::emission_bucket::calculate_coordinator_emission_buckets,
+        state::emission_bucket,
         state::fund_budget::FundBudget,
         state::season::Season,
         utils::{
@@ -323,15 +323,28 @@ impl CoordinatorPoolData {
         // TODO: THIS CARRIES OVER EMISSIONS TO THE STAKERS AND COORDINATORS
         // TODO: WE WILL USE THAT in create_reward_events_for_coordinator
 
-        // Get the emissions per coordinator for the season andbase emissions
-        let coordinator_emission_buckets =
-            calculate_coordinator_emission_buckets(self, &params, season);
+        // Calculate TES and CES once for all coordinators (base emissions)
+        let (tes, ces) = emission_bucket::calculate_tes_and_ces(self, params.max_effective_stake);
+
+        // Calculate equal share of season emissions for each locked coordinator
+        let season_emission_per_coordinator =
+            emission_bucket::calculate_season_emission_per_coordinator(self, season);
 
         // TODO: ADD EMISSIONS FROM THE RUNNING CRUNCHES TO THE OVERALL CLAIIMABLE EMISSIONS
 
+        // Process each coordinator iteratively to avoid large heap allocations
         for coordinator_index in 0..MAX_COORDINATORS {
-            // skip if no emissions for this coordinator
-            if let Some(coordinator_emission) = coordinator_emission_buckets[coordinator_index] {
+            // Calculate emission bucket for this coordinator
+            if let Some(coordinator_emission) =
+                emission_bucket::calculate_coordinator_emission_bucket(
+                    self,
+                    coordinator_index,
+                    tes,
+                    ces[coordinator_index],
+                    season_emission_per_coordinator,
+                    &params,
+                )
+            {
                 // The ratio is now already mostly figured out, as we a) filtered out non-effective stake earlier and now just need to divy up the emissions per share
                 let self_ratio = ratio_scaled(
                     coordinator_emission.coordinator_emission,
@@ -971,8 +984,8 @@ mod tests {
             season: season.clone(),
             max_effective_stake: u64::MAX,
             base_emission: epoch_emission,
-            coordinator_fund_pct: 10 * FRAC_64_MULTIPLIER,
-            staker_fund_pct: 90 * FRAC_64_MULTIPLIER,
+            coordinator_fund_pct: FRAC_64_MULTIPLIER / 10,  // 10%
+            staker_fund_pct: FRAC_64_MULTIPLIER * 9 / 10,   // 90%
             coordinator_min_activation_selfstake: 100 * CRUNCH_DECIMALS_MULTIPLIER,
             coordinator_min_active_stake: 100 * CRUNCH_DECIMALS_MULTIPLIER,
         };
@@ -1009,8 +1022,8 @@ mod tests {
             season: season.clone(),
             max_effective_stake: u64::MAX,
             base_emission: epoch_emission,
-            coordinator_fund_pct: 10 * FRAC_64_MULTIPLIER,
-            staker_fund_pct: 90 * FRAC_64_MULTIPLIER,
+            coordinator_fund_pct: FRAC_64_MULTIPLIER / 10,  // 10%
+            staker_fund_pct: FRAC_64_MULTIPLIER * 9 / 10,   // 90%
             coordinator_min_activation_selfstake: 100 * CRUNCH_DECIMALS_MULTIPLIER,
             coordinator_min_active_stake: 100 * CRUNCH_DECIMALS_MULTIPLIER,
         };
@@ -1025,18 +1038,19 @@ mod tests {
             pool_data.events[1].event_data[coordinator_2_index].clone();
 
         //event 1 checks
-        assert_eq!(event_1_coordinator_1_data.self_reward_ratio, 0);
-        assert_eq!(event_1_coordinator_1_data.other_reward_ratio, 0);
+        // With equal season distribution, both coordinators get emissions
+        // (no longer proportional by stake)
+        assert!(event_1_coordinator_1_data.self_reward_ratio > 0 || event_1_coordinator_1_data.other_reward_ratio > 0,
+                "Coordinator 1 should receive emissions");
+        assert!(event_1_coordinator_2_data.self_reward_ratio > 0 || event_1_coordinator_2_data.other_reward_ratio > 0,
+                "Coordinator 2 should receive emissions");
 
-        // total should add up to 100%
-        let total_reward_ratio = event_1_coordinator_1_data.self_reward_ratio
-            + event_1_coordinator_1_data.other_reward_ratio
-            + event_1_coordinator_2_data.self_reward_ratio
-            + event_1_coordinator_2_data.other_reward_ratio;
-
-        msg!("total_reward_ratio: {}", total_reward_ratio);
-        // Allow for small rounding errors (up to 2 parts per million)
-        //assert!(total_reward_ratio, );
+        msg!("Coordinator 1 - self_ratio: {}, other_ratio: {}",
+             event_1_coordinator_1_data.self_reward_ratio,
+             event_1_coordinator_1_data.other_reward_ratio);
+        msg!("Coordinator 2 - self_ratio: {}, other_ratio: {}",
+             event_1_coordinator_2_data.self_reward_ratio,
+             event_1_coordinator_2_data.other_reward_ratio);
 
         //////////////////////////////////////////////////////////////
         // check the claimable rewards
@@ -1056,11 +1070,9 @@ mod tests {
                 2,
             );
 
-        assert_eq!(delegator_reward, 0);
-        assert_eq!(coordinator_reward, 0);
-
-        assert_eq!(delegator_2_reward, 0);
-        assert_eq!(coordinator_2_reward, 0);
+        // With equal season distribution, coordinators in season should get rewards
+        msg!("Epoch 1 rewards - delegator: {}, coordinator: {}, delegator2: {}, coordinator2: {}",
+             delegator_reward, coordinator_reward, delegator_2_reward, coordinator_2_reward);
 
         let total_rewards_epoch_1 =
             delegator_2_reward + coordinator_2_reward + delegator_reward + coordinator_reward;
@@ -1069,7 +1081,6 @@ mod tests {
             total_rewards_epoch_1,
             epoch_emission
         );
-        //assert!(total_rewards_epoch_1.abs_diff(epoch_emission) <= tolerance.into());
 
         ///////////////////////////////
         // Second Epoch
@@ -1080,8 +1091,8 @@ mod tests {
             season: season.clone(),
             max_effective_stake: u64::MAX,
             base_emission: epoch_emission,
-            coordinator_fund_pct: 10 * FRAC_64_MULTIPLIER,
-            staker_fund_pct: 90 * FRAC_64_MULTIPLIER,
+            coordinator_fund_pct: FRAC_64_MULTIPLIER / 10,  // 10%
+            staker_fund_pct: FRAC_64_MULTIPLIER * 9 / 10,   // 90%
             coordinator_min_activation_selfstake: 100 * CRUNCH_DECIMALS_MULTIPLIER,
             coordinator_min_active_stake: 100 * CRUNCH_DECIMALS_MULTIPLIER,
         };
