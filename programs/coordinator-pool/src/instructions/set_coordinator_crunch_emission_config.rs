@@ -22,7 +22,7 @@ pub fn set_coordinator_crunch_emission_config(
 ) -> Result<()> {
     require!(
         crunch != Pubkey::default(),
-        CoordinatorPoolError::InvalidCoordinator
+        CoordinatorPoolError::InvalidCrunch
     );
 
     let coordinator = ctx.accounts.coordinator.key();
