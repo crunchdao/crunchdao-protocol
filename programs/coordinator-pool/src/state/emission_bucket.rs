@@ -1,4 +1,7 @@
-use crate::{types::FRAC_64_MULTIPLIER, utils::utils::ratio_scaled};
+use crate::{
+    state::coordinator_pool::CoordinatorPoolData, types::FRAC_64_MULTIPLIER,
+    utils::utils::ratio_scaled,
+};
 
 use {
     crate::{constants::MAX_COORDINATORS, errors::CoordinatorPoolError},
@@ -14,17 +17,20 @@ pub struct EmissionBuckets {
     pub staker_emission: u64,
 }
 
-fn calculate_tes_and_ces(max_effective_stake: u64) -> (u64, Box<[u64; MAX_COORDINATORS]>) {
-    let mut ces_per_coordinator = Box::new([0_u64; MAX_COORDINATORS]);
+pub fn calculate_tes_and_ces(
+    coordinator_pool_data: &CoordinatorPoolData,
+    max_effective_stake: u64,
+) -> (u64, [u64; MAX_COORDINATORS]) {
+    let mut ces_per_coordinator = [0_u64; MAX_COORDINATORS];
     let mut tes = 0;
 
     for coordinator_index in 0..MAX_COORDINATORS {
-        if self.coordinators[coordinator_index] == Pubkey::default() {
+        if coordinator_pool_data.coordinators[coordinator_index] == Pubkey::default() {
             continue;
         }
 
-        let self_stake = self.self_del_state[coordinator_index].total_delegation;
-        let other_stake = self.del_state[coordinator_index].total_delegation;
+        let self_stake = coordinator_pool_data.self_del_state[coordinator_index].total_delegation;
+        let other_stake = coordinator_pool_data.del_state[coordinator_index].total_delegation;
         ces_per_coordinator[coordinator_index] = min(
             max_effective_stake,
             other_stake + min(self_stake, other_stake),
@@ -42,27 +48,17 @@ fn calculate_coordinator_emission(tes: u64, ces: u64, emission: u64) -> u64 {
     coordinator_emission
 }
 
-fn calculate_coordinator_total_emission(
-    total_delegation: u64,
+pub fn calculate_coordinator_total_emission(
     is_active_coordinator: bool,
-    coordinator_index: usize,
-    coordinator_min_activation_selfstake: u64,
     tes: u64,
-    ces: &[u64; MAX_COORDINATORS],
+    ces: u64,
     base_emission: u64,
     season_emission: u64,
 ) -> u64 {
-    let self_stake = total_delegation;
-    if self_stake < coordinator_min_activation_selfstake {
-        return 0;
-    }
-
-    let mut total_emission =
-        calculate_coordinator_emission(tes, ces[coordinator_index], base_emission);
+    let mut total_emission = calculate_coordinator_emission(tes, ces, base_emission);
 
     if is_active_coordinator {
-        let coordinator_season_stake =
-            calculate_coordinator_emission(tes, ces[coordinator_index], season_emission);
+        let coordinator_season_stake = calculate_coordinator_emission(tes, ces, season_emission);
         total_emission += coordinator_season_stake;
     }
     total_emission
@@ -70,8 +66,62 @@ fn calculate_coordinator_total_emission(
 
 #[cfg(test)]
 mod tests {
-    use super::super::advance::tests::setup_pool_and_delegation;
     use crate::types::CRUNCH_DECIMALS_MULTIPLIER;
+
+    pub fn setup_pool_and_delegation() -> CoordinatorPoolData {
+        /*
+        self        del
+        6_000_000   3_000_000
+        2_000_000   1_000_000
+        1_000_000   2_000_000
+        */
+        let mut pool_data = CoordinatorPoolData {
+            last_updated_epoch: 0,
+            claimable_rewards: 0,
+            coordinators: [Pubkey::default(); MAX_COORDINATORS],
+            del_state: [DelegationState::default(); MAX_COORDINATORS],
+            self_del_state: [DelegationState::default(); MAX_COORDINATORS],
+            coordinator_emissions_config: [CoordinatorEmissionConfig::default(); MAX_COORDINATORS],
+            events: [Event::default(); MAX_EVENTS],
+            num_events: 0,
+        };
+
+        //first coordinator goes over max effective stake
+        pool_data.coordinators[0] = Pubkey::new_unique();
+        pool_data.self_del_state[0] = DelegationState {
+            total_delegation: 6_000_000,
+            delta_delegation: 0,
+        };
+        pool_data.del_state[0] = DelegationState {
+            total_delegation: 3_000_000,
+            delta_delegation: 0,
+        };
+
+        //first coordinator stays below max effective stake, but other stake is below self stake
+        //so self stake is not entirely effective
+        pool_data.coordinators[1] = Pubkey::new_unique();
+        pool_data.self_del_state[1] = DelegationState {
+            total_delegation: 2_000_000,
+            delta_delegation: 0,
+        };
+        pool_data.del_state[1] = DelegationState {
+            total_delegation: 1_000_000,
+            delta_delegation: 0,
+        };
+
+        //coordinator stays below max effective stake, and other stake is above self stake
+        //so self stake is entirely effective
+        pool_data.coordinators[2] = Pubkey::new_unique();
+        pool_data.self_del_state[2] = DelegationState {
+            total_delegation: 1_000_000,
+            delta_delegation: 0,
+        };
+        pool_data.del_state[2] = DelegationState {
+            total_delegation: 2_000_000,
+            delta_delegation: 0,
+        };
+        pool_data
+    }
 
     #[test]
     fn test_calculate_tes_and_ces() {

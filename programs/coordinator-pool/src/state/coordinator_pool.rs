@@ -1,9 +1,15 @@
 use {
     super::event::{CoordinatorEventData, Event},
     crate::{
+        accounts::CreateSeason,
         constants::{MAX_COORDINATORS, MAX_EVENTS},
         errors::CoordinatorPoolError,
-        state::{emission_bucket::EmissionBuckets, season::Season},
+        state::{
+            emission_bucket::{
+                calculate_coordinator_total_emission, calculate_tes_and_ces, EmissionBuckets,
+            },
+            season::Season,
+        },
         utils::{
             types::{frac64, FRAC_64_MULTIPLIER},
             utils::ratio_scaled,
@@ -94,6 +100,17 @@ impl Default for CoordinatorEmissionConfig {
             crunch_fund_pct: 100_000_000,
         }
     }
+}
+
+pub struct AdvanceEpochParams {
+    pub base_emission: u64,
+    pub current_epoch: u64,
+    pub season: Season,
+    pub max_effective_stake: u64,
+    pub coordinator_fund_pct: u64,
+    pub staker_fund_pct: u64,
+    pub coordinator_min_activation_selfstake: u64,
+    pub coordinator_min_active_stake: u64,
 }
 
 #[account(zero_copy)]
@@ -320,7 +337,12 @@ impl CoordinatorPoolData {
         Ok(reward)
     }
 
-    pub fn advance(&mut self, current_epoch: u64, season: Season) -> Result<()> {
+    pub fn advance(
+        &mut self,
+        current_epoch: u64,
+        season: Season,
+        params: AdvanceEpochParams,
+    ) -> Result<()> {
         require_gt!(
             current_epoch,
             self.last_updated_epoch,
@@ -330,50 +352,68 @@ impl CoordinatorPoolData {
         let epochs_passed = 1; //for now we just do one epoch for simplicitycurrent_epoch - self.last_updated_epoch;
 
         // For now we only process the active season
-        let total_stake_of_epoch: u64 = self.get_total_season_stake(season.clone());
+        let (total_effective_stake, coordinator_effective_stake) =
+            calculate_tes_and_ces(self, params.max_effective_stake);
 
         msg!(
             "advance: current_epoch={}, last_updated_epoch={}, total_stake_of_epoch={}, season_emission={}",
             current_epoch,
             self.last_updated_epoch,
-            total_stake_of_epoch,
+            total_effective_stake,
             season.epoch_emission
         );
 
         // Only process if there is stake in the season
-        if total_stake_of_epoch > 0 {
+        if total_effective_stake > 0 {
             // Simple initial approach just advances one epoch a time
             // We write one record per coordinator in the season
-            for season_coordinator in season.coordinators.iter() {
-                let coordinator_index = *season_coordinator as usize;
+            for coordinator_index in 0..MAX_COORDINATORS {
+                if self.coordinators[coordinator_index] == Pubkey::default() {
+                    continue;
+                }
 
-                let coordinator_self_delegation =
-                    self.self_del_state[coordinator_index].total_delegation;
-                let coordinator_other_delegation =
-                    self.del_state[coordinator_index].total_delegation;
-                let total_coordinator_delegation =
-                    coordinator_self_delegation + coordinator_other_delegation;
+                let is_active_coordinator = self
+                    .is_active_coordinator(coordinator_index, params.coordinator_min_active_stake);
+                let total_self_stake = self.self_del_state[coordinator_index].total_delegation;
+                if total_self_stake < params.coordinator_min_activation_selfstake {
+                    continue;
+                }
+                let emission_for_coordinator = calculate_coordinator_total_emission(
+                    is_active_coordinator,
+                    total_effective_stake,
+                    coordinator_effective_stake[coordinator_index],
+                    params.base_emission,
+                    season.epoch_emission,
+                );
+                if emission_for_coordinator == 0 {
+                    continue;
+                }
+
+                let coordinator_buckets = self.fill_emission_buckets(
+                    coordinator_index,
+                    emission_for_coordinator,
+                    params.coordinator_fund_pct,
+                    params.staker_fund_pct,
+                    params.coordinator_min_active_stake,
+                );
 
                 msg!(
-                    "Coordinator {}: self_del={}, other_del={}, total={}, self_delta={}, other_delta={}",
+                    "Coordinator {}: self staking={}, staker staking={}",
                     coordinator_index,
-                    coordinator_self_delegation,
-                    coordinator_other_delegation,
-                    total_coordinator_delegation,
-                    self.self_del_state[coordinator_index].delta_delegation,
-                    self.del_state[coordinator_index].delta_delegation
+                    coordinator_buckets.coordinator_emission,
+                    coordinator_buckets.staker_emission,
                 );
 
                 let global_self_ratio = Self::calculate_global_self_ratio(
-                    coordinator_self_delegation,
-                    total_coordinator_delegation,
-                    total_stake_of_epoch,
+                    coordinator_buckets.coordinator_emission,
+                    coordinator_effective_stake[coordinator_index],
+                    total_effective_stake,
                 );
 
                 let global_other_ratio = Self::calculate_global_other_ratio(
-                    coordinator_other_delegation,
-                    total_coordinator_delegation,
-                    total_stake_of_epoch,
+                    coordinator_buckets.staker_emission,
+                    coordinator_effective_stake[coordinator_index],
+                    total_effective_stake,
                 );
 
                 msg!(
