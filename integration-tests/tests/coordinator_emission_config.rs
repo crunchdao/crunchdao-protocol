@@ -55,7 +55,7 @@ async fn setup_emission_config_test() -> TestContext {
 async fn test_update_coordinator_emission_config_invalid_sum() {
     let mut ctx = setup_emission_config_test().await;
 
-    // Try to update with percentages that don't sum to 100%
+    // Test case 1: Try to update with percentages that sum to less than 100%
     let coordinator_pct = 500_000_000; // 50%
     let staker_pct = 400_000_000; // 40%
     let crunch_fund_pct = 50_000_000; // 5% - total is only 95%
@@ -75,13 +75,8 @@ async fn test_update_coordinator_emission_config_invalid_sum() {
         result,
         coordinator_pool::errors::CoordinatorPoolError::InvalidEmissionConfig
     );
-}
 
-#[tokio::test]
-async fn test_update_coordinator_emission_config_invalid_sum_over_100() {
-    let mut ctx = setup_emission_config_test().await;
-
-    // Try to update with percentages that sum to more than 100%
+    // Test case 2: Try to update with percentages that sum to more than 100%
     let coordinator_pct = 600_000_000; // 60%
     let staker_pct = 400_000_000; // 40%
     let crunch_fund_pct = 100_000_000; // 10% - total is 110%
@@ -104,10 +99,10 @@ async fn test_update_coordinator_emission_config_invalid_sum_over_100() {
 }
 
 #[tokio::test]
-async fn test_update_coordinator_emission_config_different_split() {
+async fn test_update_coordinator_emission_config_correct_split() {
     let mut ctx = setup_emission_config_test().await;
 
-    // Test with a different valid split (70/20/10)
+    // Test with a valid split (70/20/10)
     let coordinator_pct = 700_000_000; // 70%
     let staker_pct = 200_000_000; // 20%
     let crunch_fund_pct = 100_000_000; // 10%
