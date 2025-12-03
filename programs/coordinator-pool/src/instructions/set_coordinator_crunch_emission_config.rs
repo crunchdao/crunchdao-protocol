@@ -22,6 +22,11 @@ pub fn set_coordinator_crunch_emission_config(
     dataprovider_emission_amount: u64,
     compute_provider_emission_amount: u64,
 ) -> Result<()> {
+    require!(
+        crunch != Pubkey::default(),
+        CoordinatorPoolError::InvalidCoordinator
+    );
+
     let coordinator = ctx.accounts.coordinator.key();
 
     let mut pool_data = ctx.accounts.pool_data.load_mut()?;
@@ -54,7 +59,7 @@ pub fn set_coordinator_crunch_emission_config(
     } else if let Some(idx) = empty_slot {
         idx
     } else {
-        return err!(CoordinatorPoolError::TooManyCoordinatorsForSeason); // Reusing this error or we can add a new one
+        return err!(CoordinatorPoolError::MaxCrunchSlotsReached);
     };
 
     // Update the coordinator's crunch emission config

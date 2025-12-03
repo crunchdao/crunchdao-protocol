@@ -1,9 +1,7 @@
 use {
     super::event::{CoordinatorEventData, Event},
     crate::{
-        constants::{
-            CRUNCH_DECIMALS_MULTIPLIER, MAX_COORDINATORS, MAX_CRUNCHES_PER_COORDINATOR, MAX_EVENTS,
-        },
+        constants::{MAX_COORDINATORS, MAX_CRUNCHES_PER_COORDINATOR, MAX_EVENTS},
         errors::CoordinatorPoolError,
         state::{
             emission_bucket::{
@@ -26,7 +24,6 @@ use {
     std::{
         cmp::min,
         convert::{TryFrom, TryInto},
-        default,
     },
 };
 
