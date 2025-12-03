@@ -2617,46 +2617,51 @@ export type CoordinatorPool = {
     },
     {
       "code": 6034,
+      "name": "maxCrunchSlotsReached",
+      "msg": "Maximum crunch slots reached per coordinator (max 5)"
+    },
+    {
+      "code": 6035,
       "name": "noActiveSeason",
       "msg": "No active season"
     },
     {
-      "code": 6035,
+      "code": 6036,
       "name": "noProposedRewardAuthority",
       "msg": "No proposed reward program authority has been set"
     },
     {
-      "code": 6036,
+      "code": 6037,
       "name": "onlyProposedRewardAuthorityCanAccept",
       "msg": "Only the proposed reward program authority can accept"
     },
     {
-      "code": 6037,
+      "code": 6038,
       "name": "genericOverflow",
       "msg": "An arithmetic operation unexpectedly overflowed"
     },
     {
-      "code": 6038,
+      "code": 6039,
       "name": "invalidStakePositionsAccount",
       "msg": "Stake positions account does not match the staking account owner"
     },
     {
-      "code": 6039,
+      "code": 6040,
       "name": "coordinatorMinActivationAmountViolation",
       "msg": "Coordinator's active stake is below the minimum required amount"
     },
     {
-      "code": 6040,
+      "code": 6041,
       "name": "insufficientSelfStakeForCoordinator",
       "msg": "Insufficient self-stake for coordinator activation"
     },
     {
-      "code": 6041,
+      "code": 6042,
       "name": "genericUnderflow",
       "msg": "An arithmetic operation unexpectedly underflowed"
     },
     {
-      "code": 6042,
+      "code": 6043,
       "name": "baseEmissionTooHigh",
       "msg": "Base emission value is too high"
     }

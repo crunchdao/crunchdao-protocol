@@ -279,7 +279,9 @@ crunchCommand
 
 crunchCommand
   .command("set-emission-config")
-  .description("Set crunch emission configuration for cruncher, dataprovider, and compute provider rewards")
+  .description(
+    "Set crunch emission configuration for cruncher, dataprovider, and compute provider rewards"
+  )
   .argument("<crunchName>", "Name of the crunch")
   .argument("<cruncherEmissionAmount>", "Emission amount for crunchers")
   .argument("<dataproviderEmissionAmount>", "Emission amount for data providers")
