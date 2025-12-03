@@ -2766,6 +2766,19 @@
             }
           },
           {
+            "name": "fund_budget",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "FundBudget"
+                  }
+                },
+                215
+              ]
+            }
+          },
+          {
             "name": "events",
             "type": {
               "array": [
@@ -2874,6 +2887,127 @@
                 215
               ]
             }
+          }
+        ]
+      }
+    },
+    {
+      "name": "FundBudget",
+      "docs": [
+        "Fund budget tracking with expiring emissions (52-week rolling window)"
+      ],
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "crunch_balance",
+            "docs": [
+              "Current balance available for crunch rewards"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "coordinator_balance",
+            "docs": [
+              "Current balance available for coordinator rewards"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "delegator_balance",
+            "docs": [
+              "Current balance available for delegator rewards"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "num_events",
+            "docs": [
+              "Total number of events ever created (monotonically increasing)"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "events",
+            "docs": [
+              "Circular buffer of emission events (52 weeks of data)"
+            ],
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "FundBudgetEvent"
+                  }
+                },
+                52
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "FundBudgetEvent",
+      "docs": [
+        "Represents emissions for a single epoch that will expire after 52 weeks if unused"
+      ],
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "epoch",
+            "docs": [
+              "Epoch number when these emissions were added"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "crunch_emission",
+            "docs": [
+              "Emission allocated to crunches this epoch"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "coordinator_emission",
+            "docs": [
+              "Emission allocated to coordinators this epoch"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "delegator_emission",
+            "docs": [
+              "Emission allocated to delegators this epoch"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "crunch_spent",
+            "docs": [
+              "Amount spent from crunch emissions"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "coordinator_spent",
+            "docs": [
+              "Amount spent from coordinator emissions"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "delegator_spent",
+            "docs": [
+              "Amount spent from delegator emissions"
+            ],
+            "type": "u64"
           }
         ]
       }

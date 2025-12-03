@@ -683,6 +683,7 @@ mod tests {
             del_state: [DelegationState::default(); MAX_COORDINATORS],
             self_del_state: [DelegationState::default(); MAX_COORDINATORS],
             events: [Event::default(); MAX_EVENTS],
+            fund_budget: [FundBudget::default(); MAX_COORDINATORS],
             num_events: 0,
         };
 
@@ -702,6 +703,7 @@ mod tests {
             del_state: [DelegationState::default(); MAX_COORDINATORS],
             self_del_state: [DelegationState::default(); MAX_COORDINATORS],
             events: [Event::default(); MAX_EVENTS],
+            fund_budget: [FundBudget::default(); MAX_COORDINATORS],
             num_events: 0,
         };
 
@@ -822,6 +824,7 @@ mod tests {
             del_state: [DelegationState::default(); MAX_COORDINATORS],
             self_del_state: [DelegationState::default(); MAX_COORDINATORS],
             events: [Event::default(); MAX_EVENTS],
+            fund_budget: [FundBudget::default(); MAX_COORDINATORS],
             num_events: 0,
         };
 
