@@ -387,12 +387,12 @@ impl CoordinatorPoolData {
                     continue;
                 }
 
-                let is_active_coordinator = self
-                    .is_active_coordinator(coordinator_index, params.coordinator_min_active_stake);
                 let total_self_stake = self.self_del_state[coordinator_index].total_delegation;
                 if total_self_stake < params.coordinator_min_activation_selfstake {
                     continue;
                 }
+                let is_active_coordinator = self
+                    .is_active_coordinator(coordinator_index, params.coordinator_min_active_stake);
                 let emission_for_coordinator = calculate_coordinator_total_emission(
                     is_active_coordinator,
                     total_effective_stake,
