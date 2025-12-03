@@ -2611,6 +2611,11 @@ export type CoordinatorPool = {
     },
     {
       "code": 6041,
+      "name": "genericUnderflow",
+      "msg": "An arithmetic operation unexpectedly underflowed"
+    },
+    {
+      "code": 6042,
       "name": "baseEmissionTooHigh",
       "msg": "Base emission value is too high"
     }
@@ -2646,6 +2651,29 @@ export type CoordinatorPool = {
           {
             "name": "name",
             "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "coordinatorEmissionConfig",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "coordinatorPct",
+            "type": "u64"
+          },
+          {
+            "name": "stakerPct",
+            "type": "u64"
+          },
+          {
+            "name": "crunchFundPct",
+            "type": "u64"
           }
         ]
       }
@@ -2778,6 +2806,19 @@ export type CoordinatorPool = {
                 {
                   "defined": {
                     "name": "fundBudget"
+                  }
+                },
+                215
+              ]
+            }
+          },
+          {
+            "name": "coordinatorEmissionsConfig",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "coordinatorEmissionConfig"
                   }
                 },
                 215

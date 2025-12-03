@@ -2605,6 +2605,11 @@
     },
     {
       "code": 6041,
+      "name": "GenericUnderflow",
+      "msg": "An arithmetic operation unexpectedly underflowed"
+    },
+    {
+      "code": 6042,
       "name": "BaseEmissionTooHigh",
       "msg": "Base emission value is too high"
     }
@@ -2640,6 +2645,29 @@
           {
             "name": "name",
             "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CoordinatorEmissionConfig",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "coordinator_pct",
+            "type": "u64"
+          },
+          {
+            "name": "staker_pct",
+            "type": "u64"
+          },
+          {
+            "name": "crunch_fund_pct",
+            "type": "u64"
           }
         ]
       }
@@ -2759,6 +2787,19 @@
                 {
                   "defined": {
                     "name": "DelegationState"
+                  }
+                },
+                215
+              ]
+            }
+          },
+          {
+            "name": "coordinator_emissions_config",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "CoordinatorEmissionConfig"
                   }
                 },
                 215
