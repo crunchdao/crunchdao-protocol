@@ -81,4 +81,10 @@ pub enum CoordinatorPoolError {
     RewardProgramAuthorityRequired,
     #[msg("Invalid emission checkpoints account")]
     InvalidEmissionCheckpointsAccount,
+    #[msg("Cruncher pubkeys and rewards arrays must have the same length")]
+    MismatchedCruncherArrayLengths,
+    #[msg("Compute provider pubkeys and rewards arrays must have the same length")]
+    MismatchedComputeProviderArrayLengths,
+    #[msg("Data provider pubkeys and rewards arrays must have the same length")]
+    MismatchedDataProviderArrayLengths,
 }

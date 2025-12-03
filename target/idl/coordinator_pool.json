@@ -2771,6 +2771,21 @@
       "code": 6048,
       "name": "InvalidEmissionCheckpointsAccount",
       "msg": "Invalid emission checkpoints account"
+    },
+    {
+      "code": 6049,
+      "name": "MismatchedCruncherArrayLengths",
+      "msg": "Cruncher pubkeys and rewards arrays must have the same length"
+    },
+    {
+      "code": 6050,
+      "name": "MismatchedComputeProviderArrayLengths",
+      "msg": "Compute provider pubkeys and rewards arrays must have the same length"
+    },
+    {
+      "code": 6051,
+      "name": "MismatchedDataProviderArrayLengths",
+      "msg": "Data provider pubkeys and rewards arrays must have the same length"
     }
   ],
   "types": [
@@ -2789,19 +2804,6 @@
           {
             "name": "reward",
             "type": "u64"
-          },
-          {
-            "name": "claimed",
-            "type": "u8"
-          },
-          {
-            "name": "_padding",
-            "type": {
-              "array": [
-                "u8",
-                7
-              ]
-            }
           }
         ]
       }
@@ -3053,19 +3055,6 @@
           {
             "name": "reward",
             "type": "u64"
-          },
-          {
-            "name": "claimed",
-            "type": "u8"
-          },
-          {
-            "name": "_padding",
-            "type": {
-              "array": [
-                "u8",
-                7
-              ]
-            }
           }
         ]
       }
@@ -3085,19 +3074,6 @@
           {
             "name": "reward",
             "type": "u64"
-          },
-          {
-            "name": "claimed",
-            "type": "u8"
-          },
-          {
-            "name": "_padding",
-            "type": {
-              "array": [
-                "u8",
-                7
-              ]
-            }
           }
         ]
       }
@@ -3150,17 +3126,8 @@
             "type": "pubkey"
           },
           {
-            "name": "checkpoint_index",
-            "type": "u16"
-          },
-          {
-            "name": "_padding",
-            "type": {
-              "array": [
-                "u8",
-                6
-              ]
-            }
+            "name": "epoch",
+            "type": "u64"
           },
           {
             "name": "crunchers",
@@ -3171,7 +3138,7 @@
                     "name": "CruncherEmission"
                   }
                 },
-                200
+                50
               ]
             }
           },
@@ -3197,7 +3164,7 @@
                     "name": "DataProviderEmission"
                   }
                 },
-                10
+                5
               ]
             }
           }
@@ -3227,7 +3194,7 @@
                         "name": "EmissionCheckpoint"
                       }
                     },
-                    52
+                    12
                   ]
                 },
                 215

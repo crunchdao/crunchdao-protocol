@@ -2777,6 +2777,21 @@ export type CoordinatorPool = {
       "code": 6048,
       "name": "invalidEmissionCheckpointsAccount",
       "msg": "Invalid emission checkpoints account"
+    },
+    {
+      "code": 6049,
+      "name": "mismatchedCruncherArrayLengths",
+      "msg": "Cruncher pubkeys and rewards arrays must have the same length"
+    },
+    {
+      "code": 6050,
+      "name": "mismatchedComputeProviderArrayLengths",
+      "msg": "Compute provider pubkeys and rewards arrays must have the same length"
+    },
+    {
+      "code": 6051,
+      "name": "mismatchedDataProviderArrayLengths",
+      "msg": "Data provider pubkeys and rewards arrays must have the same length"
     }
   ],
   "types": [
@@ -2795,19 +2810,6 @@ export type CoordinatorPool = {
           {
             "name": "reward",
             "type": "u64"
-          },
-          {
-            "name": "claimed",
-            "type": "u8"
-          },
-          {
-            "name": "padding",
-            "type": {
-              "array": [
-                "u8",
-                7
-              ]
-            }
           }
         ]
       }
@@ -3059,19 +3061,6 @@ export type CoordinatorPool = {
           {
             "name": "reward",
             "type": "u64"
-          },
-          {
-            "name": "claimed",
-            "type": "u8"
-          },
-          {
-            "name": "padding",
-            "type": {
-              "array": [
-                "u8",
-                7
-              ]
-            }
           }
         ]
       }
@@ -3091,19 +3080,6 @@ export type CoordinatorPool = {
           {
             "name": "reward",
             "type": "u64"
-          },
-          {
-            "name": "claimed",
-            "type": "u8"
-          },
-          {
-            "name": "padding",
-            "type": {
-              "array": [
-                "u8",
-                7
-              ]
-            }
           }
         ]
       }
@@ -3156,17 +3132,8 @@ export type CoordinatorPool = {
             "type": "pubkey"
           },
           {
-            "name": "checkpointIndex",
-            "type": "u16"
-          },
-          {
-            "name": "padding",
-            "type": {
-              "array": [
-                "u8",
-                6
-              ]
-            }
+            "name": "epoch",
+            "type": "u64"
           },
           {
             "name": "crunchers",
@@ -3177,7 +3144,7 @@ export type CoordinatorPool = {
                     "name": "cruncherEmission"
                   }
                 },
-                200
+                50
               ]
             }
           },
@@ -3203,7 +3170,7 @@ export type CoordinatorPool = {
                     "name": "dataProviderEmission"
                   }
                 },
-                10
+                5
               ]
             }
           }
@@ -3233,7 +3200,7 @@ export type CoordinatorPool = {
                         "name": "emissionCheckpoint"
                       }
                     },
-                    52
+                    12
                   ]
                 },
                 215

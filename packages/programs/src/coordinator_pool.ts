@@ -213,6 +213,118 @@ export type CoordinatorPool = {
       ]
     },
     {
+      "name": "addEmissionCheckpoint",
+      "discriminator": [
+        199,
+        71,
+        38,
+        40,
+        156,
+        223,
+        249,
+        223
+      ],
+      "accounts": [
+        {
+          "name": "rewardProgramAuthority",
+          "signer": true
+        },
+        {
+          "name": "poolConfig",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  51
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "coordinatorPoolData",
+          "relations": [
+            "poolConfig"
+          ]
+        },
+        {
+          "name": "emissionCheckpointsBuffer",
+          "writable": true,
+          "relations": [
+            "poolConfig"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "crunch",
+          "type": "pubkey"
+        },
+        {
+          "name": "cruncherPubkeys",
+          "type": {
+            "vec": "pubkey"
+          }
+        },
+        {
+          "name": "cruncherRewards",
+          "type": {
+            "vec": "u64"
+          }
+        },
+        {
+          "name": "computeProviderPubkeys",
+          "type": {
+            "vec": "pubkey"
+          }
+        },
+        {
+          "name": "computeProviderRewards",
+          "type": {
+            "vec": "u64"
+          }
+        },
+        {
+          "name": "dataProviderPubkeys",
+          "type": {
+            "vec": "pubkey"
+          }
+        },
+        {
+          "name": "dataProviderRewards",
+          "type": {
+            "vec": "u64"
+          }
+        }
+      ]
+    },
+    {
       "name": "advanceEpoch",
       "discriminator": [
         93,
@@ -1190,6 +1302,10 @@ export type CoordinatorPool = {
         },
         {
           "name": "coordinatorPoolData",
+          "writable": true
+        },
+        {
+          "name": "emissionCheckpointsBuffer",
           "writable": true
         },
         {
@@ -2371,6 +2487,19 @@ export type CoordinatorPool = {
       ]
     },
     {
+      "name": "emissionCheckpoints",
+      "discriminator": [
+        9,
+        73,
+        107,
+        105,
+        232,
+        244,
+        173,
+        114
+      ]
+    },
+    {
       "name": "positionData",
       "discriminator": [
         85,
@@ -2618,9 +2747,73 @@ export type CoordinatorPool = {
       "code": 6042,
       "name": "baseEmissionTooHigh",
       "msg": "Base emission value is too high"
+    },
+    {
+      "code": 6043,
+      "name": "invalidCrunch",
+      "msg": "Invalid crunch pubkey"
+    },
+    {
+      "code": 6044,
+      "name": "tooManyCrunchers",
+      "msg": "Too many crunchers for checkpoint"
+    },
+    {
+      "code": 6045,
+      "name": "tooManyComputeProviders",
+      "msg": "Too many compute providers for checkpoint"
+    },
+    {
+      "code": 6046,
+      "name": "tooManyDataProviders",
+      "msg": "Too many data providers for checkpoint"
+    },
+    {
+      "code": 6047,
+      "name": "rewardProgramAuthorityRequired",
+      "msg": "Only reward program authority can perform this action"
+    },
+    {
+      "code": 6048,
+      "name": "invalidEmissionCheckpointsAccount",
+      "msg": "Invalid emission checkpoints account"
+    },
+    {
+      "code": 6049,
+      "name": "mismatchedCruncherArrayLengths",
+      "msg": "Cruncher pubkeys and rewards arrays must have the same length"
+    },
+    {
+      "code": 6050,
+      "name": "mismatchedComputeProviderArrayLengths",
+      "msg": "Compute provider pubkeys and rewards arrays must have the same length"
+    },
+    {
+      "code": 6051,
+      "name": "mismatchedDataProviderArrayLengths",
+      "msg": "Data provider pubkeys and rewards arrays must have the same length"
     }
   ],
   "types": [
+    {
+      "name": "computeProviderEmission",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "computeProvider",
+            "type": "pubkey"
+          },
+          {
+            "name": "reward",
+            "type": "u64"
+          }
+        ]
+      }
+    },
     {
       "name": "coordinator",
       "type": {
@@ -2704,6 +2897,10 @@ export type CoordinatorPool = {
         "fields": [
           {
             "name": "coordinatorPoolData",
+            "type": "pubkey"
+          },
+          {
+            "name": "emissionCheckpointsBuffer",
             "type": "pubkey"
           },
           {
@@ -2850,6 +3047,44 @@ export type CoordinatorPool = {
       }
     },
     {
+      "name": "cruncherEmission",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "cruncher",
+            "type": "pubkey"
+          },
+          {
+            "name": "reward",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "dataProviderEmission",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "dataProvider",
+            "type": "pubkey"
+          },
+          {
+            "name": "reward",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
       "name": "delegationRecord",
       "type": {
         "kind": "struct",
@@ -2880,6 +3115,130 @@ export type CoordinatorPool = {
           {
             "name": "deltaDelegation",
             "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "emissionCheckpoint",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "crunch",
+            "type": "pubkey"
+          },
+          {
+            "name": "checkpointIndex",
+            "type": "u16"
+          },
+          {
+            "name": "padding",
+            "type": {
+              "array": [
+                "u8",
+                6
+              ]
+            }
+          },
+          {
+            "name": "crunchers",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "cruncherEmission"
+                  }
+                },
+                50
+              ]
+            }
+          },
+          {
+            "name": "computeProviders",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "computeProviderEmission"
+                  }
+                },
+                2
+              ]
+            }
+          },
+          {
+            "name": "dataProviders",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "dataProviderEmission"
+                  }
+                },
+                5
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "emissionCheckpointEvent",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "checkpointCount",
+            "type": "u64"
+          },
+          {
+            "name": "checkpoints",
+            "type": {
+              "array": [
+                {
+                  "array": [
+                    {
+                      "defined": {
+                        "name": "emissionCheckpoint"
+                      }
+                    },
+                    12
+                  ]
+                },
+                215
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "emissionCheckpoints",
+      "serialization": "bytemuck",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "lastEpoch",
+            "type": "u64"
+          },
+          {
+            "name": "checkpointEvents",
+            "type": {
+              "defined": {
+                "name": "emissionCheckpointEvent"
+              }
+            }
           }
         ]
       }
