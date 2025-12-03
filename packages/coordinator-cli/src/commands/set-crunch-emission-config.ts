@@ -1,6 +1,7 @@
 import { PublicKey } from "@solana/web3.js";
+import { BN } from "@coral-xyz/anchor";
 import { EnhancedBaseCommand } from "@crunchdao/shared-cli";
-import { CrunchAccountServiceWithContext } from "@crunchdao/sdk";
+import { CrunchAccountServiceWithContext, getCoordinatorAddress } from "@crunchdao/sdk";
 
 export class SetCrunchEmissionConfigCommand extends EnhancedBaseCommand {
   async execute(
@@ -19,25 +20,29 @@ export class SetCrunchEmissionConfigCommand extends EnhancedBaseCommand {
     // Validate that the crunch belongs to the coordinator
     try {
       const crunch = await crunchAccountService.getCrunch(crunchAddress);
-      const signerPublicKey = this.getSigner();
+      const signerWallet = this.getSigner();
 
-      if (!crunch.coordinator.equals(signerPublicKey)) {
+      // Derive the coordinator PDA from the signer's wallet
+      const coordinatorPDA = getCoordinatorAddress(signerWallet);
+
+      if (!crunch.coordinator.equals(coordinatorPDA)) {
         const customError = this.createEnhancedError(
-          `Crunch "${crunchName}" does not belong to coordinator ${signerPublicKey.toBase58()}. Crunch owner: ${crunch.coordinator.toBase58()}`,
+          `Crunch "${crunchName}" does not belong to your coordinator account. Crunch owner: ${crunch.coordinator.toBase58()}, Your coordinator: ${coordinatorPDA.toBase58()}`,
           "CrunchOwnershipError",
           "CRUNCH_NOT_OWNED_BY_COORDINATOR",
           {
             crunchName,
             crunchAddress: crunchAddress.toBase58(),
             crunchOwner: crunch.coordinator.toBase58(),
-            coordinator: signerPublicKey.toBase58(),
+            yourCoordinator: coordinatorPDA.toBase58(),
+            signerWallet: signerWallet.toBase58(),
             suggestion:
               "Only the crunch owner can set emission config. Use a different crunch or sign with the correct coordinator wallet.",
           }
         );
         return this.handleError(customError);
       }
-    } catch (error) {
+    } catch (error: any) {
       // If the crunch doesn't exist, provide a helpful error
       if (error.message?.includes("Account does not exist")) {
         const customError = this.createEnhancedError(
@@ -57,9 +62,9 @@ export class SetCrunchEmissionConfigCommand extends EnhancedBaseCommand {
     }
 
     // Parse emission amounts
-    const cruncherAmount = BigInt(cruncherEmissionAmount);
-    const dataproviderAmount = BigInt(dataproviderEmissionAmount);
-    const computeProviderAmount = BigInt(computeProviderEmissionAmount);
+    const cruncherAmount = new BN(cruncherEmissionAmount);
+    const dataproviderAmount = new BN(dataproviderEmissionAmount);
+    const computeProviderAmount = new BN(computeProviderEmissionAmount);
 
     try {
       await this.executeOrProposeInstructions(async () => {
