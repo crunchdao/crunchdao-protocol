@@ -18,11 +18,9 @@ pub async fn update_coordinator_emission_config(
     staker_pct: u64,
     crunch_fund_pct: u64,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let pool_config = Pubkey::find_program_address(
-        &[COORDINATOR_POOL_CONFIG.as_bytes()],
-        &coordinator_pool::ID,
-    )
-    .0;
+    let pool_config =
+        Pubkey::find_program_address(&[COORDINATOR_POOL_CONFIG.as_bytes()], &coordinator_pool::ID)
+            .0;
 
     let seasons_pda =
         Pubkey::find_program_address(&[SEASONS_SEED.as_bytes()], &coordinator_pool::ID).0;

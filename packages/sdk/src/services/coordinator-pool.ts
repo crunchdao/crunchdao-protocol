@@ -244,7 +244,9 @@ export async function updateCoordinatorEmissionConfigInstruction(
   stakerPct: BN,
   crunchFundPct: BN
 ): Promise<TransactionInstruction> {
-  const { getCoordinatorPoolConfigPDA, getCoordinatorPoolConfig } = await import("./coordinator-pool/coordinator-pool-proxy");
+  const { getCoordinatorPoolConfigPDA, getCoordinatorPoolConfig } = await import(
+    "./coordinator-pool/coordinator-pool-proxy"
+  );
   const { getSeasonsAddress } = await import("../pdas");
 
   const poolConfigPDA = await getCoordinatorPoolConfigPDA(coordinatorPoolProgram);
