@@ -53,12 +53,7 @@ pub fn add_emission_checkpoint(
         CoordinatorPoolError::InvalidCrunch
     );
 
-    // Extract the coordinator pubkey (first field after discriminator, 32 bytes)
-    if crunch_data.len() < 40 {
-        return Err(CoordinatorPoolError::InvalidCrunch.into());
-    }
-
-    // Read exactly 32 bytes for the coordinator pubkey
+    // Read exactly 32 bytes for the coordinator pubkey (first field after discriminator)
     let coordinator_bytes = &crunch_data[8..40];
     let crunch_coordinator =
         Pubkey::try_from(coordinator_bytes).map_err(|_| CoordinatorPoolError::InvalidCrunch)?;
@@ -102,16 +97,8 @@ pub fn add_emission_checkpoint(
     let coordinator_pool_data = ctx.accounts.coordinator_pool_data.load()?;
 
     // Find the coordinator index for the signer
-    let coordinator_pubkey = ctx.accounts.coordinator.key();
-    let mut coordinator_index: Option<usize> = None;
-    for i in 0..MAX_COORDINATORS {
-        if coordinator_pool_data.coordinators[i] == coordinator_pubkey {
-            coordinator_index = Some(i);
-            break;
-        }
-    }
-
-    let coordinator_index = coordinator_index.ok_or(CoordinatorPoolError::CoordinatorNotFound)?;
+    let coordinator_index =
+        coordinator_pool_data.get_coordinator_index(&ctx.accounts.coordinator.key())?;
 
     let mut emission_checkpoints = ctx.accounts.emission_checkpoints_buffer.load_mut()?;
 
