@@ -207,6 +207,118 @@
       ]
     },
     {
+      "name": "add_emission_checkpoint",
+      "discriminator": [
+        199,
+        71,
+        38,
+        40,
+        156,
+        223,
+        249,
+        223
+      ],
+      "accounts": [
+        {
+          "name": "reward_program_authority",
+          "signer": true
+        },
+        {
+          "name": "pool_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  51
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "coordinator_pool_data",
+          "relations": [
+            "pool_config"
+          ]
+        },
+        {
+          "name": "emission_checkpoints_buffer",
+          "writable": true,
+          "relations": [
+            "pool_config"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "crunch",
+          "type": "pubkey"
+        },
+        {
+          "name": "cruncher_pubkeys",
+          "type": {
+            "vec": "pubkey"
+          }
+        },
+        {
+          "name": "cruncher_rewards",
+          "type": {
+            "vec": "u64"
+          }
+        },
+        {
+          "name": "compute_provider_pubkeys",
+          "type": {
+            "vec": "pubkey"
+          }
+        },
+        {
+          "name": "compute_provider_rewards",
+          "type": {
+            "vec": "u64"
+          }
+        },
+        {
+          "name": "data_provider_pubkeys",
+          "type": {
+            "vec": "pubkey"
+          }
+        },
+        {
+          "name": "data_provider_rewards",
+          "type": {
+            "vec": "u64"
+          }
+        }
+      ]
+    },
+    {
       "name": "advance_epoch",
       "discriminator": [
         93,
@@ -1184,6 +1296,10 @@
         },
         {
           "name": "coordinator_pool_data",
+          "writable": true
+        },
+        {
+          "name": "emission_checkpoints_buffer",
           "writable": true
         },
         {
@@ -2365,6 +2481,19 @@
       ]
     },
     {
+      "name": "EmissionCheckpoints",
+      "discriminator": [
+        9,
+        73,
+        107,
+        105,
+        232,
+        244,
+        173,
+        114
+      ]
+    },
+    {
       "name": "PositionData",
       "discriminator": [
         85,
@@ -2612,9 +2741,71 @@
       "code": 6042,
       "name": "BaseEmissionTooHigh",
       "msg": "Base emission value is too high"
+    },
+    {
+      "code": 6043,
+      "name": "InvalidCrunch",
+      "msg": "Invalid crunch pubkey"
+    },
+    {
+      "code": 6044,
+      "name": "TooManyCrunchers",
+      "msg": "Too many crunchers for checkpoint"
+    },
+    {
+      "code": 6045,
+      "name": "TooManyComputeProviders",
+      "msg": "Too many compute providers for checkpoint"
+    },
+    {
+      "code": 6046,
+      "name": "TooManyDataProviders",
+      "msg": "Too many data providers for checkpoint"
+    },
+    {
+      "code": 6047,
+      "name": "RewardProgramAuthorityRequired",
+      "msg": "Only reward program authority can perform this action"
+    },
+    {
+      "code": 6048,
+      "name": "InvalidEmissionCheckpointsAccount",
+      "msg": "Invalid emission checkpoints account"
     }
   ],
   "types": [
+    {
+      "name": "ComputeProviderEmission",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "compute_provider",
+            "type": "pubkey"
+          },
+          {
+            "name": "reward",
+            "type": "u64"
+          },
+          {
+            "name": "claimed",
+            "type": "u8"
+          },
+          {
+            "name": "_padding",
+            "type": {
+              "array": [
+                "u8",
+                7
+              ]
+            }
+          }
+        ]
+      }
+    },
     {
       "name": "Coordinator",
       "type": {
@@ -2698,6 +2889,10 @@
         "fields": [
           {
             "name": "coordinator_pool_data",
+            "type": "pubkey"
+          },
+          {
+            "name": "emission_checkpoints_buffer",
             "type": "pubkey"
           },
           {
@@ -2844,6 +3039,70 @@
       }
     },
     {
+      "name": "CruncherEmission",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "cruncher",
+            "type": "pubkey"
+          },
+          {
+            "name": "reward",
+            "type": "u64"
+          },
+          {
+            "name": "claimed",
+            "type": "u8"
+          },
+          {
+            "name": "_padding",
+            "type": {
+              "array": [
+                "u8",
+                7
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "DataProviderEmission",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "data_provider",
+            "type": "pubkey"
+          },
+          {
+            "name": "reward",
+            "type": "u64"
+          },
+          {
+            "name": "claimed",
+            "type": "u8"
+          },
+          {
+            "name": "_padding",
+            "type": {
+              "array": [
+                "u8",
+                7
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
       "name": "DelegationRecord",
       "type": {
         "kind": "struct",
@@ -2874,6 +3133,130 @@
           {
             "name": "delta_delegation",
             "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "EmissionCheckpoint",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "crunch",
+            "type": "pubkey"
+          },
+          {
+            "name": "checkpoint_index",
+            "type": "u16"
+          },
+          {
+            "name": "_padding",
+            "type": {
+              "array": [
+                "u8",
+                6
+              ]
+            }
+          },
+          {
+            "name": "crunchers",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "CruncherEmission"
+                  }
+                },
+                200
+              ]
+            }
+          },
+          {
+            "name": "compute_providers",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "ComputeProviderEmission"
+                  }
+                },
+                2
+              ]
+            }
+          },
+          {
+            "name": "data_providers",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "DataProviderEmission"
+                  }
+                },
+                10
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "EmissionCheckpointEvent",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "checkpoint_count",
+            "type": "u64"
+          },
+          {
+            "name": "checkpoints",
+            "type": {
+              "array": [
+                {
+                  "array": [
+                    {
+                      "defined": {
+                        "name": "EmissionCheckpoint"
+                      }
+                    },
+                    52
+                  ]
+                },
+                215
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "EmissionCheckpoints",
+      "serialization": "bytemuck",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "last_epoch",
+            "type": "u64"
+          },
+          {
+            "name": "checkpoint_events",
+            "type": {
+              "defined": {
+                "name": "EmissionCheckpointEvent"
+              }
+            }
           }
         ]
       }

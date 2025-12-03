@@ -21,3 +21,6 @@ pub use merge_delegation_positions::*;
 
 pub mod validate_min_stake;
 pub use validate_min_stake::*;
+
+pub mod add_emission_checkpoint;
+pub use add_emission_checkpoint::*;

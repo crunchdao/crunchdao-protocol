@@ -3,7 +3,7 @@ use anchor_lang::prelude::*;
 use crate::utils::clock::get_current_epoch;
 use crate::{
     constants::*, state::config::CoordinatorPoolConfig,
-    state::coordinator_pool::CoordinatorPoolData,
+    state::coordinator_pool::CoordinatorPoolData, state::emission_checkpoint::EmissionCheckpoints,
 };
 use staking::constants::STAKING_CONFIG_SEED;
 
@@ -21,6 +21,9 @@ pub struct InitializePool<'info> {
 
     #[account(zero)]
     pub coordinator_pool_data: AccountLoader<'info, CoordinatorPoolData>,
+
+    #[account(zero)]
+    pub emission_checkpoints_buffer: AccountLoader<'info, EmissionCheckpoints>,
 
     #[account(
         init,
@@ -47,6 +50,7 @@ pub fn initialize_pool(
     let pool_config = &mut ctx.accounts.pool_config;
 
     pool_config.coordinator_pool_data = ctx.accounts.coordinator_pool_data.key();
+    pool_config.emission_checkpoints_buffer = ctx.accounts.emission_checkpoints_buffer.key();
     pool_config.reward_program_authority = reward_program_authority;
     pool_config.proposed_reward_program_authority = None;
     pool_config.crnch_mint = global_config.crnch_mint;
@@ -60,9 +64,17 @@ pub fn initialize_pool(
     let mut coordinator_pool_data = ctx.accounts.coordinator_pool_data.load_init()?;
     coordinator_pool_data.last_updated_epoch = get_current_epoch()? - 1;
 
+    let mut emission_checkpoints = ctx.accounts.emission_checkpoints_buffer.load_init()?;
+    emission_checkpoints.last_epoch = get_current_epoch()? - 1;
+    emission_checkpoints.checkpoint_events.checkpoint_count = 0;
+
     msg!(
         "Initialized coordinator pool set pooldata last updated epoch to {}",
         get_current_epoch()? - 1
+    );
+    msg!(
+        "Initialized emission checkpoints buffer at {}",
+        ctx.accounts.emission_checkpoints_buffer.key()
     );
 
     Ok(())

@@ -153,6 +153,28 @@ pub mod coordinator_pool {
     pub fn validate_min_stake(ctx: Context<ValidateMinStake>, coordinator: Pubkey) -> Result<()> {
         instructions::validate_min_stake::validate_min_stake(ctx, coordinator)
     }
+
+    pub fn add_emission_checkpoint(
+        ctx: Context<AddEmissionCheckpoint>,
+        crunch: Pubkey,
+        cruncher_pubkeys: Vec<Pubkey>,
+        cruncher_rewards: Vec<u64>,
+        compute_provider_pubkeys: Vec<Pubkey>,
+        compute_provider_rewards: Vec<u64>,
+        data_provider_pubkeys: Vec<Pubkey>,
+        data_provider_rewards: Vec<u64>,
+    ) -> Result<()> {
+        instructions::add_emission_checkpoint::add_emission_checkpoint(
+            ctx,
+            crunch,
+            cruncher_pubkeys,
+            cruncher_rewards,
+            compute_provider_pubkeys,
+            compute_provider_rewards,
+            data_provider_pubkeys,
+            data_provider_rewards,
+        )
+    }
 }
 
 #[cfg(test)]
