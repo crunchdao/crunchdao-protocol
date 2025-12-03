@@ -3187,8 +3187,13 @@
         "kind": "struct",
         "fields": [
           {
-            "name": "checkpoint_count",
-            "type": "u64"
+            "name": "checkpoint_counts",
+            "type": {
+              "array": [
+                "u64",
+                215
+              ]
+            }
           },
           {
             "name": "checkpoints",

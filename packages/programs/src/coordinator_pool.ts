@@ -3193,8 +3193,13 @@ export type CoordinatorPool = {
         "kind": "struct",
         "fields": [
           {
-            "name": "checkpointCount",
-            "type": "u64"
+            "name": "checkpointCounts",
+            "type": {
+              "array": [
+                "u64",
+                215
+              ]
+            }
           },
           {
             "name": "checkpoints",

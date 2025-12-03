@@ -12,14 +12,15 @@ pub const MAX_CHECKPOINTS_PER_COORDINATOR: usize = 12; // Ring buffer of last 12
 
 // Account size calculation (fits within Solana's 10 MB limit)
 // Single emission: 40 bytes (Pubkey + u64)
-// Single checkpoint: 2,320 bytes
-// Total: 8 (discriminator) + 8 (last_epoch) + 8 (checkpoint_count) + (2,320 * 12 * 215) = 5.71 MB
-pub const EMISSION_CHECKPOINTS_SIZE: usize = 5_985_624;
+// Single checkpoint: 2,320 bytes (32 + 8 + 40*50 + 40*2 + 40*5)
+// Total: 8 (discriminator) + 8 (last_epoch) + (8 * 215) (checkpoint_counts) + (2,320 * 12 * 215) (checkpoints)
+// = 8 + 8 + 1,720 + 5,990,400 = 5,992,136 bytes (~5.71 MB)
+pub const EMISSION_CHECKPOINTS_SIZE: usize = 5_992_136;
 
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Zeroable, Pod, Eq, Debug, PartialEq)]
 #[repr(C)]
 pub struct CruncherEmission {
-    pub cruncher: Pubkey, // should we also work with the cruncher_index here?
+    pub cruncher: Pubkey,
     pub reward: u64,
 }
 
@@ -50,7 +51,7 @@ pub struct EmissionCheckpoint {
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Zeroable, Pod, Eq, Debug, PartialEq)]
 #[repr(C)]
 pub struct EmissionCheckpointEvent {
-    pub checkpoint_count: u64,
+    pub checkpoint_counts: [u64; MAX_COORDINATORS],
     pub checkpoints: [[EmissionCheckpoint; MAX_CHECKPOINTS_PER_COORDINATOR]; MAX_COORDINATORS],
 }
 

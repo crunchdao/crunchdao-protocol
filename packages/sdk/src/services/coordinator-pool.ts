@@ -22,7 +22,7 @@ export {
 export { COORDINATOR_POOL_CONFIG } from "./coordinator-pool/constants";
 export { SEASONS_SEED } from "./coordinator-pool/constants";
 const COORDINATOR_POOL_DATA_SPACE = 500_008;
-const EMISSION_CHECKPOINTS_BUFFER_SPACE = 5_985_624; // 5.71 MB for emission checkpoints
+const EMISSION_CHECKPOINTS_BUFFER_SPACE = 5_992_136; // 5.71 MB for emission checkpoints (8 + 8 + 1720 + 5990400)
 
 /**
  * Get the reward custody token account address for the coordinator pool
