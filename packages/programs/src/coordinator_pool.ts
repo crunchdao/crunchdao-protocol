@@ -1628,6 +1628,47 @@ export type CoordinatorPool = {
       ]
     },
     {
+      "name": "setCoordinatorCrunchEmissionConfig",
+      "discriminator": [
+        216,
+        250,
+        130,
+        205,
+        214,
+        235,
+        123,
+        143
+      ],
+      "accounts": [
+        {
+          "name": "coordinator",
+          "signer": true
+        },
+        {
+          "name": "poolData",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "crunch",
+          "type": "pubkey"
+        },
+        {
+          "name": "cruncherEmissionAmount",
+          "type": "u64"
+        },
+        {
+          "name": "dataproviderEmissionAmount",
+          "type": "u64"
+        },
+        {
+          "name": "computeProviderEmissionAmount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
       "name": "undelegate",
       "discriminator": [
         131,
@@ -2576,46 +2617,51 @@ export type CoordinatorPool = {
     },
     {
       "code": 6034,
+      "name": "maxCrunchSlotsReached",
+      "msg": "Maximum crunch slots reached per coordinator (max 5)"
+    },
+    {
+      "code": 6035,
       "name": "noActiveSeason",
       "msg": "No active season"
     },
     {
-      "code": 6035,
+      "code": 6036,
       "name": "noProposedRewardAuthority",
       "msg": "No proposed reward program authority has been set"
     },
     {
-      "code": 6036,
+      "code": 6037,
       "name": "onlyProposedRewardAuthorityCanAccept",
       "msg": "Only the proposed reward program authority can accept"
     },
     {
-      "code": 6037,
+      "code": 6038,
       "name": "genericOverflow",
       "msg": "An arithmetic operation unexpectedly overflowed"
     },
     {
-      "code": 6038,
+      "code": 6039,
       "name": "invalidStakePositionsAccount",
       "msg": "Stake positions account does not match the staking account owner"
     },
     {
-      "code": 6039,
+      "code": 6040,
       "name": "coordinatorMinActivationAmountViolation",
       "msg": "Coordinator's active stake is below the minimum required amount"
     },
     {
-      "code": 6040,
+      "code": 6041,
       "name": "insufficientSelfStakeForCoordinator",
       "msg": "Insufficient self-stake for coordinator activation"
     },
     {
-      "code": 6041,
+      "code": 6042,
       "name": "genericUnderflow",
       "msg": "An arithmetic operation unexpectedly underflowed"
     },
     {
-      "code": 6042,
+      "code": 6043,
       "name": "baseEmissionTooHigh",
       "msg": "Base emission value is too high"
     }
@@ -2651,6 +2697,33 @@ export type CoordinatorPool = {
           {
             "name": "name",
             "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "coordinatorCrunchEmissionConfig",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "cruncherEmissionAmount",
+            "type": "u64"
+          },
+          {
+            "name": "dataproviderEmissionAmount",
+            "type": "u64"
+          },
+          {
+            "name": "computeProviderEmissionAmount",
+            "type": "u64"
+          },
+          {
+            "name": "crunch",
+            "type": "pubkey"
           }
         ]
       }
@@ -2807,6 +2880,24 @@ export type CoordinatorPool = {
                   "defined": {
                     "name": "coordinatorEmissionConfig"
                   }
+                },
+                215
+              ]
+            }
+          },
+          {
+            "name": "coordinatorCrunchFundConfig",
+            "type": {
+              "array": [
+                {
+                  "array": [
+                    {
+                      "defined": {
+                        "name": "coordinatorCrunchEmissionConfig"
+                      }
+                    },
+                    5
+                  ]
                 },
                 215
               ]
