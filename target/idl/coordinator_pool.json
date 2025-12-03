@@ -1622,6 +1622,77 @@
       ]
     },
     {
+      "name": "set_coordinator_crunch_emission_config",
+      "discriminator": [
+        216,
+        250,
+        130,
+        205,
+        214,
+        235,
+        123,
+        143
+      ],
+      "accounts": [
+        {
+          "name": "coordinator",
+          "signer": true
+        },
+        {
+          "name": "pool_data",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  100,
+                  97,
+                  116,
+                  97
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "crunch",
+          "type": "pubkey"
+        },
+        {
+          "name": "cruncher_emission_amount",
+          "type": "u64"
+        },
+        {
+          "name": "dataprovider_emission_amount",
+          "type": "u64"
+        },
+        {
+          "name": "compute_provider_emission_amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
       "name": "undelegate",
       "discriminator": [
         131,
@@ -2650,6 +2721,33 @@
       }
     },
     {
+      "name": "CoordinatorCrunchEmissionConfig",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "cruncher_emission_amount",
+            "type": "u64"
+          },
+          {
+            "name": "dataprovider_emission_amount",
+            "type": "u64"
+          },
+          {
+            "name": "compute_provider_emission_amount",
+            "type": "u64"
+          },
+          {
+            "name": "crunch",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
       "name": "CoordinatorEmissionConfig",
       "repr": {
         "kind": "c"
@@ -2801,6 +2899,24 @@
                   "defined": {
                     "name": "CoordinatorEmissionConfig"
                   }
+                },
+                215
+              ]
+            }
+          },
+          {
+            "name": "coordinator_crunch_fund_config",
+            "type": {
+              "array": [
+                {
+                  "array": [
+                    {
+                      "defined": {
+                        "name": "CoordinatorCrunchEmissionConfig"
+                      }
+                    },
+                    5
+                  ]
                 },
                 215
               ]

@@ -116,9 +116,12 @@ pub fn fill_emission_buckets(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::constants::{CRUNCH_DECIMALS_MULTIPLIER, MAX_EVENTS};
+    use crate::constants::{
+        CRUNCH_DECIMALS_MULTIPLIER, MAX_CRUNCHES_PER_COORDINATOR, MAX_EVENTS,
+    };
     use crate::state::coordinator_pool::{
-        CoordinatorEmissionConfig, CoordinatorPoolData, DelegationState,
+        CoordinatorCrunchEmissionConfig, CoordinatorEmissionConfig, CoordinatorPoolData,
+        DelegationState,
     };
     use crate::state::event::Event;
     use anchor_lang::prelude::Pubkey;
@@ -131,6 +134,9 @@ mod tests {
             del_state: [DelegationState::default(); MAX_COORDINATORS],
             self_del_state: [DelegationState::default(); MAX_COORDINATORS],
             coordinator_emissions_config: [CoordinatorEmissionConfig::default(); MAX_COORDINATORS],
+            coordinator_crunch_fund_config: [[CoordinatorCrunchEmissionConfig::default();
+                MAX_CRUNCHES_PER_COORDINATOR];
+                MAX_COORDINATORS],
             events: [Event::default(); MAX_EVENTS],
             num_events: 0,
         };

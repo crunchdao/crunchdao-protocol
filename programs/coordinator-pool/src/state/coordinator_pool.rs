@@ -1,7 +1,9 @@
 use {
     super::event::{CoordinatorEventData, Event},
     crate::{
-        constants::{MAX_COORDINATORS, MAX_EVENTS},
+        constants::{
+            CRUNCH_DECIMALS_MULTIPLIER, MAX_COORDINATORS, MAX_CRUNCHES_PER_COORDINATOR, MAX_EVENTS,
+        },
         errors::CoordinatorPoolError,
         state::{
             emission_bucket::{
@@ -24,6 +26,7 @@ use {
     std::{
         cmp::min,
         convert::{TryFrom, TryInto},
+        default,
     },
 };
 
@@ -101,6 +104,26 @@ impl Default for CoordinatorEmissionConfig {
     }
 }
 
+#[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Zeroable, Pod, Eq, Debug, PartialEq)]
+#[repr(C)]
+pub struct CoordinatorCrunchEmissionConfig {
+    pub cruncher_emission_amount: u64,
+    pub dataprovider_emission_amount: u64,
+    pub compute_provider_emission_amount: u64,
+    pub crunch: Pubkey,
+}
+
+impl Default for CoordinatorCrunchEmissionConfig {
+    fn default() -> Self {
+        Self {
+            cruncher_emission_amount: 0,
+            dataprovider_emission_amount: 0,
+            compute_provider_emission_amount: 0,
+            crunch: Pubkey::default(),
+        }
+    }
+}
+
 pub struct AdvanceEpochParams {
     pub base_emission: u64,
     pub current_epoch: u64,
@@ -121,6 +144,8 @@ pub struct CoordinatorPoolData {
     pub del_state: [DelegationState; MAX_COORDINATORS],
     pub self_del_state: [DelegationState; MAX_COORDINATORS],
     pub coordinator_emissions_config: [CoordinatorEmissionConfig; MAX_COORDINATORS],
+    pub coordinator_crunch_fund_config:
+        [[CoordinatorCrunchEmissionConfig; MAX_CRUNCHES_PER_COORDINATOR]; MAX_COORDINATORS],
     pub events: [Event; MAX_EVENTS],
     pub num_events: u64,
 }
@@ -135,6 +160,9 @@ impl Default for CoordinatorPoolData {
             del_state: [DelegationState::default(); MAX_COORDINATORS],
             self_del_state: [DelegationState::default(); MAX_COORDINATORS],
             coordinator_emissions_config: [CoordinatorEmissionConfig::default(); MAX_COORDINATORS],
+            coordinator_crunch_fund_config: [[CoordinatorCrunchEmissionConfig::default();
+                MAX_CRUNCHES_PER_COORDINATOR];
+                MAX_COORDINATORS],
             events: [Event::default(); MAX_EVENTS],
             num_events: 0,
         }

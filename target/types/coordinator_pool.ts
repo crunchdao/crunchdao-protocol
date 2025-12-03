@@ -1628,6 +1628,77 @@ export type CoordinatorPool = {
       ]
     },
     {
+      "name": "setCoordinatorCrunchEmissionConfig",
+      "discriminator": [
+        216,
+        250,
+        130,
+        205,
+        214,
+        235,
+        123,
+        143
+      ],
+      "accounts": [
+        {
+          "name": "coordinator",
+          "signer": true
+        },
+        {
+          "name": "poolData",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  100,
+                  97,
+                  116,
+                  97
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "crunch",
+          "type": "pubkey"
+        },
+        {
+          "name": "cruncherEmissionAmount",
+          "type": "u64"
+        },
+        {
+          "name": "dataproviderEmissionAmount",
+          "type": "u64"
+        },
+        {
+          "name": "computeProviderEmissionAmount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
       "name": "undelegate",
       "discriminator": [
         131,
@@ -2656,6 +2727,33 @@ export type CoordinatorPool = {
       }
     },
     {
+      "name": "coordinatorCrunchEmissionConfig",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "cruncherEmissionAmount",
+            "type": "u64"
+          },
+          {
+            "name": "dataproviderEmissionAmount",
+            "type": "u64"
+          },
+          {
+            "name": "computeProviderEmissionAmount",
+            "type": "u64"
+          },
+          {
+            "name": "crunch",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
       "name": "coordinatorEmissionConfig",
       "repr": {
         "kind": "c"
@@ -2807,6 +2905,24 @@ export type CoordinatorPool = {
                   "defined": {
                     "name": "coordinatorEmissionConfig"
                   }
+                },
+                215
+              ]
+            }
+          },
+          {
+            "name": "coordinatorCrunchFundConfig",
+            "type": {
+              "array": [
+                {
+                  "array": [
+                    {
+                      "defined": {
+                        "name": "coordinatorCrunchEmissionConfig"
+                      }
+                    },
+                    5
+                  ]
                 },
                 215
               ]
