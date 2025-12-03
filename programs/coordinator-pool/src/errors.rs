@@ -65,6 +65,8 @@ pub enum CoordinatorPoolError {
     CoordinatorMinActivationAmountViolation,
     #[msg("Insufficient self-stake for coordinator activation")]
     InsufficientSelfStakeForCoordinator,
+    #[msg("An arithmetic operation unexpectedly underflowed")]
+    GenericUnderflow,
     #[msg("Base emission value is too high")]
     BaseEmissionTooHigh,
 }
