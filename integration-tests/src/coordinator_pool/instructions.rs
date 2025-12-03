@@ -344,13 +344,13 @@ pub async fn add_coordinator_to_pool(
 /// Add an emission checkpoint to the emission checkpoints buffer
 ///
 /// Account structure:
-/// - reward_program_authority: The reward program authority (signer)
+/// - coordinator: The coordinator creating the checkpoint (signer)
 /// - pool_config: Pool config PDA
 /// - coordinator_pool_data: Pool data account
 /// - emission_checkpoints_buffer: Emission checkpoints buffer account
 pub async fn add_emission_checkpoint(
     banks_client: &mut BanksClient,
-    payer: &Keypair,
+    coordinator: &Keypair,
     pool_data_pubkey: &Pubkey,
     emission_checkpoints_buffer_pubkey: &Pubkey,
     crunch: Pubkey,
@@ -366,7 +366,7 @@ pub async fn add_emission_checkpoint(
             .0;
 
     let accounts = coordinator_pool::accounts::AddEmissionCheckpoint {
-        reward_program_authority: payer.pubkey(),
+        coordinator: coordinator.pubkey(),
         pool_config,
         coordinator_pool_data: *pool_data_pubkey,
         emission_checkpoints_buffer: *emission_checkpoints_buffer_pubkey,
@@ -391,8 +391,8 @@ pub async fn add_emission_checkpoint(
     submit_transaction(
         banks_client,
         &[instruction],
-        &payer.pubkey(),
-        &[payer],
+        &coordinator.pubkey(),
+        &[coordinator],
         "Add emission checkpoint",
     )
     .await

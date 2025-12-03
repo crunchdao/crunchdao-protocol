@@ -220,7 +220,10 @@
       ],
       "accounts": [
         {
-          "name": "reward_program_authority",
+          "name": "coordinator",
+          "docs": [
+            "The coordinator creating the emission checkpoint (must be a signer)"
+          ],
           "signer": true
         },
         {

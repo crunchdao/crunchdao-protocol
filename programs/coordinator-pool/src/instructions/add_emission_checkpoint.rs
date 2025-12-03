@@ -13,10 +13,8 @@ use crate::utils::clock::get_current_epoch;
 
 #[derive(Accounts)]
 pub struct AddEmissionCheckpoint<'info> {
-    #[account(
-        constraint = reward_program_authority.key() == pool_config.reward_program_authority @ CoordinatorPoolError::RewardProgramAuthorityRequired
-    )]
-    pub reward_program_authority: Signer<'info>,
+    /// The coordinator creating the emission checkpoint (must be a signer)
+    pub coordinator: Signer<'info>,
 
     #[account(
         seeds = [COORDINATOR_POOL_CONFIG.as_bytes()],
@@ -80,10 +78,11 @@ pub fn add_emission_checkpoint(
 
     let coordinator_pool_data = ctx.accounts.coordinator_pool_data.load()?;
 
-    // Find the coordinator index for the given crunch
+    // Find the coordinator index for the signer
+    let coordinator_pubkey = ctx.accounts.coordinator.key();
     let mut coordinator_index: Option<usize> = None;
     for i in 0..MAX_COORDINATORS {
-        if coordinator_pool_data.coordinators[i] == crunch {
+        if coordinator_pool_data.coordinators[i] == coordinator_pubkey {
             coordinator_index = Some(i);
             break;
         }

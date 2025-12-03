@@ -32,6 +32,41 @@ async fn fetch_pool_config(banks_client: &mut BanksClient) -> CoordinatorPoolCon
     fetch_account_data::<CoordinatorPoolConfig>(banks_client, &pool_config_pda).await
 }
 
+/// Helper to create and fund a coordinator, then add them to the pool
+async fn create_and_add_coordinator(
+    ctx: &mut TestContext,
+) -> (Keypair, Pubkey) {
+    let coordinator_keypair = Keypair::new();
+    let coordinator_pubkey = coordinator_keypair.pubkey();
+
+    // Fund the coordinator account
+    let transfer_ix = solana_sdk::system_instruction::transfer(
+        &ctx.payer.pubkey(),
+        &coordinator_pubkey,
+        1_000_000_000, // 1 SOL
+    );
+    integration_tests::utils::helpers::submit_transaction(
+        &mut ctx.banks_client,
+        &[transfer_ix],
+        &ctx.payer.pubkey(),
+        &[&ctx.payer],
+        "Fund coordinator",
+    )
+    .await
+    .expect("Failed to fund coordinator");
+
+    add_coordinator_to_pool(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        &ctx.pool_data.pubkey(),
+        &coordinator_pubkey,
+    )
+    .await
+    .expect("Failed to add coordinator to pool");
+
+    (coordinator_keypair, coordinator_pubkey)
+}
+
 #[tokio::test]
 async fn test_emission_checkpoints_buffer_initialized() {
     let mut ctx = setup_emission_checkpoint_test().await;
@@ -65,18 +100,8 @@ async fn test_emission_checkpoints_buffer_initialized() {
 async fn test_add_emission_checkpoint_success() {
     let mut ctx = setup_emission_checkpoint_test().await;
 
-    // First, add a coordinator to the pool
-    let coordinator_keypair = Keypair::new();
-    let coordinator_pubkey = coordinator_keypair.pubkey();
-
-    add_coordinator_to_pool(
-        &mut ctx.banks_client,
-        &ctx.payer,
-        &ctx.pool_data.pubkey(),
-        &coordinator_pubkey,
-    )
-    .await
-    .expect("Failed to add coordinator to pool");
+    // Create and add a coordinator to the pool
+    let (coordinator_keypair, coordinator_pubkey) = create_and_add_coordinator(&mut ctx).await;
 
     // Prepare checkpoint data
     let crunch = coordinator_pubkey; // Use the coordinator as the crunch
@@ -87,10 +112,10 @@ async fn test_add_emission_checkpoint_success() {
     let data_provider_pubkeys = vec![Pubkey::new_unique(), Pubkey::new_unique()];
     let data_provider_rewards = vec![300u64, 400u64];
 
-    // Add emission checkpoint
+    // Add emission checkpoint (coordinator must sign)
     let result = integration_tests::coordinator_pool::instructions::add_emission_checkpoint(
         &mut ctx.banks_client,
-        &ctx.payer,
+        &coordinator_keypair,
         &ctx.pool_data.pubkey(),
         &ctx.emission_checkpoints_buffer.pubkey(),
         crunch,
@@ -111,18 +136,8 @@ async fn test_add_emission_checkpoint_success() {
 async fn test_add_multiple_emission_checkpoints_ring_buffer() {
     let mut ctx = setup_emission_checkpoint_test().await;
 
-    // Add a coordinator to the pool
-    let coordinator_keypair = Keypair::new();
-    let coordinator_pubkey = coordinator_keypair.pubkey();
-
-    add_coordinator_to_pool(
-        &mut ctx.banks_client,
-        &ctx.payer,
-        &ctx.pool_data.pubkey(),
-        &coordinator_pubkey,
-    )
-    .await
-    .expect("Failed to add coordinator to pool");
+    // Create and add a coordinator to the pool
+    let (coordinator_keypair, coordinator_pubkey) = create_and_add_coordinator(&mut ctx).await;
 
     // Add MAX_CHECKPOINTS_PER_COORDINATOR + 2 checkpoints to test ring buffer behavior
     let num_checkpoints = MAX_CHECKPOINTS_PER_COORDINATOR + 2;
@@ -133,7 +148,7 @@ async fn test_add_multiple_emission_checkpoints_ring_buffer() {
 
         let result = integration_tests::coordinator_pool::instructions::add_emission_checkpoint(
             &mut ctx.banks_client,
-            &ctx.payer,
+            &coordinator_keypair,
             &ctx.pool_data.pubkey(),
             &ctx.emission_checkpoints_buffer.pubkey(),
             coordinator_pubkey,
@@ -161,10 +176,13 @@ async fn test_add_multiple_emission_checkpoints_ring_buffer() {
 async fn test_add_emission_checkpoint_invalid_crunch() {
     let mut ctx = setup_emission_checkpoint_test().await;
 
+    // Create and add a coordinator to the pool
+    let (coordinator_keypair, _coordinator_pubkey) = create_and_add_coordinator(&mut ctx).await;
+
     // Try to add checkpoint with default (invalid) crunch pubkey
     let result = integration_tests::coordinator_pool::instructions::add_emission_checkpoint(
         &mut ctx.banks_client,
-        &ctx.payer,
+        &coordinator_keypair,
         &ctx.pool_data.pubkey(),
         &ctx.emission_checkpoints_buffer.pubkey(),
         Pubkey::default(),
@@ -188,23 +206,13 @@ async fn test_add_emission_checkpoint_invalid_crunch() {
 async fn test_add_emission_checkpoint_mismatched_arrays() {
     let mut ctx = setup_emission_checkpoint_test().await;
 
-    // Add a coordinator to the pool
-    let coordinator_keypair = Keypair::new();
-    let coordinator_pubkey = coordinator_keypair.pubkey();
-
-    add_coordinator_to_pool(
-        &mut ctx.banks_client,
-        &ctx.payer,
-        &ctx.pool_data.pubkey(),
-        &coordinator_pubkey,
-    )
-    .await
-    .expect("Failed to add coordinator to pool");
+    // Create and add a coordinator to the pool
+    let (coordinator_keypair, coordinator_pubkey) = create_and_add_coordinator(&mut ctx).await;
 
     // Try to add checkpoint with mismatched cruncher arrays
     let result = integration_tests::coordinator_pool::instructions::add_emission_checkpoint(
         &mut ctx.banks_client,
-        &ctx.payer,
+        &coordinator_keypair,
         &ctx.pool_data.pubkey(),
         &ctx.emission_checkpoints_buffer.pubkey(),
         coordinator_pubkey,

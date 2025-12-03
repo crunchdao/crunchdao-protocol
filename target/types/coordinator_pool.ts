@@ -226,7 +226,10 @@ export type CoordinatorPool = {
       ],
       "accounts": [
         {
-          "name": "rewardProgramAuthority",
+          "name": "coordinator",
+          "docs": [
+            "The coordinator creating the emission checkpoint (must be a signer)"
+          ],
           "signer": true
         },
         {
