@@ -1,4 +1,3 @@
-import { BN } from "@coral-xyz/anchor";
 import { updateCoordinatorEmissionConfigInstruction } from "@crunchdao/sdk";
 import { EnhancedBaseCommand } from "@crunchdao/shared-cli";
 
@@ -30,23 +29,23 @@ export class SetEmissionConfigCommand extends EnhancedBaseCommand {
       }
 
       // Convert percentages to FRAC_64 format (percentage * 10^7, since 100% = 10^9)
-      let coordinatorPctBN = new BN(Math.round(coordPct * (FRAC_64_MULTIPLIER / 100)));
-      let stakerPctBN = new BN(Math.round(stakePct * (FRAC_64_MULTIPLIER / 100)));
-      let crunchFundPctBN = new BN(Math.round(fundPct * (FRAC_64_MULTIPLIER / 100)));
+      let coordinatorPctBN = BigInt(Math.round(coordPct * (FRAC_64_MULTIPLIER / 100)));
+      let stakerPctBN = BigInt(Math.round(stakePct * (FRAC_64_MULTIPLIER / 100)));
+      let crunchFundPctBN = BigInt(Math.round(fundPct * (FRAC_64_MULTIPLIER / 100)));
 
       // Ensure the sum is exactly FRAC_64_MULTIPLIER (handle rounding)
-      const totalBN = coordinatorPctBN.add(stakerPctBN).add(crunchFundPctBN);
-      const expectedBN = new BN(FRAC_64_MULTIPLIER);
+      const totalBN = coordinatorPctBN + stakerPctBN + crunchFundPctBN;
+      const expectedBN = BigInt(FRAC_64_MULTIPLIER);
 
-      if (!totalBN.eq(expectedBN)) {
-        const diff = expectedBN.sub(totalBN);
+      if (totalBN !== expectedBN) {
+        const diff = expectedBN - totalBN;
         // Adjust the largest value to ensure exact sum (mutating in place)
-        if (coordinatorPctBN.gte(stakerPctBN) && coordinatorPctBN.gte(crunchFundPctBN)) {
-          coordinatorPctBN.iadd(diff);
-        } else if (stakerPctBN.gte(crunchFundPctBN)) {
-          stakerPctBN.iadd(diff);
+        if (coordinatorPctBN >= stakerPctBN && coordinatorPctBN >= crunchFundPctBN) {
+          coordinatorPctBN += diff;
+        } else if (stakerPctBN >= crunchFundPctBN) {
+          stakerPctBN += diff;
         } else {
-          crunchFundPctBN.iadd(diff);
+          crunchFundPctBN += diff;
         }
       }
 
