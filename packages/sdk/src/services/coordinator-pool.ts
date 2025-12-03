@@ -22,6 +22,7 @@ export {
 export { COORDINATOR_POOL_CONFIG } from "./coordinator-pool/constants";
 export { SEASONS_SEED } from "./coordinator-pool/constants";
 const COORDINATOR_POOL_DATA_SPACE = 500_008;
+const EMISSION_CHECKPOINTS_BUFFER_SPACE = 5_985_624; // 5.71 MB for emission checkpoints
 
 /**
  * Get the reward custody token account address for the coordinator pool
@@ -151,12 +152,21 @@ export async function initializeCoordinatorPool(
 ): Promise<string> {
   const provider = coordinatorPoolProgram.provider as AnchorProvider;
   const connection = provider.connection;
-  const lamports = await connection.getMinimumBalanceForRentExemption(COORDINATOR_POOL_DATA_SPACE);
+  const poolDataLamports = await connection.getMinimumBalanceForRentExemption(COORDINATOR_POOL_DATA_SPACE);
+  const emissionCheckpointsLamports = await connection.getMinimumBalanceForRentExemption(EMISSION_CHECKPOINTS_BUFFER_SPACE);
 
   const instructions: TransactionInstruction[] = [];
+
   const { poolDataKeypair } = await withCreatePoolData(
     provider.wallet.publicKey,
-    lamports,
+    poolDataLamports,
+    coordinatorPoolProgram.programId,
+    instructions
+  );
+
+  const { emissionCheckpointsBufferKeypair } = await withCreateEmissionCheckpointsBuffer(
+    provider.wallet.publicKey,
+    emissionCheckpointsLamports,
     coordinatorPoolProgram.programId,
     instructions
   );
@@ -168,6 +178,7 @@ export async function initializeCoordinatorPool(
   );
 
   log.debug("poolDataKeypair", poolDataKeypair.publicKey.toBase58());
+  log.debug("emissionCheckpointsBufferKeypair", emissionCheckpointsBufferKeypair.publicKey.toBase58());
 
   instructions.push(
     await coordinatorPoolProgram.methods
@@ -183,6 +194,7 @@ export async function initializeCoordinatorPool(
       .accounts({
         payer: provider.wallet.publicKey,
         coordinatorPoolData: poolDataKeypair.publicKey,
+        emissionCheckpointsBuffer: emissionCheckpointsBufferKeypair.publicKey,
       })
       .instruction()
   );
@@ -194,8 +206,8 @@ export async function initializeCoordinatorPool(
   transaction.recentBlockhash = blockhash.blockhash;
   transaction.feePayer = provider.wallet.publicKey;
 
-  // Sign with the poolData keypair first
-  transaction.partialSign(poolDataKeypair);
+  // Sign with the poolData and emissionCheckpointsBuffer keypairs first
+  transaction.partialSign(poolDataKeypair, emissionCheckpointsBufferKeypair);
 
   // Then sign with wallet
   const signed = await provider.wallet.signTransaction(transaction);
@@ -225,6 +237,30 @@ export async function withCreatePoolData(
   return {
     poolDataPublicKey: poolDataKp.publicKey,
     poolDataKeypair: poolDataKp,
+  };
+}
+
+export async function withCreateEmissionCheckpointsBuffer(
+  payer: PublicKey,
+  lamports: number,
+  programId: PublicKey,
+  instructions: TransactionInstruction[]
+): Promise<{ emissionCheckpointsBufferPublicKey: PublicKey; emissionCheckpointsBufferKeypair: Keypair }> {
+  const emissionCheckpointsBufferKp = Keypair.generate();
+
+  instructions.push(
+    SystemProgram.createAccount({
+      fromPubkey: payer,
+      newAccountPubkey: emissionCheckpointsBufferKp.publicKey,
+      lamports: lamports,
+      space: EMISSION_CHECKPOINTS_BUFFER_SPACE,
+      programId: programId,
+    })
+  );
+
+  return {
+    emissionCheckpointsBufferPublicKey: emissionCheckpointsBufferKp.publicKey,
+    emissionCheckpointsBufferKeypair: emissionCheckpointsBufferKp,
   };
 }
 
