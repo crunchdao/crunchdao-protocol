@@ -5,7 +5,7 @@ use {
     std::fmt::Debug,
 };
 
-/// Represents emissions for a single epoch that will expire after 52 weeks
+/// Represents emissions for a single epoch that will expire after 52 weeks if unused
 #[derive(AnchorSerialize, AnchorDeserialize, Debug, Clone, Copy, Zeroable, Pod, PartialEq, Eq)]
 #[repr(C)]
 pub struct FundBudgetEvent {
@@ -172,7 +172,7 @@ impl FundBudget {
         Ok(())
     }
 
-    /// Expire old emissions (called when advancing epochs)
+    /// Expire old emissions (called when advancing epochs, before spending or adding new emissions)
     /// If we have 52 or more events, expire the oldest one
     /// Only expires the UNSPENT portion of emissions
     pub fn expire_old_emissions(&mut self) -> Result<()> {

@@ -3,6 +3,7 @@ use {
     crate::{
         constants::{MAX_COORDINATORS, MAX_EVENTS},
         errors::CoordinatorPoolError,
+        state::fund_budget::FundBudget,
         state::season::Season,
         utils::{
             types::{frac64, FRAC_64_MULTIPLIER},
@@ -86,6 +87,7 @@ pub struct CoordinatorPoolData {
     pub coordinators: [Pubkey; MAX_COORDINATORS],
     pub del_state: [DelegationState; MAX_COORDINATORS],
     pub self_del_state: [DelegationState; MAX_COORDINATORS],
+    pub fund_budget: [FundBudget; MAX_COORDINATORS],
     pub events: [Event; MAX_EVENTS],
     pub num_events: u64,
 }
