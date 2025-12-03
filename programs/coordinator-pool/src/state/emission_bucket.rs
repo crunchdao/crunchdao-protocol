@@ -4,7 +4,6 @@ use crate::{
     constants::MAX_COORDINATORS,
     errors::CoordinatorPoolError,
     state::coordinator_pool::{AdvanceEpochParams, CoordinatorPoolData},
-    state::season::Season,
     types::FRAC_64_MULTIPLIER,
     utils::utils::ratio_scaled,
 };

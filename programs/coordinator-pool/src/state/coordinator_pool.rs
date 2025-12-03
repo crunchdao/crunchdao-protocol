@@ -149,7 +149,15 @@ impl Default for CoordinatorPoolData {
 }
 
 impl CoordinatorPoolData {
-    // Allow 2 MB of data
+    // Actual size needed:
+    // - Basic fields: 24 bytes
+    // - coordinators (215 * 32): 6,880 bytes
+    // - del_state + self_del_state (215 * 16 * 2): 6,880 bytes
+    // - coordinator_emissions_config (215 * 24): 5,160 bytes
+    // - fund_budget (215 * 2,944): 632,960 bytes
+    // - events (52 * 3,512): 182,624 bytes
+    // Total: ~834,528 bytes
+    // Using 1 MB to ensure enough space
     pub const LEN: usize = 1 * 1024 * 1024;
 
     pub fn derive_coordinator_accounts(coordinator: &Pubkey) -> (Pubkey, Pubkey) {
@@ -405,14 +413,13 @@ impl CoordinatorPoolData {
         Ok(())
     }
 
-    /// Calculate TES and CES only for coordinators participating in a season
+    /// Calculate TES (Total Effective Stake) for coordinators participating in a season
     /// Season emissions are distributed proportionally based on effective stake
     pub fn calculate_season_total_effective_stake(
         &mut self,
         max_effective_stake: u64,
         season: &Season,
-    ) -> (u64) {
-        let mut ces_per_coordinator = vec![0_u64; MAX_COORDINATORS];
+    ) -> u64 {
         let mut tes = 0;
 
         // Only process coordinators that are in the season
