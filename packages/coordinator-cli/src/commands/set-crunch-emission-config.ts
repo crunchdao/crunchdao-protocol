@@ -76,7 +76,7 @@ export class SetCrunchEmissionConfigCommand extends EnhancedBaseCommand {
         const poolDataAddress = config.coordinatorPoolData;
 
         const instruction = await this.coordinatorPoolProgram.methods
-          .setCrunchEmissionConfig(
+          .setCoordinatorCrunchEmissionConfig(
             crunchAddress,
             cruncherAmount,
             dataproviderAmount,
