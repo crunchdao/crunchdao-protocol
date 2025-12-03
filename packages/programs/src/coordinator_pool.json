@@ -220,8 +220,14 @@
       ],
       "accounts": [
         {
-          "name": "reward_program_authority",
+          "name": "coordinator",
+          "docs": [
+            "The coordinator creating the emission checkpoint (must be a signer)"
+          ],
           "signer": true
+        },
+        {
+          "name": "crunch"
         },
         {
           "name": "pool_config",
@@ -276,10 +282,6 @@
         }
       ],
       "args": [
-        {
-          "name": "crunch",
-          "type": "pubkey"
-        },
         {
           "name": "cruncher_pubkeys",
           "type": {
@@ -2786,6 +2788,11 @@
       "code": 6051,
       "name": "MismatchedDataProviderArrayLengths",
       "msg": "Data provider pubkeys and rewards arrays must have the same length"
+    },
+    {
+      "code": 6052,
+      "name": "InvalidCoordinatorForCrunch",
+      "msg": "The coordinator does not own this crunch"
     }
   ],
   "types": [

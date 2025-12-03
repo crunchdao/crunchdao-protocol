@@ -1,9 +1,6 @@
 use coordinator_pool::{
     constants::COORDINATOR_POOL_CONFIG,
-    state::{
-        config::CoordinatorPoolConfig,
-        emission_checkpoint::MAX_CHECKPOINTS_PER_COORDINATOR,
-    },
+    state::{config::CoordinatorPoolConfig, emission_checkpoint::MAX_CHECKPOINTS_PER_COORDINATOR},
 };
 use integration_tests::{
     coordinator_pool::instructions::add_coordinator_to_pool,
@@ -11,7 +8,10 @@ use integration_tests::{
     utils::helpers::fetch_account_data,
 };
 use solana_program_test::BanksClient;
-use solana_sdk::{pubkey::Pubkey, signature::{Keypair, Signer}};
+use solana_sdk::{
+    pubkey::Pubkey,
+    signature::{Keypair, Signer},
+};
 
 /// Helper to setup test context for emission checkpoint tests
 async fn setup_emission_checkpoint_test() -> TestContext {
@@ -27,9 +27,9 @@ async fn setup_emission_checkpoint_test() -> TestContext {
 /// Helper to setup test with a pre-created mock crunch account
 /// Returns (TestContext, coordinator_keypair, coordinator_pubkey, crunch_pubkey)
 async fn setup_with_mock_crunch() -> (TestContext, Keypair, Pubkey, Pubkey) {
+    use coordinator_pool::constants::COORDINATOR_POOL_CONFIG;
     use solana_program_test::ProgramTest;
     use solana_sdk::account::Account;
-    use coordinator_pool::constants::COORDINATOR_POOL_CONFIG;
     use staking::constants::STAKING_CONFIG_SEED;
 
     // Create a new program test
@@ -158,9 +158,7 @@ async fn fetch_pool_config(banks_client: &mut BanksClient) -> CoordinatorPoolCon
 }
 
 /// Helper to create and fund a coordinator, then add them to the pool
-async fn create_and_add_coordinator(
-    ctx: &mut TestContext,
-) -> (Keypair, Pubkey) {
+async fn create_and_add_coordinator(ctx: &mut TestContext) -> (Keypair, Pubkey) {
     let coordinator_keypair = Keypair::new();
     let coordinator_pubkey = coordinator_keypair.pubkey();
 
@@ -213,10 +211,7 @@ fn create_mock_crunch_account_data(coordinator: Pubkey) -> Vec<u8> {
 /// NOTE: This doesn't create a real Crunch account with proper data.
 /// For full validation testing, use a proper Crunch account from the coordinator program.
 /// The validation logic itself is tested in test_add_emission_checkpoint_invalid_crunch.
-async fn get_mock_crunch_for_testing(
-    ctx: &mut TestContext,
-    coordinator: Pubkey,
-) -> Pubkey {
+async fn get_mock_crunch_for_testing(ctx: &mut TestContext, coordinator: Pubkey) -> Pubkey {
     // For testing purposes, we'll use a workaround:
     // Create a funded account that at least has the minimum size and is owned by the coordinator program
     // The actual data won't be correct, but this demonstrates the integration test pattern.
@@ -332,7 +327,11 @@ async fn test_add_emission_checkpoint_success() {
     .await;
 
     // Verify the transaction succeeded
-    assert!(result.is_ok(), "Failed to add emission checkpoint: {:?}", result.err());
+    assert!(
+        result.is_ok(),
+        "Failed to add emission checkpoint: {:?}",
+        result.err()
+    );
 }
 
 #[tokio::test]

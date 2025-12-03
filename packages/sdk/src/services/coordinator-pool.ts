@@ -152,8 +152,12 @@ export async function initializeCoordinatorPool(
 ): Promise<string> {
   const provider = coordinatorPoolProgram.provider as AnchorProvider;
   const connection = provider.connection;
-  const poolDataLamports = await connection.getMinimumBalanceForRentExemption(COORDINATOR_POOL_DATA_SPACE);
-  const emissionCheckpointsLamports = await connection.getMinimumBalanceForRentExemption(EMISSION_CHECKPOINTS_BUFFER_SPACE);
+  const poolDataLamports = await connection.getMinimumBalanceForRentExemption(
+    COORDINATOR_POOL_DATA_SPACE
+  );
+  const emissionCheckpointsLamports = await connection.getMinimumBalanceForRentExemption(
+    EMISSION_CHECKPOINTS_BUFFER_SPACE
+  );
 
   const instructions: TransactionInstruction[] = [];
 
@@ -178,7 +182,10 @@ export async function initializeCoordinatorPool(
   );
 
   log.debug("poolDataKeypair", poolDataKeypair.publicKey.toBase58());
-  log.debug("emissionCheckpointsBufferKeypair", emissionCheckpointsBufferKeypair.publicKey.toBase58());
+  log.debug(
+    "emissionCheckpointsBufferKeypair",
+    emissionCheckpointsBufferKeypair.publicKey.toBase58()
+  );
 
   instructions.push(
     await coordinatorPoolProgram.methods
@@ -245,7 +252,10 @@ export async function withCreateEmissionCheckpointsBuffer(
   lamports: number,
   programId: PublicKey,
   instructions: TransactionInstruction[]
-): Promise<{ emissionCheckpointsBufferPublicKey: PublicKey; emissionCheckpointsBufferKeypair: Keypair }> {
+): Promise<{
+  emissionCheckpointsBufferPublicKey: PublicKey;
+  emissionCheckpointsBufferKeypair: Keypair;
+}> {
   const emissionCheckpointsBufferKp = Keypair.generate();
 
   instructions.push(

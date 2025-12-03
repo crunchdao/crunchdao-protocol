@@ -5,7 +5,7 @@ use crate::errors::CoordinatorPoolError;
 use crate::state::config::CoordinatorPoolConfig;
 use crate::state::coordinator_pool::CoordinatorPoolData;
 use crate::state::emission_checkpoint::{
-    CruncherEmission, ComputeProviderEmission, DataProviderEmission, EmissionCheckpoints,
+    ComputeProviderEmission, CruncherEmission, DataProviderEmission, EmissionCheckpoints,
     MAX_CHECKPOINTS_PER_COORDINATOR, MAX_COMPUTE_PROVIDERS_PER_CHECKPOINT,
     MAX_CRUNCHERS_PER_CHECKPOINT, MAX_DATA_PROVIDERS_PER_CHECKPOINT,
 };
@@ -60,8 +60,8 @@ pub fn add_emission_checkpoint(
 
     // Read exactly 32 bytes for the coordinator pubkey
     let coordinator_bytes = &crunch_data[8..40];
-    let crunch_coordinator = Pubkey::try_from(coordinator_bytes)
-        .map_err(|_| CoordinatorPoolError::InvalidCrunch)?;
+    let crunch_coordinator =
+        Pubkey::try_from(coordinator_bytes).map_err(|_| CoordinatorPoolError::InvalidCrunch)?;
 
     // Verify the coordinator creating the checkpoint owns this crunch
     require!(
@@ -122,9 +122,8 @@ pub fn add_emission_checkpoint(
     let checkpoint_ring_index = (checkpoint_count as usize) % MAX_CHECKPOINTS_PER_COORDINATOR;
 
     // Get mutable reference to the checkpoint slot in the ring buffer
-    let checkpoint =
-        &mut emission_checkpoints.checkpoint_events.checkpoints[coordinator_index]
-            [checkpoint_ring_index];
+    let checkpoint = &mut emission_checkpoints.checkpoint_events.checkpoints[coordinator_index]
+        [checkpoint_ring_index];
 
     // Set the crunch and epoch
     checkpoint.crunch = crunch;

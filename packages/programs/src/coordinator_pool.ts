@@ -226,8 +226,14 @@ export type CoordinatorPool = {
       ],
       "accounts": [
         {
-          "name": "rewardProgramAuthority",
+          "name": "coordinator",
+          "docs": [
+            "The coordinator creating the emission checkpoint (must be a signer)"
+          ],
           "signer": true
+        },
+        {
+          "name": "crunch"
         },
         {
           "name": "poolConfig",
@@ -282,10 +288,6 @@ export type CoordinatorPool = {
         }
       ],
       "args": [
-        {
-          "name": "crunch",
-          "type": "pubkey"
-        },
         {
           "name": "cruncherPubkeys",
           "type": {
@@ -2792,6 +2794,11 @@ export type CoordinatorPool = {
       "code": 6051,
       "name": "mismatchedDataProviderArrayLengths",
       "msg": "Data provider pubkeys and rewards arrays must have the same length"
+    },
+    {
+      "code": 6052,
+      "name": "invalidCoordinatorForCrunch",
+      "msg": "The coordinator does not own this crunch"
     }
   ],
   "types": [
