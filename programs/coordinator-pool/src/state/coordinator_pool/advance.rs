@@ -21,7 +21,7 @@ pub struct AdvanceEpochParams {
 impl CoordinatorPoolData {
     pub fn advance(&mut self, params: AdvanceEpochParams) -> Result<()> {
         let current_epoch = params.current_epoch;
-        let season = params.season;
+        let season = &params.season;
         require_gt!(
             current_epoch,
             self.last_updated_epoch,
@@ -41,7 +41,7 @@ impl CoordinatorPoolData {
                 params.coordinator_min_activation_selfstake,
                 params.coordinator_min_active_stake,
                 tes,
-                ces,
+                &ces,
                 params.base_emission,
                 season.epoch_emission,
             );
@@ -99,14 +99,14 @@ pub(super) mod tests {
         state::event::Event,
     };
 
-    pub fn setup_pool_and_delegation() -> CoordinatorPoolData {
+    pub fn setup_pool_and_delegation() -> Box<CoordinatorPoolData> {
         /*
         self        del
         6_000_000   3_000_000
         2_000_000   1_000_000
         1_000_000   2_000_000
         */
-        let mut pool_data = CoordinatorPoolData {
+        let mut pool_data = Box::new(CoordinatorPoolData {
             last_updated_epoch: 0,
             claimable_rewards: 0,
             coordinators: [Pubkey::default(); MAX_COORDINATORS],
@@ -115,7 +115,7 @@ pub(super) mod tests {
             coordinator_emissions_config: [CoordinatorEmissionConfig::default(); MAX_COORDINATORS],
             events: [Event::default(); MAX_EVENTS],
             num_events: 0,
-        };
+        });
 
         //first coordinator goes over max effective stake
         pool_data.coordinators[0] = Pubkey::new_unique();

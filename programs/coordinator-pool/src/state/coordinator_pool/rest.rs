@@ -240,7 +240,7 @@ pub mod tests {
     #[test]
     #[allow(deprecated)]
     fn test_circular_events() {
-        let mut pool_data = CoordinatorPoolData::default();
+        let mut pool_data = Box::new(CoordinatorPoolData::default());
 
         pool_data.get_event_mut(1).epoch = 123;
         assert_eq!(pool_data.get_event(1 + MAX_EVENTS).epoch, 123);
@@ -251,7 +251,7 @@ pub mod tests {
     #[test]
     fn test_min_activation_on_undelegate() {
         // Tests minimum self-delegation requirement for coordinators
-        let mut pool_data = CoordinatorPoolData::default();
+        let mut pool_data = Box::new(CoordinatorPoolData::default());
 
         let coordinator_key = Pubkey::new_unique();
         let (coordinator_stake_account, _) =

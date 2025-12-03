@@ -20,8 +20,8 @@ impl CoordinatorPoolData {
     pub(super) fn calculate_tes_and_ces(
         &self,
         max_effective_stake: u64,
-    ) -> (u64, [u64; MAX_COORDINATORS]) {
-        let mut ces_per_coordinator = [0_u64; MAX_COORDINATORS];
+    ) -> (u64, Box<[u64; MAX_COORDINATORS]>) {
+        let mut ces_per_coordinator = Box::new([0_u64; MAX_COORDINATORS]);
         let mut tes = 0;
 
         for coordinator_index in 0..MAX_COORDINATORS {
@@ -63,7 +63,7 @@ impl CoordinatorPoolData {
         coordinator_min_activation_selfstake: u64,
         coordinator_min_active_stake: u64,
         tes: u64,
-        ces: [u64; MAX_COORDINATORS],
+        ces: &[u64; MAX_COORDINATORS],
         base_emission: u64,
         season_emission: u64,
     ) -> u64 {
@@ -192,7 +192,7 @@ mod tests {
             coordinator_min_activation_self_stake,
             coordinator_min_active_stake,
             tes,
-            ces,
+            &ces,
             base_emission,
             season_emission,
         );
@@ -205,7 +205,7 @@ mod tests {
             coordinator_min_activation_self_stake,
             coordinator_min_active_stake,
             tes,
-            ces,
+            &ces,
             base_emission,
             season_emission,
         );
@@ -218,7 +218,7 @@ mod tests {
             coordinator_min_activation_self_stake,
             coordinator_min_active_stake,
             tes,
-            ces,
+            &ces,
             base_emission,
             season_emission,
         );

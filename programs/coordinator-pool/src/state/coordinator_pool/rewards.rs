@@ -209,7 +209,7 @@ mod tests {
 
     #[test]
     fn test_calculate_seasons_reward() {
-        let mut pool_data = CoordinatorPoolData::default();
+        let mut pool_data = Box::new(CoordinatorPoolData::default());
 
         let mut test_staking_state = TestStakingState::new();
 

@@ -52,6 +52,7 @@ pub struct CoordinatorPoolData {
     pub num_events: u64,
 }
 
+#[cfg(test)]
 impl Default for CoordinatorPoolData {
     fn default() -> Self {
         Self {
