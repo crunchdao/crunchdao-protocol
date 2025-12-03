@@ -91,6 +91,7 @@ impl CoordinatorPoolData {
 pub mod advance;
 pub use advance::AdvanceEpochParams;
 
+mod bucket;
 mod delegation;
 mod rest;
 mod rewards;
