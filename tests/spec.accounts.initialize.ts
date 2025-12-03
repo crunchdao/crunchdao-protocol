@@ -15,6 +15,7 @@ import {
   getStakingConfigPDA,
   addCoordinatorToPoolData,
   StakingClient,
+  CoordinatorPoolConfigOptions,
 } from "@crunchdao/sdk";
 
 import { CoordinatorPool, CoordinatorPoolIDL, Staking } from "@crunchdao/programs";
@@ -95,21 +96,23 @@ export async function initializeStakingConfig(
  */
 export async function initializeCoordinatorPoolIfNeeded(
   poolProgram: Program<CoordinatorPool>,
-  rewardAuthority: Keypair = REWARD_AUTHORITY_KEYPAIR,
-  y: BN = new BN(10000),
-  coordinatorMinActivationAmount: BN = new BN(2_000_000) // 2 CRNCH (6 decimals in test mint)
+  coordinatorPoolConfigOptions?: CoordinatorPoolConfigOptions
 ): Promise<void> {
   const poolConfigPDA = await getCoordinatorPoolConfigPDA(poolProgram);
   const poolConfig = await poolProgram.account.coordinatorPoolConfig.fetchNullable(poolConfigPDA);
 
   if (!poolConfig) {
     try {
-      const tx = await initializeCoordinatorPool(
-        poolProgram,
-        rewardAuthority.publicKey,
-        y,
-        coordinatorMinActivationAmount
-      );
+      coordinatorPoolConfigOptions = coordinatorPoolConfigOptions || {
+        rewardAuthority: REWARD_AUTHORITY_KEYPAIR,
+        base_emission: new BN(1000000),
+        coordinatorMinActivationSelfstake: new BN(1),
+        coordinatorMinActiveStake: new BN(1),
+        coordinatorMaxEffectiveStake: new BN(1000000),
+        coordinatorFundPct: new BN(50),
+        stakerFundPct: new BN(50),
+      };
+      const tx = await initializeCoordinatorPool(poolProgram, coordinatorPoolConfigOptions);
       await waitForConfirmation(tx, poolProgram.provider.connection);
       log.debug("Initialized coordinator pool", tx);
     } catch (e) {

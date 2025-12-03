@@ -30,8 +30,6 @@ pub enum CoordinatorPoolError {
     #[msg("Delegation fee must not be greater than 100%")]
     InvalidDelegationFee,
     InvalidCoordinator,
-    #[msg("Y should not be greater than 1%")]
-    InvalidY,
     //this one needs to be here for compatibility with staking errors, there should be a better way to do this
     #[msg("Too much exposure to coordinator pool")]
     TooMuchExposureToCoordinatorPool,
@@ -67,6 +65,8 @@ pub enum CoordinatorPoolError {
     CoordinatorMinActivationAmountViolation,
     #[msg("Insufficient self-stake for coordinator activation")]
     InsufficientSelfStakeForCoordinator,
-    #[msg("An arithmetic operation unexpectedly underflowed")] //6015
+    #[msg("An arithmetic operation unexpectedly underflowed")]
     GenericUnderflow,
+    #[msg("Base emission value is too high")]
+    BaseEmissionTooHigh,
 }

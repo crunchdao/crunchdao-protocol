@@ -149,7 +149,12 @@ pub async fn setup(props: SetupProps) -> TestContext {
             &payer,
             &pool_data,
             crnch_mint.pubkey(),
-            100_000, // min_coordinator_activation_amount
+            100_000_000_000,
+            100_000_000,
+            100_000_000,
+            500_000_000,
+            50,
+            50,
         )
         .await
         .unwrap();

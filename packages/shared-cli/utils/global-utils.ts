@@ -138,11 +138,21 @@ export async function displayCoordinatorPoolConfig(program: any, network: string
           : "None",
       ],
       [chalk.yellow("CRNCH Mint"), formatAddressWithLink(poolConfig.crnchMint.toBase58(), network)],
-      [chalk.yellow("Y (deprecated)"), poolConfig.y.toString()],
+      [chalk.yellow("Base Emission"), poolConfig.baseEmission.toString()],
       [
-        chalk.yellow("Coordinator Min Activation Amount"),
-        poolConfig.coordinatorMinActivationAmount.toString(),
-      ]
+        chalk.yellow("Coordinator Min Activation Selfstake"),
+        poolConfig.coordinatorMinActivationSelfstake.toString(),
+      ],
+      [
+        chalk.yellow("Coordinator Min Active Stake"),
+        poolConfig.coordinatorMinActiveStake.toString(),
+      ],
+      [
+        chalk.yellow("Coordinator Max Effective Stake"),
+        poolConfig.coordinatorMaxEffectiveStake.toString(),
+      ],
+      [chalk.yellow("Coordinator Fund Pct"), poolConfig.coordinatorFundPct.toString()],
+      [chalk.yellow("Staker Fund Pct"), poolConfig.stakerFundPct.toString()]
     );
 
     console.log(mainTable.toString());

@@ -26,17 +26,50 @@ pub struct UpdateConfig<'info> {
     pub system_program: Program<'info, System>,
 }
 
-pub fn update_y(ctx: Context<UpdateConfig>, y: frac64) -> Result<()> {
-    require_gte!(FRAC_64_MULTIPLIER / 100, y, CoordinatorPoolError::InvalidY);
-
-    ctx.accounts.pool_config.y = y;
+pub fn update_base_emission(ctx: Context<UpdateConfig>, base_emission: u64) -> Result<()> {
+    require!(
+        base_emission <= MAX_BASE_EMISSION,
+        CoordinatorPoolError::BaseEmissionTooHigh
+    );
+    ctx.accounts.pool_config.base_emission = base_emission;
     Ok(())
 }
 
-pub fn update_coordinator_min_activation_amount(
+pub fn update_coordinator_min_activation_selfstake(
     ctx: Context<UpdateConfig>,
-    coordinator_min_activation_amount: u64,
+    coordinator_min_activation_selfstake: u64,
 ) -> Result<()> {
-    ctx.accounts.pool_config.coordinator_min_activation_amount = coordinator_min_activation_amount;
+    ctx.accounts
+        .pool_config
+        .coordinator_min_activation_selfstake = coordinator_min_activation_selfstake;
+    Ok(())
+}
+
+pub fn update_coordinator_min_active_stake(
+    ctx: Context<UpdateConfig>,
+    coordinator_min_active_stake: u64,
+) -> Result<()> {
+    ctx.accounts.pool_config.coordinator_min_active_stake = coordinator_min_active_stake;
+    Ok(())
+}
+
+pub fn update_coordinator_max_effective_stake(
+    ctx: Context<UpdateConfig>,
+    coordinator_max_effective_stake: u64,
+) -> Result<()> {
+    ctx.accounts.pool_config.coordinator_max_effective_stake = coordinator_max_effective_stake;
+    Ok(())
+}
+
+pub fn update_coordinator_fund_pct(
+    ctx: Context<UpdateConfig>,
+    coordinator_fund_pct: u64,
+) -> Result<()> {
+    ctx.accounts.pool_config.coordinator_fund_pct = coordinator_fund_pct;
+    Ok(())
+}
+
+pub fn update_staker_fund_pct(ctx: Context<UpdateConfig>, staker_fund_pct: u64) -> Result<()> {
+    ctx.accounts.pool_config.staker_fund_pct = staker_fund_pct;
     Ok(())
 }
