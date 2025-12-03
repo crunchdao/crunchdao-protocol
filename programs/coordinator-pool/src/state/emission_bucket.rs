@@ -51,38 +51,6 @@ pub fn calculate_effective_stake(
     )
 }
 
-/// Calculate TES and CES only for coordinators participating in a season
-/// Season emissions are distributed proportionally based on effective stake
-pub fn calculate_season_tes_and_ces(
-    coordinator_pool_data: &CoordinatorPoolData,
-    max_effective_stake: u64,
-    season: &Season,
-) -> (u64, Vec<u64>) {
-    let mut ces_per_coordinator = vec![0_u64; MAX_COORDINATORS];
-    let mut tes = 0;
-
-    // Only process coordinators that are in the season
-    for &coordinator_idx in season.coordinators.iter() {
-        let coordinator_index = coordinator_idx as usize;
-
-        if coordinator_index >= MAX_COORDINATORS {
-            continue;
-        }
-
-        if coordinator_pool_data.coordinators[coordinator_index] == Pubkey::default() {
-            continue;
-        }
-
-        let self_stake = coordinator_pool_data.self_del_state[coordinator_index].total_delegation;
-        let other_stake = coordinator_pool_data.del_state[coordinator_index].total_delegation;
-        ces_per_coordinator[coordinator_index] =
-            calculate_effective_stake(self_stake, other_stake, max_effective_stake);
-        tes += ces_per_coordinator[coordinator_index];
-    }
-
-    (tes, ces_per_coordinator)
-}
-
 /// Calculate emission bucket for a single coordinator
 /// This approach avoids large heap allocations by processing one coordinator at a time
 pub fn calculate_coordinator_emission_bucket(

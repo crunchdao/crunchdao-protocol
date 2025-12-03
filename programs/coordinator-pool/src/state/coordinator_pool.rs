@@ -323,24 +323,17 @@ impl CoordinatorPoolData {
             season.epoch_emission,
         );
 
-        // Expire old emissions in the fund if they haven't been used
-        self.expire_old_emissions()?;
-
-        // TODO: Process Crunch emissions and spending
-
-        // TODO: THIS CARRIES OVER EMISSIONS TO THE STAKERS AND COORDINATORS
-        // TODO: WE WILL USE THAT in create_reward_events_for_coordinator
-
         // Calculate TES and CES once for all coordinators (base emissions)
         let (tes, ces) = emission_bucket::calculate_tes_and_ces(self, params.max_effective_stake);
 
         // Calculate TES and CES for season participants (season emissions distributed by effective stake)
-        let (season_tes, season_ces) =
-            emission_bucket::calculate_season_tes_and_ces(self, params.max_effective_stake, season);
+        let season_tes =
+            self.calculate_season_total_effective_stake(params.max_effective_stake, season);
 
         // Process each coordinator iteratively to avoid large heap allocations
         for coordinator_index in 0..MAX_COORDINATORS {
             // Calculate emission bucket for this coordinator
+            // (base emissions + season emissions)
             if let Some(coordinator_emission) =
                 emission_bucket::calculate_coordinator_emission_bucket(
                     self,
@@ -348,25 +341,25 @@ impl CoordinatorPoolData {
                     tes,
                     ces[coordinator_index],
                     season_tes,
-                    season_ces[coordinator_index],
+                    emission_bucket::calculate_effective_stake(
+                        self.self_del_state[coordinator_index].total_delegation,
+                        self.del_state[coordinator_index].total_delegation,
+                        params.max_effective_stake,
+                    ),
                     &params,
                 )
             {
-                let crunch_checkpoint_receipt =
+                // Expire old emissions in the fund if they haven't been used
+                self.fund_budget[coordinator_index].expire_old_emissions()?;
+
+                let epoch_checkpoints_receipt =
                     self.process_crunch_checkpoints(coordinator_index).unwrap();
 
-                // Extract coordinator_emission before moving the struct
-                let crunch_coordinator_emission = crunch_checkpoint_receipt.coordinator_emission;
-                let crunch_staker_emission = crunch_checkpoint_receipt.staker_emission;
-
-                // Use up credits by deduct the emissions and fund used from the fund budget
-                self.fund_budget[coordinator_index].deduct_balance(crunch_checkpoint_receipt)?;
-
                 // Calculate the total emission, including the emissions from the running crunches
-                let total_self_emission =
-                    coordinator_emission.coordinator_emission + crunch_coordinator_emission;
-                let total_other_emission =
-                    coordinator_emission.staker_emission + crunch_staker_emission;
+                let total_self_emission = coordinator_emission.coordinator_emission
+                    + epoch_checkpoints_receipt.coordinator_emission;
+                let total_other_emission = coordinator_emission.staker_emission
+                    + epoch_checkpoints_receipt.staker_emission;
 
                 // The ratio is now already mostly figured out, as we a) filtered out non-effective stake earlier and now just need to divy up the emissions per share
                 // ADD EMISSIONS FROM THE RUNNING CRUNCHES TO THE OVERALL CLAIIMABLE EMISSIONS
@@ -389,6 +382,9 @@ impl CoordinatorPoolData {
                         + coordinator_emission.staker_emission,
                 )?;
 
+                // Use up credits by deduct the emissions and fund used from the fund budget
+                self.fund_budget[coordinator_index].deduct_balance(epoch_checkpoints_receipt)?;
+
                 // Add emissions to the fund budget
                 self.fund_budget[coordinator_index].add_emissions(
                     current_epoch,
@@ -409,9 +405,43 @@ impl CoordinatorPoolData {
         Ok(())
     }
 
+    /// Calculate TES and CES only for coordinators participating in a season
+    /// Season emissions are distributed proportionally based on effective stake
+    pub fn calculate_season_total_effective_stake(
+        &mut self,
+        max_effective_stake: u64,
+        season: &Season,
+    ) -> (u64) {
+        let mut ces_per_coordinator = vec![0_u64; MAX_COORDINATORS];
+        let mut tes = 0;
+
+        // Only process coordinators that are in the season
+        for &coordinator_idx in season.coordinators.iter() {
+            let coordinator_index = coordinator_idx as usize;
+
+            if coordinator_index >= MAX_COORDINATORS {
+                continue;
+            }
+
+            if self.coordinators[coordinator_index] == Pubkey::default() {
+                continue;
+            }
+
+            let self_stake = self.self_del_state[coordinator_index].total_delegation;
+            let other_stake = self.del_state[coordinator_index].total_delegation;
+            tes += emission_bucket::calculate_effective_stake(
+                self_stake,
+                other_stake,
+                max_effective_stake,
+            );
+        }
+
+        tes
+    }
+
     pub fn process_crunch_checkpoints(
         &mut self,
-        coordinator_index: usize,
+        _coordinator_index: usize,
     ) -> Result<CrunchCheckpointsReceipt> {
         // TODO: MOCKED FOR NOW this should be processing crunche checkpoints and returning the emissions and credits used
         let crunch_checkpoints_receipt = CrunchCheckpointsReceipt {
@@ -422,32 +452,6 @@ impl CoordinatorPoolData {
             compute_provider_funds_used: 0,
         };
         Ok(crunch_checkpoints_receipt)
-    }
-
-    pub fn expire_old_emissions(&mut self) -> Result<()> {
-        for i in 0..MAX_COORDINATORS {
-            self.fund_budget[i].expire_old_emissions()?;
-        }
-        Ok(())
-    }
-
-    pub fn get_total_stake(&self) -> u64 {
-        let mut total_stake: u64 = 0;
-        for i in 0..MAX_COORDINATORS {
-            total_stake +=
-                self.self_del_state[i].total_delegation + self.del_state[i].total_delegation;
-        }
-        total_stake
-    }
-
-    pub fn get_total_season_stake(&self, season: Season) -> u64 {
-        let mut total_stake: u64 = 0;
-        for index in season.coordinators.iter() {
-            let i = *index as usize;
-            total_stake += self.self_del_state[i].total_delegation;
-            total_stake += self.del_state[i].total_delegation;
-        }
-        total_stake
     }
 
     pub fn advance_delta_delegation(&mut self) -> Result<()> {
