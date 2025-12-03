@@ -367,13 +367,13 @@ pub async fn add_emission_checkpoint(
 
     let accounts = coordinator_pool::accounts::AddEmissionCheckpoint {
         coordinator: coordinator.pubkey(),
+        crunch,
         pool_config,
         coordinator_pool_data: *pool_data_pubkey,
         emission_checkpoints_buffer: *emission_checkpoints_buffer_pubkey,
     };
 
     let data = coordinator_pool::instruction::AddEmissionCheckpoint {
-        crunch,
         cruncher_pubkeys,
         cruncher_rewards,
         compute_provider_pubkeys,

@@ -233,6 +233,9 @@ export type CoordinatorPool = {
           "signer": true
         },
         {
+          "name": "crunch"
+        },
+        {
           "name": "poolConfig",
           "pda": {
             "seeds": [
@@ -285,10 +288,6 @@ export type CoordinatorPool = {
         }
       ],
       "args": [
-        {
-          "name": "crunch",
-          "type": "pubkey"
-        },
         {
           "name": "cruncherPubkeys",
           "type": {
@@ -2795,6 +2794,11 @@ export type CoordinatorPool = {
       "code": 6051,
       "name": "mismatchedDataProviderArrayLengths",
       "msg": "Data provider pubkeys and rewards arrays must have the same length"
+    },
+    {
+      "code": 6052,
+      "name": "invalidCoordinatorForCrunch",
+      "msg": "The coordinator does not own this crunch"
     }
   ],
   "types": [

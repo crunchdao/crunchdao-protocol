@@ -87,4 +87,6 @@ pub enum CoordinatorPoolError {
     MismatchedComputeProviderArrayLengths,
     #[msg("Data provider pubkeys and rewards arrays must have the same length")]
     MismatchedDataProviderArrayLengths,
+    #[msg("The coordinator does not own this crunch")]
+    InvalidCoordinatorForCrunch,
 }

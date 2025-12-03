@@ -16,6 +16,10 @@ pub struct AddEmissionCheckpoint<'info> {
     /// The coordinator creating the emission checkpoint (must be a signer)
     pub coordinator: Signer<'info>,
 
+    /// CHECK: Manual deserialization to extract and verify coordinator field
+    #[account()]
+    pub crunch: UncheckedAccount<'info>,
+
     #[account(
         seeds = [COORDINATOR_POOL_CONFIG.as_bytes()],
         bump,
@@ -33,7 +37,6 @@ pub struct AddEmissionCheckpoint<'info> {
 
 pub fn add_emission_checkpoint(
     ctx: Context<AddEmissionCheckpoint>,
-    crunch: Pubkey,
     cruncher_pubkeys: Vec<Pubkey>,
     cruncher_rewards: Vec<u64>,
     compute_provider_pubkeys: Vec<Pubkey>,
@@ -41,9 +44,29 @@ pub fn add_emission_checkpoint(
     data_provider_pubkeys: Vec<Pubkey>,
     data_provider_rewards: Vec<u64>,
 ) -> Result<()> {
+    let crunch = ctx.accounts.crunch.key();
+
+    // Validate crunch account data and verify coordinator ownership
+    let crunch_data = ctx.accounts.crunch.try_borrow_data()?;
     require!(
-        crunch != Pubkey::default(),
+        crunch_data.len() >= 40, // At least 8 bytes discriminator + 32 bytes Pubkey
         CoordinatorPoolError::InvalidCrunch
+    );
+
+    // Extract the coordinator pubkey (first field after discriminator, 32 bytes)
+    if crunch_data.len() < 40 {
+        return Err(CoordinatorPoolError::InvalidCrunch.into());
+    }
+
+    // Read exactly 32 bytes for the coordinator pubkey
+    let coordinator_bytes = &crunch_data[8..40];
+    let crunch_coordinator = Pubkey::try_from(coordinator_bytes)
+        .map_err(|_| CoordinatorPoolError::InvalidCrunch)?;
+
+    // Verify the coordinator creating the checkpoint owns this crunch
+    require!(
+        crunch_coordinator == ctx.accounts.coordinator.key(),
+        CoordinatorPoolError::InvalidCoordinatorForCrunch
     );
 
     require!(
