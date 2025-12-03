@@ -1,7 +1,6 @@
 use {
     super::event::{CoordinatorEventData, Event},
     crate::{
-        accounts::CreateSeason,
         constants::{MAX_COORDINATORS, MAX_EVENTS},
         errors::CoordinatorPoolError,
         state::{
@@ -124,6 +123,22 @@ pub struct CoordinatorPoolData {
     pub coordinator_emissions_config: [CoordinatorEmissionConfig; MAX_COORDINATORS],
     pub events: [Event; MAX_EVENTS],
     pub num_events: u64,
+}
+
+#[cfg(test)]
+impl Default for CoordinatorPoolData {
+    fn default() -> Self {
+        Self {
+            last_updated_epoch: 0,
+            claimable_rewards: 0,
+            coordinators: [Pubkey::default(); MAX_COORDINATORS],
+            del_state: [DelegationState::default(); MAX_COORDINATORS],
+            self_del_state: [DelegationState::default(); MAX_COORDINATORS],
+            coordinator_emissions_config: [CoordinatorEmissionConfig::default(); MAX_COORDINATORS],
+            events: [Event::default(); MAX_EVENTS],
+            num_events: 0,
+        }
+    }
 }
 
 impl CoordinatorPoolData {
@@ -644,6 +659,7 @@ mod tests {
 
     use {
         super::*,
+        crate::constants::CRUNCH_DECIMALS_MULTIPLIER,
         crate::utils::types::FRAC_64_MULTIPLIER,
         staking::state::staking_positions_dynamic::{DynamicPositionArrayAccount, Position},
     };
@@ -798,15 +814,7 @@ mod tests {
     #[test]
     #[allow(deprecated)]
     fn test_circular_events() {
-        let mut pool_data = CoordinatorPoolData {
-            last_updated_epoch: 0,
-            claimable_rewards: 0,
-            coordinators: [Pubkey::default(); MAX_COORDINATORS],
-            del_state: [DelegationState::default(); MAX_COORDINATORS],
-            self_del_state: [DelegationState::default(); MAX_COORDINATORS],
-            events: [Event::default(); MAX_EVENTS],
-            num_events: 0,
-        };
+        let mut pool_data = CoordinatorPoolData::default();
 
         pool_data.get_event_mut(1).epoch = 123;
         assert_eq!(pool_data.get_event(1 + MAX_EVENTS).epoch, 123);
@@ -817,15 +825,7 @@ mod tests {
     #[test]
     fn test_min_activation_on_undelegate() {
         // Tests minimum self-delegation requirement for coordinators
-        let mut pool_data = CoordinatorPoolData {
-            last_updated_epoch: 0,
-            claimable_rewards: 0,
-            coordinators: [Pubkey::default(); MAX_COORDINATORS],
-            del_state: [DelegationState::default(); MAX_COORDINATORS],
-            self_del_state: [DelegationState::default(); MAX_COORDINATORS],
-            events: [Event::default(); MAX_EVENTS],
-            num_events: 0,
-        };
+        let mut pool_data = CoordinatorPoolData::default();
 
         let coordinator_key = Pubkey::new_unique();
         let (coordinator_stake_account, _) =
@@ -937,15 +937,7 @@ mod tests {
 
     #[test]
     fn test_calculate_seasons_reward() {
-        let mut pool_data = CoordinatorPoolData {
-            last_updated_epoch: 0,
-            claimable_rewards: 0,
-            coordinators: [Pubkey::default(); MAX_COORDINATORS],
-            del_state: [DelegationState::default(); MAX_COORDINATORS],
-            self_del_state: [DelegationState::default(); MAX_COORDINATORS],
-            events: [Event::default(); MAX_EVENTS],
-            num_events: 0,
-        };
+        let mut pool_data = CoordinatorPoolData::default();
 
         let mut test_staking_state = TestStakingState::new();
 
@@ -1064,7 +1056,17 @@ mod tests {
             .unwrap();
 
         // advance the epoch
-        pool_data.advance(1, season.clone()).unwrap();
+        let params_1 = AdvanceEpochParams {
+            current_epoch: 3,
+            season: season.clone(),
+            max_effective_stake: u64::MAX,
+            base_emission: epoch_emission,
+            coordinator_fund_pct: 10 * FRAC_64_MULTIPLIER,
+            staker_fund_pct: 90 * FRAC_64_MULTIPLIER,
+            coordinator_min_activation_selfstake: 100 * CRUNCH_DECIMALS_MULTIPLIER,
+            coordinator_min_active_stake: 100 * CRUNCH_DECIMALS_MULTIPLIER,
+        };
+        pool_data.advance(1, season.clone(), params_1).unwrap();
         assert_eq!(pool_data.last_updated_epoch, 1);
         assert_eq!(pool_data.num_events, 1);
         assert_eq!(pool_data.claimable_rewards, epoch_emission);
@@ -1092,7 +1094,17 @@ mod tests {
             )
             .unwrap();
 
-        pool_data.advance(2, season.clone()).unwrap();
+        let params_2 = AdvanceEpochParams {
+            current_epoch: 2,
+            season: season.clone(),
+            max_effective_stake: u64::MAX,
+            base_emission: epoch_emission,
+            coordinator_fund_pct: 10 * FRAC_64_MULTIPLIER,
+            staker_fund_pct: 90 * FRAC_64_MULTIPLIER,
+            coordinator_min_activation_selfstake: 100 * CRUNCH_DECIMALS_MULTIPLIER,
+            coordinator_min_active_stake: 100 * CRUNCH_DECIMALS_MULTIPLIER,
+        };
+        pool_data.advance(2, season.clone(), params_2).unwrap();
         assert_eq!(pool_data.last_updated_epoch, 2);
         assert_eq!(pool_data.num_events, 2);
         assert_eq!(pool_data.claimable_rewards, epoch_emission * 2);
@@ -1152,7 +1164,18 @@ mod tests {
         ///////////////////////////////
         // Second Epoch
         //////////////////////////////
-        pool_data.advance(3, season.clone()).unwrap();
+
+        let params_3 = AdvanceEpochParams {
+            current_epoch: 3,
+            season: season.clone(),
+            max_effective_stake: u64::MAX,
+            base_emission: epoch_emission,
+            coordinator_fund_pct: 10 * FRAC_64_MULTIPLIER,
+            staker_fund_pct: 90 * FRAC_64_MULTIPLIER,
+            coordinator_min_activation_selfstake: 100 * CRUNCH_DECIMALS_MULTIPLIER,
+            coordinator_min_active_stake: 100 * CRUNCH_DECIMALS_MULTIPLIER,
+        };
+        pool_data.advance(3, season.clone(), params_3).unwrap();
         assert_eq!(pool_data.last_updated_epoch, 3);
         assert_eq!(pool_data.num_events, 3);
         assert_eq!(pool_data.claimable_rewards, epoch_emission * 3);
@@ -1329,5 +1352,112 @@ mod tests {
             "FRAC_64_MULTIPLIER ({}) is too small for lamport amounts",
             FRAC_64_MULTIPLIER
         );
+    }
+
+    fn setup_pool_and_delegation_for_emission_test() -> CoordinatorPoolData {
+        /*
+        self        del
+        6_000_000   3_000_000
+        2_000_000   1_000_000
+        1_000_000   2_000_000
+        */
+        let mut pool_data = CoordinatorPoolData {
+            last_updated_epoch: 0,
+            claimable_rewards: 0,
+            coordinators: [Pubkey::default(); MAX_COORDINATORS],
+            del_state: [DelegationState::default(); MAX_COORDINATORS],
+            self_del_state: [DelegationState::default(); MAX_COORDINATORS],
+            coordinator_emissions_config: [CoordinatorEmissionConfig::default(); MAX_COORDINATORS],
+            events: [Event::default(); MAX_EVENTS],
+            num_events: 0,
+        };
+
+        //first coordinator goes over max effective stake
+        pool_data.coordinators[0] = Pubkey::new_unique();
+        pool_data.self_del_state[0] = DelegationState {
+            total_delegation: 6_000_000,
+            delta_delegation: 0,
+        };
+        pool_data.del_state[0] = DelegationState {
+            total_delegation: 3_000_000,
+            delta_delegation: 0,
+        };
+
+        //first coordinator stays below max effective stake, but other stake is below self stake
+        //so self stake is not entirely effective
+        pool_data.coordinators[1] = Pubkey::new_unique();
+        pool_data.self_del_state[1] = DelegationState {
+            total_delegation: 2_000_000,
+            delta_delegation: 0,
+        };
+        pool_data.del_state[1] = DelegationState {
+            total_delegation: 1_000_000,
+            delta_delegation: 0,
+        };
+
+        //coordinator stays below max effective stake, and other stake is above self stake
+        //so self stake is entirely effective
+        pool_data.coordinators[2] = Pubkey::new_unique();
+        pool_data.self_del_state[2] = DelegationState {
+            total_delegation: 1_000_000,
+            delta_delegation: 0,
+        };
+        pool_data.del_state[2] = DelegationState {
+            total_delegation: 2_000_000,
+            delta_delegation: 0,
+        };
+        pool_data
+    }
+
+    #[test]
+    fn test_fill_emission_buckets() {
+        let pool_data = setup_pool_and_delegation_for_emission_test();
+
+        let coordinator_index = 0;
+        let coordinator_total_emission = 90_000 * CRUNCH_DECIMALS_MULTIPLIER; //90_000_000_000
+        let coordinator_fund_pct = 300_000_000; //30%
+        let staker_fund_pct = 100_000_000; //10%
+        let coordinator_min_active_stake = 2_000_000;
+
+        let buckets = pool_data.fill_emission_buckets(
+            coordinator_index,
+            coordinator_total_emission,
+            coordinator_fund_pct,
+            staker_fund_pct,
+            coordinator_min_active_stake,
+        );
+
+        //using CoordinatorEmissionConfig::default()
+        //coordinator_pct = 50%
+        //staker_pct = 40%
+        //crunch_fund_pct = 10%
+
+        //coordinator emission = 90_000 * 50% = 45_000
+        //staker emission = 90_000 * 40% = 36_000
+        //crunch fund = 90_000 * 10% = 9_000
+
+        //coordinator fund = 45_000 * 30% = 13_500
+        //staker fund = 36_000 * 10% = 3_600
+
+        assert_eq!(buckets.crunch_fund, 9_000 * CRUNCH_DECIMALS_MULTIPLIER);
+        assert_eq!(
+            buckets.coordinator_fund,
+            13_500 * CRUNCH_DECIMALS_MULTIPLIER
+        );
+        assert_eq!(buckets.staker_fund, 3_600 * CRUNCH_DECIMALS_MULTIPLIER);
+        assert_eq!(
+            buckets.coordinator_emission,
+            31_500 * CRUNCH_DECIMALS_MULTIPLIER
+        );
+        assert_eq!(buckets.staker_emission, 32_400 * CRUNCH_DECIMALS_MULTIPLIER);
+
+        //assert total emissions used
+        let total_used = buckets.crunch_fund
+            + buckets.coordinator_fund
+            + buckets.staker_fund
+            + buckets.coordinator_emission
+            + buckets.staker_emission;
+
+        assert_eq!(total_used, coordinator_total_emission);
     }
 }

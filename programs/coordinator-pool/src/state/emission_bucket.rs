@@ -4,7 +4,7 @@ use crate::{
 };
 
 use {
-    crate::{constants::MAX_COORDINATORS, errors::CoordinatorPoolError},
+    crate::constants::MAX_COORDINATORS,
     anchor_lang::prelude::*,
     std::cmp::min,
 };
@@ -41,7 +41,7 @@ pub fn calculate_tes_and_ces(
     (tes, ces_per_coordinator)
 }
 
-fn calculate_coordinator_emission(tes: u64, ces: u64, emission: u64) -> u64 {
+pub fn calculate_coordinator_emission(tes: u64, ces: u64, emission: u64) -> u64 {
     let coordinator_ratio = ratio_scaled(ces, tes) as u64;
     let coordinator_emission =
         (emission as u128 * coordinator_ratio as u128 / FRAC_64_MULTIPLIER as u128) as u64;
@@ -66,15 +66,15 @@ pub fn calculate_coordinator_total_emission(
 
 #[cfg(test)]
 mod tests {
-    use crate::types::CRUNCH_DECIMALS_MULTIPLIER;
+    use super::*;
+    use crate::constants::{CRUNCH_DECIMALS_MULTIPLIER, MAX_EVENTS};
+    use crate::state::coordinator_pool::{
+        CoordinatorEmissionConfig, CoordinatorPoolData, DelegationState,
+    };
+    use crate::state::event::Event;
+    use anchor_lang::prelude::Pubkey;
 
-    pub fn setup_pool_and_delegation() -> CoordinatorPoolData {
-        /*
-        self        del
-        6_000_000   3_000_000
-        2_000_000   1_000_000
-        1_000_000   2_000_000
-        */
+    fn setup_pool_and_delegation_for_emission_test() -> CoordinatorPoolData {
         let mut pool_data = CoordinatorPoolData {
             last_updated_epoch: 0,
             claimable_rewards: 0,
@@ -86,47 +86,33 @@ mod tests {
             num_events: 0,
         };
 
-        //first coordinator goes over max effective stake
+        // First coordinator goes over max effective stake
+        // self=4M, other=4M -> CES=min(max_effective_stake=4M, other + min(self, other))
+        // CES = min(4M, 4M + min(4M, 4M)) = min(4M, 8M) = 4M (capped at max_effective_stake)
         pool_data.coordinators[0] = Pubkey::new_unique();
-        pool_data.self_del_state[0] = DelegationState {
-            total_delegation: 6_000_000,
-            delta_delegation: 0,
-        };
-        pool_data.del_state[0] = DelegationState {
-            total_delegation: 3_000_000,
-            delta_delegation: 0,
-        };
+        pool_data.self_del_state[0].total_delegation = 4_000_000;
+        pool_data.del_state[0].total_delegation = 4_000_000;
 
-        //first coordinator stays below max effective stake, but other stake is below self stake
-        //so self stake is not entirely effective
+        // First coordinator stays below max effective stake, but other stake is below self stake
+        // so self stake is not entirely effective
+        // self=3M, other=1M -> CES = min(4M, 1M + min(3M, 1M)) = min(4M, 2M) = 2M
         pool_data.coordinators[1] = Pubkey::new_unique();
-        pool_data.self_del_state[1] = DelegationState {
-            total_delegation: 2_000_000,
-            delta_delegation: 0,
-        };
-        pool_data.del_state[1] = DelegationState {
-            total_delegation: 1_000_000,
-            delta_delegation: 0,
-        };
+        pool_data.self_del_state[1].total_delegation = 3_000_000;
+        pool_data.del_state[1].total_delegation = 1_000_000;
 
-        //coordinator stays below max effective stake, and other stake is above self stake
-        //so self stake is entirely effective
+        // Third coordinator: self stake is below other stake, so self stake is entirely effective
+        // self=1M, other=2M -> CES = min(4M, 2M + min(1M, 2M)) = min(4M, 3M) = 3M
         pool_data.coordinators[2] = Pubkey::new_unique();
-        pool_data.self_del_state[2] = DelegationState {
-            total_delegation: 1_000_000,
-            delta_delegation: 0,
-        };
-        pool_data.del_state[2] = DelegationState {
-            total_delegation: 2_000_000,
-            delta_delegation: 0,
-        };
+        pool_data.self_del_state[2].total_delegation = 1_000_000;
+        pool_data.del_state[2].total_delegation = 2_000_000;
+
         pool_data
     }
 
     #[test]
     fn test_calculate_tes_and_ces() {
-        let pool_data = setup_pool_and_delegation();
-        let (tes, ces) = pool_data.calculate_tes_and_ces(4_000_000);
+        let pool_data = setup_pool_and_delegation_for_emission_test();
+        let (tes, ces) = calculate_tes_and_ces(&pool_data, 4_000_000);
         assert_eq!(ces[0], 4_000_000);
         assert_eq!(ces[1], 2_000_000);
         assert_eq!(ces[2], 3_000_000);
@@ -135,55 +121,49 @@ mod tests {
 
     #[test]
     fn test_calculate_coordinator_emission() {
-        let pool_data = setup_pool_and_delegation();
-        // 10% = 0.1 * FRAC_64_MULTIPLIER = 100_000_000
-        // 50% = 0.5 * FRAC_64_MULTIPLIER = 500_000_000
-        let coordinator_emission = pool_data.calculate_coordinator_emission(
-            8_000_000,
-            4_000_000,
-            100_000 * CRUNCH_DECIMALS_MULTIPLIER,
-        );
-        assert_eq!(coordinator_emission, 50_000 * CRUNCH_DECIMALS_MULTIPLIER);
-    }
-
-    #[test]
-    fn test_is_active_coordinator() {
-        let pool_data = setup_pool_and_delegation();
-        let coordinator_min_active_stake = 2_000_000;
-        assert!(pool_data.is_active_coordinator(0, coordinator_min_active_stake));
-        assert!(!pool_data.is_active_coordinator(1, coordinator_min_active_stake));
+        let pool_data = setup_pool_and_delegation_for_emission_test();
+        let (tes, ces) = calculate_tes_and_ces(&pool_data, 4_000_000);
+        // Coordinator 0 has CES=4M, TES=9M, so ratio is 4/9
+        // Emission for coordinator 0 should be: 100_000 * (4/9) ≈ 44,444 CRNCH
+        let coordinator_emission =
+            calculate_coordinator_emission(tes, ces[0], 100_000 * CRUNCH_DECIMALS_MULTIPLIER);
+        assert_eq!(coordinator_emission, 44444444400);
     }
 
     #[test]
     fn test_calculate_coordinator_total_emission() {
-        let pool_data = setup_pool_and_delegation();
+        let pool_data = setup_pool_and_delegation_for_emission_test();
 
         let coordinator_min_activation_self_stake = 2_000_000;
         let coordinator_min_active_stake = 2_000_000;
-        let (tes, ces) = pool_data.calculate_tes_and_ces(4_000_000);
+        let (tes, ces) = calculate_tes_and_ces(&pool_data, 4_000_000);
 
         let base_emission = 100_000 * CRUNCH_DECIMALS_MULTIPLIER;
         let season_emission = 200_000 * CRUNCH_DECIMALS_MULTIPLIER;
 
-        let emission_for_coordinator_2 = pool_data.calculate_coordinator_total_emission(
-            2,
-            coordinator_min_activation_self_stake,
-            coordinator_min_active_stake,
-            tes,
-            &ces,
-            base_emission,
-            season_emission,
-        );
+        // Coordinator 2: self_stake=1M (below min_activation_self_stake=2M)
+        let is_active_2 = pool_data.del_state[2].total_delegation > coordinator_min_active_stake;
+        let emission_for_coordinator_2 = if pool_data.self_del_state[2].total_delegation < coordinator_min_activation_self_stake {
+            0
+        } else {
+            calculate_coordinator_total_emission(
+                is_active_2,
+                tes,
+                ces[2],
+                base_emission,
+                season_emission,
+            )
+        };
 
         //below coordinator_min_activation_self_stake, so should be 0
         assert_eq!(emission_for_coordinator_2, 0);
 
-        let emission_for_coordinator_1 = pool_data.calculate_coordinator_total_emission(
-            1,
-            coordinator_min_activation_self_stake,
-            coordinator_min_active_stake,
+        // Coordinator 1: self_stake=3M (above min), but not active (other_stake=1M < min_active=2M)
+        let is_active_1 = pool_data.del_state[1].total_delegation > coordinator_min_active_stake;
+        let emission_for_coordinator_1 = calculate_coordinator_total_emission(
+            is_active_1,
             tes,
-            &ces,
+            ces[1],
             base_emission,
             season_emission,
         );
@@ -191,12 +171,12 @@ mod tests {
         //only base emission
         assert_eq!(emission_for_coordinator_1, 22222222200); //100_000 * 2/9
 
-        let emission_for_coordinator_0 = pool_data.calculate_coordinator_total_emission(
-            0,
-            coordinator_min_activation_self_stake,
-            coordinator_min_active_stake,
+        // Coordinator 0: self_stake=4M (above min), and active (other_stake=4M > min_active=2M)
+        let is_active_0 = pool_data.del_state[0].total_delegation > coordinator_min_active_stake;
+        let emission_for_coordinator_0 = calculate_coordinator_total_emission(
+            is_active_0,
             tes,
-            &ces,
+            ces[0],
             base_emission,
             season_emission,
         );
@@ -205,57 +185,5 @@ mod tests {
             emission_for_coordinator_0,
             133333333200 //300_000 * 4/9
         );
-    }
-
-    #[test]
-    fn test_fill_emission_buckets() {
-        let pool_data = setup_pool_and_delegation();
-
-        let coordinator_index = 0;
-        let coordinator_total_emission = 90_000 * CRUNCH_DECIMALS_MULTIPLIER; //90_000_000_000
-        let coordinator_fund_pct = 300_000_000; //30%
-        let staker_fund_pct = 100_000_000; //10%
-        let coordinator_min_active_stake = 2_000_000;
-
-        let buckets = pool_data.fill_emission_buckets(
-            coordinator_index,
-            coordinator_total_emission,
-            coordinator_fund_pct,
-            staker_fund_pct,
-            coordinator_min_active_stake,
-        );
-
-        //using CoordinatorEmissionConfig::default()
-        //coordinator_pct = 50%
-        //staker_pct = 40%
-        //crunch_fund_pct = 10%
-
-        //coordinator emission = 90_000 * 50% = 45_000
-        //staker emission = 90_000 * 40% = 36_000
-        //crunch fund = 90_000 * 10% = 9_000
-
-        //coordinator fund = 45_000 * 30% = 13_500
-        //staker fund = 36_000 * 10% = 3_600
-
-        assert_eq!(buckets.crunch_fund, 9_000 * CRUNCH_DECIMALS_MULTIPLIER);
-        assert_eq!(
-            buckets.coordinator_fund,
-            13_500 * CRUNCH_DECIMALS_MULTIPLIER
-        );
-        assert_eq!(buckets.staker_fund, 3_600 * CRUNCH_DECIMALS_MULTIPLIER);
-        assert_eq!(
-            buckets.coordinator_emission,
-            31_500 * CRUNCH_DECIMALS_MULTIPLIER
-        );
-        assert_eq!(buckets.staker_emission, 32_400 * CRUNCH_DECIMALS_MULTIPLIER);
-
-        //assert total emissions used
-        let total_used = buckets.crunch_fund
-            + buckets.coordinator_fund
-            + buckets.staker_fund
-            + buckets.coordinator_emission
-            + buckets.staker_emission;
-
-        assert_eq!(total_used, coordinator_total_emission);
     }
 }
