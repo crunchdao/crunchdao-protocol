@@ -118,6 +118,8 @@ impl Default for CrunchEmissionConfig {
     }
 }
 
+pub type CoordinatorCrunchEmissionConfig = CrunchEmissionConfig;
+
 pub struct CrunchCheckpointsReceipt {
     pub coordinator_emission: u64,
     pub staker_emission: u64,
@@ -125,7 +127,6 @@ pub struct CrunchCheckpointsReceipt {
     pub data_provider_funds_used: u64,
     pub compute_provider_funds_used: u64,
 }
-
 pub struct AdvanceEpochParams {
     pub base_emission: u64,
     pub current_epoch: u64,

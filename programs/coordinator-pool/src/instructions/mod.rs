@@ -27,3 +27,6 @@ pub use set_crunch_emission_config::*;
 
 pub mod update_coordinator_emission_config;
 pub use update_coordinator_emission_config::*;
+
+pub mod set_coordinator_crunch_emission_config;
+pub use set_coordinator_crunch_emission_config::*;
