@@ -353,7 +353,7 @@ async fn test_set_crunch_emission_config_invalid_crunch_pubkey() {
 
     assert_anchor_error!(
         result,
-        coordinator_pool::errors::CoordinatorPoolError::InvalidCoordinator
+        coordinator_pool::errors::CoordinatorPoolError::InvalidCrunch
     );
 }
 

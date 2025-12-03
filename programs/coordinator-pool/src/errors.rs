@@ -30,6 +30,8 @@ pub enum CoordinatorPoolError {
     #[msg("Delegation fee must not be greater than 100%")]
     InvalidDelegationFee,
     InvalidCoordinator,
+    #[msg("Invalid crunch: crunch pubkey cannot be default")]
+    InvalidCrunch,
     //this one needs to be here for compatibility with staking errors, there should be a better way to do this
     #[msg("Too much exposure to coordinator pool")]
     TooMuchExposureToCoordinatorPool,

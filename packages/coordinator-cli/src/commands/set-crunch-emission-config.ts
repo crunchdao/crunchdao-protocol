@@ -1,7 +1,11 @@
 import { PublicKey } from "@solana/web3.js";
 import { BN } from "@coral-xyz/anchor";
 import { EnhancedBaseCommand } from "@crunchdao/shared-cli";
-import { CrunchAccountServiceWithContext, getCoordinatorAddress } from "@crunchdao/sdk";
+import {
+  CrunchAccountServiceWithContext,
+  getCoordinatorAddress,
+  getCoordinatorPoolConfig,
+} from "@crunchdao/sdk";
 
 export class SetCrunchEmissionConfigCommand extends EnhancedBaseCommand {
   async execute(
@@ -68,10 +72,9 @@ export class SetCrunchEmissionConfigCommand extends EnhancedBaseCommand {
 
     try {
       await this.executeOrProposeInstructions(async () => {
-        const [poolDataPDA] = PublicKey.findProgramAddressSync(
-          [Buffer.from("coordinator_pool_data")],
-          this.coordinatorPoolProgram.programId
-        );
+        // Get the pool data address from coordinator pool config
+        const config = await getCoordinatorPoolConfig(this.coordinatorPoolProgram);
+        const poolDataAddress = config.coordinatorPoolData;
 
         const instruction = await this.coordinatorPoolProgram.methods
           .setCoordinatorCrunchEmissionConfig(
@@ -82,7 +85,7 @@ export class SetCrunchEmissionConfigCommand extends EnhancedBaseCommand {
           )
           .accountsPartial({
             coordinator: this.getSigner(),
-            poolData: poolDataPDA,
+            poolData: poolDataAddress,
           })
           .instruction();
 
