@@ -10,11 +10,7 @@ use crate::utils::types::FRAC_64_MULTIPLIER;
 pub struct UpdateCoordinatorEmissionConfig<'info> {
     pub coordinator: Signer<'info>,
 
-    #[account(
-        mut,
-        seeds = [b"coordinator_pool_data"],
-        bump,
-    )]
+    #[account(mut)]
     pub pool_data: AccountLoader<'info, CoordinatorPoolData>,
 
     #[account(
@@ -33,15 +29,13 @@ pub fn update_coordinator_emission_config(
     let coordinator = ctx.accounts.coordinator.key();
     let seasons = &ctx.accounts.seasons;
 
-    let active_season = seasons
-        .get_active_season(ctx.accounts.pool_data.load()?.last_updated_epoch)
-        .ok_or(CoordinatorPoolError::NoActiveSeason)?;
-
-    require_eq!(
-        active_season.coordinators.len(),
-        0,
-        CoordinatorPoolError::SeasonIsLocked
-    );
+    // Check if there's an active season, and if so, ensure it's not locked
+    if let Some(active_season) = seasons.get_active_season(ctx.accounts.pool_data.load()?.last_updated_epoch) {
+        require!(
+            active_season.coordinators.is_empty(),
+            CoordinatorPoolError::SeasonIsLocked
+        );
+    }
 
     let mut pool_data = ctx.accounts.pool_data.load_mut()?;
 
