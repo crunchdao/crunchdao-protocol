@@ -330,8 +330,11 @@ pub async fn initialise_seasons(
         Pubkey::find_program_address(&[COORDINATOR_POOL_CONFIG.as_bytes()], &coordinator_pool::ID)
             .0;
 
-    let seasons_pda =
-        Pubkey::find_program_address(&[coordinator_pool::constants::SEASONS_SEED.as_bytes()], &coordinator_pool::ID).0;
+    let seasons_pda = Pubkey::find_program_address(
+        &[coordinator_pool::constants::SEASONS_SEED.as_bytes()],
+        &coordinator_pool::ID,
+    )
+    .0;
 
     let accounts = coordinator_pool::accounts::InitialiseSeasons {
         signer: signer.pubkey(),
@@ -375,8 +378,11 @@ pub async fn create_season(
         Pubkey::find_program_address(&[COORDINATOR_POOL_CONFIG.as_bytes()], &coordinator_pool::ID)
             .0;
 
-    let seasons_pda =
-        Pubkey::find_program_address(&[coordinator_pool::constants::SEASONS_SEED.as_bytes()], &coordinator_pool::ID).0;
+    let seasons_pda = Pubkey::find_program_address(
+        &[coordinator_pool::constants::SEASONS_SEED.as_bytes()],
+        &coordinator_pool::ID,
+    )
+    .0;
 
     let accounts = coordinator_pool::accounts::CreateSeason {
         signer: signer.pubkey(),
@@ -424,8 +430,11 @@ pub async fn lock_season(
         Pubkey::find_program_address(&[COORDINATOR_POOL_CONFIG.as_bytes()], &coordinator_pool::ID)
             .0;
 
-    let seasons_pda =
-        Pubkey::find_program_address(&[coordinator_pool::constants::SEASONS_SEED.as_bytes()], &coordinator_pool::ID).0;
+    let seasons_pda = Pubkey::find_program_address(
+        &[coordinator_pool::constants::SEASONS_SEED.as_bytes()],
+        &coordinator_pool::ID,
+    )
+    .0;
 
     let accounts = coordinator_pool::accounts::LockSeason {
         signer: signer.pubkey(),

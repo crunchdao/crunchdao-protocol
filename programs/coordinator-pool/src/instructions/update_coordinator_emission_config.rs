@@ -30,7 +30,9 @@ pub fn update_coordinator_emission_config(
     let seasons = &ctx.accounts.seasons;
 
     // Check if there's an active season, and if so, ensure it's not locked
-    if let Some(active_season) = seasons.get_active_season(ctx.accounts.pool_data.load()?.last_updated_epoch) {
+    if let Some(active_season) =
+        seasons.get_active_season(ctx.accounts.pool_data.load()?.last_updated_epoch)
+    {
         require!(
             active_season.coordinators.is_empty(),
             CoordinatorPoolError::SeasonIsLocked

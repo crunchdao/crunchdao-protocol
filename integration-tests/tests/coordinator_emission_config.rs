@@ -1,7 +1,5 @@
 use coordinator_pool::{
-    constants::SEASONS_SEED,
-    state::coordinator_pool::CoordinatorPoolData,
-    state::season::Seasons,
+    constants::SEASONS_SEED, state::coordinator_pool::CoordinatorPoolData, state::season::Seasons,
     utils::types::FRAC_64_MULTIPLIER,
 };
 use integration_tests::{
@@ -130,9 +128,11 @@ async fn test_update_coordinator_emission_config_different_split() {
     );
 
     // Verify the config was updated
-    let pool_data =
-        fetch_zero_copy_account::<CoordinatorPoolData>(&mut ctx.banks_client, &ctx.pool_data_pubkey)
-            .await;
+    let pool_data = fetch_zero_copy_account::<CoordinatorPoolData>(
+        &mut ctx.banks_client,
+        &ctx.pool_data_pubkey,
+    )
+    .await;
 
     let config = pool_data.coordinator_emissions_config[0];
     assert_eq!(config.coordinator_pct, coordinator_pct);
@@ -182,7 +182,11 @@ async fn test_update_coordinator_emission_config_season_locked() {
     let mut ctx = setup_emission_config_test().await;
 
     // Get the pool's current epoch
-    let pool_data = fetch_zero_copy_account::<CoordinatorPoolData>(&mut ctx.banks_client, &ctx.pool_data_pubkey).await;
+    let pool_data = fetch_zero_copy_account::<CoordinatorPoolData>(
+        &mut ctx.banks_client,
+        &ctx.pool_data_pubkey,
+    )
+    .await;
     let current_epoch = pool_data.last_updated_epoch;
 
     // Create a season that covers the current epoch
@@ -201,8 +205,8 @@ async fn test_update_coordinator_emission_config_season_locked() {
         &mut ctx.banks_client,
         &ctx.payer,
         &ctx.pool_data_pubkey,
-        0,          // season_index (first season)
-        vec![0],    // coordinators (coordinator at index 0)
+        0,       // season_index (first season)
+        vec![0], // coordinators (coordinator at index 0)
     )
     .await
     .unwrap();
@@ -253,9 +257,11 @@ async fn test_update_coordinator_emission_config_edge_case_100_0_0() {
         "Should allow 100% to coordinator (edge case)"
     );
 
-    let pool_data =
-        fetch_zero_copy_account::<CoordinatorPoolData>(&mut ctx.banks_client, &ctx.pool_data_pubkey)
-            .await;
+    let pool_data = fetch_zero_copy_account::<CoordinatorPoolData>(
+        &mut ctx.banks_client,
+        &ctx.pool_data_pubkey,
+    )
+    .await;
 
     let config = pool_data.coordinator_emissions_config[0];
     assert_eq!(config.coordinator_pct, FRAC_64_MULTIPLIER);

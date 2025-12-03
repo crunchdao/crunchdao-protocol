@@ -12,10 +12,7 @@ export class GetCommand extends BaseCommand {
       const ownerPubkey = new PublicKey(ownerAddress);
 
       // Get coordinator data
-      const coordinator = await getCoordinator(
-        this.coordinatorProgram,
-        ownerPubkey
-      );
+      const coordinator = await getCoordinator(this.coordinatorProgram, ownerPubkey);
 
       // Get coordinator pool data to check registration
       const poolData = await getCoordinatorPoolData(this.coordinatorPoolProgram);
@@ -37,9 +34,11 @@ export class GetCommand extends BaseCommand {
         const emissionConfig = poolData.coordinatorEmissionsConfig[coordinatorIndex];
 
         // Convert to percentages for display
-        const coordinatorPct = (Number(emissionConfig.coordinatorPct) / Number(FRAC_64_MULTIPLIER)) * 100;
+        const coordinatorPct =
+          (Number(emissionConfig.coordinatorPct) / Number(FRAC_64_MULTIPLIER)) * 100;
         const stakerPct = (Number(emissionConfig.stakerPct) / Number(FRAC_64_MULTIPLIER)) * 100;
-        const crunchFundPct = (Number(emissionConfig.crunchFundPct) / Number(FRAC_64_MULTIPLIER)) * 100;
+        const crunchFundPct =
+          (Number(emissionConfig.crunchFundPct) / Number(FRAC_64_MULTIPLIER)) * 100;
 
         output.pool.index = coordinatorIndex;
         output.pool.emissionConfig = {
