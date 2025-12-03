@@ -51,6 +51,8 @@ pub enum CoordinatorPoolError {
     NoCoordinatorsToLock,
     #[msg("Too many coordinators for season (max 20)")]
     TooManyCoordinatorsForSeason,
+    #[msg("Maximum crunch slots reached per coordinator (max 5)")]
+    MaxCrunchSlotsReached,
     #[msg("No active season")]
     NoActiveSeason,
     #[msg("No proposed reward program authority has been set")]
