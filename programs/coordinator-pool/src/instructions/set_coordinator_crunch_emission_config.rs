@@ -13,7 +13,7 @@ pub struct SetCoordinatorCrunchEmissionConfig<'info> {
 
 pub fn set_coordinator_crunch_emission_config(
     ctx: Context<SetCoordinatorCrunchEmissionConfig>,
-    //I considered passing this in as a crunch account and validateing ownership, but for now this is simpler
+    //I considered passing this in as a crunch account and validating ownership, but for now this is simpler
     //will add the validation in the FE call, if the coordinator will hack this it will just waste their own crunch config space
     crunch: Pubkey,
     cruncher_emission_amount: u64,
