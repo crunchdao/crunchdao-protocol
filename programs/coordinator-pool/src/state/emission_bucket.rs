@@ -1,13 +1,9 @@
 use crate::{
-    state::coordinator_pool::CoordinatorPoolData, types::FRAC_64_MULTIPLIER,
-    utils::utils::ratio_scaled,
+    errors::CoordinatorPoolError, state::coordinator_pool::CoordinatorPoolData,
+    types::FRAC_64_MULTIPLIER, utils::utils::ratio_scaled,
 };
 
-use {
-    crate::constants::MAX_COORDINATORS,
-    anchor_lang::prelude::*,
-    std::cmp::min,
-};
+use {crate::constants::MAX_COORDINATORS, anchor_lang::prelude::*, std::cmp::min};
 
 pub struct EmissionBuckets {
     pub coordinator_fund: u64,
@@ -62,6 +58,59 @@ pub fn calculate_coordinator_total_emission(
         total_emission += coordinator_season_stake;
     }
     total_emission
+}
+
+pub fn fill_emission_buckets(
+    is_active_coordinator: bool,
+    coordinator_total_emission: u64,
+    coordinator_fund_pct: u64,
+    staker_fund_pct: u64,
+    staker_pct: u64,
+    coordinator_pct: u64,
+    crunch_fund_pct: u64,
+) -> EmissionBuckets {
+    //partition emissions according to coordinator config
+    let staker_emission =
+        coordinator_total_emission as u128 * staker_pct as u128 / FRAC_64_MULTIPLIER as u128;
+
+    let coordinator_emission =
+        coordinator_total_emission as u128 * coordinator_pct as u128 / FRAC_64_MULTIPLIER as u128;
+
+    //this is DAO governed percentage of coordinator and staker emissions
+    let coordinator_fund =
+        coordinator_emission as u128 * coordinator_fund_pct as u128 / FRAC_64_MULTIPLIER as u128;
+
+    let staker_fund =
+        staker_emission as u128 * staker_fund_pct as u128 / FRAC_64_MULTIPLIER as u128;
+
+    let coordinator_emission = coordinator_emission
+        .checked_sub(coordinator_fund)
+        .ok_or_else(|| error!(CoordinatorPoolError::GenericUnderflow));
+    let staker_emission = staker_emission
+        .checked_sub(staker_fund)
+        .ok_or_else(|| error!(CoordinatorPoolError::GenericUnderflow));
+
+    if !is_active_coordinator {
+        return EmissionBuckets {
+            coordinator_fund: 0,
+            staker_fund: 0,
+            crunch_fund: 0,
+            coordinator_emission: coordinator_emission.unwrap() as u64,
+            staker_emission: staker_emission.unwrap() as u64,
+        };
+    }
+
+    //and partition to crunch fund
+    let crunch_fund =
+        coordinator_total_emission as u128 * crunch_fund_pct as u128 / FRAC_64_MULTIPLIER as u128;
+
+    EmissionBuckets {
+        coordinator_fund: coordinator_fund as u64,
+        staker_fund: staker_fund as u64,
+        crunch_fund: crunch_fund as u64,
+        coordinator_emission: coordinator_emission.unwrap() as u64,
+        staker_emission: staker_emission.unwrap() as u64,
+    }
 }
 
 #[cfg(test)]
@@ -143,7 +192,9 @@ mod tests {
 
         // Coordinator 2: self_stake=1M (below min_activation_self_stake=2M)
         let is_active_2 = pool_data.del_state[2].total_delegation > coordinator_min_active_stake;
-        let emission_for_coordinator_2 = if pool_data.self_del_state[2].total_delegation < coordinator_min_activation_self_stake {
+        let emission_for_coordinator_2 = if pool_data.self_del_state[2].total_delegation
+            < coordinator_min_activation_self_stake
+        {
             0
         } else {
             calculate_coordinator_total_emission(
@@ -185,5 +236,63 @@ mod tests {
             emission_for_coordinator_0,
             133333333200 //300_000 * 4/9
         );
+    }
+
+    #[test]
+    fn test_fill_emission_buckets() {
+        let pool_data = setup_pool_and_delegation_for_emission_test();
+
+        let coordinator_index = 0;
+        let coordinator_total_emission = 90_000 * CRUNCH_DECIMALS_MULTIPLIER; //90_000_000_000
+        let coordinator_fund_pct = 300_000_000; //30%
+        let staker_fund_pct = 100_000_000; //10%
+        let coordinator_min_active_stake = 2_000_000;
+
+        let staker_pct = CoordinatorEmissionConfig::default().staker_pct;
+        let coordinator_pct = CoordinatorEmissionConfig::default().coordinator_pct;
+        let crunch_fund_pct = CoordinatorEmissionConfig::default().crunch_fund_pct;
+
+        let buckets = fill_emission_buckets(
+            true,
+            coordinator_total_emission,
+            coordinator_fund_pct,
+            staker_fund_pct,
+            staker_pct,
+            coordinator_pct,
+            crunch_fund_pct,
+        );
+
+        //using CoordinatorEmissionConfig::default()
+        //coordinator_pct = 50%
+        //staker_pct = 40%
+        //crunch_fund_pct = 10%
+
+        //coordinator emission = 90_000 * 50% = 45_000
+        //staker emission = 90_000 * 40% = 36_000
+        //crunch fund = 90_000 * 10% = 9_000
+
+        //coordinator fund = 45_000 * 30% = 13_500
+        //staker fund = 36_000 * 10% = 3_600
+
+        assert_eq!(buckets.crunch_fund, 9_000 * CRUNCH_DECIMALS_MULTIPLIER);
+        assert_eq!(
+            buckets.coordinator_fund,
+            13_500 * CRUNCH_DECIMALS_MULTIPLIER
+        );
+        assert_eq!(buckets.staker_fund, 3_600 * CRUNCH_DECIMALS_MULTIPLIER);
+        assert_eq!(
+            buckets.coordinator_emission,
+            31_500 * CRUNCH_DECIMALS_MULTIPLIER
+        );
+        assert_eq!(buckets.staker_emission, 32_400 * CRUNCH_DECIMALS_MULTIPLIER);
+
+        //assert total emissions used
+        let total_used = buckets.crunch_fund
+            + buckets.coordinator_fund
+            + buckets.staker_fund
+            + buckets.coordinator_emission
+            + buckets.staker_emission;
+
+        assert_eq!(total_used, coordinator_total_emission);
     }
 }
