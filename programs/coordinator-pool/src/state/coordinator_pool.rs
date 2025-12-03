@@ -3,9 +3,7 @@ use {
     crate::{
         constants::{MAX_COORDINATORS, MAX_EVENTS},
         errors::CoordinatorPoolError,
-        state::emission_bucket::{
-            calculate_coordinator_total_emission, calculate_tes_and_ces, fill_emission_buckets,
-        },
+        state::emission_bucket::calculate_coordinator_emission_buckets,
         state::fund_budget::FundBudget,
         state::season::Season,
         utils::{
@@ -158,7 +156,7 @@ impl CoordinatorPoolData {
         (stake_account, positions_account)
     }
 
-    fn is_active_coordinator(
+    pub fn is_active_coordinator(
         &self,
         coordinator_index: usize,
         coordinator_min_active_stake: u64,
@@ -309,92 +307,62 @@ impl CoordinatorPoolData {
         let epochs_passed = 1; // for now we just do one epoch for simplicity
                                //let epochs_passed = current_epoch - self.last_updated_epoch; // future: handle multiple epochs
 
-        // For now we only process the active season
-        let (total_effective_stake, coordinator_effective_stake) =
-            calculate_tes_and_ces(self, params.max_effective_stake);
-
         msg!(
-            "advance: current_epoch={}, last_updated_epoch={}, total_stake_of_epoch={}, season_emission={}",
+            "advance: current_epoch={}, last_updated_epoch={}, base_emission={}, season_emission={}",
             current_epoch,
             self.last_updated_epoch,
-            total_effective_stake,
-            season.epoch_emission
+            params.base_emission,
+            season.epoch_emission,
         );
 
-        // Only process if there is stake in the season
-        if total_effective_stake > 0 {
-            // Simple initial approach just advances one epoch a time
-            // We write one record per coordinator in the season
-            for coordinator_index in 0..MAX_COORDINATORS {
-                if self.coordinators[coordinator_index] == Pubkey::default() {
-                    continue;
-                }
+        // Expire old emissions in the fund if they haven't been used
+        self.expire_old_emissions()?;
 
-                let total_self_stake = self.self_del_state[coordinator_index].total_delegation;
-                if total_self_stake < params.coordinator_min_activation_selfstake {
-                    continue;
-                }
-                let is_active_coordinator = self
-                    .is_active_coordinator(coordinator_index, params.coordinator_min_active_stake);
-                let emission_for_coordinator = calculate_coordinator_total_emission(
-                    is_active_coordinator,
-                    total_effective_stake,
-                    coordinator_effective_stake[coordinator_index],
-                    params.base_emission,
-                    season.epoch_emission,
-                );
-                if emission_for_coordinator == 0 {
-                    continue;
-                }
+        // TODO: Process Crunch emissions and spending
 
-                let emissions_config = self.coordinator_emissions_config[coordinator_index];
-                let coordinator_buckets = fill_emission_buckets(
-                    is_active_coordinator,
-                    emission_for_coordinator,
-                    params.coordinator_fund_pct,
-                    params.staker_fund_pct,
-                    emissions_config.staker_pct,
-                    emissions_config.coordinator_pct,
-                    emissions_config.crunch_fund_pct,
-                );
+        // TODO: THIS CARRIES OVER EMISSIONS TO THE STAKERS AND COORDINATORS
+        // TODO: WE WILL USE THAT in create_reward_events_for_coordinator
 
-                msg!(
-                    "Coordinator {}: self staking={}, staker staking={}",
-                    coordinator_index,
-                    coordinator_buckets.coordinator_emission,
-                    coordinator_buckets.staker_emission,
-                );
+        // Get the emissions per coordinator for the season andbase emissions
+        let coordinator_emission_buckets = calculate_coordinator_emission_buckets(
+            self,
+            params.max_effective_stake,
+            params.coordinator_min_active_stake,
+            params.base_emission,
+            season,
+        );
 
-                let global_self_ratio = Self::calculate_global_self_ratio(
-                    coordinator_buckets.coordinator_emission,
-                    coordinator_effective_stake[coordinator_index],
-                    total_effective_stake,
-                );
+        // TODO: ADD EMISSIONS FROM THE RUNNING CRUNCHES TO THE OVERALL CLAIIMABLE EMISSIONS
 
-                let global_other_ratio = Self::calculate_global_other_ratio(
-                    coordinator_buckets.staker_emission,
-                    coordinator_effective_stake[coordinator_index],
-                    total_effective_stake,
-                );
-
-                msg!(
-                    "Coordinator {}: global_self_ratio={}, global_other_ratio={}, epoch_emission={}",
-                    coordinator_index,
-                    global_self_ratio,
-                    global_other_ratio,
-                    season.epoch_emission
-                );
-
-                self.create_reward_events_for_coordinator(
-                    self.last_updated_epoch,
-                    self.last_updated_epoch + 1,
-                    coordinator_index,
-                    global_self_ratio,
-                    global_other_ratio,
-                    season.epoch_emission,
-                )?;
+        for coordinator_index in 0..MAX_COORDINATORS {
+            // skip if no emissions for this coordinator
+            if coordinator_emission_buckets[coordinator_index].is_none() {
+                continue;
             }
+            let coordinator_emission = coordinator_emission_buckets[coordinator_index].unwrap();
+
+            let global_self_ratio = Self::calculate_global_self_ratio(
+                coordinator_buckets.coordinator_emission,
+                coordinator_effective_stake[coordinator_index],
+                total_effective_stake,
+            );
+
+            let global_other_ratio = Self::calculate_global_other_ratio(
+                coordinator_buckets.staker_emission,
+                coordinator_effective_stake[coordinator_index],
+                total_effective_stake,
+            );
+
+            self.create_reward_events_for_coordinator(
+                self.last_updated_epoch,
+                self.last_updated_epoch + 1,
+                coordinator_index,
+                global_self_ratio,
+                global_other_ratio,
+                coordinator_emission.coordinator_emission + coordinator_emission.staker_emission, //
+            )?;
         }
+
         // Now fold the delta_delegation into the total_delegation for the next epoch
         self.advance_delta_delegation()?;
 
@@ -402,6 +370,13 @@ impl CoordinatorPoolData {
         self.num_events += epochs_passed;
         self.last_updated_epoch = current_epoch;
 
+        Ok(())
+    }
+
+    pub fn expire_old_emissions(&mut self) -> Result<()> {
+        for i in 0..MAX_COORDINATORS {
+            self.fund_budget[i].expire_old_emissions()?;
+        }
         Ok(())
     }
 

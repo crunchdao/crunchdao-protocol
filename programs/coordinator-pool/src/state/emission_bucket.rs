@@ -2,10 +2,11 @@ use {anchor_lang::prelude::*, std::cmp::min};
 
 use crate::{
     constants::MAX_COORDINATORS, errors::CoordinatorPoolError,
-    state::coordinator_pool::CoordinatorPoolData, types::FRAC_64_MULTIPLIER,
+    state::coordinator_pool::CoordinatorPoolData, state::season::Season, types::FRAC_64_MULTIPLIER,
     utils::utils::ratio_scaled,
 };
 
+#[derive(Copy, Clone)]
 pub struct EmissionBuckets {
     pub coordinator_fund: u64,
     pub staker_fund: u64,
@@ -38,6 +39,95 @@ pub fn calculate_tes_and_ces(
     (tes, ces_per_coordinator)
 }
 
+pub fn calculate_coordinator_emission_buckets(
+    coordinator_pool_data: &CoordinatorPoolData,
+    max_effective_stake: u64,
+    min_active_stake: u64,
+    base_emission: u64,
+    season: &Season,
+) -> [Option<EmissionBuckets>; MAX_COORDINATORS] {
+    let mut coordinator_emissions: [Option<EmissionBuckets>; MAX_COORDINATORS] =
+        [None; MAX_COORDINATORS];
+
+    let coordinator_base_emissions = calculate_base_emission(
+        coordinator_pool_data,
+        max_effective_stake,
+        min_active_stake,
+        base_emission,
+    );
+
+    // now get the season emissions
+    let coordinator_season_emissions = calculate_season_emission(
+        coordinator_pool_data,
+        max_effective_stake,
+        min_active_stake,
+        season,
+    );
+
+    // combine into total emissions per coordinator
+    let mut coordinator_total_emissions = [0_u64; MAX_COORDINATORS];
+    for coordinator_index in 0..MAX_COORDINATORS {
+        coordinator_total_emissions[coordinator_index] = coordinator_base_emissions
+            [coordinator_index]
+            + coordinator_season_emissions[coordinator_index];
+    }
+
+    for coordinator_index in 0..MAX_COORDINATORS {
+        if (coordinator_total_emissions[coordinator_index] == 0) {
+            continue;
+        }
+        let emissions_config =
+            coordinator_pool_data.coordinator_emissions_config[coordinator_index];
+        coordinator_emissions[coordinator_index] = Some(fill_emission_buckets(
+            true,
+            coordinator_total_emissions[coordinator_index],
+            emissions_config.coordinator_fund_pct,
+            emissions_config.staker_fund_pct,
+            emissions_config.staker_pct,
+            emissions_config.coordinator_pct,
+            emissions_config.crunch_fund_pct,
+        ));
+    }
+    coordinator_emissions
+}
+
+pub fn calculate_base_emission(
+    coordinator_pool_data: &CoordinatorPoolData,
+    max_effective_stake: u64,
+    min_active_stake: u64,
+    base_emission: u64,
+) -> [u64; MAX_COORDINATORS] {
+    let (tes, ces) = calculate_tes_and_ces(coordinator_pool_data, max_effective_stake);
+    let mut coordinator_emissions = [0_u64; MAX_COORDINATORS];
+    for coordinator_index in 0..MAX_COORDINATORS {
+        // skip if coordinator is not set
+        if coordinator_pool_data.coordinators[coordinator_index] == Pubkey::default() {
+            continue;
+        }
+        // don't emit to inactive coordinators
+        if !coordinator_pool_data.is_active_coordinator(coordinator_index, min_active_stake) {
+            continue;
+        }
+        coordinator_emissions[coordinator_index] =
+            calculate_coordinator_emission(tes, ces[coordinator_index], base_emission);
+    }
+    return coordinator_emissions;
+}
+
+pub fn calculate_season_emission(
+    coordinator_pool_data: &CoordinatorPoolData,
+    max_effective_stake: u64,
+    min_active_stake: u64,
+    season: &Season,
+) -> [u64; MAX_COORDINATORS] {
+    let mut coordinator_emissions = [0_u64; MAX_COORDINATORS];
+    for coordinator_index in 0..MAX_COORDINATORS {
+        if coordinator_pool_data.coordinators[coordinator_index] == Pubkey::default() {
+            continue;
+        }
+    }
+    return coordinator_emissions;
+}
 pub fn calculate_coordinator_emission(tes: u64, ces: u64, emission: u64) -> u64 {
     let coordinator_ratio = ratio_scaled(ces, tes) as u64;
     let coordinator_emission =
