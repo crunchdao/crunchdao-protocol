@@ -7,11 +7,7 @@ use crate::state::coordinator_pool::{CoordinatorCrunchEmissionConfig, Coordinato
 pub struct SetCoordinatorCrunchEmissionConfig<'info> {
     pub coordinator: Signer<'info>,
 
-    #[account(
-        mut,
-        seeds = [b"coordinator_pool_data"],
-        bump,
-    )]
+    #[account(mut)]
     pub pool_data: AccountLoader<'info, CoordinatorPoolData>,
 }
 
