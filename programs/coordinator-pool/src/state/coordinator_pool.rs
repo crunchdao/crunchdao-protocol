@@ -304,7 +304,9 @@ impl CoordinatorPoolData {
             CoordinatorPoolError::PoolDataAlreadyUpToDate
         );
         let season = &params.season;
-        let epochs_passed = 1; //for now we just do one epoch for simplicitycurrent_epoch - self.last_updated_epoch;
+
+        let epochs_passed = 1; // for now we just do one epoch for simplicity
+                               //let epochs_passed = current_epoch - self.last_updated_epoch; // future: handle multiple epochs
 
         // For now we only process the active season
         let (total_effective_stake, coordinator_effective_stake) =
