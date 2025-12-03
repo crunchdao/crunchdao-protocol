@@ -21,3 +21,6 @@ pub use merge_delegation_positions::*;
 
 pub mod validate_min_stake;
 pub use validate_min_stake::*;
+
+pub mod update_coordinator_emission_config;
+pub use update_coordinator_emission_config::*;

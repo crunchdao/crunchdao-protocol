@@ -69,4 +69,8 @@ pub enum CoordinatorPoolError {
     GenericUnderflow,
     #[msg("Base emission value is too high")]
     BaseEmissionTooHigh,
+    #[msg("Invalid emission config: percentages must sum to 100%")]
+    InvalidEmissionConfig,
+    #[msg("Season is locked")]
+    SeasonIsLocked,
 }
