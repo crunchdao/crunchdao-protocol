@@ -79,4 +79,14 @@ pub enum CoordinatorPoolError {
     InvalidEmissionConfig,
     #[msg("Season is locked")]
     SeasonIsLocked,
+    #[msg("Too many crunchers for checkpoint")]
+    TooManyCrunchers,
+    #[msg("Too many compute providers for checkpoint")]
+    TooManyComputeProviders,
+    #[msg("Too many data providers for checkpoint")]
+    TooManyDataProviders,
+    #[msg("Only reward program authority can perform this action")]
+    RewardProgramAuthorityRequired,
+    #[msg("Invalid emission checkpoints account")]
+    InvalidEmissionCheckpointsAccount,
 }
