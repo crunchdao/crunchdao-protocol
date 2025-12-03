@@ -3132,17 +3132,8 @@ export type CoordinatorPool = {
             "type": "pubkey"
           },
           {
-            "name": "checkpointIndex",
-            "type": "u16"
-          },
-          {
-            "name": "padding",
-            "type": {
-              "array": [
-                "u8",
-                6
-              ]
-            }
+            "name": "epoch",
+            "type": "u64"
           },
           {
             "name": "crunchers",

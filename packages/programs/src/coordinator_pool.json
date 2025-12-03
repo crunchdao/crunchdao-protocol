@@ -3126,17 +3126,8 @@
             "type": "pubkey"
           },
           {
-            "name": "checkpoint_index",
-            "type": "u16"
-          },
-          {
-            "name": "_padding",
-            "type": {
-              "array": [
-                "u8",
-                6
-              ]
-            }
+            "name": "epoch",
+            "type": "u64"
           },
           {
             "name": "crunchers",
