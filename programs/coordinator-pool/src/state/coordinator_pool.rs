@@ -324,43 +324,34 @@ impl CoordinatorPoolData {
         // TODO: WE WILL USE THAT in create_reward_events_for_coordinator
 
         // Get the emissions per coordinator for the season andbase emissions
-        let coordinator_emission_buckets = calculate_coordinator_emission_buckets(
-            self,
-            params.max_effective_stake,
-            params.coordinator_min_active_stake,
-            params.base_emission,
-            season,
-        );
+        let coordinator_emission_buckets =
+            calculate_coordinator_emission_buckets(self, &params, season);
 
         // TODO: ADD EMISSIONS FROM THE RUNNING CRUNCHES TO THE OVERALL CLAIIMABLE EMISSIONS
 
         for coordinator_index in 0..MAX_COORDINATORS {
             // skip if no emissions for this coordinator
-            if coordinator_emission_buckets[coordinator_index].is_none() {
-                continue;
+            if let Some(coordinator_emission) = coordinator_emission_buckets[coordinator_index] {
+                // The ratio is now already mostly figured out, as we a) filtered out non-effective stake earlier and now just need to divy up the emissions per share
+                let self_ratio = ratio_scaled(
+                    coordinator_emission.coordinator_emission,
+                    self.self_del_state[coordinator_index].total_delegation,
+                );
+                let other_ratio = ratio_scaled(
+                    coordinator_emission.staker_emission,
+                    self.del_state[coordinator_index].total_delegation,
+                );
+
+                self.create_reward_events_for_coordinator(
+                    self.last_updated_epoch,
+                    self.last_updated_epoch + 1,
+                    coordinator_index,
+                    self_ratio,
+                    other_ratio,
+                    coordinator_emission.coordinator_emission
+                        + coordinator_emission.staker_emission,
+                )?;
             }
-            let coordinator_emission = coordinator_emission_buckets[coordinator_index].unwrap();
-
-            let global_self_ratio = Self::calculate_global_self_ratio(
-                coordinator_buckets.coordinator_emission,
-                coordinator_effective_stake[coordinator_index],
-                total_effective_stake,
-            );
-
-            let global_other_ratio = Self::calculate_global_other_ratio(
-                coordinator_buckets.staker_emission,
-                coordinator_effective_stake[coordinator_index],
-                total_effective_stake,
-            );
-
-            self.create_reward_events_for_coordinator(
-                self.last_updated_epoch,
-                self.last_updated_epoch + 1,
-                coordinator_index,
-                global_self_ratio,
-                global_other_ratio,
-                coordinator_emission.coordinator_emission + coordinator_emission.staker_emission, //
-            )?;
         }
 
         // Now fold the delta_delegation into the total_delegation for the next epoch
@@ -426,9 +417,7 @@ impl CoordinatorPoolData {
         coordinator_index: usize,
         self_reward_ratio: frac64,
         other_reward_ratio: frac64,
-        //this is not the yield rate but the total emission for the epoch
-        //so should be renamed to epoch_emission
-        y: frac64,
+        total_emission: frac64,
     ) -> Result<()> {
         for epoch in epoch_from..epoch_to {
             let event_index = (self.num_events + epoch - self.last_updated_epoch).try_into()?;
@@ -438,7 +427,7 @@ impl CoordinatorPoolData {
                 other_reward_ratio: other_reward_ratio,
             };
             event.epoch = epoch;
-            event.y = y;
+            event.y = total_emission;
         }
         Ok(())
     }

@@ -1,8 +1,11 @@
 use {anchor_lang::prelude::*, std::cmp::min};
 
 use crate::{
-    constants::MAX_COORDINATORS, errors::CoordinatorPoolError,
-    state::coordinator_pool::CoordinatorPoolData, state::season::Season, types::FRAC_64_MULTIPLIER,
+    constants::MAX_COORDINATORS,
+    errors::CoordinatorPoolError,
+    state::coordinator_pool::{AdvanceEpochParams, CoordinatorPoolData},
+    state::season::Season,
+    types::FRAC_64_MULTIPLIER,
     utils::utils::ratio_scaled,
 };
 
@@ -41,9 +44,7 @@ pub fn calculate_tes_and_ces(
 
 pub fn calculate_coordinator_emission_buckets(
     coordinator_pool_data: &CoordinatorPoolData,
-    max_effective_stake: u64,
-    min_active_stake: u64,
-    base_emission: u64,
+    params: &AdvanceEpochParams,
     season: &Season,
 ) -> [Option<EmissionBuckets>; MAX_COORDINATORS] {
     let mut coordinator_emissions: [Option<EmissionBuckets>; MAX_COORDINATORS] =
@@ -51,16 +52,16 @@ pub fn calculate_coordinator_emission_buckets(
 
     let coordinator_base_emissions = calculate_base_emission(
         coordinator_pool_data,
-        max_effective_stake,
-        min_active_stake,
-        base_emission,
+        params.max_effective_stake,
+        params.coordinator_min_active_stake,
+        params.base_emission,
     );
 
     // now get the season emissions
     let coordinator_season_emissions = calculate_season_emission(
         coordinator_pool_data,
-        max_effective_stake,
-        min_active_stake,
+        params.max_effective_stake,
+        params.coordinator_min_active_stake,
         season,
     );
 
@@ -76,13 +77,15 @@ pub fn calculate_coordinator_emission_buckets(
         if (coordinator_total_emissions[coordinator_index] == 0) {
             continue;
         }
+
         let emissions_config =
             coordinator_pool_data.coordinator_emissions_config[coordinator_index];
+
         coordinator_emissions[coordinator_index] = Some(fill_emission_buckets(
             true,
             coordinator_total_emissions[coordinator_index],
-            emissions_config.coordinator_fund_pct,
-            emissions_config.staker_fund_pct,
+            params.coordinator_fund_pct,
+            params.staker_fund_pct,
             emissions_config.staker_pct,
             emissions_config.coordinator_pct,
             emissions_config.crunch_fund_pct,
