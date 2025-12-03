@@ -92,11 +92,13 @@ impl CoordinatorPoolData {
 #[cfg(test)]
 pub(super) mod tests {
 
+    use anchor_spl::token::spl_token::native_mint::DECIMALS;
+
     use super::super::CoordinatorEmissionConfig;
     use super::*;
     use crate::{
-        constants::{MAX_COORDINATORS, MAX_EVENTS},
-        state::event::Event,
+        constants::{CRUNCH_DECIMALS_MULTIPLIER, MAX_COORDINATORS, MAX_EVENTS},
+        state::{coordinator_pool::bucket::EmissionBuckets, event::Event},
     };
 
     pub fn setup_pool_and_delegation() -> Box<CoordinatorPoolData> {
@@ -152,5 +154,60 @@ pub(super) mod tests {
             delta_delegation: 0,
         };
         pool_data
+    }
+
+    #[test]
+    pub fn test_advance_emissions() -> Result<()> {
+        let pool_data = setup_pool_and_delegation();
+        let buckets = [EmissionBuckets; MAX_COORDINATORS];
+
+        let base_emission = 100_000 * CRUNCH_DECIMALS_MULTIPLIER;
+        let coordinator_min_activation_selfstake = 500_000 * CRUNCH_DECIMALS_MULTIPLIER;
+        let coordinator_min_active_stake = 1_000_000 * CRUNCH_DECIMALS_MULTIPLIER;
+        let coordinator_fund_pct = 10 * FRAC_64_MULTIPLIER;
+        let staker_fund_pct = 50 * FRAC_64_MULTIPLIER;
+
+        /*
+        self        del
+        6_000_000   3_000_000
+        2_000_000   1_000_000
+        1_000_000   2_000_000
+
+        coordinator 1:
+        */
+
+        let (tes, ces) = pool_data.calculate_tes_and_ces(params.max_effective_stake);
+
+        for coordinator_index in 0..MAX_COORDINATORS {
+            if pool_data.coordinators[coordinator_index] == Pubkey::default() {
+                continue;
+            }
+
+            let emission_for_coordinator = pool_data.calculate_coordinator_total_emission(
+                coordinator_index,
+                coordinator_min_activation_selfstake,
+                coordinator_min_active_stake,
+                tes,
+                &ces,
+                base_emission,
+                season.epoch_emission,
+            );
+            if emission_for_coordinator == 0 {
+                continue;
+            }
+
+            let _coordinator_buckets = pool_data.fill_emission_buckets(
+                coordinator_index,
+                emission_for_coordinator,
+                coordinator_fund_pct,
+                staker_fund_pct,
+                coordinator_min_active_stake,
+            );
+            buckets[coordinator_index] = _coordinator_buckets;
+        }
+
+        //first coordinator goes over max effective stake, but is active
+        //second coordinator is below max effective stake, but not active
+        //third coordinator is below max effective stake, and active
     }
 }
