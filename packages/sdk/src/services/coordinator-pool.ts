@@ -21,9 +21,7 @@ export {
 } from "./coordinator-pool/coordinator-pool-proxy";
 export { COORDINATOR_POOL_CONFIG } from "./coordinator-pool/constants";
 export { SEASONS_SEED } from "./coordinator-pool/constants";
-// Must match CoordinatorPoolData::LEN in Rust (1 MB)
-// Actual size needed: ~834,536 bytes
-const COORDINATOR_POOL_DATA_SPACE = 1 * 1024 * 1024 + 8; // 1 MB + discriminator
+const COORDINATOR_POOL_DATA_SPACE = 500_008;
 const EMISSION_CHECKPOINTS_BUFFER_SPACE = 5_985_624; // 5.71 MB for emission checkpoints
 
 /**
@@ -154,8 +152,12 @@ export async function initializeCoordinatorPool(
 ): Promise<string> {
   const provider = coordinatorPoolProgram.provider as AnchorProvider;
   const connection = provider.connection;
-  const poolDataLamports = await connection.getMinimumBalanceForRentExemption(COORDINATOR_POOL_DATA_SPACE);
-  const emissionCheckpointsLamports = await connection.getMinimumBalanceForRentExemption(EMISSION_CHECKPOINTS_BUFFER_SPACE);
+  const poolDataLamports = await connection.getMinimumBalanceForRentExemption(
+    COORDINATOR_POOL_DATA_SPACE
+  );
+  const emissionCheckpointsLamports = await connection.getMinimumBalanceForRentExemption(
+    EMISSION_CHECKPOINTS_BUFFER_SPACE
+  );
 
   const instructions: TransactionInstruction[] = [];
 
@@ -180,7 +182,10 @@ export async function initializeCoordinatorPool(
   );
 
   log.debug("poolDataKeypair", poolDataKeypair.publicKey.toBase58());
-  log.debug("emissionCheckpointsBufferKeypair", emissionCheckpointsBufferKeypair.publicKey.toBase58());
+  log.debug(
+    "emissionCheckpointsBufferKeypair",
+    emissionCheckpointsBufferKeypair.publicKey.toBase58()
+  );
 
   instructions.push(
     await coordinatorPoolProgram.methods
@@ -247,7 +252,10 @@ export async function withCreateEmissionCheckpointsBuffer(
   lamports: number,
   programId: PublicKey,
   instructions: TransactionInstruction[]
-): Promise<{ emissionCheckpointsBufferPublicKey: PublicKey; emissionCheckpointsBufferKeypair: Keypair }> {
+): Promise<{
+  emissionCheckpointsBufferPublicKey: PublicKey;
+  emissionCheckpointsBufferKeypair: Keypair;
+}> {
   const emissionCheckpointsBufferKp = Keypair.generate();
 
   instructions.push(
@@ -273,37 +281,6 @@ export async function addCoordinatorToPoolData(
   const tx = await coordinatorPoolProgram.methods.addCoordinator(coordinator).rpc();
 
   return tx;
-}
-
-export async function updateCoordinatorEmissionConfigInstruction(
-  coordinatorPoolProgram: Program<CoordinatorPool>,
-  coordinator: PublicKey,
-  coordinatorPct: bigint,
-  stakerPct: bigint,
-  crunchFundPct: bigint
-): Promise<TransactionInstruction> {
-  const { getCoordinatorPoolConfigPDA, getCoordinatorPoolConfig } = await import(
-    "./coordinator-pool/coordinator-pool-proxy"
-  );
-  const { getSeasonsAddress } = await import("../pdas");
-
-  const poolConfigPDA = await getCoordinatorPoolConfigPDA(coordinatorPoolProgram);
-  const config = await getCoordinatorPoolConfig(coordinatorPoolProgram);
-  const seasonsAddress = getSeasonsAddress();
-
-  return await coordinatorPoolProgram.methods
-    .updateCoordinatorEmissionConfig(
-      new BN(coordinatorPct),
-      new BN(stakerPct),
-      new BN(crunchFundPct)
-    )
-    .accountsPartial({
-      coordinator: coordinator,
-      poolConfig: poolConfigPDA,
-      coordinatorPoolData: config.coordinatorPoolData,
-      seasons: seasonsAddress,
-    })
-    .instruction();
 }
 
 export type CoordinatorPoolService = {
