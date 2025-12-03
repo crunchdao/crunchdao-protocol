@@ -52,7 +52,7 @@ pub fn advance_epoch(ctx: Context<AdvanceEpoch>) -> Result<()> {
         coordinator_min_activation_selfstake: pool_config.coordinator_min_activation_selfstake,
         coordinator_min_active_stake: pool_config.coordinator_min_active_stake,
     };
-    coordinator_pool_data.advance(get_current_epoch()?, active_season.clone(), advance_params)?;
+    coordinator_pool_data.advance(advance_params)?;
 
     Ok(())
 }

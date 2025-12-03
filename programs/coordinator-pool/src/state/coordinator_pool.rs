@@ -296,18 +296,14 @@ impl CoordinatorPoolData {
         Ok(reward)
     }
 
-    pub fn advance(
-        &mut self,
-        current_epoch: u64,
-        season: Season,
-        params: AdvanceEpochParams,
-    ) -> Result<()> {
+    pub fn advance(&mut self, params: AdvanceEpochParams) -> Result<()> {
+        let current_epoch = params.current_epoch;
         require_gt!(
             current_epoch,
             self.last_updated_epoch,
             CoordinatorPoolError::PoolDataAlreadyUpToDate
         );
-
+        let season = &params.season;
         let epochs_passed = 1; //for now we just do one epoch for simplicitycurrent_epoch - self.last_updated_epoch;
 
         // For now we only process the active season
@@ -1004,7 +1000,7 @@ mod tests {
 
         // advance the epoch
         let params_1 = AdvanceEpochParams {
-            current_epoch: 3,
+            current_epoch: 1,
             season: season.clone(),
             max_effective_stake: u64::MAX,
             base_emission: epoch_emission,
@@ -1013,7 +1009,7 @@ mod tests {
             coordinator_min_activation_selfstake: 100 * CRUNCH_DECIMALS_MULTIPLIER,
             coordinator_min_active_stake: 100 * CRUNCH_DECIMALS_MULTIPLIER,
         };
-        pool_data.advance(1, season.clone(), params_1).unwrap();
+        pool_data.advance(params_1).unwrap();
         assert_eq!(pool_data.last_updated_epoch, 1);
         assert_eq!(pool_data.num_events, 1);
         assert_eq!(pool_data.claimable_rewards, epoch_emission);
@@ -1051,7 +1047,7 @@ mod tests {
             coordinator_min_activation_selfstake: 100 * CRUNCH_DECIMALS_MULTIPLIER,
             coordinator_min_active_stake: 100 * CRUNCH_DECIMALS_MULTIPLIER,
         };
-        pool_data.advance(2, season.clone(), params_2).unwrap();
+        pool_data.advance(params_2).unwrap();
         assert_eq!(pool_data.last_updated_epoch, 2);
         assert_eq!(pool_data.num_events, 2);
         assert_eq!(pool_data.claimable_rewards, epoch_emission * 2);
@@ -1122,7 +1118,7 @@ mod tests {
             coordinator_min_activation_selfstake: 100 * CRUNCH_DECIMALS_MULTIPLIER,
             coordinator_min_active_stake: 100 * CRUNCH_DECIMALS_MULTIPLIER,
         };
-        pool_data.advance(3, season.clone(), params_3).unwrap();
+        pool_data.advance(params_3).unwrap();
         assert_eq!(pool_data.last_updated_epoch, 3);
         assert_eq!(pool_data.num_events, 3);
         assert_eq!(pool_data.claimable_rewards, epoch_emission * 3);
