@@ -29,7 +29,7 @@ export class SetEmissionConfigCommand extends EnhancedBaseCommand {
         throw new Error(`Percentages must sum to 100% (current sum: ${sum.toFixed(2)}%)`);
       }
 
-      // Convert percentages to FRAC_64 format (multiply by 10^7 to get 9 decimal places)
+      // Convert percentages to FRAC_64 format (percentage * 10^7, since 100% = 10^9)
       const coordinatorPctBN = new BN(Math.round(coordPct * (FRAC_64_MULTIPLIER / 100)));
       const stakerPctBN = new BN(Math.round(stakePct * (FRAC_64_MULTIPLIER / 100)));
       const crunchFundPctBN = new BN(Math.round(fundPct * (FRAC_64_MULTIPLIER / 100)));
