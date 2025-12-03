@@ -9,6 +9,7 @@ use crate::state::emission_checkpoint::{
     MAX_CHECKPOINTS_PER_COORDINATOR, MAX_COMPUTE_PROVIDERS_PER_CHECKPOINT,
     MAX_CRUNCHERS_PER_CHECKPOINT, MAX_DATA_PROVIDERS_PER_CHECKPOINT,
 };
+use crate::utils::clock::get_current_epoch;
 
 #[derive(Accounts)]
 pub struct AddEmissionCheckpoint<'info> {
@@ -49,17 +50,17 @@ pub fn add_emission_checkpoint(
 
     require!(
         cruncher_pubkeys.len() == cruncher_rewards.len(),
-        CoordinatorPoolError::InvalidCrunch
+        CoordinatorPoolError::MismatchedCruncherArrayLengths
     );
 
     require!(
         compute_provider_pubkeys.len() == compute_provider_rewards.len(),
-        CoordinatorPoolError::InvalidCrunch
+        CoordinatorPoolError::MismatchedComputeProviderArrayLengths
     );
 
     require!(
         data_provider_pubkeys.len() == data_provider_rewards.len(),
-        CoordinatorPoolError::InvalidCrunch
+        CoordinatorPoolError::MismatchedDataProviderArrayLengths
     );
 
     require!(
@@ -102,31 +103,24 @@ pub fn add_emission_checkpoint(
     let checkpoint = &mut emission_checkpoints.checkpoint_events.checkpoints[coordinator_index]
         [checkpoint_ring_index];
 
-    // Set the crunch and checkpoint index
+    // Set the crunch and epoch
     checkpoint.crunch = crunch;
-    checkpoint.checkpoint_index = checkpoint_ring_index as u16;
-    checkpoint._padding = [0; 6];
+    checkpoint.epoch = get_current_epoch()?;
 
     // Initialize all emissions to default (zero)
     checkpoint.crunchers = [CruncherEmission {
         cruncher: Pubkey::default(),
         reward: 0,
-        claimed: 0,
-        _padding: [0; 7],
     }; MAX_CRUNCHERS_PER_CHECKPOINT];
 
     checkpoint.compute_providers = [ComputeProviderEmission {
         compute_provider: Pubkey::default(),
         reward: 0,
-        claimed: 0,
-        _padding: [0; 7],
     }; MAX_COMPUTE_PROVIDERS_PER_CHECKPOINT];
 
     checkpoint.data_providers = [DataProviderEmission {
         data_provider: Pubkey::default(),
         reward: 0,
-        claimed: 0,
-        _padding: [0; 7],
     }; MAX_DATA_PROVIDERS_PER_CHECKPOINT];
 
     // Fill in the cruncher emissions
@@ -134,8 +128,6 @@ pub fn add_emission_checkpoint(
         checkpoint.crunchers[i] = CruncherEmission {
             cruncher: cruncher_pubkeys[i],
             reward: cruncher_rewards[i],
-            claimed: 0,
-            _padding: [0; 7],
         };
     }
 
@@ -144,8 +136,6 @@ pub fn add_emission_checkpoint(
         checkpoint.compute_providers[i] = ComputeProviderEmission {
             compute_provider: compute_provider_pubkeys[i],
             reward: compute_provider_rewards[i],
-            claimed: 0,
-            _padding: [0; 7],
         };
     }
 
@@ -154,8 +144,6 @@ pub fn add_emission_checkpoint(
         checkpoint.data_providers[i] = DataProviderEmission {
             data_provider: data_provider_pubkeys[i],
             reward: data_provider_rewards[i],
-            claimed: 0,
-            _padding: [0; 7],
         };
     }
 

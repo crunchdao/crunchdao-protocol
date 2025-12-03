@@ -21,6 +21,7 @@ use {
 /// - payer: Signer
 /// - config_account: Staking config PDA (from staking program)
 /// - coordinator_pool_data: Zero account for pool data
+/// - emission_checkpoints_buffer: Zero account for emission checkpoints
 /// - pool_config: Pool config PDA
 /// - system_program: System program
 ///
@@ -29,6 +30,7 @@ pub async fn init_coordinator_pool(
     banks_client: &mut BanksClient,
     payer: &Keypair,
     pool_data: &Keypair,
+    emission_checkpoints_buffer: &Keypair,
     _crnch_mint: Pubkey,
     base_emission: u64,
     coordinator_min_activation_selfstake: u64,
@@ -44,26 +46,49 @@ pub async fn init_coordinator_pool(
     let staking_config =
         Pubkey::find_program_address(&[STAKING_CONFIG_SEED.as_bytes()], &staking::ID).0;
 
+    let rent = banks_client.get_rent().await?;
+
     // First, create the coordinator_pool_data account (1MB zero-initialized account)
     // This account must exist and be zeroed before calling initialize_pool
     let pool_data_size = 1 * 1024 * 1024; // 1 MB as defined in CoordinatorPoolData::LEN
-    let rent = banks_client.get_rent().await?;
-    let lamports = rent.minimum_balance(pool_data_size);
+    let pool_data_lamports = rent.minimum_balance(pool_data_size);
 
-    let create_account_ix = system_instruction::create_account(
+    let create_pool_data_ix = system_instruction::create_account(
         &payer.pubkey(),
         &pool_data.pubkey(),
-        lamports,
+        pool_data_lamports,
         pool_data_size as u64,
         &coordinator_pool::ID,
     );
 
     submit_transaction(
         banks_client,
-        &[create_account_ix],
+        &[create_pool_data_ix],
         &payer.pubkey(),
         &[payer, pool_data],
         "Create pool data account",
+    )
+    .await?;
+
+    // Create the emission_checkpoints_buffer account (5.71 MB zero-initialized account)
+    let emission_checkpoints_size =
+        coordinator_pool::state::emission_checkpoint::EMISSION_CHECKPOINTS_SIZE;
+    let emission_checkpoints_lamports = rent.minimum_balance(emission_checkpoints_size);
+
+    let create_emission_checkpoints_ix = system_instruction::create_account(
+        &payer.pubkey(),
+        &emission_checkpoints_buffer.pubkey(),
+        emission_checkpoints_lamports,
+        emission_checkpoints_size as u64,
+        &coordinator_pool::ID,
+    );
+
+    submit_transaction(
+        banks_client,
+        &[create_emission_checkpoints_ix],
+        &payer.pubkey(),
+        &[payer, emission_checkpoints_buffer],
+        "Create emission checkpoints buffer account",
     )
     .await?;
 
@@ -71,6 +96,7 @@ pub async fn init_coordinator_pool(
         payer: payer.pubkey(),
         config_account: staking_config,
         coordinator_pool_data: pool_data.pubkey(),
+        emission_checkpoints_buffer: emission_checkpoints_buffer.pubkey(),
         pool_config,
         system_program: system_program::ID,
     };
@@ -315,30 +341,45 @@ pub async fn add_coordinator_to_pool(
     .await
 }
 
-/// Set coordinator crunch emission config
+/// Add an emission checkpoint to the emission checkpoints buffer
 ///
 /// Account structure:
-/// - coordinator: The coordinator (signer)
-/// - pool_data: Pool data account
-pub async fn set_coordinator_crunch_emission_config(
+/// - reward_program_authority: The reward program authority (signer)
+/// - pool_config: Pool config PDA
+/// - coordinator_pool_data: Pool data account
+/// - emission_checkpoints_buffer: Emission checkpoints buffer account
+pub async fn add_emission_checkpoint(
     banks_client: &mut BanksClient,
-    coordinator: &Keypair,
+    payer: &Keypair,
     pool_data_pubkey: &Pubkey,
-    crunch: &Pubkey,
-    cruncher_emission_amount: u64,
-    dataprovider_emission_amount: u64,
-    compute_provider_emission_amount: u64,
+    emission_checkpoints_buffer_pubkey: &Pubkey,
+    crunch: Pubkey,
+    cruncher_pubkeys: Vec<Pubkey>,
+    cruncher_rewards: Vec<u64>,
+    compute_provider_pubkeys: Vec<Pubkey>,
+    compute_provider_rewards: Vec<u64>,
+    data_provider_pubkeys: Vec<Pubkey>,
+    data_provider_rewards: Vec<u64>,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let accounts = coordinator_pool::accounts::SetCoordinatorCrunchEmissionConfig {
-        coordinator: coordinator.pubkey(),
-        pool_data: *pool_data_pubkey,
+    let pool_config =
+        Pubkey::find_program_address(&[COORDINATOR_POOL_CONFIG.as_bytes()], &coordinator_pool::ID)
+            .0;
+
+    let accounts = coordinator_pool::accounts::AddEmissionCheckpoint {
+        reward_program_authority: payer.pubkey(),
+        pool_config,
+        coordinator_pool_data: *pool_data_pubkey,
+        emission_checkpoints_buffer: *emission_checkpoints_buffer_pubkey,
     };
 
-    let data = coordinator_pool::instruction::SetCoordinatorCrunchEmissionConfig {
-        crunch: *crunch,
-        cruncher_emission_amount,
-        dataprovider_emission_amount,
-        compute_provider_emission_amount,
+    let data = coordinator_pool::instruction::AddEmissionCheckpoint {
+        crunch,
+        cruncher_pubkeys,
+        cruncher_rewards,
+        compute_provider_pubkeys,
+        compute_provider_rewards,
+        data_provider_pubkeys,
+        data_provider_rewards,
     };
 
     let instruction = Instruction {
@@ -350,9 +391,9 @@ pub async fn set_coordinator_crunch_emission_config(
     submit_transaction(
         banks_client,
         &[instruction],
-        &coordinator.pubkey(),
-        &[coordinator],
-        "Set coordinator crunch emission config",
+        &payer.pubkey(),
+        &[payer],
+        "Add emission checkpoint",
     )
     .await
 }

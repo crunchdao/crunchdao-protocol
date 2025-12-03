@@ -21,6 +21,7 @@ pub struct TestContext {
     pub coordinator_pubkey: Pubkey,
     pub coordinator_2_pubkey: Pubkey,
     pub pool_data: Keypair,
+    pub emission_checkpoints_buffer: Keypair,
     pub pool_config_pubkey: Pubkey,
     pub pool_data_pubkey: Pubkey,
     pub staking_config_pubkey: Pubkey,
@@ -64,6 +65,7 @@ pub async fn setup(props: SetupProps) -> TestContext {
     let coordinator = Keypair::new();
     let coordinator_2 = Keypair::new();
     let pool_data = Keypair::new();
+    let emission_checkpoints_buffer = Keypair::new();
 
     // Fund the payer account
     program_test.add_account(
@@ -176,6 +178,7 @@ pub async fn setup(props: SetupProps) -> TestContext {
             &mut banks_client,
             &payer,
             &pool_data,
+            &emission_checkpoints_buffer,
             crnch_mint.pubkey(),
             100_000_000_000,
             100_000_000,
@@ -197,6 +200,7 @@ pub async fn setup(props: SetupProps) -> TestContext {
         coordinator_pubkey,
         coordinator_2_pubkey,
         pool_data,
+        emission_checkpoints_buffer,
         pool_config_pubkey,
         pool_data_pubkey,
         staking_config_pubkey,

@@ -5,18 +5,22 @@ use {
 };
 
 // Maximum number of participants per checkpoint
-pub const MAX_CRUNCHERS_PER_CHECKPOINT: usize = 200;
+pub const MAX_CRUNCHERS_PER_CHECKPOINT: usize = 50;
 pub const MAX_COMPUTE_PROVIDERS_PER_CHECKPOINT: usize = 2;
-pub const MAX_DATA_PROVIDERS_PER_CHECKPOINT: usize = 10;
-pub const MAX_CHECKPOINTS_PER_COORDINATOR: usize = 52; // This will be a ring buffer of the last 52 checkpoints (1 year if weekly)
+pub const MAX_DATA_PROVIDERS_PER_CHECKPOINT: usize = 5;
+pub const MAX_CHECKPOINTS_PER_COORDINATOR: usize = 12; // Ring buffer of last 12 checkpoints
+
+// Account size calculation (fits within Solana's 10 MB limit)
+// Single emission: 40 bytes (Pubkey + u64)
+// Single checkpoint: 2,320 bytes
+// Total: 8 (discriminator) + 8 (last_epoch) + 8 (checkpoint_count) + (2,320 * 12 * 215) = 5.71 MB
+pub const EMISSION_CHECKPOINTS_SIZE: usize = 5_985_624;
 
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Zeroable, Pod, Eq, Debug, PartialEq)]
 #[repr(C)]
 pub struct CruncherEmission {
     pub cruncher: Pubkey, // should we also work with the cruncher_index here?
     pub reward: u64,
-    pub claimed: u8, // 0 = false, 1 = true (u8 is used because bool doesn't implement Pod)
-    pub _padding: [u8; 7], // Padding for alignment
 }
 
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Zeroable, Pod, Eq, Debug, PartialEq)]
@@ -24,8 +28,6 @@ pub struct CruncherEmission {
 pub struct ComputeProviderEmission {
     pub compute_provider: Pubkey,
     pub reward: u64,
-    pub claimed: u8, // 0 = false, 1 = true (u8 is used because bool doesn't implement Pod)
-    pub _padding: [u8; 7], // Padding for alignment
 }
 
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Zeroable, Pod, Eq, Debug, PartialEq)]
@@ -33,16 +35,13 @@ pub struct ComputeProviderEmission {
 pub struct DataProviderEmission {
     pub data_provider: Pubkey,
     pub reward: u64,
-    pub claimed: u8, // 0 = false, 1 = true (u8 is used because bool doesn't implement Pod)
-    pub _padding: [u8; 7], // Padding for alignment
 }
 
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Zeroable, Pod, Eq, Debug, PartialEq)]
 #[repr(C)]
 pub struct EmissionCheckpoint {
     pub crunch: Pubkey,
-    pub checkpoint_index: u16,
-    pub _padding: [u8; 6], // Padding for alignment
+    pub epoch: u64,
     pub crunchers: [CruncherEmission; MAX_CRUNCHERS_PER_CHECKPOINT],
     pub compute_providers: [ComputeProviderEmission; MAX_COMPUTE_PROVIDERS_PER_CHECKPOINT],
     pub data_providers: [DataProviderEmission; MAX_DATA_PROVIDERS_PER_CHECKPOINT],
