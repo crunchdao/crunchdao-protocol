@@ -270,5 +270,14 @@ mod tests {
             31_500 * CRUNCH_DECIMALS_MULTIPLIER
         );
         assert_eq!(buckets.staker_emission, 32_400 * CRUNCH_DECIMALS_MULTIPLIER);
+
+        //assert total emissions used
+        let total_used = buckets.crunch_fund
+            + buckets.coordinator_fund
+            + buckets.staker_fund
+            + buckets.coordinator_emission
+            + buckets.staker_emission;
+
+        assert_eq!(total_used, coordinator_total_emission);
     }
 }
