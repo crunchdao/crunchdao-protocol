@@ -156,7 +156,6 @@ pub mod coordinator_pool {
 
     pub fn add_emission_checkpoint(
         ctx: Context<AddEmissionCheckpoint>,
-        crunch: Pubkey,
         cruncher_pubkeys: Vec<Pubkey>,
         cruncher_rewards: Vec<u64>,
         compute_provider_pubkeys: Vec<Pubkey>,
@@ -166,7 +165,6 @@ pub mod coordinator_pool {
     ) -> Result<()> {
         instructions::add_emission_checkpoint::add_emission_checkpoint(
             ctx,
-            crunch,
             cruncher_pubkeys,
             cruncher_rewards,
             compute_provider_pubkeys,
