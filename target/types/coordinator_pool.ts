@@ -2800,12 +2800,12 @@ export type CoordinatorPool = {
             }
           },
           {
-            "name": "fundBudget",
+            "name": "coordinatorEmissionsConfig",
             "type": {
               "array": [
                 {
                   "defined": {
-                    "name": "fundBudget"
+                    "name": "coordinatorEmissionConfig"
                   }
                 },
                 215
@@ -2813,12 +2813,12 @@ export type CoordinatorPool = {
             }
           },
           {
-            "name": "coordinatorEmissionsConfig",
+            "name": "fundBudget",
             "type": {
               "array": [
                 {
                   "defined": {
-                    "name": "coordinatorEmissionConfig"
+                    "name": "fundBudget"
                   }
                 },
                 215

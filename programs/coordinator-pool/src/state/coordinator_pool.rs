@@ -3,14 +3,11 @@ use {
     crate::{
         constants::{MAX_COORDINATORS, MAX_EVENTS},
         errors::CoordinatorPoolError,
+        state::emission_bucket::{
+            calculate_coordinator_total_emission, calculate_tes_and_ces, fill_emission_buckets,
+        },
         state::fund_budget::FundBudget,
         state::season::Season,
-        state::{
-            emission_bucket::{
-                calculate_coordinator_total_emission, calculate_tes_and_ces, fill_emission_buckets,
-            },
-            season::Season,
-        },
         utils::{
             types::{frac64, FRAC_64_MULTIPLIER},
             utils::ratio_scaled,

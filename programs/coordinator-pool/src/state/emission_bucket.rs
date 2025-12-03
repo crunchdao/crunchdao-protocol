@@ -1,9 +1,10 @@
-use crate::{
-    errors::CoordinatorPoolError, state::coordinator_pool::CoordinatorPoolData,
-    types::FRAC_64_MULTIPLIER, utils::utils::ratio_scaled,
-};
+use {anchor_lang::prelude::*, std::cmp::min};
 
-use {crate::constants::MAX_COORDINATORS, anchor_lang::prelude::*, std::cmp::min};
+use crate::{
+    constants::MAX_COORDINATORS, errors::CoordinatorPoolError,
+    state::coordinator_pool::CoordinatorPoolData, types::FRAC_64_MULTIPLIER,
+    utils::utils::ratio_scaled,
+};
 
 pub struct EmissionBuckets {
     pub coordinator_fund: u64,
@@ -121,6 +122,7 @@ mod tests {
         CoordinatorEmissionConfig, CoordinatorPoolData, DelegationState,
     };
     use crate::state::event::Event;
+    use crate::state::fund_budget::FundBudget;
     use anchor_lang::prelude::Pubkey;
 
     fn setup_pool_and_delegation_for_emission_test() -> CoordinatorPoolData {
@@ -131,6 +133,7 @@ mod tests {
             del_state: [DelegationState::default(); MAX_COORDINATORS],
             self_del_state: [DelegationState::default(); MAX_COORDINATORS],
             coordinator_emissions_config: [CoordinatorEmissionConfig::default(); MAX_COORDINATORS],
+            fund_budget: [FundBudget::default(); MAX_COORDINATORS],
             events: [Event::default(); MAX_EVENTS],
             num_events: 0,
         };

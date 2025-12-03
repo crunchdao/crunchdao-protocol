@@ -2794,12 +2794,12 @@
             }
           },
           {
-            "name": "fund_budget",
+            "name": "coordinator_emissions_config",
             "type": {
               "array": [
                 {
                   "defined": {
-                    "name": "FundBudget"
+                    "name": "CoordinatorEmissionConfig"
                   }
                 },
                 215
@@ -2807,12 +2807,12 @@
             }
           },
           {
-            "name": "coordinator_emissions_config",
+            "name": "fund_budget",
             "type": {
               "array": [
                 {
                   "defined": {
-                    "name": "CoordinatorEmissionConfig"
+                    "name": "FundBudget"
                   }
                 },
                 215
