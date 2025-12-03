@@ -3,7 +3,7 @@ use {
     crate::{
         constants::{MAX_COORDINATORS, MAX_EVENTS},
         errors::CoordinatorPoolError,
-        state::season::Season,
+        state::{emission_bucket::EmissionBuckets, season::Season},
         utils::{
             types::{frac64, FRAC_64_MULTIPLIER},
             utils::ratio_scaled,
@@ -78,6 +78,24 @@ impl EligibleDelegationData {
     }
 }
 
+#[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Zeroable, Pod, Eq, Debug, PartialEq)]
+#[repr(C)]
+pub struct CoordinatorEmissionConfig {
+    pub coordinator_pct: u64,
+    pub staker_pct: u64,
+    pub crunch_fund_pct: u64,
+}
+
+impl Default for CoordinatorEmissionConfig {
+    fn default() -> Self {
+        Self {
+            coordinator_pct: 500_000_000,
+            staker_pct: 400_000_000,
+            crunch_fund_pct: 100_000_000,
+        }
+    }
+}
+
 #[account(zero_copy)]
 #[repr(C)]
 pub struct CoordinatorPoolData {
@@ -86,6 +104,7 @@ pub struct CoordinatorPoolData {
     pub coordinators: [Pubkey; MAX_COORDINATORS],
     pub del_state: [DelegationState; MAX_COORDINATORS],
     pub self_del_state: [DelegationState; MAX_COORDINATORS],
+    pub coordinator_emissions_config: [CoordinatorEmissionConfig; MAX_COORDINATORS],
     pub events: [Event; MAX_EVENTS],
     pub num_events: u64,
 }
@@ -104,6 +123,71 @@ impl CoordinatorPoolData {
                 .unwrap();
 
         (stake_account, positions_account)
+    }
+
+    fn is_active_coordinator(
+        &self,
+        coordinator_index: usize,
+        coordinator_min_active_stake: u64,
+    ) -> bool {
+        let delegated_stake = self.del_state[coordinator_index].total_delegation;
+        delegated_stake > coordinator_min_active_stake
+    }
+
+    fn fill_emission_buckets(
+        &self,
+        coordinator_index: usize,
+        coordinator_total_emission: u64,
+        coordinator_fund_pct: u64,
+        staker_fund_pct: u64,
+        coordinator_min_active_stake: u64,
+    ) -> EmissionBuckets {
+        let coordinator_emissions_config = self.coordinator_emissions_config[coordinator_index];
+        //partition emissions according to coordinator config
+        let staker_emission = coordinator_total_emission as u128
+            * coordinator_emissions_config.staker_pct as u128
+            / FRAC_64_MULTIPLIER as u128;
+
+        let coordinator_emission = coordinator_total_emission as u128
+            * coordinator_emissions_config.coordinator_pct as u128
+            / FRAC_64_MULTIPLIER as u128;
+
+        //this is DAO governed percentage of coordinator and staker emissions
+        let coordinator_fund = coordinator_emission as u128 * coordinator_fund_pct as u128
+            / FRAC_64_MULTIPLIER as u128;
+
+        let staker_fund =
+            staker_emission as u128 * staker_fund_pct as u128 / FRAC_64_MULTIPLIER as u128;
+
+        let coordinator_emission = coordinator_emission
+            .checked_sub(coordinator_fund)
+            .ok_or_else(|| error!(CoordinatorPoolError::GenericUnderflow));
+        let staker_emission = staker_emission
+            .checked_sub(staker_fund)
+            .ok_or_else(|| error!(CoordinatorPoolError::GenericUnderflow));
+
+        if !self.is_active_coordinator(coordinator_index, coordinator_min_active_stake) {
+            return EmissionBuckets {
+                coordinator_fund: 0,
+                staker_fund: 0,
+                crunch_fund: 0,
+                coordinator_emission: coordinator_emission.unwrap() as u64,
+                staker_emission: staker_emission.unwrap() as u64,
+            };
+        }
+
+        //and partition to crunch fund
+        let crunch_fund = coordinator_total_emission as u128
+            * coordinator_emissions_config.crunch_fund_pct as u128
+            / FRAC_64_MULTIPLIER as u128;
+
+        EmissionBuckets {
+            coordinator_fund: coordinator_fund as u64,
+            staker_fund: staker_fund as u64,
+            crunch_fund: crunch_fund as u64,
+            coordinator_emission: coordinator_emission.unwrap() as u64,
+            staker_emission: staker_emission.unwrap() as u64,
+        }
     }
 
     pub fn get_event_mut(&mut self, index: usize) -> &mut Event {
