@@ -167,6 +167,22 @@ pub mod coordinator_pool {
             crunch_fund_pct,
         )
     }
+
+    pub fn set_coordinator_crunch_emission_config(
+        ctx: Context<SetCoordinatorCrunchEmissionConfig>,
+        crunch: Pubkey,
+        cruncher_emission_amount: u64,
+        dataprovider_emission_amount: u64,
+        compute_provider_emission_amount: u64,
+    ) -> Result<()> {
+        instructions::set_coordinator_crunch_emission_config::set_coordinator_crunch_emission_config(
+            ctx,
+            crunch,
+            cruncher_emission_amount,
+            dataprovider_emission_amount,
+            compute_provider_emission_amount,
+        )
+    }
 }
 
 #[cfg(test)]
