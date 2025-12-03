@@ -32,28 +32,36 @@ pub fn calculate_tes_and_ces(
 
         let self_stake = coordinator_pool_data.self_del_state[coordinator_index].total_delegation;
         let other_stake = coordinator_pool_data.del_state[coordinator_index].total_delegation;
-        ces_per_coordinator[coordinator_index] = min(
-            max_effective_stake,
-            other_stake + min(self_stake, other_stake),
-        );
+        ces_per_coordinator[coordinator_index] =
+            calculate_effective_stake(self_stake, other_stake, max_effective_stake);
         tes += ces_per_coordinator[coordinator_index];
     }
 
     (tes, ces_per_coordinator)
 }
 
-/// Calculate emission per coordinator for season participants
-/// Season emissions are divided equally among all coordinators locked in the season
-pub fn calculate_season_emission_per_coordinator(
-    coordinator_pool_data: &CoordinatorPoolData,
-    season: &Season,
+pub fn calculate_effective_stake(
+    self_stake: u64,
+    other_stake: u64,
+    max_effective_stake: u64,
 ) -> u64 {
-    if season.coordinators.is_empty() {
-        return 0;
-    }
+    min(
+        max_effective_stake,
+        other_stake + min(self_stake, other_stake),
+    )
+}
 
-    // Count valid coordinators in the season
-    let mut valid_coordinator_count = 0;
+/// Calculate TES and CES only for coordinators participating in a season
+/// Season emissions are distributed proportionally based on effective stake
+pub fn calculate_season_tes_and_ces(
+    coordinator_pool_data: &CoordinatorPoolData,
+    max_effective_stake: u64,
+    season: &Season,
+) -> (u64, Vec<u64>) {
+    let mut ces_per_coordinator = vec![0_u64; MAX_COORDINATORS];
+    let mut tes = 0;
+
+    // Only process coordinators that are in the season
     for &coordinator_idx in season.coordinators.iter() {
         let coordinator_index = coordinator_idx as usize;
 
@@ -65,23 +73,14 @@ pub fn calculate_season_emission_per_coordinator(
             continue;
         }
 
-        valid_coordinator_count += 1;
+        let self_stake = coordinator_pool_data.self_del_state[coordinator_index].total_delegation;
+        let other_stake = coordinator_pool_data.del_state[coordinator_index].total_delegation;
+        ces_per_coordinator[coordinator_index] =
+            calculate_effective_stake(self_stake, other_stake, max_effective_stake);
+        tes += ces_per_coordinator[coordinator_index];
     }
 
-    if valid_coordinator_count == 0 {
-        return 0;
-    }
-
-    // Divide season emissions equally among locked coordinators
-    season.epoch_emission / valid_coordinator_count
-}
-
-/// Check if a coordinator is participating in the season
-pub fn is_coordinator_in_season(coordinator_index: usize, season: &Season) -> bool {
-    season
-        .coordinators
-        .iter()
-        .any(|&idx| idx as usize == coordinator_index)
+    (tes, ces_per_coordinator)
 }
 
 /// Calculate emission bucket for a single coordinator
@@ -91,7 +90,8 @@ pub fn calculate_coordinator_emission_bucket(
     coordinator_index: usize,
     tes: u64,
     ces: u64,
-    season_emission_per_coordinator: u64,
+    season_tes: u64,
+    season_ces: u64,
     params: &AdvanceEpochParams,
 ) -> Option<EmissionBuckets> {
     if coordinator_pool_data.coordinators[coordinator_index] == Pubkey::default() {
@@ -108,9 +108,9 @@ pub fn calculate_coordinator_emission_bucket(
         0
     };
 
-    // Season emission is the equal share if this coordinator is in the season
-    let season_emission = if is_coordinator_in_season(coordinator_index, &params.season) {
-        season_emission_per_coordinator
+    // Calculate season emission proportionally based on effective stake
+    let season_emission = if season_tes > 0 && season_ces > 0 {
+        calculate_coordinator_emission(season_tes, season_ces, params.season.epoch_emission)
     } else {
         0
     };

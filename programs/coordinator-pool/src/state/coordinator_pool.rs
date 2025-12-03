@@ -98,6 +98,14 @@ impl Default for CoordinatorEmissionConfig {
     }
 }
 
+pub struct CrunchCheckpointsReceipt {
+    pub coordinator_emission: u64,
+    pub staker_emission: u64,
+    pub crunch_funds_used: u64,
+    pub data_provider_funds_used: u64,
+    pub compute_provider_funds_used: u64,
+}
+
 pub struct AdvanceEpochParams {
     pub base_emission: u64,
     pub current_epoch: u64,
@@ -326,11 +334,9 @@ impl CoordinatorPoolData {
         // Calculate TES and CES once for all coordinators (base emissions)
         let (tes, ces) = emission_bucket::calculate_tes_and_ces(self, params.max_effective_stake);
 
-        // Calculate equal share of season emissions for each locked coordinator
-        let season_emission_per_coordinator =
-            emission_bucket::calculate_season_emission_per_coordinator(self, season);
-
-        // TODO: ADD EMISSIONS FROM THE RUNNING CRUNCHES TO THE OVERALL CLAIIMABLE EMISSIONS
+        // Calculate TES and CES for season participants (season emissions distributed by effective stake)
+        let (season_tes, season_ces) =
+            emission_bucket::calculate_season_tes_and_ces(self, params.max_effective_stake, season);
 
         // Process each coordinator iteratively to avoid large heap allocations
         for coordinator_index in 0..MAX_COORDINATORS {
@@ -341,17 +347,35 @@ impl CoordinatorPoolData {
                     coordinator_index,
                     tes,
                     ces[coordinator_index],
-                    season_emission_per_coordinator,
+                    season_tes,
+                    season_ces[coordinator_index],
                     &params,
                 )
             {
+                let crunch_checkpoint_receipt =
+                    self.process_crunch_checkpoints(coordinator_index).unwrap();
+
+                // Extract coordinator_emission before moving the struct
+                let crunch_coordinator_emission = crunch_checkpoint_receipt.coordinator_emission;
+                let crunch_staker_emission = crunch_checkpoint_receipt.staker_emission;
+
+                // Use up credits by deduct the emissions and fund used from the fund budget
+                self.fund_budget[coordinator_index].deduct_balance(crunch_checkpoint_receipt)?;
+
+                // Calculate the total emission, including the emissions from the running crunches
+                let total_self_emission =
+                    coordinator_emission.coordinator_emission + crunch_coordinator_emission;
+                let total_other_emission =
+                    coordinator_emission.staker_emission + crunch_staker_emission;
+
                 // The ratio is now already mostly figured out, as we a) filtered out non-effective stake earlier and now just need to divy up the emissions per share
+                // ADD EMISSIONS FROM THE RUNNING CRUNCHES TO THE OVERALL CLAIIMABLE EMISSIONS
                 let self_ratio = ratio_scaled(
-                    coordinator_emission.coordinator_emission,
+                    total_self_emission,
                     self.self_del_state[coordinator_index].total_delegation,
                 );
                 let other_ratio = ratio_scaled(
-                    coordinator_emission.staker_emission,
+                    total_other_emission,
                     self.del_state[coordinator_index].total_delegation,
                 );
 
@@ -364,6 +388,14 @@ impl CoordinatorPoolData {
                     coordinator_emission.coordinator_emission
                         + coordinator_emission.staker_emission,
                 )?;
+
+                // Add emissions to the fund budget
+                self.fund_budget[coordinator_index].add_emissions(
+                    current_epoch,
+                    0,
+                    coordinator_emission.coordinator_emission,
+                    coordinator_emission.staker_emission,
+                )?;
             }
         }
 
@@ -375,6 +407,21 @@ impl CoordinatorPoolData {
         self.last_updated_epoch = current_epoch;
 
         Ok(())
+    }
+
+    pub fn process_crunch_checkpoints(
+        &mut self,
+        coordinator_index: usize,
+    ) -> Result<CrunchCheckpointsReceipt> {
+        // TODO: MOCKED FOR NOW this should be processing crunche checkpoints and returning the emissions and credits used
+        let crunch_checkpoints_receipt = CrunchCheckpointsReceipt {
+            coordinator_emission: 0,
+            staker_emission: 0,
+            crunch_funds_used: 0,
+            data_provider_funds_used: 0,
+            compute_provider_funds_used: 0,
+        };
+        Ok(crunch_checkpoints_receipt)
     }
 
     pub fn expire_old_emissions(&mut self) -> Result<()> {
@@ -984,8 +1031,8 @@ mod tests {
             season: season.clone(),
             max_effective_stake: u64::MAX,
             base_emission: epoch_emission,
-            coordinator_fund_pct: FRAC_64_MULTIPLIER / 10,  // 10%
-            staker_fund_pct: FRAC_64_MULTIPLIER * 9 / 10,   // 90%
+            coordinator_fund_pct: FRAC_64_MULTIPLIER / 10, // 10%
+            staker_fund_pct: FRAC_64_MULTIPLIER * 9 / 10,  // 90%
             coordinator_min_activation_selfstake: 100 * CRUNCH_DECIMALS_MULTIPLIER,
             coordinator_min_active_stake: 100 * CRUNCH_DECIMALS_MULTIPLIER,
         };
@@ -1022,8 +1069,8 @@ mod tests {
             season: season.clone(),
             max_effective_stake: u64::MAX,
             base_emission: epoch_emission,
-            coordinator_fund_pct: FRAC_64_MULTIPLIER / 10,  // 10%
-            staker_fund_pct: FRAC_64_MULTIPLIER * 9 / 10,   // 90%
+            coordinator_fund_pct: FRAC_64_MULTIPLIER / 10, // 10%
+            staker_fund_pct: FRAC_64_MULTIPLIER * 9 / 10,  // 90%
             coordinator_min_activation_selfstake: 100 * CRUNCH_DECIMALS_MULTIPLIER,
             coordinator_min_active_stake: 100 * CRUNCH_DECIMALS_MULTIPLIER,
         };
@@ -1040,17 +1087,27 @@ mod tests {
         //event 1 checks
         // With equal season distribution, both coordinators get emissions
         // (no longer proportional by stake)
-        assert!(event_1_coordinator_1_data.self_reward_ratio > 0 || event_1_coordinator_1_data.other_reward_ratio > 0,
-                "Coordinator 1 should receive emissions");
-        assert!(event_1_coordinator_2_data.self_reward_ratio > 0 || event_1_coordinator_2_data.other_reward_ratio > 0,
-                "Coordinator 2 should receive emissions");
+        assert!(
+            event_1_coordinator_1_data.self_reward_ratio > 0
+                || event_1_coordinator_1_data.other_reward_ratio > 0,
+            "Coordinator 1 should receive emissions"
+        );
+        assert!(
+            event_1_coordinator_2_data.self_reward_ratio > 0
+                || event_1_coordinator_2_data.other_reward_ratio > 0,
+            "Coordinator 2 should receive emissions"
+        );
 
-        msg!("Coordinator 1 - self_ratio: {}, other_ratio: {}",
-             event_1_coordinator_1_data.self_reward_ratio,
-             event_1_coordinator_1_data.other_reward_ratio);
-        msg!("Coordinator 2 - self_ratio: {}, other_ratio: {}",
-             event_1_coordinator_2_data.self_reward_ratio,
-             event_1_coordinator_2_data.other_reward_ratio);
+        msg!(
+            "Coordinator 1 - self_ratio: {}, other_ratio: {}",
+            event_1_coordinator_1_data.self_reward_ratio,
+            event_1_coordinator_1_data.other_reward_ratio
+        );
+        msg!(
+            "Coordinator 2 - self_ratio: {}, other_ratio: {}",
+            event_1_coordinator_2_data.self_reward_ratio,
+            event_1_coordinator_2_data.other_reward_ratio
+        );
 
         //////////////////////////////////////////////////////////////
         // check the claimable rewards
@@ -1071,8 +1128,13 @@ mod tests {
             );
 
         // With equal season distribution, coordinators in season should get rewards
-        msg!("Epoch 1 rewards - delegator: {}, coordinator: {}, delegator2: {}, coordinator2: {}",
-             delegator_reward, coordinator_reward, delegator_2_reward, coordinator_2_reward);
+        msg!(
+            "Epoch 1 rewards - delegator: {}, coordinator: {}, delegator2: {}, coordinator2: {}",
+            delegator_reward,
+            coordinator_reward,
+            delegator_2_reward,
+            coordinator_2_reward
+        );
 
         let total_rewards_epoch_1 =
             delegator_2_reward + coordinator_2_reward + delegator_reward + coordinator_reward;
@@ -1091,8 +1153,8 @@ mod tests {
             season: season.clone(),
             max_effective_stake: u64::MAX,
             base_emission: epoch_emission,
-            coordinator_fund_pct: FRAC_64_MULTIPLIER / 10,  // 10%
-            staker_fund_pct: FRAC_64_MULTIPLIER * 9 / 10,   // 90%
+            coordinator_fund_pct: FRAC_64_MULTIPLIER / 10, // 10%
+            staker_fund_pct: FRAC_64_MULTIPLIER * 9 / 10,  // 90%
             coordinator_min_activation_selfstake: 100 * CRUNCH_DECIMALS_MULTIPLIER,
             coordinator_min_active_stake: 100 * CRUNCH_DECIMALS_MULTIPLIER,
         };

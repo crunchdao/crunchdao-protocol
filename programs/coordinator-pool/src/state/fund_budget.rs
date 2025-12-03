@@ -5,6 +5,8 @@ use {
     std::fmt::Debug,
 };
 
+use super::coordinator_pool::CrunchCheckpointsReceipt;
+
 /// Represents emissions for a single epoch that will expire after 52 weeks if unused
 #[derive(AnchorSerialize, AnchorDeserialize, Debug, Clone, Copy, Zeroable, Pod, PartialEq, Eq)]
 #[repr(C)]
@@ -218,6 +220,13 @@ impl FundBudget {
             }
         }
 
+        Ok(())
+    }
+
+    pub fn deduct_balance(&mut self, receipt: CrunchCheckpointsReceipt) -> Result<()> {
+        self.deduct_crunch_balance(receipt.crunch_funds_used)?;
+        self.deduct_coordinator_balance(receipt.coordinator_emission)?;
+        self.deduct_delegator_balance(receipt.staker_emission)?;
         Ok(())
     }
 
