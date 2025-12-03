@@ -37,17 +37,16 @@ pub fn update_coordinator_emission_config(
     let coordinator = ctx.accounts.coordinator.key();
     let seasons = &ctx.accounts.seasons;
 
+    // Load pool data once with mutable access
+    let mut pool_data = ctx.accounts.coordinator_pool_data.load_mut()?;
+
     // Check if there's an active season, and if so, ensure it's not locked
-    if let Some(active_season) =
-        seasons.get_active_season(ctx.accounts.coordinator_pool_data.load()?.last_updated_epoch)
-    {
+    if let Some(active_season) = seasons.get_active_season(pool_data.last_updated_epoch) {
         require!(
             active_season.coordinators.is_empty(),
             CoordinatorPoolError::SeasonIsLocked
         );
     }
-
-    let mut pool_data = ctx.accounts.coordinator_pool_data.load_mut()?;
 
     // Validate that the sum of percentages equals 100%
     let total_pct = coordinator_pct
