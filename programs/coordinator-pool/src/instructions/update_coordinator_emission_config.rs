@@ -1,7 +1,8 @@
 use anchor_lang::prelude::*;
 
-use crate::constants::SEASONS_SEED;
+use crate::constants::{COORDINATOR_POOL_CONFIG, SEASONS_SEED};
 use crate::errors::CoordinatorPoolError;
+use crate::state::config::CoordinatorPoolConfig;
 use crate::state::coordinator_pool::{CoordinatorEmissionConfig, CoordinatorPoolData};
 use crate::state::season::Seasons;
 use crate::utils::types::FRAC_64_MULTIPLIER;
@@ -10,8 +11,15 @@ use crate::utils::types::FRAC_64_MULTIPLIER;
 pub struct UpdateCoordinatorEmissionConfig<'info> {
     pub coordinator: Signer<'info>,
 
+    #[account(
+        seeds = [COORDINATOR_POOL_CONFIG.as_bytes()],
+        bump,
+        has_one = coordinator_pool_data @ CoordinatorPoolError::InvalidPoolDataAccount,
+    )]
+    pub pool_config: Account<'info, CoordinatorPoolConfig>,
+
     #[account(mut)]
-    pub pool_data: AccountLoader<'info, CoordinatorPoolData>,
+    pub coordinator_pool_data: AccountLoader<'info, CoordinatorPoolData>,
 
     #[account(
         seeds = [SEASONS_SEED.as_bytes()],
@@ -31,7 +39,7 @@ pub fn update_coordinator_emission_config(
 
     // Check if there's an active season, and if so, ensure it's not locked
     if let Some(active_season) =
-        seasons.get_active_season(ctx.accounts.pool_data.load()?.last_updated_epoch)
+        seasons.get_active_season(ctx.accounts.coordinator_pool_data.load()?.last_updated_epoch)
     {
         require!(
             active_season.coordinators.is_empty(),
@@ -39,7 +47,7 @@ pub fn update_coordinator_emission_config(
         );
     }
 
-    let mut pool_data = ctx.accounts.pool_data.load_mut()?;
+    let mut pool_data = ctx.accounts.coordinator_pool_data.load_mut()?;
 
     // Validate that the sum of percentages equals 100%
     let total_pct = coordinator_pct

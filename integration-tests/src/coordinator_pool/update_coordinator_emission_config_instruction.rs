@@ -1,7 +1,7 @@
 use {
     crate::utils::helpers::submit_transaction,
     anchor_lang::{InstructionData, ToAccountMetas},
-    coordinator_pool::constants::SEASONS_SEED,
+    coordinator_pool::constants::{COORDINATOR_POOL_CONFIG, SEASONS_SEED},
     solana_program_test::BanksClient,
     solana_sdk::{
         instruction::Instruction,
@@ -18,12 +18,19 @@ pub async fn update_coordinator_emission_config(
     staker_pct: u64,
     crunch_fund_pct: u64,
 ) -> Result<(), Box<dyn std::error::Error>> {
+    let pool_config = Pubkey::find_program_address(
+        &[COORDINATOR_POOL_CONFIG.as_bytes()],
+        &coordinator_pool::ID,
+    )
+    .0;
+
     let seasons_pda =
         Pubkey::find_program_address(&[SEASONS_SEED.as_bytes()], &coordinator_pool::ID).0;
 
     let accounts = coordinator_pool::accounts::UpdateCoordinatorEmissionConfig {
         coordinator: coordinator.pubkey(),
-        pool_data: *pool_data_pubkey,
+        pool_config,
+        coordinator_pool_data: *pool_data_pubkey,
         seasons: seasons_pda,
     };
 
