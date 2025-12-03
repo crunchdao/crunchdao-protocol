@@ -51,13 +51,13 @@ pub fn calculate_coordinator_total_emission(
     base_emission: u64,
     season_emission: u64,
 ) -> u64 {
-    let mut total_emission = calculate_coordinator_emission(tes, ces, base_emission);
+    let base_emission_for_coordinator = calculate_coordinator_emission(tes, ces, base_emission);
 
+    let mut season_emission_for_coordinator = 0;
     if is_active_coordinator {
-        let coordinator_season_stake = calculate_coordinator_emission(tes, ces, season_emission);
-        total_emission += coordinator_season_stake;
+        season_emission_for_coordinator = calculate_coordinator_emission(tes, ces, season_emission);
     }
-    total_emission
+    base_emission_for_coordinator + season_emission_for_coordinator
 }
 
 pub fn fill_emission_buckets(
