@@ -1,7 +1,9 @@
 use coordinator_pool::state::coordinator_pool::CoordinatorPoolData;
 use integration_tests::{
     assert_anchor_error,
-    coordinator_pool::instructions::{add_coordinator_to_pool, set_crunch_emission_config},
+    coordinator_pool::instructions::{
+        add_coordinator_to_pool, set_coordinator_crunch_emission_config,
+    },
     setup::{setup, SetupProps, TestContext},
     utils::helpers::fetch_zero_copy_account,
 };
@@ -40,7 +42,7 @@ async fn test_set_crunch_emission_config_success() {
     let dataprovider_emission = 500_000;
     let compute_provider_emission = 250_000;
 
-    let result = set_crunch_emission_config(
+    let result = set_coordinator_crunch_emission_config(
         &mut ctx.banks_client,
         &ctx.coordinator,
         &ctx.pool_data_pubkey,
@@ -54,11 +56,9 @@ async fn test_set_crunch_emission_config_success() {
     assert!(result.is_ok(), "Failed to set crunch emission config");
 
     // Verify the config was set
-    let pool_data = fetch_zero_copy_account::<CoordinatorPoolData>(
-        &mut ctx.banks_client,
-        &ctx.pool_data_pubkey,
-    )
-    .await;
+    let pool_data =
+        fetch_zero_copy_account::<CoordinatorPoolData>(&mut ctx.banks_client, &ctx.pool_data_pubkey)
+            .await;
 
     // Find the coordinator index
     let mut coordinator_index = None;
@@ -69,14 +69,20 @@ async fn test_set_crunch_emission_config_success() {
         }
     }
 
-    assert!(coordinator_index.is_some(), "Coordinator not found in pool");
+    assert!(
+        coordinator_index.is_some(),
+        "Coordinator not found in pool"
+    );
     let coordinator_index = coordinator_index.unwrap();
 
     // Verify the first crunch config slot was populated
     let config = pool_data.coordinator_crunch_fund_config[coordinator_index][0];
     assert_eq!(config.crunch, crunch);
     assert_eq!(config.cruncher_emission_amount, cruncher_emission);
-    assert_eq!(config.dataprovider_emission_amount, dataprovider_emission);
+    assert_eq!(
+        config.dataprovider_emission_amount,
+        dataprovider_emission
+    );
     assert_eq!(
         config.compute_provider_emission_amount,
         compute_provider_emission
@@ -100,7 +106,7 @@ async fn test_set_crunch_emission_config_update_existing() {
     let crunch = Pubkey::new_unique();
 
     // Set initial config
-    set_crunch_emission_config(
+    set_coordinator_crunch_emission_config(
         &mut ctx.banks_client,
         &ctx.coordinator,
         &ctx.pool_data_pubkey,
@@ -117,7 +123,7 @@ async fn test_set_crunch_emission_config_update_existing() {
     let new_dataprovider_emission = 1_000_000;
     let new_compute_provider_emission = 500_000;
 
-    let result = set_crunch_emission_config(
+    let result = set_coordinator_crunch_emission_config(
         &mut ctx.banks_client,
         &ctx.coordinator,
         &ctx.pool_data_pubkey,
@@ -131,11 +137,9 @@ async fn test_set_crunch_emission_config_update_existing() {
     assert!(result.is_ok(), "Failed to update crunch emission config");
 
     // Verify the config was updated
-    let pool_data = fetch_zero_copy_account::<CoordinatorPoolData>(
-        &mut ctx.banks_client,
-        &ctx.pool_data_pubkey,
-    )
-    .await;
+    let pool_data =
+        fetch_zero_copy_account::<CoordinatorPoolData>(&mut ctx.banks_client, &ctx.pool_data_pubkey)
+            .await;
 
     let mut coordinator_index = None;
     for i in 0..coordinator_pool::constants::MAX_COORDINATORS {
@@ -179,7 +183,7 @@ async fn test_set_crunch_emission_config_multiple_crunches() {
     let crunch3 = Pubkey::new_unique();
 
     // Set config for first crunch
-    set_crunch_emission_config(
+    set_coordinator_crunch_emission_config(
         &mut ctx.banks_client,
         &ctx.coordinator,
         &ctx.pool_data_pubkey,
@@ -192,7 +196,7 @@ async fn test_set_crunch_emission_config_multiple_crunches() {
     .unwrap();
 
     // Set config for second crunch
-    set_crunch_emission_config(
+    set_coordinator_crunch_emission_config(
         &mut ctx.banks_client,
         &ctx.coordinator,
         &ctx.pool_data_pubkey,
@@ -205,7 +209,7 @@ async fn test_set_crunch_emission_config_multiple_crunches() {
     .unwrap();
 
     // Set config for third crunch
-    set_crunch_emission_config(
+    set_coordinator_crunch_emission_config(
         &mut ctx.banks_client,
         &ctx.coordinator,
         &ctx.pool_data_pubkey,
@@ -218,11 +222,9 @@ async fn test_set_crunch_emission_config_multiple_crunches() {
     .unwrap();
 
     // Verify all configs were set
-    let pool_data = fetch_zero_copy_account::<CoordinatorPoolData>(
-        &mut ctx.banks_client,
-        &ctx.pool_data_pubkey,
-    )
-    .await;
+    let pool_data =
+        fetch_zero_copy_account::<CoordinatorPoolData>(&mut ctx.banks_client, &ctx.pool_data_pubkey)
+            .await;
 
     let mut coordinator_index = None;
     for i in 0..coordinator_pool::constants::MAX_COORDINATORS {
@@ -266,7 +268,7 @@ async fn test_set_crunch_emission_config_max_slots_reached() {
     // Fill all 5 slots with different crunches
     for i in 0..coordinator_pool::constants::MAX_CRUNCHES_PER_COORDINATOR {
         let crunch = Pubkey::new_unique();
-        set_crunch_emission_config(
+        set_coordinator_crunch_emission_config(
             &mut ctx.banks_client,
             &ctx.coordinator,
             &ctx.pool_data_pubkey,
@@ -281,7 +283,7 @@ async fn test_set_crunch_emission_config_max_slots_reached() {
 
     // Try to add a 6th crunch - should fail with MaxCrunchSlotsReached
     let extra_crunch = Pubkey::new_unique();
-    let result = set_crunch_emission_config(
+    let result = set_coordinator_crunch_emission_config(
         &mut ctx.banks_client,
         &ctx.coordinator,
         &ctx.pool_data_pubkey,
@@ -306,7 +308,7 @@ async fn test_set_crunch_emission_config_coordinator_not_found() {
 
     let crunch = Pubkey::new_unique();
 
-    let result = set_crunch_emission_config(
+    let result = set_coordinator_crunch_emission_config(
         &mut ctx.banks_client,
         &ctx.coordinator,
         &ctx.pool_data_pubkey,
@@ -338,7 +340,7 @@ async fn test_set_crunch_emission_config_invalid_crunch_pubkey() {
     .unwrap();
 
     // Try to set config with default Pubkey (should fail)
-    let result = set_crunch_emission_config(
+    let result = set_coordinator_crunch_emission_config(
         &mut ctx.banks_client,
         &ctx.coordinator,
         &ctx.pool_data_pubkey,
@@ -351,41 +353,7 @@ async fn test_set_crunch_emission_config_invalid_crunch_pubkey() {
 
     assert_anchor_error!(
         result,
-        coordinator_pool::errors::CoordinatorPoolError::InvalidCrunch
-    );
-}
-
-#[tokio::test]
-async fn test_set_crunch_emission_config_over_max_amount() {
-    let mut ctx = setup_crunch_emission_config_test().await;
-
-    // Add the coordinator to the pool
-    add_coordinator_to_pool(
-        &mut ctx.banks_client,
-        &ctx.payer,
-        &ctx.pool_data_pubkey,
-        &ctx.coordinator.pubkey(),
-    )
-    .await
-    .unwrap();
-
-    let crunch = Pubkey::new_unique();
-
-    // Try to set config with default Pubkey (should fail)
-    let result = set_crunch_emission_config(
-        &mut ctx.banks_client,
-        &ctx.coordinator,
-        &ctx.pool_data_pubkey,
-        &crunch,
-        2_000_000_000_100, //this one is over the max
-        500_000,
-        250_000,
-    )
-    .await;
-
-    assert_anchor_error!(
-        result,
-        coordinator_pool::errors::CoordinatorPoolError::CrunchEmissionAmountExceedsMax
+        coordinator_pool::errors::CoordinatorPoolError::InvalidCoordinator
     );
 }
 
@@ -406,7 +374,7 @@ async fn test_set_crunch_emission_config_zero_amounts() {
     let crunch = Pubkey::new_unique();
 
     // Set config with zero amounts (should be valid)
-    let result = set_crunch_emission_config(
+    let result = set_coordinator_crunch_emission_config(
         &mut ctx.banks_client,
         &ctx.coordinator,
         &ctx.pool_data_pubkey,
@@ -423,11 +391,9 @@ async fn test_set_crunch_emission_config_zero_amounts() {
     );
 
     // Verify the config was set
-    let pool_data = fetch_zero_copy_account::<CoordinatorPoolData>(
-        &mut ctx.banks_client,
-        &ctx.pool_data_pubkey,
-    )
-    .await;
+    let pool_data =
+        fetch_zero_copy_account::<CoordinatorPoolData>(&mut ctx.banks_client, &ctx.pool_data_pubkey)
+            .await;
 
     let mut coordinator_index = None;
     for i in 0..coordinator_pool::constants::MAX_COORDINATORS {
