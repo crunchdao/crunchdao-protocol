@@ -102,10 +102,11 @@ pub fn add_emission_checkpoint(
 
     let mut emission_checkpoints = ctx.accounts.emission_checkpoints_buffer.load_mut()?;
 
-    // Get the current checkpoint count for this coordinator
-    let checkpoint_count = emission_checkpoints.checkpoint_events.checkpoint_count;
+    // Get the current checkpoint count for this specific coordinator
+    let checkpoint_count =
+        emission_checkpoints.checkpoint_events.checkpoint_counts[coordinator_index];
 
-    // Calculate the ring buffer index
+    // Calculate the ring buffer index for this coordinator
     let checkpoint_ring_index = (checkpoint_count as usize) % MAX_CHECKPOINTS_PER_COORDINATOR;
 
     // Get mutable reference to the checkpoint slot in the ring buffer
@@ -156,8 +157,8 @@ pub fn add_emission_checkpoint(
         };
     }
 
-    // Increment the checkpoint count
-    emission_checkpoints.checkpoint_events.checkpoint_count += 1;
+    // Increment the checkpoint count for this coordinator
+    emission_checkpoints.checkpoint_events.checkpoint_counts[coordinator_index] += 1;
 
     msg!(
         "Added emission checkpoint for coordinator {} at ring index {}",
