@@ -66,7 +66,7 @@ pub fn initialize_pool(
     coordinator_pool_data.last_updated_epoch = get_current_epoch()? - 1;
 
     let mut emission_checkpoints = ctx.accounts.emission_checkpoints_buffer.load_init()?;
-    emission_checkpoints.last_epoch = get_current_epoch()? - 1;
+    emission_checkpoints.last_processed_epoch = get_current_epoch()? - 1;
     emission_checkpoints.checkpoint_events.checkpoint_counts = [0; MAX_COORDINATORS];
 
     msg!(
