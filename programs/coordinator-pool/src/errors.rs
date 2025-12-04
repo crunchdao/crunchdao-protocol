@@ -73,8 +73,6 @@ pub enum CoordinatorPoolError {
     GenericUnderflow,
     #[msg("Base emission value is too high")]
     BaseEmissionTooHigh,
-    #[msg("Invalid crunch pubkey")]
-    InvalidCrunch,
     #[msg("Too many crunchers for checkpoint")]
     TooManyCrunchers,
     #[msg("Too many compute providers for checkpoint")]

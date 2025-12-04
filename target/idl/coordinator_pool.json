@@ -207,6 +207,120 @@
       ]
     },
     {
+      "name": "add_emission_checkpoint",
+      "discriminator": [
+        199,
+        71,
+        38,
+        40,
+        156,
+        223,
+        249,
+        223
+      ],
+      "accounts": [
+        {
+          "name": "coordinator",
+          "docs": [
+            "The coordinator creating the emission checkpoint (must be a signer)"
+          ],
+          "signer": true
+        },
+        {
+          "name": "crunch"
+        },
+        {
+          "name": "pool_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  51
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "coordinator_pool_data",
+          "relations": [
+            "pool_config"
+          ]
+        },
+        {
+          "name": "emission_checkpoints_buffer",
+          "writable": true,
+          "relations": [
+            "pool_config"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "cruncher_indices",
+          "type": {
+            "vec": "u16"
+          }
+        },
+        {
+          "name": "cruncher_rewards",
+          "type": {
+            "vec": "u64"
+          }
+        },
+        {
+          "name": "compute_provider_pubkeys",
+          "type": {
+            "vec": "pubkey"
+          }
+        },
+        {
+          "name": "compute_provider_rewards",
+          "type": {
+            "vec": "u64"
+          }
+        },
+        {
+          "name": "data_provider_pubkeys",
+          "type": {
+            "vec": "pubkey"
+          }
+        },
+        {
+          "name": "data_provider_rewards",
+          "type": {
+            "vec": "u64"
+          }
+        }
+      ]
+    },
+    {
       "name": "advance_epoch",
       "discriminator": [
         93,
@@ -225,6 +339,13 @@
         },
         {
           "name": "coordinator_pool_data",
+          "writable": true,
+          "relations": [
+            "coordinator_pool_config"
+          ]
+        },
+        {
+          "name": "emission_checkpoints_buffer",
           "writable": true,
           "relations": [
             "coordinator_pool_config"
@@ -1184,6 +1305,10 @@
         },
         {
           "name": "coordinator_pool_data",
+          "writable": true
+        },
+        {
+          "name": "emission_checkpoints_buffer",
           "writable": true
         },
         {
@@ -2406,6 +2531,19 @@
       ]
     },
     {
+      "name": "EmissionCheckpointsBuffer",
+      "discriminator": [
+        149,
+        151,
+        61,
+        127,
+        86,
+        42,
+        143,
+        176
+      ]
+    },
+    {
       "name": "PositionData",
       "discriminator": [
         85,
@@ -2663,9 +2801,73 @@
       "code": 6044,
       "name": "BaseEmissionTooHigh",
       "msg": "Base emission value is too high"
+    },
+    {
+      "code": 6045,
+      "name": "TooManyCrunchers",
+      "msg": "Too many crunchers for checkpoint"
+    },
+    {
+      "code": 6046,
+      "name": "TooManyComputeProviders",
+      "msg": "Too many compute providers for checkpoint"
+    },
+    {
+      "code": 6047,
+      "name": "TooManyDataProviders",
+      "msg": "Too many data providers for checkpoint"
+    },
+    {
+      "code": 6048,
+      "name": "RewardProgramAuthorityRequired",
+      "msg": "Only reward program authority can perform this action"
+    },
+    {
+      "code": 6049,
+      "name": "InvalidEmissionCheckpointsAccount",
+      "msg": "Invalid emission checkpoints account"
+    },
+    {
+      "code": 6050,
+      "name": "MismatchedCruncherArrayLengths",
+      "msg": "Cruncher pubkeys and rewards arrays must have the same length"
+    },
+    {
+      "code": 6051,
+      "name": "MismatchedComputeProviderArrayLengths",
+      "msg": "Compute provider pubkeys and rewards arrays must have the same length"
+    },
+    {
+      "code": 6052,
+      "name": "MismatchedDataProviderArrayLengths",
+      "msg": "Data provider pubkeys and rewards arrays must have the same length"
+    },
+    {
+      "code": 6053,
+      "name": "InvalidCoordinatorForCrunch",
+      "msg": "The coordinator does not own this crunch"
     }
   ],
   "types": [
+    {
+      "name": "ComputeProviderEmission",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "compute_provider",
+            "type": "pubkey"
+          },
+          {
+            "name": "reward",
+            "type": "u64"
+          }
+        ]
+      }
+    },
     {
       "name": "Coordinator",
       "type": {
@@ -2765,6 +2967,14 @@
           {
             "name": "other_reward_ratio",
             "type": "u64"
+          },
+          {
+            "name": "crunch_rewards",
+            "type": {
+              "defined": {
+                "name": "CrunchRewards"
+              }
+            }
           }
         ]
       }
@@ -2776,6 +2986,10 @@
         "fields": [
           {
             "name": "coordinator_pool_data",
+            "type": "pubkey"
+          },
+          {
+            "name": "emission_checkpoints_buffer",
             "type": "pubkey"
           },
           {
@@ -2903,6 +3117,19 @@
             }
           },
           {
+            "name": "fund_budget",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "FundBudget"
+                  }
+                },
+                215
+              ]
+            }
+          },
+          {
             "name": "events",
             "type": {
               "array": [
@@ -2935,6 +3162,144 @@
           },
           {
             "name": "Rejected"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CrunchRewards",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "crunchers",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "CruncherReward"
+                  }
+                },
+                100
+              ]
+            }
+          },
+          {
+            "name": "data_providers",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "ProviderReward"
+                  }
+                },
+                5
+              ]
+            }
+          },
+          {
+            "name": "compute_providers",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "ProviderReward"
+                  }
+                },
+                2
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "CruncherEmission",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "cruncher_index",
+            "type": "u16"
+          },
+          {
+            "name": "_padding",
+            "type": {
+              "array": [
+                "u8",
+                6
+              ]
+            }
+          },
+          {
+            "name": "reward",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CruncherReward",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "cruncher_index",
+            "type": "u16"
+          },
+          {
+            "name": "_padding1",
+            "type": {
+              "array": [
+                "u8",
+                6
+              ]
+            }
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "claimed",
+            "type": "u8"
+          },
+          {
+            "name": "_padding2",
+            "type": {
+              "array": [
+                "u8",
+                7
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "DataProviderEmission",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "data_provider",
+            "type": "pubkey"
+          },
+          {
+            "name": "reward",
+            "type": "u64"
           }
         ]
       }
@@ -2975,6 +3340,126 @@
       }
     },
     {
+      "name": "EmissionCheckpoint",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "crunch",
+            "type": "pubkey"
+          },
+          {
+            "name": "epoch",
+            "type": "u64"
+          },
+          {
+            "name": "crunchers",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "CruncherEmission"
+                  }
+                },
+                50
+              ]
+            }
+          },
+          {
+            "name": "compute_providers",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "ComputeProviderEmission"
+                  }
+                },
+                2
+              ]
+            }
+          },
+          {
+            "name": "data_providers",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "DataProviderEmission"
+                  }
+                },
+                5
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "EmissionCheckpointEvent",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "checkpoint_counts",
+            "type": {
+              "array": [
+                "u64",
+                215
+              ]
+            }
+          },
+          {
+            "name": "checkpoints",
+            "type": {
+              "array": [
+                {
+                  "array": [
+                    {
+                      "defined": {
+                        "name": "EmissionCheckpoint"
+                      }
+                    },
+                    12
+                  ]
+                },
+                215
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "EmissionCheckpointsBuffer",
+      "serialization": "bytemuck",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "last_processed_epoch",
+            "type": "u64"
+          },
+          {
+            "name": "checkpoint_events",
+            "type": {
+              "defined": {
+                "name": "EmissionCheckpointEvent"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
       "name": "Event",
       "repr": {
         "kind": "c"
@@ -2987,7 +3472,7 @@
             "type": "u64"
           },
           {
-            "name": "y",
+            "name": "total_emission",
             "type": "u64"
           },
           {
@@ -3016,6 +3501,127 @@
       }
     },
     {
+      "name": "FundBudget",
+      "docs": [
+        "Fund budget tracking with expiring emissions (52-week rolling window)"
+      ],
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "crunch_balance",
+            "docs": [
+              "Current balance available for crunch rewards"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "coordinator_balance",
+            "docs": [
+              "Current balance available for coordinator rewards"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "delegator_balance",
+            "docs": [
+              "Current balance available for delegator rewards"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "num_events",
+            "docs": [
+              "Total number of events ever created (monotonically increasing)"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "events",
+            "docs": [
+              "Circular buffer of emission events (52 weeks of data)"
+            ],
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "FundBudgetEvent"
+                  }
+                },
+                52
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "FundBudgetEvent",
+      "docs": [
+        "Represents emissions for a single epoch that will expire after 52 weeks if unused"
+      ],
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "epoch",
+            "docs": [
+              "Epoch number when these emissions were added"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "crunch_emission",
+            "docs": [
+              "Emission allocated to crunches this epoch"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "coordinator_emission",
+            "docs": [
+              "Emission allocated to coordinators this epoch"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "delegator_emission",
+            "docs": [
+              "Emission allocated to delegators this epoch"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "crunch_spent",
+            "docs": [
+              "Amount spent from crunch emissions"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "coordinator_spent",
+            "docs": [
+              "Amount spent from coordinator emissions"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "delegator_spent",
+            "docs": [
+              "Amount spent from delegator emissions"
+            ],
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
       "name": "PositionData",
       "docs": [
         "The header of DynamicPositionArray"
@@ -3030,6 +3636,38 @@
           {
             "name": "owner",
             "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ProviderReward",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "wallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "claimed",
+            "type": "u8"
+          },
+          {
+            "name": "_padding",
+            "type": {
+              "array": [
+                "u8",
+                7
+              ]
+            }
           }
         ]
       }
