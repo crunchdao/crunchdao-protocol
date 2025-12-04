@@ -283,9 +283,9 @@
       ],
       "args": [
         {
-          "name": "cruncher_pubkeys",
+          "name": "cruncher_indices",
           "type": {
-            "vec": "pubkey"
+            "vec": "u16"
           }
         },
         {
@@ -3056,8 +3056,17 @@
         "kind": "struct",
         "fields": [
           {
-            "name": "cruncher",
-            "type": "pubkey"
+            "name": "cruncher_index",
+            "type": "u16"
+          },
+          {
+            "name": "_padding",
+            "type": {
+              "array": [
+                "u8",
+                6
+              ]
+            }
           },
           {
             "name": "reward",

@@ -289,9 +289,9 @@ export type CoordinatorPool = {
       ],
       "args": [
         {
-          "name": "cruncherPubkeys",
+          "name": "cruncherIndices",
           "type": {
-            "vec": "pubkey"
+            "vec": "u16"
           }
         },
         {
@@ -3062,8 +3062,17 @@ export type CoordinatorPool = {
         "kind": "struct",
         "fields": [
           {
-            "name": "cruncher",
-            "type": "pubkey"
+            "name": "cruncherIndex",
+            "type": "u16"
+          },
+          {
+            "name": "padding",
+            "type": {
+              "array": [
+                "u8",
+                6
+              ]
+            }
           },
           {
             "name": "reward",

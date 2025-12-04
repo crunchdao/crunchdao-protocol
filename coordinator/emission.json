@@ -1,0 +1,16 @@
+{
+  "crunch": "8UDKSyour_crunch_pubkey_here90sdjd",
+  "crunchEmission": {
+    "Cruncher1WalletAddressHere1234567": 0.3,
+    "Cruncher2WalletAddressHere1234567": 0.5,
+    "Cruncher3WalletAddressHere1234567": 0.2
+  },
+  "computeProvider": {
+    "89HFGcomputeProvider1PubkeyEHJD8": 0.5,
+    "901ddcomputeProvider2Pubkeysd342": 0.5
+  },
+  "dataProvider": {
+    "89HFGdataProvider1PubkeyEHJD8": 0.2,
+    "901dddataProvider2Pubkeysd342": 0.8
+  }
+}
