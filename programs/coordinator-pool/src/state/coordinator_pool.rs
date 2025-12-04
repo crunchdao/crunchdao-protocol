@@ -340,13 +340,9 @@ impl CoordinatorPoolData {
 
         // Process each coordinator iteratively to avoid large heap allocations
         for coordinator_index in 0..MAX_COORDINATORS {
-            let total_self_delegation = self.self_del_state[coordinator_index].total_delegation;
-            let total_other_delegation = self.del_state[coordinator_index].total_delegation;
-
             // Calculate the Coordinator Effective Stake (CES) for this coordinator for season and base emissions
-            let coordinator_ces = self.calculate_effective_stake(
-                total_self_delegation,
-                total_other_delegation,
+            let coordinator_ces = self.calculate_coordinator_effective_stake(
+                coordinator_index,
                 params.max_effective_stake,
             );
 
@@ -375,8 +371,14 @@ impl CoordinatorPoolData {
                     + epoch_checkpoints_receipt.staker_emission;
 
                 // Calculate reward ratios for self and other delegators
-                let self_ratio = ratio_scaled(total_self_emission, total_self_delegation);
-                let other_ratio = ratio_scaled(total_other_emission, total_other_delegation);
+                let self_ratio = ratio_scaled(
+                    total_self_emission,
+                    self.self_del_state[coordinator_index].total_delegation,
+                );
+                let other_ratio = ratio_scaled(
+                    total_other_emission,
+                    self.del_state[coordinator_index].total_delegation,
+                );
 
                 self.create_reward_events_for_coordinator(
                     self.last_updated_epoch,

@@ -141,9 +141,9 @@ mod tests {
         let coordinator_fund_pct = 300_000_000; //30%
         let staker_fund_pct = 100_000_000; //10%
 
-        let staker_pct = CoordinatorEmissionConfig::default().staker_pct;
-        let coordinator_pct = CoordinatorEmissionConfig::default().coordinator_pct;
-        let crunch_fund_pct = CoordinatorEmissionConfig::default().crunch_fund_pct;
+        let coordinator_pct = CoordinatorEmissionConfig::default().coordinator_pct; // 50%
+        let staker_pct = CoordinatorEmissionConfig::default().staker_pct; // 40%
+        let crunch_fund_pct = CoordinatorEmissionConfig::default().crunch_fund_pct; // 10%
 
         let buckets = fill_emission_buckets(
             true,
