@@ -109,7 +109,7 @@ pub struct CrunchCheckpointsReceipt {
 pub struct AdvanceEpochParams {
     pub base_emission: u64,
     pub current_epoch: u64,
-    pub season: Season,
+    pub season: Option<Season>,
     pub max_effective_stake: u64,
     pub coordinator_fund_pct: u64,
     pub staker_fund_pct: u64,
@@ -172,13 +172,18 @@ impl CoordinatorPoolData {
         (stake_account, positions_account)
     }
 
+    /// Checks if a coordinator is active based on minimum
+    /// self_stake > min_active_stake and delegated stake > min_active_stake
     pub fn is_active_coordinator(
         &self,
         coordinator_index: usize,
         coordinator_min_active_stake: u64,
+        coordinator_min_activation_selfstake: u64,
     ) -> bool {
         let delegated_stake = self.del_state[coordinator_index].total_delegation;
+        let self_stake = self.self_del_state[coordinator_index].total_delegation;
         delegated_stake > coordinator_min_active_stake
+            && self_stake > coordinator_min_activation_selfstake
     }
 
     pub fn get_event_mut(&mut self, index: usize) -> &mut Event {
@@ -318,25 +323,37 @@ impl CoordinatorPoolData {
             self.last_updated_epoch,
             CoordinatorPoolError::PoolDataAlreadyUpToDate
         );
-        let season = &params.season;
 
         let epochs_passed = 1; // for now we just do one epoch for simplicity
                                //let epochs_passed = current_epoch - self.last_updated_epoch; // future: handle multiple epochs
 
         msg!(
-            "advance: current_epoch={}, last_updated_epoch={}, base_emission={}, season_emission={}",
+            "advance: current_epoch={}, last_updated_epoch={}, base_emission={}",
             current_epoch,
             self.last_updated_epoch,
             params.base_emission,
-            season.epoch_emission,
         );
 
         // Calculate TES and CES once for all coordinators (base emissions)
-        let tes = self.calculate_base_emmission_tes(params.max_effective_stake);
+        let tes = self.calculate_base_emmission_effective_stake(
+            params.max_effective_stake,
+            params.coordinator_min_active_stake,
+            params.coordinator_min_activation_selfstake,
+        );
 
         // Calculate TES and CES for season participants (season emissions distributed by effective stake)
-        let season_tes =
-            self.calculate_season_total_effective_stake(params.max_effective_stake, season);
+        let mut season_tes: u64 = 0;
+        let mut season_emission: u64 = 0;
+        if let Some(season) = &params.season {
+            season_tes = self.calculate_season_total_effective_stake(
+                params.max_effective_stake,
+                season,
+                current_epoch,
+                params.coordinator_min_active_stake,
+                params.coordinator_min_activation_selfstake,
+            );
+            season_emission = season.epoch_emission;
+        }
 
         // Process each coordinator iteratively to avoid large heap allocations
         for coordinator_index in 0..MAX_COORDINATORS {
@@ -354,6 +371,7 @@ impl CoordinatorPoolData {
                     tes,
                     coordinator_ces,
                     season_tes,
+                    season_emission,
                     &params,
                 )
             {
@@ -406,17 +424,29 @@ impl CoordinatorPoolData {
         // Now fold the delta_delegation into the total_delegation for the next epoch
         self.advance_delta_delegation()?;
 
-        self.claimable_rewards += season.epoch_emission;
+        self.claimable_rewards += season_emission + params.base_emission;
         self.num_events += epochs_passed;
         self.last_updated_epoch = current_epoch;
 
         Ok(())
     }
 
-    pub fn calculate_base_emmission_tes(&mut self, max_effective_stake: u64) -> u64 {
+    pub fn calculate_base_emmission_effective_stake(
+        &mut self,
+        max_effective_stake: u64,
+        min_active_stake: u64,
+        min_activation_selfstake: u64,
+    ) -> u64 {
         let mut tes = 0;
         for coordinator_index in 0..MAX_COORDINATORS {
             if self.coordinators[coordinator_index] == Pubkey::default() {
+                continue;
+            }
+            if !self.is_active_coordinator(
+                coordinator_index,
+                min_active_stake,
+                min_activation_selfstake,
+            ) {
                 continue;
             }
             let self_stake = self.self_del_state[coordinator_index].total_delegation;
@@ -454,18 +484,29 @@ impl CoordinatorPoolData {
         &mut self,
         max_effective_stake: u64,
         season: &Season,
+        current_epoch: u64,
+        min_active_stake: u64,
+        min_activation_selfstake: u64,
     ) -> u64 {
         let mut tes = 0;
+        if !season.is_active(current_epoch) {
+            return tes;
+        }
 
         // Only process coordinators that are in the season
         for &coordinator_idx in season.coordinators.iter() {
             let coordinator_index = coordinator_idx as usize;
 
-            if coordinator_index >= MAX_COORDINATORS {
+            if self.coordinators[coordinator_index] == Pubkey::default() {
                 continue;
             }
 
-            if self.coordinators[coordinator_index] == Pubkey::default() {
+            // If a coordinator is not active, even if in season, it doesn't count towards the season effective stake
+            if !self.is_active_coordinator(
+                coordinator_index,
+                min_active_stake,
+                min_activation_selfstake,
+            ) {
                 continue;
             }
 
@@ -1010,7 +1051,7 @@ mod tests {
         // advance the epoch
         let params_1 = AdvanceEpochParams {
             current_epoch: 1,
-            season: season.clone(),
+            season: Some(season.clone()),
             max_effective_stake: u64::MAX,
             base_emission: epoch_emission,
             coordinator_fund_pct: FRAC_64_MULTIPLIER / 10, // 10%
@@ -1048,7 +1089,7 @@ mod tests {
 
         let params_2 = AdvanceEpochParams {
             current_epoch: 2,
-            season: season.clone(),
+            season: Some(season.clone()),
             max_effective_stake: u64::MAX,
             base_emission: epoch_emission,
             coordinator_fund_pct: FRAC_64_MULTIPLIER / 10, // 10%
@@ -1132,7 +1173,7 @@ mod tests {
 
         let params_3 = AdvanceEpochParams {
             current_epoch: 3,
-            season: season.clone(),
+            season: Some(season.clone()),
             max_effective_stake: u64::MAX,
             base_emission: epoch_emission,
             coordinator_fund_pct: FRAC_64_MULTIPLIER / 10, // 10%
@@ -1222,7 +1263,7 @@ mod tests {
     #[test]
     fn test_calculate_tes_and_ces() {
         let mut pool_data = setup_pool_and_delegation_for_emission_test();
-        let tes = pool_data.calculate_base_emmission_tes(4_000_000);
+        let tes = pool_data.calculate_base_emmission_effective_stake(4_000_000, 0, 0);
         let ces0 = pool_data.calculate_coordinator_effective_stake(0, 4_000_000);
         let ces1 = pool_data.calculate_coordinator_effective_stake(1, 4_000_000);
         let ces2 = pool_data.calculate_coordinator_effective_stake(2, 4_000_000);
@@ -1235,7 +1276,7 @@ mod tests {
     #[test]
     fn test_calculate_coordinator_emission() {
         let mut pool_data = setup_pool_and_delegation_for_emission_test();
-        let tes = pool_data.calculate_base_emmission_tes(4_000_000);
+        let tes = pool_data.calculate_base_emmission_effective_stake(4_000_000, 0, 0);
         let ces0 = pool_data.calculate_coordinator_effective_stake(0, 4_000_000);
         // Coordinator 0 has CES=4M, TES=9M, so ratio is 4/9
         // Emission for coordinator 0 should be: 100_000 * (4/9) ≈ 44,444 CRNCH
@@ -1251,7 +1292,7 @@ mod tests {
     fn test_calculate_coordinator_emission_logic() {
         let mut pool_data = setup_pool_and_delegation_for_emission_test();
 
-        let tes = pool_data.calculate_base_emmission_tes(4_000_000);
+        let tes = pool_data.calculate_base_emmission_effective_stake(4_000_000, 0, 0);
         let ces2 = pool_data.calculate_coordinator_effective_stake(2, 4_000_000);
         let ces1 = pool_data.calculate_coordinator_effective_stake(1, 4_000_000);
         let ces0 = pool_data.calculate_coordinator_effective_stake(0, 4_000_000);

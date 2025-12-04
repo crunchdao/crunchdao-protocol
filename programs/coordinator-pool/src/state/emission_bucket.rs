@@ -21,28 +21,46 @@ pub struct EmissionBuckets {
 pub fn calculate_coordinator_emission_bucket(
     coordinator_pool_data: &CoordinatorPoolData,
     coordinator_index: usize,
-    tes: u64,
-    ces: u64,
-    season_tes: u64,
+    base_total_effective_stake: u64,
+    coordinator_effective_stake: u64,
+    season_total_effective_stake: u64,
+    season_emission: u64,
     params: &AdvanceEpochParams,
 ) -> Option<EmissionBuckets> {
     if coordinator_pool_data.coordinators[coordinator_index] == Pubkey::default() {
         return None;
     }
 
-    let is_active = coordinator_pool_data
-        .is_active_coordinator(coordinator_index, params.coordinator_min_active_stake);
+    let is_active = coordinator_pool_data.is_active_coordinator(
+        coordinator_index,
+        params.coordinator_min_active_stake,
+        params.coordinator_min_activation_selfstake,
+    );
 
     // Calculate base emission only if coordinator is active
     let base_emission = if is_active {
-        calculate_coordinator_emission(tes, ces, params.base_emission)
+        calculate_coordinator_emission(
+            base_total_effective_stake,
+            coordinator_effective_stake,
+            params.base_emission,
+        )
     } else {
         0
     };
 
     // Calculate season emission proportionally based on effective stake
-    let season_emission = if season_tes > 0 && ces > 0 {
-        calculate_coordinator_emission(season_tes, ces, params.season.epoch_emission)
+    // Don't process the season if there is no effective stake, no emission etc as
+    // that means there is no active season.
+    let season_emission = if is_active
+        && season_total_effective_stake > 0
+        && coordinator_effective_stake > 0
+        && season_emission > 0
+    {
+        calculate_coordinator_emission(
+            season_total_effective_stake,
+            coordinator_effective_stake,
+            season_emission,
+        )
     } else {
         0
     };
