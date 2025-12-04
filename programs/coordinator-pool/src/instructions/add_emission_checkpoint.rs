@@ -10,6 +10,7 @@ use crate::state::emission_checkpoint::{
     MAX_CRUNCHERS_PER_CHECKPOINT, MAX_DATA_PROVIDERS_PER_CHECKPOINT,
 };
 use crate::utils::clock::get_current_epoch;
+use crate::utils::utils::require_crunch_from_coordinator;
 
 #[derive(Accounts)]
 pub struct AddEmissionCheckpoint<'info> {
@@ -46,23 +47,7 @@ pub fn add_emission_checkpoint(
 ) -> Result<()> {
     let crunch = ctx.accounts.crunch.key();
 
-    // Validate crunch account data and verify coordinator ownership
-    let crunch_data = ctx.accounts.crunch.try_borrow_data()?;
-    require!(
-        crunch_data.len() >= 40, // At least 8 bytes discriminator + 32 bytes Pubkey
-        CoordinatorPoolError::InvalidCrunch
-    );
-
-    // Read exactly 32 bytes for the coordinator pubkey (first field after discriminator)
-    let coordinator_bytes = &crunch_data[8..40];
-    let crunch_coordinator =
-        Pubkey::try_from(coordinator_bytes).map_err(|_| CoordinatorPoolError::InvalidCrunch)?;
-
-    // Verify the coordinator creating the checkpoint owns this crunch
-    require!(
-        crunch_coordinator == ctx.accounts.coordinator.key(),
-        CoordinatorPoolError::InvalidCoordinatorForCrunch
-    );
+    require_crunch_from_coordinator(&ctx.accounts.crunch, &ctx.accounts.coordinator.key())?;
 
     require!(
         cruncher_pubkeys.len() == cruncher_rewards.len(),
