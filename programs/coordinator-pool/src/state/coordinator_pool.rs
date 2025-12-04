@@ -332,7 +332,7 @@ impl CoordinatorPoolData {
         );
 
         // Calculate TES and CES once for all coordinators (base emissions)
-        let (tes, ces) = emission_bucket::calculate_tes_and_ces(self, params.max_effective_stake);
+        let tes = self.calculate_base_emmission_tes(params.max_effective_stake);
 
         // Calculate TES and CES for season participants (season emissions distributed by effective stake)
         let season_tes =
@@ -340,45 +340,43 @@ impl CoordinatorPoolData {
 
         // Process each coordinator iteratively to avoid large heap allocations
         for coordinator_index in 0..MAX_COORDINATORS {
-            // Calculate emission bucket for this coordinator
-            // (base emissions + season emissions)
+            let total_self_delegation = self.self_del_state[coordinator_index].total_delegation;
+            let total_other_delegation = self.del_state[coordinator_index].total_delegation;
+
+            // Calculate the Coordinator Effective Stake (CES) for this coordinator for season and base emissions
+            let coordinator_ces = self.calculate_effective_stake(
+                total_self_delegation,
+                total_other_delegation,
+                params.max_effective_stake,
+            );
+
+            // Calculate combined emission bucket (base + season) for this coordinator
             if let Some(coordinator_emission) =
                 emission_bucket::calculate_coordinator_emission_bucket(
                     self,
                     coordinator_index,
                     tes,
-                    ces[coordinator_index],
+                    coordinator_ces,
                     season_tes,
-                    emission_bucket::calculate_effective_stake(
-                        self.self_del_state[coordinator_index].total_delegation,
-                        self.del_state[coordinator_index].total_delegation,
-                        params.max_effective_stake,
-                    ),
                     &params,
                 )
             {
-                // Expire old emissions in the fund if they haven't been used
+                // Expire old emissions from fund budget that haven't been spent
                 self.fund_budget[coordinator_index].expire_old_emissions()?;
 
+                // Process checkpoints for running crunches (currently mocked)
                 let epoch_checkpoints_receipt =
-                    self.process_crunch_checkpoints(coordinator_index).unwrap();
+                    self.process_crunch_checkpoints(coordinator_index)?;
 
-                // Calculate the total emission, including the emissions from the running crunches
+                // Combine base/season emissions with crunch checkpoint emissions
                 let total_self_emission = coordinator_emission.coordinator_emission
                     + epoch_checkpoints_receipt.coordinator_emission;
                 let total_other_emission = coordinator_emission.staker_emission
                     + epoch_checkpoints_receipt.staker_emission;
 
-                // The ratio is now already mostly figured out, as we a) filtered out non-effective stake earlier and now just need to divy up the emissions per share
-                // ADD EMISSIONS FROM THE RUNNING CRUNCHES TO THE OVERALL CLAIIMABLE EMISSIONS
-                let self_ratio = ratio_scaled(
-                    total_self_emission,
-                    self.self_del_state[coordinator_index].total_delegation,
-                );
-                let other_ratio = ratio_scaled(
-                    total_other_emission,
-                    self.del_state[coordinator_index].total_delegation,
-                );
+                // Calculate reward ratios for self and other delegators
+                let self_ratio = ratio_scaled(total_self_emission, total_self_delegation);
+                let other_ratio = ratio_scaled(total_other_emission, total_other_delegation);
 
                 self.create_reward_events_for_coordinator(
                     self.last_updated_epoch,
@@ -413,6 +411,41 @@ impl CoordinatorPoolData {
         Ok(())
     }
 
+    pub fn calculate_base_emmission_tes(&mut self, max_effective_stake: u64) -> u64 {
+        let mut tes = 0;
+        for coordinator_index in 0..MAX_COORDINATORS {
+            if self.coordinators[coordinator_index] == Pubkey::default() {
+                continue;
+            }
+            let self_stake = self.self_del_state[coordinator_index].total_delegation;
+            let other_stake = self.del_state[coordinator_index].total_delegation;
+            tes += self.calculate_effective_stake(self_stake, other_stake, max_effective_stake);
+        }
+        tes
+    }
+
+    pub fn calculate_coordinator_effective_stake(
+        &mut self,
+        coordinator_index: usize,
+        max_effective_stake: u64,
+    ) -> u64 {
+        let self_stake = self.self_del_state[coordinator_index].total_delegation;
+        let other_stake = self.del_state[coordinator_index].total_delegation;
+        self.calculate_effective_stake(self_stake, other_stake, max_effective_stake)
+    }
+
+    pub fn calculate_effective_stake(
+        &mut self,
+        self_stake: u64,
+        other_stake: u64,
+        max_effective_stake: u64,
+    ) -> u64 {
+        min(
+            max_effective_stake,
+            other_stake + min(self_stake, other_stake),
+        )
+    }
+
     /// Calculate TES (Total Effective Stake) for coordinators participating in a season
     /// Season emissions are distributed proportionally based on effective stake
     pub fn calculate_season_total_effective_stake(
@@ -436,11 +469,7 @@ impl CoordinatorPoolData {
 
             let self_stake = self.self_del_state[coordinator_index].total_delegation;
             let other_stake = self.del_state[coordinator_index].total_delegation;
-            tes += emission_bucket::calculate_effective_stake(
-                self_stake,
-                other_stake,
-                max_effective_stake,
-            );
+            tes += self.calculate_effective_stake(self_stake, other_stake, max_effective_stake);
         }
 
         tes
@@ -571,66 +600,6 @@ impl CoordinatorPoolData {
             CoordinatorPoolError::OutdatedCoordinatorAccounting
         );
         Ok(())
-    }
-
-    /// Calculate the global reward ratio for self-delegated tokens
-    ///
-    /// Returns the reward rate per token for self-delegated tokens, scaled by FRAC_64_MULTIPLIER.
-    /// This represents how much reward each self-delegated token earns from the epoch emission.
-    pub fn calculate_global_self_ratio(
-        coordinator_self_delegation: u64,
-        total_coordinator_delegation: u64,
-        total_stake_of_epoch: u64,
-    ) -> u64 {
-        if coordinator_self_delegation == 0 {
-            return 0;
-        }
-
-        // Fraction of global stake this coordinator has
-        let coordinator_ratio = ratio_scaled(total_coordinator_delegation, total_stake_of_epoch);
-
-        // Split of the coordinator's stake that is self-delegated
-        let self_ratio = ratio_scaled(coordinator_self_delegation, total_coordinator_delegation);
-
-        // Global rate calculates the emission per token for self-delegated tokens
-        // Formula: (coordinator_ratio * self_ratio) / coordinator_self_delegation
-        // coordinator_ratio and self_ratio are both scaled by FRAC_64_MULTIPLIER
-        ((coordinator_ratio as u128 * self_ratio as u128) / (coordinator_self_delegation as u128))
-            as u64
-    }
-
-    /// Calculate the global reward ratio for other-delegated tokens
-    ///
-    /// Returns the reward rate per token for other-delegated tokens, scaled by FRAC_64_MULTIPLIER.
-    /// This represents how much reward each other-delegated token earns from the epoch emission.
-    pub fn calculate_global_other_ratio(
-        coordinator_other_delegation: u64,
-        total_coordinator_delegation: u64,
-        total_stake_of_epoch: u64,
-    ) -> u64 {
-        if coordinator_other_delegation == 0 {
-            return 0;
-        }
-
-        // Fraction of global stake this coordinator has
-        let coordinator_ratio = ratio_scaled(total_coordinator_delegation, total_stake_of_epoch);
-
-        // Split of the coordinator's stake that is other-delegated
-        let other_ratio = ratio_scaled(coordinator_other_delegation, total_coordinator_delegation);
-
-        msg!(
-            "calculate_global_other_ratio: coordinator_other_delegation={}, total_coordinator_delegation={}, total_stake_of_epoch={}, coordinator_ratio={}, other_ratio={}",
-            coordinator_other_delegation,
-            total_coordinator_delegation,
-            total_stake_of_epoch,
-            coordinator_ratio,
-            other_ratio
-        );
-        // Global rate calculates the emission per token for other-delegated tokens
-        // Formula: (coordinator_ratio * other_ratio) / coordinator_other_delegation
-        // coordinator_ratio and other_ratio are both scaled by FRAC_64_MULTIPLIER
-        ((coordinator_ratio as u128 * other_ratio as u128) / (coordinator_other_delegation as u128))
-            as u64
     }
 }
 
@@ -1249,102 +1218,100 @@ mod tests {
     }
 
     #[test]
-    fn test_global_ratio_calculation_with_real_world_values() {
-        // These values are from the actual advance_epoch logs:
-        // Program logged: "advance: current_epoch=20406, last_updated_epoch=20405, total_stake_of_epoch=7500046500003, season_emission=1000000000"
-        // Program logged: "Coordinator 1: self_del=0, other_del=2500003000000, total=2500003000000, self_delta=0, other_delta=0"
-        // Program logged: "Coordinator 1: global_self_ratio=0, global_other_ratio=0, epoch_emission=1000000000"
-        // Program logged: "Coordinator 2: self_del=0, other_del=5000043500003, total=5000043500003, self_delta=0, other_delta=0"
-        // Program logged: "Coordinator 2: global_self_ratio=0, global_other_ratio=0, epoch_emission=1000000000"
+    fn test_calculate_tes_and_ces() {
+        let mut pool_data = setup_pool_and_delegation_for_emission_test();
+        let tes = pool_data.calculate_base_emmission_tes(4_000_000);
+        let ces0 = pool_data.calculate_coordinator_effective_stake(0, 4_000_000);
+        let ces1 = pool_data.calculate_coordinator_effective_stake(1, 4_000_000);
+        let ces2 = pool_data.calculate_coordinator_effective_stake(2, 4_000_000);
+        assert_eq!(ces0, 4_000_000);
+        assert_eq!(ces1, 2_000_000);
+        assert_eq!(ces2, 3_000_000);
+        assert_eq!(tes, 9_000_000);
+    }
 
-        let total_stake_of_epoch = 7_500_046_500_003u64;
-        let coord1_self_del = 0u64;
-        let coord1_other_del = 2_500_003_000_000u64;
-        let coord1_total = coord1_self_del + coord1_other_del;
+    #[test]
+    fn test_calculate_coordinator_emission() {
+        let mut pool_data = setup_pool_and_delegation_for_emission_test();
+        let tes = pool_data.calculate_base_emmission_tes(4_000_000);
+        let ces0 = pool_data.calculate_coordinator_effective_stake(0, 4_000_000);
+        // Coordinator 0 has CES=4M, TES=9M, so ratio is 4/9
+        // Emission for coordinator 0 should be: 100_000 * (4/9) ≈ 44,444 CRNCH
+        let coordinator_emission = emission_bucket::calculate_coordinator_emission(
+            tes,
+            ces0,
+            100_000 * CRUNCH_DECIMALS_MULTIPLIER,
+        );
+        assert_eq!(coordinator_emission, 44444444400);
+    }
 
-        let coord1_global_self_ratio = CoordinatorPoolData::calculate_global_self_ratio(
-            coord1_self_del,
-            coord1_total,
-            total_stake_of_epoch,
-        );
+    #[test]
+    fn test_calculate_coordinator_emission_logic() {
+        let mut pool_data = setup_pool_and_delegation_for_emission_test();
 
-        let coord1_global_other_ratio = CoordinatorPoolData::calculate_global_other_ratio(
-            coord1_other_del,
-            coord1_total,
-            total_stake_of_epoch,
-        );
+        let tes = pool_data.calculate_base_emmission_tes(4_000_000);
+        let ces2 = pool_data.calculate_coordinator_effective_stake(2, 4_000_000);
+        let ces1 = pool_data.calculate_coordinator_effective_stake(1, 4_000_000);
+        let ces0 = pool_data.calculate_coordinator_effective_stake(0, 4_000_000);
 
-        // Coordinator 2: ~5 CRNCH (5,000.0435 CRNCH = 5,000,043,500,003 lamports)
-        let coord2_self_del = 0u64;
-        let coord2_other_del = 5_000_043_500_003u64;
-        let coord2_total = coord2_self_del + coord2_other_del;
+        let base_emission = 100_000 * CRUNCH_DECIMALS_MULTIPLIER;
 
-        let coord2_global_self_ratio = CoordinatorPoolData::calculate_global_self_ratio(
-            coord2_self_del,
-            coord2_total,
-            total_stake_of_epoch,
-        );
+        // Coordinator 2: self_stake=1M, other_stake=2M
+        // CES = 3M, TES = 9M, ratio = 3/9 = 1/3
+        // Expected: 100_000 * 1/3 = 33,333 CRNCH
+        let emission_2 = emission_bucket::calculate_coordinator_emission(tes, ces2, base_emission);
+        assert_eq!(emission_2, 33333333300);
 
-        let coord2_global_other_ratio = CoordinatorPoolData::calculate_global_other_ratio(
-            coord2_other_del,
-            coord2_total,
-            total_stake_of_epoch,
-        );
+        // Coordinator 1: self_stake=3M, other_stake=1M
+        // CES = 2M, TES = 9M, ratio = 2/9
+        // Expected: 100_000 * 2/9 ≈ 22,222 CRNCH
+        let emission_1 = emission_bucket::calculate_coordinator_emission(tes, ces1, base_emission);
+        assert_eq!(emission_1, 22222222200);
 
-        // Print the results for debugging
-        msg!("=== Real-world ratio calculation test ===");
-        msg!(
-            "Total stake: {} lamports (~{} CRNCH)",
-            total_stake_of_epoch,
-            total_stake_of_epoch / 1_000_000_000
-        );
-        msg!("");
-        msg!(
-            "Coordinator 1: {} lamports (~{} CRNCH)",
-            coord1_total,
-            coord1_total / 1_000_000_000
-        );
-        msg!("  global_self_ratio: {}", coord1_global_self_ratio);
-        msg!("  global_other_ratio: {}", coord1_global_other_ratio);
-        msg!("");
-        msg!(
-            "Coordinator 2: {} lamports (~{} CRNCH)",
-            coord2_total,
-            coord2_total / 1_000_000_000
-        );
-        msg!("  global_self_ratio: {}", coord2_global_self_ratio);
-        msg!("  global_other_ratio: {}", coord2_global_other_ratio);
-        msg!("");
+        // Coordinator 0: self_stake=4M, other_stake=4M
+        // CES = 4M (capped at max), TES = 9M, ratio = 4/9
+        // Expected: 100_000 * 4/9 ≈ 44,444 CRNCH
+        let emission_0 = emission_bucket::calculate_coordinator_emission(tes, ces0, base_emission);
+        assert_eq!(emission_0, 44444444400);
 
-        // The current implementation results in 0 for all ratios due to precision loss
-        // This demonstrates the bug where FRAC_64_MULTIPLIER (1_000_000) is too small
-        // to handle lamport-scale delegation amounts
-        assert_eq!(
-            coord1_global_self_ratio, 0,
-            "Expected 0 due to precision loss bug"
-        );
-        assert_eq!(
-            coord1_global_other_ratio, 133332,
-            "Increase precision reward rate per token scaled by FRAC_64_MULTIPLIER"
-        );
-        assert_eq!(
-            coord2_global_self_ratio, 0,
-            "Expected 0 because coord2_self_del is 0"
-        );
-        assert_eq!(
-            coord2_global_other_ratio, 133332,
-            "Increase precision reward rate per token scaled by FRAC_64_MULTIPLIER"
-        );
+        // Verify proportional distribution: all emissions should sum to total
+        assert_eq!(emission_0 + emission_1 + emission_2, 99999999900);
+    }
 
-        // To fix this, FRAC_64_MULTIPLIER would need to be increased from 1_000_000
-        // to something like 1_000_000_000_000_000 (10^15) to maintain precision
-        // with lamport-scale numbers (billions of lamports)
+    fn setup_pool_and_delegation_for_emission_test() -> Box<CoordinatorPoolData> {
+        // Allocate on heap to avoid stack overflow in tests
+        let mut pool_data = Box::new(CoordinatorPoolData {
+            last_updated_epoch: 0,
+            claimable_rewards: 0,
+            coordinators: [Pubkey::default(); MAX_COORDINATORS],
+            del_state: [DelegationState::default(); MAX_COORDINATORS],
+            self_del_state: [DelegationState::default(); MAX_COORDINATORS],
+            coordinator_emissions_config: [CoordinatorEmissionConfig::default(); MAX_COORDINATORS],
+            fund_budget: [FundBudget::default(); MAX_COORDINATORS],
+            events: [Event::default(); MAX_EVENTS],
+            num_events: 0,
+        });
 
-        msg!("WARNING: All ratios are 0 due to precision loss!");
-        msg!("This is a critical bug - no rewards will be distributed!");
-        msg!(
-            "FRAC_64_MULTIPLIER ({}) is too small for lamport amounts",
-            FRAC_64_MULTIPLIER
-        );
+        // First coordinator goes over max effective stake
+        // self=4M, other=4M -> CES=min(max_effective_stake=4M, other + min(self, other))
+        // CES = min(4M, 4M + min(4M, 4M)) = min(4M, 8M) = 4M (capped at max_effective_stake)
+        pool_data.coordinators[0] = Pubkey::new_unique();
+        pool_data.self_del_state[0].total_delegation = 4_000_000;
+        pool_data.del_state[0].total_delegation = 4_000_000;
+
+        // First coordinator stays below max effective stake, but other stake is below self stake
+        // so self stake is not entirely effective
+        // self=3M, other=1M -> CES = min(4M, 1M + min(3M, 1M)) = min(4M, 2M) = 2M
+        pool_data.coordinators[1] = Pubkey::new_unique();
+        pool_data.self_del_state[1].total_delegation = 3_000_000;
+        pool_data.del_state[1].total_delegation = 1_000_000;
+
+        // Third coordinator: self stake is below other stake, so self stake is entirely effective
+        // self=1M, other=2M -> CES = min(4M, 2M + min(1M, 2M)) = min(4M, 3M) = 3M
+        pool_data.coordinators[2] = Pubkey::new_unique();
+        pool_data.self_del_state[2].total_delegation = 1_000_000;
+        pool_data.del_state[2].total_delegation = 2_000_000;
+
+        pool_data
     }
 }
