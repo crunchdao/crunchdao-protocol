@@ -947,8 +947,8 @@ mod tests {
         let coordinator_1_key = Pubkey::new_unique();
         let (coordinator_1_stake_account, _) =
             CoordinatorPoolData::derive_coordinator_accounts(&coordinator_1_key);
-        let coordinator_1_index = 123;
-        pool_data.coordinators[coordinator_1_index] = coordinator_1_key;
+        let c_1_ix = 123;
+        pool_data.coordinators[c_1_ix] = coordinator_1_key;
         test_staking_state.create_stake_account(coordinator_1_stake_account);
 
         ////////////////////////
@@ -957,8 +957,8 @@ mod tests {
         let coordinator_2_key = Pubkey::new_unique();
         let (coordinator_2_stake_account, _) =
             CoordinatorPoolData::derive_coordinator_accounts(&coordinator_2_key);
-        let coordinator_2_index = 4;
-        pool_data.coordinators[coordinator_2_index] = coordinator_2_key;
+        let c_2_ix = 4;
+        pool_data.coordinators[c_2_ix] = coordinator_2_key;
         test_staking_state.create_stake_account(coordinator_2_stake_account);
         ////////////////////////
         // Set up the stake position of the delegators
@@ -976,7 +976,7 @@ mod tests {
             start_epoch: 0,
             end_epoch: 10,
             epoch_emission,
-            coordinators: vec![coordinator_1_index as u64, coordinator_2_index as u64],
+            coordinators: vec![c_1_ix as u64, c_2_ix as u64],
         };
 
         //
@@ -1077,21 +1077,8 @@ mod tests {
         assert_eq!(pool_data.last_updated_epoch, 1);
         assert_eq!(pool_data.num_events, 1);
 
-        let event_0_coordinator_1_data =
-            pool_data.events[0].event_data[coordinator_1_index].clone();
-        let event_0_coordinator_2_data =
-            pool_data.events[0].event_data[coordinator_2_index].clone();
-
-        msg!(
-            "Coordinator 1 - self_ratio: {}, other_ratio: {}",
-            event_0_coordinator_1_data.self_reward_ratio,
-            event_0_coordinator_1_data.other_reward_ratio
-        );
-        msg!(
-            "Coordinator 2 - self_ratio: {}, other_ratio: {}",
-            event_0_coordinator_2_data.self_reward_ratio,
-            event_0_coordinator_2_data.other_reward_ratio
-        );
+        let event_0_coordinator_1_data = pool_data.events[0].event_data[c_1_ix].clone();
+        let event_0_coordinator_2_data = pool_data.events[0].event_data[c_2_ix].clone();
 
         assert!(
             event_0_coordinator_1_data.self_reward_ratio == 0
@@ -1107,6 +1094,10 @@ mod tests {
         // The delegation wasn't active yet, so there should be nothing claimable
         assert_eq!(pool_data.claimable_rewards, 0);
         assert_eq!(pool_data.last_updated_epoch, 1);
+
+        // check funds
+        assert_eq!(pool_data.fund_budget[c_1_ix].total_balance(), 0);
+        assert_eq!(pool_data.fund_budget[c_2_ix].total_balance(), 0);
 
         // Add to delegator 2 stake on coordinator 2
         test_staking_state
@@ -1151,10 +1142,8 @@ mod tests {
             (epoch_emission + season.epoch_emission) * 1
         );
 
-        let event_1_coordinator_1_data =
-            pool_data.events[1].event_data[coordinator_1_index].clone();
-        let event_1_coordinator_2_data =
-            pool_data.events[1].event_data[coordinator_2_index].clone();
+        let event_1_coordinator_1_data = pool_data.events[1].event_data[c_1_ix].clone();
+        let event_1_coordinator_2_data = pool_data.events[1].event_data[c_2_ix].clone();
 
         //event 1 checks
         // With equal season distribution, both coordinators get emissions
@@ -1180,6 +1169,17 @@ mod tests {
                 || event_1_coordinator_2_data.other_reward_ratio > 0,
             "Coordinator 2 should receive emissions"
         );
+
+        // check funds
+        assert_eq!(pool_data.fund_budget[c_1_ix].total_balance(), 490000000);
+        assert_eq!(pool_data.fund_budget[c_2_ix].total_balance(), 490000000);
+        assert_eq!(pool_data.fund_budget[c_1_ix].crunch_balance, 0);
+        assert_eq!(pool_data.fund_budget[c_1_ix].coordinator_balance, 450000000);
+        assert_eq!(pool_data.fund_budget[c_1_ix].delegator_balance, 40000000);
+        assert_eq!(pool_data.fund_budget[c_2_ix].crunch_balance, 0);
+        assert_eq!(pool_data.fund_budget[c_2_ix].coordinator_balance, 450000000);
+        assert_eq!(pool_data.fund_budget[c_2_ix].delegator_balance, 40000000);
+        assert_eq!(pool_data.fund_budget[c_2_ix].num_events, 1);
 
         //////////////////////////////////////////////////////////////
         // check the claimable rewards
@@ -1239,10 +1239,19 @@ mod tests {
         );
 
         assert_eq!(pool_data.last_updated_epoch, 3);
-        let _event_2_coordinator_1_data =
-            pool_data.events[2].event_data[coordinator_1_index].clone();
-        let _event_2_coordinator_2_data =
-            pool_data.events[2].event_data[coordinator_2_index].clone();
+        let _event_2_coordinator_1_data = pool_data.events[2].event_data[c_1_ix].clone();
+        let _event_2_coordinator_2_data = pool_data.events[2].event_data[c_2_ix].clone();
+
+        // check funds
+        assert_eq!(pool_data.fund_budget[c_1_ix].total_balance(), 979999755);
+        assert_eq!(pool_data.fund_budget[c_2_ix].total_balance(), 980000245);
+        assert_eq!(pool_data.fund_budget[c_1_ix].crunch_balance, 0);
+        assert_eq!(pool_data.fund_budget[c_1_ix].coordinator_balance, 899999775);
+        assert_eq!(pool_data.fund_budget[c_1_ix].delegator_balance, 79999980);
+        assert_eq!(pool_data.fund_budget[c_2_ix].crunch_balance, 0);
+        assert_eq!(pool_data.fund_budget[c_2_ix].coordinator_balance, 900000225);
+        assert_eq!(pool_data.fund_budget[c_2_ix].delegator_balance, 80000020);
+        assert_eq!(pool_data.fund_budget[c_2_ix].num_events, 2);
 
         /*assert_eq!(event_1_coordinator_2_data.self_reward_ratio, 3124999998750);
         assert_eq!(event_1_coordinator_2_data.other_reward_ratio, 3124999959375);
