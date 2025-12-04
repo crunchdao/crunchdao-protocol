@@ -7,6 +7,7 @@ use integration_tests::{
     setup::{setup, SetupProps, TestContext},
     utils::helpers::fetch_account_data,
 };
+use shared::CRUNCH_DISCRIMINATOR;
 use solana_program_test::BanksClient;
 use solana_sdk::{
     pubkey::Pubkey,
@@ -193,9 +194,9 @@ async fn create_and_add_coordinator(ctx: &mut TestContext) -> (Keypair, Pubkey) 
 /// Helper to create a mock Crunch account for testing
 /// Returns a Pubkey and Account that can be added to ProgramTest
 fn create_mock_crunch_account_data(coordinator: Pubkey) -> Vec<u8> {
-    // Calculate the discriminator for the Crunch account type
-    // In Anchor, the discriminator is the first 8 bytes of sha256("account:Crunch")
-    let discriminator: [u8; 8] = [216, 137, 28, 8, 237, 187, 137, 94];
+    // Use the actual CRUNCH_DISCRIMINATOR from the coordinator program
+    // This is the discriminator for the Crunch account type: sha256("account:Crunch")[0..8]
+    let discriminator = *CRUNCH_DISCRIMINATOR;
 
     // Build the account data: discriminator (8 bytes) + coordinator (32 bytes) + padding
     let mut account_data = Vec::new();
