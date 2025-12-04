@@ -200,13 +200,9 @@ async fn create_and_add_coordinator(ctx: &mut TestContext) -> (Keypair, Pubkey) 
 /// Helper to create a mock Crunch account for testing
 /// Returns a Pubkey and Account that can be added to ProgramTest
 fn create_mock_crunch_account_data(coordinator: Pubkey) -> Vec<u8> {
-    // Use the actual CRUNCH_DISCRIMINATOR from the coordinator program
-    // This is the discriminator for the Crunch account type: sha256("account:Crunch")[0..8]
-    let discriminator = *CRUNCH_DISCRIMINATOR;
-
     // Build the account data: discriminator (8 bytes) + coordinator (32 bytes) + padding
     let mut account_data = Vec::new();
-    account_data.extend_from_slice(&discriminator);
+    account_data.extend_from_slice(&CRUNCH_DISCRIMINATOR);
     account_data.extend_from_slice(coordinator.as_ref());
     // Add padding to make it a realistic size (bump + other fields)
     account_data.resize(200, 0);
