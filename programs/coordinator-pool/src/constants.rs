@@ -1,5 +1,6 @@
 pub const MAX_COORDINATORS: usize = 215; // Keep small for now to mitigate costs, but later this needs to be larger
 pub const MAX_EVENTS: usize = 52;
+pub const MAX_CRUNCHES_PER_COORDINATOR: usize = 5;
 
 pub const MAX_CRUNCHERS_PER_EVENT: usize = 100;
 pub const MAX_COMPUTE_PROVIDERS_PER_EVENT: usize = 2;

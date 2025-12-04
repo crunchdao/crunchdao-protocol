@@ -213,120 +213,6 @@ export type CoordinatorPool = {
       ]
     },
     {
-      "name": "addEmissionCheckpoint",
-      "discriminator": [
-        199,
-        71,
-        38,
-        40,
-        156,
-        223,
-        249,
-        223
-      ],
-      "accounts": [
-        {
-          "name": "coordinator",
-          "docs": [
-            "The coordinator creating the emission checkpoint (must be a signer)"
-          ],
-          "signer": true
-        },
-        {
-          "name": "crunch"
-        },
-        {
-          "name": "poolConfig",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  111,
-                  114,
-                  100,
-                  105,
-                  110,
-                  97,
-                  116,
-                  111,
-                  114,
-                  95,
-                  112,
-                  111,
-                  111,
-                  108,
-                  95,
-                  99,
-                  111,
-                  110,
-                  102,
-                  105,
-                  103,
-                  95,
-                  118,
-                  51
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "coordinatorPoolData",
-          "relations": [
-            "poolConfig"
-          ]
-        },
-        {
-          "name": "emissionCheckpointsBuffer",
-          "writable": true,
-          "relations": [
-            "poolConfig"
-          ]
-        }
-      ],
-      "args": [
-        {
-          "name": "cruncherIndices",
-          "type": {
-            "vec": "u16"
-          }
-        },
-        {
-          "name": "cruncherRewards",
-          "type": {
-            "vec": "u64"
-          }
-        },
-        {
-          "name": "computeProviderPubkeys",
-          "type": {
-            "vec": "pubkey"
-          }
-        },
-        {
-          "name": "computeProviderRewards",
-          "type": {
-            "vec": "u64"
-          }
-        },
-        {
-          "name": "dataProviderPubkeys",
-          "type": {
-            "vec": "pubkey"
-          }
-        },
-        {
-          "name": "dataProviderRewards",
-          "type": {
-            "vec": "u64"
-          }
-        }
-      ]
-    },
-    {
       "name": "advanceEpoch",
       "discriminator": [
         93,
@@ -345,13 +231,6 @@ export type CoordinatorPool = {
         },
         {
           "name": "coordinatorPoolData",
-          "writable": true,
-          "relations": [
-            "coordinatorPoolConfig"
-          ]
-        },
-        {
-          "name": "emissionCheckpointsBuffer",
           "writable": true,
           "relations": [
             "coordinatorPoolConfig"
@@ -1314,10 +1193,6 @@ export type CoordinatorPool = {
           "writable": true
         },
         {
-          "name": "emissionCheckpointsBuffer",
-          "writable": true
-        },
-        {
           "name": "poolConfig",
           "writable": true,
           "pda": {
@@ -1749,6 +1624,47 @@ export type CoordinatorPool = {
         {
           "name": "proposedAuthority",
           "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "setCoordinatorCrunchEmissionConfig",
+      "discriminator": [
+        216,
+        250,
+        130,
+        205,
+        214,
+        235,
+        123,
+        143
+      ],
+      "accounts": [
+        {
+          "name": "coordinator",
+          "signer": true
+        },
+        {
+          "name": "poolData",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "crunch",
+          "type": "pubkey"
+        },
+        {
+          "name": "cruncherEmissionAmount",
+          "type": "u64"
+        },
+        {
+          "name": "dataproviderEmissionAmount",
+          "type": "u64"
+        },
+        {
+          "name": "computeProviderEmissionAmount",
+          "type": "u64"
         }
       ]
     },
@@ -2496,19 +2412,6 @@ export type CoordinatorPool = {
       ]
     },
     {
-      "name": "emissionCheckpointsBuffer",
-      "discriminator": [
-        149,
-        151,
-        61,
-        127,
-        86,
-        42,
-        143,
-        176
-      ]
-    },
-    {
       "name": "positionData",
       "discriminator": [
         85,
@@ -2661,173 +2564,114 @@ export type CoordinatorPool = {
     },
     {
       "code": 6023,
+      "name": "invalidCrunch",
+      "msg": "Invalid crunch: crunch pubkey cannot be default"
+    },
+    {
+      "code": 6024,
       "name": "tooMuchExposureToCoordinatorPool",
       "msg": "Too much exposure to coordinator pool"
     },
     {
-      "code": 6024,
+      "code": 6025,
       "name": "invalidSlashCustodyAccount"
     },
     {
-      "code": 6025,
+      "code": 6026,
       "name": "stakingAdminAuthorityRequired",
       "msg": "Only staking admin authority can perform this action"
     },
     {
-      "code": 6026,
+      "code": 6027,
       "name": "coordinatorAlreadyExists"
     },
     {
-      "code": 6027,
+      "code": 6028,
       "name": "invalidEpochRange",
       "msg": "Invalid epoch range: end epoch must be greater than start epoch"
     },
     {
-      "code": 6028,
+      "code": 6029,
       "name": "tooManySeasons",
       "msg": "Maximum number of seasons (12) reached"
     },
     {
-      "code": 6029,
+      "code": 6030,
       "name": "seasonOverlap",
       "msg": "Season overlaps with an existing season"
     },
     {
-      "code": 6030,
+      "code": 6031,
       "name": "invalidSeasonIndex",
       "msg": "Invalid season index"
     },
     {
-      "code": 6031,
+      "code": 6032,
       "name": "seasonAlreadyLocked",
       "msg": "Season is already locked with coordinators"
     },
     {
-      "code": 6032,
+      "code": 6033,
       "name": "noCoordinatorsToLock",
       "msg": "No coordinators available to lock for the season"
     },
     {
-      "code": 6033,
+      "code": 6034,
       "name": "tooManyCoordinatorsForSeason",
       "msg": "Too many coordinators for season (max 20)"
     },
     {
-      "code": 6034,
+      "code": 6035,
+      "name": "maxCrunchSlotsReached",
+      "msg": "Maximum crunch slots reached per coordinator (max 5)"
+    },
+    {
+      "code": 6036,
       "name": "noActiveSeason",
       "msg": "No active season"
     },
     {
-      "code": 6035,
+      "code": 6037,
       "name": "noProposedRewardAuthority",
       "msg": "No proposed reward program authority has been set"
     },
     {
-      "code": 6036,
+      "code": 6038,
       "name": "onlyProposedRewardAuthorityCanAccept",
       "msg": "Only the proposed reward program authority can accept"
     },
     {
-      "code": 6037,
+      "code": 6039,
       "name": "genericOverflow",
       "msg": "An arithmetic operation unexpectedly overflowed"
     },
     {
-      "code": 6038,
+      "code": 6040,
       "name": "invalidStakePositionsAccount",
       "msg": "Stake positions account does not match the staking account owner"
     },
     {
-      "code": 6039,
+      "code": 6041,
       "name": "coordinatorMinActivationAmountViolation",
       "msg": "Coordinator's active stake is below the minimum required amount"
     },
     {
-      "code": 6040,
+      "code": 6042,
       "name": "insufficientSelfStakeForCoordinator",
       "msg": "Insufficient self-stake for coordinator activation"
     },
     {
-      "code": 6041,
+      "code": 6043,
       "name": "genericUnderflow",
       "msg": "An arithmetic operation unexpectedly underflowed"
     },
     {
-      "code": 6042,
+      "code": 6044,
       "name": "baseEmissionTooHigh",
       "msg": "Base emission value is too high"
-    },
-    {
-      "code": 6043,
-      "name": "invalidCrunch",
-      "msg": "Invalid crunch pubkey"
-    },
-    {
-      "code": 6044,
-      "name": "tooManyCrunchers",
-      "msg": "Too many crunchers for checkpoint"
-    },
-    {
-      "code": 6045,
-      "name": "tooManyComputeProviders",
-      "msg": "Too many compute providers for checkpoint"
-    },
-    {
-      "code": 6046,
-      "name": "tooManyDataProviders",
-      "msg": "Too many data providers for checkpoint"
-    },
-    {
-      "code": 6047,
-      "name": "rewardProgramAuthorityRequired",
-      "msg": "Only reward program authority can perform this action"
-    },
-    {
-      "code": 6048,
-      "name": "invalidEmissionCheckpointsAccount",
-      "msg": "Invalid emission checkpoints account"
-    },
-    {
-      "code": 6049,
-      "name": "mismatchedCruncherArrayLengths",
-      "msg": "Cruncher pubkeys and rewards arrays must have the same length"
-    },
-    {
-      "code": 6050,
-      "name": "mismatchedComputeProviderArrayLengths",
-      "msg": "Compute provider pubkeys and rewards arrays must have the same length"
-    },
-    {
-      "code": 6051,
-      "name": "mismatchedDataProviderArrayLengths",
-      "msg": "Data provider pubkeys and rewards arrays must have the same length"
-    },
-    {
-      "code": 6052,
-      "name": "invalidCoordinatorForCrunch",
-      "msg": "The coordinator does not own this crunch"
     }
   ],
   "types": [
-    {
-      "name": "computeProviderEmission",
-      "repr": {
-        "kind": "c"
-      },
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "computeProvider",
-            "type": "pubkey"
-          },
-          {
-            "name": "reward",
-            "type": "u64"
-          }
-        ]
-      }
-    },
     {
       "name": "coordinator",
       "type": {
@@ -2858,6 +2702,33 @@ export type CoordinatorPool = {
           {
             "name": "name",
             "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "coordinatorCrunchEmissionConfig",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "cruncherEmissionAmount",
+            "type": "u64"
+          },
+          {
+            "name": "dataproviderEmissionAmount",
+            "type": "u64"
+          },
+          {
+            "name": "computeProviderEmissionAmount",
+            "type": "u64"
+          },
+          {
+            "name": "crunch",
+            "type": "pubkey"
           }
         ]
       }
@@ -2900,14 +2771,6 @@ export type CoordinatorPool = {
           {
             "name": "otherRewardRatio",
             "type": "u64"
-          },
-          {
-            "name": "crunchRewards",
-            "type": {
-              "defined": {
-                "name": "crunchRewards"
-              }
-            }
           }
         ]
       }
@@ -2919,10 +2782,6 @@ export type CoordinatorPool = {
         "fields": [
           {
             "name": "coordinatorPoolData",
-            "type": "pubkey"
-          },
-          {
-            "name": "emissionCheckpointsBuffer",
             "type": "pubkey"
           },
           {
@@ -3032,13 +2891,18 @@ export type CoordinatorPool = {
             }
           },
           {
-            "name": "fundBudget",
+            "name": "coordinatorCrunchFundConfig",
             "type": {
               "array": [
                 {
-                  "defined": {
-                    "name": "fundBudget"
-                  }
+                  "array": [
+                    {
+                      "defined": {
+                        "name": "coordinatorCrunchEmissionConfig"
+                      }
+                    },
+                    5
+                  ]
                 },
                 215
               ]
@@ -3082,139 +2946,6 @@ export type CoordinatorPool = {
       }
     },
     {
-      "name": "crunchRewards",
-      "repr": {
-        "kind": "c"
-      },
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "crunch",
-            "type": "pubkey"
-          },
-          {
-            "name": "crunchers",
-            "type": {
-              "array": [
-                {
-                  "defined": {
-                    "name": "cruncherReward"
-                  }
-                },
-                100
-              ]
-            }
-          },
-          {
-            "name": "dataProviders",
-            "type": {
-              "array": [
-                {
-                  "defined": {
-                    "name": "providerReward"
-                  }
-                },
-                5
-              ]
-            }
-          },
-          {
-            "name": "computeProviders",
-            "type": {
-              "array": [
-                {
-                  "defined": {
-                    "name": "providerReward"
-                  }
-                },
-                2
-              ]
-            }
-          }
-        ]
-      }
-    },
-    {
-      "name": "cruncherEmission",
-      "repr": {
-        "kind": "c"
-      },
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "cruncherIndex",
-            "type": "u16"
-          },
-          {
-            "name": "padding",
-            "type": {
-              "array": [
-                "u8",
-                6
-              ]
-            }
-          },
-          {
-            "name": "reward",
-            "type": "u64"
-          }
-        ]
-      }
-    },
-    {
-      "name": "cruncherReward",
-      "repr": {
-        "kind": "c"
-      },
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "cruncherIndex",
-            "type": "pubkey"
-          },
-          {
-            "name": "amount",
-            "type": "u64"
-          },
-          {
-            "name": "claimed",
-            "type": "u8"
-          },
-          {
-            "name": "padding",
-            "type": {
-              "array": [
-                "u8",
-                7
-              ]
-            }
-          }
-        ]
-      }
-    },
-    {
-      "name": "dataProviderEmission",
-      "repr": {
-        "kind": "c"
-      },
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "dataProvider",
-            "type": "pubkey"
-          },
-          {
-            "name": "reward",
-            "type": "u64"
-          }
-        ]
-      }
-    },
-    {
       "name": "delegationRecord",
       "type": {
         "kind": "struct",
@@ -3250,126 +2981,6 @@ export type CoordinatorPool = {
       }
     },
     {
-      "name": "emissionCheckpoint",
-      "repr": {
-        "kind": "c"
-      },
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "crunch",
-            "type": "pubkey"
-          },
-          {
-            "name": "epoch",
-            "type": "u64"
-          },
-          {
-            "name": "crunchers",
-            "type": {
-              "array": [
-                {
-                  "defined": {
-                    "name": "cruncherEmission"
-                  }
-                },
-                50
-              ]
-            }
-          },
-          {
-            "name": "computeProviders",
-            "type": {
-              "array": [
-                {
-                  "defined": {
-                    "name": "computeProviderEmission"
-                  }
-                },
-                2
-              ]
-            }
-          },
-          {
-            "name": "dataProviders",
-            "type": {
-              "array": [
-                {
-                  "defined": {
-                    "name": "dataProviderEmission"
-                  }
-                },
-                5
-              ]
-            }
-          }
-        ]
-      }
-    },
-    {
-      "name": "emissionCheckpointEvent",
-      "repr": {
-        "kind": "c"
-      },
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "checkpointCounts",
-            "type": {
-              "array": [
-                "u64",
-                215
-              ]
-            }
-          },
-          {
-            "name": "checkpoints",
-            "type": {
-              "array": [
-                {
-                  "array": [
-                    {
-                      "defined": {
-                        "name": "emissionCheckpoint"
-                      }
-                    },
-                    12
-                  ]
-                },
-                215
-              ]
-            }
-          }
-        ]
-      }
-    },
-    {
-      "name": "emissionCheckpointsBuffer",
-      "serialization": "bytemuck",
-      "repr": {
-        "kind": "c"
-      },
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "lastProcessedEpoch",
-            "type": "u64"
-          },
-          {
-            "name": "checkpointEvents",
-            "type": {
-              "defined": {
-                "name": "emissionCheckpointEvent"
-              }
-            }
-          }
-        ]
-      }
-    },
-    {
       "name": "event",
       "repr": {
         "kind": "c"
@@ -3382,7 +2993,7 @@ export type CoordinatorPool = {
             "type": "u64"
           },
           {
-            "name": "totalEmission",
+            "name": "y",
             "type": "u64"
           },
           {
@@ -3411,127 +3022,6 @@ export type CoordinatorPool = {
       }
     },
     {
-      "name": "fundBudget",
-      "docs": [
-        "Fund budget tracking with expiring emissions (52-week rolling window)"
-      ],
-      "repr": {
-        "kind": "c"
-      },
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "crunchBalance",
-            "docs": [
-              "Current balance available for crunch rewards"
-            ],
-            "type": "u64"
-          },
-          {
-            "name": "coordinatorBalance",
-            "docs": [
-              "Current balance available for coordinator rewards"
-            ],
-            "type": "u64"
-          },
-          {
-            "name": "delegatorBalance",
-            "docs": [
-              "Current balance available for delegator rewards"
-            ],
-            "type": "u64"
-          },
-          {
-            "name": "numEvents",
-            "docs": [
-              "Total number of events ever created (monotonically increasing)"
-            ],
-            "type": "u64"
-          },
-          {
-            "name": "events",
-            "docs": [
-              "Circular buffer of emission events (52 weeks of data)"
-            ],
-            "type": {
-              "array": [
-                {
-                  "defined": {
-                    "name": "fundBudgetEvent"
-                  }
-                },
-                52
-              ]
-            }
-          }
-        ]
-      }
-    },
-    {
-      "name": "fundBudgetEvent",
-      "docs": [
-        "Represents emissions for a single epoch that will expire after 52 weeks if unused"
-      ],
-      "repr": {
-        "kind": "c"
-      },
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "epoch",
-            "docs": [
-              "Epoch number when these emissions were added"
-            ],
-            "type": "u64"
-          },
-          {
-            "name": "crunchEmission",
-            "docs": [
-              "Emission allocated to crunches this epoch"
-            ],
-            "type": "u64"
-          },
-          {
-            "name": "coordinatorEmission",
-            "docs": [
-              "Emission allocated to coordinators this epoch"
-            ],
-            "type": "u64"
-          },
-          {
-            "name": "delegatorEmission",
-            "docs": [
-              "Emission allocated to delegators this epoch"
-            ],
-            "type": "u64"
-          },
-          {
-            "name": "crunchSpent",
-            "docs": [
-              "Amount spent from crunch emissions"
-            ],
-            "type": "u64"
-          },
-          {
-            "name": "coordinatorSpent",
-            "docs": [
-              "Amount spent from coordinator emissions"
-            ],
-            "type": "u64"
-          },
-          {
-            "name": "delegatorSpent",
-            "docs": [
-              "Amount spent from delegator emissions"
-            ],
-            "type": "u64"
-          }
-        ]
-      }
-    },
-    {
       "name": "positionData",
       "docs": [
         "The header of DynamicPositionArray"
@@ -3546,38 +3036,6 @@ export type CoordinatorPool = {
           {
             "name": "owner",
             "type": "pubkey"
-          }
-        ]
-      }
-    },
-    {
-      "name": "providerReward",
-      "repr": {
-        "kind": "c"
-      },
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "wallet",
-            "type": "pubkey"
-          },
-          {
-            "name": "amount",
-            "type": "u64"
-          },
-          {
-            "name": "claimed",
-            "type": "u8"
-          },
-          {
-            "name": "padding",
-            "type": {
-              "array": [
-                "u8",
-                7
-              ]
-            }
           }
         ]
       }
