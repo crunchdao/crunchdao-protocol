@@ -328,10 +328,11 @@ impl CoordinatorPoolData {
                                //let epochs_passed = current_epoch - self.last_updated_epoch; // future: handle multiple epochs
 
         msg!(
-            "advance: current_epoch={}, last_updated_epoch={}, base_emission={}",
+            "advance: current_epoch={}, last_updated_epoch={}, base_emission={}, season_emission={}",
             current_epoch,
             self.last_updated_epoch,
             params.base_emission,
+            params.season.as_ref().map_or(0, |s| s.epoch_emission),
         );
 
         // Calculate TES and CES once for all coordinators (base emissions)
@@ -956,7 +957,7 @@ mod tests {
         test_staking_state.create_stake_account(delegator_1_stake_account);
         test_staking_state.create_stake_account(delegator_2_stake_account);
 
-        let epoch_emission = 1000_000_000;
+        let epoch_emission = 1_000_000_000;
         let tolerance = epoch_emission / 50_000; // for a 0.002% bound
 
         // Set up the season
@@ -1011,7 +1012,7 @@ mod tests {
                 &mut pool_data,
                 &coordinator_1_key,
                 &coordinator_1_stake_account,
-                100_000,
+                100_000 * CRUNCH_DECIMALS_MULTIPLIER,
                 0,
             )
             .unwrap();
@@ -1022,7 +1023,7 @@ mod tests {
                 &mut pool_data,
                 &coordinator_2_key,
                 &coordinator_2_stake_account,
-                200_000,
+                200_000 * CRUNCH_DECIMALS_MULTIPLIER,
                 0,
             )
             .unwrap();
@@ -1033,7 +1034,7 @@ mod tests {
                 &mut pool_data,
                 &coordinator_2_key,
                 &delegator_2_stake_account,
-                10_000,
+                10_000 * CRUNCH_DECIMALS_MULTIPLIER,
                 0,
             )
             .unwrap();
@@ -1043,7 +1044,7 @@ mod tests {
                 &mut pool_data,
                 &coordinator_1_key,
                 &delegator_1_stake_account,
-                10_000,
+                10_000 * CRUNCH_DECIMALS_MULTIPLIER,
                 0,
             )
             .unwrap();
@@ -1062,7 +1063,10 @@ mod tests {
         pool_data.advance(params_1).unwrap();
         assert_eq!(pool_data.last_updated_epoch, 1);
         assert_eq!(pool_data.num_events, 1);
-        assert_eq!(pool_data.claimable_rewards, epoch_emission);
+        assert_eq!(
+            pool_data.claimable_rewards,
+            epoch_emission + season.epoch_emission
+        );
         assert_eq!(pool_data.last_updated_epoch, 1);
 
         // Add to delegator 2 stake on coordinator 2
@@ -1100,7 +1104,10 @@ mod tests {
         pool_data.advance(params_2).unwrap();
         assert_eq!(pool_data.last_updated_epoch, 2);
         assert_eq!(pool_data.num_events, 2);
-        assert_eq!(pool_data.claimable_rewards, epoch_emission * 2);
+        assert_eq!(
+            pool_data.claimable_rewards,
+            (epoch_emission + season.epoch_emission) * 2
+        );
 
         let event_1_coordinator_1_data =
             pool_data.events[1].event_data[coordinator_1_index].clone();
@@ -1110,17 +1117,6 @@ mod tests {
         //event 1 checks
         // With equal season distribution, both coordinators get emissions
         // (no longer proportional by stake)
-        assert!(
-            event_1_coordinator_1_data.self_reward_ratio > 0
-                || event_1_coordinator_1_data.other_reward_ratio > 0,
-            "Coordinator 1 should receive emissions"
-        );
-        assert!(
-            event_1_coordinator_2_data.self_reward_ratio > 0
-                || event_1_coordinator_2_data.other_reward_ratio > 0,
-            "Coordinator 2 should receive emissions"
-        );
-
         msg!(
             "Coordinator 1 - self_ratio: {}, other_ratio: {}",
             event_1_coordinator_1_data.self_reward_ratio,
@@ -1130,6 +1126,17 @@ mod tests {
             "Coordinator 2 - self_ratio: {}, other_ratio: {}",
             event_1_coordinator_2_data.self_reward_ratio,
             event_1_coordinator_2_data.other_reward_ratio
+        );
+
+        assert!(
+            event_1_coordinator_1_data.self_reward_ratio > 0
+                || event_1_coordinator_1_data.other_reward_ratio > 0,
+            "Coordinator 1 should receive emissions"
+        );
+        assert!(
+            event_1_coordinator_2_data.self_reward_ratio > 0
+                || event_1_coordinator_2_data.other_reward_ratio > 0,
+            "Coordinator 2 should receive emissions"
         );
 
         //////////////////////////////////////////////////////////////
@@ -1184,12 +1191,15 @@ mod tests {
         pool_data.advance(params_3).unwrap();
         assert_eq!(pool_data.last_updated_epoch, 3);
         assert_eq!(pool_data.num_events, 3);
-        assert_eq!(pool_data.claimable_rewards, epoch_emission * 3);
+        assert_eq!(
+            pool_data.claimable_rewards,
+            (epoch_emission + season.epoch_emission) * 3
+        );
 
         assert_eq!(pool_data.last_updated_epoch, 3);
-        let event_2_coordinator_1_data =
+        let _event_2_coordinator_1_data =
             pool_data.events[2].event_data[coordinator_1_index].clone();
-        let event_2_coordinator_2_data =
+        let _event_2_coordinator_2_data =
             pool_data.events[2].event_data[coordinator_2_index].clone();
 
         /*assert_eq!(event_1_coordinator_2_data.self_reward_ratio, 3124999998750);

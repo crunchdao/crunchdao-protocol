@@ -66,7 +66,11 @@ pub fn calculate_coordinator_emission_bucket(
     };
 
     let total_emission = base_emission + season_emission;
-
+    msg!(
+        "Coordinator {}: total_emission={}",
+        coordinator_index,
+        total_emission
+    );
     if total_emission == 0 {
         return None;
     }
