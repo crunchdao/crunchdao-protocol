@@ -351,6 +351,13 @@ export type CoordinatorPool = {
           ]
         },
         {
+          "name": "emissionCheckpointsBuffer",
+          "writable": true,
+          "relations": [
+            "coordinatorPoolConfig"
+          ]
+        },
+        {
           "name": "coordinatorPoolConfig",
           "pda": {
             "seeds": [
@@ -2489,16 +2496,16 @@ export type CoordinatorPool = {
       ]
     },
     {
-      "name": "emissionCheckpoints",
+      "name": "emissionCheckpointsBuffer",
       "discriminator": [
-        9,
-        73,
-        107,
-        105,
-        232,
-        244,
-        173,
-        114
+        149,
+        151,
+        61,
+        127,
+        86,
+        42,
+        143,
+        176
       ]
     },
     {
@@ -3245,7 +3252,7 @@ export type CoordinatorPool = {
       }
     },
     {
-      "name": "emissionCheckpoints",
+      "name": "emissionCheckpointsBuffer",
       "serialization": "bytemuck",
       "repr": {
         "kind": "c"

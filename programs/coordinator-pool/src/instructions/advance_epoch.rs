@@ -3,6 +3,7 @@ use anchor_lang::prelude::*;
 use crate::constants::*;
 use crate::state::config::CoordinatorPoolConfig;
 use crate::state::coordinator_pool::{AdvanceEpochParams, CoordinatorPoolData};
+use crate::state::emission_checkpoint::EmissionCheckpointsBuffer;
 use crate::state::season::Seasons;
 use crate::utils::clock::get_current_epoch;
 use anchor_spl::token::TokenAccount;
@@ -14,7 +15,10 @@ pub struct AdvanceEpoch<'info> {
     #[account(mut)]
     pub coordinator_pool_data: AccountLoader<'info, CoordinatorPoolData>,
 
-    #[account(seeds = [COORDINATOR_POOL_CONFIG.as_bytes()], bump, has_one = coordinator_pool_data)]
+    #[account(mut)]
+    pub emission_checkpoints_buffer: AccountLoader<'info, EmissionCheckpointsBuffer>,
+
+    #[account(seeds = [COORDINATOR_POOL_CONFIG.as_bytes()], bump, has_one = coordinator_pool_data, has_one = emission_checkpoints_buffer)]
     pub coordinator_pool_config: Account<'info, CoordinatorPoolConfig>,
 
     #[account(
@@ -33,6 +37,8 @@ pub struct AdvanceEpoch<'info> {
 
 pub fn advance_epoch(ctx: Context<AdvanceEpoch>) -> Result<()> {
     let coordinator_pool_data = &mut ctx.accounts.coordinator_pool_data.load_mut()?;
+    let emission_checkpoints_buffer = &mut ctx.accounts.emission_checkpoints_buffer.load_mut()?;
+
     let seasons = &mut ctx.accounts.seasons;
     let pool_config = &ctx.accounts.coordinator_pool_config;
 
@@ -48,6 +54,7 @@ pub fn advance_epoch(ctx: Context<AdvanceEpoch>) -> Result<()> {
         staker_fund_pct: pool_config.staker_fund_pct,
         coordinator_min_activation_selfstake: pool_config.coordinator_min_activation_selfstake,
         coordinator_min_active_stake: pool_config.coordinator_min_active_stake,
+        emission_checkpoints_buffer: Some(emission_checkpoints_buffer),
     };
     coordinator_pool_data.advance(advance_params)?;
 

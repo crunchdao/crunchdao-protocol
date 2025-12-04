@@ -5,7 +5,7 @@ use crate::errors::CoordinatorPoolError;
 use crate::state::config::CoordinatorPoolConfig;
 use crate::state::coordinator_pool::CoordinatorPoolData;
 use crate::state::emission_checkpoint::{
-    ComputeProviderEmission, CruncherEmission, DataProviderEmission, EmissionCheckpoints,
+    ComputeProviderEmission, CruncherEmission, DataProviderEmission, EmissionCheckpointsBuffer,
     MAX_CHECKPOINTS_PER_COORDINATOR, MAX_COMPUTE_PROVIDERS_PER_CHECKPOINT,
     MAX_CRUNCHERS_PER_CHECKPOINT, MAX_DATA_PROVIDERS_PER_CHECKPOINT,
 };
@@ -33,7 +33,7 @@ pub struct AddEmissionCheckpoint<'info> {
     pub coordinator_pool_data: AccountLoader<'info, CoordinatorPoolData>,
 
     #[account(mut)]
-    pub emission_checkpoints_buffer: AccountLoader<'info, EmissionCheckpoints>,
+    pub emission_checkpoints_buffer: AccountLoader<'info, EmissionCheckpointsBuffer>,
 }
 
 pub fn add_emission_checkpoint(

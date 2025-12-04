@@ -106,7 +106,7 @@ pub struct CrunchCheckpointsReceipt {
     pub compute_provider_funds_used: u64,
 }
 
-pub struct AdvanceEpochParams {
+pub struct AdvanceEpochParams<'a> {
     pub base_emission: u64,
     pub current_epoch: u64,
     pub season: Option<Season>,
@@ -115,6 +115,8 @@ pub struct AdvanceEpochParams {
     pub staker_fund_pct: u64,
     pub coordinator_min_activation_selfstake: u64,
     pub coordinator_min_active_stake: u64,
+    pub emission_checkpoints_buffer:
+        Option<&'a mut crate::state::emission_checkpoint::EmissionCheckpointsBuffer>,
 }
 
 #[account(zero_copy)]
@@ -1072,6 +1074,7 @@ mod tests {
             staker_fund_pct: FRAC_64_MULTIPLIER * 9 / 10,  // 90%
             coordinator_min_activation_selfstake: 100 * CRUNCH_DECIMALS_MULTIPLIER,
             coordinator_min_active_stake: 100 * CRUNCH_DECIMALS_MULTIPLIER,
+            emission_checkpoints_buffer: None,
         };
         pool_data.advance(params_1).unwrap();
         assert_eq!(pool_data.last_updated_epoch, 1);
@@ -1142,6 +1145,7 @@ mod tests {
             staker_fund_pct: FRAC_64_MULTIPLIER * 9 / 10,  // 90%
             coordinator_min_activation_selfstake: 100 * CRUNCH_DECIMALS_MULTIPLIER,
             coordinator_min_active_stake: 100 * CRUNCH_DECIMALS_MULTIPLIER,
+            emission_checkpoints_buffer: None,
         };
         pool_data.advance(params_2).unwrap();
         assert_eq!(pool_data.last_updated_epoch, 2);
@@ -1229,6 +1233,7 @@ mod tests {
             staker_fund_pct: FRAC_64_MULTIPLIER * 9 / 10,  // 90%
             coordinator_min_activation_selfstake: 100 * CRUNCH_DECIMALS_MULTIPLIER,
             coordinator_min_active_stake: 100 * CRUNCH_DECIMALS_MULTIPLIER,
+            emission_checkpoints_buffer: None,
         };
         pool_data.advance(params_3).unwrap();
         assert_eq!(pool_data.last_updated_epoch, 3);

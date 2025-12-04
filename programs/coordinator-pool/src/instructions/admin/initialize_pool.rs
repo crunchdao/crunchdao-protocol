@@ -3,7 +3,8 @@ use anchor_lang::prelude::*;
 use crate::utils::clock::get_current_epoch;
 use crate::{
     constants::*, state::config::CoordinatorPoolConfig,
-    state::coordinator_pool::CoordinatorPoolData, state::emission_checkpoint::EmissionCheckpoints,
+    state::coordinator_pool::CoordinatorPoolData,
+    state::emission_checkpoint::EmissionCheckpointsBuffer,
 };
 use staking::constants::STAKING_CONFIG_SEED;
 
@@ -23,7 +24,7 @@ pub struct InitializePool<'info> {
     pub coordinator_pool_data: AccountLoader<'info, CoordinatorPoolData>,
 
     #[account(zero)]
-    pub emission_checkpoints_buffer: AccountLoader<'info, EmissionCheckpoints>,
+    pub emission_checkpoints_buffer: AccountLoader<'info, EmissionCheckpointsBuffer>,
 
     #[account(
         init,
