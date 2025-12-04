@@ -154,8 +154,3 @@ pub mod coordinator_pool {
         instructions::validate_min_stake::validate_min_stake(ctx, coordinator)
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-}

@@ -1,7 +1,6 @@
 use anchor_lang::prelude::*;
 
 use crate::constants::*;
-use crate::errors::CoordinatorPoolError;
 use crate::state::config::CoordinatorPoolConfig;
 use crate::state::coordinator_pool::{AdvanceEpochParams, CoordinatorPoolData};
 use crate::state::season::Seasons;
@@ -38,13 +37,11 @@ pub fn advance_epoch(ctx: Context<AdvanceEpoch>) -> Result<()> {
     let pool_config = &ctx.accounts.coordinator_pool_config;
 
     // check if there are active seasons and if there are, advance the epoch with that extra information
-    let active_season = seasons
-        .get_active_season(get_current_epoch()?)
-        .ok_or(CoordinatorPoolError::NoActiveSeason)?;
+    let active_season = seasons.get_active_season(get_current_epoch()?);
 
     let advance_params = AdvanceEpochParams {
         current_epoch: get_current_epoch()?,
-        season: active_season.clone(),
+        season: active_season.cloned(),
         max_effective_stake: pool_config.coordinator_max_effective_stake,
         base_emission: pool_config.base_emission,
         coordinator_fund_pct: pool_config.coordinator_fund_pct,
