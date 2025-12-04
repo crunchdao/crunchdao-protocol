@@ -23,7 +23,7 @@ pub fn require_crunch_from_coordinator(crunch: &AccountInfo, coordinator: &Pubke
     let crunch_data = crunch.try_borrow_data()?;
 
     require!(
-        &crunch_data[0..8] == &CRUNCH_DISCRIMINATOR[..],
+        &crunch_data[0..8] == CRUNCH_DISCRIMINATOR,
         CoordinatorPoolError::InvalidCrunch
     );
 

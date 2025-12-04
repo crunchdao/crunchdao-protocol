@@ -15,7 +15,7 @@ pub const MAX_CHECKPOINTS_PER_COORDINATOR: usize = 12; // Ring buffer of last 12
 // Single checkpoint: 2,320 bytes (32 + 8 + 40*50 + 40*2 + 40*5)
 // Total: 8 (discriminator) + 8 (last_epoch) + (8 * 215) (checkpoint_counts) + (2,320 * 12 * 215) (checkpoints)
 // = 8 + 8 + 1,720 + 5,990,400 = 5,992,136 bytes (~5.71 MB)
-pub const EMISSION_CHECKPOINTS_SIZE: usize = 5_987_328;
+pub const EMISSION_CHECKPOINTS_SIZE: usize = 5_987_336;
 
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Zeroable, Pod, Eq, Debug, PartialEq)]
 #[repr(C)]
