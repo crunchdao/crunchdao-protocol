@@ -354,7 +354,7 @@ pub async fn add_emission_checkpoint(
     pool_data_pubkey: &Pubkey,
     emission_checkpoints_buffer_pubkey: &Pubkey,
     crunch: Pubkey,
-    cruncher_pubkeys: Vec<Pubkey>,
+    cruncher_indices: Vec<u16>,
     cruncher_rewards: Vec<u64>,
     compute_provider_pubkeys: Vec<Pubkey>,
     compute_provider_rewards: Vec<u64>,
@@ -374,7 +374,7 @@ pub async fn add_emission_checkpoint(
     };
 
     let data = coordinator_pool::instruction::AddEmissionCheckpoint {
-        cruncher_pubkeys,
+        cruncher_indices,
         cruncher_rewards,
         compute_provider_pubkeys,
         compute_provider_rewards,

@@ -17,6 +17,7 @@ import { CheckpointCommand } from "./commands/checkpoint";
 import { ListCrunchesCommand } from "./commands/list-crunches";
 import { CheckPrizeAtasCommand } from "./commands/check-prize-atas";
 import { SetCrunchEmissionConfigCommand } from "./commands/set-crunch-emission-config";
+import { EmissionCheckpointCommand } from "./commands/emission-checkpoint";
 import packageJson from "../package.json";
 import chalk from "chalk";
 
@@ -319,6 +320,23 @@ crunchCommand
         );
       }
     )
+  );
+
+crunchCommand
+  .command("emission-checkpoint-add")
+  .description("Add an emission checkpoint to the coordinator pool")
+  .argument("<emissionFile>", "Path to emission JSON file")
+  .argument(
+    "[totalReward]",
+    "Optional total reward amount to distribute (if not provided, uses values from file as actual rewards)",
+    parseFloat
+  )
+  .action(
+    handleAsyncCommand(async (emissionFile, totalReward) => {
+      const opts = program.opts();
+      const cmd = new EmissionCheckpointCommand(opts);
+      await cmd.add(emissionFile, totalReward);
+    })
   );
 
 // Add shared config commands

@@ -38,7 +38,7 @@ pub struct AddEmissionCheckpoint<'info> {
 
 pub fn add_emission_checkpoint(
     ctx: Context<AddEmissionCheckpoint>,
-    cruncher_pubkeys: Vec<Pubkey>,
+    cruncher_indices: Vec<u16>,
     cruncher_rewards: Vec<u64>,
     compute_provider_pubkeys: Vec<Pubkey>,
     compute_provider_rewards: Vec<u64>,
@@ -50,7 +50,7 @@ pub fn add_emission_checkpoint(
     require_crunch_from_coordinator(&ctx.accounts.crunch, &ctx.accounts.coordinator.key())?;
 
     require!(
-        cruncher_pubkeys.len() == cruncher_rewards.len(),
+        cruncher_indices.len() == cruncher_rewards.len(),
         CoordinatorPoolError::MismatchedCruncherArrayLengths
     );
 
@@ -65,7 +65,7 @@ pub fn add_emission_checkpoint(
     );
 
     require!(
-        cruncher_pubkeys.len() <= MAX_CRUNCHERS_PER_CHECKPOINT,
+        cruncher_indices.len() <= MAX_CRUNCHERS_PER_CHECKPOINT,
         CoordinatorPoolError::TooManyCrunchers
     );
 
@@ -104,7 +104,8 @@ pub fn add_emission_checkpoint(
 
     // Initialize all emissions to default (zero)
     checkpoint.crunchers = [CruncherEmission {
-        cruncher: Pubkey::default(),
+        cruncher_index: 0,
+        _padding: [0; 6],
         reward: 0,
     }; MAX_CRUNCHERS_PER_CHECKPOINT];
 
@@ -119,9 +120,10 @@ pub fn add_emission_checkpoint(
     }; MAX_DATA_PROVIDERS_PER_CHECKPOINT];
 
     // Fill in the cruncher emissions
-    for i in 0..cruncher_pubkeys.len() {
+    for i in 0..cruncher_indices.len() {
         checkpoint.crunchers[i] = CruncherEmission {
-            cruncher: cruncher_pubkeys[i],
+            cruncher_index: cruncher_indices[i],
+            _padding: [0; 6],
             reward: cruncher_rewards[i],
         };
     }
