@@ -425,7 +425,13 @@ impl CoordinatorPoolData {
         // Now fold the delta_delegation into the total_delegation for the next epoch
         self.advance_delta_delegation()?;
 
-        self.claimable_rewards += season_emission + params.base_emission;
+        if season_tes > 0 && season_emission > 0 {
+            self.claimable_rewards += season_emission;
+        }
+        if tes > 0 && params.base_emission > 0 {
+            self.claimable_rewards += params.base_emission;
+        }
+
         self.num_events += epochs_passed;
         self.last_updated_epoch = current_epoch;
 
@@ -935,7 +941,9 @@ mod tests {
 
         let mut test_staking_state = TestStakingState::new();
 
+        ////////////////////////
         // Create coordinator 1
+        ////////////////////////
         let coordinator_1_key = Pubkey::new_unique();
         let (coordinator_1_stake_account, _) =
             CoordinatorPoolData::derive_coordinator_accounts(&coordinator_1_key);
@@ -943,22 +951,25 @@ mod tests {
         pool_data.coordinators[coordinator_1_index] = coordinator_1_key;
         test_staking_state.create_stake_account(coordinator_1_stake_account);
 
+        ////////////////////////
         // Create coordinator 2
+        ////////////////////////
         let coordinator_2_key = Pubkey::new_unique();
         let (coordinator_2_stake_account, _) =
             CoordinatorPoolData::derive_coordinator_accounts(&coordinator_2_key);
         let coordinator_2_index = 4;
         pool_data.coordinators[coordinator_2_index] = coordinator_2_key;
         test_staking_state.create_stake_account(coordinator_2_stake_account);
-
+        ////////////////////////
         // Set up the stake position of the delegators
+        ////////////////////////
         let delegator_1_stake_account = Pubkey::new_unique();
         let delegator_2_stake_account = Pubkey::new_unique();
         test_staking_state.create_stake_account(delegator_1_stake_account);
         test_staking_state.create_stake_account(delegator_2_stake_account);
 
         let epoch_emission = 1_000_000_000;
-        let tolerance = epoch_emission / 50_000; // for a 0.002% bound
+        let _tolerance = epoch_emission / 50_000; // for a 0.002% bound
 
         // Set up the season
         let season = Season {
@@ -1049,7 +1060,9 @@ mod tests {
             )
             .unwrap();
 
-        // advance the epoch
+        ////////////////////////
+        // Advance the first epoch
+        ////////////////////////
         let params_1 = AdvanceEpochParams {
             current_epoch: 1,
             season: Some(season.clone()),
@@ -1063,10 +1076,36 @@ mod tests {
         pool_data.advance(params_1).unwrap();
         assert_eq!(pool_data.last_updated_epoch, 1);
         assert_eq!(pool_data.num_events, 1);
-        assert_eq!(
-            pool_data.claimable_rewards,
-            epoch_emission + season.epoch_emission
+
+        let event_0_coordinator_1_data =
+            pool_data.events[0].event_data[coordinator_1_index].clone();
+        let event_0_coordinator_2_data =
+            pool_data.events[0].event_data[coordinator_2_index].clone();
+
+        msg!(
+            "Coordinator 1 - self_ratio: {}, other_ratio: {}",
+            event_0_coordinator_1_data.self_reward_ratio,
+            event_0_coordinator_1_data.other_reward_ratio
         );
+        msg!(
+            "Coordinator 2 - self_ratio: {}, other_ratio: {}",
+            event_0_coordinator_2_data.self_reward_ratio,
+            event_0_coordinator_2_data.other_reward_ratio
+        );
+
+        assert!(
+            event_0_coordinator_1_data.self_reward_ratio == 0
+                || event_0_coordinator_1_data.other_reward_ratio == 0,
+            "Coordinator 1 should not receive emissions, as the stake wasn't active yet"
+        );
+        assert!(
+            event_0_coordinator_2_data.self_reward_ratio == 0
+                || event_0_coordinator_2_data.other_reward_ratio == 0,
+            "Coordinator 2 should not receive emissions, as the stake wasn't active yet"
+        );
+
+        // The delegation wasn't active yet, so there should be nothing claimable
+        assert_eq!(pool_data.claimable_rewards, 0);
         assert_eq!(pool_data.last_updated_epoch, 1);
 
         // Add to delegator 2 stake on coordinator 2
@@ -1091,6 +1130,9 @@ mod tests {
             )
             .unwrap();
 
+        ////////////////////////
+        // Advance the second epoch
+        ////////////////////////
         let params_2 = AdvanceEpochParams {
             current_epoch: 2,
             season: Some(season.clone()),
@@ -1106,7 +1148,7 @@ mod tests {
         assert_eq!(pool_data.num_events, 2);
         assert_eq!(
             pool_data.claimable_rewards,
-            (epoch_emission + season.epoch_emission) * 2
+            (epoch_emission + season.epoch_emission) * 1
         );
 
         let event_1_coordinator_1_data =
@@ -1193,7 +1235,7 @@ mod tests {
         assert_eq!(pool_data.num_events, 3);
         assert_eq!(
             pool_data.claimable_rewards,
-            (epoch_emission + season.epoch_emission) * 3
+            (epoch_emission + season.epoch_emission) * 2
         );
 
         assert_eq!(pool_data.last_updated_epoch, 3);
@@ -1333,17 +1375,7 @@ mod tests {
 
     fn setup_pool_and_delegation_for_emission_test() -> Box<CoordinatorPoolData> {
         // Allocate on heap to avoid stack overflow in tests
-        let mut pool_data = Box::new(CoordinatorPoolData {
-            last_updated_epoch: 0,
-            claimable_rewards: 0,
-            coordinators: [Pubkey::default(); MAX_COORDINATORS],
-            del_state: [DelegationState::default(); MAX_COORDINATORS],
-            self_del_state: [DelegationState::default(); MAX_COORDINATORS],
-            coordinator_emissions_config: [CoordinatorEmissionConfig::default(); MAX_COORDINATORS],
-            fund_budget: [FundBudget::default(); MAX_COORDINATORS],
-            events: [Event::default(); MAX_EVENTS],
-            num_events: 0,
-        });
+        let mut pool_data = Box::new(CoordinatorPoolData::default());
 
         // First coordinator goes over max effective stake
         // self=4M, other=4M -> CES=min(max_effective_stake=4M, other + min(self, other))

@@ -1,7 +1,6 @@
 use anchor_lang::prelude::*;
 
 use crate::constants::*;
-use crate::errors::CoordinatorPoolError;
 use crate::state::config::CoordinatorPoolConfig;
 use crate::state::coordinator_pool::{AdvanceEpochParams, CoordinatorPoolData};
 use crate::state::season::Seasons;

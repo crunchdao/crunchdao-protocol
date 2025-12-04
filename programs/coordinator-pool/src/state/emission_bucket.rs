@@ -149,13 +149,8 @@ pub fn fill_emission_buckets(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::constants::{CRUNCH_DECIMALS_MULTIPLIER, MAX_COORDINATORS, MAX_EVENTS};
-    use crate::state::coordinator_pool::{
-        CoordinatorEmissionConfig, CoordinatorPoolData, DelegationState,
-    };
-    use crate::state::event::Event;
-    use crate::state::fund_budget::FundBudget;
-    use anchor_lang::prelude::Pubkey;
+    use crate::constants::CRUNCH_DECIMALS_MULTIPLIER;
+    use crate::state::coordinator_pool::CoordinatorEmissionConfig;
 
     #[test]
     fn test_fill_emission_buckets() {
