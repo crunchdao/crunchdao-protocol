@@ -144,7 +144,8 @@ pub fn add_emission_checkpoint(
 
     // Increment the checkpoint count for this coordinator
     emission_checkpoints.checkpoint_events.checkpoint_counts[coordinator_index] =
-        emission_checkpoints.checkpoint_events.checkpoint_counts[coordinator_index].saturating_add(1);
+        emission_checkpoints.checkpoint_events.checkpoint_counts[coordinator_index]
+            .saturating_add(1);
 
     msg!(
         "Added emission checkpoint for coordinator {} at ring index {}",
