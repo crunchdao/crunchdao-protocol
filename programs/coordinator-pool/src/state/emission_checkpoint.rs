@@ -58,7 +58,7 @@ pub struct EmissionCheckpointEvent {
 
 #[account(zero_copy)]
 #[repr(C)]
-pub struct EmissionCheckpoints {
+pub struct EmissionCheckpointsBuffer {
     pub last_epoch: u64,
     pub checkpoint_events: EmissionCheckpointEvent,
 }
