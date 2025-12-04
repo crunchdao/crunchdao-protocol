@@ -102,6 +102,16 @@ pub fn fill_emission_buckets(
     coordinator_pct: u64,
     crunch_fund_pct: u64,
 ) -> EmissionBuckets {
+    if !is_active_coordinator {
+        return EmissionBuckets {
+            coordinator_fund: 0,
+            staker_fund: 0,
+            crunch_fund: 0,
+            coordinator_emission: 0, // should be 0 right? changed this from emitting, but I think it should be 0
+            staker_emission: 0, // should be 0 right? changed this from emitting, but I think it should be 0
+        };
+    }
+
     //partition emissions according to coordinator config
     let staker_emission =
         coordinator_total_emission as u128 * staker_pct as u128 / FRAC_64_MULTIPLIER as u128;
@@ -119,19 +129,10 @@ pub fn fill_emission_buckets(
     let coordinator_emission = coordinator_emission
         .checked_sub(coordinator_fund)
         .ok_or_else(|| error!(CoordinatorPoolError::GenericUnderflow));
+
     let staker_emission = staker_emission
         .checked_sub(staker_fund)
         .ok_or_else(|| error!(CoordinatorPoolError::GenericUnderflow));
-
-    if !is_active_coordinator {
-        return EmissionBuckets {
-            coordinator_fund: 0,
-            staker_fund: 0,
-            crunch_fund: 0,
-            coordinator_emission: coordinator_emission.unwrap() as u64,
-            staker_emission: staker_emission.unwrap() as u64,
-        };
-    }
 
     //and partition to crunch fund
     let crunch_fund =

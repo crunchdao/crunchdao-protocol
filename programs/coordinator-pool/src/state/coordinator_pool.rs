@@ -335,14 +335,14 @@ impl CoordinatorPoolData {
             params.season.as_ref().map_or(0, |s| s.epoch_emission),
         );
 
-        // Calculate TES and CES once for all coordinators (base emissions)
+        // Calculate TES all coordinators (base emissions)
         let tes = self.calculate_base_emmission_effective_stake(
             params.max_effective_stake,
             params.coordinator_min_active_stake,
             params.coordinator_min_activation_selfstake,
         );
 
-        // Calculate TES and CES for season participants (season emissions distributed by effective stake)
+        // Calculate season TES for season participants (season emissions distributed by effective stake)
         let mut season_tes: u64 = 0;
         let mut season_emission: u64 = 0;
         if let Some(season) = &params.season {
@@ -358,6 +358,10 @@ impl CoordinatorPoolData {
 
         // Process each coordinator iteratively to avoid large heap allocations
         for coordinator_index in 0..MAX_COORDINATORS {
+            if self.coordinators[coordinator_index] == Pubkey::default() {
+                continue;
+            }
+
             // Calculate the Coordinator Effective Stake (CES) for this coordinator for season and base emissions
             let coordinator_ces = self.calculate_coordinator_effective_stake(
                 coordinator_index,
@@ -415,9 +419,9 @@ impl CoordinatorPoolData {
                 // Add emissions to the fund budget
                 self.fund_budget[coordinator_index].add_emissions(
                     current_epoch,
-                    0,
-                    coordinator_emission.coordinator_emission,
-                    coordinator_emission.staker_emission,
+                    coordinator_emission.crunch_fund,
+                    coordinator_emission.coordinator_fund,
+                    coordinator_emission.staker_fund,
                 )?;
             }
         }
@@ -986,17 +990,17 @@ mod tests {
         // EPOCH 0
         // - Coordinator 1
         //     - self delegation:          100,000
-        //     - other delegation:         10,000
+        //     - other delegation:         100,000
         // - Coordinator 2:
         //     - self delegation:          200,000
-        //     - other delegation:         10,000
+        //     - other delegation:         50,000
         // - Delegator 1
-        //     - Coordinator 1:            10,000
+        //     - Coordinator 1:            100,000
         // - Delegator 2
-        //     - Coordinator 2:            10,000
+        //     - Coordinator 2:            50,000
 
-        // coordinator 1  total delegation: 110,000
-        // coordinator 2  total delegation: 210,000
+        // coordinator 1  total delegation: 200,000 | CES: 100,000
+        // coordinator 2  total delegation: 250,000 | CES: 50,000
 
         // total other delegation: 20,000
         // total self delegation: 300,000
@@ -1045,7 +1049,7 @@ mod tests {
                 &mut pool_data,
                 &coordinator_2_key,
                 &delegator_2_stake_account,
-                10_000 * CRUNCH_DECIMALS_MULTIPLIER,
+                50_000 * CRUNCH_DECIMALS_MULTIPLIER,
                 0,
             )
             .unwrap();
@@ -1055,7 +1059,7 @@ mod tests {
                 &mut pool_data,
                 &coordinator_1_key,
                 &delegator_1_stake_account,
-                10_000 * CRUNCH_DECIMALS_MULTIPLIER,
+                100_000 * CRUNCH_DECIMALS_MULTIPLIER,
                 0,
             )
             .unwrap();
@@ -1095,7 +1099,7 @@ mod tests {
         assert_eq!(pool_data.claimable_rewards, 0);
         assert_eq!(pool_data.last_updated_epoch, 1);
 
-        // check funds
+        // check funds, nothing should be there yet
         assert_eq!(pool_data.fund_budget[c_1_ix].total_balance(), 0);
         assert_eq!(pool_data.fund_budget[c_2_ix].total_balance(), 0);
 
@@ -1171,14 +1175,18 @@ mod tests {
         );
 
         // check funds
-        assert_eq!(pool_data.fund_budget[c_1_ix].total_balance(), 490000000);
-        assert_eq!(pool_data.fund_budget[c_2_ix].total_balance(), 490000000);
-        assert_eq!(pool_data.fund_budget[c_1_ix].crunch_balance, 0);
-        assert_eq!(pool_data.fund_budget[c_1_ix].coordinator_balance, 450000000);
-        assert_eq!(pool_data.fund_budget[c_1_ix].delegator_balance, 40000000);
-        assert_eq!(pool_data.fund_budget[c_2_ix].crunch_balance, 0);
-        assert_eq!(pool_data.fund_budget[c_2_ix].coordinator_balance, 450000000);
-        assert_eq!(pool_data.fund_budget[c_2_ix].delegator_balance, 40000000);
+        // coordinator 1  total delegation: 110,000
+        // coordinator 2  total delegation: 210,000
+        //
+        //
+        assert_eq!(pool_data.fund_budget[c_1_ix].total_balance(), 679999997);
+        assert_eq!(pool_data.fund_budget[c_2_ix].total_balance(), 339999998);
+        assert_eq!(pool_data.fund_budget[c_1_ix].crunch_balance, 133333333);
+        assert_eq!(pool_data.fund_budget[c_1_ix].coordinator_balance, 66666666);
+        assert_eq!(pool_data.fund_budget[c_1_ix].delegator_balance, 479999998);
+        assert_eq!(pool_data.fund_budget[c_2_ix].crunch_balance, 66666666);
+        assert_eq!(pool_data.fund_budget[c_2_ix].coordinator_balance, 33333333);
+        assert_eq!(pool_data.fund_budget[c_2_ix].delegator_balance, 239999999);
         assert_eq!(pool_data.fund_budget[c_2_ix].num_events, 1);
 
         //////////////////////////////////////////////////////////////
@@ -1243,14 +1251,20 @@ mod tests {
         let _event_2_coordinator_2_data = pool_data.events[2].event_data[c_2_ix].clone();
 
         // check funds
-        assert_eq!(pool_data.fund_budget[c_1_ix].total_balance(), 979999755);
-        assert_eq!(pool_data.fund_budget[c_2_ix].total_balance(), 980000245);
-        assert_eq!(pool_data.fund_budget[c_1_ix].crunch_balance, 0);
-        assert_eq!(pool_data.fund_budget[c_1_ix].coordinator_balance, 899999775);
-        assert_eq!(pool_data.fund_budget[c_1_ix].delegator_balance, 79999980);
-        assert_eq!(pool_data.fund_budget[c_2_ix].crunch_balance, 0);
-        assert_eq!(pool_data.fund_budget[c_2_ix].coordinator_balance, 900000225);
-        assert_eq!(pool_data.fund_budget[c_2_ix].delegator_balance, 80000020);
+        assert_eq!(pool_data.fund_budget[c_1_ix].total_balance(), 1359_999_915);
+        assert_eq!(pool_data.fund_budget[c_2_ix].total_balance(), 680_000_076);
+        assert_eq!(pool_data.fund_budget[c_1_ix].crunch_balance, 266_666_650);
+        assert_eq!(
+            pool_data.fund_budget[c_1_ix].coordinator_balance,
+            133_333_324
+        );
+        assert_eq!(pool_data.fund_budget[c_1_ix].delegator_balance, 959_999_941);
+        assert_eq!(pool_data.fund_budget[c_2_ix].crunch_balance, 133_333_348);
+        assert_eq!(
+            pool_data.fund_budget[c_2_ix].coordinator_balance,
+            66_666_674
+        );
+        assert_eq!(pool_data.fund_budget[c_2_ix].delegator_balance, 48_0000_054);
         assert_eq!(pool_data.fund_budget[c_2_ix].num_events, 2);
 
         /*assert_eq!(event_1_coordinator_2_data.self_reward_ratio, 3124999998750);
