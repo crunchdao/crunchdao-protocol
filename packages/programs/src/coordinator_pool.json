@@ -2894,6 +2894,14 @@
           {
             "name": "other_reward_ratio",
             "type": "u64"
+          },
+          {
+            "name": "crunch_rewards",
+            "type": {
+              "defined": {
+                "name": "CrunchRewards"
+              }
+            }
           }
         ]
       }
@@ -3068,6 +3076,60 @@
       }
     },
     {
+      "name": "CrunchRewards",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "crunch",
+            "type": "pubkey"
+          },
+          {
+            "name": "crunchers",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "CruncherReward"
+                  }
+                },
+                100
+              ]
+            }
+          },
+          {
+            "name": "data_providers",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "ProviderReward"
+                  }
+                },
+                5
+              ]
+            }
+          },
+          {
+            "name": "compute_providers",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "ProviderReward"
+                  }
+                },
+                2
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
       "name": "CruncherEmission",
       "repr": {
         "kind": "c"
@@ -3091,6 +3153,38 @@
           {
             "name": "reward",
             "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CruncherReward",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "cruncher_index",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "claimed",
+            "type": "u8"
+          },
+          {
+            "name": "_padding",
+            "type": {
+              "array": [
+                "u8",
+                7
+              ]
+            }
           }
         ]
       }
@@ -3255,7 +3349,7 @@
         "kind": "struct",
         "fields": [
           {
-            "name": "last_epoch",
+            "name": "last_processed_epoch",
             "type": "u64"
           },
           {
@@ -3282,7 +3376,7 @@
             "type": "u64"
           },
           {
-            "name": "y",
+            "name": "total_emission",
             "type": "u64"
           },
           {
@@ -3446,6 +3540,38 @@
           {
             "name": "owner",
             "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ProviderReward",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "wallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "claimed",
+            "type": "u8"
+          },
+          {
+            "name": "_padding",
+            "type": {
+              "array": [
+                "u8",
+                7
+              ]
+            }
           }
         ]
       }

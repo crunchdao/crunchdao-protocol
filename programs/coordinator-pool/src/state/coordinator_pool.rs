@@ -3,9 +3,10 @@ use {
     crate::{
         constants::{MAX_COORDINATORS, MAX_EVENTS},
         errors::CoordinatorPoolError,
-        state::emission_bucket,
-        state::fund_budget::FundBudget,
-        state::season::Season,
+        state::{
+            emission_bucket, emission_checkpoint::EmissionCheckpointsBuffer,
+            fund_budget::FundBudget, season::Season,
+        },
         utils::{
             types::{frac64, FRAC_64_MULTIPLIER},
             utils::ratio_scaled,
@@ -115,8 +116,7 @@ pub struct AdvanceEpochParams<'a> {
     pub staker_fund_pct: u64,
     pub coordinator_min_activation_selfstake: u64,
     pub coordinator_min_active_stake: u64,
-    pub emission_checkpoints_buffer:
-        Option<&'a mut crate::state::emission_checkpoint::EmissionCheckpointsBuffer>,
+    pub emission_checkpoints_buffer: &'a mut EmissionCheckpointsBuffer,
 }
 
 #[account(zero_copy)]
@@ -302,7 +302,7 @@ impl CoordinatorPoolData {
                 i,
                 amount,
                 event.epoch,
-                event.y
+                event.total_emission
             );
             if *amount > 0 {
                 let reward_for_event = event.calculate_reward(
@@ -382,8 +382,7 @@ impl CoordinatorPoolData {
                 self.fund_budget[coordinator_index].expire_old_emissions()?;
 
                 // Process checkpoints for running crunches (currently mocked)
-                let epoch_checkpoints_receipt =
-                    self.process_crunch_checkpoints(coordinator_index)?;
+                let epoch_checkpoints_receipt = self.process_crunch_checkpoints()?;
 
                 // Combine base/season emissions with crunch checkpoint emissions
                 let total_self_emission = coordinator_emission.coordinator_emission
@@ -527,11 +526,9 @@ impl CoordinatorPoolData {
         tes
     }
 
-    pub fn process_crunch_checkpoints(
-        &mut self,
-        _coordinator_index: usize,
-    ) -> Result<CrunchCheckpointsReceipt> {
-        // TODO: MOCKED FOR NOW this should be processing crunche checkpoints and returning the emissions and credits used
+    pub fn process_crunch_checkpoints(&mut self) -> Result<CrunchCheckpointsReceipt> {
+        // TODO: MOCKED FOR NOW this should be processing crunch checkpoints and returning the emissions and credits used
+        // waiting for pr https://github.com/crunchdao/crunchdao-protocol/pull/288 to merge first
         let crunch_checkpoints_receipt = CrunchCheckpointsReceipt {
             coordinator_emission: 0,
             staker_emission: 0,
@@ -577,9 +574,10 @@ impl CoordinatorPoolData {
             event.event_data[coordinator_index] = CoordinatorEventData {
                 self_reward_ratio: self_reward_ratio,
                 other_reward_ratio: other_reward_ratio,
+                crunch_rewards: Default::default(),
             };
             event.epoch = epoch;
-            event.y = total_emission;
+            event.total_emission = total_emission;
         }
         Ok(())
     }
@@ -1074,7 +1072,7 @@ mod tests {
             staker_fund_pct: FRAC_64_MULTIPLIER * 9 / 10,  // 90%
             coordinator_min_activation_selfstake: 100 * CRUNCH_DECIMALS_MULTIPLIER,
             coordinator_min_active_stake: 100 * CRUNCH_DECIMALS_MULTIPLIER,
-            emission_checkpoints_buffer: None,
+            emission_checkpoints_buffer: &mut EmissionCheckpointsBuffer::default(),
         };
         pool_data.advance(params_1).unwrap();
         assert_eq!(pool_data.last_updated_epoch, 1);
@@ -1145,7 +1143,7 @@ mod tests {
             staker_fund_pct: FRAC_64_MULTIPLIER * 9 / 10,  // 90%
             coordinator_min_activation_selfstake: 100 * CRUNCH_DECIMALS_MULTIPLIER,
             coordinator_min_active_stake: 100 * CRUNCH_DECIMALS_MULTIPLIER,
-            emission_checkpoints_buffer: None,
+            emission_checkpoints_buffer: &mut EmissionCheckpointsBuffer::default(),
         };
         pool_data.advance(params_2).unwrap();
         assert_eq!(pool_data.last_updated_epoch, 2);
@@ -1233,7 +1231,7 @@ mod tests {
             staker_fund_pct: FRAC_64_MULTIPLIER * 9 / 10,  // 90%
             coordinator_min_activation_selfstake: 100 * CRUNCH_DECIMALS_MULTIPLIER,
             coordinator_min_active_stake: 100 * CRUNCH_DECIMALS_MULTIPLIER,
-            emission_checkpoints_buffer: None,
+            emission_checkpoints_buffer: &mut EmissionCheckpointsBuffer::default(),
         };
         pool_data.advance(params_3).unwrap();
         assert_eq!(pool_data.last_updated_epoch, 3);

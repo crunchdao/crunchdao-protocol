@@ -59,6 +59,12 @@ pub struct EmissionCheckpointEvent {
 #[account(zero_copy)]
 #[repr(C)]
 pub struct EmissionCheckpointsBuffer {
-    pub last_epoch: u64,
+    pub last_processed_epoch: u64,
     pub checkpoint_events: EmissionCheckpointEvent,
+}
+
+impl Default for EmissionCheckpointsBuffer {
+    fn default() -> Self {
+        unsafe { std::mem::zeroed() }
+    }
 }

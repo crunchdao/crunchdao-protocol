@@ -2900,6 +2900,14 @@ export type CoordinatorPool = {
           {
             "name": "otherRewardRatio",
             "type": "u64"
+          },
+          {
+            "name": "crunchRewards",
+            "type": {
+              "defined": {
+                "name": "crunchRewards"
+              }
+            }
           }
         ]
       }
@@ -3074,6 +3082,60 @@ export type CoordinatorPool = {
       }
     },
     {
+      "name": "crunchRewards",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "crunch",
+            "type": "pubkey"
+          },
+          {
+            "name": "crunchers",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "cruncherReward"
+                  }
+                },
+                100
+              ]
+            }
+          },
+          {
+            "name": "dataProviders",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "providerReward"
+                  }
+                },
+                5
+              ]
+            }
+          },
+          {
+            "name": "computeProviders",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "providerReward"
+                  }
+                },
+                2
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
       "name": "cruncherEmission",
       "repr": {
         "kind": "c"
@@ -3097,6 +3159,38 @@ export type CoordinatorPool = {
           {
             "name": "reward",
             "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "cruncherReward",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "cruncherIndex",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "claimed",
+            "type": "u8"
+          },
+          {
+            "name": "padding",
+            "type": {
+              "array": [
+                "u8",
+                7
+              ]
+            }
           }
         ]
       }
@@ -3261,7 +3355,7 @@ export type CoordinatorPool = {
         "kind": "struct",
         "fields": [
           {
-            "name": "lastEpoch",
+            "name": "lastProcessedEpoch",
             "type": "u64"
           },
           {
@@ -3288,7 +3382,7 @@ export type CoordinatorPool = {
             "type": "u64"
           },
           {
-            "name": "y",
+            "name": "totalEmission",
             "type": "u64"
           },
           {
@@ -3452,6 +3546,38 @@ export type CoordinatorPool = {
           {
             "name": "owner",
             "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "providerReward",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "wallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "claimed",
+            "type": "u8"
+          },
+          {
+            "name": "padding",
+            "type": {
+              "array": [
+                "u8",
+                7
+              ]
+            }
           }
         ]
       }
