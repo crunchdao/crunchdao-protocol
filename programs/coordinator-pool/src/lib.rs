@@ -174,8 +174,3 @@ pub mod coordinator_pool {
         )
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-}
