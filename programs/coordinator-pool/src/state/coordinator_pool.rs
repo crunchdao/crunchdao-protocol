@@ -196,6 +196,25 @@ impl CoordinatorPoolData {
         self.events.get(index % MAX_EVENTS).unwrap()
     }
 
+    pub fn add_coordinator(&mut self, coordinator: Pubkey) -> Result<usize> {
+        // Check if coordinator already exists
+        for i in 0..MAX_COORDINATORS {
+            if self.coordinators[i] == coordinator {
+                return Ok(i as usize);
+            }
+        }
+
+        // Find first empty slot (Pubkey::default() represents empty)
+        for i in 0..MAX_COORDINATORS {
+            if self.coordinators[i] == Pubkey::default() {
+                self.coordinators[i] = coordinator;
+                msg!("Added coordinator {} at index {}", coordinator, i);
+                return Ok(i as usize);
+            }
+        }
+        err!(CoordinatorPoolError::TooManyCoordinator)
+    }
+
     pub fn get_coordinator_index(&self, coordinator: &Pubkey) -> Result<usize> {
         if *coordinator == Pubkey::default() {
             return err!(CoordinatorPoolError::InvalidCoordinator);
