@@ -2,7 +2,8 @@ use {
     super::event::{CoordinatorEventData, Event},
     crate::{
         constants::{
-            EPOCH_DRAIN_RATE_PER_EPOCH, MAX_COORDINATORS, MAX_CRUNCHES_PER_COORDINATOR, MAX_EVENTS,
+            EPOCH_DRAIN_RATE_PER_EPOCH, MAX_COORDINATORS, MAX_CRUNCHERS_PER_EVENT,
+            MAX_CRUNCHES_PER_COORDINATOR, MAX_EVENTS,
         },
         errors::CoordinatorPoolError,
         state::{
@@ -463,8 +464,7 @@ impl CoordinatorPoolData {
                     other_ratio,
                     coordinator_emission.coordinator_emission
                         + coordinator_emission.staker_emission,
-                    &*params.emission_checkpoints_buffer,
-                    &coordinator_emission,
+                    &epoch_emission_rewards,
                 )?;
 
                 // Use up credits by deduct the emissions and fund used from the fund budget
@@ -647,159 +647,16 @@ impl CoordinatorPoolData {
         self_reward_ratio: frac64,
         other_reward_ratio: frac64,
         total_emission: frac64,
-        emission_checkpoints_buffer: &EmissionCheckpointsBuffer,
-        coordinator_emission: &emission_bucket::EmissionBuckets,
+        epoch_emission_rewards: &emission_rewards::EpochRewards,
     ) -> Result<()> {
         for epoch in epoch_from..epoch_to {
             let event_index = (self.num_events + epoch - self.last_updated_epoch).try_into()?;
             let event = self.get_event_mut(event_index);
 
-            let checkpoints =
-                &emission_checkpoints_buffer.checkpoint_events.checkpoints[coordinator_index];
-
-            // Filter checkpoints for this epoch and count them
-            let checkpoints_in_epoch_count =
-                checkpoints.iter().filter(|c| c.epoch == epoch).count();
-
-            let crunch_emission = coordinator_emission.crunch_fund;
-            let crunch_emission_per_checkpoint = if checkpoints_in_epoch_count > 0 {
-                crunch_emission
-                    .checked_div(checkpoints_in_epoch_count as u64)
-                    .ok_or(CoordinatorPoolError::GenericOverflow)?
-            } else {
-                0
-            };
-
-            // Use HashMaps to accumulate rewards across checkpoints (allocated on heap to avoid stack overflow)
-            let mut cruncher_rewards_map = Box::new(HashMap::<u16, u64>::new());
-            let mut data_provider_rewards_map = Box::new(HashMap::<Pubkey, u64>::new());
-            let mut compute_provider_rewards_map = Box::new(HashMap::<Pubkey, u64>::new());
-
-            // Process each checkpoint in this epoch (iterate directly to avoid stack overflow)
-            for checkpoint in checkpoints.iter().filter(|c| c.epoch == epoch) {
-                // Process cruncher rewards
-                for cruncher_emission in checkpoint.crunchers.iter() {
-                    // Skip empty entries (cruncher_index 0 with reward 0 indicates empty slot)
-                    if cruncher_emission.cruncher_index == 0 && cruncher_emission.reward == 0 {
-                        continue;
-                    }
-
-                    // Calculate actual reward: checkpoint_emission * reward_fraction
-                    let reward_amount = (u128::from(crunch_emission_per_checkpoint)
-                        * u128::from(cruncher_emission.reward)
-                        / u128::from(FRAC_64_MULTIPLIER))
-                    .try_into()
-                    .map_err(|_| CoordinatorPoolError::GenericOverflow)?;
-
-                    // Accumulate rewards
-                    let total = cruncher_rewards_map
-                        .entry(cruncher_emission.cruncher_index)
-                        .or_insert(0);
-                    *total = total
-                        .checked_add(reward_amount)
-                        .ok_or(CoordinatorPoolError::GenericOverflow)?;
-                }
-
-                // Process data provider rewards
-                for data_provider_emission in checkpoint.data_providers.iter() {
-                    // Skip empty entries (default pubkey with reward 0)
-                    if data_provider_emission.data_provider == Pubkey::default()
-                        && data_provider_emission.reward == 0
-                    {
-                        continue;
-                    }
-
-                    let reward_amount = (u128::from(crunch_emission_per_checkpoint)
-                        * u128::from(data_provider_emission.reward)
-                        / u128::from(FRAC_64_MULTIPLIER))
-                    .try_into()
-                    .map_err(|_| CoordinatorPoolError::GenericOverflow)?;
-
-                    let total = data_provider_rewards_map
-                        .entry(data_provider_emission.data_provider)
-                        .or_insert(0);
-                    *total = total
-                        .checked_add(reward_amount)
-                        .ok_or(CoordinatorPoolError::GenericOverflow)?;
-                }
-
-                // Process compute provider rewards
-                for compute_provider_emission in checkpoint.compute_providers.iter() {
-                    // Skip empty entries
-                    if compute_provider_emission.compute_provider == Pubkey::default()
-                        && compute_provider_emission.reward == 0
-                    {
-                        continue;
-                    }
-
-                    let reward_amount = (u128::from(crunch_emission_per_checkpoint)
-                        * u128::from(compute_provider_emission.reward)
-                        / u128::from(FRAC_64_MULTIPLIER))
-                    .try_into()
-                    .map_err(|_| CoordinatorPoolError::GenericOverflow)?;
-
-                    let total = compute_provider_rewards_map
-                        .entry(compute_provider_emission.compute_provider)
-                        .or_insert(0);
-                    *total = total
-                        .checked_add(reward_amount)
-                        .ok_or(CoordinatorPoolError::GenericOverflow)?;
-                }
-            }
-
-            // Build the CrunchRewards struct from accumulated maps (on heap to avoid stack overflow)
-            let mut crunch_rewards = Box::new(CrunchRewards::default());
-
-            // Populate cruncher rewards (up to MAX_CRUNCHERS_PER_EVENT)
-            let mut cruncher_idx = 0;
-            for (cruncher_index, amount) in cruncher_rewards_map.iter() {
-                if cruncher_idx >= crate::constants::MAX_CRUNCHERS_PER_EVENT {
-                    return err!(CoordinatorPoolError::TooManyCrunchers);
-                }
-                crunch_rewards.crunchers[cruncher_idx] = CruncherReward {
-                    cruncher_index: *cruncher_index,
-                    _padding1: [0; 6],
-                    amount: *amount,
-                    claimed: 0,
-                    _padding2: [0; 7],
-                };
-                cruncher_idx += 1;
-            }
-
-            // Populate data provider rewards
-            let mut data_provider_idx = 0;
-            for (wallet, amount) in data_provider_rewards_map.iter() {
-                if data_provider_idx >= crate::constants::MAX_DATA_PROVIDERS_PER_EVENT {
-                    return err!(CoordinatorPoolError::TooManyDataProviders);
-                }
-                crunch_rewards.data_providers[data_provider_idx] = ProviderReward {
-                    wallet: *wallet,
-                    amount: *amount,
-                    claimed: 0,
-                    _padding: [0; 7],
-                };
-                data_provider_idx += 1;
-            }
-
-            // Populate compute provider rewards
-            let mut compute_provider_idx = 0;
-            for (wallet, amount) in compute_provider_rewards_map.iter() {
-                if compute_provider_idx >= crate::constants::MAX_COMPUTE_PROVIDERS_PER_EVENT {
-                    return err!(CoordinatorPoolError::TooManyComputeProviders);
-                }
-                crunch_rewards.compute_providers[compute_provider_idx] = ProviderReward {
-                    wallet: *wallet,
-                    amount: *amount,
-                    claimed: 0,
-                    _padding: [0; 7],
-                };
-                compute_provider_idx += 1;
-            }
-
             event.event_data[coordinator_index] = CoordinatorEventData {
                 self_reward_ratio: self_reward_ratio,
                 other_reward_ratio: other_reward_ratio,
-                crunch_rewards: *crunch_rewards,
+                crunch_rewards: epoch_emission_rewards.to_crunch_rewards()?,
             };
 
             event.epoch = epoch;
