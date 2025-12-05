@@ -72,8 +72,7 @@ pub struct ProviderReward {
 )]
 #[repr(C)]
 pub struct CruncherReward {
-    pub cruncher_index: u16,
-    pub _padding1: [u8; 6],
+    pub cruncher: Pubkey,
     pub amount: u64,
     pub claimed: u8,
     pub _padding2: [u8; 7],

@@ -1,6 +1,9 @@
 use {
     crate::{
-        constants::MAX_CRUNCHES_PER_COORDINATOR,
+        constants::{
+            MAX_COMPUTE_PROVIDERS_PER_EVENT, MAX_CRUNCHERS_PER_EVENT, MAX_CRUNCHES_PER_COORDINATOR,
+            MAX_DATA_PROVIDERS_PER_EVENT,
+        },
         errors::CoordinatorPoolError,
         state::{
             coordinator_pool::CrunchEmissionConfig,
@@ -9,6 +12,7 @@ use {
                 MAX_COMPUTE_PROVIDERS_PER_CHECKPOINT, MAX_CRUNCHERS_PER_CHECKPOINT,
                 MAX_DATA_PROVIDERS_PER_CHECKPOINT,
             },
+            event::{CrunchRewards, CruncherReward, ProviderReward},
         },
         utils::types::FRAC_64_MULTIPLIER,
     },
@@ -207,4 +211,54 @@ pub fn calculate_epoch_rewards(
         data_provider_fund_used,
         compute_provider_fund_used,
     })
+}
+
+/// Helper function to convert Vec rewards to fixed-size array
+fn vec_to_fixed_array<T: Default + Copy, const N: usize>(
+    rewards: &[(Pubkey, u64)],
+    create_item: impl Fn(Pubkey, u64) -> T,
+) -> [T; N] {
+    let mut array: [T; N] = std::array::from_fn(|_| T::default());
+    for (i, (wallet, amount)) in rewards.iter().take(N).enumerate() {
+        array[i] = create_item(*wallet, *amount);
+    }
+    array
+}
+
+impl EpochRewards {
+    /// Convert Vec-based rewards to fixed-size arrays for storage in CrunchRewards
+    pub fn to_crunch_rewards(&self) -> Result<CrunchRewards> {
+        let crunchers =
+            vec_to_fixed_array(&self.cruncher_rewards, |wallet, amount| CruncherReward {
+                cruncher: wallet,
+                amount,
+                claimed: 0,
+                _padding2: [0; 7],
+            });
+
+        let data_providers = vec_to_fixed_array(&self.data_provider_rewards, |wallet, amount| {
+            ProviderReward {
+                wallet,
+                amount,
+                claimed: 0,
+                _padding: [0; 7],
+            }
+        });
+
+        let compute_providers =
+            vec_to_fixed_array(&self.compute_provider_rewards, |wallet, amount| {
+                ProviderReward {
+                    wallet,
+                    amount,
+                    claimed: 0,
+                    _padding: [0; 7],
+                }
+            });
+
+        Ok(CrunchRewards {
+            crunchers,
+            data_providers,
+            compute_providers,
+        })
+    }
 }
