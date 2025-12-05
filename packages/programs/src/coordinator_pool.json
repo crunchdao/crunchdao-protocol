@@ -1747,7 +1747,7 @@
       ]
     },
     {
-      "name": "set_coordinator_crunch_emission_config",
+      "name": "set_crunch_emission_config",
       "discriminator": [
         216,
         250,
@@ -2903,7 +2903,7 @@
       }
     },
     {
-      "name": "CoordinatorCrunchEmissionConfig",
+      "name": "CrunchEmissionConfig",
       "repr": {
         "kind": "c"
       },
@@ -3106,7 +3106,7 @@
                   "array": [
                     {
                       "defined": {
-                        "name": "CoordinatorCrunchEmissionConfig"
+                        "name": "CrunchEmissionConfig"
                       }
                     },
                     5

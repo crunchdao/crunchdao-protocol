@@ -154,14 +154,14 @@ pub mod coordinator_pool {
         instructions::validate_min_stake::validate_min_stake(ctx, coordinator)
     }
 
-    pub fn set_coordinator_crunch_emission_config(
-        ctx: Context<SetCoordinatorCrunchEmissionConfig>,
+    pub fn set_crunch_emission_config(
+        ctx: Context<SetCrunchEmissionConfig>,
         crunch: Pubkey,
         cruncher_emission_amount: u64,
         dataprovider_emission_amount: u64,
         compute_provider_emission_amount: u64,
     ) -> Result<()> {
-        instructions::set_coordinator_crunch_emission_config::set_coordinator_crunch_emission_config(
+        instructions::set_crunch_emission_config::set_crunch_emission_config(
             ctx,
             crunch,
             cruncher_emission_amount,

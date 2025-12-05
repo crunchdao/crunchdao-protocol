@@ -1753,7 +1753,7 @@ export type CoordinatorPool = {
       ]
     },
     {
-      "name": "setCoordinatorCrunchEmissionConfig",
+      "name": "setCrunchEmissionConfig",
       "discriminator": [
         216,
         250,
