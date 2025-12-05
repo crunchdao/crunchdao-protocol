@@ -510,23 +510,14 @@ impl CoordinatorPool {
         self.inner.num_events
     }
 
-    /// Add a coordinator to the pool
+    /// Add coordinator to the pool (delegates to Rust implementation)
     fn add_coordinator(&mut self, coordinator_pubkey: &str) -> PyResult<usize> {
         let pubkey = Pubkey::from_str(coordinator_pubkey).map_err(|e| {
             PyErr::new::<pyo3::exceptions::PyValueError, _>(format!("Invalid pubkey: {}", e))
         })?;
-
-        // Find first empty slot
-        for i in 0..MAX_COORDINATORS {
-            if self.inner.coordinators[i] == Pubkey::default() {
-                self.inner.coordinators[i] = pubkey;
-                return Ok(i);
-            }
-        }
-
-        Err(PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(
-            "No empty coordinator slots available",
-        ))
+        self.inner
+            .add_coordinator(pubkey)
+            .map_err(|e| PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(format!("{:?}", e)))
     }
 
     /// Get coordinator index by pubkey
@@ -534,7 +525,6 @@ impl CoordinatorPool {
         let pubkey = Pubkey::from_str(coordinator_pubkey).map_err(|e| {
             PyErr::new::<pyo3::exceptions::PyValueError, _>(format!("Invalid pubkey: {}", e))
         })?;
-
         self.inner
             .get_coordinator_index(&pubkey)
             .map_err(|e| PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(format!("{:?}", e)))
@@ -577,46 +567,36 @@ impl CoordinatorPool {
     /// Add delegation (updates delta)
     fn add_delegation(
         &mut self,
-        coordinator_index: usize,
+        coordinator_pk: &str,
+        staker_pk: &str,
         amount: u64,
-        is_self: bool,
     ) -> PyResult<()> {
-        let state = if is_self {
-            &mut self.inner.self_del_state[coordinator_index]
-        } else {
-            &mut self.inner.del_state[coordinator_index]
-        };
-
-        state.delta_delegation = state
-            .delta_delegation
-            .checked_add(amount as i64)
-            .ok_or_else(|| {
-                PyErr::new::<pyo3::exceptions::PyOverflowError, _>("Overflow adding delegation")
-            })?;
-
+        let coordinator_pubkey = Pubkey::from_str(coordinator_pk).map_err(|e| {
+            PyErr::new::<pyo3::exceptions::PyValueError, _>(format!("Invalid pubkey: {}", e))
+        })?;
+        let staker_pubkey = Pubkey::from_str(staker_pk).map_err(|e| {
+            PyErr::new::<pyo3::exceptions::PyValueError, _>(format!("Invalid pubkey: {}", e))
+        })?;
+        self.inner
+            .add_delegation(&coordinator_pubkey, &staker_pubkey, amount);
         Ok(())
     }
 
     /// Remove delegation (updates delta)
     fn remove_delegation(
         &mut self,
-        coordinator_index: usize,
+        coordinator_pk: &str,
+        staker_pk: &str,
         amount: u64,
-        is_self: bool,
     ) -> PyResult<()> {
-        let state = if is_self {
-            &mut self.inner.self_del_state[coordinator_index]
-        } else {
-            &mut self.inner.del_state[coordinator_index]
-        };
-
-        state.delta_delegation = state
-            .delta_delegation
-            .checked_sub(amount as i64)
-            .ok_or_else(|| {
-                PyErr::new::<pyo3::exceptions::PyOverflowError, _>("Underflow removing delegation")
-            })?;
-
+        let coordinator_pubkey = Pubkey::from_str(coordinator_pk).map_err(|e| {
+            PyErr::new::<pyo3::exceptions::PyValueError, _>(format!("Invalid pubkey: {}", e))
+        })?;
+        let staker_pubkey = Pubkey::from_str(staker_pk).map_err(|e| {
+            PyErr::new::<pyo3::exceptions::PyValueError, _>(format!("Invalid pubkey: {}", e))
+        })?;
+        self.inner
+            .remove_delegation(&coordinator_pubkey, &staker_pubkey, amount, 10_000, true); // TODO: add min_amount_for_coordinator and has_active_crunch
         Ok(())
     }
 
