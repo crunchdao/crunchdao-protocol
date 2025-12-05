@@ -37,8 +37,8 @@ async fn test_undelegate_below_min_with_active_crunch() {
     let dummy_crunch = Pubkey::new_unique();
     set_last_crunch(
         &mut ctx.banks_client,
-        &ctx.payer,             // Admin authority
-        &coordinator_pubkey,    // Coordinator PDA
+        &ctx.payer,          // Admin authority
+        &coordinator_pubkey, // Coordinator PDA
         Some(dummy_crunch),
     )
     .await
