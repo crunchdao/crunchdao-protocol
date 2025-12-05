@@ -239,6 +239,37 @@ export async function addCoordinatorToPoolData(
   return tx;
 }
 
+export async function updateCoordinatorEmissionConfigInstruction(
+  coordinatorPoolProgram: Program<CoordinatorPool>,
+  coordinator: PublicKey,
+  coordinatorPct: bigint,
+  stakerPct: bigint,
+  crunchFundPct: bigint
+): Promise<TransactionInstruction> {
+  const { getCoordinatorPoolConfigPDA, getCoordinatorPoolConfig } = await import(
+    "./coordinator-pool/coordinator-pool-proxy"
+  );
+  const { getSeasonsAddress } = await import("../pdas");
+
+  const poolConfigPDA = await getCoordinatorPoolConfigPDA(coordinatorPoolProgram);
+  const config = await getCoordinatorPoolConfig(coordinatorPoolProgram);
+  const seasonsAddress = getSeasonsAddress();
+
+  return await coordinatorPoolProgram.methods
+    .updateCoordinatorEmissionConfig(
+      new BN(coordinatorPct),
+      new BN(stakerPct),
+      new BN(crunchFundPct)
+    )
+    .accountsPartial({
+      coordinator: coordinator,
+      poolConfig: poolConfigPDA,
+      coordinatorPoolData: config.coordinatorPoolData,
+      seasons: seasonsAddress,
+    })
+    .instruction();
+}
+
 export type CoordinatorPoolService = {
   getCoordinatorPoolDataProxy: () => Promise<CoordinatorPoolDataProxy>;
 };

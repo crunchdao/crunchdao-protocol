@@ -153,4 +153,18 @@ pub mod coordinator_pool {
     pub fn validate_min_stake(ctx: Context<ValidateMinStake>, coordinator: Pubkey) -> Result<()> {
         instructions::validate_min_stake::validate_min_stake(ctx, coordinator)
     }
+
+    pub fn update_coordinator_emission_config(
+        ctx: Context<UpdateCoordinatorEmissionConfig>,
+        coordinator_pct: u64,
+        staker_pct: u64,
+        crunch_fund_pct: u64,
+    ) -> Result<()> {
+        instructions::update_coordinator_emission_config::update_coordinator_emission_config(
+            ctx,
+            coordinator_pct,
+            staker_pct,
+            crunch_fund_pct,
+        )
+    }
 }
