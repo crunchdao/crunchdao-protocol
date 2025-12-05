@@ -1628,16 +1628,16 @@ export type CoordinatorPool = {
       ]
     },
     {
-      "name": "setCoordinatorCrunchEmissionConfig",
+      "name": "setCrunchEmissionConfig",
       "discriminator": [
+        244,
+        60,
+        226,
         216,
-        250,
-        130,
-        205,
-        214,
-        235,
-        123,
-        143
+        13,
+        107,
+        19,
+        102
       ],
       "accounts": [
         {
@@ -2707,33 +2707,6 @@ export type CoordinatorPool = {
       }
     },
     {
-      "name": "coordinatorCrunchEmissionConfig",
-      "repr": {
-        "kind": "c"
-      },
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "cruncherEmissionAmount",
-            "type": "u64"
-          },
-          {
-            "name": "dataproviderEmissionAmount",
-            "type": "u64"
-          },
-          {
-            "name": "computeProviderEmissionAmount",
-            "type": "u64"
-          },
-          {
-            "name": "crunch",
-            "type": "pubkey"
-          }
-        ]
-      }
-    },
-    {
       "name": "coordinatorEmissionConfig",
       "repr": {
         "kind": "c"
@@ -2898,7 +2871,7 @@ export type CoordinatorPool = {
                   "array": [
                     {
                       "defined": {
-                        "name": "coordinatorCrunchEmissionConfig"
+                        "name": "crunchEmissionConfig"
                       }
                     },
                     5
@@ -2941,6 +2914,33 @@ export type CoordinatorPool = {
           },
           {
             "name": "rejected"
+          }
+        ]
+      }
+    },
+    {
+      "name": "crunchEmissionConfig",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "cruncherEmissionAmount",
+            "type": "u64"
+          },
+          {
+            "name": "dataproviderEmissionAmount",
+            "type": "u64"
+          },
+          {
+            "name": "computeProviderEmissionAmount",
+            "type": "u64"
+          },
+          {
+            "name": "crunch",
+            "type": "pubkey"
           }
         ]
       }

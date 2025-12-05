@@ -103,14 +103,14 @@ impl Default for CoordinatorEmissionConfig {
 
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Zeroable, Pod, Eq, Debug, PartialEq)]
 #[repr(C)]
-pub struct CoordinatorCrunchEmissionConfig {
+pub struct CrunchEmissionConfig {
     pub cruncher_emission_amount: u64,
     pub dataprovider_emission_amount: u64,
     pub compute_provider_emission_amount: u64,
     pub crunch: Pubkey,
 }
 
-impl Default for CoordinatorCrunchEmissionConfig {
+impl Default for CrunchEmissionConfig {
     fn default() -> Self {
         Self {
             cruncher_emission_amount: 0,
@@ -142,7 +142,7 @@ pub struct CoordinatorPoolData {
     pub self_del_state: [DelegationState; MAX_COORDINATORS],
     pub coordinator_emissions_config: [CoordinatorEmissionConfig; MAX_COORDINATORS],
     pub coordinator_crunch_fund_config:
-        [[CoordinatorCrunchEmissionConfig; MAX_CRUNCHES_PER_COORDINATOR]; MAX_COORDINATORS],
+        [[CrunchEmissionConfig; MAX_CRUNCHES_PER_COORDINATOR]; MAX_COORDINATORS],
     pub events: [Event; MAX_EVENTS],
     pub num_events: u64,
 }
@@ -157,7 +157,7 @@ impl Default for CoordinatorPoolData {
             del_state: [DelegationState::default(); MAX_COORDINATORS],
             self_del_state: [DelegationState::default(); MAX_COORDINATORS],
             coordinator_emissions_config: [CoordinatorEmissionConfig::default(); MAX_COORDINATORS],
-            coordinator_crunch_fund_config: [[CoordinatorCrunchEmissionConfig::default();
+            coordinator_crunch_fund_config: [[CrunchEmissionConfig::default();
                 MAX_CRUNCHES_PER_COORDINATOR];
                 MAX_COORDINATORS],
             events: [Event::default(); MAX_EVENTS],

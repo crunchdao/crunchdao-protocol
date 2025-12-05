@@ -118,8 +118,7 @@ mod tests {
     use super::*;
     use crate::constants::{CRUNCH_DECIMALS_MULTIPLIER, MAX_CRUNCHES_PER_COORDINATOR, MAX_EVENTS};
     use crate::state::coordinator_pool::{
-        CoordinatorCrunchEmissionConfig, CoordinatorEmissionConfig, CoordinatorPoolData,
-        DelegationState,
+        CoordinatorEmissionConfig, CoordinatorPoolData, CrunchEmissionConfig, DelegationState,
     };
     use crate::state::event::Event;
     use anchor_lang::prelude::Pubkey;
@@ -132,7 +131,7 @@ mod tests {
             del_state: [DelegationState::default(); MAX_COORDINATORS],
             self_del_state: [DelegationState::default(); MAX_COORDINATORS],
             coordinator_emissions_config: [CoordinatorEmissionConfig::default(); MAX_COORDINATORS],
-            coordinator_crunch_fund_config: [[CoordinatorCrunchEmissionConfig::default();
+            coordinator_crunch_fund_config: [[CrunchEmissionConfig::default();
                 MAX_CRUNCHES_PER_COORDINATOR];
                 MAX_COORDINATORS],
             events: [Event::default(); MAX_EVENTS],
