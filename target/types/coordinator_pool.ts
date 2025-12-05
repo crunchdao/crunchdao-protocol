@@ -2968,7 +2968,7 @@ export type CoordinatorPool = {
     {
       "code": 6057,
       "name": "seasonIsLocked",
-      "msg": "Season is locked and cannot be modified"
+      "msg": "Season is locked"
     }
   ],
   "types": [
