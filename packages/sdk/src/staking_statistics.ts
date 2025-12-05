@@ -202,7 +202,7 @@ export class StakingStatistics {
           // Calculate reward using the formula from the Rust program:
           // reward_rate_per_token = (y * reward_ratio) / FRAC_64_MULTIPLIER
           // total_reward = (amount * reward_rate_per_token) / FRAC_64_MULTIPLIER
-          const emission = epochEvent.emission; // Using baseEmission as 'y'
+          const emission = epochEvent.totalEmission;
           const amount = position.amount;
 
           const rewardRatePerToken = (emission * rewardRatio) / FRAC_64_MULTIPLIER;
