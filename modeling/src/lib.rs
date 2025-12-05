@@ -10,7 +10,7 @@ use coordinator_pool::{
             calculate_coordinator_emission as rust_calculate_coordinator_emission,
             EmissionBuckets as RustEmissionBuckets,
         },
-        event::Event,
+        event::{CoordinatorEventData as RustCoordinatorEventData, Event as RustEvent},
         fund_budget::{FundBudget as RustFundBudget, FundBudgetEvent as RustFundBudgetEvent},
     },
     utils::types::FRAC_64_MULTIPLIER,
@@ -373,6 +373,102 @@ impl From<RustEmissionBuckets> for EmissionBuckets {
     }
 }
 
+/// Python wrapper for CoordinatorEventData
+#[pyclass]
+#[derive(Clone)]
+pub struct CoordinatorEventData {
+    #[pyo3(get)]
+    pub self_reward_ratio: u64,
+    #[pyo3(get)]
+    pub other_reward_ratio: u64,
+}
+
+#[pymethods]
+impl CoordinatorEventData {
+    #[new]
+    fn new(self_reward_ratio: u64, other_reward_ratio: u64) -> Self {
+        Self {
+            self_reward_ratio,
+            other_reward_ratio,
+        }
+    }
+
+    fn __repr__(&self) -> String {
+        format!(
+            "CoordinatorEventData(self_reward_ratio={}, other_reward_ratio={})",
+            self.self_reward_ratio, self.other_reward_ratio
+        )
+    }
+}
+
+impl From<RustCoordinatorEventData> for CoordinatorEventData {
+    fn from(data: RustCoordinatorEventData) -> Self {
+        Self {
+            self_reward_ratio: data.self_reward_ratio,
+            other_reward_ratio: data.other_reward_ratio,
+        }
+    }
+}
+
+/// Python wrapper for Event
+#[pyclass]
+#[derive(Clone)]
+pub struct Event {
+    inner: RustEvent,
+}
+
+#[pymethods]
+impl Event {
+    #[new]
+    fn new(epoch: u64, y: u64) -> Self {
+        Self {
+            inner: RustEvent {
+                epoch,
+                y,
+                extra_space: [0; 7],
+                event_data: [RustCoordinatorEventData::default(); MAX_COORDINATORS],
+            },
+        }
+    }
+
+    #[getter]
+    fn epoch(&self) -> u64 {
+        self.inner.epoch
+    }
+
+    #[getter]
+    fn y(&self) -> u64 {
+        self.inner.y
+    }
+
+    /// Get event data for a specific coordinator
+    fn get_coordinator_event_data(&self, coordinator_index: usize) -> CoordinatorEventData {
+        self.inner.event_data[coordinator_index].into()
+    }
+
+    /// Calculate reward for a stake amount
+    fn calculate_reward(
+        &self,
+        amount: u64,
+        coordinator_index: usize,
+        is_coordinator: bool,
+    ) -> PyResult<u64> {
+        self.inner
+            .calculate_reward(amount, coordinator_index, is_coordinator)
+            .map_err(|e| PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(format!("{:?}", e)))
+    }
+
+    fn __repr__(&self) -> String {
+        format!("Event(epoch={}, y={})", self.inner.epoch, self.inner.y)
+    }
+}
+
+impl From<RustEvent> for Event {
+    fn from(event: RustEvent) -> Self {
+        Self { inner: event }
+    }
+}
+
 /// Python wrapper for CoordinatorPoolData
 #[pyclass]
 pub struct CoordinatorPool {
@@ -393,7 +489,7 @@ impl CoordinatorPool {
                 coordinator_emissions_config: [RustCoordinatorEmissionConfig::default();
                     MAX_COORDINATORS],
                 fund_budget: [RustFundBudget::default(); MAX_COORDINATORS],
-                events: [Event::default(); MAX_EVENTS],
+                events: [RustEvent::default(); MAX_EVENTS],
                 num_events: 0,
             },
         }
@@ -459,53 +555,23 @@ impl CoordinatorPool {
     }
 
     /// Get delegation state for a coordinator (other delegations)
-    fn get_delegation_state(&self, coordinator_index: usize) -> PyResult<DelegationState> {
-        if coordinator_index >= MAX_COORDINATORS {
-            return Err(PyErr::new::<pyo3::exceptions::PyIndexError, _>(
-                "Coordinator index out of bounds",
-            ));
-        }
-        Ok(self.inner.del_state[coordinator_index].into())
+    fn get_delegation_state(&self, coordinator_index: usize) -> DelegationState {
+        self.inner.del_state[coordinator_index].into()
     }
 
     /// Get self-delegation state for a coordinator
-    fn get_self_delegation_state(&self, coordinator_index: usize) -> PyResult<DelegationState> {
-        if coordinator_index >= MAX_COORDINATORS {
-            return Err(PyErr::new::<pyo3::exceptions::PyIndexError, _>(
-                "Coordinator index out of bounds",
-            ));
-        }
-        Ok(self.inner.self_del_state[coordinator_index].into())
+    fn get_self_delegation_state(&self, coordinator_index: usize) -> DelegationState {
+        self.inner.self_del_state[coordinator_index].into()
     }
 
     /// Set delegation state for a coordinator
-    fn set_delegation_state(
-        &mut self,
-        coordinator_index: usize,
-        state: DelegationState,
-    ) -> PyResult<()> {
-        if coordinator_index >= MAX_COORDINATORS {
-            return Err(PyErr::new::<pyo3::exceptions::PyIndexError, _>(
-                "Coordinator index out of bounds",
-            ));
-        }
+    fn set_delegation_state(&mut self, coordinator_index: usize, state: DelegationState) {
         self.inner.del_state[coordinator_index] = state.into();
-        Ok(())
     }
 
     /// Set self-delegation state for a coordinator
-    fn set_self_delegation_state(
-        &mut self,
-        coordinator_index: usize,
-        state: DelegationState,
-    ) -> PyResult<()> {
-        if coordinator_index >= MAX_COORDINATORS {
-            return Err(PyErr::new::<pyo3::exceptions::PyIndexError, _>(
-                "Coordinator index out of bounds",
-            ));
-        }
+    fn set_self_delegation_state(&mut self, coordinator_index: usize, state: DelegationState) {
         self.inner.self_del_state[coordinator_index] = state.into();
-        Ok(())
     }
 
     /// Add delegation (updates delta)
@@ -515,12 +581,6 @@ impl CoordinatorPool {
         amount: u64,
         is_self: bool,
     ) -> PyResult<()> {
-        if coordinator_index >= MAX_COORDINATORS {
-            return Err(PyErr::new::<pyo3::exceptions::PyIndexError, _>(
-                "Coordinator index out of bounds",
-            ));
-        }
-
         let state = if is_self {
             &mut self.inner.self_del_state[coordinator_index]
         } else {
@@ -544,12 +604,6 @@ impl CoordinatorPool {
         amount: u64,
         is_self: bool,
     ) -> PyResult<()> {
-        if coordinator_index >= MAX_COORDINATORS {
-            return Err(PyErr::new::<pyo3::exceptions::PyIndexError, _>(
-                "Coordinator index out of bounds",
-            ));
-        }
-
         let state = if is_self {
             &mut self.inner.self_del_state[coordinator_index]
         } else {
@@ -567,40 +621,20 @@ impl CoordinatorPool {
     }
 
     /// Get coordinator emission config
-    fn get_emission_config(&self, coordinator_index: usize) -> PyResult<CoordinatorEmissionConfig> {
-        if coordinator_index >= MAX_COORDINATORS {
-            return Err(PyErr::new::<pyo3::exceptions::PyIndexError, _>(
-                "Coordinator index out of bounds",
-            ));
-        }
-        Ok(self.inner.coordinator_emissions_config[coordinator_index].into())
+    fn get_emission_config(&self, coordinator_index: usize) -> CoordinatorEmissionConfig {
+        self.inner.coordinator_emissions_config[coordinator_index].into()
     }
 
     /// Set coordinator emission config
-    fn set_emission_config(
-        &mut self,
-        coordinator_index: usize,
-        config: CoordinatorEmissionConfig,
-    ) -> PyResult<()> {
-        if coordinator_index >= MAX_COORDINATORS {
-            return Err(PyErr::new::<pyo3::exceptions::PyIndexError, _>(
-                "Coordinator index out of bounds",
-            ));
-        }
+    fn set_emission_config(&mut self, coordinator_index: usize, config: CoordinatorEmissionConfig) {
         self.inner.coordinator_emissions_config[coordinator_index] = config.into();
-        Ok(())
     }
 
     /// Get fund budget for a coordinator
-    fn get_fund_budget(&self, coordinator_index: usize) -> PyResult<FundBudget> {
-        if coordinator_index >= MAX_COORDINATORS {
-            return Err(PyErr::new::<pyo3::exceptions::PyIndexError, _>(
-                "Coordinator index out of bounds",
-            ));
-        }
-        Ok(FundBudget {
+    fn get_fund_budget(&self, coordinator_index: usize) -> FundBudget {
+        FundBudget {
             inner: self.inner.fund_budget[coordinator_index],
-        })
+        }
     }
 
     /// Calculate effective stake for a coordinator
@@ -608,15 +642,9 @@ impl CoordinatorPool {
         &mut self,
         coordinator_index: usize,
         max_effective_stake: u64,
-    ) -> PyResult<u64> {
-        if coordinator_index >= MAX_COORDINATORS {
-            return Err(PyErr::new::<pyo3::exceptions::PyIndexError, _>(
-                "Coordinator index out of bounds",
-            ));
-        }
-        Ok(self
-            .inner
-            .calculate_coordinator_effective_stake(coordinator_index, max_effective_stake))
+    ) -> u64 {
+        self.inner
+            .calculate_coordinator_effective_stake(coordinator_index, max_effective_stake)
     }
 
     /// Calculate total effective stake for base emissions
@@ -660,6 +688,38 @@ impl CoordinatorPool {
             .map_err(|e| PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(format!("{:?}", e)))
     }
 
+    /// Get an event by index (uses circular buffer with modulo MAX_EVENTS)
+    fn get_event(&self, index: usize) -> Event {
+        Event {
+            inner: *self.inner.get_event(index),
+        }
+    }
+
+    /// Advance delta delegation (apply deltas to totals)
+    fn advance_delta_delegation(&mut self) -> PyResult<()> {
+        self.inner
+            .advance_delta_delegation()
+            .map_err(|e| PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(format!("{:?}", e)))
+    }
+
+    /// Assert that the pool is up to date with the current epoch
+    fn assert_up_to_date(&self, current_epoch: u64) -> PyResult<()> {
+        self.inner
+            .assert_up_to_date(current_epoch)
+            .map_err(|e| PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(format!("{:?}", e)))
+    }
+
+    /// Get coordinator pubkey as string
+    fn get_coordinator_pubkey(&self, coordinator_index: usize) -> String {
+        self.inner.coordinators[coordinator_index].to_string()
+    }
+
+    /// Get total delegation (self + other) for a coordinator
+    fn get_total_delegation(&self, coordinator_index: usize) -> u64 {
+        self.inner.del_state[coordinator_index].total_delegation
+            + self.inner.self_del_state[coordinator_index].total_delegation
+    }
+
     fn __repr__(&self) -> String {
         format!(
             "CoordinatorPool(epoch={}, events={}, claimable_rewards={})",
@@ -700,6 +760,8 @@ fn crunch_modeling(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<DelegationState>()?;
     m.add_class::<CoordinatorEmissionConfig>()?;
     m.add_class::<EmissionBuckets>()?;
+    m.add_class::<CoordinatorEventData>()?;
+    m.add_class::<Event>()?;
     m.add_class::<CoordinatorPool>()?;
     m.add_function(wrap_pyfunction!(calculate_coordinator_emission, m)?)?;
     m.add_function(wrap_pyfunction!(frac64_multiplier, m)?)?;
