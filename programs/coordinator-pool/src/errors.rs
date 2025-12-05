@@ -55,6 +55,8 @@ pub enum CoordinatorPoolError {
     TooManyCoordinatorsForSeason,
     #[msg("Maximum crunch slots reached per coordinator (max 5)")]
     MaxCrunchSlotsReached,
+    #[msg("Crunch emission amount exceeds maximum allowed")]
+    CrunchEmissionAmountExceedsMax,
     #[msg("No active season")]
     NoActiveSeason,
     #[msg("No proposed reward program authority has been set")]
@@ -99,4 +101,8 @@ pub enum CoordinatorPoolError {
     InvalidCoordinatorForCrunch,
     #[msg("Advance epoch before adding more emission checkpoints")]
     CheckpointbufferNeedsAdvancing,
+    #[msg("Invalid emission config: percentages must sum to 100% and be within allowed ranges")]
+    InvalidEmissionConfig,
+    #[msg("Season is locked")]
+    SeasonIsLocked,
 }
