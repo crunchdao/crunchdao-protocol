@@ -1042,7 +1042,12 @@ mod tests {
     #[test]
     #[allow(deprecated)]
     fn test_circular_events() {
-        let mut pool_data = CoordinatorPoolData::default();
+        // Allocate directly on heap to avoid stack overflow (8.19 MB struct)
+        let mut pool_data = unsafe {
+            let layout = std::alloc::Layout::new::<CoordinatorPoolData>();
+            let ptr = std::alloc::alloc_zeroed(layout) as *mut CoordinatorPoolData;
+            Box::from_raw(ptr)
+        };
 
         pool_data.get_event_mut(1).epoch = 123;
         assert_eq!(pool_data.get_event(1 + MAX_EVENTS).epoch, 123);
@@ -1053,7 +1058,12 @@ mod tests {
     #[test]
     fn test_min_activation_on_undelegate() {
         // Tests minimum self-delegation requirement for coordinators
-        let mut pool_data = CoordinatorPoolData::default();
+        // Allocate directly on heap to avoid stack overflow (8.19 MB struct)
+        let mut pool_data = unsafe {
+            let layout = std::alloc::Layout::new::<CoordinatorPoolData>();
+            let ptr = std::alloc::alloc_zeroed(layout) as *mut CoordinatorPoolData;
+            Box::from_raw(ptr)
+        };
 
         let coordinator_key = Pubkey::new_unique();
         let (coordinator_stake_account, _) =
@@ -1165,7 +1175,19 @@ mod tests {
 
     #[test]
     fn test_calculate_seasons_reward() {
-        let mut pool_data = CoordinatorPoolData::default();
+        // Use Box with zeroed memory to allocate directly on heap (struct is 8.19 MB)
+        // Box::new() would still construct on stack first, causing overflow
+        let mut pool_data = unsafe {
+            let layout = std::alloc::Layout::new::<CoordinatorPoolData>();
+            let ptr = std::alloc::alloc_zeroed(layout) as *mut CoordinatorPoolData;
+            Box::from_raw(ptr)
+        };
+        // EmissionCheckpointsBuffer is 2.76 MB - also allocate directly on heap
+        let mut emission_checkpoints_buffer = unsafe {
+            let layout = std::alloc::Layout::new::<EmissionCheckpointsBuffer>();
+            let ptr = std::alloc::alloc_zeroed(layout) as *mut EmissionCheckpointsBuffer;
+            Box::from_raw(ptr)
+        };
 
         let mut test_staking_state = TestStakingState::new();
 
@@ -1300,7 +1322,7 @@ mod tests {
             staker_fund_pct: FRAC_64_MULTIPLIER * 9 / 10,  // 90%
             coordinator_min_activation_selfstake: 100 * CRUNCH_DECIMALS_MULTIPLIER,
             coordinator_min_active_stake: 100 * CRUNCH_DECIMALS_MULTIPLIER,
-            emission_checkpoints_buffer: &mut EmissionCheckpointsBuffer::default(),
+            emission_checkpoints_buffer: &mut *emission_checkpoints_buffer,
         };
         pool_data.advance(params_1).unwrap();
         assert_eq!(pool_data.last_updated_epoch, 1);
@@ -1371,7 +1393,7 @@ mod tests {
             staker_fund_pct: FRAC_64_MULTIPLIER * 9 / 10,  // 90%
             coordinator_min_activation_selfstake: 100 * CRUNCH_DECIMALS_MULTIPLIER,
             coordinator_min_active_stake: 100 * CRUNCH_DECIMALS_MULTIPLIER,
-            emission_checkpoints_buffer: &mut EmissionCheckpointsBuffer::default(),
+            emission_checkpoints_buffer: &mut *emission_checkpoints_buffer,
         };
         pool_data.advance(params_2).unwrap();
         assert_eq!(pool_data.last_updated_epoch, 2);
@@ -1459,7 +1481,7 @@ mod tests {
             staker_fund_pct: FRAC_64_MULTIPLIER * 9 / 10,  // 90%
             coordinator_min_activation_selfstake: 100 * CRUNCH_DECIMALS_MULTIPLIER,
             coordinator_min_active_stake: 100 * CRUNCH_DECIMALS_MULTIPLIER,
-            emission_checkpoints_buffer: &mut EmissionCheckpointsBuffer::default(),
+            emission_checkpoints_buffer: &mut *emission_checkpoints_buffer,
         };
         pool_data.advance(params_3).unwrap();
         assert_eq!(pool_data.last_updated_epoch, 3);
@@ -1605,8 +1627,12 @@ mod tests {
     }
 
     fn setup_pool_and_delegation_for_emission_test() -> Box<CoordinatorPoolData> {
-        // Allocate on heap to avoid stack overflow in tests
-        let mut pool_data = Box::new(CoordinatorPoolData::default());
+        // Allocate directly on heap to avoid stack overflow (8.19 MB struct)
+        let mut pool_data = unsafe {
+            let layout = std::alloc::Layout::new::<CoordinatorPoolData>();
+            let ptr = std::alloc::alloc_zeroed(layout) as *mut CoordinatorPoolData;
+            Box::from_raw(ptr)
+        };
 
         // First coordinator goes over max effective stake
         // self=4M, other=4M -> CES=min(max_effective_stake=4M, other + min(self, other))
