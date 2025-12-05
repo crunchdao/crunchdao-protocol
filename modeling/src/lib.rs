@@ -746,6 +746,19 @@ impl CoordinatorPool {
             .collect()
     }
 
+    /// Derive coordinator accounts (stake_account, positions_account)
+    #[staticmethod]
+    fn derive_coordinator_accounts(coordinator_pubkey: &str) -> PyResult<(String, String)> {
+        let coordinator = Pubkey::from_str(coordinator_pubkey).map_err(|e| {
+            PyErr::new::<pyo3::exceptions::PyValueError, _>(format!("Invalid pubkey: {}", e))
+        })?;
+
+        let (stake_account, positions_account) =
+            RustCoordinatorPoolData::derive_coordinator_accounts(&coordinator);
+
+        Ok((stake_account.to_string(), positions_account.to_string()))
+    }
+
     fn __repr__(&self) -> String {
         format!(
             "CoordinatorPool(epoch={}, events={}, claimable_rewards={})",
@@ -778,6 +791,19 @@ fn frac64_to_pct(frac64_value: u64) -> f64 {
     frac64_value as f64 * 100.0 / FRAC_64_MULTIPLIER as f64
 }
 
+/// Derive coordinator accounts (stake_account, positions_account)
+#[pyfunction]
+fn derive_coordinator_accounts(coordinator_pubkey: &str) -> PyResult<(String, String)> {
+    let coordinator = Pubkey::from_str(coordinator_pubkey).map_err(|e| {
+        PyErr::new::<pyo3::exceptions::PyValueError, _>(format!("Invalid pubkey: {}", e))
+    })?;
+
+    let (stake_account, positions_account) =
+        RustCoordinatorPoolData::derive_coordinator_accounts(&coordinator);
+
+    Ok((stake_account.to_string(), positions_account.to_string()))
+}
+
 /// Python module
 #[pymodule]
 fn crunch_modeling(m: &Bound<'_, PyModule>) -> PyResult<()> {
@@ -793,5 +819,6 @@ fn crunch_modeling(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(frac64_multiplier, m)?)?;
     m.add_function(wrap_pyfunction!(pct_to_frac64, m)?)?;
     m.add_function(wrap_pyfunction!(frac64_to_pct, m)?)?;
+    m.add_function(wrap_pyfunction!(derive_coordinator_accounts, m)?)?;
     Ok(())
 }
