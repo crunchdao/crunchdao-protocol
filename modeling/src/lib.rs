@@ -2,10 +2,14 @@ use coordinator_pool::{
     constants::{MAX_COORDINATORS, MAX_EVENTS},
     state::{
         coordinator_pool::{
-            AdvanceEpochParams as RustAdvanceEpochParams, CoordinatorEmissionConfig as RustCoordinatorEmissionConfig,
+            AdvanceEpochParams as RustAdvanceEpochParams,
+            CoordinatorEmissionConfig as RustCoordinatorEmissionConfig,
             CoordinatorPoolData as RustCoordinatorPoolData, DelegationState as RustDelegationState,
         },
-        emission_bucket::{calculate_coordinator_emission as rust_calculate_coordinator_emission, EmissionBuckets as RustEmissionBuckets},
+        emission_bucket::{
+            calculate_coordinator_emission as rust_calculate_coordinator_emission,
+            EmissionBuckets as RustEmissionBuckets,
+        },
         event::Event,
         fund_budget::{FundBudget as RustFundBudget, FundBudgetEvent as RustFundBudgetEvent},
     },
@@ -168,7 +172,12 @@ impl FundBudget {
         delegator_emission: u64,
     ) -> PyResult<()> {
         self.inner
-            .add_emissions(epoch, crunch_emission, coordinator_emission, delegator_emission)
+            .add_emissions(
+                epoch,
+                crunch_emission,
+                coordinator_emission,
+                delegator_emission,
+            )
             .map_err(|e| PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(format!("{:?}", e)))
     }
 
@@ -381,7 +390,8 @@ impl CoordinatorPool {
                 coordinators: [Pubkey::default(); MAX_COORDINATORS],
                 del_state: [RustDelegationState::default(); MAX_COORDINATORS],
                 self_del_state: [RustDelegationState::default(); MAX_COORDINATORS],
-                coordinator_emissions_config: [RustCoordinatorEmissionConfig::default(); MAX_COORDINATORS],
+                coordinator_emissions_config: [RustCoordinatorEmissionConfig::default();
+                    MAX_COORDINATORS],
                 fund_budget: [RustFundBudget::default(); MAX_COORDINATORS],
                 events: [Event::default(); MAX_EVENTS],
                 num_events: 0,
@@ -406,8 +416,9 @@ impl CoordinatorPool {
 
     /// Add a coordinator to the pool
     fn add_coordinator(&mut self, coordinator_pubkey: &str) -> PyResult<usize> {
-        let pubkey = Pubkey::from_str(coordinator_pubkey)
-            .map_err(|e| PyErr::new::<pyo3::exceptions::PyValueError, _>(format!("Invalid pubkey: {}", e)))?;
+        let pubkey = Pubkey::from_str(coordinator_pubkey).map_err(|e| {
+            PyErr::new::<pyo3::exceptions::PyValueError, _>(format!("Invalid pubkey: {}", e))
+        })?;
 
         // Find first empty slot
         for i in 0..MAX_COORDINATORS {
@@ -424,8 +435,9 @@ impl CoordinatorPool {
 
     /// Get coordinator index by pubkey
     fn get_coordinator_index(&self, coordinator_pubkey: &str) -> PyResult<usize> {
-        let pubkey = Pubkey::from_str(coordinator_pubkey)
-            .map_err(|e| PyErr::new::<pyo3::exceptions::PyValueError, _>(format!("Invalid pubkey: {}", e)))?;
+        let pubkey = Pubkey::from_str(coordinator_pubkey).map_err(|e| {
+            PyErr::new::<pyo3::exceptions::PyValueError, _>(format!("Invalid pubkey: {}", e))
+        })?;
 
         self.inner
             .get_coordinator_index(&pubkey)
@@ -467,7 +479,11 @@ impl CoordinatorPool {
     }
 
     /// Set delegation state for a coordinator
-    fn set_delegation_state(&mut self, coordinator_index: usize, state: DelegationState) -> PyResult<()> {
+    fn set_delegation_state(
+        &mut self,
+        coordinator_index: usize,
+        state: DelegationState,
+    ) -> PyResult<()> {
         if coordinator_index >= MAX_COORDINATORS {
             return Err(PyErr::new::<pyo3::exceptions::PyIndexError, _>(
                 "Coordinator index out of bounds",
@@ -478,7 +494,11 @@ impl CoordinatorPool {
     }
 
     /// Set self-delegation state for a coordinator
-    fn set_self_delegation_state(&mut self, coordinator_index: usize, state: DelegationState) -> PyResult<()> {
+    fn set_self_delegation_state(
+        &mut self,
+        coordinator_index: usize,
+        state: DelegationState,
+    ) -> PyResult<()> {
         if coordinator_index >= MAX_COORDINATORS {
             return Err(PyErr::new::<pyo3::exceptions::PyIndexError, _>(
                 "Coordinator index out of bounds",
@@ -489,7 +509,12 @@ impl CoordinatorPool {
     }
 
     /// Add delegation (updates delta)
-    fn add_delegation(&mut self, coordinator_index: usize, amount: u64, is_self: bool) -> PyResult<()> {
+    fn add_delegation(
+        &mut self,
+        coordinator_index: usize,
+        amount: u64,
+        is_self: bool,
+    ) -> PyResult<()> {
         if coordinator_index >= MAX_COORDINATORS {
             return Err(PyErr::new::<pyo3::exceptions::PyIndexError, _>(
                 "Coordinator index out of bounds",
@@ -505,13 +530,20 @@ impl CoordinatorPool {
         state.delta_delegation = state
             .delta_delegation
             .checked_add(amount as i64)
-            .ok_or_else(|| PyErr::new::<pyo3::exceptions::PyOverflowError, _>("Overflow adding delegation"))?;
+            .ok_or_else(|| {
+                PyErr::new::<pyo3::exceptions::PyOverflowError, _>("Overflow adding delegation")
+            })?;
 
         Ok(())
     }
 
     /// Remove delegation (updates delta)
-    fn remove_delegation(&mut self, coordinator_index: usize, amount: u64, is_self: bool) -> PyResult<()> {
+    fn remove_delegation(
+        &mut self,
+        coordinator_index: usize,
+        amount: u64,
+        is_self: bool,
+    ) -> PyResult<()> {
         if coordinator_index >= MAX_COORDINATORS {
             return Err(PyErr::new::<pyo3::exceptions::PyIndexError, _>(
                 "Coordinator index out of bounds",
@@ -527,7 +559,9 @@ impl CoordinatorPool {
         state.delta_delegation = state
             .delta_delegation
             .checked_sub(amount as i64)
-            .ok_or_else(|| PyErr::new::<pyo3::exceptions::PyOverflowError, _>("Underflow removing delegation"))?;
+            .ok_or_else(|| {
+                PyErr::new::<pyo3::exceptions::PyOverflowError, _>("Underflow removing delegation")
+            })?;
 
         Ok(())
     }
@@ -543,7 +577,11 @@ impl CoordinatorPool {
     }
 
     /// Set coordinator emission config
-    fn set_emission_config(&mut self, coordinator_index: usize, config: CoordinatorEmissionConfig) -> PyResult<()> {
+    fn set_emission_config(
+        &mut self,
+        coordinator_index: usize,
+        config: CoordinatorEmissionConfig,
+    ) -> PyResult<()> {
         if coordinator_index >= MAX_COORDINATORS {
             return Err(PyErr::new::<pyo3::exceptions::PyIndexError, _>(
                 "Coordinator index out of bounds",
