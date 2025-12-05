@@ -356,3 +356,152 @@ pub async fn set_crunch_emission_config(
     )
     .await
 }
+
+/// Initialize seasons account
+///
+/// Account structure:
+/// - signer: Reward program authority (signer)
+/// - pool_config: Pool config PDA
+/// - seasons: Seasons PDA
+/// - system_program: System program
+pub async fn initialise_seasons(
+    banks_client: &mut BanksClient,
+    signer: &Keypair,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let pool_config =
+        Pubkey::find_program_address(&[COORDINATOR_POOL_CONFIG.as_bytes()], &coordinator_pool::ID)
+            .0;
+
+    let seasons_pda = Pubkey::find_program_address(
+        &[coordinator_pool::constants::SEASONS_SEED.as_bytes()],
+        &coordinator_pool::ID,
+    )
+    .0;
+
+    let accounts = coordinator_pool::accounts::InitialiseSeasons {
+        signer: signer.pubkey(),
+        pool_config,
+        seasons: seasons_pda,
+        system_program: system_program::ID,
+    };
+
+    let data = coordinator_pool::instruction::InitialiseSeasons {};
+
+    let instruction = Instruction {
+        program_id: coordinator_pool::ID,
+        accounts: accounts.to_account_metas(None),
+        data: data.data(),
+    };
+
+    submit_transaction(
+        banks_client,
+        &[instruction],
+        &signer.pubkey(),
+        &[signer],
+        "Initialize seasons",
+    )
+    .await
+}
+
+/// Create a season
+///
+/// Account structure:
+/// - signer: Reward program authority (signer)
+/// - pool_config: Pool config PDA
+/// - seasons: Seasons PDA
+pub async fn create_season(
+    banks_client: &mut BanksClient,
+    signer: &Keypair,
+    start_epoch: u64,
+    end_epoch: u64,
+    epoch_emission: u64,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let pool_config =
+        Pubkey::find_program_address(&[COORDINATOR_POOL_CONFIG.as_bytes()], &coordinator_pool::ID)
+            .0;
+
+    let seasons_pda = Pubkey::find_program_address(
+        &[coordinator_pool::constants::SEASONS_SEED.as_bytes()],
+        &coordinator_pool::ID,
+    )
+    .0;
+
+    let accounts = coordinator_pool::accounts::CreateSeason {
+        signer: signer.pubkey(),
+        pool_config,
+        seasons: seasons_pda,
+    };
+
+    let data = coordinator_pool::instruction::CreateSeason {
+        start_epoch,
+        end_epoch,
+        epoch_emission,
+    };
+
+    let instruction = Instruction {
+        program_id: coordinator_pool::ID,
+        accounts: accounts.to_account_metas(None),
+        data: data.data(),
+    };
+
+    submit_transaction(
+        banks_client,
+        &[instruction],
+        &signer.pubkey(),
+        &[signer],
+        "Create season",
+    )
+    .await
+}
+
+/// Lock a season with coordinators
+///
+/// Account structure:
+/// - signer: Reward program authority (signer)
+/// - pool_config: Pool config PDA
+/// - coordinator_pool_data: Pool data account
+/// - seasons: Seasons PDA
+pub async fn lock_season(
+    banks_client: &mut BanksClient,
+    signer: &Keypair,
+    pool_data_pubkey: &Pubkey,
+    season_index: u64,
+    coordinators: Vec<u64>,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let pool_config =
+        Pubkey::find_program_address(&[COORDINATOR_POOL_CONFIG.as_bytes()], &coordinator_pool::ID)
+            .0;
+
+    let seasons_pda = Pubkey::find_program_address(
+        &[coordinator_pool::constants::SEASONS_SEED.as_bytes()],
+        &coordinator_pool::ID,
+    )
+    .0;
+
+    let accounts = coordinator_pool::accounts::LockSeason {
+        signer: signer.pubkey(),
+        pool_config,
+        coordinator_pool_data: *pool_data_pubkey,
+        seasons: seasons_pda,
+    };
+
+    let data = coordinator_pool::instruction::LockSeason {
+        season_index,
+        coordinators,
+    };
+
+    let instruction = Instruction {
+        program_id: coordinator_pool::ID,
+        accounts: accounts.to_account_metas(None),
+        data: data.data(),
+    };
+
+    submit_transaction(
+        banks_client,
+        &[instruction],
+        &signer.pubkey(),
+        &[signer],
+        "Lock season",
+    )
+    .await
+}

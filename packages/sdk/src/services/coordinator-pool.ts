@@ -21,7 +21,9 @@ export {
 } from "./coordinator-pool/coordinator-pool-proxy";
 export { COORDINATOR_POOL_CONFIG } from "./coordinator-pool/constants";
 export { SEASONS_SEED } from "./coordinator-pool/constants";
-const COORDINATOR_POOL_DATA_SPACE = 500_008;
+// Must match CoordinatorPoolData::LEN in Rust (1 MB)
+// Actual size needed: ~834,536 bytes
+const COORDINATOR_POOL_DATA_SPACE = 1 * 1024 * 1024 + 8; // 1 MB + discriminator
 
 /**
  * Get the reward custody token account address for the coordinator pool
@@ -235,6 +237,37 @@ export async function addCoordinatorToPoolData(
   const tx = await coordinatorPoolProgram.methods.addCoordinator(coordinator).rpc();
 
   return tx;
+}
+
+export async function updateCoordinatorEmissionConfigInstruction(
+  coordinatorPoolProgram: Program<CoordinatorPool>,
+  coordinator: PublicKey,
+  coordinatorPct: bigint,
+  stakerPct: bigint,
+  crunchFundPct: bigint
+): Promise<TransactionInstruction> {
+  const { getCoordinatorPoolConfigPDA, getCoordinatorPoolConfig } = await import(
+    "./coordinator-pool/coordinator-pool-proxy"
+  );
+  const { getSeasonsAddress } = await import("../pdas");
+
+  const poolConfigPDA = await getCoordinatorPoolConfigPDA(coordinatorPoolProgram);
+  const config = await getCoordinatorPoolConfig(coordinatorPoolProgram);
+  const seasonsAddress = getSeasonsAddress();
+
+  return await coordinatorPoolProgram.methods
+    .updateCoordinatorEmissionConfig(
+      new BN(coordinatorPct),
+      new BN(stakerPct),
+      new BN(crunchFundPct)
+    )
+    .accountsPartial({
+      coordinator: coordinator,
+      poolConfig: poolConfigPDA,
+      coordinatorPoolData: config.coordinatorPoolData,
+      seasons: seasonsAddress,
+    })
+    .instruction();
 }
 
 export type CoordinatorPoolService = {

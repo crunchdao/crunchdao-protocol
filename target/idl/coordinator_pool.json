@@ -1932,6 +1932,103 @@
       ]
     },
     {
+      "name": "update_coordinator_emission_config",
+      "discriminator": [
+        199,
+        50,
+        47,
+        246,
+        239,
+        168,
+        82,
+        227
+      ],
+      "accounts": [
+        {
+          "name": "coordinator",
+          "signer": true
+        },
+        {
+          "name": "pool_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  51
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "coordinator_pool_data",
+          "writable": true,
+          "relations": [
+            "pool_config"
+          ]
+        },
+        {
+          "name": "seasons",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  97,
+                  115,
+                  111,
+                  110,
+                  115
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "coordinator_pct",
+          "type": "u64"
+        },
+        {
+          "name": "staker_pct",
+          "type": "u64"
+        },
+        {
+          "name": "crunch_fund_pct",
+          "type": "u64"
+        }
+      ]
+    },
+    {
       "name": "update_coordinator_fund_pct",
       "discriminator": [
         74,
@@ -2668,6 +2765,16 @@
       "code": 6045,
       "name": "CrunchEmissionAmountExceedsMax",
       "msg": "Crunch emission amount exceeds maximum allowed"
+    },
+    {
+      "code": 6046,
+      "name": "InvalidEmissionConfig",
+      "msg": "Invalid emission config: percentages must sum to 100%"
+    },
+    {
+      "code": 6047,
+      "name": "SeasonIsLocked",
+      "msg": "Season is locked"
     }
   ],
   "types": [
@@ -2881,6 +2988,19 @@
             }
           },
           {
+            "name": "fund_budget",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "FundBudget"
+                  }
+                },
+                215
+              ]
+            }
+          },
+          {
             "name": "events",
             "type": {
               "array": [
@@ -3016,6 +3136,127 @@
                 215
               ]
             }
+          }
+        ]
+      }
+    },
+    {
+      "name": "FundBudget",
+      "docs": [
+        "Fund budget tracking with expiring emissions (52-week rolling window)"
+      ],
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "crunch_balance",
+            "docs": [
+              "Current balance available for crunch rewards"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "coordinator_balance",
+            "docs": [
+              "Current balance available for coordinator rewards"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "delegator_balance",
+            "docs": [
+              "Current balance available for delegator rewards"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "num_events",
+            "docs": [
+              "Total number of events ever created (monotonically increasing)"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "events",
+            "docs": [
+              "Circular buffer of emission events (52 weeks of data)"
+            ],
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "FundBudgetEvent"
+                  }
+                },
+                52
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "FundBudgetEvent",
+      "docs": [
+        "Represents emissions for a single epoch that will expire after 52 weeks if unused"
+      ],
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "epoch",
+            "docs": [
+              "Epoch number when these emissions were added"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "crunch_emission",
+            "docs": [
+              "Emission allocated to crunches this epoch"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "coordinator_emission",
+            "docs": [
+              "Emission allocated to coordinators this epoch"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "delegator_emission",
+            "docs": [
+              "Emission allocated to delegators this epoch"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "crunch_spent",
+            "docs": [
+              "Amount spent from crunch emissions"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "coordinator_spent",
+            "docs": [
+              "Amount spent from coordinator emissions"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "delegator_spent",
+            "docs": [
+              "Amount spent from delegator emissions"
+            ],
+            "type": "u64"
           }
         ]
       }

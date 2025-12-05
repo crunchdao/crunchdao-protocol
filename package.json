@@ -12,6 +12,7 @@
     "format:check": "prettier . --check",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
+    "flint": "yarn format && yarn lint:fix",
     "build:anchor": "anchor build && cp -r target/types/* packages/programs/src/ && cp -r target/idl/* packages/programs/src/",
     "build:packages": "turbo run build",
     "build": "yarn build:anchor && turbo run build",

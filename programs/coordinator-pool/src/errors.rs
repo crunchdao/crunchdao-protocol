@@ -75,4 +75,8 @@ pub enum CoordinatorPoolError {
     BaseEmissionTooHigh,
     #[msg("Crunch emission amount exceeds maximum allowed")]
     CrunchEmissionAmountExceedsMax,
+    #[msg("Invalid emission config: percentages must sum to 100%")]
+    InvalidEmissionConfig,
+    #[msg("Season is locked")]
+    SeasonIsLocked,
 }
