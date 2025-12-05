@@ -1755,14 +1755,14 @@ export type CoordinatorPool = {
     {
       "name": "setCrunchEmissionConfig",
       "discriminator": [
+        244,
+        60,
+        226,
         216,
-        250,
-        130,
-        205,
-        214,
-        235,
-        123,
-        143
+        13,
+        107,
+        19,
+        102
       ],
       "accounts": [
         {
@@ -2058,6 +2058,103 @@ export type CoordinatorPool = {
       "args": [
         {
           "name": "baseEmission",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "updateCoordinatorEmissionConfig",
+      "discriminator": [
+        199,
+        50,
+        47,
+        246,
+        239,
+        168,
+        82,
+        227
+      ],
+      "accounts": [
+        {
+          "name": "coordinator",
+          "signer": true
+        },
+        {
+          "name": "poolConfig",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  51
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "coordinatorPoolData",
+          "writable": true,
+          "relations": [
+            "poolConfig"
+          ]
+        },
+        {
+          "name": "seasons",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  97,
+                  115,
+                  111,
+                  110,
+                  115
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "coordinatorPct",
+          "type": "u64"
+        },
+        {
+          "name": "stakerPct",
+          "type": "u64"
+        },
+        {
+          "name": "crunchFundPct",
           "type": "u64"
         }
       ]
@@ -2765,93 +2862,113 @@ export type CoordinatorPool = {
     },
     {
       "code": 6036,
+      "name": "crunchEmissionAmountExceedsMax",
+      "msg": "Crunch emission amount exceeds maximum allowed"
+    },
+    {
+      "code": 6037,
       "name": "noActiveSeason",
       "msg": "No active season"
     },
     {
-      "code": 6037,
+      "code": 6038,
       "name": "noProposedRewardAuthority",
       "msg": "No proposed reward program authority has been set"
     },
     {
-      "code": 6038,
+      "code": 6039,
       "name": "onlyProposedRewardAuthorityCanAccept",
       "msg": "Only the proposed reward program authority can accept"
     },
     {
-      "code": 6039,
+      "code": 6040,
       "name": "genericOverflow",
       "msg": "An arithmetic operation unexpectedly overflowed"
     },
     {
-      "code": 6040,
+      "code": 6041,
       "name": "invalidStakePositionsAccount",
       "msg": "Stake positions account does not match the staking account owner"
     },
     {
-      "code": 6041,
+      "code": 6042,
       "name": "coordinatorMinActivationAmountViolation",
       "msg": "Coordinator's active stake is below the minimum required amount"
     },
     {
-      "code": 6042,
+      "code": 6043,
       "name": "insufficientSelfStakeForCoordinator",
       "msg": "Insufficient self-stake for coordinator activation"
     },
     {
-      "code": 6043,
+      "code": 6044,
       "name": "genericUnderflow",
       "msg": "An arithmetic operation unexpectedly underflowed"
     },
     {
-      "code": 6044,
+      "code": 6045,
       "name": "baseEmissionTooHigh",
       "msg": "Base emission value is too high"
     },
     {
-      "code": 6045,
+      "code": 6046,
       "name": "tooManyCrunchers",
       "msg": "Too many crunchers for checkpoint"
     },
     {
-      "code": 6046,
+      "code": 6047,
       "name": "tooManyComputeProviders",
       "msg": "Too many compute providers for checkpoint"
     },
     {
-      "code": 6047,
+      "code": 6048,
       "name": "tooManyDataProviders",
       "msg": "Too many data providers for checkpoint"
     },
     {
-      "code": 6048,
+      "code": 6049,
       "name": "rewardProgramAuthorityRequired",
       "msg": "Only reward program authority can perform this action"
     },
     {
-      "code": 6049,
+      "code": 6050,
       "name": "invalidEmissionCheckpointsAccount",
       "msg": "Invalid emission checkpoints account"
     },
     {
-      "code": 6050,
+      "code": 6051,
       "name": "mismatchedCruncherArrayLengths",
       "msg": "Cruncher pubkeys and rewards arrays must have the same length"
     },
     {
-      "code": 6051,
+      "code": 6052,
       "name": "mismatchedComputeProviderArrayLengths",
       "msg": "Compute provider pubkeys and rewards arrays must have the same length"
     },
     {
-      "code": 6052,
+      "code": 6053,
       "name": "mismatchedDataProviderArrayLengths",
       "msg": "Data provider pubkeys and rewards arrays must have the same length"
     },
     {
-      "code": 6053,
+      "code": 6054,
       "name": "invalidCoordinatorForCrunch",
       "msg": "The coordinator does not own this crunch"
+    },
+    {
+      "code": 6055,
+      "name": "checkpointbufferNeedsAdvancing",
+      "msg": "Advance epoch before adding more emission checkpoints"
+    },
+    {
+      "code": 6056,
+      "name": "invalidEmissionConfig",
+      "msg": "Invalid emission config: percentages must sum to 100% and be within allowed ranges"
+    },
+    {
+      "code": 6057,
+      "name": "seasonIsLocked",
+      "msg": "Season is locked and cannot be modified"
     }
   ],
   "types": [
@@ -2904,33 +3021,6 @@ export type CoordinatorPool = {
           {
             "name": "name",
             "type": "string"
-          }
-        ]
-      }
-    },
-    {
-      "name": "coordinatorCrunchEmissionConfig",
-      "repr": {
-        "kind": "c"
-      },
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "cruncherEmissionAmount",
-            "type": "u64"
-          },
-          {
-            "name": "dataproviderEmissionAmount",
-            "type": "u64"
-          },
-          {
-            "name": "computeProviderEmissionAmount",
-            "type": "u64"
-          },
-          {
-            "name": "crunch",
-            "type": "pubkey"
           }
         ]
       }
@@ -3112,7 +3202,7 @@ export type CoordinatorPool = {
                   "array": [
                     {
                       "defined": {
-                        "name": "coordinatorCrunchEmissionConfig"
+                        "name": "crunchEmissionConfig"
                       }
                     },
                     5
@@ -3173,6 +3263,33 @@ export type CoordinatorPool = {
       }
     },
     {
+      "name": "crunchEmissionConfig",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "cruncherEmissionAmount",
+            "type": "u64"
+          },
+          {
+            "name": "dataproviderEmissionAmount",
+            "type": "u64"
+          },
+          {
+            "name": "computeProviderEmissionAmount",
+            "type": "u64"
+          },
+          {
+            "name": "crunch",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
       "name": "crunchRewards",
       "repr": {
         "kind": "c"
@@ -3189,7 +3306,7 @@ export type CoordinatorPool = {
                     "name": "cruncherReward"
                   }
                 },
-                100
+                20
               ]
             }
           },
@@ -3202,7 +3319,7 @@ export type CoordinatorPool = {
                     "name": "providerReward"
                   }
                 },
-                5
+                2
               ]
             }
           },

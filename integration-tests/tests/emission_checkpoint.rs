@@ -139,7 +139,9 @@ async fn setup_with_mock_crunch() -> (TestContext, Keypair, Pubkey, Pubkey) {
         payer: payer_in_test,
         crnch_mint,
         coordinator: Keypair::new(), // Placeholder coordinator (not used in these tests)
+        coordinator_2: Keypair::new(), // Placeholder coordinator 2
         coordinator_pubkey: Pubkey::default(), // Placeholder
+        coordinator_2_pubkey: Pubkey::default(), // Placeholder
         pool_data,
         emission_checkpoints_buffer,
         pool_config_pubkey,
@@ -367,12 +369,20 @@ async fn test_add_multiple_emission_checkpoints_ring_buffer() {
         )
         .await;
 
-        assert!(
-            result.is_ok(),
-            "Failed to add emission checkpoint {}: {:?}",
-            i,
-            result.err()
-        );
+        if i < MAX_CHECKPOINTS_PER_COORDINATOR {
+            assert!(
+                result.is_ok(),
+                "Failed to add emission checkpoint {}: {:?}",
+                i,
+                result.err()
+            );
+            continue;
+        } else {
+            integration_tests::assert_anchor_error!(
+                result,
+                coordinator_pool::errors::CoordinatorPoolError::CheckpointbufferNeedsAdvancing
+            );
+        }
     }
 
     // All checkpoints were added successfully, demonstrating ring buffer behavior

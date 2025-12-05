@@ -170,6 +170,20 @@ pub mod coordinator_pool {
         )
     }
 
+    pub fn update_coordinator_emission_config(
+        ctx: Context<UpdateCoordinatorEmissionConfig>,
+        coordinator_pct: u64,
+        staker_pct: u64,
+        crunch_fund_pct: u64,
+    ) -> Result<()> {
+        instructions::update_coordinator_emission_config::update_coordinator_emission_config(
+            ctx,
+            coordinator_pct,
+            staker_pct,
+            crunch_fund_pct,
+        )
+    }
+
     pub fn add_emission_checkpoint(
         ctx: Context<AddEmissionCheckpoint>,
         cruncher_indices: Vec<u16>,
