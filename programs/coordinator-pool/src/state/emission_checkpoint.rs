@@ -20,23 +20,22 @@ pub const EMISSION_CHECKPOINTS_SIZE: usize = 2_896_136;
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Zeroable, Pod, Eq, Debug, PartialEq)]
 #[repr(C)]
 pub struct CruncherEmission {
-    pub cruncher_index: u16,
-    pub _padding: [u8; 6],
-    pub reward: u64,
+    pub cruncher: Pubkey,
+    pub reward: u64, //reward is in percentage of fund per epoch
 }
 
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Zeroable, Pod, Eq, Debug, PartialEq)]
 #[repr(C)]
 pub struct ComputeProviderEmission {
     pub compute_provider: Pubkey,
-    pub reward: u64,
+    pub reward: u64, //reward is in percentage of fund per epoch
 }
 
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Zeroable, Pod, Eq, Debug, PartialEq)]
 #[repr(C)]
 pub struct DataProviderEmission {
     pub data_provider: Pubkey,
-    pub reward: u64,
+    pub reward: u64, //reward is in percentage of fund per epoch
 }
 
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Zeroable, Pod, Eq, Debug, PartialEq)]

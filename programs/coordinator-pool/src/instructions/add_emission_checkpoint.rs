@@ -38,7 +38,7 @@ pub struct AddEmissionCheckpoint<'info> {
 
 pub fn add_emission_checkpoint(
     ctx: Context<AddEmissionCheckpoint>,
-    cruncher_indices: Vec<u16>,
+    cruncher_indices: Vec<Pubkey>,
     cruncher_rewards: Vec<u64>,
     compute_provider_pubkeys: Vec<Pubkey>,
     compute_provider_rewards: Vec<u64>,
@@ -108,8 +108,7 @@ pub fn add_emission_checkpoint(
 
     // Initialize all emissions to default (zero)
     checkpoint.crunchers = [CruncherEmission {
-        cruncher_index: 0,
-        _padding: [0; 6],
+        cruncher: Pubkey::default(),
         reward: 0,
     }; MAX_CRUNCHERS_PER_CHECKPOINT];
 
@@ -126,8 +125,7 @@ pub fn add_emission_checkpoint(
     // Fill in the cruncher emissions
     for i in 0..cruncher_indices.len() {
         checkpoint.crunchers[i] = CruncherEmission {
-            cruncher_index: cruncher_indices[i],
-            _padding: [0; 6],
+            cruncher: cruncher_indices[i],
             reward: cruncher_rewards[i],
         };
     }

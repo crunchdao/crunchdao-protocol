@@ -1,6 +1,10 @@
+use crate::types::FRAC_64_MULTIPLIER;
+
 pub const MAX_COORDINATORS: usize = 215; // Keep small for now to mitigate costs, but later this needs to be larger
 pub const MAX_EVENTS: usize = 52;
 pub const MAX_CRUNCHES_PER_COORDINATOR: usize = 5;
+
+pub const EPOCH_DRAIN_RATE_PER_EPOCH: u64 = FRAC_64_MULTIPLIER / 10; // 10% per epoch
 
 pub const MAX_CRUNCHERS_PER_EVENT: usize = 20; // Reduced from 100 to fit within Solana's 10MB account limit
 pub const MAX_COMPUTE_PROVIDERS_PER_EVENT: usize = 2;

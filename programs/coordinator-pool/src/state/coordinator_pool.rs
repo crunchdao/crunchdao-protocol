@@ -1,11 +1,16 @@
 use {
     super::event::{CoordinatorEventData, Event},
     crate::{
-        constants::{MAX_COORDINATORS, MAX_CRUNCHES_PER_COORDINATOR, MAX_EVENTS},
+        constants::{
+            EPOCH_DRAIN_RATE_PER_EPOCH, MAX_COORDINATORS, MAX_CRUNCHES_PER_COORDINATOR, MAX_EVENTS,
+        },
         errors::CoordinatorPoolError,
         state::{
             emission_bucket,
-            emission_checkpoint::EmissionCheckpointsBuffer,
+            emission_checkpoint::{
+                EmissionCheckpoint, EmissionCheckpointsBuffer, MAX_CHECKPOINTS_PER_COORDINATOR,
+            },
+            emission_rewards,
             event::{CrunchRewards, CruncherReward, ProviderReward},
             fund_budget::FundBudget,
             season::Season,
@@ -26,6 +31,7 @@ use {
         cmp::min,
         collections::HashMap,
         convert::{TryFrom, TryInto},
+        ops::Mul,
     },
 };
 
@@ -87,14 +93,14 @@ impl EligibleDelegationData {
 
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Zeroable, Pod, Eq, Debug, PartialEq)]
 #[repr(C)]
-pub struct CoordinatorCrunchEmissionConfig {
+pub struct CrunchEmissionConfig {
     pub cruncher_emission_amount: u64,
     pub dataprovider_emission_amount: u64,
     pub compute_provider_emission_amount: u64,
     pub crunch: Pubkey,
 }
 
-impl Default for CoordinatorCrunchEmissionConfig {
+impl Default for CrunchEmissionConfig {
     fn default() -> Self {
         Self {
             cruncher_emission_amount: 0,
@@ -153,7 +159,7 @@ pub struct CoordinatorPoolData {
     pub self_del_state: [DelegationState; MAX_COORDINATORS],
     pub coordinator_emissions_config: [CoordinatorEmissionConfig; MAX_COORDINATORS],
     pub coordinator_crunch_fund_config:
-        [[CoordinatorCrunchEmissionConfig; MAX_CRUNCHES_PER_COORDINATOR]; MAX_COORDINATORS],
+        [[CrunchEmissionConfig; MAX_CRUNCHES_PER_COORDINATOR]; MAX_COORDINATORS],
     pub fund_budget: [FundBudget; MAX_COORDINATORS],
     pub events: [Event; MAX_EVENTS],
     pub num_events: u64,
@@ -169,7 +175,7 @@ impl Default for CoordinatorPoolData {
             del_state: [DelegationState::default(); MAX_COORDINATORS],
             self_del_state: [DelegationState::default(); MAX_COORDINATORS],
             coordinator_emissions_config: [CoordinatorEmissionConfig::default(); MAX_COORDINATORS],
-            coordinator_crunch_fund_config: [[CoordinatorCrunchEmissionConfig::default();
+            coordinator_crunch_fund_config: [[CrunchEmissionConfig::default();
                 MAX_CRUNCHES_PER_COORDINATOR];
                 MAX_COORDINATORS],
             fund_budget: [FundBudget::default(); MAX_COORDINATORS],
@@ -411,11 +417,25 @@ impl CoordinatorPoolData {
                 // Expire old emissions from fund budget that haven't been spent
                 self.fund_budget[coordinator_index].expire_old_emissions()?;
 
+                let checkpoints = &params
+                    .emission_checkpoints_buffer
+                    .checkpoint_events
+                    .checkpoints[coordinator_index];
+
+                let coordinator_crunch_fund_config: &[CrunchEmissionConfig;
+                     MAX_CRUNCHES_PER_COORDINATOR] =
+                    &self.coordinator_crunch_fund_config[coordinator_index];
+
+                let epoch_emission_rewards = emission_rewards::calculate_epoch_rewards(
+                    current_epoch,
+                    checkpoints,
+                    coordinator_crunch_fund_config,
+                )?;
                 // Process checkpoints for running crunches (currently mocked)
                 let epoch_checkpoints_receipt = self.process_crunch_checkpoints(
                     current_epoch,
-                    coordinator_index,
-                    &*params.emission_checkpoints_buffer,
+                    &checkpoints,
+                    &epoch_emission_rewards,
                     &coordinator_emission,
                 )?;
 
@@ -566,57 +586,35 @@ impl CoordinatorPoolData {
     pub fn process_crunch_checkpoints(
         &mut self,
         current_epoch: u64,
-        coordinator_index: usize,
-        emission_checkpoints_buffer: &EmissionCheckpointsBuffer,
-        coordinator_emission: &emission_bucket::EmissionBuckets,
+        checkpoints: &[EmissionCheckpoint; MAX_CHECKPOINTS_PER_COORDINATOR],
+        epoch_emission_rewards: &emission_rewards::EpochRewards,
+        coordinator_emission_buckets: &emission_bucket::EmissionBuckets,
     ) -> Result<CrunchCheckpointsReceipt> {
-        let checkpoints =
-            &emission_checkpoints_buffer.checkpoint_events.checkpoints[coordinator_index];
+        let checkpoints_in_epoch_count = checkpoints
+            .iter()
+            .filter(|c| c.epoch == current_epoch)
+            .count();
 
-        let coordinator_crunch_fund_config: &[CoordinatorCrunchEmissionConfig;
-             MAX_CRUNCHES_PER_COORDINATOR] =
-            &self.coordinator_crunch_fund_config[coordinator_index];
+        let coordinator_emission = if checkpoints_in_epoch_count > 0 {
+            coordinator_emission_buckets.coordinator_emission * EPOCH_DRAIN_RATE_PER_EPOCH
+                / FRAC_64_MULTIPLIER
+        } else {
+            0
+        };
 
-        let mut crunch_fund_used: u64 = 0;
-        let mut data_provider_fund_used: u64 = 0;
-        let mut compute_provider_fund_used: u64 = 0;
-
-        // Iterate over checkpoints in the current epoch
-        for checkpoint in checkpoints.iter().filter(|c| c.epoch == current_epoch) {
-            // For each checkpoint, find matching fund configs (max 5 configs)
-            for fund_config in coordinator_crunch_fund_config.iter() {
-                // Skip default/empty configs
-                if fund_config.crunch == Pubkey::default() {
-                    continue;
-                }
-
-                // Check if this config matches the checkpoint's crunch
-                if fund_config.crunch == checkpoint.crunch {
-                    // Allocate funds based on the configured amounts
-                    let crunch_fund = fund_config.cruncher_emission_amount;
-                    crunch_fund_used = crunch_fund_used
-                        .checked_add(crunch_fund)
-                        .ok_or(CoordinatorPoolError::GenericOverflow)?;
-
-                    let data_provider_fund = fund_config.dataprovider_emission_amount;
-                    data_provider_fund_used = data_provider_fund_used
-                        .checked_add(data_provider_fund)
-                        .ok_or(CoordinatorPoolError::GenericOverflow)?;
-
-                    let compute_provider_fund = fund_config.compute_provider_emission_amount;
-                    compute_provider_fund_used = compute_provider_fund_used
-                        .checked_add(compute_provider_fund)
-                        .ok_or(CoordinatorPoolError::GenericOverflow)?;
-                }
-            }
-        }
+        let staker_emission = if checkpoints_in_epoch_count > 0 {
+            coordinator_emission_buckets.staker_emission * EPOCH_DRAIN_RATE_PER_EPOCH
+                / FRAC_64_MULTIPLIER
+        } else {
+            0
+        };
 
         let crunch_checkpoints_receipt = CrunchCheckpointsReceipt {
-            coordinator_emission: coordinator_emission.coordinator_fund,
-            staker_emission: coordinator_emission.staker_fund,
-            crunch_funds_used: crunch_fund_used,
-            data_provider_funds_used: data_provider_fund_used,
-            compute_provider_funds_used: compute_provider_fund_used,
+            coordinator_emission: coordinator_emission,
+            staker_emission: staker_emission,
+            crunch_funds_used: epoch_emission_rewards.crunch_fund_used,
+            data_provider_funds_used: epoch_emission_rewards.data_provider_fund_used,
+            compute_provider_funds_used: epoch_emission_rewards.compute_provider_fund_used,
         };
         Ok(crunch_checkpoints_receipt)
     }
