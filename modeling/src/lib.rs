@@ -700,6 +700,52 @@ impl CoordinatorPool {
             + self.inner.self_del_state[coordinator_index].total_delegation
     }
 
+    /// Get all delegation states for all coordinators
+    fn get_all_delegation_states(&self) -> Vec<DelegationState> {
+        self.inner.del_state.iter().map(|s| (*s).into()).collect()
+    }
+
+    /// Get all self-delegation states for all coordinators
+    fn get_all_self_delegation_states(&self) -> Vec<DelegationState> {
+        self.inner.self_del_state.iter().map(|s| (*s).into()).collect()
+    }
+
+    /// Get all events
+    fn get_all_events(&self) -> Vec<Event> {
+        (0..self.inner.num_events as usize)
+            .map(|i| Event {
+                inner: *self.inner.get_event(i),
+            })
+            .collect()
+    }
+
+    /// Get all fund budgets for all coordinators
+    fn get_all_fund_budgets(&self) -> Vec<FundBudget> {
+        self.inner
+            .fund_budget
+            .iter()
+            .map(|fb| FundBudget { inner: *fb })
+            .collect()
+    }
+
+    /// Get all coordinator emission configs
+    fn get_all_emission_configs(&self) -> Vec<CoordinatorEmissionConfig> {
+        self.inner
+            .coordinator_emissions_config
+            .iter()
+            .map(|c| (*c).into())
+            .collect()
+    }
+
+    /// Get all coordinator pubkeys as strings
+    fn get_all_coordinator_pubkeys(&self) -> Vec<String> {
+        self.inner
+            .coordinators
+            .iter()
+            .map(|pk| pk.to_string())
+            .collect()
+    }
+
     fn __repr__(&self) -> String {
         format!(
             "CoordinatorPool(epoch={}, events={}, claimable_rewards={})",
