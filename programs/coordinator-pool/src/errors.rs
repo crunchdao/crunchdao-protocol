@@ -73,4 +73,6 @@ pub enum CoordinatorPoolError {
     GenericUnderflow,
     #[msg("Base emission value is too high")]
     BaseEmissionTooHigh,
+    #[msg("Crunch emission amount exceeds maximum allowed")]
+    CrunchEmissionAmountExceedsMax,
 }

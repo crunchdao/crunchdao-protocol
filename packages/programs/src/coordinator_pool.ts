@@ -2669,6 +2669,11 @@ export type CoordinatorPool = {
       "code": 6044,
       "name": "baseEmissionTooHigh",
       "msg": "Base emission value is too high"
+    },
+    {
+      "code": 6045,
+      "name": "crunchEmissionAmountExceedsMax",
+      "msg": "Crunch emission amount exceeds maximum allowed"
     }
   ],
   "types": [

@@ -14,7 +14,7 @@ pub struct SetCrunchEmissionConfig<'info> {
 pub fn set_crunch_emission_config(
     ctx: Context<SetCrunchEmissionConfig>,
     //I considered passing this in as a crunch account and validating ownership, but for now this is simpler
-    //will add the validation in the FE call, if the coordinator will hack this it will just waste their own crunch config space
+    //TODO: found a way to do it in the next pr, will follow up on it there
     crunch: Pubkey,
     cruncher_emission_amount: u64,
     dataprovider_emission_amount: u64,
@@ -23,6 +23,21 @@ pub fn set_crunch_emission_config(
     require!(
         crunch != Pubkey::default(),
         CoordinatorPoolError::InvalidCrunch
+    );
+
+    require!(
+        cruncher_emission_amount <= crate::constants::MAX_CRUNCH_EMISSION,
+        CoordinatorPoolError::CrunchEmissionAmountExceedsMax
+    );
+
+    require!(
+        dataprovider_emission_amount <= crate::constants::MAX_CRUNCH_EMISSION,
+        CoordinatorPoolError::CrunchEmissionAmountExceedsMax
+    );
+
+    require!(
+        compute_provider_emission_amount <= crate::constants::MAX_CRUNCH_EMISSION,
+        CoordinatorPoolError::CrunchEmissionAmountExceedsMax
     );
 
     let coordinator = ctx.accounts.coordinator.key();

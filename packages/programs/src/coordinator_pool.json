@@ -2663,6 +2663,11 @@
       "code": 6044,
       "name": "BaseEmissionTooHigh",
       "msg": "Base emission value is too high"
+    },
+    {
+      "code": 6045,
+      "name": "CrunchEmissionAmountExceedsMax",
+      "msg": "Crunch emission amount exceeds maximum allowed"
     }
   ],
   "types": [
