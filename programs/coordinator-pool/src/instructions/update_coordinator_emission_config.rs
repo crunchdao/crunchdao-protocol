@@ -1,6 +1,10 @@
 use anchor_lang::prelude::*;
 
-use crate::constants::{COORDINATOR_POOL_CONFIG, SEASONS_SEED};
+use crate::constants::{
+    COORDINATOR_POOL_CONFIG, EMISSION_PCT_COORDINATOR_MAX, EMISSION_PCT_COORDINATOR_MIN,
+    EMISSION_PCT_CRUNCH_MAX, EMISSION_PCT_CRUNCH_MIN, EMISSION_PCT_STAKER_MAX,
+    EMISSION_PCT_STAKER_MIN, SEASONS_SEED,
+};
 use crate::errors::CoordinatorPoolError;
 use crate::state::config::CoordinatorPoolConfig;
 use crate::state::coordinator_pool::{CoordinatorEmissionConfig, CoordinatorPoolData};
@@ -60,6 +64,29 @@ pub fn update_coordinator_emission_config(
 
     require!(
         total_pct == FRAC_64_MULTIPLIER,
+        CoordinatorPoolError::InvalidEmissionConfig
+    );
+
+    const PERCENT_TO_FRAC_64: u64 = FRAC_64_MULTIPLIER / 100;
+
+    let coordinator_min = EMISSION_PCT_COORDINATOR_MIN as u64 * PERCENT_TO_FRAC_64;
+    let coordinator_max = EMISSION_PCT_COORDINATOR_MAX as u64 * PERCENT_TO_FRAC_64;
+    require!(
+        coordinator_pct >= coordinator_min && coordinator_pct <= coordinator_max,
+        CoordinatorPoolError::InvalidEmissionConfig
+    );
+
+    let staker_min = EMISSION_PCT_STAKER_MIN as u64 * PERCENT_TO_FRAC_64;
+    let staker_max = EMISSION_PCT_STAKER_MAX as u64 * PERCENT_TO_FRAC_64;
+    require!(
+        staker_pct >= staker_min && staker_pct <= staker_max,
+        CoordinatorPoolError::InvalidEmissionConfig
+    );
+
+    let crunch_min = EMISSION_PCT_CRUNCH_MIN as u64 * PERCENT_TO_FRAC_64;
+    let crunch_max = EMISSION_PCT_CRUNCH_MAX as u64 * PERCENT_TO_FRAC_64;
+    require!(
+        crunch_fund_pct >= crunch_min && crunch_fund_pct <= crunch_max,
         CoordinatorPoolError::InvalidEmissionConfig
     );
 

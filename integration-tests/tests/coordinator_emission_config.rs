@@ -108,14 +108,19 @@ async fn test_update_coordinator_emission_config_invalid_sum() {
     );
 }
 
+fn valid_emission_config() -> (u64, u64, u64) {
+    let staker_pct = 200_000_000; // 20%
+    let coordinator_pct = 100_000_000; // 10%
+    let crunch_fund_pct = 700_000_000; // 70%
+
+    (coordinator_pct, staker_pct, crunch_fund_pct)
+}
+
 #[tokio::test]
 async fn test_update_coordinator_emission_config_correct_split() {
     let mut ctx = setup_emission_config_test().await;
 
-    // Test with a valid split (70/20/10)
-    let coordinator_pct = 700_000_000; // 70%
-    let staker_pct = 200_000_000; // 20%
-    let crunch_fund_pct = 100_000_000; // 10%
+    let (coordinator_pct, staker_pct, crunch_fund_pct) = valid_emission_config();
 
     let result = update_coordinator_emission_config(
         &mut ctx.banks_client,
@@ -160,10 +165,7 @@ async fn test_update_coordinator_emission_config_coordinator_not_in_pool() {
         .await
         .unwrap();
 
-    // Try to update emission config without adding coordinator to pool
-    let coordinator_pct = 500_000_000; // 50%
-    let staker_pct = 400_000_000; // 40%
-    let crunch_fund_pct = 100_000_000; // 10%
+    let (coordinator_pct, staker_pct, crunch_fund_pct) = valid_emission_config();
 
     let result = update_coordinator_emission_config(
         &mut ctx.banks_client,
@@ -217,9 +219,7 @@ async fn test_update_coordinator_emission_config_season_locked() {
     .unwrap();
 
     // Try to update emission config while season is locked
-    let coordinator_pct = 60 * FRAC_64_MULTIPLIER / 100; // 60%
-    let staker_pct = 30 * FRAC_64_MULTIPLIER / 100; // 30%
-    let crunch_fund_pct = 10 * FRAC_64_MULTIPLIER / 100; // 10%
+    let (coordinator_pct, staker_pct, crunch_fund_pct) = valid_emission_config();
 
     let result = update_coordinator_emission_config(
         &mut ctx.banks_client,
@@ -272,19 +272,8 @@ async fn test_update_coordinator_emission_config_edge_case_100_0_0() {
     )
     .await;
 
-    assert!(
-        result.is_ok(),
-        "Should allow 100% to coordinator (edge case)"
+    assert_anchor_error!(
+        result,
+        coordinator_pool::errors::CoordinatorPoolError::InvalidEmissionConfig
     );
-
-    let pool_data = fetch_zero_copy_account::<CoordinatorPoolData>(
-        &mut ctx.banks_client,
-        &ctx.pool_data_pubkey,
-    )
-    .await;
-
-    let config = pool_data.coordinator_emissions_config[0];
-    assert_eq!(config.coordinator_pct, FRAC_64_MULTIPLIER);
-    assert_eq!(config.staker_pct, 0);
-    assert_eq!(config.crunch_fund_pct, 0);
 }
