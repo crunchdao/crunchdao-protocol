@@ -98,6 +98,10 @@ pub fn add_emission_checkpoint(
     let checkpoint = &mut emission_checkpoints.checkpoint_events.checkpoints[coordinator_index]
         [checkpoint_ring_index];
 
+    require!(
+        checkpoint.epoch < get_current_epoch()?,
+        CoordinatorPoolError::CheckpointbufferNeedsAdvancing
+    );
     // Set the crunch and epoch
     checkpoint.crunch = crunch;
     checkpoint.epoch = get_current_epoch()?;
