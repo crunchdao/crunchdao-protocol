@@ -283,9 +283,9 @@
       ],
       "args": [
         {
-          "name": "cruncher_indices",
+          "name": "crunchers",
           "type": {
-            "vec": "u16"
+            "vec": "pubkey"
           }
         },
         {
@@ -3342,17 +3342,8 @@
         "kind": "struct",
         "fields": [
           {
-            "name": "cruncher_index",
-            "type": "u16"
-          },
-          {
-            "name": "_padding",
-            "type": {
-              "array": [
-                "u8",
-                6
-              ]
-            }
+            "name": "cruncher",
+            "type": "pubkey"
           },
           {
             "name": "reward",
@@ -3370,17 +3361,8 @@
         "kind": "struct",
         "fields": [
           {
-            "name": "cruncher_index",
-            "type": "u16"
-          },
-          {
-            "name": "_padding1",
-            "type": {
-              "array": [
-                "u8",
-                6
-              ]
-            }
+            "name": "cruncher",
+            "type": "pubkey"
           },
           {
             "name": "amount",
