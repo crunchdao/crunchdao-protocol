@@ -1,5 +1,19 @@
-use coordinator_pool::state::fund_budget::{FundBudget as RustFundBudget, FundBudgetEvent as RustFundBudgetEvent};
+use coordinator_pool::{
+    constants::{MAX_COORDINATORS, MAX_EVENTS},
+    state::{
+        coordinator_pool::{
+            AdvanceEpochParams as RustAdvanceEpochParams, CoordinatorEmissionConfig as RustCoordinatorEmissionConfig,
+            CoordinatorPoolData as RustCoordinatorPoolData, DelegationState as RustDelegationState,
+        },
+        emission_bucket::{calculate_coordinator_emission as rust_calculate_coordinator_emission, EmissionBuckets as RustEmissionBuckets},
+        event::Event,
+        fund_budget::{FundBudget as RustFundBudget, FundBudgetEvent as RustFundBudgetEvent},
+    },
+    utils::types::FRAC_64_MULTIPLIER,
+};
 use pyo3::prelude::*;
+use solana_sdk::pubkey::Pubkey;
+use std::str::FromStr;
 
 /// Python wrapper for FundBudgetEvent
 #[pyclass]
@@ -199,10 +213,459 @@ impl FundBudget {
     }
 }
 
+/// Python wrapper for DelegationState
+#[pyclass]
+#[derive(Clone)]
+pub struct DelegationState {
+    #[pyo3(get, set)]
+    pub total_delegation: u64,
+    #[pyo3(get, set)]
+    pub delta_delegation: i64,
+}
+
+#[pymethods]
+impl DelegationState {
+    #[new]
+    fn new(total_delegation: u64, delta_delegation: i64) -> Self {
+        Self {
+            total_delegation,
+            delta_delegation,
+        }
+    }
+
+    fn __repr__(&self) -> String {
+        format!(
+            "DelegationState(total={}, delta={})",
+            self.total_delegation, self.delta_delegation
+        )
+    }
+}
+
+impl From<RustDelegationState> for DelegationState {
+    fn from(state: RustDelegationState) -> Self {
+        Self {
+            total_delegation: state.total_delegation,
+            delta_delegation: state.delta_delegation,
+        }
+    }
+}
+
+impl From<DelegationState> for RustDelegationState {
+    fn from(state: DelegationState) -> Self {
+        Self {
+            total_delegation: state.total_delegation,
+            delta_delegation: state.delta_delegation,
+        }
+    }
+}
+
+/// Python wrapper for CoordinatorEmissionConfig
+#[pyclass]
+#[derive(Clone)]
+pub struct CoordinatorEmissionConfig {
+    #[pyo3(get, set)]
+    pub coordinator_pct: u64,
+    #[pyo3(get, set)]
+    pub staker_pct: u64,
+    #[pyo3(get, set)]
+    pub crunch_fund_pct: u64,
+}
+
+#[pymethods]
+impl CoordinatorEmissionConfig {
+    #[new]
+    fn new(coordinator_pct: u64, staker_pct: u64, crunch_fund_pct: u64) -> Self {
+        Self {
+            coordinator_pct,
+            staker_pct,
+            crunch_fund_pct,
+        }
+    }
+
+    #[staticmethod]
+    fn default() -> Self {
+        let default_config = RustCoordinatorEmissionConfig::default();
+        Self {
+            coordinator_pct: default_config.coordinator_pct,
+            staker_pct: default_config.staker_pct,
+            crunch_fund_pct: default_config.crunch_fund_pct,
+        }
+    }
+
+    fn __repr__(&self) -> String {
+        format!(
+            "CoordinatorEmissionConfig(coordinator={}%, staker={}%, crunch_fund={}%)",
+            self.coordinator_pct as f64 / 10_000_000.0,
+            self.staker_pct as f64 / 10_000_000.0,
+            self.crunch_fund_pct as f64 / 10_000_000.0
+        )
+    }
+}
+
+impl From<RustCoordinatorEmissionConfig> for CoordinatorEmissionConfig {
+    fn from(config: RustCoordinatorEmissionConfig) -> Self {
+        Self {
+            coordinator_pct: config.coordinator_pct,
+            staker_pct: config.staker_pct,
+            crunch_fund_pct: config.crunch_fund_pct,
+        }
+    }
+}
+
+impl From<CoordinatorEmissionConfig> for RustCoordinatorEmissionConfig {
+    fn from(config: CoordinatorEmissionConfig) -> Self {
+        Self {
+            coordinator_pct: config.coordinator_pct,
+            staker_pct: config.staker_pct,
+            crunch_fund_pct: config.crunch_fund_pct,
+        }
+    }
+}
+
+/// Python wrapper for EmissionBuckets
+#[pyclass]
+#[derive(Clone)]
+pub struct EmissionBuckets {
+    #[pyo3(get)]
+    pub coordinator_fund: u64,
+    #[pyo3(get)]
+    pub staker_fund: u64,
+    #[pyo3(get)]
+    pub crunch_fund: u64,
+    #[pyo3(get)]
+    pub coordinator_emission: u64,
+    #[pyo3(get)]
+    pub staker_emission: u64,
+}
+
+#[pymethods]
+impl EmissionBuckets {
+    fn __repr__(&self) -> String {
+        format!(
+            "EmissionBuckets(coordinator_emission={}, staker_emission={}, coordinator_fund={}, staker_fund={}, crunch_fund={})",
+            self.coordinator_emission,
+            self.staker_emission,
+            self.coordinator_fund,
+            self.staker_fund,
+            self.crunch_fund
+        )
+    }
+}
+
+impl From<RustEmissionBuckets> for EmissionBuckets {
+    fn from(buckets: RustEmissionBuckets) -> Self {
+        Self {
+            coordinator_fund: buckets.coordinator_fund,
+            staker_fund: buckets.staker_fund,
+            crunch_fund: buckets.crunch_fund,
+            coordinator_emission: buckets.coordinator_emission,
+            staker_emission: buckets.staker_emission,
+        }
+    }
+}
+
+/// Python wrapper for CoordinatorPoolData
+#[pyclass]
+pub struct CoordinatorPool {
+    inner: RustCoordinatorPoolData,
+}
+
+#[pymethods]
+impl CoordinatorPool {
+    #[new]
+    fn new() -> Self {
+        Self {
+            inner: RustCoordinatorPoolData {
+                last_updated_epoch: 0,
+                claimable_rewards: 0,
+                coordinators: [Pubkey::default(); MAX_COORDINATORS],
+                del_state: [RustDelegationState::default(); MAX_COORDINATORS],
+                self_del_state: [RustDelegationState::default(); MAX_COORDINATORS],
+                coordinator_emissions_config: [RustCoordinatorEmissionConfig::default(); MAX_COORDINATORS],
+                fund_budget: [RustFundBudget::default(); MAX_COORDINATORS],
+                events: [Event::default(); MAX_EVENTS],
+                num_events: 0,
+            },
+        }
+    }
+
+    #[getter]
+    fn last_updated_epoch(&self) -> u64 {
+        self.inner.last_updated_epoch
+    }
+
+    #[getter]
+    fn claimable_rewards(&self) -> u64 {
+        self.inner.claimable_rewards
+    }
+
+    #[getter]
+    fn num_events(&self) -> u64 {
+        self.inner.num_events
+    }
+
+    /// Add a coordinator to the pool
+    fn add_coordinator(&mut self, coordinator_pubkey: &str) -> PyResult<usize> {
+        let pubkey = Pubkey::from_str(coordinator_pubkey)
+            .map_err(|e| PyErr::new::<pyo3::exceptions::PyValueError, _>(format!("Invalid pubkey: {}", e)))?;
+
+        // Find first empty slot
+        for i in 0..MAX_COORDINATORS {
+            if self.inner.coordinators[i] == Pubkey::default() {
+                self.inner.coordinators[i] = pubkey;
+                return Ok(i);
+            }
+        }
+
+        Err(PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(
+            "No empty coordinator slots available",
+        ))
+    }
+
+    /// Get coordinator index by pubkey
+    fn get_coordinator_index(&self, coordinator_pubkey: &str) -> PyResult<usize> {
+        let pubkey = Pubkey::from_str(coordinator_pubkey)
+            .map_err(|e| PyErr::new::<pyo3::exceptions::PyValueError, _>(format!("Invalid pubkey: {}", e)))?;
+
+        self.inner
+            .get_coordinator_index(&pubkey)
+            .map_err(|e| PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(format!("{:?}", e)))
+    }
+
+    /// Check if coordinator is active
+    fn is_active_coordinator(
+        &self,
+        coordinator_index: usize,
+        coordinator_min_active_stake: u64,
+        coordinator_min_activation_selfstake: u64,
+    ) -> bool {
+        self.inner.is_active_coordinator(
+            coordinator_index,
+            coordinator_min_active_stake,
+            coordinator_min_activation_selfstake,
+        )
+    }
+
+    /// Get delegation state for a coordinator (other delegations)
+    fn get_delegation_state(&self, coordinator_index: usize) -> PyResult<DelegationState> {
+        if coordinator_index >= MAX_COORDINATORS {
+            return Err(PyErr::new::<pyo3::exceptions::PyIndexError, _>(
+                "Coordinator index out of bounds",
+            ));
+        }
+        Ok(self.inner.del_state[coordinator_index].into())
+    }
+
+    /// Get self-delegation state for a coordinator
+    fn get_self_delegation_state(&self, coordinator_index: usize) -> PyResult<DelegationState> {
+        if coordinator_index >= MAX_COORDINATORS {
+            return Err(PyErr::new::<pyo3::exceptions::PyIndexError, _>(
+                "Coordinator index out of bounds",
+            ));
+        }
+        Ok(self.inner.self_del_state[coordinator_index].into())
+    }
+
+    /// Set delegation state for a coordinator
+    fn set_delegation_state(&mut self, coordinator_index: usize, state: DelegationState) -> PyResult<()> {
+        if coordinator_index >= MAX_COORDINATORS {
+            return Err(PyErr::new::<pyo3::exceptions::PyIndexError, _>(
+                "Coordinator index out of bounds",
+            ));
+        }
+        self.inner.del_state[coordinator_index] = state.into();
+        Ok(())
+    }
+
+    /// Set self-delegation state for a coordinator
+    fn set_self_delegation_state(&mut self, coordinator_index: usize, state: DelegationState) -> PyResult<()> {
+        if coordinator_index >= MAX_COORDINATORS {
+            return Err(PyErr::new::<pyo3::exceptions::PyIndexError, _>(
+                "Coordinator index out of bounds",
+            ));
+        }
+        self.inner.self_del_state[coordinator_index] = state.into();
+        Ok(())
+    }
+
+    /// Add delegation (updates delta)
+    fn add_delegation(&mut self, coordinator_index: usize, amount: u64, is_self: bool) -> PyResult<()> {
+        if coordinator_index >= MAX_COORDINATORS {
+            return Err(PyErr::new::<pyo3::exceptions::PyIndexError, _>(
+                "Coordinator index out of bounds",
+            ));
+        }
+
+        let state = if is_self {
+            &mut self.inner.self_del_state[coordinator_index]
+        } else {
+            &mut self.inner.del_state[coordinator_index]
+        };
+
+        state.delta_delegation = state
+            .delta_delegation
+            .checked_add(amount as i64)
+            .ok_or_else(|| PyErr::new::<pyo3::exceptions::PyOverflowError, _>("Overflow adding delegation"))?;
+
+        Ok(())
+    }
+
+    /// Remove delegation (updates delta)
+    fn remove_delegation(&mut self, coordinator_index: usize, amount: u64, is_self: bool) -> PyResult<()> {
+        if coordinator_index >= MAX_COORDINATORS {
+            return Err(PyErr::new::<pyo3::exceptions::PyIndexError, _>(
+                "Coordinator index out of bounds",
+            ));
+        }
+
+        let state = if is_self {
+            &mut self.inner.self_del_state[coordinator_index]
+        } else {
+            &mut self.inner.del_state[coordinator_index]
+        };
+
+        state.delta_delegation = state
+            .delta_delegation
+            .checked_sub(amount as i64)
+            .ok_or_else(|| PyErr::new::<pyo3::exceptions::PyOverflowError, _>("Underflow removing delegation"))?;
+
+        Ok(())
+    }
+
+    /// Get coordinator emission config
+    fn get_emission_config(&self, coordinator_index: usize) -> PyResult<CoordinatorEmissionConfig> {
+        if coordinator_index >= MAX_COORDINATORS {
+            return Err(PyErr::new::<pyo3::exceptions::PyIndexError, _>(
+                "Coordinator index out of bounds",
+            ));
+        }
+        Ok(self.inner.coordinator_emissions_config[coordinator_index].into())
+    }
+
+    /// Set coordinator emission config
+    fn set_emission_config(&mut self, coordinator_index: usize, config: CoordinatorEmissionConfig) -> PyResult<()> {
+        if coordinator_index >= MAX_COORDINATORS {
+            return Err(PyErr::new::<pyo3::exceptions::PyIndexError, _>(
+                "Coordinator index out of bounds",
+            ));
+        }
+        self.inner.coordinator_emissions_config[coordinator_index] = config.into();
+        Ok(())
+    }
+
+    /// Get fund budget for a coordinator
+    fn get_fund_budget(&self, coordinator_index: usize) -> PyResult<FundBudget> {
+        if coordinator_index >= MAX_COORDINATORS {
+            return Err(PyErr::new::<pyo3::exceptions::PyIndexError, _>(
+                "Coordinator index out of bounds",
+            ));
+        }
+        Ok(FundBudget {
+            inner: self.inner.fund_budget[coordinator_index],
+        })
+    }
+
+    /// Calculate effective stake for a coordinator
+    fn calculate_coordinator_effective_stake(
+        &mut self,
+        coordinator_index: usize,
+        max_effective_stake: u64,
+    ) -> PyResult<u64> {
+        if coordinator_index >= MAX_COORDINATORS {
+            return Err(PyErr::new::<pyo3::exceptions::PyIndexError, _>(
+                "Coordinator index out of bounds",
+            ));
+        }
+        Ok(self
+            .inner
+            .calculate_coordinator_effective_stake(coordinator_index, max_effective_stake))
+    }
+
+    /// Calculate total effective stake for base emissions
+    fn calculate_base_emission_effective_stake(
+        &mut self,
+        max_effective_stake: u64,
+        coordinator_min_active_stake: u64,
+        coordinator_min_activation_selfstake: u64,
+    ) -> u64 {
+        self.inner.calculate_base_emmission_effective_stake(
+            max_effective_stake,
+            coordinator_min_active_stake,
+            coordinator_min_activation_selfstake,
+        )
+    }
+
+    /// Advance epoch
+    fn advance_epoch(
+        &mut self,
+        base_emission: u64,
+        current_epoch: u64,
+        max_effective_stake: u64,
+        coordinator_fund_pct: u64,
+        staker_fund_pct: u64,
+        coordinator_min_activation_selfstake: u64,
+        coordinator_min_active_stake: u64,
+    ) -> PyResult<()> {
+        let params = RustAdvanceEpochParams {
+            base_emission,
+            current_epoch,
+            season: None, // For now, no seasons in simulation
+            max_effective_stake,
+            coordinator_fund_pct,
+            staker_fund_pct,
+            coordinator_min_activation_selfstake,
+            coordinator_min_active_stake,
+        };
+
+        self.inner
+            .advance(params)
+            .map_err(|e| PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(format!("{:?}", e)))
+    }
+
+    fn __repr__(&self) -> String {
+        format!(
+            "CoordinatorPool(epoch={}, events={}, claimable_rewards={})",
+            self.inner.last_updated_epoch, self.inner.num_events, self.inner.claimable_rewards
+        )
+    }
+}
+
+/// Helper function to calculate coordinator emission
+#[pyfunction]
+fn calculate_coordinator_emission(tes: u64, ces: u64, emission: u64) -> u64 {
+    rust_calculate_coordinator_emission(tes, ces, emission)
+}
+
+/// Helper function to get the FRAC_64_MULTIPLIER constant
+#[pyfunction]
+fn frac64_multiplier() -> u64 {
+    FRAC_64_MULTIPLIER
+}
+
+/// Helper function to convert percentage to frac64 format
+#[pyfunction]
+fn pct_to_frac64(percentage: f64) -> u64 {
+    (percentage * FRAC_64_MULTIPLIER as f64 / 100.0) as u64
+}
+
+/// Helper function to convert frac64 to percentage
+#[pyfunction]
+fn frac64_to_pct(frac64_value: u64) -> f64 {
+    frac64_value as f64 * 100.0 / FRAC_64_MULTIPLIER as f64
+}
+
 /// Python module
 #[pymodule]
 fn crunch_modeling(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<FundBudget>()?;
     m.add_class::<FundBudgetEvent>()?;
+    m.add_class::<DelegationState>()?;
+    m.add_class::<CoordinatorEmissionConfig>()?;
+    m.add_class::<EmissionBuckets>()?;
+    m.add_class::<CoordinatorPool>()?;
+    m.add_function(wrap_pyfunction!(calculate_coordinator_emission, m)?)?;
+    m.add_function(wrap_pyfunction!(frac64_multiplier, m)?)?;
+    m.add_function(wrap_pyfunction!(pct_to_frac64, m)?)?;
+    m.add_function(wrap_pyfunction!(frac64_to_pct, m)?)?;
     Ok(())
 }
