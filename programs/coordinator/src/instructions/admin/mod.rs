@@ -15,3 +15,6 @@ pub use init_crunch_registration_state::*;
 
 pub mod reset_crunch_crunchers;
 pub use reset_crunch_crunchers::*;
+
+pub mod set_last_crunch;
+pub use set_last_crunch::*;

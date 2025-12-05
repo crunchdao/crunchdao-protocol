@@ -32,12 +32,17 @@ async fn test_undelegate_below_min_with_active_crunch() {
 
     let coordinator_pubkey = ctx.coordinator_pubkey;
 
-    // Set last_crunch to simulate an active crunch
+    // Set last_crunch to simulate an active crunch (admin operation)
     // We just need last_crunch to be Some(_) to trigger the minimum activation check
     let dummy_crunch = Pubkey::new_unique();
-    set_last_crunch(&mut ctx.banks_client, &ctx.coordinator, Some(dummy_crunch))
-        .await
-        .unwrap();
+    set_last_crunch(
+        &mut ctx.banks_client,
+        &ctx.payer,             // Admin authority
+        &coordinator_pubkey,    // Coordinator PDA
+        Some(dummy_crunch),
+    )
+    .await
+    .unwrap();
 
     // Create stake account for coordinator (they will self-delegate)
     create_stake_account(
