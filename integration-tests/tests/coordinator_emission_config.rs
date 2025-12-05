@@ -43,6 +43,16 @@ async fn setup_emission_config_test() -> TestContext {
     .await
     .unwrap();
 
+    // Add coordinator to pool
+    add_coordinator_to_pool(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        &ctx.pool_data_pubkey,
+        &ctx.coordinator_2.pubkey(),
+    )
+    .await
+    .unwrap();
+
     // Initialize seasons
     initialise_seasons(&mut ctx.banks_client, &ctx.payer)
         .await
@@ -207,9 +217,9 @@ async fn test_update_coordinator_emission_config_season_locked() {
     .unwrap();
 
     // Try to update emission config while season is locked
-    let coordinator_pct = 600_000_000; // 60%
-    let staker_pct = 300_000_000; // 30%
-    let crunch_fund_pct = 100_000_000; // 10%
+    let coordinator_pct = 60 * FRAC_64_MULTIPLIER / 100; // 60%
+    let staker_pct = 30 * FRAC_64_MULTIPLIER / 100; // 30%
+    let crunch_fund_pct = 10 * FRAC_64_MULTIPLIER / 100; // 10%
 
     let result = update_coordinator_emission_config(
         &mut ctx.banks_client,
@@ -225,6 +235,21 @@ async fn test_update_coordinator_emission_config_season_locked() {
     assert_anchor_error!(
         result,
         coordinator_pool::errors::CoordinatorPoolError::SeasonIsLocked
+    );
+
+    let result = update_coordinator_emission_config(
+        &mut ctx.banks_client,
+        &ctx.coordinator_2,
+        &ctx.pool_data_pubkey,
+        coordinator_pct,
+        staker_pct,
+        crunch_fund_pct,
+    )
+    .await;
+
+    assert!(
+        result.is_ok(),
+        "Should allow coordinator 2 to update emission config because is not in the season"
     );
 }
 

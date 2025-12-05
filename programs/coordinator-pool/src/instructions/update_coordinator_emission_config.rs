@@ -39,11 +39,14 @@ pub fn update_coordinator_emission_config(
 
     // Load pool data once with mutable access
     let mut pool_data = ctx.accounts.coordinator_pool_data.load_mut()?;
+    let coordinator_index = pool_data.get_coordinator_index(&coordinator)?;
 
     // Check if there's an active season, and if so, ensure it's not locked
     if let Some(active_season) = seasons.get_active_season(pool_data.last_updated_epoch) {
         require!(
-            active_season.coordinators.is_empty(),
+            !active_season
+                .coordinators
+                .contains(&(coordinator_index as u64)),
             CoordinatorPoolError::SeasonIsLocked
         );
     }
