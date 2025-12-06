@@ -346,14 +346,6 @@ impl CoordinatorPoolData {
         let epochs_passed = 1; // for now we just do one epoch for simplicity
                                //let epochs_passed = current_epoch - self.last_updated_epoch; // future: handle multiple epochs
 
-        msg!(
-            "advance: current_epoch={}, last_updated_epoch={}, base_emission={}, season_emission={}",
-            current_epoch,
-            self.last_updated_epoch,
-            params.base_emission,
-            params.season.as_ref().map_or(0, |s| s.epoch_emission),
-        );
-
         // Calculate TES all coordinators (base emissions)
         let tes = self.calculate_base_emmission_effective_stake(
             params.max_effective_stake,
