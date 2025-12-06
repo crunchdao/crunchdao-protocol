@@ -70,9 +70,20 @@ pub async fn init_coordinator_pool(
     )
     .await?;
 
+    let created_pool_data = banks_client
+        .get_account(pool_data.pubkey())
+        .await?
+        .expect("pool data account missing");
+    assert_eq!(
+        created_pool_data.data.len(),
+        pool_data_size,
+        "pool data account has unexpected size"
+    );
+
     // Create the emission_checkpoints_buffer account (5.71 MB zero-initialized account)
-    let emission_checkpoints_size =
-        coordinator_pool::state::emission_checkpoint::EMISSION_CHECKPOINTS_SIZE;
+    let emission_checkpoints_size = std::mem::size_of::<
+        coordinator_pool::state::emission_checkpoint::EmissionCheckpointsBuffer,
+    >();
     let emission_checkpoints_lamports = rent.minimum_balance(emission_checkpoints_size);
 
     let create_emission_checkpoints_ix = system_instruction::create_account(
@@ -91,6 +102,16 @@ pub async fn init_coordinator_pool(
         "Create emission checkpoints buffer account",
     )
     .await?;
+
+    let created_emission_buffer = banks_client
+        .get_account(emission_checkpoints_buffer.pubkey())
+        .await?
+        .expect("emission checkpoints buffer missing");
+    assert_eq!(
+        created_emission_buffer.data.len(),
+        emission_checkpoints_size,
+        "emission checkpoints buffer has unexpected size"
+    );
 
     let accounts = coordinator_pool::accounts::InitializePool {
         payer: payer.pubkey(),
@@ -354,7 +375,7 @@ pub async fn add_emission_checkpoint(
     pool_data_pubkey: &Pubkey,
     emission_checkpoints_buffer_pubkey: &Pubkey,
     crunch: Pubkey,
-    cruncher_indices: Vec<u16>,
+    crunchers: Vec<Pubkey>,
     cruncher_rewards: Vec<u64>,
     compute_provider_pubkeys: Vec<Pubkey>,
     compute_provider_rewards: Vec<u64>,
@@ -374,7 +395,7 @@ pub async fn add_emission_checkpoint(
     };
 
     let data = coordinator_pool::instruction::AddEmissionCheckpoint {
-        cruncher_indices,
+        crunchers,
         cruncher_rewards,
         compute_provider_pubkeys,
         compute_provider_rewards,

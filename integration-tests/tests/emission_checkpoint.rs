@@ -306,7 +306,7 @@ async fn test_add_emission_checkpoint_success() {
     .expect("Failed to add coordinator to pool");
 
     // Prepare checkpoint data
-    let cruncher_indices = vec![0u16, 1u16];
+    let crunchers = vec![Pubkey::new_unique(), Pubkey::new_unique()];
     let cruncher_rewards = vec![1000u64, 2000u64];
     let compute_provider_pubkeys = vec![Pubkey::new_unique()];
     let compute_provider_rewards = vec![500u64];
@@ -320,7 +320,7 @@ async fn test_add_emission_checkpoint_success() {
         &ctx.pool_data.pubkey(),
         &ctx.emission_checkpoints_buffer.pubkey(),
         crunch,
-        cruncher_indices.clone(),
+        crunchers.clone(),
         cruncher_rewards.clone(),
         compute_provider_pubkeys.clone(),
         compute_provider_rewards.clone(),
@@ -355,7 +355,7 @@ async fn test_add_multiple_emission_checkpoints_ring_buffer() {
     let num_checkpoints = MAX_CHECKPOINTS_PER_COORDINATOR + 2;
 
     for i in 0..num_checkpoints {
-        let cruncher_indices = vec![i as u16];
+        let crunchers = vec![Pubkey::new_unique()];
         let cruncher_rewards = vec![1000u64 * (i + 1) as u64];
 
         let result = integration_tests::coordinator_pool::instructions::add_emission_checkpoint(
@@ -364,7 +364,7 @@ async fn test_add_multiple_emission_checkpoints_ring_buffer() {
             &ctx.pool_data.pubkey(),
             &ctx.emission_checkpoints_buffer.pubkey(),
             crunch,
-            cruncher_indices,
+            crunchers,
             cruncher_rewards,
             vec![],
             vec![],
@@ -435,7 +435,7 @@ async fn test_add_emission_checkpoint_mismatched_arrays() {
         &ctx.pool_data.pubkey(),
         &ctx.emission_checkpoints_buffer.pubkey(),
         crunch,
-        vec![0u16, 1u16],
+        vec![Pubkey::new_unique(), Pubkey::new_unique()],
         vec![1000u64], // Mismatched length
         vec![],
         vec![],
