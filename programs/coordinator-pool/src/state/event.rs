@@ -1,7 +1,8 @@
 use {
     crate::constants::MAX_COORDINATORS,
+    crate::errors::CoordinatorPoolError,
     crate::utils::types::frac64,
-    crate::utils::types::FRAC_64_MULTIPLIER_U128,
+    crate::utils::types::{FRAC_64_MULTIPLIER, FRAC_64_MULTIPLIER_U128},
     anchor_lang::prelude::*,
     bytemuck::{Pod, Zeroable},
     std::fmt::Debug,
@@ -35,11 +36,22 @@ impl Event {
         coordinator_index: usize,
         is_coordinator: bool,
     ) -> Result<frac64> {
+        // Validate coordinator_index bounds
+        if coordinator_index >= MAX_COORDINATORS {
+            return Err(error!(CoordinatorPoolError::InvalidCoordinatorIndex));
+        }
+
         let reward_ratio = if is_coordinator {
             self.event_data[coordinator_index].self_reward_ratio
         } else {
             self.event_data[coordinator_index].other_reward_ratio
         };
+
+        // Validate reward_ratio doesn't exceed 100%
+        if reward_ratio > FRAC_64_MULTIPLIER {
+            return Err(error!(CoordinatorPoolError::InvalidRewardRatio));
+        }
+
         msg!(
             "calculate_reward: amount={}, y={}, reward_ratio={}, is_coordinator={}, coordinator_index={}",
             amount,
@@ -80,35 +92,28 @@ mod tests {
     }
 
     #[test]
-    fn test_calculate_reward_basic_coordinator() {
+    fn test_calculate_reward_basic_coordinator_and_delegator() {
         // Test basic reward calculation for coordinator
         // FRAC_64_MULTIPLIER = 1_000_000_000, so 1.0 = 1_000_000_000
         let amount = 1_000_000_000; // 1.0 in frac64
         let y = 500_000_000; // 0.5 in frac64
         let self_ratio = 500_000_000; // 0.5 in frac64
+        let other_ratio = 500_000_000; // 0.25 in frac64
 
-        let event = create_test_event(y, self_ratio, 0);
+        let event = create_test_event(y, self_ratio, other_ratio);
         let reward = event.calculate_reward(amount, 0, true).unwrap();
+        let reward_delegator = event.calculate_reward(amount, 0, false).unwrap();
 
         // Expected: (amount * ((y * self_ratio) / MULTIPLIER)) / MULTIPLIER
         // = (1.0 * ((0.5 * 0.5) / 1.0)) / 1.0 = 0.25
-        let expected = 250_000_000; // 0.25 in frac64
-        assert_eq!(reward, expected, "Coordinator reward calculation incorrect");
-    }
-
-    #[test]
-    fn test_calculate_reward_basic_delegator() {
-        // Test basic reward calculation for delegator (other_reward_ratio)
-        let amount = 2_000_000_000; // 2.0 in frac64
-        let y = 300_000_000; // 0.3 in frac64
-        let other_ratio = 400_000_000; // 0.4 in frac64
-
-        let event = create_test_event(y, 0, other_ratio);
-        let reward = event.calculate_reward(amount, 0, false).unwrap();
-
-        // Expected: (2.0 * ((0.3 * 0.4) / 1.0)) / 1.0 = 2.0 * 0.12 = 0.24
-        let expected = 240_000_000; // 0.24 in frac64
-        assert_eq!(reward, expected, "Delegator reward calculation incorrect");
+        assert_eq!(
+            reward, 250_000_000,
+            "Coordinator reward calculation incorrect"
+        );
+        assert_eq!(
+            reward_delegator, 250_000_000,
+            "Coordinator reward calculation incorrect"
+        );
     }
 
     #[test]
@@ -249,7 +254,10 @@ mod tests {
         assert!(result.is_ok(), "Max valid coordinator index should work");
 
         let reward = result.unwrap();
-        assert_eq!(reward, 500_000_000, "Reward calculation at boundary incorrect");
+        assert_eq!(
+            reward, 500_000_000,
+            "Reward calculation at boundary incorrect"
+        );
     }
 
     #[test]

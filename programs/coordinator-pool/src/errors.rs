@@ -79,4 +79,8 @@ pub enum CoordinatorPoolError {
     InvalidEmissionConfig,
     #[msg("Season is locked")]
     SeasonIsLocked,
+    #[msg("Coordinator index out of bounds")]
+    InvalidCoordinatorIndex,
+    #[msg("Reward ratio exceeds maximum allowed (100%)")]
+    InvalidRewardRatio,
 }
