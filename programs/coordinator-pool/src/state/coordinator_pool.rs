@@ -1,7 +1,7 @@
 use {
     super::event::{CoordinatorEventData, Event},
     crate::{
-        constants::{MAX_COORDINATORS, MAX_EVENTS},
+        constants::{MAX_COORDINATORS, MAX_CRUNCHES_PER_COORDINATOR, MAX_EVENTS},
         errors::CoordinatorPoolError,
         state::emission_bucket,
         state::fund_budget::FundBudget,
@@ -98,6 +98,26 @@ impl Default for CoordinatorEmissionConfig {
     }
 }
 
+#[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Zeroable, Pod, Eq, Debug, PartialEq)]
+#[repr(C)]
+pub struct CrunchEmissionConfig {
+    pub cruncher_emission_amount: u64,
+    pub dataprovider_emission_amount: u64,
+    pub compute_provider_emission_amount: u64,
+    pub crunch: Pubkey,
+}
+
+impl Default for CrunchEmissionConfig {
+    fn default() -> Self {
+        Self {
+            cruncher_emission_amount: 0,
+            dataprovider_emission_amount: 0,
+            compute_provider_emission_amount: 0,
+            crunch: Pubkey::default(),
+        }
+    }
+}
+
 pub struct CrunchCheckpointsReceipt {
     pub coordinator_emission: u64,
     pub staker_emission: u64,
@@ -126,6 +146,8 @@ pub struct CoordinatorPoolData {
     pub del_state: [DelegationState; MAX_COORDINATORS],
     pub self_del_state: [DelegationState; MAX_COORDINATORS],
     pub coordinator_emissions_config: [CoordinatorEmissionConfig; MAX_COORDINATORS],
+    pub coordinator_crunch_fund_config:
+        [[CrunchEmissionConfig; MAX_CRUNCHES_PER_COORDINATOR]; MAX_COORDINATORS],
     pub fund_budget: [FundBudget; MAX_COORDINATORS],
     pub events: [Event; MAX_EVENTS],
     pub num_events: u64,
@@ -141,6 +163,9 @@ impl Default for CoordinatorPoolData {
             del_state: [DelegationState::default(); MAX_COORDINATORS],
             self_del_state: [DelegationState::default(); MAX_COORDINATORS],
             coordinator_emissions_config: [CoordinatorEmissionConfig::default(); MAX_COORDINATORS],
+            coordinator_crunch_fund_config: [[CrunchEmissionConfig::default();
+                MAX_CRUNCHES_PER_COORDINATOR];
+                MAX_COORDINATORS],
             fund_budget: [FundBudget::default(); MAX_COORDINATORS],
             events: [Event::default(); MAX_EVENTS],
             num_events: 0,
@@ -194,6 +219,25 @@ impl CoordinatorPoolData {
     pub fn get_event(&self, index: usize) -> &Event {
         // unwrap is safe because index is always in bounds
         self.events.get(index % MAX_EVENTS).unwrap()
+    }
+
+    pub fn add_coordinator(&mut self, coordinator: Pubkey) -> Result<usize> {
+        // Check if coordinator already exists
+        for i in 0..MAX_COORDINATORS {
+            if self.coordinators[i] == coordinator {
+                return Ok(i as usize);
+            }
+        }
+
+        // Find first empty slot (Pubkey::default() represents empty)
+        for i in 0..MAX_COORDINATORS {
+            if self.coordinators[i] == Pubkey::default() {
+                self.coordinators[i] = coordinator;
+                msg!("Added coordinator {} at index {}", coordinator, i);
+                return Ok(i as usize);
+            }
+        }
+        err!(CoordinatorPoolError::TooManyCoordinator)
     }
 
     pub fn get_coordinator_index(&self, coordinator: &Pubkey) -> Result<usize> {
@@ -326,14 +370,6 @@ impl CoordinatorPoolData {
 
         let epochs_passed = 1; // for now we just do one epoch for simplicity
                                //let epochs_passed = current_epoch - self.last_updated_epoch; // future: handle multiple epochs
-
-        msg!(
-            "advance: current_epoch={}, last_updated_epoch={}, base_emission={}, season_emission={}",
-            current_epoch,
-            self.last_updated_epoch,
-            params.base_emission,
-            params.season.as_ref().map_or(0, |s| s.epoch_emission),
-        );
 
         // Calculate TES all coordinators (base emissions)
         let tes = self.calculate_base_emmission_effective_stake(

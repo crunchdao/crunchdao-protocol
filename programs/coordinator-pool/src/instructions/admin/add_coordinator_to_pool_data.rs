@@ -41,24 +41,7 @@ pub fn add_coordinator_to_pool_data(
         CoordinatorPoolError::InvalidCoordinator
     );
 
-    let mut coordinator_pool_config = ctx.accounts.coordinator_pool_data.load_mut()?;
-
-    // Check if coordinator already exists
-    for i in 0..MAX_COORDINATORS {
-        if coordinator_pool_config.coordinators[i] == coordinator {
-            return Ok(());
-        }
-    }
-
-    // Find first empty slot (Pubkey::default() represents empty)
-    for i in 0..MAX_COORDINATORS {
-        if coordinator_pool_config.coordinators[i] == Pubkey::default() {
-            coordinator_pool_config.coordinators[i] = coordinator;
-            msg!("Added coordinator {} at index {}", coordinator, i);
-            return Ok(());
-        }
-    }
-
-    // No empty slot found
-    err!(CoordinatorPoolError::TooManyCoordinator)
+    let mut coordinator_pool_data = ctx.accounts.coordinator_pool_data.load_mut()?;
+    coordinator_pool_data.add_coordinator(coordinator)?;
+    Ok(())
 }

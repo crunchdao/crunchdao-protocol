@@ -132,31 +132,25 @@ pub async fn register_coordinator(
     Ok(coordinator)
 }
 
-/// Set last_crunch field on a coordinator account (test helper)
+/// Set last_crunch field on a coordinator account (admin instruction)
 ///
-/// This is a test-only helper function that allows setting the last_crunch field
-/// on a coordinator account to simulate an active crunch state.
+/// This admin instruction allows setting or clearing the last_crunch field
+/// on a coordinator account. Requires admin authority to sign.
+///
+/// Primary use case: Clearing last_crunch after crunch completion/cancellation
 pub async fn set_last_crunch(
     banks_client: &mut BanksClient,
-    coordinator_owner: &Keypair,
+    admin: &Keypair,
+    coordinator_pubkey: &Pubkey,
     crunch_pubkey: Option<Pubkey>,
 ) -> Result<(), Box<dyn std::error::Error>> {
     // Derive PDAs
     let config = Pubkey::find_program_address(&[CONFIG_SEED.as_bytes()], &coordinator::ID).0;
 
-    let coordinator = Pubkey::find_program_address(
-        &[
-            COORDINATOR_SEED.as_bytes(),
-            coordinator_owner.pubkey().as_ref(),
-        ],
-        &coordinator::ID,
-    )
-    .0;
-
-    // Build the accounts
+    // Build the accounts - note: coordinator is now the PDA itself, not derived from owner
     let accounts = coordinator::accounts::SetLastCrunch {
-        signer: coordinator_owner.pubkey(),
-        coordinator,
+        signer: admin.pubkey(),
+        coordinator: *coordinator_pubkey,
         config,
     };
 
@@ -173,8 +167,8 @@ pub async fn set_last_crunch(
     submit_transaction(
         banks_client,
         &[instruction],
-        &coordinator_owner.pubkey(),
-        &[coordinator_owner],
+        &admin.pubkey(),
+        &[admin],
         "Set last crunch",
     )
     .await

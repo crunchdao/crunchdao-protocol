@@ -30,6 +30,8 @@ pub enum CoordinatorPoolError {
     #[msg("Delegation fee must not be greater than 100%")]
     InvalidDelegationFee,
     InvalidCoordinator,
+    #[msg("Invalid crunch: crunch pubkey cannot be default")]
+    InvalidCrunch,
     //this one needs to be here for compatibility with staking errors, there should be a better way to do this
     #[msg("Too much exposure to coordinator pool")]
     TooMuchExposureToCoordinatorPool,
@@ -51,6 +53,8 @@ pub enum CoordinatorPoolError {
     NoCoordinatorsToLock,
     #[msg("Too many coordinators for season (max 20)")]
     TooManyCoordinatorsForSeason,
+    #[msg("Maximum crunch slots reached per coordinator (max 5)")]
+    MaxCrunchSlotsReached,
     #[msg("No active season")]
     NoActiveSeason,
     #[msg("No proposed reward program authority has been set")]
@@ -69,6 +73,8 @@ pub enum CoordinatorPoolError {
     GenericUnderflow,
     #[msg("Base emission value is too high")]
     BaseEmissionTooHigh,
+    #[msg("Crunch emission amount exceeds maximum allowed")]
+    CrunchEmissionAmountExceedsMax,
     #[msg("Invalid emission config: percentages must sum to 100%")]
     InvalidEmissionConfig,
     #[msg("Season is locked")]

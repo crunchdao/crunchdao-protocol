@@ -1628,6 +1628,47 @@ export type CoordinatorPool = {
       ]
     },
     {
+      "name": "setCrunchEmissionConfig",
+      "discriminator": [
+        244,
+        60,
+        226,
+        216,
+        13,
+        107,
+        19,
+        102
+      ],
+      "accounts": [
+        {
+          "name": "coordinator",
+          "signer": true
+        },
+        {
+          "name": "poolData",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "crunch",
+          "type": "pubkey"
+        },
+        {
+          "name": "cruncherEmissionAmount",
+          "type": "u64"
+        },
+        {
+          "name": "dataproviderEmissionAmount",
+          "type": "u64"
+        },
+        {
+          "name": "computeProviderEmissionAmount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
       "name": "undelegate",
       "discriminator": [
         131,
@@ -2620,109 +2661,124 @@ export type CoordinatorPool = {
     },
     {
       "code": 6023,
+      "name": "invalidCrunch",
+      "msg": "Invalid crunch: crunch pubkey cannot be default"
+    },
+    {
+      "code": 6024,
       "name": "tooMuchExposureToCoordinatorPool",
       "msg": "Too much exposure to coordinator pool"
     },
     {
-      "code": 6024,
+      "code": 6025,
       "name": "invalidSlashCustodyAccount"
     },
     {
-      "code": 6025,
+      "code": 6026,
       "name": "stakingAdminAuthorityRequired",
       "msg": "Only staking admin authority can perform this action"
     },
     {
-      "code": 6026,
+      "code": 6027,
       "name": "coordinatorAlreadyExists"
     },
     {
-      "code": 6027,
+      "code": 6028,
       "name": "invalidEpochRange",
       "msg": "Invalid epoch range: end epoch must be greater than start epoch"
     },
     {
-      "code": 6028,
+      "code": 6029,
       "name": "tooManySeasons",
       "msg": "Maximum number of seasons (12) reached"
     },
     {
-      "code": 6029,
+      "code": 6030,
       "name": "seasonOverlap",
       "msg": "Season overlaps with an existing season"
     },
     {
-      "code": 6030,
+      "code": 6031,
       "name": "invalidSeasonIndex",
       "msg": "Invalid season index"
     },
     {
-      "code": 6031,
+      "code": 6032,
       "name": "seasonAlreadyLocked",
       "msg": "Season is already locked with coordinators"
     },
     {
-      "code": 6032,
+      "code": 6033,
       "name": "noCoordinatorsToLock",
       "msg": "No coordinators available to lock for the season"
     },
     {
-      "code": 6033,
+      "code": 6034,
       "name": "tooManyCoordinatorsForSeason",
       "msg": "Too many coordinators for season (max 20)"
     },
     {
-      "code": 6034,
+      "code": 6035,
+      "name": "maxCrunchSlotsReached",
+      "msg": "Maximum crunch slots reached per coordinator (max 5)"
+    },
+    {
+      "code": 6036,
       "name": "noActiveSeason",
       "msg": "No active season"
     },
     {
-      "code": 6035,
+      "code": 6037,
       "name": "noProposedRewardAuthority",
       "msg": "No proposed reward program authority has been set"
     },
     {
-      "code": 6036,
+      "code": 6038,
       "name": "onlyProposedRewardAuthorityCanAccept",
       "msg": "Only the proposed reward program authority can accept"
     },
     {
-      "code": 6037,
+      "code": 6039,
       "name": "genericOverflow",
       "msg": "An arithmetic operation unexpectedly overflowed"
     },
     {
-      "code": 6038,
+      "code": 6040,
       "name": "invalidStakePositionsAccount",
       "msg": "Stake positions account does not match the staking account owner"
     },
     {
-      "code": 6039,
+      "code": 6041,
       "name": "coordinatorMinActivationAmountViolation",
       "msg": "Coordinator's active stake is below the minimum required amount"
     },
     {
-      "code": 6040,
+      "code": 6042,
       "name": "insufficientSelfStakeForCoordinator",
       "msg": "Insufficient self-stake for coordinator activation"
     },
     {
-      "code": 6041,
+      "code": 6043,
       "name": "genericUnderflow",
       "msg": "An arithmetic operation unexpectedly underflowed"
     },
     {
-      "code": 6042,
+      "code": 6044,
       "name": "baseEmissionTooHigh",
       "msg": "Base emission value is too high"
     },
     {
-      "code": 6043,
+      "code": 6045,
+      "name": "crunchEmissionAmountExceedsMax",
+      "msg": "Crunch emission amount exceeds maximum allowed"
+    },
+    {
+      "code": 6046,
       "name": "invalidEmissionConfig",
       "msg": "Invalid emission config: percentages must sum to 100%"
     },
     {
-      "code": 6044,
+      "code": 6047,
       "name": "seasonIsLocked",
       "msg": "Season is locked"
     }
@@ -2920,6 +2976,24 @@ export type CoordinatorPool = {
             }
           },
           {
+            "name": "coordinatorCrunchFundConfig",
+            "type": {
+              "array": [
+                {
+                  "array": [
+                    {
+                      "defined": {
+                        "name": "crunchEmissionConfig"
+                      }
+                    },
+                    5
+                  ]
+                },
+                215
+              ]
+            }
+          },
+          {
             "name": "fundBudget",
             "type": {
               "array": [
@@ -2965,6 +3039,33 @@ export type CoordinatorPool = {
           },
           {
             "name": "rejected"
+          }
+        ]
+      }
+    },
+    {
+      "name": "crunchEmissionConfig",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "cruncherEmissionAmount",
+            "type": "u64"
+          },
+          {
+            "name": "dataproviderEmissionAmount",
+            "type": "u64"
+          },
+          {
+            "name": "computeProviderEmissionAmount",
+            "type": "u64"
+          },
+          {
+            "name": "crunch",
+            "type": "pubkey"
           }
         ]
       }

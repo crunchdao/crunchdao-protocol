@@ -16,6 +16,7 @@ import { DrainCommand } from "./commands/drain";
 import { CheckpointCommand } from "./commands/checkpoint";
 import { ListCrunchesCommand } from "./commands/list-crunches";
 import { CheckPrizeAtasCommand } from "./commands/check-prize-atas";
+import { SetCrunchEmissionConfigCommand } from "./commands/set-crunch-emission-config";
 import packageJson from "../package.json";
 import chalk from "chalk";
 
@@ -289,6 +290,35 @@ crunchCommand
       const cmd = new CheckPrizeAtasCommand(opts);
       await cmd.execute(crunchName, prizeFileName, options.create || false);
     })
+  );
+
+crunchCommand
+  .command("set-emission-config")
+  .description(
+    "Set crunch emission configuration for cruncher, dataprovider, and compute provider rewards"
+  )
+  .argument("<crunchName>", "Name of the crunch")
+  .argument("<cruncherEmissionAmount>", "Emission amount for crunchers")
+  .argument("<dataproviderEmissionAmount>", "Emission amount for data providers")
+  .argument("<computeProviderEmissionAmount>", "Emission amount for compute providers")
+  .action(
+    handleAsyncCommand(
+      async (
+        crunchName,
+        cruncherEmissionAmount,
+        dataproviderEmissionAmount,
+        computeProviderEmissionAmount
+      ) => {
+        const opts = program.opts();
+        const cmd = new SetCrunchEmissionConfigCommand(opts);
+        await cmd.execute(
+          crunchName,
+          cruncherEmissionAmount,
+          dataproviderEmissionAmount,
+          computeProviderEmissionAmount
+        );
+      }
+    )
   );
 
 // Add shared config commands

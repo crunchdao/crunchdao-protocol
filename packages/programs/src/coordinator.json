@@ -2910,6 +2910,55 @@
       ]
     },
     {
+      "name": "set_last_crunch",
+      "discriminator": [
+        201,
+        186,
+        205,
+        205,
+        182,
+        225,
+        211,
+        104
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "signer": true
+        },
+        {
+          "name": "coordinator",
+          "writable": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "crunch_pubkey",
+          "type": {
+            "option": "pubkey"
+          }
+        }
+      ]
+    },
+    {
       "name": "start_crunch",
       "discriminator": [
         156,
