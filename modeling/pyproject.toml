@@ -44,11 +44,6 @@ dev = [
     "maturin>=1.0,<2.0",
 ]
 
-[project.urls]
-Homepage = "https://github.com/crunchdao/protocol"
-Documentation = "https://github.com/crunchdao/protocol/blob/main/modeling/README_COORDINATOR_POOL.md"
-Repository = "https://github.com/crunchdao/protocol"
-Issues = "https://github.com/crunchdao/protocol/issues"
 
 [tool.maturin]
 module-name = "crunch_modeling"
