@@ -162,15 +162,6 @@ impl FundBudget {
 
         self.num_events = self.num_events.saturating_add(1);
 
-        msg!(
-            "Added emissions - Epoch: {}, Crunch: {}, Coordinator: {}, Delegator: {}, Total Events: {}",
-            epoch,
-            crunch_emission,
-            coordinator_emission,
-            delegator_emission,
-            self.num_events
-        );
-
         Ok(())
     }
 
@@ -206,17 +197,6 @@ impl FundBudget {
                     .delegator_balance
                     .checked_sub(delegator_unspent)
                     .ok_or(ProgramError::ArithmeticOverflow)?;
-
-                msg!(
-                    "Expired emissions from epoch {} - Crunch: {} (spent: {}), Coordinator: {} (spent: {}), Delegator: {} (spent: {})",
-                    oldest_event.epoch,
-                    crunch_unspent,
-                    oldest_event.crunch_spent,
-                    coordinator_unspent,
-                    oldest_event.coordinator_spent,
-                    delegator_unspent,
-                    oldest_event.delegator_spent
-                );
             }
         }
 

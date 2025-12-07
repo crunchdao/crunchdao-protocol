@@ -1,0 +1,109 @@
+name: Release Modeling Package
+
+on:
+  push:
+    tags:
+      - 'modeling-v*'
+  workflow_dispatch:  # Allow manual trigger
+
+permissions:
+  contents: write
+
+jobs:
+  build-wheels:
+    name: Build wheels on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-13, macos-14, windows-latest]  # macos-13 = Intel, macos-14 = M1
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build wheels (Linux/Windows)
+        if: runner.os != 'macOS'
+        uses: PyO3/maturin-action@v1
+        with:
+          working-directory: modeling
+          command: build
+          args: --release --out dist
+
+      - name: Build wheels (macOS)
+        if: runner.os == 'macOS'
+        uses: PyO3/maturin-action@v1
+        with:
+          working-directory: modeling
+          command: build
+          args: --release --out dist --universal2  # Universal binary for macOS
+
+      - name: Upload wheels
+        uses: actions/upload-artifact@v3
+        with:
+          name: wheels-${{ matrix.os }}
+          path: modeling/dist/*.whl
+
+  create-release:
+    name: Create GitHub Release
+    needs: [build-wheels]
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download all wheels
+        uses: actions/download-artifact@v3
+        with:
+          path: dist
+
+      - name: Flatten wheel directory
+        run: |
+          mkdir -p wheels
+          find dist -name "*.whl" -exec cp {} wheels/ \;
+          ls -lh wheels/
+
+      - name: Extract version from tag
+        id: version
+        run: echo "VERSION=${GITHUB_REF#refs/tags/modeling-v}" >> $GITHUB_OUTPUT
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v1
+        with:
+          name: Modeling Package v${{ steps.version.outputs.VERSION }}
+          body: |
+            # CrunchDAO Modeling Package v${{ steps.version.outputs.VERSION }}
+
+            Python bindings for CrunchDAO coordinator-pool simulations.
+
+            ## Installation
+
+            Download the appropriate wheel for your platform and install:
+
+            ```bash
+            pip install crunch_modeling-${{ steps.version.outputs.VERSION }}-*.whl
+            ```
+
+            Or install directly from this release:
+
+            ```bash
+            pip install https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/crunch_modeling-${{ steps.version.outputs.VERSION }}-<platform>.whl
+            ```
+
+            ## Platform Support
+
+            - ✅ Linux (x86_64)
+            - ✅ macOS (Intel & Apple Silicon)
+            - ✅ Windows (x86_64)
+
+            ## Documentation
+
+            See [modeling/README_COORDINATOR_POOL.md](https://github.com/${{ github.repository }}/blob/main/modeling/README_COORDINATOR_POOL.md)
+          files: wheels/*.whl
+          draft: false
+          prerelease: false
