@@ -14,16 +14,18 @@ Python bindings and simulation tools for the CrunchDAO Coordinator Pool tokenomi
 
 ## Prerequisites
 
-- **Rust**: Required for building the Python bindings
+- **Rust**: Required for building the Python bindings from source
 - **UV**: Fast Python package manager (recommended)
+
+> **Note:** This is a **source distribution**. The Rust extension is compiled locally when you run `uv sync`. Pre-built binary wheels are not currently distributed (see [Distribution Options](#distribution-options) below).
 
 ### Install Prerequisites
 
 ```bash
-# Install Rust (if not already installed)
+# Install Rust (required for building from source)
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 
-# Install UV (if not already installed)
+# Install UV (recommended package manager)
 curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
@@ -508,6 +510,7 @@ uv run pytest tests/test_fund_budget.py -v
 ## Documentation
 
 - **`README_PLOTTING.md`**: Comprehensive plotting utilities guide
+- **`DISTRIBUTION.md`**: Guide for building and distributing wheels (PyPI, GitHub releases, etc.)
 - **`UV_MIGRATION.md`**: Migration guide from old setup to UV
 - **`STRUCTURE_CHANGES.md`**: Package reorganization details
 - **`notebooks/`**: Interactive examples and tutorials
@@ -522,6 +525,54 @@ uv run pytest tests/test_fund_budget.py -v
 5. **Long-term Projections**: 5-year+ tokenomics simulations
 6. **Parameter Tuning**: Optimize min stakes, percentages, caps
 
+## Distribution Options
+
+This package is currently set up as a **source distribution**, meaning users build the Rust extension locally. For easier distribution, consider these options:
+
+### Option 1: Publish to PyPI (Recommended for Public Use)
+
+```bash
+# Build wheels for multiple platforms using CI/CD
+uv run maturin build --release
+
+# Or use GitHub Actions with maturin-action to build for all platforms
+# Then publish to PyPI with: maturin publish
+```
+
+Benefits:
+- Users can `pip install crunch-modeling` (no Rust needed)
+- Automatic platform detection
+- Wheels for Linux, macOS, Windows
+
+### Option 2: GitHub Releases with Pre-built Wheels
+
+Build wheels locally and attach to releases:
+
+```bash
+# Build wheel for your platform
+uv run maturin build --release
+
+# Wheel saved to: target/wheels/crunch_modeling-*.whl
+# Attach to GitHub release
+```
+
+Users can then install from the release:
+```bash
+pip install https://github.com/crunchdao/protocol/releases/download/v0.1.0/crunch_modeling-*.whl
+```
+
+### Option 3: Keep Source Distribution (Current)
+
+Best for:
+- Internal team use
+- Active development
+- Users comfortable with Rust
+
+Requirements:
+- Users must have Rust installed
+- Build happens on `uv sync`
+- Platform-specific builds
+
 ## Contributing
 
 When adding new features:
@@ -530,6 +581,7 @@ When adding new features:
 2. **Python changes**: Edit files in `crunch_sim/`, automatically picked up
 3. **New strategies**: Add to `crunch_sim/strategies/`, register in `__init__.py`
 4. **Tests**: Add to `tests/`, run with `uv run pytest`
+5. **Building wheels**: Use `uv run maturin build --release` to create distributable wheels
 
 ## License
 
