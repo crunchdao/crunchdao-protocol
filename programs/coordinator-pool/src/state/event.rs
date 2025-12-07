@@ -218,4 +218,133 @@ mod tests {
         assert_eq!(reward0, 800_000_000, "Coordinator 0 reward incorrect");
         assert_eq!(reward1, 200_000_000, "Coordinator 1 reward incorrect");
     }
+
+    #[test]
+    fn test_calculate_reward_invalid_coordinator_index() {
+        // BUG: No bounds checking on coordinator_index!
+        // Currently panics, but should return an error
+        let event = create_test_event(1_000_000_000, 500_000_000, 500_000_000);
+
+        // Try to access coordinator at index MAX_COORDINATORS
+        let result = event.calculate_reward(1_000_000_000, MAX_COORDINATORS, true);
+
+        // SHOULD return an error for out-of-bounds index
+        assert!(
+            result.is_err(),
+            "Out of bounds coordinator_index should return error, not panic"
+        );
+    }
+
+    #[test]
+    fn test_calculate_reward_boundary_coordinator_index() {
+        // Test that the maximum valid index (MAX_COORDINATORS - 1) works
+        let mut event = Event::default();
+        event.y = 1_000_000_000; // 1.0
+        event.event_data[MAX_COORDINATORS - 1].self_reward_ratio = 500_000_000; // 0.5
+
+        let amount = 1_000_000_000; // 1.0
+
+        // This should work without panic
+        let result = event.calculate_reward(amount, MAX_COORDINATORS - 1, true);
+        assert!(result.is_ok(), "Max valid coordinator index should work");
+
+        let reward = result.unwrap();
+        assert_eq!(reward, 500_000_000, "Reward calculation at boundary incorrect");
+    }
+
+    #[test]
+    fn test_calculate_reward_result_overflow() {
+        // EDGE CASE: Calculation produces value > u64::MAX
+        // Should return Err from try_into(), not panic
+        // u64::MAX = 18_446_744_073_709_551_615
+
+        // To cause overflow: we need total_reward (u128) > u64::MAX
+        // total_reward = (amount * reward_rate_per_token) / MULTIPLIER
+        // reward_rate_per_token = (y * ratio) / MULTIPLIER
+
+        // Use max values that still fit in u64, with full ratio
+        // amount = u64::MAX, y = u64::MAX, ratio = 1.0
+        // This gives reward_rate_per_token = (u64::MAX * 1B) / 1B = u64::MAX
+        // Then total_reward = (u64::MAX * u64::MAX) / 1B which overflows u64
+        let max_amount = u64::MAX;
+        let max_y = u64::MAX;
+        let full_ratio = 1_000_000_000; // 1.0
+
+        let event = create_test_event(max_y, full_ratio, full_ratio);
+
+        // This should return an error (not panic) because result exceeds u64::MAX
+        let result = event.calculate_reward(max_amount, 0, true);
+
+        // Verify it returns an error
+        assert!(
+            result.is_err(),
+            "Calculation exceeding u64::MAX should return error, not panic"
+        );
+    }
+
+    #[test]
+    fn test_calculate_reward_precision_loss_compound_small() {
+        // EDGE CASE: Both y and reward_ratio are very small
+        // The intermediate calculation (y * ratio) / MULTIPLIER rounds to zero
+        // This causes the entire reward to be zero even with large amount
+        let large_amount = 1_000_000_000_000_u64; // 1000 tokens (large amount)
+        let tiny_y = 100; // 0.0000001 (very small)
+        let tiny_ratio = 100; // 0.0000001 (very small)
+
+        let event = create_test_event(tiny_y, tiny_ratio, tiny_ratio);
+        let reward = event.calculate_reward(large_amount, 0, true).unwrap();
+
+        // Expected: (100 * 100) / 1_000_000_000 = 10_000 / 1B = 0 (rounds to zero)
+        // Then: (large_amount * 0) / MULTIPLIER = 0
+        // This demonstrates precision loss with compound small values
+        assert_eq!(
+            reward, 0,
+            "Compound small values cause precision loss to zero"
+        );
+    }
+
+    #[test]
+    fn test_calculate_reward_precision_threshold() {
+        // Test the threshold where precision loss starts to matter
+        // Minimum non-zero reward_rate_per_token is 1
+        // This requires: (y * ratio) >= MULTIPLIER
+
+        let amount = 1_000_000_000_000_u64; // 1000 tokens
+        let y = 1_000_000_000; // 1.0
+        let min_ratio = 1; // 0.000000001 (smallest non-zero)
+
+        let event = create_test_event(y, min_ratio, min_ratio);
+        let reward = event.calculate_reward(amount, 0, true).unwrap();
+
+        // Expected calculation:
+        // reward_rate_per_token = (1_000_000_000 * 1) / 1_000_000_000 = 1
+        // total_reward = (1_000_000_000_000 * 1) / 1_000_000_000 = 1000
+        assert_eq!(
+            reward, 1000,
+            "Minimum ratio with full y should produce small but non-zero reward"
+        );
+    }
+
+    #[test]
+    fn test_calculate_reward_ratio_exceeds_100_percent() {
+        // BUG: No validation that reward_ratio <= MULTIPLIER (100%)!
+        // Ratios > 100% can produce rewards exceeding the staked amount
+        let amount = 1_000_000_000; // 1.0
+        let y = 1_000_000_000; // 1.0
+        let excessive_ratio = 2_000_000_000_u64; // 2.0 (200%)
+
+        let event = create_test_event(y, excessive_ratio, excessive_ratio);
+        let result = event.calculate_reward(amount, 0, true);
+
+        // SHOULD return an error or cap the ratio, not allow excessive rewards
+        // Currently this succeeds and produces 2x the amount as reward
+        assert!(
+            result.is_err(),
+            "Reward ratio > 100% should be rejected or capped"
+        );
+
+        // Alternative acceptable behavior: cap the result to amount
+        // let reward = result.unwrap();
+        // assert!(reward <= amount, "Reward should never exceed amount");
+    }
 }
