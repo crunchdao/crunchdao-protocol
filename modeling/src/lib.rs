@@ -1,10 +1,12 @@
 use coordinator_pool::{
-    constants::{MAX_COORDINATORS, MAX_EVENTS},
+    constants::{MAX_COORDINATORS, MAX_CRUNCHES_PER_COORDINATOR, MAX_EVENTS},
     state::{
         coordinator_pool::{
             AdvanceEpochParams as RustAdvanceEpochParams,
             CoordinatorEmissionConfig as RustCoordinatorEmissionConfig,
-            CoordinatorPoolData as RustCoordinatorPoolData, DelegationState as RustDelegationState,
+            CoordinatorPoolData as RustCoordinatorPoolData,
+            CrunchEmissionConfig as RustCrunchEmissionConfig,
+            DelegationState as RustDelegationState,
         },
         emission_bucket::{
             calculate_coordinator_emission as rust_calculate_coordinator_emission,
@@ -487,6 +489,9 @@ impl CoordinatorPool {
                 del_state: [RustDelegationState::default(); MAX_COORDINATORS],
                 self_del_state: [RustDelegationState::default(); MAX_COORDINATORS],
                 coordinator_emissions_config: [RustCoordinatorEmissionConfig::default();
+                    MAX_COORDINATORS],
+                coordinator_crunch_fund_config: [[RustCrunchEmissionConfig::default();
+                    MAX_CRUNCHES_PER_COORDINATOR];
                     MAX_COORDINATORS],
                 fund_budget: [RustFundBudget::default(); MAX_COORDINATORS],
                 events: [RustEvent::default(); MAX_EVENTS],

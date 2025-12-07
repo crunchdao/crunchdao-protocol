@@ -2,17 +2,17 @@
 
 ## Overview
 
-The `plotting_utils.py` module provides dynamic plotting functions that work with any number of coordinators. All plots automatically detect the number of coordinators from the simulation data.
+The `crunch_sim.plotting_utils` module provides dynamic plotting functions that work with any number of coordinators. All plots automatically detect the number of coordinators from the simulation data.
 
 ## Quick Start
 
 ```python
-from engine import SimulationEngine
-from plotting_utils import (
+from crunch_sim import (
+    SimulationEngine,
     plot_simulation_results,
     plot_stake_composition,
     plot_comparative_metrics,
-    print_summary_stats
+    print_summary_stats,
 )
 
 # Run simulation

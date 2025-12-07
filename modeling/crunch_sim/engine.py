@@ -113,9 +113,9 @@ class SimulationEngine:
 
         # Import the strategy class
         if strategy_type == 'coordinator':
-            module = importlib.import_module('strategies.coordinator')
+            module = importlib.import_module('.strategies.coordinator', package='crunch_sim')
         else:
-            module = importlib.import_module('strategies.staker')
+            module = importlib.import_module('.strategies.staker', package='crunch_sim')
 
         strategy_class = getattr(module, class_name)
         return strategy_class(params)

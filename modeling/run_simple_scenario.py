@@ -1,13 +1,12 @@
 """
 Run simple scenario with improved plotting.
 """
-import sys
-from engine import SimulationEngine
-from plotting_utils import (
+from crunch_sim import (
+    SimulationEngine,
     plot_simulation_results,
     plot_stake_composition,
     plot_comparative_metrics,
-    print_summary_stats
+    print_summary_stats,
 )
 import matplotlib.pyplot as plt
 
