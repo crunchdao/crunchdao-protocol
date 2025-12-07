@@ -1054,6 +1054,8 @@ mod tests {
             CoordinatorPoolData::derive_coordinator_accounts(&coordinator_1_key);
         let coordinator_1_index = 123;
         pool_data.coordinators[coordinator_1_index] = coordinator_1_key;
+        pool_data.coordinator_emissions_config[coordinator_1_index] =
+            CoordinatorEmissionConfig::default();
         test_staking_state.create_stake_account(coordinator_1_stake_account);
 
         ////////////////////////
@@ -1064,6 +1066,8 @@ mod tests {
             CoordinatorPoolData::derive_coordinator_accounts(&coordinator_2_key);
         let coordinator_2_index = 4;
         pool_data.coordinators[coordinator_2_index] = coordinator_2_key;
+        pool_data.coordinator_emissions_config[coordinator_2_index] =
+            CoordinatorEmissionConfig::default();
         test_staking_state.create_stake_account(coordinator_2_stake_account);
         ////////////////////////
         // Set up the stake position of the delegators
