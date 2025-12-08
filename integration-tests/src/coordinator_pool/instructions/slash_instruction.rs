@@ -10,7 +10,9 @@ use {
         signature::{Keypair, Signer},
         system_program,
     },
-    staking::constants::{DEPOSIT_SEED, STAKING_ACCOUNT_SEED, STAKING_CONFIG_SEED, STAKING_POSITIONS_SEED},
+    staking::constants::{
+        DEPOSIT_SEED, STAKING_ACCOUNT_SEED, STAKING_CONFIG_SEED, STAKING_POSITIONS_SEED,
+    },
 };
 
 pub async fn slash(
@@ -41,7 +43,10 @@ pub async fn slash(
     .0;
 
     let stake_account = Pubkey::find_program_address(
-        &[STAKING_ACCOUNT_SEED.as_bytes(), stake_account_owner.as_ref()],
+        &[
+            STAKING_ACCOUNT_SEED.as_bytes(),
+            stake_account_owner.as_ref(),
+        ],
         &staking::ID,
     )
     .0;

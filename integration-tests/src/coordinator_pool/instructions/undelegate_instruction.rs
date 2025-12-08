@@ -4,8 +4,11 @@ use {
     coordinator_pool::constants::COORDINATOR_POOL_CONFIG,
     solana_program_test::BanksClient,
     solana_sdk::{
-        compute_budget::ComputeBudgetInstruction, instruction::Instruction, pubkey::Pubkey,
-        signature::{Keypair, Signer}, system_program,
+        compute_budget::ComputeBudgetInstruction,
+        instruction::Instruction,
+        pubkey::Pubkey,
+        signature::{Keypair, Signer},
+        system_program,
     },
     staking::constants::{
         DEPOSIT_SEED, STAKING_ACCOUNT_SEED, STAKING_CONFIG_SEED, STAKING_POSITIONS_SEED,

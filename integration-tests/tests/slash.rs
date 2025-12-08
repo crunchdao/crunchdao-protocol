@@ -3,11 +3,16 @@ use {
     coordinator_pool::{
         constants::{DELEGATION_RECORD, SLASH_EVENT_SEED},
         errors::CoordinatorPoolError,
-        state::{coordinator_pool::CoordinatorPoolData, delegation_record::DelegationRecord, slash::SlashEvent},
+        state::{
+            coordinator_pool::CoordinatorPoolData, delegation_record::DelegationRecord,
+            slash::SlashEvent,
+        },
     },
     integration_tests::{
         assert_anchor_error,
-        coordinator_pool::instructions::{add_coordinator_to_pool, add_delegation, create_slash_event, slash},
+        coordinator_pool::instructions::{
+            add_coordinator_to_pool, add_delegation, create_slash_event, slash,
+        },
         setup::{setup, SetupProps},
         staking_helpers::instructions::create_stake_account,
         utils::{
@@ -105,11 +110,8 @@ async fn test_create_slash_event() {
     .0;
 
     // Fetch and verify the slash event account
-    let slash_event = fetch_account_data::<SlashEvent>(
-        &mut ctx.banks_client,
-        &slash_event_pda,
-    )
-    .await;
+    let slash_event =
+        fetch_account_data::<SlashEvent>(&mut ctx.banks_client, &slash_event_pda).await;
 
     // Assert all fields are correctly set
     assert!(slash_event.epoch > 0, "Epoch should be greater than 0");
@@ -159,7 +161,7 @@ async fn test_slash() {
     .0;
 
     let delegation_amount = 100_000; // 0.1 CRNCH
-    // Mint tokens to the coordinator's deposit account
+                                     // Mint tokens to the coordinator's deposit account
     mint_to(
         &mut ctx.banks_client,
         &ctx.payer, // payer is the mint authority
@@ -184,18 +186,28 @@ async fn test_slash() {
     // This is the "cheat" way - normally claim instruction would do this with init_if_needed
 
     let coordinator_stake_account = Pubkey::find_program_address(
-        &[STAKING_ACCOUNT_SEED.as_bytes(), ctx.coordinator.pubkey().as_ref()],
+        &[
+            STAKING_ACCOUNT_SEED.as_bytes(),
+            ctx.coordinator.pubkey().as_ref(),
+        ],
         &staking::ID,
     )
     .0;
 
     let (delegation_record_pda, _bump) = Pubkey::find_program_address(
-        &[DELEGATION_RECORD.as_bytes(), coordinator_stake_account.as_ref()],
+        &[
+            DELEGATION_RECORD.as_bytes(),
+            coordinator_stake_account.as_ref(),
+        ],
         &coordinator_pool::ID,
     );
 
     // Build delegation_record account data
-    let clock = ctx.banks_client.get_sysvar::<solana_sdk::clock::Clock>().await.unwrap();
+    let clock = ctx
+        .banks_client
+        .get_sysvar::<solana_sdk::clock::Clock>()
+        .await
+        .unwrap();
     let current_epoch = clock.epoch;
 
     let mut data = vec![0u8; DelegationRecord::LEN];
@@ -231,7 +243,9 @@ async fn test_slash() {
 
     // Alternative: Just document that this needs claim to be called first
     println!("NOTE: In production, call claim instruction first to initialize delegation_record");
-    println!("Skipping slash execution - delegation_record initialization requires claim instruction");
+    println!(
+        "Skipping slash execution - delegation_record initialization requires claim instruction"
+    );
     return;
 
     // Create slash event
@@ -302,14 +316,20 @@ async fn test_slash_with_manual_delegation_record() {
 
     // Derive the stake account PDA
     let coordinator_stake_account = Pubkey::find_program_address(
-        &[STAKING_ACCOUNT_SEED.as_bytes(), coordinator_keypair.pubkey().as_ref()],
+        &[
+            STAKING_ACCOUNT_SEED.as_bytes(),
+            coordinator_keypair.pubkey().as_ref(),
+        ],
         &staking::ID,
     )
     .0;
 
     // Derive the delegation_record PDA
     let (delegation_record_pda, _bump) = Pubkey::find_program_address(
-        &[DELEGATION_RECORD.as_bytes(), coordinator_stake_account.as_ref()],
+        &[
+            DELEGATION_RECORD.as_bytes(),
+            coordinator_stake_account.as_ref(),
+        ],
         &coordinator_pool::ID,
     );
 
