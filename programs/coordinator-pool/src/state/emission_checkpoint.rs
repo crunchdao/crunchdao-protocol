@@ -10,12 +10,7 @@ pub const MAX_COMPUTE_PROVIDERS_PER_CHECKPOINT: usize = 2;
 pub const MAX_DATA_PROVIDERS_PER_CHECKPOINT: usize = 5;
 pub const MAX_CHECKPOINTS_PER_COORDINATOR: usize = 12; // Ring buffer of last 12 checkpoints
 
-// Account size calculation (fits within Solana's 10 MB limit)
-// Single cruncher emission: 16 bytes (u16 + 6 padding + u64) with #[repr(C)]
-// Single checkpoint: 1,120 bytes (32 + 8 + 16*50 + 40*2 + 40*5)
-// Total: 8 (discriminator) + 8 (last_epoch) + (8 * 215) (checkpoint_counts) + (1,120 * 12 * 215) (checkpoints)
-// = 8 + 8 + 1,720 + 2,894,400 = 2,896,136 bytes (~2.76 MB)
-pub const EMISSION_CHECKPOINTS_SIZE: usize = 2_896_136;
+pub const EMISSION_CHECKPOINTS_SIZE: usize = 5_987_336; // Size of EmissionCheckpointsBuffer struct with pubkeys in rewards for crunchers
 
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Zeroable, Pod, Eq, Debug, PartialEq)]
 #[repr(C)]

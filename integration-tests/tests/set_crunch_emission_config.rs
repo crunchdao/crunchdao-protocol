@@ -358,6 +358,40 @@ async fn test_set_crunch_emission_config_invalid_crunch_pubkey() {
 }
 
 #[tokio::test]
+async fn test_set_crunch_emission_config_over_max_amount() {
+    let mut ctx = setup_crunch_emission_config_test().await;
+
+    // Add the coordinator to the pool
+    add_coordinator_to_pool(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        &ctx.pool_data_pubkey,
+        &ctx.coordinator.pubkey(),
+    )
+    .await
+    .unwrap();
+
+    let crunch = Pubkey::new_unique();
+
+    // Try to set config with default Pubkey (should fail)
+    let result = set_crunch_emission_config(
+        &mut ctx.banks_client,
+        &ctx.coordinator,
+        &ctx.pool_data_pubkey,
+        &crunch,
+        2_000_000_000_100, //this one is over the max
+        500_000,
+        250_000,
+    )
+    .await;
+
+    assert_anchor_error!(
+        result,
+        coordinator_pool::errors::CoordinatorPoolError::CrunchEmissionAmountExceedsMax
+    );
+}
+
+#[tokio::test]
 async fn test_set_crunch_emission_config_zero_amounts() {
     let mut ctx = setup_crunch_emission_config_test().await;
 
