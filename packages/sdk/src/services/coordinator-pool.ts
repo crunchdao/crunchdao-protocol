@@ -184,7 +184,18 @@ export async function initializeCoordinatorPool(
   const addressIndexMapSignature = await connection.sendRawTransaction(
     signedAddressIndexMapTx.serialize()
   );
-  log.debug("Address index map created: ", addressIndexMapSignature);
+  log.debug("Address index map transaction sent: ", addressIndexMapSignature);
+
+  // Wait for confirmation before proceeding
+  await connection.confirmTransaction(
+    {
+      signature: addressIndexMapSignature,
+      blockhash: addressIndexMapBlockhash.blockhash,
+      lastValidBlockHeight: addressIndexMapBlockhash.lastValidBlockHeight,
+    },
+    "confirmed"
+  );
+  log.debug("Address index map created and confirmed");
 
   // Now create the main pool initialization transaction
   const instructions: TransactionInstruction[] = [];
