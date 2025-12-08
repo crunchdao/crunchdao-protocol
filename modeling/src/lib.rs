@@ -1,0 +1,829 @@
+use coordinator_pool::{
+    constants::{MAX_COORDINATORS, MAX_CRUNCHES_PER_COORDINATOR, MAX_EVENTS},
+    state::{
+        coordinator_pool::{
+            AdvanceEpochParams as RustAdvanceEpochParams,
+            CoordinatorEmissionConfig as RustCoordinatorEmissionConfig,
+            CoordinatorPoolData as RustCoordinatorPoolData,
+            CrunchEmissionConfig as RustCrunchEmissionConfig,
+            DelegationState as RustDelegationState,
+        },
+        emission_bucket::{
+            calculate_coordinator_emission as rust_calculate_coordinator_emission,
+            EmissionBuckets as RustEmissionBuckets,
+        },
+        event::{CoordinatorEventData as RustCoordinatorEventData, Event as RustEvent},
+        fund_budget::{FundBudget as RustFundBudget, FundBudgetEvent as RustFundBudgetEvent},
+    },
+    utils::types::FRAC_64_MULTIPLIER,
+};
+use pyo3::prelude::*;
+use solana_sdk::pubkey::Pubkey;
+use std::str::FromStr;
+
+/// Python wrapper for FundBudgetEvent
+#[pyclass]
+#[derive(Clone)]
+pub struct FundBudgetEvent {
+    inner: RustFundBudgetEvent,
+}
+
+#[pymethods]
+impl FundBudgetEvent {
+    #[new]
+    fn new(
+        epoch: u64,
+        crunch_emission: u64,
+        coordinator_emission: u64,
+        delegator_emission: u64,
+    ) -> Self {
+        Self {
+            inner: RustFundBudgetEvent {
+                epoch,
+                crunch_emission,
+                coordinator_emission,
+                delegator_emission,
+                crunch_spent: 0,
+                coordinator_spent: 0,
+                delegator_spent: 0,
+            },
+        }
+    }
+
+    #[getter]
+    fn epoch(&self) -> u64 {
+        self.inner.epoch
+    }
+
+    #[getter]
+    fn crunch_emission(&self) -> u64 {
+        self.inner.crunch_emission
+    }
+
+    #[getter]
+    fn coordinator_emission(&self) -> u64 {
+        self.inner.coordinator_emission
+    }
+
+    #[getter]
+    fn delegator_emission(&self) -> u64 {
+        self.inner.delegator_emission
+    }
+
+    #[getter]
+    fn crunch_spent(&self) -> u64 {
+        self.inner.crunch_spent
+    }
+
+    #[getter]
+    fn coordinator_spent(&self) -> u64 {
+        self.inner.coordinator_spent
+    }
+
+    #[getter]
+    fn delegator_spent(&self) -> u64 {
+        self.inner.delegator_spent
+    }
+
+    fn crunch_unspent(&self) -> u64 {
+        self.inner.crunch_unspent()
+    }
+
+    fn coordinator_unspent(&self) -> u64 {
+        self.inner.coordinator_unspent()
+    }
+
+    fn delegator_unspent(&self) -> u64 {
+        self.inner.delegator_unspent()
+    }
+
+    fn total_emission(&self) -> u64 {
+        self.inner.total_emission()
+    }
+
+    fn total_unspent(&self) -> u64 {
+        self.inner.total_unspent()
+    }
+
+    fn is_empty(&self) -> bool {
+        self.inner.is_empty()
+    }
+
+    fn __repr__(&self) -> String {
+        format!(
+            "FundBudgetEvent(epoch={}, crunch={}/{}, coordinator={}/{}, delegator={}/{})",
+            self.inner.epoch,
+            self.inner.crunch_spent,
+            self.inner.crunch_emission,
+            self.inner.coordinator_spent,
+            self.inner.coordinator_emission,
+            self.inner.delegator_spent,
+            self.inner.delegator_emission
+        )
+    }
+}
+
+/// Python wrapper for FundBudget
+#[pyclass]
+pub struct FundBudget {
+    inner: RustFundBudget,
+}
+
+#[pymethods]
+impl FundBudget {
+    #[new]
+    fn new() -> Self {
+        Self {
+            inner: RustFundBudget::default(),
+        }
+    }
+
+    #[getter]
+    fn crunch_balance(&self) -> u64 {
+        self.inner.crunch_balance
+    }
+
+    #[getter]
+    fn coordinator_balance(&self) -> u64 {
+        self.inner.coordinator_balance
+    }
+
+    #[getter]
+    fn delegator_balance(&self) -> u64 {
+        self.inner.delegator_balance
+    }
+
+    #[getter]
+    fn num_events(&self) -> u64 {
+        self.inner.num_events
+    }
+
+    fn total_balance(&self) -> u64 {
+        self.inner.total_balance()
+    }
+
+    fn current_epoch(&self) -> u64 {
+        self.inner.current_epoch()
+    }
+
+    fn add_emissions(
+        &mut self,
+        epoch: u64,
+        crunch_emission: u64,
+        coordinator_emission: u64,
+        delegator_emission: u64,
+    ) -> PyResult<()> {
+        self.inner
+            .add_emissions(
+                epoch,
+                crunch_emission,
+                coordinator_emission,
+                delegator_emission,
+            )
+            .map_err(|e| PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(format!("{:?}", e)))
+    }
+
+    fn expire_old_emissions(&mut self) -> PyResult<()> {
+        self.inner
+            .expire_old_emissions()
+            .map_err(|e| PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(format!("{:?}", e)))
+    }
+
+    fn deduct_crunch_balance(&mut self, amount: u64) -> PyResult<()> {
+        self.inner
+            .deduct_crunch_balance(amount)
+            .map_err(|e| PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(format!("{:?}", e)))
+    }
+
+    fn deduct_coordinator_balance(&mut self, amount: u64) -> PyResult<()> {
+        self.inner
+            .deduct_coordinator_balance(amount)
+            .map_err(|e| PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(format!("{:?}", e)))
+    }
+
+    fn deduct_delegator_balance(&mut self, amount: u64) -> PyResult<()> {
+        self.inner
+            .deduct_delegator_balance(amount)
+            .map_err(|e| PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(format!("{:?}", e)))
+    }
+
+    fn get_event(&self, event_num: u64) -> FundBudgetEvent {
+        FundBudgetEvent {
+            inner: *self.inner.get_event(event_num),
+        }
+    }
+
+    fn __repr__(&self) -> String {
+        format!(
+            "FundBudget(crunch={}, coordinator={}, delegator={}, events={})",
+            self.inner.crunch_balance,
+            self.inner.coordinator_balance,
+            self.inner.delegator_balance,
+            self.inner.num_events
+        )
+    }
+}
+
+/// Python wrapper for DelegationState
+#[pyclass]
+#[derive(Clone)]
+pub struct DelegationState {
+    #[pyo3(get, set)]
+    pub total_delegation: u64,
+    #[pyo3(get, set)]
+    pub delta_delegation: i64,
+}
+
+#[pymethods]
+impl DelegationState {
+    #[new]
+    fn new(total_delegation: u64, delta_delegation: i64) -> Self {
+        Self {
+            total_delegation,
+            delta_delegation,
+        }
+    }
+
+    fn __repr__(&self) -> String {
+        format!(
+            "DelegationState(total={}, delta={})",
+            self.total_delegation, self.delta_delegation
+        )
+    }
+}
+
+impl From<RustDelegationState> for DelegationState {
+    fn from(state: RustDelegationState) -> Self {
+        Self {
+            total_delegation: state.total_delegation,
+            delta_delegation: state.delta_delegation,
+        }
+    }
+}
+
+impl From<DelegationState> for RustDelegationState {
+    fn from(state: DelegationState) -> Self {
+        Self {
+            total_delegation: state.total_delegation,
+            delta_delegation: state.delta_delegation,
+        }
+    }
+}
+
+/// Python wrapper for CoordinatorEmissionConfig
+#[pyclass]
+#[derive(Clone)]
+pub struct CoordinatorEmissionConfig {
+    #[pyo3(get, set)]
+    pub coordinator_pct: u64,
+    #[pyo3(get, set)]
+    pub staker_pct: u64,
+    #[pyo3(get, set)]
+    pub crunch_fund_pct: u64,
+}
+
+#[pymethods]
+impl CoordinatorEmissionConfig {
+    #[new]
+    fn new(coordinator_pct: u64, staker_pct: u64, crunch_fund_pct: u64) -> Self {
+        Self {
+            coordinator_pct,
+            staker_pct,
+            crunch_fund_pct,
+        }
+    }
+
+    #[staticmethod]
+    fn default() -> Self {
+        let default_config = RustCoordinatorEmissionConfig::default();
+        Self {
+            coordinator_pct: default_config.coordinator_pct,
+            staker_pct: default_config.staker_pct,
+            crunch_fund_pct: default_config.crunch_fund_pct,
+        }
+    }
+
+    fn __repr__(&self) -> String {
+        format!(
+            "CoordinatorEmissionConfig(coordinator={}%, staker={}%, crunch_fund={}%)",
+            self.coordinator_pct as f64 / 10_000_000.0,
+            self.staker_pct as f64 / 10_000_000.0,
+            self.crunch_fund_pct as f64 / 10_000_000.0
+        )
+    }
+}
+
+impl From<RustCoordinatorEmissionConfig> for CoordinatorEmissionConfig {
+    fn from(config: RustCoordinatorEmissionConfig) -> Self {
+        Self {
+            coordinator_pct: config.coordinator_pct,
+            staker_pct: config.staker_pct,
+            crunch_fund_pct: config.crunch_fund_pct,
+        }
+    }
+}
+
+impl From<CoordinatorEmissionConfig> for RustCoordinatorEmissionConfig {
+    fn from(config: CoordinatorEmissionConfig) -> Self {
+        Self {
+            coordinator_pct: config.coordinator_pct,
+            staker_pct: config.staker_pct,
+            crunch_fund_pct: config.crunch_fund_pct,
+        }
+    }
+}
+
+/// Python wrapper for EmissionBuckets
+#[pyclass]
+#[derive(Clone)]
+pub struct EmissionBuckets {
+    #[pyo3(get)]
+    pub coordinator_fund: u64,
+    #[pyo3(get)]
+    pub staker_fund: u64,
+    #[pyo3(get)]
+    pub crunch_fund: u64,
+    #[pyo3(get)]
+    pub coordinator_emission: u64,
+    #[pyo3(get)]
+    pub staker_emission: u64,
+}
+
+#[pymethods]
+impl EmissionBuckets {
+    fn __repr__(&self) -> String {
+        format!(
+            "EmissionBuckets(coordinator_emission={}, staker_emission={}, coordinator_fund={}, staker_fund={}, crunch_fund={})",
+            self.coordinator_emission,
+            self.staker_emission,
+            self.coordinator_fund,
+            self.staker_fund,
+            self.crunch_fund
+        )
+    }
+}
+
+impl From<RustEmissionBuckets> for EmissionBuckets {
+    fn from(buckets: RustEmissionBuckets) -> Self {
+        Self {
+            coordinator_fund: buckets.coordinator_fund,
+            staker_fund: buckets.staker_fund,
+            crunch_fund: buckets.crunch_fund,
+            coordinator_emission: buckets.coordinator_emission,
+            staker_emission: buckets.staker_emission,
+        }
+    }
+}
+
+/// Python wrapper for CoordinatorEventData
+#[pyclass]
+#[derive(Clone)]
+pub struct CoordinatorEventData {
+    #[pyo3(get)]
+    pub self_reward_ratio: u64,
+    #[pyo3(get)]
+    pub other_reward_ratio: u64,
+}
+
+#[pymethods]
+impl CoordinatorEventData {
+    #[new]
+    fn new(self_reward_ratio: u64, other_reward_ratio: u64) -> Self {
+        Self {
+            self_reward_ratio,
+            other_reward_ratio,
+        }
+    }
+
+    fn __repr__(&self) -> String {
+        format!(
+            "CoordinatorEventData(self_reward_ratio={}, other_reward_ratio={})",
+            self.self_reward_ratio, self.other_reward_ratio
+        )
+    }
+}
+
+impl From<RustCoordinatorEventData> for CoordinatorEventData {
+    fn from(data: RustCoordinatorEventData) -> Self {
+        Self {
+            self_reward_ratio: data.self_reward_ratio,
+            other_reward_ratio: data.other_reward_ratio,
+        }
+    }
+}
+
+/// Python wrapper for Event
+#[pyclass]
+#[derive(Clone)]
+pub struct Event {
+    inner: RustEvent,
+}
+
+#[pymethods]
+impl Event {
+    #[new]
+    fn new(epoch: u64, y: u64) -> Self {
+        Self {
+            inner: RustEvent {
+                epoch,
+                y,
+                extra_space: [0; 7],
+                event_data: [RustCoordinatorEventData::default(); MAX_COORDINATORS],
+            },
+        }
+    }
+
+    #[getter]
+    fn epoch(&self) -> u64 {
+        self.inner.epoch
+    }
+
+    #[getter]
+    fn y(&self) -> u64 {
+        self.inner.y
+    }
+
+    /// Get event data for a specific coordinator
+    fn get_coordinator_event_data(&self, coordinator_index: usize) -> CoordinatorEventData {
+        self.inner.event_data[coordinator_index].into()
+    }
+
+    /// Calculate reward for a stake amount
+    fn calculate_reward(
+        &self,
+        amount: u64,
+        coordinator_index: usize,
+        is_coordinator: bool,
+    ) -> PyResult<u64> {
+        self.inner
+            .calculate_reward(amount, coordinator_index, is_coordinator)
+            .map_err(|e| PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(format!("{:?}", e)))
+    }
+
+    fn __repr__(&self) -> String {
+        format!("Event(epoch={}, y={})", self.inner.epoch, self.inner.y)
+    }
+}
+
+impl From<RustEvent> for Event {
+    fn from(event: RustEvent) -> Self {
+        Self { inner: event }
+    }
+}
+
+/// Python wrapper for CoordinatorPoolData
+#[pyclass]
+pub struct CoordinatorPool {
+    inner: RustCoordinatorPoolData,
+}
+
+#[pymethods]
+impl CoordinatorPool {
+    #[new]
+    fn new() -> Self {
+        Self {
+            inner: RustCoordinatorPoolData {
+                last_updated_epoch: 0,
+                claimable_rewards: 0,
+                coordinators: [Pubkey::default(); MAX_COORDINATORS],
+                del_state: [RustDelegationState::default(); MAX_COORDINATORS],
+                self_del_state: [RustDelegationState::default(); MAX_COORDINATORS],
+                coordinator_emissions_config: [RustCoordinatorEmissionConfig::default();
+                    MAX_COORDINATORS],
+                coordinator_crunch_fund_config: [[RustCrunchEmissionConfig::default();
+                    MAX_CRUNCHES_PER_COORDINATOR];
+                    MAX_COORDINATORS],
+                fund_budget: [RustFundBudget::default(); MAX_COORDINATORS],
+                events: [RustEvent::default(); MAX_EVENTS],
+                num_events: 0,
+            },
+        }
+    }
+
+    #[getter]
+    fn last_updated_epoch(&self) -> u64 {
+        self.inner.last_updated_epoch
+    }
+
+    #[getter]
+    fn claimable_rewards(&self) -> u64 {
+        self.inner.claimable_rewards
+    }
+
+    #[getter]
+    fn num_events(&self) -> u64 {
+        self.inner.num_events
+    }
+
+    /// Add coordinator to the pool (delegates to Rust implementation)
+    fn add_coordinator(&mut self, coordinator_pubkey: &str) -> PyResult<usize> {
+        let pubkey = Pubkey::from_str(coordinator_pubkey).map_err(|e| {
+            PyErr::new::<pyo3::exceptions::PyValueError, _>(format!("Invalid pubkey: {}", e))
+        })?;
+        self.inner
+            .add_coordinator(pubkey)
+            .map_err(|e| PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(format!("{:?}", e)))
+    }
+
+    /// Get coordinator index by pubkey
+    fn get_coordinator_index(&self, coordinator_pubkey: &str) -> PyResult<usize> {
+        let pubkey = Pubkey::from_str(coordinator_pubkey).map_err(|e| {
+            PyErr::new::<pyo3::exceptions::PyValueError, _>(format!("Invalid pubkey: {}", e))
+        })?;
+        self.inner
+            .get_coordinator_index(&pubkey)
+            .map_err(|e| PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(format!("{:?}", e)))
+    }
+
+    /// Check if coordinator is active
+    fn is_active_coordinator(
+        &self,
+        coordinator_index: usize,
+        coordinator_min_active_stake: u64,
+        coordinator_min_activation_selfstake: u64,
+    ) -> bool {
+        self.inner.is_active_coordinator(
+            coordinator_index,
+            coordinator_min_active_stake,
+            coordinator_min_activation_selfstake,
+        )
+    }
+
+    /// Get delegation state for a coordinator (other delegations)
+    fn get_delegation_state(&self, coordinator_index: usize) -> DelegationState {
+        self.inner.del_state[coordinator_index].into()
+    }
+
+    /// Get self-delegation state for a coordinator
+    fn get_self_delegation_state(&self, coordinator_index: usize) -> DelegationState {
+        self.inner.self_del_state[coordinator_index].into()
+    }
+
+    /// Set delegation state for a coordinator
+    fn set_delegation_state(&mut self, coordinator_index: usize, state: DelegationState) {
+        self.inner.del_state[coordinator_index] = state.into();
+    }
+
+    /// Set self-delegation state for a coordinator
+    fn set_self_delegation_state(&mut self, coordinator_index: usize, state: DelegationState) {
+        self.inner.self_del_state[coordinator_index] = state.into();
+    }
+
+    /// Add delegation (updates delta)
+    fn add_delegation(
+        &mut self,
+        coordinator_pk: &str,
+        staker_pk: &str,
+        amount: u64,
+    ) -> PyResult<()> {
+        let coordinator_pubkey = Pubkey::from_str(coordinator_pk).map_err(|e| {
+            PyErr::new::<pyo3::exceptions::PyValueError, _>(format!("Invalid pubkey: {}", e))
+        })?;
+        let staker_pubkey = Pubkey::from_str(staker_pk).map_err(|e| {
+            PyErr::new::<pyo3::exceptions::PyValueError, _>(format!("Invalid pubkey: {}", e))
+        })?;
+        self.inner
+            .add_delegation(&coordinator_pubkey, &staker_pubkey, amount);
+        Ok(())
+    }
+
+    /// Remove delegation (updates delta)
+    fn remove_delegation(
+        &mut self,
+        coordinator_pk: &str,
+        staker_pk: &str,
+        amount: u64,
+    ) -> PyResult<()> {
+        let coordinator_pubkey = Pubkey::from_str(coordinator_pk).map_err(|e| {
+            PyErr::new::<pyo3::exceptions::PyValueError, _>(format!("Invalid pubkey: {}", e))
+        })?;
+        let staker_pubkey = Pubkey::from_str(staker_pk).map_err(|e| {
+            PyErr::new::<pyo3::exceptions::PyValueError, _>(format!("Invalid pubkey: {}", e))
+        })?;
+        self.inner
+            .remove_delegation(&coordinator_pubkey, &staker_pubkey, amount, 10_000, true); // TODO: add min_amount_for_coordinator and has_active_crunch
+        Ok(())
+    }
+
+    /// Get coordinator emission config
+    fn get_emission_config(&self, coordinator_index: usize) -> CoordinatorEmissionConfig {
+        self.inner.coordinator_emissions_config[coordinator_index].into()
+    }
+
+    /// Set coordinator emission config
+    fn set_emission_config(&mut self, coordinator_index: usize, config: CoordinatorEmissionConfig) {
+        self.inner.coordinator_emissions_config[coordinator_index] = config.into();
+    }
+
+    /// Get fund budget for a coordinator
+    fn get_fund_budget(&self, coordinator_index: usize) -> FundBudget {
+        FundBudget {
+            inner: self.inner.fund_budget[coordinator_index],
+        }
+    }
+
+    /// Calculate effective stake for a coordinator
+    fn calculate_coordinator_effective_stake(
+        &mut self,
+        coordinator_index: usize,
+        max_effective_stake: u64,
+    ) -> u64 {
+        self.inner
+            .calculate_coordinator_effective_stake(coordinator_index, max_effective_stake)
+    }
+
+    /// Calculate total effective stake for base emissions
+    fn calculate_base_emission_effective_stake(
+        &mut self,
+        max_effective_stake: u64,
+        coordinator_min_active_stake: u64,
+        coordinator_min_activation_selfstake: u64,
+    ) -> u64 {
+        self.inner.calculate_base_emmission_effective_stake(
+            max_effective_stake,
+            coordinator_min_active_stake,
+            coordinator_min_activation_selfstake,
+        )
+    }
+
+    /// Advance epoch
+    fn advance_epoch(
+        &mut self,
+        base_emission: u64,
+        current_epoch: u64,
+        max_effective_stake: u64,
+        coordinator_fund_pct: u64,
+        staker_fund_pct: u64,
+        coordinator_min_activation_selfstake: u64,
+        coordinator_min_active_stake: u64,
+    ) -> PyResult<()> {
+        let params = RustAdvanceEpochParams {
+            base_emission,
+            current_epoch,
+            season: None, // For now, no seasons in simulation
+            max_effective_stake,
+            coordinator_fund_pct,
+            staker_fund_pct,
+            coordinator_min_activation_selfstake,
+            coordinator_min_active_stake,
+        };
+
+        self.inner
+            .advance(params)
+            .map_err(|e| PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(format!("{:?}", e)))
+    }
+
+    /// Get an event by index (uses circular buffer with modulo MAX_EVENTS)
+    fn get_event(&self, index: usize) -> Event {
+        Event {
+            inner: *self.inner.get_event(index),
+        }
+    }
+
+    /// Advance delta delegation (apply deltas to totals)
+    fn advance_delta_delegation(&mut self) -> PyResult<()> {
+        self.inner
+            .advance_delta_delegation()
+            .map_err(|e| PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(format!("{:?}", e)))
+    }
+
+    /// Assert that the pool is up to date with the current epoch
+    fn assert_up_to_date(&self, current_epoch: u64) -> PyResult<()> {
+        self.inner
+            .assert_up_to_date(current_epoch)
+            .map_err(|e| PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(format!("{:?}", e)))
+    }
+
+    /// Get coordinator pubkey as string
+    fn get_coordinator_pubkey(&self, coordinator_index: usize) -> String {
+        self.inner.coordinators[coordinator_index].to_string()
+    }
+
+    /// Get total delegation (self + other) for a coordinator
+    fn get_total_delegation(&self, coordinator_index: usize) -> u64 {
+        self.inner.del_state[coordinator_index].total_delegation
+            + self.inner.self_del_state[coordinator_index].total_delegation
+    }
+
+    /// Get all delegation states for all coordinators
+    fn get_all_delegation_states(&self) -> Vec<DelegationState> {
+        self.inner.del_state.iter().map(|s| (*s).into()).collect()
+    }
+
+    /// Get all self-delegation states for all coordinators
+    fn get_all_self_delegation_states(&self) -> Vec<DelegationState> {
+        self.inner.self_del_state.iter().map(|s| (*s).into()).collect()
+    }
+
+    /// Get all events
+    fn get_all_events(&self) -> Vec<Event> {
+        (0..self.inner.num_events as usize)
+            .map(|i| Event {
+                inner: *self.inner.get_event(i),
+            })
+            .collect()
+    }
+
+    /// Get all fund budgets for all coordinators
+    fn get_all_fund_budgets(&self) -> Vec<FundBudget> {
+        self.inner
+            .fund_budget
+            .iter()
+            .map(|fb| FundBudget { inner: *fb })
+            .collect()
+    }
+
+    /// Get all coordinator emission configs
+    fn get_all_emission_configs(&self) -> Vec<CoordinatorEmissionConfig> {
+        self.inner
+            .coordinator_emissions_config
+            .iter()
+            .map(|c| (*c).into())
+            .collect()
+    }
+
+    /// Get all coordinator pubkeys as strings
+    fn get_all_coordinator_pubkeys(&self) -> Vec<String> {
+        self.inner
+            .coordinators
+            .iter()
+            .map(|pk| pk.to_string())
+            .collect()
+    }
+
+    /// Derive coordinator accounts (stake_account, positions_account)
+    #[staticmethod]
+    fn derive_coordinator_accounts(coordinator_pubkey: &str) -> PyResult<(String, String)> {
+        let coordinator = Pubkey::from_str(coordinator_pubkey).map_err(|e| {
+            PyErr::new::<pyo3::exceptions::PyValueError, _>(format!("Invalid pubkey: {}", e))
+        })?;
+
+        let (stake_account, positions_account) =
+            RustCoordinatorPoolData::derive_coordinator_accounts(&coordinator);
+
+        Ok((stake_account.to_string(), positions_account.to_string()))
+    }
+
+    fn __repr__(&self) -> String {
+        format!(
+            "CoordinatorPool(epoch={}, events={}, claimable_rewards={})",
+            self.inner.last_updated_epoch, self.inner.num_events, self.inner.claimable_rewards
+        )
+    }
+}
+
+/// Helper function to calculate coordinator emission
+#[pyfunction]
+fn calculate_coordinator_emission(tes: u64, ces: u64, emission: u64) -> u64 {
+    rust_calculate_coordinator_emission(tes, ces, emission)
+}
+
+/// Helper function to get the FRAC_64_MULTIPLIER constant
+#[pyfunction]
+fn frac64_multiplier() -> u64 {
+    FRAC_64_MULTIPLIER
+}
+
+/// Helper function to convert percentage to frac64 format
+#[pyfunction]
+fn pct_to_frac64(percentage: f64) -> u64 {
+    (percentage * FRAC_64_MULTIPLIER as f64 / 100.0) as u64
+}
+
+/// Helper function to convert frac64 to percentage
+#[pyfunction]
+fn frac64_to_pct(frac64_value: u64) -> f64 {
+    frac64_value as f64 * 100.0 / FRAC_64_MULTIPLIER as f64
+}
+
+/// Derive coordinator accounts (stake_account, positions_account)
+#[pyfunction]
+fn derive_coordinator_accounts(coordinator_pubkey: &str) -> PyResult<(String, String)> {
+    let coordinator = Pubkey::from_str(coordinator_pubkey).map_err(|e| {
+        PyErr::new::<pyo3::exceptions::PyValueError, _>(format!("Invalid pubkey: {}", e))
+    })?;
+
+    let (stake_account, positions_account) =
+        RustCoordinatorPoolData::derive_coordinator_accounts(&coordinator);
+
+    Ok((stake_account.to_string(), positions_account.to_string()))
+}
+
+/// Python module
+#[pymodule]
+fn crunch_modeling(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    m.add_class::<FundBudget>()?;
+    m.add_class::<FundBudgetEvent>()?;
+    m.add_class::<DelegationState>()?;
+    m.add_class::<CoordinatorEmissionConfig>()?;
+    m.add_class::<EmissionBuckets>()?;
+    m.add_class::<CoordinatorEventData>()?;
+    m.add_class::<Event>()?;
+    m.add_class::<CoordinatorPool>()?;
+    m.add_function(wrap_pyfunction!(calculate_coordinator_emission, m)?)?;
+    m.add_function(wrap_pyfunction!(frac64_multiplier, m)?)?;
+    m.add_function(wrap_pyfunction!(pct_to_frac64, m)?)?;
+    m.add_function(wrap_pyfunction!(frac64_to_pct, m)?)?;
+    m.add_function(wrap_pyfunction!(derive_coordinator_accounts, m)?)?;
+    Ok(())
+}

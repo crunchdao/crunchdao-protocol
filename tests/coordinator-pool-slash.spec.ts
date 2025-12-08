@@ -19,11 +19,9 @@ const SLASH_EVENT_SEED = "slash-event";
 const DELEGATION_RECORD_SEED = "delegation-record";
 const STAKING_ACCOUNT_SEED = "staking-account";
 const DEPOSIT_SEED = "deposit";
-const COORDINATOR_POOL_CONFIG_SEED = "coordinator-pool-config";
 
 describe("Coordinator Pool Slashing", () => {
   let coordinatorPoolProgram: Program<CoordinatorPool>;
-  let userPoolProgram: Program<CoordinatorPool>;
   let stakingProgram: Program<Staking>;
   let provider: AnchorProvider;
   let slashCustody: PublicKey;
@@ -48,7 +46,7 @@ describe("Coordinator Pool Slashing", () => {
 
     // Setup programs with different signers
     coordinatorPoolProgram = await setupCoordinatorPoolProgram(REWARD_AUTHORITY_KEYPAIR);
-    userPoolProgram = await setupCoordinatorPoolProgram(USER_KEYPAIR);
+    await setupCoordinatorPoolProgram(USER_KEYPAIR);
 
     const stakingWallet = new Wallet(REWARD_AUTHORITY_KEYPAIR);
     const stakingProvider = new AnchorProvider(provider.connection, stakingWallet, provider.opts);
@@ -114,22 +112,6 @@ describe("Coordinator Pool Slashing", () => {
       const slashRatio = 1_000_001; // > 100%
       const index = new BN(1);
 
-      const [slashEventPDA] = PublicKey.findProgramAddressSync(
-        [
-          Buffer.from(SLASH_EVENT_SEED),
-          coordinatorPubkey.toBuffer(),
-          index.toArrayLike(Buffer, "be", 8),
-        ],
-        COORDINATOR_POOL_PROGRAM_ID
-      );
-
-      const [configPDA] = PublicKey.findProgramAddressSync(
-        [Buffer.from(COORDINATOR_POOL_CONFIG_SEED)],
-        COORDINATOR_POOL_PROGRAM_ID
-      );
-
-      const config = await coordinatorPoolProgram.account.coordinatorPoolConfig.fetch(configPDA);
-
       await expect(async () => {
         await createSlashEvent(
           coordinatorPoolProgram,
@@ -143,22 +125,6 @@ describe("Coordinator Pool Slashing", () => {
     it("should fail when creating slash event with wrong index", async () => {
       const slashRatio = 50000; // 5%
       const wrongIndex = new BN(999); // Should be 1
-
-      const [slashEventPDA] = PublicKey.findProgramAddressSync(
-        [
-          Buffer.from(SLASH_EVENT_SEED),
-          coordinatorPubkey.toBuffer(),
-          wrongIndex.toArrayLike(Buffer, "be", 8),
-        ],
-        COORDINATOR_POOL_PROGRAM_ID
-      );
-
-      const [configPDA] = PublicKey.findProgramAddressSync(
-        [Buffer.from(COORDINATOR_POOL_CONFIG_SEED)],
-        COORDINATOR_POOL_PROGRAM_ID
-      );
-
-      const config = await coordinatorPoolProgram.account.coordinatorPoolConfig.fetch(configPDA);
 
       await expect(async () => {
         await createSlashEvent(
@@ -215,27 +181,6 @@ describe("Coordinator Pool Slashing", () => {
     it("should fail to execute slash event out of order", async () => {
       // Try to execute index 1 before index 0
       const wrongIndex = new BN(1);
-
-      const [slashEventPDA] = PublicKey.findProgramAddressSync(
-        [
-          Buffer.from(SLASH_EVENT_SEED),
-          coordinatorPubkey.toBuffer(),
-          wrongIndex.toArrayLike(Buffer, "be", 8),
-        ],
-        COORDINATOR_POOL_PROGRAM_ID
-      );
-
-      const [configPDA] = PublicKey.findProgramAddressSync(
-        [Buffer.from(COORDINATOR_POOL_CONFIG_SEED)],
-        COORDINATOR_POOL_PROGRAM_ID
-      );
-
-      const [stakingConfigPDA] = PublicKey.findProgramAddressSync(
-        [Buffer.from("staking-config")],
-        STAKING_PROGRAM_ID
-      );
-
-      const config = await coordinatorPoolProgram.account.coordinatorPoolConfig.fetch(configPDA);
 
       await expect(async () => {
         await coordinatorPoolProgram.methods

@@ -1373,11 +1373,27 @@ export type CoordinatorPool = {
           "type": "pubkey"
         },
         {
-          "name": "y",
+          "name": "baseEmission",
           "type": "u64"
         },
         {
-          "name": "coordinatorMinActivationAmount",
+          "name": "coordinatorMinActivationSelfstake",
+          "type": "u64"
+        },
+        {
+          "name": "coordinatorMinActiveStake",
+          "type": "u64"
+        },
+        {
+          "name": "coordinatorMaxEffectiveStake",
+          "type": "u64"
+        },
+        {
+          "name": "coordinatorFundPct",
+          "type": "u64"
+        },
+        {
+          "name": "stakerFundPct",
           "type": "u64"
         }
       ]
@@ -1739,6 +1755,47 @@ export type CoordinatorPool = {
         {
           "name": "proposedAuthority",
           "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "setCrunchEmissionConfig",
+      "discriminator": [
+        244,
+        60,
+        226,
+        216,
+        13,
+        107,
+        19,
+        102
+      ],
+      "accounts": [
+        {
+          "name": "coordinator",
+          "signer": true
+        },
+        {
+          "name": "poolData",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "crunch",
+          "type": "pubkey"
+        },
+        {
+          "name": "cruncherEmissionAmount",
+          "type": "u64"
+        },
+        {
+          "name": "dataproviderEmissionAmount",
+          "type": "u64"
+        },
+        {
+          "name": "computeProviderEmissionAmount",
+          "type": "u64"
         }
       ]
     },
@@ -2210,16 +2267,16 @@ export type CoordinatorPool = {
       ]
     },
     {
-      "name": "updateCoordinatorMinActivationAmount",
+      "name": "updateBaseEmission",
       "discriminator": [
-        230,
-        136,
-        87,
-        122,
-        77,
-        22,
-        167,
-        190
+        128,
+        40,
+        209,
+        171,
+        109,
+        204,
+        26,
+        41
       ],
       "accounts": [
         {
@@ -2275,7 +2332,388 @@ export type CoordinatorPool = {
       ],
       "args": [
         {
-          "name": "coordinatorMinActivationAmount",
+          "name": "baseEmission",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "updateCoordinatorEmissionConfig",
+      "discriminator": [
+        199,
+        50,
+        47,
+        246,
+        239,
+        168,
+        82,
+        227
+      ],
+      "accounts": [
+        {
+          "name": "coordinator",
+          "signer": true
+        },
+        {
+          "name": "poolConfig",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  51
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "coordinatorPoolData",
+          "writable": true,
+          "relations": [
+            "poolConfig"
+          ]
+        },
+        {
+          "name": "seasons",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  97,
+                  115,
+                  111,
+                  110,
+                  115
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "coordinatorPct",
+          "type": "u64"
+        },
+        {
+          "name": "stakerPct",
+          "type": "u64"
+        },
+        {
+          "name": "crunchFundPct",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "updateCoordinatorFundPct",
+      "discriminator": [
+        74,
+        123,
+        49,
+        234,
+        20,
+        24,
+        147,
+        103
+      ],
+      "accounts": [
+        {
+          "name": "rewardProgramAuthority",
+          "signer": true,
+          "relations": [
+            "poolConfig"
+          ]
+        },
+        {
+          "name": "poolConfig",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  51
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "coordinatorFundPct",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "updateCoordinatorMaxEffectiveStake",
+      "discriminator": [
+        50,
+        94,
+        214,
+        223,
+        176,
+        71,
+        141,
+        109
+      ],
+      "accounts": [
+        {
+          "name": "rewardProgramAuthority",
+          "signer": true,
+          "relations": [
+            "poolConfig"
+          ]
+        },
+        {
+          "name": "poolConfig",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  51
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "coordinatorMaxEffectiveStake",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "updateCoordinatorMinActivationSelfstake",
+      "discriminator": [
+        209,
+        60,
+        112,
+        115,
+        97,
+        121,
+        50,
+        39
+      ],
+      "accounts": [
+        {
+          "name": "rewardProgramAuthority",
+          "signer": true,
+          "relations": [
+            "poolConfig"
+          ]
+        },
+        {
+          "name": "poolConfig",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  51
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "coordinatorMinActivationSelfstake",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "updateCoordinatorMinActiveStake",
+      "discriminator": [
+        14,
+        60,
+        119,
+        121,
+        179,
+        215,
+        128,
+        26
+      ],
+      "accounts": [
+        {
+          "name": "rewardProgramAuthority",
+          "signer": true,
+          "relations": [
+            "poolConfig"
+          ]
+        },
+        {
+          "name": "poolConfig",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  51
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "coordinatorMinActiveStake",
           "type": "u64"
         }
       ]
@@ -2346,16 +2784,16 @@ export type CoordinatorPool = {
       "args": []
     },
     {
-      "name": "updateY",
+      "name": "updateStakerFundPct",
       "discriminator": [
-        224,
-        14,
-        232,
-        96,
-        41,
-        230,
-        183,
-        18
+        238,
+        197,
+        201,
+        176,
+        139,
+        76,
+        213,
+        15
       ],
       "accounts": [
         {
@@ -2411,7 +2849,7 @@ export type CoordinatorPool = {
       ],
       "args": [
         {
-          "name": "y",
+          "name": "stakerFundPct",
           "type": "u64"
         }
       ]
@@ -2701,8 +3139,8 @@ export type CoordinatorPool = {
     },
     {
       "code": 6023,
-      "name": "invalidY",
-      "msg": "Y should not be greater than 1%"
+      "name": "invalidCrunch",
+      "msg": "Invalid crunch: crunch pubkey cannot be default"
     },
     {
       "code": 6024,
@@ -2759,63 +3197,93 @@ export type CoordinatorPool = {
     },
     {
       "code": 6035,
+      "name": "maxCrunchSlotsReached",
+      "msg": "Maximum crunch slots reached per coordinator (max 5)"
+    },
+    {
+      "code": 6036,
       "name": "noActiveSeason",
       "msg": "No active season"
     },
     {
-      "code": 6036,
+      "code": 6037,
       "name": "noProposedRewardAuthority",
       "msg": "No proposed reward program authority has been set"
     },
     {
-      "code": 6037,
+      "code": 6038,
       "name": "onlyProposedRewardAuthorityCanAccept",
       "msg": "Only the proposed reward program authority can accept"
     },
     {
-      "code": 6038,
+      "code": 6039,
       "name": "genericOverflow",
       "msg": "An arithmetic operation unexpectedly overflowed"
     },
     {
-      "code": 6039,
+      "code": 6040,
       "name": "invalidStakePositionsAccount",
       "msg": "Stake positions account does not match the staking account owner"
     },
     {
-      "code": 6040,
+      "code": 6041,
       "name": "rewardProgramAuthorityRequired",
       "msg": "Only reward program authority can perform this action"
     },
     {
-      "code": 6041,
+      "code": 6042,
       "name": "invalidSlashCustody",
       "msg": "Invalid slash custody token account"
     },
     {
-      "code": 6042,
+      "code": 6043,
       "name": "invalidSlashRatio",
       "msg": "Slash ratio must be between 0 and 1,000,000 (0-100%)"
     },
     {
-      "code": 6043,
+      "code": 6044,
       "name": "invalidMint",
       "msg": "Invalid CRNCH mint"
     },
     {
-      "code": 6044,
+      "code": 6045,
       "name": "slashEventExpired",
       "msg": "Slash event has expired (epoch window passed)"
     },
     {
-      "code": 6045,
+      "code": 6046,
       "name": "coordinatorMinActivationAmountViolation",
       "msg": "Coordinator's active stake is below the minimum required amount"
     },
     {
-      "code": 6046,
+      "code": 6047,
       "name": "insufficientSelfStakeForCoordinator",
       "msg": "Insufficient self-stake for coordinator activation"
+    },
+    {
+      "code": 6048,
+      "name": "genericUnderflow",
+      "msg": "An arithmetic operation unexpectedly underflowed"
+    },
+    {
+      "code": 6049,
+      "name": "baseEmissionTooHigh",
+      "msg": "Base emission value is too high"
+    },
+    {
+      "code": 6050,
+      "name": "crunchEmissionAmountExceedsMax",
+      "msg": "Crunch emission amount exceeds maximum allowed"
+    },
+    {
+      "code": 6051,
+      "name": "invalidEmissionConfig",
+      "msg": "Invalid emission config: percentages must sum to 100%"
+    },
+    {
+      "code": 6052,
+      "name": "seasonIsLocked",
+      "msg": "Season is locked"
     }
   ],
   "types": [
@@ -2849,6 +3317,29 @@ export type CoordinatorPool = {
           {
             "name": "name",
             "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "coordinatorEmissionConfig",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "coordinatorPct",
+            "type": "u64"
+          },
+          {
+            "name": "stakerPct",
+            "type": "u64"
+          },
+          {
+            "name": "crunchFundPct",
+            "type": "u64"
           }
         ]
       }
@@ -2896,7 +3387,7 @@ export type CoordinatorPool = {
             "type": "pubkey"
           },
           {
-            "name": "y",
+            "name": "baseEmission",
             "type": "u64"
           },
           {
@@ -2904,7 +3395,23 @@ export type CoordinatorPool = {
             "type": "pubkey"
           },
           {
-            "name": "coordinatorMinActivationAmount",
+            "name": "coordinatorMinActivationSelfstake",
+            "type": "u64"
+          },
+          {
+            "name": "coordinatorMinActiveStake",
+            "type": "u64"
+          },
+          {
+            "name": "coordinatorMaxEffectiveStake",
+            "type": "u64"
+          },
+          {
+            "name": "coordinatorFundPct",
+            "type": "u64"
+          },
+          {
+            "name": "stakerFundPct",
             "type": "u64"
           }
         ]
@@ -2963,6 +3470,50 @@ export type CoordinatorPool = {
             }
           },
           {
+            "name": "coordinatorEmissionsConfig",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "coordinatorEmissionConfig"
+                  }
+                },
+                215
+              ]
+            }
+          },
+          {
+            "name": "coordinatorCrunchFundConfig",
+            "type": {
+              "array": [
+                {
+                  "array": [
+                    {
+                      "defined": {
+                        "name": "crunchEmissionConfig"
+                      }
+                    },
+                    5
+                  ]
+                },
+                215
+              ]
+            }
+          },
+          {
+            "name": "fundBudget",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "fundBudget"
+                  }
+                },
+                215
+              ]
+            }
+          },
+          {
             "name": "events",
             "type": {
               "array": [
@@ -3004,6 +3555,33 @@ export type CoordinatorPool = {
           },
           {
             "name": "rejected"
+          }
+        ]
+      }
+    },
+    {
+      "name": "crunchEmissionConfig",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "cruncherEmissionAmount",
+            "type": "u64"
+          },
+          {
+            "name": "dataproviderEmissionAmount",
+            "type": "u64"
+          },
+          {
+            "name": "computeProviderEmissionAmount",
+            "type": "u64"
+          },
+          {
+            "name": "crunch",
+            "type": "pubkey"
           }
         ]
       }
@@ -3080,6 +3658,127 @@ export type CoordinatorPool = {
                 215
               ]
             }
+          }
+        ]
+      }
+    },
+    {
+      "name": "fundBudget",
+      "docs": [
+        "Fund budget tracking with expiring emissions (52-week rolling window)"
+      ],
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "crunchBalance",
+            "docs": [
+              "Current balance available for crunch rewards"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "coordinatorBalance",
+            "docs": [
+              "Current balance available for coordinator rewards"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "delegatorBalance",
+            "docs": [
+              "Current balance available for delegator rewards"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "numEvents",
+            "docs": [
+              "Total number of events ever created (monotonically increasing)"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "events",
+            "docs": [
+              "Circular buffer of emission events (52 weeks of data)"
+            ],
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "fundBudgetEvent"
+                  }
+                },
+                52
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "fundBudgetEvent",
+      "docs": [
+        "Represents emissions for a single epoch that will expire after 52 weeks if unused"
+      ],
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "epoch",
+            "docs": [
+              "Epoch number when these emissions were added"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "crunchEmission",
+            "docs": [
+              "Emission allocated to crunches this epoch"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "coordinatorEmission",
+            "docs": [
+              "Emission allocated to coordinators this epoch"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "delegatorEmission",
+            "docs": [
+              "Emission allocated to delegators this epoch"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "crunchSpent",
+            "docs": [
+              "Amount spent from crunch emissions"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "coordinatorSpent",
+            "docs": [
+              "Amount spent from coordinator emissions"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "delegatorSpent",
+            "docs": [
+              "Amount spent from delegator emissions"
+            ],
+            "type": "u64"
           }
         ]
       }

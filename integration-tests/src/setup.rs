@@ -19,7 +19,9 @@ pub struct TestContext {
     pub slash_custody: Pubkey,
     pub crnch_mint: Keypair,
     pub coordinator: Keypair,
+    pub coordinator_2: Keypair,
     pub coordinator_pubkey: Pubkey,
+    pub coordinator_2_pubkey: Pubkey,
     pub pool_data: Keypair,
     pub pool_config_pubkey: Pubkey,
     pub pool_data_pubkey: Pubkey,
@@ -62,6 +64,7 @@ pub async fn setup(props: SetupProps) -> TestContext {
     let payer = Keypair::new();
     let crnch_mint = Keypair::new();
     let coordinator = Keypair::new();
+    let coordinator_2 = Keypair::new();
     let pool_data = Keypair::new();
 
     // Fund the payer account
@@ -88,6 +91,17 @@ pub async fn setup(props: SetupProps) -> TestContext {
         },
     );
 
+    program_test.add_account(
+        coordinator_2.pubkey(),
+        Account {
+            lamports: 10_000_000_000,
+            data: vec![],
+            owner: solana_sdk::system_program::ID,
+            executable: false,
+            rent_epoch: 0,
+        },
+    );
+
     // Derive PDAs
     let pool_config_pubkey =
         Pubkey::find_program_address(&[COORDINATOR_POOL_CONFIG.as_bytes()], &coordinator_pool::ID)
@@ -99,6 +113,12 @@ pub async fn setup(props: SetupProps) -> TestContext {
         Pubkey::find_program_address(&[STAKING_CONFIG_SEED.as_bytes()], &staking::ID).0;
 
     let coordinator_pubkey = Pubkey::find_program_address(
+        &[COORDINATOR_SEED.as_bytes(), coordinator.pubkey().as_ref()],
+        &coordinator::ID,
+    )
+    .0;
+
+    let coordinator_2_pubkey = Pubkey::find_program_address(
         &[COORDINATOR_SEED.as_bytes(), coordinator.pubkey().as_ref()],
         &coordinator::ID,
     )
@@ -142,6 +162,14 @@ pub async fn setup(props: SetupProps) -> TestContext {
         )
         .await
         .unwrap();
+
+        crate::coordinator_helpers::instructions::register_coordinator(
+            &mut banks_client,
+            &coordinator_2,
+            "Test Coordinator 2".to_string(),
+        )
+        .await
+        .unwrap();
     }
 
     // Derive the slash custody ATA (owned by pool_config PDA)
@@ -164,8 +192,12 @@ pub async fn setup(props: SetupProps) -> TestContext {
             &payer,
             &pool_data,
             crnch_mint.pubkey(),
-            slash_custody,
-            100_000, // min_coordinator_activation_amount
+            100_000_000_000,
+            100_000_000,
+            100_000_000,
+            500_000_000,
+            50,
+            50,
         )
         .await
         .unwrap();
@@ -177,7 +209,9 @@ pub async fn setup(props: SetupProps) -> TestContext {
         slash_custody,
         crnch_mint,
         coordinator,
+        coordinator_2,
         coordinator_pubkey,
+        coordinator_2_pubkey,
         pool_data,
         pool_config_pubkey,
         pool_data_pubkey,

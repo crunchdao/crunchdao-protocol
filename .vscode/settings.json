@@ -56,5 +56,6 @@
         "**/node_modules/@crunchdao/sdk/dist/**"
     ],
     "typescript.tsdk": "node_modules/typescript/lib",
-    "javascript.preferences.importModuleSpecifierEnding": "auto"
+    "javascript.preferences.importModuleSpecifierEnding": "auto",
+    "editor.accessibilitySupport": "off"
 }

@@ -14,7 +14,6 @@ import {
 import { log } from "../utils";
 import { CoordinatorPoolDataProxy } from "./coordinator-pool/coordinator-pool-proxy";
 import { CoordinatorPoolData } from "../types";
-import { getStakingConfig } from "./staking";
 
 export {
   getCoordinatorPoolConfigPDA,
@@ -22,7 +21,9 @@ export {
 } from "./coordinator-pool/coordinator-pool-proxy";
 export { COORDINATOR_POOL_CONFIG } from "./coordinator-pool/constants";
 export { SEASONS_SEED } from "./coordinator-pool/constants";
-const COORDINATOR_POOL_DATA_SPACE = 500_008;
+// Must match CoordinatorPoolData::LEN in Rust (1 MB)
+// Actual size needed: ~834,536 bytes
+const COORDINATOR_POOL_DATA_SPACE = 1 * 1024 * 1024 + 8; // 1 MB + discriminator
 
 /**
  * Get the reward custody token account address for the coordinator pool
@@ -52,9 +53,7 @@ export async function getSlashCustodyAddress(
   coordinatorPoolProgram: Program<CoordinatorPool>,
   crunchMint: PublicKey
 ): Promise<PublicKey> {
-  const { getCoordinatorPoolConfigPDA, getCoordinatorPoolConfig } = await import(
-    "./coordinator-pool/coordinator-pool-proxy"
-  );
+  const { getCoordinatorPoolConfigPDA } = await import("./coordinator-pool/coordinator-pool-proxy");
 
   const configPDA = await getCoordinatorPoolConfigPDA(coordinatorPoolProgram);
 
@@ -227,11 +226,19 @@ export async function getCoordinatorPoolData(
   return await proxy.getData();
 }
 
+export type CoordinatorPoolConfigOptions = {
+  rewardAuthority: Keypair;
+  base_emission: BN;
+  coordinatorMinActivationSelfstake: BN;
+  coordinatorMinActiveStake: BN;
+  coordinatorMaxEffectiveStake: BN;
+  coordinatorFundPct: BN;
+  stakerFundPct: BN;
+};
+
 export async function initializeCoordinatorPool(
   coordinatorPoolProgram: Program<CoordinatorPool>,
-  rewardProgramAuthority: PublicKey,
-  y: BN,
-  coordinatorMinActivationAmount: BN,
+  coordinatorPoolConfigOptions: CoordinatorPoolConfigOptions,
   crunchMint: PublicKey
 ): Promise<string> {
   const provider = coordinatorPoolProgram.provider as AnchorProvider;
@@ -247,15 +254,25 @@ export async function initializeCoordinatorPool(
   );
 
   //only here so build does not trip over unused variable
-  log.debug("rewardProgramAuthority", rewardProgramAuthority.toBase58());
-  log.debug("y", y.toString());
+  log.debug(
+    "rewardProgramAuthority",
+    coordinatorPoolConfigOptions.rewardAuthority.publicKey.toBase58()
+  );
 
   log.debug("poolDataKeypair", poolDataKeypair.publicKey.toBase58());
 
   const slashCustodyAddress = await getSlashCustodyAddress(coordinatorPoolProgram, crunchMint);
   instructions.push(
     await coordinatorPoolProgram.methods
-      .initializePool(rewardProgramAuthority, y, coordinatorMinActivationAmount)
+      .initializePool(
+        coordinatorPoolConfigOptions.rewardAuthority.publicKey,
+        coordinatorPoolConfigOptions.base_emission,
+        coordinatorPoolConfigOptions.coordinatorMinActivationSelfstake,
+        coordinatorPoolConfigOptions.coordinatorMinActiveStake,
+        coordinatorPoolConfigOptions.coordinatorMaxEffectiveStake,
+        coordinatorPoolConfigOptions.coordinatorFundPct,
+        coordinatorPoolConfigOptions.stakerFundPct
+      )
       .accounts({
         payer: provider.wallet.publicKey,
         coordinatorPoolData: poolDataKeypair.publicKey,
@@ -312,6 +329,37 @@ export async function addCoordinatorToPoolData(
   const tx = await coordinatorPoolProgram.methods.addCoordinator(coordinator).rpc();
 
   return tx;
+}
+
+export async function updateCoordinatorEmissionConfigInstruction(
+  coordinatorPoolProgram: Program<CoordinatorPool>,
+  coordinator: PublicKey,
+  coordinatorPct: bigint,
+  stakerPct: bigint,
+  crunchFundPct: bigint
+): Promise<TransactionInstruction> {
+  const { getCoordinatorPoolConfigPDA, getCoordinatorPoolConfig } = await import(
+    "./coordinator-pool/coordinator-pool-proxy"
+  );
+  const { getSeasonsAddress } = await import("../pdas");
+
+  const poolConfigPDA = await getCoordinatorPoolConfigPDA(coordinatorPoolProgram);
+  const config = await getCoordinatorPoolConfig(coordinatorPoolProgram);
+  const seasonsAddress = getSeasonsAddress();
+
+  return await coordinatorPoolProgram.methods
+    .updateCoordinatorEmissionConfig(
+      new BN(coordinatorPct),
+      new BN(stakerPct),
+      new BN(crunchFundPct)
+    )
+    .accountsPartial({
+      coordinator: coordinator,
+      poolConfig: poolConfigPDA,
+      coordinatorPoolData: config.coordinatorPoolData,
+      seasons: seasonsAddress,
+    })
+    .instruction();
 }
 
 export type CoordinatorPoolService = {

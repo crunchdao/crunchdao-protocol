@@ -1,11 +1,10 @@
-use crate::errors::CoordinatorPoolError;
+use anchor_lang::prelude::*;
+
 use crate::utils::clock::get_current_epoch;
-use crate::utils::types::{frac64, FRAC_64_MULTIPLIER};
 use crate::{
     constants::*, state::config::CoordinatorPoolConfig,
     state::coordinator_pool::CoordinatorPoolData,
 };
-use anchor_lang::prelude::*;
 use anchor_spl::token::TokenAccount;
 use staking::constants::STAKING_CONFIG_SEED;
 
@@ -43,21 +42,27 @@ pub struct InitializePool<'info> {
 pub fn initialize_pool(
     ctx: Context<InitializePool>,
     reward_program_authority: Pubkey,
-    y: frac64,
-    coordinator_min_activation_amount: u64,
+    base_emission: u64,
+    coordinator_min_activation_selfstake: u64,
+    coordinator_min_active_stake: u64,
+    coordinator_max_effective_stake: u64,
+    coordinator_fund_pct: u64,
+    staker_fund_pct: u64,
 ) -> Result<()> {
     let global_config: &Account<'_, staking::state::StakingConfig> = &ctx.accounts.config_account;
     let pool_config = &mut ctx.accounts.pool_config;
-
-    require_gte!(FRAC_64_MULTIPLIER / 100, y, CoordinatorPoolError::InvalidY);
 
     pool_config.coordinator_pool_data = ctx.accounts.coordinator_pool_data.key();
     pool_config.reward_program_authority = reward_program_authority;
     pool_config.proposed_reward_program_authority = None;
     pool_config.crnch_mint = global_config.crnch_mint;
-    pool_config.y = y;
+    pool_config.base_emission = base_emission;
     pool_config.slash_custody = ctx.accounts.slash_custody.key();
-    pool_config.coordinator_min_activation_amount = coordinator_min_activation_amount;
+    pool_config.coordinator_min_activation_selfstake = coordinator_min_activation_selfstake;
+    pool_config.coordinator_min_active_stake = coordinator_min_active_stake;
+    pool_config.coordinator_max_effective_stake = coordinator_max_effective_stake;
+    pool_config.coordinator_fund_pct = coordinator_fund_pct;
+    pool_config.staker_fund_pct = staker_fund_pct;
 
     let mut coordinator_pool_data = ctx.accounts.coordinator_pool_data.load_init()?;
     coordinator_pool_data.last_updated_epoch = get_current_epoch()? - 1;

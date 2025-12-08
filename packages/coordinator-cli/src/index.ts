@@ -4,6 +4,7 @@ import { addConfigCommands } from "@crunchdao/shared-cli";
 import { RegisterCommand } from "./commands/register";
 import { GetCommand } from "./commands/get";
 import { GetConfigCommand } from "./commands/get-config";
+import { SetEmissionConfigCommand } from "./commands/set-emission-config";
 import { CreateCommand } from "./commands/create";
 import { StartCommand } from "./commands/start";
 import { GetCrunchCommand } from "./commands/get-crunch";
@@ -15,6 +16,7 @@ import { DrainCommand } from "./commands/drain";
 import { CheckpointCommand } from "./commands/checkpoint";
 import { ListCrunchesCommand } from "./commands/list-crunches";
 import { CheckPrizeAtasCommand } from "./commands/check-prize-atas";
+import { SetCrunchEmissionConfigCommand } from "./commands/set-crunch-emission-config";
 import packageJson from "../package.json";
 import chalk from "chalk";
 
@@ -88,6 +90,20 @@ program
       const opts = program.opts();
       const cmd = new GetConfigCommand(opts);
       await cmd.execute();
+    })
+  );
+
+program
+  .command("set-emission-config")
+  .description("Set emission config percentages for coordinator")
+  .argument("<coordinatorPct>", "Coordinator percentage (e.g., 50 for 50%)")
+  .argument("<stakerPct>", "Staker percentage (e.g., 40 for 40%)")
+  .argument("<crunchFundPct>", "Crunch Fund percentage (e.g., 10 for 10%)")
+  .action(
+    handleAsyncCommand(async (coordinatorPct, stakerPct, crunchFundPct) => {
+      const opts = program.opts();
+      const cmd = new SetEmissionConfigCommand(opts);
+      await cmd.execute(coordinatorPct, stakerPct, crunchFundPct);
     })
   );
 
@@ -274,6 +290,35 @@ crunchCommand
       const cmd = new CheckPrizeAtasCommand(opts);
       await cmd.execute(crunchName, prizeFileName, options.create || false);
     })
+  );
+
+crunchCommand
+  .command("set-emission-config")
+  .description(
+    "Set crunch emission configuration for cruncher, dataprovider, and compute provider rewards"
+  )
+  .argument("<crunchName>", "Name of the crunch")
+  .argument("<cruncherEmissionAmount>", "Emission amount for crunchers")
+  .argument("<dataproviderEmissionAmount>", "Emission amount for data providers")
+  .argument("<computeProviderEmissionAmount>", "Emission amount for compute providers")
+  .action(
+    handleAsyncCommand(
+      async (
+        crunchName,
+        cruncherEmissionAmount,
+        dataproviderEmissionAmount,
+        computeProviderEmissionAmount
+      ) => {
+        const opts = program.opts();
+        const cmd = new SetCrunchEmissionConfigCommand(opts);
+        await cmd.execute(
+          crunchName,
+          cruncherEmissionAmount,
+          dataproviderEmissionAmount,
+          computeProviderEmissionAmount
+        );
+      }
+    )
   );
 
 // Add shared config commands

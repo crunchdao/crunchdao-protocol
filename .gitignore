@@ -43,5 +43,4 @@ accounts/crunchers/mainnet/
 target/flycheck0/stderr
 target/flycheck0/stdout
 integration-tests/target
-target
 prizes_payout.json

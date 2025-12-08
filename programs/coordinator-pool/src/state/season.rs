@@ -9,6 +9,12 @@ pub struct Season {
     pub coordinators: Vec<u64>,
 }
 
+impl Season {
+    pub fn is_active(&self, current_epoch: u64) -> bool {
+        self.start_epoch <= current_epoch && self.end_epoch >= current_epoch
+    }
+}
+
 #[account]
 #[derive(InitSpace)]
 pub struct Seasons {

@@ -1,0 +1,23 @@
+[package]
+name = "crunch-modeling"
+version = "0.1.0"
+edition = "2021"
+
+# Make this a standalone package, not part of the workspace
+[workspace]
+
+[lib]
+name = "crunch_modeling"
+crate-type = ["cdylib"]
+
+[dependencies]
+pyo3 = { version = "0.23", features = ["extension-module", "abi3-py38"] }
+coordinator-pool = { path = "../programs/coordinator-pool", features = [] }
+staking = { path = "../programs/staking", features = [] }
+anchor-lang = "0.31.1"
+solana-sdk = "2.0.16"
+bytemuck = "1.14"
+
+[profile.release]
+opt-level = 3
+lto = true
