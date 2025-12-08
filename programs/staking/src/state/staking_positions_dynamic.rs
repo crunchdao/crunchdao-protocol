@@ -416,7 +416,7 @@ impl Position {
 #[cfg(test)]
 mod tests {
     use {
-        super::DynamicPositionArray,
+        super::{DynamicPositionArray, PositionState},
         crate::state::staking_positions_dynamic::{
             DynamicPositionArrayAccount, Position, PositionData, TargetWithParameters, TryBorsh,
             POSITION_BUFFER_SIZE,
@@ -427,6 +427,32 @@ mod tests {
         rand::Rng,
         std::collections::HashMap,
     };
+
+    #[test]
+    fn test_position_state() {
+        let position = Position {
+            activation_epoch: 5,
+            unlocking_start: None,
+            target_with_parameters: TargetWithParameters::CoordinatorPool {
+                coordinator: Pubkey::new_unique(),
+            },
+            amount: 100,
+        };
+        assert!(position.get_current_position(4).unwrap() == PositionState::LOCKING);
+        assert!(position.get_current_position(5).unwrap() == PositionState::LOCKED);
+
+        let position = Position {
+            activation_epoch: 2,
+            unlocking_start: Some(3),
+            target_with_parameters: TargetWithParameters::CoordinatorPool {
+                coordinator: Pubkey::new_unique(),
+            },
+            amount: 100,
+        };
+        assert!(position.get_current_position(2).unwrap() == PositionState::PREUNLOCKING);
+        assert!(position.get_current_position(3).unwrap() == PositionState::UNLOCKING);
+        assert!(position.get_current_position(4).unwrap() == PositionState::UNLOCKED);
+    }
 
     #[test]
     #[allow(deprecated)]
