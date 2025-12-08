@@ -3056,7 +3056,7 @@ export type CoordinatorPool = {
                     "name": "event"
                   }
                 },
-                52
+                26
               ]
             }
           },
@@ -3238,7 +3238,7 @@ export type CoordinatorPool = {
                     "name": "fundBudgetEvent"
                   }
                 },
-                52
+                26
               ]
             }
           }

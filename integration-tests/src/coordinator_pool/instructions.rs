@@ -48,9 +48,9 @@ pub async fn init_coordinator_pool(
 
     let rent = banks_client.get_rent().await?;
 
-    // First, create the coordinator_pool_data account (1MB zero-initialized account)
+    // First, create the coordinator_pool_data account (10MB zero-initialized account)
     // This account must exist and be zeroed before calling initialize_pool
-    let pool_data_size = 1 * 1024 * 1024; // 1 MB as defined in CoordinatorPoolData::LEN
+    let pool_data_size = 9 * 1024 * 1024; // 10 MB as defined in CoordinatorPoolData::LEN
     let pool_data_lamports = rent.minimum_balance(pool_data_size);
 
     let create_pool_data_ix = system_instruction::create_account(
@@ -362,10 +362,52 @@ pub async fn add_coordinator_to_pool(
     .await
 }
 
+/// Set coordinator crunch emission config
+///
+/// Account structure:
+/// - coordinator: The coordinator (signer)
+/// - pool_data: Pool data account
+pub async fn set_crunch_emission_config(
+    banks_client: &mut BanksClient,
+    coordinator: &Keypair,
+    pool_data_pubkey: &Pubkey,
+    crunch: &Pubkey,
+    cruncher_emission_amount: u64,
+    dataprovider_emission_amount: u64,
+    compute_provider_emission_amount: u64,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let accounts = coordinator_pool::accounts::SetCrunchEmissionConfig {
+        coordinator: coordinator.pubkey(),
+        pool_data: *pool_data_pubkey,
+    };
+
+    let data = coordinator_pool::instruction::SetCrunchEmissionConfig {
+        crunch: *crunch,
+        cruncher_emission_amount,
+        dataprovider_emission_amount,
+        compute_provider_emission_amount,
+    };
+
+    let instruction = Instruction {
+        program_id: coordinator_pool::ID,
+        accounts: accounts.to_account_metas(None),
+        data: data.data(),
+    };
+
+    submit_transaction(
+        banks_client,
+        &[instruction],
+        &coordinator.pubkey(),
+        &[coordinator],
+        "Set coordinator crunch emission config",
+    )
+    .await
+}
+
 /// Add an emission checkpoint to the emission checkpoints buffer
 ///
 /// Account structure:
-/// - coordinator: Coordinator signer who owns the crunch (also fee payer)
+/// - coordinator: The coordinator creating the checkpoint (signer)
 /// - pool_config: Pool config PDA
 /// - coordinator_pool_data: Pool data account
 /// - emission_checkpoints_buffer: Emission checkpoints buffer account
@@ -419,91 +461,29 @@ pub async fn add_emission_checkpoint(
     .await
 }
 
-/// Set coordinator crunch emission config
-pub async fn set_crunch_emission_config(
-    banks_client: &mut BanksClient,
-    coordinator: &Keypair,
-    pool_data_pubkey: &Pubkey,
-    crunch: &Pubkey,
-    cruncher_emission_amount: u64,
-    dataprovider_emission_amount: u64,
-    compute_provider_emission_amount: u64,
-) -> Result<(), Box<dyn std::error::Error>> {
-    let accounts = coordinator_pool::accounts::SetCrunchEmissionConfig {
-        coordinator: coordinator.pubkey(),
-        pool_data: *pool_data_pubkey,
-    };
-
-    let data = coordinator_pool::instruction::SetCrunchEmissionConfig {
-        crunch: *crunch,
-        cruncher_emission_amount,
-        dataprovider_emission_amount,
-        compute_provider_emission_amount,
-    };
-
-    let instruction = Instruction {
-        program_id: coordinator_pool::ID,
-        accounts: accounts.to_account_metas(None),
-        data: data.data(),
-    };
-
-    submit_transaction(
-        banks_client,
-        &[instruction],
-        &coordinator.pubkey(),
-        &[coordinator],
-        "Set coordinator crunch emission config",
-    )
-    .await
-}
-
-/// Backwards-compatible alias for older test imports
-pub async fn set_coordinator_crunch_emission_config(
-    banks_client: &mut BanksClient,
-    coordinator: &Keypair,
-    pool_data_pubkey: &Pubkey,
-    crunch: &Pubkey,
-    cruncher_emission_amount: u64,
-    dataprovider_emission_amount: u64,
-    compute_provider_emission_amount: u64,
-) -> Result<(), Box<dyn std::error::Error>> {
-    set_crunch_emission_config(
-        banks_client,
-        coordinator,
-        pool_data_pubkey,
-        crunch,
-        cruncher_emission_amount,
-        dataprovider_emission_amount,
-        compute_provider_emission_amount,
-    )
-    .await
-}
-
-/// Initialize seasons account
+/// Initialize the seasons account
 ///
 /// Account structure:
-/// - signer: Reward program authority (signer)
+/// - signer: Reward program authority (from pool config)
 /// - pool_config: Pool config PDA
-/// - seasons: Seasons PDA
+/// - seasons: Seasons PDA (will be created)
 /// - system_program: System program
 pub async fn initialise_seasons(
     banks_client: &mut BanksClient,
-    signer: &Keypair,
+    payer: &Keypair,
 ) -> Result<(), Box<dyn std::error::Error>> {
+    use coordinator_pool::constants::SEASONS_SEED;
+
     let pool_config =
         Pubkey::find_program_address(&[COORDINATOR_POOL_CONFIG.as_bytes()], &coordinator_pool::ID)
             .0;
 
-    let seasons_pda = Pubkey::find_program_address(
-        &[coordinator_pool::constants::SEASONS_SEED.as_bytes()],
-        &coordinator_pool::ID,
-    )
-    .0;
+    let seasons = Pubkey::find_program_address(&[SEASONS_SEED.as_bytes()], &coordinator_pool::ID).0;
 
     let accounts = coordinator_pool::accounts::InitialiseSeasons {
-        signer: signer.pubkey(),
+        signer: payer.pubkey(),
         pool_config,
-        seasons: seasons_pda,
+        seasons,
         system_program: system_program::ID,
     };
 
@@ -518,40 +498,38 @@ pub async fn initialise_seasons(
     submit_transaction(
         banks_client,
         &[instruction],
-        &signer.pubkey(),
-        &[signer],
+        &payer.pubkey(),
+        &[payer],
         "Initialize seasons",
     )
     .await
 }
 
-/// Create a season
+/// Create a new season
 ///
 /// Account structure:
-/// - signer: Reward program authority (signer)
+/// - signer: Reward program authority (from pool config)
 /// - pool_config: Pool config PDA
 /// - seasons: Seasons PDA
 pub async fn create_season(
     banks_client: &mut BanksClient,
-    signer: &Keypair,
+    payer: &Keypair,
     start_epoch: u64,
     end_epoch: u64,
     epoch_emission: u64,
 ) -> Result<(), Box<dyn std::error::Error>> {
+    use coordinator_pool::constants::SEASONS_SEED;
+
     let pool_config =
         Pubkey::find_program_address(&[COORDINATOR_POOL_CONFIG.as_bytes()], &coordinator_pool::ID)
             .0;
 
-    let seasons_pda = Pubkey::find_program_address(
-        &[coordinator_pool::constants::SEASONS_SEED.as_bytes()],
-        &coordinator_pool::ID,
-    )
-    .0;
+    let seasons = Pubkey::find_program_address(&[SEASONS_SEED.as_bytes()], &coordinator_pool::ID).0;
 
     let accounts = coordinator_pool::accounts::CreateSeason {
-        signer: signer.pubkey(),
+        signer: payer.pubkey(),
         pool_config,
-        seasons: seasons_pda,
+        seasons,
     };
 
     let data = coordinator_pool::instruction::CreateSeason {
@@ -569,42 +547,40 @@ pub async fn create_season(
     submit_transaction(
         banks_client,
         &[instruction],
-        &signer.pubkey(),
-        &[signer],
+        &payer.pubkey(),
+        &[payer],
         "Create season",
     )
     .await
 }
 
-/// Lock a season with coordinators
+/// Lock a season with specific coordinators
 ///
 /// Account structure:
-/// - signer: Reward program authority (signer)
+/// - signer: Reward program authority (from pool config)
 /// - pool_config: Pool config PDA
 /// - coordinator_pool_data: Pool data account
 /// - seasons: Seasons PDA
 pub async fn lock_season(
     banks_client: &mut BanksClient,
-    signer: &Keypair,
+    payer: &Keypair,
     pool_data_pubkey: &Pubkey,
     season_index: u64,
     coordinators: Vec<u64>,
 ) -> Result<(), Box<dyn std::error::Error>> {
+    use coordinator_pool::constants::SEASONS_SEED;
+
     let pool_config =
         Pubkey::find_program_address(&[COORDINATOR_POOL_CONFIG.as_bytes()], &coordinator_pool::ID)
             .0;
 
-    let seasons_pda = Pubkey::find_program_address(
-        &[coordinator_pool::constants::SEASONS_SEED.as_bytes()],
-        &coordinator_pool::ID,
-    )
-    .0;
+    let seasons = Pubkey::find_program_address(&[SEASONS_SEED.as_bytes()], &coordinator_pool::ID).0;
 
     let accounts = coordinator_pool::accounts::LockSeason {
-        signer: signer.pubkey(),
+        signer: payer.pubkey(),
         pool_config,
         coordinator_pool_data: *pool_data_pubkey,
-        seasons: seasons_pda,
+        seasons,
     };
 
     let data = coordinator_pool::instruction::LockSeason {
@@ -621,8 +597,8 @@ pub async fn lock_season(
     submit_transaction(
         banks_client,
         &[instruction],
-        &signer.pubkey(),
-        &[signer],
+        &payer.pubkey(),
+        &[payer],
         "Lock season",
     )
     .await
