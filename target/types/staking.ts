@@ -1966,6 +1966,11 @@ export type Staking = {
       "code": 6032,
       "name": "onlyProposedAdminCanAccept",
       "msg": "Only the proposed admin can accept the authority"
+    },
+    {
+      "code": 6033,
+      "name": "alreadyUnlocking",
+      "msg": "Position already unlocking"
     }
   ],
   "types": [

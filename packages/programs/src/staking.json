@@ -1960,6 +1960,11 @@
       "code": 6032,
       "name": "OnlyProposedAdminCanAccept",
       "msg": "Only the proposed admin can accept the authority"
+    },
+    {
+      "code": 6033,
+      "name": "AlreadyUnlocking",
+      "msg": "Position already unlocking"
     }
   ],
   "types": [

@@ -6,8 +6,11 @@ use {
 #[repr(u8)]
 #[derive(AnchorSerialize, AnchorDeserialize, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum PositionState {
-    WARMUP,
-    ACTIVE,
+    LOCKING,
+    LOCKED,
+    PREUNLOCKING,
+    UNLOCKING,
+    UNLOCKED,
 }
 
 impl std::fmt::Display for PositionState {

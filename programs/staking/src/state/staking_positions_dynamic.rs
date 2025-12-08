@@ -1,9 +1,12 @@
 use {
-    crate::errors::ErrorCode,
-    crate::state::{PositionState, Target, TargetWithParameters},
-    anchor_lang::solana_program::system_instruction,
+    crate::{
+        errors::ErrorCode,
+        state::{PositionState, Target, TargetWithParameters},
+        utils::UNLOCKING_DURATION,
+    },
     anchor_lang::{
         prelude::{borsh::BorshSchema, ErrorCode as AnchorErrorCode, *},
+        solana_program::system_instruction,
         Discriminator,
     },
     arrayref::array_ref,
@@ -370,10 +373,24 @@ impl Position {
     /// state.
     pub fn get_current_position(&self, current_epoch: u64) -> Result<PositionState> {
         if current_epoch < self.activation_epoch {
-            Ok(PositionState::WARMUP)
+            Ok(PositionState::LOCKING)
         } else {
-            // If the unlock is signalled by being written then we immediately unlock the position
-            Ok(PositionState::ACTIVE)
+            match self.unlocking_start {
+                None => Ok(PositionState::LOCKED),
+                Some(unlocking_start) => {
+                    let has_activated: bool = self.activation_epoch <= current_epoch;
+                    let unlock_started: bool = unlocking_start <= current_epoch;
+                    let unlock_ended: bool = unlocking_start + UNLOCKING_DURATION <= current_epoch;
+
+                    if has_activated && !unlock_started {
+                        Ok(PositionState::PREUNLOCKING)
+                    } else if unlock_started && !unlock_ended {
+                        Ok(PositionState::UNLOCKING)
+                    } else {
+                        Ok(PositionState::UNLOCKED)
+                    }
+                }
+            }
         }
     }
 

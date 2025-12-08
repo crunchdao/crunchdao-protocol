@@ -69,4 +69,6 @@ pub enum ErrorCode {
     NoProposedAdmin,
     #[msg("Only the proposed admin can accept the authority")]
     OnlyProposedAdminCanAccept,
+    #[msg("Position already unlocking")] //6010
+    AlreadyUnlocking,
 }
