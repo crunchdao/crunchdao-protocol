@@ -38,11 +38,11 @@ pub struct AddEmissionCheckpoint<'info> {
 
 pub fn add_emission_checkpoint(
     ctx: Context<AddEmissionCheckpoint>,
-    cruncher_indices: Vec<Pubkey>,
+    cruncher_indices: Vec<u32>,
     cruncher_rewards: Vec<u64>,
-    compute_provider_pubkeys: Vec<Pubkey>,
+    compute_provider_indices: Vec<u32>,
     compute_provider_rewards: Vec<u64>,
-    data_provider_pubkeys: Vec<Pubkey>,
+    data_provider_indices: Vec<u32>,
     data_provider_rewards: Vec<u64>,
 ) -> Result<()> {
     let crunch = ctx.accounts.crunch.key();
@@ -55,12 +55,12 @@ pub fn add_emission_checkpoint(
     );
 
     require!(
-        compute_provider_pubkeys.len() == compute_provider_rewards.len(),
+        compute_provider_indices.len() == compute_provider_rewards.len(),
         CoordinatorPoolError::MismatchedComputeProviderArrayLengths
     );
 
     require!(
-        data_provider_pubkeys.len() == data_provider_rewards.len(),
+        data_provider_indices.len() == data_provider_rewards.len(),
         CoordinatorPoolError::MismatchedDataProviderArrayLengths
     );
 
@@ -70,12 +70,12 @@ pub fn add_emission_checkpoint(
     );
 
     require!(
-        compute_provider_pubkeys.len() <= MAX_COMPUTE_PROVIDERS_PER_CHECKPOINT,
+        compute_provider_indices.len() <= MAX_COMPUTE_PROVIDERS_PER_CHECKPOINT,
         CoordinatorPoolError::TooManyComputeProviders
     );
 
     require!(
-        data_provider_pubkeys.len() <= MAX_DATA_PROVIDERS_PER_CHECKPOINT,
+        data_provider_indices.len() <= MAX_DATA_PROVIDERS_PER_CHECKPOINT,
         CoordinatorPoolError::TooManyDataProviders
     );
 
@@ -108,40 +108,40 @@ pub fn add_emission_checkpoint(
 
     // Initialize all emissions to default (zero)
     checkpoint.crunchers = [CruncherEmission {
-        cruncher: Pubkey::default(),
+        cruncher_index: 0,
         reward: 0,
     }; MAX_CRUNCHERS_PER_CHECKPOINT];
 
     checkpoint.compute_providers = [ComputeProviderEmission {
-        compute_provider: Pubkey::default(),
+        compute_provider: 0,
         reward: 0,
     }; MAX_COMPUTE_PROVIDERS_PER_CHECKPOINT];
 
     checkpoint.data_providers = [DataProviderEmission {
-        data_provider: Pubkey::default(),
+        data_provider: 0,
         reward: 0,
     }; MAX_DATA_PROVIDERS_PER_CHECKPOINT];
 
     // Fill in the cruncher emissions
     for i in 0..cruncher_indices.len() {
         checkpoint.crunchers[i] = CruncherEmission {
-            cruncher: cruncher_indices[i],
+            cruncher_index: cruncher_indices[i],
             reward: cruncher_rewards[i],
         };
     }
 
     // Fill in the compute provider emissions
-    for i in 0..compute_provider_pubkeys.len() {
+    for i in 0..compute_provider_indices.len() {
         checkpoint.compute_providers[i] = ComputeProviderEmission {
-            compute_provider: compute_provider_pubkeys[i],
+            compute_provider: compute_provider_indices[i],
             reward: compute_provider_rewards[i],
         };
     }
 
     // Fill in the data provider emissions
-    for i in 0..data_provider_pubkeys.len() {
+    for i in 0..data_provider_indices.len() {
         checkpoint.data_providers[i] = DataProviderEmission {
-            data_provider: data_provider_pubkeys[i],
+            data_provider: data_provider_indices[i],
             reward: data_provider_rewards[i],
         };
     }

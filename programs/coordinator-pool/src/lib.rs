@@ -186,20 +186,20 @@ pub mod coordinator_pool {
 
     pub fn add_emission_checkpoint(
         ctx: Context<AddEmissionCheckpoint>,
-        crunchers: Vec<Pubkey>,
+        crunchers: Vec<u32>,
         cruncher_rewards: Vec<u64>,
-        compute_provider_pubkeys: Vec<Pubkey>,
+        compute_provider_indices: Vec<u32>,
         compute_provider_rewards: Vec<u64>,
-        data_provider_pubkeys: Vec<Pubkey>,
+        data_provider_indices: Vec<u32>,
         data_provider_rewards: Vec<u64>,
     ) -> Result<()> {
         instructions::add_emission_checkpoint::add_emission_checkpoint(
             ctx,
             crunchers,
             cruncher_rewards,
-            compute_provider_pubkeys,
+            compute_provider_indices,
             compute_provider_rewards,
-            data_provider_pubkeys,
+            data_provider_indices,
             data_provider_rewards,
         )
     }
