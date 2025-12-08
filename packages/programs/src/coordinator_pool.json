@@ -1312,6 +1312,10 @@
           "writable": true
         },
         {
+          "name": "address_index_map",
+          "writable": true
+        },
+        {
           "name": "pool_config",
           "writable": true,
           "pda": {
@@ -2576,6 +2580,19 @@
   ],
   "accounts": [
     {
+      "name": "AddressIndexMapper",
+      "discriminator": [
+        103,
+        59,
+        10,
+        167,
+        154,
+        88,
+        202,
+        162
+      ]
+    },
+    {
       "name": "Coordinator",
       "discriminator": [
         234,
@@ -2967,6 +2984,40 @@
   ],
   "types": [
     {
+      "name": "AddressIndexMapper",
+      "serialization": "bytemuck",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "next_index",
+            "type": "u64"
+          },
+          {
+            "name": "index",
+            "type": {
+              "array": [
+                "u32",
+                200000
+              ]
+            }
+          },
+          {
+            "name": "address",
+            "type": {
+              "array": [
+                "pubkey",
+                200000
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
       "name": "ComputeProviderEmission",
       "repr": {
         "kind": "c"
@@ -3080,6 +3131,10 @@
           },
           {
             "name": "emission_checkpoints_buffer",
+            "type": "pubkey"
+          },
+          {
+            "name": "address_index_map",
             "type": "pubkey"
           },
           {

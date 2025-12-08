@@ -1,3 +1,4 @@
+pub mod address_index_map;
 pub mod config;
 pub mod coordinator_pool;
 pub mod delegation_record;

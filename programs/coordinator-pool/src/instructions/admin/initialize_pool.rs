@@ -1,5 +1,6 @@
 use anchor_lang::prelude::*;
 
+use crate::state::address_index_map::{AddressIndexMapper, MAX_ADDRESS_INDICES};
 use crate::utils::clock::get_current_epoch;
 use crate::{
     constants::*, state::config::CoordinatorPoolConfig,
@@ -25,6 +26,9 @@ pub struct InitializePool<'info> {
 
     #[account(zero)]
     pub emission_checkpoints_buffer: AccountLoader<'info, EmissionCheckpointsBuffer>,
+
+    #[account(zero)]
+    pub address_index_map: AccountLoader<'info, AddressIndexMapper>,
 
     #[account(
         init,
@@ -52,6 +56,7 @@ pub fn initialize_pool(
 
     pool_config.coordinator_pool_data = ctx.accounts.coordinator_pool_data.key();
     pool_config.emission_checkpoints_buffer = ctx.accounts.emission_checkpoints_buffer.key();
+    pool_config.address_index_map = ctx.accounts.address_index_map.key();
     pool_config.reward_program_authority = reward_program_authority;
     pool_config.proposed_reward_program_authority = None;
     pool_config.crnch_mint = global_config.crnch_mint;
@@ -68,6 +73,11 @@ pub fn initialize_pool(
     let mut emission_checkpoints = ctx.accounts.emission_checkpoints_buffer.load_init()?;
     emission_checkpoints.last_processed_epoch = get_current_epoch()? - 1;
     emission_checkpoints.checkpoint_events.checkpoint_counts = [0; MAX_COORDINATORS];
+
+    let mut address_index_map = ctx.accounts.address_index_map.load_init()?;
+    address_index_map.index = [0; MAX_ADDRESS_INDICES];
+    address_index_map.address = [Pubkey::default(); MAX_ADDRESS_INDICES];
+    address_index_map.next_index = 0;
 
     msg!(
         "Initialized coordinator pool set pooldata last updated epoch to {}",

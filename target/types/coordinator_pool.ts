@@ -1318,6 +1318,10 @@ export type CoordinatorPool = {
           "writable": true
         },
         {
+          "name": "addressIndexMap",
+          "writable": true
+        },
+        {
           "name": "poolConfig",
           "writable": true,
           "pda": {
@@ -2582,6 +2586,19 @@ export type CoordinatorPool = {
   ],
   "accounts": [
     {
+      "name": "addressIndexMapper",
+      "discriminator": [
+        103,
+        59,
+        10,
+        167,
+        154,
+        88,
+        202,
+        162
+      ]
+    },
+    {
       "name": "coordinator",
       "discriminator": [
         234,
@@ -2973,6 +2990,40 @@ export type CoordinatorPool = {
   ],
   "types": [
     {
+      "name": "addressIndexMapper",
+      "serialization": "bytemuck",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "nextIndex",
+            "type": "u64"
+          },
+          {
+            "name": "index",
+            "type": {
+              "array": [
+                "u32",
+                200000
+              ]
+            }
+          },
+          {
+            "name": "address",
+            "type": {
+              "array": [
+                "pubkey",
+                200000
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
       "name": "computeProviderEmission",
       "repr": {
         "kind": "c"
@@ -3086,6 +3137,10 @@ export type CoordinatorPool = {
           },
           {
             "name": "emissionCheckpointsBuffer",
+            "type": "pubkey"
+          },
+          {
+            "name": "addressIndexMap",
             "type": "pubkey"
           },
           {
