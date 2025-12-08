@@ -71,7 +71,7 @@ pub async fn setup(props: SetupProps) -> TestContext {
     program_test.add_account(
         payer.pubkey(),
         Account {
-            lamports: 100_000_000_000,
+            lamports: 6_000_000_000_000,
             data: vec![],
             owner: solana_sdk::system_program::ID,
             executable: false,

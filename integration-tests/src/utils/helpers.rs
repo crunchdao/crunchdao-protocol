@@ -35,9 +35,12 @@ pub async fn fetch_zero_copy_account<T: ZeroCopy>(
 
     // Use bytemuck to safely cast from bytes to the zero-copy type
     let size = std::mem::size_of::<T>();
-    let mut boxed = Box::<std::mem::MaybeUninit<T>>::new(std::mem::MaybeUninit::uninit());
-    let target_bytes =
-        unsafe { std::slice::from_raw_parts_mut(boxed.as_mut_ptr() as *mut u8, size) };
+    // Allocate the backing buffer directly on the heap to avoid copying a ~8MB struct onto the stack.
+    let mut boxed = Box::<T>::new_uninit();
+    let target_bytes = unsafe {
+        let target = boxed.as_mut();
+        std::slice::from_raw_parts_mut(target.as_mut_ptr() as *mut u8, size)
+    };
     target_bytes.copy_from_slice(&data_slice[..size]);
     unsafe { boxed.assume_init() }
 }

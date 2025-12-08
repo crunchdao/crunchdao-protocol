@@ -50,7 +50,7 @@ pub async fn init_coordinator_pool(
 
     // First, create the coordinator_pool_data account (10MB zero-initialized account)
     // This account must exist and be zeroed before calling initialize_pool
-    let pool_data_size = 9 * 1024 * 1024; // 10 MB as defined in CoordinatorPoolData::LEN
+    let pool_data_size = 10 * 1024 * 1024;
     let pool_data_lamports = rent.minimum_balance(pool_data_size);
 
     let create_pool_data_ix = system_instruction::create_account(
@@ -83,7 +83,7 @@ pub async fn init_coordinator_pool(
     // Create the emission_checkpoints_buffer account (5.71 MB zero-initialized account)
     let emission_checkpoints_size = std::mem::size_of::<
         coordinator_pool::state::emission_checkpoint::EmissionCheckpointsBuffer,
-    >();
+    >() + 8; // Anchor discriminator
     let emission_checkpoints_lamports = rent.minimum_balance(emission_checkpoints_size);
 
     let create_emission_checkpoints_ix = system_instruction::create_account(
