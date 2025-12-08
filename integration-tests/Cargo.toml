@@ -7,7 +7,6 @@ edition = "2021"
 coordinator-pool = { path = "../programs/coordinator-pool" }
 coordinator = { path = "../programs/coordinator", features = ["test-helpers"] }
 staking = { path = "../programs/staking" }
-shared = { path = "../programs_shared" }
 anchor-lang = "0.31.1"
 anchor-spl = "0.31.1"
 solana-program-test = "2.1.0"
