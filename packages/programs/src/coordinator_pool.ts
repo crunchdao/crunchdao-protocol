@@ -291,7 +291,7 @@ export type CoordinatorPool = {
         {
           "name": "crunchers",
           "type": {
-            "vec": "pubkey"
+            "vec": "u32"
           }
         },
         {
@@ -301,9 +301,9 @@ export type CoordinatorPool = {
           }
         },
         {
-          "name": "computeProviderPubkeys",
+          "name": "computeProviderIndices",
           "type": {
-            "vec": "pubkey"
+            "vec": "u32"
           }
         },
         {
@@ -313,9 +313,9 @@ export type CoordinatorPool = {
           }
         },
         {
-          "name": "dataProviderPubkeys",
+          "name": "dataProviderIndices",
           "type": {
-            "vec": "pubkey"
+            "vec": "u32"
           }
         },
         {
@@ -3032,12 +3032,21 @@ export type CoordinatorPool = {
         "kind": "struct",
         "fields": [
           {
-            "name": "computeProvider",
-            "type": "pubkey"
-          },
-          {
             "name": "reward",
             "type": "u64"
+          },
+          {
+            "name": "computeProvider",
+            "type": "u32"
+          },
+          {
+            "name": "padding",
+            "type": {
+              "array": [
+                "u8",
+                4
+              ]
+            }
           }
         ]
       }
@@ -3403,12 +3412,21 @@ export type CoordinatorPool = {
         "kind": "struct",
         "fields": [
           {
-            "name": "cruncher",
-            "type": "pubkey"
-          },
-          {
             "name": "reward",
             "type": "u64"
+          },
+          {
+            "name": "cruncherIndex",
+            "type": "u32"
+          },
+          {
+            "name": "padding",
+            "type": {
+              "array": [
+                "u8",
+                4
+              ]
+            }
           }
         ]
       }
@@ -3422,12 +3440,12 @@ export type CoordinatorPool = {
         "kind": "struct",
         "fields": [
           {
-            "name": "cruncher",
-            "type": "pubkey"
-          },
-          {
             "name": "amount",
             "type": "u64"
+          },
+          {
+            "name": "cruncher",
+            "type": "u32"
           },
           {
             "name": "claimed",
@@ -3438,7 +3456,7 @@ export type CoordinatorPool = {
             "type": {
               "array": [
                 "u8",
-                7
+                3
               ]
             }
           }
@@ -3454,12 +3472,21 @@ export type CoordinatorPool = {
         "kind": "struct",
         "fields": [
           {
-            "name": "dataProvider",
-            "type": "pubkey"
-          },
-          {
             "name": "reward",
             "type": "u64"
+          },
+          {
+            "name": "dataProvider",
+            "type": "u32"
+          },
+          {
+            "name": "padding",
+            "type": {
+              "array": [
+                "u8",
+                4
+              ]
+            }
           }
         ]
       }
@@ -3809,12 +3836,12 @@ export type CoordinatorPool = {
         "kind": "struct",
         "fields": [
           {
-            "name": "wallet",
-            "type": "pubkey"
-          },
-          {
             "name": "amount",
             "type": "u64"
+          },
+          {
+            "name": "wallet",
+            "type": "u32"
           },
           {
             "name": "claimed",
@@ -3825,7 +3852,7 @@ export type CoordinatorPool = {
             "type": {
               "array": [
                 "u8",
-                7
+                3
               ]
             }
           }

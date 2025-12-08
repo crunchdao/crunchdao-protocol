@@ -250,29 +250,29 @@ impl EpochRewards {
     pub fn to_crunch_rewards(&self) -> Result<CrunchRewards> {
         let crunchers = vec_to_fixed_array(&self.cruncher_rewards, |address_index, amount| {
             CruncherReward {
-                cruncher: address_index,
                 amount,
+                cruncher: address_index,
                 claimed: 0,
-                _padding2: [0; 7],
+                _padding2: [0; 3],
             }
         });
 
         let data_providers = vec_to_fixed_array(&self.data_provider_rewards, |wallet, amount| {
             ProviderReward {
-                wallet,
                 amount,
+                wallet,
                 claimed: 0,
-                _padding: [0; 7],
+                _padding: [0; 3],
             }
         });
 
         let compute_providers =
             vec_to_fixed_array(&self.compute_provider_rewards, |address_index, amount| {
                 ProviderReward {
-                    wallet: address_index,
                     amount,
+                    wallet: address_index,
                     claimed: 0,
-                    _padding: [0; 7],
+                    _padding: [0; 3],
                 }
             });
 
@@ -293,16 +293,19 @@ mod tests {
             crunch: Pubkey::default(),
             epoch: 0,
             crunchers: [crate::state::emission_checkpoint::CruncherEmission {
-                cruncher_index: Pubkey::default(),
                 reward: 0,
+                cruncher_index: 0,
+                _padding: [0; 4],
             }; MAX_CRUNCHERS_PER_CHECKPOINT],
             compute_providers: [crate::state::emission_checkpoint::ComputeProviderEmission {
-                compute_provider: Pubkey::default(),
                 reward: 0,
+                compute_provider: 0,
+                _padding: [0; 4],
             }; MAX_COMPUTE_PROVIDERS_PER_CHECKPOINT],
             data_providers: [crate::state::emission_checkpoint::DataProviderEmission {
-                data_provider: Pubkey::default(),
                 reward: 0,
+                data_provider: 0,
+                _padding: [0; 4],
             }; MAX_DATA_PROVIDERS_PER_CHECKPOINT],
         }
     }
@@ -379,21 +382,24 @@ mod tests {
             let weight = *weight;
             checkpoint.crunchers[assign_idx] =
                 crate::state::emission_checkpoint::CruncherEmission {
-                    cruncher_index: crunchers[cruncher_idx],
                     reward: weight,
+                    cruncher_index: cruncher_idx as u32,
+                    _padding: [0; 4],
                 };
             if assign_idx < MAX_DATA_PROVIDERS_PER_CHECKPOINT {
                 checkpoint.data_providers[assign_idx] =
                     crate::state::emission_checkpoint::DataProviderEmission {
-                        data_provider: crunchers[cruncher_idx],
                         reward: weight / 2,
+                        data_provider: cruncher_idx as u32,
+                        _padding: [0; 4],
                     };
             }
             if assign_idx < MAX_COMPUTE_PROVIDERS_PER_CHECKPOINT {
                 checkpoint.compute_providers[assign_idx] =
                     crate::state::emission_checkpoint::ComputeProviderEmission {
-                        compute_provider: crunchers[cruncher_idx],
                         reward: weight / 4,
+                        compute_provider: cruncher_idx as u32,
+                        _padding: [0; 4],
                     };
             }
         }
@@ -502,13 +508,13 @@ mod tests {
         assert!(!rewards.data_provider_rewards.is_empty());
         assert!(!rewards.compute_provider_rewards.is_empty());
 
-        // check that the know cruchner with most fraction is on the top with the expected reward
+        // check that the know cruncher with most fraction is on the top with the expected reward
         assert_eq!(
             rewards.cruncher_rewards[0].1,
             configs[0].cruncher_emission_amount * 3 / 10
         );
-        assert_eq!(rewards.cruncher_rewards[0].0, crunchers[2]);
-        // Verify that total fund used matches expected values
+        assert_eq!(rewards.cruncher_rewards[0].0, 2); // cruncher at index 2 has highest weight
+                                                      // Verify that total fund used matches expected values
         let expected_crunch_fund: u64 = configs.iter().map(|c| c.cruncher_emission_amount).sum();
         let expected_data_fund: u64 = configs.iter().map(|c| c.dataprovider_emission_amount).sum();
         let expected_compute_fund: u64 = configs

@@ -285,7 +285,7 @@
         {
           "name": "crunchers",
           "type": {
-            "vec": "pubkey"
+            "vec": "u32"
           }
         },
         {
@@ -295,9 +295,9 @@
           }
         },
         {
-          "name": "compute_provider_pubkeys",
+          "name": "compute_provider_indices",
           "type": {
-            "vec": "pubkey"
+            "vec": "u32"
           }
         },
         {
@@ -307,9 +307,9 @@
           }
         },
         {
-          "name": "data_provider_pubkeys",
+          "name": "data_provider_indices",
           "type": {
-            "vec": "pubkey"
+            "vec": "u32"
           }
         },
         {
@@ -3026,12 +3026,21 @@
         "kind": "struct",
         "fields": [
           {
-            "name": "compute_provider",
-            "type": "pubkey"
-          },
-          {
             "name": "reward",
             "type": "u64"
+          },
+          {
+            "name": "compute_provider",
+            "type": "u32"
+          },
+          {
+            "name": "_padding",
+            "type": {
+              "array": [
+                "u8",
+                4
+              ]
+            }
           }
         ]
       }
@@ -3397,12 +3406,21 @@
         "kind": "struct",
         "fields": [
           {
-            "name": "cruncher",
-            "type": "pubkey"
-          },
-          {
             "name": "reward",
             "type": "u64"
+          },
+          {
+            "name": "cruncher_index",
+            "type": "u32"
+          },
+          {
+            "name": "_padding",
+            "type": {
+              "array": [
+                "u8",
+                4
+              ]
+            }
           }
         ]
       }
@@ -3416,12 +3434,12 @@
         "kind": "struct",
         "fields": [
           {
-            "name": "cruncher",
-            "type": "pubkey"
-          },
-          {
             "name": "amount",
             "type": "u64"
+          },
+          {
+            "name": "cruncher",
+            "type": "u32"
           },
           {
             "name": "claimed",
@@ -3432,7 +3450,7 @@
             "type": {
               "array": [
                 "u8",
-                7
+                3
               ]
             }
           }
@@ -3448,12 +3466,21 @@
         "kind": "struct",
         "fields": [
           {
-            "name": "data_provider",
-            "type": "pubkey"
-          },
-          {
             "name": "reward",
             "type": "u64"
+          },
+          {
+            "name": "data_provider",
+            "type": "u32"
+          },
+          {
+            "name": "_padding",
+            "type": {
+              "array": [
+                "u8",
+                4
+              ]
+            }
           }
         ]
       }
@@ -3803,12 +3830,12 @@
         "kind": "struct",
         "fields": [
           {
-            "name": "wallet",
-            "type": "pubkey"
-          },
-          {
             "name": "amount",
             "type": "u64"
+          },
+          {
+            "name": "wallet",
+            "type": "u32"
           },
           {
             "name": "claimed",
@@ -3819,7 +3846,7 @@
             "type": {
               "array": [
                 "u8",
-                7
+                3
               ]
             }
           }
