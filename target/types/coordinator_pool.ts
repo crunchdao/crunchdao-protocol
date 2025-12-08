@@ -291,7 +291,7 @@ export type CoordinatorPool = {
         {
           "name": "crunchers",
           "type": {
-            "vec": "pubkey"
+            "vec": "u32"
           }
         },
         {
@@ -301,9 +301,9 @@ export type CoordinatorPool = {
           }
         },
         {
-          "name": "computeProviderPubkeys",
+          "name": "computeProviderIndices",
           "type": {
-            "vec": "pubkey"
+            "vec": "u32"
           }
         },
         {
@@ -313,9 +313,9 @@ export type CoordinatorPool = {
           }
         },
         {
-          "name": "dataProviderPubkeys",
+          "name": "dataProviderIndices",
           "type": {
-            "vec": "pubkey"
+            "vec": "u32"
           }
         },
         {
@@ -1492,6 +1492,120 @@ export type CoordinatorPool = {
       ]
     },
     {
+      "name": "mapAddressToNextIndex",
+      "discriminator": [
+        38,
+        233,
+        207,
+        53,
+        9,
+        221,
+        40,
+        205
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "poolConfig",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  51
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "addressIndexMap",
+          "writable": true,
+          "relations": [
+            "poolConfig"
+          ]
+        },
+        {
+          "name": "addressIndexMapItem",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  100,
+                  100,
+                  114,
+                  101,
+                  115,
+                  115,
+                  95,
+                  105,
+                  110,
+                  100,
+                  101,
+                  120,
+                  95,
+                  109,
+                  97,
+                  112,
+                  95,
+                  105,
+                  116,
+                  101,
+                  109
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "address"
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "address",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
       "name": "mergeDelegationPositions",
       "discriminator": [
         111,
@@ -2586,6 +2700,19 @@ export type CoordinatorPool = {
   ],
   "accounts": [
     {
+      "name": "addressIndexMapItem",
+      "discriminator": [
+        93,
+        155,
+        98,
+        53,
+        196,
+        95,
+        209,
+        24
+      ]
+    },
+    {
       "name": "addressIndexMapper",
       "discriminator": [
         103,
@@ -2990,6 +3117,26 @@ export type CoordinatorPool = {
   ],
   "types": [
     {
+      "name": "addressIndexMapItem",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "index",
+            "type": "u32"
+          },
+          {
+            "name": "address",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
       "name": "addressIndexMapper",
       "serialization": "bytemuck",
       "repr": {
@@ -3032,12 +3179,21 @@ export type CoordinatorPool = {
         "kind": "struct",
         "fields": [
           {
-            "name": "computeProvider",
-            "type": "pubkey"
-          },
-          {
             "name": "reward",
             "type": "u64"
+          },
+          {
+            "name": "computeProvider",
+            "type": "u32"
+          },
+          {
+            "name": "padding",
+            "type": {
+              "array": [
+                "u8",
+                4
+              ]
+            }
           }
         ]
       }
@@ -3403,12 +3559,21 @@ export type CoordinatorPool = {
         "kind": "struct",
         "fields": [
           {
-            "name": "cruncher",
-            "type": "pubkey"
-          },
-          {
             "name": "reward",
             "type": "u64"
+          },
+          {
+            "name": "cruncherIndex",
+            "type": "u32"
+          },
+          {
+            "name": "padding",
+            "type": {
+              "array": [
+                "u8",
+                4
+              ]
+            }
           }
         ]
       }
@@ -3422,12 +3587,12 @@ export type CoordinatorPool = {
         "kind": "struct",
         "fields": [
           {
-            "name": "cruncher",
-            "type": "pubkey"
-          },
-          {
             "name": "amount",
             "type": "u64"
+          },
+          {
+            "name": "cruncher",
+            "type": "u32"
           },
           {
             "name": "claimed",
@@ -3438,7 +3603,7 @@ export type CoordinatorPool = {
             "type": {
               "array": [
                 "u8",
-                7
+                3
               ]
             }
           }
@@ -3454,12 +3619,21 @@ export type CoordinatorPool = {
         "kind": "struct",
         "fields": [
           {
-            "name": "dataProvider",
-            "type": "pubkey"
-          },
-          {
             "name": "reward",
             "type": "u64"
+          },
+          {
+            "name": "dataProvider",
+            "type": "u32"
+          },
+          {
+            "name": "padding",
+            "type": {
+              "array": [
+                "u8",
+                4
+              ]
+            }
           }
         ]
       }
@@ -3809,12 +3983,12 @@ export type CoordinatorPool = {
         "kind": "struct",
         "fields": [
           {
-            "name": "wallet",
-            "type": "pubkey"
-          },
-          {
             "name": "amount",
             "type": "u64"
+          },
+          {
+            "name": "wallet",
+            "type": "u32"
           },
           {
             "name": "claimed",
@@ -3825,7 +3999,7 @@ export type CoordinatorPool = {
             "type": {
               "array": [
                 "u8",
-                7
+                3
               ]
             }
           }

@@ -285,7 +285,7 @@
         {
           "name": "crunchers",
           "type": {
-            "vec": "pubkey"
+            "vec": "u32"
           }
         },
         {
@@ -295,9 +295,9 @@
           }
         },
         {
-          "name": "compute_provider_pubkeys",
+          "name": "compute_provider_indices",
           "type": {
-            "vec": "pubkey"
+            "vec": "u32"
           }
         },
         {
@@ -307,9 +307,9 @@
           }
         },
         {
-          "name": "data_provider_pubkeys",
+          "name": "data_provider_indices",
           "type": {
-            "vec": "pubkey"
+            "vec": "u32"
           }
         },
         {
@@ -1486,6 +1486,120 @@
       ]
     },
     {
+      "name": "map_address_to_next_index",
+      "discriminator": [
+        38,
+        233,
+        207,
+        53,
+        9,
+        221,
+        40,
+        205
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "pool_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  51
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "address_index_map",
+          "writable": true,
+          "relations": [
+            "pool_config"
+          ]
+        },
+        {
+          "name": "address_index_map_item",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  100,
+                  100,
+                  114,
+                  101,
+                  115,
+                  115,
+                  95,
+                  105,
+                  110,
+                  100,
+                  101,
+                  120,
+                  95,
+                  109,
+                  97,
+                  112,
+                  95,
+                  105,
+                  116,
+                  101,
+                  109
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "address"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "address",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
       "name": "merge_delegation_positions",
       "discriminator": [
         111,
@@ -2580,6 +2694,19 @@
   ],
   "accounts": [
     {
+      "name": "AddressIndexMapItem",
+      "discriminator": [
+        93,
+        155,
+        98,
+        53,
+        196,
+        95,
+        209,
+        24
+      ]
+    },
+    {
       "name": "AddressIndexMapper",
       "discriminator": [
         103,
@@ -2984,6 +3111,26 @@
   ],
   "types": [
     {
+      "name": "AddressIndexMapItem",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "index",
+            "type": "u32"
+          },
+          {
+            "name": "address",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
       "name": "AddressIndexMapper",
       "serialization": "bytemuck",
       "repr": {
@@ -3026,12 +3173,21 @@
         "kind": "struct",
         "fields": [
           {
-            "name": "compute_provider",
-            "type": "pubkey"
-          },
-          {
             "name": "reward",
             "type": "u64"
+          },
+          {
+            "name": "compute_provider",
+            "type": "u32"
+          },
+          {
+            "name": "_padding",
+            "type": {
+              "array": [
+                "u8",
+                4
+              ]
+            }
           }
         ]
       }
@@ -3397,12 +3553,21 @@
         "kind": "struct",
         "fields": [
           {
-            "name": "cruncher",
-            "type": "pubkey"
-          },
-          {
             "name": "reward",
             "type": "u64"
+          },
+          {
+            "name": "cruncher_index",
+            "type": "u32"
+          },
+          {
+            "name": "_padding",
+            "type": {
+              "array": [
+                "u8",
+                4
+              ]
+            }
           }
         ]
       }
@@ -3416,12 +3581,12 @@
         "kind": "struct",
         "fields": [
           {
-            "name": "cruncher",
-            "type": "pubkey"
-          },
-          {
             "name": "amount",
             "type": "u64"
+          },
+          {
+            "name": "cruncher",
+            "type": "u32"
           },
           {
             "name": "claimed",
@@ -3432,7 +3597,7 @@
             "type": {
               "array": [
                 "u8",
-                7
+                3
               ]
             }
           }
@@ -3448,12 +3613,21 @@
         "kind": "struct",
         "fields": [
           {
-            "name": "data_provider",
-            "type": "pubkey"
-          },
-          {
             "name": "reward",
             "type": "u64"
+          },
+          {
+            "name": "data_provider",
+            "type": "u32"
+          },
+          {
+            "name": "_padding",
+            "type": {
+              "array": [
+                "u8",
+                4
+              ]
+            }
           }
         ]
       }
@@ -3803,12 +3977,12 @@
         "kind": "struct",
         "fields": [
           {
-            "name": "wallet",
-            "type": "pubkey"
-          },
-          {
             "name": "amount",
             "type": "u64"
+          },
+          {
+            "name": "wallet",
+            "type": "u32"
           },
           {
             "name": "claimed",
@@ -3819,7 +3993,7 @@
             "type": {
               "array": [
                 "u8",
-                7
+                3
               ]
             }
           }
