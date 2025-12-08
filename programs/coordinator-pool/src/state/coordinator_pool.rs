@@ -183,15 +183,7 @@ impl Default for CoordinatorPoolData {
 }
 
 impl CoordinatorPoolData {
-    // Actual size needed (with MAX_CRUNCHERS_PER_EVENT=20, MAX_DATA_PROVIDERS_PER_EVENT=2):
-    // - Basic fields: 24 bytes
-    // - coordinators (215 * 32): 6,880 bytes
-    // - del_state + self_del_state (215 * 16 * 2): 6,880 bytes
-    // - coordinator_emissions_config (215 * 24): 5,160 bytes
-    // - coordinator_crunch_fund_config (215 * 5 * 56): 60,200 bytes
-    // - fund_budget (215 * 2,944): 632,960 bytes
-    // - events (52 * 151,496): 7,877,792 bytes
-    // Total: 8,589,896 bytes (~8.19 MB)
+    // This is an intermediate size, we will aoptimise this later
     // Using 10 MB (max allowed by Solana) - fits comfortably with current constants
     pub const LEN: usize = 10 * 1024 * 1024;
 
@@ -428,7 +420,7 @@ impl CoordinatorPoolData {
                     checkpoints,
                     coordinator_crunch_fund_config,
                 )?;
-                // Process checkpoints for running crunches (currently mocked)
+
                 let epoch_checkpoints_receipt = self.process_crunch_checkpoints(
                     current_epoch,
                     &checkpoints,
