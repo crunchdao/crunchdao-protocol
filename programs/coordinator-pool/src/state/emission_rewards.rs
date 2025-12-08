@@ -95,6 +95,7 @@ fn calculate_final_rewards(
             .try_into()
             .map_err(|_| CoordinatorPoolError::GenericOverflow)?;
 
+            // Guard against rounding leakage overrunning the per-crunch fund.
             if reward_amount > remaining {
                 reward_amount = remaining;
             }
@@ -124,6 +125,9 @@ fn avg_fraction(participant: &ParticipantReward) -> u64 {
     }
 }
 
+/// Group participants per crunch, sort each group by average fraction, trim
+/// each group to `limit`, and flatten back (max len = `limit *
+/// MAX_CRUNCHES_PER_COORDINATOR`) so downstream fixed-size reward arrays stay within bounds.
 fn sort_and_trim_participants(participants: &mut Vec<ParticipantReward>, limit: usize) {
     use std::collections::HashMap;
 
