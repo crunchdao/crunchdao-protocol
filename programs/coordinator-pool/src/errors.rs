@@ -94,7 +94,7 @@ pub enum CoordinatorPoolError {
     #[msg("The coordinator does not own this crunch")]
     InvalidCoordinatorForCrunch,
     #[msg("Advance epoch before adding more emission checkpoints")]
-    CheckpointbufferNeedsAdvancing,
+    CheckpointBufferNeedsAdvancing,
     #[msg("Invalid emission config: percentages must sum to 100% and be within allowed ranges")]
     InvalidEmissionConfig,
     #[msg("Season is locked")]
