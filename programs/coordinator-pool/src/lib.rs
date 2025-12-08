@@ -218,4 +218,11 @@ pub mod coordinator_pool {
             crunch_fund_pct,
         )
     }
+
+    pub fn map_address_to_next_index(
+        ctx: Context<MapAddressToNextIndex>,
+        address: Pubkey,
+    ) -> Result<()> {
+        instructions::map_address_to_index::map_address_to_next_index(ctx, address)
+    }
 }

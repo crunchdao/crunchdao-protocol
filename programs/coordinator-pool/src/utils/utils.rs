@@ -14,7 +14,10 @@ pub fn ratio_scaled(numer: u64, denom: u64) -> u64 {
     (n / (denom as u128)) as u64
 }
 
-pub fn require_crunch_from_coordinator(crunch: &AccountInfo, coordinator: &Pubkey) -> Result<()> {
+pub fn require_crunch_from_coordinator(
+    crunch: &AccountInfo,
+    coordinator_wallet: &Pubkey,
+) -> Result<()> {
     require!(
         crunch.owner == &shared::ID,
         CoordinatorPoolError::InvalidCrunch
@@ -34,11 +37,15 @@ pub fn require_crunch_from_coordinator(crunch: &AccountInfo, coordinator: &Pubke
 
     // Read exactly 32 bytes for the coordinator pubkey (first field after discriminator)
     let coordinator_bytes = &crunch_data[8..40];
-    let crunch_coordinator =
+    let crunch_coordinator_pda =
         Pubkey::try_from(coordinator_bytes).map_err(|_| CoordinatorPoolError::InvalidCrunch)?;
 
+    // Derive the coordinator PDA from the wallet to compare with the crunch's coordinator field
+    let (expected_coordinator_pda, _) =
+        Pubkey::find_program_address(&[b"coordinator", coordinator_wallet.as_ref()], &shared::ID);
+
     require!(
-        crunch_coordinator == *coordinator,
+        crunch_coordinator_pda == expected_coordinator_pda,
         CoordinatorPoolError::InvalidCoordinatorForCrunch
     );
     Ok(())
