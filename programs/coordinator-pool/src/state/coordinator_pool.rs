@@ -183,7 +183,7 @@ impl Default for CoordinatorPoolData {
 }
 
 impl CoordinatorPoolData {
-    // This is an intermediate size, we will aoptimise this later
+    // This is an intermediate size, we will optimize this later
     // Using 10 MB (max allowed by Solana) - fits comfortably with current constants
     pub const LEN: usize = 10 * 1024 * 1024;
 
