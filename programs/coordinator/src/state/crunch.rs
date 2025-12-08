@@ -43,7 +43,7 @@ pub struct Crunch {
     #[max_len(MAX_CRUNCH_NAME_LENGTH)]
     pub name: String,
     #[max_len(MAX_CRUNCHERS_PER_CRUNCH)]
-    //crunchers vec in deprecated, is not being filled in registrer.
+    //crunchers vec in deprecated, is not being filled in register.
     //same info is availabe through CheckpointClaimRecord
     pub crunchers: Vec<Pubkey>,
 }
