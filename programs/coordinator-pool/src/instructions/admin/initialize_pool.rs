@@ -1,6 +1,6 @@
 use anchor_lang::prelude::*;
 
-use crate::state::address_index_map::{AddressIndexMapper, MAX_ADDRESS_INDICES};
+use crate::state::address_index_map::AddressIndexMapper;
 use crate::utils::clock::get_current_epoch;
 use crate::{
     constants::*, state::config::CoordinatorPoolConfig,
@@ -74,10 +74,8 @@ pub fn initialize_pool(
     emission_checkpoints.last_processed_epoch = get_current_epoch()? - 1;
     emission_checkpoints.checkpoint_events.checkpoint_counts = [0; MAX_COORDINATORS];
 
-    let mut address_index_map = ctx.accounts.address_index_map.load_init()?;
-    address_index_map.index = [0; MAX_ADDRESS_INDICES];
-    address_index_map.address = [Pubkey::default(); MAX_ADDRESS_INDICES];
-    address_index_map.next_index = 0;
+    // Load the address_index_map to initialize it (zero-copy accounts are already zero-initialized)
+    ctx.accounts.address_index_map.load_init()?;
 
     msg!(
         "Initialized coordinator pool set pooldata last updated epoch to {}",
