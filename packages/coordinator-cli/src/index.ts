@@ -4,6 +4,7 @@ import { addConfigCommands } from "@crunchdao/shared-cli";
 import { RegisterCommand } from "./commands/register";
 import { GetCommand } from "./commands/get";
 import { GetConfigCommand } from "./commands/get-config";
+import { SetEmissionConfigCommand } from "./commands/set-emission-config";
 import { CreateCommand } from "./commands/create";
 import { StartCommand } from "./commands/start";
 import { GetCrunchCommand } from "./commands/get-crunch";
@@ -90,6 +91,20 @@ program
       const opts = program.opts();
       const cmd = new GetConfigCommand(opts);
       await cmd.execute();
+    })
+  );
+
+program
+  .command("set-emission-config")
+  .description("Set emission config percentages for coordinator")
+  .argument("<coordinatorPct>", "Coordinator percentage (e.g., 50 for 50%)")
+  .argument("<stakerPct>", "Staker percentage (e.g., 40 for 40%)")
+  .argument("<crunchFundPct>", "Crunch Fund percentage (e.g., 10 for 10%)")
+  .action(
+    handleAsyncCommand(async (coordinatorPct, stakerPct, crunchFundPct) => {
+      const opts = program.opts();
+      const cmd = new SetEmissionConfigCommand(opts);
+      await cmd.execute(coordinatorPct, stakerPct, crunchFundPct);
     })
   );
 
