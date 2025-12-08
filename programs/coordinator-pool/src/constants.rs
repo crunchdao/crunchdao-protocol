@@ -17,6 +17,8 @@ pub const ANCHOR_DISCRIMINATOR: usize = 8;
 
 pub const SEASONS_SEED: &str = "seasons";
 
+pub const ADDRESS_INDEX_MAP_ITEM_SEED: &str = "address_index_map_item";
+
 pub const CRUNCH_DECIMALS_MULTIPLIER: u64 = 1_000_000;
 pub const MAX_BASE_EMISSION: u64 = 1_000_000 * CRUNCH_DECIMALS_MULTIPLIER; // 1 million CRNCH per epoch
 

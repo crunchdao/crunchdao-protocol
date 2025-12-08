@@ -26,6 +26,7 @@ export { SEASONS_SEED } from "./coordinator-pool/constants";
 // Actual size needed with pubkeys 8,689,336 bytes
 const COORDINATOR_POOL_DATA_SPACE = 9 * 1024 * 1024; // 1 MB + discriminator
 const EMISSION_CHECKPOINTS_BUFFER_SPACE = 5_992_136; // 5.71 MB for emission checkpoints (8 + 8 + 1720 + 5990400)
+const ADDRESS_INDEX_MAP_SPACE = 7_200_000; // 7.2 MB for address index map, with 2_00_000 items
 
 /**
  * Get the reward custody token account address for the coordinator pool
@@ -178,6 +179,17 @@ export async function initializeCoordinatorPool(
     instructions
   );
 
+  const addressIndexMapLamports = await connection.getMinimumBalanceForRentExemption(
+    ADDRESS_INDEX_MAP_SPACE
+  );
+
+  const addressIndexMapBufferKp = await withCreateAddressIndexMap(
+    provider.wallet.publicKey,
+    addressIndexMapLamports,
+    coordinatorPoolProgram.programId,
+    instructions
+  );
+
   //only here so build does not trip over unused variable
   log.debug(
     "rewardProgramAuthority",
@@ -205,6 +217,7 @@ export async function initializeCoordinatorPool(
         payer: provider.wallet.publicKey,
         coordinatorPoolData: poolDataKeypair.publicKey,
         emissionCheckpointsBuffer: emissionCheckpointsBufferKeypair.publicKey,
+        addressIndexMap: addressIndexMapBufferKp.publicKey,
       })
       .instruction()
   );
@@ -306,6 +319,27 @@ export async function withCreateEmissionCheckpointsBuffer(
     emissionCheckpointsBufferPublicKey: emissionCheckpointsBufferKp.publicKey,
     emissionCheckpointsBufferKeypair: emissionCheckpointsBufferKp,
   };
+}
+
+export async function withCreateAddressIndexMap(
+  payer: PublicKey,
+  lamports: number,
+  programId: PublicKey,
+  instructions: TransactionInstruction[]
+): Promise<Keypair> {
+  const addressIndexMapBufferKp = Keypair.generate();
+
+  instructions.push(
+    SystemProgram.createAccount({
+      fromPubkey: payer,
+      newAccountPubkey: addressIndexMapBufferKp.publicKey,
+      lamports: lamports,
+      space: ADDRESS_INDEX_MAP_SPACE,
+      programId: programId,
+    })
+  );
+
+  return addressIndexMapBufferKp;
 }
 
 export async function addCoordinatorToPoolData(
