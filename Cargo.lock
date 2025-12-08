@@ -2273,7 +2273,6 @@ dependencies = [
  "coordinator",
  "coordinator-pool",
  "sha2 0.10.8",
- "shared",
  "solana-program",
  "solana-program-test",
  "solana-sdk",

@@ -109,11 +109,9 @@ async fn test_update_coordinator_emission_config_invalid_sum() {
 }
 
 fn valid_emission_config() -> (u64, u64, u64) {
-    // Values must meet the emission percentage bounds:
-    // Coordinator: 0-40%, Staker: 20-40%, Crunch: 20-100%
-    let coordinator_pct = 400_000_000; // 40%
-    let staker_pct = 400_000_000; // 40%
-    let crunch_fund_pct = 200_000_000; // 20%
+    let staker_pct = 200_000_000; // 20%
+    let coordinator_pct = 100_000_000; // 10%
+    let crunch_fund_pct = 700_000_000; // 70%
 
     (coordinator_pct, staker_pct, crunch_fund_pct)
 }
