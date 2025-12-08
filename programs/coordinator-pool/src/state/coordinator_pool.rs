@@ -2,8 +2,7 @@ use {
     super::event::{CoordinatorEventData, Event},
     crate::{
         constants::{
-            EPOCH_DRAIN_RATE_PER_EPOCH, MAX_COORDINATORS, MAX_CRUNCHERS_PER_EVENT,
-            MAX_CRUNCHES_PER_COORDINATOR, MAX_EVENTS,
+            EPOCH_DRAIN_RATE_PER_EPOCH, MAX_COORDINATORS, MAX_CRUNCHES_PER_COORDINATOR, MAX_EVENTS,
         },
         errors::CoordinatorPoolError,
         state::{
@@ -12,7 +11,6 @@ use {
                 EmissionCheckpoint, EmissionCheckpointsBuffer, MAX_CHECKPOINTS_PER_COORDINATOR,
             },
             emission_rewards,
-            event::{CrunchRewards, CruncherReward, ProviderReward},
             fund_budget::FundBudget,
             season::Season,
         },
@@ -30,9 +28,7 @@ use {
     },
     std::{
         cmp::min,
-        collections::HashMap,
         convert::{TryFrom, TryInto},
-        ops::Mul,
     },
 };
 
