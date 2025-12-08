@@ -499,6 +499,7 @@ mod tests {
         assert!(!rewards.data_provider_rewards.is_empty());
         assert!(!rewards.compute_provider_rewards.is_empty());
 
+        // check that the know cruchner with most fraction is on the top with the expected reward
         assert_eq!(
             rewards.cruncher_rewards[0].1,
             configs[0].cruncher_emission_amount * 3 / 10
