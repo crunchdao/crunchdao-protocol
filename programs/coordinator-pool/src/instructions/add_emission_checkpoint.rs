@@ -108,41 +108,47 @@ pub fn add_emission_checkpoint(
 
     // Initialize all emissions to default (zero)
     checkpoint.crunchers = [CruncherEmission {
-        cruncher_index: 0,
         reward: 0,
+        cruncher_index: 0,
+        _padding: [0; 4],
     }; MAX_CRUNCHERS_PER_CHECKPOINT];
 
     checkpoint.compute_providers = [ComputeProviderEmission {
-        compute_provider: 0,
         reward: 0,
+        compute_provider: 0,
+        _padding: [0; 4],
     }; MAX_COMPUTE_PROVIDERS_PER_CHECKPOINT];
 
     checkpoint.data_providers = [DataProviderEmission {
-        data_provider: 0,
         reward: 0,
+        data_provider: 0,
+        _padding: [0; 4],
     }; MAX_DATA_PROVIDERS_PER_CHECKPOINT];
 
     // Fill in the cruncher emissions
     for i in 0..cruncher_indices.len() {
         checkpoint.crunchers[i] = CruncherEmission {
-            cruncher_index: cruncher_indices[i],
             reward: cruncher_rewards[i],
+            cruncher_index: cruncher_indices[i],
+            _padding: [0; 4],
         };
     }
 
     // Fill in the compute provider emissions
     for i in 0..compute_provider_indices.len() {
         checkpoint.compute_providers[i] = ComputeProviderEmission {
-            compute_provider: compute_provider_indices[i],
             reward: compute_provider_rewards[i],
+            compute_provider: compute_provider_indices[i],
+            _padding: [0; 4],
         };
     }
 
     // Fill in the data provider emissions
     for i in 0..data_provider_indices.len() {
         checkpoint.data_providers[i] = DataProviderEmission {
-            data_provider: data_provider_indices[i],
             reward: data_provider_rewards[i],
+            data_provider: data_provider_indices[i],
+            _padding: [0; 4],
         };
     }
 

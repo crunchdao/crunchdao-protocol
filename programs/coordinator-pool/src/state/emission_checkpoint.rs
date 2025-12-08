@@ -17,6 +17,7 @@ pub const EMISSION_CHECKPOINTS_SIZE: usize = 5_987_336; // Size of EmissionCheck
 pub struct CruncherEmission {
     pub reward: u64, //reward is in percentage of fund per epoch
     pub cruncher_index: u32,
+    pub _padding: [u8; 4],
 }
 
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Zeroable, Pod, Eq, Debug, PartialEq)]
@@ -24,6 +25,7 @@ pub struct CruncherEmission {
 pub struct ComputeProviderEmission {
     pub reward: u64, //reward is in percentage of fund per epoch
     pub compute_provider: u32,
+    pub _padding: [u8; 4],
 }
 
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Zeroable, Pod, Eq, Debug, PartialEq)]
@@ -31,6 +33,7 @@ pub struct ComputeProviderEmission {
 pub struct DataProviderEmission {
     pub reward: u64, //reward is in percentage of fund per epoch
     pub data_provider: u32,
+    pub _padding: [u8; 4],
 }
 
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Zeroable, Pod, Eq, Debug, PartialEq)]
