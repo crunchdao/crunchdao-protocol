@@ -19,7 +19,7 @@ use {
 /// Reward for a participant with their average fraction across checkpoints
 #[derive(Clone, Copy, Default)]
 struct ParticipantReward {
-    pub wallet: Pubkey,
+    pub address_index: u32,
     pub total_fraction: u64,   // Sum of reward fractions across checkpoints
     pub checkpoint_count: u64, // Number of checkpoints this participant appeared in
     pub crunch: Pubkey,        // Which crunch this participant belongs to
@@ -32,19 +32,19 @@ fn process_participant_rewards<E>(
     emissions: &[E],
     participants: &mut Vec<ParticipantReward>,
     crunch: Pubkey,
-    extract_wallet_and_reward: impl Fn(&E) -> (Pubkey, u64),
+    extract_address_index_and_reward: impl Fn(&E) -> (u32, u64),
 ) -> Result<()> {
     for emission in emissions.iter() {
-        let (wallet, reward) = extract_wallet_and_reward(emission);
+        let (address_index, reward) = extract_address_index_and_reward(emission);
 
         // Skip empty entries
-        if wallet == Pubkey::default() && reward == 0 {
+        if address_index == 0 && reward == 0 {
             continue;
         }
 
         if let Some(existing) = participants
             .iter_mut()
-            .find(|p| p.wallet == wallet && p.crunch == crunch)
+            .find(|p| p.address_index == address_index && p.crunch == crunch)
         {
             existing.total_fraction = existing
                 .total_fraction
@@ -53,7 +53,7 @@ fn process_participant_rewards<E>(
             existing.checkpoint_count += 1;
         } else {
             participants.push(ParticipantReward {
-                wallet,
+                address_index,
                 total_fraction: reward,
                 checkpoint_count: 1,
                 crunch,
@@ -68,7 +68,7 @@ fn calculate_final_rewards(
     participants: &[ParticipantReward],
     crunch_fund_configs: &[CrunchEmissionConfig; MAX_CRUNCHES_PER_COORDINATOR],
     extract_fund_amount: impl Fn(&CrunchEmissionConfig) -> u64,
-) -> Result<(Vec<(Pubkey, u64)>, u64)> {
+) -> Result<(Vec<(u32, u64)>, u64)> {
     let mut rewards = Vec::new();
     let mut total_fund_used = 0u64;
 
@@ -108,7 +108,7 @@ fn calculate_final_rewards(
                 .checked_sub(reward_amount)
                 .ok_or(CoordinatorPoolError::GenericOverflow)?;
 
-            rewards.push((participant.wallet, reward_amount));
+            rewards.push((participant.address_index, reward_amount));
         }
 
         total_fund_used = total_fund_used
@@ -155,9 +155,9 @@ fn sort_and_trim_participants(participants: &mut Vec<ParticipantReward>, limit: 
 
 /// Accumulated rewards for all participants in an epoch
 pub struct EpochRewards {
-    pub cruncher_rewards: Vec<(Pubkey, u64)>, // (wallet, amount)
-    pub data_provider_rewards: Vec<(Pubkey, u64)>,
-    pub compute_provider_rewards: Vec<(Pubkey, u64)>,
+    pub cruncher_rewards: Vec<(u32, u64)>, // (wallet, amount)
+    pub data_provider_rewards: Vec<(u32, u64)>,
+    pub compute_provider_rewards: Vec<(u32, u64)>,
     pub crunch_fund_used: u64,
     pub data_provider_fund_used: u64,
     pub compute_provider_fund_used: u64,
@@ -186,7 +186,7 @@ pub fn calculate_epoch_rewards(
         let crunch = checkpoint.crunch;
 
         process_participant_rewards(&checkpoint.crunchers, &mut crunchers, crunch, |e| {
-            (e.cruncher, e.reward)
+            (e.cruncher_index, e.reward)
         })?;
 
         process_participant_rewards(
@@ -235,8 +235,8 @@ pub fn calculate_epoch_rewards(
 
 /// Helper function to convert Vec rewards to fixed-size array
 fn vec_to_fixed_array<T: Default + Copy, const N: usize>(
-    rewards: &[(Pubkey, u64)],
-    create_item: impl Fn(Pubkey, u64) -> T,
+    rewards: &[(u32, u64)],
+    create_item: impl Fn(u32, u64) -> T,
 ) -> [T; N] {
     let mut array: [T; N] = std::array::from_fn(|_| T::default());
     for (i, (wallet, amount)) in rewards.iter().take(N).enumerate() {
@@ -248,13 +248,14 @@ fn vec_to_fixed_array<T: Default + Copy, const N: usize>(
 impl EpochRewards {
     /// Convert Vec-based rewards to fixed-size arrays for storage in CrunchRewards
     pub fn to_crunch_rewards(&self) -> Result<CrunchRewards> {
-        let crunchers =
-            vec_to_fixed_array(&self.cruncher_rewards, |wallet, amount| CruncherReward {
-                cruncher: wallet,
+        let crunchers = vec_to_fixed_array(&self.cruncher_rewards, |address_index, amount| {
+            CruncherReward {
+                cruncher: address_index,
                 amount,
                 claimed: 0,
                 _padding2: [0; 7],
-            });
+            }
+        });
 
         let data_providers = vec_to_fixed_array(&self.data_provider_rewards, |wallet, amount| {
             ProviderReward {
@@ -266,9 +267,9 @@ impl EpochRewards {
         });
 
         let compute_providers =
-            vec_to_fixed_array(&self.compute_provider_rewards, |wallet, amount| {
+            vec_to_fixed_array(&self.compute_provider_rewards, |address_index, amount| {
                 ProviderReward {
-                    wallet,
+                    wallet: address_index,
                     amount,
                     claimed: 0,
                     _padding: [0; 7],
@@ -292,7 +293,7 @@ mod tests {
             crunch: Pubkey::default(),
             epoch: 0,
             crunchers: [crate::state::emission_checkpoint::CruncherEmission {
-                cruncher: Pubkey::default(),
+                cruncher_index: Pubkey::default(),
                 reward: 0,
             }; MAX_CRUNCHERS_PER_CHECKPOINT],
             compute_providers: [crate::state::emission_checkpoint::ComputeProviderEmission {
@@ -378,7 +379,7 @@ mod tests {
             let weight = *weight;
             checkpoint.crunchers[assign_idx] =
                 crate::state::emission_checkpoint::CruncherEmission {
-                    cruncher: crunchers[cruncher_idx],
+                    cruncher_index: crunchers[cruncher_idx],
                     reward: weight,
                 };
             if assign_idx < MAX_DATA_PROVIDERS_PER_CHECKPOINT {

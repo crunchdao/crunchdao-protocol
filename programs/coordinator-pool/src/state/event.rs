@@ -61,10 +61,10 @@ impl Event {
 )]
 #[repr(C)]
 pub struct ProviderReward {
-    pub wallet: Pubkey,
     pub amount: u64,
+    pub wallet: u32,
     pub claimed: u8,
-    pub _padding: [u8; 7],
+    pub _padding: [u8; 3],
 }
 
 #[derive(
@@ -72,10 +72,10 @@ pub struct ProviderReward {
 )]
 #[repr(C)]
 pub struct CruncherReward {
-    pub cruncher: Pubkey,
     pub amount: u64,
+    pub cruncher: u32,
     pub claimed: u8,
-    pub _padding2: [u8; 7],
+    pub _padding2: [u8; 3],
 }
 
 #[derive(AnchorSerialize, AnchorDeserialize, Debug, Clone, Copy, Zeroable, Pod, PartialEq, Eq)]
