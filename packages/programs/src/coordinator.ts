@@ -2916,6 +2916,55 @@ export type Coordinator = {
       ]
     },
     {
+      "name": "setLastCrunch",
+      "discriminator": [
+        201,
+        186,
+        205,
+        205,
+        182,
+        225,
+        211,
+        104
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "signer": true
+        },
+        {
+          "name": "coordinator",
+          "writable": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "crunchPubkey",
+          "type": {
+            "option": "pubkey"
+          }
+        }
+      ]
+    },
+    {
       "name": "startCrunch",
       "discriminator": [
         156,

@@ -235,6 +235,25 @@ impl CoordinatorPoolData {
         self.events.get(index % MAX_EVENTS).unwrap()
     }
 
+    pub fn add_coordinator(&mut self, coordinator: Pubkey) -> Result<usize> {
+        // Check if coordinator already exists
+        for i in 0..MAX_COORDINATORS {
+            if self.coordinators[i] == coordinator {
+                return Ok(i as usize);
+            }
+        }
+
+        // Find first empty slot (Pubkey::default() represents empty)
+        for i in 0..MAX_COORDINATORS {
+            if self.coordinators[i] == Pubkey::default() {
+                self.coordinators[i] = coordinator;
+                msg!("Added coordinator {} at index {}", coordinator, i);
+                return Ok(i as usize);
+            }
+        }
+        err!(CoordinatorPoolError::TooManyCoordinator)
+    }
+
     pub fn get_coordinator_index(&self, coordinator: &Pubkey) -> Result<usize> {
         if *coordinator == Pubkey::default() {
             return err!(CoordinatorPoolError::InvalidCoordinator);
@@ -366,15 +385,7 @@ impl CoordinatorPoolData {
         let epochs_passed = 1; // for now we just do one epoch for simplicity
                                //let epochs_passed = current_epoch - self.last_updated_epoch; // future: handle multiple epochs
 
-        msg!(
-            "advance: current_epoch={}, last_updated_epoch={}, base_emission={}, season_emission={}",
-            current_epoch,
-            self.last_updated_epoch,
-            params.base_emission,
-            params.season.as_ref().map_or(0, |s| s.epoch_emission),
-        );
-
-        // Calculate TES and CES once for all coordinators (base emissions)
+        // Calculate TES all coordinators (base emissions)
         let tes = self.calculate_base_emmission_effective_stake(
             params.max_effective_stake,
             params.coordinator_min_active_stake,

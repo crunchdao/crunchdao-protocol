@@ -1,0 +1,83 @@
+# Simple 2-Coordinator Scenario (for testing)
+
+protocol:
+  total_epochs: 364  # 52 weeks
+  epochs_per_week: 1
+
+  emissions:
+    base_emission_per_epoch: 1_000_000
+    max_effective_stake: 100_000_000
+    coordinator_fund_percentage: 90
+    staker_fund_percentage: 50
+
+  coordinator_parameters:
+    min_activation_selfstake: 10_000
+    min_active_stake: 10_000
+
+coordinators:
+  - name: "Coordinator 1"
+    pubkey: "CRD11111111111111111111111111111111111111111"
+    emission_config:
+      coordinator_percentage: 50
+      staker_percentage: 40
+      crunch_fund_percentage: 10
+
+    strategy:
+      class: "StaticConfig"
+      params:
+        initial_self_stake: 100_000
+        start_epoch: 2
+
+  - name: "Coordinator 2"
+    pubkey: "CRD22222222222222222222222222222222222222222"
+    emission_config:
+      coordinator_percentage: 30
+      staker_percentage: 60
+      crunch_fund_percentage: 10
+
+    strategy:
+      class: "StaticConfig"
+      params:
+        initial_self_stake: 150_000
+        start_epoch: 4
+
+  - name: "Coordinator 3"
+    pubkey: "CRD33222222222222222222222222222222222222222"
+    emission_config:
+      coordinator_percentage: 30
+      staker_percentage: 60
+      crunch_fund_percentage: 10
+
+    strategy:
+      class: "StaticConfig"
+      params:
+        initial_self_stake: 300_000
+        start_epoch: 10
+
+staker_groups:
+  - name: "stakers_coord0"
+    count: 5
+    strategy:
+      class: "LazyStaker"
+      params:
+        stake_amount: 100_000
+        coordinator_index: 0
+        start_epoch: 7
+
+  - name: "stakers_coord1"
+    count: 5
+    strategy:
+      class: "LazyStaker"
+      params:
+        stake_amount: 100_000
+        coordinator_index: 1
+        start_epoch: 7
+
+  - name: "stakers_coord2"
+    count: 5
+    strategy:
+      class: "LazyStaker"
+      params:
+        stake_amount: 100_000
+        coordinator_index: 2
+        start_epoch: 7

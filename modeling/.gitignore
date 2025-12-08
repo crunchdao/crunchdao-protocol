@@ -38,6 +38,9 @@ Cargo.lock
 # CSV outputs
 *.csv
 
+# Plots
+plots/
+
 # IDE
 .vscode/
 .idea/
