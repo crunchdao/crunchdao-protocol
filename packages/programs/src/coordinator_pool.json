@@ -2994,7 +2994,7 @@
         "fields": [
           {
             "name": "next_index",
-            "type": "u64"
+            "type": "u32"
           },
           {
             "name": "index",

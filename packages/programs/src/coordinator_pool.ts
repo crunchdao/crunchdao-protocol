@@ -3000,7 +3000,7 @@ export type CoordinatorPool = {
         "fields": [
           {
             "name": "nextIndex",
-            "type": "u64"
+            "type": "u32"
           },
           {
             "name": "index",
