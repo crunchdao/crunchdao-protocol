@@ -1,9 +1,6 @@
 use {
     crate::{
-        constants::{
-            MAX_COMPUTE_PROVIDERS_PER_EVENT, MAX_CRUNCHERS_PER_EVENT, MAX_CRUNCHES_PER_COORDINATOR,
-            MAX_DATA_PROVIDERS_PER_EVENT,
-        },
+        constants::MAX_CRUNCHES_PER_COORDINATOR,
         errors::CoordinatorPoolError,
         state::{
             coordinator_pool::CrunchEmissionConfig,
