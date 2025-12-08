@@ -26,6 +26,8 @@ struct ParticipantReward {
 }
 
 /// Helper function to process rewards for a participant type
+/// it will loop over all emissions, and accumulate total fractions and checkpoint counts
+/// for each unique participant (wallet + crunch)
 fn process_participant_rewards<E>(
     emissions: &[E],
     participants: &mut Vec<ParticipantReward>,
