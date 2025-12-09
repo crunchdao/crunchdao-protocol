@@ -3095,7 +3095,7 @@
     },
     {
       "code": 6055,
-      "name": "CheckpointbufferNeedsAdvancing",
+      "name": "CheckpointBufferNeedsAdvancing",
       "msg": "Advance epoch before adding more emission checkpoints"
     },
     {
@@ -3439,7 +3439,7 @@
                     "name": "Event"
                   }
                 },
-                26
+                52
               ]
             }
           },
@@ -3879,7 +3879,7 @@
                     "name": "FundBudgetEvent"
                   }
                 },
-                26
+                52
               ]
             }
           }

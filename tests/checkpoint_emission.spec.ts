@@ -71,7 +71,7 @@ describe("Checkpoint Emission with Address Index Mapping", () => {
     log.info(`Created ${computeProviderWallets.length} compute provider wallets`);
   }, 120000);
 
-  it("creates a staking config", async () => {
+  it("setups the necessary accounts", async () => {
     await initializeTestAccounts({
       stakingProgram,
       poolProgram,
@@ -279,20 +279,21 @@ describe("Checkpoint Emission with Address Index Mapping", () => {
     log.info("\n=== PHASE 5: Creating Emission Checkpoint with Indices ===");
 
     // Prepare index arrays and reward amounts based on our mapped addresses
+    // Note: Rewards are percentages of the epoch fund (scaled values), not absolute token amounts
     const cruncherIndices = cruncherWallets.map(
       (w) => addressToIndexMap.get(w.publicKey.toBase58())!
     );
-    const cruncherRewards = cruncherIndices.map(() => new BN(100000)); // 100k reward each
+    const cruncherRewards = cruncherIndices.map(() => new BN(100000)); // Percentage of epoch fund per cruncher
 
     const dataProviderIndices = dataProviderWallets.map(
       (w) => addressToIndexMap.get(w.publicKey.toBase58())!
     );
-    const dataProviderRewards = dataProviderIndices.map(() => new BN(50000)); // 50k reward each
+    const dataProviderRewards = dataProviderIndices.map(() => new BN(50000)); // Percentage of epoch fund per data provider
 
     const computeProviderIndices = computeProviderWallets.map(
       (w) => addressToIndexMap.get(w.publicKey.toBase58())!
     );
-    const computeProviderRewards = computeProviderIndices.map(() => new BN(75000)); // 75k reward each
+    const computeProviderRewards = computeProviderIndices.map(() => new BN(75000)); // Percentage of epoch fund per compute provider
 
     log.debug("Cruncher indices:", cruncherIndices);
     log.debug("Data provider indices:", dataProviderIndices);
@@ -368,6 +369,11 @@ describe("Checkpoint Emission with Address Index Mapping", () => {
 
     // Validate cruncher indices
     log.info("\nValidating cruncher indices:");
+    // Cross-reference back to address via AddressIndexMapper
+    const addressIndexMapPubkey = poolConfig.addressIndexMap;
+    const addressIndexMap = await poolProgram.account.addressIndexMapper.fetch(
+      addressIndexMapPubkey
+    );
     for (let i = 0; i < cruncherIndices.length; i++) {
       const expectedIndex = cruncherIndices[i];
       const storedIndex = checkpoint.crunchers[i].cruncherIndex;
@@ -376,11 +382,6 @@ describe("Checkpoint Emission with Address Index Mapping", () => {
       expect(storedIndex).toBe(expectedIndex);
       expect(Number(storedReward)).toBe(cruncherRewards[i].toNumber());
 
-      // Cross-reference back to address via AddressIndexMapper
-      const addressIndexMapPubkey = poolConfig.addressIndexMap;
-      const addressIndexMap = await poolProgram.account.addressIndexMapper.fetch(
-        addressIndexMapPubkey
-      );
       const mappedAddress = addressIndexMap.address[expectedIndex];
 
       expect(mappedAddress.toBase58()).toBe(cruncherWallets[i].publicKey.toBase58());
@@ -400,11 +401,6 @@ describe("Checkpoint Emission with Address Index Mapping", () => {
       expect(storedIndex).toBe(expectedIndex);
       expect(Number(storedReward)).toBe(dataProviderRewards[i].toNumber());
 
-      // Cross-reference back to address
-      const addressIndexMapPubkey = poolConfig.addressIndexMap;
-      const addressIndexMap = await poolProgram.account.addressIndexMapper.fetch(
-        addressIndexMapPubkey
-      );
       const mappedAddress = addressIndexMap.address[expectedIndex];
 
       expect(mappedAddress.toBase58()).toBe(dataProviderWallets[i].publicKey.toBase58());
@@ -424,11 +420,6 @@ describe("Checkpoint Emission with Address Index Mapping", () => {
       expect(storedIndex).toBe(expectedIndex);
       expect(Number(storedReward)).toBe(computeProviderRewards[i].toNumber());
 
-      // Cross-reference back to address
-      const addressIndexMapPubkey = poolConfig.addressIndexMap;
-      const addressIndexMap = await poolProgram.account.addressIndexMapper.fetch(
-        addressIndexMapPubkey
-      );
       const mappedAddress = addressIndexMap.address[expectedIndex];
 
       expect(mappedAddress.toBase58()).toBe(computeProviderWallets[i].publicKey.toBase58());
