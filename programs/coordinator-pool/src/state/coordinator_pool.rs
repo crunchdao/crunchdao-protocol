@@ -385,6 +385,10 @@ impl CoordinatorPoolData {
 
         // Process each coordinator iteratively to avoid large heap allocations
         for coordinator_index in 0..MAX_COORDINATORS {
+            if self.coordinators[coordinator_index] == Pubkey::default() {
+                continue;
+            }
+
             // Calculate the Coordinator Effective Stake (CES) for this coordinator for season and base emissions
             let coordinator_ces = self.calculate_coordinator_effective_stake(
                 coordinator_index,
