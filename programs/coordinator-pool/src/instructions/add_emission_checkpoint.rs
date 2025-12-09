@@ -47,6 +47,12 @@ pub fn add_emission_checkpoint(
 ) -> Result<()> {
     let crunch = ctx.accounts.crunch.key();
 
+    //this might need more strict validation
+    //1. Is the crunch started?
+    //2. Are all crunchers really part of the crunch?
+    //especially point 2 is tricky to validate onchain, because we do not have crunch.crunchers anymore
+    //the impact of posting invalid cruchers here is not really clear.
+    //malicious coordinators could try to assign rewards to people who are not competing.
     require_crunch_from_coordinator(&ctx.accounts.crunch, &ctx.accounts.coordinator.key())?;
 
     require!(
