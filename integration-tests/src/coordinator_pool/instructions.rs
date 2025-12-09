@@ -55,7 +55,7 @@ pub async fn init_coordinator_pool(
     // Create the zeroed data accounts required by InitializePool
     // This account must exist and be zeroed before calling initialize_pool
     let rent = banks_client.get_rent().await?;
-    let pool_data_size = CoordinatorPoolData::LEN;
+    let pool_data_size = 8 + std::mem::size_of::<CoordinatorPoolData>();
     let lamports = rent.minimum_balance(pool_data_size);
     let create_pool_data_ix = system_instruction::create_account(
         &payer.pubkey(),
