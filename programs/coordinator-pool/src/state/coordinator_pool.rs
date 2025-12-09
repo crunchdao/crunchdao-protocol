@@ -1344,12 +1344,25 @@ mod tests {
         let _event_2_coordinator_2_data =
             pool_data.events[2].event_data[coordinator_2_index].clone();
 
-        /*assert_eq!(event_1_coordinator_2_data.self_reward_ratio, 3124999998750);
-        assert_eq!(event_1_coordinator_2_data.other_reward_ratio, 3124999959375);
+        // `calculate_coordinator_emission_bucket` allocates base/season emission by effective
+        // stake; `fill_emission_buckets` then splits that into a coordinator portion (paid per
+        // unit of self stake) and a staker portion (per unit of delegated stake) after the
+        // pool-config fund cuts.
+        // total_self_emission is this coordinator's `EmissionBuckets.coordinator_emission`
+        // (base/season share minus DAO fund cuts, plus any checkpoint emission)
+        // self_ratio = floor(total_self_emission / self_stake * 1e9)
+        // = floor(450_000_000 / (200_000 * 1e6) * 1e9) = 2_250_000.
+        assert_eq!(event_1_coordinator_2_data.self_reward_ratio, 2_250_000);
+        // other_ratio uses the same formula but with the staker emission (40_000_000) divided
+        // by delegated stake (10_000 * 1e6), also scaled by FRAC_64.
+        assert_eq!(event_1_coordinator_2_data.other_reward_ratio, 4_000_000);
+
+        /*
 
         //event 2 checks
-        assert_eq!(event_2_coordinator_1_data.self_reward_ratio, 2857142848857);
-        assert_eq!(event_2_coordinator_1_data.other_reward_ratio, 2857142838571);
+        assert_eq!(event_2_coordinator_1_data.self_reward_ratio, 4_499_997);
+        // other_ratio mirrors the same math for delegators: staker_emission / delegated_stake scaled by FRAC_64.
+        assert_eq!(event_2_coordinator_1_data.other_reward_ratio, 3_999_994);
         assert_eq!(event_2_coordinator_2_data.self_reward_ratio, 2857142855236);
         assert_eq!(event_2_coordinator_2_data.other_reward_ratio, 2857142843188);
         //
