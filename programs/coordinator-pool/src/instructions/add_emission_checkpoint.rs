@@ -100,7 +100,7 @@ pub fn add_emission_checkpoint(
 
     require!(
         checkpoint.epoch < get_current_epoch()?,
-        CoordinatorPoolError::CheckpointbufferNeedsAdvancing
+        CoordinatorPoolError::CheckpointBufferNeedsAdvancing
     );
     // Set the crunch and epoch
     checkpoint.crunch = crunch;
