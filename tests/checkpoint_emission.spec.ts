@@ -357,7 +357,7 @@ describe("Checkpoint Emission with Address Index Mapping", () => {
 
     // Get the checkpoint count and calculate ring buffer index
     const checkpointCount = emissionBuffer.checkpointEvents.checkpointCounts[coordinatorIndex];
-    const ringIndex = Number((Number(checkpointCount) - 1) % 12); // MAX_CHECKPOINTS_PER_COORDINATOR = 12
+    const ringIndex = Number((Number(checkpointCount) - 1) % 24); // MAX_CHECKPOINTS_PER_COORDINATOR = 24
 
     log.info(`Checkpoint count: ${checkpointCount}, ring index: ${ringIndex}`);
 

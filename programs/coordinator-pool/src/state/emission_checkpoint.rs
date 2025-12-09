@@ -8,9 +8,9 @@ use {
 pub const MAX_CRUNCHERS_PER_CHECKPOINT: usize = 50;
 pub const MAX_COMPUTE_PROVIDERS_PER_CHECKPOINT: usize = 2;
 pub const MAX_DATA_PROVIDERS_PER_CHECKPOINT: usize = 5;
-pub const MAX_CHECKPOINTS_PER_COORDINATOR: usize = 12; // Ring buffer of last 12 checkpoints
-
-pub const EMISSION_CHECKPOINTS_SIZE: usize = 5_987_336; // Size of EmissionCheckpointsBuffer struct with pubkeys in rewards for crunchers
+//24 checkpoints per coordinator → 4.6 MB
+//Can easily double this
+pub const MAX_CHECKPOINTS_PER_COORDINATOR: usize = 24; // Ring buffer of last 24 checkpoints
 
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Zeroable, Pod, Eq, Debug, PartialEq)]
 #[repr(C)]
