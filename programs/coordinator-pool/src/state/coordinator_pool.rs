@@ -183,10 +183,6 @@ impl Default for CoordinatorPoolData {
 }
 
 impl CoordinatorPoolData {
-    // This is an intermediate size, we will optimize this later
-    // Using 10 MB (max allowed by Solana) - fits comfortably with current constants
-    pub const LEN: usize = 10 * 1024 * 1024;
-
     pub fn derive_coordinator_accounts(coordinator: &Pubkey) -> (Pubkey, Pubkey) {
         let (stake_account, _) = Pubkey::find_program_address(
             &[STAKING_ACCOUNT_SEED.as_bytes(), coordinator.as_ref()],
