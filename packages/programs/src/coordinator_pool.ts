@@ -3759,7 +3759,7 @@ export type CoordinatorPool = {
                         "name": "emissionCheckpoint"
                       }
                     },
-                    12
+                    24
                   ]
                 },
                 215
