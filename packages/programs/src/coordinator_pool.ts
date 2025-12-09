@@ -3101,7 +3101,7 @@ export type CoordinatorPool = {
     },
     {
       "code": 6055,
-      "name": "checkpointbufferNeedsAdvancing",
+      "name": "checkpointBufferNeedsAdvancing",
       "msg": "Advance epoch before adding more emission checkpoints"
     },
     {
@@ -3445,7 +3445,7 @@ export type CoordinatorPool = {
                     "name": "event"
                   }
                 },
-                26
+                52
               ]
             }
           },
@@ -3885,7 +3885,7 @@ export type CoordinatorPool = {
                     "name": "fundBudgetEvent"
                   }
                 },
-                26
+                52
               ]
             }
           }

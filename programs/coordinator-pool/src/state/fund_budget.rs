@@ -405,6 +405,7 @@ mod tests {
         assert_eq!(budget.total_balance(), 0);
     }
 
+    #[test]
     fn test_circular_buffer_wrapping() {
         let mut budget = FundBudget::default();
 
