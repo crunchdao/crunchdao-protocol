@@ -4000,6 +4000,10 @@ export type Coordinator = {
         "kind": "struct",
         "fields": [
           {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
             "name": "cruncherIndex",
             "type": "u16"
           },

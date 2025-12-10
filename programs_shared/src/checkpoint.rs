@@ -32,6 +32,9 @@ pub struct CheckpointPrize {
 #[account]
 #[derive(InitSpace)]
 pub struct CheckpointClaimRecord {
+    //added this field, would be useful to have when validating ownership
+    //this means we need to deploy a new program version and old data will be incompatible
+    pub owner: Pubkey,
     pub cruncher_index: u16,
     pub crunch: Pubkey,
     pub checkpoint_index: u16,

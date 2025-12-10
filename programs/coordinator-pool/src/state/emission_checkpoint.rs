@@ -23,17 +23,15 @@ pub struct CruncherEmission {
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Zeroable, Pod, Eq, Debug, PartialEq)]
 #[repr(C)]
 pub struct ComputeProviderEmission {
-    pub reward: u64, //reward is in percentage of fund per epoch
-    pub compute_provider: u32,
-    pub _padding: [u8; 4],
+    pub reward: u64,              // reward is in percentage of fund per epoch
+    pub compute_provider: Pubkey, // Changed from u32 to Pubkey (32 bytes)
 }
 
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Zeroable, Pod, Eq, Debug, PartialEq)]
 #[repr(C)]
 pub struct DataProviderEmission {
-    pub reward: u64, //reward is in percentage of fund per epoch
-    pub data_provider: u32,
-    pub _padding: [u8; 4],
+    pub reward: u64,           // reward is in percentage of fund per epoch
+    pub data_provider: Pubkey, // Changed from u32 to Pubkey (32 bytes)
 }
 
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Zeroable, Pod, Eq, Debug, PartialEq)]

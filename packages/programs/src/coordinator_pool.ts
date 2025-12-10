@@ -285,6 +285,12 @@ export type CoordinatorPool = {
           "relations": [
             "poolConfig"
           ]
+        },
+        {
+          "name": "addressIndexMap",
+          "relations": [
+            "poolConfig"
+          ]
         }
       ],
       "args": [
@@ -301,9 +307,9 @@ export type CoordinatorPool = {
           }
         },
         {
-          "name": "computeProviderIndices",
+          "name": "computeProviderAddresses",
           "type": {
-            "vec": "u32"
+            "vec": "pubkey"
           }
         },
         {
@@ -313,9 +319,9 @@ export type CoordinatorPool = {
           }
         },
         {
-          "name": "dataProviderIndices",
+          "name": "dataProviderAddresses",
           "type": {
-            "vec": "u32"
+            "vec": "pubkey"
           }
         },
         {
@@ -3207,6 +3213,66 @@ export type CoordinatorPool = {
       "code": 6059,
       "name": "onlyValidCrunchersAllowed",
       "msg": "Only valid crunchers are allowed"
+    },
+    {
+      "code": 6060,
+      "name": "invalidAddressIndexMap",
+      "msg": "Invalid address index map"
+    },
+    {
+      "code": 6061,
+      "name": "invalidCruncherIndex",
+      "msg": "Invalid cruncher index"
+    },
+    {
+      "code": 6062,
+      "name": "unmappedCruncherIndex",
+      "msg": "Unmapped cruncher index"
+    },
+    {
+      "code": 6063,
+      "name": "invalidDataProviderIndex",
+      "msg": "Invalid data provider index"
+    },
+    {
+      "code": 6064,
+      "name": "unmappedDataProviderIndex",
+      "msg": "Unmapped data provider index"
+    },
+    {
+      "code": 6065,
+      "name": "invalidComputeProviderIndex",
+      "msg": "Invalid compute provider index"
+    },
+    {
+      "code": 6066,
+      "name": "unmappedComputeProviderIndex",
+      "msg": "Unmapped compute provider index"
+    },
+    {
+      "code": 6067,
+      "name": "invalidClaimRecord",
+      "msg": "Invalid checkpoint claim record"
+    },
+    {
+      "code": 6068,
+      "name": "invalidClaimRecordOwner",
+      "msg": "Invalid checkpoint claim record owner"
+    },
+    {
+      "code": 6069,
+      "name": "cruncherNotRegisteredForCrunch",
+      "msg": "Cruncher not registered for this crunch"
+    },
+    {
+      "code": 6070,
+      "name": "dataProviderNotRegisteredForCrunch",
+      "msg": "Data provider not registered for this crunch"
+    },
+    {
+      "code": 6071,
+      "name": "computeProviderNotRegisteredForCrunch",
+      "msg": "Compute provider not registered for this crunch"
     }
   ],
   "types": [
@@ -3270,6 +3336,10 @@ export type CoordinatorPool = {
         "kind": "struct",
         "fields": [
           {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
             "name": "cruncherIndex",
             "type": "u16"
           },
@@ -3302,16 +3372,7 @@ export type CoordinatorPool = {
           },
           {
             "name": "computeProvider",
-            "type": "u32"
-          },
-          {
-            "name": "padding",
-            "type": {
-              "array": [
-                "u8",
-                4
-              ]
-            }
+            "type": "pubkey"
           }
         ]
       }
@@ -3742,16 +3803,7 @@ export type CoordinatorPool = {
           },
           {
             "name": "dataProvider",
-            "type": "u32"
-          },
-          {
-            "name": "padding",
-            "type": {
-              "array": [
-                "u8",
-                4
-              ]
-            }
+            "type": "pubkey"
           }
         ]
       }
@@ -4106,7 +4158,7 @@ export type CoordinatorPool = {
           },
           {
             "name": "wallet",
-            "type": "u32"
+            "type": "pubkey"
           },
           {
             "name": "claimed",
@@ -4117,7 +4169,7 @@ export type CoordinatorPool = {
             "type": {
               "array": [
                 "u8",
-                3
+                7
               ]
             }
           }

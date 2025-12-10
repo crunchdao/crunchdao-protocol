@@ -44,3 +44,5 @@ target/flycheck0/stderr
 target/flycheck0/stdout
 integration-tests/target
 prizes_payout.json
+tests/exampl_call.ts
+tests/ignoreme.text

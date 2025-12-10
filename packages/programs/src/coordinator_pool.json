@@ -279,6 +279,12 @@
           "relations": [
             "pool_config"
           ]
+        },
+        {
+          "name": "address_index_map",
+          "relations": [
+            "pool_config"
+          ]
         }
       ],
       "args": [
@@ -295,9 +301,9 @@
           }
         },
         {
-          "name": "compute_provider_indices",
+          "name": "compute_provider_addresses",
           "type": {
-            "vec": "u32"
+            "vec": "pubkey"
           }
         },
         {
@@ -307,9 +313,9 @@
           }
         },
         {
-          "name": "data_provider_indices",
+          "name": "data_provider_addresses",
           "type": {
-            "vec": "u32"
+            "vec": "pubkey"
           }
         },
         {
@@ -3201,6 +3207,66 @@
       "code": 6059,
       "name": "OnlyValidCrunchersAllowed",
       "msg": "Only valid crunchers are allowed"
+    },
+    {
+      "code": 6060,
+      "name": "InvalidAddressIndexMap",
+      "msg": "Invalid address index map"
+    },
+    {
+      "code": 6061,
+      "name": "InvalidCruncherIndex",
+      "msg": "Invalid cruncher index"
+    },
+    {
+      "code": 6062,
+      "name": "UnmappedCruncherIndex",
+      "msg": "Unmapped cruncher index"
+    },
+    {
+      "code": 6063,
+      "name": "InvalidDataProviderIndex",
+      "msg": "Invalid data provider index"
+    },
+    {
+      "code": 6064,
+      "name": "UnmappedDataProviderIndex",
+      "msg": "Unmapped data provider index"
+    },
+    {
+      "code": 6065,
+      "name": "InvalidComputeProviderIndex",
+      "msg": "Invalid compute provider index"
+    },
+    {
+      "code": 6066,
+      "name": "UnmappedComputeProviderIndex",
+      "msg": "Unmapped compute provider index"
+    },
+    {
+      "code": 6067,
+      "name": "InvalidClaimRecord",
+      "msg": "Invalid checkpoint claim record"
+    },
+    {
+      "code": 6068,
+      "name": "InvalidClaimRecordOwner",
+      "msg": "Invalid checkpoint claim record owner"
+    },
+    {
+      "code": 6069,
+      "name": "CruncherNotRegisteredForCrunch",
+      "msg": "Cruncher not registered for this crunch"
+    },
+    {
+      "code": 6070,
+      "name": "DataProviderNotRegisteredForCrunch",
+      "msg": "Data provider not registered for this crunch"
+    },
+    {
+      "code": 6071,
+      "name": "ComputeProviderNotRegisteredForCrunch",
+      "msg": "Compute provider not registered for this crunch"
     }
   ],
   "types": [
@@ -3264,6 +3330,10 @@
         "kind": "struct",
         "fields": [
           {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
             "name": "cruncher_index",
             "type": "u16"
           },
@@ -3296,16 +3366,7 @@
           },
           {
             "name": "compute_provider",
-            "type": "u32"
-          },
-          {
-            "name": "_padding",
-            "type": {
-              "array": [
-                "u8",
-                4
-              ]
-            }
+            "type": "pubkey"
           }
         ]
       }
@@ -3736,16 +3797,7 @@
           },
           {
             "name": "data_provider",
-            "type": "u32"
-          },
-          {
-            "name": "_padding",
-            "type": {
-              "array": [
-                "u8",
-                4
-              ]
-            }
+            "type": "pubkey"
           }
         ]
       }
@@ -4100,7 +4152,7 @@
           },
           {
             "name": "wallet",
-            "type": "u32"
+            "type": "pubkey"
           },
           {
             "name": "claimed",
@@ -4111,7 +4163,7 @@
             "type": {
               "array": [
                 "u8",
-                3
+                7
               ]
             }
           }

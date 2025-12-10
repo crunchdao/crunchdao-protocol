@@ -62,9 +62,9 @@ impl Event {
 #[repr(C)]
 pub struct ProviderReward {
     pub amount: u64,
-    pub wallet: u32,
+    pub wallet: Pubkey, // Changed from u32 to Pubkey (32 bytes)
     pub claimed: u8,
-    pub _padding: [u8; 3],
+    pub _padding: [u8; 7], // Increased padding to maintain alignment
 }
 
 #[derive(

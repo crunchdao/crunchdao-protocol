@@ -65,6 +65,11 @@ pub fn map_address_to_next_index(
         ctx.accounts.crunch.key(),
         CoordinatorPoolError::OnlyValidCrunchersAllowed,
     );
+    require_eq!(
+        ctx.accounts.payout_claim_record.owner,
+        address,
+        CoordinatorPoolError::OnlyValidCrunchersAllowed,
+    );
 
     let mut address_index_map = ctx.accounts.address_index_map.load_mut()?;
     let address_index_map_item = &mut ctx.accounts.address_index_map_item;
