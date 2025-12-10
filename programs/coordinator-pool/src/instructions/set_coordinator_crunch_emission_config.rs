@@ -1,7 +1,7 @@
 use anchor_lang::prelude::*;
 
 use crate::errors::CoordinatorPoolError;
-use crate::state::coordinator_pool::{CoordinatorCrunchEmissionConfig, CoordinatorPoolData};
+use crate::state::coordinator_pool::{CoordinatorPoolData, CrunchEmissionConfig};
 
 #[derive(Accounts)]
 pub struct SetCoordinatorCrunchEmissionConfig<'info> {
@@ -62,7 +62,7 @@ pub fn set_coordinator_crunch_emission_config(
 
     // Update the coordinator's crunch emission config
     pool_data.coordinator_crunch_fund_config[coordinator_index][index_to_use] =
-        CoordinatorCrunchEmissionConfig {
+        CrunchEmissionConfig {
             cruncher_emission_amount,
             dataprovider_emission_amount,
             compute_provider_emission_amount,
