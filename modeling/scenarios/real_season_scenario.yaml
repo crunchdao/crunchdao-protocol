@@ -78,7 +78,7 @@ staker_groups:
       params:
         stake_amount: 100_000
         coordinator_index: 0
-        start_epoch: 7
+        start_epoch: 5  # Stagger: coord 0 stakers start week 5
 
   - name: "stakers_coord1"
     count: 5
@@ -87,7 +87,7 @@ staker_groups:
       params:
         stake_amount: 100_000
         coordinator_index: 1
-        start_epoch: 7
+        start_epoch: 6  # Stagger: coord 1 stakers start week 6
 
   - name: "stakers_coord2"
     count: 5
@@ -96,32 +96,57 @@ staker_groups:
       params:
         stake_amount: 100_000
         coordinator_index: 2
-        start_epoch: 7
+        start_epoch: 7  # Stagger: coord 2 stakers start week 7
 
   # investors shifting capital
-  - name: "whale_stakers"
+  - name: "whale_stakers_coord1"
     count: 1
-    strategy: 
-      class: "Whale"
-      total_stake: 200_000
-      rebalance_frequency: 13 # once a quarter
-      start_epoch: 8
-      preferred_coordinator: 1
-
-  - name: "whale_stakers"
-    count: 1
-    strategy: 
-      class: "Whale"
-      total_stake: 200_000
-      rebalance_frequency: 13 # once a quarter
-      start_epoch: 8
-      preferred_coordinator: 2
-      
-  - name: "follow_the_leader_stakers"
-    count: 20
     strategy:
-      class: "APYOptimizer"
-      stake_per_staker: 10_000
-      update_frequency: 4 # once a quarter
-      start_epoch: 4
+      class: "Whale"
+      params:
+        total_stake: 200_000
+        rebalance_frequency: 13 # once a quarter
+        start_epoch: 8
+        preferred_coordinator: 1
+
+  - name: "whale_stakers_coord2"
+    count: 1
+    strategy:
+      class: "Whale"
+      params:
+        total_stake: 200_000
+        rebalance_frequency: 13 # once a quarter
+        start_epoch: 8
+        preferred_coordinator: 2
+      
+  # Smart followers arriving in waves
+  - name: "early_followers"
+    count: 7
+    strategy:
+      class: "SmartFollowTheLeader"
+      params:
+        stake_per_staker: 10_000
+        update_frequency: 4
+        start_epoch: 5
+        consider_cap_utilization: true
+
+  - name: "mid_followers"
+    count: 7
+    strategy:
+      class: "SmartFollowTheLeader"
+      params:
+        stake_per_staker: 10_000
+        update_frequency: 4
+        start_epoch: 8
+        consider_cap_utilization: true
+
+  - name: "late_followers"
+    count: 6
+    strategy:
+      class: "SmartFollowTheLeader"
+      params:
+        stake_per_staker: 10_000
+        update_frequency: 4
+        start_epoch: 12
+        consider_cap_utilization: true
 
