@@ -2,10 +2,10 @@ use std::u16;
 
 use anchor_lang::prelude::*;
 
-use shared::constants::MAX_COORDINATOR_NAME_LENGTH_SHARED;
+use shared::constants::{COORDINATOR_SEED_CONSTANT, MAX_COORDINATOR_NAME_LENGTH_SHARED};
 
 #[constant]
-pub const COORDINATOR_SEED: &str = "coordinator";
+pub const COORDINATOR_SEED: &str = COORDINATOR_SEED_CONSTANT;
 
 #[constant]
 pub const LEADERBOARD_SEED: &str = "leaderboard";

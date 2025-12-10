@@ -13,14 +13,11 @@ import { setupCoordinatorPoolProgram, setupProgram } from "./spec.utils";
 import {
   requestAirdrop,
   log,
-  setLevel,
   CrunchServiceWithContext,
   registerCoordinator,
   approveCoordinator,
   getCoordinatorAddress,
 } from "@crunchdao/sdk";
-
-setLevel("warn");
 
 describe("Checkpoint Emission with Address Index Mapping", () => {
   let stakingProgram: Program<Staking>;
@@ -31,18 +28,18 @@ describe("Checkpoint Emission with Address Index Mapping", () => {
 
   // Test wallets
   const cruncherWallets: Keypair[] = [];
-  const dataProviderWallets: Keypair[] = [];
-  const computeProviderWallets: Keypair[] = [];
 
   // Store mapped indices for validation
   const addressToIndexMap = new Map<string, number>();
 
   // Constants
   const NUM_CRUNCHERS = 5;
-  const NUM_DATA_PROVIDERS = 3;
-  const NUM_COMPUTE_PROVIDERS = 2;
   const ADDRESS_INDEX_MAP_ITEM_SEED = "address_index_map_item";
   const COORDINATOR_POOL_CONFIG = "coordinator_pool_config_v3";
+
+  let crunchAddress: PublicKey;
+  let coordinatorPDA: PublicKey;
+  let checkpointClaimRecordPDAs: PublicKey[] = []; // One per cruncher
 
   beforeAll(async () => {
     provider = anchor.AnchorProvider.env();
@@ -59,16 +56,8 @@ describe("Checkpoint Emission with Address Index Mapping", () => {
     for (let i = 0; i < NUM_CRUNCHERS; i++) {
       cruncherWallets.push(Keypair.generate());
     }
-    for (let i = 0; i < NUM_DATA_PROVIDERS; i++) {
-      dataProviderWallets.push(Keypair.generate());
-    }
-    for (let i = 0; i < NUM_COMPUTE_PROVIDERS; i++) {
-      computeProviderWallets.push(Keypair.generate());
-    }
 
     log.info(`Created ${cruncherWallets.length} cruncher wallets`);
-    log.info(`Created ${dataProviderWallets.length} data provider wallets`);
-    log.info(`Created ${computeProviderWallets.length} compute provider wallets`);
   }, 120000);
 
   it("setups the necessary accounts", async () => {
@@ -82,154 +71,7 @@ describe("Checkpoint Emission with Address Index Mapping", () => {
     });
   }, 120000);
 
-  it("maps addresses to indices and creates emission checkpoint with index-based rewards", async () => {
-    // Get pool config PDA
-    const [poolConfigPDA] = PublicKey.findProgramAddressSync(
-      [Buffer.from(COORDINATOR_POOL_CONFIG)],
-      poolProgram.programId
-    );
-
-    const poolConfig = await poolProgram.account.coordinatorPoolConfig.fetch(poolConfigPDA);
-    const addressIndexMapPubkey = poolConfig.addressIndexMap;
-
-    log.info("Pool config PDA:", poolConfigPDA.toBase58());
-    log.info("Address index map:", addressIndexMapPubkey.toBase58());
-
-    // PHASE 1: Map all addresses to indices
-    log.info("\n=== PHASE 1: Mapping Addresses to Indices ===");
-    let expectedNextIndex = 0;
-
-    // Map cruncher addresses
-    for (let i = 0; i < cruncherWallets.length; i++) {
-      const address = cruncherWallets[i].publicKey;
-      const [addressIndexMapItemPDA] = PublicKey.findProgramAddressSync(
-        [Buffer.from(ADDRESS_INDEX_MAP_ITEM_SEED), address.toBuffer()],
-        poolProgram.programId
-      );
-
-      log.debug(`Mapping cruncher ${i}: ${address.toBase58()} -> index ${expectedNextIndex}`);
-
-      await poolProgram.methods
-        .mapAddressToNextIndex(address)
-        .accountsPartial({
-          signer: REWARD_AUTHORITY_KEYPAIR.publicKey,
-          addressIndexMap: addressIndexMapPubkey,
-          addressIndexMapItem: addressIndexMapItemPDA,
-        })
-        .signers([REWARD_AUTHORITY_KEYPAIR])
-        .rpc();
-
-      addressToIndexMap.set(address.toBase58(), expectedNextIndex);
-      expectedNextIndex++;
-    }
-
-    // Map data provider addresses
-    for (let i = 0; i < dataProviderWallets.length; i++) {
-      const address = dataProviderWallets[i].publicKey;
-      const [addressIndexMapItemPDA] = PublicKey.findProgramAddressSync(
-        [Buffer.from(ADDRESS_INDEX_MAP_ITEM_SEED), address.toBuffer()],
-        poolProgram.programId
-      );
-
-      log.debug(`Mapping data provider ${i}: ${address.toBase58()} -> index ${expectedNextIndex}`);
-
-      await poolProgram.methods
-        .mapAddressToNextIndex(address)
-        .accountsPartial({
-          signer: REWARD_AUTHORITY_KEYPAIR.publicKey,
-          addressIndexMap: addressIndexMapPubkey,
-          addressIndexMapItem: addressIndexMapItemPDA,
-        })
-        .signers([REWARD_AUTHORITY_KEYPAIR])
-        .rpc();
-
-      addressToIndexMap.set(address.toBase58(), expectedNextIndex);
-      expectedNextIndex++;
-    }
-
-    // Map compute provider addresses
-    for (let i = 0; i < computeProviderWallets.length; i++) {
-      const address = computeProviderWallets[i].publicKey;
-      const [addressIndexMapItemPDA] = PublicKey.findProgramAddressSync(
-        [Buffer.from(ADDRESS_INDEX_MAP_ITEM_SEED), address.toBuffer()],
-        poolProgram.programId
-      );
-
-      log.debug(
-        `Mapping compute provider ${i}: ${address.toBase58()} -> index ${expectedNextIndex}`
-      );
-
-      await poolProgram.methods
-        .mapAddressToNextIndex(address)
-        .accountsPartial({
-          signer: REWARD_AUTHORITY_KEYPAIR.publicKey,
-          addressIndexMap: addressIndexMapPubkey,
-          addressIndexMapItem: addressIndexMapItemPDA,
-        })
-        .signers([REWARD_AUTHORITY_KEYPAIR])
-        .rpc();
-
-      addressToIndexMap.set(address.toBase58(), expectedNextIndex);
-      expectedNextIndex++;
-    }
-
-    log.info(`Total addresses mapped: ${addressToIndexMap.size}`);
-
-    // PHASE 2: Validate AddressIndexMapper account
-    log.info("\n=== PHASE 2: Validating AddressIndexMapper Account ===");
-
-    const addressIndexMapperAccount = await poolProgram.account.addressIndexMapper.fetch(
-      addressIndexMapPubkey
-    );
-
-    log.info(`AddressIndexMapper.next_index: ${addressIndexMapperAccount.nextIndex}`);
-    expect(addressIndexMapperAccount.nextIndex).toBe(expectedNextIndex);
-
-    // Validate bidirectional mapping for all addresses
-    for (const [addressStr, expectedIndex] of addressToIndexMap.entries()) {
-      const address = new PublicKey(addressStr);
-      const storedIndex = addressIndexMapperAccount.index[expectedIndex];
-      const storedAddress = addressIndexMapperAccount.address[expectedIndex];
-
-      expect(storedIndex).toBe(expectedIndex);
-      expect(storedAddress.toBase58()).toBe(address.toBase58());
-      log.debug(`✓ Verified mapping: index ${expectedIndex} -> ${address.toBase58()}`);
-    }
-
-    // PHASE 3: Validate AddressIndexMapItem PDAs (sample 4 addresses)
-    log.info("\n=== PHASE 3: Validating AddressIndexMapItem PDAs ===");
-
-    const sampleAddresses = [
-      cruncherWallets[0].publicKey,
-      cruncherWallets[2].publicKey,
-      dataProviderWallets[0].publicKey,
-      computeProviderWallets[0].publicKey,
-    ];
-
-    for (const address of sampleAddresses) {
-      const [addressIndexMapItemPDA, bump] = PublicKey.findProgramAddressSync(
-        [Buffer.from(ADDRESS_INDEX_MAP_ITEM_SEED), address.toBuffer()],
-        poolProgram.programId
-      );
-
-      const mapItem = await poolProgram.account.addressIndexMapItem.fetch(addressIndexMapItemPDA);
-      const expectedIndex = addressToIndexMap.get(address.toBase58())!;
-
-      expect(mapItem.index).toBe(expectedIndex);
-      expect(mapItem.address.toBase58()).toBe(address.toBase58());
-      expect(mapItem.bump).toBe(bump);
-
-      log.info(
-        `✓ AddressIndexMapItem PDA verified: ${address.toBase58()} -> index ${
-          mapItem.index
-        }, bump ${mapItem.bump}`
-      );
-    }
-
-    log.info("\n✅ All address-to-index mappings validated successfully!");
-  }, 180000);
-
-  it("creates emission checkpoint with indices and validates checkpoint data", async () => {
+  it("sets up a coordinator and crunch", async () => {
     log.info("\n=== PHASE 4: Setting Up Coordinator and Crunch ===");
 
     // Register the coordinator in the coordinator program
@@ -263,18 +105,200 @@ describe("Checkpoint Emission with Address Index Mapping", () => {
     await coordinatorProgram.provider.sendAndConfirm(createCrunchTx, [COORDINATOR_KEYPAIR]);
 
     const crunchAccountService = crunchService.getAccountService();
-    const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
+    crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
     log.info(`✓ Crunch created: ${crunchAddress.toBase58()}`);
+
+    // Deposit USDC into the crunch reward vault
+    const depositAmount = 1_000_000; // 1 USDC (6 decimals)
+    const depositInstruction = await crunchService.depositRewardUsdcInstruction(
+      crunchAddress,
+      depositAmount,
+      COORDINATOR_KEYPAIR.publicKey
+    );
+    const depositTx = new Transaction().add(depositInstruction);
+    await coordinatorProgram.provider.sendAndConfirm(depositTx, [COORDINATOR_KEYPAIR]);
+    log.info(`✓ Deposited ${depositAmount} USDC into reward vault`);
+
+    // Start the crunch
+    const startInstruction = await crunchService.startCrunchInstruction(
+      crunchName,
+      COORDINATOR_KEYPAIR.publicKey
+    );
+    const startTx = new Transaction().add(startInstruction);
+    await coordinatorProgram.provider.sendAndConfirm(startTx, [COORDINATOR_KEYPAIR]);
+    log.info(`✓ Crunch started`);
+
+    // Register all crunchers for the crunch
+    // Derive CrunchRegistrationState PDA (shared across all crunchers)
+    const [crunchRegistrationStatePDA] = PublicKey.findProgramAddressSync(
+      [Buffer.from("crunch_registration_state_2"), crunchAddress.toBuffer()],
+      coordinatorProgram.programId
+    );
+
+    for (let i = 0; i < NUM_CRUNCHERS; i++) {
+      const cruncherWallet = cruncherWallets[i];
+      const cruncherName = `test-cruncher-${i}`;
+
+      // Derive cruncher PDA
+      const [cruncherPDA] = PublicKey.findProgramAddressSync(
+        [Buffer.from("cruncher"), cruncherWallet.publicKey.toBuffer()],
+        coordinatorProgram.programId
+      );
+
+      // Derive CheckpointClaimRecord PDA for this cruncher
+      const [checkpointClaimRecordPDA] = PublicKey.findProgramAddressSync(
+        [
+          Buffer.from("payout_checkpoint_claim_record"),
+          crunchAddress.toBuffer(),
+          cruncherPDA.toBuffer(),
+        ],
+        coordinatorProgram.programId
+      );
+
+      // Store the CheckpointClaimRecord PDA
+      checkpointClaimRecordPDAs.push(checkpointClaimRecordPDA);
+
+      // Airdrop SOL to cruncher wallet for registration
+      await requestAirdrop(provider.connection, cruncherWallet.publicKey, 1);
+
+      // Register cruncher
+      await coordinatorProgram.methods
+        .registerCruncher(crunchName, cruncherName)
+        .accountsPartial({
+          signer: cruncherWallet.publicKey,
+          payer: cruncherWallet.publicKey,
+          cruncher: cruncherPDA,
+          payoutClaimRecord: checkpointClaimRecordPDA,
+          crunchRegistrationState: crunchRegistrationStatePDA,
+          crunch: crunchAddress,
+        })
+        .signers([cruncherWallet])
+        .rpc();
+
+      log.info(`✓ Cruncher ${i} registered: ${cruncherPDA.toBase58()}`);
+      log.debug(`  CheckpointClaimRecord PDA: ${checkpointClaimRecordPDA.toBase58()}`);
+    }
+
+    log.info(`✓ All ${NUM_CRUNCHERS} crunchers registered`);
 
     // Verify the crunch was created correctly
     const crunchAccount = await crunchAccountService.getCrunch(crunchAddress);
 
     // The crunch stores the coordinator PDA, not the wallet pubkey
-    const coordinatorPDA = getCoordinatorAddress(COORDINATOR_KEYPAIR.publicKey);
+    coordinatorPDA = getCoordinatorAddress(COORDINATOR_KEYPAIR.publicKey);
     log.info(`Crunch coordinator: ${crunchAccount.coordinator.toBase58()}`);
     log.info(`Expected coordinator PDA: ${coordinatorPDA.toBase58()}`);
     expect(crunchAccount.coordinator.toBase58()).toBe(coordinatorPDA.toBase58());
+  }, 180000);
 
+  it("maps addresses to indices and creates emission checkpoint with index-based rewards", async () => {
+    // Get pool config PDA
+    const [poolConfigPDA] = PublicKey.findProgramAddressSync(
+      [Buffer.from(COORDINATOR_POOL_CONFIG)],
+      poolProgram.programId
+    );
+
+    const poolConfig = await poolProgram.account.coordinatorPoolConfig.fetch(poolConfigPDA);
+    const addressIndexMapPubkey = poolConfig.addressIndexMap;
+
+    log.info("Pool config PDA:", poolConfigPDA.toBase58());
+    log.info("Address index map:", addressIndexMapPubkey.toBase58());
+
+    // PHASE 1: Map all addresses to indices
+    log.info("\n=== PHASE 1: Mapping Addresses to Indices ===");
+    let expectedNextIndex = 0;
+
+    // Map cruncher addresses
+    for (let i = 0; i < cruncherWallets.length; i++) {
+      const address = cruncherWallets[i].publicKey;
+      const [addressIndexMapItemPDA] = PublicKey.findProgramAddressSync(
+        [Buffer.from(ADDRESS_INDEX_MAP_ITEM_SEED), address.toBuffer()],
+        poolProgram.programId
+      );
+
+      // Get the correct CheckpointClaimRecord PDA for this cruncher
+      const checkpointClaimRecordPDA = checkpointClaimRecordPDAs[i];
+
+      log.debug(`Mapping cruncher ${i}: ${address.toBase58()} -> index ${expectedNextIndex}`);
+
+      try {
+        await poolProgram.methods
+          .mapAddressToNextIndex(address)
+          .accountsPartial({
+            payer: COORDINATOR_KEYPAIR.publicKey,
+            addressIndexMap: addressIndexMapPubkey,
+            addressIndexMapItem: addressIndexMapItemPDA,
+            crunch: crunchAddress,
+            coordinator: coordinatorPDA,
+            payoutClaimRecord: checkpointClaimRecordPDA,
+          })
+          .signers([COORDINATOR_KEYPAIR])
+          .rpc();
+      } catch (error) {
+        log.error(`Error mapping address ${address.toBase58()}: ${error}`);
+        throw error;
+      }
+
+      addressToIndexMap.set(address.toBase58(), expectedNextIndex);
+      expectedNextIndex++;
+    }
+
+    log.info(`Total addresses mapped: ${addressToIndexMap.size}`);
+
+    // PHASE 2: Validate AddressIndexMapper account
+    log.info("\n=== PHASE 2: Validating AddressIndexMapper Account ===");
+
+    const addressIndexMapperAccount = await poolProgram.account.addressIndexMapper.fetch(
+      addressIndexMapPubkey
+    );
+
+    log.info(`AddressIndexMapper.next_index: ${addressIndexMapperAccount.nextIndex}`);
+    expect(addressIndexMapperAccount.nextIndex).toBe(expectedNextIndex);
+
+    // Validate bidirectional mapping for all addresses
+    for (const [addressStr, expectedIndex] of addressToIndexMap.entries()) {
+      const address = new PublicKey(addressStr);
+      const storedIndex = addressIndexMapperAccount.index[expectedIndex];
+      const storedAddress = addressIndexMapperAccount.address[expectedIndex];
+
+      expect(storedIndex).toBe(expectedIndex);
+      expect(storedAddress.toBase58()).toBe(address.toBase58());
+      log.debug(`✓ Verified mapping: index ${expectedIndex} -> ${address.toBase58()}`);
+    }
+
+    // PHASE 3: Validate AddressIndexMapItem PDAs (sample 3 crunchers)
+    log.info("\n=== PHASE 3: Validating AddressIndexMapItem PDAs ===");
+
+    const sampleAddresses = [
+      cruncherWallets[0].publicKey,
+      cruncherWallets[2].publicKey,
+      cruncherWallets[4].publicKey,
+    ];
+
+    for (const address of sampleAddresses) {
+      const [addressIndexMapItemPDA, bump] = PublicKey.findProgramAddressSync(
+        [Buffer.from(ADDRESS_INDEX_MAP_ITEM_SEED), address.toBuffer()],
+        poolProgram.programId
+      );
+
+      const mapItem = await poolProgram.account.addressIndexMapItem.fetch(addressIndexMapItemPDA);
+      const expectedIndex = addressToIndexMap.get(address.toBase58())!;
+
+      expect(mapItem.index).toBe(expectedIndex);
+      expect(mapItem.address.toBase58()).toBe(address.toBase58());
+      expect(mapItem.bump).toBe(bump);
+
+      log.info(
+        `✓ AddressIndexMapItem PDA verified: ${address.toBase58()} -> index ${
+          mapItem.index
+        }, bump ${mapItem.bump}`
+      );
+    }
+
+    log.info("\n✅ All address-to-index mappings validated successfully!");
+  }, 180000);
+
+  it("creates emission checkpoint with indices and validates checkpoint data", async () => {
     // PHASE 5: Create Emission Checkpoint with Mapped Indices
     log.info("\n=== PHASE 5: Creating Emission Checkpoint with Indices ===");
 
@@ -285,19 +309,7 @@ describe("Checkpoint Emission with Address Index Mapping", () => {
     );
     const cruncherRewards = cruncherIndices.map(() => new BN(100000)); // Percentage of epoch fund per cruncher
 
-    const dataProviderIndices = dataProviderWallets.map(
-      (w) => addressToIndexMap.get(w.publicKey.toBase58())!
-    );
-    const dataProviderRewards = dataProviderIndices.map(() => new BN(50000)); // Percentage of epoch fund per data provider
-
-    const computeProviderIndices = computeProviderWallets.map(
-      (w) => addressToIndexMap.get(w.publicKey.toBase58())!
-    );
-    const computeProviderRewards = computeProviderIndices.map(() => new BN(75000)); // Percentage of epoch fund per compute provider
-
     log.debug("Cruncher indices:", cruncherIndices);
-    log.debug("Data provider indices:", dataProviderIndices);
-    log.debug("Compute provider indices:", computeProviderIndices);
 
     // Get pool config to find emission checkpoints buffer
     const [poolConfigPDA] = PublicKey.findProgramAddressSync(
@@ -310,15 +322,15 @@ describe("Checkpoint Emission with Address Index Mapping", () => {
 
     log.info("Emission checkpoints buffer:", emissionCheckpointsBuffer.toBase58());
 
-    // Call add_emission_checkpoint
+    // Call add_emission_checkpoint (only crunchers, empty arrays for providers)
     await poolProgram.methods
       .addEmissionCheckpoint(
         cruncherIndices,
         cruncherRewards,
-        computeProviderIndices,
-        computeProviderRewards,
-        dataProviderIndices,
-        dataProviderRewards
+        [], // computeProviderIndices
+        [], // computeProviderRewards
+        [], // dataProviderIndices
+        [] // dataProviderRewards
       )
       .accountsPartial({
         coordinator: COORDINATOR_KEYPAIR.publicKey, // The signing wallet
@@ -374,6 +386,7 @@ describe("Checkpoint Emission with Address Index Mapping", () => {
     const addressIndexMap = await poolProgram.account.addressIndexMapper.fetch(
       addressIndexMapPubkey
     );
+    log.info(`Fetched AddressIndexMapper: ${addressIndexMapPubkey.toBase58()}`);
     for (let i = 0; i < cruncherIndices.length; i++) {
       const expectedIndex = cruncherIndices[i];
       const storedIndex = checkpoint.crunchers[i].cruncherIndex;
@@ -388,44 +401,6 @@ describe("Checkpoint Emission with Address Index Mapping", () => {
 
       log.info(
         `✓ Cruncher ${i}: index ${storedIndex}, reward ${storedReward}, address ${mappedAddress.toBase58()}`
-      );
-    }
-
-    // Validate data provider indices
-    log.info("\nValidating data provider indices:");
-    for (let i = 0; i < dataProviderIndices.length; i++) {
-      const expectedIndex = dataProviderIndices[i];
-      const storedIndex = checkpoint.dataProviders[i].dataProvider;
-      const storedReward = checkpoint.dataProviders[i].reward;
-
-      expect(storedIndex).toBe(expectedIndex);
-      expect(Number(storedReward)).toBe(dataProviderRewards[i].toNumber());
-
-      const mappedAddress = addressIndexMap.address[expectedIndex];
-
-      expect(mappedAddress.toBase58()).toBe(dataProviderWallets[i].publicKey.toBase58());
-
-      log.info(
-        `✓ Data provider ${i}: index ${storedIndex}, reward ${storedReward}, address ${mappedAddress.toBase58()}`
-      );
-    }
-
-    // Validate compute provider indices
-    log.info("\nValidating compute provider indices:");
-    for (let i = 0; i < computeProviderIndices.length; i++) {
-      const expectedIndex = computeProviderIndices[i];
-      const storedIndex = checkpoint.computeProviders[i].computeProvider;
-      const storedReward = checkpoint.computeProviders[i].reward;
-
-      expect(storedIndex).toBe(expectedIndex);
-      expect(Number(storedReward)).toBe(computeProviderRewards[i].toNumber());
-
-      const mappedAddress = addressIndexMap.address[expectedIndex];
-
-      expect(mappedAddress.toBase58()).toBe(computeProviderWallets[i].publicKey.toBase58());
-
-      log.info(
-        `✓ Compute provider ${i}: index ${storedIndex}, reward ${storedReward}, address ${mappedAddress.toBase58()}`
       );
     }
 

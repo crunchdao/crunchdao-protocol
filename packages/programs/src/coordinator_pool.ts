@@ -1505,9 +1505,80 @@ export type CoordinatorPool = {
       ],
       "accounts": [
         {
-          "name": "signer",
+          "name": "payer",
           "writable": true,
           "signer": true
+        },
+        {
+          "name": "crunch"
+        },
+        {
+          "name": "payoutClaimRecord"
+        },
+        {
+          "name": "coordinator",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "payer"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                169,
+                168,
+                64,
+                17,
+                32,
+                236,
+                229,
+                232,
+                159,
+                68,
+                110,
+                254,
+                208,
+                135,
+                241,
+                45,
+                163,
+                104,
+                128,
+                72,
+                85,
+                242,
+                41,
+                236,
+                200,
+                5,
+                13,
+                7,
+                71,
+                177,
+                7,
+                197
+              ]
+            }
+          }
         },
         {
           "name": "poolConfig",
@@ -2726,6 +2797,19 @@ export type CoordinatorPool = {
       ]
     },
     {
+      "name": "checkpointClaimRecord",
+      "discriminator": [
+        238,
+        107,
+        71,
+        10,
+        67,
+        183,
+        122,
+        119
+      ]
+    },
+    {
       "name": "coordinator",
       "discriminator": [
         234,
@@ -3113,6 +3197,16 @@ export type CoordinatorPool = {
       "code": 6057,
       "name": "seasonIsLocked",
       "msg": "Season is locked"
+    },
+    {
+      "code": 6058,
+      "name": "onlyApprovedCoordinatorsAllowed",
+      "msg": "Only Approved Coordinators are allowed"
+    },
+    {
+      "code": 6059,
+      "name": "onlyValidCrunchersAllowed",
+      "msg": "Only valid crunchers are allowed"
     }
   ],
   "types": [
@@ -3166,6 +3260,30 @@ export type CoordinatorPool = {
                 200000
               ]
             }
+          }
+        ]
+      }
+    },
+    {
+      "name": "checkpointClaimRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "cruncherIndex",
+            "type": "u16"
+          },
+          {
+            "name": "crunch",
+            "type": "pubkey"
+          },
+          {
+            "name": "checkpointIndex",
+            "type": "u16"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
           }
         ]
       }
