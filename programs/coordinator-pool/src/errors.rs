@@ -105,4 +105,8 @@ pub enum CoordinatorPoolError {
     InvalidEmissionConfig,
     #[msg("Season is locked")]
     SeasonIsLocked,
+    #[msg("Only Approved Coordinators are allowed")]
+    OnlyApprovedCoordinatorsAllowed,
+    #[msg("Only valid crunchers are allowed")]
+    OnlyValidCrunchersAllowed,
 }
