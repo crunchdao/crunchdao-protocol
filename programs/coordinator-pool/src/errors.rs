@@ -109,4 +109,28 @@ pub enum CoordinatorPoolError {
     OnlyApprovedCoordinatorsAllowed,
     #[msg("Only valid crunchers are allowed")]
     OnlyValidCrunchersAllowed,
+    #[msg("Invalid address index map")]
+    InvalidAddressIndexMap,
+    #[msg("Invalid cruncher index")]
+    InvalidCruncherIndex,
+    #[msg("Unmapped cruncher index")]
+    UnmappedCruncherIndex,
+    #[msg("Invalid data provider index")]
+    InvalidDataProviderIndex,
+    #[msg("Unmapped data provider index")]
+    UnmappedDataProviderIndex,
+    #[msg("Invalid compute provider index")]
+    InvalidComputeProviderIndex,
+    #[msg("Unmapped compute provider index")]
+    UnmappedComputeProviderIndex,
+    #[msg("Invalid checkpoint claim record")]
+    InvalidClaimRecord,
+    #[msg("Invalid checkpoint claim record owner")]
+    InvalidClaimRecordOwner,
+    #[msg("Cruncher not registered for this crunch")]
+    CruncherNotRegisteredForCrunch,
+    #[msg("Data provider not registered for this crunch")]
+    DataProviderNotRegisteredForCrunch,
+    #[msg("Compute provider not registered for this crunch")]
+    ComputeProviderNotRegisteredForCrunch,
 }

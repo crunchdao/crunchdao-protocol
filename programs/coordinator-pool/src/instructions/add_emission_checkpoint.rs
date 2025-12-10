@@ -1,7 +1,9 @@
 use anchor_lang::prelude::*;
+use shared::constants::{CHECKPOINT_CLAIM_RECORD_SEED_CONSTANT, CRUNCHER_SEED_CONSTANT};
 
 use crate::constants::*;
 use crate::errors::CoordinatorPoolError;
+use crate::state::address_index_map::AddressIndexMapper;
 use crate::state::config::CoordinatorPoolConfig;
 use crate::state::coordinator_pool::CoordinatorPoolData;
 use crate::state::emission_checkpoint::{
@@ -11,6 +13,7 @@ use crate::state::emission_checkpoint::{
 };
 use crate::utils::clock::get_current_epoch;
 use crate::utils::utils::require_crunch_from_coordinator;
+use shared::checkpoint::CheckpointClaimRecord;
 
 #[derive(Accounts)]
 pub struct AddEmissionCheckpoint<'info> {
@@ -26,6 +29,7 @@ pub struct AddEmissionCheckpoint<'info> {
         bump,
         has_one = coordinator_pool_data @ CoordinatorPoolError::InvalidPoolDataAccount,
         has_one = emission_checkpoints_buffer @ CoordinatorPoolError::InvalidEmissionCheckpointsAccount,
+        has_one = address_index_map @ CoordinatorPoolError::InvalidAddressIndexMap,
     )]
     pub pool_config: Account<'info, CoordinatorPoolConfig>,
 
@@ -34,25 +38,21 @@ pub struct AddEmissionCheckpoint<'info> {
 
     #[account(mut)]
     pub emission_checkpoints_buffer: AccountLoader<'info, EmissionCheckpointsBuffer>,
+
+    #[account()]
+    pub address_index_map: AccountLoader<'info, AddressIndexMapper>,
 }
 
 pub fn add_emission_checkpoint(
     ctx: Context<AddEmissionCheckpoint>,
     cruncher_indices: Vec<u32>,
     cruncher_rewards: Vec<u64>,
-    compute_provider_indices: Vec<u32>,
+    compute_provider_addresses: Vec<Pubkey>, // Changed from indices to addresses
     compute_provider_rewards: Vec<u64>,
-    data_provider_indices: Vec<u32>,
+    data_provider_addresses: Vec<Pubkey>, // Changed from indices to addresses
     data_provider_rewards: Vec<u64>,
 ) -> Result<()> {
     let crunch = ctx.accounts.crunch.key();
-
-    //this might need more strict validation
-    //1. Is the crunch started?
-    //2. Are all crunchers really part of the crunch?
-    //especially point 2 is tricky to validate onchain, because we do not have crunch.crunchers anymore
-    //the impact of posting invalid cruchers here is not really clear.
-    //malicious coordinators could try to assign rewards to people who are not competing.
     require_crunch_from_coordinator(&ctx.accounts.crunch, &ctx.accounts.coordinator.key())?;
 
     require!(
@@ -61,12 +61,12 @@ pub fn add_emission_checkpoint(
     );
 
     require!(
-        compute_provider_indices.len() == compute_provider_rewards.len(),
+        compute_provider_addresses.len() == compute_provider_rewards.len(),
         CoordinatorPoolError::MismatchedComputeProviderArrayLengths
     );
 
     require!(
-        data_provider_indices.len() == data_provider_rewards.len(),
+        data_provider_addresses.len() == data_provider_rewards.len(),
         CoordinatorPoolError::MismatchedDataProviderArrayLengths
     );
 
@@ -76,14 +76,81 @@ pub fn add_emission_checkpoint(
     );
 
     require!(
-        compute_provider_indices.len() <= MAX_COMPUTE_PROVIDERS_PER_CHECKPOINT,
+        compute_provider_addresses.len() <= MAX_COMPUTE_PROVIDERS_PER_CHECKPOINT,
         CoordinatorPoolError::TooManyComputeProviders
     );
 
     require!(
-        data_provider_indices.len() <= MAX_DATA_PROVIDERS_PER_CHECKPOINT,
+        data_provider_addresses.len() <= MAX_DATA_PROVIDERS_PER_CHECKPOINT,
         CoordinatorPoolError::TooManyDataProviders
     );
+
+    // CRUNCHER VALIDATION: Validate crunchers belong to the crunch via CheckpointClaimRecord PDAs
+    // remaining_accounts layout: [0..cruncher_indices.len()] = CheckpointClaimRecord PDAs for crunchers
+    // Note: Data and compute providers use Pubkeys without validation for now (will be empty initially)
+
+    let address_map = ctx.accounts.address_index_map.load()?;
+    let crunch_key = ctx.accounts.crunch.key();
+
+    // Validate cruncher indices and registration
+    for i in 0..cruncher_indices.len() {
+        let index = cruncher_indices[i];
+
+        // Validate index is mapped
+        require!(
+            index < address_map.next_index,
+            CoordinatorPoolError::InvalidCruncherIndex
+        );
+
+        let cruncher_wallet_address = address_map.address[index as usize];
+        require!(
+            cruncher_wallet_address != Pubkey::default(),
+            CoordinatorPoolError::UnmappedCruncherIndex
+        );
+
+        let cruncher_address = Pubkey::find_program_address(
+            &[
+                CRUNCHER_SEED_CONSTANT.as_bytes(),
+                cruncher_wallet_address.as_ref(),
+            ],
+            &shared::ID, // CheckpointClaimRecord is owned by coordinator program
+        );
+
+        // Validate cruncher belongs to this crunch via CheckpointClaimRecord PDA
+        let claim_record_account = &ctx.remaining_accounts[i];
+
+        // Derive expected PDA (seeds from coordinator program)
+        let (expected_pda, _) = Pubkey::find_program_address(
+            &[
+                CHECKPOINT_CLAIM_RECORD_SEED_CONSTANT.as_bytes(),
+                crunch_key.as_ref(),
+                cruncher_address.0.as_ref(),
+            ],
+            &shared::ID, // CheckpointClaimRecord is owned by coordinator program
+        );
+
+        require!(
+            claim_record_account.key() == expected_pda,
+            CoordinatorPoolError::InvalidClaimRecord
+        );
+
+        // Deserialize and validate crunch matches
+        require!(
+            claim_record_account.owner == &shared::ID,
+            CoordinatorPoolError::InvalidClaimRecordOwner
+        );
+
+        // Validate crunch field matches by deserializing in a scoped block
+        {
+            let data = claim_record_account.try_borrow_data()?;
+            let mut data_slice: &[u8] = &data;
+            let claim_record = CheckpointClaimRecord::try_deserialize(&mut data_slice)?;
+            require!(
+                claim_record.crunch == crunch_key,
+                CoordinatorPoolError::CruncherNotRegisteredForCrunch
+            );
+        }
+    }
 
     let coordinator_pool_data = ctx.accounts.coordinator_pool_data.load()?;
 
@@ -121,14 +188,12 @@ pub fn add_emission_checkpoint(
 
     checkpoint.compute_providers = [ComputeProviderEmission {
         reward: 0,
-        compute_provider: 0,
-        _padding: [0; 4],
+        compute_provider: Pubkey::default(), // Changed to Pubkey::default()
     }; MAX_COMPUTE_PROVIDERS_PER_CHECKPOINT];
 
     checkpoint.data_providers = [DataProviderEmission {
         reward: 0,
-        data_provider: 0,
-        _padding: [0; 4],
+        data_provider: Pubkey::default(), // Changed to Pubkey::default()
     }; MAX_DATA_PROVIDERS_PER_CHECKPOINT];
 
     // Fill in the cruncher emissions
@@ -141,20 +206,18 @@ pub fn add_emission_checkpoint(
     }
 
     // Fill in the compute provider emissions
-    for i in 0..compute_provider_indices.len() {
+    for i in 0..compute_provider_addresses.len() {
         checkpoint.compute_providers[i] = ComputeProviderEmission {
             reward: compute_provider_rewards[i],
-            compute_provider: compute_provider_indices[i],
-            _padding: [0; 4],
+            compute_provider: compute_provider_addresses[i], // Changed to use address
         };
     }
 
     // Fill in the data provider emissions
-    for i in 0..data_provider_indices.len() {
+    for i in 0..data_provider_addresses.len() {
         checkpoint.data_providers[i] = DataProviderEmission {
             reward: data_provider_rewards[i],
-            data_provider: data_provider_indices[i],
-            _padding: [0; 4],
+            data_provider: data_provider_addresses[i], // Changed to use address
         };
     }
 

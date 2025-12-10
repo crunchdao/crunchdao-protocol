@@ -2,7 +2,10 @@ use std::u16;
 
 use anchor_lang::prelude::*;
 
-use shared::constants::{COORDINATOR_SEED_CONSTANT, MAX_COORDINATOR_NAME_LENGTH_SHARED};
+use shared::constants::{
+    CHECKPOINT_CLAIM_RECORD_SEED_CONSTANT, COORDINATOR_SEED_CONSTANT, CRUNCHER_SEED_CONSTANT,
+    MAX_COORDINATOR_NAME_LENGTH_SHARED,
+};
 
 #[constant]
 pub const COORDINATOR_SEED: &str = COORDINATOR_SEED_CONSTANT;
@@ -23,7 +26,7 @@ pub const CRUNCH_AUTHORITY_SEED: &str = "crunch_deposit_authority";
 pub const CRUNCH_VAULT_SEED: &str = "crunch_vault";
 
 #[constant]
-pub const CRUNCHER_SEED: &str = "cruncher";
+pub const CRUNCHER_SEED: &str = CRUNCHER_SEED_CONSTANT;
 
 #[constant]
 pub const CRUNCH_MODELS_SEED: &str = "crunch_models";
@@ -35,7 +38,7 @@ pub const MODEL_SEED: &str = "model";
 pub const CHECKPOINT_SEED: &str = "payout_checkpoint";
 
 #[constant]
-pub const CHECKPOINT_CLAIM_RECORD_SEED: &str = "payout_checkpoint_claim_record";
+pub const CHECKPOINT_CLAIM_RECORD_SEED: &str = CHECKPOINT_CLAIM_RECORD_SEED_CONSTANT;
 
 #[constant]
 pub const MAX_CRUNCH_NAME_LENGTH: u8 = 32;

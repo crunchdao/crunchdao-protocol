@@ -16,7 +16,7 @@ use {
     anchor_lang::prelude::*,
 };
 
-/// Reward for a participant with their average fraction across checkpoints
+/// Reward for a cruncher participant with their average fraction across checkpoints
 #[derive(Clone, Copy, Default)]
 struct ParticipantReward {
     pub address_index: u32,
@@ -25,9 +25,29 @@ struct ParticipantReward {
     pub crunch: Pubkey,        // Which crunch this participant belongs to
 }
 
-/// Helper function to process rewards for a participant type
+/// Reward for a provider (data/compute) with their average fraction across checkpoints
+#[derive(Clone, Copy)]
+struct ProviderParticipantReward {
+    pub wallet: Pubkey,
+    pub total_fraction: u64,   // Sum of reward fractions across checkpoints
+    pub checkpoint_count: u64, // Number of checkpoints this participant appeared in
+    pub crunch: Pubkey,        // Which crunch this participant belongs to
+}
+
+impl Default for ProviderParticipantReward {
+    fn default() -> Self {
+        Self {
+            wallet: Pubkey::default(),
+            total_fraction: 0,
+            checkpoint_count: 0,
+            crunch: Pubkey::default(),
+        }
+    }
+}
+
+/// Helper function to process rewards for a cruncher participant type
 /// it will loop over all emissions, and accumulate total fractions and checkpoint counts
-/// for each unique participant (wallet + crunch)
+/// for each unique participant (address_index + crunch)
 fn process_participant_rewards<E>(
     emissions: &[E],
     participants: &mut Vec<ParticipantReward>,
@@ -54,6 +74,44 @@ fn process_participant_rewards<E>(
         } else {
             participants.push(ParticipantReward {
                 address_index,
+                total_fraction: reward,
+                checkpoint_count: 1,
+                crunch,
+            });
+        }
+    }
+    Ok(())
+}
+
+/// Helper function to process rewards for a provider participant type (data/compute providers)
+/// it will loop over all emissions, and accumulate total fractions and checkpoint counts
+/// for each unique provider (wallet + crunch)
+fn process_provider_rewards<E>(
+    emissions: &[E],
+    providers: &mut Vec<ProviderParticipantReward>,
+    crunch: Pubkey,
+    extract_wallet_and_reward: impl Fn(&E) -> (Pubkey, u64),
+) -> Result<()> {
+    for emission in emissions.iter() {
+        let (wallet, reward) = extract_wallet_and_reward(emission);
+
+        // Skip empty entries
+        if wallet == Pubkey::default() && reward == 0 {
+            continue;
+        }
+
+        if let Some(existing) = providers
+            .iter_mut()
+            .find(|p| p.wallet == wallet && p.crunch == crunch)
+        {
+            existing.total_fraction = existing
+                .total_fraction
+                .checked_add(reward)
+                .ok_or(CoordinatorPoolError::GenericOverflow)?;
+            existing.checkpoint_count += 1;
+        } else {
+            providers.push(ProviderParticipantReward {
+                wallet,
                 total_fraction: reward,
                 checkpoint_count: 1,
                 crunch,
@@ -127,6 +185,70 @@ fn avg_fraction(participant: &ParticipantReward) -> u64 {
     }
 }
 
+fn avg_fraction_provider(provider: &ProviderParticipantReward) -> u64 {
+    if provider.checkpoint_count > 0 {
+        provider.total_fraction / provider.checkpoint_count
+    } else {
+        0
+    }
+}
+
+/// Helper function to calculate final rewards from accumulated provider data
+fn calculate_final_provider_rewards(
+    providers: &[ProviderParticipantReward],
+    crunch_fund_configs: &[CrunchEmissionConfig; MAX_CRUNCHES_PER_COORDINATOR],
+    extract_fund_amount: impl Fn(&CrunchEmissionConfig) -> u64,
+) -> Result<(Vec<(Pubkey, u64)>, u64)> {
+    let mut rewards = Vec::new();
+    let mut total_fund_used = 0u64;
+
+    for config in crunch_fund_configs.iter() {
+        let mut crunch_providers: Vec<&ProviderParticipantReward> = providers
+            .iter()
+            .filter(|p| p.crunch == config.crunch)
+            .collect();
+
+        if crunch_providers.is_empty() {
+            continue;
+        }
+
+        let fund_amount = extract_fund_amount(config);
+        if fund_amount == 0 {
+            continue;
+        }
+
+        crunch_providers.sort_by(|a, b| avg_fraction_provider(b).cmp(&avg_fraction_provider(a)));
+
+        let mut remaining = fund_amount;
+        for (idx, provider) in crunch_providers.iter().enumerate() {
+            let mut reward_amount = (u128::from(fund_amount)
+                * u128::from(avg_fraction_provider(provider))
+                / u128::from(FRAC_64_MULTIPLIER))
+            .try_into()
+            .map_err(|_| CoordinatorPoolError::GenericOverflow)?;
+
+            // Guard against rounding leakage overrunning the per-crunch fund.
+            if reward_amount > remaining {
+                reward_amount = remaining;
+            }
+            if idx == crunch_providers.len() - 1 {
+                reward_amount = remaining;
+            }
+            remaining = remaining
+                .checked_sub(reward_amount)
+                .ok_or(CoordinatorPoolError::GenericOverflow)?;
+
+            rewards.push((provider.wallet, reward_amount));
+        }
+
+        total_fund_used = total_fund_used
+            .checked_add(fund_amount)
+            .ok_or(CoordinatorPoolError::GenericOverflow)?;
+    }
+
+    Ok((rewards, total_fund_used))
+}
+
 /// Group participants per crunch, sort each group by average fraction, trim
 /// each group to `limit`, and flatten back (max len = `limit *
 /// MAX_CRUNCHES_PER_COORDINATOR`) so downstream fixed-size reward arrays stay within bounds.
@@ -153,11 +275,33 @@ fn sort_and_trim_participants(participants: &mut Vec<ParticipantReward>, limit: 
     *participants = trimmed;
 }
 
+/// Group providers per crunch, sort each group by average fraction, trim
+/// each group to `limit`, and flatten back.
+fn sort_and_trim_providers(providers: &mut Vec<ProviderParticipantReward>, limit: usize) {
+    use std::collections::HashMap;
+
+    let mut grouped: HashMap<Pubkey, Vec<ProviderParticipantReward>> = HashMap::new();
+    for provider in providers.drain(..) {
+        grouped.entry(provider.crunch).or_default().push(provider);
+    }
+
+    let mut trimmed = Vec::new();
+    for (_crunch, mut list) in grouped {
+        list.sort_by(|a, b| avg_fraction_provider(b).cmp(&avg_fraction_provider(a)));
+        if list.len() > limit {
+            list.truncate(limit);
+        }
+        trimmed.extend(list);
+    }
+
+    *providers = trimmed;
+}
+
 /// Accumulated rewards for all participants in an epoch
 pub struct EpochRewards {
-    pub cruncher_rewards: Vec<(u32, u64)>, // (wallet, amount)
-    pub data_provider_rewards: Vec<(u32, u64)>,
-    pub compute_provider_rewards: Vec<(u32, u64)>,
+    pub cruncher_rewards: Vec<(u32, u64)>, // (address_index, amount)
+    pub data_provider_rewards: Vec<(Pubkey, u64)>, // (wallet, amount) - using Pubkey directly
+    pub compute_provider_rewards: Vec<(Pubkey, u64)>, // (wallet, amount) - using Pubkey directly
     pub crunch_fund_used: u64,
     pub data_provider_fund_used: u64,
     pub compute_provider_fund_used: u64,
@@ -179,8 +323,8 @@ pub fn calculate_epoch_rewards(
     // With MAX_CHECKPOINTS_PER_COORDINATOR = 12 this means at most ~600 entries, which fits
     // comfortably below the 30 kB heap cap even when each entry includes Pubkey + metadata.
     let mut crunchers: Vec<ParticipantReward> = Vec::new();
-    let mut data_providers: Vec<ParticipantReward> = Vec::new();
-    let mut compute_providers: Vec<ParticipantReward> = Vec::new();
+    let mut data_providers: Vec<ProviderParticipantReward> = Vec::new();
+    let mut compute_providers: Vec<ProviderParticipantReward> = Vec::new();
 
     for checkpoint in checkpoints.iter().filter(|c| c.epoch == epoch) {
         let crunch = checkpoint.crunch;
@@ -189,14 +333,14 @@ pub fn calculate_epoch_rewards(
             (e.cruncher_index, e.reward)
         })?;
 
-        process_participant_rewards(
+        process_provider_rewards(
             &checkpoint.data_providers,
             &mut data_providers,
             crunch,
             |e| (e.data_provider, e.reward),
         )?;
 
-        process_participant_rewards(
+        process_provider_rewards(
             &checkpoint.compute_providers,
             &mut compute_providers,
             crunch,
@@ -205,8 +349,8 @@ pub fn calculate_epoch_rewards(
     }
 
     sort_and_trim_participants(&mut crunchers, MAX_CRUNCHERS_PER_CHECKPOINT);
-    sort_and_trim_participants(&mut data_providers, MAX_DATA_PROVIDERS_PER_CHECKPOINT);
-    sort_and_trim_participants(&mut compute_providers, MAX_COMPUTE_PROVIDERS_PER_CHECKPOINT);
+    sort_and_trim_providers(&mut data_providers, MAX_DATA_PROVIDERS_PER_CHECKPOINT);
+    sort_and_trim_providers(&mut compute_providers, MAX_COMPUTE_PROVIDERS_PER_CHECKPOINT);
 
     let (cruncher_rewards, crunch_fund_used) =
         calculate_final_rewards(&crunchers, crunch_fund_configs, |c| {
@@ -214,12 +358,12 @@ pub fn calculate_epoch_rewards(
         })?;
 
     let (data_provider_rewards, data_provider_fund_used) =
-        calculate_final_rewards(&data_providers, crunch_fund_configs, |c| {
+        calculate_final_provider_rewards(&data_providers, crunch_fund_configs, |c| {
             c.dataprovider_emission_amount
         })?;
 
     let (compute_provider_rewards, compute_provider_fund_used) =
-        calculate_final_rewards(&compute_providers, crunch_fund_configs, |c| {
+        calculate_final_provider_rewards(&compute_providers, crunch_fund_configs, |c| {
             c.compute_provider_emission_amount
         })?;
 
@@ -233,14 +377,26 @@ pub fn calculate_epoch_rewards(
     })
 }
 
-/// Helper function to convert Vec rewards to fixed-size array
-fn vec_to_fixed_array<T: Default + Copy, const N: usize>(
+/// Helper function to convert Vec rewards with u32 keys to fixed-size array
+fn vec_to_fixed_array_u32<T: Default + Copy, const N: usize>(
     rewards: &[(u32, u64)],
     create_item: impl Fn(u32, u64) -> T,
 ) -> [T; N] {
     let mut array: [T; N] = std::array::from_fn(|_| T::default());
-    for (i, (wallet, amount)) in rewards.iter().take(N).enumerate() {
-        array[i] = create_item(*wallet, *amount);
+    for (i, (key, amount)) in rewards.iter().take(N).enumerate() {
+        array[i] = create_item(*key, *amount);
+    }
+    array
+}
+
+/// Helper function to convert Vec rewards with Pubkey keys to fixed-size array
+fn vec_to_fixed_array_pubkey<T: Default + Copy, const N: usize>(
+    rewards: &[(Pubkey, u64)],
+    create_item: impl Fn(Pubkey, u64) -> T,
+) -> [T; N] {
+    let mut array: [T; N] = std::array::from_fn(|_| T::default());
+    for (i, (key, amount)) in rewards.iter().take(N).enumerate() {
+        array[i] = create_item(*key, *amount);
     }
     array
 }
@@ -248,7 +404,7 @@ fn vec_to_fixed_array<T: Default + Copy, const N: usize>(
 impl EpochRewards {
     /// Convert Vec-based rewards to fixed-size arrays for storage in CrunchRewards
     pub fn to_crunch_rewards(&self) -> Result<CrunchRewards> {
-        let crunchers = vec_to_fixed_array(&self.cruncher_rewards, |address_index, amount| {
+        let crunchers = vec_to_fixed_array_u32(&self.cruncher_rewards, |address_index, amount| {
             CruncherReward {
                 amount,
                 cruncher: address_index,
@@ -257,22 +413,23 @@ impl EpochRewards {
             }
         });
 
-        let data_providers = vec_to_fixed_array(&self.data_provider_rewards, |wallet, amount| {
-            ProviderReward {
-                amount,
-                wallet,
-                claimed: 0,
-                _padding: [0; 3],
-            }
-        });
-
-        let compute_providers =
-            vec_to_fixed_array(&self.compute_provider_rewards, |address_index, amount| {
+        let data_providers =
+            vec_to_fixed_array_pubkey(&self.data_provider_rewards, |wallet, amount| {
                 ProviderReward {
                     amount,
-                    wallet: address_index,
+                    wallet,
                     claimed: 0,
-                    _padding: [0; 3],
+                    _padding: [0; 7],
+                }
+            });
+
+        let compute_providers =
+            vec_to_fixed_array_pubkey(&self.compute_provider_rewards, |wallet, amount| {
+                ProviderReward {
+                    amount,
+                    wallet,
+                    claimed: 0,
+                    _padding: [0; 7],
                 }
             });
 
@@ -299,13 +456,11 @@ mod tests {
             }; MAX_CRUNCHERS_PER_CHECKPOINT],
             compute_providers: [crate::state::emission_checkpoint::ComputeProviderEmission {
                 reward: 0,
-                compute_provider: 0,
-                _padding: [0; 4],
+                compute_provider: Pubkey::default(), // Changed to Pubkey
             }; MAX_COMPUTE_PROVIDERS_PER_CHECKPOINT],
             data_providers: [crate::state::emission_checkpoint::DataProviderEmission {
                 reward: 0,
-                data_provider: 0,
-                _padding: [0; 4],
+                data_provider: Pubkey::default(), // Changed to Pubkey
             }; MAX_DATA_PROVIDERS_PER_CHECKPOINT],
         }
     }
@@ -390,16 +545,14 @@ mod tests {
                 checkpoint.data_providers[assign_idx] =
                     crate::state::emission_checkpoint::DataProviderEmission {
                         reward: weight / 2,
-                        data_provider: cruncher_idx as u32,
-                        _padding: [0; 4],
+                        data_provider: crunchers[cruncher_idx], // Use Pubkey from array
                     };
             }
             if assign_idx < MAX_COMPUTE_PROVIDERS_PER_CHECKPOINT {
                 checkpoint.compute_providers[assign_idx] =
                     crate::state::emission_checkpoint::ComputeProviderEmission {
                         reward: weight / 4,
-                        compute_provider: cruncher_idx as u32,
-                        _padding: [0; 4],
+                        compute_provider: crunchers[cruncher_idx], // Use Pubkey from array
                     };
             }
         }
