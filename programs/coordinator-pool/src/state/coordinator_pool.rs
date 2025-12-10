@@ -1351,6 +1351,22 @@ mod tests {
         let _event_2_coordinator_1_data = pool_data.events[2].event_data[c_1_ix].clone();
         let _event_2_coordinator_2_data = pool_data.events[2].event_data[c_2_ix].clone();
 
+        // check funds
+        assert_eq!(pool_data.fund_budget[c_1_ix].total_balance(), 1306_666_591);
+        assert_eq!(pool_data.fund_budget[c_2_ix].total_balance(), 653_333_410);
+        assert_eq!(pool_data.fund_budget[c_1_ix].crunch_balance, 0); //no checkpoints so no crunch funds
+        assert_eq!(
+            pool_data.fund_budget[c_1_ix].coordinator_balance,
+            1199_999_930
+        );
+        assert_eq!(pool_data.fund_budget[c_1_ix].delegator_balance, 106_666_661);
+        assert_eq!(pool_data.fund_budget[c_2_ix].crunch_balance, 0); //no checkpoints so no crunch funds
+        assert_eq!(
+            pool_data.fund_budget[c_2_ix].coordinator_balance,
+            600_000_070
+        );
+        assert_eq!(pool_data.fund_budget[c_2_ix].delegator_balance, 53_333_340);
+        assert_eq!(pool_data.fund_budget[c_2_ix].num_events, 2);
         assert_eq!(event_1_coordinator_2_data.self_reward_ratio, 1500000);
         assert_eq!(event_1_coordinator_2_data.other_reward_ratio, 533333);
 
