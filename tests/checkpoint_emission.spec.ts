@@ -97,7 +97,7 @@ describe("Checkpoint Emission with Address Index Mapping", () => {
     const createCrunchInstruction = await crunchService.createCrunchInstruction(
       {
         name: crunchName,
-        payoutAmount: 1000000,
+        payoutAmount: 1,
         maxModelsPerCruncher: 10,
       },
       COORDINATOR_KEYPAIR.publicKey
@@ -111,7 +111,7 @@ describe("Checkpoint Emission with Address Index Mapping", () => {
     log.info(`✓ Crunch created: ${crunchAddress.toBase58()}`);
 
     // Deposit USDC into the crunch reward vault
-    const depositAmount = 1_000_000; // 1 USDC (6 decimals)
+    const depositAmount = 1;
     const depositInstruction = await crunchService.depositRewardUsdcInstruction(
       crunchAddress,
       depositAmount,
