@@ -1213,6 +1213,10 @@ mod tests {
         assert_eq!(pool_data.claimable_rewards, 0);
         assert_eq!(pool_data.last_updated_epoch, 1);
 
+        // check funds, nothing should be there yet
+        assert_eq!(pool_data.fund_budget[c_1_ix].total_balance(), 0);
+        assert_eq!(pool_data.fund_budget[c_2_ix].total_balance(), 0);
+
         // Add to delegator 2 stake on coordinator 2
         test_staking_state
             .add_stake_position(
