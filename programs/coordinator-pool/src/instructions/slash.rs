@@ -36,6 +36,7 @@ pub struct Slash<'info> {
     #[account(
         seeds = [SLASH_EVENT_SEED.as_bytes(), coordinator.key().as_ref(), index.to_be_bytes().as_ref()],
         bump,
+        has_one = coordinator @ CoordinatorPoolError::InvalidCoordinatorInSlashEvent,
     )]
     pub slash_event: Account<'info, SlashEvent>,
 

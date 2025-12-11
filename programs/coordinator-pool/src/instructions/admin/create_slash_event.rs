@@ -82,6 +82,7 @@ pub fn create_slash_event(
     let slash_event = &mut ctx.accounts.slash_event;
     slash_event.epoch = current_epoch;
     slash_event.slash_ratio = slash_ratio;
+    slash_event.coordinator = coordinator;
     slash_event.slash_custody = ctx.accounts.slash_custody.key();
 
     // Increment the slash event counter for this coordinator
