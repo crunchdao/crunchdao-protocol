@@ -480,9 +480,9 @@ impl CoordinatorPoolData {
                 // Add emissions to the fund budget
                 self.fund_budget[coordinator_index].add_emissions(
                     current_epoch,
-                    0,
-                    coordinator_emission.coordinator_emission,
-                    coordinator_emission.staker_emission,
+                    coordinator_emission.crunch_fund,
+                    coordinator_emission.coordinator_fund,
+                    coordinator_emission.staker_fund,
                 )?;
             }
         }
@@ -1302,14 +1302,14 @@ mod tests {
         // coordinator 2  total delegation: 210,000
         //
         // TODO manually verify if these amounts are correct
-        assert_eq!(pool_data.fund_budget[c_1_ix].total_balance(), 653333334);
-        assert_eq!(pool_data.fund_budget[c_2_ix].total_balance(), 326666667);
-        assert_eq!(pool_data.fund_budget[c_1_ix].crunch_balance, 0); //no checkpoints so no crunch funds
-        assert_eq!(pool_data.fund_budget[c_1_ix].coordinator_balance, 600000000);
-        assert_eq!(pool_data.fund_budget[c_1_ix].delegator_balance, 53333334);
-        assert_eq!(pool_data.fund_budget[c_2_ix].crunch_balance, 0); //no checkpoints so no crunch funds
-        assert_eq!(pool_data.fund_budget[c_2_ix].coordinator_balance, 300000000);
-        assert_eq!(pool_data.fund_budget[c_2_ix].delegator_balance, 26666667);
+        assert_eq!(pool_data.fund_budget[c_1_ix].total_balance(), 679999997);
+        assert_eq!(pool_data.fund_budget[c_2_ix].total_balance(), 339999998);
+        assert_eq!(pool_data.fund_budget[c_1_ix].crunch_balance, 133333333);
+        assert_eq!(pool_data.fund_budget[c_1_ix].coordinator_balance, 66666666);
+        assert_eq!(pool_data.fund_budget[c_1_ix].delegator_balance, 479999998);
+        assert_eq!(pool_data.fund_budget[c_2_ix].crunch_balance, 66666666);
+        assert_eq!(pool_data.fund_budget[c_2_ix].coordinator_balance, 33333333);
+        assert_eq!(pool_data.fund_budget[c_2_ix].delegator_balance, 239999999);
         assert_eq!(pool_data.fund_budget[c_2_ix].num_events, 1);
 
         //////////////////////////////////////////////////////////////
@@ -1375,20 +1375,20 @@ mod tests {
         let _event_2_coordinator_2_data = pool_data.events[2].event_data[c_2_ix].clone();
 
         // check funds
-        assert_eq!(pool_data.fund_budget[c_1_ix].total_balance(), 1306_666_591);
-        assert_eq!(pool_data.fund_budget[c_2_ix].total_balance(), 653_333_410);
-        assert_eq!(pool_data.fund_budget[c_1_ix].crunch_balance, 0); //no checkpoints so no crunch funds
+        assert_eq!(pool_data.fund_budget[c_1_ix].total_balance(), 1359_999_915);
+        assert_eq!(pool_data.fund_budget[c_2_ix].total_balance(), 680_000_076);
+        assert_eq!(pool_data.fund_budget[c_1_ix].crunch_balance, 266_666_650);
         assert_eq!(
             pool_data.fund_budget[c_1_ix].coordinator_balance,
-            1199_999_930
+            133_333_324
         );
-        assert_eq!(pool_data.fund_budget[c_1_ix].delegator_balance, 106_666_661);
-        assert_eq!(pool_data.fund_budget[c_2_ix].crunch_balance, 0); //no checkpoints so no crunch funds
+        assert_eq!(pool_data.fund_budget[c_1_ix].delegator_balance, 959_999_941);
+        assert_eq!(pool_data.fund_budget[c_2_ix].crunch_balance, 133_333_348);
         assert_eq!(
             pool_data.fund_budget[c_2_ix].coordinator_balance,
-            600_000_070
+            66_666_674
         );
-        assert_eq!(pool_data.fund_budget[c_2_ix].delegator_balance, 53_333_340);
+        assert_eq!(pool_data.fund_budget[c_2_ix].delegator_balance, 48_0000_054);
         assert_eq!(pool_data.fund_budget[c_2_ix].num_events, 2);
         assert_eq!(event_1_coordinator_2_data.self_reward_ratio, 1500000);
         assert_eq!(event_1_coordinator_2_data.other_reward_ratio, 533333);
