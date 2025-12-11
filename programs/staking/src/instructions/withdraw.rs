@@ -95,5 +95,17 @@ pub fn withdraw(ctx: Context<Withdraw>, amount: u64) -> Result<()> {
     let cpi_ctx = CpiContext::new_with_signer(cpi_program, cpi_accounts, signer);
     token::transfer_checked(cpi_ctx, amount, ctx.accounts.crunch_mint.decimals)?;
 
+    ctx.accounts.user_deposit.reload()?;
+
+    if utils::risk::validate(
+        stake_positions,
+        ctx.accounts.user_deposit.amount,
+        current_epoch,
+    )
+    .is_err()
+    {
+        return Err(error!(ErrorCode::InsufficientWithdrawableBalance));
+    }
+
     Ok(())
 }
