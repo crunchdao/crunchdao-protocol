@@ -20,7 +20,7 @@ pub enum ErrorCode {
     #[msg("Staking Pool Position Not Found")]
     StakingPoolPositionNotFound,
 
-    #[msg("An arithmetic operation unexpectedly overflowed")] //6015
+    #[msg("An arithmetic operation unexpectedly overflowed")]
     GenericOverflow,
     #[msg("Epoch duration is 0")] //6011
     ZeroEpochDuration,
@@ -40,21 +40,21 @@ pub enum ErrorCode {
     BorrowFailed,
     #[msg("Stream metadata data is malformed")]
     InvalidStreamData,
-    #[msg("Error deserializing position")] //6016
+    #[msg("Error deserializing position")]
     PositionSerDe,
-    #[msg("Position out of bounds")] //6017
+    #[msg("Position out of bounds")]
     PositionOutOfBounds,
-    #[msg("Number of position limit reached")] //6018
+    #[msg("Number of position limit reached")]
     TooManyPositions,
-    #[msg("The slash ratio should be between 0 and 1")] //6019
+    #[msg("The slash ratio should be between 0 and 1")]
     InvalidSlashRatio,
     #[msg("You cannot create an empty position")]
     CreateEmptyPosition,
-    #[msg("The target account is missing")] // 6037
+    #[msg("The target account is missing")]
     MissingTargetAccount,
-    #[msg("Only coordinator target accounts are supported")] // 6038
+    #[msg("Only coordinator target accounts are supported")]
     OnlyCoordinatorTargetAccountSupported,
-    #[msg("The pool authority hasn't been passed or doesn't match the target")] // 6036
+    #[msg("The pool authority hasn't been passed or doesn't match the target")]
     InvalidPoolAuthority,
     #[msg("Too much exposure")]
     TooMuchExposure,
@@ -69,6 +69,6 @@ pub enum ErrorCode {
     NoProposedAdmin,
     #[msg("Only the proposed admin can accept the authority")]
     OnlyProposedAdminCanAccept,
-    #[msg("Position already unlocking")] //6010
+    #[msg("Position already unlocking")]
     AlreadyUnlocking,
 }
