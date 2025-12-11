@@ -114,9 +114,6 @@ pub fn close_position(
             if remaining_amount == 0 {
                 current_position.unlocking_start = Some(current_epoch + 1);
                 stake_positions.write_position(i, &current_position)?;
-                // Otherwise leave remaining amount in the current position and
-                // create another position with the rest. The newly created position
-                // will unlock after unlocking_duration epochs.
 
                 //just a sanity check, amount should still be the same as original only the state changed because
                 //of unlocking_start being set
@@ -128,6 +125,10 @@ pub fn close_position(
                         .amount
                 );
             } else {
+                // Otherwise leave remaining amount in the current position and
+                // create another position with the rest. The newly created position
+                // will unlock after unlocking_duration epochs.
+
                 //some amount was left we create a new position for the unlocking part
                 current_position.amount = remaining_amount;
                 stake_positions.write_position(i, &current_position)?;
