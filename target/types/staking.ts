@@ -1507,7 +1507,7 @@ export type Staking = {
           "writable": true
         },
         {
-          "name": "custody",
+          "name": "depositCustody",
           "docs": [
             "Custody account holding staked tokens"
           ],

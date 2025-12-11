@@ -47,9 +47,11 @@ pub struct SlashAccount<'info> {
     #[account(
         mut,
         seeds = [DEPOSIT_SEED.as_bytes(), stake_account.user_key.as_ref()],
+        token::mint = config.crnch_mint,
+        token::authority = deposit_authority,
         bump,
     )]
-    pub custody: Account<'info, TokenAccount>,
+    pub deposit_custody: Account<'info, TokenAccount>,
 
     /// Slash custody - destination for slashed tokens
     #[account(mut)]
@@ -91,9 +93,9 @@ pub fn slash_account(
         let signer = &[&seeds[..]];
 
         let cpi_accounts = Transfer {
-            from: ctx.accounts.custody.to_account_info(),
+            from: ctx.accounts.deposit_custody.to_account_info(),
             to: ctx.accounts.slash_custody.to_account_info(),
-            authority: ctx.accounts.custody.to_account_info(),
+            authority: ctx.accounts.deposit_authority.to_account_info(),
         };
 
         let cpi_ctx = CpiContext::new_with_signer(

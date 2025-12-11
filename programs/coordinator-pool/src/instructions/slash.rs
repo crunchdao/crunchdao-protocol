@@ -73,11 +73,14 @@ pub struct Slash<'info> {
     /// CHECK: Validated as PDA by staking program
     #[account(
         mut,
-        seeds = [staking::constants::DEPOSIT_SEED.as_bytes(), stake_account_owner.key().as_ref()],
+        seeds = [staking::constants::DEPOSIT_AUTHORITY_SEED.as_bytes(), stake_account.key().as_ref()],
         bump,
         seeds::program = staking_program.key(),
     )]
-    pub stake_account_custody: AccountInfo<'info>,
+    pub deposit_authority: AccountInfo<'info>,
+
+    /// CHECK: Validated as Token deposit account by staking program
+    pub deposit_custody: Account<'info, TokenAccount>,
 
     #[account(
         mut,
@@ -146,12 +149,12 @@ pub fn slash(ctx: Context<Slash>, index: u64) -> Result<()> {
 
     // 7. CPI to staking program to slash positions
     let cpi_accounts = staking::cpi::accounts::SlashAccount {
-        deposit_authority: ctx.accounts.stake_account_custody.to_account_info(),
+        deposit_authority: ctx.accounts.deposit_authority.to_account_info(),
+        deposit_custody: ctx.accounts.deposit_custody.to_account_info(),
         pool_authority: ctx.accounts.pool_config.to_account_info(),
         config: ctx.accounts.staking_config.to_account_info(),
         stake_account: ctx.accounts.stake_account.to_account_info(),
         stake_positions: ctx.accounts.stake_positions.to_account_info(),
-        custody: ctx.accounts.stake_account_custody.to_account_info(),
         slash_custody: ctx.accounts.slash_custody.to_account_info(),
         token_program: ctx.accounts.token_program.to_account_info(),
     };

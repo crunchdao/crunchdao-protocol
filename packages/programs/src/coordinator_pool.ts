@@ -2017,7 +2017,7 @@ export type CoordinatorPool = {
           ]
         },
         {
-          "name": "stakeAccountCustody",
+          "name": "depositAuthority",
           "writable": true,
           "pda": {
             "seeds": [
@@ -2030,12 +2030,22 @@ export type CoordinatorPool = {
                   111,
                   115,
                   105,
-                  116
+                  116,
+                  95,
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121
                 ]
               },
               {
                 "kind": "account",
-                "path": "stakeAccountOwner"
+                "path": "stakeAccount"
               }
             ],
             "program": {
@@ -2043,6 +2053,9 @@ export type CoordinatorPool = {
               "path": "stakingProgram"
             }
           }
+        },
+        {
+          "name": "depositCustody"
         },
         {
           "name": "slashCustody",

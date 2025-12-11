@@ -2011,7 +2011,7 @@
           ]
         },
         {
-          "name": "stake_account_custody",
+          "name": "deposit_authority",
           "writable": true,
           "pda": {
             "seeds": [
@@ -2024,12 +2024,22 @@
                   111,
                   115,
                   105,
-                  116
+                  116,
+                  95,
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121
                 ]
               },
               {
                 "kind": "account",
-                "path": "stake_account_owner"
+                "path": "stake_account"
               }
             ],
             "program": {
@@ -2037,6 +2047,9 @@
               "path": "staking_program"
             }
           }
+        },
+        {
+          "name": "deposit_custody"
         },
         {
           "name": "slash_custody",

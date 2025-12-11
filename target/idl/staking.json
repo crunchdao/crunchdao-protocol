@@ -1501,7 +1501,7 @@
           "writable": true
         },
         {
-          "name": "custody",
+          "name": "deposit_custody",
           "docs": [
             "Custody account holding staked tokens"
           ],
