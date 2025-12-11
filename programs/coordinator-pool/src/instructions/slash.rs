@@ -64,8 +64,8 @@ pub struct Slash<'info> {
     pub stake_account: AccountInfo<'info>,
 
     /// CHECK: Will be validated by staking program
-    #[account(mut)]
-    pub stake_positions: AccountInfo<'info>,
+    #[account(mut, owner = staking::id())]
+    pub stake_positions: AccountLoader<'info, staking::state::PositionData>,
 
     /// Owner of the stake account being slashed
     /// CHECK: Derived from stake account PDA

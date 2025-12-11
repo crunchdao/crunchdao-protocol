@@ -64,7 +64,7 @@ pub fn slash_account(
     ctx: Context<SlashAccount>,
     coordinator: Pubkey,
     slash_ratio: u64,
-) -> Result<u64> {
+) -> Result<(u64, u64)> {
     require!(slash_ratio <= 1_000_000, ErrorCode::InvalidSlashRatio);
 
     // Get current epoch
@@ -73,11 +73,17 @@ pub fn slash_account(
     // Load positions and slash matching ones
     let stake_positions = &mut DynamicPositionArray::load_mut(&ctx.accounts.stake_positions)?;
 
-    let total_slashed = stake_positions.slash_positions(
+    let next_index = &mut ctx.accounts.stake_account.next_index;
+
+    let SlashedAmounts {
+        total_slashed,
+        locked_slashed,
+        preunlocking_slashed,
+    } = stake_positions.slash_positions(
         current_epoch,
-        &coordinator,
+        next_index & coordinator,
         slash_ratio,
-        &mut ctx.accounts.stake_account.next_index,
+        next_index,
     )?;
 
     let stake_account = &ctx.accounts.stake_account.key();
@@ -113,5 +119,5 @@ pub fn slash_account(
         );
     }
 
-    Ok(total_slashed)
+    Ok((locked_slashed, preunlocking_slashed))
 }

@@ -117,7 +117,7 @@ pub mod staking {
         ctx: Context<SlashAccount>,
         coordinator: Pubkey,
         slash_ratio: u64,
-    ) -> Result<u64> {
+    ) -> Result<(u64, u64)> {
         instructions::slash_account::slash_account(ctx, coordinator, slash_ratio)
     }
 

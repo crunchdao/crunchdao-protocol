@@ -291,71 +291,83 @@ impl<'a> DynamicPositionArray<'a> {
     /// Total amount slashed across all positions
     pub fn slash_positions(
         &mut self,
-        _current_epoch: u64,
+        current_epoch: u64,
+        next_index: &mut u8,
+        custody_account_amount: u64,
         coordinator: &Pubkey,
         slash_ratio: u64,
-        next_index: &mut u8,
-    ) -> Result<u64> {
+    ) -> Result<SlashedAmounts> {
         require!(slash_ratio <= 1_000_000, ErrorCode::InvalidSlashRatio);
 
-        let mut total_slashed: u64 = 0;
-        let position_capacity = self.get_position_capacity();
+        let mut locked_slashed = 0;
+        let mut unlocking_slashed = 0;
+        let mut preunlocking_slashed = 0;
 
-        // Iterate through all positions
-        for i in 0..position_capacity {
-            if let Some(mut position) = self.read_position(i)? {
-                // Check if this position targets the coordinator being slashed
-                if let TargetWithParameters::CoordinatorPool {
-                    coordinator: pos_coordinator,
-                } = position.target_with_parameters
+        let mut i: usize = 0;
+        while i < usize::from(*next_index) {
+            let position = self.read_position(i)?;
+
+            if let Some(position_data) = position {
+                let prev_state = position_data.get_current_position(current_epoch - 1)?;
+                let current_state = position_data.get_current_position(current_epoch)?;
+
+                if matches!(
+                    position_data.target_with_parameters,
+                    TargetWithParameters::CoordinatorPool { coordinator: coordinator_pubkey } if coordinator_pubkey == *coordinator,
+                ) && (prev_state == PositionState::LOCKED
+                    || prev_state == PositionState::PREUNLOCKING)
                 {
-                    if pos_coordinator == *coordinator {
-                        // Calculate slash amount
-                        let slash_amount = position
-                            .amount
-                            .checked_mul(slash_ratio)
-                            .ok_or(ErrorCode::GenericOverflow)?
-                            .checked_div(1_000_000)
-                            .ok_or(ErrorCode::GenericOverflow)?;
+                    let to_slash: u64 =
+                        ((u128::from(position_data.amount) * u128::from(slash_ratio)) / 1_000_000)
+                            .try_into()?;
 
-                        total_slashed = total_slashed
-                            .checked_add(slash_amount)
-                            .ok_or(ErrorCode::GenericOverflow)?;
-
-                        // Reduce or delete position
-                        if slash_amount >= position.amount {
-                            // Fully slashed - delete position
-                            self.make_none(i, next_index)?;
-                        } else {
-                            // Partially slashed - reduce amount
-                            position.amount = position
-                                .amount
-                                .checked_sub(slash_amount)
-                                .ok_or(ErrorCode::GenericOverflow)?;
-                            self.write_position(i, &position)?;
+                    match current_state {
+                        PositionState::LOCKED => {
+                            locked_slashed += to_slash;
                         }
+                        PositionState::UNLOCKING => {
+                            unlocking_slashed += to_slash;
+                        }
+                        PositionState::PREUNLOCKING => {
+                            preunlocking_slashed += to_slash;
+                        }
+                        _ => {
+                            return Err(error!(ErrorCode::InvalidPosition));
+                        }
+                    }
 
-                        msg!(
-                            "Slashed {} from position {} (coordinator: {})",
-                            slash_amount,
+                    // position_data.amount >= to_slash since slash_ratio is between 0 and 1
+                    if position_data.amount - to_slash == 0 {
+                        self.make_none(i, next_index)?;
+                        continue;
+                    } else {
+                        self.write_position(
                             i,
-                            coordinator
-                        );
+                            &Position {
+                                amount: position_data.amount - to_slash,
+                                target_with_parameters: position_data.target_with_parameters,
+                                activation_epoch: position_data.activation_epoch,
+                                unlocking_start: position_data.unlocking_start,
+                            },
+                        )?;
                     }
                 }
             }
+            i += 1;
         }
+        let total_slashed = locked_slashed
+            .checked_add(unlocking_slashed)
+            .and_then(|v| v.checked_add(preunlocking_slashed))
+            .ok_or_else(|| error!(ErrorCode::GenericOverflow))?;
 
-        msg!(
-            "Total slashed: {} for coordinator: {}",
+        Ok(SlashedAmounts {
             total_slashed,
-            coordinator
-        );
-        Ok(total_slashed)
+            locked_slashed,
+            preunlocking_slashed,
+        })
     }
 }
 
-// not used for now, but may be useful in the future
 pub struct SlashedAmounts {
     pub total_slashed: u64,
     pub locked_slashed: u64,
