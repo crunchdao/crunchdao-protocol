@@ -1083,7 +1083,7 @@ mod tests {
         test_staking_state.create_stake_account(delegator_2_stake_account);
 
         let epoch_emission = 1_000_000_000;
-        let _tolerance = epoch_emission / 50_000; // for a 0.002% bound
+        let tolerance = epoch_emission / 50_000; // for a 0.002% bound
 
         // Set up the season
         let season = Season {
@@ -1351,6 +1351,8 @@ mod tests {
         // Second Epoch
         //////////////////////////////
 
+        let coordinator_1_funds_before = pool_data.fund_budget[c_1_ix];
+        let coordinator_2_funds_before = pool_data.fund_budget[c_2_ix];
         let params_3 = AdvanceEpochParams {
             current_epoch: 3,
             season: Some(season.clone()),
@@ -1371,8 +1373,8 @@ mod tests {
         );
 
         assert_eq!(pool_data.last_updated_epoch, 3);
-        let _event_2_coordinator_1_data = pool_data.events[2].event_data[c_1_ix].clone();
-        let _event_2_coordinator_2_data = pool_data.events[2].event_data[c_2_ix].clone();
+        let event_2_coordinator_1_data = pool_data.events[2].event_data[c_1_ix].clone();
+        let event_2_coordinator_2_data = pool_data.events[2].event_data[c_2_ix].clone();
 
         // check funds
         assert_eq!(pool_data.fund_budget[c_1_ix].total_balance(), 1359_999_915);
@@ -1391,24 +1393,14 @@ mod tests {
         assert_eq!(pool_data.fund_budget[c_2_ix].delegator_balance, 48_0000_054);
         assert_eq!(pool_data.fund_budget[c_2_ix].num_events, 2);
         assert_eq!(event_1_coordinator_2_data.self_reward_ratio, 1500000);
-        assert_eq!(event_1_coordinator_2_data.other_reward_ratio, 533333);
-
-        /*
+        assert_eq!(event_1_coordinator_2_data.other_reward_ratio, 533_333);
 
         //event 2 checks
-        assert_eq!(event_2_coordinator_1_data.self_reward_ratio, 4_499_997);
+        assert_eq!(event_2_coordinator_1_data.self_reward_ratio, 5_999_999);
         // other_ratio mirrors the same math for delegators: staker_emission / delegated_stake scaled by FRAC_64.
-        assert_eq!(event_2_coordinator_1_data.other_reward_ratio, 3_999_994);
-        assert_eq!(event_2_coordinator_2_data.self_reward_ratio, 2857142855236);
-        assert_eq!(event_2_coordinator_2_data.other_reward_ratio, 2857142843188);
-        //
-        // total shouldl add up to 100%
-        let total_reward_ratio = event_2_coordinator_1_data.self_reward_ratio
-            + event_2_coordinator_1_data.other_reward_ratio
-            + event_2_coordinator_2_data.self_reward_ratio
-            + event_2_coordinator_2_data.other_reward_ratio;
-        // Allow for small rounding errors (up to 2 parts per million)
-        msg!("total_reward_ratio: {}", total_reward_ratio);
+        assert_eq!(event_2_coordinator_1_data.other_reward_ratio, 533_333);
+        assert_eq!(event_2_coordinator_2_data.self_reward_ratio, 1_500_000);
+        assert_eq!(event_2_coordinator_2_data.other_reward_ratio, 533_333);
 
         let (
             delegator_reward_epoch_2,
@@ -1454,8 +1446,6 @@ mod tests {
             coordinator_2_reward_epoch_2_only,
             total_rewards_epoch_2_only
         );
-
-        assert!(total_rewards_epoch_2_only.abs_diff(epoch_emission) <= tolerance.into());*/
 
         // TODO: Claim and check if rewards are correct
         // TODO: what happens if no stake is set at first epoch? where do the claimable rewards go to? prob not a big issue
