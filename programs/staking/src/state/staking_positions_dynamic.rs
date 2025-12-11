@@ -216,13 +216,15 @@ impl<'a> DynamicPositionArray<'a> {
         Ok(exposure)
     }
 
-    pub fn get_total_exposure(&self) -> Result<u64> {
+    pub fn get_total_exposure(&self, current_epoch: u64) -> Result<u64> {
         let mut exposure: u64 = 0;
         for i in 0..self.get_position_capacity() {
             if let Some(position) = self.read_position(i)? {
-                exposure = exposure
-                    .checked_add(position.amount)
-                    .ok_or_else(|| error!(ErrorCode::GenericOverflow))?;
+                if position.get_current_position(current_epoch)? != PositionState::UNLOCKED {
+                    exposure = exposure
+                        .checked_add(position.amount)
+                        .ok_or_else(|| error!(ErrorCode::GenericOverflow))?;
+                }
             }
         }
         Ok(exposure)

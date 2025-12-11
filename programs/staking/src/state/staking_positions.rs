@@ -8,9 +8,9 @@ use {
 pub enum PositionState {
     LOCKING,
     LOCKED,
-    PREUNLOCKING,
-    UNLOCKING,
-    UNLOCKED,
+    PREUNLOCKING, //when undelegate this indicates is it waiting to be unlocked
+    UNLOCKING,    //then the next epoch it will be unlocking
+    UNLOCKED,     //and after another epoch it moves to UNLOCKED
 }
 
 /*
