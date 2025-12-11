@@ -1461,6 +1461,42 @@
           }
         },
         {
+          "name": "deposit_authority",
+          "docs": [
+            "CHECK authority of the user deposit account"
+          ],
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  95,
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "stake_account"
+              }
+            ]
+          }
+        },
+        {
           "name": "stake_positions",
           "writable": true
         },
@@ -1766,7 +1802,7 @@
         {
           "name": "deposit_authority",
           "docs": [
-            "CHECK not used"
+            "CHECK authority of the user deposit account"
           ],
           "pda": {
             "seeds": [

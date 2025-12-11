@@ -1,5 +1,5 @@
 use {
-    anchor_lang::{AnchorSerialize, Discriminator},
+    anchor_lang::{AnchorSerialize, Discriminator, Space},
     coordinator_pool::{
         constants::{DELEGATION_RECORD, SLASH_EVENT_SEED},
         errors::CoordinatorPoolError,
@@ -210,7 +210,7 @@ async fn test_slash() {
         .unwrap();
     let current_epoch = clock.epoch;
 
-    let mut data = vec![0u8; DelegationRecord::LEN];
+    let mut data = vec![0u8; DelegationRecord::INIT_SPACE];
 
     // Write discriminator
     use anchor_lang::Discriminator as _;
@@ -225,7 +225,7 @@ async fn test_slash() {
 
     // Get rent
     let rent = ctx.banks_client.get_rent().await.unwrap();
-    let lamports = rent.minimum_balance(DelegationRecord::LEN);
+    let lamports = rent.minimum_balance(DelegationRecord::INIT_SPACE);
 
     // Create the account via a write to the banks_client
     // We'll use the internal warp feature
@@ -282,7 +282,7 @@ async fn test_slash() {
 
 /// Helper function to create a DelegationRecord account with initialized data
 fn create_delegation_record_account(current_epoch: u64) -> Account {
-    let mut data = vec![0u8; DelegationRecord::LEN];
+    let mut data = vec![0u8; DelegationRecord::INIT_SPACE];
 
     // Write discriminator
     use anchor_lang::Discriminator as _;

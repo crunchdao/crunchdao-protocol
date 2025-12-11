@@ -1,13 +1,15 @@
 use anchor_lang::prelude::*;
 use anchor_spl::token::TokenAccount;
+use shared::constants::ANCHOR_DISCRIMINATOR_CONSTANT;
 use shared::coordinator::Coordinator;
 
+use crate::constants::{COORDINATOR_POOL_CONFIG, SLASH_EVENT_SEED};
 use crate::errors::CoordinatorPoolError;
 use crate::state::config::CoordinatorPoolConfig;
 use crate::state::coordinator_pool::CoordinatorPoolData;
 use crate::state::slash::SlashEvent;
+use crate::utils::get_current_epoch;
 use crate::utils::types::frac64;
-use crate::{constants::*, utils::get_current_epoch};
 
 #[derive(Accounts)]
 #[instruction(coordinator: Pubkey, index: u64)]
@@ -35,8 +37,8 @@ pub struct CreateSlashEvent<'info> {
     #[account(
         init,
         payer = reward_program_authority,
-        space = 8 + SlashEvent::LEN,
-        seeds = [b"slash-event", coordinator.key().as_ref(), index.to_be_bytes().as_ref()],
+        space = ANCHOR_DISCRIMINATOR_CONSTANT + SlashEvent::INIT_SPACE,
+        seeds = [SLASH_EVENT_SEED.as_bytes(), coordinator.key().as_ref(), index.to_be_bytes().as_ref()],
         bump,
     )]
     pub slash_event: Account<'info, SlashEvent>,

@@ -32,7 +32,7 @@ pub struct Withdraw<'info> {
     #[account(address = staking_config.crnch_mint)]
     pub crunch_mint: Account<'info, Mint>,
 
-    /// CHECK not used  
+    /// CHECK authority of the user deposit account  
     #[account(seeds = [
       DEPOSIT_AUTHORITY_SEED.as_bytes(), staking_account.key().as_ref()],
       bump = staking_account.authority_bump)]

@@ -716,7 +716,7 @@
               },
               {
                 "kind": "account",
-                "path": "stake_positions"
+                "path": "stake_account"
               }
             ]
           }
@@ -1921,6 +1921,10 @@
                 ]
               },
               {
+                "kind": "arg",
+                "path": "coordinator"
+              },
+              {
                 "kind": "account",
                 "path": "stake_account"
               }
@@ -2052,10 +2056,6 @@
         }
       ],
       "args": [
-        {
-          "name": "coordinator",
-          "type": "pubkey"
-        },
         {
           "name": "index",
           "type": "u64"
@@ -3859,6 +3859,10 @@
           },
           {
             "name": "slash_custody",
+            "type": "pubkey"
+          },
+          {
+            "name": "coordinator",
             "type": "pubkey"
           }
         ]

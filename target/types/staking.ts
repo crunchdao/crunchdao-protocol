@@ -1467,6 +1467,42 @@ export type Staking = {
           }
         },
         {
+          "name": "depositAuthority",
+          "docs": [
+            "CHECK authority of the user deposit account"
+          ],
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  95,
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "stakeAccount"
+              }
+            ]
+          }
+        },
+        {
           "name": "stakePositions",
           "writable": true
         },
@@ -1772,7 +1808,7 @@ export type Staking = {
         {
           "name": "depositAuthority",
           "docs": [
-            "CHECK not used"
+            "CHECK authority of the user deposit account"
           ],
           "pda": {
             "seeds": [

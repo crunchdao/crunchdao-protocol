@@ -1,14 +1,10 @@
-use {crate::errors::CoordinatorPoolError, anchor_lang::prelude::*, borsh::BorshSchema};
+use {crate::errors::CoordinatorPoolError, anchor_lang::prelude::*};
 
 #[account]
-#[derive(BorshSchema)]
+#[derive(InitSpace)]
 pub struct DelegationRecord {
     pub last_epoch: u64,
     pub next_slash_event_index: u64,
-}
-
-impl DelegationRecord {
-    pub const LEN: usize = 128;
 }
 
 impl DelegationRecord {
@@ -30,16 +26,6 @@ impl DelegationRecord {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    #[allow(deprecated)]
-    fn test_delegation_record_len() {
-        assert!(
-            anchor_lang::solana_program::borsh0_10::get_packed_len::<DelegationRecord>()
-                + DelegationRecord::DISCRIMINATOR.len()
-                <= DelegationRecord::LEN
-        );
-    }
 
     #[test]
     fn test_advance() {

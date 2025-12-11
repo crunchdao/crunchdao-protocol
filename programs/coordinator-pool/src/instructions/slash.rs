@@ -41,7 +41,7 @@ pub struct Slash<'info> {
 
     #[account(
         mut,
-        seeds = [DELEGATION_RECORD.as_bytes(), stake_account.key().as_ref()],
+        seeds = [DELEGATION_RECORD.as_bytes(), coordinator.key().as_ref(), stake_account.key().as_ref()],
         bump,
     )]
     pub delegation_record: Account<'info, DelegationRecord>,
@@ -90,10 +90,13 @@ pub struct Slash<'info> {
     pub system_program: Program<'info, System>,
 }
 
-pub fn slash(ctx: Context<Slash>, coordinator: Pubkey, index: u64) -> Result<()> {
+pub fn slash(ctx: Context<Slash>, index: u64) -> Result<()> {
     let slash_event = &ctx.accounts.slash_event;
     let delegation_record = &mut ctx.accounts.delegation_record;
     let pool_data = &mut ctx.accounts.coordinator_pool_data.load_mut()?;
+
+    pool_data.get_coordinator_index(&*ctx.accounts.coordinator.key)?;
+
     let current_epoch = get_current_epoch()?;
 
     // 1. Validation: delegation record must be up-to-date
@@ -143,6 +146,7 @@ pub fn slash(ctx: Context<Slash>, coordinator: Pubkey, index: u64) -> Result<()>
 
     // 7. CPI to staking program to slash positions
     let cpi_accounts = staking::cpi::accounts::SlashAccount {
+        deposit_authority: ctx.accounts.stake_account_custody.to_account_info(),
         pool_authority: ctx.accounts.pool_config.to_account_info(),
         config: ctx.accounts.staking_config.to_account_info(),
         stake_account: ctx.accounts.stake_account.to_account_info(),
@@ -157,19 +161,23 @@ pub fn slash(ctx: Context<Slash>, coordinator: Pubkey, index: u64) -> Result<()>
     let cpi_ctx = CpiContext::new(ctx.accounts.staking_program.to_account_info(), cpi_accounts)
         .with_signer(signer_seeds);
 
-    let slashed_amount =
-        staking::cpi::slash_account(cpi_ctx, coordinator, slash_event.slash_ratio)?.get();
+    let slashed_amount = staking::cpi::slash_account(
+        cpi_ctx,
+        *ctx.accounts.coordinator.key,
+        slash_event.slash_ratio,
+    )?
+    .get();
 
     msg!(
         "Slashed {} tokens from stake account {} for coordinator {}",
         slashed_amount,
         ctx.accounts.stake_account.key(),
-        coordinator
+        &*ctx.accounts.coordinator.key
     );
 
     // 8. Update pool accounting
     pool_data.apply_slash(
-        &coordinator,
+        &*ctx.accounts.coordinator.key,
         &ctx.accounts.stake_account.key(),
         slashed_amount,
         current_epoch,

@@ -1,4 +1,5 @@
 use anchor_lang::prelude::*;
+use shared::constants::ANCHOR_DISCRIMINATOR_CONSTANT;
 
 use crate::errors::CoordinatorPoolError;
 use crate::utils::clock::get_current_epoch;
@@ -63,11 +64,11 @@ pub struct Claim<'info> {
     #[account(
         init_if_needed,
         payer = payer,
-        space = DelegationRecord::LEN,
+        space = ANCHOR_DISCRIMINATOR_CONSTANT + DelegationRecord::INIT_SPACE,
         seeds = [
             DELEGATION_RECORD.as_bytes(),
             coordinator.key().as_ref(),
-            stake_positions.key().as_ref()
+            stake_account.key().as_ref()
         ],
         bump,
     )]

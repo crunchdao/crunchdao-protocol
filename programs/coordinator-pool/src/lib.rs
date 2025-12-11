@@ -127,8 +127,8 @@ pub mod coordinator_pool {
         )
     }
 
-    pub fn slash(ctx: Context<Slash>, coordinator: Pubkey, index: u64) -> Result<()> {
-        instructions::slash::slash(ctx, coordinator, index)
+    pub fn slash(ctx: Context<Slash>, index: u64) -> Result<()> {
+        instructions::slash::slash(ctx, index)
     }
 
     pub fn update_coordinator_min_activation_selfstake(

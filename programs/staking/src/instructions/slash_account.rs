@@ -26,6 +26,12 @@ pub struct SlashAccount<'info> {
     )]
     pub stake_account: Account<'info, StakingAccount>,
 
+    /// CHECK authority of the user deposit account  
+    #[account(seeds = [
+      DEPOSIT_AUTHORITY_SEED.as_bytes(), stake_account.key().as_ref()],
+      bump = stake_account.authority_bump)]
+    pub deposit_authority: AccountInfo<'info>,
+
     #[account(
         mut,
         owner = crate::ID,
@@ -72,14 +78,17 @@ pub fn slash_account(
         &mut ctx.accounts.stake_account.next_index,
     )?;
 
+    let stake_account = &ctx.accounts.stake_account.key();
+
     // Transfer slashed tokens from custody to slash_custody
     if total_slashed > 0 {
-        let stake_account_user_key = ctx.accounts.stake_account.user_key;
-        let signer_seeds: &[&[&[u8]]] = &[&[
-            DEPOSIT_SEED.as_bytes(),
-            stake_account_user_key.as_ref(),
-            &[ctx.bumps.custody],
-        ]];
+        let seeds = &[
+            DEPOSIT_AUTHORITY_SEED.as_bytes().as_ref(),
+            stake_account.as_ref(),
+            &[ctx.accounts.stake_account.authority_bump],
+        ];
+
+        let signer = &[&seeds[..]];
 
         let cpi_accounts = Transfer {
             from: ctx.accounts.custody.to_account_info(),
@@ -90,7 +99,7 @@ pub fn slash_account(
         let cpi_ctx = CpiContext::new_with_signer(
             ctx.accounts.token_program.to_account_info(),
             cpi_accounts,
-            signer_seeds,
+            signer,
         );
 
         token::transfer(cpi_ctx, total_slashed)?;

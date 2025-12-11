@@ -722,7 +722,7 @@ export type CoordinatorPool = {
               },
               {
                 "kind": "account",
-                "path": "stakePositions"
+                "path": "stakeAccount"
               }
             ]
           }
@@ -1927,6 +1927,10 @@ export type CoordinatorPool = {
                 ]
               },
               {
+                "kind": "arg",
+                "path": "coordinator"
+              },
+              {
                 "kind": "account",
                 "path": "stakeAccount"
               }
@@ -2058,10 +2062,6 @@ export type CoordinatorPool = {
         }
       ],
       "args": [
-        {
-          "name": "coordinator",
-          "type": "pubkey"
-        },
         {
           "name": "index",
           "type": "u64"
@@ -3865,6 +3865,10 @@ export type CoordinatorPool = {
           },
           {
             "name": "slashCustody",
+            "type": "pubkey"
+          },
+          {
+            "name": "coordinator",
             "type": "pubkey"
           }
         ]

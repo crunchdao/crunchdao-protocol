@@ -2,7 +2,7 @@ use std::u16;
 
 use anchor_lang::prelude::*;
 
-use shared::constants::MAX_COORDINATOR_NAME_LENGTH_SHARED;
+use shared::constants::{ANCHOR_DISCRIMINATOR_CONSTANT, MAX_COORDINATOR_NAME_LENGTH_SHARED};
 
 #[constant]
 pub const COORDINATOR_SEED: &str = "coordinator";
@@ -70,4 +70,4 @@ pub const MAX_PRIZES_IN_BATCH: u8 = 60;
 #[constant]
 pub const MAX_PRIZES_IN_CHECKPOINT: u16 = shared::checkpoint::MAX_PRIZES_IN_CHECKPOINT;
 
-pub const ANCHOR_DISCRIMINATOR: usize = 8;
+pub const ANCHOR_DISCRIMINATOR: usize = ANCHOR_DISCRIMINATOR_CONSTANT;
