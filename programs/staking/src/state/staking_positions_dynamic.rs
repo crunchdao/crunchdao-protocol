@@ -202,11 +202,13 @@ impl<'a> DynamicPositionArray<'a> {
         Ok(false)
     }
 
-    pub fn get_target_exposure(&self, target: &Target) -> Result<u64> {
+    pub fn get_target_exposure(&self, target: &Target, current_epoch: u64) -> Result<u64> {
         let mut exposure: u64 = 0;
         for i in 0..self.get_position_capacity() {
             if let Some(position) = self.read_position(i)? {
-                if position.target_with_parameters.get_target() == *target {
+                if position.target_with_parameters.get_target() == *target
+                    && position.get_current_position(current_epoch)? != PositionState::UNLOCKED
+                {
                     exposure = exposure
                         .checked_add(position.amount)
                         .ok_or_else(|| error!(ErrorCode::GenericOverflow))?;
