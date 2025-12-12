@@ -1,0 +1,152 @@
+protocol:
+  total_epochs: 364  
+  epochs_per_week: 1
+
+  emissions:
+    base_emission_per_epoch: 1_000_000
+    max_effective_stake: 1_000_000
+    coordinator_fund_percentage: 90
+    staker_fund_percentage: 50
+
+  coordinator_parameters:
+    min_activation_selfstake: 10_000
+    min_active_stake: 10_000
+
+seasons:
+  - name: "season_1"
+    start_epoch: 4
+    end_epoch: 15  # 12 weeks (weeks 4-15 inclusive)
+    emission_multiplier: 1.0
+    coordinators:
+      - "CRD11111111111111111111111111111111111111111"  # AggressiveGrowth 1
+      - "CRD22222222222222222222222222222222222222222"  # Conservative 2
+      - "CRD33333333333333333333333333333333333333333"  # AggressiveGrowth 3
+
+coordinators:
+  - name: "AggressiveGrowth 1"
+    pubkey: "CRD11111111111111111111111111111111111111111"
+    emission_config:
+      coordinator_percentage: 50
+      staker_percentage: 40
+      crunch_fund_percentage: 10
+
+    strategy:
+      class: "AggressiveGrowth"
+      params:
+        initial_self_stake: 100_000
+        target_self_stake: 200_000
+        start_epoch: 2
+        growth_rate: 30
+
+  - name: "Conservative 2"
+    pubkey: "CRD22222222222222222222222222222222222222222"
+    emission_config:
+      coordinator_percentage: 30
+      staker_percentage: 60
+      crunch_fund_percentage: 10
+
+    strategy:
+      class: "Conservative"
+      params:
+        initial_self_stake: 50_000
+        target_self_stake: 200_000
+        start_epoch: 4
+        epochs_to_target: 30
+
+  - name: "AggressiveGrowth 3"
+    pubkey: "CRD33333333333333333333333333333333333333333"
+    emission_config:
+      coordinator_percentage: 50
+      staker_percentage: 40
+      crunch_fund_percentage: 10
+
+    strategy:
+      class: "AggressiveGrowth"
+      params:
+        initial_self_stake: 100_000
+        target_self_stake: 300_000
+        start_epoch: 4
+        growth_rate: 10
+
+
+staker_groups:
+  # Initial groups tied to coordinators
+  - name: "stakers_coord0"
+    count: 5
+    strategy:
+      class: "LazyStaker"
+      params:
+        stake_amount: 100_000
+        coordinator_index: 0
+        start_epoch: 5  # Stagger: coord 0 stakers start week 5
+
+  - name: "stakers_coord1"
+    count: 5
+    strategy:
+      class: "LazyStaker"
+      params:
+        stake_amount: 100_000
+        coordinator_index: 1
+        start_epoch: 6  # Stagger: coord 1 stakers start week 6
+
+  - name: "stakers_coord2"
+    count: 5
+    strategy:
+      class: "LazyStaker"
+      params:
+        stake_amount: 100_000
+        coordinator_index: 2
+        start_epoch: 7  # Stagger: coord 2 stakers start week 7
+
+  # investors shifting capital
+  - name: "whale_stakers_coord1"
+    count: 1
+    strategy:
+      class: "Whale"
+      params:
+        total_stake: 200_000
+        rebalance_frequency: 13 # once a quarter
+        start_epoch: 8
+        preferred_coordinator: 1
+
+  - name: "whale_stakers_coord2"
+    count: 1
+    strategy:
+      class: "Whale"
+      params:
+        total_stake: 200_000
+        rebalance_frequency: 13 # once a quarter
+        start_epoch: 8
+        preferred_coordinator: 2
+      
+  # Smart followers arriving in waves
+  - name: "early_followers"
+    count: 7
+    strategy:
+      class: "SmartFollowTheLeader"
+      params:
+        stake_per_staker: 10_000
+        update_frequency: 4
+        start_epoch: 5
+        consider_cap_utilization: true
+
+  - name: "mid_followers"
+    count: 7
+    strategy:
+      class: "SmartFollowTheLeader"
+      params:
+        stake_per_staker: 10_000
+        update_frequency: 4
+        start_epoch: 8
+        consider_cap_utilization: true
+
+  - name: "late_followers"
+    count: 6
+    strategy:
+      class: "SmartFollowTheLeader"
+      params:
+        stake_per_staker: 10_000
+        update_frequency: 4
+        start_epoch: 12
+        consider_cap_utilization: true
+

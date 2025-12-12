@@ -4,6 +4,8 @@ use anchor_lang::prelude::{borsh::BorshSchema, *};
 /// Currently we store the last time the target account was updated, the current locked balance
 /// and the amount by which the locked balance will change in the next epoch
 /// for now this is only used for governance targets to track how much is staked to governance
+/// TODO(crunch): port the bookkeeping helpers from the reference governance staking program once
+/// voting support lands. Until then this struct is only kept for account layout compatibility.
 #[account]
 #[derive(BorshSchema, PartialEq, InitSpace)]
 pub struct TargetMetadata {

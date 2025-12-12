@@ -13,6 +13,7 @@ solana-program-test = "2.1.0"
 solana-sdk = "2.1.0"
 solana-program = "2.1.0"
 spl-token = "7.0.0"
+spl-associated-token-account = "6.0.0"
 tokio = { version = "1", features = ["full"] }
 bytemuck = "1.14"
 sha2 = "0.10"

@@ -1,7 +1,7 @@
 use {
     coordinator::constants::COORDINATOR_SEED,
     coordinator_pool::constants::COORDINATOR_POOL_CONFIG,
-    solana_program_test::{BanksClient, ProgramTest},
+    solana_program_test::{BanksClient, ProgramTest, ProgramTestContext},
     solana_sdk::{
         account::Account,
         pubkey::Pubkey,
@@ -14,6 +14,7 @@ pub const STARTING_EPOCH: u64 = 1;
 
 pub struct TestContext {
     pub banks_client: BanksClient,
+    pub program_context: ProgramTestContext,
     pub payer: Keypair,
     pub crnch_mint: Keypair,
     pub coordinator: Keypair,
@@ -127,7 +128,8 @@ pub async fn setup(props: SetupProps) -> TestContext {
     .0;
 
     // Start the test runtime
-    let (mut banks_client, _payer_from_test, _recent_blockhash) = program_test.start().await;
+    let program_context = program_test.start_with_context().await;
+    let mut banks_client = program_context.banks_client.clone();
 
     if init_mint {
         // Initialize CRNCH mint
@@ -196,6 +198,7 @@ pub async fn setup(props: SetupProps) -> TestContext {
 
     TestContext {
         banks_client,
+        program_context,
         payer,
         crnch_mint,
         coordinator,

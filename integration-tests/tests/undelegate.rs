@@ -4,11 +4,16 @@ use {
         assert_anchor_error,
         coordinator_helpers::instructions::set_last_crunch,
         coordinator_pool::instructions::{
-            add_coordinator_to_pool, add_delegation, remove_delegation,
+            add_coordinator_to_pool, add_delegation, advance_epoch, initialise_seasons,
+            remove_delegation,
         },
         setup::{setup, SetupProps},
         staking_helpers::instructions::create_stake_account,
-        utils::{helpers::fetch_zero_copy_account, token::mint_to},
+        utils::{
+            clock::advance_epochs,
+            helpers::fetch_zero_copy_account,
+            token::{create_associated_token_account, mint_to},
+        },
     },
     solana_sdk::{pubkey::Pubkey, signer::Signer},
     staking::constants::DEPOSIT_SEED,
@@ -223,6 +228,8 @@ async fn test_undelegate_below_min_without_active_crunch() {
     assert_eq!(pool_data.del_state[0].delta_delegation, 50_000);
     // Total delegation stays 0 until epoch advance (delegation was all in current epoch)
     assert_eq!(pool_data.del_state[0].total_delegation, 0);
+    assert_eq!(pool_data.self_del_state[0].total_delegation, 0);
+    assert_eq!(pool_data.self_del_state[0].total_delegation, 0);
 }
 
 /// Test undelegation with mixed total and delta delegation
@@ -341,6 +348,246 @@ async fn test_undelegate_with_mixed_total_and_delta() {
     .await;
     // Delta should now be 50,000 (net: +500,000 - 100,000 - 350,000 = 50,000)
     assert_eq!(pool_data.del_state[0].delta_delegation, 50_000);
+}
+
+#[tokio::test]
+async fn test_undelegate_stops_rewards_after_next_epoch() {
+    let mut ctx = setup(SetupProps {
+        init_coordinator_pool: true,
+        init_coordinator: true,
+        init_staking: true,
+        init_mint: true,
+    })
+    .await;
+
+    initialise_seasons(&mut ctx.banks_client, &ctx.payer)
+        .await
+        .unwrap();
+
+    let pool_reward_custody = create_associated_token_account(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        &ctx.pool_config_pubkey,
+        &ctx.crnch_mint.pubkey(),
+    )
+    .await;
+
+    create_stake_account(
+        &mut ctx.banks_client,
+        &ctx.coordinator,
+        ctx.crnch_mint.pubkey(),
+    )
+    .await
+    .unwrap();
+
+    create_stake_account(&mut ctx.banks_client, &ctx.payer, ctx.crnch_mint.pubkey())
+        .await
+        .unwrap();
+
+    let coordinator_deposit = Pubkey::find_program_address(
+        &[DEPOSIT_SEED.as_bytes(), ctx.coordinator.pubkey().as_ref()],
+        &staking::ID,
+    )
+    .0;
+    let delegator_deposit = Pubkey::find_program_address(
+        &[DEPOSIT_SEED.as_bytes(), ctx.payer.pubkey().as_ref()],
+        &staking::ID,
+    )
+    .0;
+
+    let self_stake_amount: u64 = 200_000_000;
+    let delegator_amount: u64 = 200_000_000;
+
+    mint_to(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        &ctx.crnch_mint.pubkey(),
+        &coordinator_deposit,
+        self_stake_amount,
+    )
+    .await;
+
+    mint_to(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        &ctx.crnch_mint.pubkey(),
+        &delegator_deposit,
+        delegator_amount,
+    )
+    .await;
+
+    add_coordinator_to_pool(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        &ctx.pool_data_pubkey,
+        &ctx.coordinator.pubkey(),
+    )
+    .await
+    .unwrap();
+
+    add_delegation(
+        &mut ctx.banks_client,
+        &ctx.coordinator,
+        &ctx.pool_data_pubkey,
+        &ctx.coordinator_pubkey,
+        self_stake_amount,
+    )
+    .await
+    .unwrap();
+
+    add_delegation(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        &ctx.pool_data_pubkey,
+        &ctx.coordinator_pubkey,
+        delegator_amount,
+    )
+    .await
+    .unwrap();
+
+    advance_epochs(&mut ctx, 1).await;
+
+    advance_epoch(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        &ctx.pool_data_pubkey,
+        &pool_reward_custody,
+    )
+    .await
+    .unwrap();
+
+    let mut pool_data = fetch_zero_copy_account::<CoordinatorPoolData>(
+        &mut ctx.banks_client,
+        &ctx.pool_data_pubkey,
+    )
+    .await;
+
+    assert_eq!(pool_data.del_state[0].total_delegation, delegator_amount);
+    assert_eq!(
+        pool_data.self_del_state[0].total_delegation,
+        self_stake_amount
+    );
+
+    // Advance another epoch with the delegation still active so it accrues emissions
+    advance_epochs(&mut ctx, 1).await;
+
+    advance_epoch(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        &ctx.pool_data_pubkey,
+        &pool_reward_custody,
+    )
+    .await
+    .unwrap();
+
+    pool_data = fetch_zero_copy_account::<CoordinatorPoolData>(
+        &mut ctx.banks_client,
+        &ctx.pool_data_pubkey,
+    )
+    .await;
+
+    let rewards_after_first_epoch = pool_data.claimable_rewards;
+    assert!(
+        rewards_after_first_epoch > 0,
+        "Active delegation should generate rewards"
+    );
+
+    remove_delegation(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        &ctx.pool_data_pubkey,
+        &ctx.coordinator_pubkey,
+        0,
+        delegator_amount,
+    )
+    .await
+    .unwrap();
+
+    pool_data = fetch_zero_copy_account::<CoordinatorPoolData>(
+        &mut ctx.banks_client,
+        &ctx.pool_data_pubkey,
+    )
+    .await;
+
+    assert_eq!(pool_data.del_state[0].total_delegation, delegator_amount);
+    assert_eq!(
+        pool_data.del_state[0].delta_delegation,
+        -(delegator_amount as i64)
+    );
+
+    remove_delegation(
+        &mut ctx.banks_client,
+        &ctx.coordinator,
+        &ctx.pool_data_pubkey,
+        &ctx.coordinator_pubkey,
+        0,
+        self_stake_amount,
+    )
+    .await
+    .unwrap();
+
+    pool_data = fetch_zero_copy_account::<CoordinatorPoolData>(
+        &mut ctx.banks_client,
+        &ctx.pool_data_pubkey,
+    )
+    .await;
+
+    assert_eq!(
+        pool_data.self_del_state[0].total_delegation,
+        self_stake_amount
+    );
+    assert_eq!(
+        pool_data.self_del_state[0].delta_delegation,
+        -(self_stake_amount as i64)
+    );
+
+    advance_epochs(&mut ctx, 1).await;
+
+    advance_epoch(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        &ctx.pool_data_pubkey,
+        &pool_reward_custody,
+    )
+    .await
+    .unwrap();
+
+    let mut pool_data = fetch_zero_copy_account::<CoordinatorPoolData>(
+        &mut ctx.banks_client,
+        &ctx.pool_data_pubkey,
+    )
+    .await;
+
+    assert_eq!(pool_data.del_state[0].total_delegation, 0);
+    let rewards_after_undelegate_epoch = pool_data.claimable_rewards;
+    assert!(
+        rewards_after_undelegate_epoch >= rewards_after_first_epoch,
+        "Rewards should at most increase once in the epoch immediately after undelegation"
+    );
+
+    // After the first post-undelegation epoch, rewards should no longer change
+    advance_epochs(&mut ctx, 1).await;
+
+    advance_epoch(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        &ctx.pool_data_pubkey,
+        &pool_reward_custody,
+    )
+    .await
+    .unwrap();
+
+    pool_data = fetch_zero_copy_account::<CoordinatorPoolData>(
+        &mut ctx.banks_client,
+        &ctx.pool_data_pubkey,
+    )
+    .await;
+
+    assert_eq!(pool_data.del_state[0].total_delegation, 0);
+    assert_eq!(
+        pool_data.claimable_rewards, rewards_after_undelegate_epoch,
+        "Rewards should not increase once the first epoch after undelegation has passed"
+    );
 }
 
 /// Test basic setup to verify infrastructure works

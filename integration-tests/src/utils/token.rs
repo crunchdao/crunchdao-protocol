@@ -7,6 +7,10 @@ use {
         system_instruction,
         transaction::Transaction,
     },
+    spl_associated_token_account::{
+        get_associated_token_address,
+        instruction::create_associated_token_account as spl_create_associated_token_account,
+    },
     spl_token::state::{Account as TokenAccount, Mint},
 };
 
@@ -82,6 +86,27 @@ pub async fn create_token_account(
     );
 
     banks_client.process_transaction(transaction).await.unwrap();
+}
+
+pub async fn create_associated_token_account(
+    banks_client: &mut BanksClient,
+    payer: &Keypair,
+    owner: &Pubkey,
+    mint: &Pubkey,
+) -> Pubkey {
+    let ata = get_associated_token_address(owner, mint);
+    let ix = spl_create_associated_token_account(&payer.pubkey(), owner, mint, &spl_token::ID);
+
+    let recent_blockhash = banks_client.get_latest_blockhash().await.unwrap();
+    let transaction = Transaction::new_signed_with_payer(
+        &[ix],
+        Some(&payer.pubkey()),
+        &[payer],
+        recent_blockhash,
+    );
+
+    banks_client.process_transaction(transaction).await.unwrap();
+    ata
 }
 
 pub async fn mint_to(
