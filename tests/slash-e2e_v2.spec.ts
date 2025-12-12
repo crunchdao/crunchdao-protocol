@@ -288,7 +288,7 @@ describe("Slash Event Creation E2E Test", () => {
             .rpc();
           await waitForConfirmation(tx, connection);
           i += 1;
-          log.info(`✓ Slash executed successfully for slash event index ${i - 1}`);
+          log.info(`✓ Slash executed successfully for slash event index ${i - 1} Tx: ${tx}`);
         } catch (error) {
           if (i === 0) {
             log.error("Failed to execute first slash:", error);
