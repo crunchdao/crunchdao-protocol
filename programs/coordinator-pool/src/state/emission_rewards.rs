@@ -319,9 +319,6 @@ pub fn calculate_epoch_rewards(
     checkpoints: &[EmissionCheckpoint; MAX_CHECKPOINTS_PER_COORDINATOR],
     crunch_fund_configs: &[CrunchEmissionConfig; MAX_CRUNCHES_PER_COORDINATOR],
 ) -> Result<EpochRewards> {
-    // Worst case: every checkpoint contains MAX_CRUNCHERS_PER_CHECKPOINT unique crunchers.
-    // With MAX_CHECKPOINTS_PER_COORDINATOR = 12 this means at most ~600 entries, which fits
-    // comfortably below the 30 kB heap cap even when each entry includes Pubkey + metadata.
     let mut crunchers: Vec<ParticipantReward> = Vec::new();
     let mut data_providers: Vec<ProviderParticipantReward> = Vec::new();
     let mut compute_providers: Vec<ProviderParticipantReward> = Vec::new();
