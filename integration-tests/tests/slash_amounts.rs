@@ -124,16 +124,31 @@ async fn test_slash_validates_actual_amounts() {
     )
     .0;
 
-    // Get token balances before slash
+    // Get token balances and pool state before slash
     let coordinator_deposit_before =
         get_token_balance(&mut ctx.banks_client, &coordinator_deposit).await;
     let slash_custody_before = get_token_balance(&mut ctx.banks_client, &ctx.slash_custody).await;
+
+    let pool_data_before = fetch_zero_copy_account::<CoordinatorPoolData>(
+        &mut ctx.banks_client,
+        &ctx.pool_data_pubkey,
+    )
+    .await;
+    let self_del_state_before = pool_data_before.self_del_state[0];
 
     println!(
         "Coordinator deposit before slash: {}",
         coordinator_deposit_before
     );
     println!("Slash custody balance before: {}", slash_custody_before);
+    println!(
+        "self_del_state.total_delegation before: {}",
+        self_del_state_before.total_delegation
+    );
+    println!(
+        "self_del_state.delta_delegation before: {}",
+        self_del_state_before.delta_delegation
+    );
 
     // Create slash event with 50% slash ratio
     let slash_ratio = 500_000u64; // 50%
@@ -233,6 +248,22 @@ async fn test_slash_validates_actual_amounts() {
         "num_slash_events should be incremented"
     );
 
+    // Validate self_del_state was updated correctly
+    let self_del_state_after = pool_data_after.self_del_state[0];
+
+    assert_eq!(
+        self_del_state_after.total_delegation,
+        self_del_state_before.total_delegation - expected_slashed_amount,
+        "self_del_state.total_delegation should be reduced by slashed amount"
+    );
+
+    // Note: delta_delegation is only reduced for PREUNLOCKING positions
+    // This test uses LOCKED positions, so delta_delegation should remain unchanged
+    assert_eq!(
+        self_del_state_after.delta_delegation, self_del_state_before.delta_delegation,
+        "self_del_state.delta_delegation should not change for LOCKED positions"
+    );
+
     println!("✓ All slash amount validations passed!");
     println!(
         "  - {} tokens slashed from coordinator deposit",
@@ -244,4 +275,9 @@ async fn test_slash_validates_actual_amounts() {
     );
     println!("  - Delegation record next_slash_event_index incremented to 1");
     println!("  - Pool data num_slash_events incremented to 1");
+    println!(
+        "  - self_del_state.total_delegation reduced by {}",
+        expected_slashed_amount
+    );
+    println!("  - self_del_state.delta_delegation unchanged (LOCKED positions)");
 }
