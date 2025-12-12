@@ -98,11 +98,11 @@ async fn test_create_slash_event() {
 
     assert_eq!(pool_data.num_slash_events[0], 1);
 
-    // Derive the slash event PDA
+    // Derive the slash event PDA (using coordinator owner, not PDA)
     let slash_event_pda = Pubkey::find_program_address(
         &[
             SLASH_EVENT_SEED.as_bytes(),
-            ctx.coordinator_pubkey.as_ref(),
+            ctx.coordinator.pubkey().as_ref(),
             index.to_be_bytes().as_ref(),
         ],
         &coordinator_pool::ID,

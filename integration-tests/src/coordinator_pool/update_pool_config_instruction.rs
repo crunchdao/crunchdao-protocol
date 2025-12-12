@@ -1,7 +1,7 @@
 use {
     crate::utils::helpers::submit_transaction,
-    anchor_lang::{InstructionData, ToAccountMetas},
-    coordinator_pool::constants::COORDINATOR_POOL_CONFIG,
+    anchor_lang::{AccountDeserialize, InstructionData, ToAccountMetas},
+    coordinator_pool::{constants::COORDINATOR_POOL_CONFIG, state::config::CoordinatorPoolConfig},
     solana_program_test::BanksClient,
     solana_sdk::{
         instruction::Instruction,
@@ -22,9 +22,21 @@ async fn execute_pool_config_update<T: InstructionData>(
         Pubkey::find_program_address(&[COORDINATOR_POOL_CONFIG.as_bytes()], &coordinator_pool::ID)
             .0;
 
+    // Fetch pool config to get slash_custody and crnch_mint
+    let config = {
+        let account = banks_client
+            .get_account(pool_config)
+            .await?
+            .ok_or_else(|| "Pool config account missing".to_string())?;
+        let mut data: &[u8] = account.data.as_ref();
+        CoordinatorPoolConfig::try_deserialize(&mut data)?
+    };
+
     let accounts = coordinator_pool::accounts::UpdateConfig {
         reward_program_authority: signer.pubkey(),
         pool_config,
+        slash_custody: config.slash_custody,
+        crnch_mint: config.crnch_mint,
         system_program: system_program::ID,
     };
 
