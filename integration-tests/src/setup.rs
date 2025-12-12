@@ -179,21 +179,20 @@ pub async fn setup(props: SetupProps) -> TestContext {
 
     if init_coordinator_pool {
         // Create the slash custody ATA before initializing the pool
-        crate::utils::token::create_associated_token_account(
+        let _slash_custody_ata = crate::utils::token::create_associated_token_account(
             &mut banks_client,
             &payer,
             &pool_config_pubkey,
             &crnch_mint.pubkey(),
         )
-        .await
-        .unwrap();
+        .await;
 
         // Initialize coordinator pool
         crate::coordinator_pool::instructions::init_coordinator_pool(
             &mut banks_client,
             &payer,
             &pool_data,
-            crnch_mint.pubkey(),
+            slash_custody,
             100_000_000_000,
             100_000_000,
             100_000_000,

@@ -1,5 +1,6 @@
 use {
-    anchor_lang::AccountSerialize,
+    anchor_lang::{AccountSerialize, InstructionData, Space, ToAccountMetas},
+    anchor_spl::token::spl_token,
     integration_tests::{
         assert_anchor_error,
         coordinator_pool::{
@@ -10,16 +11,18 @@ use {
         staking_helpers::instructions::{create_stake_account, withdraw},
         utils::{
             clock::advance_epochs,
-            helpers::fetch_account_data,
+            helpers::{fetch_account_data, submit_transaction},
             token::{create_token_account, get_token_balance, mint_to},
         },
     },
     solana_sdk::{
         account::{Account, AccountSharedData},
         clock::Clock,
+        instruction::Instruction,
         pubkey::Pubkey,
         signature::Keypair,
         signer::Signer,
+        system_program,
     },
     staking::{
         constants::{DEPOSIT_SEED, STAKING_ACCOUNT_SEED, STAKING_POSITIONS_SEED},
@@ -153,13 +156,53 @@ async fn test_delegate_withdraw_cooldown_and_merge() {
     assert_eq!(wallet_balance, delegation_amount);
 
     let coordinator_owner = ctx.coordinator.pubkey();
-    ensure_delegation_record(&mut ctx, &stake_positions, &coordinator_owner).await;
+    let delegation_record = Pubkey::find_program_address(
+        &[
+            coordinator_pool::constants::DELEGATION_RECORD.as_bytes(),
+            coordinator_owner.as_ref(),
+            stake_positions.as_ref(),
+        ],
+        &coordinator_pool::ID,
+    )
+    .0;
+
+    let claim_accounts = coordinator_pool::accounts::Claim {
+        payer: ctx.payer.pubkey(),
+        stake_positions,
+        coordinator_pool_data: ctx.pool_data_pubkey,
+        pool_config: ctx.pool_config_pubkey,
+        pool_reward_custody: ctx.slash_custody,
+        stake_account_custody: user_deposit,
+        coordinator: coordinator_owner,
+        stake_account: stake_account_pubkey,
+        delegation_record,
+        token_program: spl_token::ID,
+        system_program: system_program::ID,
+    };
+
+    let claim_ix = Instruction {
+        program_id: coordinator_pool::ID,
+        accounts: claim_accounts.to_account_metas(None),
+        data: coordinator_pool::instruction::Claim {}.data(),
+    };
+
+    submit_transaction(
+        &mut ctx.banks_client,
+        &[claim_ix],
+        &ctx.payer.pubkey(),
+        &[&ctx.payer],
+        "Init delegation record via claim",
+    )
+    .await
+    .unwrap();
+
+    let coordinator_key = coordinator_owner;
 
     merge_delegation_positions(
         &mut ctx.banks_client,
         &ctx.payer,
         &ctx.pool_data_pubkey,
-        &coordinator_owner,
+        &coordinator_key,
     )
     .await
     .unwrap();
@@ -167,44 +210,4 @@ async fn test_delegate_withdraw_cooldown_and_merge() {
     let staking_account: StakingAccount =
         fetch_account_data(&mut ctx.banks_client, &stake_account_pubkey).await;
     assert_eq!(staking_account.next_index, 0);
-}
-
-async fn ensure_delegation_record(
-    ctx: &mut TestContext,
-    stake_positions: &Pubkey,
-    coordinator: &Pubkey,
-) {
-    use coordinator_pool::state::delegation_record::DelegationRecord;
-
-    let clock: Clock = ctx.banks_client.get_sysvar::<Clock>().await.unwrap();
-    let current_epoch = (clock.unix_timestamp as u64) / staking::utils::clock::EPOCH_DURATION;
-
-    let mut data = Vec::new();
-    DelegationRecord {
-        last_epoch: current_epoch,
-        next_slash_event_index: 0,
-    }
-    .try_serialize(&mut data)
-    .unwrap();
-    if data.len() < DelegationRecord::LEN {
-        data.resize(DelegationRecord::LEN, 0);
-    }
-
-    let rent = ctx.banks_client.get_rent().await.unwrap();
-    let lamports = rent.minimum_balance(DelegationRecord::LEN);
-
-    let delegation_record_pubkey = Pubkey::find_program_address(
-        &[
-            coordinator_pool::constants::DELEGATION_RECORD.as_bytes(),
-            coordinator.as_ref(),
-            stake_positions.as_ref(),
-        ],
-        &coordinator_pool::ID,
-    )
-    .0;
-
-    let mut account = Account::new(lamports, DelegationRecord::LEN, &coordinator_pool::ID);
-    account.data = data;
-    ctx.program_context
-        .set_account(&delegation_record_pubkey, &AccountSharedData::from(account));
 }

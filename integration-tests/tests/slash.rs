@@ -37,7 +37,7 @@ async fn test_create_slash_event_with_wrong_payer() {
     .await;
 
     let slash_ratio = 500_000; // 50%
-    let index = 0;
+    let index: u64 = 0;
     let result = create_slash_event(
         &mut ctx.banks_client,
         &ctx.coordinator, // ← Wrong payer! (payer is the reward_program_authority)
@@ -76,7 +76,7 @@ async fn test_create_slash_event() {
 
     // Create slash event
     let slash_ratio = 500_000; // 50%
-    let index = 0;
+    let index: u64 = 0;
     let result = create_slash_event(
         &mut ctx.banks_client,
         &ctx.payer,
@@ -210,7 +210,9 @@ async fn test_slash() {
         .unwrap();
     let current_epoch = clock.epoch;
 
-    let mut data = vec![0u8; DelegationRecord::INIT_SPACE];
+    let record_len =
+        shared::constants::ANCHOR_DISCRIMINATOR_CONSTANT + DelegationRecord::INIT_SPACE;
+    let mut data = vec![0u8; record_len];
 
     // Write discriminator
     use anchor_lang::Discriminator as _;
@@ -225,7 +227,7 @@ async fn test_slash() {
 
     // Get rent
     let rent = ctx.banks_client.get_rent().await.unwrap();
-    let lamports = rent.minimum_balance(DelegationRecord::INIT_SPACE);
+    let lamports = rent.minimum_balance(record_len);
 
     // Create the account via a write to the banks_client
     // We'll use the internal warp feature
@@ -250,7 +252,7 @@ async fn test_slash() {
 
     // Create slash event
     let slash_ratio = 500_000; // 50%
-    let index = 0;
+    let index: u64 = 0;
     create_slash_event(
         &mut ctx.banks_client,
         &ctx.payer,
@@ -282,7 +284,9 @@ async fn test_slash() {
 
 /// Helper function to create a DelegationRecord account with initialized data
 fn create_delegation_record_account(current_epoch: u64) -> Account {
-    let mut data = vec![0u8; DelegationRecord::INIT_SPACE];
+    let record_len =
+        shared::constants::ANCHOR_DISCRIMINATOR_CONSTANT + DelegationRecord::INIT_SPACE;
+    let mut data = vec![0u8; record_len];
 
     // Write discriminator
     use anchor_lang::Discriminator as _;
