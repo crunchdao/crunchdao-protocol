@@ -63,6 +63,7 @@ pub fn initialize_pool(
     pool_config.coordinator_max_effective_stake = coordinator_max_effective_stake;
     pool_config.coordinator_fund_pct = coordinator_fund_pct;
     pool_config.staker_fund_pct = staker_fund_pct;
+    pool_config.slash_custody = ctx.accounts.slash_custody.key();
 
     let mut coordinator_pool_data = ctx.accounts.coordinator_pool_data.load_init()?;
     coordinator_pool_data.last_updated_epoch = get_current_epoch()? - 1;

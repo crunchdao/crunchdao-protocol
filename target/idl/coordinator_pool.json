@@ -399,7 +399,7 @@
           "docs": [
             "Pays rent for delegation records; does not need to own the stake account.",
             "This instruction needs to be permissionless so that the pool authority can claim on behalf of any delegator.",
-            "Needed to merge positions",
+            "Needed to merge positions and to process slashes.",
             "CHECK : This AccountInfo is safe because it's a signer"
           ],
           "writable": true,
@@ -614,74 +614,7 @@
           ]
         },
         {
-          "name": "stake_account",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  115,
-                  116,
-                  97,
-                  107,
-                  105,
-                  110,
-                  103,
-                  95,
-                  97,
-                  99,
-                  99,
-                  111,
-                  117,
-                  110,
-                  116
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "stake_account.user_key",
-                "account": "StakingAccount"
-              }
-            ],
-            "program": {
-              "kind": "const",
-              "value": [
-                209,
-                29,
-                131,
-                221,
-                214,
-                12,
-                244,
-                206,
-                203,
-                149,
-                189,
-                52,
-                135,
-                150,
-                129,
-                27,
-                6,
-                102,
-                50,
-                107,
-                252,
-                17,
-                109,
-                10,
-                8,
-                90,
-                212,
-                175,
-                48,
-                95,
-                187,
-                255
-              ]
-            }
-          }
+          "name": "stake_account"
         },
         {
           "name": "delegation_record",
@@ -884,14 +817,17 @@
           }
         },
         {
+          "name": "coordinator",
+          "docs": [
+            "CHECK : The coordinator will be checked against data in the pool_data"
+          ]
+        },
+        {
           "name": "coordinator_pool_data",
           "writable": true,
           "relations": [
             "pool_config"
           ]
-        },
-        {
-          "name": "coordinator"
         },
         {
           "name": "slash_event",
@@ -915,7 +851,7 @@
                 ]
               },
               {
-                "kind": "arg",
+                "kind": "account",
                 "path": "coordinator"
               },
               {
@@ -938,10 +874,6 @@
         }
       ],
       "args": [
-        {
-          "name": "coordinator",
-          "type": "pubkey"
-        },
         {
           "name": "index",
           "type": "u64"
@@ -1859,7 +1791,7 @@
         {
           "name": "coordinator",
           "docs": [
-            "The coordinator being slashed"
+            "The coordinator being slashed, here it is the wallet address that maps to the coordinator PDA"
           ],
           "relations": [
             "slash_event"
@@ -1886,7 +1818,7 @@
                 ]
               },
               {
-                "kind": "arg",
+                "kind": "account",
                 "path": "coordinator"
               },
               {
@@ -1924,7 +1856,7 @@
                 ]
               },
               {
-                "kind": "arg",
+                "kind": "account",
                 "path": "coordinator"
               },
               {
@@ -2052,7 +1984,32 @@
           }
         },
         {
-          "name": "deposit_custody"
+          "name": "deposit_custody",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "stake_account_owner"
+              }
+            ],
+            "program": {
+              "kind": "account",
+              "path": "staking_program"
+            }
+          }
         },
         {
           "name": "slash_custody",
@@ -2336,6 +2293,12 @@
           }
         },
         {
+          "name": "slash_custody"
+        },
+        {
+          "name": "crnch_mint"
+        },
+        {
           "name": "system_program",
           "address": "11111111111111111111111111111111"
         }
@@ -2504,6 +2467,12 @@
           }
         },
         {
+          "name": "slash_custody"
+        },
+        {
+          "name": "crnch_mint"
+        },
+        {
           "name": "system_program",
           "address": "11111111111111111111111111111111"
         }
@@ -2573,6 +2542,12 @@
               }
             ]
           }
+        },
+        {
+          "name": "slash_custody"
+        },
+        {
+          "name": "crnch_mint"
         },
         {
           "name": "system_program",
@@ -2646,6 +2621,12 @@
           }
         },
         {
+          "name": "slash_custody"
+        },
+        {
+          "name": "crnch_mint"
+        },
+        {
           "name": "system_program",
           "address": "11111111111111111111111111111111"
         }
@@ -2717,6 +2698,12 @@
           }
         },
         {
+          "name": "slash_custody"
+        },
+        {
+          "name": "crnch_mint"
+        },
+        {
           "name": "system_program",
           "address": "11111111111111111111111111111111"
         }
@@ -2727,71 +2714,6 @@
           "type": "u64"
         }
       ]
-    },
-    {
-      "name": "update_slash_custody",
-      "discriminator": [
-        107,
-        161,
-        6,
-        85,
-        217,
-        97,
-        14,
-        91
-      ],
-      "accounts": [
-        {
-          "name": "reward_program_authority",
-          "signer": true
-        },
-        {
-          "name": "pool_config",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  111,
-                  114,
-                  100,
-                  105,
-                  110,
-                  97,
-                  116,
-                  111,
-                  114,
-                  95,
-                  112,
-                  111,
-                  111,
-                  108,
-                  95,
-                  99,
-                  111,
-                  110,
-                  102,
-                  105,
-                  103,
-                  95,
-                  118,
-                  51
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "slash_custody"
-        },
-        {
-          "name": "crnch_mint"
-        }
-      ],
-      "args": []
     },
     {
       "name": "update_staker_fund_pct",
@@ -2851,6 +2773,12 @@
               }
             ]
           }
+        },
+        {
+          "name": "slash_custody"
+        },
+        {
+          "name": "crnch_mint"
         },
         {
           "name": "system_program",

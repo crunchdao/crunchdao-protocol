@@ -405,7 +405,7 @@ export type CoordinatorPool = {
           "docs": [
             "Pays rent for delegation records; does not need to own the stake account.",
             "This instruction needs to be permissionless so that the pool authority can claim on behalf of any delegator.",
-            "Needed to merge positions",
+            "Needed to merge positions and to process slashes.",
             "CHECK : This AccountInfo is safe because it's a signer"
           ],
           "writable": true,
@@ -620,74 +620,7 @@ export type CoordinatorPool = {
           ]
         },
         {
-          "name": "stakeAccount",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  115,
-                  116,
-                  97,
-                  107,
-                  105,
-                  110,
-                  103,
-                  95,
-                  97,
-                  99,
-                  99,
-                  111,
-                  117,
-                  110,
-                  116
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "stake_account.user_key",
-                "account": "stakingAccount"
-              }
-            ],
-            "program": {
-              "kind": "const",
-              "value": [
-                209,
-                29,
-                131,
-                221,
-                214,
-                12,
-                244,
-                206,
-                203,
-                149,
-                189,
-                52,
-                135,
-                150,
-                129,
-                27,
-                6,
-                102,
-                50,
-                107,
-                252,
-                17,
-                109,
-                10,
-                8,
-                90,
-                212,
-                175,
-                48,
-                95,
-                187,
-                255
-              ]
-            }
-          }
+          "name": "stakeAccount"
         },
         {
           "name": "delegationRecord",
@@ -890,14 +823,17 @@ export type CoordinatorPool = {
           }
         },
         {
+          "name": "coordinator",
+          "docs": [
+            "CHECK : The coordinator will be checked against data in the pool_data"
+          ]
+        },
+        {
           "name": "coordinatorPoolData",
           "writable": true,
           "relations": [
             "poolConfig"
           ]
-        },
-        {
-          "name": "coordinator"
         },
         {
           "name": "slashEvent",
@@ -921,7 +857,7 @@ export type CoordinatorPool = {
                 ]
               },
               {
-                "kind": "arg",
+                "kind": "account",
                 "path": "coordinator"
               },
               {
@@ -944,10 +880,6 @@ export type CoordinatorPool = {
         }
       ],
       "args": [
-        {
-          "name": "coordinator",
-          "type": "pubkey"
-        },
         {
           "name": "index",
           "type": "u64"
@@ -1865,7 +1797,7 @@ export type CoordinatorPool = {
         {
           "name": "coordinator",
           "docs": [
-            "The coordinator being slashed"
+            "The coordinator being slashed, here it is the wallet address that maps to the coordinator PDA"
           ],
           "relations": [
             "slashEvent"
@@ -1892,7 +1824,7 @@ export type CoordinatorPool = {
                 ]
               },
               {
-                "kind": "arg",
+                "kind": "account",
                 "path": "coordinator"
               },
               {
@@ -1930,7 +1862,7 @@ export type CoordinatorPool = {
                 ]
               },
               {
-                "kind": "arg",
+                "kind": "account",
                 "path": "coordinator"
               },
               {
@@ -2058,7 +1990,32 @@ export type CoordinatorPool = {
           }
         },
         {
-          "name": "depositCustody"
+          "name": "depositCustody",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "stakeAccountOwner"
+              }
+            ],
+            "program": {
+              "kind": "account",
+              "path": "stakingProgram"
+            }
+          }
         },
         {
           "name": "slashCustody",
@@ -2342,6 +2299,12 @@ export type CoordinatorPool = {
           }
         },
         {
+          "name": "slashCustody"
+        },
+        {
+          "name": "crnchMint"
+        },
+        {
           "name": "systemProgram",
           "address": "11111111111111111111111111111111"
         }
@@ -2510,6 +2473,12 @@ export type CoordinatorPool = {
           }
         },
         {
+          "name": "slashCustody"
+        },
+        {
+          "name": "crnchMint"
+        },
+        {
           "name": "systemProgram",
           "address": "11111111111111111111111111111111"
         }
@@ -2579,6 +2548,12 @@ export type CoordinatorPool = {
               }
             ]
           }
+        },
+        {
+          "name": "slashCustody"
+        },
+        {
+          "name": "crnchMint"
         },
         {
           "name": "systemProgram",
@@ -2652,6 +2627,12 @@ export type CoordinatorPool = {
           }
         },
         {
+          "name": "slashCustody"
+        },
+        {
+          "name": "crnchMint"
+        },
+        {
           "name": "systemProgram",
           "address": "11111111111111111111111111111111"
         }
@@ -2723,6 +2704,12 @@ export type CoordinatorPool = {
           }
         },
         {
+          "name": "slashCustody"
+        },
+        {
+          "name": "crnchMint"
+        },
+        {
           "name": "systemProgram",
           "address": "11111111111111111111111111111111"
         }
@@ -2733,71 +2720,6 @@ export type CoordinatorPool = {
           "type": "u64"
         }
       ]
-    },
-    {
-      "name": "updateSlashCustody",
-      "discriminator": [
-        107,
-        161,
-        6,
-        85,
-        217,
-        97,
-        14,
-        91
-      ],
-      "accounts": [
-        {
-          "name": "rewardProgramAuthority",
-          "signer": true
-        },
-        {
-          "name": "poolConfig",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  111,
-                  114,
-                  100,
-                  105,
-                  110,
-                  97,
-                  116,
-                  111,
-                  114,
-                  95,
-                  112,
-                  111,
-                  111,
-                  108,
-                  95,
-                  99,
-                  111,
-                  110,
-                  102,
-                  105,
-                  103,
-                  95,
-                  118,
-                  51
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "slashCustody"
-        },
-        {
-          "name": "crnchMint"
-        }
-      ],
-      "args": []
     },
     {
       "name": "updateStakerFundPct",
@@ -2857,6 +2779,12 @@ export type CoordinatorPool = {
               }
             ]
           }
+        },
+        {
+          "name": "slashCustody"
+        },
+        {
+          "name": "crnchMint"
         },
         {
           "name": "systemProgram",

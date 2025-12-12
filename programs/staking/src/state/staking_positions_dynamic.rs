@@ -290,16 +290,6 @@ impl<'a> DynamicPositionArray<'a> {
     /// Iterates through all positions and for each position targeting the coordinator:
     /// - Calculates slash amount: (amount * slash_ratio) / 1,000,000
     /// - Reduces position amount or deletes position if fully slashed
-    /// - Returns total amount slashed across all positions
-    ///
-    /// # Arguments
-    /// * `current_epoch` - The current epoch (for position state checks)
-    /// * `coordinator` - The coordinator pubkey to slash positions for
-    /// * `slash_ratio` - Ratio to slash (0-1,000,000 representing 0-100% with 6 decimals)
-    /// * `next_index` - Mutable reference to the next position index counter
-    ///
-    /// # Returns
-    /// Total amount slashed across all positions
     pub fn slash_positions(
         &mut self,
         current_epoch: u64,

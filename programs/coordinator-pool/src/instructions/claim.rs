@@ -1,5 +1,6 @@
 use anchor_lang::prelude::*;
-use shared::constants::ANCHOR_DISCRIMINATOR_CONSTANT;
+use shared::constants::{ANCHOR_DISCRIMINATOR_CONSTANT, COORDINATOR_SEED_CONSTANT};
+use shared::coordinator::{self, Coordinator};
 
 use crate::errors::CoordinatorPoolError;
 use crate::utils::clock::get_current_epoch;
@@ -9,14 +10,14 @@ use crate::{
     state::coordinator_pool::CoordinatorPoolData, state::delegation_record::DelegationRecord,
 };
 use anchor_spl::token::{Token, TokenAccount};
-use staking::constants::{STAKING_ACCOUNT_SEED, STAKING_POSITIONS_SEED};
+use staking::constants::STAKING_POSITIONS_SEED;
 use staking::state::{DynamicPositionArray, StakingAccount};
 
 #[derive(Accounts)]
 pub struct Claim<'info> {
     /// Pays rent for delegation records; does not need to own the stake account.
     /// This instruction needs to be permissionless so that the pool authority can claim on behalf of any delegator.
-    /// Needed to merge positions
+    /// Needed to merge positions and to process slashes.
     /// CHECK : This AccountInfo is safe because it's a signer
     #[account(mut)]
     pub payer: Signer<'info>,
@@ -49,16 +50,9 @@ pub struct Claim<'info> {
     pub stake_account_custody: Account<'info, TokenAccount>,
 
     /// CHECK : The coordinator will be checked against data in the coordinator_pool_data
-    pub coordinator: AccountInfo<'info>,
+    pub coordinator: UncheckedAccount<'info>,
 
-    #[account(mut,
-        seeds = [
-            STAKING_ACCOUNT_SEED.as_bytes(),
-            stake_account.user_key.as_ref()
-        ],
-        bump = stake_account.bump,
-        seeds::program = staking::id()
-    )]
+    #[account()]
     pub stake_account: Account<'info, StakingAccount>,
 
     #[account(

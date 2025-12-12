@@ -12,7 +12,7 @@ use crate::utils::get_current_epoch;
 use crate::utils::types::frac64;
 
 #[derive(Accounts)]
-#[instruction(coordinator: Pubkey, index: u64)]
+#[instruction(index: u64)]
 pub struct CreateSlashEvent<'info> {
     #[account(
         mut,
@@ -29,10 +29,11 @@ pub struct CreateSlashEvent<'info> {
     )]
     pub pool_config: Account<'info, CoordinatorPoolConfig>,
 
+    /// CHECK : The coordinator will be checked against data in the pool_data
+    pub coordinator: AccountInfo<'info>,
+
     #[account(mut)]
     pub coordinator_pool_data: AccountLoader<'info, CoordinatorPoolData>,
-
-    pub coordinator: Account<'info, Coordinator>,
 
     #[account(
         init,
@@ -65,8 +66,7 @@ pub fn create_slash_event(
     let mut pool_data = ctx.accounts.coordinator_pool_data.load_mut()?;
 
     // Find coordinator index and validate it exists
-    let coordinator_owner = ctx.accounts.coordinator.owner;
-    let coordinator_index = pool_data.get_coordinator_index(&coordinator_owner)?;
+    let coordinator_index = pool_data.get_coordinator_index(&ctx.accounts.coordinator.key())?;
 
     // Validate index matches current counter (sequential creation)
     require_eq!(
@@ -93,7 +93,7 @@ pub fn create_slash_event(
     msg!(
         "Created slash event {} for coordinator {} at epoch {} with ratio {}",
         index,
-        coordinator_owner,
+        ctx.accounts.coordinator.key(),
         current_epoch,
         slash_ratio
     );

@@ -247,11 +247,16 @@ impl CoordinatorPoolData {
             return err!(CoordinatorPoolError::InvalidCoordinator);
         }
 
+        msg!("Looking for coordinator: {}", coordinator);
         for i in 0..MAX_COORDINATORS {
+            if self.coordinators[i] != Pubkey::default() {
+                msg!("Coordinator at index {}: {}", i, self.coordinators[i]);
+            }
             if self.coordinators[i] == *coordinator {
                 return Ok(i);
             }
         }
+        msg!("Coordinator not found in pool");
         err!(CoordinatorPoolError::CoordinatorNotFound)
     }
 

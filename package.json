@@ -14,6 +14,7 @@
     "lint:fix": "eslint . --fix",
     "flint": "yarn format && yarn lint:fix",
     "build:anchor": "anchor build && cp -r target/types/* packages/programs/src/ && cp -r target/idl/* packages/programs/src/",
+    "build:anchor:cp": "anchor build --program-name coordinator-pool && cp -r target/types/* packages/programs/src/ && cp -r target/idl/* packages/programs/src/ && yarn build:packages",
     "build:packages": "turbo run build",
     "build": "yarn build:anchor && turbo run build",
     "build:cli": "turbo run build --filter=@crunchdao/admin-cli --filter=@crunchdao/coordinator-cli --filter=@crunchdao/cruncher-cli",

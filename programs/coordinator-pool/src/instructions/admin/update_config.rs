@@ -2,6 +2,7 @@
 #![allow(unused_imports)]
 
 use anchor_lang::prelude::*;
+use anchor_spl::token::{Mint, TokenAccount};
 
 use crate::errors::CoordinatorPoolError;
 use crate::utils::clock::get_current_epoch;
@@ -22,6 +23,17 @@ pub struct UpdateConfig<'info> {
         has_one = reward_program_authority @ CoordinatorPoolError::InvalidRewardProgramAuthority,
     )]
     pub pool_config: Account<'info, CoordinatorPoolConfig>,
+
+    #[account(
+        token::mint = crnch_mint,
+        constraint = slash_custody.mint == pool_config.crnch_mint @ CoordinatorPoolError::InvalidMint,
+    )]
+    pub slash_custody: Account<'info, TokenAccount>,
+
+    #[account(
+        constraint = crnch_mint.key() == pool_config.crnch_mint @ CoordinatorPoolError::InvalidMint,
+    )]
+    pub crnch_mint: Account<'info, Mint>,
 
     pub system_program: Program<'info, System>,
 }
@@ -71,5 +83,12 @@ pub fn update_coordinator_fund_pct(
 
 pub fn update_staker_fund_pct(ctx: Context<UpdateConfig>, staker_fund_pct: u64) -> Result<()> {
     ctx.accounts.pool_config.staker_fund_pct = staker_fund_pct;
+    Ok(())
+}
+
+pub fn update_slash_custody(ctx: Context<UpdateConfig>) -> Result<()> {
+    let pool_config = &mut ctx.accounts.pool_config;
+
+    pool_config.slash_custody = ctx.accounts.slash_custody.key();
     Ok(())
 }

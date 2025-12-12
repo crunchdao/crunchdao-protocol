@@ -1,6 +1,5 @@
 use anchor_lang::prelude::*;
 use anchor_spl::token::{Token, TokenAccount};
-use shared::constants::COORDINATOR_SEED_CONSTANT;
 
 use crate::constants::*;
 use crate::errors::CoordinatorPoolError;
@@ -9,13 +8,12 @@ use crate::state::coordinator_pool::CoordinatorPoolData;
 use crate::state::delegation_record::DelegationRecord;
 use crate::state::slash::SlashEvent;
 use crate::utils::get_current_epoch;
-use shared::coordinator::Coordinator;
 use staking::constants::{STAKING_ACCOUNT_SEED, STAKING_CONFIG_SEED};
 use staking::program::Staking;
 use staking::state::StakingConfig;
 
 #[derive(Accounts)]
-#[instruction(coordinator: Pubkey, index: u64)]
+#[instruction(index: u64)]
 pub struct Slash<'info> {
     /// CHECK: Can be anyone - permissionless execution
     #[account(mut)]
@@ -31,17 +29,9 @@ pub struct Slash<'info> {
     #[account(mut)]
     pub coordinator_pool_data: AccountLoader<'info, CoordinatorPoolData>,
 
-    /// The coordinator wallet being slashed
+    /// The coordinator being slashed, here it is the wallet address that maps to the coordinator PDA
     /// CHECK: Validated against coordinator_pool_data.coordinators array
-    pub coordinator_owner: UncheckedAccount<'info>,
-
-    #[account(
-        mut,
-        seeds = [COORDINATOR_SEED_CONSTANT.as_bytes(), coordinator_owner.key().as_ref()],
-        bump = coordinator.bump,
-        seeds::program = shared::ID,
-    )]
-    pub coordinator: Account<'info, Coordinator>,
+    pub coordinator: UncheckedAccount<'info>,
 
     #[account(
         seeds = [SLASH_EVENT_SEED.as_bytes(), coordinator.key().as_ref(), index.to_be_bytes().as_ref()],
@@ -90,12 +80,19 @@ pub struct Slash<'info> {
     )]
     pub deposit_authority: AccountInfo<'info>,
 
-    /// CHECK: Validated as Token deposit account by staking program
-    pub deposit_custody: Account<'info, TokenAccount>,
+    /// CHECK: Validated as TokenAccount by staking program
+    #[account(
+        mut,
+        seeds = [DEPOSIT_SEED.as_bytes(), stake_account_owner.key().as_ref()],
+        bump,
+        seeds::program = staking_program.key(),
+    )]
+    pub deposit_custody: UncheckedAccount<'info>,
 
     #[account(
         mut,
         constraint = slash_custody.key() == slash_event.slash_custody @ CoordinatorPoolError::InvalidSlashCustody,
+        token::mint = pool_config.crnch_mint,
     )]
     pub slash_custody: Account<'info, TokenAccount>,
 
@@ -108,15 +105,9 @@ pub fn slash(ctx: Context<Slash>, index: u64) -> Result<()> {
     let slash_event = &ctx.accounts.slash_event;
     let delegation_record = &mut ctx.accounts.delegation_record;
     let pool_data = &mut ctx.accounts.coordinator_pool_data.load_mut()?;
-    let coordinator_owner_key = ctx.accounts.coordinator_owner.key();
+    let coordinator = ctx.accounts.coordinator.key();
 
-    require_keys_eq!(
-        ctx.accounts.coordinator.owner,
-        coordinator_owner_key,
-        CoordinatorPoolError::InvalidCoordinator
-    );
-
-    pool_data.get_coordinator_index(&coordinator_owner_key)?;
+    pool_data.get_coordinator_index(&coordinator)?;
 
     let current_epoch = get_current_epoch()?;
 
@@ -183,18 +174,18 @@ pub fn slash(ctx: Context<Slash>, index: u64) -> Result<()> {
         .with_signer(signer_seeds);
 
     let (locked_slashed, preunlocking_slashed) =
-        staking::cpi::slash_account(cpi_ctx, coordinator_owner_key, slash_event.slash_ratio)?.get();
+        staking::cpi::slash_account(cpi_ctx, coordinator, slash_event.slash_ratio)?.get();
 
     msg!(
         "Slashed {} tokens from stake account {} for coordinator {}",
         locked_slashed + preunlocking_slashed,
         ctx.accounts.stake_account.key(),
-        &coordinator_owner_key
+        &coordinator
     );
 
     // 8. Update pool accounting
     pool_data.apply_slash(
-        &coordinator_owner_key,
+        &coordinator,
         &ctx.accounts.stake_account.key(),
         locked_slashed,
         preunlocking_slashed,

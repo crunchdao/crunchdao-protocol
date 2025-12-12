@@ -23,6 +23,11 @@ import type { IdlAccounts } from "@coral-xyz/anchor";
 import { loadKeypair } from "@crunchdao/shared-cli";
 import { getSeasonsAddress } from "@crunchdao/sdk";
 import { convert_to_smallest_crunch_unit, setupCoordinatorPoolProgram } from "./spec.utils";
+import {
+  ASSOCIATED_TOKEN_PROGRAM_ID,
+  getOrCreateAssociatedTokenAccount,
+  TOKEN_PROGRAM_ID,
+} from "@solana/spl-token";
 
 setLevel("debug");
 
@@ -103,6 +108,19 @@ export async function initializeCoordinatorPoolIfNeeded(
 
   if (!poolConfig) {
     try {
+      const configPDA = await getCoordinatorPoolConfigPDA(poolProgram);
+      await getOrCreateAssociatedTokenAccount(
+        poolProgram.provider.connection,
+        REWARD_AUTHORITY_KEYPAIR,
+        CRNCH_TOKEN,
+        configPDA,
+        true,
+        undefined,
+        undefined,
+        TOKEN_PROGRAM_ID,
+        ASSOCIATED_TOKEN_PROGRAM_ID
+      );
+
       coordinatorPoolConfigOptions = coordinatorPoolConfigOptions || {
         rewardAuthority: REWARD_AUTHORITY_KEYPAIR,
         base_emission: new BN(1000000),
