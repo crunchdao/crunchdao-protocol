@@ -1,2 +1,2 @@
-pub mod cruncher_addressess;
-pub use cruncher_addressess::*;
+pub mod cruncher_addresses;
+pub use cruncher_addresses::*;
