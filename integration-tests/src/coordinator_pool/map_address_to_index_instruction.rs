@@ -12,7 +12,10 @@ use {
     },
     shared::{
         checkpoint::CheckpointClaimRecord,
-        constants::COORDINATOR_SEED_CONSTANT,
+        constants::{
+            CHECKPOINT_CLAIM_RECORD_SEED_CONSTANT, COORDINATOR_SEED_CONSTANT,
+            CRUNCHER_SEED_CONSTANT,
+        },
         coordinator::{Coordinator, CoordinatorState},
         CRUNCH_DISCRIMINATOR, ID as SHARED_ID,
     },
@@ -60,9 +63,24 @@ impl MapAddressTestEnv {
             .set_account(&self.crunch_pubkey, &AccountSharedData::from(account));
     }
 
-    pub fn set_claim_record(&mut self, owner: Pubkey, crunch: Pubkey) {
+    pub fn set_claim_record(&mut self, cruncher_wallet: Pubkey, crunch: Pubkey) {
+        // Derive the cruncher PDA from the cruncher wallet
+        let (cruncher_address, _) = Pubkey::find_program_address(
+            &[CRUNCHER_SEED_CONSTANT.as_bytes(), cruncher_wallet.as_ref()],
+            &SHARED_ID,
+        );
+
+        // Derive the claim record PDA
+        let (claim_record_pubkey, _) = Pubkey::find_program_address(
+            &[
+                CHECKPOINT_CLAIM_RECORD_SEED_CONSTANT.as_bytes(),
+                crunch.as_ref(),
+                cruncher_address.as_ref(),
+            ],
+            &SHARED_ID,
+        );
+
         let claim_record = CheckpointClaimRecord {
-            owner,
             cruncher_index: 0,
             crunch,
             checkpoint_index: 0,
@@ -78,7 +96,10 @@ impl MapAddressTestEnv {
             rent_epoch: 0,
         };
         self.context
-            .set_account(&self.claim_record_pubkey, &AccountSharedData::from(account));
+            .set_account(&claim_record_pubkey, &AccountSharedData::from(account));
+
+        // Update the stored claim_record_pubkey so tests use the new one
+        self.claim_record_pubkey = claim_record_pubkey;
     }
 }
 
@@ -162,9 +183,26 @@ pub async fn setup_map_address_env() -> MapAddressTestEnv {
         },
     );
 
-    let claim_record = Keypair::new();
+    // Derive the cruncher PDA from the cruncher wallet
+    let (cruncher_address, _cruncher_bump) = Pubkey::find_program_address(
+        &[
+            CRUNCHER_SEED_CONSTANT.as_bytes(),
+            cruncher_wallet.pubkey().as_ref(),
+        ],
+        &SHARED_ID,
+    );
+
+    // Derive the claim record PDA
+    let (claim_record_pubkey, _claim_record_bump) = Pubkey::find_program_address(
+        &[
+            CHECKPOINT_CLAIM_RECORD_SEED_CONSTANT.as_bytes(),
+            crunch.pubkey().as_ref(),
+            cruncher_address.as_ref(),
+        ],
+        &SHARED_ID,
+    );
+
     let checkpoint_claim_record = CheckpointClaimRecord {
-        owner: cruncher_wallet.pubkey(),
         cruncher_index: 0,
         crunch: crunch.pubkey(),
         checkpoint_index: 0,
@@ -176,7 +214,7 @@ pub async fn setup_map_address_env() -> MapAddressTestEnv {
         .unwrap();
     let claim_record_lamports = rent.minimum_balance(claim_record_data.len());
     program_test.add_account(
-        claim_record.pubkey(),
+        claim_record_pubkey,
         Account {
             lamports: claim_record_lamports,
             data: claim_record_data,
@@ -246,7 +284,7 @@ pub async fn setup_map_address_env() -> MapAddressTestEnv {
         cruncher_wallet,
         crunch_pubkey: crunch.pubkey(),
         crunch_lamports,
-        claim_record_pubkey: claim_record.pubkey(),
+        claim_record_pubkey,
         claim_record_lamports,
         coordinator_pubkey,
         pool_config_pubkey,
