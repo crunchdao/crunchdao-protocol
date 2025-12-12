@@ -1,20 +1,19 @@
-## Slash accounts 
+## Core Accounts
 
-The following accounts play a role in slashing.
+1. `SlashEvent`: PDA `[b"slash-event", coordinator, index]` holding `{epoch, slash_ratio, slash_custody, coordinator}` for a single scheduled slash.
+2. `CoordinatorPoolConfig.slash_custody`: SPL token account owned by the pool config PDA that permanently receives all slashed funds.
+3. `DelegationRecord`: PDA `[b"delegation_record", coordinator, stake_positions]` tracking `last_epoch` and `next_slash_event_index` for each (coordinator, delegator stake account) pair. It must exist before any slash can execute.
 
-1. SlashEvent: account that store a slash event
-2. CoordinatorPoolConfig.slash_custody address of the token account where slash funds end up in
-3. DelegationRecord.next_slash_event_index
+## Workflow
 
-# Slash workflow
-
-1. a slash event for a coordinator is created by an admin/authority
-2. the coordinator positions are slashed right away(is this true?)
-3. slashed means, amounts in positions reduced by the slash_ratio and the tokens slashed are transferred from the user slash account(deposit account) into the slash custody
-4. on every claim the last processed slash event is checked and before claiming the open slash events should be processed(one by one or?). These are separate instrucitons to execute
-5. before someone can claim the DelegationRecord need to have been creating in claim? So before you can slahs someones positions a claims needs to have beeen run(how docuent this?) 
-6. to slash all accounts that have posision open on e slashed coordiantor, slash needs to be run on all of them in the same epoch. Because of this it should be permissionless instruction that gets scheduled
-
+1. **Create Slash Event (admin-only)**: The reward program authority calls `create_slash_event(coordinator, index, slash_ratio, slash_custody)` after ensuring `coordinator_pool_data.num_slash_events[coordinator] == index`. This snapshots the current epoch and increments the coordinator’s event counter.
+2. **Initialize Delegation Records**: Delegation records are lazily created (via `claim` or the same seeds) so executors must ensure every stake account for that coordinator has a PDA before attempting `slash`. Without it, the instruction fails the seeds constraint.
+3. **Execute Slash (permissionless)**: Anyone can call `slash(coordinator, index)` for a particular stake account in the same epoch the event was created. The instruction enforces sequential processing (`delegation_record.next_slash_event_index`) and skips silently if the epoch already advanced.
+4. **Effects of Slash**:
+   - Calls `staking::slash_account` to reduce every position targeting that coordinator by `slash_ratio`. The CPI transfers the slashed tokens from the stake account’s deposit custody to the global `slash_custody`.
+   - `CoordinatorPoolData.apply_slash` immediately subtracts the slashed amounts from the coordinator’s self/delegated totals (locked and preunlocking) so rewards stop accruing.
+5. **Claim Path Interaction**: Claiming rewards first advances the delegation record to the current epoch, then checks for pending slash events. Executors should process slash events before allowing claims to ensure the next index matches.
+6. **Coverage**: To fully penalize a coordinator in a given epoch, `slash` must be executed for every delegator stake account that had exposure. Because it is permissionless, watchdogs can schedule batches that iterate over all known stake accounts during the slash window.
 
 
 
