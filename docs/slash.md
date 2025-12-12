@@ -12,7 +12,7 @@
 4. **Effects of Slash**:
    - Calls `staking::slash_account` to reduce every position targeting that coordinator by `slash_ratio`. The CPI transfers the slashed tokens from the stake account’s deposit custody to the global `slash_custody`.
    - `CoordinatorPoolData.apply_slash` immediately subtracts the slashed amounts from the coordinator’s self/delegated totals (locked and preunlocking) so rewards stop accruing.
-5. **Claim Path Interaction**: Claiming rewards first advances the delegation record to the current epoch, then checks for pending slash events. Executors should process slash events before allowing claims to ensure the next index matches.
+5. **Claim Path Interaction**: Claiming rewards advances the delegation record to the current epoch. The `next_slash_event_index` field in `DelegationRecord` tracks which slash events have been processed for each stake account. The `slash` instruction enforces sequential processing by requiring `delegation_record.next_slash_event_index == index` and increments it after execution.
 6. **Coverage**: To fully penalize a coordinator in a given epoch, `slash` must be executed for every delegator stake account that had exposure. Because it is permissionless, watchdogs can schedule batches that iterate over all known stake accounts during the slash window.
 
 
