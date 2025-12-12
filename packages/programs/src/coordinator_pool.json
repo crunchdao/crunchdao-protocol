@@ -1959,15 +1959,14 @@
           "signer": true
         },
         {
+          "name": "crunch"
+        },
+        {
           "name": "pool_data",
           "writable": true
         }
       ],
       "args": [
-        {
-          "name": "crunch",
-          "type": "pubkey"
-        },
         {
           "name": "cruncher_emission_amount",
           "type": "u64"

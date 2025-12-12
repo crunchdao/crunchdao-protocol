@@ -2,10 +2,15 @@ use anchor_lang::prelude::*;
 
 use crate::errors::CoordinatorPoolError;
 use crate::state::coordinator_pool::{CoordinatorPoolData, CrunchEmissionConfig};
+use crate::utils::utils::require_crunch_from_coordinator;
 
 #[derive(Accounts)]
 pub struct SetCoordinatorCrunchEmissionConfig<'info> {
     pub coordinator: Signer<'info>,
+
+    /// CHECK: Manual deserialization to extract and verify coordinator field
+    #[account()]
+    pub crunch: UncheckedAccount<'info>,
 
     #[account(mut)]
     pub pool_data: AccountLoader<'info, CoordinatorPoolData>,
@@ -15,15 +20,11 @@ pub fn set_coordinator_crunch_emission_config(
     ctx: Context<SetCoordinatorCrunchEmissionConfig>,
     //I considered passing this in as a crunch account and validating ownership, but for now this is simpler
     //will add the validation in the FE call, if the coordinator will hack this it will just waste their own crunch config space
-    crunch: Pubkey,
     cruncher_emission_amount: u64,
     dataprovider_emission_amount: u64,
     compute_provider_emission_amount: u64,
 ) -> Result<()> {
-    require!(
-        crunch != Pubkey::default(),
-        CoordinatorPoolError::InvalidCrunch
-    );
+    require_crunch_from_coordinator(&ctx.accounts.crunch, &ctx.accounts.coordinator.key())?;
 
     let coordinator = ctx.accounts.coordinator.key();
 
@@ -36,6 +37,7 @@ pub fn set_coordinator_crunch_emission_config(
     let mut crunch_index: Option<usize> = None;
     let mut empty_slot: Option<usize> = None;
 
+    let crunch = ctx.accounts.crunch.key();
     for i in 0..crate::constants::MAX_CRUNCHES_PER_COORDINATOR {
         let config = pool_data.coordinator_crunch_fund_config[coordinator_index][i];
 

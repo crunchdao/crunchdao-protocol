@@ -52,7 +52,6 @@ pub fn add_emission_checkpoint(
     data_provider_addresses: Vec<Pubkey>, // Changed from indices to addresses
     data_provider_rewards: Vec<u64>,
 ) -> Result<()> {
-    let crunch = ctx.accounts.crunch.key();
     require_crunch_from_coordinator(&ctx.accounts.crunch, &ctx.accounts.coordinator.key())?;
 
     require!(
@@ -176,7 +175,7 @@ pub fn add_emission_checkpoint(
         CoordinatorPoolError::CheckpointBufferNeedsAdvancing
     );
     // Set the crunch and epoch
-    checkpoint.crunch = crunch;
+    checkpoint.crunch = ctx.accounts.crunch.key();
     checkpoint.epoch = get_current_epoch()?;
 
     // Initialize all emissions to default (zero)

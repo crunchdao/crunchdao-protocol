@@ -1965,15 +1965,14 @@ export type CoordinatorPool = {
           "signer": true
         },
         {
+          "name": "crunch"
+        },
+        {
           "name": "poolData",
           "writable": true
         }
       ],
       "args": [
-        {
-          "name": "crunch",
-          "type": "pubkey"
-        },
         {
           "name": "cruncherEmissionAmount",
           "type": "u64"
