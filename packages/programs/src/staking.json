@@ -1549,8 +1549,7 @@
           "name": "slash_ratio",
           "type": "u64"
         }
-      ],
-      "returns": "u64"
+      ]
     },
     {
       "name": "update_config",
@@ -2145,6 +2144,11 @@
       "code": 6033,
       "name": "AlreadyUnlocking",
       "msg": "Position already unlocking"
+    },
+    {
+      "code": 6034,
+      "name": "InvalidPositionLockingState",
+      "msg": "Invalid position locking state"
     }
   ],
   "types": [
