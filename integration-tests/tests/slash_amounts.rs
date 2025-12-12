@@ -1,24 +1,25 @@
 use {
-    anchor_lang::{InstructionData, ToAccountMetas},
-    anchor_spl::token::spl_token,
     coordinator_pool::state::{
         coordinator_pool::CoordinatorPoolData, delegation_record::DelegationRecord,
     },
     integration_tests::{
-        coordinator_pool::instructions::{
-            add_coordinator_to_pool, add_delegation, advance_epoch, create_slash_event,
-            initialise_seasons, slash,
+        coordinator_pool::{
+            claim_instruction::claim,
+            instructions::{
+                add_coordinator_to_pool, add_delegation, advance_epoch, create_slash_event,
+                initialise_seasons, slash,
+            },
         },
         setup::{setup, SetupProps},
         staking_helpers::instructions::create_stake_account,
         utils::{
             clock::advance_epochs,
-            helpers::{fetch_account_data, fetch_zero_copy_account, submit_transaction},
+            helpers::{fetch_account_data, fetch_zero_copy_account},
             token::{get_token_balance, mint_to},
         },
     },
-    solana_sdk::{instruction::Instruction, pubkey::Pubkey, signer::Signer, system_program},
-    staking::constants::{DEPOSIT_SEED, STAKING_ACCOUNT_SEED, STAKING_POSITIONS_SEED},
+    solana_sdk::{pubkey::Pubkey, signer::Signer},
+    staking::constants::{DEPOSIT_SEED, STAKING_ACCOUNT_SEED},
 };
 
 #[tokio::test]
@@ -79,23 +80,6 @@ async fn test_slash_validates_actual_amounts() {
     .await
     .unwrap();
 
-    // Derive stake account and positions
-    let stake_account_pubkey = Pubkey::find_program_address(
-        &[
-            STAKING_ACCOUNT_SEED.as_bytes(),
-            ctx.coordinator.pubkey().as_ref(),
-        ],
-        &staking::ID,
-    )
-    .0;
-
-    let stake_positions = Pubkey::create_with_seed(
-        &ctx.coordinator.pubkey(),
-        STAKING_POSITIONS_SEED,
-        &staking::ID,
-    )
-    .unwrap();
-
     // Advance 2 epochs so position becomes LOCKED (not LOCKING)
     // Epoch 0: Position created (LOCKING)
     // Epoch 1: Position is LOCKED
@@ -117,47 +101,28 @@ async fn test_slash_validates_actual_amounts() {
     .unwrap();
 
     // Call claim to initialize DelegationRecord
-    let delegation_record = Pubkey::find_program_address(
-        &[
-            coordinator_pool::constants::DELEGATION_RECORD.as_bytes(),
-            ctx.coordinator.pubkey().as_ref(),
-            stake_account_pubkey.as_ref(),
-        ],
-        &coordinator_pool::ID,
-    )
-    .0;
-
-    let claim_accounts = coordinator_pool::accounts::Claim {
-        payer: ctx.payer.pubkey(),
-        stake_positions,
-        coordinator_pool_data: ctx.pool_data_pubkey,
-        pool_config: ctx.pool_config_pubkey,
-        pool_reward_custody: ctx.slash_custody,
-        stake_account_custody: coordinator_deposit,
-        coordinator: ctx.coordinator.pubkey(),
-        stake_account: stake_account_pubkey,
-        delegation_record,
-        token_program: spl_token::ID,
-        system_program: system_program::ID,
-    };
-
-    let claim_ix = Instruction {
-        program_id: coordinator_pool::ID,
-        accounts: claim_accounts.to_account_metas(None),
-        data: coordinator_pool::instruction::Claim {}.data(),
-    };
-
-    submit_transaction(
+    claim(
         &mut ctx.banks_client,
-        &[claim_ix],
-        &ctx.payer.pubkey(),
-        &[&ctx.payer],
-        "Init delegation record via claim",
+        &ctx.payer,
+        &ctx.pool_data_pubkey,
+        &ctx.pool_config_pubkey,
+        &ctx.slash_custody,
+        &ctx.coordinator.pubkey(),
     )
     .await
     .unwrap();
 
     println!("Claim executed - delegation record initialized");
+
+    // Derive stake account for later validation
+    let stake_account_pubkey = Pubkey::find_program_address(
+        &[
+            STAKING_ACCOUNT_SEED.as_bytes(),
+            ctx.coordinator.pubkey().as_ref(),
+        ],
+        &staking::ID,
+    )
+    .0;
 
     // Get token balances before slash
     let coordinator_deposit_before =

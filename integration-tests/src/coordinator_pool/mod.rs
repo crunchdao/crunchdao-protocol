@@ -1,3 +1,4 @@
+pub mod claim_instruction;
 pub mod create_slash_event_instruction;
 pub mod instructions;
 pub mod merge_delegation_positions_instruction;
