@@ -1590,7 +1590,7 @@
               },
               {
                 "kind": "account",
-                "path": "stake_account_positions"
+                "path": "stake_account"
               }
             ]
           }
@@ -1860,6 +1860,9 @@
           "name": "coordinator",
           "docs": [
             "The coordinator being slashed"
+          ],
+          "relations": [
+            "slash_event"
           ]
         },
         {
@@ -3291,6 +3294,11 @@
       "code": 6052,
       "name": "SeasonIsLocked",
       "msg": "Season is locked"
+    },
+    {
+      "code": 6053,
+      "name": "InvalidCoordinatorInSlashEvent",
+      "msg": "Invalid coordinator in slash event"
     }
   ],
   "types": [

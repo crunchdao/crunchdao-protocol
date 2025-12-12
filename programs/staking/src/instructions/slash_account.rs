@@ -79,12 +79,7 @@ pub fn slash_account(
         total_slashed,
         locked_slashed,
         preunlocking_slashed,
-    } = stake_positions.slash_positions(
-        current_epoch,
-        next_index & coordinator,
-        slash_ratio,
-        next_index,
-    )?;
+    } = stake_positions.slash_positions(current_epoch, next_index, &coordinator, slash_ratio)?;
 
     let stake_account = &ctx.accounts.stake_account.key();
 

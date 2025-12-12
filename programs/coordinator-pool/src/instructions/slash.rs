@@ -165,7 +165,7 @@ pub fn slash(ctx: Context<Slash>, index: u64) -> Result<()> {
     let cpi_ctx = CpiContext::new(ctx.accounts.staking_program.to_account_info(), cpi_accounts)
         .with_signer(signer_seeds);
 
-    let slashed_amount = staking::cpi::slash_account(
+    let (locked_slashed, preunlocking_slashed) = staking::cpi::slash_account(
         cpi_ctx,
         *ctx.accounts.coordinator.key,
         slash_event.slash_ratio,
@@ -174,7 +174,7 @@ pub fn slash(ctx: Context<Slash>, index: u64) -> Result<()> {
 
     msg!(
         "Slashed {} tokens from stake account {} for coordinator {}",
-        slashed_amount,
+        locked_slashed + preunlocking_slashed,
         ctx.accounts.stake_account.key(),
         &*ctx.accounts.coordinator.key
     );
@@ -183,7 +183,8 @@ pub fn slash(ctx: Context<Slash>, index: u64) -> Result<()> {
     pool_data.apply_slash(
         &*ctx.accounts.coordinator.key,
         &ctx.accounts.stake_account.key(),
-        slashed_amount,
+        locked_slashed,
+        preunlocking_slashed,
         current_epoch,
     )?;
 

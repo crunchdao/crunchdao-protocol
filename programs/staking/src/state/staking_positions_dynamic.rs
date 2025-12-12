@@ -304,7 +304,6 @@ impl<'a> DynamicPositionArray<'a> {
         &mut self,
         current_epoch: u64,
         next_index: &mut u8,
-        custody_account_amount: u64,
         coordinator: &Pubkey,
         slash_ratio: u64,
     ) -> Result<SlashedAmounts> {
@@ -343,7 +342,8 @@ impl<'a> DynamicPositionArray<'a> {
                             preunlocking_slashed += to_slash;
                         }
                         _ => {
-                            return Err(error!(ErrorCode::InvalidPosition));
+                            //given the check on prev state this should never happen
+                            return Err(error!(ErrorCode::InvalidPositionLockingState));
                         }
                     }
 

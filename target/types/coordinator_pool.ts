@@ -1596,7 +1596,7 @@ export type CoordinatorPool = {
               },
               {
                 "kind": "account",
-                "path": "stakeAccountPositions"
+                "path": "stakeAccount"
               }
             ]
           }
@@ -1866,6 +1866,9 @@ export type CoordinatorPool = {
           "name": "coordinator",
           "docs": [
             "The coordinator being slashed"
+          ],
+          "relations": [
+            "slashEvent"
           ]
         },
         {
@@ -3297,6 +3300,11 @@ export type CoordinatorPool = {
       "code": 6052,
       "name": "seasonIsLocked",
       "msg": "Season is locked"
+    },
+    {
+      "code": 6053,
+      "name": "invalidCoordinatorInSlashEvent",
+      "msg": "Invalid coordinator in slash event"
     }
   ],
   "types": [

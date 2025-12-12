@@ -1555,8 +1555,7 @@ export type Staking = {
           "name": "slashRatio",
           "type": "u64"
         }
-      ],
-      "returns": "u64"
+      ]
     },
     {
       "name": "updateConfig",
@@ -2151,6 +2150,11 @@ export type Staking = {
       "code": 6033,
       "name": "alreadyUnlocking",
       "msg": "Position already unlocking"
+    },
+    {
+      "code": 6034,
+      "name": "invalidPositionLockingState",
+      "msg": "Invalid position locking state"
     }
   ],
   "types": [
