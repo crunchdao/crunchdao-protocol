@@ -635,12 +635,14 @@ impl CoordinatorPoolData {
         };
 
         // Immediately reduce active delegation, so rewards stop accruing right away
-        // pre unlocking positions slashed are deducted right
         del_state.total_delegation -= locked_slashed + preunlocking_slashed;
-        // If the poisiton was closed and is still in PREUNLOCKING state, there is still that amount waiting to be
-        // subtracted from total delegation at the end of the epoch, but we have already removed it from total now,
-        // so we need to adjust the delta delegation to not subtract it again at the end of the epoch
-        del_state.delta_delegation += TryInto::<i64>::try_into(preunlocking_slashed)?;
+
+        // Also reduce delta_delegation by preunlocking amount to prevent double-counting.
+        // When positions are slashed while PREUNLOCKING, they contribute to both the current
+        // total_delegation (which we just reduced) and the pending delta_delegation.
+        // We must reduce delta too, otherwise the slash would be partially reversed when
+        // delta is applied at epoch end.
+        del_state.delta_delegation -= TryInto::<i64>::try_into(preunlocking_slashed)?;
 
         Ok(())
     }
