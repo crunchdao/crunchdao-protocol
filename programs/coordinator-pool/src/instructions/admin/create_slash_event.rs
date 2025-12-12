@@ -53,7 +53,6 @@ pub struct CreateSlashEvent<'info> {
 
 pub fn create_slash_event(
     ctx: Context<CreateSlashEvent>,
-    coordinator: Pubkey,
     index: u64,
     slash_ratio: frac64,
 ) -> Result<()> {
@@ -66,7 +65,8 @@ pub fn create_slash_event(
     let mut pool_data = ctx.accounts.coordinator_pool_data.load_mut()?;
 
     // Find coordinator index and validate it exists
-    let coordinator_index = pool_data.get_coordinator_index(&coordinator)?;
+    let coordinator_owner = ctx.accounts.coordinator.owner;
+    let coordinator_index = pool_data.get_coordinator_index(&coordinator_owner)?;
 
     // Validate index matches current counter (sequential creation)
     require_eq!(
@@ -82,7 +82,7 @@ pub fn create_slash_event(
     let slash_event = &mut ctx.accounts.slash_event;
     slash_event.epoch = current_epoch;
     slash_event.slash_ratio = slash_ratio;
-    slash_event.coordinator = coordinator;
+    slash_event.coordinator = ctx.accounts.coordinator.key();
     slash_event.slash_custody = ctx.accounts.slash_custody.key();
 
     // Increment the slash event counter for this coordinator
@@ -93,7 +93,7 @@ pub fn create_slash_event(
     msg!(
         "Created slash event {} for coordinator {} at epoch {} with ratio {}",
         index,
-        coordinator,
+        coordinator_owner,
         current_epoch,
         slash_ratio
     );

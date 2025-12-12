@@ -1,5 +1,6 @@
 use anchor_lang::prelude::*;
 use anchor_spl::token::{Token, TokenAccount};
+use shared::constants::COORDINATOR_SEED_CONSTANT;
 
 use crate::constants::*;
 use crate::errors::CoordinatorPoolError;
@@ -8,6 +9,7 @@ use crate::state::coordinator_pool::CoordinatorPoolData;
 use crate::state::delegation_record::DelegationRecord;
 use crate::state::slash::SlashEvent;
 use crate::utils::get_current_epoch;
+use shared::coordinator::Coordinator;
 use staking::constants::{STAKING_ACCOUNT_SEED, STAKING_CONFIG_SEED};
 use staking::program::Staking;
 use staking::state::StakingConfig;
@@ -29,9 +31,17 @@ pub struct Slash<'info> {
     #[account(mut)]
     pub coordinator_pool_data: AccountLoader<'info, CoordinatorPoolData>,
 
-    /// The coordinator being slashed
+    /// The coordinator wallet being slashed
     /// CHECK: Validated against coordinator_pool_data.coordinators array
-    pub coordinator: UncheckedAccount<'info>,
+    pub coordinator_owner: UncheckedAccount<'info>,
+
+    #[account(
+        mut,
+        seeds = [COORDINATOR_SEED_CONSTANT.as_bytes(), coordinator_owner.key().as_ref()],
+        bump = coordinator.bump,
+        seeds::program = shared::ID,
+    )]
+    pub coordinator: Account<'info, Coordinator>,
 
     #[account(
         seeds = [SLASH_EVENT_SEED.as_bytes(), coordinator.key().as_ref(), index.to_be_bytes().as_ref()],
@@ -98,8 +108,15 @@ pub fn slash(ctx: Context<Slash>, index: u64) -> Result<()> {
     let slash_event = &ctx.accounts.slash_event;
     let delegation_record = &mut ctx.accounts.delegation_record;
     let pool_data = &mut ctx.accounts.coordinator_pool_data.load_mut()?;
+    let coordinator_owner_key = ctx.accounts.coordinator_owner.key();
 
-    pool_data.get_coordinator_index(&*ctx.accounts.coordinator.key)?;
+    require_keys_eq!(
+        ctx.accounts.coordinator.owner,
+        coordinator_owner_key,
+        CoordinatorPoolError::InvalidCoordinator
+    );
+
+    pool_data.get_coordinator_index(&coordinator_owner_key)?;
 
     let current_epoch = get_current_epoch()?;
 
@@ -165,23 +182,19 @@ pub fn slash(ctx: Context<Slash>, index: u64) -> Result<()> {
     let cpi_ctx = CpiContext::new(ctx.accounts.staking_program.to_account_info(), cpi_accounts)
         .with_signer(signer_seeds);
 
-    let (locked_slashed, preunlocking_slashed) = staking::cpi::slash_account(
-        cpi_ctx,
-        *ctx.accounts.coordinator.key,
-        slash_event.slash_ratio,
-    )?
-    .get();
+    let (locked_slashed, preunlocking_slashed) =
+        staking::cpi::slash_account(cpi_ctx, coordinator_owner_key, slash_event.slash_ratio)?.get();
 
     msg!(
         "Slashed {} tokens from stake account {} for coordinator {}",
         locked_slashed + preunlocking_slashed,
         ctx.accounts.stake_account.key(),
-        &*ctx.accounts.coordinator.key
+        &coordinator_owner_key
     );
 
     // 8. Update pool accounting
     pool_data.apply_slash(
-        &*ctx.accounts.coordinator.key,
+        &coordinator_owner_key,
         &ctx.accounts.stake_account.key(),
         locked_slashed,
         preunlocking_slashed,
