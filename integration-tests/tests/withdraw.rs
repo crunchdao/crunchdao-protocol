@@ -4,7 +4,10 @@ use {
     integration_tests::{
         assert_anchor_error,
         coordinator_pool::{
-            instructions::{add_coordinator_to_pool, add_delegation, remove_delegation},
+            instructions::{
+                add_coordinator_to_pool, add_delegation, advance_epoch, initialise_seasons,
+                remove_delegation,
+            },
             merge_delegation_positions_instruction::merge_delegation_positions,
         },
         setup::{setup, SetupProps, TestContext},
@@ -155,12 +158,27 @@ async fn test_delegate_withdraw_cooldown_and_merge() {
     let wallet_balance = get_token_balance(&mut ctx.banks_client, &user_wallet.pubkey()).await;
     assert_eq!(wallet_balance, delegation_amount);
 
-    let coordinator_owner = ctx.coordinator.pubkey();
+    // Initialize seasons if needed (required for advance_epoch)
+    initialise_seasons(&mut ctx.banks_client, &ctx.payer)
+        .await
+        .ok(); // Ignore error if already initialized
+
+    // Advance coordinator pool epoch to match current epoch
+    advance_epoch(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        &ctx.pool_data_pubkey,
+        &ctx.slash_custody,
+    )
+    .await
+    .unwrap();
+
+    // Use coordinator owner for delegation_record derivation
     let delegation_record = Pubkey::find_program_address(
         &[
             coordinator_pool::constants::DELEGATION_RECORD.as_bytes(),
-            coordinator_owner.as_ref(),
-            stake_positions.as_ref(),
+            ctx.coordinator.pubkey().as_ref(),
+            stake_account_pubkey.as_ref(),
         ],
         &coordinator_pool::ID,
     )
@@ -173,7 +191,7 @@ async fn test_delegate_withdraw_cooldown_and_merge() {
         pool_config: ctx.pool_config_pubkey,
         pool_reward_custody: ctx.slash_custody,
         stake_account_custody: user_deposit,
-        coordinator: coordinator_owner,
+        coordinator: ctx.coordinator.pubkey(),
         stake_account: stake_account_pubkey,
         delegation_record,
         token_program: spl_token::ID,
@@ -196,13 +214,12 @@ async fn test_delegate_withdraw_cooldown_and_merge() {
     .await
     .unwrap();
 
-    let coordinator_key = coordinator_owner;
-
+    // Use coordinator owner for merge_delegation_positions
     merge_delegation_positions(
         &mut ctx.banks_client,
         &ctx.payer,
         &ctx.pool_data_pubkey,
-        &coordinator_key,
+        &ctx.coordinator.pubkey(),
     )
     .await
     .unwrap();

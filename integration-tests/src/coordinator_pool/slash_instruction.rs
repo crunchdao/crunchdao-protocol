@@ -20,8 +20,8 @@ pub async fn slash(
     banks_client: &mut BanksClient,
     executor: &Keypair,
     pool_data_pubkey: &Pubkey,
-    coordinator_pda: &Pubkey,
-    _coordinator_owner: &Pubkey,
+    _coordinator_pda: &Pubkey,
+    coordinator_owner: &Pubkey,
     stake_account_owner: &Pubkey,
     slash_custody: &Pubkey,
     index: u64,
@@ -48,7 +48,7 @@ pub async fn slash(
     let slash_event = Pubkey::find_program_address(
         &[
             SLASH_EVENT_SEED.as_bytes(),
-            coordinator_pda.as_ref(),
+            coordinator_owner.as_ref(),
             index.to_be_bytes().as_ref(),
         ],
         &coordinator_pool::ID,
@@ -58,7 +58,7 @@ pub async fn slash(
     let delegation_record = Pubkey::find_program_address(
         &[
             DELEGATION_RECORD.as_bytes(),
-            coordinator_pda.as_ref(),
+            coordinator_owner.as_ref(),
             stake_account.as_ref(),
         ],
         &coordinator_pool::ID,
@@ -81,7 +81,7 @@ pub async fn slash(
         executor: executor.pubkey(),
         pool_config,
         coordinator_pool_data: *pool_data_pubkey,
-        coordinator: *coordinator_pda,
+        coordinator: *coordinator_owner,
         slash_event,
         delegation_record,
         staking_config,
