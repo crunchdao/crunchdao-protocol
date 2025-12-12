@@ -8,7 +8,9 @@ use crate::state::{
 use crate::utils::utils::require_crunch_from_coordinator;
 use anchor_lang::prelude::*;
 use shared::checkpoint::CheckpointClaimRecord;
-use shared::constants::COORDINATOR_SEED_CONSTANT;
+use shared::constants::{
+    CHECKPOINT_CLAIM_RECORD_SEED_CONSTANT, COORDINATOR_SEED_CONSTANT, CRUNCHER_SEED_CONSTANT,
+};
 use shared::coordinator::{Coordinator, CoordinatorState};
 
 #[derive(Accounts)]
@@ -65,9 +67,26 @@ pub fn map_address_to_next_index(
         ctx.accounts.crunch.key(),
         CoordinatorPoolError::OnlyValidCrunchersAllowed,
     );
+
+    let cruncher_address = Pubkey::find_program_address(
+        &[CRUNCHER_SEED_CONSTANT.as_bytes(), address.as_ref()],
+        &shared::ID,
+    )
+    .0;
+
+    let claim_record_address = Pubkey::find_program_address(
+        &[
+            CHECKPOINT_CLAIM_RECORD_SEED_CONSTANT.as_bytes(),
+            ctx.accounts.crunch.key().as_ref(),
+            cruncher_address.as_ref(),
+        ],
+        &shared::ID,
+    )
+    .0;
+
     require_eq!(
-        ctx.accounts.payout_claim_record.owner,
-        address,
+        ctx.accounts.payout_claim_record.key(),
+        claim_record_address,
         CoordinatorPoolError::OnlyValidCrunchersAllowed,
     );
 

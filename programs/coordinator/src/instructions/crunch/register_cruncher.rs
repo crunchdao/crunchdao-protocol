@@ -79,7 +79,6 @@ pub fn register_cruncher(ctx: Context<RegisterCruncher>, name: String) -> Result
             crunch.name,
             crunch_registration_state.next_index
         );
-        payout_claim_record.owner = ctx.accounts.signer.key();
         payout_claim_record.bump = ctx.bumps.payout_claim_record;
         payout_claim_record.crunch = crunch.key();
         payout_claim_record.cruncher_index = crunch_registration_state.next_index;
