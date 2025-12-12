@@ -3371,10 +3371,6 @@
         "kind": "struct",
         "fields": [
           {
-            "name": "owner",
-            "type": "pubkey"
-          },
-          {
             "name": "cruncher_index",
             "type": "u16"
           },

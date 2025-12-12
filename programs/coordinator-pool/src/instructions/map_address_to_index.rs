@@ -10,6 +10,7 @@ use anchor_lang::prelude::*;
 use shared::checkpoint::CheckpointClaimRecord;
 use shared::constants::COORDINATOR_SEED_CONSTANT;
 use shared::coordinator::{Coordinator, CoordinatorState};
+use shared::utils::claim_record_address_for_cruncher_wallet;
 
 #[derive(Accounts)]
 #[instruction(address: Pubkey)]
@@ -65,9 +66,15 @@ pub fn map_address_to_next_index(
         ctx.accounts.crunch.key(),
         CoordinatorPoolError::OnlyValidCrunchersAllowed,
     );
+
+    let claim_record_address = claim_record_address_for_cruncher_wallet(
+        &address,
+        &ctx.accounts.payout_claim_record.crunch,
+    );
+
     require_eq!(
-        ctx.accounts.payout_claim_record.owner,
-        address,
+        ctx.accounts.payout_claim_record.key(),
+        claim_record_address,
         CoordinatorPoolError::OnlyValidCrunchersAllowed,
     );
 
