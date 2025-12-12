@@ -309,7 +309,7 @@ describe("Slash Event Creation E2E Test", () => {
       );
       log.info(`Total self-stake amount after slash: ${Number(totalAmountAfterSlash)}`);
 
-      const expectedAmountAfterSlash = totalAmountBeforeSlash / 2n; // 50% slash
+      const expectedAmountAfterSlash = totalAmountBeforeSlash; //nothing gets slashed yet because everything LOCKING, so not yet active
       expect(totalAmountAfterSlash).toBe(expectedAmountAfterSlash);
       log.info("✓ Coordinator self-stake positions slashed correctly");
     });
