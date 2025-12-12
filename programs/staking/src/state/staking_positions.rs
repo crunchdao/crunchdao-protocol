@@ -6,8 +6,11 @@ use {
 #[repr(u8)]
 #[derive(AnchorSerialize, AnchorDeserialize, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum PositionState {
-    WARMUP,
-    ACTIVE,
+    LOCKING,
+    LOCKED,
+    PREUNLOCKING, // Waiting for the cooldown period to begin after undelegation.
+    UNLOCKING,    // Currently in the cooldown period before stake can be withdrawn.
+    UNLOCKED,     // Cooldown complete; stake is now withdrawable.
 }
 
 impl std::fmt::Display for PositionState {

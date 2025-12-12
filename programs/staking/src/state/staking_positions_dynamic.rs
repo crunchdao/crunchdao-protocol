@@ -1,9 +1,12 @@
 use {
-    crate::errors::ErrorCode,
-    crate::state::{PositionState, Target, TargetWithParameters},
-    anchor_lang::solana_program::system_instruction,
+    crate::{
+        errors::ErrorCode,
+        state::{PositionState, Target, TargetWithParameters},
+        utils::UNLOCKING_DURATION,
+    },
     anchor_lang::{
         prelude::{borsh::BorshSchema, ErrorCode as AnchorErrorCode, *},
+        solana_program::system_instruction,
         Discriminator,
     },
     arrayref::array_ref,
@@ -199,11 +202,13 @@ impl<'a> DynamicPositionArray<'a> {
         Ok(false)
     }
 
-    pub fn get_target_exposure(&self, target: &Target) -> Result<u64> {
+    pub fn get_target_exposure(&self, target: &Target, current_epoch: u64) -> Result<u64> {
         let mut exposure: u64 = 0;
         for i in 0..self.get_position_capacity() {
             if let Some(position) = self.read_position(i)? {
-                if position.target_with_parameters.get_target() == *target {
+                if position.target_with_parameters.get_target() == *target
+                    && position.get_current_position(current_epoch)? != PositionState::UNLOCKED
+                {
                     exposure = exposure
                         .checked_add(position.amount)
                         .ok_or_else(|| error!(ErrorCode::GenericOverflow))?;
@@ -213,13 +218,15 @@ impl<'a> DynamicPositionArray<'a> {
         Ok(exposure)
     }
 
-    pub fn get_total_exposure(&self) -> Result<u64> {
+    pub fn get_total_exposure(&self, current_epoch: u64) -> Result<u64> {
         let mut exposure: u64 = 0;
         for i in 0..self.get_position_capacity() {
             if let Some(position) = self.read_position(i)? {
-                exposure = exposure
-                    .checked_add(position.amount)
-                    .ok_or_else(|| error!(ErrorCode::GenericOverflow))?;
+                if position.get_current_position(current_epoch)? != PositionState::UNLOCKED {
+                    exposure = exposure
+                        .checked_add(position.amount)
+                        .ok_or_else(|| error!(ErrorCode::GenericOverflow))?;
+                }
             }
         }
         Ok(exposure)
@@ -253,18 +260,22 @@ impl<'a> DynamicPositionArray<'a> {
             i -= 1;
             if let Some(position) = self.read_position(i)? {
                 if position.target_with_parameters == target_with_parameters {
-                    for j in 0..i {
-                        if let Some(mut other_position) = self.read_position(j)? {
-                            if position.is_equivalent(&other_position, current_epoch) {
-                                self.make_none(i, next_index)?;
-                                other_position.amount += position.amount;
-                                other_position.activation_epoch = std::cmp::min(
-                                    other_position.activation_epoch,
-                                    position.activation_epoch,
-                                ); // We keep the oldest activation epoch to keep information about
-                                   // how long the user has been a staker
-                                self.write_position(j, &other_position)?;
-                                break;
+                    if position.get_current_position(current_epoch)? == PositionState::UNLOCKED {
+                        self.make_none(i, next_index)?;
+                    } else {
+                        for j in 0..i {
+                            if let Some(mut other_position) = self.read_position(j)? {
+                                if position.is_equivalent(&other_position, current_epoch) {
+                                    self.make_none(i, next_index)?;
+                                    other_position.amount += position.amount;
+                                    other_position.activation_epoch = std::cmp::min(
+                                        other_position.activation_epoch,
+                                        position.activation_epoch,
+                                    ); // We keep the oldest activation epoch to keep information about
+                                       // how long the user has been a staker
+                                    self.write_position(j, &other_position)?;
+                                    break;
+                                }
                             }
                         }
                     }
@@ -462,10 +473,24 @@ impl Position {
     /// state.
     pub fn get_current_position(&self, current_epoch: u64) -> Result<PositionState> {
         if current_epoch < self.activation_epoch {
-            Ok(PositionState::WARMUP)
+            Ok(PositionState::LOCKING)
         } else {
-            // If the unlock is signalled by being written then we immediately unlock the position
-            Ok(PositionState::ACTIVE)
+            match self.unlocking_start {
+                None => Ok(PositionState::LOCKED),
+                Some(unlocking_start) => {
+                    let has_activated: bool = self.activation_epoch <= current_epoch;
+                    let unlock_started: bool = unlocking_start <= current_epoch;
+                    let unlock_ended: bool = unlocking_start + UNLOCKING_DURATION <= current_epoch;
+
+                    if has_activated && !unlock_started {
+                        Ok(PositionState::PREUNLOCKING)
+                    } else if unlock_started && !unlock_ended {
+                        Ok(PositionState::UNLOCKING)
+                    } else {
+                        Ok(PositionState::UNLOCKED)
+                    }
+                }
+            }
         }
     }
 
@@ -491,7 +516,7 @@ impl Position {
 #[cfg(test)]
 mod tests {
     use {
-        super::DynamicPositionArray,
+        super::{DynamicPositionArray, PositionState},
         crate::state::staking_positions_dynamic::{
             DynamicPositionArrayAccount, Position, PositionData, TargetWithParameters, TryBorsh,
             POSITION_BUFFER_SIZE,
@@ -502,6 +527,32 @@ mod tests {
         rand::Rng,
         std::collections::HashMap,
     };
+
+    #[test]
+    fn test_position_state() {
+        let position = Position {
+            activation_epoch: 5,
+            unlocking_start: None,
+            target_with_parameters: TargetWithParameters::CoordinatorPool {
+                coordinator: Pubkey::new_unique(),
+            },
+            amount: 100,
+        };
+        assert!(position.get_current_position(4).unwrap() == PositionState::LOCKING);
+        assert!(position.get_current_position(5).unwrap() == PositionState::LOCKED);
+
+        let position = Position {
+            activation_epoch: 2,
+            unlocking_start: Some(3),
+            target_with_parameters: TargetWithParameters::CoordinatorPool {
+                coordinator: Pubkey::new_unique(),
+            },
+            amount: 100,
+        };
+        assert!(position.get_current_position(2).unwrap() == PositionState::PREUNLOCKING);
+        assert!(position.get_current_position(3).unwrap() == PositionState::UNLOCKING);
+        assert!(position.get_current_position(4).unwrap() == PositionState::UNLOCKED);
+    }
 
     #[test]
     #[allow(deprecated)]
