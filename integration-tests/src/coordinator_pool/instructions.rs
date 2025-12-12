@@ -2,7 +2,7 @@ use {
     crate::utils::helpers::submit_transaction,
     anchor_lang::{InstructionData, ToAccountMetas},
     coordinator_pool::{
-        constants::COORDINATOR_POOL_CONFIG,
+        constants::{COORDINATOR_POOL_CONFIG, SEASONS_SEED},
         state::{
             address_index_map::AddressIndexMapper, coordinator_pool::CoordinatorPoolData,
             emission_checkpoint::EmissionCheckpointsBuffer,
@@ -361,6 +361,7 @@ pub async fn advance_epoch(
     banks_client: &mut BanksClient,
     signer: &Keypair,
     pool_data_pubkey: &Pubkey,
+    emission_checkpoints_buffer: &Pubkey,
     coordinator_pool_reward_custody: &Pubkey,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let pool_config =
@@ -373,6 +374,7 @@ pub async fn advance_epoch(
     let accounts = coordinator_pool::accounts::AdvanceEpoch {
         signer: signer.pubkey(),
         coordinator_pool_data: *pool_data_pubkey,
+        emission_checkpoints_buffer: *emission_checkpoints_buffer,
         coordinator_pool_config: pool_config,
         seasons: seasons_pda,
         coordinator_pool_reward_custody: *coordinator_pool_reward_custody,
