@@ -1966,6 +1966,11 @@ export type Staking = {
       "code": 6032,
       "name": "onlyProposedAdminCanAccept",
       "msg": "Only the proposed admin can accept the authority"
+    },
+    {
+      "code": 6033,
+      "name": "alreadyUnlocking",
+      "msg": "Position already unlocking"
     }
   ],
   "types": [
@@ -2132,7 +2137,9 @@ export type Staking = {
         "This represents a target that users can stake to",
         "Currently we store the last time the target account was updated, the current locked balance",
         "and the amount by which the locked balance will change in the next epoch",
-        "for now this is only used for governance targets to track how much is staked to governance"
+        "for now this is only used for governance targets to track how much is staked to governance",
+        "TODO(crunch): port the bookkeeping helpers from the reference governance staking program once",
+        "voting support lands. Until then this struct is only kept for account layout compatibility."
       ],
       "type": {
         "kind": "struct",

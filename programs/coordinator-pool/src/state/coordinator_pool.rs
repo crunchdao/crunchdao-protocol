@@ -322,10 +322,10 @@ impl CoordinatorPoolData {
                     event.epoch,
                     position_state
                 );
-                // Skip positions that are not locked
+                // Skip positions that are not locked or pre-unlocking
                 match position_state {
-                    PositionState::ACTIVE => {}
-                    PositionState::WARMUP => {
+                    PositionState::LOCKED | PositionState::PREUNLOCKING => {}
+                    PositionState::UNLOCKED | PositionState::LOCKING | PositionState::UNLOCKING => {
                         continue;
                     }
                 }

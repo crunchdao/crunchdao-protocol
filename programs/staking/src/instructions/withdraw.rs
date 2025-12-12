@@ -5,6 +5,7 @@ use crate::constants::*;
 use crate::errors::ErrorCode;
 use crate::state::*;
 use crate::utils;
+use crate::utils::get_current_epoch;
 
 #[derive(Accounts)]
 pub struct Withdraw<'info> {
@@ -71,7 +72,8 @@ pub fn withdraw(ctx: Context<Withdraw>, amount: u64) -> Result<()> {
         .checked_sub(amount)
         .ok_or_else(|| error!(ErrorCode::InsufficientWithdrawableBalance))?;
 
-    if utils::risk::validate(stake_positions, remaining_balance).is_err() {
+    let current_epoch = get_current_epoch()?;
+    if utils::risk::validate(stake_positions, remaining_balance, current_epoch).is_err() {
         return Err(error!(ErrorCode::InsufficientWithdrawableBalance));
     }
 
@@ -92,6 +94,18 @@ pub fn withdraw(ctx: Context<Withdraw>, amount: u64) -> Result<()> {
     let cpi_program = ctx.accounts.token_program.to_account_info();
     let cpi_ctx = CpiContext::new_with_signer(cpi_program, cpi_accounts, signer);
     token::transfer_checked(cpi_ctx, amount, ctx.accounts.crunch_mint.decimals)?;
+
+    ctx.accounts.user_deposit.reload()?;
+
+    if utils::risk::validate(
+        stake_positions,
+        ctx.accounts.user_deposit.amount,
+        current_epoch,
+    )
+    .is_err()
+    {
+        return Err(error!(ErrorCode::InsufficientWithdrawableBalance));
+    }
 
     Ok(())
 }

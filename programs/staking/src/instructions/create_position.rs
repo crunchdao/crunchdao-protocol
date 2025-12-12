@@ -114,7 +114,11 @@ pub fn create_position(
     stake_positions.write_position(i, &new_position)?;
     stake_positions.adjust_rent_if_needed(&ctx.accounts.user_key)?;
 
-    utils::risk::validate(&stake_positions, stake_account_custody.amount)?;
+    utils::risk::validate(
+        &stake_positions,
+        stake_account_custody.amount,
+        current_epoch,
+    )?;
     msg!(
         "Created position of {} amount at index {} for stake account {}",
         amount,
