@@ -57,7 +57,6 @@ pub fn initialize_pool(
     pool_config.proposed_reward_program_authority = None;
     pool_config.crnch_mint = global_config.crnch_mint;
     pool_config.base_emission = base_emission;
-    pool_config.slash_custody = ctx.accounts.slash_custody.key();
     pool_config.coordinator_min_activation_selfstake = coordinator_min_activation_selfstake;
     pool_config.coordinator_min_active_stake = coordinator_min_active_stake;
     pool_config.coordinator_max_effective_stake = coordinator_max_effective_stake;
