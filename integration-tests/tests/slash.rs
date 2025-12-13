@@ -16,7 +16,7 @@ use {
                 initialise_seasons, slash,
             },
         },
-        setup::{setup, SetupProps},
+        setup::{setup, SetupProps, TestContext},
         staking_helpers::instructions::create_stake_account,
         utils::{
             clock::advance_epochs,
@@ -24,8 +24,12 @@ use {
             token::{get_token_balance, mint_to},
         },
     },
-    solana_sdk::{pubkey::Pubkey, signature::Signer},
+    solana_sdk::{
+        pubkey::Pubkey,
+        signature::{Keypair, Signer},
+    },
     staking::constants::{DEPOSIT_SEED, STAKING_ACCOUNT_SEED},
+    std::convert::TryFrom,
 };
 
 #[tokio::test]
@@ -143,42 +147,16 @@ async fn test_slash_validates_actual_amounts() {
     .await
     .unwrap();
 
-    // Create stake account for the coordinator
-    create_stake_account(
-        &mut ctx.banks_client,
-        &ctx.coordinator,
-        ctx.crnch_mint.pubkey(),
-    )
-    .await
-    .unwrap();
+    let coordinator_amount = 1_000_000u64; // 1 CRNCH
+    let delegate_amount = 2_000_000u64; // 2 CRNCH
 
-    // Fund the coordinator's deposit account
-    let coordinator_deposit = Pubkey::find_program_address(
-        &[DEPOSIT_SEED.as_bytes(), ctx.coordinator.pubkey().as_ref()],
-        &staking::ID,
-    )
-    .0;
+    let coordinator_staker = clone_keypair(&ctx.coordinator);
+    let delegate_staker = clone_keypair(&ctx.coordinator_2);
 
-    let delegation_amount = 1_000_000u64; // 1 CRNCH
-    mint_to(
-        &mut ctx.banks_client,
-        &ctx.payer,
-        &ctx.crnch_mint.pubkey(),
-        &coordinator_deposit,
-        delegation_amount,
-    )
-    .await;
-
-    // Delegate to the coordinator pool
-    add_delegation(
-        &mut ctx.banks_client,
-        &ctx.coordinator,
-        &ctx.pool_data_pubkey,
-        &ctx.coordinator_pubkey,
-        delegation_amount,
-    )
-    .await
-    .unwrap();
+    let coordinator_position =
+        setup_coordinator_stake_position(&mut ctx, &coordinator_staker, coordinator_amount).await;
+    let delegate_position =
+        setup_delegate_stake_position(&mut ctx, &delegate_staker, delegate_amount).await;
 
     // Advance 2 epochs so position becomes LOCKED (not LOCKING)
     // Epoch 0: Position created (LOCKING)
@@ -208,31 +186,36 @@ async fn test_slash_validates_actual_amounts() {
         &ctx.pool_config_pubkey,
         &ctx.slash_custody,
         &ctx.coordinator.pubkey(),
+        &ctx.coordinator.pubkey(),
     )
     .await
     .unwrap();
 
-    // Derive stake account for later validation
-    let stake_account_pubkey = Pubkey::find_program_address(
-        &[
-            STAKING_ACCOUNT_SEED.as_bytes(),
-            ctx.coordinator.pubkey().as_ref(),
-        ],
-        &staking::ID,
+    claim(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        &ctx.pool_data_pubkey,
+        &ctx.pool_config_pubkey,
+        &ctx.slash_custody,
+        &ctx.coordinator.pubkey(),
+        &ctx.coordinator_2.pubkey(),
     )
-    .0;
+    .await
+    .unwrap();
 
     // Get token balances and pool state before slash
     let coordinator_deposit_before =
-        get_token_balance(&mut ctx.banks_client, &coordinator_deposit).await;
+        get_token_balance(&mut ctx.banks_client, &coordinator_position.deposit).await;
+    let delegate_deposit_before =
+        get_token_balance(&mut ctx.banks_client, &delegate_position.deposit).await;
     let slash_custody_before = get_token_balance(&mut ctx.banks_client, &ctx.slash_custody).await;
 
     let pool_data_before = fetch_zero_copy_account::<CoordinatorPoolData>(
         &mut ctx.banks_client,
         &ctx.pool_data_pubkey,
     )
-    .await
-    .self_del_state[0];
+    .await;
+    let self_del_state_before = pool_data_before.self_del_state[0];
 
     // Create slash event with 50% slash ratio
     let slash_ratio = 500_000u64; // 50%
@@ -250,7 +233,7 @@ async fn test_slash_validates_actual_amounts() {
     .await
     .unwrap();
 
-    // Execute slash
+    // Execute slash for coordinator self-delegation
     slash(
         &mut ctx.banks_client,
         &ctx.payer,
@@ -264,44 +247,85 @@ async fn test_slash_validates_actual_amounts() {
     .await
     .unwrap();
 
+    // Execute slash for an external delegator
+    slash(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        &ctx.pool_data_pubkey,
+        &ctx.coordinator_pubkey,
+        &ctx.coordinator.pubkey(),
+        &ctx.coordinator_2.pubkey(),
+        &ctx.slash_custody,
+        index,
+    )
+    .await
+    .unwrap();
+
     // Get token balances after slash
     let coordinator_deposit_after =
-        get_token_balance(&mut ctx.banks_client, &coordinator_deposit).await;
+        get_token_balance(&mut ctx.banks_client, &coordinator_position.deposit).await;
+    let delegate_deposit_after =
+        get_token_balance(&mut ctx.banks_client, &delegate_position.deposit).await;
     let slash_custody_after = get_token_balance(&mut ctx.banks_client, &ctx.slash_custody).await;
 
     // Calculate expected amounts
-    let expected_slashed_amount =
+    let expected_coordinator_slashed =
         (coordinator_deposit_before as u128 * slash_ratio as u128 / 1_000_000) as u64;
-    let expected_remaining_deposit = coordinator_deposit_before - expected_slashed_amount;
+    let expected_delegate_slashed =
+        (delegate_deposit_before as u128 * slash_ratio as u128 / 1_000_000) as u64;
+    let expected_total_slashed = expected_coordinator_slashed + expected_delegate_slashed;
 
     assert_eq!(
-        coordinator_deposit_after, expected_remaining_deposit,
+        coordinator_deposit_after,
+        coordinator_deposit_before - expected_coordinator_slashed,
         "Coordinator deposit should be reduced by slash amount"
     );
 
     assert_eq!(
+        delegate_deposit_after,
+        delegate_deposit_before - expected_delegate_slashed,
+        "Delegate deposit should be reduced by slash amount"
+    );
+
+    assert_eq!(
         slash_custody_after,
-        slash_custody_before + expected_slashed_amount,
+        slash_custody_before + expected_total_slashed,
         "Slashed tokens should be transferred to slash custody"
     );
 
-    // Validate delegation record was updated
-    let delegation_record_pda = Pubkey::find_program_address(
+    // Validate delegation records were updated
+    let coordinator_delegation_record_pda = Pubkey::find_program_address(
         &[
             DELEGATION_RECORD.as_bytes(),
             ctx.coordinator.pubkey().as_ref(),
-            stake_account_pubkey.as_ref(),
+            coordinator_position.stake_account.as_ref(),
         ],
         &coordinator_pool::ID,
     )
     .0;
 
-    let delegation_record: DelegationRecord =
-        fetch_account_data(&mut ctx.banks_client, &delegation_record_pda).await;
+    let delegate_delegation_record_pda = Pubkey::find_program_address(
+        &[
+            DELEGATION_RECORD.as_bytes(),
+            ctx.coordinator.pubkey().as_ref(),
+            delegate_position.stake_account.as_ref(),
+        ],
+        &coordinator_pool::ID,
+    )
+    .0;
+
+    let coordinator_record: DelegationRecord =
+        fetch_account_data(&mut ctx.banks_client, &coordinator_delegation_record_pda).await;
+    let delegate_record: DelegationRecord =
+        fetch_account_data(&mut ctx.banks_client, &delegate_delegation_record_pda).await;
 
     assert_eq!(
-        delegation_record.next_slash_event_index, 1,
-        "next_slash_event_index should be incremented"
+        coordinator_record.next_slash_event_index, 1,
+        "self delegation record should advance"
+    );
+    assert_eq!(
+        delegate_record.next_slash_event_index, 1,
+        "delegate delegation record should advance"
     );
 
     // Validate pool data num_slash_events was updated
@@ -321,13 +345,84 @@ async fn test_slash_validates_actual_amounts() {
 
     assert_eq!(
         self_del_state_after.total_delegation,
-        pool_data_before.total_delegation - expected_slashed_amount,
-        "self_del_state.total_delegation should be reduced by slashed amount"
+        self_del_state_before.total_delegation - expected_coordinator_slashed,
+        "self_del_state.total_delegation should be reduced by the coordinator's slashed amount"
     );
 
     // LOCKED positions keep delta_delegation unchanged
     assert_eq!(
-        self_del_state_after.delta_delegation, pool_data_before.delta_delegation,
+        self_del_state_after.delta_delegation, self_del_state_before.delta_delegation,
         "self_del_state.delta_delegation should not change for LOCKED positions"
     );
+}
+
+struct DelegationPosition {
+    deposit: Pubkey,
+    stake_account: Pubkey,
+}
+
+async fn setup_coordinator_stake_position(
+    ctx: &mut TestContext,
+    coordinator: &Keypair,
+    amount: u64,
+) -> DelegationPosition {
+    setup_stake_position(ctx, coordinator, amount).await
+}
+
+async fn setup_delegate_stake_position(
+    ctx: &mut TestContext,
+    delegate: &Keypair,
+    amount: u64,
+) -> DelegationPosition {
+    setup_stake_position(ctx, delegate, amount).await
+}
+
+async fn setup_stake_position(
+    ctx: &mut TestContext,
+    staker: &Keypair,
+    amount: u64,
+) -> DelegationPosition {
+    create_stake_account(&mut ctx.banks_client, staker, ctx.crnch_mint.pubkey())
+        .await
+        .unwrap();
+
+    let deposit = Pubkey::find_program_address(
+        &[DEPOSIT_SEED.as_bytes(), staker.pubkey().as_ref()],
+        &staking::ID,
+    )
+    .0;
+
+    let stake_account = Pubkey::find_program_address(
+        &[STAKING_ACCOUNT_SEED.as_bytes(), staker.pubkey().as_ref()],
+        &staking::ID,
+    )
+    .0;
+
+    mint_to(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        &ctx.crnch_mint.pubkey(),
+        &deposit,
+        amount,
+    )
+    .await;
+
+    add_delegation(
+        &mut ctx.banks_client,
+        staker,
+        &ctx.pool_data_pubkey,
+        &ctx.coordinator_pubkey,
+        amount,
+    )
+    .await
+    .unwrap();
+
+    DelegationPosition {
+        deposit,
+        stake_account,
+    }
+}
+
+fn clone_keypair(keypair: &Keypair) -> Keypair {
+    Keypair::try_from(&keypair.to_bytes()[..]).expect("failed to clone keypair")
 }
