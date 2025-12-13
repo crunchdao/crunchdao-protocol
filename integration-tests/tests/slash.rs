@@ -146,6 +146,7 @@ async fn test_slash_validates_actual_amounts() {
     .await
     .unwrap();
 
+    // Setup coordinator self-stake and external delegator stake
     let coordinator_amount = 1_000_000u64; // 1 CRNCH
     let delegate_amount = 2_000_000u64; // 2 CRNCH
 
@@ -176,7 +177,7 @@ async fn test_slash_validates_actual_amounts() {
     .await
     .unwrap();
 
-    // Call claim to initialize DelegationRecord
+    // Call claim to initialize DelegationRecords for both coordinator and delegator
     claim(
         &mut ctx.banks_client,
         &ctx.payer,
@@ -214,6 +215,7 @@ async fn test_slash_validates_actual_amounts() {
     )
     .await;
     let self_del_state_before = pool_data_before.self_del_state[0];
+    let del_state_before = pool_data_before.del_state[0];
 
     // Create slash event with 50% slash ratio
     let slash_ratio = 500_000u64; // 50%
@@ -338,7 +340,7 @@ async fn test_slash_validates_actual_amounts() {
         "num_slash_events should be incremented"
     );
 
-    // Validate self_del_state was updated correctly
+    // Validate self_del_state was updated correctly (coordinator self-stake)
     let self_del_state_after = pool_data_after.self_del_state[0];
 
     assert_eq!(
@@ -351,6 +353,21 @@ async fn test_slash_validates_actual_amounts() {
     assert_eq!(
         self_del_state_after.delta_delegation, self_del_state_before.delta_delegation,
         "self_del_state.delta_delegation should not change for LOCKED positions"
+    );
+
+    // Validate del_state was updated correctly (external delegator)
+    let del_state_after = pool_data_after.del_state[0];
+
+    assert_eq!(
+        del_state_after.total_delegation,
+        del_state_before.total_delegation - expected_delegate_slashed,
+        "del_state.total_delegation should be reduced by the delegator's slashed amount"
+    );
+
+    // LOCKED positions keep delta_delegation unchanged
+    assert_eq!(
+        del_state_after.delta_delegation, del_state_before.delta_delegation,
+        "del_state.delta_delegation should not change for LOCKED positions"
     );
 }
 
