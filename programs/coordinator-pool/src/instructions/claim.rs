@@ -1,6 +1,5 @@
 use anchor_lang::prelude::*;
-use shared::constants::{ANCHOR_DISCRIMINATOR_CONSTANT, COORDINATOR_SEED_CONSTANT};
-use shared::coordinator::{self, Coordinator};
+use shared::constants::ANCHOR_DISCRIMINATOR_CONSTANT;
 
 use crate::errors::CoordinatorPoolError;
 use crate::utils::clock::get_current_epoch;

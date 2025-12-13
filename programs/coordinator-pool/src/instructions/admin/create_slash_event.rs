@@ -1,7 +1,6 @@
 use anchor_lang::prelude::*;
 use anchor_spl::token::TokenAccount;
 use shared::constants::ANCHOR_DISCRIMINATOR_CONSTANT;
-use shared::coordinator::Coordinator;
 
 use crate::constants::{COORDINATOR_POOL_CONFIG, SLASH_EVENT_SEED};
 use crate::errors::CoordinatorPoolError;
