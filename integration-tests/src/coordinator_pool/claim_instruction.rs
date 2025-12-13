@@ -20,18 +20,22 @@ pub async fn claim(
     pool_config_pubkey: &Pubkey,
     pool_reward_custody: &Pubkey,
     coordinator_owner: &Pubkey,
+    stake_account_owner: &Pubkey,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let stake_account = Pubkey::find_program_address(
-        &[STAKING_ACCOUNT_SEED.as_bytes(), coordinator_owner.as_ref()],
+        &[
+            STAKING_ACCOUNT_SEED.as_bytes(),
+            stake_account_owner.as_ref(),
+        ],
         &staking::ID,
     )
     .0;
 
     let stake_positions =
-        Pubkey::create_with_seed(coordinator_owner, STAKING_POSITIONS_SEED, &staking::ID)?;
+        Pubkey::create_with_seed(stake_account_owner, STAKING_POSITIONS_SEED, &staking::ID)?;
 
     let stake_account_custody = Pubkey::find_program_address(
-        &[DEPOSIT_SEED.as_bytes(), coordinator_owner.as_ref()],
+        &[DEPOSIT_SEED.as_bytes(), stake_account_owner.as_ref()],
         &staking::ID,
     )
     .0;
