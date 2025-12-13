@@ -1,34 +1,25 @@
 use {
-    anchor_lang::{AccountSerialize, InstructionData, Space, ToAccountMetas},
-    anchor_spl::token::spl_token,
     integration_tests::{
         assert_anchor_error,
         coordinator_pool::{
+            claim_instruction::claim,
             instructions::{
                 add_coordinator_to_pool, add_delegation, advance_epoch, initialise_seasons,
                 remove_delegation,
             },
             merge_delegation_positions_instruction::merge_delegation_positions,
         },
-        setup::{setup, SetupProps, TestContext},
+        setup::{setup, SetupProps},
         staking_helpers::instructions::{create_stake_account, withdraw},
         utils::{
             clock::advance_epochs,
-            helpers::{fetch_account_data, submit_transaction},
+            helpers::fetch_account_data,
             token::{create_token_account, get_token_balance, mint_to},
         },
     },
-    solana_sdk::{
-        account::{Account, AccountSharedData},
-        clock::Clock,
-        instruction::Instruction,
-        pubkey::Pubkey,
-        signature::Keypair,
-        signer::Signer,
-        system_program,
-    },
+    solana_sdk::{pubkey::Pubkey, signature::Keypair, signer::Signer},
     staking::{
-        constants::{DEPOSIT_SEED, STAKING_ACCOUNT_SEED, STAKING_POSITIONS_SEED},
+        constants::{DEPOSIT_SEED, STAKING_ACCOUNT_SEED},
         errors::ErrorCode,
         state::StakingAccount,
     },
@@ -55,9 +46,6 @@ async fn test_delegate_withdraw_cooldown_and_merge() {
         &staking::ID,
     )
     .0;
-    let stake_positions =
-        Pubkey::create_with_seed(&ctx.payer.pubkey(), STAKING_POSITIONS_SEED, &staking::ID)
-            .unwrap();
 
     mint_to(
         &mut ctx.banks_client,
@@ -173,43 +161,15 @@ async fn test_delegate_withdraw_cooldown_and_merge() {
     .await
     .unwrap();
 
-    // Use coordinator owner for delegation_record derivation
-    let delegation_record = Pubkey::find_program_address(
-        &[
-            coordinator_pool::constants::DELEGATION_RECORD.as_bytes(),
-            ctx.coordinator.pubkey().as_ref(),
-            stake_account_pubkey.as_ref(),
-        ],
-        &coordinator_pool::ID,
-    )
-    .0;
-
-    let claim_accounts = coordinator_pool::accounts::Claim {
-        payer: ctx.payer.pubkey(),
-        stake_positions,
-        coordinator_pool_data: ctx.pool_data_pubkey,
-        pool_config: ctx.pool_config_pubkey,
-        pool_reward_custody: ctx.slash_custody,
-        stake_account_custody: user_deposit,
-        coordinator: ctx.coordinator.pubkey(),
-        stake_account: stake_account_pubkey,
-        delegation_record,
-        token_program: spl_token::ID,
-        system_program: system_program::ID,
-    };
-
-    let claim_ix = Instruction {
-        program_id: coordinator_pool::ID,
-        accounts: claim_accounts.to_account_metas(None),
-        data: coordinator_pool::instruction::Claim {}.data(),
-    };
-
-    submit_transaction(
+    // Call claim to initialize delegation record
+    claim(
         &mut ctx.banks_client,
-        &[claim_ix],
+        &ctx.payer,
+        &ctx.pool_data_pubkey,
+        &ctx.pool_config_pubkey,
+        &ctx.slash_custody,
+        &ctx.coordinator.pubkey(),
         &ctx.payer.pubkey(),
-        &[&ctx.payer],
-        "Init delegation record via claim",
     )
     .await
     .unwrap();
