@@ -483,7 +483,7 @@ describe("Crunch lifecycle", () => {
   });
 
   it("errors when started without wrong authority", async () => {
-    //this errors because you cannot start the crunch, because the crunch is attached to the coordiantor
+    //this errors because you cannot start the crunch, because the crunch is attached to the coordinator
     //the crunch cannot be found, the exact error depends on the account resolution so not specifying an error
     await expect(async () => {
       const instruction = await crunchServiceWithCoordinatorHackerWallet.startCrunchInstruction(

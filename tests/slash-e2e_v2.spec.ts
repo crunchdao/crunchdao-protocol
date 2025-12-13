@@ -257,7 +257,7 @@ describe("Slash Event Creation E2E Test", () => {
     }, 60000);
   });
 
-  describe("Slashing the actual acounts", () => {
+  describe("Slashing the actual accounts", () => {
     it("should slash the coordinator's self-stake positions", async () => {
       const connection = stakingProgram.provider.connection;
       const stakingClient = new StakingClient({

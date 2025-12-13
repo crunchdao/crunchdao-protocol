@@ -627,7 +627,7 @@ impl CoordinatorPoolData {
         // Derive coordinator's stake account (1-to-1 relationship)
         let (coordinator_stake_account, _) = Self::derive_coordinator_accounts(coordinator);
 
-        // Determine if self-stake or other-stake, so is this the coordiantor that gets slashed or a delegator
+        // Determine if self-stake or other-stake, so is this the coordinator that gets slashed or a delegator
         let del_state = if stake_account_key == &coordinator_stake_account {
             &mut self.self_del_state[coordinator_index]
         } else {
