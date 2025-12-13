@@ -47,20 +47,18 @@ export async function getRewardCustodyAddress(
 
 /**
  * Get the slash custody token account address for the coordinator pool
- * Uses the same derivation as reward custody (ATA owned by config PDA)
+ * This is the ATA owned by reward_program_authority (following Pyth's pattern)
+ * Slashed tokens are sent here, separate from the reward custody
  */
 export async function getSlashCustodyAddress(
-  coordinatorPoolProgram: Program<CoordinatorPool>,
-  crunchMint: PublicKey
+  _coordinatorPoolProgram: Program<CoordinatorPool>,
+  crunchMint: PublicKey,
+  rewardProgramAuthority: PublicKey
 ): Promise<PublicKey> {
-  const { getCoordinatorPoolConfigPDA } = await import("./coordinator-pool/coordinator-pool-proxy");
-
-  const configPDA = await getCoordinatorPoolConfigPDA(coordinatorPoolProgram);
-
   return getAssociatedTokenAddressSync(
     crunchMint,
-    configPDA,
-    true // allowOwnerOffCurve - PDA can be owner
+    rewardProgramAuthority,
+    true // allowOwnerOffCurve - can be a PDA
   );
 }
 
@@ -112,6 +110,56 @@ export async function createRewardCustodyAccount(
 
   log.debug(`Reward custody created: ${signature}`);
   log.debug(`ATA Address: ${rewardCustodyATA.toBase58()}`);
+
+  return signature;
+}
+
+/**
+ * Create the coordinator pool slash custody token account
+ * This account is owned by reward_program_authority and holds slashed tokens
+ * Returns the signature of the transaction, or null if account already exists
+ */
+export async function createSlashCustodyAccount(
+  coordinatorPoolProgram: Program<CoordinatorPool>
+): Promise<string | null> {
+  const provider = coordinatorPoolProgram.provider as AnchorProvider;
+  const { getCoordinatorPoolConfig } = await import("./coordinator-pool/coordinator-pool-proxy");
+
+  // Get the coordinator pool config
+  const config = await getCoordinatorPoolConfig(coordinatorPoolProgram);
+
+  // Derive the ATA for the reward_program_authority
+  const slashCustodyATA = getAssociatedTokenAddressSync(
+    config.crnchMint,
+    config.rewardProgramAuthority,
+    true // allowOwnerOffCurve - can be a PDA
+  );
+
+  log.debug(`Reward Program Authority: ${config.rewardProgramAuthority.toBase58()}`);
+  log.debug(`CRNCH Mint: ${config.crnchMint.toBase58()}`);
+  log.debug(`Slash Custody ATA: ${slashCustodyATA.toBase58()}`);
+
+  // Check if account already exists
+  const accountInfo = await provider.connection.getAccountInfo(slashCustodyATA);
+
+  if (accountInfo) {
+    log.debug("Slash custody account already exists");
+    return null;
+  }
+
+  // Create the associated token account
+  const createATAIx = createAssociatedTokenAccountInstruction(
+    provider.wallet.publicKey, // payer
+    slashCustodyATA, // ata
+    config.rewardProgramAuthority, // owner (the reward_program_authority)
+    config.crnchMint // mint
+  );
+
+  const transaction = new Transaction().add(createATAIx);
+  const signature = await provider.sendAndConfirm(transaction);
+
+  log.debug(`Slash custody created: ${signature}`);
+  log.debug(`ATA Address: ${slashCustodyATA.toBase58()}`);
 
   return signature;
 }
@@ -191,7 +239,11 @@ export async function initializeCoordinatorPool(
 
   log.debug("poolDataKeypair", poolDataKeypair.publicKey.toBase58());
 
-  const slashCustodyAddress = await getSlashCustodyAddress(coordinatorPoolProgram, crunchMint);
+  const slashCustodyAddress = await getSlashCustodyAddress(
+    coordinatorPoolProgram,
+    crunchMint,
+    coordinatorPoolConfigOptions.rewardAuthority.publicKey
+  );
   instructions.push(
     await coordinatorPoolProgram.methods
       .initializePool(

@@ -172,7 +172,7 @@ async fn test_slash_validates_actual_amounts() {
         &mut ctx.banks_client,
         &ctx.payer,
         &ctx.pool_data_pubkey,
-        &ctx.slash_custody,
+        &ctx.reward_custody,
     )
     .await
     .unwrap();
@@ -183,7 +183,7 @@ async fn test_slash_validates_actual_amounts() {
         &ctx.payer,
         &ctx.pool_data_pubkey,
         &ctx.pool_config_pubkey,
-        &ctx.slash_custody,
+        &ctx.reward_custody,
         &ctx.coordinator.pubkey(),
         &ctx.coordinator.pubkey(),
     )
@@ -195,7 +195,7 @@ async fn test_slash_validates_actual_amounts() {
         &ctx.payer,
         &ctx.pool_data_pubkey,
         &ctx.pool_config_pubkey,
-        &ctx.slash_custody,
+        &ctx.reward_custody,
         &ctx.coordinator.pubkey(),
         &ctx.coordinator_2.pubkey(),
     )
