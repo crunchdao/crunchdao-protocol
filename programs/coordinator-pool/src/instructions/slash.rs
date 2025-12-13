@@ -111,24 +111,20 @@ pub fn slash(ctx: Context<Slash>, index: u64) -> Result<()> {
 
     let current_epoch = get_current_epoch()?;
 
-    // 1. Validation: delegation record must be up-to-date
     delegation_record.assert_up_to_date(current_epoch)?;
 
-    // 2. Validation: prevent replay attacks
     require!(
         index >= delegation_record.next_slash_event_index,
         CoordinatorPoolError::WrongSlashEventOrder
     );
 
-    // 3. Validation: slash event must not be from future
     require!(
         current_epoch >= slash_event.epoch,
         CoordinatorPoolError::InvalidSlashEventIndex
     );
 
-    // 4. Epoch window check: only slash in same epoch as event creation
     if current_epoch > slash_event.epoch {
-        // Slash window has passed, increment index and return (no-op)
+        // Slash window has passed, increment index skip this event
         delegation_record.next_slash_event_index = delegation_record
             .next_slash_event_index
             .checked_add(1)
@@ -143,20 +139,17 @@ pub fn slash(ctx: Context<Slash>, index: u64) -> Result<()> {
         return Ok(());
     }
 
-    // 5. Sequential processing: must process events in order
     require_eq!(
         delegation_record.next_slash_event_index,
         index,
         CoordinatorPoolError::WrongSlashEventOrder
     );
 
-    // 6. Increment next_slash_event_index
     delegation_record.next_slash_event_index = delegation_record
         .next_slash_event_index
         .checked_add(1)
         .ok_or(CoordinatorPoolError::GenericOverflow)?;
 
-    // 7. CPI to staking program to slash positions
     let cpi_accounts = staking::cpi::accounts::SlashAccount {
         deposit_authority: ctx.accounts.deposit_authority.to_account_info(),
         deposit_custody: ctx.accounts.deposit_custody.to_account_info(),
@@ -183,7 +176,6 @@ pub fn slash(ctx: Context<Slash>, index: u64) -> Result<()> {
         &coordinator
     );
 
-    // 8. Update pool accounting
     pool_data.apply_slash(
         &coordinator,
         &ctx.accounts.stake_account.key(),
@@ -191,9 +183,6 @@ pub fn slash(ctx: Context<Slash>, index: u64) -> Result<()> {
         preunlocking_slashed,
         current_epoch,
     )?;
-
-    // Note: Token transfer from stake_account_custody to slash_custody
-    // is handled by the staking program's slash_account instruction
 
     Ok(())
 }

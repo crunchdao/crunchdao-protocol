@@ -56,7 +56,6 @@ pub fn create_slash_event(
     index: u64,
     slash_ratio: frac64,
 ) -> Result<()> {
-    // Validate slash ratio (0-1,000,000 representing 0-100%)
     require!(
         slash_ratio <= 1_000_000,
         CoordinatorPoolError::InvalidSlashRatio
@@ -64,27 +63,22 @@ pub fn create_slash_event(
 
     let mut pool_data = ctx.accounts.coordinator_pool_data.load_mut()?;
 
-    // Find coordinator index and validate it exists
     let coordinator_index = pool_data.get_coordinator_index(&ctx.accounts.coordinator.key())?;
 
-    // Validate index matches current counter (sequential creation)
     require_eq!(
         pool_data.num_slash_events[coordinator_index],
         index,
         CoordinatorPoolError::InvalidSlashEventIndex
     );
 
-    // Get current epoch from clock
     let current_epoch = get_current_epoch()?;
 
-    // Initialize the SlashEvent account
     let slash_event = &mut ctx.accounts.slash_event;
     slash_event.epoch = current_epoch;
     slash_event.slash_ratio = slash_ratio;
     slash_event.coordinator = ctx.accounts.coordinator.key();
     slash_event.slash_custody = ctx.accounts.slash_custody.key();
 
-    // Increment the slash event counter for this coordinator
     pool_data.num_slash_events[coordinator_index] = pool_data.num_slash_events[coordinator_index]
         .checked_add(1)
         .ok_or(CoordinatorPoolError::GenericOverflow)?;
