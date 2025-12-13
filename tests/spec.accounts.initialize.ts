@@ -108,18 +108,24 @@ export async function initializeCoordinatorPoolIfNeeded(
 
   if (!poolConfig) {
     try {
-      const configPDA = await getCoordinatorPoolConfigPDA(poolProgram);
+      // Create slash custody ATA (owned by reward_program_authority) before initializing the pool
+      // The slash custody must exist before calling initializePool
+      const rewardAuthority =
+        coordinatorPoolConfigOptions?.rewardAuthority?.publicKey ||
+        REWARD_AUTHORITY_KEYPAIR.publicKey;
+
       await getOrCreateAssociatedTokenAccount(
         poolProgram.provider.connection,
         REWARD_AUTHORITY_KEYPAIR,
         CRNCH_TOKEN,
-        configPDA,
-        true,
+        rewardAuthority,
+        false,
         undefined,
         undefined,
         TOKEN_PROGRAM_ID,
         ASSOCIATED_TOKEN_PROGRAM_ID
       );
+      log.debug("Slash custody ATA created or already exists for:", rewardAuthority.toBase58());
 
       coordinatorPoolConfigOptions = coordinatorPoolConfigOptions || {
         rewardAuthority: REWARD_AUTHORITY_KEYPAIR,
