@@ -2716,6 +2716,78 @@
       ]
     },
     {
+      "name": "update_slash_custody",
+      "discriminator": [
+        107,
+        161,
+        6,
+        85,
+        217,
+        97,
+        14,
+        91
+      ],
+      "accounts": [
+        {
+          "name": "reward_program_authority",
+          "signer": true,
+          "relations": [
+            "pool_config"
+          ]
+        },
+        {
+          "name": "pool_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  51
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "slash_custody"
+        },
+        {
+          "name": "crnch_mint"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "update_staker_fund_pct",
       "discriminator": [
         238,

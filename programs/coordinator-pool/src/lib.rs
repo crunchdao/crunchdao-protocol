@@ -109,6 +109,10 @@ pub mod coordinator_pool {
         instructions::admin::update_config::update_base_emission(ctx, base_emission)
     }
 
+    pub fn update_slash_custody(ctx: Context<UpdateConfig>) -> Result<()> {
+        instructions::admin::update_config::update_slash_custody(ctx)
+    }
+
     pub fn create_slash_event(
         ctx: Context<CreateSlashEvent>,
         index: u64,
