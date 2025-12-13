@@ -4,6 +4,12 @@
 2. `CoordinatorPoolConfig.slash_custody`: SPL token account owned by the pool config PDA that permanently receives all slashed funds.
 3. `DelegationRecord`: PDA `[b"delegation_record", coordinator, stake_positions]` tracking `last_epoch` and `next_slash_event_index` for each (coordinator, delegator stake account) pair. It must exist before any slash can execute.
 
+## Slashing rules
+
+1. When a slash happens both coordinator and delegates on the coordinator are punished by reducing their stake amounts
+2. Slashes only affect future rewards - not historical rewards already earned. Delegators must claim any unclaimed rewards from previous epochs before a slash can be executed.
+3. Slashes can only be executed in the epoch when the slash event was created. This ensures timely response to misbehavior, creates predictable risk windows for delegators, and prevents strategic gaming of slash timing.
+
 ## Workflow
 
 1. **Create Slash Event (admin-only)**: The reward program authority calls `create_slash_event(coordinator, index, slash_ratio, slash_custody)` after ensuring `coordinator_pool_data.num_slash_events[coordinator] == index`. This snapshots the current epoch and increments the coordinator’s event counter.
