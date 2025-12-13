@@ -1,5 +1,4 @@
 use {
-    anchor_lang::{AnchorSerialize, Discriminator, Space},
     coordinator_pool::{
         constants::{DELEGATION_RECORD, SLASH_EVENT_SEED},
         errors::CoordinatorPoolError,
@@ -10,18 +9,22 @@ use {
     },
     integration_tests::{
         assert_anchor_error,
-        coordinator_pool::instructions::{
-            add_coordinator_to_pool, add_delegation, create_slash_event, slash,
+        coordinator_pool::{
+            claim_instruction::claim,
+            instructions::{
+                add_coordinator_to_pool, add_delegation, advance_epoch, create_slash_event,
+                initialise_seasons, slash,
+            },
         },
         setup::{setup, SetupProps},
         staking_helpers::instructions::create_stake_account,
         utils::{
+            clock::advance_epochs,
             helpers::{fetch_account_data, fetch_zero_copy_account},
-            token::mint_to,
+            token::{get_token_balance, mint_to},
         },
     },
-    solana_program_test::ProgramTest,
-    solana_sdk::{account::Account, pubkey::Pubkey, signature::Signer},
+    solana_sdk::{pubkey::Pubkey, signature::Signer},
     staking::constants::{DEPOSIT_SEED, STAKING_ACCOUNT_SEED},
 };
 
@@ -120,7 +123,7 @@ async fn test_create_slash_event() {
 }
 
 #[tokio::test]
-async fn test_slash() {
+async fn test_slash_validates_actual_amounts() {
     // Setup with full initialization
     let mut ctx = setup(SetupProps {
         init_coordinator_pool: true,
@@ -130,62 +133,87 @@ async fn test_slash() {
     })
     .await;
 
-    // Add coordinator to the pool first
-    // NOTE: We add the coordinator's OWNER pubkey, not the coordinator PDA
-    // The delegate instruction uses coordinator.owner internally
+    // Add coordinator to the pool
     add_coordinator_to_pool(
         &mut ctx.banks_client,
         &ctx.payer,
         &ctx.pool_data_pubkey,
-        &ctx.coordinator.pubkey(), // coordinator owner, not PDA
+        &ctx.coordinator.pubkey(),
     )
     .await
     .unwrap();
 
-    // Create stake account for the coordinator (who will be slashed)
-    // The coordinator needs to have a stake account to delegate to themselves
+    // Create stake account for the coordinator
     create_stake_account(
         &mut ctx.banks_client,
-        &ctx.coordinator, // coordinator creates their own stake account
+        &ctx.coordinator,
         ctx.crnch_mint.pubkey(),
     )
     .await
     .unwrap();
 
-    // Fund the coordinator's deposit account with CRNCH tokens
-    // The deposit account is where staked tokens are held
+    // Fund the coordinator's deposit account
     let coordinator_deposit = Pubkey::find_program_address(
         &[DEPOSIT_SEED.as_bytes(), ctx.coordinator.pubkey().as_ref()],
         &staking::ID,
     )
     .0;
 
-    let delegation_amount = 100_000; // 0.1 CRNCH
-                                     // Mint tokens to the coordinator's deposit account
+    let delegation_amount = 1_000_000u64; // 1 CRNCH
     mint_to(
         &mut ctx.banks_client,
-        &ctx.payer, // payer is the mint authority
+        &ctx.payer,
         &ctx.crnch_mint.pubkey(),
         &coordinator_deposit,
         delegation_amount,
     )
     .await;
 
-    // Delegate from coordinator to themselves in the pool
+    // Delegate to the coordinator pool
     add_delegation(
         &mut ctx.banks_client,
-        &ctx.coordinator, // coordinator delegates to themselves
+        &ctx.coordinator,
         &ctx.pool_data_pubkey,
-        &ctx.coordinator_pubkey, // coordinator PDA (has owner field)
+        &ctx.coordinator_pubkey,
         delegation_amount,
     )
     .await
     .unwrap();
 
-    // Manually create delegation_record by creating the account with proper data
-    // This is the "cheat" way - normally claim instruction would do this with init_if_needed
+    // Advance 2 epochs so position becomes LOCKED (not LOCKING)
+    // Epoch 0: Position created (LOCKING)
+    // Epoch 1: Position is LOCKED
+    // Epoch 2: Position is still LOCKED, and prev_state at epoch 1 was LOCKED
+    advance_epochs(&mut ctx, 2).await;
 
-    let coordinator_stake_account = Pubkey::find_program_address(
+    // Initialize seasons and advance pool epoch to sync
+    initialise_seasons(&mut ctx.banks_client, &ctx.payer)
+        .await
+        .ok();
+
+    advance_epoch(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        &ctx.pool_data_pubkey,
+        &ctx.slash_custody,
+    )
+    .await
+    .unwrap();
+
+    // Call claim to initialize DelegationRecord
+    claim(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        &ctx.pool_data_pubkey,
+        &ctx.pool_config_pubkey,
+        &ctx.slash_custody,
+        &ctx.coordinator.pubkey(),
+    )
+    .await
+    .unwrap();
+
+    // Derive stake account for later validation
+    let stake_account_pubkey = Pubkey::find_program_address(
         &[
             STAKING_ACCOUNT_SEED.as_bytes(),
             ctx.coordinator.pubkey().as_ref(),
@@ -194,161 +222,112 @@ async fn test_slash() {
     )
     .0;
 
-    let (delegation_record_pda, _bump) = Pubkey::find_program_address(
-        &[
-            DELEGATION_RECORD.as_bytes(),
-            coordinator_stake_account.as_ref(),
-        ],
-        &coordinator_pool::ID,
-    );
+    // Get token balances and pool state before slash
+    let coordinator_deposit_before =
+        get_token_balance(&mut ctx.banks_client, &coordinator_deposit).await;
+    let slash_custody_before = get_token_balance(&mut ctx.banks_client, &ctx.slash_custody).await;
 
-    // Build delegation_record account data
-    let clock = ctx
-        .banks_client
-        .get_sysvar::<solana_sdk::clock::Clock>()
-        .await
-        .unwrap();
-    let current_epoch = clock.epoch;
+    let pool_data_before = fetch_zero_copy_account::<CoordinatorPoolData>(
+        &mut ctx.banks_client,
+        &ctx.pool_data_pubkey,
+    )
+    .await
+    .self_del_state[0];
 
-    let record_len =
-        shared::constants::ANCHOR_DISCRIMINATOR_CONSTANT + DelegationRecord::INIT_SPACE;
-    let mut data = vec![0u8; record_len];
+    // Create slash event with 50% slash ratio
+    let slash_ratio = 500_000u64; // 50%
+    let index = 0u64;
 
-    // Write discriminator
-    use anchor_lang::Discriminator as _;
-    let discriminator = <DelegationRecord as anchor_lang::Discriminator>::DISCRIMINATOR;
-    data[0..8].copy_from_slice(&discriminator);
-
-    // Write last_epoch (current epoch)
-    data[8..16].copy_from_slice(&current_epoch.to_le_bytes());
-
-    // Write next_slash_event_index (0)
-    data[16..24].copy_from_slice(&0u64.to_le_bytes());
-
-    // Get rent
-    let rent = ctx.banks_client.get_rent().await.unwrap();
-    let lamports = rent.minimum_balance(record_len);
-
-    // Create the account via a write to the banks_client
-    // We'll use the internal warp feature
-    let account = Account {
-        lamports,
-        data,
-        owner: coordinator_pool::ID,
-        executable: false,
-        rent_epoch: 0,
-    };
-
-    // HACK: Use context warp to add account
-    // This requires access to the internal context, which we get via recreating the test
-    // Actually, we can't do this after setup() has been called...
-
-    // Alternative: Just document that this needs claim to be called first
-    println!("NOTE: In production, call claim instruction first to initialize delegation_record");
-    println!(
-        "Skipping slash execution - delegation_record initialization requires claim instruction"
-    );
-    return;
-
-    // Create slash event
-    let slash_ratio = 500_000; // 50%
-    let index: u64 = 0;
     create_slash_event(
         &mut ctx.banks_client,
         &ctx.payer,
         &ctx.pool_data_pubkey,
-        &ctx.coordinator_pubkey, // coordinator PDA (instruction loads Coordinator account)
-        &ctx.coordinator.pubkey(), // coordinator owner (looked up in pool data)
+        &ctx.coordinator_pubkey,
+        &ctx.coordinator.pubkey(),
         index,
         slash_ratio,
     )
     .await
     .unwrap();
 
-    // Execute slash on the coordinator's stake
+    // Execute slash
     slash(
         &mut ctx.banks_client,
-        &ctx.payer, // executor (can be anyone)
+        &ctx.payer,
         &ctx.pool_data_pubkey,
-        &ctx.coordinator_pubkey, // coordinator PDA (for slash_event derivation)
-        &ctx.coordinator.pubkey(), // coordinator owner (looked up in pool data)
-        &ctx.coordinator.pubkey(), // coordinator is the stake account owner
+        &ctx.coordinator_pubkey,
+        &ctx.coordinator.pubkey(),
+        &ctx.coordinator.pubkey(),
         &ctx.slash_custody,
         index,
     )
     .await
     .unwrap();
 
-    println!("Slash executed successfully!");
-}
+    // Get token balances after slash
+    let coordinator_deposit_after =
+        get_token_balance(&mut ctx.banks_client, &coordinator_deposit).await;
+    let slash_custody_after = get_token_balance(&mut ctx.banks_client, &ctx.slash_custody).await;
 
-/// Helper function to create a DelegationRecord account with initialized data
-fn create_delegation_record_account(current_epoch: u64) -> Account {
-    let record_len =
-        shared::constants::ANCHOR_DISCRIMINATOR_CONSTANT + DelegationRecord::INIT_SPACE;
-    let mut data = vec![0u8; record_len];
+    // Calculate expected amounts
+    let expected_slashed_amount =
+        (coordinator_deposit_before as u128 * slash_ratio as u128 / 1_000_000) as u64;
+    let expected_remaining_deposit = coordinator_deposit_before - expected_slashed_amount;
 
-    // Write discriminator
-    use anchor_lang::Discriminator as _;
-    let discriminator = <DelegationRecord as anchor_lang::Discriminator>::DISCRIMINATOR;
-    data[0..8].copy_from_slice(&discriminator);
+    assert_eq!(
+        coordinator_deposit_after, expected_remaining_deposit,
+        "Coordinator deposit should be reduced by slash amount"
+    );
 
-    // Write last_epoch
-    data[8..16].copy_from_slice(&current_epoch.to_le_bytes());
+    assert_eq!(
+        slash_custody_after,
+        slash_custody_before + expected_slashed_amount,
+        "Slashed tokens should be transferred to slash custody"
+    );
 
-    // Write next_slash_event_index (0)
-    data[16..24].copy_from_slice(&0u64.to_le_bytes());
-
-    Account {
-        lamports: 10_000_000, // Enough for rent
-        data,
-        owner: coordinator_pool::ID,
-        executable: false,
-        rent_epoch: 0,
-    }
-}
-
-#[tokio::test]
-async fn test_slash_with_manual_delegation_record() {
-    // This test shows how to properly create DelegationRecord manually
-    // The key is to add it to ProgramTest BEFORE starting the runtime
-
-    use solana_sdk::signature::Keypair;
-
-    let coordinator_keypair = Keypair::new();
-    let current_epoch = 20421u64; // Same as what setup uses
-
-    // Derive the stake account PDA
-    let coordinator_stake_account = Pubkey::find_program_address(
+    // Validate delegation record was updated
+    let delegation_record_pda = Pubkey::find_program_address(
         &[
-            STAKING_ACCOUNT_SEED.as_bytes(),
-            coordinator_keypair.pubkey().as_ref(),
+            DELEGATION_RECORD.as_bytes(),
+            ctx.coordinator.pubkey().as_ref(),
+            stake_account_pubkey.as_ref(),
         ],
-        &staking::ID,
+        &coordinator_pool::ID,
     )
     .0;
 
-    // Derive the delegation_record PDA
-    let (delegation_record_pda, _bump) = Pubkey::find_program_address(
-        &[
-            DELEGATION_RECORD.as_bytes(),
-            coordinator_stake_account.as_ref(),
-        ],
-        &coordinator_pool::ID,
+    let delegation_record: DelegationRecord =
+        fetch_account_data(&mut ctx.banks_client, &delegation_record_pda).await;
+
+    assert_eq!(
+        delegation_record.next_slash_event_index, 1,
+        "next_slash_event_index should be incremented"
     );
 
-    // Create the delegation_record account with proper data
-    let delegation_record_account = create_delegation_record_account(current_epoch);
+    // Validate pool data num_slash_events was updated
+    let pool_data_after = fetch_zero_copy_account::<CoordinatorPoolData>(
+        &mut ctx.banks_client,
+        &ctx.pool_data_pubkey,
+    )
+    .await;
 
-    // Now you would:
-    // let mut program_test = ProgramTest::default();
-    // program_test.add_program(...);
-    // program_test.add_account(delegation_record_pda, delegation_record_account.into());
-    // let (banks_client, payer, _) = program_test.start().await;
-    //
-    // Then the slash instruction would work!
+    assert_eq!(
+        pool_data_after.num_slash_events[0], 1,
+        "num_slash_events should be incremented"
+    );
 
-    println!("See create_delegation_record_account() helper - it creates the account data");
-    println!("Add it to ProgramTest BEFORE calling .start()");
-    println!("Delegation record PDA would be: {}", delegation_record_pda);
+    // Validate self_del_state was updated correctly
+    let self_del_state_after = pool_data_after.self_del_state[0];
+
+    assert_eq!(
+        self_del_state_after.total_delegation,
+        pool_data_before.total_delegation - expected_slashed_amount,
+        "self_del_state.total_delegation should be reduced by slashed amount"
+    );
+
+    // LOCKED positions keep delta_delegation unchanged
+    assert_eq!(
+        self_del_state_after.delta_delegation, pool_data_before.delta_delegation,
+        "self_del_state.delta_delegation should not change for LOCKED positions"
+    );
 }
