@@ -107,7 +107,7 @@ async fn test_claim_rejects_invalid_stake_account_custody() {
         stake_positions: position.stake_positions,
         coordinator_pool_data: ctx.pool_data_pubkey,
         pool_config: ctx.pool_config_pubkey,
-        pool_reward_custody: ctx.slash_custody,
+        pool_reward_custody: ctx.reward_custody,
         stake_account_custody: wrong_custody,
         coordinator: ctx.coordinator.pubkey(),
         stake_account: position.stake_account,
