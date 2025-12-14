@@ -29,7 +29,7 @@ import {
   TOKEN_PROGRAM_ID,
 } from "@solana/spl-token";
 
-setLevel("debug");
+setLevel("warn");
 
 type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
 
@@ -114,7 +114,7 @@ export async function initializeCoordinatorPoolIfNeeded(
         coordinatorPoolConfigOptions?.rewardAuthority?.publicKey ||
         REWARD_AUTHORITY_KEYPAIR.publicKey;
 
-      await getOrCreateAssociatedTokenAccount(
+      const slashCustodyATA = await getOrCreateAssociatedTokenAccount(
         poolProgram.provider.connection,
         REWARD_AUTHORITY_KEYPAIR,
         CRNCH_TOKEN,
@@ -135,13 +135,10 @@ export async function initializeCoordinatorPoolIfNeeded(
         coordinatorMaxEffectiveStake: new BN(1000000),
         coordinatorFundPct: new BN(50),
         stakerFundPct: new BN(50),
+        slashCustody: slashCustodyATA.address,
       };
       log.info("Initializing coordinator pool");
-      const tx = await initializeCoordinatorPool(
-        poolProgram,
-        coordinatorPoolConfigOptions,
-        CRNCH_TOKEN
-      );
+      const tx = await initializeCoordinatorPool(poolProgram, coordinatorPoolConfigOptions);
       await waitForConfirmation(tx, poolProgram.provider.connection);
       log.info("Initialized coordinator pool successfully");
     } catch (e) {

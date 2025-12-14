@@ -29,7 +29,6 @@ pub struct Slash<'info> {
     #[account(mut)]
     pub coordinator_pool_data: AccountLoader<'info, CoordinatorPoolData>,
 
-    /// The coordinator being slashed, here it is the wallet address that maps to the coordinator PDA
     /// CHECK: Validated against coordinator_pool_data.coordinators array
     pub coordinator: UncheckedAccount<'info>,
 

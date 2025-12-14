@@ -1796,9 +1796,6 @@ export type CoordinatorPool = {
         },
         {
           "name": "coordinator",
-          "docs": [
-            "The coordinator being slashed, here it is the wallet address that maps to the coordinator PDA"
-          ],
           "relations": [
             "slashEvent"
           ]

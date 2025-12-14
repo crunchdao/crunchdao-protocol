@@ -13,8 +13,9 @@ import {
   getStakingAccountAddress,
   getDepositAddress,
   advanceEpoch,
+  PoolConfigAnchor,
 } from "@crunchdao/sdk";
-import { CoordinatorPool, CoordinatorPoolIDL, Staking } from "@crunchdao/programs";
+import { CoordinatorPoolIDL, Staking } from "@crunchdao/programs";
 import {
   convert_to_smallest_crunch_unit,
   setupCoordinatorPoolProgram,
@@ -36,18 +37,17 @@ const SLASH_EVENT_SEED = "slash-event";
 const COORDINATOR_KEYPAIR = Keypair.generate();
 
 describe("Slash Event Creation E2E Test", () => {
-  let poolProgram: Program<CoordinatorPool>;
   let stakingProgram: Program<Staking>;
   let provider: AnchorProvider;
   let slashCustody: PublicKey;
-  let coordinatorPoolData: PublicKey;
+  let poolConfig: PoolConfigAnchor;
 
   beforeAll(async () => {
     try {
       provider = anchor.AnchorProvider.env();
 
       // Setup program with reward authority
-      poolProgram = await setupCoordinatorPoolProgram(REWARD_AUTHORITY_KEYPAIR);
+      let poolProgram = await setupCoordinatorPoolProgram(REWARD_AUTHORITY_KEYPAIR);
 
       // Request airdrops
       await requestAirdrop(provider.connection, REWARD_AUTHORITY_KEYPAIR.publicKey, 3);
@@ -89,10 +89,9 @@ describe("Slash Event Creation E2E Test", () => {
 
       // Get pool config to retrieve slash custody and pool data
       log.info("Getting pool config...");
-      const config = await getCoordinatorPoolConfig(poolProgram);
+      poolConfig = await getCoordinatorPoolConfig(poolProgram);
       log.info("Coordinator Pool Config retrieved");
-      slashCustody = config.slashCustody;
-      coordinatorPoolData = config.coordinatorPoolData;
+      slashCustody = poolConfig.slashCustody;
     } catch (error) {
       log.error("Error in beforeAll:", error);
       throw error;
@@ -101,16 +100,12 @@ describe("Slash Event Creation E2E Test", () => {
 
   describe("it should setup the coordinator in the pool and create self-stake positions", () => {
     it("adds the coordinator to the pool coordinator list", async () => {
-      // Re-fetch the config to ensure we have the correct coordinatorPoolData
-      poolProgram = await setupCoordinatorPoolProgram(STAKING_ADMIN_KEYPAIR);
-      const config = await getCoordinatorPoolConfig(poolProgram);
-      log.info("Config coordinatorPoolData:", config.coordinatorPoolData.toBase58());
-      log.info("Variable coordinatorPoolData:", coordinatorPoolData.toBase58());
-
       // Verify the coordinatorPoolData account exists and is initialized
+      let poolProgram = await setupCoordinatorPoolProgram(STAKING_ADMIN_KEYPAIR);
+
       try {
         const poolData = await poolProgram.account.coordinatorPoolData.fetch(
-          config.coordinatorPoolData
+          poolConfig.coordinatorPoolData
         );
         log.info("Pool data loaded successfully, coordinators:", poolData.coordinators.length);
 
@@ -171,6 +166,7 @@ describe("Slash Event Creation E2E Test", () => {
 
     it("should adance before things are claimable", async () => {
       try {
+        let poolProgram = await setupCoordinatorPoolProgram(STAKING_ADMIN_KEYPAIR);
         await advanceEpoch(poolProgram);
       } catch {
         //assume the epoch was already advanced
@@ -178,7 +174,7 @@ describe("Slash Event Creation E2E Test", () => {
     });
 
     it("should claim for the coordinator before slashing to create the DelegationRecord", async () => {
-      poolProgram = await setupCoordinatorPoolProgram(COORDINATOR_KEYPAIR);
+      let poolProgram = await setupCoordinatorPoolProgram(COORDINATOR_KEYPAIR);
       const connection = stakingProgram.provider.connection;
       const stakingClient = new StakingClient({
         wallet: new Wallet(COORDINATOR_KEYPAIR),
@@ -186,7 +182,6 @@ describe("Slash Event Creation E2E Test", () => {
       });
 
       const stakeAccountPda = await getStakingAccountAddress(COORDINATOR_KEYPAIR.publicKey);
-      const config = await getCoordinatorPoolConfig(poolProgram);
       const stakeAccountCustody = getDepositAddress(COORDINATOR_KEYPAIR.publicKey);
       try {
         const tx = await poolProgram.methods
@@ -195,7 +190,7 @@ describe("Slash Event Creation E2E Test", () => {
             stakeAccountCustody: stakeAccountCustody,
             coordinator: COORDINATOR_KEYPAIR.publicKey,
             stakeAccount: stakeAccountPda,
-            coordinatorPoolData: config.coordinatorPoolData,
+            coordinatorPoolData: poolConfig.coordinatorPoolData,
             stakePositions: await stakingClient.getStakingPositionsAddress(),
           })
           .rpc();
@@ -210,20 +205,18 @@ describe("Slash Event Creation E2E Test", () => {
 
   describe("Create Slash Event", () => {
     it("should successfully create a slash event for a coordinator", async () => {
-      poolProgram = await setupCoordinatorPoolProgram(REWARD_AUTHORITY_KEYPAIR);
+      let poolProgram = await setupCoordinatorPoolProgram(REWARD_AUTHORITY_KEYPAIR);
       const slashRatio = 500_000; // 50% (in units of 1/1,000,000)
       const slashEventIndex = new BN(0); // First slash event
 
-      // Re-fetch the config to ensure we have the correct coordinatorPoolData
-      const config = await getCoordinatorPoolConfig(poolProgram);
-      const currentPoolData = config.coordinatorPoolData;
+      const currentPoolData = poolConfig.coordinatorPoolData;
       log.info("Using coordinatorPoolData:", currentPoolData.toBase58());
 
       try {
         const tx = await poolProgram.methods
           .createSlashEvent(slashEventIndex, new BN(slashRatio))
           .accountsPartial({
-            coordinatorPoolData: config.coordinatorPoolData,
+            coordinatorPoolData: poolConfig.coordinatorPoolData,
             coordinator: COORDINATOR_KEYPAIR.publicKey,
           })
           .rpc();
@@ -259,6 +252,7 @@ describe("Slash Event Creation E2E Test", () => {
 
   describe("Slashing the actual accounts", () => {
     it("should slash the coordinator's self-stake positions", async () => {
+      let poolProgram = await setupCoordinatorPoolProgram(REWARD_AUTHORITY_KEYPAIR);
       const connection = stakingProgram.provider.connection;
       const stakingClient = new StakingClient({
         wallet: new Wallet(COORDINATOR_KEYPAIR),
@@ -275,19 +269,17 @@ describe("Slash Event Creation E2E Test", () => {
       );
       log.info(`Total self-stake amount before slash: ${Number(totalAmountBeforeSlash)}`);
 
-      const config = await getCoordinatorPoolConfig(poolProgram);
-
       let i = 0;
       while (true) {
         try {
           const tx = await poolProgram.methods
             .slash(new BN(i))
             .accountsPartial({
-              coordinatorPoolData: config.coordinatorPoolData,
+              coordinatorPoolData: poolConfig.coordinatorPoolData,
               coordinator: COORDINATOR_KEYPAIR.publicKey,
               stakePositions: await stakingClient.getStakingPositionsAddress(),
               stakeAccountOwner: COORDINATOR_KEYPAIR.publicKey,
-              slashCustody: config.slashCustody,
+              slashCustody: poolConfig.slashCustody,
             })
             .rpc();
           await waitForConfirmation(tx, connection);

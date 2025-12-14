@@ -204,7 +204,6 @@ export class StakingClient {
 
   async stakeToCoordinator(coordinatorWallet: PublicKey, amount: bigint): Promise<string> {
     const stakePositionsAddress = await this.stakingService.getDynamicPositionsAccountAddress();
-    console.log("Stake positions address:", stakePositionsAddress.toBase58());
 
     // Derive the coordinator PDA from the wallet address
     const coordinatorPDA = getCoordinatorAddress(coordinatorWallet);
