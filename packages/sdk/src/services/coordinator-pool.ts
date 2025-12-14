@@ -46,23 +46,6 @@ export async function getRewardCustodyAddress(
 }
 
 /**
- * Get the slash custody token account address for the coordinator pool
- * This is the ATA owned by reward_program_authority (following Pyth's pattern)
- * Slashed tokens are sent here, separate from the reward custody
- */
-export async function getSlashCustodyAddress(
-  _coordinatorPoolProgram: Program<CoordinatorPool>,
-  crunchMint: PublicKey,
-  rewardProgramAuthority: PublicKey
-): Promise<PublicKey> {
-  return getAssociatedTokenAddressSync(
-    crunchMint,
-    rewardProgramAuthority,
-    true // allowOwnerOffCurve - can be a PDA
-  );
-}
-
-/**
  * Create the coordinator pool reward custody token account
  * Returns the signature of the transaction, or null if account already exists
  */
