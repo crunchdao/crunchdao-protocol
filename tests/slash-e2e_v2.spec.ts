@@ -207,14 +207,13 @@ describe("Slash Event Creation E2E Test", () => {
     it("should successfully create a slash event for a coordinator", async () => {
       let poolProgram = await setupCoordinatorPoolProgram(REWARD_AUTHORITY_KEYPAIR);
       const slashRatio = 500_000; // 50% (in units of 1/1,000,000)
-      const slashEventIndex = new BN(0); // First slash event
 
       const currentPoolData = poolConfig.coordinatorPoolData;
       log.info("Using coordinatorPoolData:", currentPoolData.toBase58());
 
       try {
         const tx = await poolProgram.methods
-          .createSlashEvent(slashEventIndex, new BN(slashRatio))
+          .createSlashEvent(new BN(slashRatio))
           .accountsPartial({
             coordinatorPoolData: poolConfig.coordinatorPoolData,
             coordinator: COORDINATOR_KEYPAIR.publicKey,
@@ -226,11 +225,7 @@ describe("Slash Event Creation E2E Test", () => {
         log.info("  Transaction:", tx);
 
         const [slashEventPDA] = PublicKey.findProgramAddressSync(
-          [
-            Buffer.from(SLASH_EVENT_SEED),
-            COORDINATOR_KEYPAIR.publicKey.toBuffer(),
-            slashEventIndex.toArrayLike(Buffer, "be", 8),
-          ],
+          [Buffer.from(SLASH_EVENT_SEED), COORDINATOR_KEYPAIR.publicKey.toBuffer()],
           COORDINATOR_POOL_PROGRAM_ID
         );
 
@@ -273,7 +268,7 @@ describe("Slash Event Creation E2E Test", () => {
       while (true) {
         try {
           const tx = await poolProgram.methods
-            .slash(new BN(i))
+            .slash()
             .accountsPartial({
               coordinatorPoolData: poolConfig.coordinatorPoolData,
               coordinator: COORDINATOR_KEYPAIR.publicKey,
