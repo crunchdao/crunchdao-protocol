@@ -3886,7 +3886,7 @@ export type CoordinatorPool = {
             "type": "u64"
           },
           {
-            "name": "delegationSlashRatio",
+            "name": "delegateSlashRatio",
             "type": "u64"
           },
           {
