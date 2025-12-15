@@ -11,7 +11,6 @@ use crate::utils::get_current_epoch;
 use crate::utils::types::frac64;
 
 #[derive(Accounts)]
-#[instruction(index: u64)]
 pub struct CreateSlashEvent<'info> {
     #[account(
         mut,
@@ -38,7 +37,7 @@ pub struct CreateSlashEvent<'info> {
         init,
         payer = reward_program_authority,
         space = ANCHOR_DISCRIMINATOR_CONSTANT + SlashEvent::INIT_SPACE,
-        seeds = [SLASH_EVENT_SEED.as_bytes(), coordinator.key().as_ref(), index.to_be_bytes().as_ref()],
+        seeds = [SLASH_EVENT_SEED.as_bytes(), coordinator.key().as_ref()],
         bump,
     )]
     pub slash_event: Account<'info, SlashEvent>,
@@ -51,11 +50,7 @@ pub struct CreateSlashEvent<'info> {
     pub system_program: Program<'info, System>,
 }
 
-pub fn create_slash_event(
-    ctx: Context<CreateSlashEvent>,
-    index: u64,
-    slash_ratio: frac64,
-) -> Result<()> {
+pub fn create_slash_event(ctx: Context<CreateSlashEvent>, slash_ratio: frac64) -> Result<()> {
     require!(
         slash_ratio <= 1_000_000,
         CoordinatorPoolError::InvalidSlashRatio
@@ -66,9 +61,9 @@ pub fn create_slash_event(
     let coordinator_index = pool_data.get_coordinator_index(&ctx.accounts.coordinator.key())?;
 
     require_eq!(
-        pool_data.num_slash_events[coordinator_index],
-        index,
-        CoordinatorPoolError::InvalidSlashEventIndex
+        pool_data.slash_epoch[coordinator_index],
+        0,
+        CoordinatorPoolError::CoordinatorAlreadySlashed
     );
 
     let current_epoch = get_current_epoch()?;
@@ -79,13 +74,10 @@ pub fn create_slash_event(
     slash_event.coordinator = ctx.accounts.coordinator.key();
     slash_event.slash_custody = ctx.accounts.slash_custody.key();
 
-    pool_data.num_slash_events[coordinator_index] = pool_data.num_slash_events[coordinator_index]
-        .checked_add(1)
-        .ok_or(CoordinatorPoolError::GenericOverflow)?;
+    pool_data.slash_epoch[coordinator_index] = current_epoch;
 
     msg!(
-        "Created slash event {} for coordinator {} at epoch {} with ratio {}",
-        index,
+        "Created slash event for coordinator {} at epoch {} with ratio {}",
         ctx.accounts.coordinator.key(),
         current_epoch,
         slash_ratio

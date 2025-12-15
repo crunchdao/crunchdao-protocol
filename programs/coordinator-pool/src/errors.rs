@@ -19,8 +19,8 @@ pub enum CoordinatorPoolError {
     #[msg("Start epoch of the reward program is before the current epoch")]
     InvalidStartEpoch,
     UnverifiedCoordinatorCaps,
-    #[msg("Slash event indexes must be sequential and start at 0")]
-    InvalidSlashEventIndex,
+    #[msg("Coordinator was already slashed")]
+    CoordinatorAlreadySlashed,
     InvalidRewardProgramAuthority,
     InvalidPoolDataAccount,
     #[msg("Slashes must be executed in order of slash event index")]

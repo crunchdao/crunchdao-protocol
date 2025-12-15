@@ -56,7 +56,7 @@ pub async fn create_slash_event(
         system_program: system_program::ID,
     };
 
-    let data = coordinator_pool::instruction::CreateSlashEvent { index, slash_ratio };
+    let data = coordinator_pool::instruction::CreateSlashEvent { slash_ratio };
 
     let instruction = Instruction {
         program_id: coordinator_pool::ID,

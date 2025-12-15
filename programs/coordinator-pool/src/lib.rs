@@ -113,16 +113,12 @@ pub mod coordinator_pool {
         instructions::admin::update_config::update_slash_custody(ctx)
     }
 
-    pub fn create_slash_event(
-        ctx: Context<CreateSlashEvent>,
-        index: u64,
-        slash_ratio: frac64,
-    ) -> Result<()> {
-        instructions::admin::create_slash_event::create_slash_event(ctx, index, slash_ratio)
+    pub fn create_slash_event(ctx: Context<CreateSlashEvent>, slash_ratio: frac64) -> Result<()> {
+        instructions::admin::create_slash_event::create_slash_event(ctx, slash_ratio)
     }
 
-    pub fn slash(ctx: Context<Slash>, index: u64) -> Result<()> {
-        instructions::slash::slash(ctx, index)
+    pub fn slash(ctx: Context<Slash>) -> Result<()> {
+        instructions::slash::slash(ctx)
     }
 
     pub fn update_coordinator_min_activation_selfstake(

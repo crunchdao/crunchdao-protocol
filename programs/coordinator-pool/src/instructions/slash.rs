@@ -33,7 +33,7 @@ pub struct Slash<'info> {
     pub coordinator: UncheckedAccount<'info>,
 
     #[account(
-        seeds = [SLASH_EVENT_SEED.as_bytes(), coordinator.key().as_ref(), index.to_be_bytes().as_ref()],
+        seeds = [SLASH_EVENT_SEED.as_bytes(), coordinator.key().as_ref()],
         bump,
         has_one = coordinator @ CoordinatorPoolError::InvalidCoordinatorInSlashEvent,
     )]
@@ -100,7 +100,7 @@ pub struct Slash<'info> {
     pub system_program: Program<'info, System>,
 }
 
-pub fn slash(ctx: Context<Slash>, index: u64) -> Result<()> {
+pub fn slash(ctx: Context<Slash>) -> Result<()> {
     let slash_event = &ctx.accounts.slash_event;
     let delegation_record = &mut ctx.accounts.delegation_record;
     let pool_data = &mut ctx.accounts.coordinator_pool_data.load_mut()?;
@@ -111,43 +111,6 @@ pub fn slash(ctx: Context<Slash>, index: u64) -> Result<()> {
     let current_epoch = get_current_epoch()?;
 
     delegation_record.assert_up_to_date(current_epoch)?;
-
-    require!(
-        index >= delegation_record.next_slash_event_index,
-        CoordinatorPoolError::WrongSlashEventOrder
-    );
-
-    require!(
-        current_epoch >= slash_event.epoch,
-        CoordinatorPoolError::InvalidSlashEventIndex
-    );
-
-    if current_epoch > slash_event.epoch {
-        // Slash window has passed, increment index skip this event
-        delegation_record.next_slash_event_index = delegation_record
-            .next_slash_event_index
-            .checked_add(1)
-            .ok_or(CoordinatorPoolError::GenericOverflow)?;
-
-        msg!(
-            "Slash event {} expired (created in epoch {}, current epoch {})",
-            index,
-            slash_event.epoch,
-            current_epoch
-        );
-        return Ok(());
-    }
-
-    require_eq!(
-        delegation_record.next_slash_event_index,
-        index,
-        CoordinatorPoolError::WrongSlashEventOrder
-    );
-
-    delegation_record.next_slash_event_index = delegation_record
-        .next_slash_event_index
-        .checked_add(1)
-        .ok_or(CoordinatorPoolError::GenericOverflow)?;
 
     let cpi_accounts = staking::cpi::accounts::SlashAccount {
         deposit_authority: ctx.accounts.deposit_authority.to_account_info(),
@@ -165,8 +128,16 @@ pub fn slash(ctx: Context<Slash>, index: u64) -> Result<()> {
     let cpi_ctx = CpiContext::new(ctx.accounts.staking_program.to_account_info(), cpi_accounts)
         .with_signer(signer_seeds);
 
+    let (coordinator_stake_account, _) =
+        CoordinatorPoolData::derive_coordinator_accounts(&coordinator);
+    let is_self_stake = ctx.accounts.stake_account.key() == coordinator_stake_account;
+    let slash_ratio = if is_self_stake {
+        1_000_000
+    } else {
+        slash_event.slash_ratio
+    };
     let (locked_slashed, preunlocking_slashed) =
-        staking::cpi::slash_account(cpi_ctx, coordinator, slash_event.slash_ratio)?.get();
+        staking::cpi::slash_account(cpi_ctx, coordinator, slash_ratio)?.get();
 
     msg!(
         "Slashed {} tokens from stake account {} for coordinator {}",
@@ -178,8 +149,6 @@ pub fn slash(ctx: Context<Slash>, index: u64) -> Result<()> {
     pool_data.apply_slash(
         &coordinator,
         &ctx.accounts.stake_account.key(),
-        locked_slashed,
-        preunlocking_slashed,
         current_epoch,
     )?;
 

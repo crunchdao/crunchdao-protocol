@@ -96,7 +96,7 @@ pub async fn slash(
         system_program: system_program::ID,
     };
 
-    let data = coordinator_pool::instruction::Slash { index };
+    let data = coordinator_pool::instruction::Slash {};
 
     let instruction = Instruction {
         program_id: coordinator_pool::ID,

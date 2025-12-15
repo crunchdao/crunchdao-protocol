@@ -4,7 +4,6 @@ use {crate::errors::CoordinatorPoolError, anchor_lang::prelude::*};
 #[derive(InitSpace)]
 pub struct DelegationRecord {
     pub last_epoch: u64,
-    pub next_slash_event_index: u64,
 }
 
 impl DelegationRecord {
@@ -29,20 +28,14 @@ mod tests {
 
     #[test]
     fn test_advance() {
-        let mut record = DelegationRecord {
-            last_epoch: 0,
-            next_slash_event_index: 0,
-        };
+        let mut record = DelegationRecord { last_epoch: 0 };
         record.advance(1).unwrap();
         assert_eq!(record.last_epoch, 1);
     }
 
     #[test]
     fn test_assert_up_to_date() {
-        let record = DelegationRecord {
-            last_epoch: 100,
-            next_slash_event_index: 0,
-        };
+        let record = DelegationRecord { last_epoch: 100 };
         assert!(record.assert_up_to_date(100).is_ok());
         assert!(record.assert_up_to_date(101).is_err());
         assert!(record.assert_up_to_date(99).is_err());
