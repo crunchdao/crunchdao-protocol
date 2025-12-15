@@ -13,7 +13,6 @@ use staking::program::Staking;
 use staking::state::StakingConfig;
 
 #[derive(Accounts)]
-#[instruction(index: u64)]
 pub struct Slash<'info> {
     /// CHECK: Can be anyone - permissionless execution
     #[account(mut)]

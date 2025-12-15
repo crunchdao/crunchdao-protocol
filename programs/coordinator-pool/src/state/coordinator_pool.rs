@@ -613,7 +613,7 @@ impl CoordinatorPoolData {
         self_del_state.total_delegation = 0;
         self_del_state.delta_delegation = 0;
 
-        let del_state = &mut self.self_del_state[coordinator_index];
+        let del_state = &mut self.del_state[coordinator_index];
         del_state.total_delegation = 0;
         del_state.delta_delegation = 0;
 

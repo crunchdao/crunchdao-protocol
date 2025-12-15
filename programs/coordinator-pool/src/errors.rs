@@ -87,4 +87,6 @@ pub enum CoordinatorPoolError {
     InvalidEmissionConfig,
     #[msg("Season is locked")]
     SeasonIsLocked,
+    #[msg("Invalid coordinator in slash event")]
+    InvalidCoordinatorInSlashEvent,
 }

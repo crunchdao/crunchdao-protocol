@@ -20,7 +20,6 @@ pub async fn create_slash_event(
     pool_data_pubkey: &Pubkey,
     _coordinator_pda: &Pubkey,
     coordinator_owner: &Pubkey,
-    index: u64,
     slash_ratio: u64,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let pool_config =
@@ -28,11 +27,7 @@ pub async fn create_slash_event(
             .0;
 
     let slash_event = Pubkey::find_program_address(
-        &[
-            SLASH_EVENT_SEED.as_bytes(),
-            coordinator_owner.as_ref(),
-            index.to_be_bytes().as_ref(),
-        ],
+        &[SLASH_EVENT_SEED.as_bytes(), coordinator_owner.as_ref()],
         &coordinator_pool::ID,
     )
     .0;

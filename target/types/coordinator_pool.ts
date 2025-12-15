@@ -3116,173 +3116,168 @@ export type CoordinatorPool = {
     },
     {
       "code": 6019,
-      "name": "wrongSlashEventOrder",
-      "msg": "Slashes must be executed in order of slash event index"
-    },
-    {
-      "code": 6020,
       "name": "coordinatorCustodyAccountRequired",
       "msg": "Coordinator custody account required"
     },
     {
-      "code": 6021,
+      "code": 6020,
       "name": "invalidDelegationFee",
       "msg": "Delegation fee must not be greater than 100%"
     },
     {
-      "code": 6022,
+      "code": 6021,
       "name": "invalidCoordinator"
     },
     {
-      "code": 6023,
+      "code": 6022,
       "name": "invalidCrunch",
       "msg": "Invalid crunch: crunch pubkey cannot be default"
     },
     {
-      "code": 6024,
+      "code": 6023,
       "name": "tooMuchExposureToCoordinatorPool",
       "msg": "Too much exposure to coordinator pool"
     },
     {
-      "code": 6025,
+      "code": 6024,
       "name": "invalidSlashCustodyAccount"
     },
     {
-      "code": 6026,
+      "code": 6025,
       "name": "stakingAdminAuthorityRequired",
       "msg": "Only staking admin authority can perform this action"
     },
     {
-      "code": 6027,
+      "code": 6026,
       "name": "coordinatorAlreadyExists"
     },
     {
-      "code": 6028,
+      "code": 6027,
       "name": "invalidEpochRange",
       "msg": "Invalid epoch range: end epoch must be greater than start epoch"
     },
     {
-      "code": 6029,
+      "code": 6028,
       "name": "tooManySeasons",
       "msg": "Maximum number of seasons (12) reached"
     },
     {
-      "code": 6030,
+      "code": 6029,
       "name": "seasonOverlap",
       "msg": "Season overlaps with an existing season"
     },
     {
-      "code": 6031,
+      "code": 6030,
       "name": "invalidSeasonIndex",
       "msg": "Invalid season index"
     },
     {
-      "code": 6032,
+      "code": 6031,
       "name": "seasonAlreadyLocked",
       "msg": "Season is already locked with coordinators"
     },
     {
-      "code": 6033,
+      "code": 6032,
       "name": "noCoordinatorsToLock",
       "msg": "No coordinators available to lock for the season"
     },
     {
-      "code": 6034,
+      "code": 6033,
       "name": "tooManyCoordinatorsForSeason",
       "msg": "Too many coordinators for season (max 20)"
     },
     {
-      "code": 6035,
+      "code": 6034,
       "name": "maxCrunchSlotsReached",
       "msg": "Maximum crunch slots reached per coordinator (max 5)"
     },
     {
-      "code": 6036,
+      "code": 6035,
       "name": "noActiveSeason",
       "msg": "No active season"
     },
     {
-      "code": 6037,
+      "code": 6036,
       "name": "noProposedRewardAuthority",
       "msg": "No proposed reward program authority has been set"
     },
     {
-      "code": 6038,
+      "code": 6037,
       "name": "onlyProposedRewardAuthorityCanAccept",
       "msg": "Only the proposed reward program authority can accept"
     },
     {
-      "code": 6039,
+      "code": 6038,
       "name": "genericOverflow",
       "msg": "An arithmetic operation unexpectedly overflowed"
     },
     {
-      "code": 6040,
+      "code": 6039,
       "name": "invalidStakePositionsAccount",
       "msg": "Stake positions account does not match the staking account owner"
     },
     {
-      "code": 6041,
+      "code": 6040,
       "name": "rewardProgramAuthorityRequired",
       "msg": "Only reward program authority can perform this action"
     },
     {
-      "code": 6042,
+      "code": 6041,
       "name": "invalidSlashCustody",
       "msg": "Invalid slash custody token account"
     },
     {
-      "code": 6043,
+      "code": 6042,
       "name": "invalidSlashRatio",
       "msg": "Slash ratio must be between 0 and 1,000,000 (0-100%)"
     },
     {
-      "code": 6044,
+      "code": 6043,
       "name": "invalidMint",
       "msg": "Invalid CRNCH mint"
     },
     {
-      "code": 6045,
+      "code": 6044,
       "name": "slashEventExpired",
       "msg": "Slash event has expired (epoch window passed)"
     },
     {
-      "code": 6046,
+      "code": 6045,
       "name": "coordinatorMinActivationAmountViolation",
       "msg": "Coordinator's active stake is below the minimum required amount"
     },
     {
-      "code": 6047,
+      "code": 6046,
       "name": "insufficientSelfStakeForCoordinator",
       "msg": "Insufficient self-stake for coordinator activation"
     },
     {
-      "code": 6048,
+      "code": 6047,
       "name": "genericUnderflow",
       "msg": "An arithmetic operation unexpectedly underflowed"
     },
     {
-      "code": 6049,
+      "code": 6048,
       "name": "baseEmissionTooHigh",
       "msg": "Base emission value is too high"
     },
     {
-      "code": 6050,
+      "code": 6049,
       "name": "crunchEmissionAmountExceedsMax",
       "msg": "Crunch emission amount exceeds maximum allowed"
     },
     {
-      "code": 6051,
+      "code": 6050,
       "name": "invalidEmissionConfig",
       "msg": "Invalid emission config: percentages must sum to 100%"
     },
     {
-      "code": 6052,
+      "code": 6051,
       "name": "seasonIsLocked",
       "msg": "Season is locked"
     },
     {
-      "code": 6053,
+      "code": 6052,
       "name": "invalidCoordinatorInSlashEvent",
       "msg": "Invalid coordinator in slash event"
     }

@@ -20,11 +20,9 @@ pub async fn slash(
     banks_client: &mut BanksClient,
     executor: &Keypair,
     pool_data_pubkey: &Pubkey,
-    _coordinator_pda: &Pubkey,
     coordinator_owner: &Pubkey,
     stake_account_owner: &Pubkey,
     slash_custody: &Pubkey,
-    index: u64,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let pool_config =
         Pubkey::find_program_address(&[COORDINATOR_POOL_CONFIG.as_bytes()], &coordinator_pool::ID)
@@ -46,11 +44,7 @@ pub async fn slash(
         Pubkey::create_with_seed(stake_account_owner, STAKING_POSITIONS_SEED, &staking::ID)?;
 
     let slash_event = Pubkey::find_program_address(
-        &[
-            SLASH_EVENT_SEED.as_bytes(),
-            coordinator_owner.as_ref(),
-            index.to_be_bytes().as_ref(),
-        ],
+        &[SLASH_EVENT_SEED.as_bytes(), coordinator_owner.as_ref()],
         &coordinator_pool::ID,
     )
     .0;
