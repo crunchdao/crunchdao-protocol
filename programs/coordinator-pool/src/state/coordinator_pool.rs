@@ -151,7 +151,7 @@ pub struct CoordinatorPoolData {
     pub fund_budget: [FundBudget; MAX_COORDINATORS],
     pub events: [Event; MAX_EVENTS],
     pub num_events: u64,
-    pub num_slash_events: [u64; MAX_COORDINATORS],
+    pub slash_epoch: [u64; MAX_COORDINATORS],
 }
 
 #[cfg(test)]
@@ -170,7 +170,7 @@ impl Default for CoordinatorPoolData {
             fund_budget: [FundBudget::default(); MAX_COORDINATORS],
             events: [Event::default(); MAX_EVENTS],
             num_events: 0,
-            num_slash_events: [0; MAX_COORDINATORS],
+            slash_epoch: [0; MAX_COORDINATORS],
         }
     }
 }
@@ -616,8 +616,6 @@ impl CoordinatorPoolData {
         &mut self,
         coordinator: &Pubkey,
         stake_account_key: &Pubkey,
-        locked_slashed: u64,
-        preunlocking_slashed: u64,
         current_epoch: u64,
     ) -> Result<()> {
         self.assert_up_to_date(current_epoch)?;
@@ -634,15 +632,8 @@ impl CoordinatorPoolData {
             &mut self.del_state[coordinator_index]
         };
 
-        // Immediately reduce active delegation, so rewards stop accruing right away
-        del_state.total_delegation -= locked_slashed + preunlocking_slashed;
-
-        // Also reduce delta_delegation by preunlocking amount to prevent double-counting.
-        // When positions are slashed while PREUNLOCKING, they contribute to both the current
-        // total_delegation (which we just reduced) and the pending delta_delegation.
-        // We must reduce delta too, otherwise the slash would be partially reversed when
-        // delta is applied at epoch end.
-        del_state.delta_delegation -= TryInto::<i64>::try_into(preunlocking_slashed)?;
+        del_state.total_delegation = 0;
+        del_state.delta_delegation = 0;
 
         Ok(())
     }
