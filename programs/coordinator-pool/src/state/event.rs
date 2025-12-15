@@ -1,7 +1,11 @@
 use {
-    crate::constants::MAX_COORDINATORS,
-    crate::utils::types::frac64,
-    crate::utils::types::FRAC_64_MULTIPLIER_U128,
+    crate::{
+        constants::{
+            MAX_COMPUTE_PROVIDERS_PER_EVENT, MAX_COORDINATORS, MAX_CRUNCHERS_PER_EVENT,
+            MAX_DATA_PROVIDERS_PER_EVENT,
+        },
+        utils::types::{frac64, FRAC_64_MULTIPLIER_U128},
+    },
     anchor_lang::prelude::*,
     bytemuck::{Pod, Zeroable},
     std::fmt::Debug,
@@ -11,20 +15,15 @@ use {
 #[repr(C)]
 pub struct Event {
     pub epoch: u64,
-    // storing historical values of y
-    pub y: frac64,
+    // storing historical values of total_emission
+    pub total_emission: frac64,
     pub extra_space: [frac64; 7],
     pub event_data: [CoordinatorEventData; MAX_COORDINATORS],
 }
 
 impl Default for Event {
     fn default() -> Self {
-        Self {
-            epoch: 0,
-            y: 0,
-            extra_space: [0; 7],
-            event_data: [CoordinatorEventData::default(); MAX_COORDINATORS],
-        }
+        unsafe { std::mem::zeroed() }
     }
 }
 
@@ -43,13 +42,13 @@ impl Event {
         msg!(
             "calculate_reward: amount={}, y={}, reward_ratio={}, is_coordinator={}, coordinator_index={}",
             amount,
-            self.y,
+            self.total_emission,
             reward_ratio,
             is_coordinator,
             coordinator_index
         );
         let reward_rate_per_token =
-            (u128::from(self.y) * u128::from(reward_ratio)) / FRAC_64_MULTIPLIER_U128;
+            (u128::from(self.total_emission) * u128::from(reward_ratio)) / FRAC_64_MULTIPLIER_U128;
         let total_reward = (u128::from(amount) * reward_rate_per_token) / FRAC_64_MULTIPLIER_U128;
 
         msg!("total_reward in frac64 ={}", total_reward);
@@ -61,7 +60,44 @@ impl Event {
     AnchorSerialize, AnchorDeserialize, Debug, Clone, Copy, Zeroable, Pod, Default, PartialEq, Eq,
 )]
 #[repr(C)]
+pub struct ProviderReward {
+    pub amount: u64,
+    pub wallet: Pubkey, // Changed from u32 to Pubkey (32 bytes)
+    pub claimed: u8,
+    pub _padding: [u8; 7], // Increased padding to maintain alignment
+}
+
+#[derive(
+    AnchorSerialize, AnchorDeserialize, Debug, Clone, Copy, Zeroable, Pod, Default, PartialEq, Eq,
+)]
+#[repr(C)]
+pub struct CruncherReward {
+    pub amount: u64,
+    pub cruncher: u32,
+    pub claimed: u8,
+    pub _padding2: [u8; 3],
+}
+
+#[derive(AnchorSerialize, AnchorDeserialize, Debug, Clone, Copy, Zeroable, Pod, PartialEq, Eq)]
+#[repr(C)]
+pub struct CrunchRewards {
+    pub crunchers: [CruncherReward; MAX_CRUNCHERS_PER_EVENT],
+    pub data_providers: [ProviderReward; MAX_DATA_PROVIDERS_PER_EVENT],
+    pub compute_providers: [ProviderReward; MAX_COMPUTE_PROVIDERS_PER_EVENT],
+}
+
+impl Default for CrunchRewards {
+    fn default() -> Self {
+        unsafe { std::mem::zeroed() }
+    }
+}
+
+#[derive(
+    AnchorSerialize, AnchorDeserialize, Debug, Clone, Copy, Zeroable, Pod, Default, PartialEq, Eq,
+)]
+#[repr(C)]
 pub struct CoordinatorEventData {
     pub self_reward_ratio: frac64,
     pub other_reward_ratio: frac64,
+    pub crunch_rewards: CrunchRewards,
 }

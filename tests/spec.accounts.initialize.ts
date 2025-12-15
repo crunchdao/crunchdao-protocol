@@ -58,9 +58,9 @@ export const USER_KEYPAIR = loadKeypair("./accounts/user.json");
  */
 export async function requestTestAccountAirdrops(connection: Connection): Promise<void> {
   await Promise.all([
-    requestAirdrop(connection, REWARD_AUTHORITY_KEYPAIR.publicKey, 19),
+    requestAirdrop(connection, REWARD_AUTHORITY_KEYPAIR.publicKey, 1000),
     requestAirdrop(connection, STAKING_ADMIN_KEYPAIR.publicKey, 1),
-    requestAirdrop(connection, COORDINATOR_KEYPAIR.publicKey, 1),
+    requestAirdrop(connection, COORDINATOR_KEYPAIR.publicKey, 1000),
     requestAirdrop(connection, USER_KEYPAIR.publicKey, 1),
   ]);
 }
