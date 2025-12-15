@@ -174,6 +174,8 @@ fn calculate_final_rewards(
             .ok_or(CoordinatorPoolError::GenericOverflow)?;
     }
 
+    rewards.sort_by(|a, b| b.1.cmp(&a.1));
+
     Ok((rewards, total_fund_used))
 }
 
@@ -245,6 +247,8 @@ fn calculate_final_provider_rewards(
             .checked_add(fund_amount)
             .ok_or(CoordinatorPoolError::GenericOverflow)?;
     }
+
+    rewards.sort_by(|a, b| b.1.cmp(&a.1));
 
     Ok((rewards, total_fund_used))
 }
@@ -441,6 +445,17 @@ impl EpochRewards {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn assert_sorted_desc_by_amount<K>(items: &[(K, u64)]) {
+        for pair in items.windows(2) {
+            assert!(
+                pair[0].1 >= pair[1].1,
+                "expected rewards sorted descending but found {} < {}",
+                pair[0].1,
+                pair[1].1
+            );
+        }
+    }
 
     fn empty_checkpoint() -> EmissionCheckpoint {
         EmissionCheckpoint {
@@ -675,5 +690,40 @@ mod tests {
         assert_eq!(rewards.crunch_fund_used, expected_crunch_fund);
         assert_eq!(rewards.data_provider_fund_used, expected_data_fund);
         assert_eq!(rewards.compute_provider_fund_used, expected_compute_fund);
+    }
+
+    #[test]
+    fn rewards_are_sorted_across_crunches_by_amount() {
+        let current_epoch = 77;
+        let crunchers = std::array::from_fn(|_| Pubkey::new_unique());
+        let (checkpoints, mut configs, _crunches) =
+            setup_checkpoints_two_epochs_three_crunches(current_epoch, &crunchers);
+
+        configs[0].cruncher_emission_amount = 150;
+        configs[0].dataprovider_emission_amount = 150;
+        configs[0].compute_provider_emission_amount = 150;
+
+        configs[1].cruncher_emission_amount = 5_000;
+        configs[1].dataprovider_emission_amount = 5_000;
+        configs[1].compute_provider_emission_amount = 5_000;
+
+        let rewards =
+            calculate_epoch_rewards(current_epoch, &checkpoints, &configs).expect("calculation ok");
+
+        assert!(rewards.cruncher_rewards.len() > 1);
+        assert!(rewards.data_provider_rewards.len() > 1);
+        assert!(rewards.compute_provider_rewards.len() > 1);
+
+        assert_sorted_desc_by_amount(&rewards.cruncher_rewards);
+        assert_sorted_desc_by_amount(&rewards.data_provider_rewards);
+        assert_sorted_desc_by_amount(&rewards.compute_provider_rewards);
+
+        let min_data_reward = rewards
+            .data_provider_rewards
+            .last()
+            .map(|(_, amount)| *amount)
+            .unwrap_or(0);
+        let max_data_reward = rewards.data_provider_rewards[0].1;
+        assert!(max_data_reward > min_data_reward);
     }
 }
