@@ -22,6 +22,7 @@ pub async fn create_slash_event(
     coordinator_owner: &Pubkey,
     index: u64,
     slash_ratio: u64,
+    delegate_slash_ratio: u64,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let pool_config =
         Pubkey::find_program_address(&[COORDINATOR_POOL_CONFIG.as_bytes()], &coordinator_pool::ID)
@@ -56,7 +57,11 @@ pub async fn create_slash_event(
         system_program: system_program::ID,
     };
 
-    let data = coordinator_pool::instruction::CreateSlashEvent { index, slash_ratio };
+    let data = coordinator_pool::instruction::CreateSlashEvent {
+        index,
+        slash_ratio,
+        delegate_slash_ratio,
+    };
 
     let instruction = Instruction {
         program_id: coordinator_pool::ID,

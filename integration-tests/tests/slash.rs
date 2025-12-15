@@ -43,6 +43,7 @@ async fn test_create_slash_event_with_wrong_payer() {
     .await;
 
     let slash_ratio = 500_000; // 50%
+    let delegate_slash_ratio = 100_000; // 10%
     let index: u64 = 0;
     let result = create_slash_event(
         &mut ctx.banks_client,
@@ -52,6 +53,7 @@ async fn test_create_slash_event_with_wrong_payer() {
         &ctx.coordinator.pubkey(),
         index,
         slash_ratio,
+        delegate_slash_ratio,
     )
     .await;
 
@@ -82,6 +84,7 @@ async fn test_create_slash_event() {
 
     // Create slash event
     let slash_ratio = 500_000; // 50%
+    let delegate_slash_ratio = 200_000; // 20%
     let index: u64 = 0;
     let result = create_slash_event(
         &mut ctx.banks_client,
@@ -91,6 +94,7 @@ async fn test_create_slash_event() {
         &ctx.coordinator.pubkey(),
         index,
         slash_ratio,
+        delegate_slash_ratio,
     )
     .await;
     result.unwrap();
@@ -122,6 +126,10 @@ async fn test_create_slash_event() {
     // Assert all fields are correctly set
     assert!(slash_event.epoch > 0, "Epoch should be greater than 0");
     assert_eq!(slash_event.slash_ratio, slash_ratio);
+    assert_eq!(
+        slash_event.delegate_slash_ratio, delegate_slash_ratio,
+        "Delegation slash ratio stored"
+    );
     assert_eq!(slash_event.slash_custody, ctx.slash_custody);
 }
 
@@ -217,8 +225,9 @@ async fn test_slash_validates_actual_amounts() {
     let self_del_state_before = pool_data_before.self_del_state[0];
     let del_state_before = pool_data_before.del_state[0];
 
-    // Create slash event with 50% slash ratio
-    let slash_ratio = 500_000u64; // 50%
+    // Create slash event with different slash ratios for coordinator vs delegators
+    let coordinator_slash_ratio = 800_000u64; // 80% slash for coordinator stake
+    let delegate_slash_ratiodelegate_slash_ratio = 200_000u64; // 20% slash for delegators
     let index = 0u64;
 
     create_slash_event(
@@ -228,7 +237,8 @@ async fn test_slash_validates_actual_amounts() {
         &ctx.coordinator_pubkey,
         &ctx.coordinator.pubkey(),
         index,
-        slash_ratio,
+        coordinator_slash_ratio,
+        delegate_slash_ratio,
     )
     .await
     .unwrap();
@@ -270,9 +280,9 @@ async fn test_slash_validates_actual_amounts() {
 
     // Calculate expected amounts
     let expected_coordinator_slashed =
-        (coordinator_deposit_before as u128 * slash_ratio as u128 / 1_000_000) as u64;
+        (coordinator_deposit_before as u128 * coordinator_slash_ratio as u128 / 1_000_000) as u64;
     let expected_delegate_slashed =
-        (delegate_deposit_before as u128 * slash_ratio as u128 / 1_000_000) as u64;
+        (delegate_deposit_before as u128 * delegate_slash_ratio as u128 / 1_000_000) as u64;
     let expected_total_slashed = expected_coordinator_slashed + expected_delegate_slashed;
 
     assert_eq!(
