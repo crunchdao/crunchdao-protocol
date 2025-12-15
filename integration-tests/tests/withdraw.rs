@@ -156,6 +156,7 @@ async fn test_delegate_withdraw_cooldown_and_merge() {
         &mut ctx.banks_client,
         &ctx.payer,
         &ctx.pool_data_pubkey,
+        &ctx.emission_checkpoints_buffer.pubkey(),
         &ctx.reward_custody,
     )
     .await

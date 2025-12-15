@@ -3,10 +3,11 @@ import { AnchorProvider, Program, BN } from "@coral-xyz/anchor";
 import { Keypair, PublicKey, Transaction } from "@solana/web3.js";
 import {
   REWARD_AUTHORITY_KEYPAIR,
-  COORDINATOR_KEYPAIR,
   AUTHORITY_KEYPAIR,
   initializeTestAccounts,
   preparePoolForCoordinator,
+  mintCrnchTo,
+  mintUSDCTo,
 } from "./spec.accounts.initialize";
 import { CoordinatorPool, Coordinator, Staking, StakingIDL } from "@crunchdao/programs";
 import { setupCoordinatorPoolProgram, setupProgram } from "./spec.utils";
@@ -17,6 +18,8 @@ import {
   registerCoordinator,
   approveCoordinator,
   getCoordinatorAddress,
+  getStakingConfig,
+  CrunchAccountServiceWithContext,
 } from "@crunchdao/sdk";
 
 describe("Checkpoint Emission with Address Index Mapping", () => {
@@ -42,6 +45,8 @@ describe("Checkpoint Emission with Address Index Mapping", () => {
   let checkpointClaimRecordPDAs: PublicKey[] = []; // One per cruncher
   // Get address index map for validation
   let addressIndexMapPubkey: PublicKey;
+
+  const COORDINATOR_KEYPAIR = Keypair.generate();
 
   beforeAll(async () => {
     provider = anchor.AnchorProvider.env();
@@ -71,6 +76,14 @@ describe("Checkpoint Emission with Address Index Mapping", () => {
       initializePool: true,
       initializeSeasons: true,
     });
+
+    const stakingConfig = await getStakingConfig(stakingProgram);
+    await mintCrnchTo(provider.connection, COORDINATOR_KEYPAIR, stakingConfig, 1000);
+    const crunchAccountService = CrunchAccountServiceWithContext({
+      program: coordinatorProgram,
+    });
+    const coordinatorConfig = await crunchAccountService.getCoordinatorConfig();
+    await mintUSDCTo(provider.connection, COORDINATOR_KEYPAIR, coordinatorConfig, 1000);
   }, 120000);
 
   it("sets up a coordinator and crunch", async () => {
@@ -157,7 +170,6 @@ describe("Checkpoint Emission with Address Index Mapping", () => {
         coordinatorProgram.programId
       );
 
-      console.log("checkpointClaimRecordPDA:", checkpointClaimRecordPDA.toBase58());
       // Store the CheckpointClaimRecord PDA
       checkpointClaimRecordPDAs.push(checkpointClaimRecordPDA);
 

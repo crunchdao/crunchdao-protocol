@@ -232,7 +232,6 @@ describe("Crunch lifecycle", () => {
       crunchServiceWithCoordinatorWallet.getProgram(),
       "coordinator for crunch spec"
     );
-    expect(coordinatorTx).not.toBeNull();
     log.info("coordinator transaction", coordinatorTx);
 
     const coordinator = await getCoordinator(

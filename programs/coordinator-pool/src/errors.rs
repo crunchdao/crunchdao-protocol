@@ -65,8 +65,6 @@ pub enum CoordinatorPoolError {
     GenericOverflow,
     #[msg("Stake positions account does not match the staking account owner")]
     InvalidStakePositionsAccount,
-    #[msg("Only reward program authority can perform this action")]
-    RewardProgramAuthorityRequired,
     #[msg("Invalid slash custody token account")]
     InvalidSlashCustody,
     #[msg("Slash ratio must be between 0 and 1,000,000 (0-100%)")]

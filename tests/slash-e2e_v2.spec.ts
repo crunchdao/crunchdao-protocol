@@ -26,9 +26,8 @@ import {
   REWARD_AUTHORITY_KEYPAIR,
   initializeTestAccounts,
   STAKING_ADMIN_KEYPAIR,
-  AUTHORITY_KEYPAIR,
+  mintCrnchTo,
 } from "./spec.accounts.initialize";
-import { getOrCreateAssociatedTokenAccount, mintTo } from "@solana/spl-token";
 
 const COORDINATOR_POOL_PROGRAM_ID = new PublicKey(CoordinatorPoolIDL.address);
 // Constants
@@ -68,24 +67,7 @@ describe("Slash Event Creation E2E Test", () => {
 
       const stakingConfig = await getStakingConfig(stakingProgram);
 
-      //mint crunch to COORDINATOR_KEYPAIR
-      // 1. Get or create the recipient's token account (ATA)
-      const recipientTokenAccount = await getOrCreateAssociatedTokenAccount(
-        provider.connection,
-        COORDINATOR_KEYPAIR,
-        stakingConfig.crnchMint,
-        COORDINATOR_KEYPAIR.publicKey
-      );
-
-      // 2. Mint tokens
-      await mintTo(
-        provider.connection,
-        COORDINATOR_KEYPAIR,
-        stakingConfig.crnchMint,
-        recipientTokenAccount.address,
-        AUTHORITY_KEYPAIR, // authority of the mint
-        1000 * 10 ** 9 // amount (adjust decimals)
-      );
+      mintCrnchTo(provider.connection, COORDINATOR_KEYPAIR, stakingConfig, 1000);
 
       // Get pool config to retrieve slash custody and pool data
       log.info("Getting pool config...");

@@ -180,6 +180,7 @@ async fn test_slash_validates_actual_amounts() {
         &mut ctx.banks_client,
         &ctx.payer,
         &ctx.pool_data_pubkey,
+        &ctx.emission_checkpoints_buffer.pubkey(),
         &ctx.reward_custody,
     )
     .await

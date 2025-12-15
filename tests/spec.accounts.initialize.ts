@@ -16,6 +16,7 @@ import {
   addCoordinatorToPoolData,
   StakingClient,
   CoordinatorPoolConfigOptions,
+  CoordinatorConfig,
 } from "@crunchdao/sdk";
 
 import { CoordinatorPool, CoordinatorPoolIDL, Staking } from "@crunchdao/programs";
@@ -26,6 +27,7 @@ import { convert_to_smallest_crunch_unit, setupCoordinatorPoolProgram } from "./
 import {
   ASSOCIATED_TOKEN_PROGRAM_ID,
   getOrCreateAssociatedTokenAccount,
+  mintTo,
   TOKEN_PROGRAM_ID,
 } from "@solana/spl-token";
 
@@ -63,6 +65,49 @@ export async function requestTestAccountAirdrops(connection: Connection): Promis
     requestAirdrop(connection, COORDINATOR_KEYPAIR.publicKey, 1000),
     requestAirdrop(connection, USER_KEYPAIR.publicKey, 1),
   ]);
+}
+
+async function mintTokenTo(
+  connection: AnchorProvider["connection"],
+  keypair: Keypair,
+  mint: PublicKey,
+  amount: number
+) {
+  // 1. Get or create the recipient's token account (ATA)
+  const recipientTokenAccount = await getOrCreateAssociatedTokenAccount(
+    connection,
+    keypair,
+    mint,
+    keypair.publicKey
+  );
+
+  // 2. Mint tokens
+  await mintTo(
+    connection,
+    keypair,
+    mint,
+    recipientTokenAccount.address,
+    AUTHORITY_KEYPAIR, // authority of the mint
+    amount * 10 ** 6
+  );
+}
+
+export async function mintCrnchTo(
+  connection: AnchorProvider["connection"],
+  keypair: Keypair,
+  stakingConfig: StakingConfig,
+  amount: number
+) {
+  await mintTokenTo(connection, keypair, stakingConfig.crnchMint, amount);
+}
+
+export async function mintUSDCTo(
+  connection: AnchorProvider["connection"],
+  keypair: Keypair,
+  coordinatorConfig: CoordinatorConfig,
+  amount: number
+) {
+  await mintTokenTo(connection, keypair, coordinatorConfig.usdcMint, amount);
 }
 
 /**

@@ -183,17 +183,6 @@ impl Default for CoordinatorPoolData {
 }
 
 impl CoordinatorPoolData {
-    // Actual size needed:
-    // - Basic fields: 24 bytes
-    // - coordinators (215 * 32): 6,880 bytes
-    // - del_state + self_del_state (215 * 16 * 2): 6,880 bytes
-    // - coordinator_emissions_config (215 * 24): 5,160 bytes
-    // - fund_budget (215 * 2,944): 632,960 bytes
-    // - events (52 * 3,512): 182,624 bytes
-    // Total: ~834,528 bytes
-    // Using 1 MB to ensure enough space
-    pub const LEN: usize = 1 * 1024 * 1024;
-
     pub fn is_coordinator_stake_account(coordinator: &Pubkey, stake_account: &Pubkey) -> bool {
         let (coordinator_stake_account, _) =
             CoordinatorPoolData::derive_coordinator_accounts(coordinator);
@@ -1606,7 +1595,12 @@ mod tests {
 
     #[test]
     fn test_apply_slash() {
-        let mut pool_data = CoordinatorPoolData::default();
+        // Allocate directly on heap to avoid stack overflow (~1 MB struct)
+        let mut pool_data = unsafe {
+            let layout = std::alloc::Layout::new::<CoordinatorPoolData>();
+            let ptr = std::alloc::alloc_zeroed(layout) as *mut CoordinatorPoolData;
+            Box::from_raw(ptr)
+        };
 
         // Create a coordinator
         let coordinator_key = Pubkey::new_unique();
