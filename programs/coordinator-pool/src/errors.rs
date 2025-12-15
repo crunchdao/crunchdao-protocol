@@ -23,8 +23,6 @@ pub enum CoordinatorPoolError {
     CoordinatorAlreadySlashed,
     InvalidRewardProgramAuthority,
     InvalidPoolDataAccount,
-    #[msg("Slashes must be executed in order of slash event index")]
-    WrongSlashEventOrder,
     #[msg("Coordinator custody account required")]
     CoordinatorCustodyAccountRequired,
     #[msg("Delegation fee must not be greater than 100%")]
@@ -89,6 +87,4 @@ pub enum CoordinatorPoolError {
     InvalidEmissionConfig,
     #[msg("Season is locked")]
     SeasonIsLocked,
-    #[msg("Invalid coordinator in slash event")]
-    InvalidCoordinatorInSlashEvent,
 }

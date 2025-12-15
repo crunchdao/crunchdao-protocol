@@ -102,7 +102,7 @@ async fn test_create_slash_event() {
     )
     .await;
 
-    assert_eq!(pool_data.num_slash_events[0], 1);
+    assert_eq!(pool_data.slash_epoch[0], 0);
 
     // Derive the slash event PDA (using coordinator owner, not PDA)
     let slash_event_pda = Pubkey::find_program_address(

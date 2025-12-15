@@ -146,11 +146,11 @@ pub fn slash(ctx: Context<Slash>) -> Result<()> {
         &coordinator
     );
 
-    pool_data.apply_slash(
-        &coordinator,
-        &ctx.accounts.stake_account.key(),
-        current_epoch,
-    )?;
+    //if this is the coordinators stake account we reset the complete delegation state to 0
+    //regardless of how much was slashed
+    if is_self_stake {
+        pool_data.apply_slash(current_epoch, &coordinator)?;
+    }
 
     Ok(())
 }

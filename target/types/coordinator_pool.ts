@@ -859,10 +859,6 @@ export type CoordinatorPool = {
               {
                 "kind": "account",
                 "path": "coordinator"
-              },
-              {
-                "kind": "arg",
-                "path": "index"
               }
             ]
           }
@@ -880,10 +876,6 @@ export type CoordinatorPool = {
         }
       ],
       "args": [
-        {
-          "name": "index",
-          "type": "u64"
-        },
         {
           "name": "slashRatio",
           "type": "u64"
@@ -1823,10 +1815,6 @@ export type CoordinatorPool = {
               {
                 "kind": "account",
                 "path": "coordinator"
-              },
-              {
-                "kind": "arg",
-                "path": "index"
               }
             ]
           }
@@ -2031,12 +2019,7 @@ export type CoordinatorPool = {
           "address": "11111111111111111111111111111111"
         }
       ],
-      "args": [
-        {
-          "name": "index",
-          "type": "u64"
-        }
-      ]
+      "args": []
     },
     {
       "name": "undelegate",
@@ -3120,8 +3103,8 @@ export type CoordinatorPool = {
     },
     {
       "code": 6016,
-      "name": "invalidSlashEventIndex",
-      "msg": "Slash event indexes must be sequential and start at 0"
+      "name": "coordinatorAlreadySlashed",
+      "msg": "Coordinator was already slashed"
     },
     {
       "code": 6017,
@@ -3549,7 +3532,7 @@ export type CoordinatorPool = {
             "type": "u64"
           },
           {
-            "name": "numSlashEvents",
+            "name": "slashEpoch",
             "type": {
               "array": [
                 "u64",
@@ -3611,10 +3594,6 @@ export type CoordinatorPool = {
         "fields": [
           {
             "name": "lastEpoch",
-            "type": "u64"
-          },
-          {
-            "name": "nextSlashEventIndex",
             "type": "u64"
           }
         ]

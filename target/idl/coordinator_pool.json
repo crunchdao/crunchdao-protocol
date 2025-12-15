@@ -853,10 +853,6 @@
               {
                 "kind": "account",
                 "path": "coordinator"
-              },
-              {
-                "kind": "arg",
-                "path": "index"
               }
             ]
           }
@@ -874,10 +870,6 @@
         }
       ],
       "args": [
-        {
-          "name": "index",
-          "type": "u64"
-        },
         {
           "name": "slash_ratio",
           "type": "u64"
@@ -1817,10 +1809,6 @@
               {
                 "kind": "account",
                 "path": "coordinator"
-              },
-              {
-                "kind": "arg",
-                "path": "index"
               }
             ]
           }
@@ -2025,12 +2013,7 @@
           "address": "11111111111111111111111111111111"
         }
       ],
-      "args": [
-        {
-          "name": "index",
-          "type": "u64"
-        }
-      ]
+      "args": []
     },
     {
       "name": "undelegate",
@@ -3114,8 +3097,8 @@
     },
     {
       "code": 6016,
-      "name": "InvalidSlashEventIndex",
-      "msg": "Slash event indexes must be sequential and start at 0"
+      "name": "CoordinatorAlreadySlashed",
+      "msg": "Coordinator was already slashed"
     },
     {
       "code": 6017,
@@ -3543,7 +3526,7 @@
             "type": "u64"
           },
           {
-            "name": "num_slash_events",
+            "name": "slash_epoch",
             "type": {
               "array": [
                 "u64",
@@ -3605,10 +3588,6 @@
         "fields": [
           {
             "name": "last_epoch",
-            "type": "u64"
-          },
-          {
-            "name": "next_slash_event_index",
             "type": "u64"
           }
         ]

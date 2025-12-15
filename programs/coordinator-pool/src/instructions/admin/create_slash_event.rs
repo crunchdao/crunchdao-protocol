@@ -59,12 +59,7 @@ pub fn create_slash_event(ctx: Context<CreateSlashEvent>, slash_ratio: frac64) -
     let mut pool_data = ctx.accounts.coordinator_pool_data.load_mut()?;
 
     let coordinator_index = pool_data.get_coordinator_index(&ctx.accounts.coordinator.key())?;
-
-    require_eq!(
-        pool_data.slash_epoch[coordinator_index],
-        0,
-        CoordinatorPoolError::CoordinatorAlreadySlashed
-    );
+    pool_data.assert_not_slashed(coordinator_index)?;
 
     let current_epoch = get_current_epoch()?;
 
