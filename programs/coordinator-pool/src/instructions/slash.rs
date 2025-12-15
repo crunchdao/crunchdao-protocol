@@ -165,8 +165,17 @@ pub fn slash(ctx: Context<Slash>, index: u64) -> Result<()> {
     let cpi_ctx = CpiContext::new(ctx.accounts.staking_program.to_account_info(), cpi_accounts)
         .with_signer(signer_seeds);
 
+    let slash_ratio = if CoordinatorPoolData::is_coordinator_stake_account(
+        &coordinator,
+        ctx.accounts.stake_account.key,
+    ) {
+        slash_event.slash_ratio
+    } else {
+        slash_event.delegate_slash_ratio
+    };
+
     let (locked_slashed, preunlocking_slashed) =
-        staking::cpi::slash_account(cpi_ctx, coordinator, slash_event.slash_ratio)?.get();
+        staking::cpi::slash_account(cpi_ctx, coordinator, slash_ratio)?.get();
 
     msg!(
         "Slashed {} tokens from stake account {} for coordinator {}",

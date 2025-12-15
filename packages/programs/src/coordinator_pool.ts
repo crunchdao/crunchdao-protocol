@@ -887,6 +887,10 @@ export type CoordinatorPool = {
         {
           "name": "slashRatio",
           "type": "u64"
+        },
+        {
+          "name": "delegateSlashRatio",
+          "type": "u64"
         }
       ]
     },
@@ -3879,6 +3883,10 @@ export type CoordinatorPool = {
           },
           {
             "name": "slashRatio",
+            "type": "u64"
+          },
+          {
+            "name": "delegationSlashRatio",
             "type": "u64"
           },
           {

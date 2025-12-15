@@ -55,9 +55,14 @@ pub fn create_slash_event(
     ctx: Context<CreateSlashEvent>,
     index: u64,
     slash_ratio: frac64,
+    delegate_slash_ratio: frac64,
 ) -> Result<()> {
     require!(
         slash_ratio <= 1_000_000,
+        CoordinatorPoolError::InvalidSlashRatio
+    );
+    require!(
+        delegate_slash_ratio <= 1_000_000,
         CoordinatorPoolError::InvalidSlashRatio
     );
 
@@ -76,6 +81,7 @@ pub fn create_slash_event(
     let slash_event = &mut ctx.accounts.slash_event;
     slash_event.epoch = current_epoch;
     slash_event.slash_ratio = slash_ratio;
+    slash_event.delegate_slash_ratio = delegate_slash_ratio;
     slash_event.coordinator = ctx.accounts.coordinator.key();
     slash_event.slash_custody = ctx.accounts.slash_custody.key();
 

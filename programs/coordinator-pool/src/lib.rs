@@ -117,8 +117,14 @@ pub mod coordinator_pool {
         ctx: Context<CreateSlashEvent>,
         index: u64,
         slash_ratio: frac64,
+        delegate_slash_ratio: frac64,
     ) -> Result<()> {
-        instructions::admin::create_slash_event::create_slash_event(ctx, index, slash_ratio)
+        instructions::admin::create_slash_event::create_slash_event(
+            ctx,
+            index,
+            slash_ratio,
+            delegate_slash_ratio,
+        )
     }
 
     pub fn slash(ctx: Context<Slash>, index: u64) -> Result<()> {

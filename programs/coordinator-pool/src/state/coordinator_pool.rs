@@ -187,6 +187,12 @@ impl CoordinatorPoolData {
     // Using 1 MB to ensure enough space
     pub const LEN: usize = 1 * 1024 * 1024;
 
+    pub fn is_coordinator_stake_account(coordinator: &Pubkey, stake_account: &Pubkey) -> bool {
+        let (coordinator_stake_account, _) =
+            CoordinatorPoolData::derive_coordinator_accounts(coordinator);
+        coordinator_stake_account == *stake_account
+    }
+
     pub fn derive_coordinator_accounts(coordinator: &Pubkey) -> (Pubkey, Pubkey) {
         let (stake_account, _) = Pubkey::find_program_address(
             &[STAKING_ACCOUNT_SEED.as_bytes(), coordinator.as_ref()],

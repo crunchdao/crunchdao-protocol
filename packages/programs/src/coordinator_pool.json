@@ -881,6 +881,10 @@
         {
           "name": "slash_ratio",
           "type": "u64"
+        },
+        {
+          "name": "delegate_slash_ratio",
+          "type": "u64"
         }
       ]
     },
@@ -3873,6 +3877,10 @@
           },
           {
             "name": "slash_ratio",
+            "type": "u64"
+          },
+          {
+            "name": "delegation_slash_ratio",
             "type": "u64"
           },
           {
