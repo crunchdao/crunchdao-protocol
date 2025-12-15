@@ -10,7 +10,7 @@ pub const MAX_CRUNCHERS_PER_CHECKPOINT: usize = 20;
 pub const MAX_COMPUTE_PROVIDERS_PER_CHECKPOINT: usize = 2;
 pub const MAX_DATA_PROVIDERS_PER_CHECKPOINT: usize = 2;
 
-pub const MAX_CHECKPOINTS_PER_COORDINATOR: usize = 24; // Ring buffer of last 24 checkpoints
+pub const MAX_CHECKPOINTS_PER_COORDINATOR: usize = 12; // Ring buffer of last 12 checkpoints
 
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Zeroable, Pod, Eq, Debug, PartialEq)]
 #[repr(C)]
