@@ -451,6 +451,7 @@ async fn test_undelegate_stops_rewards_after_next_epoch() {
         &mut ctx.banks_client,
         &ctx.payer,
         &ctx.pool_data_pubkey,
+        &ctx.emission_checkpoints_buffer.pubkey(),
         &pool_reward_custody,
     )
     .await
@@ -475,6 +476,7 @@ async fn test_undelegate_stops_rewards_after_next_epoch() {
         &mut ctx.banks_client,
         &ctx.payer,
         &ctx.pool_data_pubkey,
+        &ctx.emission_checkpoints_buffer.pubkey(),
         &pool_reward_custody,
     )
     .await
@@ -547,6 +549,7 @@ async fn test_undelegate_stops_rewards_after_next_epoch() {
         &mut ctx.banks_client,
         &ctx.payer,
         &ctx.pool_data_pubkey,
+        &ctx.emission_checkpoints_buffer.pubkey(),
         &pool_reward_custody,
     )
     .await
@@ -572,6 +575,7 @@ async fn test_undelegate_stops_rewards_after_next_epoch() {
         &mut ctx.banks_client,
         &ctx.payer,
         &ctx.pool_data_pubkey,
+        &ctx.emission_checkpoints_buffer.pubkey(),
         &pool_reward_custody,
     )
     .await

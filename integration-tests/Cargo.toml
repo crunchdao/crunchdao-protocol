@@ -17,5 +17,6 @@ spl-associated-token-account = "6.0.0"
 tokio = { version = "1", features = ["full"] }
 bytemuck = "1.14"
 sha2 = "0.10"
+shared = { path = "../programs_shared" }
 
 [dev-dependencies]

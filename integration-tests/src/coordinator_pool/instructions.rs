@@ -1,7 +1,13 @@
 use {
     crate::utils::helpers::submit_transaction,
     anchor_lang::{InstructionData, ToAccountMetas},
-    coordinator_pool::constants::{COORDINATOR_POOL_CONFIG, SEASONS_SEED},
+    coordinator_pool::{
+        constants::{COORDINATOR_POOL_CONFIG, SEASONS_SEED},
+        state::{
+            address_index_map::AddressIndexMapper, coordinator_pool::CoordinatorPoolData,
+            emission_checkpoint::EmissionCheckpointsBuffer,
+        },
+    },
     solana_program_test::BanksClient,
     solana_sdk::{
         instruction::Instruction,
@@ -29,6 +35,8 @@ pub async fn init_coordinator_pool(
     banks_client: &mut BanksClient,
     payer: &Keypair,
     pool_data: &Keypair,
+    emission_checkpoints_buffer: &Keypair,
+    address_index_map: &Keypair,
     _crnch_mint: Pubkey,
     base_emission: u64,
     coordinator_min_activation_selfstake: u64,
@@ -44,13 +52,12 @@ pub async fn init_coordinator_pool(
     let staking_config =
         Pubkey::find_program_address(&[STAKING_CONFIG_SEED.as_bytes()], &staking::ID).0;
 
-    // First, create the coordinator_pool_data account (1MB zero-initialized account)
+    // Create the zeroed data accounts required by InitializePool
     // This account must exist and be zeroed before calling initialize_pool
-    let pool_data_size = 1 * 1024 * 1024; // 1 MB as defined in CoordinatorPoolData::LEN
     let rent = banks_client.get_rent().await?;
+    let pool_data_size = 8 + std::mem::size_of::<CoordinatorPoolData>();
     let lamports = rent.minimum_balance(pool_data_size);
-
-    let create_account_ix = system_instruction::create_account(
+    let create_pool_data_ix = system_instruction::create_account(
         &payer.pubkey(),
         &pool_data.pubkey(),
         lamports,
@@ -60,10 +67,48 @@ pub async fn init_coordinator_pool(
 
     submit_transaction(
         banks_client,
-        &[create_account_ix],
+        &[create_pool_data_ix],
         &payer.pubkey(),
         &[payer, pool_data],
         "Create pool data account",
+    )
+    .await?;
+
+    let emission_buffer_size = 8 + std::mem::size_of::<EmissionCheckpointsBuffer>();
+    let emission_lamports = rent.minimum_balance(emission_buffer_size);
+    let create_emission_buffer_ix = system_instruction::create_account(
+        &payer.pubkey(),
+        &emission_checkpoints_buffer.pubkey(),
+        emission_lamports,
+        emission_buffer_size as u64,
+        &coordinator_pool::ID,
+    );
+
+    submit_transaction(
+        banks_client,
+        &[create_emission_buffer_ix],
+        &payer.pubkey(),
+        &[payer, emission_checkpoints_buffer],
+        "Create emission checkpoints buffer",
+    )
+    .await?;
+
+    let mapper_size = 8 + std::mem::size_of::<AddressIndexMapper>();
+    let mapper_lamports = rent.minimum_balance(mapper_size);
+    let create_address_index_map_ix = system_instruction::create_account(
+        &payer.pubkey(),
+        &address_index_map.pubkey(),
+        mapper_lamports,
+        mapper_size as u64,
+        &coordinator_pool::ID,
+    );
+
+    submit_transaction(
+        banks_client,
+        &[create_address_index_map_ix],
+        &payer.pubkey(),
+        &[payer, address_index_map],
+        "Create address index map",
     )
     .await?;
 
@@ -71,6 +116,8 @@ pub async fn init_coordinator_pool(
         payer: payer.pubkey(),
         config_account: staking_config,
         coordinator_pool_data: pool_data.pubkey(),
+        emission_checkpoints_buffer: emission_checkpoints_buffer.pubkey(),
+        address_index_map: address_index_map.pubkey(),
         pool_config,
         system_program: system_program::ID,
     };
@@ -115,6 +162,48 @@ pub async fn init_coordinator_pool(
         &payer.pubkey(),
         &[payer],
         "Init coordinator pool",
+    )
+    .await
+}
+
+// Set coordinator crunch emission config
+///
+/// Account structure:
+/// - coordinator: The coordinator (signer)
+/// - pool_data: Pool data account
+pub async fn set_crunch_emission_config(
+    banks_client: &mut BanksClient,
+    coordinator: &Keypair,
+    pool_data_pubkey: &Pubkey,
+    crunch: &Pubkey,
+    cruncher_emission_amount: u64,
+    dataprovider_emission_amount: u64,
+    compute_provider_emission_amount: u64,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let accounts = coordinator_pool::accounts::SetCrunchEmissionConfig {
+        coordinator: coordinator.pubkey(),
+        pool_data: *pool_data_pubkey,
+    };
+
+    let data = coordinator_pool::instruction::SetCrunchEmissionConfig {
+        crunch: *crunch,
+        cruncher_emission_amount,
+        dataprovider_emission_amount,
+        compute_provider_emission_amount,
+    };
+
+    let instruction = Instruction {
+        program_id: coordinator_pool::ID,
+        accounts: accounts.to_account_metas(None),
+        data: data.data(),
+    };
+
+    submit_transaction(
+        banks_client,
+        &[instruction],
+        &coordinator.pubkey(),
+        &[coordinator],
+        "Set coordinator crunch emission config",
     )
     .await
 }
@@ -272,6 +361,7 @@ pub async fn advance_epoch(
     banks_client: &mut BanksClient,
     signer: &Keypair,
     pool_data_pubkey: &Pubkey,
+    emission_checkpoints_buffer: &Pubkey,
     coordinator_pool_reward_custody: &Pubkey,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let pool_config =
@@ -284,6 +374,7 @@ pub async fn advance_epoch(
     let accounts = coordinator_pool::accounts::AdvanceEpoch {
         signer: signer.pubkey(),
         coordinator_pool_data: *pool_data_pubkey,
+        emission_checkpoints_buffer: *emission_checkpoints_buffer,
         coordinator_pool_config: pool_config,
         seasons: seasons_pda,
         coordinator_pool_reward_custody: *coordinator_pool_reward_custody,
@@ -349,48 +440,6 @@ pub async fn add_coordinator_to_pool(
         &payer.pubkey(),
         &[payer],
         "Add coordinator",
-    )
-    .await
-}
-
-/// Set coordinator crunch emission config
-///
-/// Account structure:
-/// - coordinator: The coordinator (signer)
-/// - pool_data: Pool data account
-pub async fn set_crunch_emission_config(
-    banks_client: &mut BanksClient,
-    coordinator: &Keypair,
-    pool_data_pubkey: &Pubkey,
-    crunch: &Pubkey,
-    cruncher_emission_amount: u64,
-    dataprovider_emission_amount: u64,
-    compute_provider_emission_amount: u64,
-) -> Result<(), Box<dyn std::error::Error>> {
-    let accounts = coordinator_pool::accounts::SetCrunchEmissionConfig {
-        coordinator: coordinator.pubkey(),
-        pool_data: *pool_data_pubkey,
-    };
-
-    let data = coordinator_pool::instruction::SetCrunchEmissionConfig {
-        crunch: *crunch,
-        cruncher_emission_amount,
-        dataprovider_emission_amount,
-        compute_provider_emission_amount,
-    };
-
-    let instruction = Instruction {
-        program_id: coordinator_pool::ID,
-        accounts: accounts.to_account_metas(None),
-        data: data.data(),
-    };
-
-    submit_transaction(
-        banks_client,
-        &[instruction],
-        &coordinator.pubkey(),
-        &[coordinator],
-        "Set coordinator crunch emission config",
     )
     .await
 }

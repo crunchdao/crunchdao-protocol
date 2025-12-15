@@ -1,4 +1,6 @@
-use crate::utils::types::FRAC_64_MULTIPLIER_U128;
+use crate::{errors::CoordinatorPoolError, utils::types::FRAC_64_MULTIPLIER_U128};
+use anchor_lang::prelude::*;
+use shared::CRUNCH_DISCRIMINATOR;
 
 #[inline]
 pub fn ratio_scaled(numer: u64, denom: u64) -> u64 {
@@ -10,4 +12,41 @@ pub fn ratio_scaled(numer: u64, denom: u64) -> u64 {
         .checked_mul(FRAC_64_MULTIPLIER_U128)
         .unwrap_or(u128::MAX);
     (n / (denom as u128)) as u64
+}
+
+pub fn require_crunch_from_coordinator(
+    crunch: &AccountInfo,
+    coordinator_wallet: &Pubkey,
+) -> Result<()> {
+    require!(
+        crunch.owner == &shared::ID,
+        CoordinatorPoolError::InvalidCrunch
+    );
+
+    let crunch_data = crunch.try_borrow_data()?;
+
+    require!(
+        &crunch_data[0..8] == CRUNCH_DISCRIMINATOR,
+        CoordinatorPoolError::InvalidCrunch
+    );
+
+    require!(
+        crunch_data.len() >= 40, // At least 8 bytes discriminator + 32 bytes Pubkey
+        CoordinatorPoolError::InvalidCrunch
+    );
+
+    // Read exactly 32 bytes for the coordinator pubkey (first field after discriminator)
+    let coordinator_bytes = &crunch_data[8..40];
+    let crunch_coordinator_pda =
+        Pubkey::try_from(coordinator_bytes).map_err(|_| CoordinatorPoolError::InvalidCrunch)?;
+
+    // Derive the coordinator PDA from the wallet to compare with the crunch's coordinator field
+    let (expected_coordinator_pda, _) =
+        Pubkey::find_program_address(&[b"coordinator", coordinator_wallet.as_ref()], &shared::ID);
+
+    require!(
+        crunch_coordinator_pda == expected_coordinator_pda,
+        CoordinatorPoolError::InvalidCoordinatorForCrunch
+    );
+    Ok(())
 }

@@ -4,6 +4,8 @@ use anchor_lang::prelude::*;
 #[derive(InitSpace)]
 pub struct CoordinatorPoolConfig {
     pub coordinator_pool_data: Pubkey,
+    pub emission_checkpoints_buffer: Pubkey,
+    pub address_index_map: Pubkey,
     pub reward_program_authority: Pubkey,
     pub proposed_reward_program_authority: Option<Pubkey>,
     pub crnch_mint: Pubkey,

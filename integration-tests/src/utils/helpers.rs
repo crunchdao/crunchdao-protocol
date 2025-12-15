@@ -33,10 +33,15 @@ pub async fn fetch_zero_copy_account<T: ZeroCopy>(
     // Skip the 8-byte discriminator
     let data_slice = &account_data.data[8..];
 
-    // Use bytemuck to safely cast from bytes to the zero-copy type
-    Box::new(*bytemuck::from_bytes::<T>(
-        &data_slice[..std::mem::size_of::<T>()],
-    ))
+    // Copy into a heap allocation to avoid placing ~8MB structs on the stack.
+    let size = std::mem::size_of::<T>();
+    let mut boxed = Box::<T>::new_uninit();
+    let target_bytes = unsafe {
+        let target = boxed.as_mut();
+        std::slice::from_raw_parts_mut(target.as_mut_ptr() as *mut u8, size)
+    };
+    target_bytes.copy_from_slice(&data_slice[..size]);
+    unsafe { boxed.assume_init() }
 }
 
 /// Submit a transaction to the banks client

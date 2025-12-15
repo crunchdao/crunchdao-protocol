@@ -21,9 +21,12 @@ export {
 } from "./coordinator-pool/coordinator-pool-proxy";
 export { COORDINATOR_POOL_CONFIG } from "./coordinator-pool/constants";
 export { SEASONS_SEED } from "./coordinator-pool/constants";
-// Must match CoordinatorPoolData::LEN in Rust (1 MB)
-// Actual size needed: ~834,536 bytes
-const COORDINATOR_POOL_DATA_SPACE = 1 * 1024 * 1024 + 8; // 1 MB + discriminator
+
+// Actual size needed with indices for crunchers and pubkeys for provides is 8,407,688 bytes
+// see COORDINATOR ACCOUNT CALCULATION SHEET
+const COORDINATOR_POOL_DATA_SPACE = 9 * 1024 * 1024;
+const EMISSION_CHECKPOINTS_BUFFER_SPACE = 5_992_136; // 5.71 MB for emission checkpoints (8 + 8 + 1720 + 5990400)
+const ADDRESS_INDEX_MAP_SPACE = 7_500_000; // 7.2 MB for address index map, with 2_00_000 items and a bit more
 
 /**
  * Get the reward custody token account address for the coordinator pool
@@ -153,12 +156,60 @@ export async function initializeCoordinatorPool(
 ): Promise<string> {
   const provider = coordinatorPoolProgram.provider as AnchorProvider;
   const connection = provider.connection;
-  const lamports = await connection.getMinimumBalanceForRentExemption(COORDINATOR_POOL_DATA_SPACE);
+  const poolDataLamports = await connection.getMinimumBalanceForRentExemption(
+    COORDINATOR_POOL_DATA_SPACE
+  );
+  const emissionCheckpointsLamports = await connection.getMinimumBalanceForRentExemption(
+    EMISSION_CHECKPOINTS_BUFFER_SPACE
+  );
+  const addressIndexMapLamports = await connection.getMinimumBalanceForRentExemption(
+    ADDRESS_INDEX_MAP_SPACE
+  );
 
+  // Create address index map in a separate transaction first (too large to fit with other accounts)
+  const addressIndexMapInstructions: TransactionInstruction[] = [];
+  const addressIndexMapBufferKeypair = await withCreateAddressIndexMap(
+    provider.wallet.publicKey,
+    addressIndexMapLamports,
+    coordinatorPoolProgram.programId,
+    addressIndexMapInstructions
+  );
+
+  const addressIndexMapTx = new Transaction().add(...addressIndexMapInstructions);
+  const addressIndexMapBlockhash = await connection.getLatestBlockhash();
+  addressIndexMapTx.recentBlockhash = addressIndexMapBlockhash.blockhash;
+  addressIndexMapTx.feePayer = provider.wallet.publicKey;
+  addressIndexMapTx.partialSign(addressIndexMapBufferKeypair);
+  const signedAddressIndexMapTx = await provider.wallet.signTransaction(addressIndexMapTx);
+  const addressIndexMapSignature = await connection.sendRawTransaction(
+    signedAddressIndexMapTx.serialize()
+  );
+  log.debug("Address index map transaction sent: ", addressIndexMapSignature);
+
+  // Wait for confirmation before proceeding
+  await connection.confirmTransaction(
+    {
+      signature: addressIndexMapSignature,
+      blockhash: addressIndexMapBlockhash.blockhash,
+      lastValidBlockHeight: addressIndexMapBlockhash.lastValidBlockHeight,
+    },
+    "confirmed"
+  );
+  log.debug("Address index map created and confirmed");
+
+  // Now create the main pool initialization transaction
   const instructions: TransactionInstruction[] = [];
+
   const { poolDataKeypair } = await withCreatePoolData(
     provider.wallet.publicKey,
-    lamports,
+    poolDataLamports,
+    coordinatorPoolProgram.programId,
+    instructions
+  );
+
+  const { emissionCheckpointsBufferKeypair } = await withCreateEmissionCheckpointsBuffer(
+    provider.wallet.publicKey,
+    emissionCheckpointsLamports,
     coordinatorPoolProgram.programId,
     instructions
   );
@@ -170,6 +221,11 @@ export async function initializeCoordinatorPool(
   );
 
   log.debug("poolDataKeypair", poolDataKeypair.publicKey.toBase58());
+  log.debug(
+    "emissionCheckpointsBufferKeypair",
+    emissionCheckpointsBufferKeypair.publicKey.toBase58()
+  );
+  log.debug("addressIndexMapBufferKeypair", addressIndexMapBufferKeypair.publicKey.toBase58());
 
   instructions.push(
     await coordinatorPoolProgram.methods
@@ -185,6 +241,8 @@ export async function initializeCoordinatorPool(
       .accounts({
         payer: provider.wallet.publicKey,
         coordinatorPoolData: poolDataKeypair.publicKey,
+        emissionCheckpointsBuffer: emissionCheckpointsBufferKeypair.publicKey,
+        addressIndexMap: addressIndexMapBufferKeypair.publicKey,
       })
       .instruction()
   );
@@ -196,8 +254,8 @@ export async function initializeCoordinatorPool(
   transaction.recentBlockhash = blockhash.blockhash;
   transaction.feePayer = provider.wallet.publicKey;
 
-  // Sign with the poolData keypair first
-  transaction.partialSign(poolDataKeypair);
+  // Sign with the poolData and emissionCheckpointsBuffer keypairs first
+  transaction.partialSign(poolDataKeypair, emissionCheckpointsBufferKeypair);
 
   // Then sign with wallet
   const signed = await provider.wallet.signTransaction(transaction);
@@ -230,15 +288,6 @@ export async function withCreatePoolData(
   };
 }
 
-export async function addCoordinatorToPoolData(
-  coordinatorPoolProgram: Program<CoordinatorPool>,
-  coordinator: PublicKey
-): Promise<string> {
-  const tx = await coordinatorPoolProgram.methods.addCoordinator(coordinator).rpc();
-
-  return tx;
-}
-
 export async function updateCoordinatorEmissionConfigInstruction(
   coordinatorPoolProgram: Program<CoordinatorPool>,
   coordinator: PublicKey,
@@ -268,6 +317,63 @@ export async function updateCoordinatorEmissionConfigInstruction(
       seasons: seasonsAddress,
     })
     .instruction();
+}
+
+export async function withCreateEmissionCheckpointsBuffer(
+  payer: PublicKey,
+  lamports: number,
+  programId: PublicKey,
+  instructions: TransactionInstruction[]
+): Promise<{
+  emissionCheckpointsBufferPublicKey: PublicKey;
+  emissionCheckpointsBufferKeypair: Keypair;
+}> {
+  const emissionCheckpointsBufferKp = Keypair.generate();
+
+  instructions.push(
+    SystemProgram.createAccount({
+      fromPubkey: payer,
+      newAccountPubkey: emissionCheckpointsBufferKp.publicKey,
+      lamports: lamports,
+      space: EMISSION_CHECKPOINTS_BUFFER_SPACE,
+      programId: programId,
+    })
+  );
+
+  return {
+    emissionCheckpointsBufferPublicKey: emissionCheckpointsBufferKp.publicKey,
+    emissionCheckpointsBufferKeypair: emissionCheckpointsBufferKp,
+  };
+}
+
+export async function withCreateAddressIndexMap(
+  payer: PublicKey,
+  lamports: number,
+  programId: PublicKey,
+  instructions: TransactionInstruction[]
+): Promise<Keypair> {
+  const addressIndexMapBufferKp = Keypair.generate();
+
+  instructions.push(
+    SystemProgram.createAccount({
+      fromPubkey: payer,
+      newAccountPubkey: addressIndexMapBufferKp.publicKey,
+      lamports: lamports,
+      space: ADDRESS_INDEX_MAP_SPACE,
+      programId: programId,
+    })
+  );
+
+  return addressIndexMapBufferKp;
+}
+
+export async function addCoordinatorToPoolData(
+  coordinatorPoolProgram: Program<CoordinatorPool>,
+  coordinator: PublicKey
+): Promise<string> {
+  const tx = await coordinatorPoolProgram.methods.addCoordinator(coordinator).rpc();
+
+  return tx;
 }
 
 export type CoordinatorPoolService = {

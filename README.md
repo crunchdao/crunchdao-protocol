@@ -46,7 +46,13 @@ The platform is built using:
 ## Setup
 
 ```bash
+# Install dependencies
 yarn install
+
+# Setup Git hooks (linting, formatting, IDL sync)
+./.githooks/setup.sh
+
+# Build everything
 yarn build:all
 ```
 
