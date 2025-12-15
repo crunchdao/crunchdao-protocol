@@ -207,6 +207,7 @@ describe("Slash Event Creation E2E Test", () => {
     it("should successfully create a slash event for a coordinator", async () => {
       let poolProgram = await setupCoordinatorPoolProgram(REWARD_AUTHORITY_KEYPAIR);
       const slashRatio = 500_000; // 50% (in units of 1/1,000,000)
+      const delegateSlashRatio = 100_000; // 50% (in units of 1/1,000,000)
       const slashEventIndex = new BN(0); // First slash event
 
       const currentPoolData = poolConfig.coordinatorPoolData;
@@ -214,7 +215,7 @@ describe("Slash Event Creation E2E Test", () => {
 
       try {
         const tx = await poolProgram.methods
-          .createSlashEvent(slashEventIndex, new BN(slashRatio))
+          .createSlashEvent(slashEventIndex, new BN(slashRatio), new BN(delegateSlashRatio))
           .accountsPartial({
             coordinatorPoolData: poolConfig.coordinatorPoolData,
             coordinator: COORDINATOR_KEYPAIR.publicKey,

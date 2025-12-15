@@ -227,7 +227,7 @@ async fn test_slash_validates_actual_amounts() {
 
     // Create slash event with different slash ratios for coordinator vs delegators
     let coordinator_slash_ratio = 800_000u64; // 80% slash for coordinator stake
-    let delegate_slash_ratiodelegate_slash_ratio = 200_000u64; // 20% slash for delegators
+    let delegate_slash_ratio = 200_000u64; // 20% slash for delegators
     let index = 0u64;
 
     create_slash_event(
