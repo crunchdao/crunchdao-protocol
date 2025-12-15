@@ -1,9 +1,7 @@
 use {
     super::event::{CoordinatorEventData, Event},
     crate::{
-        constants::{
-            EPOCH_DRAIN_RATE_PER_EPOCH, MAX_COORDINATORS, MAX_CRUNCHES_PER_COORDINATOR, MAX_EVENTS,
-        },
+        constants::{EPOCH_DRAIN_RATE, MAX_COORDINATORS, MAX_CRUNCHES_PER_COORDINATOR, MAX_EVENTS},
         errors::CoordinatorPoolError,
         state::{
             emission_bucket,
@@ -603,15 +601,14 @@ impl CoordinatorPoolData {
             .count();
 
         let coordinator_emission = if checkpoints_in_epoch_count > 0 {
-            coordinator_emission_buckets.coordinator_emission * EPOCH_DRAIN_RATE_PER_EPOCH
+            coordinator_emission_buckets.coordinator_emission * EPOCH_DRAIN_RATE
                 / FRAC_64_MULTIPLIER
         } else {
             0
         };
 
         let staker_emission = if checkpoints_in_epoch_count > 0 {
-            coordinator_emission_buckets.staker_emission * EPOCH_DRAIN_RATE_PER_EPOCH
-                / FRAC_64_MULTIPLIER
+            coordinator_emission_buckets.staker_emission * EPOCH_DRAIN_RATE / FRAC_64_MULTIPLIER
         } else {
             0
         };
