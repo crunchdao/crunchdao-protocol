@@ -22,9 +22,9 @@ export {
 export { COORDINATOR_POOL_CONFIG } from "./coordinator-pool/constants";
 export { SEASONS_SEED } from "./coordinator-pool/constants";
 
-// Must match CoordinatorPoolData::LEN in Rust
-// Actual size needed with pubkeys 8,689,336 bytes
-const COORDINATOR_POOL_DATA_SPACE = 9 * 1024 * 1024; // 1 MB + discriminator
+// Actual size needed with indices for crunchers and pubkeys for provides is 8,407,688 bytes
+// see COORDINATOR ACCOUNT CALCULATION SHEET
+const COORDINATOR_POOL_DATA_SPACE = 9 * 1024 * 1024;
 const EMISSION_CHECKPOINTS_BUFFER_SPACE = 5_992_136; // 5.71 MB for emission checkpoints (8 + 8 + 1720 + 5990400)
 const ADDRESS_INDEX_MAP_SPACE = 7_500_000; // 7.2 MB for address index map, with 2_00_000 items and a bit more
 

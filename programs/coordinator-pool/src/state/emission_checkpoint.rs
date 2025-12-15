@@ -6,9 +6,9 @@ use {
 
 // Maximum number of participants per checkpoint
 //in practive we cannot reach that because the instruction size limits will be hit first at < 20  crunchers
-pub const MAX_CRUNCHERS_PER_CHECKPOINT: usize = 50;
+pub const MAX_CRUNCHERS_PER_CHECKPOINT: usize = 20;
 pub const MAX_COMPUTE_PROVIDERS_PER_CHECKPOINT: usize = 2;
-pub const MAX_DATA_PROVIDERS_PER_CHECKPOINT: usize = 5;
+pub const MAX_DATA_PROVIDERS_PER_CHECKPOINT: usize = 2;
 
 pub const MAX_CHECKPOINTS_PER_COORDINATOR: usize = 24; // Ring buffer of last 24 checkpoints
 
