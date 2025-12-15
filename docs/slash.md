@@ -7,8 +7,16 @@
 ## Slashing rules
 
 1. When a slash happens both coordinator and delegates on the coordinator are punished by reducing their stake amounts
+   * coordinator slash will be 100% of the funds
+   * delegator slash will follow the slash ratio in the event
+2. when the slash happens coordinator should be deactivated, deactivated means
+   * cannot self stake on coordinator anymore
+   * delegators cannot stake on coordinator anymore
+   * emission/rewards should stop accruing
+   * rewards earned until the slash event should still be claimable
+   * on the coordinator protocol side, running crunches should be stopped and and new crunches should not be able to be started anymore.
 2. Slashes only affect future rewards - not historical rewards already earned. Delegators must claim any unclaimed rewards from previous epochs before a slash can be executed.
-3. Slashes can only be executed in the epoch when the slash event was created. This ensures timely response to misbehavior. 
+3. Comparing with Pyth the concept of next_slash_event is not applicable anymore. There will ever be only one slash event on the coordinator, after that the coordinator is disabled, so further slashing does not make sense anymore. 
 
 ## Workflow
 
