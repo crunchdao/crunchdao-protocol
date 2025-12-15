@@ -30,7 +30,7 @@ export const getPositionState = (position: Position, currentEpoch: bigint): Posi
     if (position.unlockingStart === null) {
       return PositionState.LOCKED;
     } else {
-      let hasActivated = position.unlockingStart <= currentEpoch;
+      let hasActivated = position.activationEpoch <= currentEpoch;
       let unlockStarted = position.unlockingStart <= currentEpoch;
       let unlockEnded = position.unlockingStart + 1n <= currentEpoch;
 

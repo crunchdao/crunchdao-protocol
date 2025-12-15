@@ -403,7 +403,7 @@ export class StakingClient {
 
     const stakePositionsAddress = await this.stakingService.getDynamicPositionsAccountAddress();
 
-    // Process WARMUP positions first
+    // Process LOCKING positions first
     remainingAmount = processVotingPositions({
       stakePositionsAddress,
       positions: lockingPositions,
@@ -413,7 +413,7 @@ export class StakingClient {
       stakingProgram: this.stakingProgram,
     });
 
-    // If there is still remaining amount, process ACTIVE positions
+    // If there is still remaining amount, process LOCKED positions
     if (remainingAmount > 0n && lockedPositions.length > 0) {
       remainingAmount = processVotingPositions({
         stakePositionsAddress,
