@@ -7,7 +7,10 @@ use integration_tests::{
         update_slash_custody, update_staker_fund_pct,
     },
     setup::{setup, SetupProps, TestContext},
-    utils::{helpers::fetch_account_data, token::create_token_account},
+    utils::{
+        helpers::fetch_account_data,
+        token::{create_token_account, init_mint_account},
+    },
 };
 use solana_program_test::BanksClient;
 use solana_sdk::{
@@ -137,6 +140,39 @@ async fn test_pool_config_update_slash_custody_wrong_authority() {
     assert_anchor_error!(
         result,
         coordinator_pool::errors::CoordinatorPoolError::InvalidRewardProgramAuthority
+    );
+}
+
+#[tokio::test]
+async fn test_pool_config_update_slash_custody_wrong_account_type() {
+    let mut ctx = setup_pool_config_test().await;
+
+    // Create a new mint to simulate a foreign token (e.g. USDC)
+    let usdc_mint = Keypair::new();
+    init_mint_account(&mut ctx.banks_client, &ctx.payer, &usdc_mint, 6).await;
+
+    // Create a token account for that mint owned by the pool config PDA
+    let foreign_custody = Keypair::new();
+    create_token_account(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        &foreign_custody,
+        &usdc_mint.pubkey(),
+        &ctx.pool_config_pubkey,
+    )
+    .await;
+
+    let result = update_slash_custody(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        foreign_custody.pubkey(),
+        ctx.crnch_mint.pubkey(),
+    )
+    .await;
+
+    assert_anchor_error!(
+        result,
+        coordinator_pool::errors::CoordinatorPoolError::InvalidMint
     );
 }
 
