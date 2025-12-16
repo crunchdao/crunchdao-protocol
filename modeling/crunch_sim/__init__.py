@@ -10,6 +10,7 @@ from .plotting_utils import (
     plot_simulation_results,
     plot_stake_composition,
     plot_comparative_metrics,
+    plot_emission_checkpoints,
     print_summary_stats,
 )
 
@@ -18,6 +19,7 @@ __all__ = [
     "plot_simulation_results",
     "plot_stake_composition",
     "plot_comparative_metrics",
+    "plot_emission_checkpoints",
     "print_summary_stats",
 ]
 

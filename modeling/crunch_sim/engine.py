@@ -41,6 +41,7 @@ class SimulationEngine:
         self.coordinators = []  # List of {pubkey, index, strategy_instance}
         self.staker_groups = []  # List of {name, count, staker_pks, strategy_instance}
         self.checkpoints = {}  # epoch -> callback
+        self.emission_checkpoints = []  # List of all emission checkpoints created
         self.data = {
             'epoch': [],
             'week': [],
@@ -170,6 +171,8 @@ class SimulationEngine:
             self.data[f'coord{i}_crunch_balance'] = []
             self.data[f'coord{i}_coordinator_balance'] = []
             self.data[f'coord{i}_delegator_balance'] = []
+            self.data[f'coord{i}_checkpoint_drains'] = []  # Track emission checkpoint drains
+            self.data[f'coord{i}_cumulative_drains'] = []  # Cumulative drains over time
 
         # Set up staker groups (hordes)
         staker_configs = self.config.get('staker_groups', [])
@@ -268,6 +271,7 @@ class SimulationEngine:
                 'season': current_season['name'] if current_season else 'default',
                 'emission': current_emission,
                 'max_effective_stake': self.max_effective_stake,
+                'engine': self,  # Pass engine reference for checkpoint tracking
             }
 
             # Execute coordinator strategies
@@ -312,6 +316,15 @@ class SimulationEngine:
             self.data['week'].append((epoch + 1) / self.epochs_per_week)
             self.data['season'].append(current_season['name'] if current_season else 'default')
 
+            # Track emission checkpoints for this epoch
+            epoch_checkpoints_by_coord = {}
+            for checkpoint in self.emission_checkpoints:
+                if checkpoint.epoch == epoch + 1:
+                    coord_idx = checkpoint.coordinator_index
+                    if coord_idx not in epoch_checkpoints_by_coord:
+                        epoch_checkpoints_by_coord[coord_idx] = 0
+                    epoch_checkpoints_by_coord[coord_idx] += checkpoint.total_amount
+
             for i, coord in enumerate(self.coordinators):
                 idx = coord['index']
 
@@ -328,6 +341,16 @@ class SimulationEngine:
                     self.max_effective_stake
                 )
 
+                # Get checkpoint drains for this epoch
+                drain_amount = epoch_checkpoints_by_coord.get(idx, 0)
+
+                # Calculate cumulative drains
+                if len(self.data[f'coord{i}_cumulative_drains']) > 0:
+                    prev_cumulative = self.data[f'coord{i}_cumulative_drains'][-1]
+                    cumulative = prev_cumulative + drain_amount
+                else:
+                    cumulative = drain_amount
+
                 self.data[f'coord{i}_self_stake'].append(self_del.total_delegation)
                 self.data[f'coord{i}_other_stake'].append(other_del.total_delegation)
                 self.data[f'coord{i}_total_stake'].append(
@@ -338,6 +361,8 @@ class SimulationEngine:
                 self.data[f'coord{i}_crunch_balance'].append(budget.crunch_balance)
                 self.data[f'coord{i}_coordinator_balance'].append(budget.coordinator_balance)
                 self.data[f'coord{i}_delegator_balance'].append(budget.delegator_balance)
+                self.data[f'coord{i}_checkpoint_drains'].append(drain_amount)
+                self.data[f'coord{i}_cumulative_drains'].append(cumulative)
 
         return pd.DataFrame(self.data)
 
