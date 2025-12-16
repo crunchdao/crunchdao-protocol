@@ -97,6 +97,8 @@ pub enum CoordinatorPoolError {
     MismatchedDataProviderArrayLengths,
     #[msg("The coordinator does not own this crunch")]
     InvalidCoordinatorForCrunch,
+    #[msg("The coordinator has to be approved before adding to the pool")]
+    NeedsApprovedCoordinator,
     #[msg("Advance epoch before adding more emission checkpoints")]
     CheckpointBufferNeedsAdvancing,
     #[msg("Only Approved Coordinators are allowed")]

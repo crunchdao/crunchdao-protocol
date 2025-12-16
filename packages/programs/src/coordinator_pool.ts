@@ -198,6 +198,70 @@ export type CoordinatorPool = {
           }
         },
         {
+          "name": "coordinator",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "coordinatorWallet"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                169,
+                168,
+                64,
+                17,
+                32,
+                236,
+                229,
+                232,
+                159,
+                68,
+                110,
+                254,
+                208,
+                135,
+                241,
+                45,
+                163,
+                104,
+                128,
+                72,
+                85,
+                242,
+                41,
+                236,
+                200,
+                5,
+                13,
+                7,
+                71,
+                177,
+                7,
+                197
+              ]
+            }
+          }
+        },
+        {
           "name": "coordinatorPoolData",
           "writable": true,
           "relations": [
@@ -3241,76 +3305,81 @@ export type CoordinatorPool = {
     },
     {
       "code": 6057,
+      "name": "needsApprovedCoordinator",
+      "msg": "The coordinator has to be approved before adding to the pool"
+    },
+    {
+      "code": 6058,
       "name": "checkpointBufferNeedsAdvancing",
       "msg": "Advance epoch before adding more emission checkpoints"
     },
     {
-      "code": 6058,
+      "code": 6059,
       "name": "onlyApprovedCoordinatorsAllowed",
       "msg": "Only Approved Coordinators are allowed"
     },
     {
-      "code": 6059,
+      "code": 6060,
       "name": "onlyValidCrunchersAllowed",
       "msg": "Only valid crunchers are allowed"
     },
     {
-      "code": 6060,
+      "code": 6061,
       "name": "invalidAddressIndexMap",
       "msg": "Invalid address index map"
     },
     {
-      "code": 6061,
+      "code": 6062,
       "name": "invalidCruncherIndex",
       "msg": "Invalid cruncher index"
     },
     {
-      "code": 6062,
+      "code": 6063,
       "name": "unmappedCruncherIndex",
       "msg": "Unmapped cruncher index"
     },
     {
-      "code": 6063,
+      "code": 6064,
       "name": "invalidDataProviderIndex",
       "msg": "Invalid data provider index"
     },
     {
-      "code": 6064,
+      "code": 6065,
       "name": "unmappedDataProviderIndex",
       "msg": "Unmapped data provider index"
     },
     {
-      "code": 6065,
+      "code": 6066,
       "name": "invalidComputeProviderIndex",
       "msg": "Invalid compute provider index"
     },
     {
-      "code": 6066,
+      "code": 6067,
       "name": "unmappedComputeProviderIndex",
       "msg": "Unmapped compute provider index"
     },
     {
-      "code": 6067,
+      "code": 6068,
       "name": "invalidClaimRecord",
       "msg": "Invalid checkpoint claim record"
     },
     {
-      "code": 6068,
+      "code": 6069,
       "name": "invalidClaimRecordOwner",
       "msg": "Invalid checkpoint claim record owner"
     },
     {
-      "code": 6069,
+      "code": 6070,
       "name": "cruncherNotRegisteredForCrunch",
       "msg": "Cruncher not registered for this crunch"
     },
     {
-      "code": 6070,
+      "code": 6071,
       "name": "dataProviderNotRegisteredForCrunch",
       "msg": "Data provider not registered for this crunch"
     },
     {
-      "code": 6071,
+      "code": 6072,
       "name": "computeProviderNotRegisteredForCrunch",
       "msg": "Compute provider not registered for this crunch"
     }
@@ -3904,7 +3973,7 @@ export type CoordinatorPool = {
                     "name": "cruncherEmission"
                   }
                 },
-                50
+                20
               ]
             }
           },
@@ -3930,7 +3999,7 @@ export type CoordinatorPool = {
                     "name": "dataProviderEmission"
                   }
                 },
-                5
+                2
               ]
             }
           }
@@ -3965,7 +4034,7 @@ export type CoordinatorPool = {
                         "name": "emissionCheckpoint"
                       }
                     },
-                    24
+                    12
                   ]
                 },
                 215

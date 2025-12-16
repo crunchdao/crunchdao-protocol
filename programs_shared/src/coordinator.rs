@@ -19,3 +19,9 @@ pub struct Coordinator {
     #[max_len(MAX_COORDINATOR_NAME_LENGTH_SHARED)]
     pub name: String,
 }
+
+impl Coordinator {
+    pub fn is_approved(&self) -> bool {
+        return self.state == CoordinatorState::Approved;
+    }
+}
