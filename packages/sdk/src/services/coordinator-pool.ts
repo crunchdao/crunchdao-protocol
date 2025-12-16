@@ -140,7 +140,7 @@ export async function getCoordinatorPoolData(
 }
 
 export type CoordinatorPoolConfigOptions = {
-  rewardAuthority: Keypair;
+  rewardAuthority: PublicKey;
   base_emission: BN;
   coordinatorMinActivationSelfstake: BN;
   coordinatorMinActiveStake: BN;
@@ -237,10 +237,7 @@ export async function initializeCoordinatorPool(
   );
 
   //only here so build does not trip over unused variable
-  log.debug(
-    "rewardProgramAuthority",
-    coordinatorPoolConfigOptions.rewardAuthority.publicKey.toBase58()
-  );
+  log.debug("rewardProgramAuthority", coordinatorPoolConfigOptions.rewardAuthority.toBase58());
 
   log.debug("poolDataKeypair", poolDataKeypair.publicKey.toBase58());
   log.debug(
@@ -252,7 +249,7 @@ export async function initializeCoordinatorPool(
   instructions.push(
     await coordinatorPoolProgram.methods
       .initializePool(
-        coordinatorPoolConfigOptions.rewardAuthority.publicKey,
+        coordinatorPoolConfigOptions.rewardAuthority,
         coordinatorPoolConfigOptions.base_emission,
         coordinatorPoolConfigOptions.coordinatorMinActivationSelfstake,
         coordinatorPoolConfigOptions.coordinatorMinActiveStake,
