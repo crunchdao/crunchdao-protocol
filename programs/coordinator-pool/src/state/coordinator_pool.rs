@@ -453,6 +453,15 @@ impl CoordinatorPoolData {
                     &coordinator_emission,
                 )?;
 
+                msg!(
+                    "advance epoch-receipt: coordinator_emission={}, staker_emission={}, crunch_funds_used={}, compute_provider_funds_used={}, data_provider_funds_used={}",
+                    epoch_checkpoints_receipt.coordinator_emission,
+                    epoch_checkpoints_receipt.staker_emission,
+                    epoch_checkpoints_receipt.crunch_funds_used,
+                    epoch_checkpoints_receipt.compute_provider_funds_used,
+                    epoch_checkpoints_receipt.data_provider_funds_used,
+                );
+
                 // Combine base/season emissions with crunch checkpoint emissions
                 let total_self_emission = coordinator_emission.coordinator_emission
                     + epoch_checkpoints_receipt.coordinator_emission;
