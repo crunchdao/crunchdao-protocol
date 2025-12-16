@@ -1631,7 +1631,7 @@ export type Coordinator = {
         },
         {
           "name": "coordinatorPoolProgram",
-          "address": "CR5swbhX9CQQG59Bs9No2UEM7nqgTWW9LYKb8dtbHSvS"
+          "address": "h6xvdujoHa6FNB42JeC3pktXyssShCUX5BKzeJGCKix"
         },
         {
           "name": "tokenProgram",
