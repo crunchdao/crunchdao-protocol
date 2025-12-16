@@ -291,7 +291,6 @@ pub mod coordinator {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
 
     #[test]
     fn test_program_id_matches_shared_constant() {

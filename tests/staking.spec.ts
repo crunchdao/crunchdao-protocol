@@ -701,8 +701,6 @@ describe("test the poolprogram with user wallet", () => {
   it("returns the correct total position per coordinator", async () => {
     const stakingForUserPerCoordinator = await stakingClient.getUserStakingAmountPerCoordinator();
     expect(stakingForUserPerCoordinator.size).toBe(1);
-    console.log("stakingForUserPerCoordinator", stakingForUserPerCoordinator);
-    console.log(COORDINATOR_STAKING_KEYPAIR.publicKey.toBase58());
     const expectedAmount = await convert_to_smallest_crunch_unit(
       provider.connection,
       AMOUNT_TO_DELEGATE_BY_USER

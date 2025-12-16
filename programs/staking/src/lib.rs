@@ -113,6 +113,14 @@ pub mod staking {
         instructions::merge_target_positions::merge_target_positions(ctx, target_with_parameters)
     }
 
+    pub fn slash_account(
+        ctx: Context<SlashAccount>,
+        coordinator: Pubkey,
+        slash_ratio: u64,
+    ) -> Result<(u64, u64)> {
+        instructions::slash_account::slash_account(ctx, coordinator, slash_ratio)
+    }
+
     // Hack to allow exporting the Position type in the IDL
     pub fn export_position_type(
         _ctx: Context<InitStakingConfig>,

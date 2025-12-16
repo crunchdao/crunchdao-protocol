@@ -8,3 +8,4 @@ pub mod emission_rewards;
 pub mod event;
 pub mod fund_budget;
 pub mod season;
+pub mod slash;

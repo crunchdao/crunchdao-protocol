@@ -532,7 +532,7 @@ export type CoordinatorPool = {
           "docs": [
             "Pays rent for delegation records; does not need to own the stake account.",
             "This instruction needs to be permissionless so that the pool authority can claim on behalf of any delegator.",
-            "Needed to merge positions",
+            "Needed to merge positions and to process slashes.",
             "CHECK : This AccountInfo is safe because it's a signer"
           ],
           "writable": true,
@@ -747,74 +747,7 @@ export type CoordinatorPool = {
           ]
         },
         {
-          "name": "stakeAccount",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  115,
-                  116,
-                  97,
-                  107,
-                  105,
-                  110,
-                  103,
-                  95,
-                  97,
-                  99,
-                  99,
-                  111,
-                  117,
-                  110,
-                  116
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "stake_account.user_key",
-                "account": "stakingAccount"
-              }
-            ],
-            "program": {
-              "kind": "const",
-              "value": [
-                209,
-                29,
-                131,
-                221,
-                214,
-                12,
-                244,
-                206,
-                203,
-                149,
-                189,
-                52,
-                135,
-                150,
-                129,
-                27,
-                6,
-                102,
-                50,
-                107,
-                252,
-                17,
-                109,
-                10,
-                8,
-                90,
-                212,
-                175,
-                48,
-                95,
-                187,
-                255
-              ]
-            }
-          }
+          "name": "stakeAccount"
         },
         {
           "name": "delegationRecord",
@@ -849,7 +782,7 @@ export type CoordinatorPool = {
               },
               {
                 "kind": "account",
-                "path": "stakePositions"
+                "path": "stakeAccount"
               }
             ]
           }
@@ -953,6 +886,137 @@ export type CoordinatorPool = {
         },
         {
           "name": "epochEmission",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "createSlashEvent",
+      "discriminator": [
+        7,
+        214,
+        12,
+        127,
+        239,
+        247,
+        253,
+        117
+      ],
+      "accounts": [
+        {
+          "name": "rewardProgramAuthority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "poolConfig"
+          ]
+        },
+        {
+          "name": "poolConfig",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  51
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "coordinator",
+          "docs": [
+            "CHECK : The coordinator will be checked against data in the pool_data"
+          ]
+        },
+        {
+          "name": "coordinatorPoolData",
+          "writable": true,
+          "relations": [
+            "poolConfig"
+          ]
+        },
+        {
+          "name": "slashEvent",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  108,
+                  97,
+                  115,
+                  104,
+                  45,
+                  101,
+                  118,
+                  101,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "coordinator"
+              },
+              {
+                "kind": "arg",
+                "path": "index"
+              }
+            ]
+          }
+        },
+        {
+          "name": "slashCustody",
+          "writable": true,
+          "relations": [
+            "poolConfig"
+          ]
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "index",
+          "type": "u64"
+        },
+        {
+          "name": "slashRatio",
+          "type": "u64"
+        },
+        {
+          "name": "delegateSlashRatio",
           "type": "u64"
         }
       ]
@@ -1365,6 +1429,9 @@ export type CoordinatorPool = {
               }
             ]
           }
+        },
+        {
+          "name": "slashCustody"
         },
         {
           "name": "systemProgram",
@@ -1785,7 +1852,7 @@ export type CoordinatorPool = {
               },
               {
                 "kind": "account",
-                "path": "stakeAccountPositions"
+                "path": "stakeAccount"
               }
             ]
           }
@@ -2024,6 +2091,313 @@ export type CoordinatorPool = {
         },
         {
           "name": "computeProviderEmissionAmount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "slash",
+      "discriminator": [
+        204,
+        141,
+        18,
+        161,
+        8,
+        177,
+        92,
+        142
+      ],
+      "accounts": [
+        {
+          "name": "executor",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "poolConfig",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  51
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "coordinatorPoolData",
+          "writable": true,
+          "relations": [
+            "poolConfig"
+          ]
+        },
+        {
+          "name": "coordinator",
+          "relations": [
+            "slashEvent"
+          ]
+        },
+        {
+          "name": "slashEvent",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  108,
+                  97,
+                  115,
+                  104,
+                  45,
+                  101,
+                  118,
+                  101,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "coordinator"
+              },
+              {
+                "kind": "arg",
+                "path": "index"
+              }
+            ]
+          }
+        },
+        {
+          "name": "delegationRecord",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  108,
+                  101,
+                  103,
+                  97,
+                  116,
+                  105,
+                  111,
+                  110,
+                  95,
+                  114,
+                  101,
+                  99,
+                  111,
+                  114,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "coordinator"
+              },
+              {
+                "kind": "account",
+                "path": "stakeAccount"
+              }
+            ]
+          }
+        },
+        {
+          "name": "stakingConfig",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  52
+                ]
+              }
+            ],
+            "program": {
+              "kind": "account",
+              "path": "stakingProgram"
+            }
+          }
+        },
+        {
+          "name": "stakeAccount",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  97,
+                  99,
+                  99,
+                  111,
+                  117,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "stakeAccountOwner"
+              }
+            ],
+            "program": {
+              "kind": "account",
+              "path": "stakingProgram"
+            }
+          }
+        },
+        {
+          "name": "stakePositions",
+          "writable": true
+        },
+        {
+          "name": "stakeAccountOwner",
+          "docs": [
+            "Owner of the stake account being slashed"
+          ]
+        },
+        {
+          "name": "depositAuthority",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  95,
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "stakeAccount"
+              }
+            ],
+            "program": {
+              "kind": "account",
+              "path": "stakingProgram"
+            }
+          }
+        },
+        {
+          "name": "depositCustody",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "stakeAccountOwner"
+              }
+            ],
+            "program": {
+              "kind": "account",
+              "path": "stakingProgram"
+            }
+          }
+        },
+        {
+          "name": "slashCustody",
+          "writable": true
+        },
+        {
+          "name": "stakingProgram",
+          "address": "F5JK739h8ADzhG5xGwezYcYVq4enYM1LPuCkbwQg13G2"
+        },
+        {
+          "name": "tokenProgram",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "index",
           "type": "u64"
         }
       ]
@@ -2286,6 +2660,12 @@ export type CoordinatorPool = {
           }
         },
         {
+          "name": "slashCustody"
+        },
+        {
+          "name": "crnchMint"
+        },
+        {
           "name": "systemProgram",
           "address": "11111111111111111111111111111111"
         }
@@ -2454,6 +2834,12 @@ export type CoordinatorPool = {
           }
         },
         {
+          "name": "slashCustody"
+        },
+        {
+          "name": "crnchMint"
+        },
+        {
           "name": "systemProgram",
           "address": "11111111111111111111111111111111"
         }
@@ -2523,6 +2909,12 @@ export type CoordinatorPool = {
               }
             ]
           }
+        },
+        {
+          "name": "slashCustody"
+        },
+        {
+          "name": "crnchMint"
         },
         {
           "name": "systemProgram",
@@ -2596,6 +2988,12 @@ export type CoordinatorPool = {
           }
         },
         {
+          "name": "slashCustody"
+        },
+        {
+          "name": "crnchMint"
+        },
+        {
           "name": "systemProgram",
           "address": "11111111111111111111111111111111"
         }
@@ -2667,6 +3065,12 @@ export type CoordinatorPool = {
           }
         },
         {
+          "name": "slashCustody"
+        },
+        {
+          "name": "crnchMint"
+        },
+        {
           "name": "systemProgram",
           "address": "11111111111111111111111111111111"
         }
@@ -2677,6 +3081,78 @@ export type CoordinatorPool = {
           "type": "u64"
         }
       ]
+    },
+    {
+      "name": "updateSlashCustody",
+      "discriminator": [
+        107,
+        161,
+        6,
+        85,
+        217,
+        97,
+        14,
+        91
+      ],
+      "accounts": [
+        {
+          "name": "rewardProgramAuthority",
+          "signer": true,
+          "relations": [
+            "poolConfig"
+          ]
+        },
+        {
+          "name": "poolConfig",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  51
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "slashCustody"
+        },
+        {
+          "name": "crnchMint"
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
     },
     {
       "name": "updateStakerFundPct",
@@ -2736,6 +3212,12 @@ export type CoordinatorPool = {
               }
             ]
           }
+        },
+        {
+          "name": "slashCustody"
+        },
+        {
+          "name": "crnchMint"
         },
         {
           "name": "systemProgram",
@@ -2944,6 +3426,19 @@ export type CoordinatorPool = {
         8,
         9,
         156
+      ]
+    },
+    {
+      "name": "slashEvent",
+      "discriminator": [
+        60,
+        32,
+        32,
+        44,
+        93,
+        234,
+        234,
+        89
       ]
     },
     {
@@ -3161,156 +3656,181 @@ export type CoordinatorPool = {
     },
     {
       "code": 6041,
+      "name": "invalidSlashCustody",
+      "msg": "Invalid slash custody token account"
+    },
+    {
+      "code": 6042,
+      "name": "invalidSlashRatio",
+      "msg": "Slash ratio must be between 0 and 1,000,000 (0-100%)"
+    },
+    {
+      "code": 6043,
+      "name": "invalidMint",
+      "msg": "Invalid CRNCH mint"
+    },
+    {
+      "code": 6044,
+      "name": "slashEventExpired",
+      "msg": "Slash event has expired (epoch window passed)"
+    },
+    {
+      "code": 6045,
       "name": "coordinatorMinActivationAmountViolation",
       "msg": "Coordinator's active stake is below the minimum required amount"
     },
     {
-      "code": 6042,
+      "code": 6046,
       "name": "insufficientSelfStakeForCoordinator",
       "msg": "Insufficient self-stake for coordinator activation"
     },
     {
-      "code": 6043,
+      "code": 6047,
       "name": "genericUnderflow",
       "msg": "An arithmetic operation unexpectedly underflowed"
     },
     {
-      "code": 6044,
+      "code": 6048,
       "name": "baseEmissionTooHigh",
       "msg": "Base emission value is too high"
     },
     {
-      "code": 6045,
+      "code": 6049,
       "name": "crunchEmissionAmountExceedsMax",
       "msg": "Crunch emission amount exceeds maximum allowed"
     },
     {
-      "code": 6046,
+      "code": 6050,
       "name": "invalidEmissionConfig",
       "msg": "Invalid emission config: percentages must sum to 100%"
     },
     {
-      "code": 6047,
+      "code": 6051,
       "name": "seasonIsLocked",
       "msg": "Season is locked"
     },
     {
-      "code": 6048,
+      "code": 6052,
+      "name": "invalidCoordinatorInSlashEvent",
+      "msg": "Invalid coordinator in slash event"
+    },
+    {
+      "code": 6053,
       "name": "tooManyCrunchers",
       "msg": "Too many crunchers for checkpoint"
     },
     {
-      "code": 6049,
+      "code": 6054,
       "name": "tooManyComputeProviders",
       "msg": "Too many compute providers for checkpoint"
     },
     {
-      "code": 6050,
+      "code": 6055,
       "name": "tooManyDataProviders",
       "msg": "Too many data providers for checkpoint"
     },
     {
-      "code": 6051,
+      "code": 6056,
       "name": "rewardProgramAuthorityRequired",
       "msg": "Only reward program authority can perform this action"
     },
     {
-      "code": 6052,
+      "code": 6057,
       "name": "invalidEmissionCheckpointsAccount",
       "msg": "Invalid emission checkpoints account"
     },
     {
-      "code": 6053,
+      "code": 6058,
       "name": "mismatchedCruncherArrayLengths",
       "msg": "Cruncher pubkeys and rewards arrays must have the same length"
     },
     {
-      "code": 6054,
+      "code": 6059,
       "name": "mismatchedComputeProviderArrayLengths",
       "msg": "Compute provider pubkeys and rewards arrays must have the same length"
     },
     {
-      "code": 6055,
+      "code": 6060,
       "name": "mismatchedDataProviderArrayLengths",
       "msg": "Data provider pubkeys and rewards arrays must have the same length"
     },
     {
-      "code": 6056,
+      "code": 6061,
       "name": "invalidCoordinatorForCrunch",
       "msg": "The coordinator does not own this crunch"
     },
     {
-      "code": 6057,
+      "code": 6062,
       "name": "checkpointBufferNeedsAdvancing",
       "msg": "Advance epoch before adding more emission checkpoints"
     },
     {
-      "code": 6058,
+      "code": 6063,
       "name": "onlyApprovedCoordinatorsAllowed",
       "msg": "Only Approved Coordinators are allowed"
     },
     {
-      "code": 6059,
+      "code": 6064,
       "name": "onlyValidCrunchersAllowed",
       "msg": "Only valid crunchers are allowed"
     },
     {
-      "code": 6060,
+      "code": 6065,
       "name": "invalidAddressIndexMap",
       "msg": "Invalid address index map"
     },
     {
-      "code": 6061,
+      "code": 6066,
       "name": "invalidCruncherIndex",
       "msg": "Invalid cruncher index"
     },
     {
-      "code": 6062,
+      "code": 6067,
       "name": "unmappedCruncherIndex",
       "msg": "Unmapped cruncher index"
     },
     {
-      "code": 6063,
+      "code": 6068,
       "name": "invalidDataProviderIndex",
       "msg": "Invalid data provider index"
     },
     {
-      "code": 6064,
+      "code": 6069,
       "name": "unmappedDataProviderIndex",
       "msg": "Unmapped data provider index"
     },
     {
-      "code": 6065,
+      "code": 6070,
       "name": "invalidComputeProviderIndex",
       "msg": "Invalid compute provider index"
     },
     {
-      "code": 6066,
+      "code": 6071,
       "name": "unmappedComputeProviderIndex",
       "msg": "Unmapped compute provider index"
     },
     {
-      "code": 6067,
+      "code": 6072,
       "name": "invalidClaimRecord",
       "msg": "Invalid checkpoint claim record"
     },
     {
-      "code": 6068,
+      "code": 6073,
       "name": "invalidClaimRecordOwner",
       "msg": "Invalid checkpoint claim record owner"
     },
     {
-      "code": 6069,
+      "code": 6074,
       "name": "cruncherNotRegisteredForCrunch",
       "msg": "Cruncher not registered for this crunch"
     },
     {
-      "code": 6070,
+      "code": 6075,
       "name": "dataProviderNotRegisteredForCrunch",
       "msg": "Data provider not registered for this crunch"
     },
     {
-      "code": 6071,
+      "code": 6076,
       "name": "computeProviderNotRegisteredForCrunch",
       "msg": "Compute provider not registered for this crunch"
     }
@@ -3533,6 +4053,10 @@ export type CoordinatorPool = {
             "type": "u64"
           },
           {
+            "name": "slashCustody",
+            "type": "pubkey"
+          },
+          {
             "name": "coordinatorMinActivationSelfstake",
             "type": "u64"
           },
@@ -3667,6 +4191,15 @@ export type CoordinatorPool = {
           {
             "name": "numEvents",
             "type": "u64"
+          },
+          {
+            "name": "numSlashEvents",
+            "type": {
+              "array": [
+                "u64",
+                215
+              ]
+            }
           }
         ]
       }
@@ -3904,7 +4437,7 @@ export type CoordinatorPool = {
                     "name": "cruncherEmission"
                   }
                 },
-                50
+                20
               ]
             }
           },
@@ -3930,7 +4463,7 @@ export type CoordinatorPool = {
                     "name": "dataProviderEmission"
                   }
                 },
-                5
+                2
               ]
             }
           }
@@ -3965,7 +4498,7 @@ export type CoordinatorPool = {
                         "name": "emissionCheckpoint"
                       }
                     },
-                    24
+                    12
                   ]
                 },
                 215
@@ -4256,6 +4789,34 @@ export type CoordinatorPool = {
                 }
               }
             }
+          }
+        ]
+      }
+    },
+    {
+      "name": "slashEvent",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "epoch",
+            "type": "u64"
+          },
+          {
+            "name": "slashRatio",
+            "type": "u64"
+          },
+          {
+            "name": "delegateSlashRatio",
+            "type": "u64"
+          },
+          {
+            "name": "slashCustody",
+            "type": "pubkey"
+          },
+          {
+            "name": "coordinator",
+            "type": "pubkey"
           }
         ]
       }

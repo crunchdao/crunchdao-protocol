@@ -284,9 +284,91 @@ impl<'a> DynamicPositionArray<'a> {
         }
         Ok(())
     }
+
+    /// Slash all positions matching the specified coordinator
+    ///
+    /// Iterates through all positions and for each position targeting the coordinator:
+    /// - Calculates slash amount: (amount * slash_ratio) / 1,000,000
+    /// - Reduces position amount or deletes position if fully slashed
+    pub fn slash_positions(
+        &mut self,
+        current_epoch: u64,
+        next_index: &mut u8,
+        coordinator: &Pubkey,
+        slash_ratio: u64,
+    ) -> Result<SlashedAmounts> {
+        require!(slash_ratio <= 1_000_000, ErrorCode::InvalidSlashRatio);
+
+        let mut locked_slashed = 0;
+        let mut unlocking_slashed = 0;
+        let mut preunlocking_slashed = 0;
+
+        let mut i: usize = 0;
+        while i < usize::from(*next_index) {
+            let position = self.read_position(i)?;
+
+            if let Some(position_data) = position {
+                let prev_state = position_data.get_current_position(current_epoch - 1)?;
+                let current_state = position_data.get_current_position(current_epoch)?;
+
+                if matches!(
+                    position_data.target_with_parameters,
+                    TargetWithParameters::CoordinatorPool { coordinator: coordinator_pubkey } if coordinator_pubkey == *coordinator,
+                ) && (prev_state == PositionState::LOCKED
+                    || prev_state == PositionState::PREUNLOCKING)
+                {
+                    let to_slash: u64 =
+                        ((u128::from(position_data.amount) * u128::from(slash_ratio)) / 1_000_000)
+                            .try_into()?;
+
+                    match current_state {
+                        PositionState::LOCKED => {
+                            locked_slashed += to_slash;
+                        }
+                        PositionState::UNLOCKING => {
+                            unlocking_slashed += to_slash;
+                        }
+                        PositionState::PREUNLOCKING => {
+                            preunlocking_slashed += to_slash;
+                        }
+                        _ => {
+                            //given the check on prev state this should never happen
+                            return Err(error!(ErrorCode::InvalidPositionLockingState));
+                        }
+                    }
+
+                    // position_data.amount >= to_slash since slash_ratio is between 0 and 1
+                    if position_data.amount - to_slash == 0 {
+                        self.make_none(i, next_index)?;
+                        continue;
+                    } else {
+                        self.write_position(
+                            i,
+                            &Position {
+                                amount: position_data.amount - to_slash,
+                                target_with_parameters: position_data.target_with_parameters,
+                                activation_epoch: position_data.activation_epoch,
+                                unlocking_start: position_data.unlocking_start,
+                            },
+                        )?;
+                    }
+                }
+            }
+            i += 1;
+        }
+        let total_slashed = locked_slashed
+            .checked_add(unlocking_slashed)
+            .and_then(|v| v.checked_add(preunlocking_slashed))
+            .ok_or_else(|| error!(ErrorCode::GenericOverflow))?;
+
+        Ok(SlashedAmounts {
+            total_slashed,
+            locked_slashed,
+            preunlocking_slashed,
+        })
+    }
 }
 
-// not used for now, but may be useful in the future
 pub struct SlashedAmounts {
     pub total_slashed: u64,
     pub locked_slashed: u64,

@@ -71,4 +71,6 @@ pub enum ErrorCode {
     OnlyProposedAdminCanAccept,
     #[msg("Position already unlocking")]
     AlreadyUnlocking,
+    #[msg("Invalid position locking state")]
+    InvalidPositionLockingState,
 }

@@ -158,6 +158,7 @@ pub struct CoordinatorPoolData {
     pub fund_budget: [FundBudget; MAX_COORDINATORS],
     pub events: [Event; MAX_EVENTS],
     pub num_events: u64,
+    pub num_slash_events: [u64; MAX_COORDINATORS],
 }
 
 #[cfg(test)]
@@ -176,11 +177,18 @@ impl Default for CoordinatorPoolData {
             fund_budget: [FundBudget::default(); MAX_COORDINATORS],
             events: [Event::default(); MAX_EVENTS],
             num_events: 0,
+            num_slash_events: [0; MAX_COORDINATORS],
         }
     }
 }
 
 impl CoordinatorPoolData {
+    pub fn is_coordinator_stake_account(coordinator: &Pubkey, stake_account: &Pubkey) -> bool {
+        let (coordinator_stake_account, _) =
+            CoordinatorPoolData::derive_coordinator_accounts(coordinator);
+        coordinator_stake_account == *stake_account
+    }
+
     pub fn derive_coordinator_accounts(coordinator: &Pubkey) -> (Pubkey, Pubkey) {
         let (stake_account, _) = Pubkey::find_program_address(
             &[STAKING_ACCOUNT_SEED.as_bytes(), coordinator.as_ref()],
@@ -640,6 +648,51 @@ impl CoordinatorPoolData {
                 delta_delegation: 0,
             };
         }
+        Ok(())
+    }
+
+    /// Apply slash to coordinator's delegation pool
+    ///
+    /// **Important:** This modifies `total_delegation` immediately in the current epoch,
+    /// unlike `add_delegation`/`remove_delegation` which modify `delta_delegation` for
+    /// next epoch. This ensures slashed stake stops earning rewards immediately.
+    ///
+    /// We do NOT modify `delta_delegation` because:
+    /// - Pending delegations should not be penalized for past misbehavior
+    /// - Only active stake at time of slash should be affected
+    /// - Matches Pyth's approach (immediate effect on total_delegation)
+    pub fn apply_slash(
+        &mut self,
+        coordinator: &Pubkey,
+        stake_account_key: &Pubkey,
+        locked_slashed: u64,
+        preunlocking_slashed: u64,
+        current_epoch: u64,
+    ) -> Result<()> {
+        self.assert_up_to_date(current_epoch)?;
+
+        let coordinator_index = self.get_coordinator_index(coordinator)?;
+
+        // Derive coordinator's stake account (1-to-1 relationship)
+        let (coordinator_stake_account, _) = Self::derive_coordinator_accounts(coordinator);
+
+        // Determine if self-stake or other-stake, so is this the coordinator that gets slashed or a delegator
+        let del_state = if stake_account_key == &coordinator_stake_account {
+            &mut self.self_del_state[coordinator_index]
+        } else {
+            &mut self.del_state[coordinator_index]
+        };
+
+        // Immediately reduce active delegation, so rewards stop accruing right away
+        del_state.total_delegation -= locked_slashed + preunlocking_slashed;
+
+        // Also reduce delta_delegation by preunlocking amount to prevent double-counting.
+        // When positions are slashed while PREUNLOCKING, they contribute to both the current
+        // total_delegation (which we just reduced) and the pending delta_delegation.
+        // We must reduce delta too, otherwise the slash would be partially reversed when
+        // delta is applied at epoch end.
+        del_state.delta_delegation -= TryInto::<i64>::try_into(preunlocking_slashed)?;
+
         Ok(())
     }
 
@@ -1538,5 +1591,79 @@ mod tests {
         pool_data.del_state[2].total_delegation = 2_000_000;
 
         pool_data
+    }
+
+    #[test]
+    fn test_apply_slash() {
+        // Allocate directly on heap to avoid stack overflow (~1 MB struct)
+        let mut pool_data = unsafe {
+            let layout = std::alloc::Layout::new::<CoordinatorPoolData>();
+            let ptr = std::alloc::alloc_zeroed(layout) as *mut CoordinatorPoolData;
+            Box::from_raw(ptr)
+        };
+
+        // Create a coordinator
+        let coordinator_key = Pubkey::new_unique();
+        let coordinator_index = 0;
+        pool_data.coordinators[coordinator_index] = coordinator_key;
+
+        // Set initial delegation amounts
+        pool_data.self_del_state[coordinator_index].total_delegation = 1000;
+        pool_data.self_del_state[coordinator_index].delta_delegation = 200;
+        pool_data.del_state[coordinator_index].total_delegation = 2000;
+        pool_data.del_state[coordinator_index].delta_delegation = 4000;
+
+        // Derive coordinator's stake account (for self-stake)
+        let (coordinator_stake_account, _) =
+            CoordinatorPoolData::derive_coordinator_accounts(&coordinator_key);
+
+        // Create another stake account (for other-stake)
+        let other_stake_account = Pubkey::new_unique();
+
+        // Test 1: Slash self-stake (using coordinator's stake account)
+        pool_data
+            .apply_slash(&coordinator_key, &coordinator_stake_account, 200, 100, 0)
+            .unwrap();
+
+        assert_eq!(
+            pool_data.self_del_state[coordinator_index].total_delegation, 700,
+            "Self-stake should be reduced from 1000 to 700, both locked and preunlocked should be slashed right away"
+        );
+        assert_eq!(
+            pool_data.self_del_state[coordinator_index].delta_delegation, 100,
+            "Self-stake delta delegation should be reduced from 200 to 100 to prevent double counting"
+        );
+        assert_eq!(
+            pool_data.del_state[coordinator_index].total_delegation, 2000,
+            "Other-stake should remain unchanged at 2000"
+        );
+
+        // Test 2: Slash other-stake (using different stake account)
+        pool_data
+            .apply_slash(&coordinator_key, &other_stake_account, 400, 100, 0)
+            .unwrap();
+
+        assert_eq!(
+            pool_data.self_del_state[coordinator_index].total_delegation, 700,
+            "Self-stake should remain unchanged at 700"
+        );
+        assert_eq!(
+            pool_data.del_state[coordinator_index].total_delegation, 1500,
+            "Other-stake should be reduced from 2000 to 1500"
+        );
+
+        // Test 3: Slash self-stake again
+        pool_data
+            .apply_slash(&coordinator_key, &coordinator_stake_account, 100, 100, 0)
+            .unwrap();
+
+        assert_eq!(
+            pool_data.self_del_state[coordinator_index].total_delegation, 500,
+            "Self-stake should be reduced from 700 to 500"
+        );
+        assert_eq!(
+            pool_data.del_state[coordinator_index].total_delegation, 1500,
+            "Other-stake should remain unchanged at 1500"
+        );
     }
 }

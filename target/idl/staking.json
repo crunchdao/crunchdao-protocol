@@ -1373,6 +1373,185 @@
       ]
     },
     {
+      "name": "slash_account",
+      "discriminator": [
+        185,
+        97,
+        8,
+        208,
+        118,
+        205,
+        166,
+        2
+      ],
+      "accounts": [
+        {
+          "name": "pool_authority",
+          "docs": [
+            "Pool authority (coordinator pool config PDA) - required to authorize slashing"
+          ],
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  52
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "stake_account",
+          "docs": [
+            "Stake account being slashed"
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  97,
+                  99,
+                  99,
+                  111,
+                  117,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "stake_account.user_key",
+                "account": "StakingAccount"
+              }
+            ]
+          }
+        },
+        {
+          "name": "deposit_authority",
+          "docs": [
+            "CHECK authority of the user deposit account"
+          ],
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  95,
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "stake_account"
+              }
+            ]
+          }
+        },
+        {
+          "name": "stake_positions",
+          "writable": true
+        },
+        {
+          "name": "deposit_custody",
+          "docs": [
+            "Custody account holding staked tokens"
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "stake_account.user_key",
+                "account": "StakingAccount"
+              }
+            ]
+          }
+        },
+        {
+          "name": "slash_custody",
+          "docs": [
+            "Slash custody - destination for slashed tokens"
+          ],
+          "writable": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": [
+        {
+          "name": "coordinator",
+          "type": "pubkey"
+        },
+        {
+          "name": "slash_ratio",
+          "type": "u64"
+        }
+      ]
+    },
+    {
       "name": "update_config",
       "discriminator": [
         29,
@@ -1622,7 +1801,7 @@
         {
           "name": "deposit_authority",
           "docs": [
-            "CHECK not used"
+            "CHECK authority of the user deposit account"
           ],
           "pda": {
             "seeds": [
@@ -1965,6 +2144,11 @@
       "code": 6033,
       "name": "AlreadyUnlocking",
       "msg": "Position already unlocking"
+    },
+    {
+      "code": 6034,
+      "name": "InvalidPositionLockingState",
+      "msg": "Invalid position locking state"
     }
   ],
   "types": [

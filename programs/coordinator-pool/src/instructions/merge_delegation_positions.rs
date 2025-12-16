@@ -34,7 +34,7 @@ pub struct MergeDelegationPositions<'info> {
         seeds = [
             DELEGATION_RECORD.as_bytes(),
             coordinator.key().as_ref(),
-            stake_account_positions.key().as_ref()
+            stake_account.key().as_ref()
         ],
         bump,
     )]

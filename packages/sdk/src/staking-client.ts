@@ -162,9 +162,12 @@ export class StakingClient {
     return positionsMap;
   }
 
+  async getStakingPositionsAddress(): Promise<PublicKey> {
+    return await this.stakingService.getDynamicPositionsAccountAddress();
+  }
+
   async getStakingPositions(): Promise<PositionsData | null> {
-    const stakePositionAccountAddress =
-      await this.stakingService.getDynamicPositionsAccountAddress();
+    const stakePositionAccountAddress = await this.getStakingPositionsAddress();
 
     const inbuf = await this.stakingProgram.provider.connection.getAccountInfo(
       stakePositionAccountAddress

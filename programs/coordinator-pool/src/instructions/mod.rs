@@ -19,6 +19,9 @@ pub use seasons::*;
 pub mod merge_delegation_positions;
 pub use merge_delegation_positions::*;
 
+pub mod slash;
+pub use slash::*;
+
 pub mod validate_min_stake;
 pub use validate_min_stake::*;
 

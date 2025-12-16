@@ -16,6 +16,7 @@ import {
   addCoordinatorToPoolData,
   StakingClient,
   CoordinatorPoolConfigOptions,
+  CoordinatorConfig,
 } from "@crunchdao/sdk";
 
 import { CoordinatorPool, CoordinatorPoolIDL, Staking } from "@crunchdao/programs";
@@ -23,8 +24,14 @@ import type { IdlAccounts } from "@coral-xyz/anchor";
 import { loadKeypair } from "@crunchdao/shared-cli";
 import { getSeasonsAddress } from "@crunchdao/sdk";
 import { convert_to_smallest_crunch_unit, setupCoordinatorPoolProgram } from "./spec.utils";
+import {
+  ASSOCIATED_TOKEN_PROGRAM_ID,
+  getOrCreateAssociatedTokenAccount,
+  mintTo,
+  TOKEN_PROGRAM_ID,
+} from "@solana/spl-token";
 
-setLevel("debug");
+setLevel("warn");
 
 type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
 
@@ -58,6 +65,49 @@ export async function requestTestAccountAirdrops(connection: Connection): Promis
     requestAirdrop(connection, COORDINATOR_KEYPAIR.publicKey, 1000),
     requestAirdrop(connection, USER_KEYPAIR.publicKey, 1),
   ]);
+}
+
+async function mintTokenTo(
+  connection: AnchorProvider["connection"],
+  keypair: Keypair,
+  mint: PublicKey,
+  amount: number
+) {
+  // 1. Get or create the recipient's token account (ATA)
+  const recipientTokenAccount = await getOrCreateAssociatedTokenAccount(
+    connection,
+    keypair,
+    mint,
+    keypair.publicKey
+  );
+
+  // 2. Mint tokens
+  await mintTo(
+    connection,
+    keypair,
+    mint,
+    recipientTokenAccount.address,
+    AUTHORITY_KEYPAIR, // authority of the mint
+    amount * 10 ** 6
+  );
+}
+
+export async function mintCrnchTo(
+  connection: AnchorProvider["connection"],
+  keypair: Keypair,
+  stakingConfig: StakingConfig,
+  amount: number
+) {
+  await mintTokenTo(connection, keypair, stakingConfig.crnchMint, amount);
+}
+
+export async function mintUSDCTo(
+  connection: AnchorProvider["connection"],
+  keypair: Keypair,
+  coordinatorConfig: CoordinatorConfig,
+  amount: number
+) {
+  await mintTokenTo(connection, keypair, coordinatorConfig.usdcMint, amount);
 }
 
 /**
@@ -103,6 +153,25 @@ export async function initializeCoordinatorPoolIfNeeded(
 
   if (!poolConfig) {
     try {
+      // Create slash custody ATA (owned by reward_program_authority) before initializing the pool
+      // The slash custody must exist before calling initializePool
+      const rewardAuthority =
+        coordinatorPoolConfigOptions?.rewardAuthority?.publicKey ||
+        REWARD_AUTHORITY_KEYPAIR.publicKey;
+
+      const slashCustodyATA = await getOrCreateAssociatedTokenAccount(
+        poolProgram.provider.connection,
+        REWARD_AUTHORITY_KEYPAIR,
+        CRNCH_TOKEN,
+        rewardAuthority,
+        false,
+        undefined,
+        undefined,
+        TOKEN_PROGRAM_ID,
+        ASSOCIATED_TOKEN_PROGRAM_ID
+      );
+      log.debug("Slash custody ATA created or already exists for:", rewardAuthority.toBase58());
+
       coordinatorPoolConfigOptions = coordinatorPoolConfigOptions || {
         rewardAuthority: REWARD_AUTHORITY_KEYPAIR,
         base_emission: new BN(1000000),
@@ -111,10 +180,12 @@ export async function initializeCoordinatorPoolIfNeeded(
         coordinatorMaxEffectiveStake: new BN(1000000),
         coordinatorFundPct: new BN(50),
         stakerFundPct: new BN(50),
+        slashCustody: slashCustodyATA.address,
       };
+      log.info("Initializing coordinator pool");
       const tx = await initializeCoordinatorPool(poolProgram, coordinatorPoolConfigOptions);
       await waitForConfirmation(tx, poolProgram.provider.connection);
-      log.debug("Initialized coordinator pool", tx);
+      log.info("Initialized coordinator pool successfully");
     } catch (e) {
       console.error(
         "Error initializing coordinator pool with wallet:",
@@ -123,7 +194,6 @@ export async function initializeCoordinatorPoolIfNeeded(
       );
       throw e;
     }
-    log.debug("Initialized coordinator pool successfully");
   } else {
     log.debug(
       "Coordinator pool already initialized with authority:",

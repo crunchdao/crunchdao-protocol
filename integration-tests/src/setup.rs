@@ -7,6 +7,7 @@ use {
         pubkey::Pubkey,
         signature::{Keypair, Signer},
     },
+    spl_associated_token_account::get_associated_token_address,
     staking::constants::STAKING_CONFIG_SEED,
 };
 
@@ -16,6 +17,8 @@ pub struct TestContext {
     pub banks_client: BanksClient,
     pub program_context: ProgramTestContext,
     pub payer: Keypair,
+    pub slash_custody: Pubkey,
+    pub reward_custody: Pubkey,
     pub crnch_mint: Keypair,
     pub coordinator: Keypair,
     pub coordinator_2: Keypair,
@@ -176,12 +179,38 @@ pub async fn setup(props: SetupProps) -> TestContext {
         .unwrap();
     }
 
+    // Derive the slash custody ATA (owned by reward_program_authority, which is payer in tests)
+    // Following Pyth's pattern: slash custody is separate from reward custody
+    let slash_custody = get_associated_token_address(&payer.pubkey(), &crnch_mint.pubkey());
+
+    // Derive the reward custody ATA (owned by pool_config PDA)
+    let reward_custody = get_associated_token_address(&pool_config_pubkey, &crnch_mint.pubkey());
+
     if init_coordinator_pool {
+        // Create the slash custody ATA before initializing the pool
+        let _slash_custody_ata = crate::utils::token::create_associated_token_account(
+            &mut banks_client,
+            &payer,
+            &payer.pubkey(), // reward_program_authority owns slash custody
+            &crnch_mint.pubkey(),
+        )
+        .await;
+
+        // Create the reward custody ATA
+        let _reward_custody_ata = crate::utils::token::create_associated_token_account(
+            &mut banks_client,
+            &payer,
+            &pool_config_pubkey, // pool_config PDA owns reward custody
+            &crnch_mint.pubkey(),
+        )
+        .await;
+
         // Initialize coordinator pool
         crate::coordinator_pool::instructions::init_coordinator_pool(
             &mut banks_client,
             &payer,
             &pool_data,
+            slash_custody,
             &emission_checkpoints_buffer,
             &address_index_map,
             crnch_mint.pubkey(),
@@ -200,6 +229,8 @@ pub async fn setup(props: SetupProps) -> TestContext {
         banks_client,
         program_context,
         payer,
+        slash_custody,
+        reward_custody,
         crnch_mint,
         coordinator,
         coordinator_2,

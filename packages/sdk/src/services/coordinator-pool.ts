@@ -148,6 +148,7 @@ export type CoordinatorPoolConfigOptions = {
   coordinatorMaxEffectiveStake: BN;
   coordinatorFundPct: BN;
   stakerFundPct: BN;
+  slashCustody: PublicKey;
 };
 
 export async function initializeCoordinatorPool(
@@ -241,6 +242,7 @@ export async function initializeCoordinatorPool(
       .accounts({
         payer: provider.wallet.publicKey,
         coordinatorPoolData: poolDataKeypair.publicKey,
+        slashCustody: coordinatorPoolConfigOptions.slashCustody,
         emissionCheckpointsBuffer: emissionCheckpointsBufferKeypair.publicKey,
         addressIndexMap: addressIndexMapBufferKeypair.publicKey,
       })

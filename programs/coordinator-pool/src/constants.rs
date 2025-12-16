@@ -12,6 +12,8 @@ pub const MAX_DATA_PROVIDERS_PER_EVENT: usize = 2;
 
 pub const COORDINATOR_POOL_CONFIG: &str = "coordinator_pool_config_v3";
 pub const DELEGATION_RECORD: &str = "delegation_record";
+pub const SLASH_EVENT_SEED: &str = "slash-event";
+pub const DEPOSIT_SEED: &str = "deposit";
 
 pub const ANCHOR_DISCRIMINATOR: usize = 8;
 

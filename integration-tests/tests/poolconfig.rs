@@ -4,13 +4,19 @@ use integration_tests::{
     coordinator_pool::update_pool_config_instruction::{
         update_base_emission, update_coordinator_fund_pct, update_coordinator_max_effective_stake,
         update_coordinator_min_activation_selfstake, update_coordinator_min_active_stake,
-        update_staker_fund_pct,
+        update_slash_custody, update_staker_fund_pct,
     },
     setup::{setup, SetupProps, TestContext},
-    utils::helpers::fetch_account_data,
+    utils::{
+        helpers::fetch_account_data,
+        token::{create_token_account, init_mint_account},
+    },
 };
 use solana_program_test::BanksClient;
-use solana_sdk::pubkey::Pubkey;
+use solana_sdk::{
+    pubkey::Pubkey,
+    signature::{Keypair, Signer},
+};
 
 /// Helper to setup test context for pool config tests
 async fn setup_pool_config_test() -> TestContext {
@@ -116,6 +122,87 @@ async fn test_pool_config_update_staker_fund_pct_wrong_authority() {
         result,
         coordinator_pool::errors::CoordinatorPoolError::InvalidRewardProgramAuthority
     );
+}
+
+#[tokio::test]
+async fn test_pool_config_update_slash_custody_wrong_authority() {
+    let mut ctx = setup_pool_config_test().await;
+
+    let result = update_slash_custody(
+        &mut ctx.banks_client,
+        &ctx.coordinator,
+        ctx.slash_custody,
+        ctx.crnch_mint.pubkey(),
+    )
+    .await;
+
+    // Should fail with InvalidRewardProgramAuthority error
+    assert_anchor_error!(
+        result,
+        coordinator_pool::errors::CoordinatorPoolError::InvalidRewardProgramAuthority
+    );
+}
+
+#[tokio::test]
+async fn test_pool_config_update_slash_custody_wrong_mint() {
+    let mut ctx = setup_pool_config_test().await;
+
+    // Create a new mint to simulate a foreign token (e.g. USDC)
+    let usdc_mint = Keypair::new();
+    init_mint_account(&mut ctx.banks_client, &ctx.payer, &usdc_mint, 6).await;
+
+    // Create a token account for that mint owned by the pool config PDA
+    let foreign_custody = Keypair::new();
+    create_token_account(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        &foreign_custody,
+        &usdc_mint.pubkey(),
+        &ctx.pool_config_pubkey,
+    )
+    .await;
+
+    let result = update_slash_custody(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        foreign_custody.pubkey(),
+        ctx.crnch_mint.pubkey(),
+    )
+    .await;
+
+    assert_anchor_error!(
+        result,
+        coordinator_pool::errors::CoordinatorPoolError::InvalidMint
+    );
+}
+
+#[tokio::test]
+async fn test_pool_config_update_slash_custody() {
+    let mut ctx = setup_pool_config_test().await;
+
+    let new_slash_custody = Keypair::new();
+
+    create_token_account(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        &new_slash_custody,
+        &ctx.crnch_mint.pubkey(),
+        &ctx.pool_config_pubkey,
+    )
+    .await;
+
+    let result = update_slash_custody(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        new_slash_custody.pubkey(),
+        ctx.crnch_mint.pubkey(),
+    )
+    .await;
+
+    assert!(result.is_ok());
+
+    let pool_config = fetch_pool_config(&mut ctx.banks_client).await;
+    assert_eq!(pool_config.slash_custody, new_slash_custody.pubkey());
 }
 
 #[tokio::test]

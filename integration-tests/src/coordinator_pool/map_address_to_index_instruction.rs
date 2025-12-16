@@ -250,6 +250,7 @@ pub async fn setup_map_address_env() -> MapAddressTestEnv {
         proposed_reward_program_authority: None,
         crnch_mint: Pubkey::new_unique(),
         base_emission: 0,
+        slash_custody: Pubkey::new_unique(),
         coordinator_min_activation_selfstake: 0,
         coordinator_min_active_stake: 0,
         coordinator_max_effective_stake: 0,

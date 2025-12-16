@@ -24,3 +24,6 @@ pub use close_position::*;
 
 pub mod merge_target_positions;
 pub use merge_target_positions::*;
+
+pub mod slash_account;
+pub use slash_account::*;

@@ -95,6 +95,9 @@ pub async fn create_associated_token_account(
     mint: &Pubkey,
 ) -> Pubkey {
     let ata = get_associated_token_address(owner, mint);
+    if banks_client.get_account(ata).await.unwrap().is_some() {
+        return ata;
+    }
     let ix = spl_create_associated_token_account(&payer.pubkey(), owner, mint, &spl_token::ID);
 
     let recent_blockhash = banks_client.get_latest_blockhash().await.unwrap();

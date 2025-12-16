@@ -35,6 +35,7 @@ pub async fn init_coordinator_pool(
     banks_client: &mut BanksClient,
     payer: &Keypair,
     pool_data: &Keypair,
+    slash_custody: Pubkey,
     emission_checkpoints_buffer: &Keypair,
     address_index_map: &Keypair,
     _crnch_mint: Pubkey,
@@ -119,6 +120,7 @@ pub async fn init_coordinator_pool(
         emission_checkpoints_buffer: emission_checkpoints_buffer.pubkey(),
         address_index_map: address_index_map.pubkey(),
         pool_config,
+        slash_custody,
         system_program: system_program::ID,
     };
 
@@ -165,6 +167,10 @@ pub async fn init_coordinator_pool(
     )
     .await
 }
+
+// Re-export slash-related instructions
+pub use super::create_slash_event_instruction::create_slash_event;
+pub use super::slash_instruction::slash;
 
 // Set coordinator crunch emission config
 ///

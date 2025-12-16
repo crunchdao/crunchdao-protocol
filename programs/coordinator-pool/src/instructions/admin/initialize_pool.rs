@@ -7,6 +7,7 @@ use crate::{
     state::coordinator_pool::CoordinatorPoolData,
     state::emission_checkpoint::EmissionCheckpointsBuffer,
 };
+use anchor_spl::token::TokenAccount;
 use staking::constants::STAKING_CONFIG_SEED;
 
 #[derive(Accounts)]
@@ -38,6 +39,11 @@ pub struct InitializePool<'info> {
     )]
     pub pool_config: Account<'info, CoordinatorPoolConfig>,
 
+    #[account(
+        token::mint = config_account.crnch_mint,
+    )]
+    pub slash_custody: Account<'info, TokenAccount>,
+
     pub system_program: Program<'info, System>,
 }
 
@@ -66,6 +72,7 @@ pub fn initialize_pool(
     pool_config.coordinator_max_effective_stake = coordinator_max_effective_stake;
     pool_config.coordinator_fund_pct = coordinator_fund_pct;
     pool_config.staker_fund_pct = staker_fund_pct;
+    pool_config.slash_custody = ctx.accounts.slash_custody.key();
 
     let mut coordinator_pool_data = ctx.accounts.coordinator_pool_data.load_init()?;
     coordinator_pool_data.last_updated_epoch = get_current_epoch()? - 1;

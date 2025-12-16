@@ -33,7 +33,7 @@ pub async fn merge_delegation_positions(
         &[
             DELEGATION_RECORD.as_bytes(),
             coordinator.as_ref(),
-            stake_positions.as_ref(),
+            stake_account.as_ref(),
         ],
         &coordinator_pool::ID,
     )

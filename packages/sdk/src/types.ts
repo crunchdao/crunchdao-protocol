@@ -56,6 +56,9 @@ export enum PositionState {
   UNLOCKED,
 }
 
+export type PoolConfigAnchor = IdlAccounts<CoordinatorPool>["coordinatorPoolConfig"];
+export type PoolConfig = ConvertBNToBigInt<PoolConfigAnchor>;
+
 export type CoordinatorPoolDataAnchor = IdlAccounts<CoordinatorPool>["coordinatorPoolData"];
 export type CoordinatorPoolData = ConvertBNToBigInt<CoordinatorPoolDataAnchor>;
 

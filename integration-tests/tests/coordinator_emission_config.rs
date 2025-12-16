@@ -1,6 +1,5 @@
 use coordinator_pool::{
-    constants::SEASONS_SEED, state::coordinator_pool::CoordinatorPoolData, state::season::Seasons,
-    utils::types::FRAC_64_MULTIPLIER,
+    state::coordinator_pool::CoordinatorPoolData, utils::types::FRAC_64_MULTIPLIER,
 };
 use integration_tests::{
     assert_anchor_error,
@@ -8,11 +7,11 @@ use integration_tests::{
         instructions::{add_coordinator_to_pool, create_season, initialise_seasons, lock_season},
         update_coordinator_emission_config_instruction::update_coordinator_emission_config,
     },
-    setup::{setup, SetupProps, TestContext, STARTING_EPOCH},
+    setup::{setup, SetupProps, TestContext},
     staking_helpers::instructions::create_stake_account,
     utils::helpers::fetch_zero_copy_account,
 };
-use solana_sdk::{pubkey::Pubkey, signer::Signer};
+use solana_sdk::signer::Signer;
 
 /// Helper to setup test context for coordinator emission config tests
 async fn setup_emission_config_test() -> TestContext {

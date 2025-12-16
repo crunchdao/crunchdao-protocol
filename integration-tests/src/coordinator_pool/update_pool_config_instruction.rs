@@ -1,7 +1,7 @@
 use {
     crate::utils::helpers::submit_transaction,
-    anchor_lang::{InstructionData, ToAccountMetas},
-    coordinator_pool::constants::COORDINATOR_POOL_CONFIG,
+    anchor_lang::{AccountDeserialize, InstructionData, ToAccountMetas},
+    coordinator_pool::{constants::COORDINATOR_POOL_CONFIG, state::config::CoordinatorPoolConfig},
     solana_program_test::BanksClient,
     solana_sdk::{
         instruction::Instruction,
@@ -11,20 +11,41 @@ use {
     },
 };
 
+struct UpdateConfigAccountOverrides {
+    slash_custody: Pubkey,
+    crnch_mint: Pubkey,
+}
+
 /// Helper function to execute a pool config update instruction
 async fn execute_pool_config_update<T: InstructionData>(
     banks_client: &mut BanksClient,
     signer: &Keypair,
     instruction_data: T,
     instruction_name: &str,
+    account_overrides: Option<UpdateConfigAccountOverrides>,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let pool_config =
         Pubkey::find_program_address(&[COORDINATOR_POOL_CONFIG.as_bytes()], &coordinator_pool::ID)
             .0;
 
+    // Fetch pool config to get slash_custody and crnch_mint
+    let config = {
+        let account = banks_client
+            .get_account(pool_config)
+            .await?
+            .ok_or_else(|| "Pool config account missing".to_string())?;
+        let mut data: &[u8] = account.data.as_ref();
+        CoordinatorPoolConfig::try_deserialize(&mut data)?
+    };
+
+    let overrides = account_overrides.as_ref();
     let accounts = coordinator_pool::accounts::UpdateConfig {
         reward_program_authority: signer.pubkey(),
         pool_config,
+        slash_custody: overrides
+            .map(|o| o.slash_custody)
+            .unwrap_or(config.slash_custody),
+        crnch_mint: overrides.map(|o| o.crnch_mint).unwrap_or(config.crnch_mint),
         system_program: system_program::ID,
     };
 
@@ -50,7 +71,27 @@ pub async fn update_base_emission(
     base_emission: u64,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let data = coordinator_pool::instruction::UpdateBaseEmission { base_emission };
-    execute_pool_config_update(banks_client, signer, data, "UpdateBaseEmission").await
+    execute_pool_config_update(banks_client, signer, data, "UpdateBaseEmission", None).await
+}
+
+pub async fn update_slash_custody(
+    banks_client: &mut BanksClient,
+    signer: &Keypair,
+    slash_custody: Pubkey,
+    crnch_mint: Pubkey,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let data = coordinator_pool::instruction::UpdateSlashCustody {};
+    execute_pool_config_update(
+        banks_client,
+        signer,
+        data,
+        "UpdateSlashCustody",
+        Some(UpdateConfigAccountOverrides {
+            slash_custody,
+            crnch_mint,
+        }),
+    )
+    .await
 }
 
 pub async fn update_coordinator_min_activation_selfstake(
@@ -66,6 +107,7 @@ pub async fn update_coordinator_min_activation_selfstake(
         signer,
         data,
         "UpdateCoordinatorMinActivationSelfstake",
+        None,
     )
     .await
 }
@@ -83,6 +125,7 @@ pub async fn update_coordinator_min_active_stake(
         signer,
         data,
         "UpdateCoordinatorMinActiveStake",
+        None,
     )
     .await
 }
@@ -100,6 +143,7 @@ pub async fn update_coordinator_max_effective_stake(
         signer,
         data,
         "UpdateCoordinatorMaxEffectiveStake",
+        None,
     )
     .await
 }
@@ -112,7 +156,7 @@ pub async fn update_coordinator_fund_pct(
     let data = coordinator_pool::instruction::UpdateCoordinatorFundPct {
         coordinator_fund_pct,
     };
-    execute_pool_config_update(banks_client, signer, data, "UpdateCoordinatorFundPct").await
+    execute_pool_config_update(banks_client, signer, data, "UpdateCoordinatorFundPct", None).await
 }
 
 pub async fn update_staker_fund_pct(
@@ -121,5 +165,5 @@ pub async fn update_staker_fund_pct(
     staker_fund_pct: u64,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let data = coordinator_pool::instruction::UpdateStakerFundPct { staker_fund_pct };
-    execute_pool_config_update(banks_client, signer, data, "UpdateStakerFundPct").await
+    execute_pool_config_update(banks_client, signer, data, "UpdateStakerFundPct", None).await
 }

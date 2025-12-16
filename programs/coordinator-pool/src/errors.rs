@@ -65,6 +65,14 @@ pub enum CoordinatorPoolError {
     GenericOverflow,
     #[msg("Stake positions account does not match the staking account owner")]
     InvalidStakePositionsAccount,
+    #[msg("Invalid slash custody token account")]
+    InvalidSlashCustody,
+    #[msg("Slash ratio must be between 0 and 1,000,000 (0-100%)")]
+    InvalidSlashRatio,
+    #[msg("Invalid CRNCH mint")]
+    InvalidMint,
+    #[msg("Slash event has expired (epoch window passed)")]
+    SlashEventExpired,
     #[msg("Coordinator's active stake is below the minimum required amount")]
     CoordinatorMinActivationAmountViolation,
     #[msg("Insufficient self-stake for coordinator activation")]
@@ -79,6 +87,8 @@ pub enum CoordinatorPoolError {
     InvalidEmissionConfig,
     #[msg("Season is locked")]
     SeasonIsLocked,
+    #[msg("Invalid coordinator in slash event")]
+    InvalidCoordinatorInSlashEvent,
     #[msg("Too many crunchers for checkpoint")]
     TooManyCrunchers,
     #[msg("Too many compute providers for checkpoint")]
