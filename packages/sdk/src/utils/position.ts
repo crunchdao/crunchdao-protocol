@@ -24,7 +24,25 @@ export type PositionWithIndex = {
 };
 
 export const getPositionState = (position: Position, currentEpoch: bigint): PositionState => {
-  return currentEpoch < position.activationEpoch ? PositionState.WARMUP : PositionState.ACTIVE;
+  if (currentEpoch < position.activationEpoch) {
+    return PositionState.LOCKING;
+  } else {
+    if (position.unlockingStart === null) {
+      return PositionState.LOCKED;
+    } else {
+      let hasActivated = position.activationEpoch <= currentEpoch;
+      let unlockStarted = position.unlockingStart <= currentEpoch;
+      let unlockEnded = position.unlockingStart + 1n <= currentEpoch;
+
+      if (hasActivated && !unlockStarted) {
+        return PositionState.PREUNLOCKING;
+      } else if (unlockStarted && !unlockEnded) {
+        return PositionState.UNLOCKING;
+      } else {
+        return PositionState.UNLOCKED;
+      }
+    }
+  }
 };
 
 export const getPositionStateName = (state: PositionState): string => {

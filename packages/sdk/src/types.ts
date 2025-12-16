@@ -49,8 +49,11 @@ export type PositionAnchor = IdlTypes<Staking>["position"];
 export type Position = ConvertBNToBigInt<PositionAnchor>;
 
 export enum PositionState {
-  WARMUP,
-  ACTIVE,
+  LOCKING,
+  LOCKED,
+  PREUNLOCKING, // Waiting for the cooldown period to begin after undelegation.
+  UNLOCKING, // Currently in the cooldown period before stake can be withdrawn.
+  UNLOCKED,
 }
 
 export type CoordinatorPoolDataAnchor = IdlAccounts<CoordinatorPool>["coordinatorPoolData"];

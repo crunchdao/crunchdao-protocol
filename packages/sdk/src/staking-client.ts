@@ -180,6 +180,28 @@ export class StakingClient {
     return PositionsData.fromPositionsAccount(positionsAccount);
   }
 
+  async getAmountsGroupedByState(): Promise<Map<PositionState, bigint>> {
+    const stakingPositions = await this.getStakingPositions();
+    const amountsMap: Map<PositionState, bigint> = new Map();
+
+    if (!stakingPositions) {
+      log.debug(
+        `No staking positions account found for wallet ${this.wallet.publicKey.toBase58()}`
+      );
+      return amountsMap;
+    }
+
+    const currentEpoch = await getCurrentEpoch(this.connection);
+
+    for (const position of stakingPositions.getPositions()) {
+      const state = getPositionState(position, currentEpoch);
+      let currentAmount = amountsMap.get(state) || 0n;
+      amountsMap.set(state, currentAmount + position.amount);
+    }
+
+    return amountsMap;
+  }
+
   async getAvailableAmountToStake(): Promise<bigint> {
     try {
       const depositAccount = await this.stakingService.getDepositCrnchAccount();
@@ -232,18 +254,18 @@ export class StakingClient {
 
     const instructionPromises: Promise<TransactionInstruction>[] = [];
 
-    // First, unstake from WARMUP positions
+    // First, unstake from LOCKING positions
     // Note: Positions are stored with coordinator.owner (wallet), not the PDA
-    const warmupPositions = stakeAccountPositions
+    const lockingPositions = stakeAccountPositions
       .getCoordinatorPositionsWithIndex(coordinatorWallet)!
       .reverse()
-      .filter(({ position }) => PositionState.WARMUP === getPositionState(position, currentEpoch));
+      .filter(({ position }) => PositionState.LOCKING === getPositionState(position, currentEpoch));
 
     const stakePositionsAddress = await this.stakingService.getDynamicPositionsAccountAddress();
     let remainingAmount = processDelegatePositions({
       stakePositionsAddress,
-      positions: warmupPositions,
-      stateName: "WARMUP",
+      positions: lockingPositions,
+      stateName: "LOCKING",
       amountToUnstake: amount,
       instructionPromises,
       coordinator: coordinatorPDA,
@@ -257,13 +279,13 @@ export class StakingClient {
         .getCoordinatorPositionsWithIndex(coordinatorWallet)!
         .reverse()
         .filter(
-          ({ position }) => PositionState.ACTIVE === getPositionState(position, currentEpoch)
+          ({ position }) => PositionState.LOCKED === getPositionState(position, currentEpoch)
         );
 
       remainingAmount = processDelegatePositions({
         stakePositionsAddress,
         positions: activePositions,
-        stateName: "ACTIVE",
+        stateName: "LOCKED",
         amountToUnstake: remainingAmount,
         instructionPromises,
         coordinator: coordinatorPDA,
@@ -372,31 +394,31 @@ export class StakingClient {
     const votingPositionsWithIndex = positionsData.getVotingPositionsWithIndex().reverse();
 
     // Separate positions by state
-    const warmupPositions = votingPositionsWithIndex.filter(
-      ({ position }) => PositionState.WARMUP === getPositionState(position, currentEpoch)
+    const lockingPositions = votingPositionsWithIndex.filter(
+      ({ position }) => PositionState.LOCKING === getPositionState(position, currentEpoch)
     );
-    const activePositions = votingPositionsWithIndex.filter(
-      ({ position }) => PositionState.ACTIVE === getPositionState(position, currentEpoch)
+    const lockedPositions = votingPositionsWithIndex.filter(
+      ({ position }) => PositionState.LOCKED === getPositionState(position, currentEpoch)
     );
 
     const stakePositionsAddress = await this.stakingService.getDynamicPositionsAccountAddress();
 
-    // Process WARMUP positions first
+    // Process LOCKING positions first
     remainingAmount = processVotingPositions({
       stakePositionsAddress,
-      positions: warmupPositions,
-      stateName: "WARMUP",
+      positions: lockingPositions,
+      stateName: "LOCKING",
       amountToUnstake: remainingAmount,
       instructionPromises,
       stakingProgram: this.stakingProgram,
     });
 
-    // If there is still remaining amount, process ACTIVE positions
-    if (remainingAmount > 0n && activePositions.length > 0) {
+    // If there is still remaining amount, process LOCKED positions
+    if (remainingAmount > 0n && lockedPositions.length > 0) {
       remainingAmount = processVotingPositions({
         stakePositionsAddress,
-        positions: activePositions,
-        stateName: "ACTIVE",
+        positions: lockedPositions,
+        stateName: "LOCKED",
         amountToUnstake: remainingAmount,
         instructionPromises,
         stakingProgram: this.stakingProgram,
