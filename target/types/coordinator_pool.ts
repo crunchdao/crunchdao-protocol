@@ -5,10 +5,10 @@
  * IDL can be found at `target/idl/coordinator_pool.json`.
  */
 export type CoordinatorPool = {
-  "address": "h6xvdujoHa6FNB42JeC3pktXyssShCUX5BKzeJGCKix",
+  "address": "CR5swbhX9CQQG59Bs9No2UEM7nqgTWW9LYKb8dtbHSvS",
   "metadata": {
     "name": "coordinatorPool",
-    "version": "0.9.1",
+    "version": "1.0.0",
     "spec": "0.1.0",
     "description": "Created with Anchor"
   },
@@ -123,38 +123,38 @@ export type CoordinatorPool = {
             "program": {
               "kind": "const",
               "value": [
-                209,
-                29,
-                131,
-                221,
+                169,
+                202,
+                79,
+                162,
                 214,
-                12,
-                244,
-                206,
-                203,
-                149,
-                189,
-                52,
-                135,
-                150,
-                129,
-                27,
-                6,
-                102,
-                50,
-                107,
-                252,
-                17,
-                109,
-                10,
-                8,
-                90,
-                212,
-                175,
+                0,
+                103,
+                140,
+                93,
+                112,
+                225,
+                254,
+                194,
+                108,
+                113,
+                202,
+                248,
+                183,
+                255,
+                110,
+                86,
+                23,
+                64,
+                127,
+                228,
                 48,
-                95,
-                187,
-                255
+                80,
+                185,
+                69,
+                252,
+                94,
+                35
               ]
             }
           }
@@ -704,38 +704,38 @@ export type CoordinatorPool = {
             "program": {
               "kind": "const",
               "value": [
-                209,
-                29,
-                131,
-                221,
+                169,
+                202,
+                79,
+                162,
                 214,
-                12,
-                244,
-                206,
-                203,
-                149,
-                189,
-                52,
-                135,
-                150,
-                129,
-                27,
-                6,
-                102,
-                50,
-                107,
-                252,
-                17,
-                109,
-                10,
-                8,
-                90,
-                212,
-                175,
+                0,
+                103,
+                140,
+                93,
+                112,
+                225,
+                254,
+                194,
+                108,
+                113,
+                202,
+                248,
+                183,
+                255,
+                110,
+                86,
+                23,
+                64,
+                127,
+                228,
                 48,
-                95,
-                187,
-                255
+                80,
+                185,
+                69,
+                252,
+                94,
+                35
               ]
             }
           }
@@ -1198,7 +1198,7 @@ export type CoordinatorPool = {
         },
         {
           "name": "stakingProgram",
-          "address": "F5JK739h8ADzhG5xGwezYcYVq4enYM1LPuCkbwQg13G2"
+          "address": "CRnpuDB2r5FBd9Yufh4MTUbEYEetkVspS7BTRF9Vcz7C"
         },
         {
           "name": "systemProgram",
@@ -1343,38 +1343,38 @@ export type CoordinatorPool = {
             "program": {
               "kind": "const",
               "value": [
-                209,
-                29,
-                131,
-                221,
+                169,
+                202,
+                79,
+                162,
                 214,
-                12,
-                244,
-                206,
-                203,
-                149,
-                189,
-                52,
-                135,
-                150,
-                129,
-                27,
-                6,
-                102,
-                50,
-                107,
-                252,
-                17,
-                109,
-                10,
-                8,
-                90,
-                212,
-                175,
+                0,
+                103,
+                140,
+                93,
+                112,
+                225,
+                254,
+                194,
+                108,
+                113,
+                202,
+                248,
+                183,
+                255,
+                110,
+                86,
+                23,
+                64,
+                127,
+                228,
                 48,
-                95,
-                187,
-                255
+                80,
+                185,
+                69,
+                252,
+                94,
+                35
               ]
             }
           }
@@ -1938,7 +1938,7 @@ export type CoordinatorPool = {
         },
         {
           "name": "stakingProgram",
-          "address": "F5JK739h8ADzhG5xGwezYcYVq4enYM1LPuCkbwQg13G2"
+          "address": "CRnpuDB2r5FBd9Yufh4MTUbEYEetkVspS7BTRF9Vcz7C"
         }
       ],
       "args": []
@@ -2384,7 +2384,7 @@ export type CoordinatorPool = {
         },
         {
           "name": "stakingProgram",
-          "address": "F5JK739h8ADzhG5xGwezYcYVq4enYM1LPuCkbwQg13G2"
+          "address": "CRnpuDB2r5FBd9Yufh4MTUbEYEetkVspS7BTRF9Vcz7C"
         },
         {
           "name": "tokenProgram",
@@ -2582,7 +2582,7 @@ export type CoordinatorPool = {
         },
         {
           "name": "stakingProgram",
-          "address": "F5JK739h8ADzhG5xGwezYcYVq4enYM1LPuCkbwQg13G2"
+          "address": "CRnpuDB2r5FBd9Yufh4MTUbEYEetkVspS7BTRF9Vcz7C"
         },
         {
           "name": "systemProgram",
