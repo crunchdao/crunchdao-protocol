@@ -144,7 +144,7 @@ async fn test_pool_config_update_slash_custody_wrong_authority() {
 }
 
 #[tokio::test]
-async fn test_pool_config_update_slash_custody_wrong_account_type() {
+async fn test_pool_config_update_slash_custody_wrong_mint() {
     let mut ctx = setup_pool_config_test().await;
 
     // Create a new mint to simulate a foreign token (e.g. USDC)
