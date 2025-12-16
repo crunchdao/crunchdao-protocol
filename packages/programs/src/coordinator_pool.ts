@@ -3874,7 +3874,7 @@ export type CoordinatorPool = {
             "type": {
               "array": [
                 "u32",
-                200000
+                10000
               ]
             }
           },
@@ -3883,7 +3883,7 @@ export type CoordinatorPool = {
             "type": {
               "array": [
                 "pubkey",
-                200000
+                10000
               ]
             }
           }
@@ -4101,7 +4101,7 @@ export type CoordinatorPool = {
             "type": {
               "array": [
                 "pubkey",
-                215
+                30
               ]
             }
           },
@@ -4114,7 +4114,7 @@ export type CoordinatorPool = {
                     "name": "delegationState"
                   }
                 },
-                215
+                30
               ]
             }
           },
@@ -4127,7 +4127,7 @@ export type CoordinatorPool = {
                     "name": "delegationState"
                   }
                 },
-                215
+                30
               ]
             }
           },
@@ -4140,7 +4140,7 @@ export type CoordinatorPool = {
                     "name": "coordinatorEmissionConfig"
                   }
                 },
-                215
+                30
               ]
             }
           },
@@ -4158,7 +4158,7 @@ export type CoordinatorPool = {
                     5
                   ]
                 },
-                215
+                30
               ]
             }
           },
@@ -4171,7 +4171,7 @@ export type CoordinatorPool = {
                     "name": "fundBudget"
                   }
                 },
-                215
+                30
               ]
             }
           },
@@ -4197,7 +4197,7 @@ export type CoordinatorPool = {
             "type": {
               "array": [
                 "u64",
-                215
+                30
               ]
             }
           }
@@ -4483,7 +4483,7 @@ export type CoordinatorPool = {
             "type": {
               "array": [
                 "u64",
-                215
+                30
               ]
             }
           },
@@ -4501,7 +4501,7 @@ export type CoordinatorPool = {
                     12
                   ]
                 },
-                215
+                30
               ]
             }
           }
@@ -4566,7 +4566,7 @@ export type CoordinatorPool = {
                     "name": "coordinatorEventData"
                   }
                 },
-                215
+                30
               ]
             }
           }

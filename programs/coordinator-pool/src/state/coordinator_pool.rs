@@ -1109,7 +1109,7 @@ mod tests {
         let coordinator_1_key = Pubkey::new_unique();
         let (coordinator_1_stake_account, _) =
             CoordinatorPoolData::derive_coordinator_accounts(&coordinator_1_key);
-        let c_1_ix = 123;
+        let c_1_ix = 26;
         pool_data.coordinators[c_1_ix] = coordinator_1_key;
         pool_data.coordinator_emissions_config[c_1_ix] = CoordinatorEmissionConfig::default();
         test_staking_state.create_stake_account(coordinator_1_stake_account);

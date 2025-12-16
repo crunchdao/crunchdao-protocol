@@ -1,6 +1,8 @@
 use crate::types::FRAC_64_MULTIPLIER;
 
-pub const MAX_COORDINATORS: usize = 215; // Keep small for now to mitigate costs, but later this needs to be larger
+//pub const MAX_COORDINATORS: usize = 215; // Keep small for now to mitigate costs, but later this needs to be larger
+pub const MAX_COORDINATORS: usize = 30; // falling back to 30 to reduce the SOL costs in devnet
+
 pub const MAX_EVENTS: usize = 52;
 pub const MAX_CRUNCHES_PER_COORDINATOR: usize = 5;
 

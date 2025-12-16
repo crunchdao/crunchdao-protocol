@@ -1,7 +1,8 @@
 use anchor_lang::prelude::*;
 
 //this would imply size of 7_200_000 for the AddressIndexMapper zero copy account
-pub const MAX_ADDRESS_INDICES: usize = 200_000;
+// pub const MAX_ADDRESS_INDICES: usize = 200_000;
+pub const MAX_ADDRESS_INDICES: usize = 10_000;
 
 #[account]
 #[derive(InitSpace)]
