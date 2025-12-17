@@ -189,11 +189,11 @@ pub async fn set_crunch_emission_config(
 ) -> Result<(), Box<dyn std::error::Error>> {
     let accounts = coordinator_pool::accounts::SetCrunchEmissionConfig {
         coordinator: coordinator.pubkey(),
+        crunch: *crunch,
         pool_data: *pool_data_pubkey,
     };
 
     let data = coordinator_pool::instruction::SetCrunchEmissionConfig {
-        crunch: *crunch,
         cruncher_emission_amount,
         dataprovider_emission_amount,
         compute_provider_emission_amount,
@@ -325,7 +325,7 @@ pub async fn remove_delegation(
     )
     .0;
 
-    let coordinator_crunchers = Pubkey::find_program_address(
+    let coordinator_crunches = Pubkey::find_program_address(
         &[COORDINATOR_CRUNCHES_SEED.as_bytes(), coordinator.as_ref()],
         &coordinator::ID,
     )
@@ -336,7 +336,7 @@ pub async fn remove_delegation(
         coordinator_pool_data: *pool_data_pubkey,
         pool_config,
         coordinator: *coordinator,
-        coordinator_crunchers,
+        coordinator_crunches,
         config_account: staking_config,
         stake_account,
         stake_positions,
