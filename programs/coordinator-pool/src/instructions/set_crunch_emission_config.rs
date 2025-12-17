@@ -1,7 +1,7 @@
 use anchor_lang::prelude::*;
 
 use crate::errors::CoordinatorPoolError;
-use crate::state::coordinator_pool::{CoordinatorPoolData, CrunchEmissionConfig};
+use crate::state::coordinator_pool::CoordinatorPoolData;
 use crate::utils::utils::require_crunch_from_coordinator;
 
 #[derive(Accounts)]
