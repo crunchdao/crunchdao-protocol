@@ -791,6 +791,56 @@ impl CoordinatorPoolData {
         );
         Ok(())
     }
+
+    pub fn set_crunch_emission_config(
+        &mut self,
+        coordinator: &Pubkey,
+        crunch: &Pubkey,
+        cruncher_emission_amount: u64,
+        dataprovider_emission_amount: u64,
+        compute_provider_emission_amount: u64,
+    ) -> Result<()> {
+        // Find the coordinator's index in the pool
+        let coordinator_index = self.get_coordinator_index(&coordinator)?;
+
+        // Find the crunch index for this coordinator or find an empty slot
+        let mut crunch_index: Option<usize> = None;
+        let mut empty_slot: Option<usize> = None;
+
+        for i in 0..crate::constants::MAX_CRUNCHES_PER_COORDINATOR {
+            let config = self.coordinator_crunch_fund_config[coordinator_index][i];
+
+            // Check if this crunch already exists
+            if config.crunch == *crunch {
+                crunch_index = Some(i);
+                break;
+            }
+
+            // Keep track of the first empty slot
+            if empty_slot.is_none() && config.crunch == Pubkey::default() {
+                empty_slot = Some(i);
+            }
+        }
+
+        // If crunch doesn't exist, use the empty slot
+        let index_to_use = if let Some(idx) = crunch_index {
+            idx
+        } else if let Some(idx) = empty_slot {
+            idx
+        } else {
+            return err!(CoordinatorPoolError::MaxCrunchSlotsReached);
+        };
+
+        // Update the coordinator's crunch emission config
+        self.coordinator_crunch_fund_config[coordinator_index][index_to_use] =
+            CrunchEmissionConfig {
+                cruncher_emission_amount,
+                dataprovider_emission_amount,
+                compute_provider_emission_amount,
+                crunch: *crunch,
+            };
+        Ok(())
+    }
 }
 
 #[cfg(test)]
