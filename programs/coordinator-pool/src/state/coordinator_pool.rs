@@ -1133,7 +1133,6 @@ mod tests {
         test_staking_state.create_stake_account(delegator_2_stake_account);
 
         let epoch_emission = 1_000_000_000;
-        let tolerance = epoch_emission / 50_000; // for a 0.002% bound
 
         // Set up the season
         let season = Season {
@@ -1401,8 +1400,8 @@ mod tests {
         // Second Epoch
         //////////////////////////////
 
-        let coordinator_1_funds_before = pool_data.fund_budget[c_1_ix];
-        let coordinator_2_funds_before = pool_data.fund_budget[c_2_ix];
+        let _coordinator_1_funds_before = pool_data.fund_budget[c_1_ix];
+        let _coordinator_2_funds_before = pool_data.fund_budget[c_2_ix];
         let params_3 = AdvanceEpochParams {
             current_epoch: 3,
             season: Some(season.clone()),
@@ -1483,7 +1482,7 @@ mod tests {
             + delegator_2_reward_epoch_2_only
             + coordinator_2_reward_epoch_2_only;
 
-        let total_rewards = delegator_reward_epoch_2
+        let _total_rewards = delegator_reward_epoch_2
             + coordinator_reward_epoch_2
             + delegator_2_reward_epoch_2
             + coordinator_2_reward_epoch_2;
