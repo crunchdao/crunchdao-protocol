@@ -25,10 +25,9 @@ pub struct SetCoordinatorCrunches<'info> {
 /// Set crunches for a coordinator
 ///
 /// This admin instruction allows:
-/// - Setting set_coordinator_crunches to empty vec to clear a completed/cancelled crunch
-/// - Setting set_coordinator_crunches to list of currenct crunches for testing
+/// - Setting set_coordinator_crunches for coordinators and maintining/updating on the a periodical basis
+/// - Setting set_coordinator_crunches to empty or list of currenct crunches for undelegate integration testing
 ///
-/// Primary use case: Clearing last_crunch after crunch completion/cancellation
 pub fn set_coordinator_crunches(
     ctx: Context<SetCoordinatorCrunches>,
     crunches: Vec<Pubkey>,
