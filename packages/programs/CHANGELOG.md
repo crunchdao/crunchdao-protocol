@@ -1,5 +1,11 @@
 # @crunchdao/programs
 
+## 9.0.0
+
+### Major Changes
+
+- [#299](https://github.com/crunchdao/crunchdao-protocol/pull/299) [`ba0f25f`](https://github.com/crunchdao/crunchdao-protocol/commit/ba0f25ff34764e6f09a31bc041181e40104a726f) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - New versions with new addresses of staking and coordinator-pool programs
+
 ## 8.0.0
 
 ### Major Changes
