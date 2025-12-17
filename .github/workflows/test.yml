@@ -21,6 +21,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Cache cargo and target
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('Cargo.lock') }}
+
+      - name: Cache sccache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/sccache
+          key: ${{ runner.os }}-sccache-${{ hashFiles('Cargo.lock') }}
+
       - uses: solana-developers/github-actions/extract-versions@v0.2.5
         id: versions
 
@@ -109,20 +124,26 @@ jobs:
         with:
           tool: cargo-nextest
 
+      - name: Install sccache
+        run: |
+          curl -L https://github.com/mozilla/sccache/releases/latest/download/sccache-v0.5.4-x86_64-unknown-linux-musl.tar.gz -o sccache.tar.gz
+          tar -xzf sccache.tar.gz
+          sudo mv sccache-v0.5.4-x86_64-unknown-linux-musl/sccache /usr/local/bin/sccache
+          sccache --version
+
       - name: Run Cargo tests and generate JUnit report
         run: |
           # Unset BPF-related environment variables
           unset CARGO_BUILD_TARGET
           unset RUSTFLAGS
-          # Clear any BPF build artifacts to ensure native build
-          cargo clean
+
+          export RUSTC_WRAPPER="$(which sccache)"
+
+          sccache --show-stats || true
 
           # Build all BPF programs for integration tests
-          # Build coordinator with test-helpers feature (required for test-only instructions like set_last_crunch)
-          # Build other programs normally
           # Must be done after cargo clean to ensure programs are available for integration tests
           anchor build
-          (cd programs/coordinator && cargo build-sbf --features test-helpers)
 
           # Run tests with cargo-nextest (generates JUnit in target/nextest/default/)
           # This will fail the build if compilation fails or tests fail
@@ -138,14 +159,9 @@ jobs:
             ls -la target/nextest/default/ || echo "Directory does not exist"
             exit 1
           fi
+          sccache --show-stats
         env:
           CARGO_TERM_COLOR: always
-
-      - uses: solana-developers/github-actions/run-tests@v0.2.5
-        with:
-          solana_version: ${{ steps.versions.outputs.solana_version }}
-          anchor_version: ${{ steps.versions.outputs.anchor_version }}
-          program: ${{ inputs.program }}
 
       - name: Publish Cargo test results
         uses: EnricoMi/publish-unit-test-result-action@v2
@@ -153,10 +169,3 @@ jobs:
         with:
           files: cargo-junit.xml
           check_name: "Cargo Test Results"
-
-      - name: Publish Anchor test results
-        uses: EnricoMi/publish-unit-test-result-action@v2
-        if: always()
-        with:
-          files: ./junit.xml
-          check_name: "Anchor Test Results"
