@@ -103,9 +103,16 @@ pub async fn register_coordinator(
 
     // Build the accounts using Anchor's ToAccountMetas trait
     use anchor_lang::ToAccountMetas;
+    let coordinator_crunches = Pubkey::find_program_address(
+        &[COORDINATOR_CRUNCHES_SEED.as_bytes(), coordinator.as_ref()],
+        &coordinator::ID,
+    )
+    .0;
+
     let accounts = coordinator::accounts::RegisterCoordinator {
         signer: signer.pubkey(),
         coordinator,
+        coordinator_crunches,
         config,
         system_program: system_program::ID,
     };
