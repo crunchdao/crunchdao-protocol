@@ -2015,46 +2015,6 @@ export type CoordinatorPool = {
       ]
     },
     {
-      "name": "setCoordinatorCrunchEmissionConfig",
-      "discriminator": [
-        216,
-        250,
-        130,
-        205,
-        214,
-        235,
-        123,
-        143
-      ],
-      "accounts": [
-        {
-          "name": "coordinator",
-          "signer": true
-        },
-        {
-          "name": "crunch"
-        },
-        {
-          "name": "poolData",
-          "writable": true
-        }
-      ],
-      "args": [
-        {
-          "name": "cruncherEmissionAmount",
-          "type": "u64"
-        },
-        {
-          "name": "dataproviderEmissionAmount",
-          "type": "u64"
-        },
-        {
-          "name": "computeProviderEmissionAmount",
-          "type": "u64"
-        }
-      ]
-    },
-    {
       "name": "setCrunchEmissionConfig",
       "discriminator": [
         244,
@@ -2072,15 +2032,14 @@ export type CoordinatorPool = {
           "signer": true
         },
         {
+          "name": "crunch"
+        },
+        {
           "name": "poolData",
           "writable": true
         }
       ],
       "args": [
-        {
-          "name": "crunch",
-          "type": "pubkey"
-        },
         {
           "name": "cruncherEmissionAmount",
           "type": "u64"

@@ -196,29 +196,14 @@ pub mod coordinator_pool {
         )
     }
 
-    pub fn set_coordinator_crunch_emission_config(
-        ctx: Context<SetCoordinatorCrunchEmissionConfig>,
-        cruncher_emission_amount: u64,
-        dataprovider_emission_amount: u64,
-        compute_provider_emission_amount: u64,
-    ) -> Result<()> {
-        instructions::set_coordinator_crunch_emission_config::set_coordinator_crunch_emission_config(
-            ctx,
-            cruncher_emission_amount,
-            dataprovider_emission_amount,
-            compute_provider_emission_amount,
-        )
-    }
     pub fn set_crunch_emission_config(
         ctx: Context<SetCrunchEmissionConfig>,
-        crunch: Pubkey,
         cruncher_emission_amount: u64,
         dataprovider_emission_amount: u64,
         compute_provider_emission_amount: u64,
     ) -> Result<()> {
         instructions::set_crunch_emission_config::set_crunch_emission_config(
             ctx,
-            crunch,
             cruncher_emission_amount,
             dataprovider_emission_amount,
             compute_provider_emission_amount,
