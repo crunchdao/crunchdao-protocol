@@ -67,23 +67,23 @@ def main():
     # Create plots
     print("\nGenerating plots...")
 
-    # Main simulation results
-    fig1, _ = plot_simulation_results(df, coordinator_names,
-                                      title="Emission Checkpoint Demo - Overview")
-    fig1.savefig('plots/emission_checkpoint_overview.png', dpi=150, bbox_inches='tight')
-    print("  ✓ Saved plots/emission_checkpoint_overview.png")
-
-    # Detailed emission checkpoint analysis
-    fig2, _ = plot_emission_checkpoints(df, coordinator_names,
-                                        title="Emission Checkpoint Analysis")
-    if fig2 is not None:
-        fig2.savefig('plots/emission_checkpoint_analysis.png', dpi=150, bbox_inches='tight')
-        print("  ✓ Saved plots/emission_checkpoint_analysis.png")
-
-    print("\n✓ All done! Check the plots/ directory for visualizations.")
+    ## Main simulation results
+    #fig1, _ = plot_simulation_results(df, coordinator_names,
+    #                                  title="Emission Checkpoint Demo - Overview")
+    ##fig1.savefig('plots/emission_checkpoint_overview.png', dpi=150, bbox_inches='tight')
+    #print("  ✓ Saved plots/emission_checkpoint_overview.png")
+#
+    ## Detailed emission checkpoint analysis
+    #fig2, _ = plot_emission_checkpoints(df, coordinator_names,
+    #                                    title="Emission Checkpoint Analysis")
+    #if fig2 is not None:
+    #    #fig2.savefig('plots/emission_checkpoint_analysis.png', dpi=150, bbox_inches='tight')
+    #    print("  ✓ Saved plots/emission_checkpoint_analysis.png")
+#
+    #print("\n✓ All done! Check the plots/ directory for visualizations.")
 
     # Show plots
-    plt.show()
+    #plt.show()
 
 if __name__ == "__main__":
     main()

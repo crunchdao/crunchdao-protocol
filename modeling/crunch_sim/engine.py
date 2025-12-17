@@ -274,6 +274,11 @@ class SimulationEngine:
                 'engine': self,  # Pass engine reference for checkpoint tracking
             }
 
+            # Create emission checkpoints buffer for this epoch
+            # Strategies will write checkpoint data into this buffer
+            emission_checkpoints_buffer = crunch_modeling.EmissionCheckpointsBuffer()
+            context['emission_checkpoints_buffer'] = emission_checkpoints_buffer
+
             # Execute coordinator strategies
             for coord in self.coordinators:
                 coord['strategy'].on_epoch(
@@ -300,7 +305,7 @@ class SimulationEngine:
                 if callback_name in callbacks:
                     callbacks[callback_name](epoch, self.pool, context)
 
-            # Advance epoch
+            # Advance epoch with the populated buffer from context
             self.pool.advance_epoch(
                 base_emission=current_emission,
                 current_epoch=epoch + 1,
@@ -309,6 +314,7 @@ class SimulationEngine:
                 staker_fund_pct=self.staker_fund_pct,
                 coordinator_min_activation_selfstake=self.min_activation_selfstake,
                 coordinator_min_active_stake=self.min_active_stake,
+                emission_checkpoints_buffer=context['emission_checkpoints_buffer'],
             )
 
             # Collect data

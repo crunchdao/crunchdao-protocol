@@ -25,8 +25,8 @@ coordinators:
       params:
         initial_self_stake: 500_000
         start_epoch: 0
-        checkpoint_frequency: 7        # Create checkpoints every 7 weeks
-        checkpoint_start_epoch: 14     # Start at week 2
+        checkpoint_frequency: 1        # Create checkpoints every 7 weeks
+        checkpoint_start_epoch: 2      # Start at week 2
         drain_percentage: 0.8          # Drain 80% of balance each time
         num_crunchers: 5
         num_compute_providers: 1
@@ -44,8 +44,8 @@ coordinators:
       params:
         initial_self_stake: 750_000
         start_epoch: 2
-        checkpoint_frequency: 14       # Create checkpoints every 14 weeks
-        checkpoint_start_epoch: 21     # Start at week 3
+        checkpoint_frequency: 2       # Create checkpoints every 14 weeks
+        checkpoint_start_epoch: 3      # Start at week 3
         drain_percentage: 0.6          # Drain 60% of balance
         num_crunchers: 8
         num_compute_providers: 2

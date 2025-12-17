@@ -42,6 +42,20 @@ class CheckpointDrainer(CoordinatorStrategy):
 
         self.has_staked = False
 
+        # Set up crunch fund configuration
+        # IMPORTANT: These are ABSOLUTE AMOUNTS to allocate per checkpoint, not percentages!
+        # The total (70k+20k+10k=100k) should be less than typical crunch fund balance
+        # Create valid base58 pubkey (base58 alphabet: 123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz)
+        # Use coordinator index + padding with '1' (valid base58)
+        crunch_pubkey = f"CRUNCH{coordinator_idx+1}{'1' * (38 - len(str(coordinator_idx+1)))}"  # 44 chars total
+        crunch_config = crunch_modeling.CrunchEmissionConfig(
+            cruncher_emission_amount=7_000,      # 7k to crunchers per checkpoint
+            dataprovider_emission_amount=1_000,   # 1k to data providers per checkpoint
+            compute_provider_emission_amount=2_000, # 2k to compute providers per checkpoint
+            crunch=crunch_pubkey
+        )
+        pool.add_crunch_fund_config(coordinator_idx, crunch_config)
+
     def on_epoch(self, epoch: int, pool, coordinator_idx: int, context: dict):
         # Initial stake
         if epoch >= self.start_epoch and not self.has_staked:
@@ -100,9 +114,7 @@ class CheckpointDrainer(CoordinatorStrategy):
                                 )
                             )
 
-                    # Create the checkpoint directly in Python (for modeling purposes)
-                    # Note: We track checkpoints without actually modifying the Rust state
-                    # In reality, the checkpoints would trigger on-chain distributions
+                    # Write checkpoint to buffer for Rust to process during advance_epoch
                     try:
                         # Calculate total to distribute
                         total_requested = sum(c.reward for c in crunchers) + \
@@ -113,46 +125,78 @@ class CheckpointDrainer(CoordinatorStrategy):
                         actual_drained = min(drain_amount, crunch_balance, total_requested)
 
                         if actual_drained > 0:
-                            # Scale distributions if needed
-                            scale_factor = actual_drained / total_requested if total_requested > 0 else 0
+                            # IMPORTANT: Checkpoint rewards are PERCENTAGES (in frac64 format)
+                            # They should sum to 100% (10_000_000) within each category
+                            FRAC64_100_PERCENT = 10_000_000
 
-                            scaled_crunchers = [
-                                crunch_modeling.EmissionCheckpointParticipant(
-                                    c.participant_id,
-                                    int(c.reward * scale_factor)
+                            # Prepare crunchers as (cruncher_index, reward_pct) tuples
+                            # Distribute 100% equally among crunchers
+                            if len(crunchers) > 0:
+                                cruncher_pct = FRAC64_100_PERCENT // len(crunchers)
+                                scaled_crunchers = [
+                                    (i, cruncher_pct)
+                                    for i in range(len(crunchers))
+                                ]
+                            else:
+                                scaled_crunchers = []
+
+                            # Prepare compute providers as (pubkey, reward_pct) tuples
+                            # Distribute 100% equally among compute providers
+                            if len(compute_providers) > 0:
+                                compute_pct = FRAC64_100_PERCENT // len(compute_providers)
+                                scaled_compute = [
+                                    (f"COMPUTE{coordinator_idx}{i:0>36}", compute_pct)
+                                    for i in range(len(compute_providers))
+                                ]
+                            else:
+                                scaled_compute = []
+
+                            # Prepare data providers as (pubkey, reward_pct) tuples
+                            # Distribute 100% equally among data providers
+                            if len(data_providers) > 0:
+                                data_pct = FRAC64_100_PERCENT // len(data_providers)
+                                scaled_data = [
+                                    (f"DATAPROV{coordinator_idx}{i:0>35}", data_pct)
+                                    for i in range(len(data_providers))
+                                ]
+                            else:
+                                scaled_data = []
+
+                            # Get crunch pubkey for this checkpoint (use a mock pubkey for simulation)
+                            # Use valid base58 (no '0' character)
+                            crunch_pubkey = f"CRUNCH{coordinator_idx+1}{'1' * (38 - len(str(coordinator_idx+1)))}"  # 44 chars
+
+                            # Write checkpoint to buffer
+                            # IMPORTANT: Use epoch+1 because advance_epoch processes checkpoints
+                            # for the NEXT epoch (the epoch being advanced to)
+                            if 'emission_checkpoints_buffer' in context:
+                                buffer = context['emission_checkpoints_buffer']
+                                buffer.add_checkpoint(
+                                    coordinator_idx,
+                                    crunch_pubkey,
+                                    epoch + 1,  # Next epoch, matches advance_epoch(current_epoch=epoch+1)
+                                    scaled_crunchers,
+                                    scaled_compute,
+                                    scaled_data
                                 )
-                                for c in crunchers if int(c.reward * scale_factor) > 0
-                            ]
 
-                            scaled_compute = [
-                                crunch_modeling.EmissionCheckpointParticipant(
-                                    c.participant_id,
-                                    int(c.reward * scale_factor)
-                                )
-                                for c in compute_providers if int(c.reward * scale_factor) > 0
-                            ]
-
-                            scaled_data = [
-                                crunch_modeling.EmissionCheckpointParticipant(
-                                    d.participant_id,
-                                    int(d.reward * scale_factor)
-                                )
-                                for d in data_providers if int(d.reward * scale_factor) > 0
-                            ]
-
-                            # Create checkpoint object
-                            checkpoint = crunch_modeling.EmissionCheckpoint(
-                                epoch,
-                                coordinator_idx,
-                                actual_drained,
-                                scaled_crunchers,
-                                scaled_compute,
-                                scaled_data
-                            )
-
-                            # Store checkpoint in engine's list
-                            if 'engine' in context:
-                                context['engine'].emission_checkpoints.append(checkpoint)
+                                # Also store in engine for tracking/plotting
+                                # Convert percentages back to absolute amounts for visualization
+                                if 'engine' in context:
+                                    # Calculate absolute amounts based on crunch fund config and drained amount
+                                    # The Rust code will apply these percentages to the allocated bucket amounts
+                                    checkpoint = crunch_modeling.EmissionCheckpoint(
+                                        epoch + 1,  # Match the buffer checkpoint epoch
+                                        coordinator_idx,
+                                        actual_drained,  # Total amount being drained
+                                        [crunch_modeling.EmissionCheckpointParticipant(f"cruncher_{i}", reward_pct)
+                                         for i, reward_pct in scaled_crunchers],
+                                        [crunch_modeling.EmissionCheckpointParticipant(pubkey, reward_pct)
+                                         for pubkey, reward_pct in scaled_compute],
+                                        [crunch_modeling.EmissionCheckpointParticipant(pubkey, reward_pct)
+                                         for pubkey, reward_pct in scaled_data]
+                                    )
+                                    context['engine'].emission_checkpoints.append(checkpoint)
 
                     except Exception as e:
                         print(f"Failed to create emission checkpoint for coordinator {coordinator_idx} at epoch {epoch}: {e}")
