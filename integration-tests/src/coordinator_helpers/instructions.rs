@@ -3,6 +3,7 @@ use {
     anchor_lang::{AnchorSerialize, InstructionData, ToAccountMetas},
     coordinator::constants::{CONFIG_SEED, COORDINATOR_SEED},
     sha2::{Digest, Sha256},
+    shared::constants::COORDINATOR_CRUNCH_SEED,
     solana_program_test::BanksClient,
     solana_sdk::{
         instruction::Instruction,
@@ -132,30 +133,39 @@ pub async fn register_coordinator(
     Ok(coordinator)
 }
 
-/// Set last_crunch field on a coordinator account (admin instruction)
+/// Set coordinator crunches for a coordinator account (admin instruction)
 ///
-/// This admin instruction allows setting or clearing the last_crunch field
-/// on a coordinator account. Requires admin authority to sign.
-///
-/// Primary use case: Clearing last_crunch after crunch completion/cancellation
-pub async fn set_last_crunch(
+/// This admin instruction allows setting or clearing the coordinator crunch list.
+/// Requires admin authority to sign.
+pub async fn set_coordinator_crunches(
     banks_client: &mut BanksClient,
     admin: &Keypair,
     coordinator_pubkey: &Pubkey,
-    crunch_pubkey: Option<Pubkey>,
+    crunch_pubkeys: Vec<Pubkey>,
 ) -> Result<(), Box<dyn std::error::Error>> {
     // Derive PDAs
     let config = Pubkey::find_program_address(&[CONFIG_SEED.as_bytes()], &coordinator::ID).0;
+    let coordinator_crunches = Pubkey::find_program_address(
+        &[
+            COORDINATOR_CRUNCH_SEED.as_bytes(),
+            coordinator_pubkey.as_ref(),
+        ],
+        &coordinator::ID,
+    )
+    .0;
 
     // Build the accounts - note: coordinator is now the PDA itself, not derived from owner
-    let accounts = coordinator::accounts::SetLastCrunch {
+    let accounts = coordinator::accounts::SetCoordinatorCrunches {
         signer: admin.pubkey(),
-        coordinator: *coordinator_pubkey,
+        coordinator_crunches,
         config,
     };
 
     // Use Anchor's InstructionData trait
-    let data = coordinator::instruction::SetLastCrunch { crunch_pubkey }.data();
+    let data = coordinator::instruction::SetCoordinatorCrunches {
+        crunches: crunch_pubkeys,
+    }
+    .data();
 
     // Build the instruction
     let instruction = Instruction {
@@ -169,7 +179,7 @@ pub async fn set_last_crunch(
         &[instruction],
         &admin.pubkey(),
         &[admin],
-        "Set last crunch",
+        "Set coordinator crunches",
     )
     .await
 }

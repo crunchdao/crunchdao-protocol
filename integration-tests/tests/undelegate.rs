@@ -2,7 +2,7 @@ use {
     coordinator_pool::state::coordinator_pool::CoordinatorPoolData,
     integration_tests::{
         assert_anchor_error,
-        coordinator_helpers::instructions::set_last_crunch,
+        coordinator_helpers::instructions::set_coordinator_crunches,
         coordinator_pool::instructions::{
             add_coordinator_to_pool, add_delegation, advance_epoch, initialise_seasons,
             remove_delegation,
@@ -37,14 +37,14 @@ async fn test_undelegate_below_min_with_active_crunch() {
 
     let coordinator_pubkey = ctx.coordinator_pubkey;
 
-    // Set last_crunch to simulate an active crunch (admin operation)
-    // We just need last_crunch to be Some(_) to trigger the minimum activation check
+    // Set the coordinator crunch list to simulate an active crunch (admin operation)
+    // Any non-empty crunch list triggers the minimum activation check
     let dummy_crunch = Pubkey::new_unique();
-    set_last_crunch(
+    set_coordinator_crunches(
         &mut ctx.banks_client,
         &ctx.payer,          // Admin authority
         &coordinator_pubkey, // Coordinator PDA
-        Some(dummy_crunch),
+        vec![dummy_crunch],
     )
     .await
     .unwrap();

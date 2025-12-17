@@ -149,7 +149,6 @@ pub async fn setup_map_address_env() -> MapAddressTestEnv {
         state: CoordinatorState::Approved,
         owner: payer.pubkey(),
         bump: coordinator_bump,
-        last_crunch: None,
         name: "test-coordinator".to_string(),
     };
     let mut coordinator_data = Vec::new();

@@ -1,6 +1,12 @@
 use {
+    anchor_lang::{AccountSerialize, Space},
     coordinator::constants::COORDINATOR_SEED,
     coordinator_pool::constants::COORDINATOR_POOL_CONFIG,
+    shared::{
+        constants::COORDINATOR_CRUNCH_SEED,
+        coordinator::CoordinatorCrunches,
+    },
+    solana_program::rent::Rent,
     solana_program_test::{BanksClient, ProgramTest, ProgramTestContext},
     solana_sdk::{
         account::Account,
@@ -129,6 +135,68 @@ pub async fn setup(props: SetupProps) -> TestContext {
         &coordinator::ID,
     )
     .0;
+
+    let coordinator_crunches_pubkey = Pubkey::find_program_address(
+        &[
+            COORDINATOR_CRUNCH_SEED.as_bytes(),
+            coordinator_pubkey.as_ref(),
+        ],
+        &coordinator::ID,
+    )
+    .0;
+
+    let coordinator_2_crunches_pubkey = Pubkey::find_program_address(
+        &[
+            COORDINATOR_CRUNCH_SEED.as_bytes(),
+            coordinator_2_pubkey.as_ref(),
+        ],
+        &coordinator::ID,
+    )
+    .0;
+
+    let rent = Rent::default();
+    let crunches_space = 8 + CoordinatorCrunches::INIT_SPACE;
+    let crunches_lamports = rent.minimum_balance(crunches_space);
+
+    let mut coordinator_crunches_data = Vec::with_capacity(crunches_space);
+    CoordinatorCrunches {
+        coordinator: coordinator_pubkey,
+        crunches: Vec::new(),
+    }
+    .try_serialize(&mut coordinator_crunches_data)
+    .unwrap();
+    coordinator_crunches_data.resize(crunches_space, 0);
+
+    program_test.add_account(
+        coordinator_crunches_pubkey,
+        Account {
+            lamports: crunches_lamports,
+            data: coordinator_crunches_data,
+            owner: coordinator::ID,
+            executable: false,
+            rent_epoch: 0,
+        },
+    );
+
+    let mut coordinator_2_crunches_data = Vec::with_capacity(crunches_space);
+    CoordinatorCrunches {
+        coordinator: coordinator_2_pubkey,
+        crunches: Vec::new(),
+    }
+    .try_serialize(&mut coordinator_2_crunches_data)
+    .unwrap();
+    coordinator_2_crunches_data.resize(crunches_space, 0);
+
+    program_test.add_account(
+        coordinator_2_crunches_pubkey,
+        Account {
+            lamports: crunches_lamports,
+            data: coordinator_2_crunches_data,
+            owner: coordinator::ID,
+            executable: false,
+            rent_epoch: 0,
+        },
+    );
 
     // Start the test runtime
     let program_context = program_test.start_with_context().await;

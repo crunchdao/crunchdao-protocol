@@ -8,6 +8,7 @@ use {
             emission_checkpoint::EmissionCheckpointsBuffer,
         },
     },
+    shared::constants::COORDINATOR_CRUNCH_SEED,
     solana_program_test::BanksClient,
     solana_sdk::{
         instruction::Instruction,
@@ -324,11 +325,21 @@ pub async fn remove_delegation(
     )
     .0;
 
+    let coordinator_crunchers = Pubkey::find_program_address(
+        &[
+            COORDINATOR_CRUNCH_SEED.as_bytes(),
+            coordinator.as_ref(),
+        ],
+        &coordinator::ID,
+    )
+    .0;
+
     let accounts = coordinator_pool::accounts::Undelegate {
         signer: signer.pubkey(),
         coordinator_pool_data: *pool_data_pubkey,
         pool_config,
         coordinator: *coordinator,
+        coordinator_crunchers,
         config_account: staking_config,
         stake_account,
         stake_positions,
