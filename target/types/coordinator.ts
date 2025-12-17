@@ -1441,7 +1441,6 @@ export type Coordinator = {
         },
         {
           "name": "coordinator",
-          "writable": true,
           "pda": {
             "seeds": [
               {
@@ -1631,7 +1630,7 @@ export type Coordinator = {
         },
         {
           "name": "coordinatorPoolProgram",
-          "address": "h6xvdujoHa6FNB42JeC3pktXyssShCUX5BKzeJGCKix"
+          "address": "CR5swbhX9CQQG59Bs9No2UEM7nqgTWW9LYKb8dtbHSvS"
         },
         {
           "name": "tokenProgram",
@@ -2916,55 +2915,6 @@ export type Coordinator = {
       ]
     },
     {
-      "name": "setLastCrunch",
-      "discriminator": [
-        201,
-        186,
-        205,
-        205,
-        182,
-        225,
-        211,
-        104
-      ],
-      "accounts": [
-        {
-          "name": "signer",
-          "signer": true
-        },
-        {
-          "name": "coordinator",
-          "writable": true
-        },
-        {
-          "name": "config",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  110,
-                  102,
-                  105,
-                  103
-                ]
-              }
-            ]
-          }
-        }
-      ],
-      "args": [
-        {
-          "name": "crunchPubkey",
-          "type": {
-            "option": "pubkey"
-          }
-        }
-      ]
-    },
-    {
       "name": "startCrunch",
       "discriminator": [
         156,
@@ -4091,12 +4041,6 @@ export type Coordinator = {
           {
             "name": "bump",
             "type": "u8"
-          },
-          {
-            "name": "lastCrunch",
-            "type": {
-              "option": "pubkey"
-            }
           },
           {
             "name": "name",

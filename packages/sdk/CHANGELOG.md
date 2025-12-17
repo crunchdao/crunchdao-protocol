@@ -1,5 +1,18 @@
 # @crunchdao/sdk
 
+## 8.3.0
+
+### Minor Changes
+
+- [#299](https://github.com/crunchdao/crunchdao-protocol/pull/299) [`ba0f25f`](https://github.com/crunchdao/crunchdao-protocol/commit/ba0f25ff34764e6f09a31bc041181e40104a726f) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Coordinator pool emissions
+
+### Patch Changes
+
+- [#296](https://github.com/crunchdao/crunchdao-protocol/pull/296) [`1dcd517`](https://github.com/crunchdao/crunchdao-protocol/commit/1dcd517c4a58df78e3f6037e6add68ea11062d1f) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Added getAmountsGroupedByState and make sdk cooldown aware
+
+- Updated dependencies [[`ba0f25f`](https://github.com/crunchdao/crunchdao-protocol/commit/ba0f25ff34764e6f09a31bc041181e40104a726f)]:
+  - @crunchdao/programs@9.0.0
+
 ## 8.2.0
 
 ### Minor Changes

@@ -41,5 +41,6 @@ pub fn register_coordinator(ctx: Context<RegisterCoordinator>, name: String) -> 
     coordinator.name = name;
     coordinator.state = CoordinatorState::Pending;
     coordinator.owner = ctx.accounts.signer.key();
+
     Ok(())
 }

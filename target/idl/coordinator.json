@@ -1435,7 +1435,6 @@
         },
         {
           "name": "coordinator",
-          "writable": true,
           "pda": {
             "seeds": [
               {
@@ -1625,7 +1624,7 @@
         },
         {
           "name": "coordinator_pool_program",
-          "address": "h6xvdujoHa6FNB42JeC3pktXyssShCUX5BKzeJGCKix"
+          "address": "CR5swbhX9CQQG59Bs9No2UEM7nqgTWW9LYKb8dtbHSvS"
         },
         {
           "name": "token_program",
@@ -2910,55 +2909,6 @@
       ]
     },
     {
-      "name": "set_last_crunch",
-      "discriminator": [
-        201,
-        186,
-        205,
-        205,
-        182,
-        225,
-        211,
-        104
-      ],
-      "accounts": [
-        {
-          "name": "signer",
-          "signer": true
-        },
-        {
-          "name": "coordinator",
-          "writable": true
-        },
-        {
-          "name": "config",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  110,
-                  102,
-                  105,
-                  103
-                ]
-              }
-            ]
-          }
-        }
-      ],
-      "args": [
-        {
-          "name": "crunch_pubkey",
-          "type": {
-            "option": "pubkey"
-          }
-        }
-      ]
-    },
-    {
       "name": "start_crunch",
       "discriminator": [
         156,
@@ -4085,12 +4035,6 @@
           {
             "name": "bump",
             "type": "u8"
-          },
-          {
-            "name": "last_crunch",
-            "type": {
-              "option": "pubkey"
-            }
           },
           {
             "name": "name",
