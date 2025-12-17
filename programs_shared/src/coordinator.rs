@@ -24,6 +24,6 @@ pub struct Coordinator {
 pub struct CoordinatorCrunches {
     pub coordinator: Pubkey,
     pub bump: u8,
-    #[max_len(20)]
+    #[max_len(100)]
     pub crunches: Vec<Pubkey>,
 }
