@@ -80,7 +80,7 @@ pub fn undelegate(ctx: Context<Undelegate>, position_index: u8, amount: u64) -> 
     // update coordinator accounting
     let position = stake_positions;
 
-    let has_active_crunch = coordinator_pool_data.has_active_crunche(&coordinator.key())?;
+    let has_active_crunch = coordinator_pool_data.has_active_crunche(&coordinator.owner)?;
     coordinator_pool_data.remove_delegation(
         &coordinator.owner,
         &ctx.accounts.stake_account.key(),

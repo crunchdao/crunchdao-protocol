@@ -2,12 +2,11 @@ use {
     coordinator_pool::state::coordinator_pool::CoordinatorPoolData,
     integration_tests::{
         assert_anchor_error,
-        coordinator_helpers::instructions::set_coordinator_crunches,
         coordinator_pool::instructions::{
             add_coordinator_to_pool, add_delegation, advance_epoch, initialise_seasons,
-            remove_delegation,
+            remove_delegation, set_crunch_emission_config,
         },
-        setup::{setup, SetupProps},
+        setup::{setup, SetupProps, TestContext},
         staking_helpers::instructions::create_stake_account,
         utils::{
             clock::advance_epochs,
@@ -15,9 +14,35 @@ use {
             token::{create_associated_token_account, mint_to},
         },
     },
-    solana_sdk::{pubkey::Pubkey, signer::Signer},
+    shared::{CRUNCH_DISCRIMINATOR, ID as SHARED_ID},
+    solana_program::rent::Rent,
+    solana_sdk::{
+        account::{Account, AccountSharedData},
+        pubkey::Pubkey,
+        signature::{Keypair, Signer},
+    },
     staking::constants::DEPOSIT_SEED,
 };
+
+fn create_mock_crunch(ctx: &mut TestContext) -> Pubkey {
+    let crunch = Keypair::new();
+    let mut data = vec![0u8; 40];
+    data[..8].copy_from_slice(&CRUNCH_DISCRIMINATOR);
+    data[8..40].copy_from_slice(ctx.coordinator_pubkey.as_ref());
+
+    let account = Account {
+        lamports: Rent::default().minimum_balance(data.len()),
+        data,
+        owner: SHARED_ID,
+        executable: false,
+        rent_epoch: 0,
+    };
+
+    ctx.program_context
+        .set_account(&crunch.pubkey(), &AccountSharedData::from(account));
+
+    crunch.pubkey()
+}
 
 /// Test that coordinators cannot undelegate below the minimum activation amount
 /// when they have an active crunch.
@@ -36,18 +61,6 @@ async fn test_undelegate_below_min_with_active_crunch() {
     .await;
 
     let coordinator_pubkey = ctx.coordinator_pubkey;
-
-    // Set the coordinator crunch list to simulate an active crunch (admin operation)
-    // Any non-empty crunch list triggers the minimum activation check
-    let dummy_crunch = Pubkey::new_unique();
-    set_coordinator_crunches(
-        &mut ctx.banks_client,
-        &ctx.payer,          // Admin authority
-        &coordinator_pubkey, // Coordinator PDA
-        vec![dummy_crunch],
-    )
-    .await
-    .unwrap();
 
     // Create stake account for coordinator (they will self-delegate)
     create_stake_account(
@@ -79,6 +92,20 @@ async fn test_undelegate_below_min_with_active_crunch() {
         &ctx.payer,
         &ctx.pool_data_pubkey,
         &ctx.coordinator.pubkey(),
+    )
+    .await
+    .unwrap();
+
+    // Simulate an active crunch by setting a crunch emission config
+    let dummy_crunch = create_mock_crunch(&mut ctx);
+    set_crunch_emission_config(
+        &mut ctx.banks_client,
+        &ctx.coordinator,
+        &ctx.pool_data_pubkey,
+        &dummy_crunch,
+        1,
+        0,
+        0,
     )
     .await
     .unwrap();

@@ -1,9 +1,8 @@
 use {
     crate::utils::helpers::submit_transaction,
-    anchor_lang::{AnchorSerialize, InstructionData, ToAccountMetas},
+    anchor_lang::{AnchorSerialize, ToAccountMetas},
     coordinator::constants::{CONFIG_SEED, COORDINATOR_SEED},
     sha2::{Digest, Sha256},
-    shared::constants::COORDINATOR_CRUNCHES_SEED,
     solana_program_test::BanksClient,
     solana_sdk::{
         instruction::Instruction,
@@ -103,16 +102,9 @@ pub async fn register_coordinator(
 
     // Build the accounts using Anchor's ToAccountMetas trait
     use anchor_lang::ToAccountMetas;
-    let coordinator_crunches = Pubkey::find_program_address(
-        &[COORDINATOR_CRUNCHES_SEED.as_bytes(), coordinator.as_ref()],
-        &coordinator::ID,
-    )
-    .0;
-
     let accounts = coordinator::accounts::RegisterCoordinator {
         signer: signer.pubkey(),
         coordinator,
-        coordinator_crunches,
         config,
         system_program: system_program::ID,
     };
@@ -138,55 +130,4 @@ pub async fn register_coordinator(
     .await?;
 
     Ok(coordinator)
-}
-
-/// Set coordinator crunches for a coordinator account (admin instruction)
-///
-/// This admin instruction allows setting or clearing the coordinator crunch list.
-/// Requires admin authority to sign.
-pub async fn set_coordinator_crunches(
-    banks_client: &mut BanksClient,
-    admin: &Keypair,
-    coordinator_pubkey: &Pubkey,
-    crunch_pubkeys: Vec<Pubkey>,
-) -> Result<(), Box<dyn std::error::Error>> {
-    // Derive PDAs
-    let config = Pubkey::find_program_address(&[CONFIG_SEED.as_bytes()], &coordinator::ID).0;
-    let coordinator_crunches = Pubkey::find_program_address(
-        &[
-            COORDINATOR_CRUNCHES_SEED.as_bytes(),
-            coordinator_pubkey.as_ref(),
-        ],
-        &coordinator::ID,
-    )
-    .0;
-
-    // Build the accounts - note: coordinator is now the PDA itself, not derived from owner
-    let accounts = coordinator::accounts::SetCoordinatorCrunches {
-        signer: admin.pubkey(),
-        coordinator_crunches,
-        config,
-    };
-
-    // Use Anchor's InstructionData trait
-    let data = coordinator::instruction::SetCoordinatorCrunches {
-        crunches: crunch_pubkeys,
-    }
-    .data();
-
-    // Build the instruction
-    let instruction = Instruction {
-        program_id: coordinator::ID,
-        accounts: accounts.to_account_metas(None),
-        data,
-    };
-
-    submit_transaction(
-        banks_client,
-        &[instruction],
-        &admin.pubkey(),
-        &[admin],
-        "Set coordinator crunches",
-    )
-    .await
 }
