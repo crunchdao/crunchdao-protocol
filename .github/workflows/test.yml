@@ -125,9 +125,9 @@ jobs:
           tool: cargo-nextest
 
       - name: Install sccache
-        uses: taiki-e/install-action@v2
-        with:
-          tool: sccache
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y sccache
 
       - name: Run Cargo tests and generate JUnit report
         run: |
@@ -136,7 +136,8 @@ jobs:
           unset RUSTFLAGS
 
           export RUSTC_WRAPPER="$(which sccache)"
-
+          export SCCACHE_DIR=~/sccache
+          mkdir -p "$SCCACHE_DIR"
           sccache --show-stats || true
 
           # Build all BPF programs for integration tests
