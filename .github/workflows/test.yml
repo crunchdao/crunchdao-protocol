@@ -125,11 +125,9 @@ jobs:
           tool: cargo-nextest
 
       - name: Install sccache
-        run: |
-          curl -L https://github.com/mozilla/sccache/releases/latest/download/sccache-v0.5.4-x86_64-unknown-linux-musl.tar.gz -o sccache.tar.gz
-          tar -xzf sccache.tar.gz
-          sudo mv sccache-v0.5.4-x86_64-unknown-linux-musl/sccache /usr/local/bin/sccache
-          sccache --version
+        uses: taiki-e/install-action@v2
+        with:
+          tool: sccache
 
       - name: Run Cargo tests and generate JUnit report
         run: |
@@ -162,6 +160,7 @@ jobs:
           sccache --show-stats
         env:
           CARGO_TERM_COLOR: always
+          SCCACHE_DIR: ~/.cache/sccache
 
       - name: Publish Cargo test results
         uses: EnricoMi/publish-unit-test-result-action@v2
