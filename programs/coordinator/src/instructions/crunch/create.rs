@@ -54,11 +54,8 @@ pub struct CreateCrunch<'info> {
     pub reward_vault: Account<'info, TokenAccount>,
 
     #[account(
-        init_if_needed,
-        payer = signer,
-        space = ANCHOR_DISCRIMINATOR + CoordinatorCrunches::INIT_SPACE,
         seeds = [COORDINATOR_CRUNCHES_SEED.as_bytes(), coordinator.key().as_ref()],
-        bump,
+        bump = coordinator_crunches.bump,
     )]
     pub coordinator_crunches: Account<'info, CoordinatorCrunches>,
 
@@ -124,9 +121,6 @@ pub fn create_crunch(
     crunch.crunchers = Vec::new();
 
     let coordinator_crunches = &mut ctx.accounts.coordinator_crunches;
-    if coordinator_crunches.coordinator == Pubkey::default() {
-        coordinator_crunches.coordinator = ctx.accounts.coordinator.key();
-    }
     coordinator_crunches.crunches.push(crunch.key());
 
     msg!("Created Crunch: {}", crunch.name);

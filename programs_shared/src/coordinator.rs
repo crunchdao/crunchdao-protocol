@@ -23,6 +23,7 @@ pub struct Coordinator {
 #[derive(InitSpace)]
 pub struct CoordinatorCrunches {
     pub coordinator: Pubkey,
+    pub bump: u8,
     #[max_len(20)]
     pub crunches: Vec<Pubkey>,
 }
