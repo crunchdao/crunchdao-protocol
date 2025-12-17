@@ -2015,16 +2015,16 @@ export type CoordinatorPool = {
       ]
     },
     {
-      "name": "setCrunchEmissionConfig",
+      "name": "setCrunchFundConfig",
       "discriminator": [
-        244,
-        60,
-        226,
-        216,
-        13,
-        107,
-        19,
-        102
+        195,
+        48,
+        112,
+        221,
+        126,
+        142,
+        193,
+        174
       ],
       "accounts": [
         {
@@ -4105,7 +4105,7 @@ export type CoordinatorPool = {
                   "array": [
                     {
                       "defined": {
-                        "name": "crunchEmissionConfig"
+                        "name": "crunchFundConfig"
                       }
                     },
                     5
@@ -4175,7 +4175,7 @@ export type CoordinatorPool = {
       }
     },
     {
-      "name": "crunchEmissionConfig",
+      "name": "crunchFundConfig",
       "repr": {
         "kind": "c"
       },

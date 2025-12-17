@@ -25,7 +25,7 @@ pub async fn update_coordinator_emission_config(
     let seasons_pda =
         Pubkey::find_program_address(&[SEASONS_SEED.as_bytes()], &coordinator_pool::ID).0;
 
-    let accounts = coordinator_pool::accounts::UpdateCoordinatorEmissionConfig {
+    let accounts = coordinator_pool::accounts::SetCoordinatorEmissionConfig {
         coordinator: coordinator.pubkey(),
         pool_config,
         coordinator_pool_data: *pool_data_pubkey,

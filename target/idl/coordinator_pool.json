@@ -2009,16 +2009,16 @@
       ]
     },
     {
-      "name": "set_crunch_emission_config",
+      "name": "set_crunch_fund_config",
       "discriminator": [
-        244,
-        60,
-        226,
-        216,
-        13,
-        107,
-        19,
-        102
+        195,
+        48,
+        112,
+        221,
+        126,
+        142,
+        193,
+        174
       ],
       "accounts": [
         {
@@ -4099,7 +4099,7 @@
                   "array": [
                     {
                       "defined": {
-                        "name": "CrunchEmissionConfig"
+                        "name": "CrunchFundConfig"
                       }
                     },
                     5
@@ -4169,7 +4169,7 @@
       }
     },
     {
-      "name": "CrunchEmissionConfig",
+      "name": "CrunchFundConfig",
       "repr": {
         "kind": "c"
       },
