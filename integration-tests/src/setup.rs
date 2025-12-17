@@ -2,10 +2,7 @@ use {
     anchor_lang::{AccountSerialize, Space},
     coordinator::constants::COORDINATOR_SEED,
     coordinator_pool::constants::COORDINATOR_POOL_CONFIG,
-    shared::{
-        constants::COORDINATOR_CRUNCHES_SEED,
-        coordinator::CoordinatorCrunches,
-    },
+    shared::{constants::COORDINATOR_CRUNCHES_SEED, coordinator::CoordinatorCrunches},
     solana_program::rent::Rent,
     solana_program_test::{BanksClient, ProgramTest, ProgramTestContext},
     solana_sdk::{
