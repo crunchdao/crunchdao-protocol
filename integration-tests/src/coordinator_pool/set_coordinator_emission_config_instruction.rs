@@ -10,7 +10,7 @@ use {
     },
 };
 
-pub async fn update_coordinator_emission_config(
+pub async fn set_coordinator_emission_config(
     banks_client: &mut BanksClient,
     coordinator: &Keypair,
     pool_data_pubkey: &Pubkey,
@@ -32,7 +32,7 @@ pub async fn update_coordinator_emission_config(
         seasons: seasons_pda,
     };
 
-    let data = coordinator_pool::instruction::UpdateCoordinatorEmissionConfig {
+    let data = coordinator_pool::instruction::SetCoordinatorEmissionConfig {
         coordinator_pct,
         staker_pct,
         crunch_fund_pct,
@@ -49,7 +49,7 @@ pub async fn update_coordinator_emission_config(
         &[instruction],
         &coordinator.pubkey(),
         &[coordinator],
-        "UpdateCoordinatorEmissionConfig",
+        "SetCoordinatorEmissionConfig",
     )
     .await
 }

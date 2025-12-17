@@ -2009,6 +2009,103 @@
       ]
     },
     {
+      "name": "set_coordinator_emission_config",
+      "discriminator": [
+        152,
+        130,
+        37,
+        221,
+        80,
+        81,
+        176,
+        208
+      ],
+      "accounts": [
+        {
+          "name": "coordinator",
+          "signer": true
+        },
+        {
+          "name": "pool_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  51
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "coordinator_pool_data",
+          "writable": true,
+          "relations": [
+            "pool_config"
+          ]
+        },
+        {
+          "name": "seasons",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  97,
+                  115,
+                  111,
+                  110,
+                  115
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "coordinator_pct",
+          "type": "u64"
+        },
+        {
+          "name": "staker_pct",
+          "type": "u64"
+        },
+        {
+          "name": "crunch_fund_pct",
+          "type": "u64"
+        }
+      ]
+    },
+    {
       "name": "set_crunch_fund_config",
       "discriminator": [
         195,
@@ -2626,103 +2723,6 @@
       "args": [
         {
           "name": "base_emission",
-          "type": "u64"
-        }
-      ]
-    },
-    {
-      "name": "update_coordinator_emission_config",
-      "discriminator": [
-        199,
-        50,
-        47,
-        246,
-        239,
-        168,
-        82,
-        227
-      ],
-      "accounts": [
-        {
-          "name": "coordinator",
-          "signer": true
-        },
-        {
-          "name": "pool_config",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  111,
-                  114,
-                  100,
-                  105,
-                  110,
-                  97,
-                  116,
-                  111,
-                  114,
-                  95,
-                  112,
-                  111,
-                  111,
-                  108,
-                  95,
-                  99,
-                  111,
-                  110,
-                  102,
-                  105,
-                  103,
-                  95,
-                  118,
-                  51
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "coordinator_pool_data",
-          "writable": true,
-          "relations": [
-            "pool_config"
-          ]
-        },
-        {
-          "name": "seasons",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  115,
-                  101,
-                  97,
-                  115,
-                  111,
-                  110,
-                  115
-                ]
-              }
-            ]
-          }
-        }
-      ],
-      "args": [
-        {
-          "name": "coordinator_pct",
-          "type": "u64"
-        },
-        {
-          "name": "staker_pct",
-          "type": "u64"
-        },
-        {
-          "name": "crunch_fund_pct",
           "type": "u64"
         }
       ]

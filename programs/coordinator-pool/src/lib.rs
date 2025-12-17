@@ -210,7 +210,7 @@ pub mod coordinator_pool {
         )
     }
 
-    pub fn update_coordinator_emission_config(
+    pub fn set_coordinator_emission_config(
         ctx: Context<SetCoordinatorEmissionConfig>,
         coordinator_pct: u64,
         staker_pct: u64,
