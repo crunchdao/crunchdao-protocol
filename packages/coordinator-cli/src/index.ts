@@ -18,7 +18,6 @@ import { CheckpointCommand } from "./commands/checkpoint";
 import { ListCrunchesCommand } from "./commands/list-crunches";
 import { CheckPrizeAtasCommand } from "./commands/check-prize-atas";
 import { SetCrunchEmissionConfigCommand } from "./commands/set-crunch-emission-config";
-import { SetCrunchFundConfigCommand } from "./commands/set-crunch-fund-config";
 import { EmissionCheckpointCommand } from "./commands/emission-checkpoint";
 import packageJson from "../package.json";
 import chalk from "chalk";
@@ -339,24 +338,6 @@ crunchCommand
         );
       }
     )
-  );
-
-crunchCommand
-  .command("set-crunch-fund-config")
-  .description(
-    "Set crunch fund configuration for cruncher, dataprovider, and compute provider rewards using comma-separated values or the CRUNCHFUNDCONFIG env var"
-  )
-  .argument("<crunchName>", "Name of the crunch")
-  .argument(
-    "[amounts]",
-    'Comma-separated integer amounts in the format "cruncher,dataprovider,compute" (defaults to CRUNCHFUNDCONFIG env var)'
-  )
-  .action(
-    handleAsyncCommand(async (crunchName, amounts) => {
-      const opts = program.opts();
-      const cmd = new SetCrunchFundConfigCommand(opts);
-      await cmd.execute(crunchName, amounts);
-    })
   );
 
 crunchCommand
