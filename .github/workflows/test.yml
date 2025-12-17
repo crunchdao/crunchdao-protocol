@@ -163,9 +163,25 @@ jobs:
           CARGO_TERM_COLOR: always
           SCCACHE_DIR: ~/.cache/sccache
 
+      - uses: solana-developers/github-actions/run-tests@v0.2.5
+        env:
+          ANCHOR_SKIP_BUILD: "1"
+          ANCHOR_TEST_USE_SBF_CACHE: "1"
+        with:
+          solana_version: ${{ steps.versions.outputs.solana_version }}
+          anchor_version: ${{ steps.versions.outputs.anchor_version }}
+          program: ${{ inputs.program }}
+
       - name: Publish Cargo test results
         uses: EnricoMi/publish-unit-test-result-action@v2
         if: always()
         with:
           files: cargo-junit.xml
           check_name: "Cargo Test Results"
+
+      - name: Publish Anchor test results
+        uses: EnricoMi/publish-unit-test-result-action@v2
+        if: always()
+        with:
+          files: ./junit.xml
+          check_name: "Anchor Test Results"
