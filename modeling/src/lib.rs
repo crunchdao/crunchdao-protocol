@@ -1167,64 +1167,50 @@ impl CoordinatorPool {
             .collect()
     }
 
-    /// Set a crunch fund config for a specific coordinator at a specific slot
+    /// Set a crunch fund config for a specific coordinator
+    /// Uses the Rust method which handles finding/creating slots automatically
     fn set_crunch_fund_config(
         &mut self,
         coordinator_index: usize,
-        config_slot: usize,
         config: CrunchEmissionConfig,
     ) -> PyResult<()> {
-        use coordinator_pool::constants::MAX_CRUNCHES_PER_COORDINATOR;
-
         if coordinator_index >= MAX_COORDINATORS {
             return Err(PyErr::new::<pyo3::exceptions::PyValueError, _>(
                 format!("Coordinator index {} out of range", coordinator_index),
             ));
         }
 
-        if config_slot >= MAX_CRUNCHES_PER_COORDINATOR {
-            return Err(PyErr::new::<pyo3::exceptions::PyValueError, _>(
-                format!(
-                    "Config slot {} out of range (max {})",
-                    config_slot, MAX_CRUNCHES_PER_COORDINATOR
-                ),
-            ));
-        }
+        let coordinator_pubkey = self.inner.coordinators[coordinator_index];
+        let crunch_pubkey = Pubkey::from_str(&config.crunch).map_err(|e| {
+            PyErr::new::<pyo3::exceptions::PyValueError, _>(format!("Invalid crunch pubkey: {}", e))
+        })?;
 
-        self.inner.coordinator_crunch_fund_config[coordinator_index][config_slot] =
-            config.into();
+        self.inner
+            .set_crunch_emission_config(
+                &coordinator_pubkey,
+                &crunch_pubkey,
+                config.cruncher_emission_amount,
+                config.dataprovider_emission_amount,
+                config.compute_provider_emission_amount,
+            )
+            .map_err(|e| {
+                PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(format!(
+                    "Failed to set crunch emission config: {}",
+                    e
+                ))
+            })?;
 
         Ok(())
     }
 
-    /// Add a crunch fund config for a coordinator (finds next available slot)
+    /// Add a crunch fund config for a coordinator
+    /// This is an alias for set_crunch_fund_config since the Rust method handles updates/inserts
     fn add_crunch_fund_config(
         &mut self,
         coordinator_index: usize,
         config: CrunchEmissionConfig,
-    ) -> PyResult<usize> {
-        use coordinator_pool::constants::MAX_CRUNCHES_PER_COORDINATOR;
-
-        if coordinator_index >= MAX_COORDINATORS {
-            return Err(PyErr::new::<pyo3::exceptions::PyValueError, _>(
-                format!("Coordinator index {} out of range", coordinator_index),
-            ));
-        }
-
-        // Find first empty slot
-        let slot = self.inner.coordinator_crunch_fund_config[coordinator_index]
-            .iter()
-            .position(|c| c.crunch == Pubkey::default())
-            .ok_or_else(|| {
-                PyErr::new::<pyo3::exceptions::PyValueError, _>(format!(
-                    "No available config slots for coordinator {} (max {})",
-                    coordinator_index, MAX_CRUNCHES_PER_COORDINATOR
-                ))
-            })?;
-
-        self.inner.coordinator_crunch_fund_config[coordinator_index][slot] = config.into();
-
-        Ok(slot)
+    ) -> PyResult<()> {
+        self.set_crunch_fund_config(coordinator_index, config)
     }
 
     /// Get crunch fund configs for a specific coordinator
