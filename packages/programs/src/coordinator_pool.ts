@@ -4016,6 +4016,10 @@ export type CoordinatorPool = {
             "type": "pubkey"
           },
           {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
             "name": "crunches",
             "type": {
               "vec": "pubkey"

@@ -1569,7 +1569,6 @@ export type Coordinator = {
         },
         {
           "name": "coordinatorCrunches",
-          "writable": true,
           "pda": {
             "seeds": [
               {
@@ -2594,6 +2593,43 @@ export type Coordinator = {
               {
                 "kind": "account",
                 "path": "signer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "coordinatorCrunches",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  101,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "coordinator"
               }
             ]
           }
@@ -4210,6 +4246,10 @@ export type Coordinator = {
           {
             "name": "coordinator",
             "type": "pubkey"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
           },
           {
             "name": "crunches",
