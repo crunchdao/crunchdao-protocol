@@ -18,12 +18,3 @@ pub struct Coordinator {
     #[max_len(MAX_COORDINATOR_NAME_LENGTH_SHARED)]
     pub name: String,
 }
-
-#[account]
-#[derive(InitSpace)]
-pub struct CoordinatorCrunches {
-    pub coordinator: Pubkey,
-    pub bump: u8,
-    #[max_len(100)]
-    pub crunches: Vec<Pubkey>,
-}

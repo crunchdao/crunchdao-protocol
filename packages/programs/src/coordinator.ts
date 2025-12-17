@@ -1568,42 +1568,6 @@ export type Coordinator = {
           }
         },
         {
-          "name": "coordinatorCrunches",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  111,
-                  114,
-                  100,
-                  105,
-                  110,
-                  97,
-                  116,
-                  111,
-                  114,
-                  95,
-                  99,
-                  114,
-                  117,
-                  110,
-                  99,
-                  104,
-                  101,
-                  115
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "coordinator"
-              }
-            ]
-          }
-        },
-        {
           "name": "config",
           "pda": {
             "seeds": [
@@ -2598,43 +2562,6 @@ export type Coordinator = {
           }
         },
         {
-          "name": "coordinatorCrunches",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  111,
-                  114,
-                  100,
-                  105,
-                  110,
-                  97,
-                  116,
-                  111,
-                  114,
-                  95,
-                  99,
-                  114,
-                  117,
-                  110,
-                  99,
-                  104,
-                  101,
-                  115
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "coordinator"
-              }
-            ]
-          }
-        },
-        {
           "name": "config",
           "pda": {
             "seeds": [
@@ -2984,55 +2911,6 @@ export type Coordinator = {
         {
           "name": "crunchName",
           "type": "string"
-        }
-      ]
-    },
-    {
-      "name": "setCoordinatorCrunches",
-      "discriminator": [
-        223,
-        160,
-        95,
-        18,
-        91,
-        237,
-        55,
-        237
-      ],
-      "accounts": [
-        {
-          "name": "signer",
-          "signer": true
-        },
-        {
-          "name": "coordinatorCrunches",
-          "writable": true
-        },
-        {
-          "name": "config",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  110,
-                  102,
-                  105,
-                  103
-                ]
-              }
-            ]
-          }
-        }
-      ],
-      "args": [
-        {
-          "name": "crunches",
-          "type": {
-            "vec": "pubkey"
-          }
         }
       ]
     },
@@ -3708,19 +3586,6 @@ export type Coordinator = {
       ]
     },
     {
-      "name": "coordinatorCrunches",
-      "discriminator": [
-        191,
-        88,
-        169,
-        173,
-        28,
-        103,
-        142,
-        107
-      ]
-    },
-    {
       "name": "crunch",
       "discriminator": [
         93,
@@ -4234,28 +4099,6 @@ export type Coordinator = {
           {
             "name": "claimExpirySeconds",
             "type": "u32"
-          }
-        ]
-      }
-    },
-    {
-      "name": "coordinatorCrunches",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "coordinator",
-            "type": "pubkey"
-          },
-          {
-            "name": "bump",
-            "type": "u8"
-          },
-          {
-            "name": "crunches",
-            "type": {
-              "vec": "pubkey"
-            }
           }
         ]
       }

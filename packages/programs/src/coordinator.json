@@ -1562,42 +1562,6 @@
           }
         },
         {
-          "name": "coordinator_crunches",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  111,
-                  114,
-                  100,
-                  105,
-                  110,
-                  97,
-                  116,
-                  111,
-                  114,
-                  95,
-                  99,
-                  114,
-                  117,
-                  110,
-                  99,
-                  104,
-                  101,
-                  115
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "coordinator"
-              }
-            ]
-          }
-        },
-        {
           "name": "config",
           "pda": {
             "seeds": [
@@ -2592,43 +2556,6 @@
           }
         },
         {
-          "name": "coordinator_crunches",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  111,
-                  114,
-                  100,
-                  105,
-                  110,
-                  97,
-                  116,
-                  111,
-                  114,
-                  95,
-                  99,
-                  114,
-                  117,
-                  110,
-                  99,
-                  104,
-                  101,
-                  115
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "coordinator"
-              }
-            ]
-          }
-        },
-        {
           "name": "config",
           "pda": {
             "seeds": [
@@ -2978,55 +2905,6 @@
         {
           "name": "crunch_name",
           "type": "string"
-        }
-      ]
-    },
-    {
-      "name": "set_coordinator_crunches",
-      "discriminator": [
-        223,
-        160,
-        95,
-        18,
-        91,
-        237,
-        55,
-        237
-      ],
-      "accounts": [
-        {
-          "name": "signer",
-          "signer": true
-        },
-        {
-          "name": "coordinator_crunches",
-          "writable": true
-        },
-        {
-          "name": "config",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  110,
-                  102,
-                  105,
-                  103
-                ]
-              }
-            ]
-          }
-        }
-      ],
-      "args": [
-        {
-          "name": "crunches",
-          "type": {
-            "vec": "pubkey"
-          }
         }
       ]
     },
@@ -3702,19 +3580,6 @@
       ]
     },
     {
-      "name": "CoordinatorCrunches",
-      "discriminator": [
-        191,
-        88,
-        169,
-        173,
-        28,
-        103,
-        142,
-        107
-      ]
-    },
-    {
       "name": "Crunch",
       "discriminator": [
         93,
@@ -4228,28 +4093,6 @@
           {
             "name": "claim_expiry_seconds",
             "type": "u32"
-          }
-        ]
-      }
-    },
-    {
-      "name": "CoordinatorCrunches",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "coordinator",
-            "type": "pubkey"
-          },
-          {
-            "name": "bump",
-            "type": "u8"
-          },
-          {
-            "name": "crunches",
-            "type": {
-              "vec": "pubkey"
-            }
           }
         ]
       }

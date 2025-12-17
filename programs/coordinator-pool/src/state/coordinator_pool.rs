@@ -792,6 +792,13 @@ impl CoordinatorPoolData {
         Ok(())
     }
 
+    pub fn has_active_crunche(&self, coordinator: &Pubkey) -> Result<bool> {
+        let idx = self.get_coordinator_index(coordinator)?;
+        Ok(self.coordinator_crunch_fund_config[idx]
+            .iter()
+            .any(|config| config.crunch != Pubkey::default()))
+    }
+
     pub fn set_crunch_emission_config(
         &mut self,
         coordinator: &Pubkey,
