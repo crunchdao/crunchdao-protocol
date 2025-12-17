@@ -148,6 +148,31 @@ export class CoordinatorPoolDataProxy {
     return this.coordinatorPoolData!.numEvents;
   };
 
+  getCoordinatorEmissionsConfig = () => {
+    assert(this.coordinatorPoolData);
+    return this.coordinatorPoolData!.coordinatorEmissionsConfig;
+  };
+
+  getCoordinatorCrunchFundConfig = () => {
+    assert(this.coordinatorPoolData);
+    return this.coordinatorPoolData!.coordinatorCrunchFundConfig;
+  };
+
+  getFundBudgets = () => {
+    assert(this.coordinatorPoolData);
+    return this.coordinatorPoolData!.fundBudget;
+  };
+
+  getNumSlashEventsArray = () => {
+    assert(this.coordinatorPoolData);
+    return this.coordinatorPoolData!.numSlashEvents;
+  };
+
+  getSnapshot = () => {
+    assert(this.coordinatorPoolData);
+    return this.coordinatorPoolData!;
+  };
+
   /*
    * Return the total staked amounts for a given coordinator, this is the amount at start of epoch + delta
    * self - amount staked by the coordinator itself
