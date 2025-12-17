@@ -92,11 +92,11 @@ pub mod coordinator {
         instructions::reset_crunch_crunchers(ctx, crunch_name)
     }
 
-    pub fn set_last_crunch(
-        ctx: Context<SetLastCrunch>,
-        crunch_pubkey: Option<Pubkey>,
+    pub fn set_coordinator_crunches(
+        ctx: Context<SetCoordinatorCrunches>,
+        crunches: Vec<Pubkey>,
     ) -> Result<()> {
-        instructions::set_last_crunch(ctx, crunch_pubkey)
+        instructions::set_coordinator_crunches(ctx, crunches)
     }
 
     ////////////////////////////////////////////////////////////

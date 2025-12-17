@@ -2469,6 +2469,9 @@ export type CoordinatorPool = {
           "name": "coordinator"
         },
         {
+          "name": "coordinatorCrunchers"
+        },
+        {
           "name": "configAccount",
           "docs": [
             "CHECK : This AccountInfo is safe because it's a checked PDA"
@@ -3351,6 +3354,19 @@ export type CoordinatorPool = {
       ]
     },
     {
+      "name": "coordinatorCrunches",
+      "discriminator": [
+        191,
+        88,
+        169,
+        173,
+        28,
+        103,
+        142,
+        107
+      ]
+    },
+    {
       "name": "coordinatorPoolConfig",
       "discriminator": [
         124,
@@ -3955,14 +3971,26 @@ export type CoordinatorPool = {
             "type": "u8"
           },
           {
-            "name": "lastCrunch",
-            "type": {
-              "option": "pubkey"
-            }
-          },
-          {
             "name": "name",
             "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "coordinatorCrunches",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "coordinator",
+            "type": "pubkey"
+          },
+          {
+            "name": "crunches",
+            "type": {
+              "vec": "pubkey"
+            }
           }
         ]
       }

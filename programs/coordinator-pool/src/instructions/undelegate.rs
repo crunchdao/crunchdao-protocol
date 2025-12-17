@@ -2,6 +2,7 @@
 
 use crate::errors::CoordinatorPoolError;
 use anchor_lang::prelude::*;
+use shared::coordinator::CoordinatorCrunches;
 
 use crate::constants::*;
 use crate::state::config::CoordinatorPoolConfig;
@@ -28,6 +29,8 @@ pub struct Undelegate<'info> {
     pub pool_config: Account<'info, CoordinatorPoolConfig>,
 
     pub coordinator: Account<'info, Coordinator>,
+
+    pub coordinator_crunchers: Account<'info, CoordinatorCrunches>,
 
     /// CHECK : This AccountInfo is safe because it's a checked PDA
     #[account(
@@ -67,6 +70,7 @@ pub fn undelegate(ctx: Context<Undelegate>, position_index: u8, amount: u64) -> 
     let signer = ctx.accounts.signer.clone();
     let pool_config = &ctx.accounts.pool_config;
     let coordinator = &ctx.accounts.coordinator;
+    let coordinator_crunchers = &ctx.accounts.coordinator_crunchers;
     let coordinator_pool_data = &mut ctx.accounts.coordinator_pool_data.load_mut()?;
 
     let config_account = ctx.accounts.config_account.clone();
@@ -84,7 +88,7 @@ pub fn undelegate(ctx: Context<Undelegate>, position_index: u8, amount: u64) -> 
         &ctx.accounts.stake_account.key(),
         amount,
         pool_config.coordinator_min_activation_selfstake,
-        coordinator.last_crunch.is_some(),
+        coordinator_crunchers.crunches.len() > 0,
     )?;
 
     //cpi

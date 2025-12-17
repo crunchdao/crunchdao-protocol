@@ -1441,7 +1441,6 @@ export type Coordinator = {
         },
         {
           "name": "coordinator",
-          "writable": true,
           "pda": {
             "seeds": [
               {
@@ -1564,6 +1563,43 @@ export type Coordinator = {
               {
                 "kind": "account",
                 "path": "crunch"
+              }
+            ]
+          }
+        },
+        {
+          "name": "coordinatorCrunches",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  101,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "coordinator"
               }
             ]
           }
@@ -2916,16 +2952,16 @@ export type Coordinator = {
       ]
     },
     {
-      "name": "setLastCrunch",
+      "name": "setCoordinatorCrunches",
       "discriminator": [
-        201,
-        186,
-        205,
-        205,
-        182,
-        225,
-        211,
-        104
+        223,
+        160,
+        95,
+        18,
+        91,
+        237,
+        55,
+        237
       ],
       "accounts": [
         {
@@ -2933,7 +2969,7 @@ export type Coordinator = {
           "signer": true
         },
         {
-          "name": "coordinator",
+          "name": "coordinatorCrunches",
           "writable": true
         },
         {
@@ -2957,9 +2993,9 @@ export type Coordinator = {
       ],
       "args": [
         {
-          "name": "crunchPubkey",
+          "name": "crunches",
           "type": {
-            "option": "pubkey"
+            "vec": "pubkey"
           }
         }
       ]
@@ -3636,6 +3672,19 @@ export type Coordinator = {
       ]
     },
     {
+      "name": "coordinatorCrunches",
+      "discriminator": [
+        191,
+        88,
+        169,
+        173,
+        28,
+        103,
+        142,
+        107
+      ]
+    },
+    {
       "name": "crunch",
       "discriminator": [
         93,
@@ -4093,12 +4142,6 @@ export type Coordinator = {
             "type": "u8"
           },
           {
-            "name": "lastCrunch",
-            "type": {
-              "option": "pubkey"
-            }
-          },
-          {
             "name": "name",
             "type": "string"
           }
@@ -4155,6 +4198,24 @@ export type Coordinator = {
           {
             "name": "claimExpirySeconds",
             "type": "u32"
+          }
+        ]
+      }
+    },
+    {
+      "name": "coordinatorCrunches",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "coordinator",
+            "type": "pubkey"
+          },
+          {
+            "name": "crunches",
+            "type": {
+              "vec": "pubkey"
+            }
           }
         ]
       }

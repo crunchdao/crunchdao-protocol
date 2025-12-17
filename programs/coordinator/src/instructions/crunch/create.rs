@@ -1,11 +1,13 @@
 use anchor_lang::prelude::*;
 use anchor_spl::token::{Mint, Token, TokenAccount};
 use coordinator_pool::constants::COORDINATOR_POOL_CONFIG;
+use shared::constants::COORDINATOR_CRUNCH_SEED;
 
 use crate::errors::ErrorCode;
 use crate::state::{Coordinator, CoordinatorConfig, Crunch, CrunchState};
 use crate::{constants::*, CoordinatorState};
 use coordinator_pool::program::CoordinatorPool;
+use shared::coordinator::CoordinatorCrunches;
 
 #[derive(Accounts)]
 #[instruction(name: String)]
@@ -14,7 +16,6 @@ pub struct CreateCrunch<'info> {
     pub signer: Signer<'info>,
 
     #[account(
-        mut,
         seeds = [COORDINATOR_SEED.as_bytes(), signer.key().as_ref()],
         bump = coordinator.bump,
         constraint = coordinator.state == CoordinatorState::Approved @ ErrorCode::OnlyApprovedCoordinatorsAllowed
@@ -51,6 +52,15 @@ pub struct CreateCrunch<'info> {
         token::authority = reward_vault_authority,
     )]
     pub reward_vault: Account<'info, TokenAccount>,
+
+    #[account(
+        init_if_needed,
+        payer = signer,
+        space = ANCHOR_DISCRIMINATOR + CoordinatorCrunches::INIT_SPACE,
+        seeds = [COORDINATOR_CRUNCH_SEED.as_bytes(), coordinator.key().as_ref()],
+        bump,
+    )]
+    pub coordinator_crunches: Account<'info, CoordinatorCrunches>,
 
     #[account(
         seeds = [CONFIG_SEED.as_bytes()],
@@ -113,8 +123,11 @@ pub fn create_crunch(
     crunch.max_models_per_cruncher = max_models_per_cruncher;
     crunch.crunchers = Vec::new();
 
-    let coordinator = &mut ctx.accounts.coordinator;
-    coordinator.last_crunch = Some(crunch.key());
+    let coordinator_crunches = &mut ctx.accounts.coordinator_crunches;
+    if coordinator_crunches.coordinator == Pubkey::default() {
+        coordinator_crunches.coordinator = ctx.accounts.coordinator.key();
+    }
+    coordinator_crunches.crunches.push(crunch.key());
 
     msg!("Created Crunch: {}", crunch.name);
     Ok(())

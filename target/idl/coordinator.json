@@ -1435,7 +1435,6 @@
         },
         {
           "name": "coordinator",
-          "writable": true,
           "pda": {
             "seeds": [
               {
@@ -1558,6 +1557,43 @@
               {
                 "kind": "account",
                 "path": "crunch"
+              }
+            ]
+          }
+        },
+        {
+          "name": "coordinator_crunches",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  101,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "coordinator"
               }
             ]
           }
@@ -2910,16 +2946,16 @@
       ]
     },
     {
-      "name": "set_last_crunch",
+      "name": "set_coordinator_crunches",
       "discriminator": [
-        201,
-        186,
-        205,
-        205,
-        182,
-        225,
-        211,
-        104
+        223,
+        160,
+        95,
+        18,
+        91,
+        237,
+        55,
+        237
       ],
       "accounts": [
         {
@@ -2927,7 +2963,7 @@
           "signer": true
         },
         {
-          "name": "coordinator",
+          "name": "coordinator_crunches",
           "writable": true
         },
         {
@@ -2951,9 +2987,9 @@
       ],
       "args": [
         {
-          "name": "crunch_pubkey",
+          "name": "crunches",
           "type": {
-            "option": "pubkey"
+            "vec": "pubkey"
           }
         }
       ]
@@ -3630,6 +3666,19 @@
       ]
     },
     {
+      "name": "CoordinatorCrunches",
+      "discriminator": [
+        191,
+        88,
+        169,
+        173,
+        28,
+        103,
+        142,
+        107
+      ]
+    },
+    {
       "name": "Crunch",
       "discriminator": [
         93,
@@ -4087,12 +4136,6 @@
             "type": "u8"
           },
           {
-            "name": "last_crunch",
-            "type": {
-              "option": "pubkey"
-            }
-          },
-          {
             "name": "name",
             "type": "string"
           }
@@ -4149,6 +4192,24 @@
           {
             "name": "claim_expiry_seconds",
             "type": "u32"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CoordinatorCrunches",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "coordinator",
+            "type": "pubkey"
+          },
+          {
+            "name": "crunches",
+            "type": {
+              "vec": "pubkey"
+            }
           }
         ]
       }
