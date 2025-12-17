@@ -2,13 +2,13 @@
 
 use crate::errors::CoordinatorPoolError;
 use anchor_lang::prelude::*;
-use shared::coordinator::CoordinatorCrunches;
+use shared::constants::COORDINATOR_CRUNCHES_SEED;
+use shared::coordinator::{Coordinator, CoordinatorCrunches};
 
 use crate::constants::*;
 use crate::state::config::CoordinatorPoolConfig;
 use crate::state::coordinator_pool::CoordinatorPoolData;
 use crate::utils::clock::get_current_epoch;
-pub use shared::coordinator::Coordinator;
 use staking::constants::{DEPOSIT_SEED, STAKING_ACCOUNT_SEED, STAKING_CONFIG_SEED};
 use staking::program::Staking;
 
@@ -28,9 +28,15 @@ pub struct Undelegate<'info> {
     )]
     pub pool_config: Account<'info, CoordinatorPoolConfig>,
 
+    #[account(owner = shared::ID)]
     pub coordinator: Account<'info, Coordinator>,
 
-    pub coordinator_crunchers: Account<'info, CoordinatorCrunches>,
+    #[account(
+        seeds = [COORDINATOR_CRUNCHES_SEED.as_bytes(), coordinator.key().as_ref()],
+        bump,
+        seeds::program = shared::ID,
+    )]
+    pub coordinator_crunches: Account<'info, CoordinatorCrunches>,
 
     /// CHECK : This AccountInfo is safe because it's a checked PDA
     #[account(
@@ -70,7 +76,7 @@ pub fn undelegate(ctx: Context<Undelegate>, position_index: u8, amount: u64) -> 
     let signer = ctx.accounts.signer.clone();
     let pool_config = &ctx.accounts.pool_config;
     let coordinator = &ctx.accounts.coordinator;
-    let coordinator_crunchers = &ctx.accounts.coordinator_crunchers;
+    let coordinator_crunches = &ctx.accounts.coordinator_crunches;
     let coordinator_pool_data = &mut ctx.accounts.coordinator_pool_data.load_mut()?;
 
     let config_account = ctx.accounts.config_account.clone();
@@ -88,7 +94,7 @@ pub fn undelegate(ctx: Context<Undelegate>, position_index: u8, amount: u64) -> 
         &ctx.accounts.stake_account.key(),
         amount,
         pool_config.coordinator_min_activation_selfstake,
-        coordinator_crunchers.crunches.len() > 0,
+        coordinator_crunches.crunches.len() > 0,
     )?;
 
     //cpi

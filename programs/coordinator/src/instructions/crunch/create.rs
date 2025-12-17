@@ -1,7 +1,7 @@
 use anchor_lang::prelude::*;
 use anchor_spl::token::{Mint, Token, TokenAccount};
 use coordinator_pool::constants::COORDINATOR_POOL_CONFIG;
-use shared::constants::COORDINATOR_CRUNCH_SEED;
+use shared::constants::COORDINATOR_CRUNCHES_SEED;
 
 use crate::errors::ErrorCode;
 use crate::state::{Coordinator, CoordinatorConfig, Crunch, CrunchState};
@@ -57,7 +57,7 @@ pub struct CreateCrunch<'info> {
         init_if_needed,
         payer = signer,
         space = ANCHOR_DISCRIMINATOR + CoordinatorCrunches::INIT_SPACE,
-        seeds = [COORDINATOR_CRUNCH_SEED.as_bytes(), coordinator.key().as_ref()],
+        seeds = [COORDINATOR_CRUNCHES_SEED.as_bytes(), coordinator.key().as_ref()],
         bump,
     )]
     pub coordinator_crunches: Account<'info, CoordinatorCrunches>,

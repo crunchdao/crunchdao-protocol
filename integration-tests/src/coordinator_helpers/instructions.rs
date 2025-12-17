@@ -3,7 +3,7 @@ use {
     anchor_lang::{AnchorSerialize, InstructionData, ToAccountMetas},
     coordinator::constants::{CONFIG_SEED, COORDINATOR_SEED},
     sha2::{Digest, Sha256},
-    shared::constants::COORDINATOR_CRUNCH_SEED,
+    shared::constants::COORDINATOR_CRUNCHES_SEED,
     solana_program_test::BanksClient,
     solana_sdk::{
         instruction::Instruction,
@@ -147,7 +147,7 @@ pub async fn set_coordinator_crunches(
     let config = Pubkey::find_program_address(&[CONFIG_SEED.as_bytes()], &coordinator::ID).0;
     let coordinator_crunches = Pubkey::find_program_address(
         &[
-            COORDINATOR_CRUNCH_SEED.as_bytes(),
+            COORDINATOR_CRUNCHES_SEED.as_bytes(),
             coordinator_pubkey.as_ref(),
         ],
         &coordinator::ID,

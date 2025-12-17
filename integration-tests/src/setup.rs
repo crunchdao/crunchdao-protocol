@@ -3,7 +3,7 @@ use {
     coordinator::constants::COORDINATOR_SEED,
     coordinator_pool::constants::COORDINATOR_POOL_CONFIG,
     shared::{
-        constants::COORDINATOR_CRUNCH_SEED,
+        constants::COORDINATOR_CRUNCHES_SEED,
         coordinator::CoordinatorCrunches,
     },
     solana_program::rent::Rent,
@@ -138,7 +138,7 @@ pub async fn setup(props: SetupProps) -> TestContext {
 
     let coordinator_crunches_pubkey = Pubkey::find_program_address(
         &[
-            COORDINATOR_CRUNCH_SEED.as_bytes(),
+            COORDINATOR_CRUNCHES_SEED.as_bytes(),
             coordinator_pubkey.as_ref(),
         ],
         &coordinator::ID,
@@ -147,7 +147,7 @@ pub async fn setup(props: SetupProps) -> TestContext {
 
     let coordinator_2_crunches_pubkey = Pubkey::find_program_address(
         &[
-            COORDINATOR_CRUNCH_SEED.as_bytes(),
+            COORDINATOR_CRUNCHES_SEED.as_bytes(),
             coordinator_2_pubkey.as_ref(),
         ],
         &coordinator::ID,

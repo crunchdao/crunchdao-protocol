@@ -8,7 +8,7 @@ use {
             emission_checkpoint::EmissionCheckpointsBuffer,
         },
     },
-    shared::constants::COORDINATOR_CRUNCH_SEED,
+    shared::constants::COORDINATOR_CRUNCHES_SEED,
     solana_program_test::BanksClient,
     solana_sdk::{
         instruction::Instruction,
@@ -326,10 +326,7 @@ pub async fn remove_delegation(
     .0;
 
     let coordinator_crunchers = Pubkey::find_program_address(
-        &[
-            COORDINATOR_CRUNCH_SEED.as_bytes(),
-            coordinator.as_ref(),
-        ],
+        &[COORDINATOR_CRUNCHES_SEED.as_bytes(), coordinator.as_ref()],
         &coordinator::ID,
     )
     .0;

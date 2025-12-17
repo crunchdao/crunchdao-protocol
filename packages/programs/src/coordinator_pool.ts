@@ -2469,6 +2469,79 @@ export type CoordinatorPool = {
           "name": "coordinator"
         },
         {
+          "name": "coordinatorCrunches",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  101,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "coordinator"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                169,
+                168,
+                64,
+                17,
+                32,
+                236,
+                229,
+                232,
+                159,
+                68,
+                110,
+                254,
+                208,
+                135,
+                241,
+                45,
+                163,
+                104,
+                128,
+                72,
+                85,
+                242,
+                41,
+                236,
+                200,
+                5,
+                13,
+                7,
+                71,
+                177,
+                7,
+                197
+              ]
+            }
+          }
+        },
+        {
           "name": "configAccount",
           "docs": [
             "CHECK : This AccountInfo is safe because it's a checked PDA"
@@ -3351,6 +3424,19 @@ export type CoordinatorPool = {
       ]
     },
     {
+      "name": "coordinatorCrunches",
+      "discriminator": [
+        191,
+        88,
+        169,
+        173,
+        28,
+        103,
+        142,
+        107
+      ]
+    },
+    {
       "name": "coordinatorPoolConfig",
       "discriminator": [
         124,
@@ -3955,14 +4041,26 @@ export type CoordinatorPool = {
             "type": "u8"
           },
           {
-            "name": "lastCrunch",
-            "type": {
-              "option": "pubkey"
-            }
-          },
-          {
             "name": "name",
             "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "coordinatorCrunches",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "coordinator",
+            "type": "pubkey"
+          },
+          {
+            "name": "crunches",
+            "type": {
+              "vec": "pubkey"
+            }
           }
         ]
       }
