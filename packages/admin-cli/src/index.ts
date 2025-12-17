@@ -548,13 +548,46 @@ const coordinatorPoolCommand = program
 coordinatorPoolCommand
   .command("initialize-pool-data")
   .description("Initialize Coordinator Pool Data")
-  .argument("<reward-program-authority>", "Reward program authority public key (Base58)")
-  .argument("<y>", "Y parameter value")
-  .action(async (rewardProgramAuthority, y) => {
+  .requiredOption("--reward-authority <address>", "Reward authority public key (Base58)")
+  .requiredOption("--slash-custody <address>", "Slash custody token account address (Base58)")
+  .requiredOption("--base-emission <amount>", "Base emission per epoch (in whole CRNCH tokens)")
+  .requiredOption(
+    "--min-activation-selfstake <amount>",
+    "Min self-stake for activation (in whole CRNCH tokens)"
+  )
+  .requiredOption(
+    "--min-active-stake <amount>",
+    "Min total stake for activation (in whole CRNCH tokens)"
+  )
+  .requiredOption("--max-effective-stake <amount>", "Max effective stake (in whole CRNCH tokens)")
+  .requiredOption("--coordinator-fund-pct <percentage>", "Coordinator fund percentage (0-100)")
+  .requiredOption("--staker-fund-pct <percentage>", "Staker fund percentage (0-100)")
+  .action(async (cmdOptions) => {
     const opts = program.opts();
     const cmd = new SetupCoordinatorDataPool(opts);
     const { BN } = await import("@coral-xyz/anchor");
-    await cmd.execute(new PublicKey(rewardProgramAuthority), new BN(y));
+
+    // CRUNCH token decimals multiplier
+    const CRUNCH_DECIMALS_MULTIPLIER = 1_000_000;
+    // Percentage multiplier to convert percentage to ratio (scaled by 1,000,000)
+    const PERCENTAGE_MULTIPLIER = 10_000_000; // 100% = 1,000,000,000, so 1% = 10,000,000
+
+    await cmd.execute({
+      rewardAuthority: new PublicKey(cmdOptions.rewardAuthority),
+      baseEmission: new BN(cmdOptions.baseEmission).mul(new BN(CRUNCH_DECIMALS_MULTIPLIER)),
+      coordinatorMinActivationSelfstake: new BN(cmdOptions.minActivationSelfstake).mul(
+        new BN(CRUNCH_DECIMALS_MULTIPLIER)
+      ),
+      coordinatorMinActiveStake: new BN(cmdOptions.minActiveStake).mul(
+        new BN(CRUNCH_DECIMALS_MULTIPLIER)
+      ),
+      coordinatorMaxEffectiveStake: new BN(cmdOptions.maxEffectiveStake).mul(
+        new BN(CRUNCH_DECIMALS_MULTIPLIER)
+      ),
+      coordinatorFundPct: new BN(cmdOptions.coordinatorFundPct).mul(new BN(PERCENTAGE_MULTIPLIER)),
+      stakerFundPct: new BN(cmdOptions.stakerFundPct).mul(new BN(PERCENTAGE_MULTIPLIER)),
+      slashCustody: new PublicKey(cmdOptions.slashCustody),
+    });
   });
 
 coordinatorPoolCommand

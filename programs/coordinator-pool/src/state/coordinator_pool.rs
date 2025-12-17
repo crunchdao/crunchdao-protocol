@@ -791,6 +791,63 @@ impl CoordinatorPoolData {
         );
         Ok(())
     }
+
+    pub fn has_active_crunche(&self, coordinator: &Pubkey) -> Result<bool> {
+        let idx = self.get_coordinator_index(coordinator)?;
+        Ok(self.coordinator_crunch_fund_config[idx]
+            .iter()
+            .any(|config| config.crunch != Pubkey::default()))
+    }
+
+    pub fn set_crunch_emission_config(
+        &mut self,
+        coordinator: &Pubkey,
+        crunch: &Pubkey,
+        cruncher_emission_amount: u64,
+        dataprovider_emission_amount: u64,
+        compute_provider_emission_amount: u64,
+    ) -> Result<()> {
+        // Find the coordinator's index in the pool
+        let coordinator_index = self.get_coordinator_index(&coordinator)?;
+
+        // Find the crunch index for this coordinator or find an empty slot
+        let mut crunch_index: Option<usize> = None;
+        let mut empty_slot: Option<usize> = None;
+
+        for i in 0..crate::constants::MAX_CRUNCHES_PER_COORDINATOR {
+            let config = self.coordinator_crunch_fund_config[coordinator_index][i];
+
+            // Check if this crunch already exists
+            if config.crunch == *crunch {
+                crunch_index = Some(i);
+                break;
+            }
+
+            // Keep track of the first empty slot
+            if empty_slot.is_none() && config.crunch == Pubkey::default() {
+                empty_slot = Some(i);
+            }
+        }
+
+        // If crunch doesn't exist, use the empty slot
+        let index_to_use = if let Some(idx) = crunch_index {
+            idx
+        } else if let Some(idx) = empty_slot {
+            idx
+        } else {
+            return err!(CoordinatorPoolError::MaxCrunchSlotsReached);
+        };
+
+        // Update the coordinator's crunch emission config
+        self.coordinator_crunch_fund_config[coordinator_index][index_to_use] =
+            CrunchEmissionConfig {
+                cruncher_emission_amount,
+                dataprovider_emission_amount,
+                compute_provider_emission_amount,
+                crunch: *crunch,
+            };
+        Ok(())
+    }
 }
 
 #[cfg(test)]
@@ -1109,7 +1166,7 @@ mod tests {
         let coordinator_1_key = Pubkey::new_unique();
         let (coordinator_1_stake_account, _) =
             CoordinatorPoolData::derive_coordinator_accounts(&coordinator_1_key);
-        let c_1_ix = 123;
+        let c_1_ix = 26;
         pool_data.coordinators[c_1_ix] = coordinator_1_key;
         pool_data.coordinator_emissions_config[c_1_ix] = CoordinatorEmissionConfig::default();
         test_staking_state.create_stake_account(coordinator_1_stake_account);

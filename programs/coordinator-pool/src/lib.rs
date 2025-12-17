@@ -10,7 +10,7 @@ use utils::types::frac64;
 
 pub use utils::*;
 
-declare_id!("h6xvdujoHa6FNB42JeC3pktXyssShCUX5BKzeJGCKix");
+declare_id!("CR5swbhX9CQQG59Bs9No2UEM7nqgTWW9LYKb8dtbHSvS");
 
 #[program]
 pub mod coordinator_pool {
@@ -196,29 +196,14 @@ pub mod coordinator_pool {
         )
     }
 
-    pub fn set_coordinator_crunch_emission_config(
-        ctx: Context<SetCoordinatorCrunchEmissionConfig>,
-        cruncher_emission_amount: u64,
-        dataprovider_emission_amount: u64,
-        compute_provider_emission_amount: u64,
-    ) -> Result<()> {
-        instructions::set_coordinator_crunch_emission_config::set_coordinator_crunch_emission_config(
-            ctx,
-            cruncher_emission_amount,
-            dataprovider_emission_amount,
-            compute_provider_emission_amount,
-        )
-    }
     pub fn set_crunch_emission_config(
         ctx: Context<SetCrunchEmissionConfig>,
-        crunch: Pubkey,
         cruncher_emission_amount: u64,
         dataprovider_emission_amount: u64,
         compute_provider_emission_amount: u64,
     ) -> Result<()> {
         instructions::set_crunch_emission_config::set_crunch_emission_config(
             ctx,
-            crunch,
             cruncher_emission_amount,
             dataprovider_emission_amount,
             compute_provider_emission_amount,

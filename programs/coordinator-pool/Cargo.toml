@@ -1,6 +1,6 @@
 [package]
 name = "coordinator-pool"
-version = "0.9.1"
+version = "1.0.0"
 description = "Created with Anchor"
 edition = "2021"
 
@@ -25,4 +25,3 @@ anchor-spl = {workspace = true}
 bytemuck = {version = "1.4.0", features = ["derive", "min_const_generics"]} # m
 staking = {path = "../staking", features = ["cpi"]}
 shared = { path = "../../programs_shared" }
-

@@ -1,6 +1,6 @@
 use {
     crate::utils::helpers::submit_transaction,
-    anchor_lang::{AnchorSerialize, InstructionData, ToAccountMetas},
+    anchor_lang::{AnchorSerialize, ToAccountMetas},
     coordinator::constants::{CONFIG_SEED, COORDINATOR_SEED},
     sha2::{Digest, Sha256},
     solana_program_test::BanksClient,
@@ -130,46 +130,4 @@ pub async fn register_coordinator(
     .await?;
 
     Ok(coordinator)
-}
-
-/// Set last_crunch field on a coordinator account (admin instruction)
-///
-/// This admin instruction allows setting or clearing the last_crunch field
-/// on a coordinator account. Requires admin authority to sign.
-///
-/// Primary use case: Clearing last_crunch after crunch completion/cancellation
-pub async fn set_last_crunch(
-    banks_client: &mut BanksClient,
-    admin: &Keypair,
-    coordinator_pubkey: &Pubkey,
-    crunch_pubkey: Option<Pubkey>,
-) -> Result<(), Box<dyn std::error::Error>> {
-    // Derive PDAs
-    let config = Pubkey::find_program_address(&[CONFIG_SEED.as_bytes()], &coordinator::ID).0;
-
-    // Build the accounts - note: coordinator is now the PDA itself, not derived from owner
-    let accounts = coordinator::accounts::SetLastCrunch {
-        signer: admin.pubkey(),
-        coordinator: *coordinator_pubkey,
-        config,
-    };
-
-    // Use Anchor's InstructionData trait
-    let data = coordinator::instruction::SetLastCrunch { crunch_pubkey }.data();
-
-    // Build the instruction
-    let instruction = Instruction {
-        program_id: coordinator::ID,
-        accounts: accounts.to_account_metas(None),
-        data,
-    };
-
-    submit_transaction(
-        banks_client,
-        &[instruction],
-        &admin.pubkey(),
-        &[admin],
-        "Set last crunch",
-    )
-    .await
 }

@@ -1,8 +1,8 @@
 {
-  "address": "h6xvdujoHa6FNB42JeC3pktXyssShCUX5BKzeJGCKix",
+  "address": "CR5swbhX9CQQG59Bs9No2UEM7nqgTWW9LYKb8dtbHSvS",
   "metadata": {
     "name": "coordinator_pool",
-    "version": "0.9.1",
+    "version": "1.0.0",
     "spec": "0.1.0",
     "description": "Created with Anchor"
   },
@@ -117,38 +117,38 @@
             "program": {
               "kind": "const",
               "value": [
-                209,
-                29,
-                131,
-                221,
+                169,
+                202,
+                79,
+                162,
                 214,
-                12,
-                244,
-                206,
-                203,
-                149,
-                189,
-                52,
-                135,
-                150,
-                129,
-                27,
-                6,
-                102,
-                50,
-                107,
-                252,
-                17,
-                109,
-                10,
-                8,
-                90,
-                212,
-                175,
+                0,
+                103,
+                140,
+                93,
+                112,
+                225,
+                254,
+                194,
+                108,
+                113,
+                202,
+                248,
+                183,
+                255,
+                110,
+                86,
+                23,
+                64,
+                127,
+                228,
                 48,
-                95,
-                187,
-                255
+                80,
+                185,
+                69,
+                252,
+                94,
+                35
               ]
             }
           }
@@ -698,38 +698,38 @@
             "program": {
               "kind": "const",
               "value": [
-                209,
-                29,
-                131,
-                221,
+                169,
+                202,
+                79,
+                162,
                 214,
-                12,
-                244,
-                206,
-                203,
-                149,
-                189,
-                52,
-                135,
-                150,
-                129,
-                27,
-                6,
-                102,
-                50,
-                107,
-                252,
-                17,
-                109,
-                10,
-                8,
-                90,
-                212,
-                175,
+                0,
+                103,
+                140,
+                93,
+                112,
+                225,
+                254,
+                194,
+                108,
+                113,
+                202,
+                248,
+                183,
+                255,
+                110,
+                86,
+                23,
+                64,
+                127,
+                228,
                 48,
-                95,
-                187,
-                255
+                80,
+                185,
+                69,
+                252,
+                94,
+                35
               ]
             }
           }
@@ -1192,7 +1192,7 @@
         },
         {
           "name": "staking_program",
-          "address": "F5JK739h8ADzhG5xGwezYcYVq4enYM1LPuCkbwQg13G2"
+          "address": "CRnpuDB2r5FBd9Yufh4MTUbEYEetkVspS7BTRF9Vcz7C"
         },
         {
           "name": "system_program",
@@ -1337,38 +1337,38 @@
             "program": {
               "kind": "const",
               "value": [
-                209,
-                29,
-                131,
-                221,
+                169,
+                202,
+                79,
+                162,
                 214,
-                12,
-                244,
-                206,
-                203,
-                149,
-                189,
-                52,
-                135,
-                150,
-                129,
-                27,
-                6,
-                102,
-                50,
-                107,
-                252,
-                17,
-                109,
-                10,
-                8,
-                90,
-                212,
-                175,
+                0,
+                103,
+                140,
+                93,
+                112,
+                225,
+                254,
+                194,
+                108,
+                113,
+                202,
+                248,
+                183,
+                255,
+                110,
+                86,
+                23,
+                64,
+                127,
+                228,
                 48,
-                95,
-                187,
-                255
+                80,
+                185,
+                69,
+                252,
+                94,
+                35
               ]
             }
           }
@@ -1932,7 +1932,7 @@
         },
         {
           "name": "staking_program",
-          "address": "F5JK739h8ADzhG5xGwezYcYVq4enYM1LPuCkbwQg13G2"
+          "address": "CRnpuDB2r5FBd9Yufh4MTUbEYEetkVspS7BTRF9Vcz7C"
         }
       ],
       "args": []
@@ -2009,46 +2009,6 @@
       ]
     },
     {
-      "name": "set_coordinator_crunch_emission_config",
-      "discriminator": [
-        216,
-        250,
-        130,
-        205,
-        214,
-        235,
-        123,
-        143
-      ],
-      "accounts": [
-        {
-          "name": "coordinator",
-          "signer": true
-        },
-        {
-          "name": "crunch"
-        },
-        {
-          "name": "pool_data",
-          "writable": true
-        }
-      ],
-      "args": [
-        {
-          "name": "cruncher_emission_amount",
-          "type": "u64"
-        },
-        {
-          "name": "dataprovider_emission_amount",
-          "type": "u64"
-        },
-        {
-          "name": "compute_provider_emission_amount",
-          "type": "u64"
-        }
-      ]
-    },
-    {
       "name": "set_crunch_emission_config",
       "discriminator": [
         244,
@@ -2066,15 +2026,14 @@
           "signer": true
         },
         {
+          "name": "crunch"
+        },
+        {
           "name": "pool_data",
           "writable": true
         }
       ],
       "args": [
-        {
-          "name": "crunch",
-          "type": "pubkey"
-        },
         {
           "name": "cruncher_emission_amount",
           "type": "u64"
@@ -2378,7 +2337,7 @@
         },
         {
           "name": "staking_program",
-          "address": "F5JK739h8ADzhG5xGwezYcYVq4enYM1LPuCkbwQg13G2"
+          "address": "CRnpuDB2r5FBd9Yufh4MTUbEYEetkVspS7BTRF9Vcz7C"
         },
         {
           "name": "token_program",
@@ -2576,7 +2535,7 @@
         },
         {
           "name": "staking_program",
-          "address": "F5JK739h8ADzhG5xGwezYcYVq4enYM1LPuCkbwQg13G2"
+          "address": "CRnpuDB2r5FBd9Yufh4MTUbEYEetkVspS7BTRF9Vcz7C"
         },
         {
           "name": "system_program",
@@ -3868,7 +3827,7 @@
             "type": {
               "array": [
                 "u32",
-                200000
+                10000
               ]
             }
           },
@@ -3877,7 +3836,7 @@
             "type": {
               "array": [
                 "pubkey",
-                200000
+                10000
               ]
             }
           }
@@ -3947,12 +3906,6 @@
           {
             "name": "bump",
             "type": "u8"
-          },
-          {
-            "name": "last_crunch",
-            "type": {
-              "option": "pubkey"
-            }
           },
           {
             "name": "name",
@@ -4095,7 +4048,7 @@
             "type": {
               "array": [
                 "pubkey",
-                215
+                30
               ]
             }
           },
@@ -4108,7 +4061,7 @@
                     "name": "DelegationState"
                   }
                 },
-                215
+                30
               ]
             }
           },
@@ -4121,7 +4074,7 @@
                     "name": "DelegationState"
                   }
                 },
-                215
+                30
               ]
             }
           },
@@ -4134,7 +4087,7 @@
                     "name": "CoordinatorEmissionConfig"
                   }
                 },
-                215
+                30
               ]
             }
           },
@@ -4152,7 +4105,7 @@
                     5
                   ]
                 },
-                215
+                30
               ]
             }
           },
@@ -4165,7 +4118,7 @@
                     "name": "FundBudget"
                   }
                 },
-                215
+                30
               ]
             }
           },
@@ -4191,7 +4144,7 @@
             "type": {
               "array": [
                 "u64",
-                215
+                30
               ]
             }
           }
@@ -4477,7 +4430,7 @@
             "type": {
               "array": [
                 "u64",
-                215
+                30
               ]
             }
           },
@@ -4495,7 +4448,7 @@
                     12
                   ]
                 },
-                215
+                30
               ]
             }
           }
@@ -4560,7 +4513,7 @@
                     "name": "CoordinatorEventData"
                   }
                 },
-                215
+                30
               ]
             }
           }

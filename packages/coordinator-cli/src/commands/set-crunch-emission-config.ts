@@ -65,9 +65,19 @@ export class SetCrunchEmissionConfigCommand extends EnhancedBaseCommand {
     }
 
     // Parse emission amounts
-    const cruncherAmount = new BN(cruncherEmissionAmount);
-    const dataproviderAmount = new BN(dataproviderEmissionAmount);
-    const computeProviderAmount = new BN(computeProviderEmissionAmount);
+    const toLamports = (value: string) => {
+      const numeric = parseFloat(value);
+      if (isNaN(numeric) || numeric < 0) {
+        throw new Error(
+          `Invalid emission amount "${value}". Provide a non-negative numeric value in CRNCH.`
+        );
+      }
+      return new BN(Math.round(numeric * 1_000_000));
+    };
+
+    const cruncherAmount = toLamports(cruncherEmissionAmount);
+    const dataproviderAmount = toLamports(dataproviderEmissionAmount);
+    const computeProviderAmount = toLamports(computeProviderEmissionAmount);
 
     try {
       await this.executeOrProposeInstructions(async () => {
@@ -76,15 +86,11 @@ export class SetCrunchEmissionConfigCommand extends EnhancedBaseCommand {
         const poolDataAddress = config.coordinatorPoolData;
 
         const instruction = await this.coordinatorPoolProgram.methods
-          .setCrunchEmissionConfig(
-            crunchAddress,
-            cruncherAmount,
-            dataproviderAmount,
-            computeProviderAmount
-          )
+          .setCrunchEmissionConfig(cruncherAmount, dataproviderAmount, computeProviderAmount)
           .accountsPartial({
             coordinator: this.getSigner(),
             poolData: poolDataAddress,
+            crunch: crunchAddress,
           })
           .instruction();
 
@@ -95,9 +101,14 @@ export class SetCrunchEmissionConfigCommand extends EnhancedBaseCommand {
         this.success("Crunch emission config updated successfully", {
           crunchName,
           crunchAddress: crunchAddress.toBase58(),
-          cruncherEmissionAmount: cruncherAmount.toString(),
-          dataproviderEmissionAmount: dataproviderAmount.toString(),
-          computeProviderEmissionAmount: computeProviderAmount.toString(),
+          cruncherEmissionAmount: cruncherEmissionAmount,
+          dataproviderEmissionAmount: dataproviderEmissionAmount,
+          computeProviderEmissionAmount: computeProviderEmissionAmount,
+          lamports: {
+            cruncher: cruncherAmount.toString(),
+            dataprovider: dataproviderAmount.toString(),
+            computeProvider: computeProviderAmount.toString(),
+          },
         });
       }
     } catch (error) {

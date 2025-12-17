@@ -15,7 +15,6 @@ pub struct Coordinator {
     pub state: CoordinatorState,
     pub owner: Pubkey,
     pub bump: u8,
-    pub last_crunch: Option<Pubkey>,
     #[max_len(MAX_COORDINATOR_NAME_LENGTH_SHARED)]
     pub name: String,
 }

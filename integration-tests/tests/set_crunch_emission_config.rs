@@ -5,7 +5,33 @@ use integration_tests::{
     setup::{setup, SetupProps, TestContext},
     utils::helpers::fetch_zero_copy_account,
 };
-use solana_sdk::{pubkey::Pubkey, signature::Signer};
+use shared::{CRUNCH_DISCRIMINATOR, ID as SHARED_ID};
+use solana_program::rent::Rent;
+use solana_sdk::{
+    account::{Account, AccountSharedData},
+    pubkey::Pubkey,
+    signature::{Keypair, Signer},
+};
+
+fn create_mock_crunch(ctx: &mut TestContext) -> Pubkey {
+    let crunch = Keypair::new();
+    let mut data = vec![0u8; 40];
+    data[..8].copy_from_slice(&CRUNCH_DISCRIMINATOR);
+    data[8..40].copy_from_slice(ctx.coordinator_pubkey.as_ref());
+
+    let account = Account {
+        lamports: Rent::default().minimum_balance(data.len()),
+        data,
+        owner: SHARED_ID,
+        executable: false,
+        rent_epoch: 0,
+    };
+
+    ctx.program_context
+        .set_account(&crunch.pubkey(), &AccountSharedData::from(account));
+
+    crunch.pubkey()
+}
 
 /// Helper to setup test context for crunch emission config tests
 async fn setup_crunch_emission_config_test() -> TestContext {
@@ -32,8 +58,7 @@ async fn test_set_crunch_emission_config_success() {
     .await
     .unwrap();
 
-    // Create a fake crunch pubkey
-    let crunch = Pubkey::new_unique();
+    let crunch = create_mock_crunch(&mut ctx);
 
     // Set emission config
     let cruncher_emission = 1_000_000;
@@ -97,7 +122,7 @@ async fn test_set_crunch_emission_config_update_existing() {
     .await
     .unwrap();
 
-    let crunch = Pubkey::new_unique();
+    let crunch = create_mock_crunch(&mut ctx);
 
     // Set initial config
     set_crunch_emission_config(
@@ -174,9 +199,9 @@ async fn test_set_crunch_emission_config_multiple_crunches() {
     .unwrap();
 
     // Create 3 different crunches
-    let crunch1 = Pubkey::new_unique();
-    let crunch2 = Pubkey::new_unique();
-    let crunch3 = Pubkey::new_unique();
+    let crunch1 = create_mock_crunch(&mut ctx);
+    let crunch2 = create_mock_crunch(&mut ctx);
+    let crunch3 = create_mock_crunch(&mut ctx);
 
     // Set config for first crunch
     set_crunch_emission_config(
@@ -265,7 +290,7 @@ async fn test_set_crunch_emission_config_max_slots_reached() {
 
     // Fill all 5 slots with different crunches
     for i in 0..coordinator_pool::constants::MAX_CRUNCHES_PER_COORDINATOR {
-        let crunch = Pubkey::new_unique();
+        let crunch = create_mock_crunch(&mut ctx);
         set_crunch_emission_config(
             &mut ctx.banks_client,
             &ctx.coordinator,
@@ -280,7 +305,7 @@ async fn test_set_crunch_emission_config_max_slots_reached() {
     }
 
     // Try to add a 6th crunch - should fail with MaxCrunchSlotsReached
-    let extra_crunch = Pubkey::new_unique();
+    let extra_crunch = create_mock_crunch(&mut ctx);
     let result = set_crunch_emission_config(
         &mut ctx.banks_client,
         &ctx.coordinator,
@@ -304,7 +329,7 @@ async fn test_set_crunch_emission_config_coordinator_not_found() {
 
     // Don't add coordinator to pool - it should fail
 
-    let crunch = Pubkey::new_unique();
+    let crunch = create_mock_crunch(&mut ctx);
 
     let result = set_crunch_emission_config(
         &mut ctx.banks_client,
@@ -369,7 +394,7 @@ async fn test_set_crunch_emission_config_over_max_amount() {
     .await
     .unwrap();
 
-    let crunch = Pubkey::new_unique();
+    let crunch = create_mock_crunch(&mut ctx);
 
     // Try to set config with default Pubkey (should fail)
     let result = set_crunch_emission_config(
@@ -403,7 +428,7 @@ async fn test_set_crunch_emission_config_zero_amounts() {
     .await
     .unwrap();
 
-    let crunch = Pubkey::new_unique();
+    let crunch = create_mock_crunch(&mut ctx);
 
     // Set config with zero amounts (should be valid)
     let result = set_crunch_emission_config(

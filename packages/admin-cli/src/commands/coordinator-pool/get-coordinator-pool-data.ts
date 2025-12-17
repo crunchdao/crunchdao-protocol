@@ -12,6 +12,18 @@ import * as readline from "readline";
 
 // Constants from Rust code
 const MAX_EVENTS = 52;
+const FRAC_64_MULTIPLIER = 1_000_000_000n;
+
+type SectionCounts = {
+  coordinators: number;
+  delegations: number;
+  selfDelegations: number;
+  events: number;
+  coordinatorEmissions: number;
+  crunchFundConfigs: number;
+  fundBudgets: number;
+  slashEvents: number;
+};
 
 export class GetCoordinatorPoolDataCommand extends BaseCommand {
   private expandedSections: Set<string> = new Set();
@@ -27,16 +39,7 @@ export class GetCoordinatorPoolDataCommand extends BaseCommand {
 
       // Fetch the coordinator pool data account using the SDK method
       const coordinatorPoolData = await this.fetchPoolData();
-
-      // Count non-default public keys
-      const coordinatorsCount = coordinatorPoolData.getCoordinators().length;
-
-      // Process delegation states
-      const nonZeroDelegations = coordinatorPoolData.getDelegations()?.length ?? 0;
-      const nonZeroSelfDelegations = coordinatorPoolData.getSelfDelegations()?.length ?? 0;
-
-      // Process events
-      const activeEventsCount = coordinatorPoolData.getNumEvents();
+      const snapshot = await coordinatorPoolData.getData();
 
       if (this.resolvedOptions.output === "json") {
         // JSON output
@@ -62,17 +65,39 @@ export class GetCoordinatorPoolDataCommand extends BaseCommand {
             })),
           })),
           numEvents: coordinatorPoolData.getEvents().length.toString(),
+          coordinatorEmissionsConfig: snapshot.coordinatorEmissionsConfig.map((cfg) => ({
+            coordinatorPct: cfg.coordinatorPct.toString(),
+            stakerPct: cfg.stakerPct.toString(),
+            crunchFundPct: cfg.crunchFundPct.toString(),
+          })),
+          coordinatorCrunchFundConfig: snapshot.coordinatorCrunchFundConfig.map((configs) =>
+            configs.map((cfg) => ({
+              crunch: cfg.crunch.toBase58(),
+              cruncherEmissionAmount: cfg.cruncherEmissionAmount.toString(),
+              dataproviderEmissionAmount: cfg.dataproviderEmissionAmount.toString(),
+              computeProviderEmissionAmount: cfg.computeProviderEmissionAmount.toString(),
+            }))
+          ),
+          fundBudget: snapshot.fundBudget.map((budget) => ({
+            crunchBalance: budget.crunchBalance.toString(),
+            coordinatorBalance: budget.coordinatorBalance.toString(),
+            delegatorBalance: budget.delegatorBalance.toString(),
+            numEvents: budget.numEvents.toString(),
+            events: budget.events.map((event) => ({
+              epoch: event.epoch.toString(),
+              crunchEmission: event.crunchEmission.toString(),
+              coordinatorEmission: event.coordinatorEmission.toString(),
+              delegatorEmission: event.delegatorEmission.toString(),
+              crunchSpent: event.crunchSpent.toString(),
+              coordinatorSpent: event.coordinatorSpent.toString(),
+              delegatorSpent: event.delegatorSpent.toString(),
+            })),
+          })),
+          numSlashEvents: snapshot.numSlashEvents.map((value) => value.toString()),
         });
       } else {
         // Interactive display
-        await this.displayInteractive(
-          coordinatorPoolDataAddress,
-          coordinatorPoolData,
-          coordinatorsCount,
-          nonZeroDelegations,
-          nonZeroSelfDelegations,
-          Number(activeEventsCount)
-        );
+        await this.displayInteractive(coordinatorPoolDataAddress, coordinatorPoolData);
       }
 
       this.displayActionComplete("Coordinator Pool Data fetched");
@@ -89,19 +114,10 @@ export class GetCoordinatorPoolDataCommand extends BaseCommand {
 
   private async displayInteractive(
     address: PublicKey,
-    initialData: CoordinatorPoolDataProxy,
-    coordinatorsCount: number,
-    nonZeroDelegations: number,
-    nonZeroSelfDelegations: number,
-    activeEventsCount: number
+    initialData: CoordinatorPoolDataProxy
   ): Promise<void> {
     let data = initialData;
-    let counts = {
-      coordinators: coordinatorsCount,
-      delegations: nonZeroDelegations,
-      selfDelegations: nonZeroSelfDelegations,
-      events: activeEventsCount,
-    };
+    let counts = this.calculateCounts(data);
 
     while (true) {
       const sections = [
@@ -114,6 +130,30 @@ export class GetCoordinatorPoolDataCommand extends BaseCommand {
           count: counts.selfDelegations,
         },
         { key: "e", name: "events", label: "Events", count: counts.events },
+        {
+          key: "m",
+          name: "coordinatorEmissions",
+          label: "Coordinator Emission Configs",
+          count: counts.coordinatorEmissions,
+        },
+        {
+          key: "k",
+          name: "crunchFundConfig",
+          label: "Crunch Fund Configs",
+          count: counts.crunchFundConfigs,
+        },
+        {
+          key: "b",
+          name: "fundBudget",
+          label: "Fund Budgets",
+          count: counts.fundBudgets,
+        },
+        {
+          key: "l",
+          name: "slashEvents",
+          label: "Slash Events",
+          count: counts.slashEvents,
+        },
       ];
       console.clear();
 
@@ -162,16 +202,14 @@ export class GetCoordinatorPoolDataCommand extends BaseCommand {
       // Display expanded sections
       for (const section of sections) {
         if (this.expandedSections.has(section.name)) {
-          this.displaySection(section.name, data, counts.events);
+          this.displaySection(section.name, data, counts);
         }
       }
 
       // Controls
       console.log(chalk.gray("\n" + "─".repeat(80)));
       console.log(
-        chalk.yellow("Press:"),
-        chalk.cyan("[c/s/d/f/e]"),
-        "to toggle sections,",
+        chalk.yellow("Press a listed key to toggle sections,"),
         chalk.cyan("[a]"),
         "to expand all,",
         chalk.cyan("[n]"),
@@ -196,11 +234,7 @@ export class GetCoordinatorPoolDataCommand extends BaseCommand {
         console.log(chalk.yellow("\n🔄 Reloading pool data..."));
         try {
           data = await this.fetchPoolData();
-          // Recalculate counts
-          counts.coordinators = data.getCoordinators().length;
-          counts.delegations = data.getDelegations()!.length;
-          counts.selfDelegations = data.getSelfDelegations()!.length;
-          counts.events = data.getEvents().length;
+          counts = this.calculateCounts(data);
         } catch (error) {
           console.error(chalk.red("❌ Error reloading data:"), error);
           await new Promise((resolve) => setTimeout(resolve, 2000));
@@ -225,10 +259,12 @@ export class GetCoordinatorPoolDataCommand extends BaseCommand {
   private displaySection(
     sectionName: string,
     data: CoordinatorPoolDataProxy,
-    activeEventsCount: number
+    counts: SectionCounts
   ): void {
     console.log(chalk.cyan.bold(`\n🔍 ${sectionName.toUpperCase()}`));
     console.log(chalk.gray("─".repeat(80)));
+
+    const snapshot = data.getSnapshot();
 
     switch (sectionName) {
       case "coordinators":
@@ -241,7 +277,22 @@ export class GetCoordinatorPoolDataCommand extends BaseCommand {
         this.displayDelegations(data.getSelfDelegations()!);
         break;
       case "events":
-        this.displayEvents(data.getEvents()!, activeEventsCount);
+        this.displayEvents(data.getEvents()!, counts.events);
+        break;
+      case "coordinatorEmissions":
+        this.displayCoordinatorEmissions(
+          snapshot.coordinatorEmissionsConfig,
+          snapshot.coordinators
+        );
+        break;
+      case "crunchFundConfig":
+        this.displayCrunchFundConfig(snapshot.coordinatorCrunchFundConfig, snapshot.coordinators);
+        break;
+      case "fundBudget":
+        this.displayFundBudgets(snapshot.fundBudget, snapshot.coordinators);
+        break;
+      case "slashEvents":
+        this.displaySlashEvents(snapshot.numSlashEvents, snapshot.coordinators);
         break;
     }
   }
@@ -296,6 +347,130 @@ export class GetCoordinatorPoolDataCommand extends BaseCommand {
             : chalk.red(formatCrunch(delState.deltaDelegation) + " CRNCH"),
         ]);
       }
+    });
+
+    console.log(table.toString());
+  }
+
+  private displayCoordinatorEmissions(configs: any[], coordinators: PublicKey[]): void {
+    const table = createTable({ colWidths: [8, 40, 15, 15, 15] });
+    table.push([
+      chalk.yellow("Index"),
+      chalk.yellow("Coordinator"),
+      chalk.yellow("Coordinator %"),
+      chalk.yellow("Staker %"),
+      chalk.yellow("Crunch Fund %"),
+    ]);
+
+    configs.forEach((config, index) => {
+      if (!this.coordinatorExists(coordinators, index)) {
+        return;
+      }
+
+      table.push([
+        chalk.white(index.toString()),
+        formatAddressWithLink(coordinators[index]!.toBase58(), this.network),
+        chalk.green(this.formatPercent(config.coordinatorPct)),
+        chalk.cyan(this.formatPercent(config.stakerPct)),
+        chalk.magenta(this.formatPercent(config.crunchFundPct)),
+      ]);
+    });
+
+    console.log(table.toString());
+  }
+
+  private displayCrunchFundConfig(configs: any[][], coordinators: PublicKey[]): void {
+    const table = createTable({ colWidths: [8, 8, 35, 20, 20, 20] });
+    table.push([
+      chalk.yellow("Coord"),
+      chalk.yellow("Slot"),
+      chalk.yellow("Crunch"),
+      chalk.yellow("Cruncher"),
+      chalk.yellow("Dataprovider"),
+      chalk.yellow("Compute"),
+    ]);
+
+    configs.forEach((crunchConfigs, coordIndex) => {
+      if (!this.coordinatorExists(coordinators, coordIndex)) {
+        return;
+      }
+
+      crunchConfigs.forEach((config, crunchIndex) => {
+        if (config.crunch.equals(PublicKey.default)) {
+          return;
+        }
+
+        table.push([
+          chalk.white(coordIndex.toString()),
+          chalk.white(crunchIndex.toString()),
+          formatAddressWithLink(config.crunch.toBase58(), this.network),
+          chalk.green(formatCrunch(config.cruncherEmissionAmount) + " CRNCH"),
+          chalk.cyan(formatCrunch(config.dataproviderEmissionAmount) + " CRNCH"),
+          chalk.magenta(formatCrunch(config.computeProviderEmissionAmount) + " CRNCH"),
+        ]);
+      });
+    });
+
+    console.log(table.toString());
+  }
+
+  private displayFundBudgets(budgets: any[], coordinators: PublicKey[]): void {
+    const table = createTable({ colWidths: [8, 35, 18, 18, 18, 12] });
+    table.push([
+      chalk.yellow("Coord"),
+      chalk.yellow("Coordinator"),
+      chalk.yellow("Crunch Bal"),
+      chalk.yellow("Coord Bal"),
+      chalk.yellow("Delegator Bal"),
+      chalk.yellow("# Events"),
+    ]);
+
+    budgets.forEach((budget, coordIndex) => {
+      if (!this.coordinatorExists(coordinators, coordIndex)) {
+        return;
+      }
+
+      const hasBalance =
+        budget.crunchBalance !== 0n ||
+        budget.coordinatorBalance !== 0n ||
+        budget.delegatorBalance !== 0n;
+      const hasEvents = budget.numEvents !== 0n;
+
+      if (!hasBalance && !hasEvents) {
+        return;
+      }
+
+      table.push([
+        chalk.white(coordIndex.toString()),
+        formatAddressWithLink(coordinators[coordIndex]!.toBase58(), this.network),
+        chalk.green(formatCrunch(budget.crunchBalance) + " CRNCH"),
+        chalk.cyan(formatCrunch(budget.coordinatorBalance) + " CRNCH"),
+        chalk.magenta(formatCrunch(budget.delegatorBalance) + " CRNCH"),
+        chalk.white(budget.numEvents.toString()),
+      ]);
+    });
+
+    console.log(table.toString());
+  }
+
+  private displaySlashEvents(numSlashEvents: bigint[], coordinators: PublicKey[]): void {
+    const table = createTable({ colWidths: [8, 40, 20] });
+    table.push([chalk.yellow("Coord"), chalk.yellow("Coordinator"), chalk.yellow("Slash Events")]);
+
+    numSlashEvents.forEach((count, coordIndex) => {
+      if (!this.coordinatorExists(coordinators, coordIndex)) {
+        return;
+      }
+
+      if (count === 0n) {
+        return;
+      }
+
+      table.push([
+        chalk.white(coordIndex.toString()),
+        formatAddressWithLink(coordinators[coordIndex]!.toBase58(), this.network),
+        chalk.white(count.toString()),
+      ]);
     });
 
     console.log(table.toString());
@@ -356,6 +531,64 @@ export class GetCoordinatorPoolDataCommand extends BaseCommand {
         console.log(eventDataTable.toString());
       }
     }
+  }
+
+  private coordinatorExists(coordinators: PublicKey[], index: number): boolean {
+    const coordinator = coordinators[index];
+    return !!coordinator && !coordinator.equals(PublicKey.default);
+  }
+
+  private formatPercent(value: bigint | number): string {
+    const numeric = typeof value === "bigint" ? Number(value) : value;
+    const percent = (numeric / Number(FRAC_64_MULTIPLIER)) * 100;
+    return `${percent.toFixed(2)}%`;
+  }
+
+  private calculateCounts(data: CoordinatorPoolDataProxy): SectionCounts {
+    const snapshot = data.getSnapshot();
+    const getExists = (index: number) => this.coordinatorExists(snapshot.coordinators, index);
+
+    const crunchFundConfigs = snapshot.coordinatorCrunchFundConfig.reduce(
+      (total, configs, coordIndex) => {
+        if (!getExists(coordIndex)) {
+          return total;
+        }
+        const active = configs.filter((config) => !config.crunch.equals(PublicKey.default)).length;
+        return total + active;
+      },
+      0
+    );
+
+    const fundBudgets = snapshot.fundBudget.filter((budget, coordIndex) => {
+      if (!getExists(coordIndex)) {
+        return false;
+      }
+      const hasBalance =
+        budget.crunchBalance !== 0n ||
+        budget.coordinatorBalance !== 0n ||
+        budget.delegatorBalance !== 0n;
+      const hasEvents = budget.numEvents !== 0n;
+      return hasBalance || hasEvents;
+    }).length;
+
+    const slashEvents = snapshot.numSlashEvents.filter(
+      (count, coordIndex) => getExists(coordIndex) && count !== 0n
+    ).length;
+
+    const coordinatorEmissions = snapshot.coordinatorEmissionsConfig.filter((_, index) =>
+      getExists(index)
+    ).length;
+
+    return {
+      coordinators: data.getCoordinators().length,
+      delegations: data.getDelegations()!.length,
+      selfDelegations: data.getSelfDelegations()!.length,
+      events: Number(data.getNumEvents()),
+      coordinatorEmissions,
+      crunchFundConfigs,
+      fundBudgets,
+      slashEvents,
+    };
   }
 
   private waitForKeypress(): Promise<string> {

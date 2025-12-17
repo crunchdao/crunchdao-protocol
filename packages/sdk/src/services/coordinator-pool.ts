@@ -22,11 +22,10 @@ export {
 export { COORDINATOR_POOL_CONFIG } from "./coordinator-pool/constants";
 export { SEASONS_SEED } from "./coordinator-pool/constants";
 
-// Actual size needed with indices for crunchers and pubkeys for provides is 8,407,688 bytes
-// see COORDINATOR ACCOUNT CALCULATION SHEET
-const COORDINATOR_POOL_DATA_SPACE = 9 * 1024 * 1024;
-const EMISSION_CHECKPOINTS_BUFFER_SPACE = 5_992_136; // 5.71 MB for emission checkpoints (8 + 8 + 1720 + 5990400)
-const ADDRESS_INDEX_MAP_SPACE = 7_500_000; // 7.2 MB for address index map, with 2_00_000 items and a bit more
+// Space calculations based on MAX_COORDINATORS=30, MAX_ADDRESS_INDICES=10,000
+const COORDINATOR_POOL_DATA_SPACE = 997_056; // 0.88 MB - 30 coordinators × 52 events with fund budgets
+const EMISSION_CHECKPOINTS_BUFFER_SPACE = 207_456; // 0.18 MB - 30 coordinators × 12 checkpoints (520 bytes each)
+const ADDRESS_INDEX_MAP_SPACE = 400_008; // 0.34 MB - 10,000 addresses at 36 bytes each (Pubkey + u32 index)
 
 /**
  * Get the reward custody token account address for the coordinator pool
@@ -141,7 +140,7 @@ export async function getCoordinatorPoolData(
 }
 
 export type CoordinatorPoolConfigOptions = {
-  rewardAuthority: Keypair;
+  rewardAuthority: PublicKey;
   base_emission: BN;
   coordinatorMinActivationSelfstake: BN;
   coordinatorMinActiveStake: BN;
@@ -166,6 +165,28 @@ export async function initializeCoordinatorPool(
   const addressIndexMapLamports = await connection.getMinimumBalanceForRentExemption(
     ADDRESS_INDEX_MAP_SPACE
   );
+
+  // Check if wallet has sufficient balance
+  const totalLamportsNeeded =
+    poolDataLamports + emissionCheckpointsLamports + addressIndexMapLamports;
+  const walletBalance = await connection.getBalance(provider.wallet.publicKey);
+
+  if (walletBalance < totalLamportsNeeded) {
+    const shortfall = totalLamportsNeeded - walletBalance;
+    const totalSol = totalLamportsNeeded / 1e9;
+    const currentSol = walletBalance / 1e9;
+    const shortfallSol = shortfall / 1e9;
+
+    throw new Error(
+      `Insufficient balance to initialize CoordinatorPool.\n` +
+        `Required: ${totalSol.toFixed(9)} SOL (${totalLamportsNeeded} lamports)\n` +
+        `  - Pool Data: ${(poolDataLamports / 1e9).toFixed(9)} SOL\n` +
+        `  - Emission Checkpoints: ${(emissionCheckpointsLamports / 1e9).toFixed(9)} SOL\n` +
+        `  - Address Index Map: ${(addressIndexMapLamports / 1e9).toFixed(9)} SOL\n` +
+        `Current Balance: ${currentSol.toFixed(9)} SOL (${walletBalance} lamports)\n` +
+        `Shortfall: ${shortfallSol.toFixed(9)} SOL (${shortfall} lamports)`
+    );
+  }
 
   // Create address index map in a separate transaction first (too large to fit with other accounts)
   const addressIndexMapInstructions: TransactionInstruction[] = [];
@@ -216,10 +237,7 @@ export async function initializeCoordinatorPool(
   );
 
   //only here so build does not trip over unused variable
-  log.debug(
-    "rewardProgramAuthority",
-    coordinatorPoolConfigOptions.rewardAuthority.publicKey.toBase58()
-  );
+  log.debug("rewardProgramAuthority", coordinatorPoolConfigOptions.rewardAuthority.toBase58());
 
   log.debug("poolDataKeypair", poolDataKeypair.publicKey.toBase58());
   log.debug(
@@ -231,7 +249,7 @@ export async function initializeCoordinatorPool(
   instructions.push(
     await coordinatorPoolProgram.methods
       .initializePool(
-        coordinatorPoolConfigOptions.rewardAuthority.publicKey,
+        coordinatorPoolConfigOptions.rewardAuthority,
         coordinatorPoolConfigOptions.base_emission,
         coordinatorPoolConfigOptions.coordinatorMinActivationSelfstake,
         coordinatorPoolConfigOptions.coordinatorMinActiveStake,

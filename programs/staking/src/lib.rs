@@ -10,7 +10,7 @@ use anchor_lang::prelude::*;
 use instructions::*;
 use state::*;
 
-declare_id!("F5JK739h8ADzhG5xGwezYcYVq4enYM1LPuCkbwQg13G2");
+declare_id!("CRnpuDB2r5FBd9Yufh4MTUbEYEetkVspS7BTRF9Vcz7C");
 
 #[program]
 pub mod staking {
