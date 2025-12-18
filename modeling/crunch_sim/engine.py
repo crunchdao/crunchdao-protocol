@@ -74,8 +74,21 @@ class SimulationEngine:
         self.min_activation_selfstake = coord_params.get('min_activation_selfstake', 50_000)
         self.min_active_stake = coord_params.get('min_active_stake', 100_000)
 
-        # Seasons
-        self.seasons = self.config.get('seasons', [])
+        # Seasons - parse into crunch_modeling.Season objects
+        self.seasons = []
+        for season_config in self.config.get('seasons', []):
+            season = crunch_modeling.Season(
+                start_epoch=season_config['start_epoch'],
+                end_epoch=season_config['end_epoch'],
+                epoch_emission=season_config.get('epoch_emission', 0),
+                coordinators=season_config.get('coordinators', [])
+            )
+            self.seasons.append({
+                'name': season_config.get('name', 'Unnamed Season'),
+                'season_obj': season,
+                'start_epoch': season_config['start_epoch'],
+                'end_epoch': season_config['end_epoch'],
+            })
 
         # Checkpoints
         checkpoint_configs = self.config.get('checkpoints', [])
@@ -85,18 +98,12 @@ class SimulationEngine:
             if epoch is not None and callback_name:
                 self.checkpoints[epoch] = callback_name
 
-    def _get_current_season(self, epoch: int) -> Dict[str, Any]:
-        """Get current season configuration for given epoch."""
-        for season in self.seasons:
-            if season['start_epoch'] <= epoch <= season['end_epoch']:
-                return season
-        # Default season
-        return {
-            'name': 'default',
-            'emission_multiplier': 1.0,
-            'start_epoch': 0,
-            'end_epoch': self.total_epochs,
-        }
+    def _get_current_season(self, epoch: int):
+        """Get current season for given epoch, or None if no active season."""
+        for season_info in self.seasons:
+            if season_info['start_epoch'] <= epoch <= season_info['end_epoch']:
+                return season_info
+        return None
 
     def _instantiate_strategy(self, strategy_config: Dict[str, Any], strategy_type: str):
         """
@@ -239,31 +246,29 @@ class SimulationEngine:
         if callbacks is None:
             callbacks = {}
 
-        current_season = None
-        current_emission = self.base_emission
+        current_season_info = None
 
         for epoch in range(self.total_epochs):
             # Check for season change
-            season = self._get_current_season(epoch)
-            if season != current_season:
-                old_season = current_season
-                current_season = season
-                current_emission = int(self.base_emission * season['emission_multiplier'])
+            season_info = self._get_current_season(epoch)
+            if season_info != current_season_info:
+                old_season_info = current_season_info
+                current_season_info = season_info
 
                 # Notify strategies of season change
-                if old_season is not None:
+                if old_season_info is not None:
                     for coord in self.coordinators:
                         coord['strategy'].on_season_change(
-                            old_season.get('name'),
-                            season.get('name'),
+                            old_season_info.get('name'),
+                            season_info.get('name') if season_info else None,
                             self.pool,
                             coord['index']
                         )
                     for group in self.staker_groups:
                         for pk in group['staker_pks']:
                             group['strategy'].on_season_change(
-                                old_season.get('name'),
-                                season.get('name'),
+                                old_season_info.get('name'),
+                                season_info.get('name') if season_info else None,
                                 self.pool,
                                 pk
                             )
@@ -272,8 +277,8 @@ class SimulationEngine:
             context = {
                 'epoch': epoch,
                 'week': epoch / self.epochs_per_week,
-                'season': current_season['name'] if current_season else 'default',
-                'emission': current_emission,
+                'season': season_info['name'] if season_info else 'default',
+                'emission': self.base_emission,  # Base emission (season handled in Rust)
                 'max_effective_stake': self.max_effective_stake,
                 'engine': self,  # Pass engine reference for checkpoint tracking
             }
@@ -309,9 +314,12 @@ class SimulationEngine:
                 if callback_name in callbacks:
                     callbacks[callback_name](epoch, self.pool, context)
 
+            # Get active season object (if any)
+            active_season = season_info['season_obj'] if season_info else None
+
             # Advance epoch with the populated buffer from context
             self.pool.advance_epoch(
-                base_emission=current_emission,
+                base_emission=self.base_emission,
                 current_epoch=epoch + 1,
                 max_effective_stake=self.max_effective_stake,
                 coordinator_fund_pct=self.coordinator_fund_pct,
@@ -319,6 +327,7 @@ class SimulationEngine:
                 coordinator_min_activation_selfstake=self.min_activation_selfstake,
                 coordinator_min_active_stake=self.min_active_stake,
                 emission_checkpoints_buffer=context['emission_checkpoints_buffer'],
+                season=active_season,
             )
 
             # Collect data
