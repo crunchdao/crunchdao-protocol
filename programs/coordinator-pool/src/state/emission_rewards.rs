@@ -256,10 +256,10 @@ pub fn calculate_epoch_rewards(
     crunchers.truncate(MAX_CRUNCHERS_PER_CHECKPOINT);
 
     data_providers.sort_by(|a, b| b.amount.cmp(&a.amount));
-    crunchers.truncate(MAX_CRUNCHERS_PER_CHECKPOINT);
+    crunchers.truncate(MAX_PROVIDERS_PER_CHECKPOINT);
 
     compute_providers.sort_by(|a, b| b.amount.cmp(&a.amount));
-    crunchers.truncate(MAX_CRUNCHERS_PER_CHECKPOINT);
+    crunchers.truncate(MAX_PROVIDERS_PER_CHECKPOINT);
 
     let cruncher_rewards = crunchers
         .iter()
