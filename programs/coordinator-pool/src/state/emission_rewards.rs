@@ -374,7 +374,7 @@ mod tests {
             compute_providers: [crate::state::emission_checkpoint::ComputeProviderReward {
                 reward_pct: 0,
                 provider: Pubkey::default(),
-            }; MAX_COMPUTE_PROVIDERS_PER_CHECKPOINT],
+            }; MAX_PROVIDERS_PER_CHECKPOINT],
             data_providers: [crate::state::emission_checkpoint::DataProviderReward {
                 reward_pct: 0,
                 provider: Pubkey::default(),
