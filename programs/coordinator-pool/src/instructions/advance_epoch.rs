@@ -8,7 +8,6 @@ use crate::state::season::Seasons;
 use crate::utils::clock::get_current_epoch;
 use anchor_spl::token::TokenAccount;
 
-//trigger test comment
 #[derive(Accounts)]
 pub struct AdvanceEpoch<'info> {
     pub signer: Signer<'info>,
