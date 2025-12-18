@@ -21,6 +21,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Cache cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            . -> target
+
+      - name: Cache sccache
+        uses: actions/cache@v4
+        with:
+          path: /sccache
+          key: ${{ runner.os }}-sccache-${{ hashFiles('Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-sccache-
+
       - uses: solana-developers/github-actions/extract-versions@v0.2.5
         id: versions
 
@@ -109,20 +123,25 @@ jobs:
         with:
           tool: cargo-nextest
 
+      - name: Install sccache
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y sccache
+
       - name: Run Cargo tests and generate JUnit report
         run: |
           # Unset BPF-related environment variables
           unset CARGO_BUILD_TARGET
           unset RUSTFLAGS
-          # Clear any BPF build artifacts to ensure native build
-          cargo clean
+
+          export RUSTC_WRAPPER="$(which sccache)"
+          export SCCACHE_DIR=/sccache
+          mkdir -p "$SCCACHE_DIR"
+          sccache --show-stats || true
 
           # Build all BPF programs for integration tests
-          # Build coordinator with test-helpers feature (required for test-only instructions like set_last_crunch)
-          # Build other programs normally
           # Must be done after cargo clean to ensure programs are available for integration tests
           anchor build
-          (cd programs/coordinator && cargo build-sbf --features test-helpers)
 
           # Run tests with cargo-nextest (generates JUnit in target/nextest/default/)
           # This will fail the build if compilation fails or tests fail
@@ -138,10 +157,15 @@ jobs:
             ls -la target/nextest/default/ || echo "Directory does not exist"
             exit 1
           fi
+          sccache --show-stats
         env:
           CARGO_TERM_COLOR: always
+          SCCACHE_DIR: ~/.cache/sccache
 
       - uses: solana-developers/github-actions/run-tests@v0.2.5
+        env:
+          ANCHOR_SKIP_BUILD: "1"
+          ANCHOR_TEST_USE_SBF_CACHE: "1"
         with:
           solana_version: ${{ steps.versions.outputs.solana_version }}
           anchor_version: ${{ steps.versions.outputs.anchor_version }}
