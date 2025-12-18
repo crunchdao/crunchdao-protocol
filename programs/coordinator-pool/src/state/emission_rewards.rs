@@ -236,7 +236,7 @@ pub fn calculate_epoch_rewards(
         )?;
     }
 
-    //now in looping through participants and the fund configs we can assign the amounts
+    // Now in looping through participants and the fund configs we can assign the amounts
     let crunch_fund_used = calculate_amounts_for_participants(
         &crunch_checkpoint_count,
         &mut crunchers,
