@@ -203,21 +203,11 @@ fn calculate_amounts_for_providers(
     Ok(funds_used)
 }
 
-/// Calculate rewards for all participants based on checkpoints and configured funds
-/// On a high level what happens, first loop.
-/// 1. Go over all the checkpoints in the epoch
-/// 2. aggregate the total fraction per crunch per cruncher
-///
-/// An alternative way of sort_and_trim_participants now could be to go over all the crunchers,
-/// calculate the amounts in money per cruncher add that to one big Vec
-/// then sort and trim back to the size, how could that be problematic?
-/// Then trim down the lists of crunchers per crunch to  sorted by crunch
-///
-/// For each crunch in the epoch:
-/// 1. Find all checkpoints for that crunch
-/// 2. Average the reward fractions across checkpoints for each participant
-/// 3. Multiply average fraction by configured fund to get final reward
-/// 4. Accumulate into result vectors
+/// Calculate rewards for all participants based on checkpoints and configured funds.
+/// 1. For each crunch we collect every checkpoint in the epoch
+/// 2. aggregate each participant's frac64 contribution
+/// 3. normalize by the number of checkpoints processed for that crunch,
+/// 4. translate the normalized fractions into concrete token amounts using the configured funds.
 pub fn calculate_epoch_rewards(
     epoch: u64,
     checkpoints: &[EmissionCheckpoint; MAX_CHECKPOINTS_PER_COORDINATOR],
