@@ -46,3 +46,5 @@ integration-tests/target
 prizes_payout.json
 tests/exampl_call.ts
 tests/ignoreme.text
+programs/coordinator-pool/target/debug/
+programs/coordinator-pool/src/instructions/advance_epoch.rs
