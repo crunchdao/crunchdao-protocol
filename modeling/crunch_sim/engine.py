@@ -333,7 +333,7 @@ class SimulationEngine:
             # Collect data
             self.data['epoch'].append(epoch + 1)
             self.data['week'].append((epoch + 1) / self.epochs_per_week)
-            self.data['season'].append(current_season['name'] if current_season else 'default')
+            self.data['season'].append(season_info['name'] if season_info else 'default')
 
             # Track emission checkpoints for this epoch
             epoch_checkpoints_by_coord = {}
@@ -363,25 +363,17 @@ class SimulationEngine:
                 # Get checkpoint drains for this epoch
                 drain_amount = epoch_checkpoints_by_coord.get(idx, 0)
 
-                # Calculate coordinator and delegator emissions from the Event data
-                # The event stores reward ratios which encode the emissions:
-                # emission = ratio * delegation / FRAC_64
+                # Get emissions from the FundBudget events
+                # These store the actual emissions added to coordinator vs delegator funds
                 coordinator_emission = 0
                 delegator_emission = 0
 
-                # Get the event for the current epoch (events are indexed by num_events)
-                event_index = self.pool.num_events - 1
-                if event_index >= 0:
-                    event = self.pool.get_event(event_index)
-                    event_data = event.get_coordinator_event_data(idx)
-
-                    # Calculate emissions from ratios and delegations
-                    # ratio = emission * FRAC_64 / delegation
-                    # Therefore: emission = ratio * delegation / FRAC_64
-                    FRAC_64 = 0x10000000000000000  # 2^64
-
-                    coordinator_emission = (event_data.self_reward_ratio * self_del.total_delegation) // FRAC_64
-                    delegator_emission = (event_data.other_reward_ratio * other_del.total_delegation) // FRAC_64
+                # Get the latest fund budget event for this coordinator
+                fund_budget = self.pool.get_fund_budget(idx)
+                if fund_budget.num_events > 0:
+                    latest_event = fund_budget.get_latest_event()
+                    coordinator_emission = latest_event.coordinator_emission
+                    delegator_emission = latest_event.delegator_emission
 
                 # Calculate cumulative drains and emissions
                 if len(self.data[f'coord{i}_cumulative_drains']) > 0:
