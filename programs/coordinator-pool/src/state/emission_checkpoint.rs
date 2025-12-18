@@ -7,41 +7,43 @@ use {
 // Maximum number of participants per checkpoint
 //in practive we cannot reach that because the instruction size limits will be hit first at < 20  crunchers
 pub const MAX_CRUNCHERS_PER_CHECKPOINT: usize = 20;
-pub const MAX_COMPUTE_PROVIDERS_PER_CHECKPOINT: usize = 2;
-pub const MAX_DATA_PROVIDERS_PER_CHECKPOINT: usize = 2;
+pub const MAX_PROVIDERS_PER_CHECKPOINT: usize = 2;
+pub const MAX_COMPUTE_PROVIDERS_PER_CHECKPOINT: usize = MAX_PROVIDERS_PER_CHECKPOINT;
+pub const MAX_DATA_PROVIDERS_PER_CHECKPOINT: usize = MAX_PROVIDERS_PER_CHECKPOINT;
 
 pub const MAX_CHECKPOINTS_PER_COORDINATOR: usize = 12; // Ring buffer of last 12 checkpoints
 
-#[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Zeroable, Pod, Eq, Debug, PartialEq)]
+#[derive(
+    AnchorSerialize, AnchorDeserialize, Clone, Copy, Default, Zeroable, Pod, Eq, Debug, PartialEq,
+)]
 #[repr(C)]
-pub struct CruncherEmission {
-    pub reward: u64, //reward is in percentage of fund per epoch
+pub struct CruncherReward {
+    pub reward_pct: u64, //reward is in percentage of fund per epoch
     pub cruncher_index: u32,
     pub _padding: [u8; 4],
 }
 
-#[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Zeroable, Pod, Eq, Debug, PartialEq)]
+#[derive(
+    AnchorSerialize, AnchorDeserialize, Clone, Copy, Default, Zeroable, Pod, Eq, Debug, PartialEq,
+)]
 #[repr(C)]
-pub struct ComputeProviderEmission {
-    pub reward: u64,              // reward is in percentage of fund per epoch
-    pub compute_provider: Pubkey, // Changed from u32 to Pubkey (32 bytes)
+pub struct ProviderReward {
+    pub reward_pct: u64,  // reward is in percentage of fund per epoch
+    pub provider: Pubkey, // Changed from u32 to Pubkey (32 bytes)
 }
 
-#[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Zeroable, Pod, Eq, Debug, PartialEq)]
-#[repr(C)]
-pub struct DataProviderEmission {
-    pub reward: u64,           // reward is in percentage of fund per epoch
-    pub data_provider: Pubkey, // Changed from u32 to Pubkey (32 bytes)
-}
+// Type aliases for clarity - both compute and data providers use the same struct
+pub type ComputeProviderReward = ProviderReward;
+pub type DataProviderReward = ProviderReward;
 
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Zeroable, Pod, Eq, Debug, PartialEq)]
 #[repr(C)]
 pub struct EmissionCheckpoint {
     pub crunch: Pubkey,
     pub epoch: u64,
-    pub crunchers: [CruncherEmission; MAX_CRUNCHERS_PER_CHECKPOINT],
-    pub compute_providers: [ComputeProviderEmission; MAX_COMPUTE_PROVIDERS_PER_CHECKPOINT],
-    pub data_providers: [DataProviderEmission; MAX_DATA_PROVIDERS_PER_CHECKPOINT],
+    pub crunchers: [CruncherReward; MAX_CRUNCHERS_PER_CHECKPOINT],
+    pub compute_providers: [ProviderReward; MAX_COMPUTE_PROVIDERS_PER_CHECKPOINT],
+    pub data_providers: [ProviderReward; MAX_DATA_PROVIDERS_PER_CHECKPOINT],
 }
 
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Zeroable, Pod, Eq, Debug, PartialEq)]

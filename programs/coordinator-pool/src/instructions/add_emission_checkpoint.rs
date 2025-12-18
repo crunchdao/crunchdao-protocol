@@ -7,7 +7,7 @@ use crate::state::address_index_map::AddressIndexMapper;
 use crate::state::config::CoordinatorPoolConfig;
 use crate::state::coordinator_pool::CoordinatorPoolData;
 use crate::state::emission_checkpoint::{
-    ComputeProviderEmission, CruncherEmission, DataProviderEmission, EmissionCheckpointsBuffer,
+    ComputeProviderReward, CruncherReward, DataProviderReward, EmissionCheckpointsBuffer,
     MAX_CHECKPOINTS_PER_COORDINATOR, MAX_COMPUTE_PROVIDERS_PER_CHECKPOINT,
     MAX_CRUNCHERS_PER_CHECKPOINT, MAX_DATA_PROVIDERS_PER_CHECKPOINT,
 };
@@ -179,26 +179,26 @@ pub fn add_emission_checkpoint(
     checkpoint.epoch = get_current_epoch()?;
 
     // Initialize all emissions to default (zero)
-    checkpoint.crunchers = [CruncherEmission {
-        reward: 0,
+    checkpoint.crunchers = [CruncherReward {
+        reward_pct: 0,
         cruncher_index: 0,
         _padding: [0; 4],
     }; MAX_CRUNCHERS_PER_CHECKPOINT];
 
-    checkpoint.compute_providers = [ComputeProviderEmission {
-        reward: 0,
-        compute_provider: Pubkey::default(), // Changed to Pubkey::default()
+    checkpoint.compute_providers = [ComputeProviderReward {
+        reward_pct: 0,
+        provider: Pubkey::default(),
     }; MAX_COMPUTE_PROVIDERS_PER_CHECKPOINT];
 
-    checkpoint.data_providers = [DataProviderEmission {
-        reward: 0,
-        data_provider: Pubkey::default(), // Changed to Pubkey::default()
+    checkpoint.data_providers = [DataProviderReward {
+        reward_pct: 0,
+        provider: Pubkey::default(),
     }; MAX_DATA_PROVIDERS_PER_CHECKPOINT];
 
     // Fill in the cruncher emissions
     for i in 0..cruncher_indices.len() {
-        checkpoint.crunchers[i] = CruncherEmission {
-            reward: cruncher_rewards[i],
+        checkpoint.crunchers[i] = CruncherReward {
+            reward_pct: cruncher_rewards[i],
             cruncher_index: cruncher_indices[i],
             _padding: [0; 4],
         };
@@ -206,17 +206,17 @@ pub fn add_emission_checkpoint(
 
     // Fill in the compute provider emissions
     for i in 0..compute_provider_addresses.len() {
-        checkpoint.compute_providers[i] = ComputeProviderEmission {
-            reward: compute_provider_rewards[i],
-            compute_provider: compute_provider_addresses[i], // Changed to use address
+        checkpoint.compute_providers[i] = ComputeProviderReward {
+            reward_pct: compute_provider_rewards[i],
+            provider: compute_provider_addresses[i],
         };
     }
 
     // Fill in the data provider emissions
     for i in 0..data_provider_addresses.len() {
-        checkpoint.data_providers[i] = DataProviderEmission {
-            reward: data_provider_rewards[i],
-            data_provider: data_provider_addresses[i], // Changed to use address
+        checkpoint.data_providers[i] = DataProviderReward {
+            reward_pct: data_provider_rewards[i],
+            provider: data_provider_addresses[i],
         };
     }
 
