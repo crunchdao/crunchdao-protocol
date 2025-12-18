@@ -196,13 +196,13 @@ pub mod coordinator_pool {
         )
     }
 
-    pub fn set_crunch_emission_config(
-        ctx: Context<SetCrunchEmissionConfig>,
+    pub fn set_crunch_fund_config(
+        ctx: Context<SetCrunchFundConfig>,
         cruncher_emission_amount: u64,
         dataprovider_emission_amount: u64,
         compute_provider_emission_amount: u64,
     ) -> Result<()> {
-        instructions::set_crunch_emission_config::set_crunch_emission_config(
+        instructions::set_crunch_fund_config::set_crunch_fund_config(
             ctx,
             cruncher_emission_amount,
             dataprovider_emission_amount,
@@ -210,13 +210,13 @@ pub mod coordinator_pool {
         )
     }
 
-    pub fn update_coordinator_emission_config(
-        ctx: Context<UpdateCoordinatorEmissionConfig>,
+    pub fn set_coordinator_emission_config(
+        ctx: Context<SetCoordinatorEmissionConfig>,
         coordinator_pct: u64,
         staker_pct: u64,
         crunch_fund_pct: u64,
     ) -> Result<()> {
-        instructions::update_coordinator_emission_config::update_coordinator_emission_config(
+        instructions::set_coordinator_emission_config::set_coordinator_emission_config(
             ctx,
             coordinator_pct,
             staker_pct,

@@ -19,7 +19,7 @@ import {
   createStakingConfig,
   StakingClient,
   registerCoordinator,
-  updateCoordinatorEmissionConfigInstruction,
+  setCoordinatorEmissionConfigInstruction,
 } from "@crunchdao/sdk";
 import { getStakingAccountAddress } from "@crunchdao/sdk/pdas";
 
@@ -268,7 +268,7 @@ describe("the stakingpool admin should setup the staking pool", () => {
     log.info("poolConfig before", poolConfig);
 
     //just check that it is called correctly validation are done in integration tests
-    await updateCoordinatorEmissionConfigInstruction(
+    await setCoordinatorEmissionConfigInstruction(
       poolProgram,
       COORDINATOR_STAKING_KEYPAIR.publicKey,
       10n,

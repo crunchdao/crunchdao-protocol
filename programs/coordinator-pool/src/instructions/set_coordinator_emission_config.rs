@@ -12,7 +12,7 @@ use crate::state::season::Seasons;
 use crate::utils::types::FRAC_64_MULTIPLIER;
 
 #[derive(Accounts)]
-pub struct UpdateCoordinatorEmissionConfig<'info> {
+pub struct SetCoordinatorEmissionConfig<'info> {
     pub coordinator: Signer<'info>,
 
     #[account(
@@ -32,8 +32,8 @@ pub struct UpdateCoordinatorEmissionConfig<'info> {
     pub seasons: Account<'info, Seasons>,
 }
 
-pub fn update_coordinator_emission_config(
-    ctx: Context<UpdateCoordinatorEmissionConfig>,
+pub fn set_coordinator_emission_config(
+    ctx: Context<SetCoordinatorEmissionConfig>,
     coordinator_pct: u64,
     staker_pct: u64,
     crunch_fund_pct: u64,

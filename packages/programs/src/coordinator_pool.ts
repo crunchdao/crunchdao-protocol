@@ -2015,16 +2015,113 @@ export type CoordinatorPool = {
       ]
     },
     {
-      "name": "setCrunchEmissionConfig",
+      "name": "setCoordinatorEmissionConfig",
       "discriminator": [
-        244,
-        60,
-        226,
-        216,
-        13,
-        107,
-        19,
-        102
+        152,
+        130,
+        37,
+        221,
+        80,
+        81,
+        176,
+        208
+      ],
+      "accounts": [
+        {
+          "name": "coordinator",
+          "signer": true
+        },
+        {
+          "name": "poolConfig",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  51
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "coordinatorPoolData",
+          "writable": true,
+          "relations": [
+            "poolConfig"
+          ]
+        },
+        {
+          "name": "seasons",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  101,
+                  97,
+                  115,
+                  111,
+                  110,
+                  115
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "coordinatorPct",
+          "type": "u64"
+        },
+        {
+          "name": "stakerPct",
+          "type": "u64"
+        },
+        {
+          "name": "crunchFundPct",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "setCrunchFundConfig",
+      "discriminator": [
+        195,
+        48,
+        112,
+        221,
+        126,
+        142,
+        193,
+        174
       ],
       "accounts": [
         {
@@ -2632,103 +2729,6 @@ export type CoordinatorPool = {
       "args": [
         {
           "name": "baseEmission",
-          "type": "u64"
-        }
-      ]
-    },
-    {
-      "name": "updateCoordinatorEmissionConfig",
-      "discriminator": [
-        199,
-        50,
-        47,
-        246,
-        239,
-        168,
-        82,
-        227
-      ],
-      "accounts": [
-        {
-          "name": "coordinator",
-          "signer": true
-        },
-        {
-          "name": "poolConfig",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  111,
-                  114,
-                  100,
-                  105,
-                  110,
-                  97,
-                  116,
-                  111,
-                  114,
-                  95,
-                  112,
-                  111,
-                  111,
-                  108,
-                  95,
-                  99,
-                  111,
-                  110,
-                  102,
-                  105,
-                  103,
-                  95,
-                  118,
-                  51
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "coordinatorPoolData",
-          "writable": true,
-          "relations": [
-            "poolConfig"
-          ]
-        },
-        {
-          "name": "seasons",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  115,
-                  101,
-                  97,
-                  115,
-                  111,
-                  110,
-                  115
-                ]
-              }
-            ]
-          }
-        }
-      ],
-      "args": [
-        {
-          "name": "coordinatorPct",
-          "type": "u64"
-        },
-        {
-          "name": "stakerPct",
-          "type": "u64"
-        },
-        {
-          "name": "crunchFundPct",
           "type": "u64"
         }
       ]
@@ -4105,7 +4105,7 @@ export type CoordinatorPool = {
                   "array": [
                     {
                       "defined": {
-                        "name": "crunchEmissionConfig"
+                        "name": "crunchFundConfig"
                       }
                     },
                     5
@@ -4175,7 +4175,7 @@ export type CoordinatorPool = {
       }
     },
     {
-      "name": "crunchEmissionConfig",
+      "name": "crunchFundConfig",
       "repr": {
         "kind": "c"
       },

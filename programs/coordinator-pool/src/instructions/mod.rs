@@ -25,11 +25,11 @@ pub use slash::*;
 pub mod validate_min_stake;
 pub use validate_min_stake::*;
 
-pub mod set_crunch_emission_config;
-pub use set_crunch_emission_config::*;
+pub mod set_crunch_fund_config;
+pub use set_crunch_fund_config::*;
 
-pub mod update_coordinator_emission_config;
-pub use update_coordinator_emission_config::*;
+pub mod set_coordinator_emission_config;
+pub use set_coordinator_emission_config::*;
 
 pub mod add_emission_checkpoint;
 pub use add_emission_checkpoint::*;

@@ -5,6 +5,7 @@ import { RegisterCommand } from "./commands/register";
 import { GetCommand } from "./commands/get";
 import { GetConfigCommand } from "./commands/get-config";
 import { SetEmissionConfigCommand } from "./commands/set-emission-config";
+import { SetCrunchFundConfigCommand } from "./commands/set-crunch-fund-config";
 import { CreateCommand } from "./commands/create";
 import { StartCommand } from "./commands/start";
 import { GetCrunchCommand } from "./commands/get-crunch";
@@ -16,7 +17,6 @@ import { DrainCommand } from "./commands/drain";
 import { CheckpointCommand } from "./commands/checkpoint";
 import { ListCrunchesCommand } from "./commands/list-crunches";
 import { CheckPrizeAtasCommand } from "./commands/check-prize-atas";
-import { SetCrunchEmissionConfigCommand } from "./commands/set-crunch-emission-config";
 import { EmissionCheckpointCommand } from "./commands/emission-checkpoint";
 import packageJson from "../package.json";
 import chalk from "chalk";
@@ -294,9 +294,9 @@ crunchCommand
   );
 
 crunchCommand
-  .command("set-emission-config")
+  .command("set-fund-config")
   .description(
-    "Set crunch emission configuration for cruncher, dataprovider, and compute provider rewards"
+    "Set crunch fund configuration for cruncher, dataprovider, and compute provider rewards"
   )
   .argument("<crunchName>", "Name of the crunch")
   .argument("<cruncherEmissionAmount>", "Emission amount for crunchers")
@@ -311,7 +311,7 @@ crunchCommand
         computeProviderEmissionAmount
       ) => {
         const opts = program.opts();
-        const cmd = new SetCrunchEmissionConfigCommand(opts);
+        const cmd = new SetCrunchFundConfigCommand(opts);
         await cmd.execute(
           crunchName,
           cruncherEmissionAmount,
