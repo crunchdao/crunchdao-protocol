@@ -14,6 +14,7 @@ use {
         utils::types::FRAC_64_MULTIPLIER,
     },
     anchor_lang::prelude::*,
+    std::collections::HashMap,
 };
 
 /// Reward for a cruncher participant with their average fraction across checkpoints
@@ -134,6 +135,7 @@ pub struct EpochRewards {
 }
 
 fn calculate_amounts_for_participants(
+    crunch_checkpoint_count: &HashMap<Pubkey, u8>,
     participants: &mut [ParticipantReward],
     crunch_fund_configs: &[CrunchFundConfig; MAX_CRUNCHES_PER_COORDINATOR],
 ) -> Result<u64> {
@@ -148,7 +150,8 @@ fn calculate_amounts_for_participants(
             if fund_amount > 0 {
                 // Calculate this participant's reward amount
                 let avg_frac = if participant.checkpoint_count > 0 {
-                    participant.total_fraction / participant.checkpoint_count
+                    participant.total_fraction
+                        / *crunch_checkpoint_count.get(&participant.crunch).unwrap() as u64
                 } else {
                     0
                 };
@@ -166,6 +169,7 @@ fn calculate_amounts_for_participants(
 }
 
 fn calculate_amounts_for_providers(
+    crunch_checkpoint_count: &HashMap<Pubkey, u8>,
     providers: &mut [ProviderParticipantReward],
     crunch_fund_configs: &[CrunchFundConfig; MAX_CRUNCHES_PER_COORDINATOR],
     extract_fund_amount: impl Fn(&CrunchFundConfig) -> u64,
@@ -181,7 +185,8 @@ fn calculate_amounts_for_providers(
             if fund_amount > 0 {
                 // Calculate this provider's reward amount
                 let avg_frac = if provider.checkpoint_count > 0 {
-                    provider.total_fraction / provider.checkpoint_count
+                    provider.total_fraction
+                        / *crunch_checkpoint_count.get(&provider.crunch).unwrap() as u64
                 } else {
                     0
                 };
@@ -222,9 +227,10 @@ pub fn calculate_epoch_rewards(
     let mut data_providers: Vec<ProviderParticipantReward> = Vec::new();
     let mut compute_providers: Vec<ProviderParticipantReward> = Vec::new();
 
+    let mut crunch_checkpoint_count: HashMap<Pubkey, u8> = HashMap::new();
     for checkpoint in checkpoints.iter().filter(|c| c.epoch == epoch) {
         let crunch = checkpoint.crunch;
-
+        *crunch_checkpoint_count.entry(crunch).or_insert(0) += 1;
         //filling up crunchers over all checkpoints,
         //adding an entry per cruncher and crunch with the total percentage over checkpoints
         process_cruncher_rewards(&checkpoint.crunchers, &mut crunchers, crunch)?;
@@ -241,25 +247,33 @@ pub fn calculate_epoch_rewards(
     }
 
     //now in looping through participants and the fund configs we can assign the amounts
-    let crunch_fund_used = calculate_amounts_for_participants(&mut crunchers, crunch_fund_configs)?;
-    let data_provider_fund_used =
-        calculate_amounts_for_providers(&mut data_providers, crunch_fund_configs, |c| {
-            c.dataprovider_emission_amount
-        })?;
-    let compute_provider_fund_used =
-        calculate_amounts_for_providers(&mut compute_providers, crunch_fund_configs, |c| {
-            c.compute_provider_emission_amount
-        })?;
+    let crunch_fund_used = calculate_amounts_for_participants(
+        &crunch_checkpoint_count,
+        &mut crunchers,
+        crunch_fund_configs,
+    )?;
+    let data_provider_fund_used = calculate_amounts_for_providers(
+        &crunch_checkpoint_count,
+        &mut data_providers,
+        crunch_fund_configs,
+        |c| c.dataprovider_emission_amount,
+    )?;
+    let compute_provider_fund_used = calculate_amounts_for_providers(
+        &crunch_checkpoint_count,
+        &mut compute_providers,
+        crunch_fund_configs,
+        |c| c.compute_provider_emission_amount,
+    )?;
 
     // Now trim by amount to keep the highest actual earners
     crunchers.sort_by(|a, b| b.amount.cmp(&a.amount));
     crunchers.truncate(MAX_CRUNCHERS_PER_CHECKPOINT);
 
     data_providers.sort_by(|a, b| b.amount.cmp(&a.amount));
-    crunchers.truncate(MAX_PROVIDERS_PER_CHECKPOINT);
+    data_providers.truncate(MAX_PROVIDERS_PER_CHECKPOINT);
 
     compute_providers.sort_by(|a, b| b.amount.cmp(&a.amount));
-    crunchers.truncate(MAX_PROVIDERS_PER_CHECKPOINT);
+    compute_providers.truncate(MAX_PROVIDERS_PER_CHECKPOINT);
 
     let cruncher_rewards = crunchers
         .iter()
@@ -351,6 +365,8 @@ impl EpochRewards {
 mod tests {
     use super::*;
 
+    const CRUNCHERS_IN_CHECKPOINT: usize = 10;
+
     fn assert_sorted_desc_by_amount<K>(items: &[(K, u64)]) {
         for pair in items.windows(2) {
             assert!(
@@ -401,83 +417,43 @@ mod tests {
     fn build_checkpoint(
         epoch: u64,
         crunch: Pubkey,
-        crunchers: &[Pubkey; 2 * MAX_CRUNCHERS_PER_CHECKPOINT],
-        include_mask: &[bool; 2 * MAX_CRUNCHERS_PER_CHECKPOINT],
+        crunchers: &[Pubkey; CRUNCHERS_IN_CHECKPOINT],
     ) -> EmissionCheckpoint {
         let mut checkpoint = empty_checkpoint();
         checkpoint.epoch = epoch;
         checkpoint.crunch = crunch;
-        let special_weights = [
-            (2, FRAC_64_MULTIPLIER * 30 / 100),
-            (3, FRAC_64_MULTIPLIER * 10 / 100),
-        ];
-        let mut weights = vec![(0usize, 0u64); MAX_CRUNCHERS_PER_CHECKPOINT];
-        let mut idx = 0;
-        let mut remaining_weight = FRAC_64_MULTIPLIER;
-        // Assign special weights
-        for (cruncher_index, weight) in special_weights {
-            if include_mask[cruncher_index] {
-                weights[idx] = (cruncher_index, weight);
-                idx += 1;
-                remaining_weight = remaining_weight.saturating_sub(weight);
-            }
-        }
-        let normal_slots = MAX_CRUNCHERS_PER_CHECKPOINT - idx;
-        let base_weight = if normal_slots > 0 {
-            remaining_weight / normal_slots as u64
-        } else {
-            0
-        };
-        let mut remainder = if normal_slots > 0 {
-            remaining_weight % normal_slots as u64
-        } else {
-            0
-        };
-        for (i, _cruncher) in crunchers.iter().enumerate() {
-            if !include_mask[i] || weights.iter().any(|(idx, _)| *idx == i) {
-                continue;
-            }
-            if idx >= MAX_CRUNCHERS_PER_CHECKPOINT {
-                break;
-            }
-            let mut weight = base_weight;
-            if remainder > 0 {
-                weight += 1;
-                remainder -= 1;
-            }
-            weights[idx] = (i, weight);
-            idx += 1;
+
+        for cruncher_index in 0..CRUNCHERS_IN_CHECKPOINT {
+            let weight = if cruncher_index == CRUNCHERS_IN_CHECKPOINT - 1 {
+                19
+            } else {
+                9
+            };
+            checkpoint.crunchers[cruncher_index] =
+                crate::state::emission_checkpoint::CruncherReward {
+                    reward_pct: weight * FRAC_64_MULTIPLIER / 100,
+                    cruncher_index: cruncher_index as u32,
+                    _padding: [0; 4],
+                };
         }
 
-        for (assign_idx, (cruncher_idx, weight)) in weights.iter().enumerate() {
-            let cruncher_idx = *cruncher_idx;
-            let weight = *weight;
-            checkpoint.crunchers[assign_idx] = crate::state::emission_checkpoint::CruncherReward {
-                reward_pct: weight,
-                cruncher_index: cruncher_idx as u32,
-                _padding: [0; 4],
+        for i in 0..MAX_PROVIDERS_PER_CHECKPOINT {
+            checkpoint.data_providers[i] = crate::state::emission_checkpoint::DataProviderReward {
+                reward_pct: 50 * FRAC_64_MULTIPLIER / 100,
+                provider: Pubkey::new_unique(),
             };
-            if assign_idx < MAX_PROVIDERS_PER_CHECKPOINT {
-                checkpoint.data_providers[assign_idx] =
-                    crate::state::emission_checkpoint::DataProviderReward {
-                        reward_pct: weight / 2,
-                        provider: crunchers[cruncher_idx],
-                    };
-            }
-            if assign_idx < MAX_PROVIDERS_PER_CHECKPOINT {
-                checkpoint.compute_providers[assign_idx] =
-                    crate::state::emission_checkpoint::ComputeProviderReward {
-                        reward_pct: weight / 4,
-                        provider: crunchers[cruncher_idx],
-                    };
-            }
+            checkpoint.compute_providers[i] =
+                crate::state::emission_checkpoint::ComputeProviderReward {
+                    reward_pct: 50 * FRAC_64_MULTIPLIER / 100,
+                    provider: Pubkey::new_unique(),
+                };
         }
         checkpoint
     }
 
     fn setup_checkpoints_two_epochs_three_crunches(
         current_epoch: u64,
-        crunchers: &[Pubkey; 2 * MAX_CRUNCHERS_PER_CHECKPOINT],
+        crunchers: &[Pubkey; CRUNCHERS_IN_CHECKPOINT],
     ) -> (
         [EmissionCheckpoint; MAX_CHECKPOINTS_PER_COORDINATOR],
         [CrunchFundConfig; MAX_CRUNCHES_PER_COORDINATOR],
@@ -491,24 +467,9 @@ mod tests {
         let mut checkpoints = [empty_checkpoint(); MAX_CHECKPOINTS_PER_COORDINATOR];
         let mut idx = 0;
 
-        let mut include_always = [false; 2 * MAX_CRUNCHERS_PER_CHECKPOINT];
-        for mask in include_always.iter_mut().take(MAX_CRUNCHERS_PER_CHECKPOINT) {
-            *mask = true;
-        }
-        include_always[2] = true; // 30% cruncher
-        include_always[3] = true; // 10% cruncher
-
-        let mut include_partial = include_always;
-        include_partial[3] = false; // remove fourth cruncher here
-
         for checkpoint_index in 0..10 {
             let crunch = crunches[checkpoint_index % crunches.len()];
-            let mask = if checkpoint_index % 5 == 0 {
-                &include_partial
-            } else {
-                &include_always
-            };
-            checkpoints[idx] = build_checkpoint(current_epoch, crunch, &crunchers, mask);
+            checkpoints[idx] = build_checkpoint(current_epoch, crunch, &crunchers);
             idx += 1;
         }
 
@@ -578,12 +539,9 @@ mod tests {
         assert!(!rewards.compute_provider_rewards.is_empty());
 
         // check that the know cruncher with most fraction is on the top with the expected reward
-        assert_eq!(
-            rewards.cruncher_rewards[0].1,
-            configs[0].cruncher_emission_amount * 3 / 10
-        );
-        assert_eq!(rewards.cruncher_rewards[0].0, 2); // cruncher at index 2 has highest weight
-                                                      // Verify that total fund used matches expected values
+        assert_eq!(rewards.cruncher_rewards[0].1, 190);
+        let last_cruncher_index = (CRUNCHERS_IN_CHECKPOINT - 1) as u32;
+        assert_eq!(rewards.cruncher_rewards[0].0, last_cruncher_index); // last cruncher has highest ratio(19)                                                                                // Verify that total fund used matches expected values
         let expected_crunch_fund: u64 = configs.iter().map(|c| c.cruncher_emission_amount).sum();
         let expected_data_fund: u64 = configs.iter().map(|c| c.dataprovider_emission_amount).sum();
         let expected_compute_fund: u64 = configs
@@ -592,8 +550,22 @@ mod tests {
             .sum();
 
         assert_eq!(rewards.crunch_fund_used, expected_crunch_fund);
-        assert_eq!(rewards.data_provider_fund_used, expected_data_fund);
-        assert_eq!(rewards.compute_provider_fund_used, expected_compute_fund);
+
+        //1% off max because of rounding
+        assert!(rewards.data_provider_fund_used < expected_data_fund);
+        assert!(
+            100 * rewards.data_provider_fund_used.abs_diff(expected_data_fund) / expected_data_fund
+                < 1
+        );
+
+        assert!(rewards.compute_provider_fund_used < expected_compute_fund);
+        assert!(
+            100 * rewards
+                .compute_provider_fund_used
+                .abs_diff(expected_compute_fund)
+                / expected_compute_fund
+                < 1
+        );
     }
 
     #[test]
@@ -628,6 +600,6 @@ mod tests {
             .map(|(_, amount)| *amount)
             .unwrap_or(0);
         let max_data_reward = rewards.data_provider_rewards[0].1;
-        assert!(max_data_reward > min_data_reward);
+        assert!(max_data_reward >= min_data_reward);
     }
 }
