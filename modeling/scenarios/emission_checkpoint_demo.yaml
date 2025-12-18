@@ -25,9 +25,12 @@ coordinators:
       params:
         initial_self_stake: 500_000
         start_epoch: 0
-        checkpoint_frequency: 1        # Create checkpoints every 7 weeks
-        checkpoint_start_epoch: 2      # Start at week 2
-        drain_percentage: 0.8          # Drain 80% of balance each time
+        checkpoint_frequency: 1        # Create checkpoints every epoch
+        checkpoint_start_epoch: 14      # Start at epoch 2
+        # CrunchEmissionConfig: absolute amounts drained per checkpoint
+        cruncher_emission_amount: 60_000
+        compute_provider_emission_amount: 10_000
+        dataprovider_emission_amount: 10_000
         num_crunchers: 5
         num_compute_providers: 1
         num_data_providers: 1
@@ -44,9 +47,12 @@ coordinators:
       params:
         initial_self_stake: 750_000
         start_epoch: 2
-        checkpoint_frequency: 2       # Create checkpoints every 14 weeks
-        checkpoint_start_epoch: 3      # Start at week 3
-        drain_percentage: 0.6          # Drain 60% of balance
+        checkpoint_frequency: 2       # Create checkpoints every 2 epochs
+        checkpoint_start_epoch: 3      # Start at epoch 3
+        # CrunchEmissionConfig: absolute amounts drained per checkpoint
+        cruncher_emission_amount: 300
+        compute_provider_emission_amount: 100
+        dataprovider_emission_amount: 100
         num_crunchers: 8
         num_compute_providers: 2
         num_data_providers: 1

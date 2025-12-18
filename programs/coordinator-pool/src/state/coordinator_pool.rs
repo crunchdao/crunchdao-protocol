@@ -489,9 +489,6 @@ impl CoordinatorPoolData {
                     &epoch_emission_rewards,
                 )?;
 
-                // Use up credits by deduct the emissions and fund used from the fund budget
-                self.fund_budget[coordinator_index].deduct_balance(epoch_checkpoints_receipt)?;
-
                 // Add emissions to the fund budget
                 self.fund_budget[coordinator_index].add_emissions(
                     current_epoch,
@@ -499,6 +496,9 @@ impl CoordinatorPoolData {
                     coordinator_emission.coordinator_fund,
                     coordinator_emission.staker_fund,
                 )?;
+
+                // Use up credits by deduct the emissions and fund used from the fund budget
+                self.fund_budget[coordinator_index].deduct_balance(epoch_checkpoints_receipt)?;
             }
         }
 
