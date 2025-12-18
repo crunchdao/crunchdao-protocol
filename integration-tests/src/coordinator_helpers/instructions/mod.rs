@@ -1,0 +1,5 @@
+pub mod init_coordinator_config_instruction;
+pub mod register_coordinator_instruction;
+
+pub use init_coordinator_config_instruction::init_coordinator_config;
+pub use register_coordinator_instruction::register_coordinator;
