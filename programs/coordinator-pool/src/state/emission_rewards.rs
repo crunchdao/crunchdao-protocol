@@ -86,7 +86,7 @@ fn process_cruncher_rewards(
 }
 
 /// Helper function to process rewards for a provider participant type (data/compute providers)
-/// it will loop over all emissions, and accumulate total fractions and checkpoint counts
+/// it will loop over all rewards, and accumulate total fractions and checkpoint counts
 /// for each unique provider (wallet + crunch)
 fn process_provider_rewards(
     rewards: &[ProviderReward; MAX_PROVIDERS_PER_CHECKPOINT],
