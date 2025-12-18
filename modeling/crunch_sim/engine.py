@@ -354,16 +354,25 @@ class SimulationEngine:
                 # Get checkpoint drains for this epoch
                 drain_amount = epoch_checkpoints_by_coord.get(idx, 0)
 
-                # Get actual emissions from the latest fund budget event
-                # The event stores what was spent this epoch
+                # Calculate coordinator and delegator emissions from the Event data
+                # The event stores reward ratios which encode the emissions:
+                # emission = ratio * delegation / FRAC_64
                 coordinator_emission = 0
                 delegator_emission = 0
 
-                latest_event = budget.get_latest_event()
-                if latest_event is not None:
-                    # coordinator_spent and delegator_spent track the emissions distributed
-                    coordinator_emission = latest_event.coordinator_spent
-                    delegator_emission = latest_event.delegator_spent
+                # Get the event for the current epoch (events are indexed by num_events)
+                event_index = self.pool.num_events - 1
+                if event_index >= 0:
+                    event = self.pool.get_event(event_index)
+                    event_data = event.get_coordinator_event_data(idx)
+
+                    # Calculate emissions from ratios and delegations
+                    # ratio = emission * FRAC_64 / delegation
+                    # Therefore: emission = ratio * delegation / FRAC_64
+                    FRAC_64 = 0x10000000000000000  # 2^64
+
+                    coordinator_emission = (event_data.self_reward_ratio * self_del.total_delegation) // FRAC_64
+                    delegator_emission = (event_data.other_reward_ratio * other_del.total_delegation) // FRAC_64
 
                 # Calculate cumulative drains and emissions
                 if len(self.data[f'coord{i}_cumulative_drains']) > 0:

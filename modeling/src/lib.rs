@@ -5,7 +5,7 @@ use coordinator_pool::{
             AdvanceEpochParams as RustAdvanceEpochParams,
             CoordinatorEmissionConfig as RustCoordinatorEmissionConfig,
             CoordinatorPoolData as RustCoordinatorPoolData,
-            CrunchEmissionConfig as RustCrunchEmissionConfig,
+            CrunchFundConfig as RustCrunchFundConfig,
             DelegationState as RustDelegationState,
         },
         emission_bucket::{
@@ -393,7 +393,7 @@ impl CrunchEmissionConfig {
 
     #[staticmethod]
     fn default() -> Self {
-        let default_config = RustCrunchEmissionConfig::default();
+        let default_config = RustCrunchFundConfig::default();
         Self {
             cruncher_emission_amount: default_config.cruncher_emission_amount,
             dataprovider_emission_amount: default_config.dataprovider_emission_amount,
@@ -413,8 +413,8 @@ impl CrunchEmissionConfig {
     }
 }
 
-impl From<RustCrunchEmissionConfig> for CrunchEmissionConfig {
-    fn from(config: RustCrunchEmissionConfig) -> Self {
+impl From<RustCrunchFundConfig> for CrunchEmissionConfig {
+    fn from(config: RustCrunchFundConfig) -> Self {
         Self {
             cruncher_emission_amount: config.cruncher_emission_amount,
             dataprovider_emission_amount: config.dataprovider_emission_amount,
@@ -424,7 +424,7 @@ impl From<RustCrunchEmissionConfig> for CrunchEmissionConfig {
     }
 }
 
-impl From<CrunchEmissionConfig> for RustCrunchEmissionConfig {
+impl From<CrunchEmissionConfig> for RustCrunchFundConfig {
     fn from(config: CrunchEmissionConfig) -> Self {
         Self {
             cruncher_emission_amount: config.cruncher_emission_amount,
@@ -1196,7 +1196,7 @@ impl CoordinatorPool {
         })?;
 
         self.inner
-            .set_crunch_emission_config(
+            .set_crunch_fund_config(
                 &coordinator_pubkey,
                 &crunch_pubkey,
                 config.cruncher_emission_amount,
@@ -1205,7 +1205,7 @@ impl CoordinatorPool {
             )
             .map_err(|e| {
                 PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(format!(
-                    "Failed to set crunch emission config: {}",
+                    "Failed to set crunch fund config: {}",
                     e
                 ))
             })?;
