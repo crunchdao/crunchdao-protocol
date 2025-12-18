@@ -22,7 +22,6 @@ pub async fn claim(
     coordinator_owner: &Pubkey,
     stake_account_owner: &Pubkey,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    /// trigger test run
     let stake_account = Pubkey::find_program_address(
         &[
             STAKING_ACCOUNT_SEED.as_bytes(),
