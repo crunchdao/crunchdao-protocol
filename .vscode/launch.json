@@ -1,0 +1,81 @@
+
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Python: Run Emission Checkpoint Demo",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/modeling/run_emission_checkpoint_demo.py",
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}/modeling",
+            "justMyCode": false
+        },
+        {
+            "name": "CodeLLDB: Debug Rust Extension via Python",
+            "type": "lldb",
+            "request": "launch",
+            "program": "${workspaceFolder}/modeling/.venv/bin/python",
+            "args": [
+                "${workspaceFolder}/modeling/run_emission_checkpoint_demo.py"
+            ],
+            "cwd": "${workspaceFolder}/modeling",
+            "env": {
+                "PYTHONPATH": "${workspaceFolder}/modeling",
+                "RUST_BACKTRACE": "full"
+            },
+            "sourceLanguages": ["rust"],
+            "initCommands": [
+                "settings set target.source-map ${workspaceFolder}/modeling/target/debug ${workspaceFolder}/modeling/src",
+                "settings set target.source-map ${workspaceFolder}/programs ${workspaceFolder}/programs"
+            ],
+            "sourceMap": {
+                "/rustc/*": "${env:HOME}/.rustup/toolchains/*/lib/rustlib/src/rust/library"
+            },
+            "stopOnEntry": false
+        },
+        {
+            "name": "Rust: Debug Tests (CodeLLDB)",
+            "type": "lldb",
+            "request": "launch",
+            "cargo": {
+                "args": [
+                    "test",
+                    "--no-run",
+                    "--message-format=json"
+                ],
+                "filter": {
+                    "name": "${workspaceFolderBasename}",
+                    "kind": "lib"
+                }
+            },
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "sourceLanguages": ["rust"]
+        },
+        {
+            "name": "Rust: Debug Current Test",
+            "type": "lldb",
+            "request": "launch",
+            "cargo": {
+                "args": [
+                    "test",
+                    "--no-run",
+                    "--bin",
+                    "${input:testName}",
+                    "--message-format=json"
+                ]
+            },
+            "args": [],
+            "cwd": "${workspaceFolder}",
+            "sourceLanguages": ["rust"]
+        }
+    ],
+    "inputs": [
+        {
+            "id": "testName",
+            "type": "promptString",
+            "description": "Test name to debug"
+        }
+    ]
+}

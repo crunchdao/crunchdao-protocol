@@ -46,6 +46,20 @@ uv run jupyter lab
 
 That's it! UV handles environment creation, dependency installation, and Rust compilation automatically.
 
+## Interactive Notebooks
+
+Explore the tokenomics through interactive Jupyter notebooks:
+
+- **`emission_checkpoints_demo.ipynb`**: Test emission checkpoint functionality with visualization and analysis
+- **`strategy_simulation_example.ipynb`**: Compare different coordinator and staker strategies
+- **`coordinator_plotting_example.ipynb`**: Learn the plotting and visualization tools
+- **`real_season_analysis.ipynb`**: Analyze season-based emission schedules
+
+Start Jupyter Lab and open any notebook:
+```bash
+uv run jupyter lab
+```
+
 ## Installation
 
 ### With UV (Recommended)
