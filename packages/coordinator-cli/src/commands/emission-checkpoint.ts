@@ -1,9 +1,11 @@
 import chalk from "chalk";
 import * as fs from "fs";
 import * as readline from "readline";
-import { PublicKey } from "@solana/web3.js";
+import { PublicKey, SystemProgram, TransactionInstruction } from "@solana/web3.js";
+import { BN } from "@coral-xyz/anchor";
 import { EnhancedBaseCommand } from "@crunchdao/shared-cli";
 import { createTable, formatAddressWithLink } from "@crunchdao/shared-cli";
+import { COORDINATOR_POOL_CONFIG, getCoordinatorAddress } from "@crunchdao/sdk";
 
 interface EmissionData {
   crunch: string;
@@ -11,6 +13,8 @@ interface EmissionData {
   computeProvider: Record<string, number>;
   dataProvider: Record<string, number>;
 }
+
+const ADDRESS_INDEX_MAP_ITEM_SEED = "address_index_map_item";
 
 export class EmissionCheckpointCommand extends EnhancedBaseCommand {
   private async promptUserConfirmation(message: string): Promise<boolean> {
@@ -219,7 +223,15 @@ export class EmissionCheckpointCommand extends EnhancedBaseCommand {
       // Map wallet addresses to cruncher indices using CheckpointClaimRecord PDAs
       console.log(chalk.cyan("🔍 Mapping cruncher addresses to indices..."));
 
-      const crunchers: any[] = [];
+      const crunchers: {
+        claimRecordIndex: number;
+        reward: number;
+        claimRecordPda: PublicKey;
+        cruncherWallet: PublicKey;
+        addressIndexMapItem: PublicKey;
+        needsMapping: boolean;
+        mapIndex: number | null;
+      }[] = [];
       for (const [walletAddress, reward] of Object.entries(cruncherRewardsMap)) {
         const cruncherWallet = new PublicKey(walletAddress);
 
@@ -246,10 +258,29 @@ export class EmissionCheckpointCommand extends EnhancedBaseCommand {
           );
 
           const cruncherIndex = (claimRecord as any).cruncherIndex as number;
+          const [addressIndexMapItem] = PublicKey.findProgramAddressSync(
+            [Buffer.from(ADDRESS_INDEX_MAP_ITEM_SEED), cruncherWallet.toBuffer()],
+            this.coordinatorPoolProgram.programId
+          );
+          let mapIndex: number | null = null;
+          const addressMapItemInfo = await this.provider.connection.getAccountInfo(
+            addressIndexMapItem
+          );
+          if (addressMapItemInfo) {
+            const mapAccount = await this.coordinatorPoolProgram.account.addressIndexMapItem.fetch(
+              addressIndexMapItem
+            );
+            mapIndex = (mapAccount as any).index;
+          }
 
           crunchers.push({
-            cruncherIndex,
+            claimRecordIndex: cruncherIndex,
             reward: Math.floor(reward),
+            claimRecordPda: checkpointClaimRecordPDA,
+            cruncherWallet,
+            addressIndexMapItem,
+            needsMapping: !addressMapItemInfo,
+            mapIndex,
           });
 
           console.log(
@@ -289,13 +320,110 @@ export class EmissionCheckpointCommand extends EnhancedBaseCommand {
 
       // Get pool config and related accounts
       const poolConfigPDA = PublicKey.findProgramAddressSync(
-        [Buffer.from("coordinator_pool_config")],
+        [Buffer.from(COORDINATOR_POOL_CONFIG)],
         this.coordinatorPoolProgram.programId
       )[0];
 
-      const poolConfig = await this.coordinatorPoolProgram.account.coordinatorPoolConfig.fetch(
-        poolConfigPDA
+      let poolConfig;
+      try {
+        poolConfig = await this.coordinatorPoolProgram.account.coordinatorPoolConfig.fetch(
+          poolConfigPDA
+        );
+      } catch (error) {
+        const customError = this.createEnhancedError(
+          `Coordinator pool not initialized on ${
+            this.resolvedOptions.network
+          }. Account ${poolConfigPDA.toBase58()} is missing.`,
+          "CoordinatorPoolNotInitializedError",
+          "COORDINATOR_POOL_NOT_INITIALIZED",
+          {
+            poolConfig: poolConfigPDA.toBase58(),
+            suggestion:
+              "Run the admin CLI to initialize the coordinator pool (coordinator-pool initialize-coordinator-pool-data) or point the CLI to the cluster where it exists.",
+          },
+          error
+        );
+        this.handleError(customError);
+      }
+
+      if (!poolConfig) {
+        return;
+      }
+
+      const ensureAccountExists = async (pubkey: PublicKey, label: string) => {
+        const info = await this.provider.connection.getAccountInfo(pubkey);
+        if (!info) {
+          const customError = this.createEnhancedError(
+            `${label} account ${pubkey.toBase58()} not found on ${this.resolvedOptions.network}.`,
+            "CoordinatorPoolAccountMissingError",
+            "COORDINATOR_POOL_ACCOUNT_MISSING",
+            {
+              account: pubkey.toBase58(),
+              label,
+              suggestion:
+                "Re-run the pool initialization or recreate the missing account using the admin tooling.",
+            }
+          );
+          this.handleError(customError);
+        }
+      };
+
+      await ensureAccountExists(poolConfig.coordinatorPoolData, "Coordinator pool data");
+      await ensureAccountExists(
+        poolConfig.emissionCheckpointsBuffer,
+        "Emission checkpoints buffer"
       );
+      await ensureAccountExists(poolConfig.addressIndexMap, "Address index map");
+
+      const coordinatorSigner = this.getSigner();
+      const coordinatorPda = getCoordinatorAddress(coordinatorSigner);
+      const mappingInstructions: TransactionInstruction[] = [];
+      for (const entry of crunchers.filter((c) => c.needsMapping)) {
+        console.log(
+          chalk.cyan(
+            `🧭 Mapping cruncher ${entry.cruncherWallet.toBase58()} to index ${entry.cruncherIndex}`
+          )
+        );
+        const ix = await this.coordinatorPoolProgram.methods
+          .mapAddressToNextIndex(entry.cruncherWallet)
+          .accounts({
+            payer: coordinatorSigner,
+            crunch: crunchPubkey,
+            payoutClaimRecord: entry.claimRecordPda,
+            coordinator: coordinatorPda,
+            poolConfig: poolConfigPDA,
+            addressIndexMap: poolConfig.addressIndexMap,
+            addressIndexMapItem: entry.addressIndexMapItem,
+            systemProgram: SystemProgram.programId,
+          })
+          .instruction();
+        mappingInstructions.push(ix);
+      }
+      if (mappingInstructions.length > 0) {
+        await this.executeOrProposeInstructions(
+          async () => mappingInstructions,
+          `Map ${mappingInstructions.length} cruncher wallet${
+            mappingInstructions.length === 1 ? "" : "s"
+          }`,
+          { useMultisigBatch: false }
+        );
+
+        for (const entry of crunchers.filter((c) => c.needsMapping)) {
+          const mapAccount = await this.coordinatorPoolProgram.account.addressIndexMapItem.fetch(
+            entry.addressIndexMapItem
+          );
+          entry.mapIndex = (mapAccount as any).index;
+          entry.needsMapping = false;
+        }
+      }
+
+      crunchers.forEach((entry) => {
+        if (entry.mapIndex === null) {
+          throw new Error(
+            `Address index not found for cruncher ${entry.cruncherWallet.toBase58()}.`
+          );
+        }
+      });
 
       const detailedMemo = `Add emission checkpoint for crunch ${emissionData.crunch.slice(
         0,
@@ -305,12 +433,17 @@ export class EmissionCheckpointCommand extends EnhancedBaseCommand {
       } data providers`;
 
       // Prepare parallel arrays for the instruction
-      const cruncherIndices = crunchers.map((c) => c.cruncherIndex);
-      const cruncherRewards = crunchers.map((c) => c.reward);
+      const cruncherIndices = crunchers.map((c) => c.mapIndex!);
+      const cruncherRewards = crunchers.map((c) => new BN(c.reward));
+      const remainingAccounts = crunchers.map((c) => ({
+        pubkey: c.claimRecordPda,
+        isSigner: false,
+        isWritable: false,
+      }));
       const computeProviderPubkeys = computeProviders.map((p) => p.provider);
-      const computeProviderRewards = computeProviders.map((p) => p.reward);
+      const computeProviderRewards = computeProviders.map((p) => new BN(p.reward));
       const dataProviderPubkeys = dataProviders.map((p) => p.provider);
-      const dataProviderRewards = dataProviders.map((p) => p.reward);
+      const dataProviderRewards = dataProviders.map((p) => new BN(p.reward));
 
       // Execute the instruction using parallel arrays
       const output = await this.executeOrProposeInstructions(
@@ -325,12 +458,14 @@ export class EmissionCheckpointCommand extends EnhancedBaseCommand {
               dataProviderRewards
             )
             .accounts({
-              coordinator: this.getSigner(),
+              coordinator: coordinatorSigner,
               crunch: crunchPubkey,
               poolConfig: poolConfigPDA,
               coordinatorPoolData: poolConfig.coordinatorPoolData,
               emissionCheckpointsBuffer: poolConfig.emissionCheckpointsBuffer,
+              addressIndexMap: poolConfig.addressIndexMap,
             })
+            .remainingAccounts(remainingAccounts)
             .instruction();
 
           return [ix];

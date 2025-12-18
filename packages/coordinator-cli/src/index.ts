@@ -18,6 +18,7 @@ import { CheckpointCommand } from "./commands/checkpoint";
 import { ListCrunchesCommand } from "./commands/list-crunches";
 import { CheckPrizeAtasCommand } from "./commands/check-prize-atas";
 import { EmissionCheckpointCommand } from "./commands/emission-checkpoint";
+import { MapCruncherAddressesCommand } from "./commands/map-cruncher-addresses";
 import packageJson from "../package.json";
 import chalk from "chalk";
 
@@ -336,6 +337,21 @@ crunchCommand
       const opts = program.opts();
       const cmd = new EmissionCheckpointCommand(opts);
       await cmd.add(emissionFile, totalReward);
+    })
+  );
+
+crunchCommand
+  .command("map-cruncher-addresses")
+  .description(
+    "Map cruncher wallets into the coordinator pool address index (order must match creation order)"
+  )
+  .argument("<crunchAddress>", "Crunch address (Pubkey)")
+  .argument("<wallets...>", "Cruncher wallet addresses in mapping order")
+  .action(
+    handleAsyncCommand(async (crunchAddress, wallets) => {
+      const opts = program.opts();
+      const cmd = new MapCruncherAddressesCommand(opts);
+      await cmd.execute(crunchAddress, wallets);
     })
   );
 

@@ -4,6 +4,7 @@ import {
   getCoordinatorConfigAddress,
   getStakingConfig,
   getCoordinatorPoolConfig,
+  COORDINATOR_POOL_CONFIG,
 } from "@crunchdao/sdk";
 import { log } from "@crunchdao/sdk";
 import { formatAddressWithLink } from "./address-utils";
@@ -114,7 +115,7 @@ export async function displayCoordinatorPoolConfig(program: any, network: string
 
     // Derive the config PDA address
     const [configAddress] = PublicKey.findProgramAddressSync(
-      [Buffer.from("coordinator_pool_config")],
+      [Buffer.from(COORDINATOR_POOL_CONFIG)],
       program.programId
     );
 
