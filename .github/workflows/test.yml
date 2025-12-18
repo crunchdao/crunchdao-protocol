@@ -21,20 +21,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Cache cargo and target
-        uses: actions/cache@v4
+      - name: Cache cargo artifacts
+        uses: Swatinem/rust-cache@v2
         with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-            target
-          key: ${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+          workspaces: |
+            . -> target
 
       - name: Cache sccache
         uses: actions/cache@v4
         with:
-          path: ~/.cache/sccache
+          path: /sccache
           key: ${{ runner.os }}-sccache-${{ hashFiles('Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-sccache-
 
       - uses: solana-developers/github-actions/extract-versions@v0.2.5
         id: versions
@@ -136,7 +135,7 @@ jobs:
           unset RUSTFLAGS
 
           export RUSTC_WRAPPER="$(which sccache)"
-          export SCCACHE_DIR=~/sccache
+          export SCCACHE_DIR=/sccache
           mkdir -p "$SCCACHE_DIR"
           sccache --show-stats || true
 
