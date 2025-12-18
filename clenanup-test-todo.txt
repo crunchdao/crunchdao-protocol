@@ -1,2 +1,5 @@
 1. Add an integration test proving emissions/effective stake only change after the epoch boundary when delegations are removed (mirror the program’s “delta applies next epoch” logic).
 2. Add integration coverage that exercises `CoordinatorPoolData::calculate_reward` directly: delegate, earn emissions, undelegate, and confirm the new position state transitions (LOCKED → PREUNLOCKING → UNLOCKING → UNLOCKED) are honored so no extra rewards accrue.
+3. remove voterweight and governance
+4. remove bonding_curve
+5. 

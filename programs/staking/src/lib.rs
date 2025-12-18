@@ -53,36 +53,6 @@ pub mod staking {
     pub fn withdraw(ctx: Context<Withdraw>, amount: u64) -> Result<()> {
         instructions::withdraw::withdraw(ctx, amount)
     }
-
-    pub fn create_streamflow_metadata(
-        ctx: Context<CreateStreamflowMetadata>,
-        streamflow_owner_wallet: Pubkey,
-        streamflow_account_key: Pubkey,
-    ) -> Result<()> {
-        instructions::create_streamflow_metadata::create_streamflow_metadata(
-            ctx,
-            streamflow_owner_wallet,
-            streamflow_account_key,
-        )
-    }
-
-    pub fn create_voter_record(ctx: Context<CreateVoterRecord>) -> Result<()> {
-        instructions::create_voter_record::create_voter_record(ctx)
-    }
-
-    pub fn update_voter_weight(
-        ctx: Context<UpdateVoterWeight>,
-        action: voter_weight_record::VoterWeightAction,
-    ) -> Result<()> {
-        instructions::update_voter_weight::update_voter_weight(ctx, action)
-    }
-
-    pub fn create_staking_governance_pool(
-        ctx: Context<CreateStakingGovernancePoolContext>,
-    ) -> Result<()> {
-        instructions::staking_governance_pool_create::create_staking_governance_pool(ctx)
-    }
-
     pub fn mark_staking_account_as_coordinator(
         ctx: Context<MarkStakingAccountAsCoordinator>,
     ) -> Result<()> {
