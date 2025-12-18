@@ -134,7 +134,7 @@ jobs:
           unset CARGO_BUILD_TARGET
           unset RUSTFLAGS
 
-          export SCCACHE_DIR="${SCCACHE_DIR:-${RUNNER_TEMP}/sccache}"
+          export SCCACHE_DIR="${RUNNER_TEMP}/sccache"
           export RUSTC_WRAPPER="$(which sccache)"
           mkdir -p "$SCCACHE_DIR"
           sccache --show-stats || true
