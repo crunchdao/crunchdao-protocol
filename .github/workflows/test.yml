@@ -18,6 +18,8 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    env:
+      SCCACHE_DIR: ${{ runner.temp }}/sccache
     steps:
       - uses: actions/checkout@v4
 
@@ -30,7 +32,7 @@ jobs:
       - name: Cache sccache
         uses: actions/cache@v4
         with:
-          path: /sccache
+          path: ${{ env.SCCACHE_DIR }}
           key: ${{ runner.os }}-sccache-${{ hashFiles('Cargo.lock') }}
           restore-keys: |
             ${{ runner.os }}-sccache-
@@ -135,7 +137,6 @@ jobs:
           unset RUSTFLAGS
 
           export RUSTC_WRAPPER="$(which sccache)"
-          export SCCACHE_DIR=/sccache
           mkdir -p "$SCCACHE_DIR"
           sccache --show-stats || true
 
@@ -160,7 +161,6 @@ jobs:
           sccache --show-stats
         env:
           CARGO_TERM_COLOR: always
-          SCCACHE_DIR: ~/.cache/sccache
 
       - uses: solana-developers/github-actions/run-tests@v0.2.5
         env:
