@@ -617,7 +617,7 @@ impl CoordinatorPoolData {
             0
         };
 
-        let coordinator_crunch_fund_config: &[CrunchEmissionConfig; MAX_CRUNCHES_PER_COORDINATOR] =
+        let coordinator_crunch_fund_config: &[CrunchFundConfig; MAX_CRUNCHES_PER_COORDINATOR] =
             &self.coordinator_crunch_fund_config[coordinator_index];
 
         let epoch_emission_rewards = emission_rewards::calculate_epoch_rewards(
