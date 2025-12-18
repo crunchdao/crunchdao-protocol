@@ -436,22 +436,8 @@ impl CoordinatorPoolData {
                     .checkpoint_events
                     .checkpoints[coordinator_index];
 
-                let coordinator_crunch_fund_config: &[CrunchEmissionConfig;
-                     MAX_CRUNCHES_PER_COORDINATOR] =
-                    &self.coordinator_crunch_fund_config[coordinator_index];
-
-                let epoch_emission_rewards = emission_rewards::calculate_epoch_rewards(
-                    current_epoch,
-                    checkpoints,
-                    coordinator_crunch_fund_config,
-                )?;
-
-                let epoch_checkpoints_receipt = self.process_crunch_checkpoints(
-                    current_epoch,
-                    &checkpoints,
-                    &epoch_emission_rewards,
-                    &coordinator_emission,
-                )?;
+                let (epoch_checkpoints_receipt, epoch_emission_rewards) = self
+                    .process_crunch_checkpoints(coordinator_index, current_epoch, &checkpoints)?;
 
                 msg!(
                     "advance epoch-receipt: coordinator_emission={}, staker_emission={}, crunch_funds_used={}, compute_provider_funds_used={}, data_provider_funds_used={}",
@@ -607,28 +593,38 @@ impl CoordinatorPoolData {
 
     pub fn process_crunch_checkpoints(
         &mut self,
+        coordinator_index: usize,
         current_epoch: u64,
         checkpoints: &[EmissionCheckpoint; MAX_CHECKPOINTS_PER_COORDINATOR],
-        epoch_emission_rewards: &emission_rewards::EpochRewards,
-        coordinator_emission_buckets: &emission_bucket::EmissionBuckets,
-    ) -> Result<CrunchCheckpointsReceipt> {
+    ) -> Result<(CrunchCheckpointsReceipt, emission_rewards::EpochRewards)> {
         let checkpoints_in_epoch_count = checkpoints
             .iter()
             .filter(|c| c.epoch == current_epoch)
             .count();
 
+        // Drain delegator and coordinator emissions first from the respective fund budget
         let coordinator_emission = if checkpoints_in_epoch_count > 0 {
-            coordinator_emission_buckets.coordinator_emission * EPOCH_DRAIN_RATE
+            self.fund_budget[coordinator_index].coordinator_balance * EPOCH_DRAIN_RATE
                 / FRAC_64_MULTIPLIER
         } else {
             0
         };
 
         let staker_emission = if checkpoints_in_epoch_count > 0 {
-            coordinator_emission_buckets.staker_emission * EPOCH_DRAIN_RATE / FRAC_64_MULTIPLIER
+            self.fund_budget[coordinator_index].delegator_balance * EPOCH_DRAIN_RATE
+                / FRAC_64_MULTIPLIER
         } else {
             0
         };
+
+        let coordinator_crunch_fund_config: &[CrunchEmissionConfig; MAX_CRUNCHES_PER_COORDINATOR] =
+            &self.coordinator_crunch_fund_config[coordinator_index];
+
+        let epoch_emission_rewards = emission_rewards::calculate_epoch_rewards(
+            current_epoch,
+            checkpoints,
+            coordinator_crunch_fund_config,
+        )?;
 
         let crunch_checkpoints_receipt = CrunchCheckpointsReceipt {
             coordinator_emission: coordinator_emission,
@@ -637,7 +633,7 @@ impl CoordinatorPoolData {
             data_provider_funds_used: epoch_emission_rewards.data_provider_fund_used,
             compute_provider_funds_used: epoch_emission_rewards.compute_provider_fund_used,
         };
-        Ok(crunch_checkpoints_receipt)
+        Ok((crunch_checkpoints_receipt, epoch_emission_rewards))
     }
 
     pub fn advance_delta_delegation(&mut self) -> Result<()> {

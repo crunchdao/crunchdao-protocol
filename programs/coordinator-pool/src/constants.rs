@@ -6,7 +6,7 @@ pub const MAX_COORDINATORS: usize = 30; // falling back to 30 to reduce the SOL 
 pub const MAX_EVENTS: usize = 52;
 pub const MAX_CRUNCHES_PER_COORDINATOR: usize = 5;
 
-pub const EPOCH_DRAIN_RATE: u64 = FRAC_64_MULTIPLIER * 2 / 10; // 20% per epoch
+pub const EPOCH_DRAIN_RATE: u64 = FRAC_64_MULTIPLIER * 1 / 10; // 1% per epoch
 
 pub const MAX_CRUNCHERS_PER_EVENT: usize = 20; // Reduced from 100 to fit within Solana's 10MB account limit
 pub const MAX_COMPUTE_PROVIDERS_PER_EVENT: usize = 2;
