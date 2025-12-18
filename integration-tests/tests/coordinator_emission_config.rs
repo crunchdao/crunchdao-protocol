@@ -5,7 +5,7 @@ use integration_tests::{
     assert_anchor_error,
     coordinator_pool::{
         instructions::{add_coordinator_to_pool, create_season, initialise_seasons, lock_season},
-        update_coordinator_emission_config_instruction::update_coordinator_emission_config,
+        set_coordinator_emission_config_instruction::set_coordinator_emission_config,
     },
     setup::{setup, SetupProps, TestContext},
     staking_helpers::instructions::create_stake_account,
@@ -69,7 +69,7 @@ async fn test_update_coordinator_emission_config_invalid_sum() {
     let staker_pct = 400_000_000; // 40%
     let crunch_fund_pct = 50_000_000; // 5% - total is only 95%
 
-    let result = update_coordinator_emission_config(
+    let result = set_coordinator_emission_config(
         &mut ctx.banks_client,
         &ctx.coordinator,
         &ctx.pool_data_pubkey,
@@ -90,7 +90,7 @@ async fn test_update_coordinator_emission_config_invalid_sum() {
     let staker_pct = 400_000_000; // 40%
     let crunch_fund_pct = 100_000_000; // 10% - total is 110%
 
-    let result = update_coordinator_emission_config(
+    let result = set_coordinator_emission_config(
         &mut ctx.banks_client,
         &ctx.coordinator,
         &ctx.pool_data_pubkey,
@@ -121,7 +121,7 @@ async fn test_update_coordinator_emission_config_correct_split() {
 
     let (coordinator_pct, staker_pct, crunch_fund_pct) = valid_emission_config();
 
-    let result = update_coordinator_emission_config(
+    let result = set_coordinator_emission_config(
         &mut ctx.banks_client,
         &ctx.coordinator,
         &ctx.pool_data_pubkey,
@@ -166,7 +166,7 @@ async fn test_update_coordinator_emission_config_coordinator_not_in_pool() {
 
     let (coordinator_pct, staker_pct, crunch_fund_pct) = valid_emission_config();
 
-    let result = update_coordinator_emission_config(
+    let result = set_coordinator_emission_config(
         &mut ctx.banks_client,
         &ctx.coordinator,
         &ctx.pool_data_pubkey,
@@ -220,7 +220,7 @@ async fn test_update_coordinator_emission_config_season_locked() {
     // Try to update emission config while season is locked
     let (coordinator_pct, staker_pct, crunch_fund_pct) = valid_emission_config();
 
-    let result = update_coordinator_emission_config(
+    let result = set_coordinator_emission_config(
         &mut ctx.banks_client,
         &ctx.coordinator,
         &ctx.pool_data_pubkey,
@@ -236,7 +236,7 @@ async fn test_update_coordinator_emission_config_season_locked() {
         coordinator_pool::errors::CoordinatorPoolError::SeasonIsLocked
     );
 
-    let result = update_coordinator_emission_config(
+    let result = set_coordinator_emission_config(
         &mut ctx.banks_client,
         &ctx.coordinator_2,
         &ctx.pool_data_pubkey,
@@ -261,7 +261,7 @@ async fn test_update_coordinator_emission_config_edge_case_100_0_0() {
     let staker_pct = 0; // 0%
     let crunch_fund_pct = 0; // 0%
 
-    let result = update_coordinator_emission_config(
+    let result = set_coordinator_emission_config(
         &mut ctx.banks_client,
         &ctx.coordinator,
         &ctx.pool_data_pubkey,

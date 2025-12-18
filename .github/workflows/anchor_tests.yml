@@ -13,6 +13,7 @@ on:
       - "packages/sdk/**"
       - "packages/programs/**"
       - "package.json"
+      - "integration-tests"
   push:
     branches: [main]
     paths:
@@ -23,6 +24,7 @@ on:
       - "Cargo.toml"
       - "Cargo.lock"
       - "package.json"
+      - "integration-tests"
   workflow_dispatch:
     inputs:
       program:

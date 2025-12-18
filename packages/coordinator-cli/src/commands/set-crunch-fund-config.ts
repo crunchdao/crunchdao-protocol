@@ -6,7 +6,7 @@ import {
   getCoordinatorPoolConfig,
 } from "@crunchdao/sdk";
 
-export class SetCrunchEmissionConfigCommand extends EnhancedBaseCommand {
+export class SetCrunchFundConfigCommand extends EnhancedBaseCommand {
   async execute(
     crunchName: string,
     cruncherEmissionAmount: string,
@@ -17,15 +17,11 @@ export class SetCrunchEmissionConfigCommand extends EnhancedBaseCommand {
       program: this.coordinatorProgram,
     });
 
-    // Get the crunch address
     const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
 
-    // Validate that the crunch belongs to the coordinator
     try {
       const crunch = await crunchAccountService.getCrunch(crunchAddress);
       const signerWallet = this.getSigner();
-
-      // Derive the coordinator PDA from the signer's wallet
       const coordinatorPDA = getCoordinatorAddress(signerWallet);
 
       if (!crunch.coordinator.equals(coordinatorPDA)) {
@@ -46,7 +42,6 @@ export class SetCrunchEmissionConfigCommand extends EnhancedBaseCommand {
         return this.handleError(customError);
       }
     } catch (error: any) {
-      // If the crunch doesn't exist, provide a helpful error
       if (error.message?.includes("Account does not exist")) {
         const customError = this.createEnhancedError(
           `Crunch "${crunchName}" does not exist`,
@@ -64,7 +59,6 @@ export class SetCrunchEmissionConfigCommand extends EnhancedBaseCommand {
       throw error;
     }
 
-    // Parse emission amounts
     const toLamports = (value: string) => {
       const numeric = parseFloat(value);
       if (isNaN(numeric) || numeric < 0) {
@@ -81,29 +75,32 @@ export class SetCrunchEmissionConfigCommand extends EnhancedBaseCommand {
 
     try {
       await this.executeOrProposeInstructions(async () => {
-        // Get the pool data address from coordinator pool config
         const config = await getCoordinatorPoolConfig(this.coordinatorPoolProgram);
         const poolDataAddress = config.coordinatorPoolData;
 
         const instruction = await this.coordinatorPoolProgram.methods
-          .setCrunchEmissionConfig(cruncherAmount, dataproviderAmount, computeProviderAmount)
+          .setCrunchEmissionConfig(
+            crunchAddress,
+            cruncherAmount,
+            dataproviderAmount,
+            computeProviderAmount
+          )
           .accountsPartial({
             coordinator: this.getSigner(),
             poolData: poolDataAddress,
-            crunch: crunchAddress,
           })
           .instruction();
 
         return [instruction];
-      }, `Set crunch emission config for "${crunchName}"`);
+      }, `Set crunch fund config for "${crunchName}"`);
 
       if (!this.isMultisigMode()) {
-        this.success("Crunch emission config updated successfully", {
+        this.success("Crunch fund config updated successfully", {
           crunchName,
           crunchAddress: crunchAddress.toBase58(),
-          cruncherEmissionAmount: cruncherEmissionAmount,
-          dataproviderEmissionAmount: dataproviderEmissionAmount,
-          computeProviderEmissionAmount: computeProviderEmissionAmount,
+          cruncherEmissionAmount,
+          dataproviderEmissionAmount,
+          computeProviderEmissionAmount,
           lamports: {
             cruncher: cruncherAmount.toString(),
             dataprovider: dataproviderAmount.toString(),

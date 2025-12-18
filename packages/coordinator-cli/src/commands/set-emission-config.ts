@@ -1,4 +1,4 @@
-import { updateCoordinatorEmissionConfigInstruction } from "@crunchdao/sdk";
+import { setCoordinatorEmissionConfigInstruction } from "@crunchdao/sdk";
 import { EnhancedBaseCommand } from "@crunchdao/shared-cli";
 
 // FRAC_64_MULTIPLIER from the coordinator pool program (9 decimal places)
@@ -53,7 +53,7 @@ export class SetEmissionConfigCommand extends EnhancedBaseCommand {
 
       await this.executeOrProposeInstructions(async () => {
         return [
-          await updateCoordinatorEmissionConfigInstruction(
+          await setCoordinatorEmissionConfigInstruction(
             this.coordinatorPoolProgram,
             coordinator,
             coordinatorPctBN,

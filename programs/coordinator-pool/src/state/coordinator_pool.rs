@@ -88,14 +88,14 @@ impl EligibleDelegationData {
 
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Zeroable, Pod, Eq, Debug, PartialEq)]
 #[repr(C)]
-pub struct CrunchEmissionConfig {
+pub struct CrunchFundConfig {
     pub cruncher_emission_amount: u64,
     pub dataprovider_emission_amount: u64,
     pub compute_provider_emission_amount: u64,
     pub crunch: Pubkey,
 }
 
-impl Default for CrunchEmissionConfig {
+impl Default for CrunchFundConfig {
     fn default() -> Self {
         Self {
             cruncher_emission_amount: 0,
@@ -154,7 +154,7 @@ pub struct CoordinatorPoolData {
     pub self_del_state: [DelegationState; MAX_COORDINATORS],
     pub coordinator_emissions_config: [CoordinatorEmissionConfig; MAX_COORDINATORS],
     pub coordinator_crunch_fund_config:
-        [[CrunchEmissionConfig; MAX_CRUNCHES_PER_COORDINATOR]; MAX_COORDINATORS],
+        [[CrunchFundConfig; MAX_CRUNCHES_PER_COORDINATOR]; MAX_COORDINATORS],
     pub fund_budget: [FundBudget; MAX_COORDINATORS],
     pub events: [Event; MAX_EVENTS],
     pub num_events: u64,
@@ -171,7 +171,7 @@ impl Default for CoordinatorPoolData {
             del_state: [DelegationState::default(); MAX_COORDINATORS],
             self_del_state: [DelegationState::default(); MAX_COORDINATORS],
             coordinator_emissions_config: [CoordinatorEmissionConfig::default(); MAX_COORDINATORS],
-            coordinator_crunch_fund_config: [[CrunchEmissionConfig::default();
+            coordinator_crunch_fund_config: [[CrunchFundConfig::default();
                 MAX_CRUNCHES_PER_COORDINATOR];
                 MAX_COORDINATORS],
             fund_budget: [FundBudget::default(); MAX_COORDINATORS],
@@ -804,7 +804,7 @@ impl CoordinatorPoolData {
             .any(|config| config.crunch != Pubkey::default()))
     }
 
-    pub fn set_crunch_emission_config(
+    pub fn set_crunch_fund_config(
         &mut self,
         coordinator: &Pubkey,
         crunch: &Pubkey,
@@ -844,13 +844,12 @@ impl CoordinatorPoolData {
         };
 
         // Update the coordinator's crunch emission config
-        self.coordinator_crunch_fund_config[coordinator_index][index_to_use] =
-            CrunchEmissionConfig {
-                cruncher_emission_amount,
-                dataprovider_emission_amount,
-                compute_provider_emission_amount,
-                crunch: *crunch,
-            };
+        self.coordinator_crunch_fund_config[coordinator_index][index_to_use] = CrunchFundConfig {
+            cruncher_emission_amount,
+            dataprovider_emission_amount,
+            compute_provider_emission_amount,
+            crunch: *crunch,
+        };
         Ok(())
     }
 }

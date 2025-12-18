@@ -3,7 +3,7 @@ use {
         constants::MAX_CRUNCHES_PER_COORDINATOR,
         errors::CoordinatorPoolError,
         state::{
-            coordinator_pool::CrunchEmissionConfig,
+            coordinator_pool::CrunchFundConfig,
             emission_checkpoint::{
                 EmissionCheckpoint, MAX_CHECKPOINTS_PER_COORDINATOR,
                 MAX_COMPUTE_PROVIDERS_PER_CHECKPOINT, MAX_CRUNCHERS_PER_CHECKPOINT,
@@ -124,8 +124,8 @@ fn process_provider_rewards<E>(
 /// Helper function to calculate final rewards from accumulated participant data
 fn calculate_final_rewards(
     participants: &[ParticipantReward],
-    crunch_fund_configs: &[CrunchEmissionConfig; MAX_CRUNCHES_PER_COORDINATOR],
-    extract_fund_amount: impl Fn(&CrunchEmissionConfig) -> u64,
+    crunch_fund_configs: &[CrunchFundConfig; MAX_CRUNCHES_PER_COORDINATOR],
+    extract_fund_amount: impl Fn(&CrunchFundConfig) -> u64,
 ) -> Result<(Vec<(u32, u64)>, u64)> {
     let mut rewards = Vec::new();
     let mut total_fund_used = 0u64;
@@ -198,8 +198,8 @@ fn avg_fraction_provider(provider: &ProviderParticipantReward) -> u64 {
 /// Helper function to calculate final rewards from accumulated provider data
 fn calculate_final_provider_rewards(
     providers: &[ProviderParticipantReward],
-    crunch_fund_configs: &[CrunchEmissionConfig; MAX_CRUNCHES_PER_COORDINATOR],
-    extract_fund_amount: impl Fn(&CrunchEmissionConfig) -> u64,
+    crunch_fund_configs: &[CrunchFundConfig; MAX_CRUNCHES_PER_COORDINATOR],
+    extract_fund_amount: impl Fn(&CrunchFundConfig) -> u64,
 ) -> Result<(Vec<(Pubkey, u64)>, u64)> {
     let mut rewards = Vec::new();
     let mut total_fund_used = 0u64;
@@ -321,7 +321,7 @@ pub struct EpochRewards {
 pub fn calculate_epoch_rewards(
     epoch: u64,
     checkpoints: &[EmissionCheckpoint; MAX_CHECKPOINTS_PER_COORDINATOR],
-    crunch_fund_configs: &[CrunchEmissionConfig; MAX_CRUNCHES_PER_COORDINATOR],
+    crunch_fund_configs: &[CrunchFundConfig; MAX_CRUNCHES_PER_COORDINATOR],
 ) -> Result<EpochRewards> {
     let mut crunchers: Vec<ParticipantReward> = Vec::new();
     let mut data_providers: Vec<ProviderParticipantReward> = Vec::new();
@@ -480,7 +480,7 @@ mod tests {
     #[test]
     fn calculate_epoch_rewards_empty_checkpoint_returns_zero() {
         let checkpoints = [empty_checkpoint(); MAX_CHECKPOINTS_PER_COORDINATOR];
-        let crunch_configs = [CrunchEmissionConfig::default(); MAX_CRUNCHES_PER_COORDINATOR];
+        let crunch_configs = [CrunchFundConfig::default(); MAX_CRUNCHES_PER_COORDINATOR];
 
         let rewards =
             calculate_epoch_rewards(42, &checkpoints, &crunch_configs).expect("calculation ok");
@@ -576,7 +576,7 @@ mod tests {
         crunchers: &[Pubkey; 2 * MAX_CRUNCHERS_PER_CHECKPOINT],
     ) -> (
         [EmissionCheckpoint; MAX_CHECKPOINTS_PER_COORDINATOR],
-        [CrunchEmissionConfig; MAX_CRUNCHES_PER_COORDINATOR],
+        [CrunchFundConfig; MAX_CRUNCHES_PER_COORDINATOR],
         [Pubkey; 3],
     ) {
         let crunches = [
@@ -608,9 +608,9 @@ mod tests {
             idx += 1;
         }
 
-        let mut configs = [CrunchEmissionConfig::default(); MAX_CRUNCHES_PER_COORDINATOR];
+        let mut configs = [CrunchFundConfig::default(); MAX_CRUNCHES_PER_COORDINATOR];
         for (i, crunch) in crunches.iter().enumerate() {
-            configs[i] = CrunchEmissionConfig {
+            configs[i] = CrunchFundConfig {
                 cruncher_emission_amount: 1_000,
                 dataprovider_emission_amount: 2_000,
                 compute_provider_emission_amount: 3_000,

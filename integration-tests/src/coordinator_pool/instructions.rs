@@ -186,13 +186,13 @@ pub async fn set_crunch_emission_config(
     dataprovider_emission_amount: u64,
     compute_provider_emission_amount: u64,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let accounts = coordinator_pool::accounts::SetCrunchEmissionConfig {
+    let accounts = coordinator_pool::accounts::SetCrunchFundConfig {
         coordinator: coordinator.pubkey(),
         crunch: *crunch,
         pool_data: *pool_data_pubkey,
     };
 
-    let data = coordinator_pool::instruction::SetCrunchEmissionConfig {
+    let data = coordinator_pool::instruction::SetCrunchFundConfig {
         cruncher_emission_amount,
         dataprovider_emission_amount,
         compute_provider_emission_amount,

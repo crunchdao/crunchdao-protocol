@@ -308,7 +308,7 @@ export async function withCreatePoolData(
   };
 }
 
-export async function updateCoordinatorEmissionConfigInstruction(
+export async function setCoordinatorEmissionConfigInstruction(
   coordinatorPoolProgram: Program<CoordinatorPool>,
   coordinator: PublicKey,
   coordinatorPct: bigint,
@@ -325,11 +325,7 @@ export async function updateCoordinatorEmissionConfigInstruction(
   const seasonsAddress = getSeasonsAddress();
 
   return await coordinatorPoolProgram.methods
-    .updateCoordinatorEmissionConfig(
-      new BN(coordinatorPct),
-      new BN(stakerPct),
-      new BN(crunchFundPct)
-    )
+    .setCoordinatorEmissionConfig(new BN(coordinatorPct), new BN(stakerPct), new BN(crunchFundPct))
     .accountsPartial({
       coordinator: coordinator,
       poolConfig: poolConfigPDA,
