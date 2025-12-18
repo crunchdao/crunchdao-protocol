@@ -15,6 +15,7 @@ interface EmissionData {
 }
 
 const ADDRESS_INDEX_MAP_ITEM_SEED = "address_index_map_item";
+const FRAC_64_MULTIPLIER = 1_000_000_000;
 
 export class EmissionCheckpointCommand extends EnhancedBaseCommand {
   private async promptUserConfirmation(message: string): Promise<boolean> {
@@ -107,7 +108,7 @@ export class EmissionCheckpointCommand extends EnhancedBaseCommand {
         cruncherTable.push([
           chalk.white((i + 1).toString()),
           formatAddressWithLink(walletAddress, this.network),
-          chalk.green(`${(percentage * 100).toFixed(2)}%`),
+          chalk.green(`${percentage.toFixed(2)}%`),
         ]);
       });
 
@@ -124,7 +125,7 @@ export class EmissionCheckpointCommand extends EnhancedBaseCommand {
         computeTable.push([
           chalk.white((i + 1).toString()),
           formatAddressWithLink(address, this.network),
-          chalk.green(`${(percentage * 100).toFixed(2)}%`),
+          chalk.green(`${percentage.toFixed(2)}%`),
         ]);
       });
 
@@ -141,7 +142,7 @@ export class EmissionCheckpointCommand extends EnhancedBaseCommand {
         dataTable.push([
           chalk.white((i + 1).toString()),
           formatAddressWithLink(address, this.network),
-          chalk.green(`${(percentage * 100).toFixed(2)}%`),
+          chalk.green(`${percentage.toFixed(2)}%`),
         ]);
       });
 
@@ -151,28 +152,24 @@ export class EmissionCheckpointCommand extends EnhancedBaseCommand {
     console.log(chalk.gray("\n" + "═".repeat(80)));
   }
 
-  private convertPercentagesToRewards(
-    percentages: Record<string, number>,
-    totalReward: number
-  ): Record<string, number> {
-    const rewards: Record<string, number> = {};
-
-    // Validate percentages sum to 1.0
-    const totalPercentage = Object.values(percentages).reduce((sum, pct) => sum + pct, 0);
-    if (Math.abs(totalPercentage - 1.0) > 0.001) {
-      throw new Error(
-        `Percentages must sum to 1.0 (100%), got ${(totalPercentage * 100).toFixed(2)}%`
+  private ensurePercentagesSumTo100(label: string, percentages: Record<string, number>) {
+    const total = Object.values(percentages).reduce((sum, pct) => sum + pct, 0);
+    if (Math.abs(total - 100) > 0.001) {
+      const customError = this.createEnhancedError(
+        `${label} percentages must sum to 100, got ${total.toFixed(2)}`,
+        "InvalidPercentageError",
+        "INVALID_PERCENTAGE_TOTAL",
+        { label, total }
       );
+      this.handleError(customError);
     }
-
-    for (const [key, percentage] of Object.entries(percentages)) {
-      rewards[key] = Math.floor(totalReward * percentage);
-    }
-
-    return rewards;
   }
 
-  async add(emissionFilePath: string, totalReward?: number): Promise<void> {
+  private percentageToFrac64(value: number): number {
+    return Math.round((value / 100) * FRAC_64_MULTIPLIER);
+  }
+
+  async add(emissionFilePath: string): Promise<void> {
     try {
       // Read and parse the emission file
       console.log(chalk.cyan("📄 Reading emission file..."));
@@ -193,29 +190,14 @@ export class EmissionCheckpointCommand extends EnhancedBaseCommand {
         }
       }
 
-      // Convert percentages to actual rewards if totalReward is provided
-      let cruncherRewardsMap = emissionData.crunchEmission;
-      let computeProviderRewardsMap = emissionData.computeProvider;
-      let dataProviderRewardsMap = emissionData.dataProvider;
+      // Validate percentages sum to 100 and copy maps (values are percentages)
+      this.ensurePercentagesSumTo100("Cruncher", emissionData.crunchEmission);
+      this.ensurePercentagesSumTo100("Compute provider", emissionData.computeProvider);
+      this.ensurePercentagesSumTo100("Data provider", emissionData.dataProvider);
 
-      if (totalReward !== undefined && totalReward > 0) {
-        console.log(chalk.cyan(`🔄 Converting percentages to rewards (total: ${totalReward})...`));
-
-        // For crunchers, we need to use the keys as indices
-        // For providers, we use the keys as addresses
-        cruncherRewardsMap = this.convertPercentagesToRewards(
-          emissionData.crunchEmission,
-          totalReward
-        );
-        computeProviderRewardsMap = this.convertPercentagesToRewards(
-          emissionData.computeProvider,
-          totalReward
-        );
-        dataProviderRewardsMap = this.convertPercentagesToRewards(
-          emissionData.dataProvider,
-          totalReward
-        );
-      }
+      const cruncherRewardsMap = { ...emissionData.crunchEmission };
+      const computeProviderRewardsMap = { ...emissionData.computeProvider };
+      const dataProviderRewardsMap = { ...emissionData.dataProvider };
 
       // Prepare instruction arguments
       const crunchPubkey = new PublicKey(emissionData.crunch);
@@ -434,16 +416,20 @@ export class EmissionCheckpointCommand extends EnhancedBaseCommand {
 
       // Prepare parallel arrays for the instruction
       const cruncherIndices = crunchers.map((c) => c.mapIndex!);
-      const cruncherRewards = crunchers.map((c) => new BN(c.reward));
+      const cruncherRewards = crunchers.map((c) => new BN(this.percentageToFrac64(c.reward)));
       const remainingAccounts = crunchers.map((c) => ({
         pubkey: c.claimRecordPda,
         isSigner: false,
         isWritable: false,
       }));
       const computeProviderPubkeys = computeProviders.map((p) => p.provider);
-      const computeProviderRewards = computeProviders.map((p) => new BN(p.reward));
+      const computeProviderRewards = computeProviders.map(
+        (p) => new BN(this.percentageToFrac64(p.reward))
+      );
       const dataProviderPubkeys = dataProviders.map((p) => p.provider);
-      const dataProviderRewards = dataProviders.map((p) => new BN(p.reward));
+      const dataProviderRewards = dataProviders.map(
+        (p) => new BN(this.percentageToFrac64(p.reward))
+      );
 
       // Execute the instruction using parallel arrays
       const output = await this.executeOrProposeInstructions(

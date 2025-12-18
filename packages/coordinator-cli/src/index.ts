@@ -327,16 +327,11 @@ crunchCommand
   .command("emission-checkpoint-add")
   .description("Add an emission checkpoint to the coordinator pool")
   .argument("<emissionFile>", "Path to emission JSON file")
-  .argument(
-    "[totalReward]",
-    "Optional total reward amount to distribute (if not provided, uses values from file as actual rewards)",
-    parseFloat
-  )
   .action(
-    handleAsyncCommand(async (emissionFile, totalReward) => {
+    handleAsyncCommand(async (emissionFile) => {
       const opts = program.opts();
       const cmd = new EmissionCheckpointCommand(opts);
-      await cmd.add(emissionFile, totalReward);
+      await cmd.add(emissionFile);
     })
   );
 

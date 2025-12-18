@@ -11,6 +11,7 @@ use crate::state::emission_checkpoint::{
     MAX_CHECKPOINTS_PER_COORDINATOR, MAX_COMPUTE_PROVIDERS_PER_CHECKPOINT,
     MAX_CRUNCHERS_PER_CHECKPOINT, MAX_DATA_PROVIDERS_PER_CHECKPOINT,
 };
+use crate::types::FRAC_64_MULTIPLIER;
 use crate::utils::clock::get_current_epoch;
 use crate::utils::utils::require_crunch_from_coordinator;
 use shared::checkpoint::CheckpointClaimRecord;
@@ -47,9 +48,9 @@ pub fn add_emission_checkpoint(
     ctx: Context<AddEmissionCheckpoint>,
     cruncher_indices: Vec<u32>,
     cruncher_rewards: Vec<u64>,
-    compute_provider_addresses: Vec<Pubkey>, // Changed from indices to addresses
+    compute_provider_addresses: Vec<Pubkey>,
     compute_provider_rewards: Vec<u64>,
-    data_provider_addresses: Vec<Pubkey>, // Changed from indices to addresses
+    data_provider_addresses: Vec<Pubkey>,
     data_provider_rewards: Vec<u64>,
 ) -> Result<()> {
     require_crunch_from_coordinator(&ctx.accounts.crunch, &ctx.accounts.coordinator.key())?;
@@ -59,14 +60,34 @@ pub fn add_emission_checkpoint(
         CoordinatorPoolError::MismatchedCruncherArrayLengths
     );
 
+    let total_cruncher_rewards: u64 = cruncher_rewards.iter().sum();
+    require_eq!(
+        total_cruncher_rewards,
+        FRAC_64_MULTIPLIER,
+        CoordinatorPoolError::InvalidEmissionConfig,
+    );
+
     require!(
         compute_provider_addresses.len() == compute_provider_rewards.len(),
         CoordinatorPoolError::MismatchedComputeProviderArrayLengths
     );
 
+    let total_compute_provider_rewards: u64 = compute_provider_rewards.iter().sum();
+    require_eq!(
+        total_compute_provider_rewards,
+        FRAC_64_MULTIPLIER,
+        CoordinatorPoolError::InvalidEmissionConfig,
+    );
+
     require!(
         data_provider_addresses.len() == data_provider_rewards.len(),
         CoordinatorPoolError::MismatchedDataProviderArrayLengths
+    );
+    let total_data_provider_rewards: u64 = data_provider_rewards.iter().sum();
+    require_eq!(
+        total_data_provider_rewards,
+        FRAC_64_MULTIPLIER,
+        CoordinatorPoolError::InvalidEmissionConfig,
     );
 
     require!(
