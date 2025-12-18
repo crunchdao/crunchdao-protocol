@@ -17,58 +17,24 @@ coordinators:
   - name: "Active Drainer"
     pubkey: "CRD11111111111111111111111111111111111111111"
     emission_config:
-      coordinator_percentage: 30
-      staker_percentage: 50
-      crunch_fund_percentage: 20  # Higher crunch fund allocation
+      coordinator_percentage: 50
+      staker_percentage: 20
+      crunch_fund_percentage: 30  # Higher crunch fund allocation
     strategy:
       class: "CheckpointDrainer"
       params:
         initial_self_stake: 500_000
         start_epoch: 0
         checkpoint_frequency: 1        # Create checkpoints every epoch
-        checkpoint_start_epoch: 14      # Start at epoch 2
+        checkpoint_start_epoch: 24      # Start at epoch 2
         # CrunchEmissionConfig: absolute amounts drained per checkpoint
-        cruncher_emission_amount: 60_000
-        compute_provider_emission_amount: 10_000
+        cruncher_emission_amount: 310_000
+        compute_provider_emission_amount: 30_000
         dataprovider_emission_amount: 10_000
         num_crunchers: 5
         num_compute_providers: 1
         num_data_providers: 1
 
-  # Coordinator 1: Uses CheckpointDrainer - drains less frequently
-  - name: "Conservative Drainer"
-    pubkey: "CRD22222222222222222222222222222222222222222"
-    emission_config:
-      coordinator_percentage: 40
-      staker_percentage: 45
-      crunch_fund_percentage: 15
-    strategy:
-      class: "CheckpointDrainer"
-      params:
-        initial_self_stake: 750_000
-        start_epoch: 2
-        checkpoint_frequency: 2       # Create checkpoints every 2 epochs
-        checkpoint_start_epoch: 3      # Start at epoch 3
-        # CrunchEmissionConfig: absolute amounts drained per checkpoint
-        cruncher_emission_amount: 300
-        compute_provider_emission_amount: 100
-        dataprovider_emission_amount: 100
-        num_crunchers: 8
-        num_compute_providers: 2
-        num_data_providers: 1
-
-  # Coordinator 2: Static config (no checkpoints for comparison)
-  - name: "Accumulator (No Drains)"
-    pubkey: "CRD33333333333333333333333333333333333333333"
-    emission_config:
-      coordinator_percentage: 35
-      staker_percentage: 50
-      crunch_fund_percentage: 15
-    strategy:
-      class: "StaticConfig"
-      params:
-        initial_self_stake: 600_000
-        start_epoch: 1
 
 staker_groups:
   - name: "stakers_coord0"
@@ -86,7 +52,7 @@ staker_groups:
       class: "LazyStaker"
       params:
         stake_amount: 150_000
-        coordinator_index: 1
+        coordinator_index: 0
         start_epoch: 7
 
   - name: "stakers_coord2"
@@ -95,5 +61,5 @@ staker_groups:
       class: "LazyStaker"
       params:
         stake_amount: 150_000
-        coordinator_index: 2
+        coordinator_index: 0
         start_epoch: 7

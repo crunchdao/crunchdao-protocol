@@ -196,6 +196,16 @@ impl FundBudget {
             .map_err(|e| PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(format!("{:?}", e)))
     }
 
+    fn get_latest_event(&self) -> Option<FundBudgetEvent> {
+        if self.inner.num_events == 0 {
+            return None;
+        }
+        let latest_event_num = self.inner.num_events - 1;
+        Some(FundBudgetEvent {
+            inner: *self.inner.get_event(latest_event_num),
+        })
+    }
+
     fn deduct_coordinator_balance(&mut self, amount: u64) -> PyResult<()> {
         self.inner
             .deduct_coordinator_balance(amount)

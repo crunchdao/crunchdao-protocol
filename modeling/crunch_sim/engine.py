@@ -171,8 +171,12 @@ class SimulationEngine:
             self.data[f'coord{i}_crunch_balance'] = []
             self.data[f'coord{i}_coordinator_balance'] = []
             self.data[f'coord{i}_delegator_balance'] = []
-            self.data[f'coord{i}_checkpoint_drains'] = []  # Track emission checkpoint drains
-            self.data[f'coord{i}_cumulative_drains'] = []  # Cumulative drains over time
+            self.data[f'coord{i}_checkpoint_drains'] = []  # Track crunch fund drains
+            self.data[f'coord{i}_cumulative_drains'] = []  # Cumulative crunch drains
+            self.data[f'coord{i}_coordinator_emissions'] = []  # Coordinator emissions to coordinator
+            self.data[f'coord{i}_delegator_emissions'] = []  # Delegator emissions to delegators
+            self.data[f'coord{i}_cumulative_coordinator_emissions'] = []  # Cumulative coordinator emissions
+            self.data[f'coord{i}_cumulative_delegator_emissions'] = []  # Cumulative delegator emissions
 
         # Set up staker groups (hordes)
         staker_configs = self.config.get('staker_groups', [])
@@ -338,7 +342,7 @@ class SimulationEngine:
                 self_del = self.pool.get_self_delegation_state(idx)
                 other_del = self.pool.get_delegation_state(idx)
 
-                # Fund budget
+                # Fund budget (after advance_epoch)
                 budget = self.pool.get_fund_budget(idx)
 
                 # Effective stake
@@ -350,12 +354,30 @@ class SimulationEngine:
                 # Get checkpoint drains for this epoch
                 drain_amount = epoch_checkpoints_by_coord.get(idx, 0)
 
-                # Calculate cumulative drains
+                # Get actual emissions from the latest fund budget event
+                # The event stores what was spent this epoch
+                coordinator_emission = 0
+                delegator_emission = 0
+
+                latest_event = budget.get_latest_event()
+                if latest_event is not None:
+                    # coordinator_spent and delegator_spent track the emissions distributed
+                    coordinator_emission = latest_event.coordinator_spent
+                    delegator_emission = latest_event.delegator_spent
+
+                # Calculate cumulative drains and emissions
                 if len(self.data[f'coord{i}_cumulative_drains']) > 0:
-                    prev_cumulative = self.data[f'coord{i}_cumulative_drains'][-1]
-                    cumulative = prev_cumulative + drain_amount
+                    prev_cumulative_drains = self.data[f'coord{i}_cumulative_drains'][-1]
+                    prev_cumulative_coord_emissions = self.data[f'coord{i}_cumulative_coordinator_emissions'][-1]
+                    prev_cumulative_deleg_emissions = self.data[f'coord{i}_cumulative_delegator_emissions'][-1]
+
+                    cumulative_drains = prev_cumulative_drains + drain_amount
+                    cumulative_coord_emissions = prev_cumulative_coord_emissions + coordinator_emission
+                    cumulative_deleg_emissions = prev_cumulative_deleg_emissions + delegator_emission
                 else:
-                    cumulative = drain_amount
+                    cumulative_drains = drain_amount
+                    cumulative_coord_emissions = coordinator_emission
+                    cumulative_deleg_emissions = delegator_emission
 
                 self.data[f'coord{i}_self_stake'].append(self_del.total_delegation)
                 self.data[f'coord{i}_other_stake'].append(other_del.total_delegation)
@@ -368,7 +390,11 @@ class SimulationEngine:
                 self.data[f'coord{i}_coordinator_balance'].append(budget.coordinator_balance)
                 self.data[f'coord{i}_delegator_balance'].append(budget.delegator_balance)
                 self.data[f'coord{i}_checkpoint_drains'].append(drain_amount)
-                self.data[f'coord{i}_cumulative_drains'].append(cumulative)
+                self.data[f'coord{i}_cumulative_drains'].append(cumulative_drains)
+                self.data[f'coord{i}_coordinator_emissions'].append(coordinator_emission)
+                self.data[f'coord{i}_delegator_emissions'].append(delegator_emission)
+                self.data[f'coord{i}_cumulative_coordinator_emissions'].append(cumulative_coord_emissions)
+                self.data[f'coord{i}_cumulative_delegator_emissions'].append(cumulative_deleg_emissions)
 
         return pd.DataFrame(self.data)
 
