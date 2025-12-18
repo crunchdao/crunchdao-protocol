@@ -414,34 +414,33 @@ export class EmissionCheckpointCommand extends EnhancedBaseCommand {
         dataProviders.length
       } data providers`;
 
-      // Prepare parallel arrays for the instruction
-      const cruncherIndices = crunchers.map((c) => c.mapIndex!);
-      const cruncherRewards = crunchers.map((c) => new BN(this.percentageToFrac64(c.reward)));
+      // Prepare instruction payloads
+      const cruncherRewardsPayload = crunchers.map((c) => ({
+        cruncherIndex: c.mapIndex!,
+        rewardPct: new BN(this.percentageToFrac64(c.reward)),
+      }));
       const remainingAccounts = crunchers.map((c) => ({
         pubkey: c.claimRecordPda,
         isSigner: false,
         isWritable: false,
       }));
-      const computeProviderPubkeys = computeProviders.map((p) => p.provider);
-      const computeProviderRewards = computeProviders.map(
-        (p) => new BN(this.percentageToFrac64(p.reward))
-      );
-      const dataProviderPubkeys = dataProviders.map((p) => p.provider);
-      const dataProviderRewards = dataProviders.map(
-        (p) => new BN(this.percentageToFrac64(p.reward))
-      );
+      const computeProviderRewardsPayload = computeProviders.map((p) => ({
+        provider: p.provider,
+        rewardPct: new BN(this.percentageToFrac64(p.reward)),
+      }));
+      const dataProviderRewardsPayload = dataProviders.map((p) => ({
+        provider: p.provider,
+        rewardPct: new BN(this.percentageToFrac64(p.reward)),
+      }));
 
       // Execute the instruction using parallel arrays
       const output = await this.executeOrProposeInstructions(
         async () => {
           const ix = await this.coordinatorPoolProgram.methods
             .addEmissionCheckpoint(
-              cruncherIndices,
-              cruncherRewards,
-              computeProviderPubkeys,
-              computeProviderRewards,
-              dataProviderPubkeys,
-              dataProviderRewards
+              cruncherRewardsPayload,
+              computeProviderRewardsPayload,
+              dataProviderRewardsPayload
             )
             .accounts({
               coordinator: coordinatorSigner,
