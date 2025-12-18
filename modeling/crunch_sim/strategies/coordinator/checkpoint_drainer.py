@@ -49,9 +49,9 @@ class CheckpointDrainer(CoordinatorStrategy):
         # Use coordinator index + padding with '1' (valid base58)
         crunch_pubkey = f"CRUNCH{coordinator_idx+1}{'1' * (38 - len(str(coordinator_idx+1)))}"  # 44 chars total
         crunch_config = crunch_modeling.CrunchEmissionConfig(
-            cruncher_emission_amount=7_000,      # 7k to crunchers per checkpoint
-            dataprovider_emission_amount=1_000,   # 1k to data providers per checkpoint
-            compute_provider_emission_amount=2_000, # 2k to compute providers per checkpoint
+            cruncher_emission_amount=1_000,      # 1k to crunchers per checkpoint
+            dataprovider_emission_amount=200,     # 200 to data providers per checkpoint
+            compute_provider_emission_amount=300, # 300 to compute providers per checkpoint
             crunch=crunch_pubkey
         )
         pool.add_crunch_fund_config(coordinator_idx, crunch_config)

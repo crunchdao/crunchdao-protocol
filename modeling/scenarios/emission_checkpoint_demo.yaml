@@ -4,8 +4,8 @@ protocol:
 
   emissions:
     base_emission_per_epoch: 1_000_000  # 1M CRNCH per week
-    max_effective_stake: 100_000_000    # 100M CRNCH cap
-    coordinator_fund_percentage: 30     # 30% goes to coordinator fund
+    max_effective_stake: 1_000_000      # 1M CRNCH cap
+    coordinator_fund_percentage: 90     # 90% goes to coordinator fund
     staker_fund_percentage: 50          # 50% goes to staker fund
 
   coordinator_parameters:
