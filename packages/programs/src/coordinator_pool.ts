@@ -4303,25 +4303,6 @@ export type CoordinatorPool = {
       }
     },
     {
-      "name": "dataProviderEmission",
-      "repr": {
-        "kind": "c"
-      },
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "reward",
-            "type": "u64"
-          },
-          {
-            "name": "dataProvider",
-            "type": "pubkey"
-          }
-        ]
-      }
-    },
-    {
       "name": "delegationRecord",
       "type": {
         "kind": "struct",

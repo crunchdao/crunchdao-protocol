@@ -4297,25 +4297,6 @@
       }
     },
     {
-      "name": "DataProviderEmission",
-      "repr": {
-        "kind": "c"
-      },
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "reward",
-            "type": "u64"
-          },
-          {
-            "name": "data_provider",
-            "type": "pubkey"
-          }
-        ]
-      }
-    },
-    {
       "name": "DelegationRecord",
       "type": {
         "kind": "struct",
