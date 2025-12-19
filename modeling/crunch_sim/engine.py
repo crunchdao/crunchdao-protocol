@@ -380,13 +380,19 @@ class SimulationEngine:
                     # FRAC_64 is 1 billion (9 decimal places)
                     FRAC_64 = 1_000_000_000
 
-                    # Calculate reward rate per token (Step 1)
-                    self_reward_rate = (event.total_emission * coord_event_data.self_reward_ratio) // FRAC_64
-                    other_reward_rate = (event.total_emission * coord_event_data.other_reward_ratio) // FRAC_64
+                    #print(f"event.total_emission: {event.total_emission}")
 
                     # Calculate total emissions (Step 2)
-                    coordinator_emission = (self_del.total_delegation * self_reward_rate) // FRAC_64
-                    delegator_emission = (other_del.total_delegation * other_reward_rate) // FRAC_64
+                    coordinator_emission = (self_del.total_delegation * coord_event_data.self_reward_ratio) / FRAC_64
+                    delegator_emission = (other_del.total_delegation * coord_event_data.other_reward_ratio) / FRAC_64
+
+                    self_reward_rate = coordinator_emission / self_del.total_delegation if self_del.total_delegation > 0 else 0
+                    other_reward_rate = delegator_emission / other_del.total_delegation if other_del.total_delegation > 0 else 0
+                    
+                    #print(f"coord{i}_coordinator_ratio: {coord_event_data.self_reward_ratio/FRAC_64}")
+                    #print(f"coord{i}_delegator_emissions: {coord_event_data.other_reward_ratio/FRAC_64}")
+                    #print(f"coord{i}_emission: {coordinator_emission+delegator_emission}")
+                    #print(f"coord{i}_delegator_emission: {delegator_emission}")
 
                     # Calculate APR directly from reward rates (annualized percentage)
                     coordinator_apr = (self_reward_rate * 52 * 100) / FRAC_64

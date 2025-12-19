@@ -440,15 +440,6 @@ impl CoordinatorPoolData {
                 let (epoch_checkpoints_receipt, epoch_emission_rewards) = self
                     .process_crunch_checkpoints(coordinator_index, current_epoch, &checkpoints)?;
 
-                msg!(
-                    "advance epoch-receipt: coordinator_emission={}, staker_emission={}, crunch_funds_used={}, compute_provider_funds_used={}, data_provider_funds_used={}",
-                    epoch_checkpoints_receipt.coordinator_emission,
-                    epoch_checkpoints_receipt.staker_emission,
-                    epoch_checkpoints_receipt.crunch_funds_used,
-                    epoch_checkpoints_receipt.compute_provider_funds_used,
-                    epoch_checkpoints_receipt.data_provider_funds_used,
-                );
-
                 // Combine base/season emissions with crunch checkpoint emissions
                 let coordinator_self_emission = coordinator_emission.coordinator_emission
                     + epoch_checkpoints_receipt.coordinator_emission;
@@ -477,6 +468,13 @@ impl CoordinatorPoolData {
                     other_ratio,
                     &epoch_emission_rewards,
                 )?;
+
+                msg!(
+                    "advance coordinator_index={}, coordinator_emission={}, staker_emission={}",
+                    coordinator_index,
+                    coordinator_self_emission,
+                    coordinator_other_emission,
+                );
 
                 // Add emissions to the fund budget
                 self.fund_budget[coordinator_index].add_emissions(
