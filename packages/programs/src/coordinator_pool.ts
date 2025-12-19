@@ -964,6 +964,7 @@ export type CoordinatorPool = {
         },
         {
           "name": "epochClaimRecord",
+          "writable": true,
           "pda": {
             "seeds": [
               {
@@ -1003,10 +1004,6 @@ export type CoordinatorPool = {
         {
           "name": "tokenProgram",
           "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
-        },
-        {
-          "name": "systemProgram",
-          "address": "11111111111111111111111111111111"
         }
       ],
       "args": [],
@@ -1942,6 +1939,45 @@ export type CoordinatorPool = {
                   101,
                   109
                 ]
+              },
+              {
+                "kind": "arg",
+                "path": "address"
+              }
+            ]
+          }
+        },
+        {
+          "name": "epochClaimRecord",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  101,
+                  112,
+                  111,
+                  99,
+                  104,
+                  95,
+                  99,
+                  108,
+                  97,
+                  105,
+                  109,
+                  95,
+                  114,
+                  101,
+                  99,
+                  111,
+                  114,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "coordinator"
               },
               {
                 "kind": "arg",
