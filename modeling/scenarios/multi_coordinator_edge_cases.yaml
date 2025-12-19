@@ -1,5 +1,5 @@
 protocol:
-  total_epochs: 52  # 1 year (52 weeks)
+  total_epochs: 104  # 1 year (52 weeks)
   epochs_per_week: 1  # 1 epoch per week
 
   emissions:
@@ -18,7 +18,7 @@ seasons:
   - name: "CLP Season 1"
     start_epoch: 30
     end_epoch: 42
-    epoch_emission: 1_000_000  # Additional 500k per epoch for season participants
+    epoch_emission: 1_000_000  # Additional 1M per epoch for season participants
     coordinators: [0, 2]  # Coordinator indices 0 and 2 selected (High APY and Coordinator-Focused)
 
 coordinators:
@@ -34,7 +34,7 @@ coordinators:
       params:
         initial_self_stake: 300_000
         start_epoch: 0
-        checkpoint_frequency: 2        # Checkpoint every 2 epochs
+        checkpoint_frequency: 1        
         checkpoint_start_epoch: 4
         drain_percentage: 0.2          # 20% drain rate
         cruncher_emission_amount: 100_000
@@ -56,7 +56,7 @@ coordinators:
       params:
         initial_self_stake: 400_000
         start_epoch: 0
-        checkpoint_frequency: 6        # Checkpoint every 6 epochs (infrequent)
+        checkpoint_frequency: 1        # Checkpoint every 6 epochs (infrequent)
         checkpoint_start_epoch: 10
         drain_percentage: 0.2
         cruncher_emission_amount: 80_000
@@ -78,8 +78,8 @@ coordinators:
       params:
         initial_self_stake: 500_000
         start_epoch: 0
-        checkpoint_frequency: 3        # Moderate checkpoint frequency
-        checkpoint_start_epoch: 6
+        checkpoint_frequency: 1        # Moderate checkpoint frequency
+        checkpoint_start_epoch: 60
         drain_percentage: 0.2
         cruncher_emission_amount: 120_000
         compute_provider_emission_amount: 25_000

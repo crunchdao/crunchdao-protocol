@@ -184,6 +184,8 @@ class SimulationEngine:
             self.data[f'coord{i}_delegator_emissions'] = []  # Delegator emissions to delegators
             self.data[f'coord{i}_cumulative_coordinator_emissions'] = []  # Cumulative coordinator emissions
             self.data[f'coord{i}_cumulative_delegator_emissions'] = []  # Cumulative delegator emissions
+            self.data[f'coord{i}_coordinator_apr'] = []  # Coordinator APR percentage
+            self.data[f'coord{i}_delegator_apr'] = []  # Delegator APR percentage
 
         # Set up staker groups (hordes)
         staker_configs = self.config.get('staker_groups', [])
@@ -355,7 +357,7 @@ class SimulationEngine:
                 budget = self.pool.get_fund_budget(idx)
 
                 # Effective stake
-                effective = self.pool.calculate_coordinator_effective_stake(
+                effective_stake = self.pool.calculate_coordinator_effective_stake(
                     idx,
                     self.max_effective_stake
                 )
@@ -363,17 +365,32 @@ class SimulationEngine:
                 # Get checkpoint drains for this epoch
                 drain_amount = epoch_checkpoints_by_coord.get(idx, 0)
 
-                # Get emissions from the FundBudget events
-                # These store the actual emissions added to coordinator vs delegator funds
+                # Get emissions and APR from pool events
                 coordinator_emission = 0
                 delegator_emission = 0
+                coordinator_apr = 0
+                delegator_apr = 0
 
-                # Get the latest fund budget event for this coordinator
-                fund_budget = self.pool.get_fund_budget(idx)
-                if fund_budget.num_events > 0:
-                    latest_event = fund_budget.get_latest_event()
-                    coordinator_emission = latest_event.coordinator_emission
-                    delegator_emission = latest_event.delegator_emission
+                # The event for the current epoch was just created by advance_epoch
+                event_index = self.pool.num_events - 1
+                if event_index >= 0:
+                    event = self.pool.get_event(event_index)
+                    coord_event_data = event.get_coordinator_event_data(idx)
+
+                    # FRAC_64 is 1 billion (9 decimal places)
+                    FRAC_64 = 1_000_000_000
+
+                    # Calculate reward rate per token (Step 1)
+                    self_reward_rate = (event.total_emission * coord_event_data.self_reward_ratio) // FRAC_64
+                    other_reward_rate = (event.total_emission * coord_event_data.other_reward_ratio) // FRAC_64
+
+                    # Calculate total emissions (Step 2)
+                    coordinator_emission = (self_del.total_delegation * self_reward_rate) // FRAC_64
+                    delegator_emission = (other_del.total_delegation * other_reward_rate) // FRAC_64
+
+                    # Calculate APR directly from reward rates (annualized percentage)
+                    coordinator_apr = (self_reward_rate * 52 * 100) / FRAC_64
+                    delegator_apr = (other_reward_rate * 52 * 100) / FRAC_64
 
                 # Calculate cumulative drains and emissions
                 if len(self.data[f'coord{i}_cumulative_drains']) > 0:
@@ -394,7 +411,7 @@ class SimulationEngine:
                 self.data[f'coord{i}_total_stake'].append(
                     self_del.total_delegation + other_del.total_delegation
                 )
-                self.data[f'coord{i}_effective_stake'].append(effective)
+                self.data[f'coord{i}_effective_stake'].append(effective_stake)
                 self.data[f'coord{i}_fund_balance'].append(budget.total_balance())
                 self.data[f'coord{i}_crunch_balance'].append(budget.crunch_balance)
                 self.data[f'coord{i}_coordinator_balance'].append(budget.coordinator_balance)
@@ -405,6 +422,8 @@ class SimulationEngine:
                 self.data[f'coord{i}_delegator_emissions'].append(delegator_emission)
                 self.data[f'coord{i}_cumulative_coordinator_emissions'].append(cumulative_coord_emissions)
                 self.data[f'coord{i}_cumulative_delegator_emissions'].append(cumulative_deleg_emissions)
+                self.data[f'coord{i}_coordinator_apr'].append(coordinator_apr)
+                self.data[f'coord{i}_delegator_apr'].append(delegator_apr)
 
         return pd.DataFrame(self.data)
 

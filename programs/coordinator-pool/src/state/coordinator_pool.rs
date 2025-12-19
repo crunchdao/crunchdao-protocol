@@ -392,7 +392,6 @@ impl CoordinatorPoolData {
 
         // Calculate TES and CES for season participants (season emissions distributed by effective stake)
         let mut season_tes: u64 = 0;
-        let mut season_emission: u64 = 0;
         if let Some(season) = &params.season {
             season_tes = self.calculate_season_total_effective_stake(
                 params.max_effective_stake,
@@ -401,8 +400,10 @@ impl CoordinatorPoolData {
                 params.coordinator_min_active_stake,
                 params.coordinator_min_activation_selfstake,
             );
-            season_emission = season.epoch_emission;
         }
+
+        let mut total_self_emission = 0;
+        let mut total_other_emission = 0;
 
         // Process each coordinator iteratively to avoid large heap allocations
         for coordinator_index in 0..MAX_COORDINATORS {
@@ -424,7 +425,7 @@ impl CoordinatorPoolData {
                     tes,
                     coordinator_ces,
                     season_tes,
-                    season_emission,
+                    params.season.clone(),
                     &params,
                 )
             {
@@ -449,18 +450,22 @@ impl CoordinatorPoolData {
                 );
 
                 // Combine base/season emissions with crunch checkpoint emissions
-                let total_self_emission = coordinator_emission.coordinator_emission
+                let coordinator_self_emission = coordinator_emission.coordinator_emission
                     + epoch_checkpoints_receipt.coordinator_emission;
-                let total_other_emission = coordinator_emission.staker_emission
+                let coordinator_other_emission = coordinator_emission.staker_emission
                     + epoch_checkpoints_receipt.staker_emission;
+
+                // Add emissions to the total emissions
+                total_self_emission += coordinator_self_emission;
+                total_other_emission += coordinator_other_emission;
 
                 // Calculate reward ratios for self and other delegators
                 let self_ratio = ratio_scaled(
-                    total_self_emission,
+                    coordinator_self_emission,
                     self.self_del_state[coordinator_index].total_delegation,
                 );
                 let other_ratio = ratio_scaled(
-                    total_other_emission,
+                    coordinator_other_emission,
                     self.del_state[coordinator_index].total_delegation,
                 );
 
@@ -470,8 +475,6 @@ impl CoordinatorPoolData {
                     coordinator_index,
                     self_ratio,
                     other_ratio,
-                    coordinator_emission.coordinator_emission
-                        + coordinator_emission.staker_emission,
                     &epoch_emission_rewards,
                 )?;
 
@@ -491,13 +494,18 @@ impl CoordinatorPoolData {
         // Now fold the delta_delegation into the total_delegation for the next epoch
         self.advance_delta_delegation()?;
 
-        if season_tes > 0 && season_emission > 0 {
-            self.claimable_rewards += season_emission;
-        }
-        if tes > 0 && params.base_emission > 0 {
-            self.claimable_rewards += params.base_emission;
+        let total_epoch_emissions = total_self_emission + total_other_emission;
+
+        msg!("total_epoch_emissions: {}", total_epoch_emissions);
+
+        for epoch in self.last_updated_epoch..current_epoch {
+            let event =
+                self.get_event_mut((self.num_events + epoch - self.last_updated_epoch).try_into()?);
+            event.epoch = epoch;
+            event.total_emission = total_epoch_emissions;
         }
 
+        self.claimable_rewards += total_epoch_emissions;
         self.num_events += epochs_passed;
         self.last_updated_epoch = current_epoch;
 
@@ -708,7 +716,6 @@ impl CoordinatorPoolData {
         coordinator_index: usize,
         self_reward_ratio: frac64,
         other_reward_ratio: frac64,
-        total_emission: frac64,
         epoch_emission_rewards: &emission_rewards::EpochRewards,
     ) -> Result<()> {
         for epoch in epoch_from..epoch_to {
@@ -720,9 +727,6 @@ impl CoordinatorPoolData {
                 other_reward_ratio: other_reward_ratio,
                 crunch_rewards: epoch_emission_rewards.to_crunch_rewards()?,
             };
-
-            event.epoch = epoch;
-            event.total_emission = total_emission;
         }
         Ok(())
     }
