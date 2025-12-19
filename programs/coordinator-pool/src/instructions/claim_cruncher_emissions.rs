@@ -36,6 +36,7 @@ pub struct ClaimCruncherEmissions<'info> {
     pub coordinator: UncheckedAccount<'info>,
 
     #[account(
+        mut,
         seeds = [
             EPOCH_CLAIM_RECORD.as_bytes(),
             coordinator.key().as_ref(),
@@ -46,7 +47,6 @@ pub struct ClaimCruncherEmissions<'info> {
     pub epoch_claim_record: Account<'info, EpochClaimRecord>,
 
     pub token_program: Program<'info, Token>,
-    pub system_program: Program<'info, System>,
 }
 
 pub fn claim_cruncher_emissions(ctx: Context<ClaimCruncherEmissions>) -> Result<u64> {
@@ -61,13 +61,14 @@ pub fn claim_cruncher_emissions(ctx: Context<ClaimCruncherEmissions>) -> Result<
     let claim_epoch_from = epoch_claim_record.epoch;
     let current_epoch = get_current_epoch()?;
 
-    let mut total_reward = 0;
+    let mut total_reward: u64 = 0;
     for epoch in claim_epoch_from..current_epoch {
-        total_reward += coordinator_pool_data.claim_emission_reward(
+        let reward = coordinator_pool_data.claim_emission_reward(
             &coordinator.key(),
             epoch_claim_record.cruncher_index,
             epoch,
-        )?
+        )?;
+        total_reward = total_reward.saturating_add(reward);
     }
 
     if total_reward == 0 {
@@ -75,7 +76,7 @@ pub fn claim_cruncher_emissions(ctx: Context<ClaimCruncherEmissions>) -> Result<
         return Ok(0);
     }
 
-    // transfer delegator reward from pool_reward_custody to stake_account_custody
+    // transfer cruncher emissions rewards from pool_reward_custody to epoch_emission_custody
     let cpi_accounts = anchor_spl::token::Transfer {
         from: pool_reward_custody.to_account_info(),
         to: epoch_emission_custody.to_account_info(),
