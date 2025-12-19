@@ -4,10 +4,9 @@ use {
     anchor_spl::token::spl_token,
     solana_program_test::BanksClient,
     solana_sdk::{
-        instruction::{AccountMeta, Instruction},
+        instruction::Instruction,
         pubkey::Pubkey,
         signature::{Keypair, Signer},
-        system_program,
     },
 };
 
@@ -34,8 +33,7 @@ pub async fn claim_cruncher_emissions(
 
     let data = coordinator_pool::instruction::ClaimCruncherEmissions {};
 
-    let mut account_metas = accounts.to_account_metas(None);
-    account_metas.push(AccountMeta::new_readonly(system_program::ID, false));
+    let account_metas = accounts.to_account_metas(None);
 
     let instruction = Instruction {
         program_id: coordinator_pool::ID,
