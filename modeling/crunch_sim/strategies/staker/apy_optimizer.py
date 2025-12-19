@@ -130,13 +130,26 @@ class APYOptimizer(StakerStrategy):
             )
 
             if should_switch and best_idx != self.current_coordinator_idx:
-                # In real implementation, would need remove_delegation
-                # For simulation, track the intent
+                # Move stake from current to best coordinator
+                current_coord = coordinators[self.current_coordinator_idx]
+                new_coord = coordinators[best_idx]
+
+                pool.remove_delegation(
+                    current_coord['pubkey'],
+                    staker_pk,
+                    self.stake_amount
+                )
+                pool.add_delegation(new_coord['pubkey'], staker_pk, self.stake_amount)
+
+                # Track the switch for analysis
                 self.context = getattr(self, 'context', {})
-                self.context['would_switch_from'] = self.current_coordinator_idx
-                self.context['would_switch_to'] = best_idx
-                self.context['current_apy'] = current_apy
-                self.context['target_apy'] = best_apy
+                self.context['last_switch_epoch'] = epoch
+                self.context['switched_from'] = self.current_coordinator_idx
+                self.context['switched_to'] = best_idx
+                self.context['previous_apy'] = current_apy
+                self.context['new_apy'] = best_apy
+
+                self.current_coordinator_idx = best_idx
 
     def _find_best_coordinator(self, pool, coordinators: list, context: dict) -> int:
         """Find coordinator with best APY."""

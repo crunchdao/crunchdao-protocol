@@ -437,7 +437,7 @@ describe("Checkpoint Emission with Address Index Mapping", () => {
     for (let i = 0; i < cruncherIndices.length; i++) {
       const expectedIndex = cruncherIndices[i];
       const storedIndex = checkpoint.crunchers[i].cruncherIndex;
-      const storedReward = checkpoint.crunchers[i].reward;
+      const storedReward = checkpoint.crunchers[i].rewardPct;
 
       expect(storedIndex).toBe(expectedIndex);
       expect(Number(storedReward)).toBe(cruncherRewards[i].toNumber());

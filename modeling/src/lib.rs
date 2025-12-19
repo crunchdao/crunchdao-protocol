@@ -5,7 +5,7 @@ use coordinator_pool::{
             AdvanceEpochParams as RustAdvanceEpochParams,
             CoordinatorEmissionConfig as RustCoordinatorEmissionConfig,
             CoordinatorPoolData as RustCoordinatorPoolData,
-            CrunchEmissionConfig as RustCrunchEmissionConfig,
+            CrunchFundConfig as RustCrunchFundConfig,
             DelegationState as RustDelegationState,
         },
         emission_bucket::{
@@ -15,6 +15,7 @@ use coordinator_pool::{
         emission_checkpoint::EmissionCheckpointsBuffer as RustEmissionCheckpointsBuffer,
         event::{CoordinatorEventData as RustCoordinatorEventData, Event as RustEvent},
         fund_budget::{FundBudget as RustFundBudget, FundBudgetEvent as RustFundBudgetEvent},
+        season::Season as RustSeason,
     },
     utils::types::FRAC_64_MULTIPLIER,
 };
@@ -251,6 +252,62 @@ impl FundBudget {
     }
 }
 
+/// Python wrapper for Season
+#[pyclass]
+#[derive(Clone)]
+pub struct Season {
+    inner: RustSeason,
+}
+
+#[pymethods]
+impl Season {
+    #[new]
+    fn new(start_epoch: u64, end_epoch: u64, epoch_emission: u64, coordinators: Vec<u64>) -> Self {
+        Self {
+            inner: RustSeason {
+                start_epoch,
+                end_epoch,
+                epoch_emission,
+                coordinators,
+            },
+        }
+    }
+
+    #[getter]
+    fn start_epoch(&self) -> u64 {
+        self.inner.start_epoch
+    }
+
+    #[getter]
+    fn end_epoch(&self) -> u64 {
+        self.inner.end_epoch
+    }
+
+    #[getter]
+    fn epoch_emission(&self) -> u64 {
+        self.inner.epoch_emission
+    }
+
+    #[getter]
+    fn coordinators(&self) -> Vec<u64> {
+        self.inner.coordinators.clone()
+    }
+
+    fn is_active(&self, current_epoch: u64) -> bool {
+        self.inner.is_active(current_epoch)
+    }
+
+    fn __repr__(&self) -> String {
+        format!(
+            "Season(epochs={}-{}, emission={}, coordinators={:?})",
+            self.inner.start_epoch,
+            self.inner.end_epoch,
+            self.inner.epoch_emission,
+            self.inner.coordinators
+        )
+    }
+}
+
 /// Python wrapper for DelegationState
 #[pyclass]
 #[derive(Clone)]
@@ -393,7 +450,7 @@ impl CrunchEmissionConfig {
 
     #[staticmethod]
     fn default() -> Self {
-        let default_config = RustCrunchEmissionConfig::default();
+        let default_config = RustCrunchFundConfig::default();
         Self {
             cruncher_emission_amount: default_config.cruncher_emission_amount,
             dataprovider_emission_amount: default_config.dataprovider_emission_amount,
@@ -413,8 +470,8 @@ impl CrunchEmissionConfig {
     }
 }
 
-impl From<RustCrunchEmissionConfig> for CrunchEmissionConfig {
-    fn from(config: RustCrunchEmissionConfig) -> Self {
+impl From<RustCrunchFundConfig> for CrunchEmissionConfig {
+    fn from(config: RustCrunchFundConfig) -> Self {
         Self {
             cruncher_emission_amount: config.cruncher_emission_amount,
             dataprovider_emission_amount: config.dataprovider_emission_amount,
@@ -424,7 +481,7 @@ impl From<RustCrunchEmissionConfig> for CrunchEmissionConfig {
     }
 }
 
-impl From<CrunchEmissionConfig> for RustCrunchEmissionConfig {
+impl From<CrunchEmissionConfig> for RustCrunchFundConfig {
     fn from(config: CrunchEmissionConfig) -> Self {
         Self {
             cruncher_emission_amount: config.cruncher_emission_amount,
@@ -1076,6 +1133,7 @@ impl CoordinatorPool {
     }
 
     /// Advance epoch
+    #[pyo3(signature = (base_emission, current_epoch, max_effective_stake, coordinator_fund_pct, staker_fund_pct, coordinator_min_activation_selfstake, coordinator_min_active_stake, emission_checkpoints_buffer, season=None))]
     fn advance_epoch(
         &mut self,
         base_emission: u64,
@@ -1086,11 +1144,15 @@ impl CoordinatorPool {
         coordinator_min_activation_selfstake: u64,
         coordinator_min_active_stake: u64,
         emission_checkpoints_buffer: &mut EmissionCheckpointsBuffer,
+        season: Option<Season>,
     ) -> PyResult<()> {
+        // Convert Python Season to Rust Season (if provided)
+        let rust_season = season.map(|s| s.inner);
+
         let params = RustAdvanceEpochParams {
             base_emission,
             current_epoch,
-            season: None, // For now, no seasons in simulation
+            season: rust_season,
             max_effective_stake,
             coordinator_fund_pct,
             staker_fund_pct,
@@ -1196,7 +1258,7 @@ impl CoordinatorPool {
         })?;
 
         self.inner
-            .set_crunch_emission_config(
+            .set_crunch_fund_config(
                 &coordinator_pubkey,
                 &crunch_pubkey,
                 config.cruncher_emission_amount,
@@ -1205,7 +1267,7 @@ impl CoordinatorPool {
             )
             .map_err(|e| {
                 PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(format!(
-                    "Failed to set crunch emission config: {}",
+                    "Failed to set crunch fund config: {}",
                     e
                 ))
             })?;
@@ -1329,6 +1391,7 @@ fn crunch_modeling(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<FundBudget>()?;
     m.add_class::<FundBudgetEvent>()?;
     m.add_class::<DelegationState>()?;
+    m.add_class::<Season>()?;
     m.add_class::<CoordinatorEmissionConfig>()?;
     m.add_class::<CrunchEmissionConfig>()?;
     m.add_class::<EmissionBuckets>()?;
