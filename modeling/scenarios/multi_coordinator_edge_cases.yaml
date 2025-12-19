@@ -36,7 +36,6 @@ coordinators:
         start_epoch: 0
         checkpoint_frequency: 1        
         checkpoint_start_epoch: 14
-        drain_percentage: 0.2          # 20% drain rate
         cruncher_emission_amount: 100_000
         compute_provider_emission_amount: 20_000
         dataprovider_emission_amount: 10_000
@@ -58,7 +57,6 @@ coordinators:
         start_epoch: 0
         checkpoint_frequency: 1        # Checkpoint every 6 epochs (infrequent)
         checkpoint_start_epoch: 10
-        drain_percentage: 0.2
         cruncher_emission_amount: 80_000
         compute_provider_emission_amount: 15_000
         dataprovider_emission_amount: 8_000
@@ -80,7 +78,6 @@ coordinators:
         start_epoch: 0
         checkpoint_frequency: 1        # Moderate checkpoint frequency
         checkpoint_start_epoch: 60
-        drain_percentage: 0.2
         cruncher_emission_amount: 120_000
         compute_provider_emission_amount: 25_000
         dataprovider_emission_amount: 12_000
