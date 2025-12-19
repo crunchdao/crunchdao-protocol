@@ -60,7 +60,7 @@ impl Event {
     AnchorSerialize, AnchorDeserialize, Debug, Clone, Copy, Zeroable, Pod, Default, PartialEq, Eq,
 )]
 #[repr(C)]
-pub struct ProviderReward {
+pub struct ProviderRewardClaim {
     pub amount: u64,
     pub wallet: Pubkey, // Changed from u32 to Pubkey (32 bytes)
     pub claimed: u8,
@@ -71,7 +71,7 @@ pub struct ProviderReward {
     AnchorSerialize, AnchorDeserialize, Debug, Clone, Copy, Zeroable, Pod, Default, PartialEq, Eq,
 )]
 #[repr(C)]
-pub struct CruncherReward {
+pub struct CruncherRewardClaim {
     pub amount: u64,
     pub cruncher: u32,
     pub claimed: u8,
@@ -81,9 +81,9 @@ pub struct CruncherReward {
 #[derive(AnchorSerialize, AnchorDeserialize, Debug, Clone, Copy, Zeroable, Pod, PartialEq, Eq)]
 #[repr(C)]
 pub struct CrunchRewards {
-    pub crunchers: [CruncherReward; MAX_CRUNCHERS_PER_EVENT],
-    pub data_providers: [ProviderReward; MAX_DATA_PROVIDERS_PER_EVENT],
-    pub compute_providers: [ProviderReward; MAX_COMPUTE_PROVIDERS_PER_EVENT],
+    pub crunchers: [CruncherRewardClaim; MAX_CRUNCHERS_PER_EVENT],
+    pub data_providers: [ProviderRewardClaim; MAX_DATA_PROVIDERS_PER_EVENT],
+    pub compute_providers: [ProviderRewardClaim; MAX_COMPUTE_PROVIDERS_PER_EVENT],
 }
 
 impl Default for CrunchRewards {

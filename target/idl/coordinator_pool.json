@@ -3868,25 +3868,6 @@
       }
     },
     {
-      "name": "ComputeProviderEmission",
-      "repr": {
-        "kind": "c"
-      },
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "reward",
-            "type": "u64"
-          },
-          {
-            "name": "compute_provider",
-            "type": "pubkey"
-          }
-        ]
-      }
-    },
-    {
       "name": "Coordinator",
       "type": {
         "kind": "struct",
@@ -4209,7 +4190,7 @@
               "array": [
                 {
                   "defined": {
-                    "name": "CruncherReward"
+                    "name": "CruncherRewardClaim"
                   }
                 },
                 20
@@ -4222,7 +4203,7 @@
               "array": [
                 {
                   "defined": {
-                    "name": "ProviderReward"
+                    "name": "ProviderRewardClaim"
                   }
                 },
                 2
@@ -4235,7 +4216,7 @@
               "array": [
                 {
                   "defined": {
-                    "name": "ProviderReward"
+                    "name": "ProviderRewardClaim"
                   }
                 },
                 2
@@ -4246,7 +4227,7 @@
       }
     },
     {
-      "name": "CruncherEmission",
+      "name": "CruncherReward",
       "repr": {
         "kind": "c"
       },
@@ -4254,7 +4235,7 @@
         "kind": "struct",
         "fields": [
           {
-            "name": "reward",
+            "name": "reward_pct",
             "type": "u64"
           },
           {
@@ -4274,7 +4255,7 @@
       }
     },
     {
-      "name": "CruncherReward",
+      "name": "CruncherRewardClaim",
       "repr": {
         "kind": "c"
       },
@@ -4301,25 +4282,6 @@
                 3
               ]
             }
-          }
-        ]
-      }
-    },
-    {
-      "name": "DataProviderEmission",
-      "repr": {
-        "kind": "c"
-      },
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "reward",
-            "type": "u64"
-          },
-          {
-            "name": "data_provider",
-            "type": "pubkey"
           }
         ]
       }
@@ -4381,7 +4343,7 @@
               "array": [
                 {
                   "defined": {
-                    "name": "CruncherEmission"
+                    "name": "CruncherReward"
                   }
                 },
                 20
@@ -4394,7 +4356,7 @@
               "array": [
                 {
                   "defined": {
-                    "name": "ComputeProviderEmission"
+                    "name": "ProviderReward"
                   }
                 },
                 2
@@ -4407,7 +4369,7 @@
               "array": [
                 {
                   "defined": {
-                    "name": "DataProviderEmission"
+                    "name": "ProviderReward"
                   }
                 },
                 2
@@ -4662,6 +4624,25 @@
     },
     {
       "name": "ProviderReward",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "reward_pct",
+            "type": "u64"
+          },
+          {
+            "name": "provider",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ProviderRewardClaim",
       "repr": {
         "kind": "c"
       },
