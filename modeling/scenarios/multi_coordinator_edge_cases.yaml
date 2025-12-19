@@ -1,5 +1,5 @@
 protocol:
-  total_epochs: 104  # 1 year (52 weeks)
+  total_epochs: 60  # 1 year (52 weeks)
   epochs_per_week: 1  # 1 epoch per week
 
   emissions:
@@ -35,7 +35,7 @@ coordinators:
         initial_self_stake: 300_000
         start_epoch: 0
         checkpoint_frequency: 1        
-        checkpoint_start_epoch: 4
+        checkpoint_start_epoch: 14
         drain_percentage: 0.2          # 20% drain rate
         cruncher_emission_amount: 100_000
         compute_provider_emission_amount: 20_000
