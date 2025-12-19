@@ -8,6 +8,7 @@ from .lazy_staker import LazyStaker
 from .gradual_builder import GradualBuilder
 from .apy_optimizer import APYOptimizer
 from .smart_follow_the_leader import SmartFollowTheLeader
+from .activity_follower import ActivityFollower
 
 __all__ = [
     'Whale',
@@ -17,4 +18,5 @@ __all__ = [
     'GradualBuilder',
     'APYOptimizer',
     'SmartFollowTheLeader',
+    'ActivityFollower',
 ]

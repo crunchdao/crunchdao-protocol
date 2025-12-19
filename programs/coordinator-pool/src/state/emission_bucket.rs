@@ -3,6 +3,7 @@ use anchor_lang::prelude::*;
 use crate::{
     errors::CoordinatorPoolError,
     state::coordinator_pool::{AdvanceEpochParams, CoordinatorPoolData},
+    state::season::Season,
     types::FRAC_64_MULTIPLIER,
     utils::utils::ratio_scaled,
 };
@@ -24,7 +25,7 @@ pub fn calculate_coordinator_emission_bucket(
     base_total_effective_stake: u64,
     coordinator_effective_stake: u64,
     season_total_effective_stake: u64,
-    season_emission: u64,
+    season: Option<Season>,
     params: &AdvanceEpochParams,
 ) -> Option<EmissionBuckets> {
     if coordinator_pool_data.coordinators[coordinator_index] == Pubkey::default() {
@@ -48,22 +49,24 @@ pub fn calculate_coordinator_emission_bucket(
         0
     };
 
-    // Calculate season emission proportionally based on effective stake
-    // Don't process the season if there is no effective stake, no emission etc as
-    // that means there is no active season.
-    let season_emission = if is_active
-        && season_total_effective_stake > 0
-        && coordinator_effective_stake > 0
-        && season_emission > 0
-    {
-        calculate_coordinator_emission(
-            season_total_effective_stake,
-            coordinator_effective_stake,
-            season_emission,
-        )
-    } else {
-        0
-    };
+    // Calculate season emission to selected coordinators based on effective stake
+    let mut season_emission = 0;
+    if let Some(season) = season {
+        season_emission = if is_active
+            && season_total_effective_stake > 0
+            && coordinator_effective_stake > 0
+            && season.epoch_emission > 0
+            && season.coordinators.contains(&(coordinator_index as u64))
+        {
+            calculate_coordinator_emission(
+                season_total_effective_stake,
+                coordinator_effective_stake,
+                season.epoch_emission,
+            )
+        } else {
+            0
+        };
+    }
 
     let total_emission = base_emission + season_emission;
     if total_emission == 0 {

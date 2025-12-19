@@ -16,7 +16,7 @@ export class SetTokenMetadataCommand extends BaseCommand {
       const metadataData = {
         name: "Crunch Protocol",
         symbol: "CRNCH",
-        uri: "https://indigo-blank-snail-744.mypinata.cloud/ipfs/bafkreigoyjguuztz7nsyxeklpv3nbplnwzv7cczdiudknxfenrbysbj4rm",
+        uri: "https://indigo-blank-snail-744.mypinata.cloud/ipfs/bafkreify3ssdok7bwar7sy4tezmhjb7jgqkdc6iuveyp6xasodxeskxhky",
         sellerFeeBasisPoints: 0,
         creators: null,
         collection: null,
