@@ -433,7 +433,7 @@ export class EmissionCheckpointCommand extends EnhancedBaseCommand {
         rewardPct: new BN(this.percentageToFrac64(p.reward)),
       }));
 
-      // Execute the instruction using parallel arrays
+      // Execute the instruction using structured reward payloads (CruncherRewardRequest / ProviderRewardRequest)
       const output = await this.executeOrProposeInstructions(
         async () => {
           const ix = await this.coordinatorPoolProgram.methods
