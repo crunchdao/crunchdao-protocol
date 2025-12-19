@@ -1653,7 +1653,7 @@ mod tests {
         let reward = pool_data
             .claim_emission_reward(&coordinator_key, cruncher_index, epoch)
             .unwrap();
-        assert_eq!(reward, 0, "should get the amount, because already claimed");
+        assert_eq!(reward, 0, "should return 0, because already claimed");
     }
 
     #[test]
