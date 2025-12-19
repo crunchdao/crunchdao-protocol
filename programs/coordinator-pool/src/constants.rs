@@ -1,3 +1,5 @@
+use anchor_lang::constant;
+
 use crate::types::FRAC_64_MULTIPLIER;
 
 //pub const MAX_COORDINATORS: usize = 215; // Keep small for now to mitigate costs, but later this needs to be larger
@@ -12,9 +14,15 @@ pub const MAX_CRUNCHERS_PER_EVENT: usize = 20; // Reduced from 100 to fit within
 pub const MAX_COMPUTE_PROVIDERS_PER_EVENT: usize = 2;
 pub const MAX_DATA_PROVIDERS_PER_EVENT: usize = 2;
 
+#[constant]
 pub const COORDINATOR_POOL_CONFIG: &str = "coordinator_pool_config_v3";
+#[constant]
 pub const DELEGATION_RECORD: &str = "delegation_record";
+#[constant]
+pub const EPOCH_CLAIM_RECORD: &str = "epoch_claim_record";
+#[constant]
 pub const SLASH_EVENT_SEED: &str = "slash-event";
+#[constant]
 pub const DEPOSIT_SEED: &str = "deposit";
 
 pub const ANCHOR_DISCRIMINATOR: usize = 8;

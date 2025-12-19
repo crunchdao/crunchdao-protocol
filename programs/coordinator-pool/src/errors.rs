@@ -71,6 +71,8 @@ pub enum CoordinatorPoolError {
     InvalidSlashRatio,
     #[msg("Invalid CRNCH mint")]
     InvalidMint,
+    #[msg("Invalid token account owner")]
+    InvalidCrnchTokenAccountOwner,
     #[msg("Slash event has expired (epoch window passed)")]
     SlashEventExpired,
     #[msg("Coordinator's active stake is below the minimum required amount")]

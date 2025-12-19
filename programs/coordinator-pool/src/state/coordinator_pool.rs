@@ -852,6 +852,34 @@ impl CoordinatorPoolData {
         };
         Ok(())
     }
+
+    pub fn claim_emission_reward(
+        &mut self,
+        coordinator: &Pubkey,
+        cruncher_index: u32,
+        epoch: u64,
+    ) -> Result<u64> {
+        let coordinator_index = self.get_coordinator_index(&coordinator)?;
+        let event_index = (self.num_events + epoch - self.last_updated_epoch).try_into()?;
+
+        let reward_event = self.get_event_mut(event_index);
+        let coordinator_event_data = &mut reward_event.event_data[coordinator_index];
+        let crunch_rewards = &mut coordinator_event_data.crunch_rewards;
+        let reward_for_this_cruncher_maybe = crunch_rewards
+            .crunchers
+            .iter_mut()
+            .find(|reward| reward.cruncher == cruncher_index);
+
+        let reward = match reward_for_this_cruncher_maybe {
+            Some(reward_for_this_cruncher) => {
+                reward_for_this_cruncher.claimed = 1;
+                reward_for_this_cruncher.amount
+            }
+            None => 0,
+        };
+
+        Ok(reward)
+    }
 }
 
 #[cfg(test)]

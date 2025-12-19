@@ -14,6 +14,7 @@ declare_id!("CR5swbhX9CQQG59Bs9No2UEM7nqgTWW9LYKb8dtbHSvS");
 
 #[program]
 pub mod coordinator_pool {
+
     use super::*;
 
     pub fn initialize_pool(
@@ -229,5 +230,9 @@ pub mod coordinator_pool {
         address: Pubkey,
     ) -> Result<()> {
         instructions::map_address_to_index::map_address_to_next_index(ctx, address)
+    }
+
+    pub fn claim_cruncher_emissions(ctx: Context<ClaimCruncherEmissions>) -> Result<u64> {
+        instructions::claim_cruncher_emissions(ctx)
     }
 }
