@@ -872,6 +872,9 @@ impl CoordinatorPoolData {
 
         let reward = match reward_for_this_cruncher_maybe {
             Some(reward_for_this_cruncher) => {
+                if reward_for_this_cruncher.claimed != 0 {
+                    return Ok(0);
+                }
                 reward_for_this_cruncher.claimed = 1;
                 reward_for_this_cruncher.amount
             }
@@ -886,9 +889,15 @@ impl CoordinatorPoolData {
 mod tests {
     use std::collections::HashMap;
 
+    use crate::state::event::ProviderReward;
+
     use {
         super::*,
-        crate::constants::CRUNCH_DECIMALS_MULTIPLIER,
+        crate::constants::{
+            CRUNCH_DECIMALS_MULTIPLIER, MAX_COMPUTE_PROVIDERS_PER_EVENT, MAX_CRUNCHERS_PER_EVENT,
+            MAX_DATA_PROVIDERS_PER_EVENT,
+        },
+        crate::state::event::{CrunchRewards, CruncherReward},
         crate::utils::types::FRAC_64_MULTIPLIER,
         staking::state::staking_positions_dynamic::{DynamicPositionArrayAccount, Position},
     };
@@ -1588,6 +1597,63 @@ mod tests {
 
         // TODO: Claim and check if rewards are correct
         // TODO: what happens if no stake is set at first epoch? where do the claimable rewards go to? prob not a big issue
+    }
+
+    #[test]
+    fn test_claim_emission_reward() {
+        let mut pool_data = unsafe {
+            let layout = std::alloc::Layout::new::<CoordinatorPoolData>();
+            let ptr = std::alloc::alloc_zeroed(layout) as *mut CoordinatorPoolData;
+            Box::from_raw(ptr)
+        };
+        let coordinator_key = Pubkey::new_unique();
+        let coordinator_index = 0;
+        pool_data.coordinators[coordinator_index] = coordinator_key;
+
+        let epoch = 0;
+        let cruncher_index = 10;
+        let reward = pool_data
+            .claim_emission_reward(&coordinator_key, cruncher_index, epoch)
+            .unwrap();
+        assert_eq!(reward, 0, "no events setup, should have 0 reward");
+
+        let mut cruncher_rewards = [CruncherReward::default(); MAX_CRUNCHERS_PER_EVENT];
+        cruncher_rewards[0] = CruncherReward {
+            amount: 100,
+            cruncher: cruncher_index,
+            claimed: 0,
+            _padding2: [0; 3],
+        };
+        let crunch_rewards = CrunchRewards {
+            crunchers: cruncher_rewards,
+            data_providers: [ProviderReward::default(); MAX_DATA_PROVIDERS_PER_EVENT],
+            compute_providers: [ProviderReward::default(); MAX_COMPUTE_PROVIDERS_PER_EVENT],
+        };
+
+        let mut event_data = [CoordinatorEventData::default(); MAX_COORDINATORS];
+        event_data[coordinator_index] = CoordinatorEventData {
+            self_reward_ratio: 0,
+            other_reward_ratio: 0,
+            crunch_rewards,
+        };
+
+        let reward_event = Event {
+            epoch: 0,
+            total_emission: 100,
+            extra_space: [0; 7],
+            event_data: event_data,
+        };
+        pool_data.events[0] = reward_event;
+
+        let reward = pool_data
+            .claim_emission_reward(&coordinator_key, cruncher_index, epoch)
+            .unwrap();
+        assert_eq!(reward, 100, "should get the amount");
+
+        let reward = pool_data
+            .claim_emission_reward(&coordinator_key, cruncher_index, epoch)
+            .unwrap();
+        assert_eq!(reward, 0, "should get the amount, because already claimed");
     }
 
     #[test]
