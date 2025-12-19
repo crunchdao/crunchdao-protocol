@@ -1811,22 +1811,36 @@ mod tests {
         let max_effective_stake = 500;
         let coordinator_fund_pct = 10 * FRAC_64_MULTIPLIER / 100;
         let staker_fund_pct = 50 * FRAC_64_MULTIPLIER / 100;
-        let base_total_effective_stake = 100;
-        let coordinator_effective_stake = 10;
-        let season_total_effective_stake = 20;
-        let season_emission = 10;
+        let season_emission = 10_000;
 
         let mut emission_checkpoints_buffer = create_emission_checkpoint_buffer();
 
         let season = Season {
             start_epoch: 0,
             end_epoch: 10,
-            epoch_emission: 10000,
+            epoch_emission: season_emission,
             coordinators: locked_coordinators,
         };
 
-        let base_emission = 1000;
-        let params = &AdvanceEpochParams {
+        let base_total_effective_stake = pool_data.calculate_base_emmission_effective_stake(
+            max_effective_stake,
+            coordinator_min_active_stake,
+            coordinator_min_activation_selfstake,
+        );
+        let coordinator_effective_stake_0 = pool_data
+            .calculate_coordinator_effective_stake(coordinator_index_0, max_effective_stake);
+        let coordinator_effective_stake_1 = pool_data
+            .calculate_coordinator_effective_stake(coordinator_index_1, max_effective_stake);
+        let season_total_effective_stake = pool_data.calculate_season_total_effective_stake(
+            max_effective_stake,
+            &season,
+            current_epoch,
+            coordinator_min_active_stake,
+            coordinator_min_activation_selfstake,
+        );
+
+        let base_emission = 1_000;
+        let params = AdvanceEpochParams {
             base_emission: base_emission,
             current_epoch,
             season: Some(season),
@@ -1841,10 +1855,10 @@ mod tests {
             &pool_data,
             coordinator_index_0,
             base_total_effective_stake,
-            coordinator_effective_stake,
+            coordinator_effective_stake_0,
             season_total_effective_stake,
             params.season.clone(),
-            params,
+            &params,
         )
         .unwrap();
 
@@ -1852,14 +1866,35 @@ mod tests {
             &pool_data,
             coordinator_index_1,
             base_total_effective_stake,
-            coordinator_effective_stake,
+            coordinator_effective_stake_1,
             season_total_effective_stake,
             params.season.clone(),
-            params,
+            &params,
         )
         .unwrap();
 
         // coordinator_index_1 is in the season
-        assert!(bucket_coordinator_1.coordinator_fund > bucket_coordinator_0.coordinator_fund);
+        assert!(
+            bucket_coordinator_1.coordinator_emission > bucket_coordinator_0.coordinator_emission
+        );
+
+        pool_data.advance(params);
+
+        let last_event = pool_data.events[0];
+        let coordinator_0_event_data = last_event.event_data[coordinator_index_0];
+        let coordinator_0_total_emission =
+            bucket_coordinator_0.coordinator_emission + bucket_coordinator_0.staker_emission;
+
+        let coordinator_1_event_data = last_event.event_data[coordinator_index_1];
+        let coordinator_1_total_emission =
+            bucket_coordinator_1.coordinator_emission + bucket_coordinator_1.staker_emission;
+
+        let total_emission = coordinator_0_total_emission + coordinator_1_total_emission;
+        msg!(
+            "total_emission_coordinator 0 = {}, total_emission_coordinator 1 = {}",
+            coordinator_0_total_emission,
+            coordinator_1_total_emission,
+        );
+        assert_eq!(pool_data.events[0].total_emission, total_emission);
     }
 }
