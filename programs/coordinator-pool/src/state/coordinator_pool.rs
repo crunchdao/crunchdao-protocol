@@ -506,7 +506,7 @@ impl CoordinatorPoolData {
         msg!("total_epoch_emissions: {}", total_epoch_emissions);
 
         let event = self.get_event_mut(self.num_events.try_into()?);
-        event.epoch = previous_epoch;
+        event.epoch = epoch_to_process;
         event.total_emission = total_epoch_emissions;
 
         self.claimable_rewards += total_epoch_emissions;
@@ -1623,6 +1623,37 @@ mod tests {
 
         // Verify proportional distribution: all emissions should sum to total
         assert_eq!(emission_0 + emission_1 + emission_2, 99999999900);
+    }
+
+    #[test]
+    fn test_event_epoch_matches_processed_epoch() {
+        let mut pool_data = unsafe {
+            let layout = std::alloc::Layout::new::<CoordinatorPoolData>();
+            let ptr = std::alloc::alloc_zeroed(layout) as *mut CoordinatorPoolData;
+            Box::from_raw(ptr)
+        };
+        let mut emission_checkpoints_buffer = EmissionCheckpointsBuffer::default();
+
+        let coordinator = Pubkey::new_unique();
+        pool_data.coordinators[0] = coordinator;
+        pool_data.del_state[0].total_delegation = 1;
+        pool_data.self_del_state[0].total_delegation = 1;
+
+        let params = AdvanceEpochParams {
+            current_epoch: 1,
+            season: None,
+            max_effective_stake: 1,
+            base_emission: 0,
+            coordinator_fund_pct: 0,
+            staker_fund_pct: 0,
+            coordinator_min_activation_selfstake: 0,
+            coordinator_min_active_stake: 0,
+            emission_checkpoints_buffer: &mut emission_checkpoints_buffer,
+        };
+
+        pool_data.advance(params).unwrap();
+        assert_eq!(pool_data.last_updated_epoch, 1);
+        assert_eq!(pool_data.events[0].epoch, 1);
     }
 
     fn setup_pool_and_delegation_for_emission_test() -> Box<CoordinatorPoolData> {
