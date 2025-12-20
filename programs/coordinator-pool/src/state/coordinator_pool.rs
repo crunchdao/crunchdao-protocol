@@ -375,8 +375,10 @@ impl CoordinatorPoolData {
         let previous_epoch = self.last_updated_epoch;
         let epoch_to_process = previous_epoch + 1;
 
-        // We only process a single epoch per invocation; callers must re-run the instruction
-        // until PoolDataAlreadyUpToDate is returned to catch up on missed epochs.
+        // Currently, we process a single epoch per invocation (epochs_passed is hardcoded to 1).
+        // Callers must re-run the instruction until PoolDataAlreadyUpToDate is returned to catch up
+        // on missed epochs. This function can support multiple epochs if the caller increases
+        // the number of epochs to process.
         let epochs_passed = 1;
 
         msg!(
