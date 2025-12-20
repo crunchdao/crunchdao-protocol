@@ -395,8 +395,9 @@ class SimulationEngine:
                     #print(f"coord{i}_delegator_emission: {delegator_emission}")
 
                     # Calculate APR directly from reward rates (annualized percentage)
-                    coordinator_apr = (self_reward_rate * 52 * 100) / FRAC_64
-                    delegator_apr = (other_reward_rate * 52 * 100) / FRAC_64
+                    # APR = (emission / stake) * 52 weeks * 100 for percentage
+                    coordinator_apr = self_reward_rate * 52 * 100
+                    delegator_apr = other_reward_rate * 52 * 100
 
                 # Calculate cumulative drains and emissions
                 if len(self.data[f'coord{i}_cumulative_drains']) > 0:
