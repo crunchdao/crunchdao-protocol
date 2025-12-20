@@ -500,7 +500,12 @@
           }
         }
       ],
-      "args": []
+      "args": [
+        {
+          "name": "epochs_to_process",
+          "type": "u64"
+        }
+      ]
     },
     {
       "name": "claim",

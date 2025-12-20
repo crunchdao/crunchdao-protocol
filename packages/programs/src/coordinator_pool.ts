@@ -506,7 +506,12 @@ export type CoordinatorPool = {
           }
         }
       ],
-      "args": []
+      "args": [
+        {
+          "name": "epochsToProcess",
+          "type": "u64"
+        }
+      ]
     },
     {
       "name": "claim",

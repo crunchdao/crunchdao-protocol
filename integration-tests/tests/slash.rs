@@ -182,6 +182,7 @@ async fn test_slash_validates_actual_amounts() {
         &ctx.pool_data_pubkey,
         &ctx.emission_checkpoints_buffer.pubkey(),
         &ctx.reward_custody,
+        1,
     )
     .await
     .unwrap();

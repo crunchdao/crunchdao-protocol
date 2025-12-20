@@ -100,7 +100,8 @@ export async function createRewardCustodyAccount(
 }
 
 export async function advanceEpoch(
-  coordinatorPoolProgram: Program<CoordinatorPool>
+  coordinatorPoolProgram: Program<CoordinatorPool>,
+  epochsToProcess: number | BN = 1
 ): Promise<string> {
   const { getCoordinatorPoolConfigPDA, getCoordinatorPoolConfig } = await import(
     "./coordinator-pool/coordinator-pool-proxy"
@@ -112,8 +113,10 @@ export async function advanceEpoch(
   // Derive reward custody ATA
   const rewardCustodyAddress = getAssociatedTokenAddressSync(config.crnchMint, configPDA, true);
 
+  const epochsArg = BN.isBN(epochsToProcess) ? epochsToProcess : new BN(epochsToProcess);
+
   const tx = await coordinatorPoolProgram.methods
-    .advanceEpoch()
+    .advanceEpoch(epochsArg)
     .accountsPartial({
       coordinatorPoolData: config.coordinatorPoolData,
       coordinatorPoolConfig: configPDA,

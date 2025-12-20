@@ -372,13 +372,18 @@ impl CoordinatorPoolData {
             CoordinatorPoolError::PoolDataAlreadyUpToDate
         );
 
-        let epochs_passed = 1; // for now we just do one epoch for simplicity
-                               //let epochs_passed = current_epoch - self.last_updated_epoch; // future: handle multiple epochs
+        let previous_epoch = self.last_updated_epoch;
+        let epoch_to_process = previous_epoch + 1;
+
+        // We only process a single epoch per invocation; callers must re-run the instruction
+        // until PoolDataAlreadyUpToDate is returned to catch up on missed epochs.
+        let epochs_passed = 1;
 
         msg!(
-            "advance: current_epoch={}, last_updated_epoch={}, base_emission={}, season_emission={}",
+            "advance: processing_epoch={}, clock_epoch={}, last_updated_epoch={}, base_emission={}, season_emission={}",
+            epoch_to_process,
             current_epoch,
-            self.last_updated_epoch,
+            previous_epoch,
             params.base_emission,
             params.season.as_ref().map_or(0, |s| s.epoch_emission),
         );
@@ -438,7 +443,11 @@ impl CoordinatorPoolData {
                     .checkpoints[coordinator_index];
 
                 let (epoch_checkpoints_receipt, epoch_emission_rewards) = self
-                    .process_crunch_checkpoints(coordinator_index, current_epoch, &checkpoints)?;
+                    .process_crunch_checkpoints(
+                        coordinator_index,
+                        epoch_to_process,
+                        &checkpoints,
+                    )?;
 
                 // Combine base/season emissions with crunch checkpoint emissions
                 let coordinator_self_emission = coordinator_emission.coordinator_emission
@@ -461,8 +470,8 @@ impl CoordinatorPoolData {
                 );
 
                 self.create_reward_events_for_coordinator(
-                    self.last_updated_epoch,
-                    self.last_updated_epoch + 1,
+                    previous_epoch,
+                    epoch_to_process,
                     coordinator_index,
                     self_ratio,
                     other_ratio,
@@ -478,7 +487,7 @@ impl CoordinatorPoolData {
 
                 // Add emissions to the fund budget
                 self.fund_budget[coordinator_index].add_emissions(
-                    current_epoch,
+                    epoch_to_process,
                     coordinator_emission.crunch_fund,
                     coordinator_emission.coordinator_fund,
                     coordinator_emission.staker_fund,
@@ -496,16 +505,13 @@ impl CoordinatorPoolData {
 
         msg!("total_epoch_emissions: {}", total_epoch_emissions);
 
-        for epoch in self.last_updated_epoch..current_epoch {
-            let event =
-                self.get_event_mut((self.num_events + epoch - self.last_updated_epoch).try_into()?);
-            event.epoch = epoch;
-            event.total_emission = total_epoch_emissions;
-        }
+        let event = self.get_event_mut(self.num_events.try_into()?);
+        event.epoch = previous_epoch;
+        event.total_emission = total_epoch_emissions;
 
         self.claimable_rewards += total_epoch_emissions;
         self.num_events += epochs_passed;
-        self.last_updated_epoch = current_epoch;
+        self.last_updated_epoch = epoch_to_process;
 
         Ok(())
     }

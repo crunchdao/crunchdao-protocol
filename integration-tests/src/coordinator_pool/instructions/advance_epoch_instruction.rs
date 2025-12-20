@@ -16,6 +16,7 @@ pub async fn advance_epoch(
     pool_data_pubkey: &Pubkey,
     emission_checkpoints_buffer: &Pubkey,
     coordinator_pool_reward_custody: &Pubkey,
+    epochs_to_process: u64,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let pool_config =
         Pubkey::find_program_address(&[COORDINATOR_POOL_CONFIG.as_bytes()], &coordinator_pool::ID)
@@ -33,7 +34,7 @@ pub async fn advance_epoch(
         coordinator_pool_reward_custody: *coordinator_pool_reward_custody,
     };
 
-    let data = coordinator_pool::instruction::AdvanceEpoch {};
+    let data = coordinator_pool::instruction::AdvanceEpoch { epochs_to_process };
     let instruction = Instruction {
         program_id: coordinator_pool::ID,
         accounts: accounts.to_account_metas(None),

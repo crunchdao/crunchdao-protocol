@@ -37,28 +37,37 @@ pub struct AdvanceEpoch<'info> {
     pub coordinator_pool_reward_custody: Account<'info, TokenAccount>,
 }
 
-pub fn advance_epoch(ctx: Context<AdvanceEpoch>) -> Result<()> {
+pub fn advance_epoch(ctx: Context<AdvanceEpoch>, epochs_to_process: u64) -> Result<()> {
     let coordinator_pool_data = &mut ctx.accounts.coordinator_pool_data.load_mut()?;
     let emission_checkpoints_buffer = &mut ctx.accounts.emission_checkpoints_buffer.load_mut()?;
 
     let seasons = &mut ctx.accounts.seasons;
     let pool_config = &ctx.accounts.coordinator_pool_config;
+    let current_epoch = get_current_epoch()?;
 
-    // check if there are active seasons and if there are, advance the epoch with that extra information
-    let active_season = seasons.get_active_season(get_current_epoch()?);
+    let epochs_to_process = epochs_to_process.max(1);
 
-    let advance_params = AdvanceEpochParams {
-        current_epoch: get_current_epoch()?,
-        season: active_season.cloned(),
-        max_effective_stake: pool_config.coordinator_max_effective_stake,
-        base_emission: pool_config.base_emission,
-        coordinator_fund_pct: pool_config.coordinator_fund_pct,
-        staker_fund_pct: pool_config.staker_fund_pct,
-        coordinator_min_activation_selfstake: pool_config.coordinator_min_activation_selfstake,
-        coordinator_min_active_stake: pool_config.coordinator_min_active_stake,
-        emission_checkpoints_buffer: emission_checkpoints_buffer,
-    };
-    coordinator_pool_data.advance(advance_params)?;
+    for _ in 0..epochs_to_process {
+        if coordinator_pool_data.last_updated_epoch >= current_epoch {
+            break;
+        }
+
+        let processing_epoch = coordinator_pool_data.last_updated_epoch + 1;
+        let active_season = seasons.get_active_season(processing_epoch).cloned();
+
+        let advance_params = AdvanceEpochParams {
+            current_epoch,
+            season: active_season,
+            max_effective_stake: pool_config.coordinator_max_effective_stake,
+            base_emission: pool_config.base_emission,
+            coordinator_fund_pct: pool_config.coordinator_fund_pct,
+            staker_fund_pct: pool_config.staker_fund_pct,
+            coordinator_min_activation_selfstake: pool_config.coordinator_min_activation_selfstake,
+            coordinator_min_active_stake: pool_config.coordinator_min_active_stake,
+            emission_checkpoints_buffer,
+        };
+        coordinator_pool_data.advance(advance_params)?;
+    }
 
     Ok(())
 }
