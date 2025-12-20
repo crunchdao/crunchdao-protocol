@@ -1,6 +1,7 @@
 use anchor_lang::prelude::*;
 
 use crate::constants::*;
+use crate::errors::CoordinatorPoolError;
 use crate::state::config::CoordinatorPoolConfig;
 use crate::state::coordinator_pool::{AdvanceEpochParams, CoordinatorPoolData};
 use crate::state::emission_checkpoint::EmissionCheckpointsBuffer;
@@ -47,6 +48,7 @@ pub fn advance_epoch(ctx: Context<AdvanceEpoch>, epochs_to_process: u64) -> Resu
 
     let epochs_to_process = epochs_to_process.max(1);
 
+    let mut epochs_processed = 0;
     for _ in 0..epochs_to_process {
         if coordinator_pool_data.last_updated_epoch >= current_epoch {
             break;
@@ -67,7 +69,13 @@ pub fn advance_epoch(ctx: Context<AdvanceEpoch>, epochs_to_process: u64) -> Resu
             emission_checkpoints_buffer,
         };
         coordinator_pool_data.advance(advance_params)?;
+        epochs_processed += 1;
     }
+
+    require!(
+        epochs_processed > 0,
+        CoordinatorPoolError::PoolDataAlreadyUpToDate
+    );
 
     Ok(())
 }

@@ -11,11 +11,11 @@ pub async fn advance_epochs(ctx: &mut TestContext, epochs: u64) {
     clock.epoch += epochs;
     clock.epoch_start_timestamp += seconds;
 
-    let new_slot = clock.slot.saturating_add(epochs + 1);
-    clock.slot = new_slot;
-
-    ctx.program_context
-        .warp_to_slot(new_slot)
-        .expect("failed to warp to target slot");
-    ctx.program_context.set_sysvar(&clock);
+    for _ in 0..epochs {
+        clock.slot = clock.slot.saturating_add(1);
+        ctx.program_context
+            .warp_to_slot(clock.slot)
+            .expect("failed to warp to target slot");
+        ctx.program_context.set_sysvar(&clock);
+    }
 }

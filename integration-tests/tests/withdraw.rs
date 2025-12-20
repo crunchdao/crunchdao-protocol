@@ -151,16 +151,35 @@ async fn test_delegate_withdraw_cooldown_and_merge() {
         .await
         .ok(); // Ignore error if already initialized
 
-    // Advance coordinator pool epoch to match current epoch
-    advance_epoch(
-        &mut ctx.banks_client,
-        &ctx.payer,
-        &ctx.pool_data_pubkey,
-        &ctx.emission_checkpoints_buffer.pubkey(),
-        &ctx.reward_custody,
-    )
-    .await
-    .unwrap();
+    // Advance coordinator pool epochs until it catches up with the warped clock
+    let mut iterations = 0;
+    loop {
+        match advance_epoch(
+            &mut ctx.banks_client,
+            &ctx.payer,
+            &ctx.pool_data_pubkey,
+            &ctx.emission_checkpoints_buffer.pubkey(),
+            &ctx.reward_custody,
+        )
+        .await
+        {
+            Ok(_) => {
+                iterations += 1;
+                assert!(
+                    iterations <= 20,
+                    "advance_epoch looped too many times without catching up"
+                );
+                continue;
+            }
+            Err(err) => {
+                let msg = err.to_string();
+                if msg.contains("PoolDataAlreadyUpToDate") || msg.contains("Custom(6006)") {
+                    break;
+                }
+                panic!("advance_epoch failed: {}", msg);
+            }
+        }
+    }
 
     // Call claim to initialize delegation record
     claim(

@@ -176,15 +176,27 @@ async fn test_slash_validates_actual_amounts() {
         .await
         .ok();
 
-    advance_epoch(
-        &mut ctx.banks_client,
-        &ctx.payer,
-        &ctx.pool_data_pubkey,
-        &ctx.emission_checkpoints_buffer.pubkey(),
-        &ctx.reward_custody,
-    )
-    .await
-    .unwrap();
+    // Advance the coordinator pool until it catches up with the current epoch
+    for _ in 0..20 {
+        match advance_epoch(
+            &mut ctx.banks_client,
+            &ctx.payer,
+            &ctx.pool_data_pubkey,
+            &ctx.emission_checkpoints_buffer.pubkey(),
+            &ctx.reward_custody,
+        )
+        .await
+        {
+            Ok(_) => continue,
+            Err(err) => {
+                let msg = err.to_string();
+                if msg.contains("PoolDataAlreadyUpToDate") || msg.contains("Custom(6006)") {
+                    break;
+                }
+                panic!("advance_epoch failed: {}", msg);
+            }
+        }
+    }
 
     // Call claim to initialize DelegationRecords for both coordinator and delegator
     claim(
