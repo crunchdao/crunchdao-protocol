@@ -1642,9 +1642,9 @@ mod tests {
         pool_data.coordinators[0] = coordinator;
         pool_data.del_state[0].total_delegation = 1;
         pool_data.self_del_state[0].total_delegation = 1;
-
+        pool_data.last_updated_epoch = 4;
         let params = AdvanceEpochParams {
-            current_epoch: 1,
+            current_epoch: 6,
             season: None,
             max_effective_stake: 1,
             base_emission: 0,
@@ -1656,8 +1656,8 @@ mod tests {
         };
 
         pool_data.advance(params).unwrap();
-        assert_eq!(pool_data.last_updated_epoch, 1);
-        assert_eq!(pool_data.events[0].epoch, 1);
+        assert_eq!(pool_data.last_updated_epoch, 5);
+        assert_eq!(pool_data.events[0].epoch, 5);
     }
 
     fn setup_pool_and_delegation_for_emission_test() -> Box<CoordinatorPoolData> {
