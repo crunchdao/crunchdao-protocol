@@ -61,6 +61,15 @@ This audit provides a comprehensive financial analysis of the CrunchDAO coordina
 
 **Expected Result:** Difference < 1.0
 
+#### 5. Emission Proportionality to Effective Stake
+**Test:** `emission / total_emissions = effective_stake / total_effective_stake`
+
+**Purpose:** Verify emissions are distributed proportionally to effective stake (not total stake).
+
+**Note:** Effective stake is calculated by `pool.calculate_coordinator_effective_stake()` which caps each coordinator's stake at `max_effective_stake`. Emissions should be distributed based on this capped value.
+
+**Expected Result:** Difference < 1.0%
+
 ---
 
 ## Areas Requiring Investigation
