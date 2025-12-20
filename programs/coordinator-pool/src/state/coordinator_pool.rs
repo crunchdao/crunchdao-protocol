@@ -1310,6 +1310,7 @@ mod tests {
         pool_data.advance(params_1).unwrap();
         assert_eq!(pool_data.last_updated_epoch, 1);
         assert_eq!(pool_data.num_events, 1);
+        assert_eq!(pool_data.events[0].epoch, 1);
 
         let event_0_coordinator_1_data = pool_data.events[0].event_data[c_1_ix].clone();
         let event_0_coordinator_2_data = pool_data.events[0].event_data[c_2_ix].clone();
@@ -1383,6 +1384,7 @@ mod tests {
         pool_data.advance(params_2).unwrap();
         assert_eq!(pool_data.last_updated_epoch, 2);
         assert_eq!(pool_data.num_events, 2);
+        assert_eq!(pool_data.events[1].epoch, 2);
         assert_eq!(pool_data.claimable_rewards, 980_000_001);
 
         let event_1_coordinator_1_data = pool_data.events[1].event_data[c_1_ix].clone();
