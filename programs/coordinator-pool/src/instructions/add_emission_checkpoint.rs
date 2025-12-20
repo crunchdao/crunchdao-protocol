@@ -11,6 +11,7 @@ use crate::state::emission_checkpoint::{
     MAX_CHECKPOINTS_PER_COORDINATOR, MAX_COMPUTE_PROVIDERS_PER_CHECKPOINT,
     MAX_CRUNCHERS_PER_CHECKPOINT, MAX_DATA_PROVIDERS_PER_CHECKPOINT,
 };
+use crate::types::FRAC_64_MULTIPLIER;
 use crate::utils::clock::get_current_epoch;
 use crate::utils::utils::require_crunch_from_coordinator;
 use shared::checkpoint::CheckpointClaimRecord;
@@ -43,44 +44,60 @@ pub struct AddEmissionCheckpoint<'info> {
     pub address_index_map: AccountLoader<'info, AddressIndexMapper>,
 }
 
+#[derive(AnchorSerialize, AnchorDeserialize, Clone)]
+pub struct CruncherRewardRequest {
+    pub cruncher_index: u32,
+    pub reward_pct: u64,
+}
+
+#[derive(AnchorSerialize, AnchorDeserialize, Clone)]
+pub struct ProviderRewardRequest {
+    pub provider: Pubkey,
+    pub reward_pct: u64,
+}
+
 pub fn add_emission_checkpoint(
     ctx: Context<AddEmissionCheckpoint>,
-    cruncher_indices: Vec<u32>,
-    cruncher_rewards: Vec<u64>,
-    compute_provider_addresses: Vec<Pubkey>, // Changed from indices to addresses
-    compute_provider_rewards: Vec<u64>,
-    data_provider_addresses: Vec<Pubkey>, // Changed from indices to addresses
-    data_provider_rewards: Vec<u64>,
+    cruncher_rewards: Vec<CruncherRewardRequest>,
+    compute_provider_rewards: Vec<ProviderRewardRequest>,
+    data_provider_rewards: Vec<ProviderRewardRequest>,
 ) -> Result<()> {
     require_crunch_from_coordinator(&ctx.accounts.crunch, &ctx.accounts.coordinator.key())?;
 
-    require!(
-        cruncher_indices.len() == cruncher_rewards.len(),
-        CoordinatorPoolError::MismatchedCruncherArrayLengths
+    let total_cruncher_rewards: u64 = cruncher_rewards.iter().map(|c| c.reward_pct).sum();
+    require_eq!(
+        total_cruncher_rewards,
+        FRAC_64_MULTIPLIER,
+        CoordinatorPoolError::InvalidEmissionConfig,
+    );
+
+    let total_compute_provider_rewards: u64 =
+        compute_provider_rewards.iter().map(|p| p.reward_pct).sum();
+    require_eq!(
+        total_compute_provider_rewards,
+        FRAC_64_MULTIPLIER,
+        CoordinatorPoolError::InvalidEmissionConfig,
+    );
+
+    let total_data_provider_rewards: u64 = data_provider_rewards.iter().map(|p| p.reward_pct).sum();
+    require_eq!(
+        total_data_provider_rewards,
+        FRAC_64_MULTIPLIER,
+        CoordinatorPoolError::InvalidEmissionConfig,
     );
 
     require!(
-        compute_provider_addresses.len() == compute_provider_rewards.len(),
-        CoordinatorPoolError::MismatchedComputeProviderArrayLengths
-    );
-
-    require!(
-        data_provider_addresses.len() == data_provider_rewards.len(),
-        CoordinatorPoolError::MismatchedDataProviderArrayLengths
-    );
-
-    require!(
-        cruncher_indices.len() <= MAX_CRUNCHERS_PER_CHECKPOINT,
+        cruncher_rewards.len() <= MAX_CRUNCHERS_PER_CHECKPOINT,
         CoordinatorPoolError::TooManyCrunchers
     );
 
     require!(
-        compute_provider_addresses.len() <= MAX_COMPUTE_PROVIDERS_PER_CHECKPOINT,
+        compute_provider_rewards.len() <= MAX_COMPUTE_PROVIDERS_PER_CHECKPOINT,
         CoordinatorPoolError::TooManyComputeProviders
     );
 
     require!(
-        data_provider_addresses.len() <= MAX_DATA_PROVIDERS_PER_CHECKPOINT,
+        data_provider_rewards.len() <= MAX_DATA_PROVIDERS_PER_CHECKPOINT,
         CoordinatorPoolError::TooManyDataProviders
     );
 
@@ -92,8 +109,8 @@ pub fn add_emission_checkpoint(
     let crunch_key = ctx.accounts.crunch.key();
 
     // Validate cruncher indices and registration
-    for i in 0..cruncher_indices.len() {
-        let index = cruncher_indices[i];
+    for (i, cruncher_reward) in cruncher_rewards.iter().enumerate() {
+        let index = cruncher_reward.cruncher_index;
 
         // Validate index is mapped
         require!(
@@ -196,27 +213,27 @@ pub fn add_emission_checkpoint(
     }; MAX_DATA_PROVIDERS_PER_CHECKPOINT];
 
     // Fill in the cruncher emissions
-    for i in 0..cruncher_indices.len() {
+    for (i, cruncher_reward) in cruncher_rewards.iter().enumerate() {
         checkpoint.crunchers[i] = CruncherReward {
-            reward_pct: cruncher_rewards[i],
-            cruncher_index: cruncher_indices[i],
+            reward_pct: cruncher_reward.reward_pct,
+            cruncher_index: cruncher_reward.cruncher_index,
             _padding: [0; 4],
         };
     }
 
     // Fill in the compute provider emissions
-    for i in 0..compute_provider_addresses.len() {
+    for (i, compute_provider_reward) in compute_provider_rewards.iter().enumerate() {
         checkpoint.compute_providers[i] = ComputeProviderReward {
-            reward_pct: compute_provider_rewards[i],
-            provider: compute_provider_addresses[i],
+            reward_pct: compute_provider_reward.reward_pct,
+            provider: compute_provider_reward.provider,
         };
     }
 
     // Fill in the data provider emissions
-    for i in 0..data_provider_addresses.len() {
+    for (i, data_provider_reward) in data_provider_rewards.iter().enumerate() {
         checkpoint.data_providers[i] = DataProviderReward {
-            reward_pct: data_provider_rewards[i],
-            provider: data_provider_addresses[i],
+            reward_pct: data_provider_reward.reward_pct,
+            provider: data_provider_reward.provider,
         };
     }
 

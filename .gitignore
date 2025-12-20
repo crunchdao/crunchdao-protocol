@@ -48,3 +48,8 @@ tests/exampl_call.ts
 tests/ignoreme.text
 programs/coordinator-pool/target/debug/
 programs/coordinator-pool/src/instructions/advance_epoch.rs
+target/doc
+target/llvm-cov-target
+target/deploy
+target/sbpf-solana-solana
+sbf_trace_dir

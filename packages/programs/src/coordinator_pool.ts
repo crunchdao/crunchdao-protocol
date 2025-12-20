@@ -295,39 +295,33 @@ export type CoordinatorPool = {
       ],
       "args": [
         {
-          "name": "cruncherIndices",
-          "type": {
-            "vec": "u32"
-          }
-        },
-        {
           "name": "cruncherRewards",
           "type": {
-            "vec": "u64"
-          }
-        },
-        {
-          "name": "computeProviderPubkeys",
-          "type": {
-            "vec": "pubkey"
+            "vec": {
+              "defined": {
+                "name": "cruncherRewardRequest"
+              }
+            }
           }
         },
         {
           "name": "computeProviderRewards",
           "type": {
-            "vec": "u64"
-          }
-        },
-        {
-          "name": "dataProviderPubkeys",
-          "type": {
-            "vec": "pubkey"
+            "vec": {
+              "defined": {
+                "name": "providerRewardRequest"
+              }
+            }
           }
         },
         {
           "name": "dataProviderRewards",
           "type": {
-            "vec": "u64"
+            "vec": {
+              "defined": {
+                "name": "providerRewardRequest"
+              }
+            }
           }
         }
       ]
@@ -4293,6 +4287,22 @@ export type CoordinatorPool = {
       }
     },
     {
+      "name": "cruncherRewardRequest",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "cruncherIndex",
+            "type": "u32"
+          },
+          {
+            "name": "rewardPct",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
       "name": "delegationRecord",
       "type": {
         "kind": "struct",
@@ -4675,6 +4685,22 @@ export type CoordinatorPool = {
                 7
               ]
             }
+          }
+        ]
+      }
+    },
+    {
+      "name": "providerRewardRequest",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "provider",
+            "type": "pubkey"
+          },
+          {
+            "name": "rewardPct",
+            "type": "u64"
           }
         ]
       }

@@ -289,39 +289,33 @@
       ],
       "args": [
         {
-          "name": "cruncher_indices",
-          "type": {
-            "vec": "u32"
-          }
-        },
-        {
           "name": "cruncher_rewards",
           "type": {
-            "vec": "u64"
-          }
-        },
-        {
-          "name": "compute_provider_pubkeys",
-          "type": {
-            "vec": "pubkey"
+            "vec": {
+              "defined": {
+                "name": "CruncherRewardRequest"
+              }
+            }
           }
         },
         {
           "name": "compute_provider_rewards",
           "type": {
-            "vec": "u64"
-          }
-        },
-        {
-          "name": "data_provider_pubkeys",
-          "type": {
-            "vec": "pubkey"
+            "vec": {
+              "defined": {
+                "name": "ProviderRewardRequest"
+              }
+            }
           }
         },
         {
           "name": "data_provider_rewards",
           "type": {
-            "vec": "u64"
+            "vec": {
+              "defined": {
+                "name": "ProviderRewardRequest"
+              }
+            }
           }
         }
       ]
@@ -4287,6 +4281,22 @@
       }
     },
     {
+      "name": "CruncherRewardRequest",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "cruncher_index",
+            "type": "u32"
+          },
+          {
+            "name": "reward_pct",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
       "name": "DelegationRecord",
       "type": {
         "kind": "struct",
@@ -4669,6 +4679,22 @@
                 7
               ]
             }
+          }
+        ]
+      }
+    },
+    {
+      "name": "ProviderRewardRequest",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "provider",
+            "type": "pubkey"
+          },
+          {
+            "name": "reward_pct",
+            "type": "u64"
           }
         ]
       }
