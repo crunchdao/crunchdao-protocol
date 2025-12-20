@@ -64,8 +64,8 @@ pub mod coordinator_pool {
         instructions::claim::claim(ctx)
     }
 
-    pub fn advance_epoch(ctx: Context<AdvanceEpoch>, epochs_to_process: u64) -> Result<()> {
-        instructions::advance_epoch::advance_epoch(ctx, epochs_to_process)
+    pub fn advance_epoch(ctx: Context<AdvanceEpoch>) -> Result<()> {
+        instructions::advance_epoch::advance_epoch(ctx, 1)
     }
 
     pub fn initialise_seasons(ctx: Context<InitialiseSeasons>) -> Result<()> {

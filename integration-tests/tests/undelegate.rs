@@ -480,7 +480,6 @@ async fn test_undelegate_stops_rewards_after_next_epoch() {
         &ctx.pool_data_pubkey,
         &ctx.emission_checkpoints_buffer.pubkey(),
         &pool_reward_custody,
-        1,
     )
     .await
     .unwrap();
@@ -506,7 +505,6 @@ async fn test_undelegate_stops_rewards_after_next_epoch() {
         &ctx.pool_data_pubkey,
         &ctx.emission_checkpoints_buffer.pubkey(),
         &pool_reward_custody,
-        1,
     )
     .await
     .unwrap();
@@ -576,7 +574,6 @@ async fn test_undelegate_stops_rewards_after_next_epoch() {
         &ctx.pool_data_pubkey,
         &ctx.emission_checkpoints_buffer.pubkey(),
         &pool_reward_custody,
-        1,
     )
     .await
     .unwrap();
@@ -603,7 +600,6 @@ async fn test_undelegate_stops_rewards_after_next_epoch() {
         &ctx.pool_data_pubkey,
         &ctx.emission_checkpoints_buffer.pubkey(),
         &pool_reward_custody,
-        1,
     )
     .await
     .unwrap();

@@ -158,7 +158,6 @@ async fn test_delegate_withdraw_cooldown_and_merge() {
         &ctx.pool_data_pubkey,
         &ctx.emission_checkpoints_buffer.pubkey(),
         &ctx.reward_custody,
-        1,
     )
     .await
     .unwrap();
