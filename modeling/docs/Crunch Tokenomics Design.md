@@ -33,10 +33,94 @@ Season and base emissions are drawn from the Reward Pool during Epoch Advance an
 
 The [Coordinator](#coordinator) defines how emissions are split between Delegators, the Coordinator, and Crunches. To prevent illogical or malicious configurations, the protocol will implement minimum and maximum limits for certain settings.
 
+##### How Coordinator Emissions Are Actually Calculated (3-Step Process)
+
+While coordinator emissions start with a base share proportional to effective stake, the **final emission distribution is NOT simply proportional**. The calculation follows three steps:
+
+**Step 1: Calculate Base Share Proportional to Effective Stake**
+```
+Coordinator_Base_Share = Total_Epoch_Emission × (CES / TES)
+
+Where:
+  CES = Coordinator Effective Stake
+  TES = Total Effective Stake (all coordinators)
+```
+
+**Step 2: Split Base Share Between Coordinator and Delegators**
+
+The base share is split based on the ratio of self stake to delegated stake:
+```
+Total_Stake = Self_Stake + Delegated_Stake
+
+Coordinator_Emission_Raw = Coordinator_Base_Share × (Self_Stake / Total_Stake)
+Delegator_Emission_Raw   = Coordinator_Base_Share × (Delegated_Stake / Total_Stake)
+```
+
+**Step 3: Apply Emission Configuration Percentages**
+
+Each raw emission is then distributed to three fund types based on coordinator configuration:
+```
+# From total emission
+Crunch_Fund_Inflow = (Coordinator_Emission_Raw + Delegator_Emission_Raw) × (crunch_fund_pct / 100)
+
+# From coordinator emission
+Coordinator_Fund_Inflow = Coordinator_Emission_Raw × (coordinator_pct / 100)
+
+# From delegator emission
+Delegator_Fund_Inflow = Delegator_Emission_Raw × (staker_pct / 100)
+```
+
+**Why This Matters:**
+
+Due to this multi-step process, coordinators with different self_stake/delegated_stake ratios and different emission configurations will receive emissions that deviate significantly from their effective stake percentage. This is **expected behavior**, not a bug.
+
+**Example:**
+- Coordinator A: 40% effective stake, 80/20 self/delegated ratio → receives 48% of emissions
+- Coordinator B: 40% effective stake, 20/80 self/delegated ratio → receives 32% of emissions
+
+Both have the same effective stake, but different stake compositions lead to different final emissions.
+
 Depending on protocol-level parameters, emissions are either paid out immediately or added to locked funds. 
 
-Currently, **90% of Coordinator emissions and 50% of Staker emissions are locked**.  
-Higher lock percentages increase the amount withheld until successful [Emission Checkpoints](#emission-checkpoint) unlock and distribute them. This mechanism rewards active participation and long-term engagement. 
+Currently, **90% of Coordinator emissions and 50% of Staker emissions are locked**.
+Higher lock percentages increase the amount withheld until successful [Emission Checkpoints](#emission-checkpoint) unlock and distribute them. This mechanism rewards active participation and long-term engagement.
+
+##### Lock Percentages by Fund Type
+
+Each fund type has different lock percentages that determine how much is added to the fund balance vs distributed immediately:
+
+| Fund Type | Lock % | Added to Balance | Distributed Immediately |
+|-----------|--------|------------------|-------------------------|
+| **Coordinator Fund** | 90% | 90% locked → added to balance | 10% → paid out immediately |
+| **Delegator Fund** | 50% | 50% locked → added to balance | 50% → paid out immediately |
+| **Crunch Fund** | 100% | 100% locked → held until checkpoints | 0% → all emissions held |
+
+**Critical Implication for Fund Balance Tracking:**
+
+Fund balances only include the **locked portion** of emissions. The complete fund balance formula is:
+
+```
+Fund_Balance(epoch_N) = Fund_Balance(epoch_N-1) + Locked_Inflows - Outflows
+
+Where:
+  Locked_Inflows = Total_Emissions × Lock_Percentage
+
+  Coordinator_Locked = Coordinator_Emission × 0.90
+  Delegator_Locked   = Delegator_Emission × 0.50
+  Crunch_Locked      = Crunch_Emission × 1.00
+
+  Outflows = Checkpoint_Drains + Expired_Funds (after 52 weeks)
+```
+
+**Example:**
+
+If a coordinator receives 1,000,000 CRNCH in coordinator emissions:
+- Locked: 900,000 CRNCH → added to Coordinator Fund balance
+- Unlocked: 100,000 CRNCH → distributed to coordinator immediately
+
+Only the 900,000 CRNCH locked portion shows up in the fund balance. The 100,000 CRNCH never enters the fund.
+
+This is why lifetime emissions minus lifetime drains will NOT equal fund balance—a significant portion was never locked.
 
 #### Emission Checkpoint {#emission-checkpoint}
 
@@ -61,13 +145,21 @@ A diagram below summarizes the reward flow.
 
 ##### How Emission Checkpoints are processed
 
-If several Checkpoints are generated within the same epoch, the protocol averages their Cruncher, Data Provider, and Compute Provider values and uses these averaged metrics to distribute the weekly emissions.
+If several Checkpoints are generated within the same epoch, the protocol **averages** their Cruncher, Data Provider, and Compute Provider emission values and uses these averaged metrics to distribute the weekly emissions.
 
-Coordinator and Delegators are unaffected by this, as they get evaluated on stake which can only be changed while the advance is running. 
+**Example:**
+- Checkpoint 1: 1000 CRNCH to crunchers
+- Checkpoint 2: 1500 CRNCH to crunchers
+- Checkpoint 3: 1200 CRNCH to crunchers
+- **Average used:** (1000 + 1500 + 1200) / 3 = 1,233 CRNCH
+
+Coordinator and Delegators are **unaffected by this averaging**, as they get evaluated on stake which is only updated during epoch advance. 
 
 ##### How Coordinator and Delegator emissions from funds are calculated
 
-The protocol uses a **drain parameter** that gradually releases locked emissions from Coordinator and Delegator Funds. At each Emission Checkpoint, a portion of the remaining balance is unlocked and distributed **based solely on current active stake**.
+The protocol uses a **drain parameter** that gradually releases locked emissions from Coordinator and Delegator Funds. At each Emission Checkpoint, a portion of the remaining balance is unlocked and distributed **based solely on current active stake at the time of the checkpoint** (not historical stake).
+
+**This is the actual implementation**, enforced by the protocol.
 
 Using only present stake ensures correct alignment:
 
@@ -436,6 +528,27 @@ To become a Coordinator you need to stake CRNCH. Crunchers and other community m
 | Unlocking |  |
 |  |  |
 
+##### Effective Stake Calculation
+
+A coordinator's effective stake determines their share of emissions. The formula above can be understood as follows:
+
+**Matching Logic:**
+
+The coordinator must match delegated stake with self stake, up to equal amounts:
+- If Self_Stake ≥ Delegated_Stake: Effective = Delegated × 2 (full match)
+- If Self_Stake < Delegated_Stake: Effective = Delegated + Self_Stake (partial match)
+
+The result is then capped at the maximum effective stake to prevent any single coordinator from dominating the protocol.
+
+**Examples:**
+
+| Self Stake | Delegated Stake | Max Cap | Effective Stake | Explanation |
+|------------|-----------------|---------|-----------------|-------------|
+| 100k | 50k | 1M | 100k | DS + min(SS, DS) = 50k + 50k = 100k |
+| 50k | 100k | 1M | 150k | DS + min(SS, DS) = 100k + 50k = 150k |
+| 500k | 500k | 1M | 1M | DS + min(SS, DS) = 500k + 500k = 1M (fully matched) |
+| 600k | 700k | 1M | 1M | DS + min(SS, DS) = 700k + 600k = 1.3M → capped at 1M |
+
 #### Epochs {#epochs}
 
 Epochs distribute emissions to Crunchers, Coordinators and Delegators. They occur once a week, on … . 
@@ -446,13 +559,88 @@ Epochs distribute emissions to Crunchers, Coordinators and Delegators. They occu
 | Season emission | Boosted CRNCH distributed to community-selected Coordinators for the duration of a CLP Season. |
 | Coordinator Fund Percentage | The percentage of emitted CRNCH that is locked for the Coordinator. These tokens become accessible only when the Coordinator successfully runs Crunches. |
 | Staker Fund Percentage | The percentage of emitted CRNCH that is locked for Delegators. These tokens unlock only when the Coordinator they backed successfully runs Crunches. |
-| Coordinator emission | Sum of Base \+ Season emissions allocated to a Coordinator, proportional to their share of Total Effective Stake.CE \= Emission \* ([Coordinator Effective Stake](#staking) / [Total Effective Stake](#staking)) |
+| Coordinator emission | Sum of Base \+ Season emissions allocated to a Coordinator, based on effective stake proportion but adjusted through a multi-step process (see "How Coordinator Emissions Are Actually Calculated"). **Simplified:** CE = Emission × (CES / TES). **Actual:** Multi-step calculation accounting for self/delegated stake split and fund percentages |
 | Epoch Advance | The weekly process that releases Base and Season emissions and processes [Emission Checkpoints](#crunch) to distribute locked Funds (Crunch, Coordinator and Delegator). |
-| Crunch Fund | Portion of the Coordinator Emission locked to finance future Crunches **Expiry: 52 weeks** |
-| Coordinator Fund | Portion of emission locked for Coordinators and only unlocked through successful Crunches. **Expiry: 52 weeks** |
-| Delegator Fund | Portion of emissions locked for Delegators and only unlocked when the Coordinator successfully runs Crunches. **Expiry: 52 weeks** |
+| Crunch Fund | **100% of Crunch Fund % emissions** locked to finance future Crunches. All emissions held until Emission Checkpoints release them. **Expiry: 52 weeks** |
+| Coordinator Fund | **90% of Coordinator emissions** locked for Coordinators and only unlocked through successful Crunches. Remaining 10% distributed immediately. **Expiry: 52 weeks** |
+| Delegator Fund | **50% of Delegator emissions** locked for Delegators and only unlocked when the Coordinator successfully runs Crunches. Remaining 50% distributed immediately. **Expiry: 52 weeks** |
 | Epoch Distribute | Uses Emission Checkpoints to distribute unlocked funds to Crunchers, Data Providers, Compute Providers, Delegators, and Coordinators. |
 | Min Crunch Points in Checkpoint | This parameter is the minimum bar of Cruncher Points in a checkpoint. Calculated by adding up all participants Points.  If it is below this number the Checkpoint can get challenged |
+
+##### APR Calculation
+
+The Annual Percentage Rate (APR) for coordinators and delegators is calculated as:
+
+```
+APR = (Weekly_Emission / Active_Stake) × 52 × 100
+
+Where:
+  Weekly_Emission = Emission received in one epoch
+  Active_Stake = Current active stake
+  52 = Weeks per year (annualization factor)
+  100 = Convert to percentage
+```
+
+**For Coordinators:**
+```
+Coordinator_APR = (Coordinator_Weekly_Emission / Self_Stake) × 52 × 100
+```
+
+**For Delegators:**
+```
+Delegator_APR = (Delegator_Weekly_Emission / Delegated_Stake) × 52 × 100
+```
+
+**Precision Note:**
+
+APR calculations may show differences of 0.01-0.03% between different calculation methods due to:
+- Fixed-point arithmetic (FRAC_64 = 1,000,000,000 in Rust) vs floating-point (Python/JavaScript)
+- Rounding at different stages of the calculation
+- Order of operations
+
+These differences are **expected and negligible**. An APR showing as 55.03% vs 55.02% is effectively identical.
+
+**Common Pitfall:**
+
+Do NOT divide by FRAC_64 twice. Emission and stake values are already in normal units:
+```
+✗ WRONG: apr = (emission / stake) × 52 × 100 / FRAC_64
+✓ RIGHT: apr = (emission / stake) × 52 × 100
+```
+
+The first formula will cause APR to show as 0.000003% instead of 300%.
+
+##### Fund Expiry (52 Weeks)
+
+All fund balances (Crunch, Coordinator, Delegator) track emissions by epoch. Emissions that are more than 52 weeks old automatically expire and are removed from the fund balance.
+
+**Formula:**
+```
+For each emission_epoch in fund_history:
+  weeks_old = current_epoch - emission_epoch
+
+  if weeks_old > 52:
+    fund_balance -= emissions_from_that_epoch
+```
+
+**Purpose:**
+
+This mechanism prevents:
+- Passive accumulation in inactive coordinators
+- Permanent lock-up of tokens
+- Stale funds dominating future distributions
+
+**Example:**
+
+If a coordinator received 100,000 CRNCH in epoch 1 and it's now epoch 54:
+```
+weeks_old = 54 - 1 = 53 weeks
+53 > 52 → Expired!
+
+The 100,000 CRNCH is removed from the fund balance.
+```
+
+Coordinators must run checkpoints regularly (at least every 52 weeks) to unlock funds before they expire.
 
 #### Crunch Council  {#crunch-council}
 

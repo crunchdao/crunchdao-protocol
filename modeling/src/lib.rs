@@ -5,8 +5,7 @@ use coordinator_pool::{
             AdvanceEpochParams as RustAdvanceEpochParams,
             CoordinatorEmissionConfig as RustCoordinatorEmissionConfig,
             CoordinatorPoolData as RustCoordinatorPoolData,
-            CrunchFundConfig as RustCrunchFundConfig,
-            DelegationState as RustDelegationState,
+            CrunchFundConfig as RustCrunchFundConfig, DelegationState as RustDelegationState,
         },
         emission_bucket::{
             calculate_coordinator_emission as rust_calculate_coordinator_emission,
@@ -756,15 +755,16 @@ impl EmissionCheckpointsBuffer {
         data_providers: Vec<(String, u64)>,
     ) -> PyResult<()> {
         use coordinator_pool::state::emission_checkpoint::{
-            CruncherEmission, ComputeProviderEmission, DataProviderEmission,
-            EmissionCheckpoint, MAX_CRUNCHERS_PER_CHECKPOINT,
-            MAX_COMPUTE_PROVIDERS_PER_CHECKPOINT, MAX_DATA_PROVIDERS_PER_CHECKPOINT,
+            ComputeProviderReward, CruncherReward, DataProviderReward, EmissionCheckpoint,
+            MAX_COMPUTE_PROVIDERS_PER_CHECKPOINT, MAX_CRUNCHERS_PER_CHECKPOINT,
+            MAX_DATA_PROVIDERS_PER_CHECKPOINT,
         };
 
         if coordinator_index >= MAX_COORDINATORS {
-            return Err(PyErr::new::<pyo3::exceptions::PyValueError, _>(
-                format!("Coordinator index {} out of range", coordinator_index),
-            ));
+            return Err(PyErr::new::<pyo3::exceptions::PyValueError, _>(format!(
+                "Coordinator index {} out of range",
+                coordinator_index
+            )));
         }
 
         let crunch = Pubkey::from_str(&crunch_pubkey).map_err(|e| {
@@ -775,16 +775,16 @@ impl EmissionCheckpointsBuffer {
         let count = self.inner.checkpoint_events.checkpoint_counts[coordinator_index] as usize;
 
         if count >= coordinator_pool::state::emission_checkpoint::MAX_CHECKPOINTS_PER_COORDINATOR {
-            return Err(PyErr::new::<pyo3::exceptions::PyValueError, _>(
-                format!("Maximum checkpoints ({}) reached for coordinator {}",
-                    coordinator_pool::state::emission_checkpoint::MAX_CHECKPOINTS_PER_COORDINATOR,
-                    coordinator_index),
-            ));
+            return Err(PyErr::new::<pyo3::exceptions::PyValueError, _>(format!(
+                "Maximum checkpoints ({}) reached for coordinator {}",
+                coordinator_pool::state::emission_checkpoint::MAX_CHECKPOINTS_PER_COORDINATOR,
+                coordinator_index
+            )));
         }
 
         // Create cruncher emissions array
-        let mut cruncher_emissions = [CruncherEmission {
-            reward: 0,
+        let mut cruncher_emissions = [CruncherReward {
+            reward_pct: 0,
             cruncher_index: 0,
             _padding: [0; 4],
         }; MAX_CRUNCHERS_PER_CHECKPOINT];
@@ -793,17 +793,17 @@ impl EmissionCheckpointsBuffer {
             if i >= MAX_CRUNCHERS_PER_CHECKPOINT {
                 break;
             }
-            cruncher_emissions[i] = CruncherEmission {
-                reward: *reward,
+            cruncher_emissions[i] = CruncherReward {
+                reward_pct: *reward,
                 cruncher_index: *cruncher_idx,
                 _padding: [0; 4],
             };
         }
 
         // Create compute provider emissions array
-        let mut compute_emissions = [ComputeProviderEmission {
-            reward: 0,
-            compute_provider: Pubkey::default(),
+        let mut compute_emissions = [ComputeProviderReward {
+            reward_pct: 0,
+            provider: Pubkey::default(),
         }; MAX_COMPUTE_PROVIDERS_PER_CHECKPOINT];
 
         for (i, (pubkey_str, reward)) in compute_providers.iter().enumerate() {
@@ -811,16 +811,16 @@ impl EmissionCheckpointsBuffer {
                 break;
             }
             let pubkey = Pubkey::from_str(&pubkey_str).unwrap_or_default();
-            compute_emissions[i] = ComputeProviderEmission {
-                reward: *reward,
-                compute_provider: pubkey,
+            compute_emissions[i] = ComputeProviderReward {
+                reward_pct: *reward,
+                provider: pubkey,
             };
         }
 
         // Create data provider emissions array
-        let mut data_emissions = [DataProviderEmission {
-            reward: 0,
-            data_provider: Pubkey::default(),
+        let mut data_emissions = [DataProviderReward {
+            reward_pct: 0,
+            provider: Pubkey::default(),
         }; MAX_DATA_PROVIDERS_PER_CHECKPOINT];
 
         for (i, (pubkey_str, reward)) in data_providers.iter().enumerate() {
@@ -828,9 +828,9 @@ impl EmissionCheckpointsBuffer {
                 break;
             }
             let pubkey = Pubkey::from_str(&pubkey_str).unwrap_or_default();
-            data_emissions[i] = DataProviderEmission {
-                reward: *reward,
-                data_provider: pubkey,
+            data_emissions[i] = DataProviderReward {
+                reward_pct: *reward,
+                provider: pubkey,
             };
         }
 
@@ -1247,9 +1247,10 @@ impl CoordinatorPool {
         config: CrunchEmissionConfig,
     ) -> PyResult<()> {
         if coordinator_index >= MAX_COORDINATORS {
-            return Err(PyErr::new::<pyo3::exceptions::PyValueError, _>(
-                format!("Coordinator index {} out of range", coordinator_index),
-            ));
+            return Err(PyErr::new::<pyo3::exceptions::PyValueError, _>(format!(
+                "Coordinator index {} out of range",
+                coordinator_index
+            )));
         }
 
         let coordinator_pubkey = self.inner.coordinators[coordinator_index];
@@ -1286,15 +1287,19 @@ impl CoordinatorPool {
     }
 
     /// Get crunch fund configs for a specific coordinator
-    fn get_crunch_fund_configs(&self, coordinator_index: usize) -> PyResult<Vec<CrunchEmissionConfig>> {
+    fn get_crunch_fund_configs(
+        &self,
+        coordinator_index: usize,
+    ) -> PyResult<Vec<CrunchEmissionConfig>> {
         if coordinator_index >= MAX_COORDINATORS {
-            return Err(PyErr::new::<pyo3::exceptions::PyValueError, _>(
-                format!("Coordinator index {} out of range", coordinator_index),
-            ));
+            return Err(PyErr::new::<pyo3::exceptions::PyValueError, _>(format!(
+                "Coordinator index {} out of range",
+                coordinator_index
+            )));
         }
 
-        let configs: Vec<CrunchEmissionConfig> = self.inner
-            .coordinator_crunch_fund_config[coordinator_index]
+        let configs: Vec<CrunchEmissionConfig> = self.inner.coordinator_crunch_fund_config
+            [coordinator_index]
             .iter()
             .filter(|c| c.crunch != Pubkey::default()) // Only return non-default configs
             .map(|c| (*c).into())
