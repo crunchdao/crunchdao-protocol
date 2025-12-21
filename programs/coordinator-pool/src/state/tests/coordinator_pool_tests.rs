@@ -1,5 +1,7 @@
 use super::*;
 
+use std::panic::{self, AssertUnwindSafe};
+
 const DEFAULT_MAX_EFFECTIVE_STAKE: u64 = 1000;
 const DEFAULT_COORDINATOR_FUND_PCT: u64 = 10;
 const DEFAULT_STAKER_FUND_PCT: u64 = 10;
@@ -60,7 +62,11 @@ fn assert_advance_moves_last_updated_epoch_by_one() {
     let mut emission_checkpoints_buffer = create_emission_checkpoint_buffer();
     let season = create_current_season(current_epoch);
 
-    let params = create_advance_params(current_epoch, season, &mut emission_checkpoints_buffer);
+    let params = create_advance_params(
+        current_epoch,
+        season.clone(),
+        &mut emission_checkpoints_buffer,
+    );
 
     let mut pool_data = init_pool_data();
     let from_epoch = 4;
@@ -70,4 +76,37 @@ fn assert_advance_moves_last_updated_epoch_by_one() {
 
     assert_eq!(from_epoch + 1, pool_data.last_updated_epoch);
     assert_eq!(pool_data.get_last_event().epoch, from_epoch);
+}
+
+#[test]
+fn assert_advance_moves_raises_after_current_epoch() {
+    let current_epoch = 10;
+    let mut emission_checkpoints_buffer = create_emission_checkpoint_buffer();
+    let season = create_current_season(current_epoch);
+
+    let mut pool_data = init_pool_data();
+    let from_epoch = 7;
+    pool_data.last_updated_epoch = from_epoch;
+
+    for _ in 0..3 {
+        let params = create_advance_params(
+            current_epoch,
+            season.clone(),
+            &mut emission_checkpoints_buffer,
+        );
+        let _ = pool_data.advance(params);
+    }
+
+    assert_eq!(from_epoch + 3, pool_data.last_updated_epoch);
+
+    let params = create_advance_params(
+        current_epoch,
+        season.clone(),
+        &mut emission_checkpoints_buffer,
+    );
+    let result = pool_data.advance(params);
+    assert_eq!(
+        result.unwrap_err(),
+        CoordinatorPoolError::PoolDataAlreadyUpToDate.into()
+    );
 }
