@@ -3,8 +3,8 @@ use {
     integration_tests::{
         assert_anchor_error,
         coordinator_pool::instructions::{
-            add_coordinator_to_pool, add_delegation, advance_epoch, initialise_seasons,
-            remove_delegation, set_crunch_emission_config,
+            add_coordinator_to_pool, add_delegation, advance_epoch_until_current,
+            initialise_seasons, remove_delegation, set_crunch_emission_config,
         },
         setup::{setup, SetupProps, TestContext},
         staking_helpers::instructions::create_stake_account,
@@ -474,7 +474,7 @@ async fn test_undelegate_stops_rewards_after_next_epoch() {
 
     advance_epochs(&mut ctx, 1).await;
 
-    advance_epoch(
+    advance_epoch_until_current(
         &mut ctx.banks_client,
         &ctx.payer,
         &ctx.pool_data_pubkey,
@@ -499,7 +499,7 @@ async fn test_undelegate_stops_rewards_after_next_epoch() {
     // Advance another epoch with the delegation still active so it accrues emissions
     advance_epochs(&mut ctx, 1).await;
 
-    advance_epoch(
+    advance_epoch_until_current(
         &mut ctx.banks_client,
         &ctx.payer,
         &ctx.pool_data_pubkey,
@@ -568,7 +568,7 @@ async fn test_undelegate_stops_rewards_after_next_epoch() {
 
     advance_epochs(&mut ctx, 1).await;
 
-    advance_epoch(
+    advance_epoch_until_current(
         &mut ctx.banks_client,
         &ctx.payer,
         &ctx.pool_data_pubkey,
@@ -594,7 +594,7 @@ async fn test_undelegate_stops_rewards_after_next_epoch() {
     // After the first post-undelegation epoch, rewards should no longer change
     advance_epochs(&mut ctx, 1).await;
 
-    advance_epoch(
+    advance_epoch_until_current(
         &mut ctx.banks_client,
         &ctx.payer,
         &ctx.pool_data_pubkey,

@@ -10,7 +10,7 @@ pub mod set_crunch_emission_config_instruction;
 
 pub use add_coordinator_to_pool_instruction::add_coordinator_to_pool;
 pub use add_delegation_instruction::add_delegation;
-pub use advance_epoch_instruction::advance_epoch;
+pub use advance_epoch_instruction::{advance_epoch, advance_epoch_until_current};
 pub use create_season_instruction::create_season;
 pub use init_coordinator_pool_instruction::init_coordinator_pool;
 pub use initialise_seasons_instruction::initialise_seasons;
