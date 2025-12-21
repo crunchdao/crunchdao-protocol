@@ -332,10 +332,20 @@ class SimulationEngine:
                 season=active_season,
             )
 
+            
             # Collect data
             self.data['epoch'].append(epoch + 1)
             self.data['week'].append((epoch + 1) / self.epochs_per_week)
             self.data['season'].append(season_info['name'] if season_info else 'default')
+            self.data['base_emission'].append(self.base_emission)
+            self.data['season_emission'].append(active_season.epoch_emission if active_season else 0)
+            self.data['total_emission'].append(self.base_emission + (active_season.epoch_emission if active_season else 0))
+            self.data['claimable_rewards'].append(self.pool.claimable_rewards)
+
+            # Get current event
+            latest_event = self.pool.get_event(self.pool.num_events - 1)
+            self.data['event_total_emission'].append(latest_event.total_emission)
+
 
             # Track emission checkpoints for this epoch
             epoch_checkpoints_by_coord = {}
@@ -389,30 +399,23 @@ class SimulationEngine:
                     self_reward_rate = coordinator_emission / self_del.total_delegation if self_del.total_delegation > 0 else 0
                     other_reward_rate = delegator_emission / other_del.total_delegation if other_del.total_delegation > 0 else 0
                     
-                    #print(f"coord{i}_coordinator_ratio: {coord_event_data.self_reward_ratio/FRAC_64}")
-                    #print(f"coord{i}_delegator_emissions: {coord_event_data.other_reward_ratio/FRAC_64}")
-                    #print(f"coord{i}_emission: {coordinator_emission+delegator_emission}")
-                    #print(f"coord{i}_delegator_emission: {delegator_emission}")
-
-                    # Calculate APR directly from reward rates (annualized percentage)
-                    # APR = (emission / stake) * 52 weeks * 100 for percentage
                     coordinator_apr = self_reward_rate * 52 * 100
                     delegator_apr = other_reward_rate * 52 * 100
 
                 # Calculate cumulative drains and emissions
-                if len(self.data[f'coord{i}_cumulative_drains']) > 0:
-                    prev_cumulative_drains = self.data[f'coord{i}_cumulative_drains'][-1]
-                    prev_cumulative_coord_emissions = self.data[f'coord{i}_cumulative_coordinator_emissions'][-1]
-                    prev_cumulative_deleg_emissions = self.data[f'coord{i}_cumulative_delegator_emissions'][-1]
-
-                    cumulative_drains = prev_cumulative_drains + drain_amount
-                    cumulative_coord_emissions = prev_cumulative_coord_emissions + coordinator_emission
-                    cumulative_deleg_emissions = prev_cumulative_deleg_emissions + delegator_emission
-                else:
-                    cumulative_drains = drain_amount
-                    cumulative_coord_emissions = coordinator_emission
-                    cumulative_deleg_emissions = delegator_emission
-
+                #if len(self.data[f'coord{i}_cumulative_drains']) > 0:
+                #    prev_cumulative_drains = self.data[f'coord{i}_cumulative_drains'][-1]
+                #    prev_cumulative_coord_emissions = self.data[f'coord{i}_cumulative_coordinator_emissions'][-1]
+                #    prev_cumulative_deleg_emissions = self.data[f'coord{i}_cumulative_delegator_emissions'][-1]
+#
+                #    cumulative_drains = prev_cumulative_drains + drain_amount
+                #    cumulative_coord_emissions = prev_cumulative_coord_emissions + coordinator_emission
+                #    cumulative_deleg_emissions = prev_cumulative_deleg_emissions + delegator_emission
+                #else:
+                #    cumulative_drains = drain_amount
+                #    cumulative_coord_emissions = coordinator_emission
+                #    cumulative_deleg_emissions = delegator_emission
+#
                 self.data[f'coord{i}_self_stake'].append(self_del.total_delegation)
                 self.data[f'coord{i}_other_stake'].append(other_del.total_delegation)
                 self.data[f'coord{i}_total_stake'].append(
@@ -420,15 +423,16 @@ class SimulationEngine:
                 )
                 self.data[f'coord{i}_effective_stake'].append(effective_stake)
                 self.data[f'coord{i}_fund_balance'].append(budget.total_balance())
-                self.data[f'coord{i}_crunch_balance'].append(budget.crunch_balance)
-                self.data[f'coord{i}_coordinator_balance'].append(budget.coordinator_balance)
-                self.data[f'coord{i}_delegator_balance'].append(budget.delegator_balance)
-                self.data[f'coord{i}_checkpoint_drains'].append(drain_amount)
-                self.data[f'coord{i}_cumulative_drains'].append(cumulative_drains)
+                self.data[f'coord{i}_fund_crunch_balance'].append(budget.crunch_balance)
+                self.data[f'coord{i}_fund_coordinator_balance'].append(budget.coordinator_balance)
+                self.data[f'coord{i}_fund_delegator_balance'].append(budget.delegator_balance)
+                #self.data[f'coord{i}_checkpoint_drains'].append(drain_amount)
+                #self.data[f'coord{i}_cumulative_drains'].append(cumulative_drains)
                 self.data[f'coord{i}_coordinator_emissions'].append(coordinator_emission)
                 self.data[f'coord{i}_delegator_emissions'].append(delegator_emission)
-                self.data[f'coord{i}_cumulative_coordinator_emissions'].append(cumulative_coord_emissions)
-                self.data[f'coord{i}_cumulative_delegator_emissions'].append(cumulative_deleg_emissions)
+
+                #self.data[f'coord{i}_cumulative_coordinator_emissions'].append(cumulative_coord_emissions)
+                #self.data[f'coord{i}_cumulative_delegator_emissions'].append(cumulative_deleg_emissions)
                 self.data[f'coord{i}_coordinator_apr'].append(coordinator_apr)
                 self.data[f'coord{i}_delegator_apr'].append(delegator_apr)
 
