@@ -1196,7 +1196,7 @@ mod tests {
         test_staking_state.create_stake_account(delegator_2_stake_account);
 
         let epoch_emission = 1_000_000_000;
-        let tolerance = epoch_emission / 50_000; // for a 0.002% bound
+        let _tolerance = epoch_emission / 50_000; // for a 0.002% bound
 
         // Set up the season
         let season = Season {
@@ -1461,8 +1461,8 @@ mod tests {
         // Second Epoch
         //////////////////////////////
 
-        let coordinator_1_funds_before = pool_data.fund_budget[c_1_ix];
-        let coordinator_2_funds_before = pool_data.fund_budget[c_2_ix];
+        let _coordinator_1_funds_before = pool_data.fund_budget[c_1_ix];
+        let _coordinator_2_funds_before = pool_data.fund_budget[c_2_ix];
         let params_3 = AdvanceEpochParams {
             current_epoch: 3,
             season: Some(season.clone()),
@@ -1540,7 +1540,7 @@ mod tests {
             + delegator_2_reward_epoch_2_only
             + coordinator_2_reward_epoch_2_only;
 
-        let total_rewards = delegator_reward_epoch_2
+        let _total_rewards = delegator_reward_epoch_2
             + coordinator_reward_epoch_2
             + delegator_2_reward_epoch_2
             + coordinator_2_reward_epoch_2;
@@ -1799,7 +1799,7 @@ mod tests {
         locked_coordinators.push(coordinator_index_1 as u64);
 
         let current_epoch = 1;
-        let epoch_emission = 1000;
+        let _epoch_emission = 1000;
         let max_effective_stake = 500;
         let coordinator_fund_pct = 10 * FRAC_64_MULTIPLIER / 100;
         let staker_fund_pct = 50 * FRAC_64_MULTIPLIER / 100;
@@ -1873,11 +1873,11 @@ mod tests {
         pool_data.advance(params);
 
         let last_event = pool_data.events[0];
-        let coordinator_0_event_data = last_event.event_data[coordinator_index_0];
+        let _coordinator_0_event_data = last_event.event_data[coordinator_index_0];
         let coordinator_0_total_emission =
             bucket_coordinator_0.coordinator_emission + bucket_coordinator_0.staker_emission;
 
-        let coordinator_1_event_data = last_event.event_data[coordinator_index_1];
+        let _coordinator_1_event_data = last_event.event_data[coordinator_index_1];
         let coordinator_1_total_emission =
             bucket_coordinator_1.coordinator_emission + bucket_coordinator_1.staker_emission;
 
@@ -1890,3 +1890,7 @@ mod tests {
         assert_eq!(pool_data.events[0].total_emission, total_emission);
     }
 }
+
+#[cfg(test)]
+#[path = "tests/coordinator_pool_tests.rs"]
+mod coordinator_pool_tests;
