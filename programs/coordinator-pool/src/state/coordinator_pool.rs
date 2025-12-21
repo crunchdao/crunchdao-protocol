@@ -1894,5 +1894,5 @@ mod tests {
 }
 
 #[cfg(test)]
-#[path = "tests/coordinator_pool_tests.rs"]
-mod coordinator_pool_tests;
+#[path = "coordinator_pool/tests.rs"]
+mod more_tests;
