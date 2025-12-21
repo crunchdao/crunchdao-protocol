@@ -470,7 +470,7 @@ impl CoordinatorPoolData {
                     self.del_state[coordinator_index].total_delegation,
                 );
 
-                //assign next rewards
+                // Create reward event data for this coordinator's epoch emissions
                 self.create_reward_events_for_coordinator(
                     coordinator_index,
                     self_ratio,
