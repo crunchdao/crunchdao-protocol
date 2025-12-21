@@ -228,7 +228,7 @@ impl CoordinatorPoolData {
     pub fn get_last_event(&self) -> &Event {
         // unwrap is safe because index is always in bounds
         self.events
-            .get((self.num_events) as usize % MAX_EVENTS)
+            .get((self.num_events - 1) as usize % MAX_EVENTS)
             .unwrap()
     }
 
@@ -505,7 +505,7 @@ impl CoordinatorPoolData {
 
         msg!("total_epoch_emissions: {}", total_epoch_emissions);
 
-        let event = self.get_event_mut((self.num_events + 1).try_into()?);
+        let event = self.get_event_mut((self.num_events).try_into()?);
         event.epoch = epoch_advance_from;
         event.total_emission = total_epoch_emissions;
 
@@ -720,7 +720,7 @@ impl CoordinatorPoolData {
         other_reward_ratio: frac64,
         epoch_emission_rewards: &emission_rewards::EpochRewards,
     ) -> Result<()> {
-        let event_index = (self.num_events + 1).try_into()?;
+        let event_index = self.num_events.try_into()?;
         let event = self.get_event_mut(event_index);
 
         event.event_data[coordinator_index] = CoordinatorEventData {
