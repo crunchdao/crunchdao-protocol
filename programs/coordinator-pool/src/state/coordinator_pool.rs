@@ -132,6 +132,15 @@ pub struct CrunchCheckpointsReceipt {
     pub compute_provider_funds_used: u64,
 }
 
+impl CrunchCheckpointsReceipt {
+    pub fn total_delegation_emissions(&self) -> u64 {
+        self.coordinator_emission + self.staker_emission
+    }
+    pub fn total_crunch_emissions(&self) -> u64 {
+        self.crunch_funds_used + self.data_provider_funds_used + self.compute_provider_funds_used
+    }
+}
+
 pub struct AdvanceEpochParams<'a> {
     pub base_emission: u64,
     pub current_epoch: u64,
@@ -404,6 +413,7 @@ impl CoordinatorPoolData {
 
         let mut total_self_emission = 0;
         let mut total_other_emission = 0;
+        let mut total_crunch_emissions = 0;
 
         // Process each coordinator iteratively to avoid large heap allocations
         for coordinator_index in 0..MAX_COORDINATORS {
@@ -449,6 +459,7 @@ impl CoordinatorPoolData {
                 // Add emissions to the total emissions
                 total_self_emission += coordinator_self_emission;
                 total_other_emission += coordinator_other_emission;
+                total_crunch_emissions += epoch_checkpoints_receipt.total_crunch_emissions();
 
                 // Calculate reward ratios for self and other delegators
                 let self_ratio = ratio_scaled(
@@ -470,10 +481,11 @@ impl CoordinatorPoolData {
                 )?;
 
                 msg!(
-                    "advance coordinator_index={}, coordinator_emission={}, staker_emission={}",
+                    "advance coordinator_index={}, coordinator_emission={}, staker_emission={}, total_crunch_emissions={}",
                     coordinator_index,
                     coordinator_self_emission,
                     coordinator_other_emission,
+                    total_crunch_emissions,
                 );
 
                 // Add emissions to the fund budget
@@ -492,7 +504,8 @@ impl CoordinatorPoolData {
         // Now fold the delta_delegation into the total_delegation for the next epoch
         self.advance_delta_delegation()?;
 
-        let total_epoch_emissions = total_self_emission + total_other_emission;
+        let total_epoch_emissions =
+            total_self_emission + total_other_emission + total_crunch_emissions;
 
         msg!("total_epoch_emissions: {}", total_epoch_emissions);
 

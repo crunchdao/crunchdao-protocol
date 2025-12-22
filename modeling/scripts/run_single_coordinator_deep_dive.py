@@ -103,6 +103,7 @@ def main():
 
     # Extract coordinator data
     coord_name = engine.coordinators[0]['name']
+    coord_idx = 0  # First coordinator
 
     print(f"\n{'='*100}")
     print(f"SIMULATION COMPLETE: {coord_name}")
@@ -127,158 +128,77 @@ def main():
     print(f"  Delegator Fund:   {DELEGATOR_LOCK_PCT*100}% locked")
     print(f"  Crunch Fund:      {CRUNCH_LOCK_PCT*100}% locked\n")
 
-    # Build enhanced dataset with 60+ metrics per epoch
-    print("Building ultra-detailed analytics dataset...")
-    records = []
+    # Transform data to expected column names
+    data = df.copy()
 
-    for epoch_idx in range(len(df)):
-        epoch = df.iloc[epoch_idx]
-        epoch_num = int(epoch['epoch'])
+    # Rename coordinator-specific columns
+    data['self_stake'] = df[f'coord{coord_idx}_self_stake']
+    data['other_stake'] = df[f'coord{coord_idx}_other_stake']
+    data['effective_stake'] = df[f'coord{coord_idx}_effective_stake']
+    data['total_balance'] = df[f'coord{coord_idx}_fund_balance']
+    data['crunch_balance'] = df[f'coord{coord_idx}_fund_crunch_balance']
+    data['coordinator_balance'] = df[f'coord{coord_idx}_fund_coordinator_balance']
+    data['delegator_balance'] = df[f'coord{coord_idx}_fund_delegator_balance']
+    data['coordinator_emission'] = df[f'coord{coord_idx}_coordinator_emissions']
+    data['delegator_emission'] = df[f'coord{coord_idx}_delegator_emissions']
+    data['crunch_emission'] = df[f'coord{coord_idx}_crunch_emissions']
+    data['coordinator_apr'] = df[f'coord{coord_idx}_coordinator_apr']
+    data['delegator_apr'] = df[f'coord{coord_idx}_delegator_apr']
 
-        # Determine phase
-        phase_name = "Unknown"
+    # Calculate total_emission per coordinator
+    data['total_emission'] = data['coordinator_emission'] + data['delegator_emission'] + data['crunch_emission']
+
+    # Add phase information
+    def get_phase(epoch):
         for phase in PHASES:
-            if phase['start'] <= epoch_num <= phase['end']:
-                phase_name = phase['name']
-                break
+            if phase['start'] <= epoch <= phase['end']:
+                return phase['name']
+        return 'Unknown'
 
-        # Current state
-        self_stake = epoch['coord0_self_stake']
-        other_stake = epoch['coord0_other_stake']
-        total_stake = epoch['coord0_total_stake']
-        effective_stake = epoch['coord0_effective_stake']
+    data['phase'] = data['epoch'].apply(get_phase)
 
-        # Emissions
-        coordinator_emission = epoch['coord0_coordinator_emissions']
-        delegator_emission = epoch['coord0_delegator_emissions']
-        total_emission = coordinator_emission + delegator_emission
+    # Calculate is_active
+    min_active_stake = getattr(engine, 'min_active_stake', getattr(engine.pool, 'min_active_stake', 300000000))
+    data['is_active'] = data['effective_stake'] >= min_active_stake
 
-        # Fund balances
-        total_balance = epoch['coord0_fund_balance']
-        crunch_balance = epoch['coord0_crunch_balance']
-        coordinator_balance = epoch['coord0_coordinator_balance']
-        delegator_balance = epoch['coord0_delegator_balance']
+    # Calculate drain from checkpoints
+    # Drains happen at epochs 14, 21, 28, 35, 42, 49, 56
+    drain_epochs = [14, 21, 28, 35, 42, 49, 56]
+    data['drain'] = 0
+    for drain_epoch in drain_epochs:
+        if drain_epoch in data['epoch'].values:
+            # Find matching emission checkpoint for this epoch
+            matching_checkpoints = [cp for cp in engine.emission_checkpoints
+                                  if cp.epoch == drain_epoch and cp.coordinator_index == coord_idx]
+            if matching_checkpoints:
+                drain_amount = sum(cp.total_amount for cp in matching_checkpoints)
+                data.loc[data['epoch'] == drain_epoch, 'drain'] = drain_amount
 
-        # Drains and APRs
-        drain = epoch['coord0_checkpoint_drains']
-        coordinator_apr = epoch['coord0_coordinator_apr']
-        delegator_apr = epoch['coord0_delegator_apr']
+    # Calculate cumulative values
+    data['cumulative_emissions'] = data['total_emission'].cumsum()
+    data['cumulative_drains'] = data['drain'].cumsum()
 
-        # Previous epoch
-        if epoch_idx > 0:
-            prev = df.iloc[epoch_idx - 1]
-            prev_total_balance = prev['coord0_fund_balance']
-            prev_crunch = prev['coord0_crunch_balance']
-            prev_coordinator = prev['coord0_coordinator_balance']
-            prev_delegator = prev['coord0_delegator_balance']
-            prev_self_stake = prev['coord0_self_stake']
-            prev_other_stake = prev['coord0_other_stake']
-        else:
-            prev_total_balance = prev_crunch = prev_coordinator = prev_delegator = 0
-            prev_self_stake = prev_other_stake = 0
+    # Calculate locked and immediate portions
+    data['coord_locked'] = data['coordinator_emission'] * COORDINATOR_LOCK_PCT
+    data['coord_immediate'] = data['coordinator_emission'] * (1 - COORDINATOR_LOCK_PCT)
+    data['deleg_locked'] = data['delegator_emission'] * DELEGATOR_LOCK_PCT
+    data['deleg_immediate'] = data['delegator_emission'] * (1 - DELEGATOR_LOCK_PCT)
+    data['crunch_locked'] = data['crunch_emission'] * CRUNCH_LOCK_PCT
+    data['total_locked'] = data['coord_locked'] + data['deleg_locked'] + data['crunch_locked']
+    data['total_immediate'] = data['coord_immediate'] + data['deleg_immediate']
 
-        # Changes from previous epoch
-        fund_change = total_balance - prev_total_balance
-        crunch_change = crunch_balance - prev_crunch
-        coordinator_change = coordinator_balance - prev_coordinator
-        delegator_change = delegator_balance - prev_delegator
-        self_stake_change = self_stake - prev_self_stake
-        other_stake_change = other_stake - prev_other_stake
+    # Calculate fund changes and expected changes
+    data['fund_change'] = data['total_balance'].diff().fillna(0)
 
-        # Lock breakdown
-        coord_locked = coordinator_emission * COORDINATOR_LOCK_PCT
-        deleg_locked = delegator_emission * DELEGATOR_LOCK_PCT
-        crunch_locked = total_emission * (crunch_pct / 100) * CRUNCH_LOCK_PCT
-        total_locked = coord_locked + deleg_locked + crunch_locked
+    # Simple expected: just emissions - drains
+    data['simple_expected_change'] = data['total_emission'] - data['drain']
 
-        coord_immediate = coordinator_emission * (1 - COORDINATOR_LOCK_PCT)
-        deleg_immediate = delegator_emission * (1 - DELEGATOR_LOCK_PCT)
-        total_immediate = coord_immediate + deleg_immediate
+    # Lock-adjusted expected: locked emissions - drains
+    data['locked_expected_change'] = data['total_locked'] - data['drain']
 
-        # Reconciliation analysis
-        simple_expected_change = total_emission - drain
-        locked_expected_change = total_locked - drain
-        simple_deviation = fund_change - simple_expected_change
-        locked_deviation = fund_change - locked_expected_change
-
-        # APR calculations
-        if self_stake > 0:
-            calculated_coord_apr = (coordinator_emission / self_stake) * WEEKS_PER_YEAR * 100
-            coord_apr_diff = abs(calculated_coord_apr - coordinator_apr)
-        else:
-            calculated_coord_apr = 0
-            coord_apr_diff = 0
-
-        if other_stake > 0:
-            calculated_deleg_apr = (delegator_emission / other_stake) * WEEKS_PER_YEAR * 100
-            deleg_apr_diff = abs(calculated_deleg_apr - delegator_apr)
-        else:
-            calculated_deleg_apr = 0
-            deleg_apr_diff = 0
-
-        # Cumulative totals
-        cumulative_emissions = df.iloc[:epoch_idx+1]['coord0_coordinator_emissions'].sum() + df.iloc[:epoch_idx+1]['coord0_delegator_emissions'].sum()
-        cumulative_drains = df.iloc[:epoch_idx+1]['coord0_checkpoint_drains'].sum()
-
-        # Activity flags
-        min_active_stake = getattr(engine, 'min_active_stake', getattr(engine.pool, 'min_active_stake', 300000000))
-        is_active = total_stake >= min_active_stake
-        has_checkpoints = drain > 0
-        in_season = 40 <= epoch_num <= 50
-
-        # Build record
-        record = {
-            'epoch': epoch_num,
-            'week': epoch['week'],
-            'season': epoch['season'],
-            'phase': phase_name,
-            'is_active': is_active,
-            'has_checkpoints': has_checkpoints,
-            'in_season': in_season,
-            'self_stake': self_stake,
-            'other_stake': other_stake,
-            'total_stake': total_stake,
-            'effective_stake': effective_stake,
-            'self_stake_change': self_stake_change,
-            'other_stake_change': other_stake_change,
-            'coordinator_emission': coordinator_emission,
-            'delegator_emission': delegator_emission,
-            'total_emission': total_emission,
-            'cumulative_emissions': cumulative_emissions,
-            'coord_locked': coord_locked,
-            'deleg_locked': deleg_locked,
-            'crunch_locked': crunch_locked,
-            'total_locked': total_locked,
-            'coord_immediate': coord_immediate,
-            'deleg_immediate': deleg_immediate,
-            'total_immediate': total_immediate,
-            'total_balance': total_balance,
-            'crunch_balance': crunch_balance,
-            'coordinator_balance': coordinator_balance,
-            'delegator_balance': delegator_balance,
-            'prev_total_balance': prev_total_balance,
-            'fund_change': fund_change,
-            'crunch_change': crunch_change,
-            'coordinator_change': coordinator_change,
-            'delegator_change': delegator_change,
-            'drain': drain,
-            'cumulative_drains': cumulative_drains,
-            'simple_expected_change': simple_expected_change,
-            'locked_expected_change': locked_expected_change,
-            'simple_deviation': simple_deviation,
-            'locked_deviation': locked_deviation,
-            'coordinator_apr': coordinator_apr,
-            'delegator_apr': delegator_apr,
-            'calculated_coord_apr': calculated_coord_apr,
-            'calculated_deleg_apr': calculated_deleg_apr,
-            'coord_apr_diff': coord_apr_diff,
-            'deleg_apr_diff': deleg_apr_diff,
-        }
-
-        records.append(record)
-
-    # Create dataframe
-    data = pd.DataFrame(records)
+    # Calculate deviations
+    data['simple_deviation'] = data['fund_change'] - data['simple_expected_change']
+    data['locked_deviation'] = data['fund_change'] - data['locked_expected_change']
 
     print(f"\nUltra-detailed dataset built: {len(data)} epochs")
     print(f"Metrics tracked: {len(data.columns)} per epoch")

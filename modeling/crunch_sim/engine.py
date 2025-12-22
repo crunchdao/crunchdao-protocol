@@ -46,6 +46,11 @@ class SimulationEngine:
             'epoch': [],
             'week': [],
             'season': [],
+            'base_emission': [],
+            'season_emission': [],
+            'total_emission': [],
+            'claimable_rewards': [],
+            'event_total_emission': [],
         }
 
         # Parse config
@@ -175,17 +180,14 @@ class SimulationEngine:
             self.data[f'coord{i}_total_stake'] = []
             self.data[f'coord{i}_effective_stake'] = []
             self.data[f'coord{i}_fund_balance'] = []
-            self.data[f'coord{i}_crunch_balance'] = []
-            self.data[f'coord{i}_coordinator_balance'] = []
-            self.data[f'coord{i}_delegator_balance'] = []
-            self.data[f'coord{i}_checkpoint_drains'] = []  # Track crunch fund drains
-            self.data[f'coord{i}_cumulative_drains'] = []  # Cumulative crunch drains
-            self.data[f'coord{i}_coordinator_emissions'] = []  # Coordinator emissions to coordinator
-            self.data[f'coord{i}_delegator_emissions'] = []  # Delegator emissions to delegators
-            self.data[f'coord{i}_cumulative_coordinator_emissions'] = []  # Cumulative coordinator emissions
-            self.data[f'coord{i}_cumulative_delegator_emissions'] = []  # Cumulative delegator emissions
-            self.data[f'coord{i}_coordinator_apr'] = []  # Coordinator APR percentage
-            self.data[f'coord{i}_delegator_apr'] = []  # Delegator APR percentage
+            self.data[f'coord{i}_fund_crunch_balance'] = []
+            self.data[f'coord{i}_fund_coordinator_balance'] = []
+            self.data[f'coord{i}_fund_delegator_balance'] = []
+            self.data[f'coord{i}_coordinator_emissions'] = []
+            self.data[f'coord{i}_delegator_emissions'] = []
+            self.data[f'coord{i}_crunch_emissions'] = []
+            self.data[f'coord{i}_coordinator_apr'] = []
+            self.data[f'coord{i}_delegator_apr'] = []
 
         # Set up staker groups (hordes)
         staker_configs = self.config.get('staker_groups', [])
@@ -396,6 +398,11 @@ class SimulationEngine:
                     coordinator_emission = (self_del.total_delegation * coord_event_data.self_reward_ratio) / FRAC_64
                     delegator_emission = (other_del.total_delegation * coord_event_data.other_reward_ratio) / FRAC_64
 
+                    # Calculate crunch emissions from CrunchRewards data
+                    # Sum up all cruncher, data provider, and compute provider rewards
+                    print(coord_event_data)
+                    crunch_emission = coord_event_data.total_crunch_expenditure()
+
                     self_reward_rate = coordinator_emission / self_del.total_delegation if self_del.total_delegation > 0 else 0
                     other_reward_rate = delegator_emission / other_del.total_delegation if other_del.total_delegation > 0 else 0
                     
@@ -430,6 +437,7 @@ class SimulationEngine:
                 #self.data[f'coord{i}_cumulative_drains'].append(cumulative_drains)
                 self.data[f'coord{i}_coordinator_emissions'].append(coordinator_emission)
                 self.data[f'coord{i}_delegator_emissions'].append(delegator_emission)
+                self.data[f'coord{i}_crunch_emissions'].append(crunch_emission)
 
                 #self.data[f'coord{i}_cumulative_coordinator_emissions'].append(cumulative_coord_emissions)
                 #self.data[f'coord{i}_cumulative_delegator_emissions'].append(cumulative_deleg_emissions)

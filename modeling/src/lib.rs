@@ -1,5 +1,8 @@
 use coordinator_pool::{
-    constants::{MAX_COORDINATORS, MAX_CRUNCHES_PER_COORDINATOR, MAX_EVENTS},
+    constants::{
+        MAX_COMPUTE_PROVIDERS_PER_EVENT, MAX_COORDINATORS, MAX_CRUNCHERS_PER_EVENT,
+        MAX_CRUNCHES_PER_COORDINATOR, MAX_DATA_PROVIDERS_PER_EVENT, MAX_EVENTS,
+    },
     state::{
         coordinator_pool::{
             AdvanceEpochParams as RustAdvanceEpochParams,
@@ -12,7 +15,11 @@ use coordinator_pool::{
             EmissionBuckets as RustEmissionBuckets,
         },
         emission_checkpoint::EmissionCheckpointsBuffer as RustEmissionCheckpointsBuffer,
-        event::{CoordinatorEventData as RustCoordinatorEventData, Event as RustEvent},
+        event::{
+            CoordinatorEventData as RustCoordinatorEventData, CrunchRewards as RustCrunchRewards,
+            CruncherRewardClaim as RustCruncherRewardClaim, Event as RustEvent,
+            ProviderRewardClaim as RustProviderRewardClaim,
+        },
         fund_budget::{FundBudget as RustFundBudget, FundBudgetEvent as RustFundBudgetEvent},
         season::Season as RustSeason,
     },
@@ -613,6 +620,156 @@ impl EmissionCheckpoint {
     }
 }
 
+/// Python wrapper for CruncherRewardClaim
+#[pyclass]
+#[derive(Clone)]
+pub struct CruncherRewardClaim {
+    #[pyo3(get)]
+    pub amount: u64,
+    #[pyo3(get)]
+    pub cruncher: u32,
+    #[pyo3(get)]
+    pub claimed: u8,
+}
+
+#[pymethods]
+impl CruncherRewardClaim {
+    #[new]
+    fn new(amount: u64, cruncher: u32, claimed: u8) -> Self {
+        Self {
+            amount,
+            cruncher,
+            claimed,
+        }
+    }
+
+    fn __repr__(&self) -> String {
+        format!(
+            "CruncherRewardClaim(amount={}, cruncher={}, claimed={})",
+            self.amount, self.cruncher, self.claimed
+        )
+    }
+}
+
+impl From<RustCruncherRewardClaim> for CruncherRewardClaim {
+    fn from(claim: RustCruncherRewardClaim) -> Self {
+        Self {
+            amount: claim.amount,
+            cruncher: claim.cruncher,
+            claimed: claim.claimed,
+        }
+    }
+}
+
+/// Python wrapper for ProviderRewardClaim
+#[pyclass]
+#[derive(Clone)]
+pub struct ProviderRewardClaim {
+    #[pyo3(get)]
+    pub amount: u64,
+    #[pyo3(get)]
+    pub wallet: String,
+    #[pyo3(get)]
+    pub claimed: u8,
+}
+
+#[pymethods]
+impl ProviderRewardClaim {
+    #[new]
+    fn new(amount: u64, wallet: String, claimed: u8) -> Self {
+        Self {
+            amount,
+            wallet,
+            claimed,
+        }
+    }
+
+    fn __repr__(&self) -> String {
+        format!(
+            "ProviderRewardClaim(amount={}, wallet='{}', claimed={})",
+            self.amount, self.wallet, self.claimed
+        )
+    }
+}
+
+impl From<RustProviderRewardClaim> for ProviderRewardClaim {
+    fn from(claim: RustProviderRewardClaim) -> Self {
+        Self {
+            amount: claim.amount,
+            wallet: claim.wallet.to_string(),
+            claimed: claim.claimed,
+        }
+    }
+}
+
+/// Python wrapper for CrunchRewards
+#[pyclass]
+#[derive(Clone)]
+pub struct CrunchRewards {
+    inner: RustCrunchRewards,
+}
+
+#[pymethods]
+impl CrunchRewards {
+    #[new]
+    fn new() -> Self {
+        Self {
+            inner: RustCrunchRewards::default(),
+        }
+    }
+
+    /// Get all cruncher reward claims
+    fn get_crunchers(&self) -> Vec<CruncherRewardClaim> {
+        self.inner
+            .crunchers
+            .iter()
+            .filter(|c| c.amount > 0) // Only return non-zero claims
+            .map(|c| (*c).into())
+            .collect()
+    }
+
+    /// Get all data provider reward claims
+    fn get_data_providers(&self) -> Vec<ProviderRewardClaim> {
+        self.inner
+            .data_providers
+            .iter()
+            .filter(|p| p.amount > 0) // Only return non-zero claims
+            .map(|p| (*p).into())
+            .collect()
+    }
+
+    /// Get all compute provider reward claims
+    fn get_compute_providers(&self) -> Vec<ProviderRewardClaim> {
+        self.inner
+            .compute_providers
+            .iter()
+            .filter(|p| p.amount > 0) // Only return non-zero claims
+            .map(|p| (*p).into())
+            .collect()
+    }
+
+    /// Get total expenditure across all rewards
+    fn total_expenditure(&self) -> u64 {
+        self.inner.total_expenditure()
+    }
+
+    fn __repr__(&self) -> String {
+        format!(
+            "CrunchRewards(crunchers={}, data_providers={}, compute_providers={}, total={})",
+            self.get_crunchers().len(),
+            self.get_data_providers().len(),
+            self.get_compute_providers().len(),
+            self.total_expenditure()
+        )
+    }
+}
+
+impl From<RustCrunchRewards> for CrunchRewards {
+    fn from(rewards: RustCrunchRewards) -> Self {
+        Self { inner: rewards }
+    }
+}
+
 /// Python wrapper for CoordinatorEventData
 #[pyclass]
 #[derive(Clone)]
@@ -621,6 +778,8 @@ pub struct CoordinatorEventData {
     pub self_reward_ratio: u64,
     #[pyo3(get)]
     pub other_reward_ratio: u64,
+    #[pyo3(get)]
+    pub crunch_rewards: CrunchRewards,
 }
 
 #[pymethods]
@@ -630,13 +789,21 @@ impl CoordinatorEventData {
         Self {
             self_reward_ratio,
             other_reward_ratio,
+            crunch_rewards: CrunchRewards::new(),
         }
+    }
+
+    /// Get total crunch expenditure directly from the event
+    fn total_crunch_expenditure(&self) -> u64 {
+        self.crunch_rewards.total_expenditure()
     }
 
     fn __repr__(&self) -> String {
         format!(
-            "CoordinatorEventData(self_reward_ratio={}, other_reward_ratio={})",
-            self.self_reward_ratio, self.other_reward_ratio
+            "CoordinatorEventData(self_reward_ratio={}, other_reward_ratio={}, crunch_expenditure={})",
+            self.self_reward_ratio,
+            self.other_reward_ratio,
+            self.total_crunch_expenditure()
         )
     }
 }
@@ -646,6 +813,7 @@ impl From<RustCoordinatorEventData> for CoordinatorEventData {
         Self {
             self_reward_ratio: data.self_reward_ratio,
             other_reward_ratio: data.other_reward_ratio,
+            crunch_rewards: data.crunch_rewards.into(),
         }
     }
 }
@@ -870,9 +1038,81 @@ pub struct CoordinatorPool {
 impl CoordinatorPool {
     #[new]
     fn new() -> Self {
+        // Manually construct a zeroed pool similar to Default implementation
         Self {
-            // Use zeroed() to initialize large struct safely
-            inner: unsafe { std::mem::zeroed() },
+            inner: RustCoordinatorPoolData {
+                last_updated_epoch: 0,
+                claimable_rewards: 0,
+                coordinators: [Pubkey::default(); MAX_COORDINATORS],
+                del_state: [RustDelegationState {
+                    total_delegation: 0,
+                    delta_delegation: 0,
+                }; MAX_COORDINATORS],
+                self_del_state: [RustDelegationState {
+                    total_delegation: 0,
+                    delta_delegation: 0,
+                }; MAX_COORDINATORS],
+                coordinator_emissions_config: [RustCoordinatorEmissionConfig {
+                    coordinator_pct: 0,
+                    staker_pct: 0,
+                    crunch_fund_pct: 0,
+                }; MAX_COORDINATORS],
+                coordinator_crunch_fund_config: [[RustCrunchFundConfig {
+                    crunch: Pubkey::default(),
+                    cruncher_emission_amount: 0,
+                    dataprovider_emission_amount: 0,
+                    compute_provider_emission_amount: 0,
+                }; MAX_CRUNCHES_PER_COORDINATOR];
+                    MAX_COORDINATORS],
+                fund_budget: [RustFundBudget {
+                    crunch_balance: 0,
+                    coordinator_balance: 0,
+                    delegator_balance: 0,
+                    num_events: 0,
+                    events: [RustFundBudgetEvent {
+                        epoch: 0,
+                        crunch_emission: 0,
+                        coordinator_emission: 0,
+                        delegator_emission: 0,
+                        crunch_spent: 0,
+                        coordinator_spent: 0,
+                        delegator_spent: 0,
+                    }; MAX_EVENTS],
+                }; MAX_COORDINATORS],
+                events: [RustEvent {
+                    epoch: 0,
+                    total_emission: 0,
+                    extra_space: [0; 7],
+                    event_data: [RustCoordinatorEventData {
+                        self_reward_ratio: 0,
+                        other_reward_ratio: 0,
+                        crunch_rewards: RustCrunchRewards {
+                            crunchers: [RustCruncherRewardClaim {
+                                amount: 0,
+                                cruncher: 0,
+                                claimed: 0,
+                                _padding2: [0; 3],
+                            }; MAX_CRUNCHERS_PER_EVENT],
+                            data_providers: [RustProviderRewardClaim {
+                                amount: 0,
+                                wallet: Pubkey::default(),
+                                claimed: 0,
+                                _padding: [0; 7],
+                            };
+                                MAX_DATA_PROVIDERS_PER_EVENT],
+                            compute_providers: [RustProviderRewardClaim {
+                                amount: 0,
+                                wallet: Pubkey::default(),
+                                claimed: 0,
+                                _padding: [0; 7],
+                            };
+                                MAX_COMPUTE_PROVIDERS_PER_EVENT],
+                        },
+                    }; MAX_COORDINATORS],
+                }; MAX_EVENTS],
+                num_events: 0,
+                num_slash_events: [0; MAX_COORDINATORS],
+            },
         }
     }
 
@@ -1403,6 +1643,9 @@ fn crunch_modeling(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<EmissionCheckpointParticipant>()?;
     m.add_class::<EmissionCheckpoint>()?;
     m.add_class::<EmissionCheckpointsBuffer>()?;
+    m.add_class::<CruncherRewardClaim>()?;
+    m.add_class::<ProviderRewardClaim>()?;
+    m.add_class::<CrunchRewards>()?;
     m.add_class::<CoordinatorEventData>()?;
     m.add_class::<Event>()?;
     m.add_class::<CoordinatorPool>()?;
