@@ -191,7 +191,7 @@ impl FundBudget {
             .map_err(|e| PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(format!("{:?}", e)))
     }
 
-    fn expire_old_emissions(&mut self) -> PyResult<()> {
+    fn expire_old_emissions(&mut self) -> PyResult<u64> {
         self.inner
             .expire_old_emissions()
             .map_err(|e| PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(format!("{:?}", e)))
