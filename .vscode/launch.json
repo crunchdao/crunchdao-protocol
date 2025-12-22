@@ -6,7 +6,7 @@
             "name": "Python: Run Emission Checkpoint Demo",
             "type": "debugpy",
             "request": "launch",
-            "program": "${workspaceFolder}/modeling/run_emission_checkpoint_demo.py",
+            "program": "${workspaceFolder}/modeling/scripts/run_single_coordinator_deep_dive.py",
             "console": "integratedTerminal",
             "cwd": "${workspaceFolder}/modeling",
             "justMyCode": false
@@ -17,7 +17,7 @@
             "request": "launch",
             "program": "${workspaceFolder}/modeling/.venv/bin/python",
             "args": [
-                "${workspaceFolder}/modeling/run_emission_checkpoint_demo.py"
+                "${workspaceFolder}/modeling/scripts/run_single_coordinator_deep_dive.py"
             ],
             "cwd": "${workspaceFolder}/modeling",
             "env": {

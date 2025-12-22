@@ -83,6 +83,68 @@ lib/
 - **Error Handling**: Custom errors defined in each program's `errors.rs`
 - **Testing**: Integration tests use pre-funded test accounts from `accounts/` directory
 
+## Modeling & Tokenomics
+
+The `modeling/` directory contains Python simulation tools for tokenomics analysis and audit.
+
+### Documentation (Always Consult First!)
+
+When working on **any tokenomics, emissions, APR, or financial calculations**, consult these docs:
+
+1. **[modeling/docs/mathematical_formulas.md](modeling/docs/mathematical_formulas.md)** ⭐ REQUIRED
+   - All formulas with exact Python and Rust implementations
+   - Effective stake, emission distribution, APR calculations, fund reconciliation
+   - **Common pitfalls section** - includes the APR double-division bug fix
+   - Use for: Implementing calculations, verifying correctness
+
+2. **[modeling/docs/edge_cases.md](modeling/docs/edge_cases.md)** ⭐ REQUIRED
+   - 42+ edge cases with expected behavior
+   - Test status: ✓ verified, ⚠️ needs test, ❓ needs clarification
+   - Use for: Testing, debugging, handling unusual scenarios
+
+3. **[modeling/docs/Crunch Tokenomics Design.md](modeling/docs/Crunch%20Tokenomics%20Design.md)** ⭐ REQUIRED
+   - Complete protocol specification (source of truth)
+   - Design rationale, flywheels, attack vectors
+   - Use for: Understanding the "why" behind decisions
+
+### Quick Reference
+
+| Problem | Solution |
+|---------|----------|
+| Need a formula | Check `modeling/docs/mathematical_formulas.md` |
+| APR shows 0.00% | See Common Pitfalls in `mathematical_formulas.md` Section 10 |
+| Hit an edge case | Check `modeling/docs/edge_cases.md` for expected behavior |
+| Emissions don't match stake | Verify using `effective_stake` not `total_stake` |
+| Fund balance wrong | See `mathematical_formulas.md` Section 5 (reconciliation) |
+| Writing tests | Check `edge_cases.md` for test priorities |
+
+### Important Constants
+
+```python
+FRAC_64 = 1_000_000_000  # 9 decimal places (Rust fixed-point)
+WEEKS_PER_YEAR = 52      # For APR annualization
+FUND_EXPIRY_WEEKS = 52   # Fund expiration period
+```
+
+### Common Formulas
+
+**Effective Stake:**
+```python
+effective_stake = min(max_cap, delegated_stake + min(self_stake, delegated_stake))
+```
+
+**APR (CORRECT):**
+```python
+apr = (emission / stake) * 52 * 100  # Do NOT divide by FRAC_64 again!
+```
+
+**Emission Share:**
+```python
+share = total_emission × (effective_stake / total_effective_stake)
+```
+
+See `modeling/docs/mathematical_formulas.md` for all formulas with full implementations.
+
 ## Working with CLI Tools
 
 The project includes comprehensive CLI tools for all operations via published npm packages:

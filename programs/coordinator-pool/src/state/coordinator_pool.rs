@@ -127,9 +127,18 @@ impl Default for CoordinatorEmissionConfig {
 pub struct CrunchCheckpointsReceipt {
     pub coordinator_emission: u64,
     pub staker_emission: u64,
-    pub crunch_funds_used: u64,
+    pub cruncher_funds_used: u64,
     pub data_provider_funds_used: u64,
     pub compute_provider_funds_used: u64,
+}
+
+impl CrunchCheckpointsReceipt {
+    pub fn total_delegation_emissions(&self) -> u64 {
+        self.coordinator_emission + self.staker_emission
+    }
+    pub fn total_crunch_emissions(&self) -> u64 {
+        self.cruncher_funds_used + self.data_provider_funds_used + self.compute_provider_funds_used
+    }
 }
 
 pub struct AdvanceEpochParams<'a> {
@@ -410,6 +419,8 @@ impl CoordinatorPoolData {
 
         let mut total_self_emission = 0;
         let mut total_other_emission = 0;
+        let mut total_crunch_emissions = 0;
+        let mut total_expired = 0u64;
 
         // Process each coordinator iteratively to avoid large heap allocations
         for coordinator_index in 0..MAX_COORDINATORS {
@@ -436,7 +447,8 @@ impl CoordinatorPoolData {
                 )
             {
                 // Expire old emissions from fund budget that haven't been spent
-                self.fund_budget[coordinator_index].expire_old_emissions()?;
+                let expired = self.fund_budget[coordinator_index].expire_old_emissions()?;
+                total_expired += expired;
 
                 let checkpoints = &params
                     .emission_checkpoints_buffer
@@ -459,6 +471,7 @@ impl CoordinatorPoolData {
                 // Add emissions to the total emissions
                 total_self_emission += coordinator_self_emission;
                 total_other_emission += coordinator_other_emission;
+                total_crunch_emissions += epoch_checkpoints_receipt.total_crunch_emissions();
 
                 // Calculate reward ratios for self and other delegators
                 let self_ratio = ratio_scaled(
@@ -479,10 +492,12 @@ impl CoordinatorPoolData {
                 )?;
 
                 msg!(
-                    "advance coordinator_index={}, coordinator_emission={}, staker_emission={}",
+                    "advance coordinator_index={}, coordinator_emission={}, staker_emission={}, total_crunch_emissions={}, total_expired={}",
                     coordinator_index,
                     coordinator_self_emission,
                     coordinator_other_emission,
+                    epoch_checkpoints_receipt.total_crunch_emissions(),
+                    expired,
                 );
 
                 // Add emissions to the fund budget
@@ -501,15 +516,20 @@ impl CoordinatorPoolData {
         // Now fold the delta_delegation into the total_delegation for the next epoch
         self.advance_delta_delegation()?;
 
-        let total_epoch_emissions = total_self_emission + total_other_emission;
+        let total_epoch_emissions =
+            total_self_emission + total_other_emission + total_crunch_emissions;
 
-        msg!("total_epoch_emissions: {}", total_epoch_emissions);
+        msg!(
+            "total_epoch_emissions: {}, total_expired: {}",
+            total_epoch_emissions,
+            total_expired
+        );
 
         let event = self.get_event_mut((self.num_events).try_into()?);
         event.epoch = epoch_advance_from;
         event.total_emission = total_epoch_emissions;
 
-        self.claimable_rewards += total_epoch_emissions;
+        self.claimable_rewards += total_epoch_emissions - total_expired;
         self.num_events += 1;
         self.last_updated_epoch = epoch_advance_to;
 
@@ -641,7 +661,7 @@ impl CoordinatorPoolData {
         let crunch_checkpoints_receipt = CrunchCheckpointsReceipt {
             coordinator_emission: coordinator_emission,
             staker_emission: staker_emission,
-            crunch_funds_used: epoch_emission_rewards.crunch_fund_used,
+            cruncher_funds_used: epoch_emission_rewards.cruncher_fund_used,
             data_provider_funds_used: epoch_emission_rewards.data_provider_fund_used,
             compute_provider_funds_used: epoch_emission_rewards.compute_provider_fund_used,
         };
@@ -1988,6 +2008,72 @@ mod tests {
         assert_eq!(
             result.unwrap_err(),
             CoordinatorPoolError::PoolDataAlreadyUpToDate.into()
+        )
+    }
+
+    #[test]
+    fn test_advance_deducts_expired_from_claimable_rewards() {
+        let mut pool_data = unsafe {
+            let layout = std::alloc::Layout::new::<CoordinatorPoolData>();
+            let ptr = std::alloc::alloc_zeroed(layout) as *mut CoordinatorPoolData;
+            Box::from_raw(ptr)
+        };
+
+        let coordinator_key = Pubkey::new_unique();
+        let coordinator_index = 0;
+        pool_data.coordinators[coordinator_index] = coordinator_key;
+
+        // Set up active coordinator
+        pool_data.self_del_state[coordinator_index].total_delegation = 100;
+        pool_data.del_state[coordinator_index].total_delegation = 100;
+        pool_data.coordinator_emissions_config[coordinator_index] = CoordinatorEmissionConfig {
+            coordinator_pct: frac_percentage(40),
+            staker_pct: frac_percentage(50),
+            crunch_fund_pct: frac_percentage(10),
+        };
+
+        let mut emission_checkpoints_buffer = create_emission_checkpoint_buffer();
+
+        // Advance 52 times to fill the circular buffer
+        for epoch in 1..=52 {
+            let params = AdvanceEpochParams {
+                current_epoch: epoch,
+                season: None,
+                max_effective_stake: 1000,
+                base_emission: 1000,
+                coordinator_fund_pct: frac_percentage(10),
+                staker_fund_pct: frac_percentage(50),
+                coordinator_min_activation_selfstake: 10,
+                coordinator_min_active_stake: 10,
+                emission_checkpoints_buffer: &mut emission_checkpoints_buffer,
+            };
+            let _ = pool_data.advance(params);
+        }
+
+        let claimable_after_52 = pool_data.claimable_rewards;
+        assert_eq!(claimable_after_52, 52 * 610); // 31720
+
+        // Advance one more time (53rd) - this should expire the oldest event
+        let params = AdvanceEpochParams {
+            current_epoch: 53,
+            season: None,
+            max_effective_stake: 1000,
+            base_emission: 1000,
+            coordinator_fund_pct: frac_percentage(10),
+            staker_fund_pct: frac_percentage(50),
+            coordinator_min_activation_selfstake: 10,
+            coordinator_min_active_stake: 10,
+            emission_checkpoints_buffer: &mut emission_checkpoints_buffer,
+        };
+        let _ = pool_data.advance(params);
+
+        // Each advance adds 610 to claimable_rewards and 390 to fund_budget
+        // On 53rd advance: +610 claimable, -390 expired from fund_budget
+        // Expected: 31720 + 610 - 390 = 31940
+        assert_eq!(pool_data.claimable_rewards, 31940);
+        assert!(
+            pool_data.claimable_rewards < claimable_after_52 + 610,
+            "claimable_rewards should be less than if no expiration occurred"
         );
     }
 }
