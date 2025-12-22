@@ -414,6 +414,7 @@ impl CoordinatorPoolData {
         let mut total_self_emission = 0;
         let mut total_other_emission = 0;
         let mut total_crunch_emissions = 0;
+        let mut total_expired = 0u64;
 
         // Process each coordinator iteratively to avoid large heap allocations
         for coordinator_index in 0..MAX_COORDINATORS {
@@ -440,7 +441,8 @@ impl CoordinatorPoolData {
                 )
             {
                 // Expire old emissions from fund budget that haven't been spent
-                self.fund_budget[coordinator_index].expire_old_emissions()?;
+                let expired = self.fund_budget[coordinator_index].expire_old_emissions()?;
+                total_expired += expired;
 
                 let checkpoints = &params
                     .emission_checkpoints_buffer
@@ -481,11 +483,12 @@ impl CoordinatorPoolData {
                 )?;
 
                 msg!(
-                    "advance coordinator_index={}, coordinator_emission={}, staker_emission={}, total_crunch_emissions={}",
+                    "advance coordinator_index={}, coordinator_emission={}, staker_emission={}, total_crunch_emissions={}, total_expired={}",
                     coordinator_index,
                     coordinator_self_emission,
                     coordinator_other_emission,
                     epoch_checkpoints_receipt.total_crunch_emissions(),
+                    total_expired,
                 );
 
                 // Add emissions to the fund budget
@@ -507,7 +510,11 @@ impl CoordinatorPoolData {
         let total_epoch_emissions =
             total_self_emission + total_other_emission + total_crunch_emissions;
 
-        msg!("total_epoch_emissions: {}", total_epoch_emissions);
+        msg!(
+            "total_epoch_emissions: {}, total_expired: {}",
+            total_epoch_emissions,
+            total_expired
+        );
 
         for epoch in self.last_updated_epoch..current_epoch {
             let event =
@@ -516,7 +523,8 @@ impl CoordinatorPoolData {
             event.total_emission = total_epoch_emissions;
         }
 
-        self.claimable_rewards += total_epoch_emissions;
+        self.claimable_rewards += total_epoch_emissions - total_expired;
+
         self.num_events += epochs_passed;
         self.last_updated_epoch = current_epoch;
 
