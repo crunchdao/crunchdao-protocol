@@ -204,7 +204,7 @@ impl FundBudget {
     }
 
     pub fn deduct_balance(&mut self, receipt: CrunchCheckpointsReceipt) -> Result<()> {
-        self.deduct_crunch_balance(receipt.crunch_funds_used)?;
+        self.deduct_crunch_balance(receipt.total_crunch_emissions())?;
         self.deduct_coordinator_balance(receipt.coordinator_emission)?;
         self.deduct_delegator_balance(receipt.staker_emission)?;
         Ok(())

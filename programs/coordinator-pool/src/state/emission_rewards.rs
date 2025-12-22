@@ -129,7 +129,7 @@ pub struct EpochRewards {
     pub cruncher_rewards: Vec<(u32, u64)>, // (address_index, amount)
     pub data_provider_rewards: Vec<(Pubkey, u64)>, // (wallet, amount) - using Pubkey directly
     pub compute_provider_rewards: Vec<(Pubkey, u64)>, // (wallet, amount) - using Pubkey directly
-    pub crunch_fund_used: u64,
+    pub cruncher_fund_used: u64,
     pub data_provider_fund_used: u64,
     pub compute_provider_fund_used: u64,
 }
@@ -237,7 +237,7 @@ pub fn calculate_epoch_rewards(
     }
 
     // Now in looping through participants and the fund configs we can assign the amounts
-    let crunch_fund_used = calculate_amounts_for_participants(
+    let cruncher_fund_used = calculate_amounts_for_participants(
         &crunch_checkpoint_count,
         &mut crunchers,
         crunch_fund_configs,
@@ -281,7 +281,7 @@ pub fn calculate_epoch_rewards(
         cruncher_rewards,
         data_provider_rewards,
         compute_provider_rewards,
-        crunch_fund_used,
+        cruncher_fund_used: cruncher_fund_used,
         data_provider_fund_used,
         compute_provider_fund_used,
     })
@@ -401,7 +401,7 @@ mod tests {
         assert!(rewards.cruncher_rewards.is_empty());
         assert!(rewards.data_provider_rewards.is_empty());
         assert!(rewards.compute_provider_rewards.is_empty());
-        assert_eq!(rewards.crunch_fund_used, 0);
+        assert_eq!(rewards.cruncher_fund_used, 0);
         assert_eq!(rewards.data_provider_fund_used, 0);
         assert_eq!(rewards.compute_provider_fund_used, 0);
     }
@@ -541,7 +541,7 @@ mod tests {
             .map(|c| c.compute_provider_emission_amount)
             .sum();
 
-        assert_eq!(rewards.crunch_fund_used, expected_crunch_fund);
+        assert_eq!(rewards.cruncher_fund_used, expected_crunch_fund);
 
         //1% off max because of rounding
         assert!(rewards.data_provider_fund_used < expected_data_fund);

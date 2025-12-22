@@ -92,6 +92,25 @@ impl Default for CrunchRewards {
     }
 }
 
+impl CrunchRewards {
+    /// Calculate the total amount of tokens allocated across all crunchers, data providers, and compute providers
+    pub fn total_expenditure(&self) -> u64 {
+        let crunchers_total: u64 = self.crunchers.iter().map(|claim| claim.amount).sum();
+
+        let data_providers_total: u64 = self.data_providers.iter().map(|claim| claim.amount).sum();
+
+        let compute_providers_total: u64 = self
+            .compute_providers
+            .iter()
+            .map(|claim| claim.amount)
+            .sum();
+
+        crunchers_total
+            .saturating_add(data_providers_total)
+            .saturating_add(compute_providers_total)
+    }
+}
+
 #[derive(
     AnchorSerialize, AnchorDeserialize, Debug, Clone, Copy, Zeroable, Pod, Default, PartialEq, Eq,
 )]
@@ -100,4 +119,11 @@ pub struct CoordinatorEventData {
     pub self_reward_ratio: frac64,
     pub other_reward_ratio: frac64,
     pub crunch_rewards: CrunchRewards,
+}
+
+impl CoordinatorEventData {
+    /// Get the total crunch emissions expenditure for this coordinator
+    pub fn total_crunch_expenditure(&self) -> u64 {
+        self.crunch_rewards.total_expenditure()
+    }
 }
