@@ -50,14 +50,14 @@ coordinators:
         checkpoint_start_epoch: 14      # Start at week/epoch 14
 
         # Checkpoint emission amounts (vary over time in real scenario, using average here)
-        cruncher_emission_amount: 10_000      # ~8.5M per checkpoint
-        compute_provider_emission_amount: 20_000   # ~1.7M per checkpoint
-        dataprovider_emission_amount: 10_000       # ~3.2M per checkpoint
+        cruncher_emission_amount: 10_000      
+        compute_provider_emission_amount: 20_000   
+        dataprovider_emission_amount: 10_000       
 
         # Participants
         num_crunchers: 10
         num_compute_providers: 2
-        num_data_providers: 3
+        num_data_providers: 2
 
 # Delegators arrive at epoch 6 to activate the coordinator
 staker_groups:
