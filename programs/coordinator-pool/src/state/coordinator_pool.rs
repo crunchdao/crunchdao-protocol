@@ -481,7 +481,7 @@ impl CoordinatorPoolData {
                 )?;
 
                 msg!(
-                    "advance coordinator_index={}, coordinator_emission={}, staker_emission={}, epoch_emission_rewards crunch fund used={}, coordinator emission={}, staker emission={}",
+                    "advance coordinator_index={}, coordinator_emission={}, staker_emission={}, epoch_emission_rewards crunch fund used={}, coordinator receipt emission={}, staker receipt emission={}",
                     coordinator_index,
                     coordinator_self_emission,
                     coordinator_other_emission,
