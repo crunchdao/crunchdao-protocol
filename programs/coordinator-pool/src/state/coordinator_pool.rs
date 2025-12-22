@@ -488,7 +488,7 @@ impl CoordinatorPoolData {
                     coordinator_self_emission,
                     coordinator_other_emission,
                     epoch_checkpoints_receipt.total_crunch_emissions(),
-                    total_expired,
+                    expired,
                 );
 
                 // Add emissions to the fund budget
