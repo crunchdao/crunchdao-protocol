@@ -138,6 +138,7 @@ fn calculate_amounts_for_participants(
     crunch_checkpoint_count: &HashMap<Pubkey, u8>,
     participants: &mut [ParticipantReward],
     crunch_fund_configs: &[CrunchFundConfig; MAX_CRUNCHES_PER_COORDINATOR],
+    per_crunch_allocation: u64,
 ) -> Result<u64> {
     let mut funds_used = 0;
     for participant in participants.iter_mut() {
@@ -146,7 +147,12 @@ fn calculate_amounts_for_participants(
             .iter()
             .find(|c| c.crunch == participant.crunch)
         {
-            let fund_amount = config.cruncher_emission_amount;
+            // Calculate fund amount for crunchers based on percentage of per-crunch allocation
+            let fund_amount: u64 = (u128::from(per_crunch_allocation) * u128::from(config.cruncher_pct)
+                / u128::from(FRAC_64_MULTIPLIER))
+            .try_into()
+            .map_err(|_| CoordinatorPoolError::GenericOverflow)?;
+
             if fund_amount > 0 {
                 // Calculate this participant's reward amount
                 let avg_frac = if participant.checkpoint_count > 0 {
@@ -172,7 +178,8 @@ fn calculate_amounts_for_providers(
     crunch_checkpoint_count: &HashMap<Pubkey, u8>,
     providers: &mut [ProviderParticipantReward],
     crunch_fund_configs: &[CrunchFundConfig; MAX_CRUNCHES_PER_COORDINATOR],
-    extract_fund_amount: impl Fn(&CrunchFundConfig) -> u64,
+    per_crunch_allocation: u64,
+    extract_pct: impl Fn(&CrunchFundConfig) -> u64,
 ) -> Result<u64> {
     let mut funds_used = 0;
     for provider in providers.iter_mut() {
@@ -181,7 +188,12 @@ fn calculate_amounts_for_providers(
             .iter()
             .find(|c| c.crunch == provider.crunch)
         {
-            let fund_amount = extract_fund_amount(config);
+            // Calculate fund amount based on percentage of per-crunch allocation
+            let fund_amount: u64 = (u128::from(per_crunch_allocation) * u128::from(extract_pct(config))
+                / u128::from(FRAC_64_MULTIPLIER))
+            .try_into()
+            .map_err(|_| CoordinatorPoolError::GenericOverflow)?;
+
             if fund_amount > 0 {
                 // Calculate this provider's reward amount
                 let avg_frac = if provider.checkpoint_count > 0 {
@@ -207,11 +219,14 @@ fn calculate_amounts_for_providers(
 /// 1. For each crunch we collect every checkpoint in the epoch
 /// 2. aggregate each participant's frac64 contribution
 /// 3. normalize by the number of checkpoints processed for that crunch,
-/// 4. translate the normalized fractions into concrete token amounts using the configured funds.
+/// 4. translate the normalized fractions into concrete token amounts using the drained crunch fund and configured percentages.
+///
+/// The drained fund is split equally among all active crunches (those with checkpoints in this epoch).
 pub fn calculate_epoch_rewards(
     epoch: u64,
     checkpoints: &[EmissionCheckpoint; MAX_CHECKPOINTS_PER_COORDINATOR],
     crunch_fund_configs: &[CrunchFundConfig; MAX_CRUNCHES_PER_COORDINATOR],
+    crunch_fund_drained: u64,
 ) -> Result<EpochRewards> {
     let mut crunchers: Vec<ParticipantReward> = Vec::new();
     let mut data_providers: Vec<ProviderParticipantReward> = Vec::new();
@@ -236,23 +251,35 @@ pub fn calculate_epoch_rewards(
         )?;
     }
 
+    // Calculate per-crunch allocation by dividing equally among active crunches
+    let active_crunch_count = crunch_checkpoint_count.len() as u64;
+    let per_crunch_allocation = if active_crunch_count > 0 {
+        crunch_fund_drained / active_crunch_count
+    } else {
+        0
+    };
+
     // Now in looping through participants and the fund configs we can assign the amounts
+    // using the per-crunch allocation and configured percentages
     let cruncher_fund_used = calculate_amounts_for_participants(
         &crunch_checkpoint_count,
         &mut crunchers,
         crunch_fund_configs,
+        per_crunch_allocation,
     )?;
     let data_provider_fund_used = calculate_amounts_for_providers(
         &crunch_checkpoint_count,
         &mut data_providers,
         crunch_fund_configs,
-        |c| c.dataprovider_emission_amount,
+        per_crunch_allocation,
+        |c| c.dataprovider_pct,
     )?;
     let compute_provider_fund_used = calculate_amounts_for_providers(
         &crunch_checkpoint_count,
         &mut compute_providers,
         crunch_fund_configs,
-        |c| c.compute_provider_emission_amount,
+        per_crunch_allocation,
+        |c| c.compute_provider_pct,
     )?;
 
     // Now trim by amount to keep the highest actual earners
@@ -392,9 +419,11 @@ mod tests {
     fn calculate_epoch_rewards_empty_checkpoint_returns_zero() {
         let checkpoints = [empty_checkpoint(); MAX_CHECKPOINTS_PER_COORDINATOR];
         let crunch_configs = [CrunchFundConfig::default(); MAX_CRUNCHES_PER_COORDINATOR];
+        let crunch_fund_drained = 0;
 
         let rewards =
-            calculate_epoch_rewards(42, &checkpoints, &crunch_configs).expect("calculation ok");
+            calculate_epoch_rewards(42, &checkpoints, &crunch_configs, crunch_fund_drained)
+                .expect("calculation ok");
 
         assert!(rewards.cruncher_rewards.is_empty());
         assert!(rewards.data_provider_rewards.is_empty());
@@ -466,9 +495,9 @@ mod tests {
         let mut configs = [CrunchFundConfig::default(); MAX_CRUNCHES_PER_COORDINATOR];
         for (i, crunch) in crunches.iter().enumerate() {
             configs[i] = CrunchFundConfig {
-                cruncher_emission_amount: 1_000,
-                dataprovider_emission_amount: 2_000,
-                compute_provider_emission_amount: 3_000,
+                cruncher_pct: FRAC_64_MULTIPLIER,    // 100% to crunchers
+                dataprovider_pct: 0,                  // 0% to data providers
+                compute_provider_pct: 0,              // 0% to compute providers
                 crunch: *crunch,
             };
         }
@@ -501,8 +530,9 @@ mod tests {
         let crunchers = std::array::from_fn(|_| Pubkey::new_unique());
         let (checkpoints, configs, _) =
             setup_checkpoints_two_epochs_three_crunches(current_epoch, &crunchers);
+        let crunch_fund_drained = 10_000;
 
-        let rewards = calculate_epoch_rewards(current_epoch - 10, &checkpoints, &configs)
+        let rewards = calculate_epoch_rewards(current_epoch - 10, &checkpoints, &configs, crunch_fund_drained)
             .expect("calculation ok");
 
         // Verify that rewards are calculated only from current epoch checkpoints
@@ -518,44 +548,31 @@ mod tests {
         let (checkpoints, configs, _crunches) =
             setup_checkpoints_two_epochs_three_crunches(current_epoch, &crunchers);
 
-        let rewards = calculate_epoch_rewards(current_epoch, &checkpoints, &configs);
+        // Total drained amount - will be split equally among 3 active crunches
+        // Each crunch gets 3000 / 3 = 1000
+        let crunch_fund_drained = 3_000;
+
+        let rewards = calculate_epoch_rewards(current_epoch, &checkpoints, &configs, crunch_fund_drained);
         assert!(rewards.is_ok());
         let rewards = rewards.unwrap();
 
         // Verify that rewards are calculated correctly
-        // There should be multiple crunchers, data providers, and compute providers
+        // There should be crunchers, but no data/compute providers (all percentages are 0%)
         assert!(!rewards.cruncher_rewards.is_empty());
-        assert!(!rewards.data_provider_rewards.is_empty());
-        assert!(!rewards.compute_provider_rewards.is_empty());
+        assert!(rewards.data_provider_rewards.is_empty());
+        assert!(rewards.compute_provider_rewards.is_empty());
 
         // check that the know cruncher with most fraction is on the top with the expected reward
-        assert_eq!(rewards.cruncher_rewards[0].1, 190);
+        // With 100% to crunchers, 3 active crunches, per-crunch allocation = 1000
+        // Expected for highest earner: ~190 per crunch * 3 crunches = ~570
+        assert_eq!(rewards.cruncher_rewards[0].1, 570);
         let last_cruncher_index = (CRUNCHERS_IN_CHECKPOINT - 1) as u32;
-        assert_eq!(rewards.cruncher_rewards[0].0, last_cruncher_index); // last cruncher has highest ratio(19)                                                                                // Verify that total fund used matches expected values
-        let expected_crunch_fund: u64 = configs.iter().map(|c| c.cruncher_emission_amount).sum();
-        let expected_data_fund: u64 = configs.iter().map(|c| c.dataprovider_emission_amount).sum();
-        let expected_compute_fund: u64 = configs
-            .iter()
-            .map(|c| c.compute_provider_emission_amount)
-            .sum();
+        assert_eq!(rewards.cruncher_rewards[0].0, last_cruncher_index); // last cruncher has highest ratio(19)
 
-        assert_eq!(rewards.cruncher_fund_used, expected_crunch_fund);
-
-        //1% off max because of rounding
-        assert!(rewards.data_provider_fund_used < expected_data_fund);
-        assert!(
-            100 * rewards.data_provider_fund_used.abs_diff(expected_data_fund) / expected_data_fund
-                < 1
-        );
-
-        assert!(rewards.compute_provider_fund_used < expected_compute_fund);
-        assert!(
-            100 * rewards
-                .compute_provider_fund_used
-                .abs_diff(expected_compute_fund)
-                / expected_compute_fund
-                < 1
-        );
+        // All fund should go to crunchers (100%)
+        assert_eq!(rewards.cruncher_fund_used, crunch_fund_drained);
+        assert_eq!(rewards.data_provider_fund_used, 0);
+        assert_eq!(rewards.compute_provider_fund_used, 0);
     }
 
     #[test]
@@ -565,16 +582,23 @@ mod tests {
         let (checkpoints, mut configs, _crunches) =
             setup_checkpoints_two_epochs_three_crunches(current_epoch, &crunchers);
 
-        configs[0].cruncher_emission_amount = 150;
-        configs[0].dataprovider_emission_amount = 150;
-        configs[0].compute_provider_emission_amount = 150;
+        // Set different percentages for testing
+        // Config 0: 50% crunchers, 25% data, 25% compute
+        configs[0].cruncher_pct = FRAC_64_MULTIPLIER / 2;
+        configs[0].dataprovider_pct = FRAC_64_MULTIPLIER / 4;
+        configs[0].compute_provider_pct = FRAC_64_MULTIPLIER / 4;
 
-        configs[1].cruncher_emission_amount = 5_000;
-        configs[1].dataprovider_emission_amount = 5_000;
-        configs[1].compute_provider_emission_amount = 5_000;
+        // Config 1: 60% crunchers, 20% data, 20% compute
+        configs[1].cruncher_pct = FRAC_64_MULTIPLIER * 60 / 100;
+        configs[1].dataprovider_pct = FRAC_64_MULTIPLIER * 20 / 100;
+        configs[1].compute_provider_pct = FRAC_64_MULTIPLIER * 20 / 100;
+
+        // Use different drain amounts to simulate varying fund sizes
+        let crunch_fund_drained = 10_000;
 
         let rewards =
-            calculate_epoch_rewards(current_epoch, &checkpoints, &configs).expect("calculation ok");
+            calculate_epoch_rewards(current_epoch, &checkpoints, &configs, crunch_fund_drained)
+                .expect("calculation ok");
 
         assert!(rewards.cruncher_rewards.len() > 1);
         assert!(rewards.data_provider_rewards.len() > 1);
