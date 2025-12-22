@@ -1892,7 +1892,7 @@ mod tests {
             bucket_coordinator_1.coordinator_emission > bucket_coordinator_0.coordinator_emission
         );
 
-        pool_data.advance(params);
+        let _ = pool_data.advance(params);
 
         let last_event = pool_data.events[0];
         let _coordinator_0_event_data = last_event.event_data[coordinator_index_0];
@@ -1938,6 +1938,25 @@ mod tests {
         }
     }
 
+    fn add_active_coordinator(
+        pool_data: &mut CoordinatorPoolData,
+        coordinator_index: usize,
+    ) -> Pubkey {
+        let coordinator_key = Pubkey::new_unique();
+        // Set up active coordinator
+        pool_data.coordinators[coordinator_index] = coordinator_key;
+        pool_data.self_del_state[coordinator_index].total_delegation =
+            2 * DEFAULT_COORDINATOR_MIN_ACTIVATION_SELF_STAKE;
+        pool_data.del_state[coordinator_index].total_delegation =
+            2 * DEFAULT_COORDINATOR_MIN_ACTIVE_STAKE;
+        pool_data.coordinator_emissions_config[coordinator_index] = CoordinatorEmissionConfig {
+            coordinator_pct: frac_percentage(40),
+            staker_pct: frac_percentage(50),
+            crunch_fund_pct: frac_percentage(10),
+        };
+        coordinator_key
+    }
+
     fn create_advance_params<'a>(
         epoch: u64,
         season: Season,
@@ -1968,7 +1987,10 @@ mod tests {
             &mut emission_checkpoints_buffer,
         );
 
-        let mut pool_data = init_pool_data();
+        let mut pool_data: Box<CoordinatorPoolData> = init_pool_data();
+
+        let coordinator_index = 0;
+        add_active_coordinator(&mut pool_data, coordinator_index);
         let from_epoch = 4;
         pool_data.last_updated_epoch = from_epoch;
 
@@ -1976,6 +1998,10 @@ mod tests {
 
         assert_eq!(from_epoch + 1, pool_data.last_updated_epoch);
         assert_eq!(pool_data.get_last_event().epoch, from_epoch);
+
+        let fund_budget_event = pool_data.fund_budget[0];
+        assert_eq!(fund_budget_event.num_events, 1);
+        assert_eq!(fund_budget_event.events[0].epoch, from_epoch + 1); //the fund budget epch was set to current_epoch earlier
     }
 
     #[test]
