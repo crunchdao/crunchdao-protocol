@@ -470,10 +470,13 @@ impl CoordinatorPoolData {
                 )?;
 
                 msg!(
-                    "advance coordinator_index={}, coordinator_emission={}, staker_emission={}",
+                    "advance coordinator_index={}, coordinator_emission={}, staker_emission={}, epoch_emission_rewards crunch fund used={}, coordinator emission={}, staker emission={}",
                     coordinator_index,
                     coordinator_self_emission,
                     coordinator_other_emission,
+                    epoch_emission_rewards.crunch_fund_used,
+                    epoch_checkpoints_receipt.coordinator_emission,
+                    epoch_checkpoints_receipt.staker_emission,
                 );
 
                 // Add emissions to the fund budget
@@ -1870,6 +1873,7 @@ mod tests {
             bucket_coordinator_1.coordinator_emission > bucket_coordinator_0.coordinator_emission
         );
 
+        let claimable_before = pool_data.claimable_rewards;
         pool_data.advance(params);
 
         let last_event = pool_data.events[0];
@@ -1888,5 +1892,9 @@ mod tests {
             coordinator_1_total_emission,
         );
         assert_eq!(pool_data.events[0].total_emission, total_emission);
+        assert_eq!(
+            pool_data.claimable_rewards - claimable_before,
+            pool_data.events[0].total_emission
+        )
     }
 }

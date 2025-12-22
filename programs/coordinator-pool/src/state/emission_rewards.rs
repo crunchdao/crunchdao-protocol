@@ -353,6 +353,8 @@ impl EpochRewards {
 
 #[cfg(test)]
 mod tests {
+    use crate::state::emission_checkpoint::MAX_DATA_PROVIDERS_PER_CHECKPOINT;
+
     use super::*;
 
     const CRUNCHERS_IN_CHECKPOINT: usize = 10;
@@ -556,6 +558,52 @@ mod tests {
                 / expected_compute_fund
                 < 1
         );
+    }
+
+    #[test]
+    fn test_assign_funds_correctly() {
+        let current_epoch = 5;
+        let crunch = Pubkey::new_unique();
+
+        let mut checkpoints = [empty_checkpoint(); MAX_CHECKPOINTS_PER_COORDINATOR];
+        let mut checkpoint = checkpoints[0];
+        checkpoint.crunch = crunch;
+
+        let mut cruncher_rewards = [CruncherReward::default(); MAX_CRUNCHERS_PER_CHECKPOINT];
+        for i in 0..10 {
+            cruncher_rewards[i] = CruncherReward {
+                reward_pct: 100_000_000,
+                cruncher_index: i as u32,
+                _padding: [0, 0, 0, 0],
+            };
+        }
+
+        checkpoint.epoch = current_epoch;
+        checkpoint.crunchers = cruncher_rewards;
+
+        checkpoint.data_providers = [ProviderReward {
+            reward_pct: 500_000_000,
+            provider: Pubkey::new_unique(),
+        }; MAX_DATA_PROVIDERS_PER_CHECKPOINT];
+        checkpoint.compute_providers = [ProviderReward {
+            reward_pct: 500_000_000,
+            provider: Pubkey::new_unique(),
+        }; MAX_DATA_PROVIDERS_PER_CHECKPOINT];
+
+        checkpoints[0] = checkpoint;
+
+        let mut configs = [CrunchFundConfig::default(); MAX_CRUNCHES_PER_COORDINATOR];
+        configs[1] = CrunchFundConfig {
+            cruncher_emission_amount: 10_000,
+            dataprovider_emission_amount: 20_000,
+            compute_provider_emission_amount: 10_000,
+            crunch,
+        };
+
+        let rewards = calculate_epoch_rewards(current_epoch, &checkpoints, &configs).unwrap();
+        assert_eq!(rewards.crunch_fund_used, 10_000);
+        assert_eq!(rewards.compute_provider_fund_used, 10_000);
+        assert_eq!(rewards.data_provider_fund_used, 20_000);
     }
 
     #[test]
