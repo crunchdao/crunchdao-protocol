@@ -1910,4 +1910,70 @@ mod tests {
         );
         assert_eq!(pool_data.events[0].total_emission, total_emission);
     }
+
+    #[test]
+    fn test_advance_deducts_expired_from_claimable_rewards() {
+        let mut pool_data = unsafe {
+            let layout = std::alloc::Layout::new::<CoordinatorPoolData>();
+            let ptr = std::alloc::alloc_zeroed(layout) as *mut CoordinatorPoolData;
+            Box::from_raw(ptr)
+        };
+
+        let coordinator_key = Pubkey::new_unique();
+        let coordinator_index = 0;
+        pool_data.coordinators[coordinator_index] = coordinator_key;
+
+        // Set up active coordinator
+        pool_data.self_del_state[coordinator_index].total_delegation = 100;
+        pool_data.del_state[coordinator_index].total_delegation = 100;
+        pool_data.coordinator_emissions_config[coordinator_index] = CoordinatorEmissionConfig {
+            coordinator_pct: frac_percentage(40),
+            staker_pct: frac_percentage(50),
+            crunch_fund_pct: frac_percentage(10),
+        };
+
+        let mut emission_checkpoints_buffer = create_emission_checkpoint_buffer();
+
+        // Advance 52 times to fill the circular buffer
+        for epoch in 1..=52 {
+            let params = AdvanceEpochParams {
+                current_epoch: epoch,
+                season: None,
+                max_effective_stake: 1000,
+                base_emission: 1000,
+                coordinator_fund_pct: frac_percentage(10),
+                staker_fund_pct: frac_percentage(50),
+                coordinator_min_activation_selfstake: 10,
+                coordinator_min_active_stake: 10,
+                emission_checkpoints_buffer: &mut emission_checkpoints_buffer,
+            };
+            let _ = pool_data.advance(params);
+        }
+
+        let claimable_after_52 = pool_data.claimable_rewards;
+        assert_eq!(claimable_after_52, 52 * 610); // 31720
+
+        // Advance one more time (53rd) - this should expire the oldest event
+        let params = AdvanceEpochParams {
+            current_epoch: 53,
+            season: None,
+            max_effective_stake: 1000,
+            base_emission: 1000,
+            coordinator_fund_pct: frac_percentage(10),
+            staker_fund_pct: frac_percentage(50),
+            coordinator_min_activation_selfstake: 10,
+            coordinator_min_active_stake: 10,
+            emission_checkpoints_buffer: &mut emission_checkpoints_buffer,
+        };
+        let _ = pool_data.advance(params);
+
+        // Each advance adds 610 to claimable_rewards and 390 to fund_budget
+        // On 53rd advance: +610 claimable, -390 expired from fund_budget
+        // Expected: 31720 + 610 - 390 = 31940
+        assert_eq!(pool_data.claimable_rewards, 31940);
+        assert!(
+            pool_data.claimable_rewards < claimable_after_52 + 610,
+            "claimable_rewards should be less than if no expiration occurred"
+        );
+    }
 }

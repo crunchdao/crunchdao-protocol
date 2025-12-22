@@ -633,4 +633,45 @@ mod tests {
         assert_eq!(event.coordinator_unspent(), 2000);
         assert_eq!(event.total_unspent(), 5600);
     }
+
+    #[test]
+    fn test_expire_returns_total_expired_amount() {
+        let mut budget = FundBudget::default();
+
+        // Fill the circular buffer with 52 events
+        for i in 0..52 {
+            budget.add_emissions(i, 100, 200, 300).unwrap();
+        }
+
+        // Initial balances: 52 * 100 = 5200, 52 * 200 = 10400, 52 * 300 = 15600
+        assert_eq!(budget.crunch_balance, 5200);
+        assert_eq!(budget.coordinator_balance, 10400);
+        assert_eq!(budget.delegator_balance, 15600);
+        assert_eq!(budget.total_balance(), 31200);
+
+        // Spend some from the oldest event (event 0)
+        budget.deduct_crunch_balance(60).unwrap();
+        budget.deduct_coordinator_balance(150).unwrap();
+        budget.deduct_delegator_balance(200).unwrap();
+
+        // Now balances are reduced
+        assert_eq!(budget.crunch_balance, 5140); // 5200 - 60
+        assert_eq!(budget.coordinator_balance, 10250); // 10400 - 150
+        assert_eq!(budget.delegator_balance, 15400); // 15600 - 200
+
+        // Oldest event now has: crunch=40 unspent, coordinator=50 unspent, delegator=100 unspent
+        // Total unspent in oldest event = 40 + 50 + 100 = 190
+
+        // Expire the oldest event
+        let expired = budget.expire_old_emissions().unwrap();
+
+        // Should return the total unspent amount
+        assert_eq!(expired, 190);
+
+        // Balances should be reduced by the unspent amounts
+        assert_eq!(budget.crunch_balance, 5100); // 5140 - 40
+        assert_eq!(budget.coordinator_balance, 10200); // 10250 - 50
+        assert_eq!(budget.delegator_balance, 15300); // 15400 - 100
+        assert_eq!(budget.total_balance(), 30600);
+    }
 }

@@ -234,7 +234,7 @@ Tracks emissions and spending with 52-week expiration using FIFO accounting.
 - `deduct_crunch_balance(amount)`: Spend from crunch balance (FIFO)
 - `deduct_coordinator_balance(amount)`: Spend from coordinator balance (FIFO)
 - `deduct_delegator_balance(amount)`: Spend from delegator balance (FIFO)
-- `expire_old_emissions()`: Remove emissions older than 52 weeks
+- `expire_old_emissions() -> int`: Remove emissions older than 52 weeks, returns total amount expired
 - `total_balance() -> int`: Sum of all three balances
 - `get_event(index: int) -> FundBudgetEvent`: Get specific emission event
 
@@ -301,7 +301,8 @@ print(f"Crunch balance: {budget.crunch_balance:,}")
 print(f"Total balance: {budget.total_balance():,}")
 
 # After 52 weeks, expire old emissions
-budget.expire_old_emissions()
+expired_amount = budget.expire_old_emissions()
+print(f"Expired amount: {expired_amount:,}")
 ```
 
 ### 2. Multi-Coordinator Simulation
