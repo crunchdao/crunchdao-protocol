@@ -127,7 +127,7 @@ impl Default for CoordinatorEmissionConfig {
 pub struct CrunchCheckpointsReceipt {
     pub coordinator_emission: u64,
     pub staker_emission: u64,
-    pub crunch_funds_used: u64,
+    pub cruncher_funds_used: u64,
     pub data_provider_funds_used: u64,
     pub compute_provider_funds_used: u64,
 }
@@ -137,7 +137,7 @@ impl CrunchCheckpointsReceipt {
         self.coordinator_emission + self.staker_emission
     }
     pub fn total_crunch_emissions(&self) -> u64 {
-        self.crunch_funds_used + self.data_provider_funds_used + self.compute_provider_funds_used
+        self.cruncher_funds_used + self.data_provider_funds_used + self.compute_provider_funds_used
     }
 }
 
@@ -485,7 +485,7 @@ impl CoordinatorPoolData {
                     coordinator_index,
                     coordinator_self_emission,
                     coordinator_other_emission,
-                    total_crunch_emissions,
+                    epoch_checkpoints_receipt.total_crunch_emissions(),
                 );
 
                 // Add emissions to the fund budget
@@ -648,7 +648,7 @@ impl CoordinatorPoolData {
         let crunch_checkpoints_receipt = CrunchCheckpointsReceipt {
             coordinator_emission: coordinator_emission,
             staker_emission: staker_emission,
-            crunch_funds_used: epoch_emission_rewards.crunch_fund_used,
+            cruncher_funds_used: epoch_emission_rewards.cruncher_fund_used,
             data_provider_funds_used: epoch_emission_rewards.data_provider_fund_used,
             compute_provider_funds_used: epoch_emission_rewards.compute_provider_fund_used,
         };
