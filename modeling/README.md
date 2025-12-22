@@ -2,6 +2,54 @@
 
 Python bindings and simulation tools for the CrunchDAO Coordinator Pool tokenomics system, enabling accurate modeling and scenario analysis in Jupyter notebooks.
 
+---
+
+## 📚 Documentation (Read These First!)
+
+**Before working on tokenomics, emissions, or financial calculations, consult:**
+
+### Core References
+
+1. **[Mathematical Formulas](docs/mathematical_formulas.md)** ⭐ **ESSENTIAL**
+   - All formulas with Python & Rust implementations
+   - Use this for: Implementing calculations, verifying correctness
+   - Includes: APR formulas, emission distribution, fund reconciliation
+   - Common pitfalls section (APR double-division bug, etc.)
+
+2. **[Edge Cases](docs/edge_cases.md)** ⭐ **ESSENTIAL**
+   - 42+ edge cases with expected behavior
+   - Use this for: Testing, debugging, unusual scenarios
+   - Shows test status: ✓ verified, ⚠️ needs test, ❓ unclear
+   - Prioritized testing checklist
+
+3. **[Crunch Tokenomics Design](docs/Crunch%20Tokenomics%20Design.md)** ⭐ **ESSENTIAL**
+   - Complete protocol specification (source of truth)
+   - Use this for: Understanding design rationale
+   - Includes: Flywheels, attack vectors, user stories
+
+4. **[Audit Infrastructure](docs/AUDIT_INFRASTRUCTURE_IMPROVEMENTS.md)**
+   - Testing strategy and verification tools
+   - Use this for: Building tests, setting up CI/CD
+   - Quick wins and implementation roadmap
+
+5. **[Audit Findings](AUDIT_FINDINGS.md)**
+   - Areas requiring investigation
+   - Use this for: Auditing tokenomics calculations
+
+### When to Consult Documentation
+
+| Situation | Reference |
+|-----------|-----------|
+| Implementing a formula | `docs/mathematical_formulas.md` Section matching calculation |
+| APR seems wrong | `docs/mathematical_formulas.md` Section 10 (Common Pitfalls) |
+| Hit an edge case | `docs/edge_cases.md` - Check expected behavior |
+| Writing tests | `docs/edge_cases.md` - See what needs testing |
+| Emissions don't match stake | `docs/mathematical_formulas.md` - Check effective stake formula |
+| Fund balance doesn't reconcile | `docs/mathematical_formulas.md` Section 5 |
+| Understanding "why" | `docs/Crunch Tokenomics Design.md` |
+
+---
+
 ## Features
 
 - **Rust-backed Core**: High-performance tokenomics calculations via Python bindings
