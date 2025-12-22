@@ -1895,6 +1895,6 @@ mod tests {
         assert_eq!(
             pool_data.claimable_rewards - claimable_before,
             pool_data.events[0].total_emission
-        )
+        );
     }
 }
