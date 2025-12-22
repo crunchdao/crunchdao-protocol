@@ -2005,7 +2005,7 @@ mod tests {
     }
 
     #[test]
-    fn assert_advance_moves_raises_after_current_epoch() {
+    fn test_advance_errors_when_already_up_to_date() {
         let current_epoch = 10;
         let mut emission_checkpoints_buffer = create_emission_checkpoint_buffer();
         let season = create_current_season(current_epoch);
