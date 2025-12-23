@@ -100,12 +100,9 @@ async fn test_set_crunch_emission_config_success() {
     // Verify the first crunch config slot was populated
     let config = pool_data.coordinator_crunch_fund_config[coordinator_index][0];
     assert_eq!(config.crunch, crunch);
-    assert_eq!(config.cruncher_emission_amount, cruncher_emission);
-    assert_eq!(config.dataprovider_emission_amount, dataprovider_emission);
-    assert_eq!(
-        config.compute_provider_emission_amount,
-        compute_provider_emission
-    );
+    assert_eq!(config.cruncher_pct, cruncher_emission);
+    assert_eq!(config.dataprovider_pct, dataprovider_emission);
+    assert_eq!(config.compute_provider_pct, compute_provider_emission);
 }
 
 #[tokio::test]
@@ -173,15 +170,9 @@ async fn test_set_crunch_emission_config_update_existing() {
 
     let config = pool_data.coordinator_crunch_fund_config[coordinator_index][0];
     assert_eq!(config.crunch, crunch);
-    assert_eq!(config.cruncher_emission_amount, new_cruncher_emission);
-    assert_eq!(
-        config.dataprovider_emission_amount,
-        new_dataprovider_emission
-    );
-    assert_eq!(
-        config.compute_provider_emission_amount,
-        new_compute_provider_emission
-    );
+    assert_eq!(config.cruncher_pct, new_cruncher_emission);
+    assert_eq!(config.dataprovider_pct, new_dataprovider_emission);
+    assert_eq!(config.compute_provider_pct, new_compute_provider_emission);
 }
 
 #[tokio::test]
@@ -261,17 +252,17 @@ async fn test_set_crunch_emission_config_multiple_crunches() {
     // Check first crunch
     let config1 = pool_data.coordinator_crunch_fund_config[coordinator_index][0];
     assert_eq!(config1.crunch, crunch1);
-    assert_eq!(config1.cruncher_emission_amount, 1_000_000);
+    assert_eq!(config1.cruncher_pct, 1_000_000);
 
     // Check second crunch
     let config2 = pool_data.coordinator_crunch_fund_config[coordinator_index][1];
     assert_eq!(config2.crunch, crunch2);
-    assert_eq!(config2.cruncher_emission_amount, 2_000_000);
+    assert_eq!(config2.cruncher_pct, 2_000_000);
 
     // Check third crunch
     let config3 = pool_data.coordinator_crunch_fund_config[coordinator_index][2];
     assert_eq!(config3.crunch, crunch3);
-    assert_eq!(config3.cruncher_emission_amount, 3_000_000);
+    assert_eq!(config3.cruncher_pct, 3_000_000);
 }
 
 #[tokio::test]
@@ -465,7 +456,7 @@ async fn test_set_crunch_emission_config_zero_amounts() {
 
     let config = pool_data.coordinator_crunch_fund_config[coordinator_index][0];
     assert_eq!(config.crunch, crunch);
-    assert_eq!(config.cruncher_emission_amount, 0);
-    assert_eq!(config.dataprovider_emission_amount, 0);
-    assert_eq!(config.compute_provider_emission_amount, 0);
+    assert_eq!(config.cruncher_pct, 0);
+    assert_eq!(config.dataprovider_pct, 0);
+    assert_eq!(config.compute_provider_pct, 0);
 }
