@@ -66,6 +66,10 @@ import { SetDelegationCommand } from "./commands/coordinator-pool/set-delegation
 import { ShowCoordinatorPoolConfigCommand } from "./commands/coordinator-pool/show-config";
 import { CoordinatorPoolUpgradeIdlCommand } from "./commands/coordinator-pool/upgrade-idl";
 import { CoordinatorPoolDeployProgramCommand } from "./commands/coordinator-pool/deploy-program";
+import {
+  CoordinatorReputationCommand,
+  DEFAULT_MINIMUM_CHECKPOINTS,
+} from "./commands/coordinator-pool/coordinator-reputation";
 
 const program = new Command();
 
@@ -616,6 +620,23 @@ coordinatorPoolCommand
     const opts = program.opts();
     const cmd = new GetCoordinatorPoolDataCommand(opts);
     await cmd.execute();
+  });
+
+coordinatorPoolCommand
+  .command("coordinator-reputation")
+  .description("Check coordinator reputation rules (checkpoint coverage, etc.)")
+  .option(
+    "--min-checkpoints <number>",
+    `Minimum checkpoints required per coordinator (default: ${DEFAULT_MINIMUM_CHECKPOINTS})`
+  )
+  .action(async (cmdOptions) => {
+    const opts = program.opts();
+    const cmd = new CoordinatorReputationCommand(opts);
+    const threshold =
+      cmdOptions?.minCheckpoints !== undefined
+        ? parseInt(cmdOptions.minCheckpoints, 10)
+        : DEFAULT_MINIMUM_CHECKPOINTS;
+    await cmd.execute(Number.isFinite(threshold) ? threshold : DEFAULT_MINIMUM_CHECKPOINTS);
   });
 
 coordinatorPoolCommand
