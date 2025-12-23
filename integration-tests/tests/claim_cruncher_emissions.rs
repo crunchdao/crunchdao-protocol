@@ -5,7 +5,7 @@ use {
         state::{
             coordinator_pool::CoordinatorPoolData,
             epoch_claim_record::EpochClaimRecord,
-            event::{CoordinatorEventData, CruncherReward, Event},
+            event::{CoordinatorEventData, CruncherRewardClaim, Event},
         },
         utils::clock::EPOCH_DURATION,
     },
@@ -229,7 +229,7 @@ async fn inject_reward_event(
 
         let event_data = &mut event.event_data[coordinator_index];
         *event_data = CoordinatorEventData::default();
-        event_data.crunch_rewards.crunchers[0] = CruncherReward {
+        event_data.crunch_rewards.crunchers[0] = CruncherRewardClaim {
             amount: reward_amount,
             cruncher: CRUNCHER_INDEX,
             claimed: 0,

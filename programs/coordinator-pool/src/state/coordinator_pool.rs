@@ -935,7 +935,7 @@ impl CoordinatorPoolData {
 mod tests {
     use std::collections::HashMap;
 
-    use crate::state::event::ProviderReward;
+    use crate::state::event::ProviderRewardClaim;
 
     use {
         super::*,
@@ -943,7 +943,7 @@ mod tests {
             CRUNCH_DECIMALS_MULTIPLIER, MAX_COMPUTE_PROVIDERS_PER_EVENT, MAX_CRUNCHERS_PER_EVENT,
             MAX_DATA_PROVIDERS_PER_EVENT,
         },
-        crate::state::event::{CrunchRewards, CruncherReward},
+        crate::state::event::{CrunchRewards, CruncherRewardClaim},
         crate::utils::types::FRAC_64_MULTIPLIER,
         staking::state::staking_positions_dynamic::{DynamicPositionArrayAccount, Position},
     };
@@ -1657,8 +1657,8 @@ mod tests {
             .unwrap();
         assert_eq!(reward, 0, "no events setup, should have 0 reward");
 
-        let mut cruncher_rewards = [CruncherReward::default(); MAX_CRUNCHERS_PER_EVENT];
-        cruncher_rewards[0] = CruncherReward {
+        let mut cruncher_rewards = [CruncherRewardClaim::default(); MAX_CRUNCHERS_PER_EVENT];
+        cruncher_rewards[0] = CruncherRewardClaim {
             amount: 100,
             cruncher: cruncher_index,
             claimed: 0,
@@ -1666,8 +1666,8 @@ mod tests {
         };
         let crunch_rewards = CrunchRewards {
             crunchers: cruncher_rewards,
-            data_providers: [ProviderReward::default(); MAX_DATA_PROVIDERS_PER_EVENT],
-            compute_providers: [ProviderReward::default(); MAX_COMPUTE_PROVIDERS_PER_EVENT],
+            data_providers: [ProviderRewardClaim::default(); MAX_DATA_PROVIDERS_PER_EVENT],
+            compute_providers: [ProviderRewardClaim::default(); MAX_COMPUTE_PROVIDERS_PER_EVENT],
         };
 
         let mut event_data = [CoordinatorEventData::default(); MAX_COORDINATORS];
