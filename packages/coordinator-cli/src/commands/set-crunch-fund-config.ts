@@ -62,9 +62,7 @@ export class SetCrunchFundConfigCommand extends EnhancedBaseCommand {
     const toFrac64Percentage = (value: string) => {
       const numeric = parseFloat(value);
       if (isNaN(numeric) || numeric < 0 || numeric > 100) {
-        throw new Error(
-          `Invalid percentage "${value}". Provide a value between 0 and 100.`
-        );
+        throw new Error(`Invalid percentage "${value}". Provide a value between 0 and 100.`);
       }
       // Convert percentage to FRAC_64 format: percentage * 1_000_000_000 / 100
       return new BN(Math.round((numeric * 1_000_000_000) / 100));
@@ -75,11 +73,10 @@ export class SetCrunchFundConfigCommand extends EnhancedBaseCommand {
     const computeProviderPctFrac64 = toFrac64Percentage(computeProviderPct);
 
     // Validate that percentages sum to 100%
-    const totalPct = parseFloat(cruncherPct) + parseFloat(dataproviderPct) + parseFloat(computeProviderPct);
+    const totalPct =
+      parseFloat(cruncherPct) + parseFloat(dataproviderPct) + parseFloat(computeProviderPct);
     if (Math.abs(totalPct - 100) > 0.01) {
-      throw new Error(
-        `Percentages must sum to 100%. Current sum: ${totalPct.toFixed(2)}%`
-      );
+      throw new Error(`Percentages must sum to 100%. Current sum: ${totalPct.toFixed(2)}%`);
     }
 
     try {
@@ -88,11 +85,7 @@ export class SetCrunchFundConfigCommand extends EnhancedBaseCommand {
         const poolDataAddress = config.coordinatorPoolData;
 
         const instruction = await this.coordinatorPoolProgram.methods
-          .setCrunchFundConfig(
-            cruncherPctFrac64,
-            dataproviderPctFrac64,
-            computeProviderPctFrac64
-          )
+          .setCrunchFundConfig(cruncherPctFrac64, dataproviderPctFrac64, computeProviderPctFrac64)
           .accountsPartial({
             coordinator: this.getSigner(),
             crunch: crunchAddress,
@@ -111,7 +104,7 @@ export class SetCrunchFundConfigCommand extends EnhancedBaseCommand {
             cruncher: `${cruncherPct}%`,
             dataprovider: `${dataproviderPct}%`,
             computeProvider: `${computeProviderPct}%`,
-          }
+          },
         });
       }
     } catch (error) {

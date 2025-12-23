@@ -304,23 +304,11 @@ crunchCommand
   .argument("<dataproviderPct>", "Percentage for data providers (0-100)")
   .argument("<computeProviderPct>", "Percentage for compute providers (0-100)")
   .action(
-    handleAsyncCommand(
-      async (
-        crunchName,
-        cruncherPct,
-        dataproviderPct,
-        computeProviderPct
-      ) => {
-        const opts = program.opts();
-        const cmd = new SetCrunchFundConfigCommand(opts);
-        await cmd.execute(
-          crunchName,
-          cruncherPct,
-          dataproviderPct,
-          computeProviderPct
-        );
-      }
-    )
+    handleAsyncCommand(async (crunchName, cruncherPct, dataproviderPct, computeProviderPct) => {
+      const opts = program.opts();
+      const cmd = new SetCrunchFundConfigCommand(opts);
+      await cmd.execute(crunchName, cruncherPct, dataproviderPct, computeProviderPct);
+    })
   );
 
 crunchCommand
