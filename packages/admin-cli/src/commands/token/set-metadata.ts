@@ -30,7 +30,7 @@ export class SetTokenMetadataCommand extends BaseCommand {
 
       // Create instructions for setting metadata
       //console.log(metadataData);
-      //return 
+      //return
       const instructions = await this.createSetMetadataInstructions(mint, metadataData);
 
       // Execute or propose instructions
