@@ -617,7 +617,8 @@ mod tests {
     #[test]
     fn test_funds_match_config_amounts_for_single_checkpoint() {
         let current_epoch = 5;
-        let crunch = Pubkey::new_unique();
+        let crunch: Pubkey = Pubkey::new_unique();
+        let crunch_fund_drained = 10_000;
 
         let mut checkpoints = [empty_checkpoint(); MAX_CHECKPOINTS_PER_COORDINATOR];
         let mut checkpoint = checkpoints[0];
@@ -648,13 +649,15 @@ mod tests {
 
         let mut configs = [CrunchFundConfig::default(); MAX_CRUNCHES_PER_COORDINATOR];
         configs[0] = CrunchFundConfig {
-            cruncher_emission_amount: 10_000,
-            dataprovider_emission_amount: 20_000,
-            compute_provider_emission_amount: 10_000,
+            cruncher_pct: 80_000,
+            dataprovider_pct: 20_000,
+            compute_provider_pct: 10_000,
             crunch,
         };
 
-        let rewards = calculate_epoch_rewards(current_epoch, &checkpoints, &configs).unwrap();
+        let rewards =
+            calculate_epoch_rewards(current_epoch, &checkpoints, &configs, crunch_fund_drained)
+                .unwrap();
         assert_eq!(rewards.cruncher_fund_used, 10_000);
         assert_eq!(rewards.compute_provider_fund_used, 10_000);
         assert_eq!(rewards.data_provider_fund_used, 20_000);
@@ -664,7 +667,9 @@ mod tests {
             cruncher_index: 0,
             _padding: [0, 0, 0, 0],
         };
-        let rewards = calculate_epoch_rewards(current_epoch, &checkpoints, &configs).unwrap();
+        let rewards =
+            calculate_epoch_rewards(current_epoch, &checkpoints, &configs, crunch_fund_drained)
+                .unwrap();
         assert_eq!(rewards.cruncher_fund_used, 9_100); //the full fund is not used anymore
     }
 
