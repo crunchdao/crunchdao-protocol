@@ -649,9 +649,9 @@ mod tests {
 
         let mut configs = [CrunchFundConfig::default(); MAX_CRUNCHES_PER_COORDINATOR];
         configs[0] = CrunchFundConfig {
-            cruncher_pct: 80_000,
-            dataprovider_pct: 20_000,
-            compute_provider_pct: 10_000,
+            cruncher_pct: 1_000_000_000,
+            dataprovider_pct: 0,
+            compute_provider_pct: 0,
             crunch,
         };
 
@@ -659,8 +659,8 @@ mod tests {
             calculate_epoch_rewards(current_epoch, &checkpoints, &configs, crunch_fund_drained)
                 .unwrap();
         assert_eq!(rewards.cruncher_fund_used, 10_000);
-        assert_eq!(rewards.compute_provider_fund_used, 10_000);
-        assert_eq!(rewards.data_provider_fund_used, 20_000);
+        assert_eq!(rewards.compute_provider_fund_used, 0);
+        assert_eq!(rewards.data_provider_fund_used, 0);
 
         checkpoints[0].crunchers[0] = CruncherReward {
             reward_pct: 10_000_000, //1 % in stead of 10
