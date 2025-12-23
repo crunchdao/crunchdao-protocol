@@ -628,12 +628,12 @@ impl CoordinatorPoolData {
     pub fn process_crunch_checkpoints(
         &mut self,
         coordinator_index: usize,
-        current_epoch: u64,
+        epoch_to_process: u64,
         checkpoints: &[EmissionCheckpoint; MAX_CHECKPOINTS_PER_COORDINATOR],
     ) -> Result<(CrunchCheckpointsReceipt, emission_rewards::EpochRewards)> {
         let checkpoints_in_epoch_count = checkpoints
             .iter()
-            .filter(|c| c.epoch == current_epoch)
+            .filter(|c| c.epoch == epoch_to_process)
             .count();
 
         // Drain delegator and coordinator emissions first from the respective fund budget
@@ -663,7 +663,7 @@ impl CoordinatorPoolData {
             &self.coordinator_crunch_fund_config[coordinator_index];
 
         let epoch_emission_rewards = emission_rewards::calculate_epoch_rewards(
-            current_epoch,
+            epoch_to_process,
             checkpoints,
             coordinator_crunch_fund_config,
             crunch_fund_drained,
