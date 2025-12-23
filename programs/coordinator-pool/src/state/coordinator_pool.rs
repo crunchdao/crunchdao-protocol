@@ -89,18 +89,18 @@ impl EligibleDelegationData {
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Zeroable, Pod, Eq, Debug, PartialEq)]
 #[repr(C)]
 pub struct CrunchFundConfig {
-    pub cruncher_emission_amount: u64,
-    pub dataprovider_emission_amount: u64,
-    pub compute_provider_emission_amount: u64,
+    pub cruncher_pct: u64,         // Percentage in FRAC_64 format (0-100%)
+    pub dataprovider_pct: u64,     // Percentage in FRAC_64 format (0-100%)
+    pub compute_provider_pct: u64, // Percentage in FRAC_64 format (0-100%)
     pub crunch: Pubkey,
 }
 
 impl Default for CrunchFundConfig {
     fn default() -> Self {
         Self {
-            cruncher_emission_amount: 0,
-            dataprovider_emission_amount: 0,
-            compute_provider_emission_amount: 0,
+            cruncher_pct: FRAC_64_MULTIPLIER, // 100% to crunchers by default
+            dataprovider_pct: 0,              // 0% to data providers
+            compute_provider_pct: 0,          // 0% to compute providers
             crunch: Pubkey::default(),
         }
     }
@@ -492,11 +492,13 @@ impl CoordinatorPoolData {
                 )?;
 
                 msg!(
-                    "advance coordinator_index={}, coordinator_emission={}, staker_emission={}, total_crunch_emissions={}, total_expired={}",
+                    "advance coordinator_index={}, coordinator_emission={}, staker_emission={}, epoch_emission_rewards crunch fund used={}, coordinator receipt emission={}, staker receipt emission={}, total_expired={}",
                     coordinator_index,
                     coordinator_self_emission,
                     coordinator_other_emission,
                     epoch_checkpoints_receipt.total_crunch_emissions(),
+                    epoch_checkpoints_receipt.coordinator_emission,
+                    epoch_checkpoints_receipt.staker_emission,
                     expired,
                 );
 
@@ -649,6 +651,14 @@ impl CoordinatorPoolData {
             0
         };
 
+        // Drain crunch fund using the same drain rate mechanism
+        let crunch_fund_drained = if checkpoints_in_epoch_count > 0 {
+            self.fund_budget[coordinator_index].crunch_balance * EPOCH_DRAIN_RATE
+                / FRAC_64_MULTIPLIER
+        } else {
+            0
+        };
+
         let coordinator_crunch_fund_config: &[CrunchFundConfig; MAX_CRUNCHES_PER_COORDINATOR] =
             &self.coordinator_crunch_fund_config[coordinator_index];
 
@@ -656,6 +666,7 @@ impl CoordinatorPoolData {
             current_epoch,
             checkpoints,
             coordinator_crunch_fund_config,
+            crunch_fund_drained,
         )?;
 
         let crunch_checkpoints_receipt = CrunchCheckpointsReceipt {
@@ -832,10 +843,22 @@ impl CoordinatorPoolData {
         &mut self,
         coordinator: &Pubkey,
         crunch: &Pubkey,
-        cruncher_emission_amount: u64,
-        dataprovider_emission_amount: u64,
-        compute_provider_emission_amount: u64,
+        cruncher_pct: u64,
+        dataprovider_pct: u64,
+        compute_provider_pct: u64,
     ) -> Result<()> {
+        // Validate that percentages sum to 100%
+        let total_pct = cruncher_pct
+            .checked_add(dataprovider_pct)
+            .and_then(|sum| sum.checked_add(compute_provider_pct))
+            .ok_or(CoordinatorPoolError::GenericOverflow)?;
+
+        require_eq!(
+            total_pct,
+            FRAC_64_MULTIPLIER,
+            CoordinatorPoolError::InvalidEmissionPercentage
+        );
+
         // Find the coordinator's index in the pool
         let coordinator_index = self.get_coordinator_index(&coordinator)?;
 
@@ -869,9 +892,9 @@ impl CoordinatorPoolData {
 
         // Update the coordinator's crunch emission config
         self.coordinator_crunch_fund_config[coordinator_index][index_to_use] = CrunchFundConfig {
-            cruncher_emission_amount,
-            dataprovider_emission_amount,
-            compute_provider_emission_amount,
+            cruncher_pct,
+            dataprovider_pct,
+            compute_provider_pct,
             crunch: *crunch,
         };
         Ok(())
@@ -1892,6 +1915,7 @@ mod tests {
             bucket_coordinator_1.coordinator_emission > bucket_coordinator_0.coordinator_emission
         );
 
+        let claimable_before = pool_data.claimable_rewards;
         let _ = pool_data.advance(params);
 
         let last_event = pool_data.events[0];
@@ -1910,6 +1934,10 @@ mod tests {
             coordinator_1_total_emission,
         );
         assert_eq!(pool_data.events[0].total_emission, total_emission);
+        assert_eq!(
+            pool_data.claimable_rewards - claimable_before,
+            pool_data.events[0].total_emission
+        );
     }
 
     const DEFAULT_MAX_EFFECTIVE_STAKE: u64 = 1000;

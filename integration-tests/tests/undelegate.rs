@@ -103,7 +103,7 @@ async fn test_undelegate_below_min_with_active_crunch() {
         &ctx.coordinator,
         &ctx.pool_data_pubkey,
         &dummy_crunch,
-        1,
+        1_000_000_000,
         0,
         0,
     )
