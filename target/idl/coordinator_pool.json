@@ -2126,15 +2126,15 @@
       ],
       "args": [
         {
-          "name": "cruncher_emission_amount",
+          "name": "cruncher_pct",
           "type": "u64"
         },
         {
-          "name": "dataprovider_emission_amount",
+          "name": "dataprovider_pct",
           "type": "u64"
         },
         {
-          "name": "compute_provider_emission_amount",
+          "name": "compute_provider_pct",
           "type": "u64"
         }
       ]
