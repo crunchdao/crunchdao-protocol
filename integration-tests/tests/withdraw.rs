@@ -4,8 +4,8 @@ use {
         coordinator_pool::{
             claim_instruction::claim,
             instructions::{
-                add_coordinator_to_pool, add_delegation, advance_epoch, initialise_seasons,
-                remove_delegation,
+                add_coordinator_to_pool, add_delegation, advance_epoch_until_current,
+                initialise_seasons, remove_delegation,
             },
             merge_delegation_positions_instruction::merge_delegation_positions,
         },
@@ -152,7 +152,7 @@ async fn test_delegate_withdraw_cooldown_and_merge() {
         .ok(); // Ignore error if already initialized
 
     // Advance coordinator pool epoch to match current epoch
-    advance_epoch(
+    advance_epoch_until_current(
         &mut ctx.banks_client,
         &ctx.payer,
         &ctx.pool_data_pubkey,

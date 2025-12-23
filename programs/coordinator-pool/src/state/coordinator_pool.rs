@@ -89,18 +89,18 @@ impl EligibleDelegationData {
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Zeroable, Pod, Eq, Debug, PartialEq)]
 #[repr(C)]
 pub struct CrunchFundConfig {
-    pub cruncher_emission_amount: u64,
-    pub dataprovider_emission_amount: u64,
-    pub compute_provider_emission_amount: u64,
+    pub cruncher_pct: u64,         // Percentage in FRAC_64 format (0-100%)
+    pub dataprovider_pct: u64,     // Percentage in FRAC_64 format (0-100%)
+    pub compute_provider_pct: u64, // Percentage in FRAC_64 format (0-100%)
     pub crunch: Pubkey,
 }
 
 impl Default for CrunchFundConfig {
     fn default() -> Self {
         Self {
-            cruncher_emission_amount: 0,
-            dataprovider_emission_amount: 0,
-            compute_provider_emission_amount: 0,
+            cruncher_pct: FRAC_64_MULTIPLIER, // 100% to crunchers by default
+            dataprovider_pct: 0,              // 0% to data providers
+            compute_provider_pct: 0,          // 0% to compute providers
             crunch: Pubkey::default(),
         }
     }
@@ -232,6 +232,13 @@ impl CoordinatorPoolData {
     pub fn get_event(&self, index: usize) -> &Event {
         // unwrap is safe because index is always in bounds
         self.events.get(index % MAX_EVENTS).unwrap()
+    }
+
+    pub fn get_last_event(&self) -> &Event {
+        // unwrap is safe because index is always in bounds
+        self.events
+            .get((self.num_events - 1) as usize % MAX_EVENTS)
+            .unwrap()
     }
 
     pub fn add_coordinator(&mut self, coordinator: Pubkey) -> Result<usize> {
@@ -381,13 +388,12 @@ impl CoordinatorPoolData {
             CoordinatorPoolError::PoolDataAlreadyUpToDate
         );
 
-        let epochs_passed = 1; // for now we just do one epoch for simplicity
-                               //let epochs_passed = current_epoch - self.last_updated_epoch; // future: handle multiple epochs
-
+        let epoch_advance_from = self.last_updated_epoch;
+        let epoch_advance_to = epoch_advance_from + 1;
         msg!(
-            "advance: current_epoch={}, last_updated_epoch={}, base_emission={}, season_emission={}",
-            current_epoch,
-            self.last_updated_epoch,
+            "advance: epoch_to_advance_from={}, epoch_to_advance_to={}, base_emission={}, season_emission={}",
+            epoch_advance_from,
+            epoch_advance_to,
             params.base_emission,
             params.season.as_ref().map_or(0, |s| s.epoch_emission),
         );
@@ -405,7 +411,7 @@ impl CoordinatorPoolData {
             season_tes = self.calculate_season_total_effective_stake(
                 params.max_effective_stake,
                 season,
-                current_epoch,
+                epoch_advance_to,
                 params.coordinator_min_active_stake,
                 params.coordinator_min_activation_selfstake,
             );
@@ -450,7 +456,11 @@ impl CoordinatorPoolData {
                     .checkpoints[coordinator_index];
 
                 let (epoch_checkpoints_receipt, epoch_emission_rewards) = self
-                    .process_crunch_checkpoints(coordinator_index, current_epoch, &checkpoints)?;
+                    .process_crunch_checkpoints(
+                        coordinator_index,
+                        epoch_advance_to,
+                        &checkpoints,
+                    )?;
 
                 // Combine base/season emissions with crunch checkpoint emissions
                 let coordinator_self_emission = coordinator_emission.coordinator_emission
@@ -473,9 +483,8 @@ impl CoordinatorPoolData {
                     self.del_state[coordinator_index].total_delegation,
                 );
 
+                // Create reward event data for this coordinator's epoch emissions
                 self.create_reward_events_for_coordinator(
-                    self.last_updated_epoch,
-                    self.last_updated_epoch + 1,
                     coordinator_index,
                     self_ratio,
                     other_ratio,
@@ -483,17 +492,19 @@ impl CoordinatorPoolData {
                 )?;
 
                 msg!(
-                    "advance coordinator_index={}, coordinator_emission={}, staker_emission={}, total_crunch_emissions={}, total_expired={}",
+                    "advance coordinator_index={}, coordinator_emission={}, staker_emission={}, epoch_emission_rewards crunch fund used={}, coordinator receipt emission={}, staker receipt emission={}, total_expired={}",
                     coordinator_index,
                     coordinator_self_emission,
                     coordinator_other_emission,
                     epoch_checkpoints_receipt.total_crunch_emissions(),
+                    epoch_checkpoints_receipt.coordinator_emission,
+                    epoch_checkpoints_receipt.staker_emission,
                     expired,
                 );
 
                 // Add emissions to the fund budget
                 self.fund_budget[coordinator_index].add_emissions(
-                    current_epoch,
+                    epoch_advance_to,
                     coordinator_emission.crunch_fund,
                     coordinator_emission.coordinator_fund,
                     coordinator_emission.staker_fund,
@@ -516,17 +527,13 @@ impl CoordinatorPoolData {
             total_expired
         );
 
-        for epoch in self.last_updated_epoch..current_epoch {
-            let event =
-                self.get_event_mut((self.num_events + epoch - self.last_updated_epoch).try_into()?);
-            event.epoch = epoch;
-            event.total_emission = total_epoch_emissions;
-        }
+        let event = self.get_event_mut((self.num_events).try_into()?);
+        event.epoch = epoch_advance_from;
+        event.total_emission = total_epoch_emissions;
 
         self.claimable_rewards += total_epoch_emissions - total_expired;
-
-        self.num_events += epochs_passed;
-        self.last_updated_epoch = current_epoch;
+        self.num_events += 1;
+        self.last_updated_epoch = epoch_advance_to;
 
         Ok(())
     }
@@ -621,12 +628,12 @@ impl CoordinatorPoolData {
     pub fn process_crunch_checkpoints(
         &mut self,
         coordinator_index: usize,
-        current_epoch: u64,
+        epoch_to_process: u64,
         checkpoints: &[EmissionCheckpoint; MAX_CHECKPOINTS_PER_COORDINATOR],
     ) -> Result<(CrunchCheckpointsReceipt, emission_rewards::EpochRewards)> {
         let checkpoints_in_epoch_count = checkpoints
             .iter()
-            .filter(|c| c.epoch == current_epoch)
+            .filter(|c| c.epoch == epoch_to_process)
             .count();
 
         // Drain delegator and coordinator emissions first from the respective fund budget
@@ -644,13 +651,22 @@ impl CoordinatorPoolData {
             0
         };
 
+        // Drain crunch fund using the same drain rate mechanism
+        let crunch_fund_drained = if checkpoints_in_epoch_count > 0 {
+            self.fund_budget[coordinator_index].crunch_balance * EPOCH_DRAIN_RATE
+                / FRAC_64_MULTIPLIER
+        } else {
+            0
+        };
+
         let coordinator_crunch_fund_config: &[CrunchFundConfig; MAX_CRUNCHES_PER_COORDINATOR] =
             &self.coordinator_crunch_fund_config[coordinator_index];
 
         let epoch_emission_rewards = emission_rewards::calculate_epoch_rewards(
-            current_epoch,
+            epoch_to_process,
             checkpoints,
             coordinator_crunch_fund_config,
+            crunch_fund_drained,
         )?;
 
         let crunch_checkpoints_receipt = CrunchCheckpointsReceipt {
@@ -730,23 +746,19 @@ impl CoordinatorPoolData {
 
     pub fn create_reward_events_for_coordinator(
         &mut self,
-        epoch_from: u64,
-        epoch_to: u64,
         coordinator_index: usize,
         self_reward_ratio: frac64,
         other_reward_ratio: frac64,
         epoch_emission_rewards: &emission_rewards::EpochRewards,
     ) -> Result<()> {
-        for epoch in epoch_from..epoch_to {
-            let event_index = (self.num_events + epoch - self.last_updated_epoch).try_into()?;
-            let event = self.get_event_mut(event_index);
+        let event_index = self.num_events.try_into()?;
+        let event = self.get_event_mut(event_index);
 
-            event.event_data[coordinator_index] = CoordinatorEventData {
-                self_reward_ratio: self_reward_ratio,
-                other_reward_ratio: other_reward_ratio,
-                crunch_rewards: epoch_emission_rewards.to_crunch_rewards()?,
-            };
-        }
+        event.event_data[coordinator_index] = CoordinatorEventData {
+            self_reward_ratio: self_reward_ratio,
+            other_reward_ratio: other_reward_ratio,
+            crunch_rewards: epoch_emission_rewards.to_crunch_rewards()?,
+        };
         Ok(())
     }
 
@@ -831,10 +843,22 @@ impl CoordinatorPoolData {
         &mut self,
         coordinator: &Pubkey,
         crunch: &Pubkey,
-        cruncher_emission_amount: u64,
-        dataprovider_emission_amount: u64,
-        compute_provider_emission_amount: u64,
+        cruncher_pct: u64,
+        dataprovider_pct: u64,
+        compute_provider_pct: u64,
     ) -> Result<()> {
+        // Validate that percentages sum to 100%
+        let total_pct = cruncher_pct
+            .checked_add(dataprovider_pct)
+            .and_then(|sum| sum.checked_add(compute_provider_pct))
+            .ok_or(CoordinatorPoolError::GenericOverflow)?;
+
+        require_eq!(
+            total_pct,
+            FRAC_64_MULTIPLIER,
+            CoordinatorPoolError::InvalidEmissionPercentage
+        );
+
         // Find the coordinator's index in the pool
         let coordinator_index = self.get_coordinator_index(&coordinator)?;
 
@@ -868,9 +892,9 @@ impl CoordinatorPoolData {
 
         // Update the coordinator's crunch emission config
         self.coordinator_crunch_fund_config[coordinator_index][index_to_use] = CrunchFundConfig {
-            cruncher_emission_amount,
-            dataprovider_emission_amount,
-            compute_provider_emission_amount,
+            cruncher_pct,
+            dataprovider_pct,
+            compute_provider_pct,
             crunch: *crunch,
         };
         Ok(())
@@ -1217,7 +1241,7 @@ mod tests {
         test_staking_state.create_stake_account(delegator_2_stake_account);
 
         let epoch_emission = 1_000_000_000;
-        let tolerance = epoch_emission / 50_000; // for a 0.002% bound
+        let _tolerance = epoch_emission / 50_000; // for a 0.002% bound
 
         // Set up the season
         let season = Season {
@@ -1482,8 +1506,8 @@ mod tests {
         // Second Epoch
         //////////////////////////////
 
-        let coordinator_1_funds_before = pool_data.fund_budget[c_1_ix];
-        let coordinator_2_funds_before = pool_data.fund_budget[c_2_ix];
+        let _coordinator_1_funds_before = pool_data.fund_budget[c_1_ix];
+        let _coordinator_2_funds_before = pool_data.fund_budget[c_2_ix];
         let params_3 = AdvanceEpochParams {
             current_epoch: 3,
             season: Some(season.clone()),
@@ -1561,7 +1585,7 @@ mod tests {
             + delegator_2_reward_epoch_2_only
             + coordinator_2_reward_epoch_2_only;
 
-        let total_rewards = delegator_reward_epoch_2
+        let _total_rewards = delegator_reward_epoch_2
             + coordinator_reward_epoch_2
             + delegator_2_reward_epoch_2
             + coordinator_2_reward_epoch_2;
@@ -1820,7 +1844,7 @@ mod tests {
         locked_coordinators.push(coordinator_index_1 as u64);
 
         let current_epoch = 1;
-        let epoch_emission = 1000;
+        let _epoch_emission = 1000;
         let max_effective_stake = 500;
         let coordinator_fund_pct = 10 * FRAC_64_MULTIPLIER / 100;
         let staker_fund_pct = 50 * FRAC_64_MULTIPLIER / 100;
@@ -1891,14 +1915,15 @@ mod tests {
             bucket_coordinator_1.coordinator_emission > bucket_coordinator_0.coordinator_emission
         );
 
-        pool_data.advance(params);
+        let claimable_before = pool_data.claimable_rewards;
+        let _ = pool_data.advance(params);
 
         let last_event = pool_data.events[0];
-        let coordinator_0_event_data = last_event.event_data[coordinator_index_0];
+        let _coordinator_0_event_data = last_event.event_data[coordinator_index_0];
         let coordinator_0_total_emission =
             bucket_coordinator_0.coordinator_emission + bucket_coordinator_0.staker_emission;
 
-        let coordinator_1_event_data = last_event.event_data[coordinator_index_1];
+        let _coordinator_1_event_data = last_event.event_data[coordinator_index_1];
         let coordinator_1_total_emission =
             bucket_coordinator_1.coordinator_emission + bucket_coordinator_1.staker_emission;
 
@@ -1909,6 +1934,135 @@ mod tests {
             coordinator_1_total_emission,
         );
         assert_eq!(pool_data.events[0].total_emission, total_emission);
+        assert_eq!(
+            pool_data.claimable_rewards - claimable_before,
+            pool_data.events[0].total_emission
+        );
+    }
+
+    const DEFAULT_MAX_EFFECTIVE_STAKE: u64 = 1000;
+    const DEFAULT_COORDINATOR_FUND_PCT: u64 = 10;
+    const DEFAULT_STAKER_FUND_PCT: u64 = 10;
+    const DEFAULT_COORDINATOR_MIN_ACTIVATION_SELF_STAKE: u64 = 100;
+    const DEFAULT_COORDINATOR_MIN_ACTIVE_STAKE: u64 = 100;
+    const DEFAULT_BASE_EMISSION: u64 = 100_000;
+    const DEFAULT_SEASON_EMISSION: u64 = 200_000;
+
+    fn init_pool_data() -> Box<CoordinatorPoolData> {
+        let pool_data = unsafe {
+            let layout = std::alloc::Layout::new::<CoordinatorPoolData>();
+            let ptr = std::alloc::alloc_zeroed(layout) as *mut CoordinatorPoolData;
+            Box::from_raw(ptr)
+        };
+        pool_data
+    }
+
+    fn create_current_season(current_epoch: u64) -> Season {
+        Season {
+            start_epoch: current_epoch - 1,
+            end_epoch: current_epoch + 2,
+            epoch_emission: DEFAULT_SEASON_EMISSION,
+            coordinators: Vec::new(),
+        }
+    }
+
+    fn add_active_coordinator(
+        pool_data: &mut CoordinatorPoolData,
+        coordinator_index: usize,
+    ) -> Pubkey {
+        let coordinator_key = Pubkey::new_unique();
+        // Set up active coordinator
+        pool_data.coordinators[coordinator_index] = coordinator_key;
+        pool_data.self_del_state[coordinator_index].total_delegation =
+            2 * DEFAULT_COORDINATOR_MIN_ACTIVATION_SELF_STAKE;
+        pool_data.del_state[coordinator_index].total_delegation =
+            2 * DEFAULT_COORDINATOR_MIN_ACTIVE_STAKE;
+        pool_data.coordinator_emissions_config[coordinator_index] = CoordinatorEmissionConfig {
+            coordinator_pct: frac_percentage(40),
+            staker_pct: frac_percentage(50),
+            crunch_fund_pct: frac_percentage(10),
+        };
+        coordinator_key
+    }
+
+    fn create_advance_params<'a>(
+        epoch: u64,
+        season: Season,
+        emission_checkpoints_buffer: &'a mut EmissionCheckpointsBuffer,
+    ) -> AdvanceEpochParams<'a> {
+        AdvanceEpochParams {
+            base_emission: DEFAULT_BASE_EMISSION,
+            current_epoch: epoch,
+            season: Some(season),
+            max_effective_stake: DEFAULT_MAX_EFFECTIVE_STAKE,
+            coordinator_fund_pct: DEFAULT_COORDINATOR_FUND_PCT,
+            staker_fund_pct: DEFAULT_STAKER_FUND_PCT,
+            coordinator_min_activation_selfstake: DEFAULT_COORDINATOR_MIN_ACTIVATION_SELF_STAKE,
+            coordinator_min_active_stake: DEFAULT_COORDINATOR_MIN_ACTIVE_STAKE,
+            emission_checkpoints_buffer,
+        }
+    }
+
+    #[test]
+    fn assert_advance_moves_last_updated_epoch_by_one() {
+        let current_epoch = 10;
+        let mut emission_checkpoints_buffer = create_emission_checkpoint_buffer();
+        let season = create_current_season(current_epoch);
+
+        let params = create_advance_params(
+            current_epoch,
+            season.clone(),
+            &mut emission_checkpoints_buffer,
+        );
+
+        let mut pool_data: Box<CoordinatorPoolData> = init_pool_data();
+
+        let coordinator_index = 0;
+        add_active_coordinator(&mut pool_data, coordinator_index);
+        let from_epoch = 4;
+        pool_data.last_updated_epoch = from_epoch;
+
+        let _ = pool_data.advance(params);
+
+        assert_eq!(from_epoch + 1, pool_data.last_updated_epoch);
+        assert_eq!(pool_data.get_last_event().epoch, from_epoch);
+
+        let fund_budget_event = pool_data.fund_budget[0];
+        assert_eq!(fund_budget_event.num_events, 1);
+        assert_eq!(fund_budget_event.events[0].epoch, from_epoch + 1); //the fund budget epch was set to current_epoch earlier
+    }
+
+    #[test]
+    fn test_advance_errors_when_already_up_to_date() {
+        let current_epoch = 10;
+        let mut emission_checkpoints_buffer = create_emission_checkpoint_buffer();
+        let season = create_current_season(current_epoch);
+
+        let mut pool_data = init_pool_data();
+        let from_epoch = 7;
+        pool_data.last_updated_epoch = from_epoch;
+
+        for _ in 0..3 {
+            let params = create_advance_params(
+                current_epoch,
+                season.clone(),
+                &mut emission_checkpoints_buffer,
+            );
+            let _ = pool_data.advance(params);
+        }
+
+        assert_eq!(from_epoch + 3, pool_data.last_updated_epoch);
+
+        let params = create_advance_params(
+            current_epoch,
+            season.clone(),
+            &mut emission_checkpoints_buffer,
+        );
+        let result = pool_data.advance(params);
+        assert_eq!(
+            result.unwrap_err(),
+            CoordinatorPoolError::PoolDataAlreadyUpToDate.into()
+        )
     }
 
     #[test]

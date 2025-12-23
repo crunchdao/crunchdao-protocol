@@ -423,16 +423,16 @@ impl From<CoordinatorEmissionConfig> for RustCoordinatorEmissionConfig {
     }
 }
 
-/// Python wrapper for CrunchEmissionConfig
+/// Python wrapper for CrunchFundConfig
 #[pyclass]
 #[derive(Clone)]
 pub struct CrunchEmissionConfig {
     #[pyo3(get, set)]
-    pub cruncher_emission_amount: u64,
+    pub cruncher_pct: u64,  // Percentage in FRAC_64 format (0-100%)
     #[pyo3(get, set)]
-    pub dataprovider_emission_amount: u64,
+    pub dataprovider_pct: u64,  // Percentage in FRAC_64 format (0-100%)
     #[pyo3(get, set)]
-    pub compute_provider_emission_amount: u64,
+    pub compute_provider_pct: u64,  // Percentage in FRAC_64 format (0-100%)
     #[pyo3(get, set)]
     pub crunch: String,
 }
@@ -441,15 +441,15 @@ pub struct CrunchEmissionConfig {
 impl CrunchEmissionConfig {
     #[new]
     fn new(
-        cruncher_emission_amount: u64,
-        dataprovider_emission_amount: u64,
-        compute_provider_emission_amount: u64,
+        cruncher_pct: u64,
+        dataprovider_pct: u64,
+        compute_provider_pct: u64,
         crunch: String,
     ) -> Self {
         Self {
-            cruncher_emission_amount,
-            dataprovider_emission_amount,
-            compute_provider_emission_amount,
+            cruncher_pct,
+            dataprovider_pct,
+            compute_provider_pct,
             crunch,
         }
     }
@@ -458,20 +458,20 @@ impl CrunchEmissionConfig {
     fn default() -> Self {
         let default_config = RustCrunchFundConfig::default();
         Self {
-            cruncher_emission_amount: default_config.cruncher_emission_amount,
-            dataprovider_emission_amount: default_config.dataprovider_emission_amount,
-            compute_provider_emission_amount: default_config.compute_provider_emission_amount,
+            cruncher_pct: default_config.cruncher_pct,
+            dataprovider_pct: default_config.dataprovider_pct,
+            compute_provider_pct: default_config.compute_provider_pct,
             crunch: default_config.crunch.to_string(),
         }
     }
 
     fn __repr__(&self) -> String {
         format!(
-            "CrunchEmissionConfig(crunch={}, cruncher={}, dataprovider={}, compute={})",
+            "CrunchEmissionConfig(crunch={}, cruncher_pct={}, dataprovider_pct={}, compute_provider_pct={})",
             self.crunch,
-            self.cruncher_emission_amount,
-            self.dataprovider_emission_amount,
-            self.compute_provider_emission_amount
+            self.cruncher_pct,
+            self.dataprovider_pct,
+            self.compute_provider_pct
         )
     }
 }
@@ -479,9 +479,9 @@ impl CrunchEmissionConfig {
 impl From<RustCrunchFundConfig> for CrunchEmissionConfig {
     fn from(config: RustCrunchFundConfig) -> Self {
         Self {
-            cruncher_emission_amount: config.cruncher_emission_amount,
-            dataprovider_emission_amount: config.dataprovider_emission_amount,
-            compute_provider_emission_amount: config.compute_provider_emission_amount,
+            cruncher_pct: config.cruncher_pct,
+            dataprovider_pct: config.dataprovider_pct,
+            compute_provider_pct: config.compute_provider_pct,
             crunch: config.crunch.to_string(),
         }
     }
@@ -490,9 +490,9 @@ impl From<RustCrunchFundConfig> for CrunchEmissionConfig {
 impl From<CrunchEmissionConfig> for RustCrunchFundConfig {
     fn from(config: CrunchEmissionConfig) -> Self {
         Self {
-            cruncher_emission_amount: config.cruncher_emission_amount,
-            dataprovider_emission_amount: config.dataprovider_emission_amount,
-            compute_provider_emission_amount: config.compute_provider_emission_amount,
+            cruncher_pct: config.cruncher_pct,
+            dataprovider_pct: config.dataprovider_pct,
+            compute_provider_pct: config.compute_provider_pct,
             crunch: Pubkey::from_str(&config.crunch).unwrap_or_default(),
         }
     }
@@ -1059,9 +1059,9 @@ impl CoordinatorPool {
                 }; MAX_COORDINATORS],
                 coordinator_crunch_fund_config: [[RustCrunchFundConfig {
                     crunch: Pubkey::default(),
-                    cruncher_emission_amount: 0,
-                    dataprovider_emission_amount: 0,
-                    compute_provider_emission_amount: 0,
+                    cruncher_pct: 0,
+                    dataprovider_pct: 0,
+                    compute_provider_pct: 0,
                 }; MAX_CRUNCHES_PER_COORDINATOR];
                     MAX_COORDINATORS],
                 fund_budget: [RustFundBudget {
@@ -1502,9 +1502,9 @@ impl CoordinatorPool {
             .set_crunch_fund_config(
                 &coordinator_pubkey,
                 &crunch_pubkey,
-                config.cruncher_emission_amount,
-                config.dataprovider_emission_amount,
-                config.compute_provider_emission_amount,
+                config.cruncher_pct,
+                config.dataprovider_pct,
+                config.compute_provider_pct,
             )
             .map_err(|e| {
                 PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(format!(
