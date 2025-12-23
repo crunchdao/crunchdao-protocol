@@ -67,6 +67,7 @@ import { SetDelegationCommand } from "./commands/coordinator-pool/set-delegation
 import { ShowCoordinatorPoolConfigCommand } from "./commands/coordinator-pool/show-config";
 import { CoordinatorPoolUpgradeIdlCommand } from "./commands/coordinator-pool/upgrade-idl";
 import { CoordinatorPoolDeployProgramCommand } from "./commands/coordinator-pool/deploy-program";
+import { ShowCoordinatorStatusCommand } from "./commands/coordinator-pool/show-coordinator-status";
 
 const program = new Command();
 
@@ -654,6 +655,16 @@ coordinatorPoolCommand
     const opts = program.opts();
     const cmd = new GetCoordinatorPoolDataCommand(opts);
     await cmd.execute();
+  });
+
+coordinatorPoolCommand
+  .command("show-coordinator-status")
+  .description("Show stake and activation status for a coordinator")
+  .argument("<coordinator-pubkey>", "Coordinator public key (Base58)")
+  .action(async (coordinatorPubkey) => {
+    const opts = program.opts();
+    const cmd = new ShowCoordinatorStatusCommand(opts);
+    await cmd.execute(coordinatorPubkey);
   });
 
 coordinatorPoolCommand
