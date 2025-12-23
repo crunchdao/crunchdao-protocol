@@ -109,9 +109,9 @@ def plot_simulation_results(
 
     # Plot 6: Fund Breakdown (Final, Stacked)
     ax6 = axes[2, 1]
-    crunch_balances = [df[f'coord{i}_crunch_balance'].iloc[-1] for i in range(n_coords)]
-    coord_balances = [df[f'coord{i}_coordinator_balance'].iloc[-1] for i in range(n_coords)]
-    delegator_balances = [df[f'coord{i}_delegator_balance'].iloc[-1] for i in range(n_coords)]
+    crunch_balances = [df[f'coord{i}_fund_crunch_balance'].iloc[-1] for i in range(n_coords)]
+    coord_balances = [df[f'coord{i}_fund_coordinator_balance'].iloc[-1] for i in range(n_coords)]
+    delegator_balances = [df[f'coord{i}_fund_delegator_balance'].iloc[-1] for i in range(n_coords)]
 
     ax6.bar(x, crunch_balances, width*1.5, label='Crunch Fund', alpha=0.8)
     ax6.bar(x, coord_balances, width*1.5, bottom=crunch_balances, label='Coordinator Fund', alpha=0.8)
@@ -309,9 +309,9 @@ def print_summary_stats(df: pd.DataFrame, coordinator_names: Optional[List[str]]
 
         # Fund breakdown
         print(f"  Total Fund Balance:    {df[f'coord{i}_fund_balance'].iloc[-1]:>15,}")
-        print(f"    - Crunch Fund:       {df[f'coord{i}_crunch_balance'].iloc[-1]:>15,}")
-        print(f"    - Coordinator Fund:  {df[f'coord{i}_coordinator_balance'].iloc[-1]:>15,}")
-        print(f"    - Delegator Fund:    {df[f'coord{i}_delegator_balance'].iloc[-1]:>15,}")
+        print(f"    - Crunch Fund:       {df[f'coord{i}_fund_crunch_balance'].iloc[-1]:>15,}")
+        print(f"    - Coordinator Fund:  {df[f'coord{i}_fund_coordinator_balance'].iloc[-1]:>15,}")
+        print(f"    - Delegator Fund:    {df[f'coord{i}_fund_delegator_balance'].iloc[-1]:>15,}")
 
         # Emission checkpoint statistics if available
         if f'coord{i}_cumulative_drains' in df.columns:
@@ -394,14 +394,14 @@ def plot_emission_checkpoints(
     # Plot 3: Crunch Balance vs Drains
     ax3 = axes[1, 0]
     for i, name in enumerate(coordinator_names):
-        if f'coord{i}_crunch_balance' in df.columns:
-            ax3.plot(df['week'], df[f'coord{i}_crunch_balance'],
+        if f'coord{i}_fund_crunch_balance' in df.columns:
+            ax3.plot(df['week'], df[f'coord{i}_fund_crunch_balance'],
                     label=f'{name} Balance', linewidth=2, color=colors[i], alpha=0.7)
 
             # Mark checkpoint drains
             if f'coord{i}_checkpoint_drains' in df.columns:
                 drain_weeks = df[df[f'coord{i}_checkpoint_drains'] > 0]['week']
-                drain_balances = df[df[f'coord{i}_checkpoint_drains'] > 0][f'coord{i}_crunch_balance']
+                drain_balances = df[df[f'coord{i}_checkpoint_drains'] > 0][f'coord{i}_fund_crunch_balance']
                 if len(drain_weeks) > 0:
                     ax3.scatter(drain_weeks, drain_balances,
                                marker='v', s=100, color=colors[i],

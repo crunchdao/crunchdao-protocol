@@ -49,10 +49,10 @@ coordinators:
         checkpoint_frequency: 1         # Weekly (every epoch)
         checkpoint_start_epoch: 14      # Start at week/epoch 14
 
-        # Checkpoint emission amounts (vary over time in real scenario, using average here)
-        cruncher_emission_amount: 10_000      
-        compute_provider_emission_amount: 20_000   
-        dataprovider_emission_amount: 10_000       
+        # Checkpoint emission percentages (in FRAC_64 format, must sum to 1_000_000_000 = 100%)
+        cruncher_emission_pct: 500_000_000       # 50% to crunchers
+        compute_provider_emission_pct: 300_000_000   # 30% to compute providers
+        dataprovider_emission_pct: 200_000_000       # 20% to data providers       
 
         # Participants
         num_crunchers: 10

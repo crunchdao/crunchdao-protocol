@@ -27,10 +27,10 @@ coordinators:
         start_epoch: 0
         checkpoint_frequency: 1        # Create checkpoints every epoch
         checkpoint_start_epoch: 24      # Start at epoch 2
-        # CrunchEmissionConfig: absolute amounts drained per checkpoint
-        cruncher_emission_amount: 310_000
-        compute_provider_emission_amount: 30_000
-        dataprovider_emission_amount: 10_000
+        # Checkpoint emission percentages (in FRAC_64 format, must sum to 1_000_000_000 = 100%)
+        cruncher_emission_pct: 800_000_000       # 80% to crunchers
+        compute_provider_emission_pct: 100_000_000   # 10% to compute providers
+        dataprovider_emission_pct: 100_000_000       # 10% to data providers
         num_crunchers: 5
         num_compute_providers: 1
         num_data_providers: 1
