@@ -89,18 +89,18 @@ impl EligibleDelegationData {
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Zeroable, Pod, Eq, Debug, PartialEq)]
 #[repr(C)]
 pub struct CrunchFundConfig {
-    pub cruncher_pct: u64,          // Percentage in FRAC_64 format (0-100%)
-    pub dataprovider_pct: u64,      // Percentage in FRAC_64 format (0-100%)
-    pub compute_provider_pct: u64,  // Percentage in FRAC_64 format (0-100%)
+    pub cruncher_pct: u64,         // Percentage in FRAC_64 format (0-100%)
+    pub dataprovider_pct: u64,     // Percentage in FRAC_64 format (0-100%)
+    pub compute_provider_pct: u64, // Percentage in FRAC_64 format (0-100%)
     pub crunch: Pubkey,
 }
 
 impl Default for CrunchFundConfig {
     fn default() -> Self {
         Self {
-            cruncher_pct: FRAC_64_MULTIPLIER,  // 100% to crunchers by default
-            dataprovider_pct: 0,                // 0% to data providers
-            compute_provider_pct: 0,            // 0% to compute providers
+            cruncher_pct: FRAC_64_MULTIPLIER, // 100% to crunchers by default
+            dataprovider_pct: 0,              // 0% to data providers
+            compute_provider_pct: 0,          // 0% to compute providers
             crunch: Pubkey::default(),
         }
     }

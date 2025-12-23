@@ -148,7 +148,8 @@ fn calculate_amounts_for_participants(
             .find(|c| c.crunch == participant.crunch)
         {
             // Calculate fund amount for crunchers based on percentage of per-crunch allocation
-            let fund_amount: u64 = (u128::from(per_crunch_allocation) * u128::from(config.cruncher_pct)
+            let fund_amount: u64 = (u128::from(per_crunch_allocation)
+                * u128::from(config.cruncher_pct)
                 / u128::from(FRAC_64_MULTIPLIER))
             .try_into()
             .map_err(|_| CoordinatorPoolError::GenericOverflow)?;
@@ -189,7 +190,8 @@ fn calculate_amounts_for_providers(
             .find(|c| c.crunch == provider.crunch)
         {
             // Calculate fund amount based on percentage of per-crunch allocation
-            let fund_amount: u64 = (u128::from(per_crunch_allocation) * u128::from(extract_pct(config))
+            let fund_amount: u64 = (u128::from(per_crunch_allocation)
+                * u128::from(extract_pct(config))
                 / u128::from(FRAC_64_MULTIPLIER))
             .try_into()
             .map_err(|_| CoordinatorPoolError::GenericOverflow)?;
@@ -495,9 +497,9 @@ mod tests {
         let mut configs = [CrunchFundConfig::default(); MAX_CRUNCHES_PER_COORDINATOR];
         for (i, crunch) in crunches.iter().enumerate() {
             configs[i] = CrunchFundConfig {
-                cruncher_pct: FRAC_64_MULTIPLIER,    // 100% to crunchers
-                dataprovider_pct: 0,                  // 0% to data providers
-                compute_provider_pct: 0,              // 0% to compute providers
+                cruncher_pct: FRAC_64_MULTIPLIER, // 100% to crunchers
+                dataprovider_pct: 0,              // 0% to data providers
+                compute_provider_pct: 0,          // 0% to compute providers
                 crunch: *crunch,
             };
         }
@@ -532,8 +534,13 @@ mod tests {
             setup_checkpoints_two_epochs_three_crunches(current_epoch, &crunchers);
         let crunch_fund_drained = 10_000;
 
-        let rewards = calculate_epoch_rewards(current_epoch - 10, &checkpoints, &configs, crunch_fund_drained)
-            .expect("calculation ok");
+        let rewards = calculate_epoch_rewards(
+            current_epoch - 10,
+            &checkpoints,
+            &configs,
+            crunch_fund_drained,
+        )
+        .expect("calculation ok");
 
         // Verify that rewards are calculated only from current epoch checkpoints
         assert!(rewards.cruncher_rewards.is_empty());
@@ -552,7 +559,8 @@ mod tests {
         // Each crunch gets 3000 / 3 = 1000
         let crunch_fund_drained = 3_000;
 
-        let rewards = calculate_epoch_rewards(current_epoch, &checkpoints, &configs, crunch_fund_drained);
+        let rewards =
+            calculate_epoch_rewards(current_epoch, &checkpoints, &configs, crunch_fund_drained);
         assert!(rewards.is_ok());
         let rewards = rewards.unwrap();
 
