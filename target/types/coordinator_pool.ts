@@ -2132,15 +2132,15 @@ export type CoordinatorPool = {
       ],
       "args": [
         {
-          "name": "cruncherEmissionAmount",
+          "name": "cruncherPct",
           "type": "u64"
         },
         {
-          "name": "dataproviderEmissionAmount",
+          "name": "dataproviderPct",
           "type": "u64"
         },
         {
-          "name": "computeProviderEmissionAmount",
+          "name": "computeProviderPct",
           "type": "u64"
         }
       ]

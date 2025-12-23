@@ -217,6 +217,38 @@ fn calculate_amounts_for_providers(
     Ok(funds_used)
 }
 
+fn aggregate_cruncher_rewards(participants: &[ParticipantReward]) -> Result<Vec<(u32, u64)>> {
+    let mut aggregated: HashMap<u32, u64> = HashMap::new();
+    for participant in participants {
+        if participant.amount == 0 {
+            continue;
+        }
+        let entry = aggregated.entry(participant.address_index).or_insert(0);
+        let total = (*entry)
+            .checked_add(participant.amount)
+            .ok_or(CoordinatorPoolError::GenericOverflow)?;
+        *entry = total;
+    }
+    Ok(aggregated.into_iter().collect())
+}
+
+fn aggregate_provider_rewards(
+    providers: &[ProviderParticipantReward],
+) -> Result<Vec<(Pubkey, u64)>> {
+    let mut aggregated: HashMap<Pubkey, u64> = HashMap::new();
+    for provider in providers {
+        if provider.amount == 0 {
+            continue;
+        }
+        let entry = aggregated.entry(provider.wallet).or_insert(0);
+        let total = (*entry)
+            .checked_add(provider.amount)
+            .ok_or(CoordinatorPoolError::GenericOverflow)?;
+        *entry = total;
+    }
+    Ok(aggregated.into_iter().collect())
+}
+
 /// Calculate rewards for all participants based on checkpoints and configured funds.
 /// 1. For each crunch we collect every checkpoint in the epoch
 /// 2. aggregate each participant's frac64 contribution
@@ -285,27 +317,17 @@ pub fn calculate_epoch_rewards(
     )?;
 
     // Now trim by amount to keep the highest actual earners
-    crunchers.sort_by(|a, b| b.amount.cmp(&a.amount));
-    crunchers.truncate(MAX_CRUNCHERS_PER_CHECKPOINT);
+    let mut cruncher_rewards = aggregate_cruncher_rewards(&crunchers)?;
+    cruncher_rewards.sort_by(|a, b| b.1.cmp(&a.1));
+    cruncher_rewards.truncate(MAX_CRUNCHERS_PER_CHECKPOINT);
 
-    data_providers.sort_by(|a, b| b.amount.cmp(&a.amount));
-    data_providers.truncate(MAX_PROVIDERS_PER_CHECKPOINT);
+    let mut data_provider_rewards = aggregate_provider_rewards(&data_providers)?;
+    data_provider_rewards.sort_by(|a, b| b.1.cmp(&a.1));
+    data_provider_rewards.truncate(MAX_PROVIDERS_PER_CHECKPOINT);
 
-    compute_providers.sort_by(|a, b| b.amount.cmp(&a.amount));
-    compute_providers.truncate(MAX_PROVIDERS_PER_CHECKPOINT);
-
-    let cruncher_rewards = crunchers
-        .iter()
-        .map(|c| (c.address_index, c.amount))
-        .collect();
-    let data_provider_rewards = data_providers
-        .iter()
-        .map(|p| (p.wallet, p.amount))
-        .collect();
-    let compute_provider_rewards = compute_providers
-        .iter()
-        .map(|p| (p.wallet, p.amount))
-        .collect();
+    let mut compute_provider_rewards = aggregate_provider_rewards(&compute_providers)?;
+    compute_provider_rewards.sort_by(|a, b| b.1.cmp(&a.1));
+    compute_provider_rewards.truncate(MAX_PROVIDERS_PER_CHECKPOINT);
     Ok(EpochRewards {
         cruncher_rewards,
         data_provider_rewards,
@@ -566,7 +588,14 @@ mod tests {
 
         // Verify that rewards are calculated correctly
         // There should be crunchers, but no data/compute providers (all percentages are 0%)
-        assert!(!rewards.cruncher_rewards.is_empty());
+        assert_eq!(
+            rewards
+                .cruncher_rewards
+                .iter()
+                .map(|reward| reward.1)
+                .sum::<u64>(),
+            crunch_fund_drained
+        );
         assert!(rewards.data_provider_rewards.is_empty());
         assert!(rewards.compute_provider_rewards.is_empty());
 
