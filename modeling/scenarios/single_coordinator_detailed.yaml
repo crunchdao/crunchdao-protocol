@@ -1,0 +1,80 @@
+# Single Coordinator Detailed Scenario
+# Purpose: Deep analysis of one coordinator's tokenomics journey
+#
+# Stake Progression:
+# - Epochs 1-5: Only self stake (300M CRNCH) - INACTIVE (below min delegated stake)
+# - Epoch 6+: Gets delegated stake (400M CRNCH) - ACTIVE with effective stake
+# - Stake remains static after epoch 6
+#
+# Checkpoints:
+# - Start at epoch 14
+# - Run every epoch thereafter
+#
+# Season:
+# - Epochs 40-50
+# - Additional emissions during this period
+#
+# Use Case: Visualize full tokenomics lifecycle with clear phase transitions
+
+protocol:
+  total_epochs: 60  # 60 weeks/epochs
+  epochs_per_week: 1  # 1 epoch per week
+
+  emissions:
+    base_emission_per_epoch: 1_000_000    # 1M CRNCH per epoch
+    max_effective_stake: 1_000_000    # 1M CRNCH cap
+    coordinator_fund_percentage: 90     # 90% locked
+    staker_fund_percentage: 50          # 50% locked
+
+  coordinator_parameters:
+    min_activation_selfstake: 50_000   # 100M CRNCH minimum
+    min_active_stake: 100_000          # 300M CRNCH to activate
+
+coordinators:
+  - name: "Alpha Coordinator"
+    pubkey: "ALPHA111111111111111111111111111111111111111"
+
+    emission_config:
+      coordinator_percentage: 40    # 40% to coordinator
+      staker_percentage: 50         # 50% to delegators
+      crunch_fund_percentage: 10    # 10% to crunch fund
+
+    strategy:
+      class: "CheckpointDrainer"
+      params:
+        initial_self_stake: 500_000   # 300M CRNCH (meets min self stake)
+        start_epoch: 0
+
+        # Checkpoints configuration
+        checkpoint_frequency: 1         # Weekly (every epoch)
+        checkpoint_start_epoch: 14      # Start at week/epoch 14
+
+        # Checkpoint emission amounts (vary over time in real scenario, using average here)
+        cruncher_emission_amount: 10_000      
+        compute_provider_emission_amount: 20_000   
+        dataprovider_emission_amount: 10_000       
+
+        # Participants
+        num_crunchers: 10
+        num_compute_providers: 2
+        num_data_providers: 2
+
+# Delegators arrive at epoch 6 to activate the coordinator
+staker_groups:
+  - name: "Alpha Delegators"
+    count: 1  # Single large delegator for reliability
+    strategy:
+      class: "LazyStaker"
+      params:
+        stake_amount: 500_000  # 400M CRNCH - ensures activation
+        coordinator_index: 0     # Stake to Alpha Coordinator
+        start_epoch: 6           # Arrive at epoch 6 (activation!)
+
+# Season definition
+seasons:
+  - name: "Alpha Season Launch"
+    description: "Boosted emissions for Alpha Coordinator during weeks 40-50"
+    start_epoch: 40
+    end_epoch: 50
+    coordinators: [0]           # Index of Alpha Coordinator
+    epoch_emission: 1_000_000   # 1M additional CRNCH per epoch during season

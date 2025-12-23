@@ -1,5 +1,5 @@
 import { BaseCommand, displayCoordinatorPoolConfig } from "@crunchdao/shared-cli";
-import { getCoordinatorPoolConfig } from "@crunchdao/sdk";
+import { COORDINATOR_POOL_CONFIG, getCoordinatorPoolConfig } from "@crunchdao/sdk";
 import { PublicKey } from "@solana/web3.js";
 
 export class ShowCoordinatorPoolConfigCommand extends BaseCommand {
@@ -11,7 +11,7 @@ export class ShowCoordinatorPoolConfigCommand extends BaseCommand {
 
         // Derive the config PDA address
         const [configAddress] = PublicKey.findProgramAddressSync(
-          [Buffer.from("coordinator_pool_config")],
+          [Buffer.from(COORDINATOR_POOL_CONFIG)],
           this.coordinatorPoolProgram.programId
         );
 

@@ -46,6 +46,11 @@ class SimulationEngine:
             'epoch': [],
             'week': [],
             'season': [],
+            'base_emission': [],
+            'season_emission': [],
+            'total_emission': [],
+            'claimable_rewards': [],
+            'event_total_emission': [],
         }
 
         # Parse config
@@ -74,8 +79,21 @@ class SimulationEngine:
         self.min_activation_selfstake = coord_params.get('min_activation_selfstake', 50_000)
         self.min_active_stake = coord_params.get('min_active_stake', 100_000)
 
-        # Seasons
-        self.seasons = self.config.get('seasons', [])
+        # Seasons - parse into crunch_modeling.Season objects
+        self.seasons = []
+        for season_config in self.config.get('seasons', []):
+            season = crunch_modeling.Season(
+                start_epoch=season_config['start_epoch'],
+                end_epoch=season_config['end_epoch'],
+                epoch_emission=season_config.get('epoch_emission', 0),
+                coordinators=season_config.get('coordinators', [])
+            )
+            self.seasons.append({
+                'name': season_config.get('name', 'Unnamed Season'),
+                'season_obj': season,
+                'start_epoch': season_config['start_epoch'],
+                'end_epoch': season_config['end_epoch'],
+            })
 
         # Checkpoints
         checkpoint_configs = self.config.get('checkpoints', [])
@@ -85,18 +103,12 @@ class SimulationEngine:
             if epoch is not None and callback_name:
                 self.checkpoints[epoch] = callback_name
 
-    def _get_current_season(self, epoch: int) -> Dict[str, Any]:
-        """Get current season configuration for given epoch."""
-        for season in self.seasons:
-            if season['start_epoch'] <= epoch <= season['end_epoch']:
-                return season
-        # Default season
-        return {
-            'name': 'default',
-            'emission_multiplier': 1.0,
-            'start_epoch': 0,
-            'end_epoch': self.total_epochs,
-        }
+    def _get_current_season(self, epoch: int):
+        """Get current season for given epoch, or None if no active season."""
+        for season_info in self.seasons:
+            if season_info['start_epoch'] <= epoch <= season_info['end_epoch']:
+                return season_info
+        return None
 
     def _instantiate_strategy(self, strategy_config: Dict[str, Any], strategy_type: str):
         """
@@ -168,15 +180,14 @@ class SimulationEngine:
             self.data[f'coord{i}_total_stake'] = []
             self.data[f'coord{i}_effective_stake'] = []
             self.data[f'coord{i}_fund_balance'] = []
-            self.data[f'coord{i}_crunch_balance'] = []
-            self.data[f'coord{i}_coordinator_balance'] = []
-            self.data[f'coord{i}_delegator_balance'] = []
-            self.data[f'coord{i}_checkpoint_drains'] = []  # Track crunch fund drains
-            self.data[f'coord{i}_cumulative_drains'] = []  # Cumulative crunch drains
-            self.data[f'coord{i}_coordinator_emissions'] = []  # Coordinator emissions to coordinator
-            self.data[f'coord{i}_delegator_emissions'] = []  # Delegator emissions to delegators
-            self.data[f'coord{i}_cumulative_coordinator_emissions'] = []  # Cumulative coordinator emissions
-            self.data[f'coord{i}_cumulative_delegator_emissions'] = []  # Cumulative delegator emissions
+            self.data[f'coord{i}_fund_crunch_balance'] = []
+            self.data[f'coord{i}_fund_coordinator_balance'] = []
+            self.data[f'coord{i}_fund_delegator_balance'] = []
+            self.data[f'coord{i}_coordinator_emissions'] = []
+            self.data[f'coord{i}_delegator_emissions'] = []
+            self.data[f'coord{i}_crunch_emissions'] = []
+            self.data[f'coord{i}_coordinator_apr'] = []
+            self.data[f'coord{i}_delegator_apr'] = []
 
         # Set up staker groups (hordes)
         staker_configs = self.config.get('staker_groups', [])
@@ -239,31 +250,29 @@ class SimulationEngine:
         if callbacks is None:
             callbacks = {}
 
-        current_season = None
-        current_emission = self.base_emission
+        current_season_info = None
 
         for epoch in range(self.total_epochs):
             # Check for season change
-            season = self._get_current_season(epoch)
-            if season != current_season:
-                old_season = current_season
-                current_season = season
-                current_emission = int(self.base_emission * season['emission_multiplier'])
+            season_info = self._get_current_season(epoch)
+            if season_info != current_season_info:
+                old_season_info = current_season_info
+                current_season_info = season_info
 
                 # Notify strategies of season change
-                if old_season is not None:
+                if old_season_info is not None:
                     for coord in self.coordinators:
                         coord['strategy'].on_season_change(
-                            old_season.get('name'),
-                            season.get('name'),
+                            old_season_info.get('name'),
+                            season_info.get('name') if season_info else None,
                             self.pool,
                             coord['index']
                         )
                     for group in self.staker_groups:
                         for pk in group['staker_pks']:
                             group['strategy'].on_season_change(
-                                old_season.get('name'),
-                                season.get('name'),
+                                old_season_info.get('name'),
+                                season_info.get('name') if season_info else None,
                                 self.pool,
                                 pk
                             )
@@ -272,8 +281,8 @@ class SimulationEngine:
             context = {
                 'epoch': epoch,
                 'week': epoch / self.epochs_per_week,
-                'season': current_season['name'] if current_season else 'default',
-                'emission': current_emission,
+                'season': season_info['name'] if season_info else 'default',
+                'emission': self.base_emission,  # Base emission (season handled in Rust)
                 'max_effective_stake': self.max_effective_stake,
                 'engine': self,  # Pass engine reference for checkpoint tracking
             }
@@ -309,9 +318,12 @@ class SimulationEngine:
                 if callback_name in callbacks:
                     callbacks[callback_name](epoch, self.pool, context)
 
+            # Get active season object (if any)
+            active_season = season_info['season_obj'] if season_info else None
+
             # Advance epoch with the populated buffer from context
             self.pool.advance_epoch(
-                base_emission=current_emission,
+                base_emission=self.base_emission,
                 current_epoch=epoch + 1,
                 max_effective_stake=self.max_effective_stake,
                 coordinator_fund_pct=self.coordinator_fund_pct,
@@ -319,12 +331,23 @@ class SimulationEngine:
                 coordinator_min_activation_selfstake=self.min_activation_selfstake,
                 coordinator_min_active_stake=self.min_active_stake,
                 emission_checkpoints_buffer=context['emission_checkpoints_buffer'],
+                season=active_season,
             )
 
+            
             # Collect data
             self.data['epoch'].append(epoch + 1)
             self.data['week'].append((epoch + 1) / self.epochs_per_week)
-            self.data['season'].append(current_season['name'] if current_season else 'default')
+            self.data['season'].append(season_info['name'] if season_info else 'default')
+            self.data['base_emission'].append(self.base_emission)
+            self.data['season_emission'].append(active_season.epoch_emission if active_season else 0)
+            self.data['total_emission'].append(self.base_emission + (active_season.epoch_emission if active_season else 0))
+            self.data['claimable_rewards'].append(self.pool.claimable_rewards)
+
+            # Get current event
+            latest_event = self.pool.get_event(self.pool.num_events - 1)
+            self.data['event_total_emission'].append(latest_event.total_emission)
+
 
             # Track emission checkpoints for this epoch
             epoch_checkpoints_by_coord = {}
@@ -346,7 +369,7 @@ class SimulationEngine:
                 budget = self.pool.get_fund_budget(idx)
 
                 # Effective stake
-                effective = self.pool.calculate_coordinator_effective_stake(
+                effective_stake = self.pool.calculate_coordinator_effective_stake(
                     idx,
                     self.max_effective_stake
                 )
@@ -354,47 +377,72 @@ class SimulationEngine:
                 # Get checkpoint drains for this epoch
                 drain_amount = epoch_checkpoints_by_coord.get(idx, 0)
 
-                # Get actual emissions from the latest fund budget event
-                # The event stores what was spent this epoch
+                # Get emissions and APR from pool events
                 coordinator_emission = 0
                 delegator_emission = 0
+                coordinator_apr = 0
+                delegator_apr = 0
 
-                latest_event = budget.get_latest_event()
-                if latest_event is not None:
-                    # coordinator_spent and delegator_spent track the emissions distributed
-                    coordinator_emission = latest_event.coordinator_spent
-                    delegator_emission = latest_event.delegator_spent
+                # The event for the current epoch was just created by advance_epoch
+                event_index = self.pool.num_events - 1
+                if event_index >= 0:
+                    event = self.pool.get_event(event_index)
+                    coord_event_data = event.get_coordinator_event_data(idx)
+
+                    # FRAC_64 is 1 billion (9 decimal places)
+                    FRAC_64 = 1_000_000_000
+
+                    #print(f"event.total_emission: {event.total_emission}")
+
+                    # Calculate total emissions (Step 2)
+                    coordinator_emission = (self_del.total_delegation * coord_event_data.self_reward_ratio) / FRAC_64
+                    delegator_emission = (other_del.total_delegation * coord_event_data.other_reward_ratio) / FRAC_64
+
+                    # Calculate crunch emissions from CrunchRewards data
+                    # Sum up all cruncher, data provider, and compute provider rewards
+                    print(coord_event_data)
+                    crunch_emission = coord_event_data.total_crunch_expenditure()
+
+                    self_reward_rate = coordinator_emission / self_del.total_delegation if self_del.total_delegation > 0 else 0
+                    other_reward_rate = delegator_emission / other_del.total_delegation if other_del.total_delegation > 0 else 0
+                    
+                    coordinator_apr = self_reward_rate * 52 * 100
+                    delegator_apr = other_reward_rate * 52 * 100
 
                 # Calculate cumulative drains and emissions
-                if len(self.data[f'coord{i}_cumulative_drains']) > 0:
-                    prev_cumulative_drains = self.data[f'coord{i}_cumulative_drains'][-1]
-                    prev_cumulative_coord_emissions = self.data[f'coord{i}_cumulative_coordinator_emissions'][-1]
-                    prev_cumulative_deleg_emissions = self.data[f'coord{i}_cumulative_delegator_emissions'][-1]
-
-                    cumulative_drains = prev_cumulative_drains + drain_amount
-                    cumulative_coord_emissions = prev_cumulative_coord_emissions + coordinator_emission
-                    cumulative_deleg_emissions = prev_cumulative_deleg_emissions + delegator_emission
-                else:
-                    cumulative_drains = drain_amount
-                    cumulative_coord_emissions = coordinator_emission
-                    cumulative_deleg_emissions = delegator_emission
-
+                #if len(self.data[f'coord{i}_cumulative_drains']) > 0:
+                #    prev_cumulative_drains = self.data[f'coord{i}_cumulative_drains'][-1]
+                #    prev_cumulative_coord_emissions = self.data[f'coord{i}_cumulative_coordinator_emissions'][-1]
+                #    prev_cumulative_deleg_emissions = self.data[f'coord{i}_cumulative_delegator_emissions'][-1]
+#
+                #    cumulative_drains = prev_cumulative_drains + drain_amount
+                #    cumulative_coord_emissions = prev_cumulative_coord_emissions + coordinator_emission
+                #    cumulative_deleg_emissions = prev_cumulative_deleg_emissions + delegator_emission
+                #else:
+                #    cumulative_drains = drain_amount
+                #    cumulative_coord_emissions = coordinator_emission
+                #    cumulative_deleg_emissions = delegator_emission
+#
                 self.data[f'coord{i}_self_stake'].append(self_del.total_delegation)
                 self.data[f'coord{i}_other_stake'].append(other_del.total_delegation)
                 self.data[f'coord{i}_total_stake'].append(
                     self_del.total_delegation + other_del.total_delegation
                 )
-                self.data[f'coord{i}_effective_stake'].append(effective)
+                self.data[f'coord{i}_effective_stake'].append(effective_stake)
                 self.data[f'coord{i}_fund_balance'].append(budget.total_balance())
-                self.data[f'coord{i}_crunch_balance'].append(budget.crunch_balance)
-                self.data[f'coord{i}_coordinator_balance'].append(budget.coordinator_balance)
-                self.data[f'coord{i}_delegator_balance'].append(budget.delegator_balance)
-                self.data[f'coord{i}_checkpoint_drains'].append(drain_amount)
-                self.data[f'coord{i}_cumulative_drains'].append(cumulative_drains)
+                self.data[f'coord{i}_fund_crunch_balance'].append(budget.crunch_balance)
+                self.data[f'coord{i}_fund_coordinator_balance'].append(budget.coordinator_balance)
+                self.data[f'coord{i}_fund_delegator_balance'].append(budget.delegator_balance)
+                #self.data[f'coord{i}_checkpoint_drains'].append(drain_amount)
+                #self.data[f'coord{i}_cumulative_drains'].append(cumulative_drains)
                 self.data[f'coord{i}_coordinator_emissions'].append(coordinator_emission)
                 self.data[f'coord{i}_delegator_emissions'].append(delegator_emission)
-                self.data[f'coord{i}_cumulative_coordinator_emissions'].append(cumulative_coord_emissions)
-                self.data[f'coord{i}_cumulative_delegator_emissions'].append(cumulative_deleg_emissions)
+                self.data[f'coord{i}_crunch_emissions'].append(crunch_emission)
+
+                #self.data[f'coord{i}_cumulative_coordinator_emissions'].append(cumulative_coord_emissions)
+                #self.data[f'coord{i}_cumulative_delegator_emissions'].append(cumulative_deleg_emissions)
+                self.data[f'coord{i}_coordinator_apr'].append(coordinator_apr)
+                self.data[f'coord{i}_delegator_apr'].append(delegator_apr)
 
         return pd.DataFrame(self.data)
 

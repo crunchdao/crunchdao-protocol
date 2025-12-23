@@ -87,6 +87,8 @@ pub enum CoordinatorPoolError {
     CrunchEmissionAmountExceedsMax,
     #[msg("Invalid emission config: percentages must sum to 100%")]
     InvalidEmissionConfig,
+    #[msg("Invalid crunch fund percentage: cruncher, data provider, and compute provider percentages must sum to 100%")]
+    InvalidEmissionPercentage,
     #[msg("Season is locked")]
     SeasonIsLocked,
     #[msg("Invalid coordinator in slash event")]

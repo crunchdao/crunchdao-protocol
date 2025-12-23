@@ -61,9 +61,9 @@ async fn test_set_crunch_emission_config_success() {
     let crunch = create_mock_crunch(&mut ctx);
 
     // Set emission config
-    let cruncher_emission = 1_000_000;
-    let dataprovider_emission = 500_000;
-    let compute_provider_emission = 250_000;
+    let cruncher_emission = 800_000_000;
+    let dataprovider_emission = 100_000_000;
+    let compute_provider_emission = 100_000_000;
 
     let result = set_crunch_emission_config(
         &mut ctx.banks_client,
@@ -100,12 +100,9 @@ async fn test_set_crunch_emission_config_success() {
     // Verify the first crunch config slot was populated
     let config = pool_data.coordinator_crunch_fund_config[coordinator_index][0];
     assert_eq!(config.crunch, crunch);
-    assert_eq!(config.cruncher_emission_amount, cruncher_emission);
-    assert_eq!(config.dataprovider_emission_amount, dataprovider_emission);
-    assert_eq!(
-        config.compute_provider_emission_amount,
-        compute_provider_emission
-    );
+    assert_eq!(config.cruncher_pct, cruncher_emission);
+    assert_eq!(config.dataprovider_pct, dataprovider_emission);
+    assert_eq!(config.compute_provider_pct, compute_provider_emission);
 }
 
 #[tokio::test]
@@ -130,17 +127,17 @@ async fn test_set_crunch_emission_config_update_existing() {
         &ctx.coordinator,
         &ctx.pool_data_pubkey,
         &crunch,
-        1_000_000,
-        500_000,
-        250_000,
+        600_000_000,
+        200_000_000,
+        200_000_000,
     )
     .await
     .unwrap();
 
     // Update the config with different values
-    let new_cruncher_emission = 2_000_000;
-    let new_dataprovider_emission = 1_000_000;
-    let new_compute_provider_emission = 500_000;
+    let new_cruncher_emission = 800_000_000;
+    let new_dataprovider_emission = 100_000_000;
+    let new_compute_provider_emission = 100_000_000;
 
     let result = set_crunch_emission_config(
         &mut ctx.banks_client,
@@ -173,15 +170,9 @@ async fn test_set_crunch_emission_config_update_existing() {
 
     let config = pool_data.coordinator_crunch_fund_config[coordinator_index][0];
     assert_eq!(config.crunch, crunch);
-    assert_eq!(config.cruncher_emission_amount, new_cruncher_emission);
-    assert_eq!(
-        config.dataprovider_emission_amount,
-        new_dataprovider_emission
-    );
-    assert_eq!(
-        config.compute_provider_emission_amount,
-        new_compute_provider_emission
-    );
+    assert_eq!(config.cruncher_pct, new_cruncher_emission);
+    assert_eq!(config.dataprovider_pct, new_dataprovider_emission);
+    assert_eq!(config.compute_provider_pct, new_compute_provider_emission);
 }
 
 #[tokio::test]
@@ -209,9 +200,9 @@ async fn test_set_crunch_emission_config_multiple_crunches() {
         &ctx.coordinator,
         &ctx.pool_data_pubkey,
         &crunch1,
-        1_000_000,
-        500_000,
-        250_000,
+        800_000_000,
+        100_000_000,
+        100_000_000,
     )
     .await
     .unwrap();
@@ -222,9 +213,9 @@ async fn test_set_crunch_emission_config_multiple_crunches() {
         &ctx.coordinator,
         &ctx.pool_data_pubkey,
         &crunch2,
-        2_000_000,
-        1_000_000,
-        500_000,
+        600_000_000,
+        200_000_000,
+        200_000_000,
     )
     .await
     .unwrap();
@@ -235,9 +226,9 @@ async fn test_set_crunch_emission_config_multiple_crunches() {
         &ctx.coordinator,
         &ctx.pool_data_pubkey,
         &crunch3,
-        3_000_000,
-        1_500_000,
-        750_000,
+        400_000_000,
+        300_000_000,
+        300_000_000,
     )
     .await
     .unwrap();
@@ -261,17 +252,17 @@ async fn test_set_crunch_emission_config_multiple_crunches() {
     // Check first crunch
     let config1 = pool_data.coordinator_crunch_fund_config[coordinator_index][0];
     assert_eq!(config1.crunch, crunch1);
-    assert_eq!(config1.cruncher_emission_amount, 1_000_000);
+    assert_eq!(config1.cruncher_pct, 800_000_000);
 
     // Check second crunch
     let config2 = pool_data.coordinator_crunch_fund_config[coordinator_index][1];
     assert_eq!(config2.crunch, crunch2);
-    assert_eq!(config2.cruncher_emission_amount, 2_000_000);
+    assert_eq!(config2.cruncher_pct, 600_000_000);
 
     // Check third crunch
     let config3 = pool_data.coordinator_crunch_fund_config[coordinator_index][2];
     assert_eq!(config3.crunch, crunch3);
-    assert_eq!(config3.cruncher_emission_amount, 3_000_000);
+    assert_eq!(config3.cruncher_pct, 400_000_000);
 }
 
 #[tokio::test]
@@ -296,9 +287,9 @@ async fn test_set_crunch_emission_config_max_slots_reached() {
             &ctx.coordinator,
             &ctx.pool_data_pubkey,
             &crunch,
-            (i as u64 + 1) * 1_000_000,
-            (i as u64 + 1) * 500_000,
-            (i as u64 + 1) * 250_000,
+            800_000_000,
+            100_000_000,
+            100_000_000,
         )
         .await
         .unwrap();
@@ -311,9 +302,9 @@ async fn test_set_crunch_emission_config_max_slots_reached() {
         &ctx.coordinator,
         &ctx.pool_data_pubkey,
         &extra_crunch,
-        6_000_000,
-        3_000_000,
-        1_500_000,
+        800_000_000,
+        100_000_000,
+        100_000_000,
     )
     .await;
 
@@ -336,9 +327,9 @@ async fn test_set_crunch_emission_config_coordinator_not_found() {
         &ctx.coordinator,
         &ctx.pool_data_pubkey,
         &crunch,
-        1_000_000,
-        500_000,
-        250_000,
+        800_000_000,
+        100_000_000,
+        100_000_000,
     )
     .await;
 
@@ -368,9 +359,9 @@ async fn test_set_crunch_emission_config_invalid_crunch_pubkey() {
         &ctx.coordinator,
         &ctx.pool_data_pubkey,
         &Pubkey::default(),
-        1_000_000,
-        500_000,
-        250_000,
+        800_000_000,
+        100_000_000,
+        100_000_000,
     )
     .await;
 
@@ -381,7 +372,7 @@ async fn test_set_crunch_emission_config_invalid_crunch_pubkey() {
 }
 
 #[tokio::test]
-async fn test_set_crunch_emission_config_over_max_amount() {
+async fn test_set_crunch_emission_config_wrong_percentages() {
     let mut ctx = setup_crunch_emission_config_test().await;
 
     // Add the coordinator to the pool
@@ -402,70 +393,14 @@ async fn test_set_crunch_emission_config_over_max_amount() {
         &ctx.coordinator,
         &ctx.pool_data_pubkey,
         &crunch,
-        2_000_000_000_100, //this one is over the max
-        500_000,
-        250_000,
+        900_000_000,
+        100_000_000,
+        100_000_000,
     )
     .await;
 
     assert_anchor_error!(
         result,
-        coordinator_pool::errors::CoordinatorPoolError::CrunchEmissionAmountExceedsMax
+        coordinator_pool::errors::CoordinatorPoolError::InvalidEmissionPercentage
     );
-}
-
-#[tokio::test]
-async fn test_set_crunch_emission_config_zero_amounts() {
-    let mut ctx = setup_crunch_emission_config_test().await;
-
-    // Add the coordinator to the pool
-    add_coordinator_to_pool(
-        &mut ctx.banks_client,
-        &ctx.payer,
-        &ctx.pool_data_pubkey,
-        &ctx.coordinator.pubkey(),
-    )
-    .await
-    .unwrap();
-
-    let crunch = create_mock_crunch(&mut ctx);
-
-    // Set config with zero amounts (should be valid)
-    let result = set_crunch_emission_config(
-        &mut ctx.banks_client,
-        &ctx.coordinator,
-        &ctx.pool_data_pubkey,
-        &crunch,
-        0,
-        0,
-        0,
-    )
-    .await;
-
-    assert!(
-        result.is_ok(),
-        "Setting zero emission amounts should be valid"
-    );
-
-    // Verify the config was set
-    let pool_data = fetch_zero_copy_account::<CoordinatorPoolData>(
-        &mut ctx.banks_client,
-        &ctx.pool_data_pubkey,
-    )
-    .await;
-
-    let mut coordinator_index = None;
-    for i in 0..coordinator_pool::constants::MAX_COORDINATORS {
-        if pool_data.coordinators[i] == ctx.coordinator.pubkey() {
-            coordinator_index = Some(i);
-            break;
-        }
-    }
-    let coordinator_index = coordinator_index.unwrap();
-
-    let config = pool_data.coordinator_crunch_fund_config[coordinator_index][0];
-    assert_eq!(config.crunch, crunch);
-    assert_eq!(config.cruncher_emission_amount, 0);
-    assert_eq!(config.dataprovider_emission_amount, 0);
-    assert_eq!(config.compute_provider_emission_amount, 0);
 }

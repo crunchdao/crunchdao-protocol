@@ -60,7 +60,7 @@ impl Event {
     AnchorSerialize, AnchorDeserialize, Debug, Clone, Copy, Zeroable, Pod, Default, PartialEq, Eq,
 )]
 #[repr(C)]
-pub struct ProviderReward {
+pub struct ProviderRewardClaim {
     pub amount: u64,
     pub wallet: Pubkey, // Changed from u32 to Pubkey (32 bytes)
     pub claimed: u8,
@@ -71,7 +71,7 @@ pub struct ProviderReward {
     AnchorSerialize, AnchorDeserialize, Debug, Clone, Copy, Zeroable, Pod, Default, PartialEq, Eq,
 )]
 #[repr(C)]
-pub struct CruncherReward {
+pub struct CruncherRewardClaim {
     pub amount: u64,
     pub cruncher: u32,
     pub claimed: u8,
@@ -81,14 +81,33 @@ pub struct CruncherReward {
 #[derive(AnchorSerialize, AnchorDeserialize, Debug, Clone, Copy, Zeroable, Pod, PartialEq, Eq)]
 #[repr(C)]
 pub struct CrunchRewards {
-    pub crunchers: [CruncherReward; MAX_CRUNCHERS_PER_EVENT],
-    pub data_providers: [ProviderReward; MAX_DATA_PROVIDERS_PER_EVENT],
-    pub compute_providers: [ProviderReward; MAX_COMPUTE_PROVIDERS_PER_EVENT],
+    pub crunchers: [CruncherRewardClaim; MAX_CRUNCHERS_PER_EVENT],
+    pub data_providers: [ProviderRewardClaim; MAX_DATA_PROVIDERS_PER_EVENT],
+    pub compute_providers: [ProviderRewardClaim; MAX_COMPUTE_PROVIDERS_PER_EVENT],
 }
 
 impl Default for CrunchRewards {
     fn default() -> Self {
         unsafe { std::mem::zeroed() }
+    }
+}
+
+impl CrunchRewards {
+    /// Calculate the total amount of tokens allocated across all crunchers, data providers, and compute providers
+    pub fn total_expenditure(&self) -> u64 {
+        let crunchers_total: u64 = self.crunchers.iter().map(|claim| claim.amount).sum();
+
+        let data_providers_total: u64 = self.data_providers.iter().map(|claim| claim.amount).sum();
+
+        let compute_providers_total: u64 = self
+            .compute_providers
+            .iter()
+            .map(|claim| claim.amount)
+            .sum();
+
+        crunchers_total
+            .saturating_add(data_providers_total)
+            .saturating_add(compute_providers_total)
     }
 }
 
@@ -100,4 +119,11 @@ pub struct CoordinatorEventData {
     pub self_reward_ratio: frac64,
     pub other_reward_ratio: frac64,
     pub crunch_rewards: CrunchRewards,
+}
+
+impl CoordinatorEventData {
+    /// Get the total crunch emissions expenditure for this coordinator
+    pub fn total_crunch_expenditure(&self) -> u64 {
+        self.crunch_rewards.total_expenditure()
+    }
 }

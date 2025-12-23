@@ -327,8 +327,15 @@ describe("Checkpoint Emission with Address Index Mapping", () => {
       // Look up wallet address in the map
       return addressToIndexMap.get(w.publicKey.toBase58())!;
     });
-    const cruncherRewards = cruncherIndices.map(() => new BN(100000)); // Percentage of epoch fund per cruncher
+    const cruncherRewards = cruncherIndices.map(() => new BN(200_000_000)); // Percentage of epoch fund per cruncher
 
+    const crunchers = cruncherWallets.map((w) => {
+      // Look up wallet address in the map
+      return {
+        cruncherIndex: addressToIndexMap.get(w.publicKey.toBase58())!,
+        rewardPct: new BN(200_000_000),
+      };
+    });
     log.debug("Cruncher indices:", cruncherIndices);
 
     // Get pool config to find emission checkpoints buffer
@@ -347,12 +354,19 @@ describe("Checkpoint Emission with Address Index Mapping", () => {
     // Call add_emission_checkpoint with CheckpointClaimRecord PDAs for validation
     await poolProgram.methods
       .addEmissionCheckpoint(
-        cruncherIndices,
-        cruncherRewards,
-        [], // computeProviderAddresses (Pubkey[])
-        [], // computeProviderRewards
-        [], // dataProviderAddresses (Pubkey[])
-        [] // dataProviderRewards
+        crunchers,
+        [
+          {
+            provider: PublicKey.unique(),
+            rewardPct: new BN(1000_000_000),
+          },
+        ],
+        [
+          {
+            provider: PublicKey.unique(),
+            rewardPct: new BN(1000_000_000),
+          },
+        ]
       )
       .accountsPartial({
         coordinator: COORDINATOR_KEYPAIR.publicKey, // The signing wallet
@@ -423,7 +437,7 @@ describe("Checkpoint Emission with Address Index Mapping", () => {
     for (let i = 0; i < cruncherIndices.length; i++) {
       const expectedIndex = cruncherIndices[i];
       const storedIndex = checkpoint.crunchers[i].cruncherIndex;
-      const storedReward = checkpoint.crunchers[i].reward;
+      const storedReward = checkpoint.crunchers[i].rewardPct;
 
       expect(storedIndex).toBe(expectedIndex);
       expect(Number(storedReward)).toBe(cruncherRewards[i].toNumber());

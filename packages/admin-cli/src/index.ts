@@ -43,6 +43,7 @@ import { GetEpochRewardsCommand } from "./commands/staking/get-epoch-rewards";
 import { SetupTokenCommand } from "./commands/token/setup";
 import { SetTokenMetadataCommand } from "./commands/token/set-metadata";
 import { TransferTokenAuthorityCommand } from "./commands/token/transfer-authority";
+import { UpdateMetadataAuthorityCommand } from "./commands/token/update-metadata-authority";
 import { AirdropCommand } from "./commands/token/airdrop";
 
 // Tournament commands
@@ -66,6 +67,7 @@ import { SetDelegationCommand } from "./commands/coordinator-pool/set-delegation
 import { ShowCoordinatorPoolConfigCommand } from "./commands/coordinator-pool/show-config";
 import { CoordinatorPoolUpgradeIdlCommand } from "./commands/coordinator-pool/upgrade-idl";
 import { CoordinatorPoolDeployProgramCommand } from "./commands/coordinator-pool/deploy-program";
+import { ShowCoordinatorStatusCommand } from "./commands/coordinator-pool/show-coordinator-status";
 
 const program = new Command();
 
@@ -471,6 +473,43 @@ tokenCommand
     await cmd.execute(recipient, parseFloat(amount));
   });
 
+tokenCommand
+  .command("update-metadata-authority")
+  .description("Transfer metadata update authority to a new address")
+  .argument("<new-authority>", "New metadata update authority address (Base58)")
+  .action(async (newAuthority) => {
+    const opts = program.opts();
+    const cmd = new UpdateMetadataAuthorityCommand(opts);
+    await cmd.execute(newAuthority);
+  });
+
+tokenCommand
+  .command("revoke-mint-authority")
+  .description("Permanently revoke mint authority (set to null) - IRREVERSIBLE")
+  .action(async () => {
+    const opts = program.opts();
+    const cmd = new TransferTokenAuthorityCommand(opts);
+    await cmd.revokeAuthority("mint");
+  });
+
+tokenCommand
+  .command("revoke-freeze-authority")
+  .description("Permanently revoke freeze authority (set to null) - IRREVERSIBLE")
+  .action(async () => {
+    const opts = program.opts();
+    const cmd = new TransferTokenAuthorityCommand(opts);
+    await cmd.revokeAuthority("freeze");
+  });
+
+tokenCommand
+  .command("revoke-all-authorities")
+  .description("Permanently revoke both mint and freeze authorities (set to null) - IRREVERSIBLE")
+  .action(async () => {
+    const opts = program.opts();
+    const cmd = new TransferTokenAuthorityCommand(opts);
+    await cmd.revokeAuthority("both");
+  });
+
 // Governance commands
 const governanceCommand = program.command("governance").description("Governance Management");
 
@@ -616,6 +655,16 @@ coordinatorPoolCommand
     const opts = program.opts();
     const cmd = new GetCoordinatorPoolDataCommand(opts);
     await cmd.execute();
+  });
+
+coordinatorPoolCommand
+  .command("show-coordinator-status")
+  .description("Show stake and activation status for a coordinator")
+  .argument("<coordinator-pubkey>", "Coordinator public key (Base58)")
+  .action(async (coordinatorPubkey) => {
+    const opts = program.opts();
+    const cmd = new ShowCoordinatorStatusCommand(opts);
+    await cmd.execute(coordinatorPubkey);
   });
 
 coordinatorPoolCommand

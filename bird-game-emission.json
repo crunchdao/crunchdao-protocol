@@ -1,0 +1,13 @@
+{
+  "crunch": "2TdxbJXtj3mwnHVdf1KcdEgsXHhUfg2rJSDTNb5WXcsS",
+  "crunchEmission": {
+    "2VfSphzsSWQxSP29JMXUwqsbkbLdqqRPY5unziVkCko2": 40,
+    "AKo4w2NtYWBH36DiWvduwLHvM3WvA7wNSmS4QJ3m9adG": 60
+  },
+  "computeProvider": {
+    "11111111111111111111111111111111": 100
+  },
+  "dataProvider": {
+    "11111111111111111111111111111111": 100
+  }
+}

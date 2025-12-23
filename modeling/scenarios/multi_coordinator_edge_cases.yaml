@@ -1,0 +1,149 @@
+protocol:
+  total_epochs: 60  # 1 year (52 weeks)
+  epochs_per_week: 1  # 1 epoch per week
+
+  emissions:
+    base_emission_per_epoch: 1_000_000  # 1M CRNCH per week
+    max_effective_stake: 1_000_000      # 2M CRNCH cap per coordinator
+    coordinator_fund_percentage: 90     # 90% goes to coordinator fund (locked)
+    staker_fund_percentage: 50          # 50% goes to staker fund (locked)
+
+  coordinator_parameters:
+    min_activation_selfstake: 50_000
+    min_active_stake: 100_000
+
+# Season from epoch 30-42 with 2 of 3 coordinators selected
+# Season emissions are distributed ONLY to selected coordinators (0 and 2)
+seasons:
+  - name: "CLP Season 1"
+    start_epoch: 30
+    end_epoch: 42
+    epoch_emission: 1_000_000  # Additional 1M per epoch for season participants
+    coordinators: [0, 2]  # Coordinator indices 0 and 2 selected (High APY and Coordinator-Focused)
+
+coordinators:
+  # Coordinator 0: High Delegator % - attracts stake through APY
+  - name: "High APY Coordinator"
+    pubkey: "CRD11111111111111111111111111111111111111111"
+    emission_config:
+      coordinator_percentage: 10   # Low coordinator take
+      staker_percentage: 60        # HIGH delegator rewards
+      crunch_fund_percentage: 30   # Moderate crunch fund
+    strategy:
+      class: "CheckpointDrainer"
+      params:
+        initial_self_stake: 300_000
+        start_epoch: 0
+        checkpoint_frequency: 1        
+        checkpoint_start_epoch: 14
+        cruncher_emission_amount: 100_000
+        compute_provider_emission_amount: 20_000
+        dataprovider_emission_amount: 10_000
+        num_crunchers: 8
+        num_compute_providers: 2
+        num_data_providers: 1
+
+  # Coordinator 1: Balanced but less active - NOT in season
+  - name: "Passive Accumulator"
+    pubkey: "CRD22222222222222222222222222222222222222222"
+    emission_config:
+      coordinator_percentage: 30
+      staker_percentage: 40
+      crunch_fund_percentage: 30
+    strategy:
+      class: "CheckpointDrainer"
+      params:
+        initial_self_stake: 400_000
+        start_epoch: 0
+        checkpoint_frequency: 1        # Checkpoint every 6 epochs (infrequent)
+        checkpoint_start_epoch: 40
+        cruncher_emission_amount: 80_000
+        compute_provider_emission_amount: 15_000
+        dataprovider_emission_amount: 8_000
+        num_crunchers: 5
+        num_compute_providers: 1
+        num_data_providers: 1
+
+  # Coordinator 2: Active with high coordinator take - IN season
+  - name: "Coordinator-Focused"
+    pubkey: "CRD33333333333333333333333333333333333333333"
+    emission_config:
+      coordinator_percentage: 40   # High coordinator take
+      staker_percentage: 30        # Lower delegator rewards
+      crunch_fund_percentage: 30
+    strategy:
+      class: "CheckpointDrainer"
+      params:
+        initial_self_stake: 500_000
+        start_epoch: 0
+        checkpoint_frequency: 1        # Moderate checkpoint frequency
+        checkpoint_start_epoch:  10
+        cruncher_emission_amount: 20_000
+        compute_provider_emission_amount: 25_000
+        dataprovider_emission_amount: 12_000
+        num_crunchers: 10
+        num_compute_providers: 2
+        num_data_providers: 2
+
+staker_groups:
+  # Static stakers for Coordinator 0 (high APY)
+  - name: "Loyal_to_Coord0"
+    count: 3
+    strategy:
+      class: "LazyStaker"
+      params:
+        stake_amount: 200_000
+        coordinator_index: 0
+        start_epoch: 2
+
+  # Static stakers for Coordinator 1
+  - name: "Loyal_to_Coord1"
+    count: 2
+    strategy:
+      class: "LazyStaker"
+      params:
+        stake_amount: 250_000
+        coordinator_index: 1
+        start_epoch: 2
+
+  # Static stakers for Coordinator 2
+  - name: "Loyal_to_Coord2"
+    count: 3
+    strategy:
+      class: "LazyStaker"
+      params:
+        stake_amount: 180_000
+        coordinator_index: 2
+        start_epoch: 2
+
+  # Smart APY Optimizers - sophisticated APY calculation with 20% switching threshold
+  - name: "Smart_APY_Optimizers_Group1"
+    count: 4
+    strategy:
+      class: "APYOptimizer"
+      params:
+        stake_amount: 150_000
+        start_epoch: 5
+        update_frequency: 4  # Check APY every 4 epochs
+        min_apy_threshold: 5.0  # Switch if APY drops below 5%
+
+  # Late Smart Optimizers - join after season starts
+  - name: "Smart_APY_Optimizers_Group2"
+    count: 3
+    strategy:
+      class: "APYOptimizer"
+      params:
+        stake_amount: 200_000
+        start_epoch: 32  # Join during season
+        update_frequency: 3
+        min_apy_threshold: 8.0  # Higher threshold - more aggressive
+
+  # Active Crunch Followers - prefer coordinators with recent checkpoints
+  - name: "Activity_Followers"
+    count: 3
+    strategy:
+      class: "ActivityFollower"
+      params:
+        stake_amount: 175_000
+        start_epoch: 8
+        rebalance_frequency: 5  # Check every 5 epochs

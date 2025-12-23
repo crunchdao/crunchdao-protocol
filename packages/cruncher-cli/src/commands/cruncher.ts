@@ -31,7 +31,8 @@ export class CruncherCommand extends BaseCommand {
   async register(crunchName: string, cruncherName: string): Promise<void> {
     try {
       const cruncherService = this.getCruncherService();
-      const tx = await cruncherService.registerCruncher(crunchName, cruncherName);
+      const crunchAddress = this.getCrunchAccountService().getCrunchAddress(crunchName);
+      const tx = await cruncherService.registerCruncher(crunchAddress, cruncherName);
       log.info("Registered cruncher", tx);
     } catch (error) {
       this.handleError(error);

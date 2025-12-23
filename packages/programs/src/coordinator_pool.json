@@ -289,39 +289,33 @@
       ],
       "args": [
         {
-          "name": "cruncher_indices",
-          "type": {
-            "vec": "u32"
-          }
-        },
-        {
           "name": "cruncher_rewards",
           "type": {
-            "vec": "u64"
-          }
-        },
-        {
-          "name": "compute_provider_pubkeys",
-          "type": {
-            "vec": "pubkey"
+            "vec": {
+              "defined": {
+                "name": "CruncherRewardRequest"
+              }
+            }
           }
         },
         {
           "name": "compute_provider_rewards",
           "type": {
-            "vec": "u64"
-          }
-        },
-        {
-          "name": "data_provider_pubkeys",
-          "type": {
-            "vec": "pubkey"
+            "vec": {
+              "defined": {
+                "name": "ProviderRewardRequest"
+              }
+            }
           }
         },
         {
           "name": "data_provider_rewards",
           "type": {
-            "vec": "u64"
+            "vec": {
+              "defined": {
+                "name": "ProviderRewardRequest"
+              }
+            }
           }
         }
       ]
@@ -2381,15 +2375,15 @@
       ],
       "args": [
         {
-          "name": "cruncher_emission_amount",
+          "name": "cruncher_pct",
           "type": "u64"
         },
         {
-          "name": "dataprovider_emission_amount",
+          "name": "dataprovider_pct",
           "type": "u64"
         },
         {
-          "name": "compute_provider_emission_amount",
+          "name": "compute_provider_pct",
           "type": "u64"
         }
       ]
@@ -3925,6 +3919,11 @@
       "msg": "Invalid emission config: percentages must sum to 100%"
     },
     {
+      "code": 6051,
+      "name": "InvalidEmissionPercentage",
+      "msg": "Invalid crunch fund percentage: cruncher, data provider, and compute provider percentages must sum to 100%"
+    },
+    {
       "code": 6052,
       "name": "SeasonIsLocked",
       "msg": "Season is locked"
@@ -4130,25 +4129,6 @@
           {
             "name": "bump",
             "type": "u8"
-          }
-        ]
-      }
-    },
-    {
-      "name": "ComputeProviderEmission",
-      "repr": {
-        "kind": "c"
-      },
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "reward",
-            "type": "u64"
-          },
-          {
-            "name": "compute_provider",
-            "type": "pubkey"
           }
         ]
       }
@@ -4444,15 +4424,15 @@
         "kind": "struct",
         "fields": [
           {
-            "name": "cruncher_emission_amount",
+            "name": "cruncher_pct",
             "type": "u64"
           },
           {
-            "name": "dataprovider_emission_amount",
+            "name": "dataprovider_pct",
             "type": "u64"
           },
           {
-            "name": "compute_provider_emission_amount",
+            "name": "compute_provider_pct",
             "type": "u64"
           },
           {
@@ -4476,7 +4456,7 @@
               "array": [
                 {
                   "defined": {
-                    "name": "CruncherReward"
+                    "name": "CruncherRewardClaim"
                   }
                 },
                 20
@@ -4489,7 +4469,7 @@
               "array": [
                 {
                   "defined": {
-                    "name": "ProviderReward"
+                    "name": "ProviderRewardClaim"
                   }
                 },
                 2
@@ -4502,7 +4482,7 @@
               "array": [
                 {
                   "defined": {
-                    "name": "ProviderReward"
+                    "name": "ProviderRewardClaim"
                   }
                 },
                 2
@@ -4513,7 +4493,7 @@
       }
     },
     {
-      "name": "CruncherEmission",
+      "name": "CruncherReward",
       "repr": {
         "kind": "c"
       },
@@ -4521,7 +4501,7 @@
         "kind": "struct",
         "fields": [
           {
-            "name": "reward",
+            "name": "reward_pct",
             "type": "u64"
           },
           {
@@ -4541,7 +4521,7 @@
       }
     },
     {
-      "name": "CruncherReward",
+      "name": "CruncherRewardClaim",
       "repr": {
         "kind": "c"
       },
@@ -4573,20 +4553,17 @@
       }
     },
     {
-      "name": "DataProviderEmission",
-      "repr": {
-        "kind": "c"
-      },
+      "name": "CruncherRewardRequest",
       "type": {
         "kind": "struct",
         "fields": [
           {
-            "name": "reward",
-            "type": "u64"
+            "name": "cruncher_index",
+            "type": "u32"
           },
           {
-            "name": "data_provider",
-            "type": "pubkey"
+            "name": "reward_pct",
+            "type": "u64"
           }
         ]
       }
@@ -4648,7 +4625,7 @@
               "array": [
                 {
                   "defined": {
-                    "name": "CruncherEmission"
+                    "name": "CruncherReward"
                   }
                 },
                 20
@@ -4661,7 +4638,7 @@
               "array": [
                 {
                   "defined": {
-                    "name": "ComputeProviderEmission"
+                    "name": "ProviderReward"
                   }
                 },
                 2
@@ -4674,7 +4651,7 @@
               "array": [
                 {
                   "defined": {
-                    "name": "DataProviderEmission"
+                    "name": "ProviderReward"
                   }
                 },
                 2
@@ -4960,6 +4937,25 @@
         "kind": "struct",
         "fields": [
           {
+            "name": "reward_pct",
+            "type": "u64"
+          },
+          {
+            "name": "provider",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ProviderRewardClaim",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
             "name": "amount",
             "type": "u64"
           },
@@ -4979,6 +4975,22 @@
                 7
               ]
             }
+          }
+        ]
+      }
+    },
+    {
+      "name": "ProviderRewardRequest",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "provider",
+            "type": "pubkey"
+          },
+          {
+            "name": "reward_pct",
+            "type": "u64"
           }
         ]
       }
