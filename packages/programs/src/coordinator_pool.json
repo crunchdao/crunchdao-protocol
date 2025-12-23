@@ -2126,15 +2126,15 @@
       ],
       "args": [
         {
-          "name": "cruncher_emission_amount",
+          "name": "cruncher_pct",
           "type": "u64"
         },
         {
-          "name": "dataprovider_emission_amount",
+          "name": "dataprovider_pct",
           "type": "u64"
         },
         {
-          "name": "compute_provider_emission_amount",
+          "name": "compute_provider_pct",
           "type": "u64"
         }
       ]
@@ -3653,131 +3653,136 @@
     },
     {
       "code": 6051,
+      "name": "InvalidEmissionPercentage",
+      "msg": "Invalid crunch fund percentage: cruncher, data provider, and compute provider percentages must sum to 100%"
+    },
+    {
+      "code": 6052,
       "name": "SeasonIsLocked",
       "msg": "Season is locked"
     },
     {
-      "code": 6052,
+      "code": 6053,
       "name": "InvalidCoordinatorInSlashEvent",
       "msg": "Invalid coordinator in slash event"
     },
     {
-      "code": 6053,
+      "code": 6054,
       "name": "TooManyCrunchers",
       "msg": "Too many crunchers for checkpoint"
     },
     {
-      "code": 6054,
+      "code": 6055,
       "name": "TooManyComputeProviders",
       "msg": "Too many compute providers for checkpoint"
     },
     {
-      "code": 6055,
+      "code": 6056,
       "name": "TooManyDataProviders",
       "msg": "Too many data providers for checkpoint"
     },
     {
-      "code": 6056,
+      "code": 6057,
       "name": "RewardProgramAuthorityRequired",
       "msg": "Only reward program authority can perform this action"
     },
     {
-      "code": 6057,
+      "code": 6058,
       "name": "InvalidEmissionCheckpointsAccount",
       "msg": "Invalid emission checkpoints account"
     },
     {
-      "code": 6058,
+      "code": 6059,
       "name": "MismatchedCruncherArrayLengths",
       "msg": "Cruncher pubkeys and rewards arrays must have the same length"
     },
     {
-      "code": 6059,
+      "code": 6060,
       "name": "MismatchedComputeProviderArrayLengths",
       "msg": "Compute provider pubkeys and rewards arrays must have the same length"
     },
     {
-      "code": 6060,
+      "code": 6061,
       "name": "MismatchedDataProviderArrayLengths",
       "msg": "Data provider pubkeys and rewards arrays must have the same length"
     },
     {
-      "code": 6061,
+      "code": 6062,
       "name": "InvalidCoordinatorForCrunch",
       "msg": "The coordinator does not own this crunch"
     },
     {
-      "code": 6062,
+      "code": 6063,
       "name": "CheckpointBufferNeedsAdvancing",
       "msg": "Advance epoch before adding more emission checkpoints"
     },
     {
-      "code": 6063,
+      "code": 6064,
       "name": "OnlyApprovedCoordinatorsAllowed",
       "msg": "Only Approved Coordinators are allowed"
     },
     {
-      "code": 6064,
+      "code": 6065,
       "name": "OnlyValidCrunchersAllowed",
       "msg": "Only valid crunchers are allowed"
     },
     {
-      "code": 6065,
+      "code": 6066,
       "name": "InvalidAddressIndexMap",
       "msg": "Invalid address index map"
     },
     {
-      "code": 6066,
+      "code": 6067,
       "name": "InvalidCruncherIndex",
       "msg": "Invalid cruncher index"
     },
     {
-      "code": 6067,
+      "code": 6068,
       "name": "UnmappedCruncherIndex",
       "msg": "Unmapped cruncher index"
     },
     {
-      "code": 6068,
+      "code": 6069,
       "name": "InvalidDataProviderIndex",
       "msg": "Invalid data provider index"
     },
     {
-      "code": 6069,
+      "code": 6070,
       "name": "UnmappedDataProviderIndex",
       "msg": "Unmapped data provider index"
     },
     {
-      "code": 6070,
+      "code": 6071,
       "name": "InvalidComputeProviderIndex",
       "msg": "Invalid compute provider index"
     },
     {
-      "code": 6071,
+      "code": 6072,
       "name": "UnmappedComputeProviderIndex",
       "msg": "Unmapped compute provider index"
     },
     {
-      "code": 6072,
+      "code": 6073,
       "name": "InvalidClaimRecord",
       "msg": "Invalid checkpoint claim record"
     },
     {
-      "code": 6073,
+      "code": 6074,
       "name": "InvalidClaimRecordOwner",
       "msg": "Invalid checkpoint claim record owner"
     },
     {
-      "code": 6074,
+      "code": 6075,
       "name": "CruncherNotRegisteredForCrunch",
       "msg": "Cruncher not registered for this crunch"
     },
     {
-      "code": 6075,
+      "code": 6076,
       "name": "DataProviderNotRegisteredForCrunch",
       "msg": "Data provider not registered for this crunch"
     },
     {
-      "code": 6076,
+      "code": 6077,
       "name": "ComputeProviderNotRegisteredForCrunch",
       "msg": "Compute provider not registered for this crunch"
     }
@@ -4152,15 +4157,15 @@
         "kind": "struct",
         "fields": [
           {
-            "name": "cruncher_emission_amount",
+            "name": "cruncher_pct",
             "type": "u64"
           },
           {
-            "name": "dataprovider_emission_amount",
+            "name": "dataprovider_pct",
             "type": "u64"
           },
           {
-            "name": "compute_provider_emission_amount",
+            "name": "compute_provider_pct",
             "type": "u64"
           },
           {
