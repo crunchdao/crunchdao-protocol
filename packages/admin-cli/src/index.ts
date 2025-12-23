@@ -43,6 +43,7 @@ import { GetEpochRewardsCommand } from "./commands/staking/get-epoch-rewards";
 import { SetupTokenCommand } from "./commands/token/setup";
 import { SetTokenMetadataCommand } from "./commands/token/set-metadata";
 import { TransferTokenAuthorityCommand } from "./commands/token/transfer-authority";
+import { UpdateMetadataAuthorityCommand } from "./commands/token/update-metadata-authority";
 import { AirdropCommand } from "./commands/token/airdrop";
 
 // Tournament commands
@@ -469,6 +470,43 @@ tokenCommand
     const opts = program.opts();
     const cmd = new AirdropCommand(opts);
     await cmd.execute(recipient, parseFloat(amount));
+  });
+
+tokenCommand
+  .command("update-metadata-authority")
+  .description("Transfer metadata update authority to a new address")
+  .argument("<new-authority>", "New metadata update authority address (Base58)")
+  .action(async (newAuthority) => {
+    const opts = program.opts();
+    const cmd = new UpdateMetadataAuthorityCommand(opts);
+    await cmd.execute(newAuthority);
+  });
+
+tokenCommand
+  .command("revoke-mint-authority")
+  .description("Permanently revoke mint authority (set to null) - IRREVERSIBLE")
+  .action(async () => {
+    const opts = program.opts();
+    const cmd = new TransferTokenAuthorityCommand(opts);
+    await cmd.revokeAuthority("mint");
+  });
+
+tokenCommand
+  .command("revoke-freeze-authority")
+  .description("Permanently revoke freeze authority (set to null) - IRREVERSIBLE")
+  .action(async () => {
+    const opts = program.opts();
+    const cmd = new TransferTokenAuthorityCommand(opts);
+    await cmd.revokeAuthority("freeze");
+  });
+
+tokenCommand
+  .command("revoke-all-authorities")
+  .description("Permanently revoke both mint and freeze authorities (set to null) - IRREVERSIBLE")
+  .action(async () => {
+    const opts = program.opts();
+    const cmd = new TransferTokenAuthorityCommand(opts);
+    await cmd.revokeAuthority("both");
   });
 
 // Governance commands
