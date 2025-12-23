@@ -588,30 +588,16 @@ mod tests {
 
         // Verify that rewards are calculated correctly
         // There should be crunchers, but no data/compute providers (all percentages are 0%)
-        assert!(
+        assert_eq!(
             rewards
                 .cruncher_rewards
                 .iter()
                 .map(|reward| reward.1)
-                .sum::<u64>()
-                > 0
-        );
-        assert_eq!(
-            rewards
-                .data_provider_rewards
-                .iter()
-                .map(|reward| reward.1)
                 .sum::<u64>(),
-            0
+            crunch_fund_drained
         );
-        assert_eq!(
-            rewards
-                .compute_provider_rewards
-                .iter()
-                .map(|reward| reward.1)
-                .sum::<u64>(),
-            0
-        );
+        assert!(rewards.data_provider_rewards.is_empty());
+        assert!(rewards.compute_provider_rewards.is_empty());
 
         // check that the know cruncher with most fraction is on the top with the expected reward
         // With 100% to crunchers, 3 active crunches, per-crunch allocation = 1000
