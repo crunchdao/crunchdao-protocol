@@ -462,7 +462,7 @@ mod tests {
     fn build_checkpoint(
         epoch: u64,
         crunch: Pubkey,
-        crunchers: &[Pubkey; CRUNCHERS_IN_CHECKPOINT],
+        _crunchers: &[Pubkey; CRUNCHERS_IN_CHECKPOINT],
     ) -> EmissionCheckpoint {
         let mut checkpoint = empty_checkpoint();
         checkpoint.epoch = epoch;

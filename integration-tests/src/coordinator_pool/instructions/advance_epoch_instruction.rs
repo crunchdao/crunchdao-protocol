@@ -49,3 +49,40 @@ pub async fn advance_epoch(
     )
     .await
 }
+
+pub async fn advance_epoch_until_current(
+    banks_client: &mut BanksClient,
+    signer: &Keypair,
+    pool_data_pubkey: &Pubkey,
+    emission_checkpoints_buffer: &Pubkey,
+    coordinator_pool_reward_custody: &Pubkey,
+) -> Result<(), Box<dyn std::error::Error>> {
+    const MAX_ATTEMPTS: usize = 32;
+
+    for _ in 0..MAX_ATTEMPTS {
+        match advance_epoch(
+            banks_client,
+            signer,
+            pool_data_pubkey,
+            emission_checkpoints_buffer,
+            coordinator_pool_reward_custody,
+        )
+        .await
+        {
+            Ok(_) => continue,
+            Err(e) => {
+                let msg = e.to_string();
+                if msg.contains("PoolDataAlreadyUpToDate")
+                    || msg.contains("0x1771")
+                    || msg.contains("0x1776")
+                    || msg.contains("6006")
+                {
+                    return Ok(());
+                }
+                return Err(e);
+            }
+        }
+    }
+
+    Err("advance_epoch_until_current exceeded maximum attempts".into())
+}
