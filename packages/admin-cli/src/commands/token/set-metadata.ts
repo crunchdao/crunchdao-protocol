@@ -69,11 +69,11 @@ export class SetTokenMetadataCommand extends BaseCommand {
           hasProperData = !!(metadata.data.name || metadata.data.symbol || metadata.data.uri);
           console.log(`📖 Found existing metadata account (hasData: ${hasProperData})`);
         } catch (err) {
-          console.log("⚠️  Metadata exists but cannot deserialize");
+          console.log("⚠️  Metadata exists but cannot deserialize", err);
         }
       }
     } catch (error) {
-      console.log("⚠️  No existing metadata account found");
+      console.log("⚠️  No existing metadata account found", error);
     }
 
     // Create the DataV2 structure
