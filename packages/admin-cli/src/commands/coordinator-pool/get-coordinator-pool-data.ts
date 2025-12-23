@@ -58,7 +58,7 @@ export class GetCoordinatorPoolDataCommand extends BaseCommand {
           })),
           events: coordinatorPoolData.getEvents().map((event: any) => ({
             epoch: event.epoch.toString(),
-            y: event.y.toString(),
+            y: event.totalEmission.toString(),
             eventData: event.eventData.map((data: any) => ({
               selfRewardRatio: data.selfRewardRatio.toString(),
               otherRewardRatio: data.otherRewardRatio.toString(),
@@ -488,7 +488,7 @@ export class GetCoordinatorPoolDataCommand extends BaseCommand {
         table.push([
           chalk.white(i.toString()),
           chalk.white(event.epoch.toString()),
-          chalk.green(event.y.toString()),
+          chalk.green(event.totalEmission.toString()),
         ]);
       }
     }
