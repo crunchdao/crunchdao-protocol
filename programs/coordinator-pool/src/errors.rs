@@ -141,4 +141,6 @@ pub enum CoordinatorPoolError {
     DataProviderNotRegisteredForCrunch,
     #[msg("Compute provider not registered for this crunch")]
     ComputeProviderNotRegisteredForCrunch,
+    #[msg("Cannot claim future epoch")]
+    EpochClaimNeedsAdvance,
 }

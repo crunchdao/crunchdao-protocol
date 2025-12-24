@@ -794,16 +794,16 @@ export type CoordinatorPool = {
       "returns": "u64"
     },
     {
-      "name": "claimCruncherEmissions",
+      "name": "claimCrunchEmissions",
       "discriminator": [
-        72,
-        140,
-        70,
-        77,
-        203,
-        83,
-        91,
-        0
+        221,
+        211,
+        130,
+        201,
+        73,
+        162,
+        64,
+        122
       ],
       "accounts": [
         {
@@ -987,6 +987,46 @@ export type CoordinatorPool = {
               {
                 "kind": "account",
                 "path": "coordinator"
+              },
+              {
+                "kind": "account",
+                "path": "payer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "addressIndexMapItem",
+          "writable": true,
+          "optional": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  100,
+                  100,
+                  114,
+                  101,
+                  115,
+                  115,
+                  95,
+                  105,
+                  110,
+                  100,
+                  101,
+                  120,
+                  95,
+                  109,
+                  97,
+                  112,
+                  95,
+                  105,
+                  116,
+                  101,
+                  109
+                ]
               },
               {
                 "kind": "account",
@@ -4058,6 +4098,11 @@ export type CoordinatorPool = {
       "code": 6078,
       "name": "computeProviderNotRegisteredForCrunch",
       "msg": "Compute provider not registered for this crunch"
+    },
+    {
+      "code": 6079,
+      "name": "epochClaimNeedsAdvance",
+      "msg": "Cannot claim future epoch"
     }
   ],
   "types": [
@@ -4735,15 +4780,11 @@ export type CoordinatorPool = {
         "kind": "struct",
         "fields": [
           {
-            "name": "cruncherIndex",
-            "type": "u32"
-          },
-          {
-            "name": "cruncher",
+            "name": "claimer",
             "type": "pubkey"
           },
           {
-            "name": "epoch",
+            "name": "lastEpoch",
             "type": "u64"
           },
           {

@@ -788,16 +788,16 @@
       "returns": "u64"
     },
     {
-      "name": "claim_cruncher_emissions",
+      "name": "claim_crunch_emissions",
       "discriminator": [
-        72,
-        140,
-        70,
-        77,
-        203,
-        83,
-        91,
-        0
+        221,
+        211,
+        130,
+        201,
+        73,
+        162,
+        64,
+        122
       ],
       "accounts": [
         {
@@ -981,6 +981,46 @@
               {
                 "kind": "account",
                 "path": "coordinator"
+              },
+              {
+                "kind": "account",
+                "path": "payer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "address_index_map_item",
+          "writable": true,
+          "optional": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  100,
+                  100,
+                  114,
+                  101,
+                  115,
+                  115,
+                  95,
+                  105,
+                  110,
+                  100,
+                  101,
+                  120,
+                  95,
+                  109,
+                  97,
+                  112,
+                  95,
+                  105,
+                  116,
+                  101,
+                  109
+                ]
               },
               {
                 "kind": "account",
@@ -4052,6 +4092,11 @@
       "code": 6078,
       "name": "ComputeProviderNotRegisteredForCrunch",
       "msg": "Compute provider not registered for this crunch"
+    },
+    {
+      "code": 6079,
+      "name": "EpochClaimNeedsAdvance",
+      "msg": "Cannot claim future epoch"
     }
   ],
   "types": [
@@ -4729,15 +4774,11 @@
         "kind": "struct",
         "fields": [
           {
-            "name": "cruncher_index",
-            "type": "u32"
-          },
-          {
-            "name": "cruncher",
+            "name": "claimer",
             "type": "pubkey"
           },
           {
-            "name": "epoch",
+            "name": "last_epoch",
             "type": "u64"
           },
           {

@@ -2,6 +2,7 @@ use {
     crate::utils::helpers::submit_transaction,
     anchor_lang::{InstructionData, ToAccountMetas},
     anchor_spl::token::spl_token,
+    coordinator_pool::{accounts::ClaimCrunchEmissions, constants::ADDRESS_INDEX_MAP_ITEM_SEED},
     solana_program_test::BanksClient,
     solana_sdk::{
         instruction::Instruction,
@@ -20,7 +21,25 @@ pub async fn claim_cruncher_emissions(
     coordinator: &Pubkey,
     epoch_claim_record: &Pubkey,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let accounts = coordinator_pool::accounts::ClaimCruncherEmissions {
+    let (address_index_map_item_pubkey, _) = Pubkey::find_program_address(
+        &[
+            ADDRESS_INDEX_MAP_ITEM_SEED.as_bytes(),
+            payer.pubkey().as_ref(),
+        ],
+        &coordinator_pool::ID,
+    );
+
+    let address_index_map_item = if banks_client
+        .get_account(address_index_map_item_pubkey)
+        .await?
+        .is_some()
+    {
+        Some(address_index_map_item_pubkey)
+    } else {
+        None
+    };
+
+    let accounts = ClaimCrunchEmissions {
         payer: payer.pubkey(),
         coordinator_pool_data: *pool_data_pubkey,
         pool_config: *pool_config_pubkey,
@@ -28,10 +47,11 @@ pub async fn claim_cruncher_emissions(
         epoch_emission_custody: *epoch_emission_custody,
         coordinator: *coordinator,
         epoch_claim_record: *epoch_claim_record,
+        address_index_map_item,
         token_program: spl_token::ID,
     };
 
-    let data = coordinator_pool::instruction::ClaimCruncherEmissions {};
+    let data = coordinator_pool::instruction::ClaimCrunchEmissions {};
 
     let account_metas = accounts.to_account_metas(None);
 

@@ -71,14 +71,9 @@ async fn test_claim_cruncher_emissions_transfers_rewards() {
     )
     .await;
 
-    let epoch_claim_record = create_epoch_claim_record(
-        &mut ctx,
-        &coordinator_owner,
-        &cruncher_pubkey,
-        REWARD_EPOCH,
-        CRUNCHER_INDEX,
-    )
-    .await;
+    let epoch_claim_record =
+        create_epoch_claim_record(&mut ctx, &coordinator_owner, &cruncher_pubkey, REWARD_EPOCH)
+            .await;
 
     let coordinator_index = find_coordinator_index(&mut ctx, &coordinator_owner).await;
 
@@ -176,7 +171,6 @@ async fn create_epoch_claim_record(
     coordinator: &Pubkey,
     cruncher: &Pubkey,
     epoch: u64,
-    cruncher_index: u32,
 ) -> Pubkey {
     let (record_pubkey, bump) = Pubkey::find_program_address(
         &[
@@ -188,9 +182,8 @@ async fn create_epoch_claim_record(
     );
 
     let record = EpochClaimRecord {
-        cruncher_index,
-        cruncher: *cruncher,
-        epoch,
+        claimer: *cruncher,
+        last_epoch: epoch,
         bump,
     };
     let mut data = Vec::new();

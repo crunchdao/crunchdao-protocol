@@ -9,6 +9,7 @@ use {
                 EmissionCheckpoint, EmissionCheckpointsBuffer, MAX_CHECKPOINTS_PER_COORDINATOR,
             },
             emission_rewards,
+            event::ClaimTarget,
             fund_budget::FundBudget,
             season::Season,
         },
@@ -899,34 +900,32 @@ impl CoordinatorPoolData {
         Ok(())
     }
 
-    pub fn claim_emission_reward(
+    pub fn claim_emission_rewards<T: ClaimTarget>(
         &mut self,
         coordinator: &Pubkey,
-        cruncher_index: u32,
-        epoch: u64,
+        target: &T,
+        from_epoch: u64,
     ) -> Result<u64> {
         let coordinator_index = self.get_coordinator_index(&coordinator)?;
-        let event_index = (self.num_events + epoch - self.last_updated_epoch).try_into()?;
 
-        let reward_event = self.get_event_mut(event_index);
-        let coordinator_event_data = &mut reward_event.event_data[coordinator_index];
-        let crunch_rewards = &mut coordinator_event_data.crunch_rewards;
-        let reward_for_this_cruncher_maybe = crunch_rewards
-            .crunchers
-            .iter_mut()
-            .find(|reward| reward.cruncher == cruncher_index);
-
-        let reward = match reward_for_this_cruncher_maybe {
-            Some(reward_for_this_cruncher) => {
-                if reward_for_this_cruncher.claimed != 0 {
-                    return Ok(0);
-                }
-                reward_for_this_cruncher.claimed = 1;
-                reward_for_this_cruncher.amount
+        let mut last_event_index: usize = self.num_events.try_into()?;
+        let mut reward: u64 = 0;
+        loop {
+            if usize::try_from(self.num_events)? == last_event_index + MAX_EVENTS {
+                break;
             }
-            None => 0,
-        };
+            match last_event_index {
+                0 => break,
+                _ => last_event_index -= 1,
+            }
 
+            let event = self.get_event_mut(last_event_index);
+            if event.epoch < from_epoch {
+                break;
+            }
+
+            reward += target.claim_from_event(event, coordinator_index);
+        }
         Ok(reward)
     }
 }
@@ -943,7 +942,7 @@ mod tests {
             CRUNCH_DECIMALS_MULTIPLIER, MAX_COMPUTE_PROVIDERS_PER_EVENT, MAX_CRUNCHERS_PER_EVENT,
             MAX_DATA_PROVIDERS_PER_EVENT,
         },
-        crate::state::event::{CrunchRewards, CruncherRewardClaim},
+        crate::state::event::{CrunchRewards, CruncherClaimTarget, CruncherRewardClaim},
         crate::utils::types::FRAC_64_MULTIPLIER,
         staking::state::staking_positions_dynamic::{DynamicPositionArrayAccount, Position},
     };
@@ -1652,8 +1651,9 @@ mod tests {
 
         let epoch = 0;
         let cruncher_index = 10;
+        let cruncher_claim_target = CruncherClaimTarget { cruncher_index };
         let reward = pool_data
-            .claim_emission_reward(&coordinator_key, cruncher_index, epoch)
+            .claim_emission_rewards(&coordinator_key, &cruncher_claim_target, epoch)
             .unwrap();
         assert_eq!(reward, 0, "no events setup, should have 0 reward");
 
@@ -1685,13 +1685,14 @@ mod tests {
         };
         pool_data.events[0] = reward_event;
 
+        let target = CruncherClaimTarget { cruncher_index };
         let reward = pool_data
-            .claim_emission_reward(&coordinator_key, cruncher_index, epoch)
+            .claim_emission_rewards(&coordinator_key, &target, epoch)
             .unwrap();
         assert_eq!(reward, 100, "should get the amount");
 
         let reward = pool_data
-            .claim_emission_reward(&coordinator_key, cruncher_index, epoch)
+            .claim_emission_rewards(&coordinator_key, &target, epoch)
             .unwrap();
         assert_eq!(reward, 0, "should return 0, because already claimed");
     }

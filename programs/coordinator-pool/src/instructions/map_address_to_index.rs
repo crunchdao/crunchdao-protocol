@@ -14,7 +14,6 @@ use shared::checkpoint::CheckpointClaimRecord;
 use shared::constants::COORDINATOR_SEED_CONSTANT;
 use shared::coordinator::{Coordinator, CoordinatorState};
 use shared::utils::claim_record_address_for_cruncher_wallet;
-use staking::utils::get_current_epoch;
 
 #[derive(Accounts)]
 #[instruction(address: Pubkey)]
@@ -104,9 +103,7 @@ pub fn map_address_to_next_index(
     address_index_map_item.address = address;
 
     let epoch_claim_record = &mut ctx.accounts.epoch_claim_record;
-    epoch_claim_record.epoch = get_current_epoch()?;
-    epoch_claim_record.cruncher = address;
-    epoch_claim_record.cruncher_index = next_index as u32;
+    epoch_claim_record.claimer = address;
     epoch_claim_record.bump = ctx.bumps.epoch_claim_record;
     Ok(())
 }

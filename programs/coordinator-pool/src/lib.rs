@@ -226,7 +226,7 @@ pub mod coordinator_pool {
         instructions::map_address_to_index::map_address_to_next_index(ctx, address)
     }
 
-    pub fn claim_cruncher_emissions(ctx: Context<ClaimCruncherEmissions>) -> Result<u64> {
-        instructions::claim_cruncher_emissions(ctx)
+    pub fn claim_crunch_emissions(ctx: Context<ClaimCrunchEmissions>) -> Result<u64> {
+        instructions::claim_crunch_emissions(ctx)
     }
 }
