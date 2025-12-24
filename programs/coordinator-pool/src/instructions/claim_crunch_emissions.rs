@@ -69,6 +69,9 @@ pub fn claim_crunch_emissions(ctx: Context<ClaimCrunchEmissions>) -> Result<u64>
     let token_program = &ctx.accounts.token_program;
     let coordinator = &ctx.accounts.coordinator;
 
+    /// Now we are claiming either cruncher rewards
+    /// or the total provider rewards. Maybe we should combine that completely if a cruncher can also be a provider
+    /// Need to decide
     let reward = if let Some(address_index_map_item) = address_index_map_item_maybe {
         let target = CruncherClaimTarget {
             cruncher_index: address_index_map_item.index,
