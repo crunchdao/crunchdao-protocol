@@ -1,0 +1,186 @@
+# High Demand 5 Coordinator Scenario
+# Tests APR dynamics with oversaturated effective stake and checkpoint timing
+
+name: "High Demand - 5 Coordinators"
+description: |
+  Simulates high staking demand with 5 coordinators competing for delegations.
+  Total stake (12M) far exceeds individual caps (1M each), creating APR volatility
+  as stakers chase returns and coordinators hit effective stake limits.
+
+protocol:
+  total_epochs: 75  # 3 years (52 weeks/year × 3)
+  epochs_per_week: 1  # Weekly epochs
+
+  emissions:
+    base_emission_per_epoch: 1_000_000  # 1M CRNCH per week
+    max_effective_stake: 1_000_000  # 1M cap - easy to exceed
+    coordinator_fund_percentage: 30
+    staker_fund_percentage: 70
+
+  coordinator_parameters:
+    min_activation_selfstake: 10_000  # 10K minimum
+    min_active_stake: 10_000
+
+coordinators:
+  # Coordinator 0: Early mover, aggressive self-stake
+  - pubkey: "CRD11111111111111111111111111111111111111111"
+    emission_config:
+      coordinator_percentage: 35
+      staker_percentage: 55
+      crunch_fund_percentage: 10
+    strategy:
+      class: "StaticConfig"
+      params:
+        initial_self_stake: 300_000  # 300K self-stake (30% of cap)
+        start_epoch: 0
+    checkpoint_config:
+      enabled: true
+      start_epoch: 10
+      frequency: 4  # Every 4 weeks
+      cruncher_percentage: 0.60
+      compute_percentage: 0.25
+      data_percentage: 0.15
+
+  # Coordinator 1: Balanced approach
+  - pubkey: "CRD22222222222222222222222222222222222222222"
+    emission_config:
+      coordinator_percentage: 40
+      staker_percentage: 50
+      crunch_fund_percentage: 10
+    strategy:
+      class: "StaticConfig"
+      params:
+        initial_self_stake: 200_000  # 200K self-stake (20% of cap)
+        start_epoch: 0
+    checkpoint_config:
+      enabled: true
+      start_epoch: 15  # Delayed start
+      frequency: 3
+      cruncher_percentage: 0.60
+      compute_percentage: 0.25
+      data_percentage: 0.15
+
+  # Coordinator 2: High delegator rewards
+  - pubkey: "CRD33333333333333333333333333333333333333333"
+    emission_config:
+      coordinator_percentage: 30  # Lower coordinator take
+      staker_percentage: 60  # Higher delegator rewards
+      crunch_fund_percentage: 10
+    strategy:
+      class: "StaticConfig"
+      params:
+        initial_self_stake: 150_000  # 150K self-stake (15% of cap)
+        start_epoch: 0
+    checkpoint_config:
+      enabled: true
+      start_epoch: 8  # Early checkpoint start
+      frequency: 5
+      cruncher_percentage: 0.60
+      compute_percentage: 0.25
+      data_percentage: 0.15
+
+  # Coordinator 3: Late entrant
+  - pubkey: "CRD44444444444444444444444444444444444444444"
+    emission_config:
+      coordinator_percentage: 38
+      staker_percentage: 52
+      crunch_fund_percentage: 10
+    strategy:
+      class: "StaticConfig"
+      params:
+        initial_self_stake: 250_000  # 250K self-stake (25% of cap)
+        start_epoch: 20  # Joins after 20 weeks
+    checkpoint_config:
+      enabled: true
+      start_epoch: 30
+      frequency: 4
+      cruncher_percentage: 0.60
+      compute_percentage: 0.25
+      data_percentage: 0.15
+
+  # Coordinator 4: Low self-stake, relies on delegations
+  - pubkey: "CRD55555555555555555555555555555555555555555"
+    emission_config:
+      coordinator_percentage: 32
+      staker_percentage: 58  # Very attractive to delegators
+      crunch_fund_percentage: 10
+    strategy:
+      class: "StaticConfig"
+      params:
+        initial_self_stake: 100_000  # Only 100K self-stake (10% of cap)
+        start_epoch: 5
+    checkpoint_config:
+      enabled: true
+      start_epoch: 12
+      frequency: 6  # Less frequent checkpoints
+      cruncher_percentage: 0.60
+      compute_percentage: 0.25
+      data_percentage: 0.15
+
+staker_groups:
+  # Group 1: Early APY optimizers (chase best returns aggressively)
+  - name: "Early APY Chasers"
+    count: 8
+    strategy:
+      class: "APYOptimizer"
+      params:
+        stake_amount: 500_000  # 500K each = 4M total
+        update_frequency: 2  # Check every 2 weeks
+        start_epoch: 2
+        min_apr_threshold: 10.0  # 10% minimum
+        min_apr_improvement: 15.0  # Switch if 15% better APR
+
+  # Group 2: Late APY optimizers (arrive when coordinators are saturated)
+  - name: "Late APY Chasers"
+    count: 6
+    strategy:
+      class: "APYOptimizer"
+      params:
+        stake_amount: 400_000  # 400K each = 2.4M total
+        update_frequency: 3  # Check every 3 weeks
+        start_epoch: 25
+        min_apr_threshold: 8.0
+        min_apr_improvement: 20.0  # More conservative switching
+
+  # Group 3: Whales that don't move often
+  - name: "Lazy Whales"
+    count: 3
+    strategy:
+      class: "Whale"
+      params:
+        total_stake: 1_000_000  # 1M each = 3M total
+        rebalance_frequency: 0  # Never rebalance
+        start_epoch: 1
+        preferred_coordinator: 0  # All prefer coordinator 0
+
+  # Group 4: Diversified stakers (spread risk)
+  - name: "Risk Averse Diversifiers"
+    count: 2
+    strategy:
+      class: "Diversified"
+      params:
+        total_stake: 600_000  # 600K each = 1.2M total
+        allocation:
+          "0": 0.25
+          "1": 0.25
+          "2": 0.25
+          "3": 0.25
+        start_epoch: 3
+        rebalance_frequency: 0
+
+  # Group 5: Gradual builders (slowly add stake)
+  - name: "Gradual Accumulators"
+    count: 4
+    strategy:
+      class: "GradualBuilder"
+      params:
+        target_stake: 400_000  # 400K each = 1.6M total
+        epochs_to_target: 40  # Build over 40 weeks
+        coordinator_index: 2  # Target coordinator 2 (high delegator %)
+        start_epoch: 10
+
+# Total stake: 4M + 2.4M + 3M + 1.2M + 1.6M = 12.2M
+# vs 5M total effective stake capacity (5 coordinators × 1M each)
+# Oversaturation ratio: 2.44x (244% of capacity!)
+
+seasons: []  # No seasons - focus on organic APR dynamics

@@ -17,10 +17,7 @@ seasons:
     start_epoch: 4
     end_epoch: 15  # 12 weeks (weeks 4-15 inclusive)
     emission_multiplier: 1.0
-    coordinators:
-      - "CRD11111111111111111111111111111111111111111"  # AggressiveGrowth 1
-      - "CRD22222222222222222222222222222222222222222"  # Conservative 2
-      - "CRD33333333333333333333333333333333333333333"  # AggressiveGrowth 3
+    coordinators: [0, 1, 2]  # AggressiveGrowth 1, Conservative 2, AggressiveGrowth 3
 
 coordinators:
   - name: "AggressiveGrowth 1"

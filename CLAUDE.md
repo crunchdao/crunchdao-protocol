@@ -87,6 +87,24 @@ lib/
 
 The `modeling/` directory contains Python simulation tools for tokenomics analysis and audit.
 
+### CRITICAL: Testing Before Delivery
+
+**MANDATORY: Always run the validation test suite before passing work back to the user.**
+
+```bash
+cd modeling
+source .venv/bin/activate && python tests/test_simulation_scenarios.py
+```
+
+This test suite validates:
+- ✅ All scenario pubkeys are valid Base58 (44 chars)
+- ✅ All scenarios load without errors
+- ✅ Baseline scenario runs end-to-end
+- ✅ All notebook helper functions work
+- ✅ All staker strategies can be instantiated
+
+**DO NOT** return work to the user if any tests fail. Fix all issues first.
+
 ### Documentation (Always Consult First!)
 
 When working on **any tokenomics, emissions, APR, or financial calculations**, consult these docs:
