@@ -104,7 +104,7 @@ impl Event {
     pub fn claim_by_provider(&mut self, coordinator_index: usize, provider_wallet: Pubkey) -> u64 {
         let reward_for_this_data_provider_maybe = self.event_data[coordinator_index]
             .crunch_rewards
-            .compute_providers
+            .data_providers
             .iter_mut()
             .find(|reward| reward.wallet == provider_wallet);
 
@@ -121,7 +121,7 @@ impl Event {
 
         let reward_for_this_compute_provider_maybe = self.event_data[coordinator_index]
             .crunch_rewards
-            .data_providers
+            .compute_providers
             .iter_mut()
             .find(|reward| reward.wallet == provider_wallet);
 
