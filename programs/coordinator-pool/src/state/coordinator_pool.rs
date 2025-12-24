@@ -934,7 +934,7 @@ impl CoordinatorPoolData {
 mod tests {
     use std::collections::HashMap;
 
-    use crate::state::event::ProviderRewardClaim;
+    use crate::state::emission_checkpoint::ComputeProviderReward;
 
     use {
         super::*,
@@ -942,7 +942,10 @@ mod tests {
             CRUNCH_DECIMALS_MULTIPLIER, MAX_COMPUTE_PROVIDERS_PER_EVENT, MAX_CRUNCHERS_PER_EVENT,
             MAX_DATA_PROVIDERS_PER_EVENT,
         },
-        crate::state::event::{CrunchRewards, CruncherClaimTarget, CruncherRewardClaim},
+        crate::state::event::{
+            CrunchRewards, CruncherClaimTarget, CruncherRewardClaim, ProviderClaimTarget,
+            ProviderRewardClaim,
+        },
         crate::utils::types::FRAC_64_MULTIPLIER,
         staking::state::staking_positions_dynamic::{DynamicPositionArrayAccount, Position},
     };
@@ -1664,10 +1667,43 @@ mod tests {
             claimed: 0,
             _padding2: [0; 3],
         };
+
+        let provider_wallet = Pubkey::new_unique();
+        let mut data_provider_rewards =
+            [ProviderRewardClaim::default(); MAX_DATA_PROVIDERS_PER_EVENT];
+        let mut compute_provider_rewards =
+            [ProviderRewardClaim::default(); MAX_DATA_PROVIDERS_PER_EVENT];
+
+        data_provider_rewards[0] = ProviderRewardClaim {
+            amount: 100,
+            wallet: Pubkey::new_unique(),
+            claimed: 0,
+            _padding: [0; 7],
+        };
+        compute_provider_rewards[0] = ProviderRewardClaim {
+            amount: 400,
+            wallet: Pubkey::new_unique(),
+            claimed: 0,
+            _padding: [0; 7],
+        };
+
+        data_provider_rewards[1] = ProviderRewardClaim {
+            amount: 400,
+            wallet: provider_wallet,
+            claimed: 0,
+            _padding: [0; 7],
+        };
+        compute_provider_rewards[1] = ProviderRewardClaim {
+            amount: 1400,
+            wallet: provider_wallet,
+            claimed: 0,
+            _padding: [0; 7],
+        };
+
         let crunch_rewards = CrunchRewards {
             crunchers: cruncher_rewards,
-            data_providers: [ProviderRewardClaim::default(); MAX_DATA_PROVIDERS_PER_EVENT],
-            compute_providers: [ProviderRewardClaim::default(); MAX_COMPUTE_PROVIDERS_PER_EVENT],
+            data_providers: data_provider_rewards,
+            compute_providers: compute_provider_rewards,
         };
 
         let mut event_data = [CoordinatorEventData::default(); MAX_COORDINATORS];
@@ -1684,17 +1720,49 @@ mod tests {
             event_data: event_data,
         };
         pool_data.events[0] = reward_event;
+        pool_data.num_events = 1;
 
-        let target = CruncherClaimTarget { cruncher_index };
+        let target_cruncher = CruncherClaimTarget { cruncher_index };
         let reward = pool_data
-            .claim_emission_rewards(&coordinator_key, &target, epoch)
+            .claim_emission_rewards(&coordinator_key, &target_cruncher, epoch)
             .unwrap();
         assert_eq!(reward, 100, "should get the amount");
 
         let reward = pool_data
-            .claim_emission_rewards(&coordinator_key, &target, epoch)
+            .claim_emission_rewards(&coordinator_key, &target_cruncher, epoch)
             .unwrap();
         assert_eq!(reward, 0, "should return 0, because already claimed");
+
+        let target_povider = ProviderClaimTarget {
+            wallet: provider_wallet,
+        };
+        let reward_provider = pool_data
+            .claim_emission_rewards(&coordinator_key, &target_povider, epoch)
+            .unwrap();
+        assert_eq!(
+            reward_provider, 1800,
+            "should get the reward for the coordinator {}",
+            coordinator_key
+        );
+
+        let count_compute_provider_claimed = pool_data.events[0].event_data[0]
+            .crunch_rewards
+            .compute_providers
+            .iter()
+            .filter(|r| r.claimed > 0)
+            .count();
+
+        let count_data_provider_claimed = pool_data.events[0].event_data[0]
+            .crunch_rewards
+            .data_providers
+            .iter()
+            .filter(|r| r.claimed > 0)
+            .count();
+        assert_eq!(
+            count_compute_provider_claimed + count_data_provider_claimed,
+            2,
+            "one reward for compute and one for data should be claimed"
+        )
     }
 
     #[test]
