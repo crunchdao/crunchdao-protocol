@@ -14,7 +14,6 @@ declare_id!("CR5swbhX9CQQG59Bs9No2UEM7nqgTWW9LYKb8dtbHSvS");
 
 #[program]
 pub mod coordinator_pool {
-
     use super::*;
 
     pub fn initialize_pool(
