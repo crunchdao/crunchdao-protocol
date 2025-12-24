@@ -20,8 +20,9 @@ pub async fn claim_cruncher_emissions(
     epoch_emission_custody: &Pubkey,
     coordinator: &Pubkey,
     epoch_claim_record: &Pubkey,
+    address_index_map_item_override: Option<Pubkey>,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let (address_index_map_item_pubkey, _) = Pubkey::find_program_address(
+    let (derived_map_item_pubkey, _) = Pubkey::find_program_address(
         &[
             ADDRESS_INDEX_MAP_ITEM_SEED.as_bytes(),
             payer.pubkey().as_ref(),
@@ -29,12 +30,14 @@ pub async fn claim_cruncher_emissions(
         &coordinator_pool::ID,
     );
 
+    let target_map_item_pubkey = address_index_map_item_override.unwrap_or(derived_map_item_pubkey);
+
     let address_index_map_item = if banks_client
-        .get_account(address_index_map_item_pubkey)
+        .get_account(target_map_item_pubkey)
         .await?
         .is_some()
     {
-        Some(address_index_map_item_pubkey)
+        Some(target_map_item_pubkey)
     } else {
         None
     };
