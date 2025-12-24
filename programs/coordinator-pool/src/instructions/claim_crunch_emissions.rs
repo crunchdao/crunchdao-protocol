@@ -69,34 +69,27 @@ pub fn claim_crunch_emissions(ctx: Context<ClaimCrunchEmissions>) -> Result<u64>
     let token_program = &ctx.accounts.token_program;
     let coordinator = &ctx.accounts.coordinator;
 
-    let mut total_reward: u64 = 0;
+    let reward = if let Some(address_index_map_item) = address_index_map_item_maybe {
+        let target = CruncherClaimTarget {
+            cruncher_index: address_index_map_item.index,
+        };
+        coordinator_pool_data.claim_emission_rewards(
+            &coordinator.key(),
+            &target,
+            epoch_claim_record.last_epoch,
+        )?
+    } else {
+        let target = ProviderClaimTarget {
+            wallet: epoch_claim_record.claimer,
+        };
+        coordinator_pool_data.claim_emission_rewards(
+            &coordinator.key(),
+            &target,
+            epoch_claim_record.last_epoch,
+        )?
+    };
 
-    match address_index_map_item_maybe {
-        Some(address_index_map_item) => {
-            let target = CruncherClaimTarget {
-                cruncher_index: address_index_map_item.index,
-            };
-            let reward = coordinator_pool_data.claim_emission_rewards(
-                &coordinator.key(),
-                &target,
-                epoch_claim_record.last_epoch,
-            )?;
-            total_reward = total_reward.saturating_add(reward);
-        }
-        None => {
-            let target = ProviderClaimTarget {
-                wallet: epoch_claim_record.claimer,
-            };
-            let reward = coordinator_pool_data.claim_emission_rewards(
-                &coordinator.key(),
-                &target,
-                epoch_claim_record.last_epoch,
-            )?;
-            total_reward = total_reward.saturating_add(reward);
-        }
-    }
-
-    if total_reward == 0 {
+    if reward == 0 {
         epoch_claim_record.advance(get_current_epoch()?)?;
         return Ok(0);
     }
@@ -113,8 +106,8 @@ pub fn claim_crunch_emissions(ctx: Context<ClaimCrunchEmissions>) -> Result<u64>
     let transfer_ctx =
         CpiContext::new(token_program.to_account_info(), cpi_accounts).with_signer(signer_seeds);
 
-    anchor_spl::token::transfer(transfer_ctx, total_reward)?;
+    anchor_spl::token::transfer(transfer_ctx, reward)?;
 
     epoch_claim_record.advance(get_current_epoch()?)?;
-    Ok(total_reward)
+    Ok(reward)
 }
