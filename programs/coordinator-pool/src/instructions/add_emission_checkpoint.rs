@@ -183,13 +183,16 @@ pub fn add_emission_checkpoint(
     // Calculate the ring buffer index for this coordinator
     let checkpoint_ring_index = (checkpoint_count as usize) % MAX_CHECKPOINTS_PER_COORDINATOR;
 
+    // Read last_processed_epoch before taking mutable reference
+    let current_epoch = get_current_epoch()?;
+    let last_processed_epoch = emission_checkpoints.last_processed_epoch;
+
     // Get mutable reference to the checkpoint slot in the ring buffer
     let checkpoint = &mut emission_checkpoints.checkpoint_events.checkpoints[coordinator_index]
         [checkpoint_ring_index];
 
-    let current_epoch = get_current_epoch()?;
     require!(
-        checkpoint.epoch < current_epoch,
+        checkpoint.epoch <= last_processed_epoch,
         CoordinatorPoolError::CheckpointBufferNeedsAdvancing
     );
     // Set the crunch and epoch

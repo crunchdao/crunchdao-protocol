@@ -531,6 +531,8 @@ impl CoordinatorPoolData {
         event.epoch = epoch_advance_from;
         event.total_emission = total_epoch_emissions;
 
+        params.emission_checkpoints_buffer.last_processed_epoch = epoch_advance_from;
+
         self.claimable_rewards += total_epoch_emissions - total_expired;
         self.num_events += 1;
         self.last_updated_epoch = epoch_advance_to;
