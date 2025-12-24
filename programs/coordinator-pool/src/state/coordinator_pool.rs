@@ -1745,16 +1745,37 @@ mod tests {
             coordinator_key
         );
 
-        let count_compute_provider_claimed = pool_data.events[0].event_data[0]
+        let compute_provider_rewards = pool_data.events[0].event_data[0]
             .crunch_rewards
-            .compute_providers
+            .compute_providers;
+        let data_provider_rewards = pool_data.events[0].event_data[0]
+            .crunch_rewards
+            .data_providers;
+
+        let count_compute_provider_not_claimed = compute_provider_rewards
+            .iter()
+            .filter(|r| r.claimed == 0)
+            .count();
+        assert!(
+            count_compute_provider_not_claimed > 0,
+            "some rewards should not be claimed"
+        );
+
+        let count_data_provider_not_claimed = data_provider_rewards
+            .iter()
+            .filter(|r| r.claimed == 0)
+            .count();
+        assert!(
+            count_data_provider_not_claimed > 0,
+            "some rewards should not be claimed"
+        );
+
+        let count_compute_provider_claimed = compute_provider_rewards
             .iter()
             .filter(|r| r.claimed > 0)
             .count();
 
-        let count_data_provider_claimed = pool_data.events[0].event_data[0]
-            .crunch_rewards
-            .data_providers
+        let count_data_provider_claimed = data_provider_rewards
             .iter()
             .filter(|r| r.claimed > 0)
             .count();
