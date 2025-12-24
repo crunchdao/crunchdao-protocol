@@ -187,13 +187,14 @@ pub fn add_emission_checkpoint(
     let checkpoint = &mut emission_checkpoints.checkpoint_events.checkpoints[coordinator_index]
         [checkpoint_ring_index];
 
+    let current_epoch = get_current_epoch()?;
     require!(
-        checkpoint.epoch < get_current_epoch()?,
+        checkpoint.epoch < current_epoch,
         CoordinatorPoolError::CheckpointBufferNeedsAdvancing
     );
     // Set the crunch and epoch
     checkpoint.crunch = ctx.accounts.crunch.key();
-    checkpoint.epoch = coordinator_pool_data.last_updated_epoch + 1;
+    checkpoint.epoch = current_epoch;
 
     // Initialize all emissions to default (zero)
     checkpoint.crunchers = [CruncherReward {

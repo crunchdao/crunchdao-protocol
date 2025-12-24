@@ -458,7 +458,7 @@ impl CoordinatorPoolData {
                 let (epoch_checkpoints_receipt, epoch_emission_rewards) = self
                     .process_crunch_checkpoints(
                         coordinator_index,
-                        epoch_advance_to,
+                        epoch_advance_from,
                         &checkpoints,
                     )?;
 
