@@ -80,6 +80,7 @@ pub fn claim_crunch_emissions(ctx: Context<ClaimCrunchEmissions>) -> Result<u64>
             &coordinator.key(),
             &target,
             epoch_claim_record.last_epoch,
+            get_current_epoch()?,
         )?
     } else {
         let target = ProviderClaimTarget {
@@ -89,6 +90,7 @@ pub fn claim_crunch_emissions(ctx: Context<ClaimCrunchEmissions>) -> Result<u64>
             &coordinator.key(),
             &target,
             epoch_claim_record.last_epoch,
+            get_current_epoch()?,
         )?
     };
 
@@ -111,6 +113,6 @@ pub fn claim_crunch_emissions(ctx: Context<ClaimCrunchEmissions>) -> Result<u64>
 
     anchor_spl::token::transfer(transfer_ctx, reward)?;
 
-    epoch_claim_record.advance(coordinator_pool_data.last_updated_epoch)?;
+    epoch_claim_record.advance(get_current_epoch()?)?;
     Ok(reward)
 }

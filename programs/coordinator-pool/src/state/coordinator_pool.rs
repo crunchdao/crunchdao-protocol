@@ -905,7 +905,9 @@ impl CoordinatorPoolData {
         coordinator: &Pubkey,
         target: &T,
         from_epoch: u64,
+        current_epoch: u64,
     ) -> Result<u64> {
+        self.assert_up_to_date(current_epoch)?;
         let coordinator_index = self.get_coordinator_index(&coordinator)?;
 
         let mut last_event_index: usize = self.num_events.try_into()?;
@@ -1643,6 +1645,7 @@ mod tests {
 
     #[test]
     fn test_claim_emission_reward() {
+        let current_epoch = 0;
         let mut pool_data = unsafe {
             let layout = std::alloc::Layout::new::<CoordinatorPoolData>();
             let ptr = std::alloc::alloc_zeroed(layout) as *mut CoordinatorPoolData;
@@ -1656,7 +1659,12 @@ mod tests {
         let cruncher_index = 10;
         let cruncher_claim_target = CruncherClaimTarget { cruncher_index };
         let reward = pool_data
-            .claim_emission_rewards(&coordinator_key, &cruncher_claim_target, epoch)
+            .claim_emission_rewards(
+                &coordinator_key,
+                &cruncher_claim_target,
+                epoch,
+                current_epoch,
+            )
             .unwrap();
         assert_eq!(reward, 0, "no events setup, should have 0 reward");
 
@@ -1724,12 +1732,12 @@ mod tests {
 
         let target_cruncher = CruncherClaimTarget { cruncher_index };
         let reward = pool_data
-            .claim_emission_rewards(&coordinator_key, &target_cruncher, epoch)
+            .claim_emission_rewards(&coordinator_key, &target_cruncher, epoch, current_epoch)
             .unwrap();
         assert_eq!(reward, 100, "should get the amount");
 
         let reward = pool_data
-            .claim_emission_rewards(&coordinator_key, &target_cruncher, epoch)
+            .claim_emission_rewards(&coordinator_key, &target_cruncher, epoch, current_epoch)
             .unwrap();
         assert_eq!(reward, 0, "should return 0, because already claimed");
 
@@ -1737,7 +1745,7 @@ mod tests {
             wallet: provider_wallet,
         };
         let reward_provider = pool_data
-            .claim_emission_rewards(&coordinator_key, &target_povider, epoch)
+            .claim_emission_rewards(&coordinator_key, &target_povider, epoch, current_epoch)
             .unwrap();
         assert_eq!(
             reward_provider, 1800,

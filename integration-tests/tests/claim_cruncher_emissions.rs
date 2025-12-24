@@ -126,12 +126,14 @@ async fn test_claim_crunch_emissions_transfers_cruncher_rewards() {
             &ctx.pool_data_pubkey,
         )
         .await;
+        snapshot.last_updated_epoch = REWARD_EPOCH;
         let reward = snapshot
             .claim_emission_rewards(
                 &coordinator_owner,
                 &CruncherClaimTarget {
                     cruncher_index: CRUNCHER_INDEX,
                 },
+                REWARD_EPOCH,
                 REWARD_EPOCH,
             )
             .unwrap();
@@ -274,12 +276,15 @@ async fn test_claim_crunch_emissions_transfers_provider_rewards() {
             &ctx.pool_data_pubkey,
         )
         .await;
+
+        snapshot.last_updated_epoch = REWARD_EPOCH;
         let reward = snapshot
             .claim_emission_rewards(
                 &coordinator_owner,
                 &ProviderClaimTarget {
                     wallet: provider_pubkey,
                 },
+                REWARD_EPOCH,
                 REWARD_EPOCH,
             )
             .unwrap();
