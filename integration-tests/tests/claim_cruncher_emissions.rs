@@ -156,7 +156,7 @@ async fn test_claim_crunch_emissions_transfers_cruncher_rewards() {
         0
     );
 
-    force_epoch(&mut ctx, 4).await;
+    force_epoch(&mut ctx, LAST_UPDATED_EPOCH).await;
     let clock = ctx.banks_client.get_sysvar::<Clock>().await.unwrap();
     let current_epoch = (clock.unix_timestamp.max(0) as u64) / EPOCH_DURATION;
     assert!(current_epoch > REWARD_EPOCH);
@@ -307,7 +307,7 @@ async fn test_claim_crunch_emissions_transfers_provider_rewards() {
         0
     );
 
-    force_epoch(&mut ctx, 4).await;
+    force_epoch(&mut ctx, LAST_UPDATED_EPOCH).await;
     let clock = ctx.banks_client.get_sysvar::<Clock>().await.unwrap();
     let current_epoch = (clock.unix_timestamp.max(0) as u64) / EPOCH_DURATION;
     assert!(current_epoch > REWARD_EPOCH);
