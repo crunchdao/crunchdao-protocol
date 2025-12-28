@@ -66,8 +66,11 @@ class CheckpointDrainer(CoordinatorStrategy):
             self.crunch_pubkey = self.params['crunch_pubkey']
         else:
             # Create valid base58 pubkey (base58 alphabet: 123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz)
-            # Use coordinator index + padding with '1' (valid base58)
-            self.crunch_pubkey = f"CRUNCH{coordinator_idx+1}{'1' * (38 - len(str(coordinator_idx+1)))}"  # 44 chars total
+            # Note: '0', 'O', 'I', 'l' are NOT valid base58 characters
+            # Use coordinator index in hex (no '0') + padding with '1' (valid base58)
+            idx_str = hex(coordinator_idx + 1)[2:].upper()  # Convert to hex, remove '0x', uppercase
+            idx_str = idx_str.replace('0', 'Z')  # Replace any '0' with 'Z'
+            self.crunch_pubkey = f"CRUNCH{idx_str}{'1' * (38 - len(idx_str))}"  # 44 chars total
 
         self.has_staked = False
 

@@ -14,8 +14,20 @@ from typing import Dict, Tuple, Optional
 
 import numpy as np
 import pandas as pd
+
+# Configure matplotlib for non-interactive use BEFORE importing pyplot
+# This prevents hanging in Jupyter notebooks
+import matplotlib
+matplotlib.use('Agg')  # Non-interactive backend
 import matplotlib.pyplot as plt
 import seaborn as sns
+
+# Import IPython display for showing images in notebooks
+try:
+    from IPython.display import Image, display
+    IPYTHON_AVAILABLE = True
+except ImportError:
+    IPYTHON_AVAILABLE = False
 
 # Ensure parent directory is in path for imports
 if '../..' not in sys.path:
@@ -89,6 +101,9 @@ def run_and_extract_data(engine: SimulationEngine) -> pd.DataFrame:
     """
     Run the simulation and return the results DataFrame.
 
+    IMPORTANT: This function may hang in Jupyter notebooks due to Rust binding conflicts.
+    Use run_scenario_subprocess() instead for Jupyter compatibility.
+
     Args:
         engine: SimulationEngine instance
 
@@ -112,6 +127,123 @@ def run_and_extract_data(engine: SimulationEngine) -> pd.DataFrame:
     print()
 
     return df
+
+
+def run_scenario_subprocess(scenario_name: str, force_rerun: bool = False) -> Tuple[pd.DataFrame, Path]:
+    """
+    Run a simulation scenario in a subprocess to avoid Jupyter kernel hanging.
+
+    This is the RECOMMENDED way to run simulations in Jupyter notebooks, as it avoids
+    conflicts between the Rust bindings and Jupyter's event loop.
+
+    Args:
+        scenario_name: Name of the scenario YAML file (without .yaml extension)
+        force_rerun: If True, always run simulation. If False, load from cache if available.
+
+    Returns:
+        Tuple of (DataFrame with results, output directory path)
+
+    Example:
+        df, output_dir = run_scenario_subprocess("high_demand_5_coordinators")
+    """
+    import subprocess
+    import os
+
+    # Determine paths
+    current_dir = Path.cwd()
+    if current_dir.name == 'modeling':
+        modeling_dir = current_dir
+    elif 'modeling' in [p.name for p in current_dir.parents]:
+        modeling_dir = [p for p in current_dir.parents if p.name == 'modeling'][0]
+    else:
+        modeling_dir = current_dir
+
+    output_dir = modeling_dir / "output" / scenario_name
+    output_dir.mkdir(parents=True, exist_ok=True)
+    results_file = output_dir / "simulation_results.csv"
+
+    # Check if we can use cached results
+    if not force_rerun and results_file.exists():
+        print(f"📁 Loading cached results from {results_file}")
+        df = pd.read_csv(results_file)
+        print(f"✓ Loaded {len(df)} epochs from cache")
+        return df, output_dir
+
+    # Run simulation in subprocess
+    print("=" * 70)
+    print("RUNNING SIMULATION IN SUBPROCESS")
+    print("=" * 70)
+    print(f"Scenario: {scenario_name}")
+    print(f"Output: {output_dir}")
+    print()
+
+    # Find Python interpreter in virtual environment
+    venv_python = modeling_dir / ".venv" / "bin" / "python"
+    if not venv_python.exists():
+        venv_python = "python"  # Fallback to system python
+
+    scenario_file = modeling_dir / "scenarios" / f"{scenario_name}.yaml"
+
+    # Create subprocess command
+    subprocess_code = f"""
+import sys
+from pathlib import Path
+
+# Add modeling directory to path
+sys.path.insert(0, '{modeling_dir}')
+
+from crunch_sim import SimulationEngine
+
+print('Loading scenario: {scenario_name}')
+engine = SimulationEngine(config_path='{scenario_file}')
+
+print('Running setup...')
+engine.setup()
+
+print(f'Running simulation: {{engine.total_epochs}} epochs...')
+df = engine.run()
+
+print(f'Saving results to: {results_file}')
+df.to_csv('{results_file}', index=False)
+
+print(f'✓ Completed {{len(df)}} epochs')
+print(f'✓ Results saved to {results_file}')
+"""
+
+    # Run subprocess
+    result = subprocess.run(
+        [str(venv_python), '-c', subprocess_code],
+        capture_output=True,
+        text=True,
+        cwd=str(modeling_dir)
+    )
+
+    # Print subprocess output
+    if result.stdout:
+        print(result.stdout)
+
+    # Check for errors
+    if result.returncode != 0:
+        print(f"\n❌ SIMULATION FAILED")
+        print("=" * 70)
+        if result.stderr:
+            print("Error output:")
+            print(result.stderr)
+        raise Exception(f"Simulation subprocess failed with code {result.returncode}")
+
+    # Load results
+    print(f"\n📊 Loading results from {results_file}")
+    df = pd.read_csv(results_file)
+
+    print("=" * 70)
+    print("SIMULATION COMPLETE")
+    print("=" * 70)
+    print(f"✓ Total epochs: {len(df)}")
+    print(f"✓ Columns: {len(df.columns)}")
+    print(f"✓ Output directory: {output_dir}")
+    print()
+
+    return df, output_dir
 
 
 def calculate_summary_statistics(engine: SimulationEngine, df: pd.DataFrame) -> None:
@@ -245,11 +377,29 @@ def plot_global_metrics_dashboard(
         weighted_del_apr = sum(apr * stake for apr, stake in del_aprs) / total_other_stake if total_other_stake > 0 else 0
         global_delegator_apr.append(weighted_del_apr)
 
-    # Create 2x2 grid
-    fig, ((ax1, ax2), (ax3, ax4)) = plt.subplots(2, 2, figsize=(16, 10))
+    # Calculate total fund balances across all coordinators
+    global_fund_balance = sum(df[f'coord{i}_fund_balance'] for i in range(len(engine.coordinators)))
+
+    # Calculate liquidity metrics
+    # Total Locked = Stakes + Fund Balances
+    total_locked = global_total_stake + global_fund_balance
+
+    # Cumulative emissions
+    cumulative_emissions = df['total_emission'].cumsum()
+
+    # Net circulating = Cumulative Emissions - Total Locked
+    net_circulating = cumulative_emissions - total_locked
+
+    # Calculate flow rates (change per epoch)
+    emission_rate = df['total_emission']
+    locked_rate = total_locked.diff().fillna(0)  # Change in locked funds per epoch
+    net_flow_rate = emission_rate - locked_rate
+
+    # Create 2x3 grid
+    fig, ((ax1, ax2), (ax3, ax4), (ax5, ax6)) = plt.subplots(3, 2, figsize=(16, 15))
     fig.suptitle('Global Metrics Dashboard', fontsize=16, fontweight='bold')
 
-    # 1. Total Stake
+    # Row 1, Panel 1: Total Stake
     add_season_shading(ax1)
     ax1.plot(df['epoch'], global_total_stake, linewidth=2, color='#2E86AB', label='Total Stake')
     ax1.fill_between(df['epoch'], 0, global_total_stake, alpha=0.3, color='#2E86AB')
@@ -259,7 +409,7 @@ def plot_global_metrics_dashboard(
     ax1.grid(True, alpha=0.3)
     ax1.legend()
 
-    # 2. Total Effective Stake
+    # Row 1, Panel 2: Total Effective Stake
     add_season_shading(ax2)
     ax2.plot(df['epoch'], global_effective_stake, linewidth=2, color='#A23B72', label='Effective Stake')
     ax2.fill_between(df['epoch'], 0, global_effective_stake, alpha=0.3, color='#A23B72')
@@ -269,7 +419,7 @@ def plot_global_metrics_dashboard(
     ax2.grid(True, alpha=0.3)
     ax2.legend()
 
-    # 3. Global Emissions
+    # Row 2, Panel 3: Global Emissions
     add_season_shading(ax3)
     ax3.plot(df['epoch'], df['total_emission'], linewidth=2, color='#F18F01', label='Total Emissions')
     ax3.fill_between(df['epoch'], 0, df['total_emission'], alpha=0.3, color='#F18F01')
@@ -279,7 +429,7 @@ def plot_global_metrics_dashboard(
     ax3.grid(True, alpha=0.3)
     ax3.legend()
 
-    # 4. Global Weighted APR
+    # Row 2, Panel 4: Global Weighted APR
     add_season_shading(ax4)
     ax4.plot(df['epoch'], global_coordinator_apr, linewidth=2, label='Coordinator APR', color='#2E86AB')
     ax4.plot(df['epoch'], global_delegator_apr, linewidth=2, label='Delegator APR', color='#A23B72')
@@ -289,9 +439,38 @@ def plot_global_metrics_dashboard(
     ax4.grid(True, alpha=0.3)
     ax4.legend()
 
+    # Row 3, Panel 5: Cumulative Liquidity Flow
+    add_season_shading(ax5)
+    ax5.plot(df['epoch'], cumulative_emissions, linewidth=2.5, color='#2E86AB', label='Cumulative Emissions')
+    ax5.plot(df['epoch'], total_locked, linewidth=2.5, color='#D62828', label='Total Locked (Stakes + Funds)')
+    ax5.plot(df['epoch'], net_circulating, linewidth=2.5, color='#06A77D', label='Net Circulating', linestyle='--')
+    ax5.axhline(y=0, color='gray', linestyle=':', alpha=0.5)
+    ax5.set_xlabel('Epoch')
+    ax5.set_ylabel('CRNCH')
+    ax5.set_title('Cumulative Liquidity Flow (Net Emission vs Absorption)')
+    ax5.grid(True, alpha=0.3)
+    ax5.legend()
+
+    # Row 3, Panel 6: Liquidity Flow Rate (per epoch)
+    add_season_shading(ax6)
+    ax6.plot(df['epoch'], emission_rate, linewidth=2, color='#2E86AB', label='Emission Rate', alpha=0.8)
+    ax6.plot(df['epoch'], locked_rate, linewidth=2, color='#D62828', label='Lock Rate (Δ Locked)', alpha=0.8)
+    ax6.plot(df['epoch'], net_flow_rate, linewidth=2.5, color='#06A77D', label='Net Flow Rate', linestyle='--')
+    ax6.axhline(y=0, color='gray', linestyle=':', alpha=0.5)
+    ax6.set_xlabel('Epoch')
+    ax6.set_ylabel('CRNCH per Epoch')
+    ax6.set_title('Liquidity Flow Rate (Epoch-by-Epoch)')
+    ax6.grid(True, alpha=0.3)
+    ax6.legend()
+
     plt.tight_layout()
-    plt.savefig(output_dir / 'global_metrics_dashboard.png', dpi=150, bbox_inches='tight')
-    plt.show()
+    img_path = output_dir / 'global_metrics_dashboard.png'
+    plt.savefig(img_path, dpi=150, bbox_inches='tight')
+    plt.close()
+
+    # Display the image in Jupyter notebook
+    if IPYTHON_AVAILABLE:
+        display(Image(filename=str(img_path)))
 
 
 def plot_coordinator_metrics_dashboard(
@@ -305,7 +484,7 @@ def plot_coordinator_metrics_dashboard(
     Create a comprehensive per-coordinator metrics dashboard with key metrics tiled in a grid.
 
     Metrics shown:
-    1. Activity Status (active/inactive over time)
+    1. Stake Evolution & Activity Status (self, delegated, total, effective stake with active/inactive background)
     2. APR (Coordinator vs Delegator)
     3. Emissions Received per Epoch (by category)
     4. Fund Balances (Coordinator, Delegator, Crunch funds stacked)
@@ -336,18 +515,39 @@ def plot_coordinator_metrics_dashboard(
     fig, ((ax1, ax2), (ax3, ax4)) = plt.subplots(2, 2, figsize=(16, 10))
     fig.suptitle(f'{coord_name} - Coordinator Metrics Dashboard', fontsize=16, fontweight='bold')
 
-    # 1. Activity Status
+    # 1. Stake Metrics with Activity Status
     add_season_shading(ax1)
-    ax1.fill_between(df['epoch'], 0, is_active, alpha=0.6, color='#06A77D', label='Active')
-    ax1.fill_between(df['epoch'], is_active, 1, alpha=0.3, color='#D62828', label='Inactive')
+
+    # Add background shading for active/inactive periods
+    inactive_periods = df['epoch'][is_active == 0]
+    if len(inactive_periods) > 0:
+        ax1.axvspan(df['epoch'].min(), df['epoch'].max(), alpha=0.1, color='#D62828', zorder=0, label='Inactive Period')
+    for i, active in enumerate(is_active):
+        if active == 1 and (i == 0 or is_active.iloc[i-1] == 0):
+            # Start of active period
+            start_epoch = df['epoch'].iloc[i]
+            # Find end of active period
+            end_idx = i
+            while end_idx < len(is_active) - 1 and is_active.iloc[end_idx + 1] == 1:
+                end_idx += 1
+            end_epoch = df['epoch'].iloc[end_idx]
+            ax1.axvspan(start_epoch, end_epoch, alpha=0.05, color='#06A77D', zorder=0)
+
+    # Plot stake metrics
+    ax1.plot(df['epoch'], df[f'coord{idx}_total_stake'], linewidth=2.5,
+             label='Total Stake', color='#2E86AB', linestyle='-')
+    ax1.plot(df['epoch'], df[f'coord{idx}_effective_stake'], linewidth=2.5,
+             label='Effective Stake', color='#06A77D', linestyle='--')
+    ax1.plot(df['epoch'], df[f'coord{idx}_self_stake'], linewidth=2,
+             label='Self Stake', color='#F18F01', alpha=0.8)
+    ax1.plot(df['epoch'], df[f'coord{idx}_other_stake'], linewidth=2,
+             label='Delegated Stake', color='#A23B72', alpha=0.8)
+
     ax1.set_xlabel('Epoch')
-    ax1.set_ylabel('Status')
-    ax1.set_title('Coordinator Activity Status')
-    ax1.set_ylim(0, 1.1)
-    ax1.set_yticks([0, 1])
-    ax1.set_yticklabels(['Inactive', 'Active'])
-    ax1.grid(True, alpha=0.3, axis='x')
-    ax1.legend()
+    ax1.set_ylabel('Stake (CRNCH)')
+    ax1.set_title('Stake Evolution & Activity Status')
+    ax1.grid(True, alpha=0.3)
+    ax1.legend(loc='best')
 
     # 2. APR Comparison
     add_season_shading(ax2)
@@ -395,8 +595,136 @@ def plot_coordinator_metrics_dashboard(
     ax4.legend(loc='upper left')
 
     plt.tight_layout()
-    plt.savefig(output_dir / f'coordinator_{idx}_metrics_dashboard.png', dpi=150, bbox_inches='tight')
-    plt.show()
+    img_path = output_dir / f'coordinator_{idx}_metrics_dashboard.png'
+    plt.savefig(img_path, dpi=150, bbox_inches='tight')
+    plt.close()
+
+    # Display the image in Jupyter notebook
+    if IPYTHON_AVAILABLE:
+        display(Image(filename=str(img_path)))
+
+
+def plot_all_coordinators_comparison_dashboard(
+    engine: SimulationEngine,
+    df: pd.DataFrame,
+    output_dir: Path,
+    include_seasons: bool = True
+) -> None:
+    """
+    Create a comparison dashboard showing all coordinators together.
+
+    Creates a 3x2 grid with:
+    Row 1: Effective Stake | Total Stake
+    Row 2: Delegator APR | Coordinator APR
+    Row 3: Total Funds | Emissions per Epoch
+
+    Args:
+        engine: SimulationEngine instance
+        df: Simulation results DataFrame
+        output_dir: Directory to save the dashboard image
+        include_seasons: Whether to include season shading
+    """
+    # Color palette for coordinators
+    colors = ['#2E86AB', '#A23B72', '#F18F01', '#06A77D', '#D62828',
+              '#8B4513', '#4B0082', '#FF1493', '#32CD32', '#FF8C00']
+
+    print(f"\n📊 Creating All-Coordinators Comparison Dashboard...")
+
+    # Helper function to add season shading
+    def add_season_shading(ax):
+        if include_seasons and hasattr(engine, 'seasons') and engine.seasons:
+            for season in engine.seasons:
+                ax.axvspan(season['start_epoch'], season['end_epoch'],
+                          alpha=0.15, color='yellow', zorder=0)
+
+    # Create 3x2 grid
+    fig, ((ax1, ax2), (ax3, ax4), (ax5, ax6)) = plt.subplots(3, 2, figsize=(16, 15))
+    fig.suptitle('All Coordinators Comparison Dashboard', fontsize=16, fontweight='bold')
+
+    # Row 1, Panel 1: Effective Stake Comparison
+    add_season_shading(ax1)
+    for i in range(len(engine.coordinators)):
+        coord_name = engine.coordinators[i].get('name', f'Coordinator {i}')
+        ax1.plot(df['epoch'], df[f'coord{i}_effective_stake'],
+                linewidth=2, label=coord_name, color=colors[i % len(colors)])
+    ax1.set_xlabel('Epoch')
+    ax1.set_ylabel('Effective Stake (CRNCH)')
+    ax1.set_title('Effective Stake Comparison')
+    ax1.grid(True, alpha=0.3)
+    ax1.legend(loc='best')
+
+    # Row 1, Panel 2: Total Stake Comparison
+    add_season_shading(ax2)
+    for i in range(len(engine.coordinators)):
+        coord_name = engine.coordinators[i].get('name', f'Coordinator {i}')
+        ax2.plot(df['epoch'], df[f'coord{i}_total_stake'],
+                linewidth=2, label=coord_name, color=colors[i % len(colors)])
+    ax2.set_xlabel('Epoch')
+    ax2.set_ylabel('Total Stake (CRNCH)')
+    ax2.set_title('Total Stake Comparison')
+    ax2.grid(True, alpha=0.3)
+    ax2.legend(loc='best')
+
+    # Row 2, Panel 3: Delegator APR Comparison
+    add_season_shading(ax3)
+    for i in range(len(engine.coordinators)):
+        coord_name = engine.coordinators[i].get('name', f'Coordinator {i}')
+        ax3.plot(df['epoch'], df[f'coord{i}_delegator_apr'],
+                linewidth=2, label=coord_name, color=colors[i % len(colors)])
+    ax3.set_xlabel('Epoch')
+    ax3.set_ylabel('Delegator APR (%)')
+    ax3.set_title('Delegator APR Comparison')
+    ax3.grid(True, alpha=0.3)
+    ax3.legend(loc='best')
+
+    # Row 2, Panel 4: Coordinator APR Comparison
+    add_season_shading(ax4)
+    for i in range(len(engine.coordinators)):
+        coord_name = engine.coordinators[i].get('name', f'Coordinator {i}')
+        ax4.plot(df['epoch'], df[f'coord{i}_coordinator_apr'],
+                linewidth=2, label=coord_name, color=colors[i % len(colors)])
+    ax4.set_xlabel('Epoch')
+    ax4.set_ylabel('Coordinator APR (%)')
+    ax4.set_title('Coordinator APR Comparison')
+    ax4.grid(True, alpha=0.3)
+    ax4.legend(loc='best')
+
+    # Row 3, Panel 5: Total Funds Comparison
+    add_season_shading(ax5)
+    for i in range(len(engine.coordinators)):
+        coord_name = engine.coordinators[i].get('name', f'Coordinator {i}')
+        ax5.plot(df['epoch'], df[f'coord{i}_fund_balance'],
+                linewidth=2, label=coord_name, color=colors[i % len(colors)])
+    ax5.set_xlabel('Epoch')
+    ax5.set_ylabel('Total Fund Balance (CRNCH)')
+    ax5.set_title('Total Fund Balance Comparison')
+    ax5.grid(True, alpha=0.3)
+    ax5.legend(loc='best')
+
+    # Row 3, Panel 6: Emissions per Epoch Comparison
+    add_season_shading(ax6)
+    for i in range(len(engine.coordinators)):
+        coord_name = engine.coordinators[i].get('name', f'Coordinator {i}')
+        # Total emissions = coordinator emissions + delegator emissions + crunch emissions
+        total_emissions = (df[f'coord{i}_coordinator_emissions'] +
+                          df[f'coord{i}_delegator_emissions'] +
+                          df[f'coord{i}_crunch_emissions'])
+        ax6.plot(df['epoch'], total_emissions,
+                linewidth=2, label=coord_name, color=colors[i % len(colors)])
+    ax6.set_xlabel('Epoch')
+    ax6.set_ylabel('Total Emissions per Epoch (CRNCH)')
+    ax6.set_title('Emissions per Epoch Comparison')
+    ax6.grid(True, alpha=0.3)
+    ax6.legend(loc='best')
+
+    plt.tight_layout()
+    img_path = output_dir / 'all_coordinators_comparison_dashboard.png'
+    plt.savefig(img_path, dpi=150, bbox_inches='tight')
+    plt.close()
+
+    # Display the image in Jupyter notebook
+    if IPYTHON_AVAILABLE:
+        display(Image(filename=str(img_path)))
 
 
 def plot_standard_kpis(
@@ -468,7 +796,7 @@ def plot_standard_kpis(
         ax.grid(True, alpha=0.3)
 
     plt.tight_layout()
-    plt.show()
+    plt.close()
 
     # Plot 2: Fund Balances
     print("\n💰 Creating Fund Balances plot...")
@@ -499,7 +827,7 @@ def plot_standard_kpis(
         ax.grid(True, alpha=0.3)
 
     plt.tight_layout()
-    plt.show()
+    plt.close()
 
     # Plot 3: APR Comparison
     print("\n📊 Creating APR Comparison plot...")
@@ -519,7 +847,7 @@ def plot_standard_kpis(
     ax.grid(True, alpha=0.3)
 
     plt.tight_layout()
-    plt.show()
+    plt.close()
 
     # Plot 4: Global Emissions
     print("\n🌐 Creating Global Emissions plot...")
@@ -539,7 +867,7 @@ def plot_standard_kpis(
     ax.grid(True, alpha=0.3)
 
     plt.tight_layout()
-    plt.show()
+    plt.close()
 
     print(f"\n✓ All standard KPI plots generated\n")
 

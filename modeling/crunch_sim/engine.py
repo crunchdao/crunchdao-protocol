@@ -142,7 +142,13 @@ class SimulationEngine:
         coordinator_configs = self.config.get('coordinators', [])
 
         for i, coord_config in enumerate(coordinator_configs):
-            pubkey = coord_config.get('pubkey', f"COORD{i:040d}")
+            # Support both 'id' (new format) and 'pubkey' (legacy format)
+            # If 'id' is provided, generate pubkey using simple_pubkey()
+            if 'id' in coord_config:
+                from .pubkey_utils import simple_pubkey
+                pubkey = simple_pubkey(coord_config['id'])
+            else:
+                pubkey = coord_config.get('pubkey', f"COORD{i:040d}")
 
             # Add to pool
             idx = self.pool.add_coordinator(pubkey)
@@ -167,11 +173,34 @@ class SimulationEngine:
             strategy = self._instantiate_strategy(strategy_config, 'coordinator')
             strategy.on_init(self.pool, idx, pubkey)
 
+            # Read checkpoint config from YAML (if present)
+            checkpoint_cfg = coord_config.get('checkpoint_config', {})
+            checkpoint_enabled = checkpoint_cfg.get('enabled', False)
+
+            # Set up CrunchEmissionConfig if checkpoints are enabled
+            if checkpoint_enabled:
+                FRAC_64 = 1_000_000_000
+                cruncher_pct = int(checkpoint_cfg.get('cruncher_percentage', 0.60) * FRAC_64)
+                compute_pct = int(checkpoint_cfg.get('compute_percentage', 0.25) * FRAC_64)
+                data_pct = int(checkpoint_cfg.get('data_percentage', 0.15) * FRAC_64)
+
+                # Generate crunch pubkey
+                crunch_pubkey = f"CRUNCH{idx+1}{'1' * (38 - len(str(idx+1)))}"
+
+                crunch_config = crunch_modeling.CrunchEmissionConfig(
+                    cruncher_pct=cruncher_pct,
+                    dataprovider_pct=data_pct,
+                    compute_provider_pct=compute_pct,
+                    crunch=crunch_pubkey
+                )
+                self.pool.add_crunch_fund_config(idx, crunch_config)
+
             self.coordinators.append({
                 'pubkey': pubkey,
                 'index': idx,
                 'strategy': strategy,
                 'name': coord_config.get('name', f'Coordinator {i}'),
+                'checkpoint_config': checkpoint_cfg if checkpoint_enabled else None,
             })
 
             # Add data columns for this coordinator
@@ -292,6 +321,47 @@ class SimulationEngine:
             emission_checkpoints_buffer = crunch_modeling.EmissionCheckpointsBuffer()
             context['emission_checkpoints_buffer'] = emission_checkpoints_buffer
 
+            # Process YAML-defined checkpoints (independent of strategy)
+            for coord in self.coordinators:
+                checkpoint_cfg = coord.get('checkpoint_config')
+                if checkpoint_cfg:
+                    start_epoch = checkpoint_cfg.get('start_epoch', 0)
+                    frequency = checkpoint_cfg.get('frequency', 7)
+
+                    # Check if it's time to create a checkpoint
+                    if epoch >= start_epoch and (epoch - start_epoch) % frequency == 0:
+                        FRAC_64 = 1_000_000_000
+                        coordinator_idx = coord['index']
+
+                        # Generate crunch pubkey
+                        crunch_pubkey = f"CRUNCH{coordinator_idx+1}{'1' * (38 - len(str(coordinator_idx+1)))}"
+
+                        # Create participant lists (equal distribution within each category)
+                        # For now, use defaults: 5 crunchers, 1 compute provider, 1 data provider
+                        num_crunchers = 5
+                        num_compute = 1
+                        num_data = 1
+
+                        cruncher_pct = FRAC_64 // num_crunchers
+                        scaled_crunchers = [(i, cruncher_pct) for i in range(num_crunchers)]
+
+                        compute_pct = FRAC_64 // num_compute
+                        scaled_compute = [(f"COMPUTE{coordinator_idx}{i:0>36}", compute_pct) for i in range(num_compute)]
+
+                        data_pct = FRAC_64 // num_data
+                        scaled_data = [(f"DATAPROV{coordinator_idx}{i:0>35}", data_pct) for i in range(num_data)]
+
+                        # Add checkpoint to buffer
+                        # Use epoch+1 because advance_epoch processes checkpoints for the NEXT epoch
+                        emission_checkpoints_buffer.add_checkpoint(
+                            coordinator_idx,
+                            crunch_pubkey,
+                            epoch + 1,
+                            scaled_crunchers,
+                            scaled_compute,
+                            scaled_data
+                        )
+
             # Execute coordinator strategies
             for coord in self.coordinators:
                 coord['strategy'].on_epoch(
@@ -400,7 +470,6 @@ class SimulationEngine:
 
                     # Calculate crunch emissions from CrunchRewards data
                     # Sum up all cruncher, data provider, and compute provider rewards
-                    print(coord_event_data)
                     crunch_emission = coord_event_data.total_crunch_expenditure()
 
                     self_reward_rate = coordinator_emission / self_del.total_delegation if self_del.total_delegation > 0 else 0

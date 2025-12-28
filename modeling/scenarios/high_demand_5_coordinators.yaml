@@ -1,186 +1,630 @@
-# High Demand 5 Coordinator Scenario
-# Tests APR dynamics with oversaturated effective stake and checkpoint timing
+name: High Demand - 5 Coordinators
+description: 'Simulates high staking demand with 5 coordinators competing for delegations.
 
-name: "High Demand - 5 Coordinators"
-description: |
-  Simulates high staking demand with 5 coordinators competing for delegations.
   Total stake (12M) far exceeds individual caps (1M each), creating APR volatility
+
   as stakers chase returns and coordinators hit effective stake limits.
 
+  '
 protocol:
-  total_epochs: 75  # 3 years (52 weeks/year × 3)
-  epochs_per_week: 1  # Weekly epochs
-
+  total_epochs: 156
+  epochs_per_week: 1
   emissions:
-    base_emission_per_epoch: 1_000_000  # 1M CRNCH per week
-    max_effective_stake: 1_000_000  # 1M cap - easy to exceed
+    base_emission_per_epoch: 250000
+    max_effective_stake: 1000000
     coordinator_fund_percentage: 30
     staker_fund_percentage: 70
-
   coordinator_parameters:
-    min_activation_selfstake: 10_000  # 10K minimum
-    min_active_stake: 10_000
-
+    min_activation_selfstake: 50000
+    min_active_stake: 50000
 coordinators:
-  # Coordinator 0: Early mover, aggressive self-stake
-  - pubkey: "CRD11111111111111111111111111111111111111111"
-    emission_config:
-      coordinator_percentage: 35
-      staker_percentage: 55
-      crunch_fund_percentage: 10
-    strategy:
-      class: "StaticConfig"
-      params:
-        initial_self_stake: 300_000  # 300K self-stake (30% of cap)
-        start_epoch: 0
-    checkpoint_config:
-      enabled: true
+- id: COORD0
+  emission_config:
+    coordinator_percentage: 60
+    staker_percentage: 40
+    crunch_fund_percentage: 10
+  strategy:
+    class: StaticConfig
+    params:
+      initial_self_stake: 300000
+      start_epoch: 0
+  checkpoint_config:
+    enabled: true
+    start_epoch: 30
+    frequency: 1
+    cruncher_percentage: 0.6
+    compute_percentage: 0.25
+    data_percentage: 0.15
+- id: COORD1
+  emission_config:
+    coordinator_percentage: 30
+    staker_percentage: 60
+    crunch_fund_percentage: 10
+  strategy:
+    class: StaticConfig
+    params:
+      initial_self_stake: 200000
+      start_epoch: 0
+  checkpoint_config:
+    enabled: true
+    start_epoch: 45
+    frequency: 3
+    cruncher_percentage: 0.6
+    compute_percentage: 0.25
+    data_percentage: 0.15
+- id: COORD2
+  emission_config:
+    coordinator_percentage: 30
+    staker_percentage: 70
+    crunch_fund_percentage: 0
+  strategy:
+    class: StaticConfig
+    params:
+      initial_self_stake: 150000
+      start_epoch: 0
+  checkpoint_config:
+    enabled: true
+    start_epoch: 8
+    frequency: 1
+    cruncher_percentage: 0.6
+    compute_percentage: 0.25
+    data_percentage: 0.15
+- id: COORD3
+  emission_config:
+    coordinator_percentage: 60
+    staker_percentage: 30
+    crunch_fund_percentage: 10
+  strategy:
+    class: StaticConfig
+    params:
+      initial_self_stake: 250000
+      start_epoch: 20
+  checkpoint_config:
+    enabled: true
+    start_epoch: 50
+    frequency: 1
+    cruncher_percentage: 0.6
+    compute_percentage: 0.25
+    data_percentage: 0.15
+- id: COORD4
+  emission_config:
+    coordinator_percentage: 10
+    staker_percentage: 70
+    crunch_fund_percentage: 20
+  strategy:
+    class: CheckpointDrainer
+    params:
+      initial_self_stake: 200000
+      start_epoch: 2
+      checkpoint_frequency: 1
+      checkpoint_start_epoch: 34
+      cruncher_emission_pct: 600000000
+      compute_provider_emission_pct: 250000000
+      dataprovider_emission_pct: 150000000
+      num_crunchers: 5
+      num_compute_providers: 1
+      num_data_providers: 1
+- id: COORD5
+  emission_config:
+    coordinator_percentage: 16
+    staker_percentage: 63
+    crunch_fund_percentage: 21
+  strategy:
+    class: CheckpointDrainer
+    params:
+      initial_self_stake: 111000
       start_epoch: 10
-      frequency: 4  # Every 4 weeks
-      cruncher_percentage: 0.60
-      compute_percentage: 0.25
-      data_percentage: 0.15
-
-  # Coordinator 1: Balanced approach
-  - pubkey: "CRD22222222222222222222222222222222222222222"
-    emission_config:
-      coordinator_percentage: 40
-      staker_percentage: 50
-      crunch_fund_percentage: 10
-    strategy:
-      class: "StaticConfig"
-      params:
-        initial_self_stake: 200_000  # 200K self-stake (20% of cap)
-        start_epoch: 0
-    checkpoint_config:
-      enabled: true
-      start_epoch: 15  # Delayed start
-      frequency: 3
-      cruncher_percentage: 0.60
-      compute_percentage: 0.25
-      data_percentage: 0.15
-
-  # Coordinator 2: High delegator rewards
-  - pubkey: "CRD33333333333333333333333333333333333333333"
-    emission_config:
-      coordinator_percentage: 30  # Lower coordinator take
-      staker_percentage: 60  # Higher delegator rewards
-      crunch_fund_percentage: 10
-    strategy:
-      class: "StaticConfig"
-      params:
-        initial_self_stake: 150_000  # 150K self-stake (15% of cap)
-        start_epoch: 0
-    checkpoint_config:
-      enabled: true
-      start_epoch: 8  # Early checkpoint start
-      frequency: 5
-      cruncher_percentage: 0.60
-      compute_percentage: 0.25
-      data_percentage: 0.15
-
-  # Coordinator 3: Late entrant
-  - pubkey: "CRD44444444444444444444444444444444444444444"
-    emission_config:
-      coordinator_percentage: 38
-      staker_percentage: 52
-      crunch_fund_percentage: 10
-    strategy:
-      class: "StaticConfig"
-      params:
-        initial_self_stake: 250_000  # 250K self-stake (25% of cap)
-        start_epoch: 20  # Joins after 20 weeks
-    checkpoint_config:
-      enabled: true
-      start_epoch: 30
-      frequency: 4
-      cruncher_percentage: 0.60
-      compute_percentage: 0.25
-      data_percentage: 0.15
-
-  # Coordinator 4: Low self-stake, relies on delegations
-  - pubkey: "CRD55555555555555555555555555555555555555555"
-    emission_config:
-      coordinator_percentage: 32
-      staker_percentage: 58  # Very attractive to delegators
-      crunch_fund_percentage: 10
-    strategy:
-      class: "StaticConfig"
-      params:
-        initial_self_stake: 100_000  # Only 100K self-stake (10% of cap)
-        start_epoch: 5
-    checkpoint_config:
-      enabled: true
+      checkpoint_frequency: 3
+      checkpoint_start_epoch: 13
+      cruncher_emission_pct: 600000000
+      compute_provider_emission_pct: 250000000
+      dataprovider_emission_pct: 150000000
+      num_crunchers: 5
+      num_compute_providers: 1
+      num_data_providers: 1
+- id: COORD6
+  emission_config:
+    coordinator_percentage: 35
+    staker_percentage: 58
+    crunch_fund_percentage: 7
+  strategy:
+    class: CheckpointDrainer
+    params:
+      initial_self_stake: 265000
       start_epoch: 12
-      frequency: 6  # Less frequent checkpoints
-      cruncher_percentage: 0.60
-      compute_percentage: 0.25
-      data_percentage: 0.15
-
+      checkpoint_frequency: 3
+      checkpoint_start_epoch: 19
+      cruncher_emission_pct: 600000000
+      compute_provider_emission_pct: 250000000
+      dataprovider_emission_pct: 150000000
+      num_crunchers: 5
+      num_compute_providers: 1
+      num_data_providers: 1
+- id: COORD7
+  emission_config:
+    coordinator_percentage: 21
+    staker_percentage: 64
+    crunch_fund_percentage: 15
+  strategy:
+    class: CheckpointDrainer
+    params:
+      initial_self_stake: 120000
+      start_epoch: 14
+      checkpoint_frequency: 3
+      checkpoint_start_epoch: 21
+      cruncher_emission_pct: 600000000
+      compute_provider_emission_pct: 250000000
+      dataprovider_emission_pct: 150000000
+      num_crunchers: 5
+      num_compute_providers: 1
+      num_data_providers: 1
+- id: COORD8
+  emission_config:
+    coordinator_percentage: 24
+    staker_percentage: 69
+    crunch_fund_percentage: 7
+  strategy:
+    class: CheckpointDrainer
+    params:
+      initial_self_stake: 226000
+      start_epoch: 16
+      checkpoint_frequency: 1
+      checkpoint_start_epoch: 22
+      cruncher_emission_pct: 600000000
+      compute_provider_emission_pct: 250000000
+      dataprovider_emission_pct: 150000000
+      num_crunchers: 5
+      num_compute_providers: 1
+      num_data_providers: 1
+- id: COORD9
+  emission_config:
+    coordinator_percentage: 30
+    staker_percentage: 67
+    crunch_fund_percentage: 3
+  strategy:
+    class: CheckpointDrainer
+    params:
+      initial_self_stake: 214000
+      start_epoch: 18
+      checkpoint_frequency: 2
+      checkpoint_start_epoch: 25
+      cruncher_emission_pct: 600000000
+      compute_provider_emission_pct: 250000000
+      dataprovider_emission_pct: 150000000
+      num_crunchers: 5
+      num_compute_providers: 1
+      num_data_providers: 1
+- id: COORD10
+  emission_config:
+    coordinator_percentage: 31
+    staker_percentage: 65
+    crunch_fund_percentage: 4
+  strategy:
+    class: CheckpointDrainer
+    params:
+      initial_self_stake: 214000
+      start_epoch: 20
+      checkpoint_frequency: 1
+      checkpoint_start_epoch: 28
+      cruncher_emission_pct: 600000000
+      compute_provider_emission_pct: 250000000
+      dataprovider_emission_pct: 150000000
+      num_crunchers: 5
+      num_compute_providers: 1
+      num_data_providers: 1
+- id: COORD11
+  emission_config:
+    coordinator_percentage: 23
+    staker_percentage: 57
+    crunch_fund_percentage: 20
+  strategy:
+    class: CheckpointDrainer
+    params:
+      initial_self_stake: 279000
+      start_epoch: 22
+      checkpoint_frequency: 3
+      checkpoint_start_epoch: 28
+      cruncher_emission_pct: 600000000
+      compute_provider_emission_pct: 250000000
+      dataprovider_emission_pct: 150000000
+      num_crunchers: 5
+      num_compute_providers: 1
+      num_data_providers: 1
+- id: COORD12
+  emission_config:
+    coordinator_percentage: 19
+    staker_percentage: 58
+    crunch_fund_percentage: 23
+  strategy:
+    class: CheckpointDrainer
+    params:
+      initial_self_stake: 211000
+      start_epoch: 24
+      checkpoint_frequency: 3
+      checkpoint_start_epoch: 28
+      cruncher_emission_pct: 600000000
+      compute_provider_emission_pct: 250000000
+      dataprovider_emission_pct: 150000000
+      num_crunchers: 5
+      num_compute_providers: 1
+      num_data_providers: 1
+- id: COORD13
+  emission_config:
+    coordinator_percentage: 23
+    staker_percentage: 73
+    crunch_fund_percentage: 4
+  strategy:
+    class: CheckpointDrainer
+    params:
+      initial_self_stake: 106000
+      start_epoch: 26
+      checkpoint_frequency: 2
+      checkpoint_start_epoch: 32
+      cruncher_emission_pct: 600000000
+      compute_provider_emission_pct: 250000000
+      dataprovider_emission_pct: 150000000
+      num_crunchers: 5
+      num_compute_providers: 1
+      num_data_providers: 1
+- id: COORD14
+  emission_config:
+    coordinator_percentage: 17
+    staker_percentage: 74
+    crunch_fund_percentage: 9
+  strategy:
+    class: CheckpointDrainer
+    params:
+      initial_self_stake: 200000
+      start_epoch: 28
+      checkpoint_frequency: 3
+      checkpoint_start_epoch: 35
+      cruncher_emission_pct: 600000000
+      compute_provider_emission_pct: 250000000
+      dataprovider_emission_pct: 150000000
+      num_crunchers: 5
+      num_compute_providers: 1
+      num_data_providers: 1
+- id: COORD15
+  emission_config:
+    coordinator_percentage: 35
+    staker_percentage: 64
+    crunch_fund_percentage: 1
+  strategy:
+    class: CheckpointDrainer
+    params:
+      initial_self_stake: 237000
+      start_epoch: 30
+      checkpoint_frequency: 3
+      checkpoint_start_epoch: 33
+      cruncher_emission_pct: 600000000
+      compute_provider_emission_pct: 250000000
+      dataprovider_emission_pct: 150000000
+      num_crunchers: 5
+      num_compute_providers: 1
+      num_data_providers: 1
+- id: COORD16
+  emission_config:
+    coordinator_percentage: 18
+    staker_percentage: 66
+    crunch_fund_percentage: 16
+  strategy:
+    class: CheckpointDrainer
+    params:
+      initial_self_stake: 218000
+      start_epoch: 32
+      checkpoint_frequency: 2
+      checkpoint_start_epoch: 39
+      cruncher_emission_pct: 600000000
+      compute_provider_emission_pct: 250000000
+      dataprovider_emission_pct: 150000000
+      num_crunchers: 5
+      num_compute_providers: 1
+      num_data_providers: 1
+- id: COORD17
+  emission_config:
+    coordinator_percentage: 18
+    staker_percentage: 73
+    crunch_fund_percentage: 9
+  strategy:
+    class: CheckpointDrainer
+    params:
+      initial_self_stake: 283000
+      start_epoch: 34
+      checkpoint_frequency: 1
+      checkpoint_start_epoch: 36
+      cruncher_emission_pct: 600000000
+      compute_provider_emission_pct: 250000000
+      dataprovider_emission_pct: 150000000
+      num_crunchers: 5
+      num_compute_providers: 1
+      num_data_providers: 1
+- id: COORD18
+  emission_config:
+    coordinator_percentage: 30
+    staker_percentage: 57
+    crunch_fund_percentage: 13
+  strategy:
+    class: CheckpointDrainer
+    params:
+      initial_self_stake: 276000
+      start_epoch: 36
+      checkpoint_frequency: 2
+      checkpoint_start_epoch: 41
+      cruncher_emission_pct: 600000000
+      compute_provider_emission_pct: 250000000
+      dataprovider_emission_pct: 150000000
+      num_crunchers: 5
+      num_compute_providers: 1
+      num_data_providers: 1
+- id: COORD19
+  emission_config:
+    coordinator_percentage: 32
+    staker_percentage: 59
+    crunch_fund_percentage: 9
+  strategy:
+    class: CheckpointDrainer
+    params:
+      initial_self_stake: 127000
+      start_epoch: 38
+      checkpoint_frequency: 3
+      checkpoint_start_epoch: 40
+      cruncher_emission_pct: 600000000
+      compute_provider_emission_pct: 250000000
+      dataprovider_emission_pct: 150000000
+      num_crunchers: 5
+      num_compute_providers: 1
+      num_data_providers: 1
+- id: COORD20
+  emission_config:
+    coordinator_percentage: 23
+    staker_percentage: 72
+    crunch_fund_percentage: 5
+  strategy:
+    class: CheckpointDrainer
+    params:
+      initial_self_stake: 294000
+      start_epoch: 40
+      checkpoint_frequency: 2
+      checkpoint_start_epoch: 47
+      cruncher_emission_pct: 600000000
+      compute_provider_emission_pct: 250000000
+      dataprovider_emission_pct: 150000000
+      num_crunchers: 5
+      num_compute_providers: 1
+      num_data_providers: 1
+- id: COORD21
+  emission_config:
+    coordinator_percentage: 23
+    staker_percentage: 63
+    crunch_fund_percentage: 14
+  strategy:
+    class: CheckpointDrainer
+    params:
+      initial_self_stake: 100000
+      start_epoch: 42
+      checkpoint_frequency: 1
+      checkpoint_start_epoch: 48
+      cruncher_emission_pct: 600000000
+      compute_provider_emission_pct: 250000000
+      dataprovider_emission_pct: 150000000
+      num_crunchers: 5
+      num_compute_providers: 1
+      num_data_providers: 1
+- id: COORD22
+  emission_config:
+    coordinator_percentage: 18
+    staker_percentage: 65
+    crunch_fund_percentage: 17
+  strategy:
+    class: CheckpointDrainer
+    params:
+      initial_self_stake: 294000
+      start_epoch: 44
+      checkpoint_frequency: 2
+      checkpoint_start_epoch: 52
+      cruncher_emission_pct: 600000000
+      compute_provider_emission_pct: 250000000
+      dataprovider_emission_pct: 150000000
+      num_crunchers: 5
+      num_compute_providers: 1
+      num_data_providers: 1
+- id: COORD23
+  emission_config:
+    coordinator_percentage: 20
+    staker_percentage: 68
+    crunch_fund_percentage: 12
+  strategy:
+    class: CheckpointDrainer
+    params:
+      initial_self_stake: 276000
+      start_epoch: 46
+      checkpoint_frequency: 1
+      checkpoint_start_epoch: 49
+      cruncher_emission_pct: 600000000
+      compute_provider_emission_pct: 250000000
+      dataprovider_emission_pct: 150000000
+      num_crunchers: 5
+      num_compute_providers: 1
+      num_data_providers: 1
+- id: COORD24
+  emission_config:
+    coordinator_percentage: 30
+    staker_percentage: 61
+    crunch_fund_percentage: 9
+  strategy:
+    class: CheckpointDrainer
+    params:
+      initial_self_stake: 123000
+      start_epoch: 48
+      checkpoint_frequency: 3
+      checkpoint_start_epoch: 53
+      cruncher_emission_pct: 600000000
+      compute_provider_emission_pct: 250000000
+      dataprovider_emission_pct: 150000000
+      num_crunchers: 5
+      num_compute_providers: 1
+      num_data_providers: 1
+- id: COORD25
+  emission_config:
+    coordinator_percentage: 21
+    staker_percentage: 56
+    crunch_fund_percentage: 23
+  strategy:
+    class: CheckpointDrainer
+    params:
+      initial_self_stake: 208000
+      start_epoch: 50
+      checkpoint_frequency: 3
+      checkpoint_start_epoch: 54
+      cruncher_emission_pct: 600000000
+      compute_provider_emission_pct: 250000000
+      dataprovider_emission_pct: 150000000
+      num_crunchers: 5
+      num_compute_providers: 1
+      num_data_providers: 1
+- id: COORD26
+  emission_config:
+    coordinator_percentage: 30
+    staker_percentage: 56
+    crunch_fund_percentage: 14
+  strategy:
+    class: CheckpointDrainer
+    params:
+      initial_self_stake: 193000
+      start_epoch: 52
+      checkpoint_frequency: 1
+      checkpoint_start_epoch: 55
+      cruncher_emission_pct: 600000000
+      compute_provider_emission_pct: 250000000
+      dataprovider_emission_pct: 150000000
+      num_crunchers: 5
+      num_compute_providers: 1
+      num_data_providers: 1
+- id: COORD27
+  emission_config:
+    coordinator_percentage: 24
+    staker_percentage: 75
+    crunch_fund_percentage: 1
+  strategy:
+    class: CheckpointDrainer
+    params:
+      initial_self_stake: 154000
+      start_epoch: 54
+      checkpoint_frequency: 1
+      checkpoint_start_epoch: 60
+      cruncher_emission_pct: 600000000
+      compute_provider_emission_pct: 250000000
+      dataprovider_emission_pct: 150000000
+      num_crunchers: 5
+      num_compute_providers: 1
+      num_data_providers: 1
+- id: COORD28
+  emission_config:
+    coordinator_percentage: 19
+    staker_percentage: 72
+    crunch_fund_percentage: 9
+  strategy:
+    class: CheckpointDrainer
+    params:
+      initial_self_stake: 133000
+      start_epoch: 56
+      checkpoint_frequency: 3
+      checkpoint_start_epoch: 59
+      cruncher_emission_pct: 600000000
+      compute_provider_emission_pct: 250000000
+      dataprovider_emission_pct: 150000000
+      num_crunchers: 5
+      num_compute_providers: 1
+      num_data_providers: 1
+- id: COORD29
+  emission_config:
+    coordinator_percentage: 23
+    staker_percentage: 60
+    crunch_fund_percentage: 17
+  strategy:
+    class: CheckpointDrainer
+    params:
+      initial_self_stake: 164000
+      start_epoch: 140
+      checkpoint_frequency: 2
+      checkpoint_start_epoch: 146
+      cruncher_emission_pct: 600000000
+      compute_provider_emission_pct: 250000000
+      dataprovider_emission_pct: 150000000
+      num_crunchers: 5
+      num_compute_providers: 1
+      num_data_providers: 1
 staker_groups:
-  # Group 1: Early APY optimizers (chase best returns aggressively)
-  - name: "Early APY Chasers"
-    count: 8
-    strategy:
-      class: "APYOptimizer"
-      params:
-        stake_amount: 500_000  # 500K each = 4M total
-        update_frequency: 2  # Check every 2 weeks
-        start_epoch: 2
-        min_apr_threshold: 10.0  # 10% minimum
-        min_apr_improvement: 15.0  # Switch if 15% better APR
-
-  # Group 2: Late APY optimizers (arrive when coordinators are saturated)
-  - name: "Late APY Chasers"
-    count: 6
-    strategy:
-      class: "APYOptimizer"
-      params:
-        stake_amount: 400_000  # 400K each = 2.4M total
-        update_frequency: 3  # Check every 3 weeks
-        start_epoch: 25
-        min_apr_threshold: 8.0
-        min_apr_improvement: 20.0  # More conservative switching
-
-  # Group 3: Whales that don't move often
-  - name: "Lazy Whales"
-    count: 3
-    strategy:
-      class: "Whale"
-      params:
-        total_stake: 1_000_000  # 1M each = 3M total
-        rebalance_frequency: 0  # Never rebalance
-        start_epoch: 1
-        preferred_coordinator: 0  # All prefer coordinator 0
-
-  # Group 4: Diversified stakers (spread risk)
-  - name: "Risk Averse Diversifiers"
-    count: 2
-    strategy:
-      class: "Diversified"
-      params:
-        total_stake: 600_000  # 600K each = 1.2M total
-        allocation:
-          "0": 0.25
-          "1": 0.25
-          "2": 0.25
-          "3": 0.25
-        start_epoch: 3
-        rebalance_frequency: 0
-
-  # Group 5: Gradual builders (slowly add stake)
-  - name: "Gradual Accumulators"
-    count: 4
-    strategy:
-      class: "GradualBuilder"
-      params:
-        target_stake: 400_000  # 400K each = 1.6M total
-        epochs_to_target: 40  # Build over 40 weeks
-        coordinator_index: 2  # Target coordinator 2 (high delegator %)
-        start_epoch: 10
-
-# Total stake: 4M + 2.4M + 3M + 1.2M + 1.6M = 12.2M
-# vs 5M total effective stake capacity (5 coordinators × 1M each)
-# Oversaturation ratio: 2.44x (244% of capacity!)
-
-seasons: []  # No seasons - focus on organic APR dynamics
+- name: Early APY Chasers
+  count: 8
+  strategy:
+    class: APYOptimizer
+    params:
+      stake_amount: 100000
+      update_frequency: 2
+      start_epoch: 2
+      min_apr_threshold: 10.0
+      min_apr_improvement: 15.0
+- name: Late APY Chasers
+  count: 6
+  strategy:
+    class: APYOptimizer
+    params:
+      stake_amount: 100000
+      update_frequency: 3
+      start_epoch: 25
+      min_apr_threshold: 8.0
+      min_apr_improvement: 20.0
+- name: Lazy Whales
+  count: 3
+  strategy:
+    class: Whale
+    params:
+      total_stake: 1000000
+      rebalance_frequency: 0
+      start_epoch: 1
+      preferred_coordinator: 0
+- name: Lazy Whales 4
+  count: 2
+  strategy:
+    class: Whale
+    params:
+      total_stake: 400000
+      rebalance_frequency: 0
+      start_epoch: 14
+      preferred_coordinator: 4
+- name: Risk Averse Diversifiers
+  count: 2
+  strategy:
+    class: Diversified
+    params:
+      total_stake: 600000
+      allocation:
+        '0': 0.25
+        '1': 0.25
+        '2': 0.25
+        '3': 0.25
+      start_epoch: 3
+      rebalance_frequency: 0
+- name: Gradual Accumulators
+  count: 4
+  strategy:
+    class: GradualBuilder
+    params:
+      target_stake: 400000
+      epochs_to_target: 40
+      coordinator_index: 2
+      start_epoch: 10
+- name: New Coordinator Supporters
+  count: 60
+  strategy:
+    class: NewCoordinatorSupporter
+    params:
+      stake_amount: 100_000
+      min_active_stake: 50_000
+      selection_strategy: newest
+      rotation_frequency: 0
+      start_epoch: 1
+      support_multiple: true
+      max_coordinators: 5
+seasons: []

@@ -57,7 +57,12 @@ def test_pubkey_format():
         coordinators = config.get('coordinators', [])
 
         for i, coord in enumerate(coordinators):
-            pubkey = coord.get('pubkey', '')
+            # Support both 'id' (new format) and 'pubkey' (legacy format)
+            if 'id' in coord:
+                from crunch_sim.pubkey_utils import simple_pubkey
+                pubkey = simple_pubkey(coord['id'])
+            else:
+                pubkey = coord.get('pubkey', '')
 
             # Check length
             if len(pubkey) != 44:
@@ -211,7 +216,8 @@ def test_staker_strategies():
         'GradualBuilder',
         'Diversified',
         'FollowTheLeader',
-        'SmartFollowTheLeader'
+        'SmartFollowTheLeader',
+        'NewCoordinatorSupporter'
     ]
 
     all_passed = True
