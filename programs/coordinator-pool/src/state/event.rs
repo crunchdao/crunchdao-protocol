@@ -11,6 +11,32 @@ use {
     std::fmt::Debug,
 };
 
+pub trait ClaimTarget {
+    fn claim_from_event(&self, event: &mut Event, coordinator_index: usize) -> u64;
+}
+
+// Implement for cruncher claims
+pub struct CruncherClaimTarget {
+    pub cruncher_index: u32,
+}
+
+impl ClaimTarget for CruncherClaimTarget {
+    fn claim_from_event(&self, event: &mut Event, coordinator_index: usize) -> u64 {
+        event.claim_by_cruncher(coordinator_index, self.cruncher_index)
+    }
+}
+
+// Implement for provider claims
+pub struct ProviderClaimTarget {
+    pub wallet: Pubkey,
+}
+
+impl ClaimTarget for ProviderClaimTarget {
+    fn claim_from_event(&self, event: &mut Event, coordinator_index: usize) -> u64 {
+        event.claim_by_provider(coordinator_index, self.wallet)
+    }
+}
+
 #[derive(AnchorSerialize, AnchorDeserialize, Debug, Clone, Copy, Zeroable, Pod, PartialEq, Eq)]
 #[repr(C)]
 pub struct Event {
@@ -53,6 +79,64 @@ impl Event {
 
         msg!("total_reward in frac64 ={}", total_reward);
         Ok(total_reward.try_into()?)
+    }
+
+    pub fn claim_by_cruncher(&mut self, coordinator_index: usize, cruncher_index: u32) -> u64 {
+        let reward_for_this_cruncher_maybe = self.event_data[coordinator_index]
+            .crunch_rewards
+            .crunchers
+            .iter_mut()
+            .find(|reward| reward.cruncher == cruncher_index);
+
+        let reward = match reward_for_this_cruncher_maybe {
+            Some(reward_for_this_cruncher) => {
+                if reward_for_this_cruncher.claimed != 0 {
+                    return 0;
+                }
+                reward_for_this_cruncher.claimed = 1;
+                reward_for_this_cruncher.amount
+            }
+            None => 0,
+        };
+        reward
+    }
+
+    pub fn claim_by_provider(&mut self, coordinator_index: usize, provider_wallet: Pubkey) -> u64 {
+        let reward_for_this_data_provider_maybe = self.event_data[coordinator_index]
+            .crunch_rewards
+            .data_providers
+            .iter_mut()
+            .find(|reward| reward.wallet == provider_wallet);
+
+        let data_provider_reward = match reward_for_this_data_provider_maybe {
+            Some(reward_for_this_data_provider) => {
+                if reward_for_this_data_provider.claimed != 0 {
+                    return 0;
+                }
+                reward_for_this_data_provider.claimed = 1;
+                reward_for_this_data_provider.amount
+            }
+            None => 0,
+        };
+
+        let reward_for_this_compute_provider_maybe = self.event_data[coordinator_index]
+            .crunch_rewards
+            .compute_providers
+            .iter_mut()
+            .find(|reward| reward.wallet == provider_wallet);
+
+        let compute_provider = match reward_for_this_compute_provider_maybe {
+            Some(reward_for_this_compute_provider) => {
+                if reward_for_this_compute_provider.claimed != 0 {
+                    return 0;
+                }
+                reward_for_this_compute_provider.claimed = 1;
+                reward_for_this_compute_provider.amount
+            }
+            None => 0,
+        };
+
+        data_provider_reward + compute_provider
     }
 }
 

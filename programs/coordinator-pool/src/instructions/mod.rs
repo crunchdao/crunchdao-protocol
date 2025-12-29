@@ -4,6 +4,9 @@ pub use admin::*;
 pub mod claim;
 pub use claim::*;
 
+pub mod claim_crunch_emissions;
+pub use claim_crunch_emissions::*;
+
 pub mod advance_epoch;
 pub use advance_epoch::*;
 

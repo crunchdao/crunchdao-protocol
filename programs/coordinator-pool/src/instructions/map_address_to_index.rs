@@ -1,6 +1,9 @@
-use crate::constants::{ADDRESS_INDEX_MAP_ITEM_SEED, COORDINATOR_POOL_CONFIG};
+use crate::constants::{
+    ADDRESS_INDEX_MAP_ITEM_SEED, ANCHOR_DISCRIMINATOR, COORDINATOR_POOL_CONFIG, EPOCH_CLAIM_RECORD,
+};
 use crate::errors::CoordinatorPoolError;
 
+use crate::state::epoch_claim_record::EpochClaimRecord;
 use crate::state::{
     address_index_map::{AddressIndexMapItem, AddressIndexMapper},
     config::CoordinatorPoolConfig,
@@ -47,11 +50,20 @@ pub struct MapAddressToNextIndex<'info> {
     #[account(
         init,
         payer = payer,
-        space = 8 + AddressIndexMapItem::INIT_SPACE,
+        space = ANCHOR_DISCRIMINATOR + AddressIndexMapItem::INIT_SPACE,
         seeds = [ADDRESS_INDEX_MAP_ITEM_SEED.as_bytes(), address.key().as_ref()],
         bump,
     )]
     pub address_index_map_item: Account<'info, AddressIndexMapItem>,
+
+    #[account(
+        init,
+        payer = payer,
+        space = ANCHOR_DISCRIMINATOR + EpochClaimRecord::INIT_SPACE,
+        seeds = [EPOCH_CLAIM_RECORD.as_bytes(), coordinator.key().as_ref(), address.key().as_ref()],
+        bump,
+    )]
+    pub epoch_claim_record: Account<'info, EpochClaimRecord>,
 
     pub system_program: Program<'info, System>,
 }
@@ -89,5 +101,9 @@ pub fn map_address_to_next_index(
     address_index_map_item.bump = ctx.bumps.address_index_map_item;
     address_index_map_item.index = next_index as u32;
     address_index_map_item.address = address;
+
+    let epoch_claim_record = &mut ctx.accounts.epoch_claim_record;
+    epoch_claim_record.claimer = address;
+    epoch_claim_record.bump = ctx.bumps.epoch_claim_record;
     Ok(())
 }

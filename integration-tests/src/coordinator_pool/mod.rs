@@ -1,3 +1,4 @@
+pub mod claim_cruncher_emissions_instruction;
 pub mod claim_instruction;
 pub mod create_slash_event_instruction;
 pub mod instructions;
