@@ -1344,35 +1344,6 @@
       ]
     },
     {
-      "name": "set_coordinator_stake_account",
-      "discriminator": [
-        249,
-        39,
-        43,
-        237,
-        53,
-        62,
-        246,
-        142
-      ],
-      "accounts": [
-        {
-          "name": "signer",
-          "writable": true,
-          "signer": true
-        },
-        {
-          "name": "staking_account"
-        }
-      ],
-      "args": [
-        {
-          "name": "coordinator_pda",
-          "type": "pubkey"
-        }
-      ]
-    },
-    {
       "name": "slash_account",
       "discriminator": [
         185,
@@ -2517,11 +2488,6 @@
       "value": "\"max_voter_record\""
     },
     {
-      "name": "SQRT_BONDING_CURVE_SCALE",
-      "type": "u64",
-      "value": "5000000000000"
-    },
-    {
       "name": "STAKING_ACCOUNT_SEED",
       "type": "string",
       "value": "\"staking_account\""
@@ -2555,11 +2521,6 @@
       "name": "TARGET_SEED",
       "type": "string",
       "value": "\"target\""
-    },
-    {
-      "name": "TOLERANCE",
-      "type": "u64",
-      "value": "1000000"
     },
     {
       "name": "VOTER_RECORD_SEED",
