@@ -6,7 +6,7 @@ use {
     },
     coordinator_pool::{
         accounts::MapAddressToNextIndex,
-        constants::{ADDRESS_INDEX_MAP_ITEM_SEED, COORDINATOR_POOL_CONFIG},
+        constants::{ADDRESS_INDEX_MAP_ITEM_SEED, COORDINATOR_POOL_CONFIG, EPOCH_CLAIM_RECORD},
         state::address_index_map::{AddressIndexMapItem, AddressIndexMapper, MAX_ADDRESS_INDICES},
         state::config::CoordinatorPoolConfig,
     },
@@ -41,6 +41,7 @@ pub struct MapAddressTestEnv {
     pub pool_config_pubkey: Pubkey,
     pub address_index_map_pubkey: Pubkey,
     pub address_index_map_item_pubkey: Pubkey,
+    pub epoch_claim_record_pubkey: Pubkey,
 }
 
 impl MapAddressTestEnv {
@@ -277,6 +278,14 @@ pub async fn setup_map_address_env() -> MapAddressTestEnv {
         ],
         &coordinator_pool::ID,
     );
+    let (epoch_claim_record_pubkey, _) = Pubkey::find_program_address(
+        &[
+            EPOCH_CLAIM_RECORD.as_bytes(),
+            coordinator_pubkey.as_ref(),
+            cruncher_wallet.pubkey().as_ref(),
+        ],
+        &coordinator_pool::ID,
+    );
 
     MapAddressTestEnv {
         context,
@@ -290,6 +299,7 @@ pub async fn setup_map_address_env() -> MapAddressTestEnv {
         pool_config_pubkey,
         address_index_map_pubkey: address_index_map.pubkey(),
         address_index_map_item_pubkey,
+        epoch_claim_record_pubkey,
     }
 }
 
@@ -305,6 +315,7 @@ pub async fn invoke_map_address(
             pool_config: env.pool_config_pubkey,
             address_index_map: env.address_index_map_pubkey,
             address_index_map_item: env.address_index_map_item_pubkey,
+            epoch_claim_record: env.epoch_claim_record_pubkey,
             system_program: system_program::ID,
         };
         let data = coordinator_pool::instruction::MapAddressToNextIndex {
