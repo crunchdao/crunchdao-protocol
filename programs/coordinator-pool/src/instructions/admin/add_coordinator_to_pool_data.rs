@@ -1,6 +1,7 @@
 use anchor_lang::prelude::*;
 
 use crate::errors::CoordinatorPoolError;
+use crate::state::coordinator_pool::CoordinatorEmissionConfig;
 use crate::{
     constants::*, state::config::CoordinatorPoolConfig,
     state::coordinator_pool::CoordinatorPoolData,
@@ -42,6 +43,11 @@ pub fn add_coordinator_to_pool_data(
     );
 
     let mut coordinator_pool_data = ctx.accounts.coordinator_pool_data.load_mut()?;
-    coordinator_pool_data.add_coordinator(coordinator)?;
+
+    let coordinator_index = coordinator_pool_data.add_coordinator(coordinator)?;
+
+    coordinator_pool_data.coordinator_emissions_config[coordinator_index] =
+        CoordinatorEmissionConfig::default();
+
     Ok(())
 }

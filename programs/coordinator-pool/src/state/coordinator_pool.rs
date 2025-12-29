@@ -118,8 +118,8 @@ pub struct CoordinatorEmissionConfig {
 impl Default for CoordinatorEmissionConfig {
     fn default() -> Self {
         Self {
-            coordinator_pct: 500_000_000,
-            staker_pct: 400_000_000,
+            coordinator_pct: 400_000_000,
+            staker_pct: 500_000_000,
             crunch_fund_pct: 100_000_000,
         }
     }
