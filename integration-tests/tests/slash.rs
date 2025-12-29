@@ -12,8 +12,8 @@ use {
         coordinator_pool::{
             claim_instruction::claim,
             instructions::{
-                add_coordinator_to_pool, advance_epoch, create_slash_event, initialise_seasons,
-                slash,
+                add_coordinator_to_pool, advance_epoch_until_current, create_slash_event,
+                initialise_seasons, slash,
             },
         },
         setup::{setup, SetupProps},
@@ -176,7 +176,7 @@ async fn test_slash_validates_actual_amounts() {
         .await
         .ok();
 
-    advance_epoch(
+    advance_epoch_until_current(
         &mut ctx.banks_client,
         &ctx.payer,
         &ctx.pool_data_pubkey,
