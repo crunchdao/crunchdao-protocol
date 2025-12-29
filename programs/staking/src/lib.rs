@@ -36,16 +36,6 @@ pub mod staking {
         instructions::accept_staking_admin_authority(ctx)
     }
 
-    pub fn set_coordinator_stake_account(
-        ctx: Context<SetCoordinatorStakeAccount>,
-        coordinator_pda: Pubkey,
-    ) -> Result<()> {
-        instructions::set_coordinator_stake_account::set_coordinator_stake_account(
-            ctx,
-            coordinator_pda,
-        )
-    }
-
     pub fn create_stake_account(ctx: Context<CreateStakeAccount>) -> Result<()> {
         instructions::create_stake_account::create_stake_account(ctx)
     }
