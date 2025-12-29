@@ -39,12 +39,3 @@ pub const VOTING_TARGET_SEED: &str = "voting";
 pub const DISCRIMINATOR: usize = 8;
 //for consistency with coordinator programs, will rename later everything to ANCHOR_DISCRIMINATOR
 pub const ANCHOR_DISCRIMINATOR: usize = DISCRIMINATOR;
-
-// This parameter allows use to change the steepness of the bonding curve and is derived from the minimum stake amount
-// a coordinator needs to supply.
-#[constant]
-pub const SQRT_BONDING_CURVE_SCALE: u64 = 50_000 * 10_u64.pow(8); // TODO: this should maybe be in the config
-
-// tolerance on 0.01 fluctiations because of lossfull operations
-#[constant]
-pub const TOLERANCE: u64 = 1 * 10_u64.pow(6); // TODO: mode to constants

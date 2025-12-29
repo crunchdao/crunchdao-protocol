@@ -10,7 +10,7 @@ use anchor_spl::token::TokenAccount;
 pub struct CreatePosition<'info> {
     // Native payer:
     #[account(mut)]
-    pub user_key: Signer<'info>, // TODO: had to rename it to match below
+    pub user_key: Signer<'info>,
 
     // Stake program accounts:
     #[account(mut,
@@ -19,7 +19,7 @@ pub struct CreatePosition<'info> {
             user_key.key().as_ref()
         ],
         bump = stake_account.bump,
-        has_one = user_key // TODO: had to add this to match below
+        has_one = user_key 
     )]
     pub stake_account: Account<'info, StakingAccount>,
 

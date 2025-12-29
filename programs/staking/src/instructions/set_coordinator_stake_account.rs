@@ -1,12 +1,6 @@
 use crate::state::*;
 use anchor_lang::prelude::*;
-////////////////////////////////////////////////////////////
-/// Set Coordinator Stake Account
-///
-/// This created the staking account for the coordinator,
-/// creates the staking pool for it and makes sure the rights
-///  are correcly managed
-////////////////////////////////////////////////////////////
+
 #[derive(Accounts)]
 pub struct SetCoordinatorStakeAccount<'info> {
     #[account(mut)]
