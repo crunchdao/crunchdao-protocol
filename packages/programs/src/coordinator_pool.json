@@ -788,6 +788,256 @@
       "returns": "u64"
     },
     {
+      "name": "claim_crunch_emissions",
+      "discriminator": [
+        221,
+        211,
+        130,
+        201,
+        73,
+        162,
+        64,
+        122
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "signer": true
+        },
+        {
+          "name": "coordinator_pool_data",
+          "writable": true,
+          "relations": [
+            "pool_config"
+          ]
+        },
+        {
+          "name": "pool_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  51
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "pool_reward_custody",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "pool_config"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool_config.crnch_mint",
+                "account": "CoordinatorPoolConfig"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "epoch_emission_custody",
+          "writable": true
+        },
+        {
+          "name": "coordinator",
+          "docs": [
+            "CHECK : The coordinator will be checked against data in the coordinator_pool_data"
+          ]
+        },
+        {
+          "name": "epoch_claim_record",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  101,
+                  112,
+                  111,
+                  99,
+                  104,
+                  95,
+                  99,
+                  108,
+                  97,
+                  105,
+                  109,
+                  95,
+                  114,
+                  101,
+                  99,
+                  111,
+                  114,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "coordinator"
+              },
+              {
+                "kind": "account",
+                "path": "payer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "address_index_map_item",
+          "writable": true,
+          "optional": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  100,
+                  100,
+                  114,
+                  101,
+                  115,
+                  115,
+                  95,
+                  105,
+                  110,
+                  100,
+                  101,
+                  120,
+                  95,
+                  109,
+                  97,
+                  112,
+                  95,
+                  105,
+                  116,
+                  101,
+                  109
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "payer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": [],
+      "returns": "u64"
+    },
+    {
       "name": "create_season",
       "discriminator": [
         38,
@@ -1717,6 +1967,45 @@
                   101,
                   109
                 ]
+              },
+              {
+                "kind": "arg",
+                "path": "address"
+              }
+            ]
+          }
+        },
+        {
+          "name": "epoch_claim_record",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  101,
+                  112,
+                  111,
+                  99,
+                  104,
+                  95,
+                  99,
+                  108,
+                  97,
+                  105,
+                  109,
+                  95,
+                  114,
+                  101,
+                  99,
+                  111,
+                  114,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "coordinator"
               },
               {
                 "kind": "arg",
@@ -3350,6 +3639,19 @@
       ]
     },
     {
+      "name": "EpochClaimRecord",
+      "discriminator": [
+        204,
+        109,
+        103,
+        202,
+        173,
+        184,
+        170,
+        16
+      ]
+    },
+    {
       "name": "PositionData",
       "discriminator": [
         85,
@@ -3618,173 +3920,183 @@
     },
     {
       "code": 6044,
+      "name": "InvalidCrnchTokenAccountOwner",
+      "msg": "Invalid token account owner"
+    },
+    {
+      "code": 6045,
       "name": "SlashEventExpired",
       "msg": "Slash event has expired (epoch window passed)"
     },
     {
-      "code": 6045,
+      "code": 6046,
       "name": "CoordinatorMinActivationAmountViolation",
       "msg": "Coordinator's active stake is below the minimum required amount"
     },
     {
-      "code": 6046,
+      "code": 6047,
       "name": "InsufficientSelfStakeForCoordinator",
       "msg": "Insufficient self-stake for coordinator activation"
     },
     {
-      "code": 6047,
+      "code": 6048,
       "name": "GenericUnderflow",
       "msg": "An arithmetic operation unexpectedly underflowed"
     },
     {
-      "code": 6048,
+      "code": 6049,
       "name": "BaseEmissionTooHigh",
       "msg": "Base emission value is too high"
     },
     {
-      "code": 6049,
+      "code": 6050,
       "name": "CrunchEmissionAmountExceedsMax",
       "msg": "Crunch emission amount exceeds maximum allowed"
     },
     {
-      "code": 6050,
+      "code": 6051,
       "name": "InvalidEmissionConfig",
       "msg": "Invalid emission config: percentages must sum to 100%"
     },
     {
-      "code": 6051,
+      "code": 6052,
       "name": "InvalidEmissionPercentage",
       "msg": "Invalid crunch fund percentage: cruncher, data provider, and compute provider percentages must sum to 100%"
     },
     {
-      "code": 6052,
+      "code": 6053,
       "name": "SeasonIsLocked",
       "msg": "Season is locked"
     },
     {
-      "code": 6053,
+      "code": 6054,
       "name": "InvalidCoordinatorInSlashEvent",
       "msg": "Invalid coordinator in slash event"
     },
     {
-      "code": 6054,
+      "code": 6055,
       "name": "TooManyCrunchers",
       "msg": "Too many crunchers for checkpoint"
     },
     {
-      "code": 6055,
+      "code": 6056,
       "name": "TooManyComputeProviders",
       "msg": "Too many compute providers for checkpoint"
     },
     {
-      "code": 6056,
+      "code": 6057,
       "name": "TooManyDataProviders",
       "msg": "Too many data providers for checkpoint"
     },
     {
-      "code": 6057,
+      "code": 6058,
       "name": "RewardProgramAuthorityRequired",
       "msg": "Only reward program authority can perform this action"
     },
     {
-      "code": 6058,
+      "code": 6059,
       "name": "InvalidEmissionCheckpointsAccount",
       "msg": "Invalid emission checkpoints account"
     },
     {
-      "code": 6059,
+      "code": 6060,
       "name": "MismatchedCruncherArrayLengths",
       "msg": "Cruncher pubkeys and rewards arrays must have the same length"
     },
     {
-      "code": 6060,
+      "code": 6061,
       "name": "MismatchedComputeProviderArrayLengths",
       "msg": "Compute provider pubkeys and rewards arrays must have the same length"
     },
     {
-      "code": 6061,
+      "code": 6062,
       "name": "MismatchedDataProviderArrayLengths",
       "msg": "Data provider pubkeys and rewards arrays must have the same length"
     },
     {
-      "code": 6062,
+      "code": 6063,
       "name": "InvalidCoordinatorForCrunch",
       "msg": "The coordinator does not own this crunch"
     },
     {
-      "code": 6063,
+      "code": 6064,
       "name": "CheckpointBufferNeedsAdvancing",
       "msg": "Advance epoch before adding more emission checkpoints"
     },
     {
-      "code": 6064,
+      "code": 6065,
       "name": "OnlyApprovedCoordinatorsAllowed",
       "msg": "Only Approved Coordinators are allowed"
     },
     {
-      "code": 6065,
+      "code": 6066,
       "name": "OnlyValidCrunchersAllowed",
       "msg": "Only valid crunchers are allowed"
     },
     {
-      "code": 6066,
+      "code": 6067,
       "name": "InvalidAddressIndexMap",
       "msg": "Invalid address index map"
     },
     {
-      "code": 6067,
+      "code": 6068,
       "name": "InvalidCruncherIndex",
       "msg": "Invalid cruncher index"
     },
     {
-      "code": 6068,
+      "code": 6069,
       "name": "UnmappedCruncherIndex",
       "msg": "Unmapped cruncher index"
     },
     {
-      "code": 6069,
+      "code": 6070,
       "name": "InvalidDataProviderIndex",
       "msg": "Invalid data provider index"
     },
     {
-      "code": 6070,
+      "code": 6071,
       "name": "UnmappedDataProviderIndex",
       "msg": "Unmapped data provider index"
     },
     {
-      "code": 6071,
+      "code": 6072,
       "name": "InvalidComputeProviderIndex",
       "msg": "Invalid compute provider index"
     },
     {
-      "code": 6072,
+      "code": 6073,
       "name": "UnmappedComputeProviderIndex",
       "msg": "Unmapped compute provider index"
     },
     {
-      "code": 6073,
+      "code": 6074,
       "name": "InvalidClaimRecord",
       "msg": "Invalid checkpoint claim record"
     },
     {
-      "code": 6074,
+      "code": 6075,
       "name": "InvalidClaimRecordOwner",
       "msg": "Invalid checkpoint claim record owner"
     },
     {
-      "code": 6075,
+      "code": 6076,
       "name": "CruncherNotRegisteredForCrunch",
       "msg": "Cruncher not registered for this crunch"
     },
     {
-      "code": 6076,
+      "code": 6077,
       "name": "DataProviderNotRegisteredForCrunch",
       "msg": "Data provider not registered for this crunch"
     },
     {
-      "code": 6077,
+      "code": 6078,
       "name": "ComputeProviderNotRegisteredForCrunch",
       "msg": "Compute provider not registered for this crunch"
+    },
+    {
+      "code": 6079,
+      "name": "EpochClaimNeedsAdvance",
+      "msg": "Cannot claim future epoch"
     }
   ],
   "types": [
@@ -4457,6 +4769,26 @@
       }
     },
     {
+      "name": "EpochClaimRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "claimer",
+            "type": "pubkey"
+          },
+          {
+            "name": "last_epoch",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
       "name": "Event",
       "repr": {
         "kind": "c"
@@ -4845,6 +5177,33 @@
           }
         ]
       }
+    }
+  ],
+  "constants": [
+    {
+      "name": "COORDINATOR_POOL_CONFIG",
+      "type": "string",
+      "value": "\"coordinator_pool_config_v3\""
+    },
+    {
+      "name": "DELEGATION_RECORD",
+      "type": "string",
+      "value": "\"delegation_record\""
+    },
+    {
+      "name": "DEPOSIT_SEED",
+      "type": "string",
+      "value": "\"deposit\""
+    },
+    {
+      "name": "EPOCH_CLAIM_RECORD",
+      "type": "string",
+      "value": "\"epoch_claim_record\""
+    },
+    {
+      "name": "SLASH_EVENT_SEED",
+      "type": "string",
+      "value": "\"slash-event\""
     }
   ]
 }

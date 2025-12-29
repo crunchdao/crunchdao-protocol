@@ -5,6 +5,7 @@ pub mod delegation_record;
 pub mod emission_bucket;
 pub mod emission_checkpoint;
 pub mod emission_rewards;
+pub mod epoch_claim_record;
 pub mod event;
 pub mod fund_budget;
 pub mod season;

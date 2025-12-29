@@ -71,6 +71,8 @@ pub enum CoordinatorPoolError {
     InvalidSlashRatio,
     #[msg("Invalid CRNCH mint")]
     InvalidMint,
+    #[msg("Invalid token account owner")]
+    InvalidCrnchTokenAccountOwner,
     #[msg("Slash event has expired (epoch window passed)")]
     SlashEventExpired,
     #[msg("Coordinator's active stake is below the minimum required amount")]
@@ -139,4 +141,6 @@ pub enum CoordinatorPoolError {
     DataProviderNotRegisteredForCrunch,
     #[msg("Compute provider not registered for this crunch")]
     ComputeProviderNotRegisteredForCrunch,
+    #[msg("Cannot claim future epoch")]
+    EpochClaimNeedsAdvance,
 }
