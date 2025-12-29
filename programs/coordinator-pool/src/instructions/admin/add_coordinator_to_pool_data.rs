@@ -44,15 +44,13 @@ pub fn add_coordinator_to_pool_data(
 
     let mut coordinator_pool_data = ctx.accounts.coordinator_pool_data.load_mut()?;
 
+    let coordinator_exists = coordinator_pool_data
+        .get_coordinator_index(&coordinator)
+        .is_err();
+
     let coordinator_index = coordinator_pool_data.add_coordinator(coordinator)?;
 
-    let current_emission_config =
-        coordinator_pool_data.coordinator_emissions_config[coordinator_index];
-
-    if current_emission_config.coordinator_pct == 0
-        && current_emission_config.staker_pct == 0
-        && current_emission_config.crunch_fund_pct == 0
-    {
+    if !coordinator_exists {
         coordinator_pool_data.coordinator_emissions_config[coordinator_index] =
             CoordinatorEmissionConfig::default();
     }
