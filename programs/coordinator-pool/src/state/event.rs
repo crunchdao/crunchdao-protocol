@@ -73,9 +73,8 @@ impl Event {
             is_coordinator,
             coordinator_index
         );
-        let reward_rate_per_token =
-            (u128::from(self.total_emission) * u128::from(reward_ratio)) / FRAC_64_MULTIPLIER_U128;
-        let total_reward = (u128::from(amount) * reward_rate_per_token) / FRAC_64_MULTIPLIER_U128;
+        let total_reward =
+            (u128::from(amount) * u128::from(reward_ratio)) / FRAC_64_MULTIPLIER_U128;
 
         msg!("total_reward in frac64 ={}", total_reward);
         Ok(total_reward.try_into()?)
