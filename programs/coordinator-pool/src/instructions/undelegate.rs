@@ -53,7 +53,7 @@ pub struct Undelegate<'info> {
 
     /// CHECK : This AccountInfo is safe because it's a checked PDA
     #[account(
-        seeds = [DEPOSIT_SEED.as_bytes(), signer.key().as_ref()], 
+        seeds = [DEPOSIT_SEED.as_bytes(), signer.key().as_ref()],
         bump,
         seeds::program = staking_program.key(),
     )]
