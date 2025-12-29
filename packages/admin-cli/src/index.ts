@@ -68,6 +68,8 @@ import { ShowCoordinatorPoolConfigCommand } from "./commands/coordinator-pool/sh
 import { CoordinatorPoolUpgradeIdlCommand } from "./commands/coordinator-pool/upgrade-idl";
 import { CoordinatorPoolDeployProgramCommand } from "./commands/coordinator-pool/deploy-program";
 import { ShowCoordinatorStatusCommand } from "./commands/coordinator-pool/show-coordinator-status";
+import { CreateSlashEventCommand } from "./commands/coordinator-pool/create-slash-event";
+import { SlashDelegationsCommand } from "./commands/coordinator-pool/slash-delegations";
 
 const program = new Command();
 
@@ -763,6 +765,29 @@ coordinatorPoolCommand
       );
     }
   );
+
+coordinatorPoolCommand
+  .command("create-slash-event")
+  .description("Create a slash event for a coordinator")
+  .argument("<coordinator-pubkey>", "Coordinator public key (Base58)")
+  .argument("<slash-ratio>", "Slash ratio for coordinator's own stake (0-100%)")
+  .argument("<delegate-slash-ratio>", "Slash ratio for delegated stakes (0-100%)")
+  .action(async (coordinatorPubkey, slashRatio, delegateSlashRatio) => {
+    const opts = program.opts();
+    const cmd = new CreateSlashEventCommand(opts);
+    await cmd.execute(coordinatorPubkey, parseFloat(slashRatio), parseFloat(delegateSlashRatio));
+  });
+
+coordinatorPoolCommand
+  .command("slash-delegations")
+  .description("Slash all delegation records for a coordinator using a slash event")
+  .argument("<coordinator-pubkey>", "Coordinator public key (Base58)")
+  .argument("<slash-event-index>", "Slash event index to apply")
+  .action(async (coordinatorPubkey, slashEventIndex) => {
+    const opts = program.opts();
+    const cmd = new SlashDelegationsCommand(opts);
+    await cmd.execute(coordinatorPubkey, parseInt(slashEventIndex));
+  });
 
 coordinatorPoolCommand
   .command("upgrade-idl")
