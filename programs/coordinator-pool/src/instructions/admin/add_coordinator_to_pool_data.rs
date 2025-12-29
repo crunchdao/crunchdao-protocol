@@ -46,8 +46,16 @@ pub fn add_coordinator_to_pool_data(
 
     let coordinator_index = coordinator_pool_data.add_coordinator(coordinator)?;
 
-    coordinator_pool_data.coordinator_emissions_config[coordinator_index] =
-        CoordinatorEmissionConfig::default();
+    let current_emission_config =
+        coordinator_pool_data.coordinator_emissions_config[coordinator_index];
+
+    if current_emission_config.coordinator_pct == 0
+        && current_emission_config.staker_pct == 0
+        && current_emission_config.crunch_fund_pct == 0
+    {
+        coordinator_pool_data.coordinator_emissions_config[coordinator_index] =
+            CoordinatorEmissionConfig::default();
+    }
 
     Ok(())
 }
