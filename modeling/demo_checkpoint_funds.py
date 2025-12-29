@@ -55,7 +55,7 @@ fig.suptitle('Emission Checkpoint Fund Spending', fontsize=16, fontweight='bold'
 # Plot 1: Crunch Fund Balances Over Time
 ax = axes[0, 0]
 for i in range(len(engine.coordinators)):
-    ax.plot(df['week'], df[f'coord{i}_crunch_balance'],
+    ax.plot(df['week'], df[f'coord{i}_fund_crunch_balance'],
             label=coordinator_names[i], linewidth=2)
 ax.set_xlabel('Week')
 ax.set_ylabel('Crunch Balance')
@@ -125,7 +125,7 @@ for i in range(0, len(df), 7):
     row = df.iloc[i]
     print(f"{int(row['epoch']):<8} {row['week']:<8.1f} ", end='')
     for j in range(len(engine.coordinators)):
-        balance = row[f'coord{j}_crunch_balance']
+        balance = row[f'coord{j}_fund_crunch_balance']
         print(f"{balance:>17,} ", end='')
     print()
 

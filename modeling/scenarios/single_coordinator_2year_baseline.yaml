@@ -1,0 +1,80 @@
+# Single Coordinator 2-Year Baseline Scenario
+# Purpose: Establish baseline metrics for a single coordinator over 2 years
+#
+# Timeline:
+# - Epochs 0-4: Coordinator self-stakes, INACTIVE (no delegators yet)
+# - Epoch 5: Delegators arrive, coordinator becomes ACTIVE
+# - Epoch 10+: Checkpoints start running weekly
+# - Epochs 40-52: Season with boosted emissions
+# - Total: 104 epochs (2 years at 1 epoch/week)
+#
+# Expected Behaviors:
+# - Smooth activation sequence
+# - Steady fund accumulation from emissions
+# - Regular checkpoint draining of crunch fund
+# - APR spike during season period
+# - Fund balances showing checkpoint patterns
+
+protocol:
+  total_epochs: 104  # 2 years (52 weeks * 2)
+  epochs_per_week: 1
+
+  emissions:
+    base_emission_per_epoch: 1_000_000    # 1M CRNCH per week
+    max_effective_stake: 1_000_000        # 1M CRNCH cap
+    coordinator_fund_percentage: 90       # 90% locked in fund
+    staker_fund_percentage: 50            # 50% locked in fund
+
+  coordinator_parameters:
+    min_activation_selfstake: 10_000      # 10K CRNCH minimum self-stake
+    min_active_stake: 10_000              # 10K CRNCH total to activate
+
+coordinators:
+  - name: "Baseline Coordinator"
+    pubkey: "BASE1111111111111111111111111111111111111111"
+
+    emission_config:
+      coordinator_percentage: 40    # 40% to coordinator
+      staker_percentage: 50         # 50% to delegators
+      crunch_fund_percentage: 10    # 10% to crunch fund
+
+    strategy:
+      class: "CheckpointDrainer"
+      params:
+        # Staking
+        initial_self_stake: 200_000        # 200K CRNCH self-stake (well above min)
+        start_epoch: 0                     # Stake immediately
+
+        # Checkpoint configuration
+        checkpoint_frequency: 1            # Weekly checkpoints
+        checkpoint_start_epoch: 10         # Start after stable activation
+
+        # Emission distribution percentages (must sum to 1_000_000_000)
+        cruncher_emission_pct: 600_000_000          # 60% to crunchers
+        compute_provider_emission_pct: 250_000_000  # 25% to compute providers
+        dataprovider_emission_pct: 150_000_000      # 15% to data providers
+
+        # Participants
+        num_crunchers: 10
+        num_compute_providers: 2
+        num_data_providers: 2
+
+# Delegators arrive at epoch 5 to activate the coordinator
+staker_groups:
+  - name: "Early Delegators"
+    count: 5
+    strategy:
+      class: "LazyStaker"
+      params:
+        stake_amount: 100_000         # Each stakes 100K (500K total)
+        coordinator_index: 0
+        start_epoch: 5                # Arrive at epoch 5
+
+# Season in the middle of year 1 to demonstrate emission boost
+seasons:
+  - name: "Mid-Year Boost Season"
+    description: "Testing season impact on emissions and APR"
+    start_epoch: 40                   # Start around week 40
+    end_epoch: 52                     # End at 1 year mark
+    coordinators: [0]                 # Apply to our coordinator
+    epoch_emission: 500_000           # Additional 500K CRNCH per epoch

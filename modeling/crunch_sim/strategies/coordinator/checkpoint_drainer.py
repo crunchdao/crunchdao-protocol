@@ -12,22 +12,26 @@ class CheckpointDrainer(CoordinatorStrategy):
     This simulates real usage of the tokenomics where coordinators distribute
     accumulated crunch funds to crunchers, compute providers, and data providers.
 
-    The CrunchEmissionConfig specifies ABSOLUTE amounts to allocate per checkpoint.
-    These amounts are drained from coordinator/staker emission buckets (at EPOCH_DRAIN_RATE).
-    The checkpoint then distributes those amounts to participants based on percentages.
+    The CrunchEmissionConfig specifies PERCENTAGES (in FRAC_64 format) for how crunch fund
+    balance should be distributed among crunchers, data providers, and compute providers.
+    These percentages must add up to 1_000_000_000 (100% in FRAC_64 format, 9 decimal places).
+    The checkpoint drains available balance from the crunch fund and distributes it according
+    to these percentages.
 
     Parameters:
     - initial_self_stake: int - Amount to self-stake at start (default: 100_000)
     - start_epoch: int - Epoch to start staking (default: 0)
     - checkpoint_frequency: int - How often to create checkpoints in epochs (default: 7)
     - checkpoint_start_epoch: int - When to start creating checkpoints (default: 14)
-    - cruncher_emission_amount: int - Absolute tokens for crunchers per checkpoint (default: 1_000)
-    - dataprovider_emission_amount: int - Absolute tokens for data providers per checkpoint (default: 200)
-    - compute_provider_emission_amount: int - Absolute tokens for compute providers per checkpoint (default: 300)
+    - cruncher_emission_pct: int - Percentage for crunchers in FRAC_64 (default: 600_000_000 = 60%)
+    - dataprovider_emission_pct: int - Percentage for data providers in FRAC_64 (default: 200_000_000 = 20%)
+    - compute_provider_emission_pct: int - Percentage for compute providers in FRAC_64 (default: 200_000_000 = 20%)
     - crunch_pubkey: str - Pubkey for crunch token (default: auto-generated)
     - num_crunchers: int - Number of crunchers to distribute to (default: 5)
     - num_compute_providers: int - Number of compute providers (default: 1)
     - num_data_providers: int - Number of data providers (default: 1)
+
+    Note: The three percentage values MUST sum to exactly 1_000_000_000 (100%).
     """
 
     def on_init(self, pool, coordinator_idx: int, coordinator_pk: str):
@@ -51,27 +55,32 @@ class CheckpointDrainer(CoordinatorStrategy):
         self.num_data_providers = self.params.get('num_data_providers', 1)
 
         # Emission configuration parameters
-        # These are ABSOLUTE amounts drained per checkpoint from coordinator/staker emission buckets
-        self.cruncher_emission_amount = self.params.get('cruncher_emission_amount', 1_000)
-        self.dataprovider_emission_amount = self.params.get('dataprovider_emission_amount', 200)
-        self.compute_provider_emission_amount = self.params.get('compute_provider_emission_amount', 300)
+        # These are PERCENTAGES in FRAC_64 format (1_000_000_000 = 100%)
+        # The three values MUST sum to 1_000_000_000
+        self.cruncher_emission_pct = self.params.get('cruncher_emission_pct', 600_000_000)  # 60%
+        self.dataprovider_emission_pct = self.params.get('dataprovider_emission_pct', 200_000_000)  # 20%
+        self.compute_provider_emission_pct = self.params.get('compute_provider_emission_pct', 200_000_000)  # 20%
 
         # Crunch pubkey (auto-generate if not provided)
         if 'crunch_pubkey' in self.params:
             self.crunch_pubkey = self.params['crunch_pubkey']
         else:
             # Create valid base58 pubkey (base58 alphabet: 123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz)
-            # Use coordinator index + padding with '1' (valid base58)
-            self.crunch_pubkey = f"CRUNCH{coordinator_idx+1}{'1' * (38 - len(str(coordinator_idx+1)))}"  # 44 chars total
+            # Note: '0', 'O', 'I', 'l' are NOT valid base58 characters
+            # Use coordinator index in hex (no '0') + padding with '1' (valid base58)
+            idx_str = hex(coordinator_idx + 1)[2:].upper()  # Convert to hex, remove '0x', uppercase
+            idx_str = idx_str.replace('0', 'Z')  # Replace any '0' with 'Z'
+            self.crunch_pubkey = f"CRUNCH{idx_str}{'1' * (38 - len(idx_str))}"  # 44 chars total
 
         self.has_staked = False
 
         # Set up crunch emission configuration
-        # These amounts will be drained from coordinator/staker emission buckets at EPOCH_DRAIN_RATE
+        # These percentages determine how crunch fund balance is distributed among participants
+        # Must sum to 1_000_000_000 (100% in FRAC_64 format)
         crunch_config = crunch_modeling.CrunchEmissionConfig(
-            cruncher_emission_amount=self.cruncher_emission_amount,
-            dataprovider_emission_amount=self.dataprovider_emission_amount,
-            compute_provider_emission_amount=self.compute_provider_emission_amount,
+            cruncher_pct=self.cruncher_emission_pct,
+            dataprovider_pct=self.dataprovider_emission_pct,
+            compute_provider_pct=self.compute_provider_emission_pct,
             crunch=self.crunch_pubkey
         )
         pool.add_crunch_fund_config(coordinator_idx, crunch_config)

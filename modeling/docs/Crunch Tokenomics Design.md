@@ -159,6 +159,19 @@ Coordinator and Delegators are **unaffected by this averaging**, as they get eva
 
 The protocol uses a **drain parameter** that gradually releases locked emissions from Coordinator and Delegator Funds. At each Emission Checkpoint, a portion of the remaining balance is unlocked and distributed **based solely on current active stake at the time of the checkpoint** (not historical stake).
 
+**Drain Rate: The protocol currently drains 10% of fund balances per epoch** when an Emission Checkpoint is created. This applies to all three fund types:
+- **Coordinator Fund**: 10% of coordinator fund balance
+- **Delegator Fund**: 10% of delegator fund balance
+- **Crunch Fund**: 10% of crunch fund balance
+
+This 10% rate is defined by the `EPOCH_DRAIN_RATE` constant in the Solana program (`programs/coordinator-pool/src/constants.rs`).
+
+**Rationale for 10% Drain Rate:**
+- **Gradual distribution**: Prevents sudden complete fund depletion
+- **Operational buffers**: Ensures coordinators maintain reserves for ongoing operations
+- **Sustainable rewards**: Provides steady, predictable distribution over time
+- **Alignment with fund locking**: Matches the fund locking philosophy (90% coordinator lock, 50% delegator lock)
+
 **This is the actual implementation**, enforced by the protocol.
 
 Using only present stake ensures correct alignment:
@@ -177,8 +190,12 @@ In contrast, historical stake creates, even if short term as funds expire after 
 **Current active stake is therefore the correct basis for emissions**, with the drain parameter ensuring that locked funds naturally decay toward those who continue to participate.
 
 ```javascript
-your_unlocked_share = drain_ratio * delegator_fund_balance
+// Drain ratio is currently 10% (0.10)
+your_unlocked_share = 0.10 * delegator_fund_balance
                       * (your_active_stake / total_active_delegated_stake)
+
+// Example: With 1M CRNCH in delegator fund and 50% of active stake:
+// your_unlocked_share = 0.10 * 1,000,000 * 0.50 = 50,000 CRNCH
 ```
 
 #### Coordinator Checkpoint
@@ -565,6 +582,7 @@ Epochs distribute emissions to Crunchers, Coordinators and Delegators. They occu
 | Coordinator Fund | **90% of Coordinator emissions** locked for Coordinators and only unlocked through successful Crunches. Remaining 10% distributed immediately. **Expiry: 52 weeks** |
 | Delegator Fund | **50% of Delegator emissions** locked for Delegators and only unlocked when the Coordinator successfully runs Crunches. Remaining 50% distributed immediately. **Expiry: 52 weeks** |
 | Epoch Distribute | Uses Emission Checkpoints to distribute unlocked funds to Crunchers, Data Providers, Compute Providers, Delegators, and Coordinators. |
+| Epoch Drain Rate | **10% per epoch** - The percentage of fund balances (Coordinator, Delegator, and Crunch funds) that are drained when an Emission Checkpoint is created. Defined by `EPOCH_DRAIN_RATE` constant in the Solana program. This gradual draining ensures sustainable distribution and maintains operational buffers. |
 | Min Crunch Points in Checkpoint | This parameter is the minimum bar of Cruncher Points in a checkpoint. Calculated by adding up all participants Points.  If it is below this number the Checkpoint can get challenged |
 
 ##### APR Calculation

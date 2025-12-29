@@ -408,9 +408,15 @@ CRUNCH_LOCK_PCT = 100          # 100% locked
 
 When an emission checkpoint is processed, locked funds are drained and distributed.
 
+**Drain Rate:** The protocol drains **10% of fund balances per epoch** when a checkpoint is created.
+- Defined by `EPOCH_DRAIN_RATE` constant in `programs/coordinator-pool/src/constants.rs`
+- Value: `FRAC_64 / 10 = 100_000_000` (10% in FRAC_64 format)
+- Applies to all three fund types: Coordinator Fund, Delegator Fund, and Crunch Fund
+
 **Formula (from tokenomics doc):**
 ```javascript
-your_unlocked_share = drain_ratio × delegator_fund_balance
+// drain_ratio is currently 0.10 (10%)
+your_unlocked_share = 0.10 × delegator_fund_balance
                       × (your_active_stake / total_active_delegated_stake)
 ```
 
@@ -419,25 +425,43 @@ your_unlocked_share = drain_ratio × delegator_fund_balance
 Individual_Share = Drain_Amount × (Individual_Active_Stake / Total_Active_Stake)
 
 Where:
-  Drain_Amount         = delegator_fund_balance × drain_ratio
+  Drain_Amount         = delegator_fund_balance × 0.10  (10% drain rate)
   Individual_Active_Stake = Your current stake at checkpoint time
   Total_Active_Stake      = Sum of all active stakes at checkpoint time
 ```
+
+**Example:**
+- Delegator fund balance: 1,000,000 CRNCH
+- Your active stake: 500,000 CRNCH (50% of total)
+- Drain amount: 1,000,000 × 0.10 = 100,000 CRNCH
+- Your share: 100,000 × 0.50 = 50,000 CRNCH
 
 **Key Property:** Uses **current active stake**, not historical stake.
 
 **Python Implementation:**
 ```python
+# Drain rate constant (matches Rust EPOCH_DRAIN_RATE)
+EPOCH_DRAIN_RATE = 0.10  # 10% per epoch
+
 def calculate_delegator_checkpoint_share(
     delegator_fund_balance: int,
-    drain_ratio: float,
     individual_active_stake: int,
-    total_active_delegated_stake: int
+    total_active_delegated_stake: int,
+    drain_ratio: float = EPOCH_DRAIN_RATE  # Default to 10%
 ) -> int:
     """
     Calculate individual delegator's share from checkpoint drain.
 
     Uses only current active stake - rewards present contribution.
+
+    Args:
+        delegator_fund_balance: Current balance in delegator fund
+        individual_active_stake: Your current active stake
+        total_active_delegated_stake: Total active stake across all delegators
+        drain_ratio: Percentage drained per epoch (default: 0.10 = 10%)
+
+    Returns:
+        Your share of the drained amount in CRNCH
     """
     if total_active_delegated_stake == 0:
         return 0

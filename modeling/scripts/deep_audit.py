@@ -384,9 +384,9 @@ def check_edge_cases(df: pd.DataFrame, engine: SimulationEngine) -> AuditResult:
 
         for coord_idx in range(num_coords):
             fund_balance = epoch[f'coord{coord_idx}_fund_balance']
-            crunch_balance = epoch[f'coord{coord_idx}_crunch_balance']
-            coord_balance = epoch[f'coord{coord_idx}_coordinator_balance']
-            deleg_balance = epoch[f'coord{coord_idx}_delegator_balance']
+            crunch_balance = epoch[f'coord{coord_idx}_fund_crunch_balance']
+            coord_balance = epoch[f'coord{coord_idx}_fund_coordinator_balance']
+            deleg_balance = epoch[f'coord{coord_idx}_fund_delegator_balance']
 
             if fund_balance < 0:
                 result.add_fail(
@@ -466,9 +466,9 @@ def check_edge_cases(df: pd.DataFrame, engine: SimulationEngine) -> AuditResult:
 
         for coord_idx in range(num_coords):
             total_balance = epoch[f'coord{coord_idx}_fund_balance']
-            crunch_balance = epoch[f'coord{coord_idx}_crunch_balance']
-            coord_balance = epoch[f'coord{coord_idx}_coordinator_balance']
-            deleg_balance = epoch[f'coord{coord_idx}_delegator_balance']
+            crunch_balance = epoch[f'coord{coord_idx}_fund_crunch_balance']
+            coord_balance = epoch[f'coord{coord_idx}_fund_coordinator_balance']
+            deleg_balance = epoch[f'coord{coord_idx}_fund_delegator_balance']
 
             calculated_total = crunch_balance + coord_balance + deleg_balance
             diff = abs(total_balance - calculated_total)

@@ -53,3 +53,5 @@ target/llvm-cov-target
 target/deploy
 target/sbpf-solana-solana
 sbf_trace_dir
+
+modeling/**/*.png

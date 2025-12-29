@@ -1,5 +1,7 @@
 """
 Activity Follower staker strategy - prefers coordinators with recent checkpoints.
+
+This strategy respects the 1-epoch unstaking cooldown.
 """
 from ..base import StakerStrategy
 
@@ -7,6 +9,8 @@ from ..base import StakerStrategy
 class ActivityFollower(StakerStrategy):
     """
     Staker that follows coordinators with recent checkpoint activity.
+
+    Respects 1-epoch unstaking cooldown when rebalancing.
 
     Parameters:
     - stake_amount: int - Amount to stake
@@ -28,6 +32,7 @@ class ActivityFollower(StakerStrategy):
         # State
         self.current_coordinator_idx = None
         self.last_rebalance_epoch = -1
+        self.pending_reallocation = None  # {from_idx, to_idx, amount, unstake_epoch}
 
     def on_epoch(self, epoch: int, pool, staker_pk: str, coordinators: list, context: dict):
         # Not started yet
@@ -43,6 +48,26 @@ class ActivityFollower(StakerStrategy):
                 coord = coordinators[0]
                 pool.add_delegation(coord['pubkey'], staker_pk, self.stake_amount)
             return
+
+        # Handle pending reallocation (funds in cooldown)
+        if self.pending_reallocation is not None:
+            if self._can_reallocate_from(self.pending_reallocation['from_idx'], epoch):
+                # Cooldown complete - execute reallocation
+                to_coord = coordinators[self.pending_reallocation['to_idx']]
+                pool.add_delegation(
+                    to_coord['pubkey'],
+                    staker_pk,
+                    self.pending_reallocation['amount']
+                )
+
+                # Update state
+                self.current_coordinator_idx = self.pending_reallocation['to_idx']
+                self.last_rebalance_epoch = epoch
+                self._clear_cooldown(self.pending_reallocation['from_idx'])
+                self.pending_reallocation = None
+            else:
+                # Still in cooldown - skip this epoch
+                return
 
         # Initial staking
         if self.current_coordinator_idx is None:
@@ -61,18 +86,24 @@ class ActivityFollower(StakerStrategy):
             # Move to more active coordinator if found
             if best_idx is not None and best_idx != self.current_coordinator_idx:
                 current_coord = coordinators[self.current_coordinator_idx]
-                new_coord = coordinators[best_idx]
 
-                # Remove from current, add to new
+                # Start unstaking process
                 pool.remove_delegation(
                     current_coord['pubkey'],
                     staker_pk,
                     self.stake_amount
                 )
-                pool.add_delegation(new_coord['pubkey'], staker_pk, self.stake_amount)
 
-                self.current_coordinator_idx = best_idx
-                self.last_rebalance_epoch = epoch
+                # Track unstaking for cooldown enforcement
+                self._track_unstake(self.current_coordinator_idx, self.stake_amount, epoch)
+
+                # Queue reallocation for next epoch
+                self.pending_reallocation = {
+                    'from_idx': self.current_coordinator_idx,
+                    'to_idx': best_idx,
+                    'amount': self.stake_amount,
+                    'unstake_epoch': epoch
+                }
 
     def _find_most_active_coordinator(self, epoch: int, engine, coordinators: list) -> int:
         """Find coordinator with most recent checkpoint activity."""
