@@ -118,9 +118,9 @@ pub struct CoordinatorEmissionConfig {
 impl Default for CoordinatorEmissionConfig {
     fn default() -> Self {
         Self {
-            coordinator_pct: 500_000_000,
-            staker_pct: 400_000_000,
-            crunch_fund_pct: 100_000_000,
+            coordinator_pct: 200_000_000,
+            staker_pct: 300_000_000,
+            crunch_fund_pct: 500_000_000,
         }
     }
 }
@@ -1262,7 +1262,13 @@ mod tests {
             CoordinatorPoolData::derive_coordinator_accounts(&coordinator_1_key);
         let c_1_ix = 26;
         pool_data.coordinators[c_1_ix] = coordinator_1_key;
-        pool_data.coordinator_emissions_config[c_1_ix] = CoordinatorEmissionConfig::default();
+
+        let test_coordinator_emission_config = CoordinatorEmissionConfig {
+            coordinator_pct: 500_000_000,
+            staker_pct: 400_000_000,
+            crunch_fund_pct: 100_000_000,
+        };
+        pool_data.coordinator_emissions_config[c_1_ix] = test_coordinator_emission_config;
         test_staking_state.create_stake_account(coordinator_1_stake_account);
 
         ////////////////////////
@@ -1273,7 +1279,7 @@ mod tests {
             CoordinatorPoolData::derive_coordinator_accounts(&coordinator_2_key);
         let c_2_ix = 4;
         pool_data.coordinators[c_2_ix] = coordinator_2_key;
-        pool_data.coordinator_emissions_config[c_2_ix] = CoordinatorEmissionConfig::default();
+        pool_data.coordinator_emissions_config[c_2_ix] = test_coordinator_emission_config;
         test_staking_state.create_stake_account(coordinator_2_stake_account);
         ////////////////////////
         // Set up the stake position of the delegators

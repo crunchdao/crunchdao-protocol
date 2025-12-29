@@ -41,7 +41,7 @@ pub fn advance_epoch(ctx: Context<AdvanceEpoch>) -> Result<()> {
     let coordinator_pool_data = &mut ctx.accounts.coordinator_pool_data.load_mut()?;
     let emission_checkpoints_buffer = &mut ctx.accounts.emission_checkpoints_buffer.load_mut()?;
 
-    let seasons = &mut ctx.accounts.seasons;
+    let seasons = &ctx.accounts.seasons;
     let pool_config = &ctx.accounts.coordinator_pool_config;
 
     // check if there are active seasons and if there are, advance the epoch with that extra information
