@@ -428,11 +428,11 @@ impl From<CoordinatorEmissionConfig> for RustCoordinatorEmissionConfig {
 #[derive(Clone)]
 pub struct CrunchEmissionConfig {
     #[pyo3(get, set)]
-    pub cruncher_pct: u64,  // Percentage in FRAC_64 format (0-100%)
+    pub cruncher_pct: u64, // Percentage in FRAC_64 format (0-100%)
     #[pyo3(get, set)]
-    pub dataprovider_pct: u64,  // Percentage in FRAC_64 format (0-100%)
+    pub dataprovider_pct: u64, // Percentage in FRAC_64 format (0-100%)
     #[pyo3(get, set)]
-    pub compute_provider_pct: u64,  // Percentage in FRAC_64 format (0-100%)
+    pub compute_provider_pct: u64, // Percentage in FRAC_64 format (0-100%)
     #[pyo3(get, set)]
     pub crunch: String,
 }
