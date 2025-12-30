@@ -24,6 +24,9 @@ pub fn update_config(ctx: Context<UpdateConfig>, config: StakingConfig) -> Resul
         ErrorCode::OnlyAdminCanUpdateConfig
     );
 
+    //do we want to keep these comments?
+    //point 3 was done already
+
     // SECURITY VULNERABILITY - CRITICAL: Missing Multisig Requirements for Admin Operations
     // ATTACK VECTOR: Single admin key can update critical protocol configuration including
     // changing the mint address and transferring admin authority without any additional validation.
