@@ -1,16 +1,18 @@
 use {
     crate::{
-        coordinator_pool::instructions::add_delegation, setup::TestContext,
-        staking_helpers::instructions::create_stake_account, utils::token::mint_to,
+        coordinator_pool::instructions::{
+            add_delegation, advance_epoch_until_current, initialise_seasons,
+        },
+        setup::TestContext,
+        staking_helpers::instructions::create_stake_account,
+        utils::token::mint_to,
     },
     solana_sdk::{
-        account::AccountSharedData,
         clock::Clock,
         pubkey::Pubkey,
         signature::{Keypair, Signer},
     },
     staking::constants::{DEPOSIT_SEED, STAKING_ACCOUNT_SEED, STAKING_POSITIONS_SEED},
-    staking::utils::clock::EPOCH_DURATION,
 };
 
 pub struct StakePosition {
@@ -20,23 +22,36 @@ pub struct StakePosition {
 }
 
 pub async fn sync_pool_epoch(ctx: &mut TestContext) {
-    let clock: Clock = ctx.banks_client.get_sysvar::<Clock>().await.unwrap();
-    let current_epoch = (clock.unix_timestamp as u64) / EPOCH_DURATION;
+    let _clock: Clock = ctx.banks_client.get_sysvar::<Clock>().await.unwrap();
 
-    let mut pool_data_account = ctx
+    let seasons_pda = Pubkey::find_program_address(
+        &[coordinator_pool::constants::SEASONS_SEED.as_bytes()],
+        &coordinator_pool::ID,
+    )
+    .0;
+
+    let seasons_exists = ctx
         .banks_client
-        .get_account(ctx.pool_data_pubkey)
+        .get_account(seasons_pda)
         .await
         .unwrap()
-        .expect("pool data account not found");
+        .is_some();
 
-    let discriminator_len = 8;
-    pool_data_account.data[discriminator_len..discriminator_len + 8]
-        .copy_from_slice(&current_epoch.to_le_bytes());
-    ctx.program_context.set_account(
+    if !seasons_exists {
+        initialise_seasons(&mut ctx.banks_client, &ctx.payer)
+            .await
+            .expect("failed to initialise seasons");
+    }
+
+    advance_epoch_until_current(
+        &mut ctx.banks_client,
+        &ctx.payer,
         &ctx.pool_data_pubkey,
-        &AccountSharedData::from(pool_data_account),
-    );
+        &ctx.emission_checkpoints_buffer.pubkey(),
+        &ctx.reward_custody,
+    )
+    .await
+    .expect("failed to advance epoch");
 }
 
 pub async fn setup_stake_position(
