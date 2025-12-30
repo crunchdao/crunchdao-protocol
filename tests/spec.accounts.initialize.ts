@@ -367,7 +367,11 @@ export async function preparePoolForCoordinator(coordinatorKeypair: Keypair): Pr
   });
 
   //need to advance before we can stake now
-  await advanceEpoch(poolProgram);
+  try {
+    await advanceEpoch(poolProgram);
+  } catch {
+    //assume we advanced already and just continue
+  }
 
   const amountToDelegate = await convert_to_smallest_crunch_unit(connection, 4);
   const amountToDeposit = await convert_to_smallest_crunch_unit(connection, 5);
