@@ -87,6 +87,7 @@ pub fn undelegate(ctx: Context<Undelegate>, position_index: u8, amount: u64) -> 
         amount,
         pool_config.coordinator_min_activation_selfstake,
         has_active_crunch,
+        get_current_epoch()?,
     )?;
 
     //cpi
