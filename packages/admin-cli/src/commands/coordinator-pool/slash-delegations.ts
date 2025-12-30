@@ -1,13 +1,11 @@
 import { BaseCommand } from "@crunchdao/shared-cli";
 import { getAllDelegationRecordsForCoordinator, slashDelegationRecord, log } from "@crunchdao/sdk";
 import { PublicKey } from "@solana/web3.js";
-import { StakingIDL } from "@crunchdao/programs";
 
 export class SlashDelegationsCommand extends BaseCommand {
   async execute(coordinatorPubkey: string, slashEventIndex: number): Promise<void> {
     try {
       const coordinator = new PublicKey(coordinatorPubkey);
-      const stakingProgramId = new PublicKey(StakingIDL.address);
 
       this.displayAction(
         `Fetching all delegation records for coordinator ${coordinatorPubkey}`,
@@ -18,7 +16,6 @@ export class SlashDelegationsCommand extends BaseCommand {
       const delegationRecords = await getAllDelegationRecordsForCoordinator(
         this.stakingProgram,
         this.provider,
-        stakingProgramId,
         coordinator
       );
 

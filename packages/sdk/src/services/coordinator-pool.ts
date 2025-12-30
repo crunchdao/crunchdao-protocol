@@ -14,6 +14,7 @@ import {
 import { log } from "../utils";
 import { CoordinatorPoolDataProxy } from "./coordinator-pool/coordinator-pool-proxy";
 import { CoordinatorPoolData } from "../types";
+import { STAKING_POSITIONS_SEED } from "./staking";
 
 export {
   getCoordinatorPoolConfigPDA,
@@ -477,7 +478,8 @@ export async function getNextSlashEventIndex(
  */
 export async function slashDelegationRecord(
   coordinatorPoolProgram: Program<CoordinatorPool>,
-  stakingProgram: any,
+  stakingProgram: Program<Staking>,
+  coordinator: PublicKey,
   stakeAccount: PublicKey,
   slashEventIndex: number
 ): Promise<string> {
@@ -491,16 +493,18 @@ export async function slashDelegationRecord(
 
   const stakePositionsAddress = await PublicKey.createWithSeed(
     stakeAccountOwner,
-    "staking_positions",
+    STAKING_POSITIONS_SEED,
     stakingProgram.programId
   );
 
+  console.log("stakePositionsAddress", stakePositionsAddress.toBase58());
   const tx = await coordinatorPoolProgram.methods
     .slash(new BN(slashEventIndex))
-    .accounts({
+    .accountsPartial({
       stakePositions: stakePositionsAddress,
       stakeAccountOwner: stakeAccountOwner,
       slashCustody: config.slashCustody,
+      coordinator: coordinator,
     })
     .rpc();
 
@@ -533,7 +537,12 @@ export async function getAllDelegationRecordsForCoordinator(
 
       // Check if the delegation record account exists
       const accountInfo = await provider.connection.getAccountInfo(delegationRecordPDA);
-      console.log("Getting account", delegationRecordPDA.toBase58(), accountInfo);
+      console.log(
+        "Getting account",
+        coordinator.toBase58(),
+        delegationRecordPDA.toBase58(),
+        accountInfo
+      );
       if (accountInfo) {
         delegationRecords.push({
           delegationRecord: delegationRecordPDA,
