@@ -39,7 +39,11 @@ import {
   setupProgram,
   signRemotePayer,
 } from "./spec.utils";
-import { initializeTestAccounts, preparePoolForCoordinator } from "./spec.accounts.initialize";
+import {
+  initializeSeasons,
+  initializeTestAccounts,
+  preparePoolForCoordinator,
+} from "./spec.accounts.initialize";
 
 setLevel("silent");
 
@@ -54,6 +58,7 @@ const USER_PUBKEY = new PublicKey("AKo4w2NtYWBH36DiWvduwLHvM3WvA7wNSmS4QJ3m9adG"
 const USER_KEYPAIR = loadKeypair("./accounts/user.json");
 const COORDINATOR_KEYPAIR_FOR_CRUNCH = loadKeypair("./accounts/staking_coordinator.json");
 const AUTHORITY_KEYPAIR = loadKeypair("./accounts/deploy-keypair.json");
+const FOUNDATION_KEYPAIR = loadKeypair("./accounts/foundation_wallet.json");
 const CRUNCH_REGISTRATION_STATE_SEED = "crunch_registration_state_2";
 
 type SignatureResult = {
@@ -215,6 +220,7 @@ describe("Crunch lifecycle", () => {
 
     const provider = program.provider as AnchorProvider;
     stakingProgram = new Program<Staking>(StakingIDL, provider);
+
     coordinatorPoolProgram = await setupCoordinatorPoolProgram(COORDINATOR_KEYPAIR_FOR_CRUNCH);
 
     await initializeTestAccounts({
@@ -225,6 +231,9 @@ describe("Crunch lifecycle", () => {
       initializePool: true,
       initializeSeasons: false,
     });
+
+    const stakingAdminPoolProgram = await setupCoordinatorPoolProgram(FOUNDATION_KEYPAIR);
+    await initializeSeasons(stakingAdminPoolProgram);
   });
 
   it("creates a registered coordinator", async () => {

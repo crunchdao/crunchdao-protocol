@@ -10,7 +10,10 @@ use {
             merge_delegation_positions_instruction::merge_delegation_positions,
         },
         setup::{setup, SetupProps},
-        staking_helpers::instructions::{create_stake_account, withdraw},
+        staking_helpers::{
+            instructions::{create_stake_account, withdraw},
+            positions::sync_pool_epoch,
+        },
         utils::{
             clock::advance_epochs,
             helpers::fetch_account_data,
@@ -34,6 +37,10 @@ async fn test_delegate_withdraw_cooldown_and_merge() {
         init_mint: true,
     })
     .await;
+
+    initialise_seasons(&mut ctx.banks_client, &ctx.payer)
+        .await
+        .ok();
 
     let delegation_amount = 1_000_000;
 
@@ -75,6 +82,7 @@ async fn test_delegate_withdraw_cooldown_and_merge() {
     .await
     .unwrap();
 
+    sync_pool_epoch(&mut ctx).await;
     add_delegation(
         &mut ctx.banks_client,
         &ctx.payer,
@@ -96,6 +104,15 @@ async fn test_delegate_withdraw_cooldown_and_merge() {
 
     // Move past the activation epoch so the delegation becomes fully locked.
     advance_epochs(&mut ctx, 1).await;
+    advance_epoch_until_current(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        &ctx.pool_data_pubkey,
+        &ctx.emission_checkpoints_buffer.pubkey(),
+        &ctx.reward_custody,
+    )
+    .await
+    .unwrap();
 
     remove_delegation(
         &mut ctx.banks_client,
@@ -145,11 +162,6 @@ async fn test_delegate_withdraw_cooldown_and_merge() {
 
     let wallet_balance = get_token_balance(&mut ctx.banks_client, &user_wallet.pubkey()).await;
     assert_eq!(wallet_balance, delegation_amount);
-
-    // Initialize seasons if needed (required for advance_epoch)
-    initialise_seasons(&mut ctx.banks_client, &ctx.payer)
-        .await
-        .ok(); // Ignore error if already initialized
 
     // Advance coordinator pool epoch to match current epoch
     advance_epoch_until_current(

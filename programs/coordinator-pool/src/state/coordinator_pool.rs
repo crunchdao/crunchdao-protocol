@@ -770,10 +770,11 @@ impl CoordinatorPoolData {
         coordinator_owner: &Pubkey,
         stake_account_key: &Pubkey,
         amount: u64,
+        current_epoch: u64,
     ) -> Result<()> {
         let index = self.get_coordinator_index(coordinator_owner)?;
 
-        //self.assert_up_to_date(current_epoch)?;
+        self.assert_up_to_date(current_epoch)?;
 
         let amount_i64: i64 = amount.try_into()?;
         let (coordinator_stake_account, _) = Self::derive_coordinator_accounts(coordinator_owner);
@@ -793,9 +794,10 @@ impl CoordinatorPoolData {
         amount: u64,
         min_amount_for_coordinator: u64,
         has_active_crunch: bool,
+        current_epoch: u64,
     ) -> Result<()> {
         let index = self.get_coordinator_index(coordinator_owner)?;
-        //self.assert_up_to_date(current_epoch)?;
+        self.assert_up_to_date(current_epoch)?;
 
         let amount_i64: i64 = amount.try_into()?;
         let (coordinator_stake_account, _) = Self::derive_coordinator_accounts(coordinator_owner);
@@ -951,6 +953,7 @@ mod tests {
             CrunchRewards, CruncherClaimTarget, CruncherRewardClaim, ProviderClaimTarget,
             ProviderRewardClaim,
         },
+        crate::utils::clock::get_current_epoch,
         crate::utils::types::FRAC_64_MULTIPLIER,
         staking::state::staking_positions_dynamic::{DynamicPositionArrayAccount, Position},
     };
@@ -990,7 +993,7 @@ mod tests {
             current_epoch: u64,
         ) -> Result<()> {
             // Add delegation to pool data
-            pool_data.add_delegation(coordinator, stake_account, amount)?;
+            pool_data.add_delegation(coordinator, stake_account, amount, current_epoch)?;
 
             // Get or create staking positions account
             if !self.stake_positions.contains_key(stake_account) {
@@ -1134,6 +1137,7 @@ mod tests {
         let idx = 0;
         pool_data.coordinators[idx] = coordinator_key;
         const MIN_COORDINATOR_ACTIVATION: u64 = 100_000;
+        let current_epoch = pool_data.last_updated_epoch;
         // Test 1: without active crunch - can go below min
         assert!(pool_data
             .remove_delegation(
@@ -1142,6 +1146,7 @@ mod tests {
                 950_000,
                 MIN_COORDINATOR_ACTIVATION,
                 false,
+                current_epoch,
             )
             .is_ok(),);
 
@@ -1158,7 +1163,8 @@ mod tests {
                     &coordinator_stake_account,
                     900_001,
                     MIN_COORDINATOR_ACTIVATION,
-                    true
+                    true,
+                    current_epoch,
                 )
                 .unwrap_err(),
             CoordinatorPoolError::CoordinatorMinActivationAmountViolation.into()
@@ -1171,7 +1177,8 @@ mod tests {
                 &coordinator_stake_account,
                 900_000,
                 MIN_COORDINATOR_ACTIVATION,
-                true
+                true,
+                current_epoch,
             )
             .is_ok());
 
@@ -1187,7 +1194,8 @@ mod tests {
                     &coordinator_stake_account,
                     400_001,
                     MIN_COORDINATOR_ACTIVATION,
-                    true
+                    true,
+                    current_epoch,
                 )
                 .unwrap_err(),
             CoordinatorPoolError::CoordinatorMinActivationAmountViolation.into()
@@ -1201,7 +1209,8 @@ mod tests {
                 &coordinator_stake_account,
                 400_000,
                 MIN_COORDINATOR_ACTIVATION,
-                true
+                true,
+                current_epoch,
             )
             .is_ok());
         assert_eq!(pool_data.self_del_state[idx].delta_delegation, 100_000);
@@ -1218,7 +1227,8 @@ mod tests {
                     &coordinator_stake_account,
                     400_001,
                     MIN_COORDINATOR_ACTIVATION,
-                    true
+                    true,
+                    current_epoch,
                 )
                 .unwrap_err(),
             CoordinatorPoolError::CoordinatorMinActivationAmountViolation.into()
@@ -1231,7 +1241,8 @@ mod tests {
                 &coordinator_stake_account,
                 400_000,
                 MIN_COORDINATOR_ACTIVATION,
-                true
+                true,
+                current_epoch,
             )
             .is_ok());
     }

@@ -10,7 +10,7 @@ pub struct CoordinatorPoolConfig {
     pub proposed_reward_program_authority: Option<Pubkey>,
     pub crnch_mint: Pubkey,
     pub base_emission: u64,
-    pub slash_custody: Pubkey, //the tokens account where slashed tokens go
+    pub slash_custody: Pubkey, //the token account where slashed tokens go
     pub coordinator_min_activation_selfstake: u64,
     pub coordinator_min_active_stake: u64,
     pub coordinator_max_effective_stake: u64,

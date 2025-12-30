@@ -1,4 +1,5 @@
 use anchor_lang::prelude::*;
+use staking::utils::get_current_epoch;
 
 use crate::constants::*;
 use crate::errors::CoordinatorPoolError;
@@ -106,6 +107,7 @@ pub fn delegate(ctx: Context<Delegate>, amount: u64) -> Result<()> {
         &coordinator.owner,
         &ctx.accounts.stake_account.key(),
         amount,
+        get_current_epoch()?,
     )?;
 
     Ok(())

@@ -7,7 +7,7 @@ use {
             initialise_seasons, remove_delegation, set_crunch_emission_config,
         },
         setup::{setup, SetupProps, TestContext},
-        staking_helpers::instructions::create_stake_account,
+        staking_helpers::{instructions::create_stake_account, positions::sync_pool_epoch},
         utils::{
             clock::advance_epochs,
             helpers::fetch_zero_copy_account,
@@ -111,6 +111,7 @@ async fn test_undelegate_below_min_with_active_crunch() {
     .unwrap();
 
     // Add self-delegation of 500,000 CRNCH (5x the minimum of 100,000)
+    sync_pool_epoch(&mut ctx).await;
     add_delegation(
         &mut ctx.banks_client,
         &ctx.coordinator,
@@ -209,6 +210,7 @@ async fn test_undelegate_below_min_without_active_crunch() {
     .unwrap();
 
     // Add delegation of 500,000 CRNCH
+    sync_pool_epoch(&mut ctx).await;
     add_delegation(
         &mut ctx.banks_client,
         &ctx.payer,
@@ -311,6 +313,7 @@ async fn test_undelegate_with_mixed_total_and_delta() {
     .unwrap();
 
     // Single delegation: 500,000 CRNCH
+    sync_pool_epoch(&mut ctx).await;
     add_delegation(
         &mut ctx.banks_client,
         &ctx.payer,
@@ -452,6 +455,7 @@ async fn test_undelegate_stops_rewards_after_next_epoch() {
     .await
     .unwrap();
 
+    sync_pool_epoch(&mut ctx).await;
     add_delegation(
         &mut ctx.banks_client,
         &ctx.coordinator,
@@ -462,6 +466,7 @@ async fn test_undelegate_stops_rewards_after_next_epoch() {
     .await
     .unwrap();
 
+    sync_pool_epoch(&mut ctx).await;
     add_delegation(
         &mut ctx.banks_client,
         &ctx.payer,

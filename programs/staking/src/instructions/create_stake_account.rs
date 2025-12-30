@@ -4,9 +4,6 @@ use anchor_spl::token::{Mint, Token, TokenAccount};
 use crate::constants::*;
 use crate::state::*;
 
-// why is this file called deposit.rs when it creates a staking account?
-// should be renamed to create_stake_account.rs?
-
 #[derive(Accounts)]
 pub struct CreateStakeAccount<'info> {
     #[account(mut)]
@@ -22,7 +19,7 @@ pub struct CreateStakeAccount<'info> {
     #[account(address = config.crnch_mint)]
     pub crunch_mint: Account<'info, Mint>,
 
-    /// CHECK not used
+    /// CHECK the authority of the deposit account
     #[account(seeds = [
         DEPOSIT_AUTHORITY_SEED.as_bytes(), staking_account.key().as_ref()],
         bump)]
@@ -64,8 +61,8 @@ pub fn create_stake_account(ctx: Context<CreateStakeAccount>) -> Result<()> {
         DynamicPositionArray::load_init(&ctx.accounts.stake_account_positions)?;
     staking_account_positions.set_owner(&owner)?;
 
-    staking_account.authority_bump = deposit_authority_bump; //why do we store here the deposit_authority_bump
-    staking_account.bump = ctx.bumps.staking_account; //but not the staking_account bump?
+    staking_account.authority_bump = deposit_authority_bump;
+    staking_account.bump = ctx.bumps.staking_account;
     staking_account.user_key = ctx.accounts.payer.key();
     staking_account.next_index = 0;
 

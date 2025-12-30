@@ -1,5 +1,6 @@
 use crate::{errors::CoordinatorPoolError, utils::types::FRAC_64_MULTIPLIER_U128};
 use anchor_lang::prelude::*;
+use shared::constants::COORDINATOR_SEED_CONSTANT;
 use shared::CRUNCH_DISCRIMINATOR;
 
 #[inline]
@@ -41,8 +42,13 @@ pub fn require_crunch_from_coordinator(
         Pubkey::try_from(coordinator_bytes).map_err(|_| CoordinatorPoolError::InvalidCrunch)?;
 
     // Derive the coordinator PDA from the wallet to compare with the crunch's coordinator field
-    let (expected_coordinator_pda, _) =
-        Pubkey::find_program_address(&[b"coordinator", coordinator_wallet.as_ref()], &shared::ID);
+    let (expected_coordinator_pda, _) = Pubkey::find_program_address(
+        &[
+            COORDINATOR_SEED_CONSTANT.as_bytes(),
+            coordinator_wallet.as_ref(),
+        ],
+        &shared::ID,
+    );
 
     require!(
         crunch_coordinator_pda == expected_coordinator_pda,
