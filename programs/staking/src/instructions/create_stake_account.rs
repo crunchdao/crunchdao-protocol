@@ -4,9 +4,6 @@ use anchor_spl::token::{Mint, Token, TokenAccount};
 use crate::constants::*;
 use crate::state::*;
 
-// why is this file called deposit.rs when it creates a staking account?
-// should be renamed to create_stake_account.rs?
-
 #[derive(Accounts)]
 pub struct CreateStakeAccount<'info> {
     #[account(mut)]
@@ -22,7 +19,7 @@ pub struct CreateStakeAccount<'info> {
     #[account(address = config.crnch_mint)]
     pub crunch_mint: Account<'info, Mint>,
 
-    /// CHECK not used
+    /// CHECK the authority of the deposit account
     #[account(seeds = [
         DEPOSIT_AUTHORITY_SEED.as_bytes(), staking_account.key().as_ref()],
         bump)]
