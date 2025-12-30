@@ -75,10 +75,10 @@ pub fn initialize_pool(
     pool_config.slash_custody = ctx.accounts.slash_custody.key();
 
     let mut coordinator_pool_data = ctx.accounts.coordinator_pool_data.load_init()?;
-    coordinator_pool_data.last_updated_epoch = get_current_epoch()? - 1;
+    coordinator_pool_data.last_updated_epoch = get_current_epoch()?;
 
     let mut emission_checkpoints = ctx.accounts.emission_checkpoints_buffer.load_init()?;
-    emission_checkpoints.last_processed_epoch = get_current_epoch()? - 1;
+    emission_checkpoints.last_processed_epoch = get_current_epoch()?;
     emission_checkpoints.checkpoint_events.checkpoint_counts = [0; MAX_COORDINATORS];
 
     // Load the address_index_map to initialize it (zero-copy accounts are already zero-initialized)
@@ -86,7 +86,7 @@ pub fn initialize_pool(
 
     msg!(
         "Initialized coordinator pool set pooldata last updated epoch to {}",
-        get_current_epoch()? - 1
+        coordinator_pool_data.last_updated_epoch
     );
     msg!(
         "Initialized emission checkpoints buffer at {}",

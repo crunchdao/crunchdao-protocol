@@ -4,16 +4,39 @@ use {
         staking_helpers::instructions::create_stake_account, utils::token::mint_to,
     },
     solana_sdk::{
+        account::AccountSharedData,
+        clock::Clock,
         pubkey::Pubkey,
         signature::{Keypair, Signer},
     },
     staking::constants::{DEPOSIT_SEED, STAKING_ACCOUNT_SEED, STAKING_POSITIONS_SEED},
+    staking::utils::clock::EPOCH_DURATION,
 };
 
 pub struct StakePosition {
     pub deposit: Pubkey,
     pub stake_account: Pubkey,
     pub stake_positions: Pubkey,
+}
+
+pub async fn sync_pool_epoch(ctx: &mut TestContext) {
+    let clock: Clock = ctx.banks_client.get_sysvar::<Clock>().await.unwrap();
+    let current_epoch = (clock.unix_timestamp as u64) / EPOCH_DURATION;
+
+    let mut pool_data_account = ctx
+        .banks_client
+        .get_account(ctx.pool_data_pubkey)
+        .await
+        .unwrap()
+        .expect("pool data account not found");
+
+    let discriminator_len = 8;
+    pool_data_account.data[discriminator_len..discriminator_len + 8]
+        .copy_from_slice(&current_epoch.to_le_bytes());
+    ctx.program_context.set_account(
+        &ctx.pool_data_pubkey,
+        &AccountSharedData::from(pool_data_account),
+    );
 }
 
 pub async fn setup_stake_position(
@@ -49,6 +72,8 @@ pub async fn setup_stake_position(
         amount,
     )
     .await;
+
+    sync_pool_epoch(ctx).await;
 
     add_delegation(
         &mut ctx.banks_client,

@@ -431,7 +431,7 @@ export type Staking = {
         {
           "name": "depositAuthority",
           "docs": [
-            "CHECK not used"
+            "CHECK the authority of the deposit account"
           ],
           "pda": {
             "seeds": [
