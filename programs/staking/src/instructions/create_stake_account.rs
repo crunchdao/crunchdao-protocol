@@ -61,8 +61,8 @@ pub fn create_stake_account(ctx: Context<CreateStakeAccount>) -> Result<()> {
         DynamicPositionArray::load_init(&ctx.accounts.stake_account_positions)?;
     staking_account_positions.set_owner(&owner)?;
 
-    staking_account.authority_bump = deposit_authority_bump; //why do we store here the deposit_authority_bump
-    staking_account.bump = ctx.bumps.staking_account; //but not the staking_account bump?
+    staking_account.authority_bump = deposit_authority_bump;
+    staking_account.bump = ctx.bumps.staking_account;
     staking_account.user_key = ctx.accounts.payer.key();
     staking_account.next_index = 0;
 
