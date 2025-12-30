@@ -17,6 +17,7 @@ import {
   StakingClient,
   CoordinatorPoolConfigOptions,
   CoordinatorConfig,
+  advanceEpoch,
 } from "@crunchdao/sdk";
 
 import { CoordinatorPool, CoordinatorPoolIDL, Staking } from "@crunchdao/programs";
@@ -364,6 +365,9 @@ export async function preparePoolForCoordinator(coordinatorKeypair: Keypair): Pr
     connection,
     wallet,
   });
+
+  //need to advance before we can stake now
+  await advanceEpoch(poolProgram);
 
   const amountToDelegate = await convert_to_smallest_crunch_unit(connection, 4);
   const amountToDeposit = await convert_to_smallest_crunch_unit(connection, 5);
