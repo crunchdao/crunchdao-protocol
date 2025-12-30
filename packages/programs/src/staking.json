@@ -425,7 +425,7 @@
         {
           "name": "deposit_authority",
           "docs": [
-            "CHECK the authority of the deposit account"
+            "CHECK not used"
           ],
           "pda": {
             "seeds": [

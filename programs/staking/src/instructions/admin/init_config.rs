@@ -40,7 +40,6 @@ pub fn init_config(ctx: Context<InitStakingConfig>, config: StakingConfig) -> Re
     staking_config.pool_authority = config.pool_authority;
     staking_config.crnch_governance_realm = config.crnch_governance_realm;
 
-    //Do we want to keep all this governance voting related things?
     let voting_metadata = &mut ctx.accounts.voting_target_metadata;
     voting_metadata.bump = ctx.bumps.voting_target_metadata;
     voting_metadata.last_update_at = 0;
