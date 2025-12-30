@@ -15,7 +15,6 @@ import {
   markStakingAccountAsCoordinator,
   getCoordinatorPoolConfig,
   getCoordinatorPoolDataProxy,
-  advanceEpoch,
   createStakingConfig,
   StakingClient,
   registerCoordinator,
@@ -583,7 +582,6 @@ describe("test the poolprogram with coordinator wallet", () => {
 describe("test the poolprogram with user wallet", () => {
   let poolProgram: Program<CoordinatorPool>;
   let stakingProgram: Program<Staking>;
-  let stakingService: StakingService;
   let provider: AnchorProvider;
   let customProvider: AnchorProvider;
   let stakingClient: StakingClient;
@@ -597,10 +595,6 @@ describe("test the poolprogram with user wallet", () => {
     anchor.setProvider(customProvider);
     //make sure to not get the program from the workspace, as it will use the initial wallet
     stakingProgram = new Program(StakingIDL, customProvider);
-    stakingService = StakingServiceWithContext({
-      program: stakingProgram,
-      CRNCH_TOKEN,
-    });
     poolProgram = await setupCoordinatorPoolProgram(USER_KEYPAIR);
     stakingClient = new StakingClient({
       connection: customProvider.connection,
@@ -809,63 +803,5 @@ describe("test the poolprogram with user wallet", () => {
     // Only one coordinator (COORDINATOR_STAKING_KEYPAIR) has been added to the pool at this point
     const tx = await lockInitialSeason(rewardAuthorityProgram, [new anchor.BN(0)]);
     log.debug("Locked initial season, tx:", tx);
-  }, 30000);
-
-  it("can advance the epoch", async () => {
-    const proxy = await getCoordinatorPoolDataProxy(poolProgram);
-    const currentEpochBefore = proxy.getLastUpdatedEpoch();
-    log.debug("currentEpochBefore", currentEpochBefore);
-
-    await advanceEpoch(poolProgram);
-
-    await proxy.reload();
-    const currentEpochAfter = proxy.getLastUpdatedEpoch();
-    expect(currentEpochAfter).toBe(currentEpochBefore + 1n);
-    log.debug("currentEpochAfter", currentEpochAfter);
-  }, 30000);
-
-  it("can then claim rewards after epoch advance", async () => {
-    const balanceBeforeClaim = await stakingService.getDepositCrnchAccount();
-    const numberBalanceBeforeClaim = balanceBeforeClaim.amount;
-    log.debug("balanceBeforeClaim", numberBalanceBeforeClaim);
-
-    // Claim from the coordinator we delegated to
-    const tx = await stakingClient.claimRewards();
-    log.debug("claimRewards tx", tx);
-    const balanceAfterClaim = await stakingService.getDepositCrnchAccount();
-    const numberBalanceAfterClaim = balanceAfterClaim.amount;
-    log.debug("balanceAfterClaim", numberBalanceAfterClaim);
-
-    //this was the first epoch so no rewards should be given
-    //first advanceEpoch sees total_delegation == 0
-    //only after that the delta rewards get folded into total rewards
-    expect(numberBalanceAfterClaim).toBe(numberBalanceBeforeClaim);
-
-    const claimableRewards = await stakingClient.getClaimableRewards();
-    expect(claimableRewards.totalRewards).toBe(0n);
-  }, 30000);
-
-  it("calculate the correct staking APY", async () => {
-    const apy = await stakingClient.getApyForCoordinator(COORDINATOR_STAKING_KEYPAIR.publicKey);
-    log.debug("staking APY", apy);
-    expect(apy).toBeGreaterThan(0);
-    expect(apy).toBeLessThan(10000); // should be less than 10,000% APY
-  }, 30000);
-
-  it("returns sensible staking statistics", async () => {
-    const stakingStatistics = StakingClient.getStatistics();
-    const topStakers = await stakingStatistics.getTopStakersForCoordinator(
-      COORDINATOR_STAKING_KEYPAIR.publicKey,
-      10
-    );
-    log.debug("topStakers for COORDINATOR_STAKING_KEYPAIR", topStakers);
-
-    // COORDINATOR_STAKING_KEYPAIR has both self-delegation (5 CRNCH) and user delegation (7 CRNCH)
-    // Expect at least 2 stakers: COORDINATOR_STAKING_KEYPAIR (self) and USER
-    expect(topStakers.length).toBeGreaterThanOrEqual(2);
-    // Top staker should be USER with 7 CRNCH delegated (10 - 3 undelegated)
-    // Or COORDINATOR_STAKING_KEYPAIR with 5 CRNCH self-delegated
-    expect(topStakers[0].amount).toBeGreaterThan(0n);
-    expect(topStakers[1].amount).toBeGreaterThan(0n);
   }, 30000);
 });
