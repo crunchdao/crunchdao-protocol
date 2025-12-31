@@ -143,4 +143,6 @@ pub enum CoordinatorPoolError {
     ComputeProviderNotRegisteredForCrunch,
     #[msg("Cannot claim future epoch")]
     EpochClaimNeedsAdvance,
+    DelegationUnderflow,
+    DelegationOverflow,
 }

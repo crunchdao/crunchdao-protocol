@@ -72,6 +72,9 @@ pub fn delegate(ctx: Context<Delegate>, amount: u64) -> Result<()> {
         CoordinatorPoolError::InvalidPoolDataAccount
     );
 
+    // Validate coordinator exists before performing CPI - maybe we should have a dedicated function for checking this
+    let _coordinator_index = coordinator_pool_data.get_coordinator_index(&coordinator.key())?;
+
     let config_account = ctx.accounts.config_account.to_account_info();
     let staking_program = &ctx.accounts.staking_program;
     let stake_positions = ctx.accounts.stake_positions.clone();
@@ -82,6 +85,14 @@ pub fn delegate(ctx: Context<Delegate>, amount: u64) -> Result<()> {
     let target_with_parameters = staking::state::TargetWithParameters::CoordinatorPool {
         coordinator: coordinator.owner,
     };
+
+    // update publisher accounting
+    coordinator_pool_data.add_delegation(
+        &coordinator.owner,
+        &ctx.accounts.stake_account.key(),
+        amount,
+        get_current_epoch()?,
+    )?;
 
     // Create staking position using CPI here
     let cpi_accounts = staking::cpi::accounts::CreatePosition {
@@ -101,14 +112,6 @@ pub fn delegate(ctx: Context<Delegate>, amount: u64) -> Result<()> {
         CpiContext::new(staking_program.to_account_info(), cpi_accounts).with_signer(signer_seeds);
 
     staking::cpi::create_position(cpi_ctx, target_with_parameters, amount)?;
-
-    // update publisher accounting
-    coordinator_pool_data.add_delegation(
-        &coordinator.owner,
-        &ctx.accounts.stake_account.key(),
-        amount,
-        get_current_epoch()?,
-    )?;
 
     Ok(())
 }
