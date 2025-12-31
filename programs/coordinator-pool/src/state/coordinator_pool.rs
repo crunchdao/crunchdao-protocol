@@ -445,7 +445,7 @@ impl CoordinatorPoolData {
                     season_tes,
                     params.season.clone(),
                     &params,
-                )
+                )?
             {
                 // Expire old emissions from fund budget that haven't been spent
                 let expired = self.fund_budget[coordinator_index].expire_old_emissions()?;
@@ -686,7 +686,9 @@ impl CoordinatorPoolData {
         for i in 0..MAX_COORDINATORS {
             let del_total = self.del_state[i].total_delegation as i128;
             let del_delta = self.del_state[i].delta_delegation as i128;
-            let del_new_total = del_total + del_delta;
+            let del_new_total = del_total
+                .checked_add(del_delta)
+                .ok_or(CoordinatorPoolError::DelegationOverflow)?;
 
             require!(
                 del_new_total >= 0,
@@ -704,7 +706,9 @@ impl CoordinatorPoolData {
 
             let self_total = self.self_del_state[i].total_delegation as i128;
             let self_delta = self.self_del_state[i].delta_delegation as i128;
-            let self_new_total = self_total + self_delta;
+            let self_new_total = self_total
+                .checked_add(self_delta)
+                .ok_or(CoordinatorPoolError::DelegationOverflow)?;
 
             require!(
                 self_new_total >= 0,
@@ -756,14 +760,27 @@ impl CoordinatorPoolData {
         };
 
         // Immediately reduce active delegation, so rewards stop accruing right away
-        del_state.total_delegation -= locked_slashed + preunlocking_slashed;
+        let total_slash = locked_slashed
+            .checked_add(preunlocking_slashed)
+            .ok_or(CoordinatorPoolError::GenericOverflow)?;
+
+        del_state.total_delegation = del_state
+            .total_delegation
+            .checked_sub(total_slash)
+            .ok_or(CoordinatorPoolError::GenericUnderflow)?;
 
         // Also reduce delta_delegation by preunlocking amount to prevent double-counting.
         // When positions are slashed while PREUNLOCKING, they contribute to both the current
         // total_delegation (which we just reduced) and the pending delta_delegation.
         // We must reduce delta too, otherwise the slash would be partially reversed when
         // delta is applied at epoch end.
-        del_state.delta_delegation -= TryInto::<i64>::try_into(preunlocking_slashed)?;
+        let preunlock_i64 =
+            i64::try_from(preunlocking_slashed).map_err(|_| CoordinatorPoolError::GenericOverflow)?;
+
+        del_state.delta_delegation = del_state
+            .delta_delegation
+            .checked_sub(preunlock_i64)
+            .ok_or(CoordinatorPoolError::GenericUnderflow)?;
 
         Ok(())
     }
@@ -2129,6 +2146,7 @@ mod tests {
             params.season.clone(),
             &params,
         )
+        .unwrap()
         .unwrap();
 
         let bucket_coordinator_1 = emission_bucket::calculate_coordinator_emission_bucket(
@@ -2140,6 +2158,7 @@ mod tests {
             params.season.clone(),
             &params,
         )
+        .unwrap()
         .unwrap();
 
         // coordinator_index_1 is in the season
