@@ -7,7 +7,7 @@ use crate::{
 
 #[derive(Accounts)]
 pub struct ResetHotkey<'info> {
-    #[account(mut)]
+    #[account()]
     pub signer: Signer<'info>,
 
     #[account(mut)]
@@ -26,7 +26,7 @@ pub struct ResetHotkey<'info> {
 }
 
 pub fn reset_hotkey(ctx: Context<ResetHotkey>) -> Result<()> {
-    let signer = &mut ctx.accounts.signer;
+    let signer = &ctx.accounts.signer;
     let smp_hotkey = &mut ctx.accounts.smp_hotkey;
 
     if smp_hotkey.owner == Pubkey::default() {
@@ -34,7 +34,7 @@ pub fn reset_hotkey(ctx: Context<ResetHotkey>) -> Result<()> {
     } else {
         require_eq!(smp_hotkey.owner, signer.key());
     }
-    smp_hotkey.hotkey = Pubkey::new_unique();
+    smp_hotkey.rotate_key();
 
     Ok(())
 }
