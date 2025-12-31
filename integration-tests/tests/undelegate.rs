@@ -2,9 +2,12 @@ use {
     coordinator_pool::state::coordinator_pool::CoordinatorPoolData,
     integration_tests::{
         assert_anchor_error,
-        coordinator_pool::instructions::{
-            add_coordinator_to_pool, add_delegation, advance_epoch_until_current,
-            initialise_seasons, remove_delegation, set_crunch_emission_config,
+        coordinator_pool::{
+            crunch_helper::create_started_crunch,
+            instructions::{
+                add_coordinator_to_pool, add_delegation, advance_epoch_until_current,
+                initialise_seasons, remove_delegation, set_crunch_emission_config,
+            },
         },
         setup::{setup, SetupProps, TestContext},
         staking_helpers::{instructions::create_stake_account, positions::sync_pool_epoch},
@@ -14,35 +17,12 @@ use {
             token::{create_associated_token_account, mint_to},
         },
     },
-    shared::{CRUNCH_DISCRIMINATOR, ID as SHARED_ID},
-    solana_program::rent::Rent,
     solana_sdk::{
-        account::{Account, AccountSharedData},
         pubkey::Pubkey,
         signature::{Keypair, Signer},
     },
     staking::constants::DEPOSIT_SEED,
 };
-
-fn create_mock_crunch(ctx: &mut TestContext) -> Pubkey {
-    let crunch = Keypair::new();
-    let mut data = vec![0u8; 40];
-    data[..8].copy_from_slice(&CRUNCH_DISCRIMINATOR);
-    data[8..40].copy_from_slice(ctx.coordinator_pubkey.as_ref());
-
-    let account = Account {
-        lamports: Rent::default().minimum_balance(data.len()),
-        data,
-        owner: SHARED_ID,
-        executable: false,
-        rent_epoch: 0,
-    };
-
-    ctx.program_context
-        .set_account(&crunch.pubkey(), &AccountSharedData::from(account));
-
-    crunch.pubkey()
-}
 
 /// Test that coordinators cannot undelegate below the minimum activation amount
 /// when they have an active crunch.
@@ -97,7 +77,7 @@ async fn test_undelegate_below_min_with_active_crunch() {
     .unwrap();
 
     // Simulate an active crunch by setting a crunch emission config
-    let dummy_crunch = create_mock_crunch(&mut ctx);
+    let dummy_crunch = create_started_crunch(&mut ctx.program_context, &ctx.coordinator_pubkey);
     set_crunch_emission_config(
         &mut ctx.banks_client,
         &ctx.coordinator,
