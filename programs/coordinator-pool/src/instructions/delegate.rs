@@ -73,7 +73,7 @@ pub fn delegate(ctx: Context<Delegate>, amount: u64) -> Result<()> {
     );
 
     // Validate coordinator exists before performing CPI - maybe we should have a dedicated function for checking this
-    let _coordinator_index = coordinator_pool_data.get_coordinator_index(&coordinator.key())?;
+    let _coordinator_index = coordinator_pool_data.get_coordinator_index(&coordinator.owner)?;
 
     let config_account = ctx.accounts.config_account.to_account_info();
     let staking_program = &ctx.accounts.staking_program;

@@ -4103,6 +4103,14 @@ export type CoordinatorPool = {
       "code": 6079,
       "name": "epochClaimNeedsAdvance",
       "msg": "Cannot claim future epoch"
+    },
+    {
+      "code": 6080,
+      "name": "delegationUnderflow"
+    },
+    {
+      "code": 6081,
+      "name": "delegationOverflow"
     }
   ],
   "types": [

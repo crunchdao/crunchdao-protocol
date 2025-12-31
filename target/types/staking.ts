@@ -2126,6 +2126,11 @@ export type Staking = {
       "code": 6034,
       "name": "invalidPositionLockingState",
       "msg": "Invalid position locking state"
+    },
+    {
+      "code": 6035,
+      "name": "invalidSlashAmount",
+      "msg": "To slash amount is larger than position amount"
     }
   ],
   "types": [
