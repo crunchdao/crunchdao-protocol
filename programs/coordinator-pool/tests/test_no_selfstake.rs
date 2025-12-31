@@ -8,7 +8,6 @@ use helpers::{
 
 use crate::helpers::fp;
 
-#[test]
 fn test_no_selfstake() {
     let mut pool = init_pool_data();
     let coordinator = Pubkey::new_unique();

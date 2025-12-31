@@ -1,7 +1,8 @@
 use {
     crate::{
         coordinator_pool::instructions::{
-            add_delegation, advance_epoch_until_current, initialise_seasons,
+            add_coordinator_to_pool, add_delegation, advance_epoch_until_current,
+            initialise_seasons,
         },
         setup::TestContext,
         staking_helpers::instructions::create_stake_account,
@@ -89,6 +90,15 @@ pub async fn setup_stake_position(
     .await;
 
     sync_pool_epoch(ctx).await;
+
+    add_coordinator_to_pool(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        &ctx.pool_data_pubkey,
+        &ctx.coordinator.pubkey(),
+    )
+    .await
+    .expect("failed to add coordinator to pool");
 
     add_delegation(
         &mut ctx.banks_client,
