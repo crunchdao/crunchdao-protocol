@@ -6,7 +6,6 @@ use crate::{
 };
 
 #[derive(Accounts)]
-#[instruction(crunch_name: String)]
 pub struct ResetHotkey<'info> {
     #[account(mut)]
     pub signer: Signer<'info>,
@@ -32,6 +31,8 @@ pub fn reset_hotkey(ctx: Context<ResetHotkey>) -> Result<()> {
 
     if smp_hotkey.owner == Pubkey::default() {
         smp_hotkey.owner = signer.key();
+    } else {
+        require_eq!(smp_hotkey.owner, signer.key());
     }
     smp_hotkey.hotkey = Pubkey::new_unique();
 
