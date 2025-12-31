@@ -103,6 +103,8 @@ pub enum CoordinatorPoolError {
     RewardProgramAuthorityRequired,
     #[msg("Invalid emission checkpoints account")]
     InvalidEmissionCheckpointsAccount,
+    #[msg("Crunch must be in Started state")]
+    InvalidCrunchState,
     #[msg("Cruncher pubkeys and rewards arrays must have the same length")]
     MismatchedCruncherArrayLengths,
     #[msg("Compute provider pubkeys and rewards arrays must have the same length")]
@@ -143,4 +145,6 @@ pub enum CoordinatorPoolError {
     ComputeProviderNotRegisteredForCrunch,
     #[msg("Cannot claim future epoch")]
     EpochClaimNeedsAdvance,
+    DelegationUnderflow,
+    DelegationOverflow,
 }

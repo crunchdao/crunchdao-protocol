@@ -27,9 +27,9 @@ pub fn calculate_coordinator_emission_bucket(
     season_total_effective_stake: u64,
     season: Option<Season>,
     params: &AdvanceEpochParams,
-) -> Option<EmissionBuckets> {
+) -> Result<Option<EmissionBuckets>> {
     if coordinator_pool_data.coordinators[coordinator_index] == Pubkey::default() {
-        return None;
+        return Ok(None);
     }
 
     let is_active = coordinator_pool_data.is_active_coordinator(
@@ -44,7 +44,7 @@ pub fn calculate_coordinator_emission_bucket(
             base_total_effective_stake,
             coordinator_effective_stake,
             params.base_emission,
-        )
+        )?
     } else {
         0
     };
@@ -62,7 +62,7 @@ pub fn calculate_coordinator_emission_bucket(
                 season_total_effective_stake,
                 coordinator_effective_stake,
                 season.epoch_emission,
-            )
+            )?
         } else {
             0
         };
@@ -70,12 +70,12 @@ pub fn calculate_coordinator_emission_bucket(
 
     let total_emission = base_emission + season_emission;
     if total_emission == 0 {
-        return None;
+        return Ok(None);
     }
 
     let emissions_config = coordinator_pool_data.coordinator_emissions_config[coordinator_index];
 
-    Some(fill_emission_buckets(
+    Ok(Some(fill_emission_buckets(
         is_active,
         total_emission,
         params.coordinator_fund_pct,
@@ -83,12 +83,19 @@ pub fn calculate_coordinator_emission_bucket(
         emissions_config.staker_pct,
         emissions_config.coordinator_pct,
         emissions_config.crunch_fund_pct,
-    ))
+    )?))
 }
 
-pub fn calculate_coordinator_emission(tes: u64, ces: u64, emission: u64) -> u64 {
-    let coordinator_ratio = ratio_scaled(ces, tes) as u64;
-    (emission as u128 * coordinator_ratio as u128 / FRAC_64_MULTIPLIER as u128) as u64
+pub fn calculate_coordinator_emission(tes: u64, ces: u64, emission: u64) -> Result<u64> {
+    let coordinator_ratio = ratio_scaled(ces, tes);
+
+    let result = (emission as u128)
+        .checked_mul(coordinator_ratio as u128)
+        .ok_or(CoordinatorPoolError::GenericOverflow)?
+        .checked_div(FRAC_64_MULTIPLIER as u128)
+        .ok_or(CoordinatorPoolError::GenericOverflow)?;
+
+    u64::try_from(result).map_err(|_| CoordinatorPoolError::GenericOverflow.into())
 }
 
 pub fn fill_emission_buckets(
@@ -99,50 +106,70 @@ pub fn fill_emission_buckets(
     staker_pct: u64,
     coordinator_pct: u64,
     crunch_fund_pct: u64,
-) -> EmissionBuckets {
+) -> Result<EmissionBuckets> {
     if !is_active_coordinator {
-        return EmissionBuckets {
+        return Ok(EmissionBuckets {
             coordinator_fund: 0,
             staker_fund: 0,
             crunch_fund: 0,
             coordinator_emission: 0, // should be 0 right? changed this from emitting, but I think it should be 0
             staker_emission: 0, // should be 0 right? changed this from emitting, but I think it should be 0
-        };
+        });
     }
 
     //partition emissions according to coordinator config
-    let staker_emission =
-        coordinator_total_emission as u128 * staker_pct as u128 / FRAC_64_MULTIPLIER as u128;
+    let staker_emission = (coordinator_total_emission as u128)
+        .checked_mul(staker_pct as u128)
+        .ok_or(CoordinatorPoolError::GenericOverflow)?
+        .checked_div(FRAC_64_MULTIPLIER as u128)
+        .ok_or(CoordinatorPoolError::GenericOverflow)?;
 
-    let coordinator_emission =
-        coordinator_total_emission as u128 * coordinator_pct as u128 / FRAC_64_MULTIPLIER as u128;
+    let coordinator_emission = (coordinator_total_emission as u128)
+        .checked_mul(coordinator_pct as u128)
+        .ok_or(CoordinatorPoolError::GenericOverflow)?
+        .checked_div(FRAC_64_MULTIPLIER as u128)
+        .ok_or(CoordinatorPoolError::GenericOverflow)?;
 
     //this is DAO governed percentage of coordinator and staker emissions
-    let coordinator_fund =
-        coordinator_emission as u128 * coordinator_fund_pct as u128 / FRAC_64_MULTIPLIER as u128;
+    let coordinator_fund = coordinator_emission
+        .checked_mul(coordinator_fund_pct as u128)
+        .ok_or(CoordinatorPoolError::GenericOverflow)?
+        .checked_div(FRAC_64_MULTIPLIER as u128)
+        .ok_or(CoordinatorPoolError::GenericOverflow)?;
 
-    let staker_fund =
-        staker_emission as u128 * staker_fund_pct as u128 / FRAC_64_MULTIPLIER as u128;
+    let staker_fund = staker_emission
+        .checked_mul(staker_fund_pct as u128)
+        .ok_or(CoordinatorPoolError::GenericOverflow)?
+        .checked_div(FRAC_64_MULTIPLIER as u128)
+        .ok_or(CoordinatorPoolError::GenericOverflow)?;
 
     let coordinator_emission = coordinator_emission
         .checked_sub(coordinator_fund)
-        .ok_or_else(|| error!(CoordinatorPoolError::GenericUnderflow));
+        .ok_or(CoordinatorPoolError::GenericUnderflow)?;
 
     let staker_emission = staker_emission
         .checked_sub(staker_fund)
-        .ok_or_else(|| error!(CoordinatorPoolError::GenericUnderflow));
+        .ok_or(CoordinatorPoolError::GenericUnderflow)?;
 
     //and partition to crunch fund
-    let crunch_fund =
-        coordinator_total_emission as u128 * crunch_fund_pct as u128 / FRAC_64_MULTIPLIER as u128;
+    let crunch_fund = (coordinator_total_emission as u128)
+        .checked_mul(crunch_fund_pct as u128)
+        .ok_or(CoordinatorPoolError::GenericOverflow)?
+        .checked_div(FRAC_64_MULTIPLIER as u128)
+        .ok_or(CoordinatorPoolError::GenericOverflow)?;
 
-    EmissionBuckets {
-        coordinator_fund: coordinator_fund as u64,
-        staker_fund: staker_fund as u64,
-        crunch_fund: crunch_fund as u64,
-        coordinator_emission: coordinator_emission.unwrap() as u64,
-        staker_emission: staker_emission.unwrap() as u64,
-    }
+    Ok(EmissionBuckets {
+        coordinator_fund: u64::try_from(coordinator_fund)
+            .map_err(|_| CoordinatorPoolError::GenericOverflow)?,
+        staker_fund: u64::try_from(staker_fund)
+            .map_err(|_| CoordinatorPoolError::GenericOverflow)?,
+        crunch_fund: u64::try_from(crunch_fund)
+            .map_err(|_| CoordinatorPoolError::GenericOverflow)?,
+        coordinator_emission: u64::try_from(coordinator_emission)
+            .map_err(|_| CoordinatorPoolError::GenericOverflow)?,
+        staker_emission: u64::try_from(staker_emission)
+            .map_err(|_| CoordinatorPoolError::GenericOverflow)?,
+    })
 }
 
 #[cfg(test)]
@@ -174,7 +201,8 @@ mod tests {
             staker_pct,
             coordinator_pct,
             crunch_fund_pct,
-        );
+        )
+        .unwrap();
 
         //coordinator_pct = 50%
         //staker_pct = 40%

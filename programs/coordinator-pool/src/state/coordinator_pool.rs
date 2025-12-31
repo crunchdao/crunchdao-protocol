@@ -445,7 +445,7 @@ impl CoordinatorPoolData {
                     season_tes,
                     params.season.clone(),
                     &params,
-                )
+                )?
             {
                 // Expire old emissions from fund budget that haven't been spent
                 let expired = self.fund_budget[coordinator_index].expire_old_emissions()?;
@@ -684,18 +684,43 @@ impl CoordinatorPoolData {
 
     pub fn advance_delta_delegation(&mut self) -> Result<()> {
         for i in 0..MAX_COORDINATORS {
+            let del_total = self.del_state[i].total_delegation as i128;
+            let del_delta = self.del_state[i].delta_delegation as i128;
+            let del_new_total = del_total
+                .checked_add(del_delta)
+                .ok_or(CoordinatorPoolError::DelegationOverflow)?;
+
+            require!(
+                del_new_total >= 0,
+                CoordinatorPoolError::DelegationUnderflow
+            );
+            require!(
+                del_new_total <= u64::MAX as i128,
+                CoordinatorPoolError::DelegationOverflow
+            );
+
             self.del_state[i] = DelegationState {
-                total_delegation: (TryInto::<i64>::try_into(self.del_state[i].total_delegation)?
-                    + self.del_state[i].delta_delegation)
-                    .try_into()?,
+                total_delegation: del_new_total.try_into()?,
                 delta_delegation: 0,
             };
 
+            let self_total = self.self_del_state[i].total_delegation as i128;
+            let self_delta = self.self_del_state[i].delta_delegation as i128;
+            let self_new_total = self_total
+                .checked_add(self_delta)
+                .ok_or(CoordinatorPoolError::DelegationOverflow)?;
+
+            require!(
+                self_new_total >= 0,
+                CoordinatorPoolError::DelegationUnderflow
+            );
+            require!(
+                self_new_total <= u64::MAX as i128,
+                CoordinatorPoolError::DelegationOverflow
+            );
+
             self.self_del_state[i] = DelegationState {
-                total_delegation: (TryInto::<i64>::try_into(
-                    self.self_del_state[i].total_delegation,
-                )? + self.self_del_state[i].delta_delegation)
-                    .try_into()?,
+                total_delegation: self_new_total.try_into()?,
                 delta_delegation: 0,
             };
         }
@@ -735,14 +760,27 @@ impl CoordinatorPoolData {
         };
 
         // Immediately reduce active delegation, so rewards stop accruing right away
-        del_state.total_delegation -= locked_slashed + preunlocking_slashed;
+        let total_slash = locked_slashed
+            .checked_add(preunlocking_slashed)
+            .ok_or(CoordinatorPoolError::GenericOverflow)?;
+
+        del_state.total_delegation = del_state
+            .total_delegation
+            .checked_sub(total_slash)
+            .ok_or(CoordinatorPoolError::GenericUnderflow)?;
 
         // Also reduce delta_delegation by preunlocking amount to prevent double-counting.
         // When positions are slashed while PREUNLOCKING, they contribute to both the current
         // total_delegation (which we just reduced) and the pending delta_delegation.
         // We must reduce delta too, otherwise the slash would be partially reversed when
         // delta is applied at epoch end.
-        del_state.delta_delegation -= TryInto::<i64>::try_into(preunlocking_slashed)?;
+        let preunlock_i64 = i64::try_from(preunlocking_slashed)
+            .map_err(|_| CoordinatorPoolError::GenericOverflow)?;
+
+        del_state.delta_delegation = del_state
+            .delta_delegation
+            .checked_sub(preunlock_i64)
+            .ok_or(CoordinatorPoolError::GenericUnderflow)?;
 
         Ok(())
     }
@@ -1838,7 +1876,8 @@ mod tests {
             tes,
             ces0,
             100_000 * CRUNCH_DECIMALS_MULTIPLIER,
-        );
+        )
+        .unwrap();
         assert_eq!(coordinator_emission, 44444444400);
     }
 
@@ -1856,19 +1895,22 @@ mod tests {
         // Coordinator 2: self_stake=1M, other_stake=2M
         // CES = 3M, TES = 9M, ratio = 3/9 = 1/3
         // Expected: 100_000 * 1/3 = 33,333 CRNCH
-        let emission_2 = emission_bucket::calculate_coordinator_emission(tes, ces2, base_emission);
+        let emission_2 =
+            emission_bucket::calculate_coordinator_emission(tes, ces2, base_emission).unwrap();
         assert_eq!(emission_2, 33333333300);
 
         // Coordinator 1: self_stake=3M, other_stake=1M
         // CES = 2M, TES = 9M, ratio = 2/9
         // Expected: 100_000 * 2/9 ≈ 22,222 CRNCH
-        let emission_1 = emission_bucket::calculate_coordinator_emission(tes, ces1, base_emission);
+        let emission_1 =
+            emission_bucket::calculate_coordinator_emission(tes, ces1, base_emission).unwrap();
         assert_eq!(emission_1, 22222222200);
 
         // Coordinator 0: self_stake=4M, other_stake=4M
         // CES = 4M (capped at max), TES = 9M, ratio = 4/9
         // Expected: 100_000 * 4/9 ≈ 44,444 CRNCH
-        let emission_0 = emission_bucket::calculate_coordinator_emission(tes, ces0, base_emission);
+        let emission_0 =
+            emission_bucket::calculate_coordinator_emission(tes, ces0, base_emission).unwrap();
         assert_eq!(emission_0, 44444444400);
 
         // Verify proportional distribution: all emissions should sum to total
@@ -2108,6 +2150,7 @@ mod tests {
             params.season.clone(),
             &params,
         )
+        .unwrap()
         .unwrap();
 
         let bucket_coordinator_1 = emission_bucket::calculate_coordinator_emission_bucket(
@@ -2119,6 +2162,7 @@ mod tests {
             params.season.clone(),
             &params,
         )
+        .unwrap()
         .unwrap();
 
         // coordinator_index_1 is in the season

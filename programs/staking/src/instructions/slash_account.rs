@@ -86,7 +86,7 @@ pub fn slash_account(
     // Transfer slashed tokens from custody to slash_custody
     if total_slashed > 0 {
         let seeds = &[
-            DEPOSIT_AUTHORITY_SEED.as_bytes().as_ref(),
+            DEPOSIT_AUTHORITY_SEED.as_bytes(),
             stake_account.as_ref(),
             &[ctx.accounts.stake_account.authority_bump],
         ];

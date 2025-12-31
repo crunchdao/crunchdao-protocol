@@ -70,7 +70,7 @@ pub fn update_voter_weight(
     if streamflow_account_opt.is_none() {
         voter_record.weight_action = Some(action);
         voter_record.voter_weight =
-            compute_voter_weight(&staking_account_positions, MAX_VOTER_WEIGHT)?;
+            compute_voter_weight(staking_account_positions, MAX_VOTER_WEIGHT)?;
         voter_record.voter_weight_expiry = Some(Clock::get()?.slot);
         return Ok(());
     }
@@ -119,8 +119,9 @@ pub fn update_voter_weight(
     let stream_weight = metadata.amount_per_period;
 
     voter_record.weight_action = Some(action);
-    voter_record.voter_weight =
-        compute_voter_weight(&staking_account_positions, MAX_VOTER_WEIGHT)? + stream_weight;
+    voter_record.voter_weight = compute_voter_weight(staking_account_positions, MAX_VOTER_WEIGHT)?
+        .checked_add(stream_weight)
+        .ok_or(ErrorCode::GenericOverflow)?;
     voter_record.voter_weight_expiry = Some(Clock::get()?.slot);
 
     Ok(())

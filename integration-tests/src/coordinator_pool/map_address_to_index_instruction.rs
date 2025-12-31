@@ -1,5 +1,8 @@
 use {
-    crate::utils::helpers::submit_transaction,
+    crate::{
+        coordinator_pool::crunch_helper::started_crunch_account_data,
+        utils::helpers::submit_transaction,
+    },
     anchor_lang::{
         solana_program::hash::hashv, AccountDeserialize, AccountSerialize, InstructionData,
         ToAccountMetas,
@@ -7,8 +10,10 @@ use {
     coordinator_pool::{
         accounts::MapAddressToNextIndex,
         constants::{ADDRESS_INDEX_MAP_ITEM_SEED, COORDINATOR_POOL_CONFIG, EPOCH_CLAIM_RECORD},
-        state::address_index_map::{AddressIndexMapItem, AddressIndexMapper, MAX_ADDRESS_INDICES},
-        state::config::CoordinatorPoolConfig,
+        state::{
+            address_index_map::{AddressIndexMapItem, AddressIndexMapper, MAX_ADDRESS_INDICES},
+            config::CoordinatorPoolConfig,
+        },
     },
     shared::{
         checkpoint::CheckpointClaimRecord,
@@ -17,7 +22,7 @@ use {
             CRUNCHER_SEED_CONSTANT,
         },
         coordinator::{Coordinator, CoordinatorState},
-        CRUNCH_DISCRIMINATOR, ID as SHARED_ID,
+        ID as SHARED_ID,
     },
     solana_program_test::{ProgramTest, ProgramTestContext},
     solana_sdk::{
@@ -34,7 +39,6 @@ pub struct MapAddressTestEnv {
     pub payer: Keypair,
     pub cruncher_wallet: Keypair,
     pub crunch_pubkey: Pubkey,
-    pub crunch_lamports: u64,
     pub claim_record_pubkey: Pubkey,
     pub claim_record_lamports: u64,
     pub coordinator_pubkey: Pubkey,
@@ -50,16 +54,7 @@ impl MapAddressTestEnv {
     }
 
     pub fn set_crunch_owner(&mut self, coordinator: &Pubkey) {
-        let mut data = vec![0u8; 40];
-        data[..8].copy_from_slice(&CRUNCH_DISCRIMINATOR);
-        data[8..40].copy_from_slice(coordinator.as_ref());
-        let account = Account {
-            lamports: self.crunch_lamports,
-            data,
-            owner: SHARED_ID,
-            executable: false,
-            rent_epoch: 0,
-        };
+        let account = started_crunch_account_data(&coordinator);
         self.context
             .set_account(&self.crunch_pubkey, &AccountSharedData::from(account));
     }
@@ -168,20 +163,8 @@ pub async fn setup_map_address_env() -> MapAddressTestEnv {
     );
 
     let crunch = Keypair::new();
-    let crunch_lamports = rent.minimum_balance(40);
-    let mut crunch_data = vec![0u8; 40];
-    crunch_data[..8].copy_from_slice(&CRUNCH_DISCRIMINATOR);
-    crunch_data[8..40].copy_from_slice(coordinator_pubkey.as_ref());
-    program_test.add_account(
-        crunch.pubkey(),
-        Account {
-            lamports: crunch_lamports,
-            data: crunch_data,
-            owner: SHARED_ID,
-            executable: false,
-            rent_epoch: 0,
-        },
-    );
+    let account = started_crunch_account_data(&coordinator_pubkey);
+    program_test.add_account(crunch.pubkey(), account);
 
     // Derive the cruncher PDA from the cruncher wallet
     let (cruncher_address, _cruncher_bump) = Pubkey::find_program_address(
@@ -292,7 +275,6 @@ pub async fn setup_map_address_env() -> MapAddressTestEnv {
         payer,
         cruncher_wallet,
         crunch_pubkey: crunch.pubkey(),
-        crunch_lamports,
         claim_record_pubkey,
         claim_record_lamports,
         coordinator_pubkey,

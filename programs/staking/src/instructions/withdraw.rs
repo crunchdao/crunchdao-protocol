@@ -78,7 +78,7 @@ pub fn withdraw(ctx: Context<Withdraw>, amount: u64) -> Result<()> {
     }
 
     let seeds = &[
-        DEPOSIT_AUTHORITY_SEED.as_bytes().as_ref(),
+        DEPOSIT_AUTHORITY_SEED.as_bytes(),
         staking_account.as_ref(),
         &[ctx.accounts.staking_account.authority_bump],
     ];
