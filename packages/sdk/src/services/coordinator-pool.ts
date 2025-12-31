@@ -497,7 +497,6 @@ export async function slashDelegationRecord(
     stakingProgram.programId
   );
 
-  console.log("stakePositionsAddress", stakePositionsAddress.toBase58());
   const tx = await coordinatorPoolProgram.methods
     .slash(new BN(slashEventIndex))
     .accountsPartial({
@@ -537,12 +536,7 @@ export async function getAllDelegationRecordsForCoordinator(
 
       // Check if the delegation record account exists
       const accountInfo = await provider.connection.getAccountInfo(delegationRecordPDA);
-      console.log(
-        "Getting account",
-        coordinator.toBase58(),
-        delegationRecordPDA.toBase58(),
-        accountInfo
-      );
+
       if (accountInfo) {
         delegationRecords.push({
           delegationRecord: delegationRecordPDA,
