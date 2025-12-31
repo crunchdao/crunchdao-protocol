@@ -25,3 +25,7 @@ anchor-spl = {workspace = true}
 bytemuck = {version = "1.4.0", features = ["derive", "min_const_generics"]} # m
 staking = {path = "../staking", features = ["cpi"]}
 shared = { path = "../../programs_shared" }
+
+[[test]]
+name = "test_no_selfstake"
+path = "tests/test_no_selfstake.rs"
