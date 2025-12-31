@@ -19,8 +19,8 @@ export class CreateSlashEventCommand extends BaseCommand {
         `Slash ratio: ${slashRatio}%, Delegate slash ratio: ${delegateSlashRatio}%`
       );
 
-      // Convert percentages to FRAC_64 format (percentage * 10,000)
-      // e.g., 10% = 10 * 10,000 = 100,000
+      // Convert slash ratios given as percentages (0–100) to FRAC_64 format using: percentage * 10,000
+      // e.g., input of 10 for 10% -> 10 * 10,000 = 100,000
       const slashRatioFrac64 = Math.floor(slashRatio * 10_000);
       const delegateSlashRatioFrac64 = Math.floor(delegateSlashRatio * 10_000);
 
