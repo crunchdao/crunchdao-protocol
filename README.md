@@ -2,7 +2,8 @@
 
 CrunchDAO Protocol enables decentralised coordination for data science competitions.
 
-📖 **[Full Documentation](https://protocol.crunchdao.com/overview)**
+1. **[Full Documentation](https://protocol.crunchdao.com/overview)**
+2. **[Tokenomics Documentation](./docs/Crunch%20Tokenomics%20Design.pdf)**
 
 The platform consists of three main components:
 
