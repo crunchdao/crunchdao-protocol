@@ -103,7 +103,7 @@ pub fn add_emission_checkpoint(
 
     // CRUNCHER VALIDATION: Validate crunchers belong to the crunch via CheckpointClaimRecord PDAs
     // remaining_accounts layout: [0..cruncher_indices.len()] = CheckpointClaimRecord PDAs for crunchers
-    // Note: Data and compute providers use Pubkeys without validation for now (will be empty initially)
+    // Note: Data and compute providers use Pubkeys without validation for now
 
     let address_map = ctx.accounts.address_index_map.load()?;
     let crunch_key = ctx.accounts.crunch.key();
