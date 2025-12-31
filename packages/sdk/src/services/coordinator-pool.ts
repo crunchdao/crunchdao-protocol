@@ -424,8 +424,8 @@ export const getCoordinatorPoolProgram = (provider: AnchorProvider) => {
  * @param coordinatorPoolProgram - The coordinator pool program
  * @param coordinator - The coordinator public key
  * @param index - The slash event index (should match num_slash_events for this coordinator)
- * @param slashRatio - The slash ratio for coordinator's own stake (in FRAC_64 format, 0-1000000)
- * @param delegateSlashRatio - The slash ratio for delegated stakes (in FRAC_64 format, 0-1000000)
+ * @param slashRatio - The slash ratio for the coordinator's own stake, in fixed-point format where 1,000,000 represents 100% (e.g., 10% = 100,000); valid range: 0–1,000,000.
+ * @param delegateSlashRatio - The slash ratio for delegated stakes, in fixed-point format where 1,000,000 represents 100% (e.g., 10% = 100,000); valid range: 0–1,000,000.
  * @returns Transaction signature
  */
 export async function createSlashEvent(
