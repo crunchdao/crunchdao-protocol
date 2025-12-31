@@ -608,10 +608,11 @@ def plot_all_coordinators_comparison_dashboard(
     engine: SimulationEngine,
     df: pd.DataFrame,
     output_dir: Path,
-    include_seasons: bool = True
+    include_seasons: bool = True,
+    top_n: int = 10
 ) -> None:
     """
-    Create a comparison dashboard showing all coordinators together.
+    Create a comparison dashboard showing the top N coordinators by stake.
 
     Creates a 3x2 grid with:
     Row 1: Effective Stake | Total Stake
@@ -623,12 +624,24 @@ def plot_all_coordinators_comparison_dashboard(
         df: Simulation results DataFrame
         output_dir: Directory to save the dashboard image
         include_seasons: Whether to include season shading
+        top_n: Number of top coordinators to display (default: 10)
     """
     # Color palette for coordinators
     colors = ['#2E86AB', '#A23B72', '#F18F01', '#06A77D', '#D62828',
               '#8B4513', '#4B0082', '#FF1493', '#32CD32', '#FF8C00']
 
-    print(f"\n📊 Creating All-Coordinators Comparison Dashboard...")
+    # Find top N coordinators by final total stake
+    final_stakes = []
+    for i in range(len(engine.coordinators)):
+        final_stake = df[f'coord{i}_total_stake'].iloc[-1]
+        final_stakes.append((i, final_stake))
+
+    # Sort by stake (descending) and take top N
+    top_coords = sorted(final_stakes, key=lambda x: x[1], reverse=True)[:top_n]
+    top_indices = [idx for idx, _ in top_coords]
+
+    print(f"\n📊 Creating Top {len(top_indices)} Coordinators Comparison Dashboard...")
+    print(f"   Top coordinators by stake: {', '.join([engine.coordinators[i].get('name', f'Coordinator {i}') for i in top_indices])}")
 
     # Helper function to add season shading
     def add_season_shading(ax):
@@ -639,83 +652,83 @@ def plot_all_coordinators_comparison_dashboard(
 
     # Create 3x2 grid
     fig, ((ax1, ax2), (ax3, ax4), (ax5, ax6)) = plt.subplots(3, 2, figsize=(16, 15))
-    fig.suptitle('All Coordinators Comparison Dashboard', fontsize=16, fontweight='bold')
+    fig.suptitle(f'Top {len(top_indices)} Coordinators Comparison Dashboard', fontsize=16, fontweight='bold')
 
     # Row 1, Panel 1: Effective Stake Comparison
     add_season_shading(ax1)
-    for i in range(len(engine.coordinators)):
+    for idx, i in enumerate(top_indices):
         coord_name = engine.coordinators[i].get('name', f'Coordinator {i}')
         ax1.plot(df['epoch'], df[f'coord{i}_effective_stake'],
-                linewidth=2, label=coord_name, color=colors[i % len(colors)])
+                linewidth=2, label=coord_name, color=colors[idx % len(colors)])
     ax1.set_xlabel('Epoch')
     ax1.set_ylabel('Effective Stake (CRNCH)')
     ax1.set_title('Effective Stake Comparison')
     ax1.grid(True, alpha=0.3)
-    ax1.legend(loc='best')
+    ax1.legend(loc='best', fontsize=8)
 
     # Row 1, Panel 2: Total Stake Comparison
     add_season_shading(ax2)
-    for i in range(len(engine.coordinators)):
+    for idx, i in enumerate(top_indices):
         coord_name = engine.coordinators[i].get('name', f'Coordinator {i}')
         ax2.plot(df['epoch'], df[f'coord{i}_total_stake'],
-                linewidth=2, label=coord_name, color=colors[i % len(colors)])
+                linewidth=2, label=coord_name, color=colors[idx % len(colors)])
     ax2.set_xlabel('Epoch')
     ax2.set_ylabel('Total Stake (CRNCH)')
     ax2.set_title('Total Stake Comparison')
     ax2.grid(True, alpha=0.3)
-    ax2.legend(loc='best')
+    ax2.legend(loc='best', fontsize=8)
 
     # Row 2, Panel 3: Delegator APR Comparison
     add_season_shading(ax3)
-    for i in range(len(engine.coordinators)):
+    for idx, i in enumerate(top_indices):
         coord_name = engine.coordinators[i].get('name', f'Coordinator {i}')
         ax3.plot(df['epoch'], df[f'coord{i}_delegator_apr'],
-                linewidth=2, label=coord_name, color=colors[i % len(colors)])
+                linewidth=2, label=coord_name, color=colors[idx % len(colors)])
     ax3.set_xlabel('Epoch')
     ax3.set_ylabel('Delegator APR (%)')
     ax3.set_title('Delegator APR Comparison')
     ax3.grid(True, alpha=0.3)
-    ax3.legend(loc='best')
+    ax3.legend(loc='best', fontsize=8)
 
     # Row 2, Panel 4: Coordinator APR Comparison
     add_season_shading(ax4)
-    for i in range(len(engine.coordinators)):
+    for idx, i in enumerate(top_indices):
         coord_name = engine.coordinators[i].get('name', f'Coordinator {i}')
         ax4.plot(df['epoch'], df[f'coord{i}_coordinator_apr'],
-                linewidth=2, label=coord_name, color=colors[i % len(colors)])
+                linewidth=2, label=coord_name, color=colors[idx % len(colors)])
     ax4.set_xlabel('Epoch')
     ax4.set_ylabel('Coordinator APR (%)')
     ax4.set_title('Coordinator APR Comparison')
     ax4.grid(True, alpha=0.3)
-    ax4.legend(loc='best')
+    ax4.legend(loc='best', fontsize=8)
 
     # Row 3, Panel 5: Total Funds Comparison
     add_season_shading(ax5)
-    for i in range(len(engine.coordinators)):
+    for idx, i in enumerate(top_indices):
         coord_name = engine.coordinators[i].get('name', f'Coordinator {i}')
         ax5.plot(df['epoch'], df[f'coord{i}_fund_balance'],
-                linewidth=2, label=coord_name, color=colors[i % len(colors)])
+                linewidth=2, label=coord_name, color=colors[idx % len(colors)])
     ax5.set_xlabel('Epoch')
     ax5.set_ylabel('Total Fund Balance (CRNCH)')
     ax5.set_title('Total Fund Balance Comparison')
     ax5.grid(True, alpha=0.3)
-    ax5.legend(loc='best')
+    ax5.legend(loc='best', fontsize=8)
 
     # Row 3, Panel 6: Emissions per Epoch Comparison
     add_season_shading(ax6)
-    for i in range(len(engine.coordinators)):
+    for idx, i in enumerate(top_indices):
         coord_name = engine.coordinators[i].get('name', f'Coordinator {i}')
         # Total emissions = coordinator emissions + delegator emissions + crunch emissions
         total_emissions = (df[f'coord{i}_coordinator_emissions'] +
                           df[f'coord{i}_delegator_emissions'] +
                           df[f'coord{i}_crunch_emissions'])
         ax6.plot(df['epoch'], total_emissions,
-                linewidth=2, label=coord_name, color=colors[i % len(colors)])
+                linewidth=2, label=coord_name, color=colors[idx % len(colors)])
     ax6.set_xlabel('Epoch')
     ax6.set_ylabel('Total Emissions per Epoch (CRNCH)')
     ax6.set_title('Emissions per Epoch Comparison')
     ax6.grid(True, alpha=0.3)
-    ax6.legend(loc='best')
+    ax6.legend(loc='best', fontsize=8)
 
     plt.tight_layout()
     img_path = output_dir / 'all_coordinators_comparison_dashboard.png'

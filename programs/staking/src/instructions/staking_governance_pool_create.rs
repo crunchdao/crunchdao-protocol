@@ -42,7 +42,6 @@ pub struct CreateStakingGovernancePoolContext<'info> {
     )]
     pub staking_pool: Account<'info, StakingPoolGovernance>,
 
-    // TODO: add a token account for the staking pool
     pub system_program: Program<'info, System>,
 }
 

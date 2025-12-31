@@ -42,7 +42,6 @@ pub struct Undelegate<'info> {
     #[account(mut)]
     pub stake_positions: AccountInfo<'info>,
 
-    //TODO: use this --- pub stake_account_positions: AccountLoader<'info, staking::state::positions::PositionData>,
     /// CHECK : This AccountInfo is safe because it's a checked PDA
     #[account(
         mut,
@@ -54,7 +53,7 @@ pub struct Undelegate<'info> {
 
     /// CHECK : This AccountInfo is safe because it's a checked PDA
     #[account(
-        seeds = [DEPOSIT_SEED.as_bytes(), signer.key().as_ref()], // TODO: not sure if we can pin it to signer here.
+        seeds = [DEPOSIT_SEED.as_bytes(), signer.key().as_ref()],
         bump,
         seeds::program = staking_program.key(),
     )]
@@ -95,7 +94,7 @@ pub fn undelegate(ctx: Context<Undelegate>, position_index: u8, amount: u64) -> 
         coordinator: coordinator.owner,
     };
 
-    // TODO: add CPI here
+    // CPI call to staking program to close position
     let cpi_accounts = staking::cpi::accounts::ClosePosition {
         user_key: signer.to_account_info(),
         config: config_account.clone(),

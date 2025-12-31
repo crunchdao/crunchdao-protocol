@@ -1350,35 +1350,6 @@ export type Staking = {
       ]
     },
     {
-      "name": "setCoordinatorStakeAccount",
-      "discriminator": [
-        249,
-        39,
-        43,
-        237,
-        53,
-        62,
-        246,
-        142
-      ],
-      "accounts": [
-        {
-          "name": "signer",
-          "writable": true,
-          "signer": true
-        },
-        {
-          "name": "stakingAccount"
-        }
-      ],
-      "args": [
-        {
-          "name": "coordinatorPda",
-          "type": "pubkey"
-        }
-      ]
-    },
-    {
       "name": "slashAccount",
       "discriminator": [
         185,
@@ -2523,11 +2494,6 @@ export type Staking = {
       "value": "\"max_voter_record\""
     },
     {
-      "name": "sqrtBondingCurveScale",
-      "type": "u64",
-      "value": "5000000000000"
-    },
-    {
       "name": "stakingAccountSeed",
       "type": "string",
       "value": "\"staking_account\""
@@ -2561,11 +2527,6 @@ export type Staking = {
       "name": "targetSeed",
       "type": "string",
       "value": "\"target\""
-    },
-    {
-      "name": "tolerance",
-      "type": "u64",
-      "value": "1000000"
     },
     {
       "name": "voterRecordSeed",

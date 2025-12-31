@@ -8,7 +8,7 @@ pub const UNLOCKING_DURATION: u64 = 1; // 1 epoch
 //pub const EPOCH_DURATION: u64 = 60 * 60 * 24 * 7; // 1 week
 pub const EPOCH_DURATION: u64 = 60 * 60 * 24; // 1 day for testing
 
-/// Computes Pyth clock.
+/// Computes clock.
 /// Right now it's just the current Unix timestamp divided by the epoch duration.
 pub fn get_current_epoch() -> Result<u64> {
     let now_ts = get_current_time();

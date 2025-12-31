@@ -83,7 +83,7 @@ pub fn delegate(ctx: Context<Delegate>, amount: u64) -> Result<()> {
         coordinator: coordinator.owner,
     };
 
-    // TODO: add create position CPI here
+    // Create staking position using CPI here
     let cpi_accounts = staking::cpi::accounts::CreatePosition {
         user_key: signer.to_account_info(),
         config: config_account,
