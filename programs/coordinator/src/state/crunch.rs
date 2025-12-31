@@ -4,9 +4,9 @@ use anchor_lang::prelude::*;
 //otherwise the account will exceed the max size of 10240
 const MAX_CRUNCHERS_PER_CRUNCH: u16 = 300;
 
-use crate::constants::MAX_CRUNCH_NAME_LENGTH;
-
 use super::CoordinatorConfig;
+use crate::constants::MAX_CRUNCH_NAME_LENGTH;
+pub use shared::crunch::CrunchState;
 
 #[account]
 #[derive(InitSpace)]
@@ -14,15 +14,6 @@ pub struct CrunchRegistrationState {
     pub bump: u8,
     pub crunch: Pubkey,
     pub next_index: u16,
-}
-
-#[derive(InitSpace, AnchorSerialize, AnchorDeserialize, Clone, Debug, PartialEq, Eq)]
-pub enum CrunchState {
-    Created,
-    Started,
-    Ended,
-    MarginPaidout,
-    Drained,
 }
 
 #[account]
