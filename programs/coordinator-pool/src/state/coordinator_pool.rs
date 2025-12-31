@@ -774,8 +774,8 @@ impl CoordinatorPoolData {
         // total_delegation (which we just reduced) and the pending delta_delegation.
         // We must reduce delta too, otherwise the slash would be partially reversed when
         // delta is applied at epoch end.
-        let preunlock_i64 =
-            i64::try_from(preunlocking_slashed).map_err(|_| CoordinatorPoolError::GenericOverflow)?;
+        let preunlock_i64 = i64::try_from(preunlocking_slashed)
+            .map_err(|_| CoordinatorPoolError::GenericOverflow)?;
 
         del_state.delta_delegation = del_state
             .delta_delegation
@@ -1895,19 +1895,22 @@ mod tests {
         // Coordinator 2: self_stake=1M, other_stake=2M
         // CES = 3M, TES = 9M, ratio = 3/9 = 1/3
         // Expected: 100_000 * 1/3 = 33,333 CRNCH
-        let emission_2 = emission_bucket::calculate_coordinator_emission(tes, ces2, base_emission).unwrap();
+        let emission_2 =
+            emission_bucket::calculate_coordinator_emission(tes, ces2, base_emission).unwrap();
         assert_eq!(emission_2, 33333333300);
 
         // Coordinator 1: self_stake=3M, other_stake=1M
         // CES = 2M, TES = 9M, ratio = 2/9
         // Expected: 100_000 * 2/9 ≈ 22,222 CRNCH
-        let emission_1 = emission_bucket::calculate_coordinator_emission(tes, ces1, base_emission).unwrap();
+        let emission_1 =
+            emission_bucket::calculate_coordinator_emission(tes, ces1, base_emission).unwrap();
         assert_eq!(emission_1, 22222222200);
 
         // Coordinator 0: self_stake=4M, other_stake=4M
         // CES = 4M (capped at max), TES = 9M, ratio = 4/9
         // Expected: 100_000 * 4/9 ≈ 44,444 CRNCH
-        let emission_0 = emission_bucket::calculate_coordinator_emission(tes, ces0, base_emission).unwrap();
+        let emission_0 =
+            emission_bucket::calculate_coordinator_emission(tes, ces0, base_emission).unwrap();
         assert_eq!(emission_0, 44444444400);
 
         // Verify proportional distribution: all emissions should sum to total
