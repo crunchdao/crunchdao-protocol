@@ -201,7 +201,8 @@ mod tests {
             staker_pct,
             coordinator_pct,
             crunch_fund_pct,
-        );
+        )
+        .unwrap();
 
         //coordinator_pct = 50%
         //staker_pct = 40%
