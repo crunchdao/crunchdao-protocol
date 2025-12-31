@@ -73,4 +73,6 @@ pub enum ErrorCode {
     AlreadyUnlocking,
     #[msg("Invalid position locking state")]
     InvalidPositionLockingState,
+    #[msg("To slash amount is larger than position amount")]
+    InvalidSlashAmount,
 }
