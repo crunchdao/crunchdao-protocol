@@ -29,7 +29,7 @@ fn test_no_selfstake() {
     assert!(config_result.is_ok());
 
     let stake_account = Pubkey::new_unique();
-    let _ = pool.add_delegation(&coordinator, &stake_account, 1_000_000);
+    let _ = pool.add_delegation(&coordinator, &stake_account, 1_000_000, epoch);
 
     let mut emission_checkpoints_buffer = create_emission_checkpoint_buffer();
     let _ = advance_pool_epoch(
@@ -50,7 +50,7 @@ fn test_no_selfstake() {
 
     let (coordinator_stake_account, _) =
         CoordinatorPoolData::derive_coordinator_accounts(&coordinator);
-    let _ = pool.add_delegation(&coordinator, &coordinator_stake_account, 1_000_000);
+    let _ = pool.add_delegation(&coordinator, &coordinator_stake_account, 1_000_000, epoch);
 
     assert!(advance_pool_epoch(
         &mut pool,
