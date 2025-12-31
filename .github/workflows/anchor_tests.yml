@@ -27,13 +27,57 @@ on:
       - "integration-tests"
   workflow_dispatch:
     inputs:
-      program:
-        description: "Program to test"
-        required: true
-        default: "coordinator"
+      parallelism:
+        description: "Max number of tests to run concurrently"
+        required: false
+        default: "4"
 
 jobs:
-  test:
-    uses: ./.github/workflows/test.yml
-    with:
-      program: ${{ 'coordinator' }}
+  parallel-anchor-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      ANCHOR_TEST_PARALLELISM: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.parallelism || '4' }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'yarn'
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Cache cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            . -> target
+
+      - name: Extract Solana/Anchor versions
+        id: versions
+        uses: solana-developers/github-actions/extract-versions@v0.2.5
+
+      - name: Setup Solana CLI
+        uses: solana-developers/github-actions/setup-solana@v0.2.5
+        with:
+          solana_version: ${{ steps.versions.outputs.solana_version }}
+
+      - name: Setup Anchor CLI
+        uses: solana-developers/github-actions/setup-anchor@v0.2.5
+        with:
+          anchor_version: ${{ steps.versions.outputs.anchor_version }}
+
+      - name: Run Anchor tests in parallel
+        run: ./scripts/run-anchor-tests.sh
+
+      - name: Upload validator logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: anchor-validator-logs
+          path: target/anchor-validator-*.log
+          if-no-files-found: ignore
