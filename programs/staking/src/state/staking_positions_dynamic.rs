@@ -267,7 +267,10 @@ impl<'a> DynamicPositionArray<'a> {
                             if let Some(mut other_position) = self.read_position(j)? {
                                 if position.is_equivalent(&other_position, current_epoch) {
                                     self.make_none(i, next_index)?;
-                                    other_position.amount += position.amount;
+                                    other_position.amount = other_position
+                                        .amount
+                                        .checked_add(position.amount)
+                                        .ok_or(ErrorCode::GenericOverflow)?;
                                     other_position.activation_epoch = std::cmp::min(
                                         other_position.activation_epoch,
                                         position.activation_epoch,
@@ -299,9 +302,9 @@ impl<'a> DynamicPositionArray<'a> {
     ) -> Result<SlashedAmounts> {
         require!(slash_ratio <= 1_000_000, ErrorCode::InvalidSlashRatio);
 
-        let mut locked_slashed = 0;
-        let mut unlocking_slashed = 0;
-        let mut preunlocking_slashed = 0;
+        let mut locked_slashed: u64 = 0;
+        let mut unlocking_slashed: u64 = 0;
+        let mut preunlocking_slashed: u64 = 0;
 
         let mut i: usize = 0;
         while i < usize::from(*next_index) {
@@ -323,13 +326,19 @@ impl<'a> DynamicPositionArray<'a> {
 
                     match current_state {
                         PositionState::LOCKED => {
-                            locked_slashed += to_slash;
+                            locked_slashed = locked_slashed
+                                .checked_add(to_slash)
+                                .ok_or(ErrorCode::GenericOverflow)?;
                         }
                         PositionState::UNLOCKING => {
-                            unlocking_slashed += to_slash;
+                            unlocking_slashed = unlocking_slashed
+                                .checked_add(to_slash)
+                                .ok_or(ErrorCode::GenericOverflow)?;
                         }
                         PositionState::PREUNLOCKING => {
-                            preunlocking_slashed += to_slash;
+                            preunlocking_slashed = preunlocking_slashed
+                                .checked_add(to_slash)
+                                .ok_or(ErrorCode::GenericOverflow)?;
                         }
                         _ => {
                             //given the check on prev state this should never happen
@@ -345,7 +354,10 @@ impl<'a> DynamicPositionArray<'a> {
                         self.write_position(
                             i,
                             &Position {
-                                amount: position_data.amount - to_slash,
+                                amount: position_data
+                                    .amount
+                                    .checked_sub(to_slash)
+                                    .ok_or(ErrorCode::InvalidSlashAmount)?,
                                 target_with_parameters: position_data.target_with_parameters,
                                 activation_epoch: position_data.activation_epoch,
                                 unlocking_start: position_data.unlocking_start,
