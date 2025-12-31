@@ -4097,6 +4097,14 @@
       "code": 6079,
       "name": "EpochClaimNeedsAdvance",
       "msg": "Cannot claim future epoch"
+    },
+    {
+      "code": 6080,
+      "name": "DelegationUnderflow"
+    },
+    {
+      "code": 6081,
+      "name": "DelegationOverflow"
     }
   ],
   "types": [
