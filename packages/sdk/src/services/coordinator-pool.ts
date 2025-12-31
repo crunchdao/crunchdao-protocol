@@ -1,5 +1,5 @@
 import { Program, BN, AnchorProvider } from "@coral-xyz/anchor";
-import { CoordinatorPool, CoordinatorPoolIDL } from "@crunchdao/programs";
+import { CoordinatorPool, CoordinatorPoolIDL, Staking } from "@crunchdao/programs";
 import {
   Keypair,
   PublicKey,
@@ -14,6 +14,7 @@ import {
 import { log } from "../utils";
 import { CoordinatorPoolDataProxy } from "./coordinator-pool/coordinator-pool-proxy";
 import { CoordinatorPoolData } from "../types";
+import { STAKING_POSITIONS_SEED } from "./staking";
 
 export {
   getCoordinatorPoolConfigPDA,
@@ -417,3 +418,142 @@ export const CoordinatorPoolServiceWithContext = function (
 export const getCoordinatorPoolProgram = (provider: AnchorProvider) => {
   return new Program(CoordinatorPoolIDL as CoordinatorPool, provider);
 };
+
+/**
+ * Create a slash event for a coordinator
+ * @param coordinatorPoolProgram - The coordinator pool program
+ * @param coordinator - The coordinator public key
+ * @param index - The slash event index (should match num_slash_events for this coordinator)
+ * @param slashRatio - The slash ratio for the coordinator's own stake, in fixed-point format where 1,000,000 represents 100% (e.g., 10% = 100,000); valid range: 0–1,000,000.
+ * @param delegateSlashRatio - The slash ratio for delegated stakes, in fixed-point format where 1,000,000 represents 100% (e.g., 10% = 100,000); valid range: 0–1,000,000.
+ * @returns Transaction signature
+ */
+export async function createSlashEvent(
+  coordinatorPoolProgram: Program<CoordinatorPool>,
+  coordinator: PublicKey,
+  index: number,
+  slashRatio: number,
+  delegateSlashRatio: number
+): Promise<string> {
+  const tx = await coordinatorPoolProgram.methods
+    .createSlashEvent(new BN(index), new BN(slashRatio), new BN(delegateSlashRatio))
+    .accounts({
+      coordinator: coordinator,
+    })
+    .rpc();
+
+  return tx;
+}
+
+/**
+ * Get the slash event index for a coordinator from the coordinator pool data
+ * @param coordinatorPoolProgram - The coordinator pool program
+ * @param coordinator - The coordinator public key
+ * @returns The current number of slash events (which is the next index to use)
+ */
+export async function getNextSlashEventIndex(
+  coordinatorPoolProgram: Program<CoordinatorPool>,
+  coordinator: PublicKey
+): Promise<number> {
+  const proxy = await getCoordinatorPoolDataProxy(coordinatorPoolProgram);
+  const data = await proxy.getData();
+
+  const coordinatorIndex = data.coordinators.findIndex((c) => c.equals(coordinator));
+
+  if (coordinatorIndex === -1) {
+    throw new Error(`Coordinator ${coordinator.toBase58()} not found in pool data`);
+  }
+
+  return Number(data.numSlashEvents[coordinatorIndex]);
+}
+
+/**
+ * Slash a single delegation record
+ * @param coordinatorPoolProgram - The coordinator pool program
+ * @param stakingProgram - The staking program
+ * @param coordinator - The coordinator public key
+ * @param stakeAccount - The stake account public key
+ * @param slashEventIndex - The slash event index to apply
+ * @returns Transaction signature
+ */
+export async function slashDelegationRecord(
+  coordinatorPoolProgram: Program<CoordinatorPool>,
+  stakingProgram: Program<Staking>,
+  coordinator: PublicKey,
+  stakeAccount: PublicKey,
+  slashEventIndex: number
+): Promise<string> {
+  const { getCoordinatorPoolConfig } = await import("./coordinator-pool/coordinator-pool-proxy");
+
+  const config = await getCoordinatorPoolConfig(coordinatorPoolProgram);
+
+  // Get staking account info
+  const stakeAccountData = await stakingProgram.account.stakingAccount.fetch(stakeAccount);
+  const stakeAccountOwner = stakeAccountData.userKey;
+
+  const stakePositionsAddress = await PublicKey.createWithSeed(
+    stakeAccountOwner,
+    STAKING_POSITIONS_SEED,
+    stakingProgram.programId
+  );
+
+  console.log("stakePositionsAddress", stakePositionsAddress.toBase58());
+  const tx = await coordinatorPoolProgram.methods
+    .slash(new BN(slashEventIndex))
+    .accountsPartial({
+      stakePositions: stakePositionsAddress,
+      stakeAccountOwner: stakeAccountOwner,
+      slashCustody: config.slashCustody,
+      coordinator: coordinator,
+    })
+    .rpc();
+
+  return tx;
+}
+
+/**
+ * Get all delegation records for a coordinator by checking all staking accounts
+ * @param connection - The Solana connection
+ * @param stakingProgramId - The staking program ID
+ * @param coordinatorPoolProgramId - The coordinator pool program ID
+ * @param coordinator - The coordinator public key
+ * @returns Array of stake accounts that have delegation records with this coordinator
+ */
+export async function getAllDelegationRecordsForCoordinator(
+  stakingProgram: Program<Staking>,
+  provider: AnchorProvider,
+  coordinator: PublicKey
+): Promise<Array<{ delegationRecord: PublicKey; stakeAccount: PublicKey }>> {
+  const { getDelegationRecordAddress } = await import("../pdas");
+  // Get all staking accounts
+  const stakingAccounts = await stakingProgram.account.stakingAccount.all();
+
+  const delegationRecords: Array<{ delegationRecord: PublicKey; stakeAccount: PublicKey }> = [];
+
+  // For each staking account, check if a delegation record exists
+  for (const stakeAccount of stakingAccounts) {
+    try {
+      const delegationRecordPDA = getDelegationRecordAddress(coordinator, stakeAccount.publicKey);
+
+      // Check if the delegation record account exists
+      const accountInfo = await provider.connection.getAccountInfo(delegationRecordPDA);
+      console.log(
+        "Getting account",
+        coordinator.toBase58(),
+        delegationRecordPDA.toBase58(),
+        accountInfo
+      );
+      if (accountInfo) {
+        delegationRecords.push({
+          delegationRecord: delegationRecordPDA,
+          stakeAccount: stakeAccount.publicKey,
+        });
+      }
+    } catch (e) {
+      // Skip if there's an error
+      log.error(`Error checking delegation record for ${stakeAccount.publicKey.toBase58()}:`, e);
+    }
+  }
+
+  return delegationRecords;
+}
