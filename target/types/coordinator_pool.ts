@@ -4006,103 +4006,116 @@ export type CoordinatorPool = {
     },
     {
       "code": 6060,
+      "name": "invalidCrunchState",
+      "msg": "Crunch must be in Started state"
+    },
+    {
+      "code": 6061,
       "name": "mismatchedCruncherArrayLengths",
       "msg": "Cruncher pubkeys and rewards arrays must have the same length"
     },
     {
-      "code": 6061,
+      "code": 6062,
       "name": "mismatchedComputeProviderArrayLengths",
       "msg": "Compute provider pubkeys and rewards arrays must have the same length"
     },
     {
-      "code": 6062,
+      "code": 6063,
       "name": "mismatchedDataProviderArrayLengths",
       "msg": "Data provider pubkeys and rewards arrays must have the same length"
     },
     {
-      "code": 6063,
+      "code": 6064,
       "name": "invalidCoordinatorForCrunch",
       "msg": "The coordinator does not own this crunch"
     },
     {
-      "code": 6064,
+      "code": 6065,
       "name": "checkpointBufferNeedsAdvancing",
       "msg": "Advance epoch before adding more emission checkpoints"
     },
     {
-      "code": 6065,
+      "code": 6066,
       "name": "onlyApprovedCoordinatorsAllowed",
       "msg": "Only Approved Coordinators are allowed"
     },
     {
-      "code": 6066,
+      "code": 6067,
       "name": "onlyValidCrunchersAllowed",
       "msg": "Only valid crunchers are allowed"
     },
     {
-      "code": 6067,
+      "code": 6068,
       "name": "invalidAddressIndexMap",
       "msg": "Invalid address index map"
     },
     {
-      "code": 6068,
+      "code": 6069,
       "name": "invalidCruncherIndex",
       "msg": "Invalid cruncher index"
     },
     {
-      "code": 6069,
+      "code": 6070,
       "name": "unmappedCruncherIndex",
       "msg": "Unmapped cruncher index"
     },
     {
-      "code": 6070,
+      "code": 6071,
       "name": "invalidDataProviderIndex",
       "msg": "Invalid data provider index"
     },
     {
-      "code": 6071,
+      "code": 6072,
       "name": "unmappedDataProviderIndex",
       "msg": "Unmapped data provider index"
     },
     {
-      "code": 6072,
+      "code": 6073,
       "name": "invalidComputeProviderIndex",
       "msg": "Invalid compute provider index"
     },
     {
-      "code": 6073,
+      "code": 6074,
       "name": "unmappedComputeProviderIndex",
       "msg": "Unmapped compute provider index"
     },
     {
-      "code": 6074,
+      "code": 6075,
       "name": "invalidClaimRecord",
       "msg": "Invalid checkpoint claim record"
     },
     {
-      "code": 6075,
+      "code": 6076,
       "name": "invalidClaimRecordOwner",
       "msg": "Invalid checkpoint claim record owner"
     },
     {
-      "code": 6076,
+      "code": 6077,
       "name": "cruncherNotRegisteredForCrunch",
       "msg": "Cruncher not registered for this crunch"
     },
     {
-      "code": 6077,
+      "code": 6078,
       "name": "dataProviderNotRegisteredForCrunch",
       "msg": "Data provider not registered for this crunch"
     },
     {
-      "code": 6078,
+      "code": 6079,
       "name": "computeProviderNotRegisteredForCrunch",
       "msg": "Compute provider not registered for this crunch"
     },
     {
-      "code": 6079,
+      "code": 6080,
       "name": "epochClaimNeedsAdvance",
       "msg": "Cannot claim future epoch"
+    },
+    {
+      "code": 6081,
+      "name": "delegationUnderflow"
+    },
+    {
+      "code": 6082,
+      "name": "delegationOverflow"
     }
   ],
   "types": [

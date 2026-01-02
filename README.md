@@ -2,13 +2,14 @@
 
 CrunchDAO Protocol enables decentralised coordination for data science competitions.
 
-📖 **[Full Documentation](https://protocol.crunchdao.com/overview)**
+1. **[Full Documentation](https://protocol.crunchdao.com/overview)**
+2. **[Tokenomics Documentation](./docs/Crunch%20Tokenomics%20Design.pdf)**
 
-The platform consists of two main components:
+The platform consists of three main components:
 
 1. **Coordinator Program**: Manages the registration and organization of "Crunches" (data science competitions). Coordinators can sign up to create and manage competitions on the platform.
-
-2. **Staking Program**: Handles staking pools and reward emissions, allowing participants to stake tokens and earn rewards based on their contributions and performance.
+2. **Staking Program**: Allowing participants to stake tokens and earn rewards based on their contributions and performance.
+2. **Coordinator Pool Program**: Handles staking pools and reward emissions, allowing participants to stake tokens on coordinators and earn rewards based on their contributions and performance.
 
 The platform is built using:
 - Solana blockchain for decentralized execution
@@ -28,8 +29,9 @@ The platform is built using:
 │   ├── shared-cli/     # Shared CLI utilities
 │   └── programs/       # Generated types and IDL
 ├── programs/           # Solana programs
-│   ├── coordinator/
-│   └── staking/
+│   ├── coordinator/    # Handles Coordinators, Crunches and Models
+│   ├── coordinator-pool/ # Coordinator Integrity Pools to Stake on
+│   └── staking/        # Handles staking positions of delegators
 ├── target:             # Build output directory
 ├── tests/              # Integration tests
 └── scripts/            # Utility scripts

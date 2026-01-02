@@ -1,6 +1,7 @@
 pub mod claim_cruncher_emissions_instruction;
 pub mod claim_instruction;
 pub mod create_slash_event_instruction;
+pub mod crunch_helper;
 pub mod instructions;
 pub mod map_address_to_index_instruction;
 pub mod merge_delegation_positions_instruction;

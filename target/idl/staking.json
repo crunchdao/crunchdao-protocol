@@ -2120,6 +2120,11 @@
       "code": 6034,
       "name": "InvalidPositionLockingState",
       "msg": "Invalid position locking state"
+    },
+    {
+      "code": 6035,
+      "name": "InvalidSlashAmount",
+      "msg": "To slash amount is larger than position amount"
     }
   ],
   "types": [
