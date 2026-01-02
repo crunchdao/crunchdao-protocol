@@ -2929,7 +2929,6 @@ export type Coordinator = {
       "accounts": [
         {
           "name": "signer",
-          "writable": true,
           "signer": true
         },
         {
