@@ -42,7 +42,7 @@ describe("SMP Hotkey", () => {
     const hotkey = await smpHotkeyClient.getHotkey();
     expect(hotkey).not.toBeNull();
 
-    //rotate a new key
+    // rotate a new key
     await smpHotkeyClient.resetHotkey();
     const hotkey2 = await smpHotkeyClient.getHotkey();
     expect(hotkey2).not.toBeNull();
