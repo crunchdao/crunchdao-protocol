@@ -1,7 +1,7 @@
 import { AnchorProvider, Program, IdlAccounts } from "@coral-xyz/anchor";
 import type { AnchorWallet } from "@solana/wallet-adapter-react";
 
-import { Connection, PublicKey, TransactionSignature } from "@solana/web3.js";
+import { PublicKey, TransactionSignature } from "@solana/web3.js";
 
 import { Coordinator, CoordinatorIDL } from "@crunchdao/programs";
 import { ClientConfig } from "./utils/client";
@@ -17,7 +17,6 @@ export type CruncherContext = {
 };
 
 export class SmpHotkeyClient {
-  private connection: Connection;
   private wallet: AnchorWallet;
   private provider: AnchorProvider;
   private coordinatorProgram: Program<Coordinator>;
@@ -27,10 +26,9 @@ export class SmpHotkeyClient {
   constructor(config: ClientConfig, cruncherContext: CruncherContext) {
     const { connection, wallet } = config;
 
-    this.connection = connection;
     this.wallet = wallet;
 
-    this.provider = new AnchorProvider(this.connection, this.wallet, {
+    this.provider = new AnchorProvider(connection, this.wallet, {
       skipPreflight: true,
     });
 
