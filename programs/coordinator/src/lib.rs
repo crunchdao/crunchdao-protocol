@@ -281,8 +281,8 @@ pub mod coordinator {
         instructions::checkpoint_claim(ctx)
     }
 
-    pub fn reset_hotkey(ctx: Context<ResetHotkey>) -> Result<()> {
-        instructions::reset_hotkey(ctx)
+    pub fn reset_hotkey(ctx: Context<ResetHotkey>, hotkey: Pubkey) -> Result<()> {
+        instructions::reset_hotkey(ctx, hotkey)
     }
 }
 

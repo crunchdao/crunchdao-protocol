@@ -1,7 +1,7 @@
 import { AnchorProvider, Program, IdlAccounts } from "@coral-xyz/anchor";
 import type { AnchorWallet } from "@solana/wallet-adapter-react";
 
-import { Connection, TransactionSignature } from "@solana/web3.js";
+import { Connection, PublicKey, TransactionSignature } from "@solana/web3.js";
 
 import { Coordinator, CoordinatorIDL } from "@crunchdao/programs";
 import { ClientConfig } from "./utils/client";
@@ -36,6 +36,7 @@ export class SmpHotkeyClient {
   }
 
   async resetHotkey(): Promise<TransactionSignature> {
-    return this.coordinatorProgram.methods.resetHotkey().rpc();
+    const new_hotkey = PublicKey.unique();
+    return this.coordinatorProgram.methods.resetHotkey(new_hotkey).rpc();
   }
 }

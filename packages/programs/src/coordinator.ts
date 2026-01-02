@@ -2968,7 +2968,12 @@ export type Coordinator = {
           "address": "11111111111111111111111111111111"
         }
       ],
-      "args": []
+      "args": [
+        {
+          "name": "hotkey",
+          "type": "pubkey"
+        }
+      ]
     },
     {
       "name": "startCrunch",
