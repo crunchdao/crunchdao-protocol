@@ -22,7 +22,7 @@ export const getHotkeyAddress = (
   walletAddress: PublicKey
 ) => {
   return PublicKey.findProgramAddressSync(
-    [getConstantValue(coordinatorProgram, "smpHotkey"), walletAddress.toBuffer()],
+    [Buffer.from(getConstantValue(coordinatorProgram, "smpHotkey")), walletAddress.toBuffer()],
     COORDINATOR_PROGRAM_ADDRESS
   )[0];
 };
