@@ -35,6 +35,6 @@ pub fn reset_hotkey(ctx: Context<ResetHotkey>, hotkey: Pubkey) -> Result<()> {
         require_eq!(smp_hotkey.owner, signer.key());
     }
     smp_hotkey.hotkey = hotkey;
-
+    msg!("smp hotkey updated for owner {}", smp_hotkey.owner);
     Ok(())
 }
