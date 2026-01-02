@@ -4,10 +4,8 @@ use crate::{
         ANCHOR_DISCRIMINATOR, CHECKPOINT_CLAIM_RECORD_SEED, CRUNCHER_SEED, CRUNCH_MODELS_SEED,
         CRUNCH_SEED, MAX_METADATA_FIELD_LENGTH, MAX_MODEL_FIELD_LENGTH, MODEL_SEED,
     },
-    state::{
-        ActiveModel, CheckpointClaimRecord, Crunch, CrunchModels, CrunchState, Cruncher,
-        DesiredState, HardwareType, Model, ModelHost,
-    },
+    state::crunch_models::{ActiveModel, CrunchModels, DesiredState},
+    state::{CheckpointClaimRecord, Crunch, CrunchState, Cruncher, HardwareType, Model, ModelHost},
 };
 use anchor_lang::prelude::*;
 use std::str::FromStr;
