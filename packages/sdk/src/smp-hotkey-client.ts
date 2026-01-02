@@ -23,7 +23,6 @@ export class SmpHotkeyClient {
   private coordinatorProgram: Program<Coordinator>;
   private cruncherService: CruncherService;
   private cruncherContext: CruncherContext;
-  private hotkeyAddress: PublicKey | null;
 
   constructor(config: ClientConfig, cruncherContext: CruncherContext) {
     const { connection, wallet } = config;
@@ -43,26 +42,22 @@ export class SmpHotkeyClient {
       getPriorityFee: getPriorityFeeMedian,
       ...cruncherContext,
     });
-    this.hotkeyAddress = null;
   }
 
   async getHotkey(): Promise<SmpHotkey | null> {
-    this.hotkeyAddress = getHotkeyAddress(this.coordinatorProgram, this.wallet.publicKey);
-    const hotkeyAddressAccount = this.coordinatorProgram.account.smpHotkey.fetchNullable(
-      this.hotkeyAddress
-    );
-
-    return hotkeyAddressAccount;
+    const hotkeyAccountPDA = getHotkeyAddress(this.coordinatorProgram, this.wallet.publicKey);
+    return await this.coordinatorProgram.account.smpHotkey.fetchNullable(hotkeyAccountPDA);
   }
 
-  async resetHotkey(): Promise<TransactionSignature> {
-    this.hotkeyAddress = PublicKey.unique();
+  async resetHotkey(): Promise<{ signature: TransactionSignature; hotkey: PublicKey }> {
+    const hotkey = PublicKey.unique();
     const tx = await this.coordinatorProgram.methods
-      .resetHotkey(this.hotkeyAddress)
+      .resetHotkey(hotkey)
       .accounts({
         payer: this.cruncherContext.CRUNCH_FEE_RELAYER_WALLET || this.wallet.publicKey,
       })
       .transaction();
-    return await this.cruncherService.useCrunchFeeRelayerWallet(tx);
+    const signature = await this.cruncherService.useCrunchFeeRelayerWallet(tx);
+    return { signature, hotkey };
   }
 }
