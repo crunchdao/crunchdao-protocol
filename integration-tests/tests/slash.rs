@@ -9,12 +9,9 @@ use {
     },
     integration_tests::{
         assert_anchor_error,
-        coordinator_pool::{
-            claim_instruction::claim,
-            instructions::{
-                add_coordinator_to_pool, advance_epoch_until_current, create_slash_event,
-                initialise_seasons, slash,
-            },
+        coordinator_pool::instructions::{
+            add_coordinator_to_pool, advance_epoch_until_current, claim, create_slash_event,
+            initialise_seasons, slash,
         },
         setup::{setup, SetupProps},
         staking_helpers::positions::setup_stake_position,

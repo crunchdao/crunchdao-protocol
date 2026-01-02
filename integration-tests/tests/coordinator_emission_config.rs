@@ -3,9 +3,9 @@ use coordinator_pool::{
 };
 use integration_tests::{
     assert_anchor_error,
-    coordinator_pool::{
-        instructions::{add_coordinator_to_pool, create_season, initialise_seasons, lock_season},
-        set_coordinator_emission_config_instruction::set_coordinator_emission_config,
+    coordinator_pool::instructions::{
+        add_coordinator_to_pool, create_season, initialise_seasons, lock_season,
+        set_coordinator_emission_config,
     },
     setup::{setup, SetupProps, TestContext},
     staking_helpers::instructions::create_stake_account,
