@@ -69,6 +69,7 @@ async fn test_crunch_models_migrate_to_zero_copy() {
     setup_crunch_models_config_instruction(
         &mut context.banks_client,
         &signer,
+        crunch_name,
         fixture.crunch_pubkey,
         fixture.crunch_models_config_pubkey,
         Some(fixture.crunch_models_pubkey),
