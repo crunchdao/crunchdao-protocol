@@ -6,39 +6,15 @@ use {
             fixtures::setup_crunch_fixture,
             instructions::upsert_zero_copy_model,
         },
-        utils::helpers::fetch_zero_copy_account,
+        utils::helpers::{fetch_zero_copy_account, setup_coordinator_test},
     },
-    solana_program_test::ProgramTest,
-    solana_sdk::{
-        account::Account,
-        signature::{Keypair, Signer},
-        system_program,
-    },
+    solana_sdk::signature::Keypair,
 };
 
 #[tokio::test]
 async fn test_upsert_model_zero_copy_instruction_adds_and_updates() {
-    let manifest_dir = env!("CARGO_MANIFEST_DIR");
-    let deploy_dir = format!("{}/../target/deploy", manifest_dir);
-    std::env::set_var("SBF_OUT_DIR", &deploy_dir);
-
-    let mut program_test = ProgramTest::default();
-    program_test.prefer_bpf(true);
-    program_test.add_program("coordinator", coordinator::ID, None);
-
     let signer = Keypair::new();
-    program_test.add_account(
-        signer.pubkey(),
-        Account {
-            lamports: 10_000_000_000,
-            data: vec![],
-            owner: system_program::ID,
-            executable: false,
-            rent_epoch: 0,
-        },
-    );
-
-    let mut context = program_test.start_with_context().await;
+    let mut context = setup_coordinator_test(&[&signer]).await;
 
     let fixture = setup_crunch_fixture(
         &mut context,

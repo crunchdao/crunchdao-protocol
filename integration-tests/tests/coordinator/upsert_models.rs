@@ -7,41 +7,16 @@ use {
             fixtures::setup_crunch_fixture,
             instructions::add_or_update_model_instruction,
         },
+        utils::helpers::setup_coordinator_test,
     },
-    solana_program_test::ProgramTest,
-    solana_sdk::{
-        account::Account,
-        signature::{Keypair, Signer},
-        system_program,
-    },
+    solana_sdk::signature::Keypair,
 };
 
 #[tokio::test]
 async fn test_model_add_or_update_rejects_zero_copy_active_models() {
-    let manifest_dir = env!("CARGO_MANIFEST_DIR");
-    let deploy_dir = format!("{}/../target/deploy", manifest_dir);
-    std::env::set_var("SBF_OUT_DIR", &deploy_dir);
-
-    let mut program_test = ProgramTest::default();
-    program_test.prefer_bpf(true);
-    program_test.add_program("coordinator", coordinator::ID, None);
-
     let payer = Keypair::new();
     let signer = Keypair::new();
-    for wallet in [&payer, &signer] {
-        program_test.add_account(
-            wallet.pubkey(),
-            Account {
-                lamports: 10_000_000_000,
-                data: vec![],
-                owner: system_program::ID,
-                executable: false,
-                rent_epoch: 0,
-            },
-        );
-    }
-
-    let mut context = program_test.start_with_context().await;
+    let mut context = setup_coordinator_test(&[&payer, &signer]).await;
 
     let fixture = setup_crunch_fixture(
         &mut context,

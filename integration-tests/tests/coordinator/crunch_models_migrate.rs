@@ -10,41 +10,20 @@ use {
             fixtures::store_anchor_account,
             instructions::setup_crunch_models_config_instruction,
         },
-        utils::helpers::{fetch_account_data, fetch_zero_copy_account},
+        utils::helpers::{fetch_account_data, fetch_zero_copy_account, setup_coordinator_test},
     },
     shared::crunch::CrunchState,
-    solana_program_test::ProgramTest,
     solana_sdk::{
         account::{Account, AccountSharedData},
         pubkey::Pubkey,
-        signature::{Keypair, Signer},
-        system_program,
+        signature::Keypair,
     },
 };
 
 #[tokio::test]
 async fn test_crunch_models_migrate_to_zero_copy() {
-    let manifest_dir = env!("CARGO_MANIFEST_DIR");
-    let deploy_dir = format!("{}/../target/deploy", manifest_dir);
-    std::env::set_var("SBF_OUT_DIR", &deploy_dir);
-
-    let mut program_test = ProgramTest::default();
-    program_test.prefer_bpf(true);
-    program_test.add_program("coordinator", coordinator::ID, None);
-
     let signer = Keypair::new();
-    program_test.add_account(
-        signer.pubkey(),
-        Account {
-            lamports: 10_000_000_000,
-            data: vec![],
-            owner: system_program::ID,
-            executable: false,
-            rent_epoch: 0,
-        },
-    );
-
-    let mut context = program_test.start_with_context().await;
+    let mut context = setup_coordinator_test(&[&signer]).await;
 
     let (crunch_pubkey, crunch_bump) = Pubkey::find_program_address(
         &[
