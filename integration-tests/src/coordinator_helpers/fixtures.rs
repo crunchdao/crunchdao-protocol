@@ -7,10 +7,8 @@ use {
             CRUNCH_MODELS_SEED, CRUNCH_SEED, MODEL_SEED,
         },
         state::{
-            crunch::Crunch,
-            crunch_models::CrunchModelsConfig,
-            crunch_models_zerocopy::CrunchModelsZeroCopy,
-            cruncher::Cruncher,
+            crunch::Crunch, crunch_models::CrunchModelsConfig,
+            crunch_models_zerocopy::CrunchModelsZeroCopy, cruncher::Cruncher,
         },
     },
     shared::checkpoint::CheckpointClaimRecord,
@@ -75,7 +73,12 @@ pub async fn setup_crunch_fixture(
         wallet: signer.pubkey(),
         name: "test-cruncher".to_string(),
     };
-    store_anchor_account(context, &cruncher_pubkey, &cruncher_account, coordinator::ID);
+    store_anchor_account(
+        context,
+        &cruncher_pubkey,
+        &cruncher_account,
+        coordinator::ID,
+    );
 
     let (claim_record_pubkey, claim_bump) = Pubkey::find_program_address(
         &[
@@ -91,7 +94,12 @@ pub async fn setup_crunch_fixture(
         checkpoint_index: 0,
         bump: claim_bump,
     };
-    store_anchor_account(context, &claim_record_pubkey, &claim_record, coordinator::ID);
+    store_anchor_account(
+        context,
+        &claim_record_pubkey,
+        &claim_record,
+        coordinator::ID,
+    );
 
     let zero_copy_key = Keypair::new();
     let mut zero_copy_body = vec![0u8; mem::size_of::<CrunchModelsZeroCopy>()];
