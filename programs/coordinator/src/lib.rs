@@ -2,8 +2,8 @@ pub mod constants;
 pub mod errors;
 pub mod events;
 
-mod instructions;
-mod state;
+pub mod instructions;
+pub mod state;
 
 use anchor_lang::prelude::*;
 
@@ -155,6 +155,30 @@ pub mod coordinator {
         metadata: Option<Vec<u8>>,
     ) -> Result<()> {
         instructions::add_or_update_model_account(
+            ctx,
+            model_id,
+            signature,
+            submission_id,
+            resource_id,
+            hardware_type,
+            desired_state,
+            ModelHost::AWSECS,
+            metadata,
+        )
+    }
+
+    pub fn upsert_model_zero_copy(
+        ctx: Context<UpsertModelZeroCopy>,
+        _crunch_name: String, //just here for the instructions in the Context<AddOrUpdateModel>
+        model_id: String,
+        signature: String,
+        submission_id: Option<String>,
+        resource_id: Option<String>,
+        hardware_type: Option<String>,
+        desired_state: Option<String>,
+        metadata: Option<Vec<u8>>,
+    ) -> Result<()> {
+        instructions::upsert_model_zero_copy(
             ctx,
             model_id,
             signature,

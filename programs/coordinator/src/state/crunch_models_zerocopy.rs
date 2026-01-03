@@ -36,8 +36,18 @@ pub struct ActiveModel {
 //190.032 bytes
 #[account(zero_copy)]
 #[repr(C)]
-pub struct CrunchModels {
+pub struct CrunchModelsZeroCopy {
     pub crunch_id: Pubkey,
     pub next_model_id: u16,
     pub models: [ActiveModel; MAX_ACTIVE_MODELS],
+}
+
+impl Default for CrunchModelsZeroCopy {
+    fn default() -> Self {
+        Self {
+            crunch_id: Pubkey::default(),
+            next_model_id: 0,
+            models: [ActiveModel::zeroed(); MAX_ACTIVE_MODELS],
+        }
+    }
 }

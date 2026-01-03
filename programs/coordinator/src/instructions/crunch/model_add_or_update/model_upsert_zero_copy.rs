@@ -1,5 +1,5 @@
 use crate::errors::ErrorCode;
-use crate::state::crunch_models_zerocopy::{ActiveModel, CrunchModels, DesiredState};
+use crate::state::crunch_models_zerocopy::{ActiveModel, CrunchModelsZeroCopy, DesiredState};
 use crate::{
     constants::{
         ANCHOR_DISCRIMINATOR, CHECKPOINT_CLAIM_RECORD_SEED, CRUNCHER_SEED, CRUNCH_SEED,
@@ -12,7 +12,7 @@ use std::str::FromStr;
 
 #[derive(Accounts)]
 #[instruction(crunch_name: String, model_id: String)]
-pub struct AddOrUpdateModelZeroCopy<'info> {
+pub struct UpsertModelZeroCopy<'info> {
     #[account(mut)]
     pub signer: Signer<'info>,
 
@@ -53,13 +53,13 @@ pub struct AddOrUpdateModelZeroCopy<'info> {
     pub model: Account<'info, Model>,
 
     #[account(mut)]
-    pub crunch_models_zero_copy: AccountLoader<'info, CrunchModels>,
+    pub crunch_models_zero_copy: AccountLoader<'info, CrunchModelsZeroCopy>,
 
     pub system_program: Program<'info, System>,
 }
 
-pub fn add_or_update_model_zero_copy(
-    ctx: Context<AddOrUpdateModelZeroCopy>,
+pub fn upsert_model_zero_copy(
+    ctx: Context<UpsertModelZeroCopy>,
     model_id: String,
     signature: String,
     code_submission_id_option: Option<String>,
@@ -142,6 +142,27 @@ pub fn add_or_update_model_zero_copy(
     }
 
     let crunch_models_zero_copy = &mut ctx.accounts.crunch_models_zero_copy.load_mut()?;
+    upsert_active_model_zero_copy(
+        crunch_models_zero_copy,
+        checkpoint_claim_record,
+        crunch,
+        model.key(),
+        desired_state_option,
+    )?;
+
+    Ok(())
+}
+
+pub fn upsert_active_model_zero_copy(
+    crunch_models_zero_copy: &mut CrunchModelsZeroCopy,
+    checkpoint_claim_record: &CheckpointClaimRecord,
+    crunch: &Crunch,
+    model_key: Pubkey,
+    desired_state_option: Option<String>,
+) -> Result<()> {
+    let Some(desired_state) = desired_state_option else {
+        return Ok(());
+    };
 
     let model_by_model_id_index_option =
         crunch_models_zero_copy
@@ -149,46 +170,40 @@ pub fn add_or_update_model_zero_copy(
             .iter()
             .position(|active_model| {
                 active_model.cruncher_index == checkpoint_claim_record.cruncher_index
-                    && active_model.model_key == model.key()
+                    && active_model.model_key == model_key
             });
 
-    if let Some(desired_state) = desired_state_option {
-        match model_by_model_id_index_option {
-            Some(_) => {
-                if desired_state.trim().len() > 0 {
-                    let active_model = &mut crunch_models_zero_copy.models
-                        [model_by_model_id_index_option.unwrap()];
-                    active_model.desired_state =
-                        DesiredState::from_str(&desired_state).unwrap() as u8;
-                }
+    match model_by_model_id_index_option {
+        Some(index) => {
+            if desired_state.trim().len() > 0 {
+                let desired_state_value = DesiredState::from_str(&desired_state).unwrap() as u8;
+                let active_model = &mut crunch_models_zero_copy.models[index];
+                active_model.desired_state = desired_state_value;
             }
-            None => {
-                //this is the path for adding a new model for a cruncher
-                //this assumes that when you add a model you always set the desired state
-                let active_models_for_cruncher_count = crunch_models_zero_copy
-                    .models
-                    .iter()
-                    .filter(|active_model| {
-                        active_model.cruncher_index == checkpoint_claim_record.cruncher_index
-                    })
-                    .count();
+        }
+        None => {
+            let active_models_for_cruncher_count = crunch_models_zero_copy
+                .models
+                .iter()
+                .filter(|active_model| {
+                    active_model.cruncher_index == checkpoint_claim_record.cruncher_index
+                })
+                .count();
 
-                //only add the model if we are not at max models for the cruncher
-                if active_models_for_cruncher_count >= crunch.max_models_per_cruncher.into() {
-                    return Err(ErrorCode::CruncherAlreadyHasMaxModels.into());
-                }
-
-                let active_model = ActiveModel {
-                    model_key: model.key(),
-                    desired_state: DesiredState::from_str(&desired_state).unwrap() as u8,
-                    _padding1: 0,
-                    cruncher_index: checkpoint_claim_record.cruncher_index,
-                    _padding2: 0,
-                };
-                let next_index = crunch_models_zero_copy.next_model_id;
-                crunch_models_zero_copy.models[next_index as usize] = active_model;
-                crunch_models_zero_copy.next_model_id += 1;
+            if active_models_for_cruncher_count >= crunch.max_models_per_cruncher.into() {
+                return Err(ErrorCode::CruncherAlreadyHasMaxModels.into());
             }
+
+            let active_model = ActiveModel {
+                model_key,
+                desired_state: DesiredState::from_str(&desired_state).unwrap() as u8,
+                _padding1: 0,
+                cruncher_index: checkpoint_claim_record.cruncher_index,
+                _padding2: 0,
+            };
+            let next_index = crunch_models_zero_copy.next_model_id;
+            crunch_models_zero_copy.models[next_index as usize] = active_model;
+            crunch_models_zero_copy.next_model_id += 1;
         }
     }
 

@@ -2,7 +2,7 @@ use crate::errors::ErrorCode;
 use crate::state::crunch_models::CrunchModels;
 use crate::state::crunch_models::CrunchModelsConfig;
 use crate::state::crunch_models_zerocopy::{
-    ActiveModel as ActiveModelZeroCopy, CrunchModels as CrunchModelsZeroCopy,
+    ActiveModel as ActiveModelZeroCopy, CrunchModelsZeroCopy,
 };
 use crate::{
     constants::{ANCHOR_DISCRIMINATOR, CRUNCH_MODELS_CONFIG_SEED, CRUNCH_MODELS_SEED, CRUNCH_SEED},

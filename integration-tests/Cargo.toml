@@ -5,7 +5,7 @@ edition = "2021"
 
 [dependencies]
 coordinator-pool = { path = "../programs/coordinator-pool" }
-coordinator = { path = "../programs/coordinator", features = ["test-helpers"] }
+coordinator = { path = "../programs/coordinator", features = ["no-entrypoint"] }
 staking = { path = "../programs/staking" }
 anchor-lang = "0.31.1"
 anchor-spl = "0.31.1"

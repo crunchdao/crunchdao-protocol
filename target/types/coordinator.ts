@@ -234,6 +234,42 @@ export type Coordinator = {
           }
         },
         {
+          "name": "crunchModelsConfig",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  109,
+                  111,
+                  100,
+                  101,
+                  108,
+                  115,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              }
+            ]
+          }
+        },
+        {
           "name": "systemProgram",
           "address": "11111111111111111111111111111111"
         }
@@ -442,6 +478,42 @@ export type Coordinator = {
                   101,
                   108,
                   115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              }
+            ]
+          }
+        },
+        {
+          "name": "crunchModelsConfig",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  109,
+                  111,
+                  100,
+                  101,
+                  108,
+                  115,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
                 ]
               },
               {
@@ -2482,6 +2554,126 @@ export type Coordinator = {
       ]
     },
     {
+      "name": "setupCrunchModelsConfig",
+      "discriminator": [
+        223,
+        58,
+        196,
+        39,
+        93,
+        46,
+        222,
+        165
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "crunch",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "crunchName"
+              }
+            ]
+          }
+        },
+        {
+          "name": "crunchModelsConfig",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  109,
+                  111,
+                  100,
+                  101,
+                  108,
+                  115,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              }
+            ]
+          }
+        },
+        {
+          "name": "crunchModels",
+          "optional": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  109,
+                  111,
+                  100,
+                  101,
+                  108,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              }
+            ]
+          }
+        },
+        {
+          "name": "crunchModelsZeroCopy",
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "startCrunch",
       "discriminator": [
         156,
@@ -2876,6 +3068,206 @@ export type Coordinator = {
           "type": "pubkey"
         }
       ]
+    },
+    {
+      "name": "upsertModelZeroCopy",
+      "discriminator": [
+        145,
+        179,
+        117,
+        63,
+        154,
+        85,
+        119,
+        201
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "crunch",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "crunchName"
+              }
+            ]
+          }
+        },
+        {
+          "name": "cruncher",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "checkpointClaimRecord",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  97,
+                  121,
+                  111,
+                  117,
+                  116,
+                  95,
+                  99,
+                  104,
+                  101,
+                  99,
+                  107,
+                  112,
+                  111,
+                  105,
+                  110,
+                  116,
+                  95,
+                  99,
+                  108,
+                  97,
+                  105,
+                  109,
+                  95,
+                  114,
+                  101,
+                  99,
+                  111,
+                  114,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              },
+              {
+                "kind": "account",
+                "path": "cruncher"
+              }
+            ]
+          }
+        },
+        {
+          "name": "model",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  111,
+                  100,
+                  101,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "cruncher"
+              },
+              {
+                "kind": "arg",
+                "path": "modelId"
+              }
+            ]
+          }
+        },
+        {
+          "name": "crunchModelsZeroCopy",
+          "writable": true
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "crunchName",
+          "type": "string"
+        },
+        {
+          "name": "modelId",
+          "type": "string"
+        },
+        {
+          "name": "signature",
+          "type": "string"
+        },
+        {
+          "name": "submissionId",
+          "type": {
+            "option": "string"
+          }
+        },
+        {
+          "name": "resourceId",
+          "type": {
+            "option": "string"
+          }
+        },
+        {
+          "name": "hardwareType",
+          "type": {
+            "option": "string"
+          }
+        },
+        {
+          "name": "desiredState",
+          "type": {
+            "option": "string"
+          }
+        },
+        {
+          "name": "metadata",
+          "type": {
+            "option": "bytes"
+          }
+        }
+      ]
     }
   ],
   "accounts": [
@@ -2955,6 +3347,32 @@ export type Coordinator = {
         15,
         159,
         109
+      ]
+    },
+    {
+      "name": "crunchModelsConfig",
+      "discriminator": [
+        208,
+        34,
+        14,
+        45,
+        189,
+        220,
+        230,
+        55
+      ]
+    },
+    {
+      "name": "crunchModelsZeroCopy",
+      "discriminator": [
+        195,
+        138,
+        116,
+        191,
+        30,
+        245,
+        29,
+        49
       ]
     },
     {
@@ -3220,35 +3638,11 @@ export type Coordinator = {
     },
     {
       "code": 6028,
-      "name": "noActiveModelsZeroCop",
-      "msg": "Setting up zero copy active models account with account"
+      "name": "zeropCopyActiveModels",
+      "msg": "Should call the zero copy variant of add_or_update_model"
     }
   ],
   "types": [
-    {
-      "name": "activeModel",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "modelKey",
-            "type": "pubkey"
-          },
-          {
-            "name": "desiredState",
-            "type": {
-              "defined": {
-                "name": "desiredState"
-              }
-            }
-          },
-          {
-            "name": "cruncherIndex",
-            "type": "u16"
-          }
-        ]
-      }
-    },
     {
       "name": "checkpoint",
       "type": {
@@ -3567,9 +3961,60 @@ export type Coordinator = {
             "type": {
               "vec": {
                 "defined": {
-                  "name": "activeModel"
+                  "name": "coordinator::state::crunch_models::ActiveModel"
                 }
               }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "crunchModelsConfig",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "crunchModelsAddress",
+            "type": {
+              "option": "pubkey"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "crunchModelsZeroCopy",
+      "serialization": "bytemuck",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "crunchId",
+            "type": "pubkey"
+          },
+          {
+            "name": "nextModelId",
+            "type": "u16"
+          },
+          {
+            "name": "models",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "coordinator::state::crunch_models_zerocopy::ActiveModel"
+                  }
+                },
+                5000
+              ]
             }
           }
         ]
@@ -3800,6 +4245,61 @@ export type Coordinator = {
           },
           {
             "name": "awsecs"
+          }
+        ]
+      }
+    },
+    {
+      "name": "coordinator::state::crunch_models::ActiveModel",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "modelKey",
+            "type": "pubkey"
+          },
+          {
+            "name": "desiredState",
+            "type": {
+              "defined": {
+                "name": "desiredState"
+              }
+            }
+          },
+          {
+            "name": "cruncherIndex",
+            "type": "u16"
+          }
+        ]
+      }
+    },
+    {
+      "name": "coordinator::state::crunch_models_zerocopy::ActiveModel",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "modelKey",
+            "type": "pubkey"
+          },
+          {
+            "name": "desiredState",
+            "type": "u8"
+          },
+          {
+            "name": "padding1",
+            "type": "u8"
+          },
+          {
+            "name": "cruncherIndex",
+            "type": "u16"
+          },
+          {
+            "name": "padding2",
+            "type": "u16"
           }
         ]
       }
