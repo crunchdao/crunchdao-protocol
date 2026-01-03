@@ -3217,6 +3217,11 @@ export type Coordinator = {
       "code": 6027,
       "name": "invalidCheckpointIndex",
       "msg": "Invalid checkpoint index"
+    },
+    {
+      "code": 6028,
+      "name": "noActiveModelsZeroCop",
+      "msg": "Setting up zero copy active models account with account"
     }
   ],
   "types": [
@@ -3830,6 +3835,11 @@ export type Coordinator = {
       "name": "crunchAuthoritySeed",
       "type": "string",
       "value": "\"crunch_deposit_authority\""
+    },
+    {
+      "name": "crunchModelsConfigSeed",
+      "type": "string",
+      "value": "\"crunch_models_config\""
     },
     {
       "name": "crunchModelsSeed",

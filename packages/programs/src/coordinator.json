@@ -3211,6 +3211,11 @@
       "code": 6027,
       "name": "InvalidCheckpointIndex",
       "msg": "Invalid checkpoint index"
+    },
+    {
+      "code": 6028,
+      "name": "NoActiveModelsZeroCop",
+      "msg": "Setting up zero copy active models account with account"
     }
   ],
   "types": [
@@ -3824,6 +3829,11 @@
       "name": "CRUNCH_AUTHORITY_SEED",
       "type": "string",
       "value": "\"crunch_deposit_authority\""
+    },
+    {
+      "name": "CRUNCH_MODELS_CONFIG_SEED",
+      "type": "string",
+      "value": "\"crunch_models_config\""
     },
     {
       "name": "CRUNCH_MODELS_SEED",

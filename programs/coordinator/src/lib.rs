@@ -7,6 +7,7 @@ mod state;
 
 use anchor_lang::prelude::*;
 
+use crate::instructions::model_add_or_update::model_add_or_update_account::*;
 use crate::instructions::*;
 use crate::state::*;
 
@@ -126,7 +127,7 @@ pub mod coordinator {
         desired_state: String,
         metadata: Option<Vec<u8>>,
     ) -> Result<()> {
-        instructions::add_or_update_model(
+        instructions::model_add_or_update::model_add_or_update_account::add_or_update_model(
             ctx,
             model_id,
             signature,
@@ -150,7 +151,7 @@ pub mod coordinator {
         desired_state: Option<String>,
         metadata: Option<Vec<u8>>,
     ) -> Result<()> {
-        instructions::add_or_update_model(
+        instructions::model_add_or_update::model_add_or_update_account::add_or_update_model(
             ctx,
             model_id,
             signature,

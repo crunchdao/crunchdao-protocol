@@ -38,5 +38,6 @@ pub struct ActiveModel {
 #[repr(C)]
 pub struct CrunchModels {
     pub crunch_id: Pubkey,
+    pub next_model_id: u16,
     pub models: [ActiveModel; MAX_ACTIVE_MODELS],
 }
