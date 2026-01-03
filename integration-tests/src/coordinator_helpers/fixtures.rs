@@ -6,64 +6,43 @@ use {
             CHECKPOINT_CLAIM_RECORD_SEED, CRUNCHER_SEED, CRUNCH_MODELS_CONFIG_SEED,
             CRUNCH_MODELS_SEED, CRUNCH_SEED, MODEL_SEED,
         },
-        errors::ErrorCode,
         state::{
-            crunch::Crunch, crunch_models::CrunchModelsConfig,
-            crunch_models_zerocopy::CrunchModelsZeroCopy, cruncher::Cruncher,
+            crunch::Crunch,
+            crunch_models::CrunchModelsConfig,
+            crunch_models_zerocopy::CrunchModelsZeroCopy,
+            cruncher::Cruncher,
         },
     },
-    integration_tests::{
-        assert_anchor_error, coordinator_helpers::instructions::add_or_update_model_instruction,
-    },
-    shared::{checkpoint::CheckpointClaimRecord, crunch::CrunchState},
-    solana_program_test::{ProgramTest, ProgramTestContext},
+    shared::checkpoint::CheckpointClaimRecord,
+    solana_program_test::ProgramTestContext,
     solana_sdk::{
         account::{Account, AccountSharedData},
         pubkey::Pubkey,
         signature::{Keypair, Signer},
-        system_program,
     },
     std::mem,
 };
 
-#[tokio::test]
-async fn test_model_add_or_update_rejects_zero_copy_active_models() {
-    let manifest_dir = env!("CARGO_MANIFEST_DIR");
-    let deploy_dir = format!("{}/../target/deploy", manifest_dir);
-    std::env::set_var("SBF_OUT_DIR", &deploy_dir);
+pub struct CrunchFixture {
+    pub crunch_name: String,
+    pub model_id: String,
+    pub crunch_pubkey: Pubkey,
+    pub cruncher_pubkey: Pubkey,
+    pub claim_record_pubkey: Pubkey,
+    pub claim_record: CheckpointClaimRecord,
+    pub model_pubkey: Pubkey,
+    pub crunch_models_pubkey: Pubkey,
+    pub crunch_models_config_pubkey: Pubkey,
+    pub zero_copy_pubkey: Pubkey,
+}
 
-    let mut program_test = ProgramTest::default();
-    program_test.prefer_bpf(true);
-    program_test.add_program("coordinator", coordinator::ID, None);
-
-    let payer = Keypair::new();
-    let signer = Keypair::new();
-    program_test.add_account(
-        payer.pubkey(),
-        Account {
-            lamports: 10_000_000_000,
-            data: vec![],
-            owner: system_program::ID,
-            executable: false,
-            rent_epoch: 0,
-        },
-    );
-    program_test.add_account(
-        signer.pubkey(),
-        Account {
-            lamports: 10_000_000_000,
-            data: vec![],
-            owner: system_program::ID,
-            executable: false,
-            rent_epoch: 0,
-        },
-    );
-
-    let mut context = program_test.start_with_context().await;
-
-    let crunch_name = "test-crunch".to_string();
-    let model_id = "model-1".to_string();
-
+pub async fn setup_crunch_fixture(
+    context: &mut ProgramTestContext,
+    signer: &Keypair,
+    _payer: &Keypair,
+    crunch_name: &str,
+    model_id: &str,
+) -> CrunchFixture {
     let (crunch_pubkey, crunch_bump) = Pubkey::find_program_address(
         &[CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()],
         &coordinator::ID,
@@ -75,20 +54,15 @@ async fn test_model_add_or_update_rejects_zero_copy_active_models() {
         reward_vault_authority_bump: 0,
         reward_vault: Pubkey::new_unique(),
         reward_vault_bump: 0,
-        state: CrunchState::Started,
+        state: shared::crunch::CrunchState::Started,
         last_checkpoint_index: 0,
         max_models_per_cruncher: 5,
         payout_amount: 0,
         coordinator_node_ip: String::from(""),
-        name: crunch_name.clone(),
+        name: crunch_name.to_string(),
         crunchers: Vec::new(),
     };
-    store_anchor_account(
-        &mut context,
-        &crunch_pubkey,
-        &crunch_account,
-        coordinator::ID,
-    );
+    store_anchor_account(context, &crunch_pubkey, &crunch_account, coordinator::ID);
 
     let (cruncher_pubkey, cruncher_bump) = Pubkey::find_program_address(
         &[CRUNCHER_SEED.as_bytes(), signer.pubkey().as_ref()],
@@ -101,12 +75,7 @@ async fn test_model_add_or_update_rejects_zero_copy_active_models() {
         wallet: signer.pubkey(),
         name: "test-cruncher".to_string(),
     };
-    store_anchor_account(
-        &mut context,
-        &cruncher_pubkey,
-        &cruncher_account,
-        coordinator::ID,
-    );
+    store_anchor_account(context, &cruncher_pubkey, &cruncher_account, coordinator::ID);
 
     let (claim_record_pubkey, claim_bump) = Pubkey::find_program_address(
         &[
@@ -122,12 +91,7 @@ async fn test_model_add_or_update_rejects_zero_copy_active_models() {
         checkpoint_index: 0,
         bump: claim_bump,
     };
-    store_anchor_account(
-        &mut context,
-        &claim_record_pubkey,
-        &claim_record,
-        coordinator::ID,
-    );
+    store_anchor_account(context, &claim_record_pubkey, &claim_record, coordinator::ID);
 
     let zero_copy_key = Keypair::new();
     let mut zero_copy_body = vec![0u8; mem::size_of::<CrunchModelsZeroCopy>()];
@@ -161,7 +125,7 @@ async fn test_model_add_or_update_rejects_zero_copy_active_models() {
         crunch_models_address: Some(zero_copy_key.pubkey()),
     };
     store_anchor_account(
-        &mut context,
+        context,
         &crunch_models_config_pubkey,
         &crunch_models_config,
         coordinator::ID,
@@ -180,31 +144,21 @@ async fn test_model_add_or_update_rejects_zero_copy_active_models() {
         &coordinator::ID,
     );
 
-    let result = add_or_update_model_instruction(
-        &mut context.banks_client,
-        &signer,
-        &signer,
+    CrunchFixture {
+        crunch_name: crunch_name.to_string(),
+        model_id: model_id.to_string(),
         crunch_pubkey,
         cruncher_pubkey,
         claim_record_pubkey,
+        claim_record,
         model_pubkey,
         crunch_models_pubkey,
         crunch_models_config_pubkey,
-        crunch_name,
-        model_id,
-        "sig".to_string(),
-        Some("code".to_string()),
-        Some("res".to_string()),
-        Some("CPU".to_string()),
-        Some("START".to_string()),
-        None,
-    )
-    .await;
-
-    assert_anchor_error!(result, ErrorCode::ZeropCopyActiveModels);
+        zero_copy_pubkey: zero_copy_key.pubkey(),
+    }
 }
 
-fn store_anchor_account<T: AccountSerialize + anchor_lang::Discriminator>(
+pub fn store_anchor_account<T: AccountSerialize + anchor_lang::Discriminator>(
     context: &mut ProgramTestContext,
     pubkey: &Pubkey,
     account: &T,
