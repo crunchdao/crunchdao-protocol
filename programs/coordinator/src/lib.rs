@@ -169,7 +169,7 @@ pub mod coordinator {
 
     pub fn upsert_model_zero_copy(
         ctx: Context<UpsertModelZeroCopy>,
-        _crunch_name: String, //just here for the instructions in the Context<AddOrUpdateModel>
+        _crunch_name: String, //just here for the instructions in the Context<UpsertModelZeroCopy>
         model_id: String,
         signature: String,
         submission_id: Option<String>,

@@ -11,7 +11,7 @@ use crate::{
 use anchor_lang::prelude::*;
 
 #[derive(Accounts)]
-#[instruction(crunch_name: String, model_id: String)]
+#[instruction(crunch_name: String)]
 pub struct SetupCrunchModelsConfig<'info> {
     #[account(mut)]
     pub signer: Signer<'info>,
