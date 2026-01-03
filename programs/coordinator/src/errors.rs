@@ -60,4 +60,6 @@ pub enum ErrorCode {
     InvalidCheckpointIndex,
     #[msg("Should call the zero copy variant of add_or_update_model")]
     ZeropCopyActiveModels,
+    #[msg("Active models overflow")]
+    ActiveModelsOverflow,
 }

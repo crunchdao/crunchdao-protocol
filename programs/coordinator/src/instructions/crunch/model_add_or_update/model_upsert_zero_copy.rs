@@ -202,6 +202,10 @@ pub fn upsert_active_model_zero_copy(
                 _padding2: 0,
             };
             let next_index = crunch_models_zero_copy.next_model_id;
+            require!(
+                next_index < crunch_models_zero_copy.models.len() as u16,
+                ErrorCode::ActiveModelsOverflow
+            );
             crunch_models_zero_copy.models[next_index as usize] = active_model;
             crunch_models_zero_copy.next_model_id += 1;
         }
