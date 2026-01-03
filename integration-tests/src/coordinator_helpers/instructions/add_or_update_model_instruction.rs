@@ -1,5 +1,5 @@
 use {
-    crate::utils::helpers::submit_transaction,
+    crate::{coordinator_helpers::fixtures::CrunchFixture, utils::helpers::submit_transaction},
     anchor_lang::InstructionData,
     solana_program_test::BanksClient,
     solana_sdk::{
@@ -72,6 +72,41 @@ pub async fn add_or_update_model_instruction(
         &payer.pubkey(),
         &signer_refs,
         "Add or update model",
+    )
+    .await
+}
+
+#[allow(clippy::too_many_arguments)]
+pub async fn add_or_update_model_with_fixture(
+    banks_client: &mut BanksClient,
+    payer: &Keypair,
+    signer: &Keypair,
+    fixture: &CrunchFixture,
+    signature: String,
+    submission_id: Option<String>,
+    resource_id: Option<String>,
+    hardware_type: Option<String>,
+    desired_state: Option<String>,
+    metadata: Option<Vec<u8>>,
+) -> Result<(), Box<dyn std::error::Error>> {
+    add_or_update_model_instruction(
+        banks_client,
+        payer,
+        signer,
+        fixture.crunch_pubkey,
+        fixture.cruncher_pubkey,
+        fixture.claim_record_pubkey,
+        fixture.model_pubkey,
+        fixture.crunch_models_pubkey,
+        fixture.crunch_models_config_pubkey,
+        fixture.crunch_name.clone(),
+        fixture.model_id.clone(),
+        signature,
+        submission_id,
+        resource_id,
+        hardware_type,
+        desired_state,
+        metadata,
     )
     .await
 }

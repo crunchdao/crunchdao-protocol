@@ -4,7 +4,7 @@ use {
     integration_tests::{
         coordinator_helpers::{
             fixtures::setup_crunch_fixture,
-            instructions::upsert_zero_copy_model,
+            instructions::upsert_zero_copy_model_with_fixture,
         },
         utils::helpers::{fetch_zero_copy_account, setup_coordinator_test},
     },
@@ -25,17 +25,11 @@ async fn test_upsert_model_zero_copy_instruction_adds_and_updates() {
     )
     .await;
 
-    upsert_zero_copy_model(
+    upsert_zero_copy_model_with_fixture(
         &mut context.banks_client,
         &signer,
         &signer,
-        fixture.crunch_pubkey,
-        fixture.cruncher_pubkey,
-        fixture.claim_record_pubkey,
-        fixture.model_pubkey,
-        fixture.zero_copy_pubkey,
-        fixture.crunch_name.clone(),
-        fixture.model_id.clone(),
+        &fixture,
         "sig-1".to_string(),
         Some("submission-1".to_string()),
         Some("resource-1".to_string()),
@@ -64,17 +58,11 @@ async fn test_upsert_model_zero_copy_instruction_adds_and_updates() {
         );
     }
 
-    upsert_zero_copy_model(
+    upsert_zero_copy_model_with_fixture(
         &mut context.banks_client,
         &signer,
         &signer,
-        fixture.crunch_pubkey,
-        fixture.cruncher_pubkey,
-        fixture.claim_record_pubkey,
-        fixture.model_pubkey,
-        fixture.zero_copy_pubkey,
-        fixture.crunch_name,
-        fixture.model_id,
+        &fixture,
         "sig-2".to_string(),
         Some("submission-2".to_string()),
         Some("resource-2".to_string()),

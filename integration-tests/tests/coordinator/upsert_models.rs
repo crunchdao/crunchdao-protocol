@@ -5,7 +5,7 @@ use {
         assert_anchor_error,
         coordinator_helpers::{
             fixtures::setup_crunch_fixture,
-            instructions::add_or_update_model_instruction,
+            instructions::add_or_update_model_with_fixture,
         },
         utils::helpers::setup_coordinator_test,
     },
@@ -27,18 +27,11 @@ async fn test_model_add_or_update_rejects_zero_copy_active_models() {
     )
     .await;
 
-    let result = add_or_update_model_instruction(
+    let result = add_or_update_model_with_fixture(
         &mut context.banks_client,
         &payer,
         &signer,
-        fixture.crunch_pubkey,
-        fixture.cruncher_pubkey,
-        fixture.claim_record_pubkey,
-        fixture.model_pubkey,
-        fixture.crunch_models_pubkey,
-        fixture.crunch_models_config_pubkey,
-        fixture.crunch_name,
-        fixture.model_id,
+        &fixture,
         "sig".to_string(),
         Some("code".to_string()),
         Some("res".to_string()),
