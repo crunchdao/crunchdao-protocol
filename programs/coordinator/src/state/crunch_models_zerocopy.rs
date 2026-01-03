@@ -44,10 +44,7 @@ pub struct CrunchModelsZeroCopy {
 
 impl Default for CrunchModelsZeroCopy {
     fn default() -> Self {
-        Self {
-            crunch_id: Pubkey::default(),
-            next_model_id: 0,
-            models: [ActiveModel::zeroed(); MAX_ACTIVE_MODELS],
-        }
+        // Use a zeroed instance to avoid allocating the large models array on the stack.
+        unsafe { core::mem::zeroed() }
     }
 }
