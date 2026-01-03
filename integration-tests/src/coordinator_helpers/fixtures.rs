@@ -30,7 +30,9 @@ pub struct CrunchFixture {
     pub claim_record: CheckpointClaimRecord,
     pub model_pubkey: Pubkey,
     pub crunch_models_pubkey: Pubkey,
+    pub crunch_models_bump: u8,
     pub crunch_models_config_pubkey: Pubkey,
+    pub crunch_models_config_bump: u8,
     pub zero_copy_pubkey: Pubkey,
 }
 
@@ -147,7 +149,7 @@ pub async fn setup_crunch_fixture(
         ],
         &coordinator::ID,
     );
-    let (crunch_models_pubkey, _) = Pubkey::find_program_address(
+    let (crunch_models_pubkey, crunch_models_bump) = Pubkey::find_program_address(
         &[CRUNCH_MODELS_SEED.as_bytes(), crunch_pubkey.as_ref()],
         &coordinator::ID,
     );
@@ -161,7 +163,9 @@ pub async fn setup_crunch_fixture(
         claim_record,
         model_pubkey,
         crunch_models_pubkey,
+        crunch_models_bump,
         crunch_models_config_pubkey,
+        crunch_models_config_bump,
         zero_copy_pubkey: zero_copy_key.pubkey(),
     }
 }
