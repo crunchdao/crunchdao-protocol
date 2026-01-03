@@ -70,6 +70,11 @@ export type CrunchService = {
     crunchData: CrunchData,
     signer: PublicKey
   ) => Promise<TransactionInstruction>;
+  setupCrunchModelsConfig: (
+    crunchName: string,
+    signer: PublicKey,
+    crunchModelsAddress?: PublicKey | undefined
+  ) => Promise<TransactionInstruction>;
   startCrunchInstruction: (
     crunchName: string,
     signer: PublicKey
@@ -177,6 +182,20 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       maxModelsPerCruncher: crunch.maxModelsPerCruncher,
       payoutAmount: usdcInLowestDenominationToNumber(Number(crunch.payoutAmount)),
     };
+  }
+
+  async function setupCrunchModelsConfig(
+    crunchName: string,
+    signer: PublicKey,
+    crunchModelsAddress?: PublicKey | undefined
+  ): Promise<TransactionInstruction> {
+    return await program.methods
+      .setupCrunchModelsConfig(crunchName)
+      .accounts({
+        signer,
+        crunchModelsZeroCopy: crunchModelsAddress || null,
+      })
+      .instruction();
   }
 
   async function startCrunchInstruction(
@@ -538,6 +557,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     getAccountService,
     createCrunchInstruction,
     startCrunchInstruction,
+    setupCrunchModelsConfig,
     endCrunchInstructions,
     checkpointPreparePrizes,
     checkpointCreate,

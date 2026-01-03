@@ -3,6 +3,7 @@ use anchor_spl::token::{Mint, Token, TokenAccount};
 use coordinator_pool::constants::COORDINATOR_POOL_CONFIG;
 
 use crate::errors::ErrorCode;
+use crate::state::crunch_models::CrunchModelsConfig;
 use crate::state::{Coordinator, CoordinatorConfig, Crunch, CrunchState};
 use crate::{constants::*, CoordinatorState};
 use coordinator_pool::program::CoordinatorPool;
@@ -27,6 +28,15 @@ pub struct CreateCrunch<'info> {
         seeds::program = coordinator_pool_program.key(),
     )]
     pub coordinator_pool_config_account: AccountInfo<'info>,
+
+    #[account(
+        init,
+        payer = signer,
+        space = ANCHOR_DISCRIMINATOR + CrunchModelsConfig::INIT_SPACE,
+        seeds = [CRUNCH_MODELS_CONFIG_SEED.as_bytes(), crunch.key().as_ref()],
+        bump,
+    )]
+    pub crunch_models_config: Account<'info, CrunchModelsConfig>,
 
     #[account(mut)]
     /// CHECK: This AccountInfo is safe because it's used for CPI and will be checked there
@@ -97,6 +107,9 @@ pub fn create_crunch(
         ),
         ctx.accounts.signer.key(), //it is the coordinator wallet the is registered on the pool
     )?;
+
+    let crunch_models_config = &mut ctx.accounts.crunch_models_config;
+    crunch_models_config.bump = ctx.bumps.crunch_models_config;
 
     let crunch = &mut ctx.accounts.crunch;
     crunch.name = name;

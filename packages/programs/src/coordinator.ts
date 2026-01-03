@@ -1290,6 +1290,43 @@ export type Coordinator = {
           }
         },
         {
+          "name": "crunchModelsConfig",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  109,
+                  111,
+                  100,
+                  101,
+                  108,
+                  115,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              }
+            ]
+          }
+        },
+        {
           "name": "coordinatorPoolData",
           "writable": true
         },
@@ -2671,7 +2708,12 @@ export type Coordinator = {
           "address": "11111111111111111111111111111111"
         }
       ],
-      "args": []
+      "args": [
+        {
+          "name": "crunchName",
+          "type": "string"
+        }
+      ]
     },
     {
       "name": "startCrunch",

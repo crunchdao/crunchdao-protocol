@@ -115,7 +115,10 @@ pub mod coordinator {
         instructions::create_cruncher(ctx, name)
     }
 
-    pub fn setup_crunch_models_config(ctx: Context<SetupCrunchModelsConfig>) -> Result<()> {
+    pub fn setup_crunch_models_config(
+        ctx: Context<SetupCrunchModelsConfig>,
+        _crunch_name: String,
+    ) -> Result<()> {
         instructions::setup_crunch_models_config(ctx)
     }
 
