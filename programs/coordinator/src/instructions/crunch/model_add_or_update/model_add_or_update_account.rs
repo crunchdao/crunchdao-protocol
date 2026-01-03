@@ -1,8 +1,10 @@
 use crate::errors::ErrorCode;
+use crate::state::crunch_models::CrunchModelsConfig;
 use crate::{
     constants::{
-        ANCHOR_DISCRIMINATOR, CHECKPOINT_CLAIM_RECORD_SEED, CRUNCHER_SEED, CRUNCH_MODELS_SEED,
-        CRUNCH_SEED, MAX_METADATA_FIELD_LENGTH, MAX_MODEL_FIELD_LENGTH, MODEL_SEED,
+        ANCHOR_DISCRIMINATOR, CHECKPOINT_CLAIM_RECORD_SEED, CRUNCHER_SEED,
+        CRUNCH_MODELS_CONFIG_SEED, CRUNCH_MODELS_SEED, CRUNCH_SEED, MAX_METADATA_FIELD_LENGTH,
+        MAX_MODEL_FIELD_LENGTH, MODEL_SEED,
     },
     state::crunch_models::{ActiveModel, CrunchModels, DesiredState},
     state::{CheckpointClaimRecord, Crunch, CrunchState, Cruncher, HardwareType, Model, ModelHost},
@@ -12,7 +14,7 @@ use std::str::FromStr;
 
 #[derive(Accounts)]
 #[instruction(crunch_name: String, model_id: String)]
-pub struct AddOrUpdateModel<'info> {
+pub struct AddOrUpdateModelAccount<'info> {
     #[account(mut)]
     pub signer: Signer<'info>,
 
@@ -61,11 +63,17 @@ pub struct AddOrUpdateModel<'info> {
     )]
     pub crunch_models: Account<'info, CrunchModels>,
 
+    #[account(
+        seeds = [CRUNCH_MODELS_CONFIG_SEED.as_bytes(), crunch.key().as_ref()],
+        bump = crunch_models_config.bump,
+    )]
+    pub crunch_models_config: Account<'info, CrunchModelsConfig>,
+
     pub system_program: Program<'info, System>,
 }
 
-pub fn add_or_update_model(
-    ctx: Context<AddOrUpdateModel>,
+pub fn add_or_update_model_account(
+    ctx: Context<AddOrUpdateModelAccount>,
     model_id: String,
     signature: String,
     code_submission_id_option: Option<String>,
@@ -81,6 +89,12 @@ pub fn add_or_update_model(
     );
 
     let cruncher = &ctx.accounts.cruncher;
+    let crunch_models_config = &ctx.accounts.crunch_models_config;
+    require!(
+        crunch_models_config.crunch_models_address.is_none(),
+        ErrorCode::ZeropCopyActiveModels
+    );
+
     let model = &mut ctx.accounts.model;
     let crunch_models = &mut ctx.accounts.crunch_models;
     let checkpoint_claim_record = &ctx.accounts.checkpoint_claim_record;

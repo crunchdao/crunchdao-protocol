@@ -46,6 +46,7 @@ pub struct SetupCrunchModelsConfig<'info> {
 
 pub fn setup_crunch_models_config(ctx: Context<SetupCrunchModelsConfig>) -> Result<()> {
     let crunch_models_config = &mut ctx.accounts.crunch_models_config;
+    crunch_models_config.bump = ctx.bumps.crunch_models_config;
 
     let crunch_models_maybe = &mut ctx.accounts.crunch_models;
     let crunch_models_zero_copy_maybe = &mut ctx.accounts.crunch_models_zero_copy;

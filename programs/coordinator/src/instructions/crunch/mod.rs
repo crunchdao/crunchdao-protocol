@@ -8,6 +8,7 @@ pub mod end;
 pub use end::*;
 
 pub mod model_add_or_update;
+pub use model_add_or_update::*;
 
 pub mod payoutmargin;
 pub use payoutmargin::*;

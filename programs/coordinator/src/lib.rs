@@ -7,7 +7,6 @@ mod state;
 
 use anchor_lang::prelude::*;
 
-use crate::instructions::model_add_or_update::model_add_or_update_account::*;
 use crate::instructions::*;
 use crate::state::*;
 
@@ -116,8 +115,12 @@ pub mod coordinator {
         instructions::create_cruncher(ctx, name)
     }
 
+    pub fn setup_crunch_models_config(ctx: Context<SetupCrunchModelsConfig>) -> Result<()> {
+        instructions::setup_crunch_models_config(ctx)
+    }
+
     pub fn add_model(
-        ctx: Context<AddOrUpdateModel>,
+        ctx: Context<AddOrUpdateModelAccount>,
         _crunch_name: String, //just here for the instructions in the Context<AddOrUpdateModel>
         model_id: String,
         signature: String,
@@ -127,7 +130,7 @@ pub mod coordinator {
         desired_state: String,
         metadata: Option<Vec<u8>>,
     ) -> Result<()> {
-        instructions::model_add_or_update::model_add_or_update_account::add_or_update_model(
+        instructions::add_or_update_model_account(
             ctx,
             model_id,
             signature,
@@ -141,7 +144,7 @@ pub mod coordinator {
     }
 
     pub fn add_or_update_model(
-        ctx: Context<AddOrUpdateModel>,
+        ctx: Context<AddOrUpdateModelAccount>,
         _crunch_name: String, //just here for the instructions in the Context<AddOrUpdateModel>
         model_id: String,
         signature: String,
@@ -151,7 +154,7 @@ pub mod coordinator {
         desired_state: Option<String>,
         metadata: Option<Vec<u8>>,
     ) -> Result<()> {
-        instructions::model_add_or_update::model_add_or_update_account::add_or_update_model(
+        instructions::add_or_update_model_account(
             ctx,
             model_id,
             signature,
