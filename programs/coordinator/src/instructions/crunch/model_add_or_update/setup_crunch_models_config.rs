@@ -24,7 +24,7 @@ pub struct SetupCrunchModelsConfig<'info> {
     pub crunch: Account<'info, Crunch>,
 
     #[account(
-        init,
+        init_if_needed,
         payer = signer,
         space = ANCHOR_DISCRIMINATOR + CrunchModelsConfig::INIT_SPACE,
         seeds = [CRUNCH_MODELS_CONFIG_SEED.as_bytes(), crunch.key().as_ref()],
@@ -46,7 +46,16 @@ pub struct SetupCrunchModelsConfig<'info> {
 
 pub fn setup_crunch_models_config(ctx: Context<SetupCrunchModelsConfig>) -> Result<()> {
     let crunch_models_config = &mut ctx.accounts.crunch_models_config;
-    crunch_models_config.bump = ctx.bumps.crunch_models_config;
+    if crunch_models_config.crunch_models_address.is_some() {
+        msg!(
+            "crunch_models_config already setup with address {}",
+            crunch_models_config.crunch_models_address.unwrap()
+        );
+        return Ok(());
+    }
+    if crunch_models_config.bump == 0 {
+        crunch_models_config.bump = ctx.bumps.crunch_models_config;
+    };
 
     let crunch_models_maybe = &mut ctx.accounts.crunch_models;
     let crunch_models_zero_copy_maybe = &mut ctx.accounts.crunch_models_zero_copy;
