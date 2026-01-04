@@ -62,4 +62,10 @@ pub enum ErrorCode {
     ZeropCopyActiveModels,
     #[msg("Active models overflow")]
     ActiveModelsOverflow,
+    #[msg("Crunch models account missing")]
+    CrunchModelsAccountMissing,
+    #[msg("Crunch models zero copy account missing")]
+    CrunchModelsZeroCopyAccountMissing,
+    #[msg("Crunch models configuration mismatch")]
+    CrunchModelsConfigMismatch,
 }

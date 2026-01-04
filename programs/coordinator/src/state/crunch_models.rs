@@ -1,3 +1,4 @@
+use crate::errors::ErrorCode;
 use anchor_lang::prelude::*;
 use std::str::FromStr;
 
@@ -45,4 +46,49 @@ pub struct CrunchModels {
     //there is some more overhead for the vec lenght and the discriminator
     #[max_len(290)]
     pub models: Vec<ActiveModel>,
+}
+
+impl CrunchModels {
+    pub fn upsert_desired_state(
+        &mut self,
+        cruncher_index: u16,
+        desired_state: &str,
+        model_key: &Pubkey,
+        max_models_per_cruncher: u8,
+    ) -> Result<()> {
+        let model_by_model_id_index_option = self.models.iter().position(|active_model| {
+            active_model.cruncher_index == cruncher_index && active_model.model_key == *model_key
+        });
+
+        match model_by_model_id_index_option {
+            Some(_) => {
+                if desired_state.trim().len() > 0 {
+                    let active_model = &mut self.models[model_by_model_id_index_option.unwrap()];
+                    active_model.desired_state = DesiredState::from_str(&desired_state).unwrap();
+                }
+            }
+            None => {
+                //this is the path for adding a new model for a cruncher
+                //this assumes that when you add a model you always set the desired state
+                let active_models_for_cruncher_count = self
+                    .models
+                    .iter()
+                    .filter(|active_model| active_model.cruncher_index == cruncher_index)
+                    .count();
+
+                //only add the model if we are not at max models for the cruncher
+                if active_models_for_cruncher_count >= max_models_per_cruncher.into() {
+                    return Err(ErrorCode::CruncherAlreadyHasMaxModels.into());
+                }
+
+                let active_model = ActiveModel {
+                    model_key: *model_key,
+                    desired_state: DesiredState::from_str(&desired_state).unwrap(),
+                    cruncher_index: cruncher_index,
+                };
+                self.models.push(active_model);
+            }
+        }
+        Ok(())
+    }
 }
