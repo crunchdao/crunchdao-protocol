@@ -1175,7 +1175,8 @@ describe("Crunch lifecycle", () => {
         crunchName,
         COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey
       );
-      const tx = new Transaction().add(...instructions);
+      //only send the start instruction now, first one will already fail on base: None } already in use
+      const tx = new Transaction().add(instructions[1]);
       await crunchServiceWithCoordinatorWallet.getProgram().provider.sendAndConfirm(tx);
     }).rejects.toThrow("InvalidCrunchStateToStart");
   });
@@ -1343,5 +1344,7 @@ describe("Crunch lifecycle", () => {
 
     vaultATA = await getAccount(connection, crunch.rewardVault);
     expect(Number(vaultATA.amount)).toBe(0);
+
+    console.log("DRAINED");
   });
 });

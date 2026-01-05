@@ -56,6 +56,7 @@ pub struct UpsertModel<'info> {
     pub model: Account<'info, Model>,
 
     #[account(
+        mut,
         seeds = [CRUNCH_MODELS_SEED.as_bytes(), crunch.key().as_ref()],
         bump,
     )]

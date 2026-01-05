@@ -199,6 +199,7 @@
         },
         {
           "name": "crunch_models",
+          "writable": true,
           "optional": true,
           "pda": {
             "seeds": [
@@ -458,6 +459,7 @@
         },
         {
           "name": "crunch_models",
+          "writable": true,
           "optional": true,
           "pda": {
             "seeds": [
@@ -3345,6 +3347,7 @@
         },
         {
           "name": "crunch_models",
+          "writable": true,
           "optional": true,
           "pda": {
             "seeds": [

@@ -58,7 +58,8 @@ impl CrunchModelsZeroCopy {
         model_key: &Pubkey,
         max_models_per_cruncher: u8,
     ) -> Result<()> {
-        let model_by_model_id_index_option = self.models.iter().position(|active_model| {
+        let model_slice = &self.models[..self.next_model_id as usize];
+        let model_by_model_id_index_option = model_slice.iter().position(|active_model| {
             active_model.cruncher_index == cruncher_index && active_model.model_key == *model_key
         });
 
@@ -71,8 +72,7 @@ impl CrunchModelsZeroCopy {
                 }
             }
             None => {
-                let active_models_for_cruncher_count = self
-                    .models
+                let active_models_for_cruncher_count = model_slice
                     .iter()
                     .filter(|active_model| active_model.cruncher_index == cruncher_index)
                     .count();

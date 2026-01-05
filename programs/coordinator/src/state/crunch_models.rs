@@ -65,6 +65,7 @@ impl CrunchModels {
                 if desired_state.trim().len() > 0 {
                     let active_model = &mut self.models[model_by_model_id_index_option.unwrap()];
                     active_model.desired_state = DesiredState::from_str(&desired_state).unwrap();
+                    msg!("Updating model {} to state {}", model_key, desired_state);
                 }
             }
             None => {
