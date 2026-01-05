@@ -92,5 +92,8 @@ async fn test_crunch_models_migrate_to_zero_copy() {
         &fixture.crunch_models_config_pubkey,
     )
     .await;
-    assert_eq!(config.crunch_models_address, Some(fixture.zero_copy_pubkey));
+    assert_eq!(
+        config.crunch_models_zerocopy_address,
+        Some(fixture.zero_copy_pubkey)
+    );
 }

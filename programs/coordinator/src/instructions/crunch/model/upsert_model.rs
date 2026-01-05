@@ -160,7 +160,7 @@ pub fn upsert_model(
     }
 
     if let Some(desired_state) = desired_state_option {
-        match crunch_models_config.crunch_models_address {
+        match crunch_models_config.crunch_models_zerocopy_address {
             Some(expected_zero_copy_address) => {
                 let crunch_models_zero_copy_loader = ctx
                     .accounts

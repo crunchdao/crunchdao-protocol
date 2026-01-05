@@ -42,7 +42,7 @@ async fn test_upsert_model_legacy_account() {
         &fixture.crunch_models_config_pubkey,
     )
     .await;
-    assert!(config.crunch_models_address.is_none());
+    assert!(config.crunch_models_zerocopy_address.is_none());
 
     let initial_models: CrunchModels =
         fetch_account_data(&mut context.banks_client, &fixture.crunch_models_pubkey).await;

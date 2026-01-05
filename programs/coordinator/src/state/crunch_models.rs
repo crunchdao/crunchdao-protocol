@@ -6,7 +6,7 @@ use std::str::FromStr;
 #[derive(InitSpace)]
 pub struct CrunchModelsConfig {
     pub bump: u8,
-    pub crunch_models_address: Option<Pubkey>,
+    pub crunch_models_zerocopy_address: Option<Pubkey>,
 }
 
 #[derive(InitSpace, AnchorSerialize, AnchorDeserialize, Clone, Debug, PartialEq, Eq)]
