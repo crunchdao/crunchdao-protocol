@@ -6,10 +6,7 @@ use {
             CHECKPOINT_CLAIM_RECORD_SEED, CRUNCHER_SEED, CRUNCH_MODELS_CONFIG_SEED,
             CRUNCH_MODELS_SEED, CRUNCH_SEED, MODEL_SEED,
         },
-        state::{
-            crunch::Crunch, crunch_models::CrunchModelsConfig,
-            crunch_models_zerocopy::CrunchModelsZeroCopy, cruncher::Cruncher,
-        },
+        state::{crunch::Crunch, crunch_models_zerocopy::CrunchModelsZeroCopy, cruncher::Cruncher},
     },
     shared::checkpoint::CheckpointClaimRecord,
     solana_program_test::ProgramTestContext,
@@ -20,6 +17,12 @@ use {
     },
     std::mem,
 };
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ActiveModelStorage {
+    Legacy,
+    ZeroCopy,
+}
 
 pub struct CrunchFixture {
     pub crunch_name: String,
@@ -128,17 +131,6 @@ pub async fn setup_crunch_fixture(
     let (crunch_models_config_pubkey, crunch_models_config_bump) = Pubkey::find_program_address(
         &[CRUNCH_MODELS_CONFIG_SEED.as_bytes(), crunch_pubkey.as_ref()],
         &coordinator::ID,
-    );
-
-    let crunch_models_config = CrunchModelsConfig {
-        bump: crunch_models_config_bump,
-        crunch_models_address: Some(zero_copy_key.pubkey()),
-    };
-    store_anchor_account(
-        context,
-        &crunch_models_config_pubkey,
-        &crunch_models_config,
-        coordinator::ID,
     );
 
     let (model_pubkey, _) = Pubkey::find_program_address(

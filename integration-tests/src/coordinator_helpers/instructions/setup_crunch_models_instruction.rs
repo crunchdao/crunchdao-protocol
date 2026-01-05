@@ -10,25 +10,23 @@ use {
     },
 };
 
-pub async fn setup_crunch_models_config_instruction(
+pub async fn setup_crunch_models_instruction(
     banks_client: &mut BanksClient,
     signer: &Keypair,
     crunch_name: &str,
     crunch: Pubkey,
     crunch_models_config: Pubkey,
-    crunch_models: Option<Pubkey>,
-    crunch_models_zero_copy: Option<Pubkey>,
+    crunch_models: Pubkey,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let accounts = coordinator::accounts::SetupCrunchModelsConfig {
+    let accounts = coordinator::accounts::SetupCrunchModels {
         signer: signer.pubkey(),
         crunch,
         crunch_models_config,
         crunch_models,
-        crunch_models_zero_copy,
         system_program: system_program::ID,
     };
 
-    let data = coordinator::instruction::SetupCrunchModelsConfig {
+    let data = coordinator::instruction::SetupCrunchModels {
         _crunch_name: crunch_name.to_string(),
     }
     .data();
@@ -44,7 +42,7 @@ pub async fn setup_crunch_models_config_instruction(
         &[instruction],
         &signer.pubkey(),
         &[signer],
-        "Setup crunch models config",
+        "Setup crunch models",
     )
     .await
 }

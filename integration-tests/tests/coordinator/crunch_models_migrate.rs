@@ -7,7 +7,7 @@ use {
     integration_tests::{
         coordinator_helpers::{
             fixtures::{setup_crunch_fixture, store_anchor_account},
-            instructions::setup_crunch_models_config_instruction,
+            instructions::setup_crunch_models_zerocopy_instruction,
         },
         utils::helpers::{fetch_account_data, fetch_zero_copy_account, setup_coordinator_test},
     },
@@ -55,25 +55,14 @@ async fn test_crunch_models_migrate_to_zero_copy() {
         coordinator::ID,
     );
 
-    let crunch_models_config = coordinator::state::crunch_models::CrunchModelsConfig {
-        bump: fixture.crunch_models_config_bump,
-        crunch_models_address: None,
-    };
-    store_anchor_account(
-        &mut context,
-        &fixture.crunch_models_config_pubkey,
-        &crunch_models_config,
-        coordinator::ID,
-    );
-
-    setup_crunch_models_config_instruction(
+    setup_crunch_models_zerocopy_instruction(
         &mut context.banks_client,
         &signer,
         crunch_name,
         fixture.crunch_pubkey,
         fixture.crunch_models_config_pubkey,
         Some(fixture.crunch_models_pubkey),
-        Some(fixture.zero_copy_pubkey),
+        fixture.zero_copy_pubkey,
     )
     .await
     .unwrap();

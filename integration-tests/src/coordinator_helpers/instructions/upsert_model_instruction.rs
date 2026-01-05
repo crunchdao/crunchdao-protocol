@@ -1,5 +1,8 @@
 use {
-    crate::{coordinator_helpers::fixtures::CrunchFixture, utils::helpers::submit_transaction},
+    crate::{
+        coordinator_helpers::fixtures::{ActiveModelStorage, CrunchFixture},
+        utils::helpers::submit_transaction,
+    },
     anchor_lang::{InstructionData, ToAccountMetas},
     solana_program_test::BanksClient,
     solana_sdk::{
@@ -11,7 +14,7 @@ use {
 };
 
 #[allow(clippy::too_many_arguments)]
-pub async fn upsert_zero_copy_model(
+pub async fn upsert_model_instruction(
     banks_client: &mut BanksClient,
     payer: &Keypair,
     signer: &Keypair,
@@ -19,7 +22,9 @@ pub async fn upsert_zero_copy_model(
     cruncher: Pubkey,
     checkpoint_claim_record: Pubkey,
     model: Pubkey,
-    crunch_models_zero_copy: Pubkey,
+    crunch_models: Option<Pubkey>,
+    crunch_models_zero_copy: Option<Pubkey>,
+    crunch_models_config: Pubkey,
     crunch_name: String,
     model_id: String,
     signature: String,
@@ -29,18 +34,20 @@ pub async fn upsert_zero_copy_model(
     desired_state: Option<String>,
     metadata: Option<Vec<u8>>,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let accounts = coordinator::accounts::UpsertModelZeroCopy {
+    let accounts = coordinator::accounts::UpsertModel {
         signer: signer.pubkey(),
         payer: payer.pubkey(),
         crunch,
         cruncher,
         checkpoint_claim_record,
         model,
+        crunch_models,
         crunch_models_zero_copy,
+        crunch_models_config,
         system_program: system_program::ID,
     };
 
-    let data = coordinator::instruction::UpsertModelZeroCopy {
+    let data = coordinator::instruction::UpsertModel {
         _crunch_name: crunch_name,
         model_id,
         signature,
@@ -68,17 +75,18 @@ pub async fn upsert_zero_copy_model(
         &[instruction],
         &payer.pubkey(),
         &signer_refs,
-        "Upsert zero copy model",
+        "Upsert model",
     )
     .await
 }
 
 #[allow(clippy::too_many_arguments)]
-pub async fn upsert_zero_copy_model_with_fixture(
+pub async fn upsert_model_with_fixture(
     banks_client: &mut BanksClient,
     payer: &Keypair,
     signer: &Keypair,
     fixture: &CrunchFixture,
+    storage: ActiveModelStorage,
     signature: String,
     submission_id: Option<String>,
     resource_id: Option<String>,
@@ -86,7 +94,12 @@ pub async fn upsert_zero_copy_model_with_fixture(
     desired_state: Option<String>,
     metadata: Option<Vec<u8>>,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    upsert_zero_copy_model(
+    let (crunch_models, crunch_models_zero_copy) = match storage {
+        ActiveModelStorage::Legacy => (Some(fixture.crunch_models_pubkey), None),
+        ActiveModelStorage::ZeroCopy => (None, Some(fixture.zero_copy_pubkey)),
+    };
+
+    upsert_model_instruction(
         banks_client,
         payer,
         signer,
@@ -94,7 +107,9 @@ pub async fn upsert_zero_copy_model_with_fixture(
         fixture.cruncher_pubkey,
         fixture.claim_record_pubkey,
         fixture.model_pubkey,
-        fixture.zero_copy_pubkey,
+        crunch_models,
+        crunch_models_zero_copy,
+        fixture.crunch_models_config_pubkey,
         fixture.crunch_name.clone(),
         fixture.model_id.clone(),
         signature,
