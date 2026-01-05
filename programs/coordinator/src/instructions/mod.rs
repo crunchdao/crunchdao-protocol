@@ -18,3 +18,6 @@ pub use coordinator_reject::*;
 
 pub mod coordinator_foundation_takeover;
 pub use coordinator_foundation_takeover::*;
+
+pub mod reset_hotkey;
+pub use reset_hotkey::*;

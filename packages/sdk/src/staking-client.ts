@@ -37,18 +37,12 @@ import { deserializeStakeAccountPositions } from "./utils/position";
 import { GOVERNANCE_ADDRESS } from "./constants";
 import { getStakingConfig } from "./services/staking";
 import { StakingStatistics } from "./staking_statistics";
-
+import { Network, ClientConfig } from "./utils/client";
 setLevel("warn");
 
 export { CoordinatorPoolDataProxy };
-
-export type Network = "mainnet" | "devnet" | "localnet";
-
-export type StakingClientConfig = {
-  connection: Connection;
-  network?: Network;
-  wallet: AnchorWallet;
-};
+export { ClientConfig as StakingClientConfig };
+export { Network };
 
 export class StakingClient {
   private connection: Connection;
@@ -86,7 +80,7 @@ export class StakingClient {
   public getStatisticsInstance(): StakingStatistics {
     return new StakingStatistics(this.stakingProgram, this.coordinatorPoolProgram);
   }
-  constructor(config: StakingClientConfig) {
+  constructor(config: ClientConfig) {
     const { connection, network, wallet } = config;
 
     this.connection = connection;
