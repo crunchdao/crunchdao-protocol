@@ -40,7 +40,7 @@ async fn test_upsert_model_zero_copy_instruction_adds_and_updates() {
         fixture.crunch_pubkey,
         fixture.crunch_models_config_pubkey,
         None,
-        fixture.zero_copy_pubkey,
+        Some(fixture.zero_copy_pubkey),
     )
     .await
     .unwrap();

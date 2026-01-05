@@ -17,7 +17,7 @@ pub async fn setup_crunch_models_zerocopy_instruction(
     crunch: Pubkey,
     crunch_models_config: Pubkey,
     crunch_models: Option<Pubkey>,
-    crunch_models_zero_copy: Pubkey,
+    crunch_models_zero_copy: Option<Pubkey>,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let accounts = coordinator::accounts::SetupCrunchModelsZeroCopy {
         signer: signer.pubkey(),

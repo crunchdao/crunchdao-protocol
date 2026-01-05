@@ -62,7 +62,7 @@ async fn test_crunch_models_migrate_to_zero_copy() {
         fixture.crunch_pubkey,
         fixture.crunch_models_config_pubkey,
         Some(fixture.crunch_models_pubkey),
-        fixture.zero_copy_pubkey,
+        Some(fixture.zero_copy_pubkey),
     )
     .await
     .unwrap();
