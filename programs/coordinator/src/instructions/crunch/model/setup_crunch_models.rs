@@ -28,7 +28,7 @@ pub struct SetupCrunchModels<'info> {
     pub crunch_models_config: Account<'info, CrunchModelsConfig>,
 
     #[account(
-        init,
+        init_if_needed,
         payer = signer,
         space = ANCHOR_DISCRIMINATOR + CrunchModels::INIT_SPACE,
         seeds = [CRUNCH_MODELS_SEED.as_bytes(), crunch.key().as_ref()],
@@ -45,9 +45,11 @@ pub fn setup_crunch_models(ctx: Context<SetupCrunchModels>) -> Result<()> {
     let crunch = &ctx.accounts.crunch;
 
     let crunch_models = &mut ctx.accounts.crunch_models;
-    crunch_models.initialized = true;
-    crunch_models.bump = ctx.bumps.crunch_models;
-    crunch_models.crunch_id = crunch.key();
-    crunch_models.models = Vec::new();
+    if !crunch_models.initialized {
+        crunch_models.initialized = true;
+        crunch_models.bump = ctx.bumps.crunch_models;
+        crunch_models.crunch_id = crunch.key();
+        crunch_models.models = Vec::new();
+    }
     Ok(())
 }
