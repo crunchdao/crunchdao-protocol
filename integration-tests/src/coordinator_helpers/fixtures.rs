@@ -45,7 +45,12 @@ pub async fn setup_crunch_fixture(
     _payer: &Keypair,
     crunch_name: &str,
     model_id: &str,
+    storage: ActiveModelStorage,
 ) -> CrunchFixture {
+    match storage {
+        ActiveModelStorage::Legacy => {}
+        ActiveModelStorage::ZeroCopy => {}
+    };
     let (crunch_pubkey, crunch_bump) = Pubkey::find_program_address(
         &[CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()],
         &coordinator::ID,

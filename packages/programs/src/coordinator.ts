@@ -205,6 +205,7 @@ export type Coordinator = {
         },
         {
           "name": "crunchModels",
+          "writable": true,
           "optional": true,
           "pda": {
             "seeds": [
@@ -464,6 +465,7 @@ export type Coordinator = {
         },
         {
           "name": "crunchModels",
+          "writable": true,
           "optional": true,
           "pda": {
             "seeds": [
@@ -3351,6 +3353,7 @@ export type Coordinator = {
         },
         {
           "name": "crunchModels",
+          "writable": true,
           "optional": true,
           "pda": {
             "seeds": [

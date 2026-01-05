@@ -1,12 +1,11 @@
 use {
-    anchor_lang::prelude::*,
     coordinator::state::{
         crunch_models::{ActiveModel, CrunchModels, DesiredState as DesiredStateVec},
         crunch_models_zerocopy::{CrunchModelsZeroCopy, DesiredState as DesiredStateZeroCopy},
     },
     integration_tests::{
         coordinator_helpers::{
-            fixtures::{setup_crunch_fixture, store_anchor_account},
+            fixtures::{setup_crunch_fixture, store_anchor_account, ActiveModelStorage},
             instructions::setup_crunch_models_zerocopy_instruction,
         },
         utils::helpers::{fetch_account_data, fetch_zero_copy_account, setup_coordinator_test},
@@ -26,6 +25,7 @@ async fn test_crunch_models_migrate_to_zero_copy() {
         &signer,
         crunch_name,
         "model-1",
+        ActiveModelStorage::Legacy,
     )
     .await;
 
@@ -87,7 +87,10 @@ async fn test_crunch_models_migrate_to_zero_copy() {
         );
     }
 
-    let config: coordinator::state::crunch_models::CrunchModelsConfig =
-        fetch_account_data(&mut context.banks_client, &fixture.crunch_models_config_pubkey).await;
+    let config: coordinator::state::crunch_models::CrunchModelsConfig = fetch_account_data(
+        &mut context.banks_client,
+        &fixture.crunch_models_config_pubkey,
+    )
+    .await;
     assert_eq!(config.crunch_models_address, Some(fixture.zero_copy_pubkey));
 }

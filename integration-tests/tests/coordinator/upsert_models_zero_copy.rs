@@ -1,12 +1,9 @@
 use {
-    anchor_lang::prelude::*,
     coordinator::state::crunch_models_zerocopy::{CrunchModelsZeroCopy, DesiredState},
     integration_tests::{
         coordinator_helpers::{
             fixtures::{setup_crunch_fixture, ActiveModelStorage, CrunchFixture},
-            instructions::{
-                setup_crunch_models_zerocopy_instruction, upsert_model_with_fixture,
-            },
+            instructions::{setup_crunch_models_zerocopy_instruction, upsert_model_with_fixture},
         },
         utils::helpers::{fetch_zero_copy_account, setup_coordinator_test},
     },
@@ -32,6 +29,7 @@ async fn test_upsert_model_zero_copy_instruction_adds_and_updates() {
         &signer,
         "test-crunch",
         "model-1",
+        ActiveModelStorage::ZeroCopy,
     )
     .await;
 
@@ -105,9 +103,11 @@ async fn assert_zero_copy_state(
     fixture: &CrunchFixture,
     expected_state: DesiredState,
 ) {
-    let zero_copy =
-        fetch_zero_copy_account::<CrunchModelsZeroCopy>(&mut context.banks_client, &fixture.zero_copy_pubkey)
-            .await;
+    let zero_copy = fetch_zero_copy_account::<CrunchModelsZeroCopy>(
+        &mut context.banks_client,
+        &fixture.zero_copy_pubkey,
+    )
+    .await;
     assert_eq!(zero_copy.next_model_id, 1);
     assert_eq!(zero_copy.models[0].model_key, fixture.model_pubkey);
     assert_eq!(

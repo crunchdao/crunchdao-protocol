@@ -3,9 +3,7 @@ use {
     integration_tests::{
         coordinator_helpers::{
             fixtures::{setup_crunch_fixture, ActiveModelStorage, CrunchFixture},
-            instructions::{
-                setup_crunch_models_instruction, upsert_model_with_fixture,
-            },
+            instructions::{setup_crunch_models_instruction, upsert_model_with_fixture},
         },
         utils::helpers::{fetch_account_data, setup_coordinator_test},
     },
@@ -24,6 +22,7 @@ async fn test_upsert_model_legacy_account() {
         &signer,
         "test-crunch",
         "model-1",
+        ActiveModelStorage::Legacy,
     )
     .await;
 
@@ -37,6 +36,18 @@ async fn test_upsert_model_legacy_account() {
     )
     .await
     .unwrap();
+
+    let config: coordinator::state::crunch_models::CrunchModelsConfig = fetch_account_data(
+        &mut context.banks_client,
+        &fixture.crunch_models_config_pubkey,
+    )
+    .await;
+    assert!(config.crunch_models_address.is_none());
+
+    let initial_models: CrunchModels =
+        fetch_account_data(&mut context.banks_client, &fixture.crunch_models_pubkey).await;
+    assert!(initial_models.initialized);
+    assert_eq!(initial_models.models.len(), 0);
 
     submit_model_with_state(
         &mut context,
@@ -84,11 +95,13 @@ async fn submit_model_with_state(
         Some(submission_id.to_string()),
         Some(resource_id.to_string()),
         Some("CPU".to_string()),
-        Some(match state {
-            DesiredState::START => "START",
-            DesiredState::STOP => "STOP",
-        }
-        .to_string()),
+        Some(
+            match state {
+                DesiredState::START => "START",
+                DesiredState::STOP => "STOP",
+            }
+            .to_string(),
+        ),
         None,
     )
     .await
