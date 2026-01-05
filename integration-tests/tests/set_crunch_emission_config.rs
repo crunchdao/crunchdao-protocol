@@ -257,7 +257,7 @@ async fn test_set_crunch_emission_config_max_slots_reached() {
     .unwrap();
 
     // Fill all 5 slots with different crunches
-    for i in 0..coordinator_pool::constants::MAX_CRUNCHES_PER_COORDINATOR {
+    for _i in 0..coordinator_pool::constants::MAX_CRUNCHES_PER_COORDINATOR {
         let crunch = create_started_crunch(&mut ctx.program_context, &ctx.coordinator_pubkey);
         set_crunch_emission_config(
             &mut ctx.banks_client,

@@ -2,7 +2,7 @@ use {
     coordinator_pool::errors::CoordinatorPoolError,
     integration_tests::{
         assert_anchor_error,
-        coordinator_pool::map_address_to_index_instruction::{
+        coordinator_pool::instructions::map_address_to_index_instruction::{
             fetch_mapper_snapshot, invoke_map_address, setup_map_address_env,
         },
     },

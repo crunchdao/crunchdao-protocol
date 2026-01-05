@@ -1,13 +1,9 @@
 use {
     integration_tests::{
         assert_anchor_error,
-        coordinator_pool::{
-            claim_instruction::claim,
-            instructions::{
-                add_coordinator_to_pool, add_delegation, advance_epoch_until_current,
-                initialise_seasons, remove_delegation,
-            },
-            merge_delegation_positions_instruction::merge_delegation_positions,
+        coordinator_pool::instructions::{
+            add_coordinator_to_pool, add_delegation, advance_epoch_until_current, claim,
+            initialise_seasons, merge_delegation_positions, remove_delegation,
         },
         setup::{setup, SetupProps},
         staking_helpers::{
