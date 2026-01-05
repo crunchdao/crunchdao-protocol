@@ -329,7 +329,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
 
     const transaction = await program.methods
-      .addOrUpdateModel(
+      .upsertModel(
         crunch.name,
         modelId,
         signature,
@@ -340,6 +340,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
         metadata ? Buffer.from(JSON.stringify(metadata)) : null
       )
       .accounts({
+        crunchModelsZeroCopy: null,
         payer:
           CRUNCH_FEE_RELAYER_WALLET || (getProgram().provider as AnchorProvider).wallet.publicKey,
       })

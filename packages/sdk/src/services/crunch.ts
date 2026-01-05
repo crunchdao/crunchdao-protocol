@@ -70,15 +70,11 @@ export type CrunchService = {
     crunchData: CrunchData,
     signer: PublicKey
   ) => Promise<TransactionInstruction>;
-  setupCrunchModelsConfig: (
-    crunchName: string,
-    signer: PublicKey,
-    crunchModelsAddress?: PublicKey | undefined
-  ) => Promise<TransactionInstruction>;
+  setupCrunchModels: (crunchName: string, signer: PublicKey) => Promise<TransactionInstruction>;
   startCrunchInstruction: (
     crunchName: string,
     signer: PublicKey
-  ) => Promise<TransactionInstruction>;
+  ) => Promise<TransactionInstruction[]>;
   endCrunchInstructions: (
     crunchName: string,
     signer: PublicKey
@@ -184,16 +180,14 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     };
   }
 
-  async function setupCrunchModelsConfig(
+  async function setupCrunchModels(
     crunchName: string,
-    signer: PublicKey,
-    crunchModelsAddress?: PublicKey | undefined
+    signer: PublicKey
   ): Promise<TransactionInstruction> {
     return await program.methods
-      .setupCrunchModelsConfig(crunchName)
+      .setupCrunchModels(crunchName)
       .accounts({
         signer,
-        crunchModelsZeroCopy: crunchModelsAddress || null,
       })
       .instruction();
   }
@@ -201,16 +195,31 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
   async function startCrunchInstruction(
     crunchName: string,
     signer: PublicKey
-  ): Promise<TransactionInstruction> {
+  ): Promise<TransactionInstruction[]> {
     const config = await crunchAccountService.getCoordinatorConfig();
 
-    return await program.methods
-      .startCrunch(crunchName)
-      .accounts({
-        usdcMint: config.usdcMint,
-        signer: signer,
-      })
-      .instruction();
+    const startInstructions = [];
+
+    startInstructions.push(
+      await program.methods
+        .setupCrunchModels(crunchName)
+        .accounts({
+          signer: signer,
+        })
+        .instruction()
+    );
+
+    startInstructions.push(
+      await program.methods
+        .startCrunch(crunchName)
+        .accounts({
+          usdcMint: config.usdcMint,
+          signer: signer,
+        })
+        .instruction()
+    );
+
+    return startInstructions;
   }
 
   async function endCrunchInstructions(
@@ -557,7 +566,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     getAccountService,
     createCrunchInstruction,
     startCrunchInstruction,
-    setupCrunchModelsConfig,
+    setupCrunchModels,
     endCrunchInstructions,
     checkpointPreparePrizes,
     checkpointCreate,

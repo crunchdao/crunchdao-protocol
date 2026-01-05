@@ -135,11 +135,11 @@ describe("Checkpoint Emission with Address Index Mapping", () => {
     log.info(`✓ Deposited ${depositAmount} USDC into reward vault`);
 
     // Start the crunch
-    const startInstruction = await crunchService.startCrunchInstruction(
+    const startInstructions = await crunchService.startCrunchInstruction(
       crunchName,
       COORDINATOR_KEYPAIR.publicKey
     );
-    const startTx = new Transaction().add(startInstruction);
+    const startTx = new Transaction().add(...startInstructions);
     await coordinatorProgram.provider.sendAndConfirm(startTx, [COORDINATOR_KEYPAIR]);
     log.info(`✓ Crunch started`);
 

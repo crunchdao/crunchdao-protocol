@@ -314,20 +314,20 @@ describe("coordinator", () => {
     await waitForConfirmation(txDeposit, adminCoordinatorProgram.provider.connection);
 
     await expect(async () => {
-      const instruction = await crunchService.startCrunchInstruction(
+      const instructions = await crunchService.startCrunchInstruction(
         crunchName,
         coordinatorOwnerKey
       );
-      const tx = new Transaction().add(instruction);
+      const tx = new Transaction().add(...instructions);
       await crunchService.getProgram().provider.sendAndConfirm(tx);
     }).rejects.toThrow("ConstraintSeeds");
 
     //now try start as the coordinator based on the authority account
-    const startInstruction = await crunchServiceWithAuthorityWallet.startCrunchInstruction(
+    const startInstructions = await crunchServiceWithAuthorityWallet.startCrunchInstruction(
       crunchName,
       AUTHORITY_KEYPAIR.publicKey
     );
-    const startTx = new Transaction().add(startInstruction);
+    const startTx = new Transaction().add(...startInstructions);
     await crunchServiceWithAuthorityWallet.getProgram().provider.sendAndConfirm(startTx);
     const activeCrunch = await crunchService.getAccountService().getCrunch(crunchAddress);
     expect(activeCrunch.state).toEqual({ started: {} });
