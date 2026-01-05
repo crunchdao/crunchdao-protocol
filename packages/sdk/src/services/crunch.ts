@@ -109,7 +109,7 @@ export type CrunchService = {
     crunchName: string,
     signer: PublicKey,
     startCrunchOptions?: StartCrunchOptions
-  ) => Promise<TransactionInstruction[]>;
+  ) => Promise<[TransactionInstruction[], partialSigners: Keypair[]]>;
   endCrunchInstructions: (
     crunchName: string,
     signer: PublicKey
@@ -231,13 +231,13 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     crunchName: string,
     signer: PublicKey,
     startCrunchOptions?: StartCrunchOptions
-  ): Promise<TransactionInstruction[]> {
+  ): Promise<[TransactionInstruction[], signers: Keypair[]]> {
     const useZeroCopyCrunchModels = startCrunchOptions?.useZeroCopyCrunchModels || false;
 
     const config = await crunchAccountService.getCoordinatorConfig();
 
     const startInstructions: TransactionInstruction[] = [];
-
+    const partialSigners: Keypair[] = [];
     if (useZeroCopyCrunchModels) {
       const crunchModelsKp = await withCreateZeroCopyCrunchModels(
         program.provider.connection,
@@ -245,11 +245,13 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
         program.programId,
         startInstructions
       );
+      partialSigners.push(crunchModelsKp);
       startInstructions.push(
         await program.methods
           .setupCrunchModelsZerocopy(crunchName)
-          .accounts({
+          .accountsPartial({
             crunchModelsZeroCopy: crunchModelsKp.publicKey,
+            crunchModels: null,
             signer: signer,
           })
           .instruction()
@@ -275,7 +277,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
         .instruction()
     );
 
-    return startInstructions;
+    return [startInstructions, partialSigners];
   }
 
   async function endCrunchInstructions(

@@ -385,7 +385,7 @@ describe("Crunch lifecycle", () => {
 
     await expect(
       async () =>
-        await cruncherServiceWithUserWallet.addModel(
+        await cruncherServiceWithUserWallet.addOrUpdateModel(
           crunchAddress,
           "id1",
           signatureResponse.signature,
@@ -587,7 +587,7 @@ describe("Crunch lifecycle", () => {
 
     await expect(
       async () =>
-        await cruncherServiceWithUserWallet.addModel(
+        await cruncherServiceWithUserWallet.addOrUpdateModel(
           crunchAddress,
           "id1",
           signatureResponse.signature,
@@ -669,7 +669,7 @@ describe("Crunch lifecycle", () => {
     const metadata = {
       test: "test",
     };
-    const addModel1tx = await cruncherServiceWithUserWallet.addModel(
+    const addModel1tx = await cruncherServiceWithUserWallet.addOrUpdateModel(
       crunchAddress,
       model_id_1,
       signatureResponse.signature,
@@ -743,7 +743,7 @@ describe("Crunch lifecycle", () => {
       Date.now()
     );
 
-    await cruncherServiceWithUserWithoutTokenAccountsWallet.addModel(
+    await cruncherServiceWithUserWithoutTokenAccountsWallet.addOrUpdateModel(
       crunchAddress,
       model_id_2,
       signatureResponse2.signature,
@@ -833,7 +833,7 @@ describe("Crunch lifecycle", () => {
   it("updates a model by model_id, but the model id passed in is not in crunch2, but was added to crunch1, should fail", async () => {
     const model_id_1 = "id_6";
     //first add a model to the crunch but with a different model_id
-    await cruncherServiceWithUserWallet.addModel(crunchAddress2, model_id_1, "signature1", {
+    await cruncherServiceWithUserWallet.addOrUpdateModel(crunchAddress2, model_id_1, "signature1", {
       submissionId: "submission1",
       resourceId: "resource2",
       hardwareType: "GPU",
@@ -878,7 +878,7 @@ describe("Crunch lifecycle", () => {
 
     await expect(
       async () =>
-        await cruncherServiceWithUserWallet.addModel(
+        await cruncherServiceWithUserWallet.addOrUpdateModel(
           crunchAddress,
           "id1",
           signatureResponse.signature,

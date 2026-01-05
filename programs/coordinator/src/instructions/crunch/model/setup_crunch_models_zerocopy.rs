@@ -1,6 +1,8 @@
 use crate::errors::ErrorCode;
+use crate::state::crunch_models::ActiveModel;
 use crate::state::crunch_models::CrunchModels;
 use crate::state::crunch_models::CrunchModelsConfig;
+use crate::state::crunch_models_zerocopy::MAX_ACTIVE_MODELS;
 use crate::state::crunch_models_zerocopy::{
     ActiveModel as ActiveModelZeroCopy, CrunchModelsZeroCopy,
 };
@@ -18,8 +20,7 @@ pub struct SetupCrunchModelsZeroCopy<'info> {
 
     #[account(mut,
         seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()],
-        bump = crunch.bump,
-        constraint = crunch.state == CrunchState::Started @ ErrorCode::CrunchMustBeStarted
+        bump = crunch.bump
     )]
     pub crunch: Account<'info, Crunch>,
 
@@ -38,13 +39,14 @@ pub struct SetupCrunchModelsZeroCopy<'info> {
     )]
     pub crunch_models: Option<Account<'info, CrunchModels>>,
 
-    #[account(mut)]
+    #[account(zero)]
     pub crunch_models_zero_copy: Option<AccountLoader<'info, CrunchModelsZeroCopy>>,
 
     pub system_program: Program<'info, System>,
 }
 
 pub fn setup_crunch_models_zerocopy(ctx: Context<SetupCrunchModelsZeroCopy>) -> Result<()> {
+    let crunch = &ctx.accounts.crunch;
     let crunch_models_config = &mut ctx.accounts.crunch_models_config;
     if crunch_models_config.bump == 0 {
         crunch_models_config.bump = ctx.bumps.crunch_models_config;
@@ -52,7 +54,6 @@ pub fn setup_crunch_models_zerocopy(ctx: Context<SetupCrunchModelsZeroCopy>) -> 
 
     //if crunch_models_zero_copy is not set this will initialize the crunch_models_config with an empty crunch_models_config.address
     //can be used create the crunch_models_config for existing crunches to initialize the crunch_models_config
-
     //when it is an existing crunch and crunch_models was passed in we will migrate the active models
     //to the zerocopy account
     if let Some(crunch_models_zero_copy) = &mut ctx.accounts.crunch_models_zero_copy {
@@ -67,10 +68,10 @@ pub fn setup_crunch_models_zerocopy(ctx: Context<SetupCrunchModelsZeroCopy>) -> 
 
         let crunch_models_maybe = &mut ctx.accounts.crunch_models;
 
-        let crunch_models_zero_copy_account = &mut crunch_models_zero_copy.load_mut()?;
+        let crunch_models_zero_copy_account = &mut crunch_models_zero_copy.load_init()?;
+        crunch_models_zero_copy_account.crunch_id = crunch.key();
 
         if let Some(crunch_models) = crunch_models_maybe {
-            crunch_models_zero_copy_account.crunch_id = crunch_models.crunch_id;
             crunch_models.models.iter().for_each(|active_model| {
                 let active_model_zero_copy = ActiveModelZeroCopy {
                     model_key: active_model.model_key,
@@ -84,6 +85,10 @@ pub fn setup_crunch_models_zerocopy(ctx: Context<SetupCrunchModelsZeroCopy>) -> 
                     active_model_zero_copy;
                 crunch_models_zero_copy_account.next_model_id += 1;
             });
+        } else {
+            crunch_models_zero_copy_account.models =
+                [ActiveModelZeroCopy::default(); MAX_ACTIVE_MODELS];
+            crunch_models_zero_copy_account.next_model_id = 0;
         }
     }
 

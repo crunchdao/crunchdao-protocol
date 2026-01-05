@@ -68,4 +68,6 @@ pub enum ErrorCode {
     CrunchModelsZeroCopyAccountMissing,
     #[msg("Crunch models configuration mismatch")]
     CrunchModelsConfigMismatch,
+    #[msg("Crunch models account mismatch")]
+    CrunchModelsMismatch,
 }

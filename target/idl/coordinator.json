@@ -3933,6 +3933,11 @@
       "code": 6032,
       "name": "CrunchModelsConfigMismatch",
       "msg": "Crunch models configuration mismatch"
+    },
+    {
+      "code": 6033,
+      "name": "CrunchModelsMismatch",
+      "msg": "Crunch models account mismatch"
     }
   ],
   "types": [

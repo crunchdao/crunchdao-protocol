@@ -3,7 +3,7 @@ use anchor_lang::prelude::*;
 use bytemuck::{Pod, Zeroable};
 use std::str::FromStr;
 
-const MAX_ACTIVE_MODELS: usize = 5000;
+pub const MAX_ACTIVE_MODELS: usize = 5000;
 
 #[repr(C)]
 pub enum DesiredState {
@@ -32,6 +32,18 @@ pub struct ActiveModel {
     pub _padding1: u8,
     pub cruncher_index: u16,
     pub _padding2: u16,
+}
+
+impl Default for ActiveModel {
+    fn default() -> Self {
+        Self {
+            model_key: Pubkey::default(),
+            desired_state: 0,
+            _padding1: 0,
+            cruncher_index: 0,
+            _padding2: 0,
+        }
+    }
 }
 
 //190.032 bytes

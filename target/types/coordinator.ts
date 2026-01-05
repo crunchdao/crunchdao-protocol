@@ -3939,6 +3939,11 @@ export type Coordinator = {
       "code": 6032,
       "name": "crunchModelsConfigMismatch",
       "msg": "Crunch models configuration mismatch"
+    },
+    {
+      "code": 6033,
+      "name": "crunchModelsMismatch",
+      "msg": "Crunch models account mismatch"
     }
   ],
   "types": [
