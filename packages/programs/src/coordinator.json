@@ -3911,7 +3911,7 @@
     },
     {
       "code": 6028,
-      "name": "ZeropCopyCrunchModelsAlreadySetup",
+      "name": "ZeroCopyCrunchModelsAlreadySetup",
       "msg": "zero copy crunch models account already setup"
     },
     {

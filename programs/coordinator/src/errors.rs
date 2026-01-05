@@ -59,7 +59,7 @@ pub enum ErrorCode {
     #[msg("Invalid checkpoint index")]
     InvalidCheckpointIndex,
     #[msg("zero copy crunch models account already setup")]
-    ZeropCopyCrunchModelsAlreadySetup,
+    ZeroCopyCrunchModelsAlreadySetup,
     #[msg("Active models overflow")]
     ActiveModelsOverflow,
     #[msg("Crunch models account missing")]

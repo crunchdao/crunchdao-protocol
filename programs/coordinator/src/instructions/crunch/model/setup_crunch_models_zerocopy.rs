@@ -58,7 +58,7 @@ pub fn setup_crunch_models_zerocopy(ctx: Context<SetupCrunchModelsZeroCopy>) -> 
     if let Some(crunch_models_zero_copy) = &mut ctx.accounts.crunch_models_zero_copy {
         require!(
             crunch_models_config.crunch_models_address.is_none(),
-            ErrorCode::ZeropCopyCrunchModelsAlreadySetup
+            ErrorCode::ZeroCopyCrunchModelsAlreadySetup
         );
 
         crunch_models_config.crunch_models_address = Some(crunch_models_zero_copy.key());

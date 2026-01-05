@@ -3917,7 +3917,7 @@ export type Coordinator = {
     },
     {
       "code": 6028,
-      "name": "zeropCopyCrunchModelsAlreadySetup",
+      "name": "zeroCopyCrunchModelsAlreadySetup",
       "msg": "zero copy crunch models account already setup"
     },
     {
