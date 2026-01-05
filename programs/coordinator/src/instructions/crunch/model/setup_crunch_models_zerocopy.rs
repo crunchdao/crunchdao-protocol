@@ -24,7 +24,7 @@ pub struct SetupCrunchModelsZeroCopy<'info> {
     pub crunch: Account<'info, Crunch>,
 
     #[account(
-        init,
+        init_if_needed,
         payer = signer,
         space = ANCHOR_DISCRIMINATOR + CrunchModelsConfig::INIT_SPACE,
         seeds = [CRUNCH_MODELS_CONFIG_SEED.as_bytes(), crunch.key().as_ref()],
@@ -39,34 +39,50 @@ pub struct SetupCrunchModelsZeroCopy<'info> {
     pub crunch_models: Option<Account<'info, CrunchModels>>,
 
     #[account(mut)]
-    pub crunch_models_zero_copy: AccountLoader<'info, CrunchModelsZeroCopy>,
+    pub crunch_models_zero_copy: Option<AccountLoader<'info, CrunchModelsZeroCopy>>,
 
     pub system_program: Program<'info, System>,
 }
 
 pub fn setup_crunch_models_zerocopy(ctx: Context<SetupCrunchModelsZeroCopy>) -> Result<()> {
     let crunch_models_config = &mut ctx.accounts.crunch_models_config;
-    crunch_models_config.bump = ctx.bumps.crunch_models_config;
-    crunch_models_config.crunch_models_address = Some(ctx.accounts.crunch_models_zero_copy.key());
+    if crunch_models_config.bump == 0 {
+        crunch_models_config.bump = ctx.bumps.crunch_models_config;
+    }
 
-    let crunch_models_maybe = &mut ctx.accounts.crunch_models;
+    //if crunch_models_zero_copy is not set this will initialize the crunch_models_config with an empty crunch_models_config.address
+    //can be used create the crunch_models_config for existing crunches to initialize the crunch_models_config
 
-    let crunch_models_zero_copy_account = &mut ctx.accounts.crunch_models_zero_copy.load_mut()?;
+    //when it is an existing crunch and crunch_models was passed in we will migrate the active models
+    //to the zerocopy account
+    if let Some(crunch_models_zero_copy) = &mut ctx.accounts.crunch_models_zero_copy {
+        require!(
+            crunch_models_config.crunch_models_address.is_none(),
+            ErrorCode::ZeropCopyCrunchModelsAlreadySetup
+        );
 
-    if let Some(crunch_models) = crunch_models_maybe {
-        crunch_models_zero_copy_account.crunch_id = crunch_models.crunch_id;
-        crunch_models.models.iter().for_each(|active_model| {
-            let active_model_zero_copy = ActiveModelZeroCopy {
-                model_key: active_model.model_key,
-                desired_state: active_model.desired_state.clone() as u8,
-                _padding1: 0,
-                cruncher_index: active_model.cruncher_index,
-                _padding2: 0,
-            };
-            let next_index = crunch_models_zero_copy_account.next_model_id;
-            crunch_models_zero_copy_account.models[next_index as usize] = active_model_zero_copy;
-            crunch_models_zero_copy_account.next_model_id += 1;
-        });
+        crunch_models_config.crunch_models_address = Some(crunch_models_zero_copy.key());
+
+        let crunch_models_maybe = &mut ctx.accounts.crunch_models;
+
+        let crunch_models_zero_copy_account = &mut crunch_models_zero_copy.load_mut()?;
+
+        if let Some(crunch_models) = crunch_models_maybe {
+            crunch_models_zero_copy_account.crunch_id = crunch_models.crunch_id;
+            crunch_models.models.iter().for_each(|active_model| {
+                let active_model_zero_copy = ActiveModelZeroCopy {
+                    model_key: active_model.model_key,
+                    desired_state: active_model.desired_state.clone() as u8,
+                    _padding1: 0,
+                    cruncher_index: active_model.cruncher_index,
+                    _padding2: 0,
+                };
+                let next_index = crunch_models_zero_copy_account.next_model_id;
+                crunch_models_zero_copy_account.models[next_index as usize] =
+                    active_model_zero_copy;
+                crunch_models_zero_copy_account.next_model_id += 1;
+            });
+        }
     }
 
     Ok(())

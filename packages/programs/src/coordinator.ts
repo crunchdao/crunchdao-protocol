@@ -2795,7 +2795,8 @@ export type Coordinator = {
         },
         {
           "name": "crunchModelsZeroCopy",
-          "writable": true
+          "writable": true,
+          "optional": true
         },
         {
           "name": "systemProgram",
@@ -3842,8 +3843,8 @@ export type Coordinator = {
     },
     {
       "code": 6028,
-      "name": "zeropCopyActiveModels",
-      "msg": "Should call the zero copy variant of add_or_update_model"
+      "name": "zeropCopyCrunchModelsAlreadySetup",
+      "msg": "zero copy crunch models account already setup"
     },
     {
       "code": 6029,

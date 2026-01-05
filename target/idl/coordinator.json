@@ -2789,7 +2789,8 @@
         },
         {
           "name": "crunch_models_zero_copy",
-          "writable": true
+          "writable": true,
+          "optional": true
         },
         {
           "name": "system_program",
@@ -3836,8 +3837,8 @@
     },
     {
       "code": 6028,
-      "name": "ZeropCopyActiveModels",
-      "msg": "Should call the zero copy variant of add_or_update_model"
+      "name": "ZeropCopyCrunchModelsAlreadySetup",
+      "msg": "zero copy crunch models account already setup"
     },
     {
       "code": 6029,
