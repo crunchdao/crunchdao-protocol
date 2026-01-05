@@ -27,18 +27,13 @@ import {
   getStakingAccountAddress,
   getStakingPositionsAddress,
 } from "./pdas";
+import { Network, ClientConfig } from "./utils/client";
 
 setLevel("warn");
 
 export { CoordinatorPoolDataProxy };
-
-export type Network = "mainnet" | "devnet" | "localnet";
-
-export type StakingClientConfig = {
-  connection: Connection;
-  network?: Network;
-  wallet: AnchorWallet;
-};
+export { ClientConfig as StakingClientConfig };
+export { Network };
 
 export class StakingClient {
   private connection: Connection;
@@ -49,7 +44,7 @@ export class StakingClient {
   private coordinatorPoolProgram: Program<CoordinatorPool>;
   private stakingService: StakingService;
 
-  constructor(config: StakingClientConfig) {
+  constructor(config: ClientConfig) {
     const { connection, network, wallet } = config;
 
     this.connection = connection;

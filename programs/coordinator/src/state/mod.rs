@@ -15,3 +15,6 @@ pub use model::*;
 
 pub mod checkpoint;
 pub use checkpoint::*;
+
+pub mod smp_hotkey;
+pub use smp_hotkey::*;

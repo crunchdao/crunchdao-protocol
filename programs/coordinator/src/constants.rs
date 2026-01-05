@@ -3,6 +3,9 @@ use std::u16;
 use anchor_lang::prelude::*;
 
 #[constant]
+pub const SMP_HOTKEY: &str = "smp_hotkey";
+
+#[constant]
 pub const COORDINATOR_SEED: &str = "coordinator";
 
 #[constant]

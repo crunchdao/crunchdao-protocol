@@ -2862,6 +2862,67 @@ export type Coordinator = {
       ]
     },
     {
+      "name": "resetHotkey",
+      "discriminator": [
+        19,
+        94,
+        107,
+        56,
+        97,
+        219,
+        107,
+        62
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "signer": true
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "smpHotkey",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  109,
+                  112,
+                  95,
+                  104,
+                  111,
+                  116,
+                  107,
+                  101,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "hotkey",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
       "name": "startCrunch",
       "discriminator": [
         156,
@@ -3595,6 +3656,19 @@ export type Coordinator = {
         125,
         223,
         151
+      ]
+    },
+    {
+      "name": "smpHotkey",
+      "discriminator": [
+        230,
+        240,
+        235,
+        169,
+        128,
+        86,
+        199,
+        231
       ]
     }
   ],
@@ -4399,6 +4473,22 @@ export type Coordinator = {
           }
         ]
       }
+    },
+    {
+      "name": "smpHotkey",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "hotkey",
+            "type": "pubkey"
+          }
+        ]
+      }
     }
   ],
   "constants": [
@@ -4506,6 +4596,11 @@ export type Coordinator = {
       "name": "modelSeed",
       "type": "string",
       "value": "\"model\""
+    },
+    {
+      "name": "smpHotkey",
+      "type": "string",
+      "value": "\"smp_hotkey\""
     }
   ]
 };
