@@ -199,7 +199,7 @@
         },
         {
           "name": "crunch_models",
-          "writable": true,
+          "optional": true,
           "pda": {
             "seeds": [
               {
@@ -226,6 +226,11 @@
               }
             ]
           }
+        },
+        {
+          "name": "crunch_models_zero_copy",
+          "writable": true,
+          "optional": true
         },
         {
           "name": "crunch_models_config",
@@ -453,7 +458,7 @@
         },
         {
           "name": "crunch_models",
-          "writable": true,
+          "optional": true,
           "pda": {
             "seeds": [
               {
@@ -480,6 +485,11 @@
               }
             ]
           }
+        },
+        {
+          "name": "crunch_models_zero_copy",
+          "writable": true,
+          "optional": true
         },
         {
           "name": "crunch_models_config",
@@ -2585,16 +2595,136 @@
       ]
     },
     {
-      "name": "setup_crunch_models_config",
+      "name": "setup_crunch_models",
       "discriminator": [
-        223,
-        58,
-        196,
-        39,
-        93,
-        46,
-        222,
-        165
+        137,
+        80,
+        218,
+        167,
+        200,
+        25,
+        124,
+        67
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "crunch",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "crunch_name"
+              }
+            ]
+          }
+        },
+        {
+          "name": "crunch_models_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  109,
+                  111,
+                  100,
+                  101,
+                  108,
+                  115,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              }
+            ]
+          }
+        },
+        {
+          "name": "crunch_models",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  109,
+                  111,
+                  100,
+                  101,
+                  108,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "_crunch_name",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "setup_crunch_models_zerocopy",
+      "discriminator": [
+        249,
+        213,
+        22,
+        156,
+        127,
+        215,
+        175,
+        83
       ],
       "accounts": [
         {
@@ -2694,8 +2824,7 @@
         },
         {
           "name": "crunch_models_zero_copy",
-          "writable": true,
-          "optional": true
+          "writable": true
         },
         {
           "name": "system_program",
@@ -3106,16 +3235,16 @@
       ]
     },
     {
-      "name": "upsert_model_zero_copy",
+      "name": "upsert_model",
       "discriminator": [
-        145,
-        179,
-        117,
-        63,
-        154,
-        85,
-        119,
-        201
+        96,
+        245,
+        65,
+        232,
+        233,
+        158,
+        40,
+        157
       ],
       "accounts": [
         {
@@ -3252,8 +3381,75 @@
           }
         },
         {
+          "name": "crunch_models",
+          "optional": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  109,
+                  111,
+                  100,
+                  101,
+                  108,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              }
+            ]
+          }
+        },
+        {
           "name": "crunch_models_zero_copy",
-          "writable": true
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "crunch_models_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  109,
+                  111,
+                  100,
+                  101,
+                  108,
+                  115,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              }
+            ]
+          }
         },
         {
           "name": "system_program",
@@ -3676,6 +3872,26 @@
       "code": 6028,
       "name": "ZeropCopyActiveModels",
       "msg": "Should call the zero copy variant of add_or_update_model"
+    },
+    {
+      "code": 6029,
+      "name": "ActiveModelsOverflow",
+      "msg": "Active models overflow"
+    },
+    {
+      "code": 6030,
+      "name": "CrunchModelsAccountMissing",
+      "msg": "Crunch models account missing"
+    },
+    {
+      "code": 6031,
+      "name": "CrunchModelsZeroCopyAccountMissing",
+      "msg": "Crunch models zero copy account missing"
+    },
+    {
+      "code": 6032,
+      "name": "CrunchModelsConfigMismatch",
+      "msg": "Crunch models configuration mismatch"
     }
   ],
   "types": [

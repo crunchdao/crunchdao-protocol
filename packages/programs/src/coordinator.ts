@@ -205,7 +205,7 @@ export type Coordinator = {
         },
         {
           "name": "crunchModels",
-          "writable": true,
+          "optional": true,
           "pda": {
             "seeds": [
               {
@@ -232,6 +232,11 @@ export type Coordinator = {
               }
             ]
           }
+        },
+        {
+          "name": "crunchModelsZeroCopy",
+          "writable": true,
+          "optional": true
         },
         {
           "name": "crunchModelsConfig",
@@ -459,7 +464,7 @@ export type Coordinator = {
         },
         {
           "name": "crunchModels",
-          "writable": true,
+          "optional": true,
           "pda": {
             "seeds": [
               {
@@ -486,6 +491,11 @@ export type Coordinator = {
               }
             ]
           }
+        },
+        {
+          "name": "crunchModelsZeroCopy",
+          "writable": true,
+          "optional": true
         },
         {
           "name": "crunchModelsConfig",
@@ -2591,16 +2601,136 @@ export type Coordinator = {
       ]
     },
     {
-      "name": "setupCrunchModelsConfig",
+      "name": "setupCrunchModels",
       "discriminator": [
-        223,
-        58,
-        196,
-        39,
-        93,
-        46,
-        222,
-        165
+        137,
+        80,
+        218,
+        167,
+        200,
+        25,
+        124,
+        67
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "crunch",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "crunchName"
+              }
+            ]
+          }
+        },
+        {
+          "name": "crunchModelsConfig",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  109,
+                  111,
+                  100,
+                  101,
+                  108,
+                  115,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              }
+            ]
+          }
+        },
+        {
+          "name": "crunchModels",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  109,
+                  111,
+                  100,
+                  101,
+                  108,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "crunchName",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "setupCrunchModelsZerocopy",
+      "discriminator": [
+        249,
+        213,
+        22,
+        156,
+        127,
+        215,
+        175,
+        83
       ],
       "accounts": [
         {
@@ -2700,8 +2830,7 @@ export type Coordinator = {
         },
         {
           "name": "crunchModelsZeroCopy",
-          "writable": true,
-          "optional": true
+          "writable": true
         },
         {
           "name": "systemProgram",
@@ -3112,16 +3241,16 @@ export type Coordinator = {
       ]
     },
     {
-      "name": "upsertModelZeroCopy",
+      "name": "upsertModel",
       "discriminator": [
-        145,
-        179,
-        117,
-        63,
-        154,
-        85,
-        119,
-        201
+        96,
+        245,
+        65,
+        232,
+        233,
+        158,
+        40,
+        157
       ],
       "accounts": [
         {
@@ -3258,8 +3387,75 @@ export type Coordinator = {
           }
         },
         {
+          "name": "crunchModels",
+          "optional": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  109,
+                  111,
+                  100,
+                  101,
+                  108,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              }
+            ]
+          }
+        },
+        {
           "name": "crunchModelsZeroCopy",
-          "writable": true
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "crunchModelsConfig",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  109,
+                  111,
+                  100,
+                  101,
+                  108,
+                  115,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              }
+            ]
+          }
         },
         {
           "name": "systemProgram",
@@ -3682,6 +3878,26 @@ export type Coordinator = {
       "code": 6028,
       "name": "zeropCopyActiveModels",
       "msg": "Should call the zero copy variant of add_or_update_model"
+    },
+    {
+      "code": 6029,
+      "name": "activeModelsOverflow",
+      "msg": "Active models overflow"
+    },
+    {
+      "code": 6030,
+      "name": "crunchModelsAccountMissing",
+      "msg": "Crunch models account missing"
+    },
+    {
+      "code": 6031,
+      "name": "crunchModelsZeroCopyAccountMissing",
+      "msg": "Crunch models zero copy account missing"
+    },
+    {
+      "code": 6032,
+      "name": "crunchModelsConfigMismatch",
+      "msg": "Crunch models configuration mismatch"
     }
   ],
   "types": [

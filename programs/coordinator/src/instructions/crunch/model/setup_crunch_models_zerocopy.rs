@@ -1,0 +1,73 @@
+use crate::errors::ErrorCode;
+use crate::state::crunch_models::CrunchModels;
+use crate::state::crunch_models::CrunchModelsConfig;
+use crate::state::crunch_models_zerocopy::{
+    ActiveModel as ActiveModelZeroCopy, CrunchModelsZeroCopy,
+};
+use crate::{
+    constants::{ANCHOR_DISCRIMINATOR, CRUNCH_MODELS_CONFIG_SEED, CRUNCH_MODELS_SEED, CRUNCH_SEED},
+    state::{Crunch, CrunchState},
+};
+use anchor_lang::prelude::*;
+
+#[derive(Accounts)]
+#[instruction(crunch_name: String)]
+pub struct SetupCrunchModelsZeroCopy<'info> {
+    #[account(mut)]
+    pub signer: Signer<'info>,
+
+    #[account(mut,
+        seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()],
+        bump = crunch.bump,
+        constraint = crunch.state == CrunchState::Started @ ErrorCode::CrunchMustBeStarted
+    )]
+    pub crunch: Account<'info, Crunch>,
+
+    #[account(
+        init,
+        payer = signer,
+        space = ANCHOR_DISCRIMINATOR + CrunchModelsConfig::INIT_SPACE,
+        seeds = [CRUNCH_MODELS_CONFIG_SEED.as_bytes(), crunch.key().as_ref()],
+        bump,
+    )]
+    pub crunch_models_config: Account<'info, CrunchModelsConfig>,
+
+    #[account(
+        seeds = [CRUNCH_MODELS_SEED.as_bytes(), crunch.key().as_ref()],
+        bump,
+    )]
+    pub crunch_models: Option<Account<'info, CrunchModels>>,
+
+    #[account(mut)]
+    pub crunch_models_zero_copy: AccountLoader<'info, CrunchModelsZeroCopy>,
+
+    pub system_program: Program<'info, System>,
+}
+
+pub fn setup_crunch_models_zerocopy(ctx: Context<SetupCrunchModelsZeroCopy>) -> Result<()> {
+    let crunch_models_config = &mut ctx.accounts.crunch_models_config;
+    crunch_models_config.bump = ctx.bumps.crunch_models_config;
+    crunch_models_config.crunch_models_address = Some(ctx.accounts.crunch_models_zero_copy.key());
+
+    let crunch_models_maybe = &mut ctx.accounts.crunch_models;
+
+    let crunch_models_zero_copy_account = &mut ctx.accounts.crunch_models_zero_copy.load_mut()?;
+
+    if let Some(crunch_models) = crunch_models_maybe {
+        crunch_models_zero_copy_account.crunch_id = crunch_models.crunch_id;
+        crunch_models.models.iter().for_each(|active_model| {
+            let active_model_zero_copy = ActiveModelZeroCopy {
+                model_key: active_model.model_key,
+                desired_state: active_model.desired_state.clone() as u8,
+                _padding1: 0,
+                cruncher_index: active_model.cruncher_index,
+                _padding2: 0,
+            };
+            let next_index = crunch_models_zero_copy_account.next_model_id;
+            crunch_models_zero_copy_account.models[next_index as usize] = active_model_zero_copy;
+            crunch_models_zero_copy_account.next_model_id += 1;
+        });
+    }
+
+    Ok(())
+}

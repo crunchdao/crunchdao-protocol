@@ -15,7 +15,7 @@ use std::str::FromStr;
 
 #[derive(Accounts)]
 #[instruction(crunch_name: String, model_id: String)]
-pub struct AddOrUpdateModelAccount<'info> {
+pub struct UpsertModel<'info> {
     #[account(mut)]
     pub signer: Signer<'info>,
 
@@ -73,8 +73,8 @@ pub struct AddOrUpdateModelAccount<'info> {
     pub system_program: Program<'info, System>,
 }
 
-pub fn add_or_update_model_account(
-    ctx: Context<AddOrUpdateModelAccount>,
+pub fn upsert_model(
+    ctx: Context<UpsertModel>,
     model_id: String,
     signature: String,
     code_submission_id_option: Option<String>,

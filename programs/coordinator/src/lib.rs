@@ -115,15 +115,22 @@ pub mod coordinator {
         instructions::create_cruncher(ctx, name)
     }
 
-    pub fn setup_crunch_models_config(
-        ctx: Context<SetupCrunchModelsConfig>,
+    pub fn setup_crunch_models(
+        ctx: Context<SetupCrunchModels>,
         _crunch_name: String,
     ) -> Result<()> {
-        instructions::setup_crunch_models_config(ctx)
+        instructions::setup_crunch_models(ctx)
+    }
+
+    pub fn setup_crunch_models_zerocopy(
+        ctx: Context<SetupCrunchModelsZeroCopy>,
+        _crunch_name: String,
+    ) -> Result<()> {
+        instructions::setup_crunch_models_zerocopy(ctx)
     }
 
     pub fn add_model(
-        ctx: Context<AddOrUpdateModelAccount>,
+        ctx: Context<UpsertModel>,
         _crunch_name: String, //just here for the instructions in the Context<AddOrUpdateModel>
         model_id: String,
         signature: String,
@@ -133,7 +140,7 @@ pub mod coordinator {
         desired_state: String,
         metadata: Option<Vec<u8>>,
     ) -> Result<()> {
-        instructions::add_or_update_model_account(
+        instructions::model::upsert_model(
             ctx,
             model_id,
             signature,
@@ -147,7 +154,7 @@ pub mod coordinator {
     }
 
     pub fn add_or_update_model(
-        ctx: Context<AddOrUpdateModelAccount>,
+        ctx: Context<UpsertModel>,
         _crunch_name: String, //just here for the instructions in the Context<AddOrUpdateModel>
         model_id: String,
         signature: String,
@@ -157,7 +164,7 @@ pub mod coordinator {
         desired_state: Option<String>,
         metadata: Option<Vec<u8>>,
     ) -> Result<()> {
-        instructions::add_or_update_model_account(
+        instructions::upsert_model(
             ctx,
             model_id,
             signature,
@@ -170,8 +177,8 @@ pub mod coordinator {
         )
     }
 
-    pub fn upsert_model_zero_copy(
-        ctx: Context<UpsertModelZeroCopy>,
+    pub fn upsert_model(
+        ctx: Context<UpsertModel>,
         _crunch_name: String, //just here for the instructions in the Context<UpsertModelZeroCopy>
         model_id: String,
         signature: String,
@@ -181,7 +188,7 @@ pub mod coordinator {
         desired_state: Option<String>,
         metadata: Option<Vec<u8>>,
     ) -> Result<()> {
-        instructions::upsert_model_zero_copy(
+        instructions::upsert_model(
             ctx,
             model_id,
             signature,
