@@ -17,7 +17,7 @@ import {
 } from "../utils";
 import { AccountWithAddress, CruncherAccount, CruncherModelWithDesiredState } from "../types";
 
-setLevel("warn");
+setLevel("silent");
 
 const MOST_STRICT_COMMITMENT = "finalized";
 

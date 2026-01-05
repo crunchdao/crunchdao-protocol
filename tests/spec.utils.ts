@@ -2,7 +2,7 @@ import { Connection, Keypair, Transaction } from "@solana/web3.js";
 import { AnchorProvider, Program } from "@coral-xyz/anchor";
 import * as anchor from "@coral-xyz/anchor";
 import { Coordinator, CoordinatorIDL, Staking, StakingIDL } from "@crunchdao/programs";
-import { Prize, log } from "@crunchdao/sdk";
+import { Prize } from "@crunchdao/sdk";
 import { CoordinatorPool, CoordinatorPoolIDL } from "@crunchdao/programs";
 import { getMint } from "@solana/spl-token";
 
@@ -83,15 +83,10 @@ export const signRemotePayer = async (transaction: Buffer) => {
   );
 
   // Decode and deserialize transaction
-  log.debug("body.transaction", transaction);
   const tx = Transaction.from(transaction);
-  log.debug("tx", tx);
-  log.debug("backendSigner", backendSigner.publicKey.toBase58());
   // Overwrite fee payer with the backend's keypair
   tx.feePayer = backendSigner.publicKey;
   tx.partialSign(backendSigner);
-  log.debug("tx", tx);
-  log.debug("tx.signatures", tx.signatures);
 
   // Serialize the signed transaction
   const signedTx = tx.serialize({
