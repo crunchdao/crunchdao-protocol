@@ -4278,7 +4278,7 @@ export type Coordinator = {
             "type": "u8"
           },
           {
-            "name": "crunchModelsAddress",
+            "name": "crunchModelsZerocopyAddress",
             "type": {
               "option": "pubkey"
             }

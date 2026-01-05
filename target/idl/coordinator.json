@@ -4272,7 +4272,7 @@
             "type": "u8"
           },
           {
-            "name": "crunch_models_address",
+            "name": "crunch_models_zerocopy_address",
             "type": {
               "option": "pubkey"
             }

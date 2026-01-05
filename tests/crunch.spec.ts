@@ -27,7 +27,6 @@ import { signModel } from "@crunchdao/sdk/model-sign";
 import { loadKeypair } from "@crunchdao/shared-cli";
 import {
   CruncherService,
-  CruncherServiceDoesNotExistError,
   CruncherServiceWithContext,
   getPriorityFeeMedian,
   waitForConfirmation,
@@ -731,15 +730,6 @@ describe("Crunch lifecycle", () => {
     expect(model_1_updated.account.resourceId).toBe("resource1");
     expect(model_1_updated.account.signature).toBe(signatureResponseOnUpdate.signature);
 
-    expect(
-      async () =>
-        await cruncherServiceWithUserWallet.getCruncherModels(
-          (crunchServiceWithCoordinatorHackerWallet.getProgram().provider as AnchorProvider).wallet
-            .publicKey,
-          crunchAddress
-        )
-    ).rejects.toThrow(CruncherServiceDoesNotExistError);
-
     const model_id_2 = "id_2";
     log.info("adding model 2", addModel1tx);
     const cruncherWithTokenAccountData = await cruncherDataFromService(
@@ -775,6 +765,21 @@ describe("Crunch lifecycle", () => {
     crunchModels = await crunchAccountService.getCrunchModels(crunchAddress);
     expect(crunchModels.account.models.length).toBe(2);
     expect(crunchModels.account.models[1].modelKey.toBase58()).toBe(model_2.address.toBase58());
+  });
+
+  it("returns the correct models", async () => {
+    const userWalletPK = (cruncherServiceWithUserWallet.getProgram().provider as AnchorProvider)
+      .wallet.publicKey;
+    const cruncher_models = await cruncherServiceWithUserWallet.getCruncherModels(
+      userWalletPK,
+      crunchAddress
+    );
+    expect(cruncher_models.length).toBe(1);
+    const model = cruncher_models[0];
+
+    const cruncherAddress = await crunchAccountService.getCruncherAddress(userWalletPK);
+    expect(model.owner.toBase58()).toEqual(cruncherAddress.toBase58());
+    expect(model.desiredState).toEqual("STOP");
   });
 
   it("updates a model by model_id", async () => {
