@@ -2,7 +2,7 @@ use {
     anchor_lang::{InstructionData, ToAccountMetas},
     anchor_spl::token::spl_token,
     integration_tests::{
-        coordinator_pool::{claim_instruction::claim, instructions::add_coordinator_to_pool},
+        coordinator_pool::instructions::{add_coordinator_to_pool, claim},
         setup::{setup, SetupProps},
         staking_helpers::positions::setup_stake_position,
         utils::{helpers::submit_transaction, token::create_token_account},

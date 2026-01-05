@@ -14,10 +14,7 @@ use {
         utils::clock::EPOCH_DURATION,
     },
     integration_tests::{
-        coordinator_pool::{
-            claim_cruncher_emissions_instruction::claim_cruncher_emissions,
-            instructions::add_coordinator_to_pool,
-        },
+        coordinator_pool::instructions::{add_coordinator_to_pool, claim_cruncher_emissions},
         setup::{setup, SetupProps, TestContext},
         utils::{
             helpers::fetch_zero_copy_account,

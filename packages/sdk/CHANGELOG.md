@@ -1,5 +1,14 @@
 # @crunchdao/sdk
 
+## 8.3.1
+
+### Patch Changes
+
+- [#325](https://github.com/crunchdao/crunchdao-protocol/pull/325) [`5ce1f47`](https://github.com/crunchdao/crunchdao-protocol/commit/5ce1f4787e6676ab8fea96acf02c9ae1101ee603) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Added smp hotkey client libraries
+
+- Updated dependencies [[`5ce1f47`](https://github.com/crunchdao/crunchdao-protocol/commit/5ce1f4787e6676ab8fea96acf02c9ae1101ee603), [`d982465`](https://github.com/crunchdao/crunchdao-protocol/commit/d9824659b5ea71394f5484319fc089f42d5190bf)]:
+  - @crunchdao/programs@9.1.0
+
 ## 8.3.0
 
 ### Minor Changes

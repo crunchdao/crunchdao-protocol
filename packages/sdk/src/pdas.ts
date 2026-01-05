@@ -1,7 +1,9 @@
+import { Program } from "@coral-xyz/anchor";
 import { PublicKey } from "@solana/web3.js";
 
-import { CoordinatorIDL, CoordinatorPoolIDL, StakingIDL } from "@crunchdao/programs";
+import { Coordinator, CoordinatorIDL, CoordinatorPoolIDL, StakingIDL } from "@crunchdao/programs";
 import { SEASONS_SEED } from "./services/coordinator-pool";
+import { getConstantValue } from "./utils";
 
 const STAKING_PROGRAM_ADDRESS = new PublicKey(StakingIDL.address);
 const COORDINATOR_POOL_PROGRAM_ADDRESS = new PublicKey(CoordinatorPoolIDL.address);
@@ -14,6 +16,16 @@ const DELEGATION_RECORD_SEED = "delegation_record";
 const PAYOUT_CHECKPOINT_CLAIM_RECORD_SEED = "payout_checkpoint_claim_record";
 const COORDINATOR_SEED = "coordinator";
 const COORDINATOR_CRUNCHES_SEED = "coordinator_crunches";
+
+export const getHotkeyAddress = (
+  coordinatorProgram: Program<Coordinator>,
+  walletAddress: PublicKey
+) => {
+  return PublicKey.findProgramAddressSync(
+    [Buffer.from(getConstantValue(coordinatorProgram, "smpHotkey")), walletAddress.toBuffer()],
+    COORDINATOR_PROGRAM_ADDRESS
+  )[0];
+};
 
 export const getCoordinatorAddress = (walletAddress: PublicKey) => {
   return PublicKey.findProgramAddressSync(

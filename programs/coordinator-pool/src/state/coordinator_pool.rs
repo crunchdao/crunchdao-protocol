@@ -979,19 +979,15 @@ impl CoordinatorPoolData {
 mod tests {
     use std::collections::HashMap;
 
-    use crate::state::emission_checkpoint::ComputeProviderReward;
-
     use {
         super::*,
         crate::constants::{
-            CRUNCH_DECIMALS_MULTIPLIER, MAX_COMPUTE_PROVIDERS_PER_EVENT, MAX_CRUNCHERS_PER_EVENT,
-            MAX_DATA_PROVIDERS_PER_EVENT,
+            CRUNCH_DECIMALS_MULTIPLIER, MAX_CRUNCHERS_PER_EVENT, MAX_DATA_PROVIDERS_PER_EVENT,
         },
         crate::state::event::{
             CrunchRewards, CruncherClaimTarget, CruncherRewardClaim, ProviderClaimTarget,
             ProviderRewardClaim,
         },
-        crate::utils::clock::get_current_epoch,
         crate::utils::types::FRAC_64_MULTIPLIER,
         staking::state::staking_positions_dynamic::{DynamicPositionArrayAccount, Position},
     };

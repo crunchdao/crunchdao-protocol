@@ -18,3 +18,6 @@ pub use checkpoint::*;
 
 pub mod crunch_models;
 pub mod crunch_models_zerocopy;
+
+pub mod smp_hotkey;
+pub use smp_hotkey::*;

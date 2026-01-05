@@ -8,6 +8,9 @@ use shared::constants::{
 };
 
 #[constant]
+pub const SMP_HOTKEY: &str = "smp_hotkey";
+
+#[constant]
 pub const COORDINATOR_SEED: &str = COORDINATOR_SEED_CONSTANT;
 
 #[constant]

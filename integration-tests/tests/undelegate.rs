@@ -9,7 +9,7 @@ use {
                 initialise_seasons, remove_delegation, set_crunch_emission_config,
             },
         },
-        setup::{setup, SetupProps, TestContext},
+        setup::{setup, SetupProps},
         staking_helpers::{instructions::create_stake_account, positions::sync_pool_epoch},
         utils::{
             clock::advance_epochs,
@@ -17,10 +17,7 @@ use {
             token::{create_associated_token_account, mint_to},
         },
     },
-    solana_sdk::{
-        pubkey::Pubkey,
-        signature::{Keypair, Signer},
-    },
+    solana_sdk::{pubkey::Pubkey, signature::Signer},
     staking::constants::DEPOSIT_SEED,
 };
 

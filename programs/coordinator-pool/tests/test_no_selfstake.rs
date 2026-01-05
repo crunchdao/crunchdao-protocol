@@ -8,12 +8,13 @@ use helpers::{
 
 use crate::helpers::fp;
 
+#[test]
 fn test_no_selfstake() {
     let mut pool = init_pool_data();
     let coordinator = Pubkey::new_unique();
 
-    let epoch = 10;
-    let season = create_current_season(epoch);
+    let epoch = 0;
+    let season = create_current_season(epoch + 1);
 
     let coordinator_index = pool.add_coordinator(coordinator).unwrap();
     let crunch = Pubkey::new_unique();
@@ -28,43 +29,24 @@ fn test_no_selfstake() {
     assert!(config_result.is_ok());
 
     let stake_account = Pubkey::new_unique();
-    let _ = pool.add_delegation(&coordinator, &stake_account, 1_000_000, epoch);
+    pool.add_delegation(&coordinator, &stake_account, 1_000_000, 0)
+        .unwrap();
 
     let mut emission_checkpoints_buffer = create_emission_checkpoint_buffer();
-    let _ = advance_pool_epoch(
-        &mut pool,
-        epoch + 1,
-        &season,
-        &mut emission_checkpoints_buffer,
-    );
-    let _ = advance_pool_epoch(
-        &mut pool,
-        epoch + 2,
-        &season,
-        &mut emission_checkpoints_buffer,
-    );
+    advance_pool_epoch(&mut pool, 1, &season, &mut emission_checkpoints_buffer).unwrap();
+    advance_pool_epoch(&mut pool, 2, &season, &mut emission_checkpoints_buffer).unwrap();
 
     assert_eq!(pool.claimable_rewards, 0);
     assert_eq!(pool.fund_budget[coordinator_index].num_events, 0);
 
     let (coordinator_stake_account, _) =
         CoordinatorPoolData::derive_coordinator_accounts(&coordinator);
-    let _ = pool.add_delegation(&coordinator, &coordinator_stake_account, 1_000_000, epoch);
+    pool.add_delegation(&coordinator, &coordinator_stake_account, 1_000_000, 2)
+        .unwrap();
 
-    assert!(advance_pool_epoch(
-        &mut pool,
-        epoch + 3,
-        &season,
-        &mut emission_checkpoints_buffer
-    )
-    .is_ok());
+    advance_pool_epoch(&mut pool, 3, &season, &mut emission_checkpoints_buffer).unwrap();
     //no rewards yet, just folded into delegation from delta
     assert_eq!(pool.claimable_rewards, 0);
-    let _ = advance_pool_epoch(
-        &mut pool,
-        epoch + 4,
-        &season,
-        &mut emission_checkpoints_buffer,
-    );
+    advance_pool_epoch(&mut pool, 4, &season, &mut emission_checkpoints_buffer).unwrap();
     assert!(pool.claimable_rewards > 0);
 }

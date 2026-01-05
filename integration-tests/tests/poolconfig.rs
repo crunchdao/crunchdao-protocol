@@ -1,7 +1,7 @@
 use coordinator_pool::{constants::COORDINATOR_POOL_CONFIG, state::config::CoordinatorPoolConfig};
 use integration_tests::{
     assert_anchor_error,
-    coordinator_pool::update_pool_config_instruction::{
+    coordinator_pool::instructions::update_pool_config_instruction::{
         update_base_emission, update_coordinator_fund_pct, update_coordinator_max_effective_stake,
         update_coordinator_min_activation_selfstake, update_coordinator_min_active_stake,
         update_slash_custody, update_staker_fund_pct,
