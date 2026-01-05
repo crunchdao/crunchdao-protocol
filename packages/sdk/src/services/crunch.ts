@@ -1,5 +1,11 @@
 import { AnchorProvider, BN, IdlAccounts, Program } from "@coral-xyz/anchor";
-import { PublicKey, TransactionInstruction } from "@solana/web3.js";
+import {
+  Connection,
+  Keypair,
+  PublicKey,
+  SystemProgram,
+  TransactionInstruction,
+} from "@solana/web3.js";
 import {
   ASSOCIATED_TOKEN_PROGRAM_ID,
   createTransferInstruction,
@@ -63,6 +69,34 @@ export class NoModelsRegisteredError extends Error {
   }
 }
 
+export type StartCrunchOptions = {
+  useZeroCopyCrunchModels?: boolean;
+};
+
+const CRUNCH_MODELS_ZEROCOPY_SPACE = 200_000;
+
+export async function withCreateZeroCopyCrunchModels(
+  connection: Connection,
+  payer: PublicKey,
+  programId: PublicKey,
+  instructions: TransactionInstruction[]
+): Promise<Keypair> {
+  const crunchModelsKp = Keypair.generate();
+  const lamports = await connection.getMinimumBalanceForRentExemption(CRUNCH_MODELS_ZEROCOPY_SPACE);
+
+  instructions.push(
+    SystemProgram.createAccount({
+      fromPubkey: payer,
+      newAccountPubkey: crunchModelsKp.publicKey,
+      lamports: lamports,
+      space: CRUNCH_MODELS_ZEROCOPY_SPACE,
+      programId: programId,
+    })
+  );
+
+  return crunchModelsKp;
+}
+
 export type CrunchService = {
   getProgram: () => Program<Coordinator>;
   getAccountService: () => CrunchAccountService;
@@ -73,7 +107,8 @@ export type CrunchService = {
   setupCrunchModels: (crunchName: string, signer: PublicKey) => Promise<TransactionInstruction>;
   startCrunchInstruction: (
     crunchName: string,
-    signer: PublicKey
+    signer: PublicKey,
+    startCrunchOptions?: StartCrunchOptions
   ) => Promise<TransactionInstruction[]>;
   endCrunchInstructions: (
     crunchName: string,
@@ -194,20 +229,41 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
 
   async function startCrunchInstruction(
     crunchName: string,
-    signer: PublicKey
+    signer: PublicKey,
+    startCrunchOptions?: StartCrunchOptions
   ): Promise<TransactionInstruction[]> {
+    const useZeroCopyCrunchModels = startCrunchOptions?.useZeroCopyCrunchModels || false;
+
     const config = await crunchAccountService.getCoordinatorConfig();
 
-    const startInstructions = [];
+    const startInstructions: TransactionInstruction[] = [];
 
-    startInstructions.push(
-      await program.methods
-        .setupCrunchModels(crunchName)
-        .accounts({
-          signer: signer,
-        })
-        .instruction()
-    );
+    if (useZeroCopyCrunchModels) {
+      const crunchModelsKp = await withCreateZeroCopyCrunchModels(
+        program.provider.connection,
+        signer,
+        program.programId,
+        startInstructions
+      );
+      startInstructions.push(
+        await program.methods
+          .setupCrunchModelsZerocopy(crunchName)
+          .accounts({
+            crunchModelsZeroCopy: crunchModelsKp.publicKey,
+            signer: signer,
+          })
+          .instruction()
+      );
+    } else {
+      startInstructions.push(
+        await program.methods
+          .setupCrunchModels(crunchName)
+          .accounts({
+            signer: signer,
+          })
+          .instruction()
+      );
+    }
 
     startInstructions.push(
       await program.methods
