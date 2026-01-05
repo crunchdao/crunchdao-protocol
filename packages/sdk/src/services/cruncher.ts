@@ -328,6 +328,9 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     const { submissionId, resourceId, desiredState, hardwareType, metadata } = modelData;
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
 
+    const crunchModelsConfig = await crunchAccountService.getCrunchModelsConfig(crunchAddress);
+    const crunchModelsZeroCopyAddress = crunchModelsConfig.account.crunchModelsZerocopyAddress;
+    const crunchModelsAddress = await crunchAccountService.getCrunchModelsAddress(crunchAddress);
     const transaction = await program.methods
       .upsertModel(
         crunch.name,
@@ -339,8 +342,9 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
         desiredState,
         metadata ? Buffer.from(JSON.stringify(metadata)) : null
       )
-      .accounts({
-        crunchModelsZeroCopy: null,
+      .accountsPartial({
+        crunchModelsZeroCopy: crunchModelsZeroCopyAddress,
+        crunchModels: crunchModelsZeroCopyAddress ? null : crunchModelsAddress,
         payer:
           CRUNCH_FEE_RELAYER_WALLET || (getProgram().provider as AnchorProvider).wallet.publicKey,
       })

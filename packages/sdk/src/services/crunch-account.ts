@@ -19,9 +19,14 @@ import {
   CrunchAccount,
   CruncherAccount,
   CrunchModelsAccount,
+  CrunchModelsConfig,
   ModelAccount,
 } from "../types";
-import { getPayoutClaimRecordAddress, getCoordinatorAddress } from "../pdas";
+import {
+  getPayoutClaimRecordAddress,
+  getCoordinatorAddress,
+  getCrunchModelsConfigAddress,
+} from "../pdas";
 
 const SEED_CONFIG = "config";
 const SEED_CRUNCH = "crunch";
@@ -78,6 +83,10 @@ export type CrunchAccountService = {
     cruncherAddress: PublicKey,
     commitment?: Commitment
   ) => Promise<number>;
+  getCrunchModelsConfig: (
+    crunchAddress: PublicKey,
+    commitment?: Commitment
+  ) => Promise<AccountWithAddress<CrunchModelsConfig>>;
 };
 
 export const CrunchAccountServiceWithContext = function (
@@ -299,6 +308,17 @@ export const CrunchAccountServiceWithContext = function (
     };
   };
 
+  const getCrunchModelsConfig = async (
+    crunchAddress: PublicKey,
+    commitment?: Commitment
+  ): Promise<AccountWithAddress<CrunchModelsConfig>> => {
+    const modelsConfigAddress = getCrunchModelsConfigAddress(program, crunchAddress);
+    return {
+      address: modelsConfigAddress,
+      account: await program.account.crunchModelsConfig.fetch(modelsConfigAddress, commitment),
+    };
+  };
+
   const getCruncherIndexInCrunch = async (
     crunchAddress: PublicKey,
     cruncherAddress: PublicKey,
@@ -338,5 +358,6 @@ export const CrunchAccountServiceWithContext = function (
     getCheckpoint,
     getPayoutClaimRecordForCruncher,
     getCruncherIndexInCrunch,
+    getCrunchModelsConfig,
   };
 };

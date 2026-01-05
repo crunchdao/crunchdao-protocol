@@ -34,6 +34,19 @@ export const getCoordinatorAddress = (walletAddress: PublicKey) => {
   )[0];
 };
 
+export const getCrunchModelsConfigAddress = (
+  coordinatorProgram: Program<Coordinator>,
+  crunchAddress: PublicKey
+) => {
+  return PublicKey.findProgramAddressSync(
+    [
+      Buffer.from(getConstantValue(coordinatorProgram, "crunchModelsConfigSeed")),
+      crunchAddress.toBuffer(),
+    ],
+    COORDINATOR_PROGRAM_ADDRESS
+  )[0];
+};
+
 export const getCoordinatorCrunchesAddress = (walletAddress: PublicKey) => {
   const coordinatorAddress = getCoordinatorAddress(walletAddress);
   return PublicKey.findProgramAddressSync(
