@@ -14,8 +14,10 @@ import {
   waitForConfirmation,
   isAccountDoesNotExistError,
   getConstantIntValue,
+  clientConfigFromProgram,
 } from "../utils";
 import { AccountWithAddress, CruncherAccount, CruncherModelWithDesiredState } from "../types";
+import { CrunchModelsService, ModelDesiredState } from "./crunch-models";
 
 setLevel("silent");
 
@@ -151,9 +153,12 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
       throw new Error("Cruncher not registered for the provided crunch");
     }
 
-    const crunchModels = await getAccountService().getCrunchModels(crunchAddress);
+    const clientConfig = await clientConfigFromProgram(program);
+    const crunchModelsSvc = new CrunchModelsService(crunchAddress, clientConfig);
 
-    const cruncherModelForCruncher = crunchModels.account.models.filter((model) => {
+    const crunchModels = await crunchModelsSvc.getCrunchModels();
+
+    const cruncherModelForCruncher = crunchModels.filter((model) => {
       return model.cruncherIndex === currentCruncherIndex;
     });
 
@@ -177,9 +182,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
         hardwareType: Object.keys(modelsDict[modelKeyBase58].hardwareType)
           .find((key) => modelsDict[modelKeyBase58].hardwareType[key])
           ?.toUpperCase() as HardwareType,
-        desiredState: Object.keys(crunchModel.desiredState)
-          .find((key) => (crunchModel.desiredState as Record<string, unknown>)[key])
-          ?.toUpperCase() as DesiredState,
+        desiredState: crunchModel.desiredState == ModelDesiredState.Start ? "START" : "STOP",
       };
     });
 

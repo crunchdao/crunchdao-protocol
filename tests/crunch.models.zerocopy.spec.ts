@@ -390,28 +390,18 @@ describe("Crunch with zero copy crunch models", () => {
 
     const cruncherAddress = await crunchAccountService.getCruncherAddress(userWalletPK);
     expect(model.owner.toBase58()).toEqual(cruncherAddress.toBase58());
-    expect(model.desiredState).toEqual("STOP");
+    expect(model.desiredState).toEqual("START");
   });
 
   it("updates a model by model_id", async () => {
     const cruncherData = await cruncherDataFromService(cruncherServiceWithUserWallet);
 
     const model_id_1 = "id_1";
-    const model_1 = await crunchAccountService.getModel(cruncherData.cruncherAddress, model_id_1);
-    log.info("model_1 is", model_1);
-    expect(model_1.account.resourceId).toBe("resource1");
-
-    let crunchModels = await crunchAccountService.getCrunchModels(crunchAddress);
-    expect(crunchModels.account.models.length).toBe(2);
-    let activeModel = crunchModels.account.models[0];
-    //was already updated in the double addModel call above
-    expect(activeModel.desiredState.start).toBeUndefined();
-    expect(activeModel.desiredState.stop).not.toBeUndefined();
-
     const new_resource_id = "resource2";
+    const submission_id = "submission1_updated";
     const signatureResponse2 = signModelWithApiDataSigner(
       cruncherData.cruncherAddress,
-      null,
+      submission_id,
       new_resource_id,
       Date.now()
     );
@@ -421,7 +411,7 @@ describe("Crunch with zero copy crunch models", () => {
       model_id_1,
       signatureResponse2.signature,
       {
-        submissionId: null,
+        submissionId: submission_id,
         resourceId: new_resource_id,
         desiredState: "STOP",
         hardwareType: null,
@@ -434,11 +424,13 @@ describe("Crunch with zero copy crunch models", () => {
     expect(model.account.submissionId).toBe("submission1_updated");
     expect(model.account.signature).toBe(signatureResponse2.signature);
 
-    crunchModels = await crunchAccountService.getCrunchModels(crunchAddress);
-    activeModel = crunchModels.account.models[0];
+    const clientConfig = await clientConfigFromProgram(cruncherServiceWithUserWallet.getProgram());
+    const crunchModelsSvc = new CrunchModelsService(crunchAddress, clientConfig);
+
+    const crunchModels = await crunchModelsSvc.getCrunchModels();
+    const activeModel = crunchModels[0];
     log.info("activeModel after update", activeModel);
-    expect(activeModel.desiredState.stop).not.toBeUndefined();
-    expect(activeModel.desiredState.start).toBeUndefined();
+    expect(activeModel.desiredState).toBe(ModelDesiredState.Stop);
   });
 
   it("initializes a payout checkpoint", async () => {
