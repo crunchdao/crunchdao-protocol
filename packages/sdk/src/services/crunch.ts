@@ -22,9 +22,11 @@ import {
   usdcInLowestDenomination,
   usdcInLowestDenominationToNumber,
   log,
+  clientConfigFromProgram,
 } from "../utils";
 import { ModelAccount, Prize } from "../types";
 import { getCoordinatorPoolConfig } from "./coordinator-pool";
+import { CrunchModelsService } from "./crunch-models";
 
 type PayoutCheckpoint = IdlAccounts<Coordinator>["checkpoint"];
 
@@ -320,11 +322,12 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
   }
 
   const getModelMap = async (crunchAddress: PublicKey, crunchName?: string) => {
-    const crunchModelsAddress = crunchAccountService.getCrunchModelsAddress(crunchAddress);
+    const clientConfig = await clientConfigFromProgram(program);
+    const crunchModelsSvc = new CrunchModelsService(crunchAddress, clientConfig);
 
     let crunchModels;
     try {
-      crunchModels = await program.account.crunchModels.fetch(crunchModelsAddress);
+      crunchModels = await crunchModelsSvc.getCrunchModels();
     } catch (error) {
       if (
         typeof error === "object" &&
@@ -342,7 +345,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       throw error; // Re-throw if it's a different type of error
     }
 
-    const modelAddresses = crunchModels.models.map((model) => model.modelKey);
+    const modelAddresses = crunchModels.map((model) => model.modelKey);
     log.debug(
       "crunch models addresses",
       modelAddresses.map((a) => a.toBase58())
@@ -405,7 +408,6 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
 
     log.debug("creating modelMap", { crunchAddress, crunchName });
     const modelIdToModelKey = await getModelMap(crunchAddress, crunchName);
-
     // Transform prizes to on-chain format
     const onChainPrizes = await Promise.all(
       prizes.map(async (prize) => {

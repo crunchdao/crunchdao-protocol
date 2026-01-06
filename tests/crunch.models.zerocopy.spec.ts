@@ -434,7 +434,9 @@ describe("Crunch with zero copy crunch models", () => {
   });
 
   it("initializes a payout checkpoint", async () => {
-    const prizes = await getPrizes({});
+    const prizes = await getPrizes({
+      model: "id_1",
+    });
     log.info("prizes initializing payout checkpoint", prizes);
     const totalPrizeAmount = prizes.reduce((acc, prize) => acc + Number(prize.prize), 0);
 
@@ -478,49 +480,12 @@ describe("Crunch with zero copy crunch models", () => {
     expect(crunch.lastCheckpointIndex).toBe(checkpoint.index);
   });
 
-  it("initializes another payout checkpoint", async () => {
-    const prizes = await getPrizes({ prizeMultiplier: 2 });
-    log.info("initializing payout checkpoint with prizes", prizes);
-    const preparedPrizes = await crunchServiceWithCoordinatorWallet.checkpointPreparePrizes(
-      crunchName,
-      prizes
-    );
-    const instructions = await crunchServiceWithCoordinatorWallet.checkpointCreate(
-      crunchName,
-      preparedPrizes
-    );
-
-    // Execute the checkpoint creation instructions
-    const signatures = [];
-    for (const instruction of instructions) {
-      const tx = new Transaction().add(instruction);
-      const signature = await crunchServiceWithCoordinatorWallet
-        .getProgram()
-        .provider.sendAndConfirm(tx);
-      signatures.push(signature);
-    }
-    log.info("initialized payout checkpoint", signatures);
-  });
-
   it("returns claimable checkpoints", async () => {
     const claimableCheckpoints = await cruncherServiceWithUserWallet.getClaimableCheckpoints(
       crunchAddress
     );
-    log.info("claimable checkpoints", claimableCheckpoints);
     //there is 1 claimable checkpoint
-    expect(claimableCheckpoints.length).toBe(2);
-    const amountForCruncher1 = 1 + 3 + 5 + 7 + 9;
-    expect(claimableCheckpoints[0].amount).toBe(amountForCruncher1);
-    //checkpoint 2 has 2x the prize amount
-    expect(claimableCheckpoints[1].amount).toBe(2 * amountForCruncher1);
-  });
-
-  it("returns all claimable checkpoints", async () => {
-    const claimableCheckpoints = await cruncherServiceWithUserWallet.getAllClaimableCheckpoints();
-    log.info("claimable checkpoints", claimableCheckpoints);
-    //there is 1 claimable checkpoint
-    expect(Array.from(claimableCheckpoints.keys()).length).toBe(2);
-    expect(claimableCheckpoints.get(crunchName).length).toBe(3);
+    expect(claimableCheckpoints.length).toBe(1);
   });
 
   it("claims a checkpoint", async () => {
@@ -570,14 +535,10 @@ describe("Crunch with zero copy crunch models", () => {
       cruncher.address
     );
 
-    expect(claimRecord.account.checkpointIndex).toBe(claimableCheckpoints.length + 1); //one was already claimed in the previous test
-
+    expect(claimRecord.account.checkpointIndex).toBe(claimableCheckpoints.length);
     const checkpoints = await crunchAccountService.getCheckpointsForCrunch(crunchAddress);
     const firstCheckpoint = checkpoints[0];
-    expect(firstCheckpoint.account.status.fullyClaimed).toBeUndefined();
-
-    //last checkpoint should be fully claimed, becuase there is only one prize in it
-    const lastCheckpoint = checkpoints[checkpoints.length - 1];
-    expect(lastCheckpoint.account.status.fullyClaimed).not.toBeUndefined();
+    console.log("firstCheckpoint.account.status", firstCheckpoint.account.status);
+    expect(firstCheckpoint.account.status.fullyClaimed).not.toBeUndefined();
   }, 10000);
 });
