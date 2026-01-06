@@ -1,6 +1,5 @@
 use {
-    anchor_lang::{prelude::*, AccountSerialize},
-    bytemuck::from_bytes_mut,
+    anchor_lang::AccountSerialize,
     coordinator::{
         constants::{
             CHECKPOINT_CLAIM_RECORD_SEED, CRUNCHER_SEED, CRUNCH_MODELS_CONFIG_SEED,
@@ -111,17 +110,11 @@ pub async fn setup_crunch_fixture(
         coordinator::ID,
     );
 
+    // Create zero copy account with all zeros (uninitialized) so it can be initialized by setup_crunch_models_zerocopy
     let zero_copy_key = Keypair::new();
-    let mut zero_copy_body = vec![0u8; mem::size_of::<CrunchModelsZeroCopy>()];
-    {
-        let zero_copy: &mut CrunchModelsZeroCopy = from_bytes_mut(&mut zero_copy_body);
-        zero_copy.crunch_id = crunch_pubkey;
-        zero_copy.next_model_id = 0;
-    }
-    let mut zero_copy_data = Vec::with_capacity(8 + zero_copy_body.len());
-    zero_copy_data.extend_from_slice(&CrunchModelsZeroCopy::DISCRIMINATOR);
-    zero_copy_data.extend_from_slice(&zero_copy_body);
-    let rent = solana_sdk::rent::Rent::default().minimum_balance(zero_copy_data.len());
+    let zero_copy_size = 8 + mem::size_of::<CrunchModelsZeroCopy>(); // 8 bytes for discriminator
+    let zero_copy_data = vec![0u8; zero_copy_size];
+    let rent = solana_sdk::rent::Rent::default().minimum_balance(zero_copy_size);
     context.set_account(
         &zero_copy_key.pubkey(),
         &AccountSharedData::from(Account {

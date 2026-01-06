@@ -3,7 +3,10 @@ use {
     integration_tests::{
         coordinator_helpers::{
             fixtures::{setup_crunch_fixture, ActiveModelStorage, CrunchFixture},
-            instructions::{setup_crunch_models_zerocopy_instruction, upsert_model_with_fixture},
+            instructions::{
+                setup_crunch_models_instruction, setup_crunch_models_zerocopy_instruction,
+                upsert_model_with_fixture,
+            },
         },
         utils::helpers::{fetch_zero_copy_account, setup_coordinator_test},
     },
@@ -33,13 +36,26 @@ async fn test_upsert_model_zero_copy_instruction_adds_and_updates() {
     )
     .await;
 
+    // First initialize the legacy crunch models account (empty)
+    setup_crunch_models_instruction(
+        &mut context.banks_client,
+        &signer,
+        &fixture.crunch_name,
+        fixture.crunch_pubkey,
+        fixture.crunch_models_config_pubkey,
+        fixture.crunch_models_pubkey,
+    )
+    .await
+    .unwrap();
+
+    // Then migrate to zero copy
     setup_crunch_models_zerocopy_instruction(
         &mut context.banks_client,
         &signer,
         &fixture.crunch_name,
         fixture.crunch_pubkey,
         fixture.crunch_models_config_pubkey,
-        None,
+        Some(fixture.crunch_models_pubkey),
         Some(fixture.zero_copy_pubkey),
     )
     .await

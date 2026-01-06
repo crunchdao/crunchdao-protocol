@@ -55,6 +55,11 @@ async fn test_crunch_models_migrate_to_zero_copy() {
         coordinator::ID,
     );
 
+    // Verify the legacy account was stored correctly
+    let stored_models: CrunchModels =
+        fetch_account_data(&mut context.banks_client, &fixture.crunch_models_pubkey).await;
+    assert_eq!(stored_models.models.len(), models.len());
+
     setup_crunch_models_zerocopy_instruction(
         &mut context.banks_client,
         &signer,
