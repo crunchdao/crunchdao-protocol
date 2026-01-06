@@ -4305,7 +4305,7 @@ export type Coordinator = {
             "type": "pubkey"
           },
           {
-            "name": "nextModelId",
+            "name": "nextModelIndex",
             "type": "u16"
           },
           {

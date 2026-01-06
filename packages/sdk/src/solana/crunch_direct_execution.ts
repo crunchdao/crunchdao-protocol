@@ -1,8 +1,9 @@
-import { Connection, Keypair, Transaction, TransactionSignature } from "@solana/web3.js";
+import { Connection, Keypair, PublicKey, Transaction, TransactionSignature } from "@solana/web3.js";
 import * as anchor from "@coral-xyz/anchor";
 import { Coordinator, CoordinatorIDL } from "@crunchdao/programs";
 import { AnchorProvider, Program } from "@coral-xyz/anchor";
 import {
+  CrunchData,
   CrunchService,
   CrunchServiceWithContext,
   PreparedPrize,
@@ -12,14 +13,11 @@ import { CrunchAccountServiceWithContext } from "../services/crunch-account";
 import { Prize } from "../types";
 
 export class CrunchDirectExecutionWrapper {
-  public static createForKeypair(crunchName: string, keypair: Keypair, connection?: Connection) {
+  public static createForKeypair(keypair: Keypair, connection?: Connection) {
     const wallet = new anchor.Wallet(keypair);
     const provider = new AnchorProvider(
       connection || anchor.AnchorProvider.env().connection,
-      wallet,
-      {
-        skipPreflight: true,
-      }
+      wallet
     );
 
     const coordinatorProgram = new Program(
@@ -31,16 +29,14 @@ export class CrunchDirectExecutionWrapper {
       program: coordinatorProgram,
     });
 
-    return new CrunchDirectExecutionWrapper(crunchService, crunchName);
+    return new CrunchDirectExecutionWrapper(crunchService);
   }
 
   private crunchService: CrunchService;
-  private crunchName: string;
   private provider: AnchorProvider;
 
-  private constructor(crunchService: CrunchService, crunchName: string) {
+  private constructor(crunchService: CrunchService) {
     this.crunchService = crunchService;
-    this.crunchName = crunchName;
     this.provider = crunchService.getProgram().provider as AnchorProvider;
   }
 
@@ -48,15 +44,18 @@ export class CrunchDirectExecutionWrapper {
     return this.crunchService.getProgram();
   }
 
-  public async startCrunch(startCrunchOptions?: StartCrunchOptions): Promise<TransactionSignature> {
+  public async startCrunch(
+    crunchName: string,
+    startCrunchOptions?: StartCrunchOptions
+  ): Promise<TransactionSignature> {
     const { instructions, partialSigners } = await this.crunchService.startCrunchInstruction(
-      this.crunchName,
+      crunchName,
       this.provider.wallet.publicKey,
       startCrunchOptions
     );
 
     const tx = new Transaction().add(...instructions);
-    if (partialSigners) {
+    if (partialSigners && partialSigners.length > 0) {
       const connection = this.provider.connection;
       const blockhash = await connection.getLatestBlockhash();
       tx.recentBlockhash = blockhash.blockhash;
@@ -66,25 +65,21 @@ export class CrunchDirectExecutionWrapper {
     return await this.provider.sendAndConfirm(tx);
   }
 
-  public async createCrunch(payoutAmount: number, maxModelsPerCruncher: number) {
+  public async createCrunch(crunchData: CrunchData) {
     const instruction = await this.crunchService.createCrunchInstruction(
-      {
-        name: this.crunchName,
-        payoutAmount,
-        maxModelsPerCruncher: maxModelsPerCruncher,
-      },
+      crunchData,
       this.provider.wallet.publicKey
     );
     const tx = new Transaction().add(instruction);
     return await this.provider.sendAndConfirm(tx);
   }
 
-  public async depositRewardUsdc(deposit_amount: number) {
+  public async depositRewardUsdc(crunchName: string, deposit_amount: number) {
     const crunchAccountService = CrunchAccountServiceWithContext({
       program: this.crunchService.getProgram(),
     });
     const instruction = await this.crunchService.depositRewardUsdcInstruction(
-      crunchAccountService.getCrunchAddress(this.crunchName),
+      crunchAccountService.getCrunchAddress(crunchName),
       deposit_amount,
       this.provider.wallet.publicKey
     );
@@ -92,12 +87,12 @@ export class CrunchDirectExecutionWrapper {
     return await this.provider.sendAndConfirm(tx);
   }
 
-  public async checkpointPreparePrizes(prizes: Prize[]) {
-    return await this.crunchService.checkpointPreparePrizes(this.crunchName, prizes);
+  public async checkpointPreparePrizes(crunchName: string, prizes: Prize[]) {
+    return await this.crunchService.checkpointPreparePrizes(crunchName, prizes);
   }
 
-  public async checkpointCreate(preparedPrizes: PreparedPrize[]) {
-    const instructions = await this.crunchService.checkpointCreate(this.crunchName, preparedPrizes);
+  public async checkpointCreate(crunchName: string, preparedPrizes: PreparedPrize[]) {
+    const instructions = await this.crunchService.checkpointCreate(crunchName, preparedPrizes);
     // Execute the checkpoint creation instructions
     const signatures = [];
     for (const instruction of instructions) {
@@ -106,5 +101,31 @@ export class CrunchDirectExecutionWrapper {
       signatures.push(signature);
     }
     return signatures;
+  }
+
+  public async endCrunch(crunchName: string) {
+    const instructions = await this.crunchService.endCrunchInstructions(
+      crunchName,
+      this.provider.wallet.publicKey
+    );
+    const tx = new Transaction().add(...instructions);
+    return await this.provider.sendAndConfirm(tx);
+  }
+
+  public async drainUsdcFromCrunch(crunchName: string) {
+    const instruction = await this.crunchService.drainUsdcFromCrunchInstruction(
+      crunchName,
+      this.provider.wallet.publicKey
+    );
+    const tx = new Transaction().add(instruction);
+    return await this.provider.sendAndConfirm(tx);
+  }
+
+  public async payoutMargin(crunchName: string) {
+    return await this.crunchService.payoutMargin(crunchName);
+  }
+
+  public async createTokenAccounts(crunchers: Set<PublicKey>) {
+    return await this.crunchService.createTokenAccounts(crunchers);
   }
 }

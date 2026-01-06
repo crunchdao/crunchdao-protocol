@@ -124,7 +124,7 @@ async fn assert_zero_copy_state(
         &fixture.zero_copy_pubkey,
     )
     .await;
-    assert_eq!(zero_copy.next_model_id, 1);
+    assert_eq!(zero_copy.next_model_index, 1);
     assert_eq!(zero_copy.models[0].model_key, fixture.model_pubkey);
     assert_eq!(
         zero_copy.models[0].cruncher_index,

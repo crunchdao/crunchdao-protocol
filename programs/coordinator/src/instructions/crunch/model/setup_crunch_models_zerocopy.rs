@@ -79,15 +79,15 @@ pub fn setup_crunch_models_zerocopy(ctx: Context<SetupCrunchModelsZeroCopy>) -> 
                     cruncher_index: active_model.cruncher_index,
                     _padding2: 0,
                 };
-                let next_index = crunch_models_zero_copy_account.next_model_id;
+                let next_index = crunch_models_zero_copy_account.next_model_index;
                 crunch_models_zero_copy_account.models[next_index as usize] =
                     active_model_zero_copy;
-                crunch_models_zero_copy_account.next_model_id += 1;
+                crunch_models_zero_copy_account.next_model_index += 1;
             });
         } else {
             crunch_models_zero_copy_account.models =
                 [ActiveModelZeroCopy::default(); MAX_ACTIVE_MODELS];
-            crunch_models_zero_copy_account.next_model_id = 0;
+            crunch_models_zero_copy_account.next_model_index = 0;
         }
     }
 

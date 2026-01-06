@@ -4299,7 +4299,7 @@
             "type": "pubkey"
           },
           {
-            "name": "next_model_id",
+            "name": "next_model_index",
             "type": "u16"
           },
           {

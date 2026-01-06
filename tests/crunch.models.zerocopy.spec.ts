@@ -105,7 +105,6 @@ describe("Crunch with zero copy crunch models", () => {
     log.info("coordinator program", coordinatorProgram.programId.toBase58());
 
     crunchServiceWithCoordinatorWallet = CrunchDirectExecutionWrapper.createForKeypair(
-      crunchName,
       COORDINATOR_KEYPAIR_FOR_CRUNCH
     );
 
@@ -223,7 +222,11 @@ describe("Crunch with zero copy crunch models", () => {
 
   it("creates a crunch with state created after approval", async () => {
     const payoutAmount = 100;
-    await crunchServiceWithCoordinatorWallet.createCrunch(payoutAmount, 1);
+    await crunchServiceWithCoordinatorWallet.createCrunch({
+      name: crunchName,
+      payoutAmount,
+      maxModelsPerCruncher: 1,
+    });
   });
 
   it("create crunchers", async () => {
@@ -245,7 +248,10 @@ describe("Crunch with zero copy crunch models", () => {
 
     log.info("usdc token depositing", crunchName, DEPOSIT_AMOUNT);
 
-    const txSignature = await crunchServiceWithCoordinatorWallet.depositRewardUsdc(DEPOSIT_AMOUNT);
+    const txSignature = await crunchServiceWithCoordinatorWallet.depositRewardUsdc(
+      crunchName,
+      DEPOSIT_AMOUNT
+    );
 
     await waitForConfirmation(txSignature, (program.provider as AnchorProvider).connection);
     log.info("deposited usdc", txSignature);
@@ -258,7 +264,7 @@ describe("Crunch with zero copy crunch models", () => {
   });
 
   it("starts a crunch after the deposit is made", async () => {
-    const startTxSignature = await crunchServiceWithCoordinatorWallet.startCrunch({
+    const startTxSignature = await crunchServiceWithCoordinatorWallet.startCrunch(crunchName, {
       useZeroCopyCrunchModels: true,
     });
 
@@ -405,8 +411,14 @@ describe("Crunch with zero copy crunch models", () => {
     const totalPrizeAmount = prizes.reduce((acc, prize) => acc + Number(prize.prize), 0);
 
     log.info("initializing payout checkpoint with prizes", prizes);
-    const preparedPrizes = await crunchServiceWithCoordinatorWallet.checkpointPreparePrizes(prizes);
-    const signatures = await crunchServiceWithCoordinatorWallet.checkpointCreate(preparedPrizes);
+    const preparedPrizes = await crunchServiceWithCoordinatorWallet.checkpointPreparePrizes(
+      crunchName,
+      prizes
+    );
+    const signatures = await crunchServiceWithCoordinatorWallet.checkpointCreate(
+      crunchName,
+      preparedPrizes
+    );
     log.info("initialized payout checkpoint", signatures);
 
     const checkpointAccountWithAddress = await crunchAccountService.getCurrentCheckpoint(

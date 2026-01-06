@@ -51,7 +51,7 @@ impl Default for ActiveModel {
 #[repr(C)]
 pub struct CrunchModelsZeroCopy {
     pub crunch_id: Pubkey,
-    pub next_model_id: u16,
+    pub next_model_index: u16,
     pub models: [ActiveModel; MAX_ACTIVE_MODELS],
 }
 
@@ -70,7 +70,7 @@ impl CrunchModelsZeroCopy {
         model_key: &Pubkey,
         max_models_per_cruncher: u8,
     ) -> Result<()> {
-        let model_slice = &self.models[..self.next_model_id as usize];
+        let model_slice = &self.models[..self.next_model_index as usize];
         let model_by_model_id_index_option = model_slice.iter().position(|active_model| {
             active_model.cruncher_index == cruncher_index && active_model.model_key == *model_key
         });
@@ -100,13 +100,13 @@ impl CrunchModelsZeroCopy {
                     cruncher_index: cruncher_index,
                     _padding2: 0,
                 };
-                let next_index = self.next_model_id;
+                let next_index = self.next_model_index;
                 require!(
                     next_index < self.models.len() as u16,
                     ErrorCode::ActiveModelsOverflow
                 );
                 self.models[next_index as usize] = active_model;
-                self.next_model_id += 1;
+                self.next_model_index += 1;
             }
         }
         Ok(())

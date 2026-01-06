@@ -33,7 +33,7 @@ type PayoutCheckpoint = IdlAccounts<Coordinator>["checkpoint"];
 export type HardwareType = "GPU" | "CPU" | "";
 export type DesiredState = "START" | "STOP" | "";
 
-type CrunchData = {
+export type CrunchData = {
   name: string;
   payoutAmount: number;
   maxModelsPerCruncher: number;

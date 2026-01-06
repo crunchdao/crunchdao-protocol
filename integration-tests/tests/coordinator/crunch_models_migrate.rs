@@ -78,7 +78,7 @@ async fn test_crunch_models_migrate_to_zero_copy() {
     )
     .await;
     assert_eq!(migrated.crunch_id, fixture.crunch_pubkey);
-    assert_eq!(migrated.next_model_id as usize, models.len());
+    assert_eq!(migrated.next_model_index as usize, models.len());
     for (idx, original) in models.iter().enumerate() {
         let migrated_model = migrated.models[idx];
         assert_eq!(migrated_model.model_key, original.model_key);
