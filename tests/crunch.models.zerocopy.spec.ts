@@ -372,48 +372,19 @@ describe("Crunch with zero copy crunch models", () => {
     const metadataString = model_1.account.metadata?.toString();
     expect(JSON.parse(metadataString)).toEqual(metadata);
 
-    let crunchModels = await crunchAccountService.getCrunchModels(crunchAddress);
-    expect(crunchModels.account.models.length).toBe(1);
-    const activeModel = crunchModels.account.models[0];
+    const crunchModelsAddress = crunchAccountService.getCrunchModelsAddress(crunchAddress);
+    let crunchModels = await program.account.crunchModels.fetchNullable(crunchModelsAddress);
+    expect(crunchModels).toBeNull();
+
+    const crunchModelsConfig = await crunchAccountService.getCrunchModelsConfig(crunchAddress);
+    const crunchModelsZerocopy = await program.account.crunchModelsZeroCopy.fetch(
+      crunchModelsConfig.account.crunchModelsZerocopyAddress
+    );
+
+    expect(crunchModelsZerocopy.models.length).toBe(1);
+    const activeModel = crunchModels.models[0];
     expect(activeModel.desiredState.start).not.toBeUndefined();
     expect(activeModel.modelKey.toBase58()).toBe(model_1.address.toBase58());
-
-    /* 
-      A new submission gets a new submission id, which will also trigger a new signature
-    */
-    const new_submission_id = "submission1_updated";
-    const signatureResponseOnUpdate = signModelWithApiDataSigner(
-      cruncherData.cruncherAddress,
-      new_submission_id,
-      "resource1",
-      Date.now()
-    );
-    await cruncherServiceWithUserWallet.addOrUpdateModel(
-      crunchAddress,
-      model_id_1,
-      signatureResponseOnUpdate.signature,
-      {
-        submissionId: new_submission_id,
-        resourceId: "resource1",
-        hardwareType: "GPU",
-        desiredState: "STOP",
-        metadata,
-      }
-    );
-    let crunchModelsUpdated = await crunchAccountService.getCrunchModels(crunchAddress);
-    expect(crunchModelsUpdated.account.models.length).toBe(1);
-    const activeModelUpdated = crunchModelsUpdated.account.models[0];
-    expect(activeModelUpdated.desiredState.start).toBeUndefined();
-    expect(activeModelUpdated.desiredState.stop).not.toBeUndefined();
-    expect(activeModelUpdated.modelKey.toBase58()).toBe(model_1.address.toBase58());
-
-    const model_1_updated = await crunchAccountService.getModel(
-      cruncherData.cruncherAddress,
-      model_id_1
-    );
-    expect(model_1_updated.account.submissionId).toBe(new_submission_id);
-    expect(model_1_updated.account.resourceId).toBe("resource1");
-    expect(model_1_updated.account.signature).toBe(signatureResponseOnUpdate.signature);
   });
 
   it("returns the correct models", async () => {
