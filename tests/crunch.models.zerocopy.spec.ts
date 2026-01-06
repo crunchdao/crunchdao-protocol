@@ -1,13 +1,13 @@
 import * as anchor from "@coral-xyz/anchor";
 import { AnchorProvider, Program } from "@coral-xyz/anchor";
-import { PublicKey, Transaction } from "@solana/web3.js";
+import { PublicKey } from "@solana/web3.js";
 import { ASSOCIATED_TOKEN_PROGRAM_ID, TOKEN_PROGRAM_ID } from "@solana/spl-token";
 import {
   getAccount,
   getAssociatedTokenAddressSync,
   getOrCreateAssociatedTokenAccount,
 } from "@solana/spl-token/";
-import { Coordinator, CoordinatorPool, Staking, StakingIDL } from "@crunchdao/programs";
+import { Coordinator, CoordinatorPool } from "@crunchdao/programs";
 import {
   CrunchServiceWithContext,
   CrunchService,
@@ -19,6 +19,7 @@ import {
   requestAirdrop,
   log,
   setLevel,
+  CrunchAccountServiceWithContext,
 } from "@crunchdao/sdk";
 import { signModel } from "@crunchdao/sdk/model-sign";
 import { loadKeypair } from "@crunchdao/shared-cli";
@@ -30,12 +31,14 @@ import {
   CrunchModelsService,
   clientConfigFromProgram,
   ModelDesiredState,
+  CrunchDirectExecutionWrapper,
 } from "@crunchdao/sdk";
 import { cruncherDataFromService } from "./crunch.spec.helpers";
 import {
   getPrizes,
   setupCoordinatorPoolProgram,
   setupProgram,
+  setupStakingProgram,
   signRemotePayer,
 } from "./spec.utils";
 import {
@@ -83,33 +86,28 @@ describe("Crunch with zero copy crunch models", () => {
   const CRUNCHER_NAME = "boris";
 
   let crunchAddress: PublicKey;
-  let crunchServiceWithCoordinatorWallet: CrunchService;
+  let crunchServiceWithCoordinatorWallet: CrunchDirectExecutionWrapper;
   let crunchServiceWithAuthorityWallet: CrunchService;
   let cruncherServiceWithUserWallet: CruncherService;
 
   let crunchAccountService: CrunchAccountService;
   let programWithUserKeypair: Program<Coordinator>;
 
-  let stakingProgram: Program<Staking>;
   let coordinatorPoolProgram: Program<CoordinatorPool>; // For season operations
 
   beforeAll(async () => {
     // ***** SETUP COORDINATOR WALLET AND PROGRAM *****
     const coordinatorProgram = await setupProgram(COORDINATOR_KEYPAIR_FOR_CRUNCH);
-
-    log.info("coordinator program", coordinatorProgram.programId.toBase58());
-
-    crunchServiceWithCoordinatorWallet = CrunchServiceWithContext({
+    crunchAccountService = CrunchAccountServiceWithContext({
       program: coordinatorProgram,
     });
 
-    crunchAccountService = crunchServiceWithCoordinatorWallet.getAccountService();
+    log.info("coordinator program", coordinatorProgram.programId.toBase58());
 
-    const coordinatorWallet = (
-      crunchServiceWithCoordinatorWallet.getProgram().provider as AnchorProvider
-    ).wallet;
-
-    log.info("coordinator program wallet key", coordinatorWallet.publicKey.toBase58());
+    crunchServiceWithCoordinatorWallet = CrunchDirectExecutionWrapper.createForKeypair(
+      crunchName,
+      COORDINATOR_KEYPAIR_FOR_CRUNCH
+    );
 
     // ***** SETUP AUTHORITY WALLET AND PROGRAM *****
 
@@ -131,7 +129,7 @@ describe("Crunch with zero copy crunch models", () => {
       getPriorityFee: getPriorityFee,
     });
 
-    const connection = crunchServiceWithCoordinatorWallet.getProgram().provider.connection;
+    const connection = coordinatorProgram.provider.connection;
 
     await requestAirdrop(connection, AUTHORITY_KEYPAIR.publicKey, 100);
 
@@ -141,10 +139,9 @@ describe("Crunch with zero copy crunch models", () => {
     crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
 
     //setup the ATAs for foundation and burn wallets
-    const program = crunchServiceWithCoordinatorWallet.getProgram();
     const config = await crunchAccountService.getCoordinatorConfig();
     await getOrCreateAssociatedTokenAccount(
-      program.provider.connection,
+      connection,
       AUTHORITY_KEYPAIR,
       config.usdcMint,
       config.foundationWallet,
@@ -156,7 +153,7 @@ describe("Crunch with zero copy crunch models", () => {
     );
 
     await getOrCreateAssociatedTokenAccount(
-      program.provider.connection,
+      connection,
       AUTHORITY_KEYPAIR,
       config.usdcMint,
       config.burnWallet,
@@ -167,11 +164,10 @@ describe("Crunch with zero copy crunch models", () => {
       ASSOCIATED_TOKEN_PROGRAM_ID
     );
 
-    const provider = program.provider as AnchorProvider;
-    stakingProgram = new Program<Staking>(StakingIDL, provider);
-
+    const stakingProgram = await setupStakingProgram(COORDINATOR_KEYPAIR_FOR_CRUNCH);
     coordinatorPoolProgram = await setupCoordinatorPoolProgram(COORDINATOR_KEYPAIR_FOR_CRUNCH);
 
+    const provider = stakingProgram.provider as AnchorProvider;
     await initializeTestAccounts({
       stakingProgram,
       poolProgram: coordinatorPoolProgram,
@@ -227,16 +223,7 @@ describe("Crunch with zero copy crunch models", () => {
 
   it("creates a crunch with state created after approval", async () => {
     const payoutAmount = 100;
-    const instruction = await crunchServiceWithCoordinatorWallet.createCrunchInstruction(
-      {
-        name: crunchName,
-        payoutAmount,
-        maxModelsPerCruncher: 1,
-      },
-      COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey
-    );
-    const tx = new Transaction().add(instruction);
-    await crunchServiceWithCoordinatorWallet.getProgram().provider.sendAndConfirm(tx);
+    await crunchServiceWithCoordinatorWallet.createCrunch(payoutAmount, 1);
   });
 
   it("create crunchers", async () => {
@@ -258,15 +245,7 @@ describe("Crunch with zero copy crunch models", () => {
 
     log.info("usdc token depositing", crunchName, DEPOSIT_AMOUNT);
 
-    const instruction = await crunchServiceWithCoordinatorWallet.depositRewardUsdcInstruction(
-      crunchAddress,
-      DEPOSIT_AMOUNT,
-      COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey
-    );
-    const tx = new Transaction().add(instruction);
-    const txSignature = await crunchServiceWithCoordinatorWallet
-      .getProgram()
-      .provider.sendAndConfirm(tx);
+    const txSignature = await crunchServiceWithCoordinatorWallet.depositRewardUsdc(DEPOSIT_AMOUNT);
 
     await waitForConfirmation(txSignature, (program.provider as AnchorProvider).connection);
     log.info("deposited usdc", txSignature);
@@ -279,24 +258,9 @@ describe("Crunch with zero copy crunch models", () => {
   });
 
   it("starts a crunch after the deposit is made", async () => {
-    const [startInstructions, partialSigners] =
-      await crunchServiceWithCoordinatorWallet.startCrunchInstruction(
-        crunchName,
-        COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey,
-        {
-          useZeroCopyCrunchModels: true,
-        }
-      );
-    const startTx = new Transaction().add(...startInstructions);
-    const provider = crunchServiceWithCoordinatorWallet.getProgram().provider;
-    const connection = provider.connection;
-    const blockhash = await connection.getLatestBlockhash();
-    startTx.recentBlockhash = blockhash.blockhash;
-    startTx.feePayer = (provider as AnchorProvider).wallet.publicKey;
-    startTx.partialSign(...partialSigners);
-    const startTxSignature = await crunchServiceWithCoordinatorWallet
-      .getProgram()
-      .provider.sendAndConfirm(startTx);
+    const startTxSignature = await crunchServiceWithCoordinatorWallet.startCrunch({
+      useZeroCopyCrunchModels: true,
+    });
 
     log.info("started crunch in transaction", startTxSignature);
 
@@ -441,24 +405,8 @@ describe("Crunch with zero copy crunch models", () => {
     const totalPrizeAmount = prizes.reduce((acc, prize) => acc + Number(prize.prize), 0);
 
     log.info("initializing payout checkpoint with prizes", prizes);
-    const preparedPrizes = await crunchServiceWithCoordinatorWallet.checkpointPreparePrizes(
-      crunchName,
-      prizes
-    );
-    const instructions = await crunchServiceWithCoordinatorWallet.checkpointCreate(
-      crunchName,
-      preparedPrizes
-    );
-
-    // Execute the checkpoint creation instructions
-    const signatures = [];
-    for (const instruction of instructions) {
-      const tx = new Transaction().add(instruction);
-      const signature = await crunchServiceWithCoordinatorWallet
-        .getProgram()
-        .provider.sendAndConfirm(tx);
-      signatures.push(signature);
-    }
+    const preparedPrizes = await crunchServiceWithCoordinatorWallet.checkpointPreparePrizes(prizes);
+    const signatures = await crunchServiceWithCoordinatorWallet.checkpointCreate(preparedPrizes);
     log.info("initialized payout checkpoint", signatures);
 
     const checkpointAccountWithAddress = await crunchAccountService.getCurrentCheckpoint(

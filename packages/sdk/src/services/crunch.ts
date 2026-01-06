@@ -48,7 +48,7 @@ type CrunchGetData = {
   payoutAmount: number;
 };
 
-type PreparedPrize = {
+export type PreparedPrize = {
   prize: number;
   cruncherIndex: number;
   cruncherAddress: PublicKey;
@@ -111,7 +111,10 @@ export type CrunchService = {
     crunchName: string,
     signer: PublicKey,
     startCrunchOptions?: StartCrunchOptions
-  ) => Promise<[TransactionInstruction[], partialSigners: Keypair[]]>;
+  ) => Promise<{
+    instructions: TransactionInstruction[];
+    partialSigners: Keypair[];
+  }>;
   endCrunchInstructions: (
     crunchName: string,
     signer: PublicKey
@@ -233,22 +236,25 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     crunchName: string,
     signer: PublicKey,
     startCrunchOptions?: StartCrunchOptions
-  ): Promise<[TransactionInstruction[], signers: Keypair[]]> {
+  ): Promise<{
+    instructions: TransactionInstruction[];
+    partialSigners: Keypair[];
+  }> {
     const useZeroCopyCrunchModels = startCrunchOptions?.useZeroCopyCrunchModels || false;
 
     const config = await crunchAccountService.getCoordinatorConfig();
 
-    const startInstructions: TransactionInstruction[] = [];
+    const instructions: TransactionInstruction[] = [];
     const partialSigners: Keypair[] = [];
     if (useZeroCopyCrunchModels) {
       const crunchModelsKp = await withCreateZeroCopyCrunchModels(
         program.provider.connection,
         signer,
         program.programId,
-        startInstructions
+        instructions
       );
       partialSigners.push(crunchModelsKp);
-      startInstructions.push(
+      instructions.push(
         await program.methods
           .setupCrunchModelsZerocopy(crunchName)
           .accountsPartial({
@@ -259,7 +265,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
           .instruction()
       );
     } else {
-      startInstructions.push(
+      instructions.push(
         await program.methods
           .setupCrunchModels(crunchName)
           .accounts({
@@ -269,7 +275,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       );
     }
 
-    startInstructions.push(
+    instructions.push(
       await program.methods
         .startCrunch(crunchName)
         .accounts({
@@ -279,7 +285,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
         .instruction()
     );
 
-    return [startInstructions, partialSigners];
+    return { instructions, partialSigners };
   }
 
   async function endCrunchInstructions(

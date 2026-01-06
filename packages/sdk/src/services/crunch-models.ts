@@ -71,7 +71,7 @@ export class CrunchModelsService {
         .map((m) => ({
           modelKey: m.modelKey,
           cruncherIndex: m.cruncherIndex,
-          desiredState: m.desiredState == 1 ? ModelDesiredState.Start : ModelDesiredState.Stop,
+          desiredState: m.desiredState == 0 ? ModelDesiredState.Start : ModelDesiredState.Stop,
         }));
     } else {
       const crunchModels = await this.crunchAccountService.getCrunchModels(this.crunchAddress);

@@ -878,7 +878,7 @@ describe("Crunch lifecycle", () => {
 
     await expect(
       async () =>
-        await cruncherServiceWithUserWallet.addOrUpdateModel(
+        await cruncherServiceWithUserWallet.addModel(
           crunchAddress,
           "id1",
           signatureResponse.signature,

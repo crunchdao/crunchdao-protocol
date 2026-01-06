@@ -22,6 +22,8 @@ export { createRemoteSigner } from "./services/transaction-remote";
 export * from "./config";
 export * from "./utils";
 
+export * from "./solana";
+
 export * from "./constants";
 export {
   getCoordinatorAddress,
