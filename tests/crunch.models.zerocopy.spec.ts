@@ -27,6 +27,9 @@ import {
   CruncherServiceWithContext,
   getPriorityFeeMedian,
   waitForConfirmation,
+  CrunchModelsService,
+  clientConfigFromProgram,
+  ModelDesiredState,
 } from "@crunchdao/sdk";
 import { cruncherDataFromService } from "./crunch.spec.helpers";
 import {
@@ -40,10 +43,6 @@ import {
   initializeTestAccounts,
   preparePoolForCoordinator,
 } from "./spec.accounts.initialize";
-
-export const USER_WITHTOKENACCOUNTS_KEYPAIR = loadKeypair(
-  "./accounts/user-without_atas-keypair.json"
-);
 
 setLevel("silent");
 
@@ -336,9 +335,6 @@ describe("Crunch with zero copy crunch models", () => {
 
   it("adds a models by a cruncher that is registered for the crunch", async () => {
     const program = cruncherServiceWithUserWallet.getProgram();
-    const models = await program.account.model.all();
-    log.info("models", models);
-    expect(models.length).toBe(0);
 
     const cruncherData = await cruncherDataFromService(cruncherServiceWithUserWallet);
 
@@ -372,18 +368,13 @@ describe("Crunch with zero copy crunch models", () => {
     const metadataString = model_1.account.metadata?.toString();
     expect(JSON.parse(metadataString)).toEqual(metadata);
 
-    const crunchModelsAddress = crunchAccountService.getCrunchModelsAddress(crunchAddress);
-    let crunchModels = await program.account.crunchModels.fetchNullable(crunchModelsAddress);
-    expect(crunchModels).toBeNull();
+    const clientConfig = await clientConfigFromProgram(program);
+    const crunchModelsSvc = new CrunchModelsService(crunchAddress, clientConfig);
 
-    const crunchModelsConfig = await crunchAccountService.getCrunchModelsConfig(crunchAddress);
-    const crunchModelsZerocopy = await program.account.crunchModelsZeroCopy.fetch(
-      crunchModelsConfig.account.crunchModelsZerocopyAddress
-    );
-
-    expect(crunchModelsZerocopy.models.length).toBe(1);
-    const activeModel = crunchModels.models[0];
-    expect(activeModel.desiredState.start).not.toBeUndefined();
+    const crunchModels = await crunchModelsSvc.getCrunchModels();
+    expect(crunchModels.length).toBe(1);
+    const activeModel = crunchModels[0];
+    expect(activeModel.desiredState).toBe(ModelDesiredState.Start);
     expect(activeModel.modelKey.toBase58()).toBe(model_1.address.toBase58());
   });
 

@@ -1,5 +1,4 @@
 use crate::errors::ErrorCode;
-use crate::state::crunch_models::ActiveModel;
 use crate::state::crunch_models::CrunchModels;
 use crate::state::crunch_models::CrunchModelsConfig;
 use crate::state::crunch_models_zerocopy::MAX_ACTIVE_MODELS;
@@ -8,7 +7,7 @@ use crate::state::crunch_models_zerocopy::{
 };
 use crate::{
     constants::{ANCHOR_DISCRIMINATOR, CRUNCH_MODELS_CONFIG_SEED, CRUNCH_MODELS_SEED, CRUNCH_SEED},
-    state::{Crunch, CrunchState},
+    state::Crunch,
 };
 use anchor_lang::prelude::*;
 

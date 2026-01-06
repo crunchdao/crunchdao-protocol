@@ -7,8 +7,8 @@ pub const MAX_ACTIVE_MODELS: usize = 5000;
 
 #[repr(C)]
 pub enum DesiredState {
-    START = 0,
-    STOP = 1,
+    START = 1,
+    STOP = 2,
 }
 
 impl FromStr for DesiredState {

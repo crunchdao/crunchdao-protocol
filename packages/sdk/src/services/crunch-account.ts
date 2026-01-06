@@ -20,6 +20,7 @@ import {
   CruncherAccount,
   CrunchModelsAccount,
   CrunchModelsConfig,
+  CrunchModelsZeroCopy,
   ModelAccount,
 } from "../types";
 import {
@@ -66,6 +67,10 @@ export type CrunchAccountService = {
     crunch: PublicKey,
     commitment?: Commitment
   ) => Promise<AccountWithAddress<CrunchModelsAccount>>;
+  getCrunchModelsZeroCopy: (
+    address: PublicKey,
+    commitment?: Commitment
+  ) => Promise<CrunchModelsZeroCopy>;
   getCheckpointAddress: (crunchAddress: PublicKey, checkpointIndex: number) => PublicKey;
   getCheckpointsForCrunch: (crunchAddress: PublicKey) => Promise<AccountWithAddress<Checkpoint>[]>;
   getCheckpoint: (checkpointAddress: PublicKey, commitment?: Commitment) => Promise<Checkpoint>;
@@ -236,6 +241,13 @@ export const CrunchAccountServiceWithContext = function (
     };
   };
 
+  const getCrunchModelsZeroCopy = async (
+    address: PublicKey,
+    commitment?: Commitment
+  ): Promise<CrunchModelsZeroCopy> => {
+    return await program.account.crunchModelsZeroCopy.fetch(address, commitment);
+  };
+
   const getCheckpointAddress = (crunchAddress: PublicKey, checkpointIndex: number): PublicKey => {
     const checkpointIndexBytes = Buffer.alloc(2);
     checkpointIndexBytes.writeUInt16LE(checkpointIndex, 0);
@@ -353,6 +365,7 @@ export const CrunchAccountServiceWithContext = function (
     getModel,
     getCrunchModelsAddress,
     getCrunchModels,
+    getCrunchModelsZeroCopy,
     getCheckpointAddress,
     getCurrentCheckpoint,
     getCheckpoint,

@@ -12,3 +12,4 @@ export * from "./bigint";
 export * from "./position-data";
 export * from "./crunch-format";
 export * from "./apy";
+export * from "./client";
