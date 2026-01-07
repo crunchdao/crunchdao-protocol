@@ -1,5 +1,11 @@
 # @crunchdao/sdk
 
+## 8.3.2
+
+### Patch Changes
+
+- [#328](https://github.com/crunchdao/crunchdao-protocol/pull/328) [`10280d3`](https://github.com/crunchdao/crunchdao-protocol/commit/10280d359d5223176a39dbe971076ae3da9c7056) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Generate new random hotkey value from keypair. unique is just a counterl
+
 ## 8.3.1
 
 ### Patch Changes

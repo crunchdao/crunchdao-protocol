@@ -23,27 +23,9 @@ impl FromStr for HardwareType {
 }
 
 #[derive(InitSpace, AnchorSerialize, AnchorDeserialize, Clone, Debug, PartialEq, Eq)]
-pub enum DesiredState {
-    START,
-    STOP,
-}
-
-#[derive(InitSpace, AnchorSerialize, AnchorDeserialize, Clone, Debug, PartialEq, Eq)]
 pub enum ModelHost {
     PHALA,
     AWSECS,
-}
-
-impl FromStr for DesiredState {
-    type Err = String;
-
-    fn from_str(input: &str) -> std::result::Result<DesiredState, String> {
-        match input {
-            "START" => Ok(DesiredState::START),
-            "STOP" => Ok(DesiredState::STOP),
-            _ => Err(format!("'{}' is not a valid DesiredState", input)),
-        }
-    }
 }
 
 #[account]
@@ -64,25 +46,4 @@ pub struct Model {
     pub signature: String,
     #[max_len(MAX_METADATA_FIELD_LENGTH)]
     pub metadata: Vec<u8>,
-}
-
-#[account]
-#[derive(InitSpace)]
-pub struct CrunchModels {
-    pub initialized: bool,
-    pub bump: u8,
-    pub crunch_id: Pubkey,
-    //higher than 290 will cause the program to fail with the following error:
-    //Account data size realloc limited to 10240 in inner instructions
-    //which is almost consistent with 10240 = 1 (initialized) + 32 (crunch_id) + 290 * (32 + 1 + 2))
-    //there is some more overhead for the vec lenght and the discriminator
-    #[max_len(290)]
-    pub models: Vec<ActiveModel>,
-}
-
-#[derive(InitSpace, AnchorSerialize, AnchorDeserialize, Clone, Debug, PartialEq, Eq)]
-pub struct ActiveModel {
-    pub model_key: Pubkey,
-    pub desired_state: DesiredState,
-    pub cruncher_index: u16,
 }

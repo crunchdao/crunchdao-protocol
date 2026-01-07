@@ -1,28 +1,19 @@
 import * as anchor from "@coral-xyz/anchor";
-import { PublicKey, Transaction } from "@solana/web3.js";
+import { PublicKey } from "@solana/web3.js";
 import { loadKeypair } from "@crunchdao/shared-cli";
-import { rejectCoordinator, requestAirdrop } from "@crunchdao/sdk";
+import { requestAirdrop } from "@crunchdao/sdk";
 import { AnchorProvider, Program } from "@coral-xyz/anchor";
-import {
-  getNetworkConstants,
-  CrunchService,
-  CrunchServiceWithContext,
-  log,
-  waitForConfirmation,
-} from "@crunchdao/sdk";
+import { getNetworkConstants, log } from "@crunchdao/sdk";
 import {
   approveCoordinator,
   registerCoordinator,
   getCoordinator,
-  getCoordinatorAddress,
   getCoordinatorConfig,
-  getActiveCoordinator,
-  usdcInLowestDenomination,
   CruncherServiceWithContext,
 } from "@crunchdao/sdk";
-import { CoordinatorIDL, CoordinatorPool, Staking, StakingIDL } from "@crunchdao/programs";
+import { CoordinatorPool, Staking, StakingIDL } from "@crunchdao/programs";
 import { setupCoordinatorPoolProgram, setupProgram, signRemotePayer } from "./spec.utils";
-import { initializeTestAccounts, preparePoolForCoordinator } from "./spec.accounts.initialize";
+import { initializeTestAccounts } from "./spec.accounts.initialize";
 
 const AUTHORITY_KEYPAIR = loadKeypair("./accounts/deploy-keypair.json");
 const TEMP_ADMIN_AUTHORITY_KEYPAIR = loadKeypair("./accounts/user.json");
@@ -30,15 +21,11 @@ const COORDINATOR_KEYPAIR = loadKeypair("./accounts/coordinator.json");
 const USER_KEYPAIR = loadKeypair("./accounts/user.json");
 const { USDC_TOKEN } = getNetworkConstants("localnet");
 
-const coordinatorAddress = new PublicKey(CoordinatorIDL.address);
-
 describe("coordinator", () => {
   let coordinatorProgram;
   let adminCoordinatorProgram;
   let tempAdminProgram;
   let wallet;
-  let crunchService: CrunchService;
-  let crunchServiceWithAuthorityWallet;
 
   let stakingProgram: Program<Staking>;
   let coordinatorPoolProgram: Program<CoordinatorPool>;
@@ -50,14 +37,6 @@ describe("coordinator", () => {
     tempAdminProgram = await setupProgram(TEMP_ADMIN_AUTHORITY_KEYPAIR);
     // 2VfSp ....
     coordinatorProgram = await setupProgram(COORDINATOR_KEYPAIR);
-
-    crunchService = CrunchServiceWithContext({
-      program: coordinatorProgram,
-    });
-
-    crunchServiceWithAuthorityWallet = CrunchServiceWithContext({
-      program: adminCoordinatorProgram,
-    });
 
     let currentSignRemotePayer = signRemotePayer;
     const programWithUserKeypair = await setupProgram(USER_KEYPAIR);
@@ -224,8 +203,6 @@ describe("coordinator", () => {
   }, 30000);
 
   it("Create Coordinator", async () => {
-    const currentCoordinators = (await getActiveCoordinator(coordinatorProgram)).length;
-    //expect(currentCoordinators).toEqual(0);
     const coordinatorOwnerKey = coordinatorProgram.provider.wallet.publicKey;
 
     //register the authority account as a coordinator, to be able to slash the original coordinator and replace it with the authority account coordinator
@@ -244,92 +221,5 @@ describe("coordinator", () => {
     expect(testCoordinator.owner).toEqual(coordinatorOwnerKey);
     expect(testCoordinator.bump).not.toBeNull();
     log.info("Coordinator info: ", testCoordinator);
-
-    /////////////////////////
-    // Test approveCoordinator
-    //////////////////////////
-
-    await expect(async () => {
-      const instruction = await crunchService.createCrunchInstruction(
-        {
-          name: "test",
-          payoutAmount: usdcInLowestDenomination(100),
-          maxModelsPerCruncher: 2,
-        },
-        coordinatorOwnerKey
-      );
-      const tx = new Transaction().add(instruction);
-      await crunchService.getProgram().provider.sendAndConfirm(tx);
-    }).rejects.toThrow("OnlyApprovedCoordinatorsAllowed");
-
-    log.info("approving coordinator with authority: ", coordinatorOwnerKey.toBase58());
-    log.info("coordinator address: ", coordinatorAddress);
-    const approveTx = await approveCoordinator(adminCoordinatorProgram, coordinatorOwnerKey);
-    log.info("approved coordinator tx", approveTx);
-
-    const approvedCoordinator = await getCoordinator(coordinatorProgram, coordinatorOwnerKey);
-
-    expect(approvedCoordinator.state).toEqual({ approved: {} });
-    const activeCoordinators = await getActiveCoordinator(coordinatorProgram);
-    expect(activeCoordinators).toHaveLength(currentCoordinators + 2);
-
-    await preparePoolForCoordinator(COORDINATOR_KEYPAIR);
-    const crunchName = "test coordinator rejection";
-    const createInstruction = await crunchService.createCrunchInstruction(
-      {
-        name: crunchName,
-        payoutAmount: 100,
-        maxModelsPerCruncher: 2,
-      },
-      coordinatorOwnerKey
-    );
-    const createTx = new Transaction().add(createInstruction);
-    const txCreateCrunch = await crunchService.getProgram().provider.sendAndConfirm(createTx);
-    log.info("created crunch tx", txCreateCrunch);
-
-    log.info("rejecting coordinator with authority: ", coordinatorOwnerKey.toBase58());
-    await rejectCoordinator(adminCoordinatorProgram, coordinatorOwnerKey);
-
-    const rejectedCoordinator = await getCoordinator(coordinatorProgram, coordinatorOwnerKey);
-
-    expect(rejectedCoordinator.state).toEqual({ rejected: {} });
-    const rejectedCoordinators = await getActiveCoordinator(coordinatorProgram);
-    expect(rejectedCoordinators).toHaveLength(currentCoordinators + 2 - 1);
-
-    const config = await crunchService.getAccountService().getCoordinatorConfig();
-    const crunchAddress = await crunchService.getAccountService().getCrunchAddress(crunchName);
-    const crunch = await crunchService.getAccountService().getCrunch(crunchAddress);
-
-    const coordinatorAuthorityPubkey = getCoordinatorAddress(config.coordinatorAdminAuthority);
-    expect(crunch.coordinator).toEqual(coordinatorAuthorityPubkey);
-
-    //native transfer instruction, rejected coordinator can do that
-    const depositInstruction = await crunchService.depositRewardUsdcInstruction(
-      crunchAddress,
-      1000,
-      coordinatorOwnerKey
-    );
-    const depositTx = new Transaction().add(depositInstruction);
-    var txDeposit = await crunchService.getProgram().provider.sendAndConfirm(depositTx);
-    await waitForConfirmation(txDeposit, adminCoordinatorProgram.provider.connection);
-
-    await expect(async () => {
-      const instruction = await crunchService.startCrunchInstruction(
-        crunchName,
-        coordinatorOwnerKey
-      );
-      const tx = new Transaction().add(instruction);
-      await crunchService.getProgram().provider.sendAndConfirm(tx);
-    }).rejects.toThrow("ConstraintSeeds");
-
-    //now try start as the coordinator based on the authority account
-    const startInstruction = await crunchServiceWithAuthorityWallet.startCrunchInstruction(
-      crunchName,
-      AUTHORITY_KEYPAIR.publicKey
-    );
-    const startTx = new Transaction().add(startInstruction);
-    await crunchServiceWithAuthorityWallet.getProgram().provider.sendAndConfirm(startTx);
-    const activeCrunch = await crunchService.getAccountService().getCrunch(crunchAddress);
-    expect(activeCrunch.state).toEqual({ started: {} });
   }, 30000);
 });

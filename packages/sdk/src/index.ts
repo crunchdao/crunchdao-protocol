@@ -14,12 +14,15 @@ export * from "./services/crunch";
 export * from "./services/crunch-account";
 export * from "./services/cruncher";
 export * from "./services/multisig";
+export * from "./services/crunch-models";
 export * from "./types";
 export * from "./services/priorityfee";
 export { createRemoteSigner } from "./services/transaction-remote";
 
 export * from "./config";
 export * from "./utils";
+
+export * from "./solana";
 
 export * from "./constants";
 export {

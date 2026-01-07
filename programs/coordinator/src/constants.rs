@@ -35,6 +35,9 @@ pub const CRUNCHER_SEED: &str = CRUNCHER_SEED_CONSTANT;
 pub const CRUNCH_MODELS_SEED: &str = "crunch_models";
 
 #[constant]
+pub const CRUNCH_MODELS_CONFIG_SEED: &str = "crunch_models_config";
+
+#[constant]
 pub const MODEL_SEED: &str = "model";
 
 #[constant]

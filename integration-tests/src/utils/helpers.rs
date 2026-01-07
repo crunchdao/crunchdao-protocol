@@ -1,8 +1,13 @@
 use {
     anchor_lang::{AccountDeserialize, ZeroCopy},
-    solana_program_test::BanksClient,
+    solana_program_test::{BanksClient, ProgramTest, ProgramTestContext},
     solana_sdk::{
-        instruction::Instruction, pubkey::Pubkey, signature::Keypair, transaction::Transaction,
+        account::Account,
+        instruction::Instruction,
+        pubkey::Pubkey,
+        signature::{Keypair, Signer},
+        system_program,
+        transaction::Transaction,
     },
 };
 
@@ -73,6 +78,32 @@ pub async fn submit_transaction(
         .process_transaction(transaction)
         .await
         .map_err(|e| format!("{} failed: {:?}", operation_name, e).into())
+}
+
+/// Create a ProgramTest context preloaded with the coordinator program and the provided wallets.
+pub async fn setup_coordinator_test(funded_signers: &[&Keypair]) -> ProgramTestContext {
+    let manifest_dir = env!("CARGO_MANIFEST_DIR");
+    let deploy_dir = format!("{}/../target/deploy", manifest_dir);
+    std::env::set_var("SBF_OUT_DIR", &deploy_dir);
+
+    let mut program_test = ProgramTest::default();
+    program_test.prefer_bpf(true);
+    program_test.add_program("coordinator", coordinator::ID, None);
+
+    for signer in funded_signers {
+        program_test.add_account(
+            signer.pubkey(),
+            Account {
+                lamports: 10_000_000_000,
+                data: vec![],
+                owner: system_program::ID,
+                executable: false,
+                rent_epoch: 0,
+            },
+        );
+    }
+
+    program_test.start_with_context().await
 }
 
 #[macro_export]

@@ -1,6 +1,6 @@
 import * as anchor from "@coral-xyz/anchor";
 import { AnchorProvider, Program, BN } from "@coral-xyz/anchor";
-import { Keypair, PublicKey, Transaction } from "@solana/web3.js";
+import { Keypair, PublicKey } from "@solana/web3.js";
 import {
   REWARD_AUTHORITY_KEYPAIR,
   AUTHORITY_KEYPAIR,
@@ -14,12 +14,13 @@ import { setupCoordinatorPoolProgram, setupProgram } from "./spec.utils";
 import {
   requestAirdrop,
   log,
-  CrunchServiceWithContext,
   registerCoordinator,
   approveCoordinator,
   getCoordinatorAddress,
   getStakingConfig,
   CrunchAccountServiceWithContext,
+  CrunchDirectExecutionWrapper,
+  CrunchAccountService,
 } from "@crunchdao/sdk";
 
 describe("Checkpoint Emission with Address Index Mapping", () => {
@@ -28,7 +29,7 @@ describe("Checkpoint Emission with Address Index Mapping", () => {
   let coordinatorProgram: Program<Coordinator>;
   let authorityProgram: Program<Coordinator>;
   let provider: AnchorProvider;
-
+  let crunchAccountService: CrunchAccountService;
   // Test wallets
   const cruncherWallets: Keypair[] = [];
 
@@ -79,7 +80,7 @@ describe("Checkpoint Emission with Address Index Mapping", () => {
 
     const stakingConfig = await getStakingConfig(stakingProgram);
     await mintCrnchTo(provider.connection, COORDINATOR_KEYPAIR, stakingConfig, 1000);
-    const crunchAccountService = CrunchAccountServiceWithContext({
+    crunchAccountService = CrunchAccountServiceWithContext({
       program: coordinatorProgram,
     });
     const coordinatorConfig = await crunchAccountService.getCoordinatorConfig();
@@ -103,44 +104,24 @@ describe("Checkpoint Emission with Address Index Mapping", () => {
 
     // Create a crunch for testing
     const crunchName = "test-emission-crunch";
-    const crunchService = CrunchServiceWithContext({
-      program: coordinatorProgram,
+    const crunchService = CrunchDirectExecutionWrapper.createForKeypair(COORDINATOR_KEYPAIR);
+
+    await crunchService.createCrunch({
+      name: crunchName,
+      payoutAmount: 1,
+      maxModelsPerCruncher: 10,
     });
 
-    const createCrunchInstruction = await crunchService.createCrunchInstruction(
-      {
-        name: crunchName,
-        payoutAmount: 1,
-        maxModelsPerCruncher: 10,
-      },
-      COORDINATOR_KEYPAIR.publicKey
-    );
-
-    const createCrunchTx = new Transaction().add(createCrunchInstruction);
-    await coordinatorProgram.provider.sendAndConfirm(createCrunchTx, [COORDINATOR_KEYPAIR]);
-
-    const crunchAccountService = crunchService.getAccountService();
     crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
     log.info(`✓ Crunch created: ${crunchAddress.toBase58()}`);
 
     // Deposit USDC into the crunch reward vault
     const depositAmount = 1;
-    const depositInstruction = await crunchService.depositRewardUsdcInstruction(
-      crunchAddress,
-      depositAmount,
-      COORDINATOR_KEYPAIR.publicKey
-    );
-    const depositTx = new Transaction().add(depositInstruction);
-    await coordinatorProgram.provider.sendAndConfirm(depositTx, [COORDINATOR_KEYPAIR]);
+    await crunchService.depositRewardUsdc(crunchName, depositAmount);
     log.info(`✓ Deposited ${depositAmount} USDC into reward vault`);
 
     // Start the crunch
-    const startInstruction = await crunchService.startCrunchInstruction(
-      crunchName,
-      COORDINATOR_KEYPAIR.publicKey
-    );
-    const startTx = new Transaction().add(startInstruction);
-    await coordinatorProgram.provider.sendAndConfirm(startTx, [COORDINATOR_KEYPAIR]);
+    await crunchService.startCrunch(crunchName);
     log.info(`✓ Crunch started`);
 
     // Register all crunchers for the crunch

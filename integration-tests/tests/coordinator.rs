@@ -30,8 +30,6 @@ use {
     staking::constants::DEPOSIT_SEED,
 };
 
-/// touch
-
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Debug, PartialEq)]
 struct CoordinatorConfigAccount {
     pub bump: u8,
@@ -419,3 +417,9 @@ async fn test_coordinator_lifecycle_and_rejection_flow() {
     let crunch_account = fetch_crunch(&mut ctx.banks_client, &crunch_name).await;
     assert_eq!(crunch_account.state, CrunchState::Started);
 }
+#[path = "coordinator/crunch_models_migrate.rs"]
+mod crunch_models_migrate;
+#[path = "coordinator/upsert_models.rs"]
+mod upsert_models;
+#[path = "coordinator/upsert_models_zero_copy.rs"]
+mod upsert_models_zero_copy;

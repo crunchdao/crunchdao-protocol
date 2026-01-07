@@ -1,5 +1,11 @@
 import { AnchorProvider, BN, IdlAccounts, Program } from "@coral-xyz/anchor";
-import { PublicKey, TransactionInstruction } from "@solana/web3.js";
+import {
+  Connection,
+  Keypair,
+  PublicKey,
+  SystemProgram,
+  TransactionInstruction,
+} from "@solana/web3.js";
 import {
   ASSOCIATED_TOKEN_PROGRAM_ID,
   createTransferInstruction,
@@ -16,16 +22,18 @@ import {
   usdcInLowestDenomination,
   usdcInLowestDenominationToNumber,
   log,
+  clientConfigFromProgram,
 } from "../utils";
 import { ModelAccount, Prize } from "../types";
 import { getCoordinatorPoolConfig } from "./coordinator-pool";
+import { CrunchModelsService } from "./crunch-models";
 
 type PayoutCheckpoint = IdlAccounts<Coordinator>["checkpoint"];
 
 export type HardwareType = "GPU" | "CPU" | "";
 export type DesiredState = "START" | "STOP" | "";
 
-type CrunchData = {
+export type CrunchData = {
   name: string;
   payoutAmount: number;
   maxModelsPerCruncher: number;
@@ -40,7 +48,7 @@ type CrunchGetData = {
   payoutAmount: number;
 };
 
-type PreparedPrize = {
+export type PreparedPrize = {
   prize: number;
   cruncherIndex: number;
   cruncherAddress: PublicKey;
@@ -63,6 +71,34 @@ export class NoModelsRegisteredError extends Error {
   }
 }
 
+export type StartCrunchOptions = {
+  useZeroCopyCrunchModels?: boolean;
+};
+
+const CRUNCH_MODELS_ZEROCOPY_SPACE = 200_000;
+
+export async function withCreateZeroCopyCrunchModels(
+  connection: Connection,
+  payer: PublicKey,
+  programId: PublicKey,
+  instructions: TransactionInstruction[]
+): Promise<Keypair> {
+  const crunchModelsKp = Keypair.generate();
+  const lamports = await connection.getMinimumBalanceForRentExemption(CRUNCH_MODELS_ZEROCOPY_SPACE);
+
+  instructions.push(
+    SystemProgram.createAccount({
+      fromPubkey: payer,
+      newAccountPubkey: crunchModelsKp.publicKey,
+      lamports: lamports,
+      space: CRUNCH_MODELS_ZEROCOPY_SPACE,
+      programId: programId,
+    })
+  );
+
+  return crunchModelsKp;
+}
+
 export type CrunchService = {
   getProgram: () => Program<Coordinator>;
   getAccountService: () => CrunchAccountService;
@@ -70,10 +106,15 @@ export type CrunchService = {
     crunchData: CrunchData,
     signer: PublicKey
   ) => Promise<TransactionInstruction>;
+  setupCrunchModels: (crunchName: string, signer: PublicKey) => Promise<TransactionInstruction>;
   startCrunchInstruction: (
     crunchName: string,
-    signer: PublicKey
-  ) => Promise<TransactionInstruction>;
+    signer: PublicKey,
+    startCrunchOptions?: StartCrunchOptions
+  ) => Promise<{
+    instructions: TransactionInstruction[];
+    partialSigners: Keypair[];
+  }>;
   endCrunchInstructions: (
     crunchName: string,
     signer: PublicKey
@@ -179,19 +220,72 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     };
   }
 
-  async function startCrunchInstruction(
+  async function setupCrunchModels(
     crunchName: string,
     signer: PublicKey
   ): Promise<TransactionInstruction> {
-    const config = await crunchAccountService.getCoordinatorConfig();
-
     return await program.methods
-      .startCrunch(crunchName)
+      .setupCrunchModels(crunchName)
       .accounts({
-        usdcMint: config.usdcMint,
-        signer: signer,
+        signer,
       })
       .instruction();
+  }
+
+  async function startCrunchInstruction(
+    crunchName: string,
+    signer: PublicKey,
+    startCrunchOptions?: StartCrunchOptions
+  ): Promise<{
+    instructions: TransactionInstruction[];
+    partialSigners: Keypair[];
+  }> {
+    const useZeroCopyCrunchModels = startCrunchOptions?.useZeroCopyCrunchModels || false;
+
+    const config = await crunchAccountService.getCoordinatorConfig();
+
+    const instructions: TransactionInstruction[] = [];
+    const partialSigners: Keypair[] = [];
+    if (useZeroCopyCrunchModels) {
+      const crunchModelsKp = await withCreateZeroCopyCrunchModels(
+        program.provider.connection,
+        signer,
+        program.programId,
+        instructions
+      );
+      partialSigners.push(crunchModelsKp);
+      instructions.push(
+        await program.methods
+          .setupCrunchModelsZerocopy(crunchName)
+          .accountsPartial({
+            crunchModelsZeroCopy: crunchModelsKp.publicKey,
+            crunchModels: null,
+            signer: signer,
+          })
+          .instruction()
+      );
+    } else {
+      instructions.push(
+        await program.methods
+          .setupCrunchModels(crunchName)
+          .accounts({
+            signer: signer,
+          })
+          .instruction()
+      );
+    }
+
+    instructions.push(
+      await program.methods
+        .startCrunch(crunchName)
+        .accounts({
+          usdcMint: config.usdcMint,
+          signer: signer,
+        })
+        .instruction()
+    );
+
+    return { instructions, partialSigners };
   }
 
   async function endCrunchInstructions(
@@ -234,11 +328,12 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
   }
 
   const getModelMap = async (crunchAddress: PublicKey, crunchName?: string) => {
-    const crunchModelsAddress = crunchAccountService.getCrunchModelsAddress(crunchAddress);
+    const clientConfig = await clientConfigFromProgram(program);
+    const crunchModelsSvc = new CrunchModelsService(crunchAddress, clientConfig);
 
     let crunchModels;
     try {
-      crunchModels = await program.account.crunchModels.fetch(crunchModelsAddress);
+      crunchModels = await crunchModelsSvc.getCrunchModels();
     } catch (error) {
       if (
         typeof error === "object" &&
@@ -256,7 +351,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       throw error; // Re-throw if it's a different type of error
     }
 
-    const modelAddresses = crunchModels.models.map((model) => model.modelKey);
+    const modelAddresses = crunchModels.map((model) => model.modelKey);
     log.debug(
       "crunch models addresses",
       modelAddresses.map((a) => a.toBase58())
@@ -319,7 +414,6 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
 
     log.debug("creating modelMap", { crunchAddress, crunchName });
     const modelIdToModelKey = await getModelMap(crunchAddress, crunchName);
-
     // Transform prizes to on-chain format
     const onChainPrizes = await Promise.all(
       prizes.map(async (prize) => {
@@ -538,6 +632,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     getAccountService,
     createCrunchInstruction,
     startCrunchInstruction,
+    setupCrunchModels,
     endCrunchInstructions,
     checkpointPreparePrizes,
     checkpointCreate,

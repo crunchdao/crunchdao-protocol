@@ -2,3 +2,4 @@
 2. Add integration coverage that exercises `CoordinatorPoolData::calculate_reward` directly: delegate, earn emissions, undelegate, and confirm the new position state transitions (LOCKED → PREUNLOCKING → UNLOCKING → UNLOCKED) are honored so no extra rewards accrue.
 3. Add integration test for add_emission_checkpoint
 4. Add claim instruction
+5. move alll this rejected coordinator testing to integration tests, from /Users/boris/projects/crunch/crunchdao-protocol/tests/coordinator.spec.ts

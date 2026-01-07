@@ -1,0 +1,121 @@
+name: Integration Tests
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "integration-tests/**"
+      - "programs/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+  push:
+    branches:
+      - main
+    paths:
+      - "integration-tests/**"
+      - "programs/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+  workflow_dispatch:
+
+jobs:
+  integration-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            . -> target
+            integration-tests -> integration-tests/target
+
+      - name: Cache sccache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/sccache
+          key: ${{ runner.os }}-sccache-integration-${{ hashFiles('Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-sccache-integration-
+            ${{ runner.os }}-sccache-
+
+      - uses: solana-developers/github-actions/extract-versions@v0.2.5
+        id: versions
+
+      - uses: solana-developers/github-actions/setup-all@v0.2.5
+        with:
+          solana_version: ${{ steps.versions.outputs.solana_version }}
+          anchor_version: ${{ steps.versions.outputs.anchor_version }}
+          node_version: 20
+
+      - name: Free up disk space
+        run: |
+          echo "Disk space before cleanup:"
+          df -h
+          sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /opt/ghc
+          sudo rm -rf /usr/local/share/boost
+          sudo rm -rf "$AGENT_TOOLSDIRECTORY"
+          echo "Disk space after cleanup:"
+          df -h
+
+      - name: Install cargo-nextest
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-nextest
+
+      - name: Install sccache
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y sccache
+
+      - name: Build programs for integration tests
+        run: |
+          # Unset BPF-related environment variables
+          unset CARGO_BUILD_TARGET
+          unset RUSTFLAGS
+
+          export SCCACHE_DIR="${RUNNER_TEMP}/sccache"
+          export RUSTC_WRAPPER="$(which sccache)"
+          mkdir -p "$SCCACHE_DIR"
+
+          echo "Building Anchor programs..."
+          anchor build
+
+          echo "Verifying .so files..."
+          ls -lh target/deploy/*.so
+        env:
+          CARGO_TERM_COLOR: always
+          SCCACHE_DIR: ${{ runner.temp }}/sccache
+
+      - name: Run integration tests with nextest
+        run: |
+          export SCCACHE_DIR="${RUNNER_TEMP}/sccache"
+          export RUSTC_WRAPPER="$(which sccache)"
+
+          echo "Running integration tests..."
+          cd integration-tests
+
+          # Run only integration tests (--tests flag excludes unit tests and doc tests)
+          BPF_OUT_DIR=../target/deploy cargo nextest run --tests --no-fail-fast
+
+          # Copy JUnit report if it exists
+          if [ -f target/nextest/default/junit.xml ]; then
+            cp target/nextest/default/junit.xml ../integration-junit.xml
+            echo "✅ JUnit XML copied"
+          fi
+
+          sccache --show-stats || true
+        env:
+          CARGO_TERM_COLOR: always
+          RUST_LOG: debug
+          SCCACHE_DIR: ${{ runner.temp }}/sccache
+
+      - name: Publish integration test results
+        uses: EnricoMi/publish-unit-test-result-action@v2
+        if: always()
+        with:
+          files: integration-junit.xml
+          check_name: "Integration Test Results"
