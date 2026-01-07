@@ -1,0 +1,30 @@
+name: model-upserts-tracker
+resource_size: s
+sources:
+  solana_instructions:
+    type: dataset
+    dataset_name: solana.instructions
+    version: 1.0.0
+    start_block: latest
+
+transforms:
+  decoded_coordinator_program_instructions:
+    type: sql
+    primary_key: id
+    sql: | 
+      SELECT 
+        id, 
+        program_id,
+        _gs_decode_instruction_data(
+          _gs_fetch_abi('https://cdn.jsdelivr.net/npm/@crunchdao/programs/src/coordinator.json'),
+          data
+        ) as decoded,
+        accounts,
+        block_slot,
+        block_timestamp
+      FROM solana_instructions 
+      WHERE program_id = 'CRGhjZGv6ttKt8AiqEZd2ZBW7Kp14zXUKjUykoR29LbN'
+sinks:
+  coordinator_program_sink:
+    from: decoded_coordinator_program_instructions
+    type: blackhole
