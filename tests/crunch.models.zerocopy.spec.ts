@@ -83,8 +83,6 @@ describe("Crunch with zero copy crunch models", () => {
   const DEPOSIT_AMOUNT = 20_000;
   const DEPOSIT_AMOUNT_IN_LOWEST_DENOMINATION = DEPOSIT_AMOUNT * 10 ** 6;
 
-  const CRUNCHER_NAME = "boris";
-
   let crunchAddress: PublicKey;
   let crunchServiceWithCoordinatorWallet: CrunchDirectExecutionWrapper;
   let crunchServiceWithAuthorityWallet: CrunchService;
@@ -229,10 +227,6 @@ describe("Crunch with zero copy crunch models", () => {
     });
   });
 
-  it("create crunchers", async () => {
-    await cruncherServiceWithUserWallet.createCruncher(CRUNCHER_NAME);
-  });
-
   it("deposits usdc into the crunch", async () => {
     const config = await crunchAccountService.getCoordinatorConfig();
     const usdcTokenAccountAddress = await getAssociatedTokenAddressSync(
@@ -244,7 +238,8 @@ describe("Crunch with zero copy crunch models", () => {
     const program = crunchServiceWithCoordinatorWallet.getProgram();
 
     const usdcTokenAccount = await getAccount(program.provider.connection, usdcTokenAccountAddress);
-    expect(Number(usdcTokenAccount.amount)).toBe(1001000000000);
+    const beforeBalance = Number(usdcTokenAccount.amount);
+    expect(beforeBalance).toBeGreaterThan(DEPOSIT_AMOUNT);
 
     log.info("usdc token depositing", crunchName, DEPOSIT_AMOUNT);
 

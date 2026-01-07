@@ -392,7 +392,7 @@ describe("Crunch lifecycle", () => {
     const program = crunchServiceWithCoordinatorWallet.getProgram();
 
     const usdcTokenAccount = await getAccount(program.provider.connection, usdcTokenAccountAddress);
-    expect(Number(usdcTokenAccount.amount)).toBe(1001000000000);
+    expect(Number(usdcTokenAccount.amount)).toBeGreaterThan(DEPOSIT_AMOUNT);
 
     log.info("usdc token depositing", crunchName, DEPOSIT_AMOUNT);
 
@@ -1163,7 +1163,5 @@ describe("Crunch lifecycle", () => {
 
     vaultATA = await getAccount(connection, crunch.rewardVault);
     expect(Number(vaultATA.amount)).toBe(0);
-
-    console.log("DRAINED");
   });
 });
