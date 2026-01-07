@@ -30,6 +30,8 @@ use {
     staking::constants::DEPOSIT_SEED,
 };
 
+/// touch
+
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Debug, PartialEq)]
 struct CoordinatorConfigAccount {
     pub bump: u8,
