@@ -10,8 +10,10 @@ export type CrunchAccount = IdlAccounts<Coordinator>["crunch"];
 export type CruncherAccount = IdlAccounts<Coordinator>["cruncher"];
 export type ModelAccount = IdlAccounts<Coordinator>["model"];
 export type CrunchModelsAccount = IdlAccounts<Coordinator>["crunchModels"];
+export type CrunchModelsZeroCopy = IdlAccounts<Coordinator>["crunchModelsZeroCopy"];
 export type Checkpoint = IdlAccounts<Coordinator>["checkpoint"];
 export type CheckpointClaimRecord = IdlAccounts<Coordinator>["checkpointClaimRecord"];
+export type CrunchModelsConfig = IdlAccounts<Coordinator>["crunchModelsConfig"];
 
 // This type converts all From types to To types in a given object.
 export type Convert<T, From, To> = T extends From

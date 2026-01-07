@@ -24,4 +24,5 @@ anchor-spl = { workspace = true }
 time = "=0.3.37"
 borsh = "0.10.3"
 shared = { path = "../../programs_shared" }
+bytemuck = {version = "1.4.0", features = ["derive", "min_const_generics"]}
 coordinator-pool = {path = "../coordinator-pool", features = ["cpi"]}

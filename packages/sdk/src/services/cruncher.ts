@@ -14,10 +14,12 @@ import {
   waitForConfirmation,
   isAccountDoesNotExistError,
   getConstantIntValue,
+  clientConfigFromProgram,
 } from "../utils";
 import { AccountWithAddress, CruncherAccount, CruncherModelWithDesiredState } from "../types";
+import { CrunchModelsService, ModelDesiredState } from "./crunch-models";
 
-setLevel("warn");
+setLevel("silent");
 
 const MOST_STRICT_COMMITMENT = "finalized";
 
@@ -151,9 +153,12 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
       throw new Error("Cruncher not registered for the provided crunch");
     }
 
-    const crunchModels = await getAccountService().getCrunchModels(crunchAddress);
+    const clientConfig = await clientConfigFromProgram(program);
+    const crunchModelsSvc = new CrunchModelsService(crunchAddress, clientConfig);
 
-    const cruncherModelForCruncher = crunchModels.account.models.filter((model) => {
+    const crunchModels = await crunchModelsSvc.getCrunchModels();
+
+    const cruncherModelForCruncher = crunchModels.filter((model) => {
       return model.cruncherIndex === currentCruncherIndex;
     });
 
@@ -177,9 +182,7 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
         hardwareType: Object.keys(modelsDict[modelKeyBase58].hardwareType)
           .find((key) => modelsDict[modelKeyBase58].hardwareType[key])
           ?.toUpperCase() as HardwareType,
-        desiredState: Object.keys(crunchModel.desiredState)
-          .find((key) => (crunchModel.desiredState as Record<string, unknown>)[key])
-          ?.toUpperCase() as DesiredState,
+        desiredState: crunchModel.desiredState == ModelDesiredState.Start ? "START" : "STOP",
       };
     });
 
@@ -328,8 +331,11 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     const { submissionId, resourceId, desiredState, hardwareType, metadata } = modelData;
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
 
+    const crunchModelsConfig = await crunchAccountService.getCrunchModelsConfig(crunchAddress);
+    const crunchModelsZeroCopyAddress = crunchModelsConfig.account.crunchModelsZerocopyAddress;
+    const crunchModelsAddress = await crunchAccountService.getCrunchModelsAddress(crunchAddress);
     const transaction = await program.methods
-      .addOrUpdateModel(
+      .upsertModel(
         crunch.name,
         modelId,
         signature,
@@ -339,7 +345,9 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
         desiredState,
         metadata ? Buffer.from(JSON.stringify(metadata)) : null
       )
-      .accounts({
+      .accountsPartial({
+        crunchModelsZeroCopy: crunchModelsZeroCopyAddress,
+        crunchModels: crunchModelsZeroCopyAddress ? null : crunchModelsAddress,
         payer:
           CRUNCH_FEE_RELAYER_WALLET || (getProgram().provider as AnchorProvider).wallet.publicKey,
       })

@@ -7,11 +7,8 @@ pub use start::*;
 pub mod end;
 pub use end::*;
 
-pub mod model_add_or_update;
-pub use model_add_or_update::*;
-
-pub mod model_update;
-pub use model_update::*;
+pub mod model;
+pub use model::*;
 
 pub mod payoutmargin;
 pub use payoutmargin::*;

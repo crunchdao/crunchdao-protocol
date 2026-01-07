@@ -2,8 +2,8 @@ pub mod constants;
 pub mod errors;
 pub mod events;
 
-mod instructions;
-mod state;
+pub mod instructions;
+pub mod state;
 
 use anchor_lang::prelude::*;
 
@@ -78,13 +78,6 @@ pub mod coordinator {
         instructions::init_crunch_registration_state(ctx, crunch_name, next_index)
     }
 
-    pub fn compact_unused_crunchers(
-        ctx: Context<CompactUnusedCrunchers>,
-        crunch_name: String,
-    ) -> Result<()> {
-        instructions::compact_unused_crunchers(ctx, crunch_name)
-    }
-
     pub fn reset_crunch_crunchers(
         ctx: Context<ResetCrunchCrunchers>,
         crunch_name: String,
@@ -122,15 +115,22 @@ pub mod coordinator {
         instructions::create_cruncher(ctx, name)
     }
 
-    pub fn purge_unused_crunchers(
-        ctx: Context<PurgeUnusedCrunchers>,
-        crunch_name: String,
+    pub fn setup_crunch_models(
+        ctx: Context<SetupCrunchModels>,
+        _crunch_name: String,
     ) -> Result<()> {
-        instructions::purge_unused_crunchers(ctx, crunch_name)
+        instructions::setup_crunch_models(ctx)
+    }
+
+    pub fn setup_crunch_models_zerocopy(
+        ctx: Context<SetupCrunchModelsZeroCopy>,
+        _crunch_name: String,
+    ) -> Result<()> {
+        instructions::setup_crunch_models_zerocopy(ctx)
     }
 
     pub fn add_model(
-        ctx: Context<AddOrUpdateModel>,
+        ctx: Context<UpsertModel>,
         _crunch_name: String, //just here for the instructions in the Context<AddOrUpdateModel>
         model_id: String,
         signature: String,
@@ -140,7 +140,7 @@ pub mod coordinator {
         desired_state: String,
         metadata: Option<Vec<u8>>,
     ) -> Result<()> {
-        instructions::add_or_update_model(
+        instructions::model::upsert_model(
             ctx,
             model_id,
             signature,
@@ -154,7 +154,7 @@ pub mod coordinator {
     }
 
     pub fn add_or_update_model(
-        ctx: Context<AddOrUpdateModel>,
+        ctx: Context<UpsertModel>,
         _crunch_name: String, //just here for the instructions in the Context<AddOrUpdateModel>
         model_id: String,
         signature: String,
@@ -164,7 +164,7 @@ pub mod coordinator {
         desired_state: Option<String>,
         metadata: Option<Vec<u8>>,
     ) -> Result<()> {
-        instructions::add_or_update_model(
+        instructions::upsert_model(
             ctx,
             model_id,
             signature,
@@ -177,32 +177,9 @@ pub mod coordinator {
         )
     }
 
-    // The `add_model_phala` function uses empty strings for `signature`, `submission_id`, and `resource_id`
-    // because these fields are not applicable for models hosted on the PHALA platform. These placeholders
-    // are used to satisfy the function signature of `add_model` while maintaining compatibility with
-    // the broader system design.
-    pub fn add_model_phala(
-        ctx: Context<AddOrUpdateModel>,
-        _crunch_name: String, //just here for the instructions in the Context<AddModel>
-        model_id: String,
-        metadata: Option<Vec<u8>>,
-    ) -> Result<()> {
-        instructions::add_or_update_model(
-            ctx,
-            model_id,
-            "".to_string(),
-            Option::from("".to_string()),
-            Option::from("".to_string()),
-            Option::from("CPU".to_string()),
-            Option::from("START".to_string()),
-            ModelHost::PHALA,
-            metadata,
-        )
-    }
-
-    pub fn update_model(
-        ctx: Context<UpdateModel>,
-        _crunch_name: String, //just here for the instructions in the Context<UpdateModel>
+    pub fn upsert_model(
+        ctx: Context<UpsertModel>,
+        _crunch_name: String, //just here for the instructions in the Context<UpsertModelZeroCopy>
         model_id: String,
         signature: String,
         submission_id: Option<String>,
@@ -211,7 +188,7 @@ pub mod coordinator {
         desired_state: Option<String>,
         metadata: Option<Vec<u8>>,
     ) -> Result<()> {
-        instructions::update_model(
+        instructions::upsert_model(
             ctx,
             model_id,
             signature,
@@ -219,6 +196,7 @@ pub mod coordinator {
             resource_id,
             hardware_type,
             desired_state,
+            ModelHost::AWSECS,
             metadata,
         )
     }

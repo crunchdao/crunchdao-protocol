@@ -1,20 +1,21 @@
 use crate::errors::ErrorCode;
 use crate::{
     constants::{
-        ANCHOR_DISCRIMINATOR, CHECKPOINT_CLAIM_RECORD_SEED, CRUNCHER_SEED, CRUNCH_MODELS_SEED,
-        CRUNCH_SEED, MAX_METADATA_FIELD_LENGTH, MAX_MODEL_FIELD_LENGTH, MODEL_SEED,
+        ANCHOR_DISCRIMINATOR, CHECKPOINT_CLAIM_RECORD_SEED, CRUNCHER_SEED,
+        CRUNCH_MODELS_CONFIG_SEED, CRUNCH_MODELS_SEED, CRUNCH_SEED, MAX_METADATA_FIELD_LENGTH,
+        MAX_MODEL_FIELD_LENGTH, MODEL_SEED,
     },
-    state::{
-        ActiveModel, CheckpointClaimRecord, Crunch, CrunchModels, CrunchState, Cruncher,
-        DesiredState, HardwareType, Model, ModelHost,
-    },
+    state::crunch_models::CrunchModels,
+    state::crunch_models::CrunchModelsConfig,
+    state::crunch_models_zerocopy::CrunchModelsZeroCopy,
+    state::{CheckpointClaimRecord, Crunch, CrunchState, Cruncher, HardwareType, Model, ModelHost},
 };
 use anchor_lang::prelude::*;
 use std::str::FromStr;
 
 #[derive(Accounts)]
 #[instruction(crunch_name: String, model_id: String)]
-pub struct AddOrUpdateModel<'info> {
+pub struct UpsertModel<'info> {
     #[account(mut)]
     pub signer: Signer<'info>,
 
@@ -55,19 +56,26 @@ pub struct AddOrUpdateModel<'info> {
     pub model: Account<'info, Model>,
 
     #[account(
-        init_if_needed,
-        payer = payer,
-        space = ANCHOR_DISCRIMINATOR + CrunchModels::INIT_SPACE,
+        mut,
         seeds = [CRUNCH_MODELS_SEED.as_bytes(), crunch.key().as_ref()],
         bump,
     )]
-    pub crunch_models: Account<'info, CrunchModels>,
+    pub crunch_models: Option<Account<'info, CrunchModels>>,
+
+    #[account(mut)]
+    pub crunch_models_zero_copy: Option<AccountLoader<'info, CrunchModelsZeroCopy>>,
+
+    #[account(
+        seeds = [CRUNCH_MODELS_CONFIG_SEED.as_bytes(), crunch.key().as_ref()],
+        bump = crunch_models_config.bump,
+    )]
+    pub crunch_models_config: Account<'info, CrunchModelsConfig>,
 
     pub system_program: Program<'info, System>,
 }
 
-pub fn add_or_update_model(
-    ctx: Context<AddOrUpdateModel>,
+pub fn upsert_model(
+    ctx: Context<UpsertModel>,
     model_id: String,
     signature: String,
     code_submission_id_option: Option<String>,
@@ -83,8 +91,9 @@ pub fn add_or_update_model(
     );
 
     let cruncher = &ctx.accounts.cruncher;
+    let crunch_models_config = &ctx.accounts.crunch_models_config;
+
     let model = &mut ctx.accounts.model;
-    let crunch_models = &mut ctx.accounts.crunch_models;
     let checkpoint_claim_record = &ctx.accounts.checkpoint_claim_record;
 
     let crunch_pubkey = ctx.accounts.crunch.key();
@@ -150,49 +159,38 @@ pub fn add_or_update_model(
         model.metadata = metadata;
     }
 
-    if !crunch_models.initialized {
-        crunch_models.initialized = true;
-        crunch_models.bump = ctx.bumps.crunch_models;
-        crunch_models.crunch_id = crunch.key();
-        crunch_models.models = Vec::new();
-    }
-
-    let model_by_model_id_index_option = crunch_models.models.iter().position(|active_model| {
-        active_model.cruncher_index == checkpoint_claim_record.cruncher_index
-            && active_model.model_key == model.key()
-    });
-
     if let Some(desired_state) = desired_state_option {
-        match model_by_model_id_index_option {
-            Some(_) => {
-                if desired_state.trim().len() > 0 {
-                    let active_model =
-                        &mut crunch_models.models[model_by_model_id_index_option.unwrap()];
-                    active_model.desired_state = DesiredState::from_str(&desired_state).unwrap();
-                }
+        match crunch_models_config.crunch_models_zerocopy_address {
+            Some(expected_zero_copy_address) => {
+                let crunch_models_zero_copy_loader = ctx
+                    .accounts
+                    .crunch_models_zero_copy
+                    .as_ref()
+                    .ok_or(ErrorCode::CrunchModelsZeroCopyAccountMissing)?;
+                require!(
+                    crunch_models_zero_copy_loader.key() == expected_zero_copy_address,
+                    ErrorCode::CrunchModelsConfigMismatch
+                );
+                let mut crunch_models_zero_copy = crunch_models_zero_copy_loader.load_mut()?;
+                crunch_models_zero_copy.upsert_desired_state(
+                    checkpoint_claim_record.cruncher_index,
+                    &desired_state,
+                    &model.key(),
+                    crunch.max_models_per_cruncher,
+                )?;
             }
             None => {
-                //this is the path for adding a new model for a cruncher
-                //this assumes that when you add a model you always set the desired state
-                let active_models_for_cruncher_count = crunch_models
-                    .models
-                    .iter()
-                    .filter(|active_model| {
-                        active_model.cruncher_index == checkpoint_claim_record.cruncher_index
-                    })
-                    .count();
-
-                //only add the model if we are not at max models for the cruncher
-                if active_models_for_cruncher_count >= crunch.max_models_per_cruncher.into() {
-                    return Err(ErrorCode::CruncherAlreadyHasMaxModels.into());
-                }
-
-                let active_model = ActiveModel {
-                    model_key: model.key(),
-                    desired_state: DesiredState::from_str(&desired_state).unwrap(),
-                    cruncher_index: checkpoint_claim_record.cruncher_index,
-                };
-                crunch_models.models.push(active_model);
+                let crunch_models = ctx
+                    .accounts
+                    .crunch_models
+                    .as_mut()
+                    .ok_or(ErrorCode::CrunchModelsAccountMissing)?;
+                crunch_models.upsert_desired_state(
+                    checkpoint_claim_record.cruncher_index,
+                    &desired_state,
+                    &model.key(),
+                    crunch.max_models_per_cruncher,
+                )?;
             }
         }
     }

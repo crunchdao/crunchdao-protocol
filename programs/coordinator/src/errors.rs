@@ -58,4 +58,16 @@ pub enum ErrorCode {
     OneClaimablePrizePerCheckpointPerCruncher,
     #[msg("Invalid checkpoint index")]
     InvalidCheckpointIndex,
+    #[msg("zero copy crunch models account already setup")]
+    ZeroCopyCrunchModelsAlreadySetup,
+    #[msg("Active models overflow")]
+    ActiveModelsOverflow,
+    #[msg("Crunch models account missing")]
+    CrunchModelsAccountMissing,
+    #[msg("Crunch models zero copy account missing")]
+    CrunchModelsZeroCopyAccountMissing,
+    #[msg("Crunch models configuration mismatch")]
+    CrunchModelsConfigMismatch,
+    #[msg("Crunch models account mismatch")]
+    CrunchModelsMismatch,
 }

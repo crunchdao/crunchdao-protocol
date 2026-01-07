@@ -19,9 +19,15 @@ import {
   CrunchAccount,
   CruncherAccount,
   CrunchModelsAccount,
+  CrunchModelsConfig,
+  CrunchModelsZeroCopy,
   ModelAccount,
 } from "../types";
-import { getPayoutClaimRecordAddress, getCoordinatorAddress } from "../pdas";
+import {
+  getPayoutClaimRecordAddress,
+  getCoordinatorAddress,
+  getCrunchModelsConfigAddress,
+} from "../pdas";
 
 const SEED_CONFIG = "config";
 const SEED_CRUNCH = "crunch";
@@ -61,6 +67,10 @@ export type CrunchAccountService = {
     crunch: PublicKey,
     commitment?: Commitment
   ) => Promise<AccountWithAddress<CrunchModelsAccount>>;
+  getCrunchModelsZeroCopy: (
+    address: PublicKey,
+    commitment?: Commitment
+  ) => Promise<CrunchModelsZeroCopy>;
   getCheckpointAddress: (crunchAddress: PublicKey, checkpointIndex: number) => PublicKey;
   getCheckpointsForCrunch: (crunchAddress: PublicKey) => Promise<AccountWithAddress<Checkpoint>[]>;
   getCheckpoint: (checkpointAddress: PublicKey, commitment?: Commitment) => Promise<Checkpoint>;
@@ -78,6 +88,10 @@ export type CrunchAccountService = {
     cruncherAddress: PublicKey,
     commitment?: Commitment
   ) => Promise<number>;
+  getCrunchModelsConfig: (
+    crunchAddress: PublicKey,
+    commitment?: Commitment
+  ) => Promise<AccountWithAddress<CrunchModelsConfig>>;
 };
 
 export const CrunchAccountServiceWithContext = function (
@@ -227,6 +241,13 @@ export const CrunchAccountServiceWithContext = function (
     };
   };
 
+  const getCrunchModelsZeroCopy = async (
+    address: PublicKey,
+    commitment?: Commitment
+  ): Promise<CrunchModelsZeroCopy> => {
+    return await program.account.crunchModelsZeroCopy.fetch(address, commitment);
+  };
+
   const getCheckpointAddress = (crunchAddress: PublicKey, checkpointIndex: number): PublicKey => {
     const checkpointIndexBytes = Buffer.alloc(2);
     checkpointIndexBytes.writeUInt16LE(checkpointIndex, 0);
@@ -299,6 +320,17 @@ export const CrunchAccountServiceWithContext = function (
     };
   };
 
+  const getCrunchModelsConfig = async (
+    crunchAddress: PublicKey,
+    commitment?: Commitment
+  ): Promise<AccountWithAddress<CrunchModelsConfig>> => {
+    const modelsConfigAddress = getCrunchModelsConfigAddress(program, crunchAddress);
+    return {
+      address: modelsConfigAddress,
+      account: await program.account.crunchModelsConfig.fetch(modelsConfigAddress, commitment),
+    };
+  };
+
   const getCruncherIndexInCrunch = async (
     crunchAddress: PublicKey,
     cruncherAddress: PublicKey,
@@ -333,10 +365,12 @@ export const CrunchAccountServiceWithContext = function (
     getModel,
     getCrunchModelsAddress,
     getCrunchModels,
+    getCrunchModelsZeroCopy,
     getCheckpointAddress,
     getCurrentCheckpoint,
     getCheckpoint,
     getPayoutClaimRecordForCruncher,
     getCruncherIndexInCrunch,
+    getCrunchModelsConfig,
   };
 };
