@@ -1,9 +1,10 @@
 use {
-    crate::utils::helpers::submit_transaction,
-    anchor_lang::{InstructionData, ToAccountMetas},
-    coordinator::constants::{
-        CONFIG_SEED, COORDINATOR_SEED, CRUNCH_AUTHORITY_SEED, CRUNCH_SEED, CRUNCH_VAULT_SEED,
+    crate::{
+        coordinator_helpers::instructions::helpers::{config_pda, coordinator_pda, crunch_pda},
+        utils::helpers::submit_transaction,
     },
+    anchor_lang::{InstructionData, ToAccountMetas},
+    coordinator::constants::{CRUNCH_AUTHORITY_SEED, CRUNCH_VAULT_SEED},
     coordinator_pool::constants::COORDINATOR_POOL_CONFIG,
     solana_program_test::BanksClient,
     solana_sdk::{
@@ -14,18 +15,6 @@ use {
     },
 };
 
-fn config_pda() -> Pubkey {
-    Pubkey::find_program_address(&[CONFIG_SEED.as_bytes()], &coordinator::ID).0
-}
-
-fn coordinator_pda(owner: &Pubkey) -> Pubkey {
-    Pubkey::find_program_address(
-        &[COORDINATOR_SEED.as_bytes(), owner.as_ref()],
-        &coordinator::ID,
-    )
-    .0
-}
-
 pub async fn create_crunch(
     banks_client: &mut BanksClient,
     signer: &Keypair,
@@ -35,11 +24,7 @@ pub async fn create_crunch(
     payout_amount: u64,
     max_models_per_cruncher: u8,
 ) -> Result<Pubkey, Box<dyn std::error::Error>> {
-    let crunch = Pubkey::find_program_address(
-        &[CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()],
-        &coordinator::ID,
-    )
-    .0;
+    let crunch = crunch_pda(&crunch_name);
     let reward_vault = Pubkey::find_program_address(
         &[CRUNCH_VAULT_SEED.as_bytes(), crunch.as_ref()],
         &coordinator::ID,
@@ -100,11 +85,7 @@ pub async fn start_crunch(
     crunch_name: &str,
     usdc_mint: Pubkey,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let crunch = Pubkey::find_program_address(
-        &[CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()],
-        &coordinator::ID,
-    )
-    .0;
+    let crunch = crunch_pda(crunch_name);
 
     let reward_vault = Pubkey::find_program_address(
         &[CRUNCH_VAULT_SEED.as_bytes(), crunch.as_ref()],

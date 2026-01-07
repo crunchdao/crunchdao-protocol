@@ -1,10 +1,12 @@
 pub mod crunch_instruction;
+pub mod helpers;
 pub mod init_coordinator_config_instruction;
 pub mod manage_coordinator_instruction;
 pub mod register_coordinator_instruction;
 pub mod update_coordinator_config_instruction;
 
 pub use crunch_instruction::{create_crunch, start_crunch};
+pub use helpers::{config_pda, coordinator_pda, crunch_pda};
 pub use init_coordinator_config_instruction::init_coordinator_config;
 pub use manage_coordinator_instruction::{
     approve_coordinator, coordinator_foundation_takeover, reject_coordinator,

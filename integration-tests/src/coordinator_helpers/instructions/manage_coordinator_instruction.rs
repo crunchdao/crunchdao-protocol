@@ -1,7 +1,9 @@
 use {
-    crate::utils::helpers::submit_transaction,
+    crate::{
+        coordinator_helpers::instructions::helpers::{config_pda, coordinator_pda, crunch_pda},
+        utils::helpers::submit_transaction,
+    },
     anchor_lang::{InstructionData, ToAccountMetas},
-    coordinator::constants::{CONFIG_SEED, COORDINATOR_SEED, CRUNCH_SEED},
     solana_program_test::BanksClient,
     solana_sdk::{
         instruction::Instruction,
@@ -10,18 +12,6 @@ use {
         system_program,
     },
 };
-
-fn config_pda() -> Pubkey {
-    Pubkey::find_program_address(&[CONFIG_SEED.as_bytes()], &coordinator::ID).0
-}
-
-fn coordinator_pda(owner: &Pubkey) -> Pubkey {
-    Pubkey::find_program_address(
-        &[COORDINATOR_SEED.as_bytes(), owner.as_ref()],
-        &coordinator::ID,
-    )
-    .0
-}
 
 pub async fn approve_coordinator(
     banks_client: &mut BanksClient,
@@ -90,12 +80,7 @@ pub async fn coordinator_foundation_takeover(
     admin: &Keypair,
     crunch_name: &str,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let crunch = Pubkey::find_program_address(
-        &[CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()],
-        &coordinator::ID,
-    )
-    .0;
-
+    let crunch = crunch_pda(crunch_name);
     let admin_coordinator = coordinator_pda(&admin.pubkey());
 
     let accounts = coordinator::accounts::CoordinatorFoundationTakeover {

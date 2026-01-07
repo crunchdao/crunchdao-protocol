@@ -1,7 +1,8 @@
 use {
-    crate::utils::helpers::submit_transaction,
+    crate::{
+        coordinator_helpers::instructions::helpers::config_pda, utils::helpers::submit_transaction,
+    },
     anchor_lang::{InstructionData, ToAccountMetas},
-    coordinator::constants::CONFIG_SEED,
     solana_program_test::BanksClient,
     solana_sdk::{
         instruction::Instruction,
@@ -10,10 +11,6 @@ use {
         system_program,
     },
 };
-
-fn config_pda() -> Pubkey {
-    Pubkey::find_program_address(&[CONFIG_SEED.as_bytes()], &coordinator::ID).0
-}
 
 fn update_config_accounts(signer: &Keypair) -> coordinator::accounts::UpdateCoordinatorConfig {
     coordinator::accounts::UpdateCoordinatorConfig {
