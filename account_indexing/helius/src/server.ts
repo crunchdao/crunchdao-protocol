@@ -38,13 +38,32 @@ service.onInstruction("all", (payload) => {
   console.log(`Instruction executed: ${instruction}`);
 });
 
-// Example: Handle specific instructions
+// Example: Handle specific instructions with decoded data
 service.onInstruction(CoordinatorInstruction.UPSERT_MODEL, (payload) => {
-  console.log("Model upserted:", payload.transaction.signatures[0]);
+  const signature = payload.transaction.signatures[0];
+  console.log("Model upserted:", signature);
+
+  // Access decoded instruction data
+  if (payload.decodedInstruction) {
+    const { data } = payload.decodedInstruction;
+    console.log("  Model ID:", data.modelId);
+    if (data.submissionId) console.log("  Submission ID:", data.submissionId);
+    if (data.resourceId) console.log("  Resource ID:", data.resourceId);
+    if (data.hardwareType) console.log("  Hardware Type:", data.hardwareType);
+    if (data.desiredState) console.log("  Desired State:", data.desiredState);
+  }
 });
 
 service.onInstruction(CoordinatorInstruction.CREATE_CRUNCH, (payload) => {
-  console.log("Crunch created:", payload.transaction.signatures[0]);
+  const signature = payload.transaction.signatures[0];
+  console.log("Crunch created:", signature);
+
+  if (payload.decodedInstruction) {
+    const { data } = payload.decodedInstruction;
+    console.log("  Crunch Name:", data.name);
+    console.log("  Payout Amount:", data.payoutAmount);
+    console.log("  Max Models:", data.maxModelsPerCruncher);
+  }
 });
 
 // Start the service
