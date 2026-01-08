@@ -1,0 +1,33 @@
+name: coordinator-accounts
+resource_size: s
+sources:
+  source_1:
+    dataset_name: solana.edge_accounts
+    start_at: latest
+    type: dataset
+    version: 1.0.0
+transforms:
+  sql_1:
+    primary_key: id
+    sql: >-
+      -- Use the source or transform name when referencing them in your query.
+
+      -- Visit https://docs.goldsky.com/mirror/extensions/transforms#transforms
+      for more info on transforms.
+
+      -- For example: SELECT * from source_1
+        SELECT 
+              id, 
+               program,
+              block_slot,
+              block_timestamp
+            FROM source_1 
+            WHERE program = 'CRGhjZGv6ttKt8AiqEZd2ZBW7Kp14zXUKjUykoR29LbN' AND block_slot > 371800000
+    type: sql
+sinks:
+  sink_1:
+    from: sql_1
+    schema: goldsky
+    secret_name: POSTGRESQL_COORDINATOR_SINK_SECRET_2
+    table: coordinator_accounts
+    type: postgres

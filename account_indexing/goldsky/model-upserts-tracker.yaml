@@ -16,7 +16,7 @@ transforms:
         id, 
         program_id,
         _gs_decode_instruction_data(
-          _gs_fetch_abi('https://cdn.jsdelivr.net/npm/@crunchdao/programs/src/coordinator.json'),
+          _gs_fetch_abi('https://cdn.jsdelivr.net/npm/@crunchdao/programs/src/coordinator.json', 'raw'),
           data
         ) as decoded,
         accounts,
@@ -27,4 +27,7 @@ transforms:
 sinks:
   coordinator_program_sink:
     from: decoded_coordinator_program_instructions
-    type: blackhole
+    type: postgres
+    table: coordinator_instructions
+    schema: goldsky
+    secret_name: POSTGRESQL_COORDINATOR_SINK_SECRET_2
