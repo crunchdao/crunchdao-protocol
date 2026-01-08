@@ -183,6 +183,10 @@ export interface RawWebhookPayload {
   meta: TransactionMeta;
   slot: number;
   transaction: Transaction;
+  decodedInstruction?: {
+    name: CoordinatorInstruction;
+    data: any;
+  };
 }
 
 /**

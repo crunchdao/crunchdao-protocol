@@ -176,6 +176,15 @@ export class HeliusWebhookService {
     if (result) {
       // Store decoded data on payload for handlers to access
       (payload as any).decodedInstruction = result.decoded;
+
+      // Debug logging
+      if (result.decoded) {
+        console.log(`Decoded instruction: ${result.decoded.name}`);
+        console.log(`Decoded data keys:`, Object.keys(result.decoded.data || {}));
+      } else {
+        console.log(`Instruction ${result.instruction} - no decoded data (using fallback)`);
+      }
+
       await this.processInstructionHandlers(payload, result.instruction);
     }
   }

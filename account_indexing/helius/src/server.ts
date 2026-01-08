@@ -39,18 +39,42 @@ service.onInstruction("all", (payload) => {
 });
 
 // Example: Handle specific instructions with decoded data
+service.onInstruction(CoordinatorInstruction.ADD_OR_UPDATE_MODEL, (payload) => {
+  const signature = payload.transaction.signatures[0];
+  console.log("Model added/updated:", signature);
+
+  // Access decoded instruction data (note: keys are in snake_case from Rust)
+  if (payload.decodedInstruction) {
+    const { data } = payload.decodedInstruction;
+    console.log("  Crunch Name:", data._crunch_name);
+    console.log("  Model ID:", data.model_id);
+    console.log("  Signature:", data.signature);
+    if (data.submission_id) console.log("  Submission ID:", data.submission_id);
+    if (data.resource_id) console.log("  Resource ID:", data.resource_id);
+    if (data.hardware_type) console.log("  Hardware Type:", data.hardware_type);
+    if (data.desired_state) console.log("  Desired State:", data.desired_state);
+    if (data.metadata) console.log("  Metadata:", data.metadata);
+  } else {
+    console.log("  (No decoded data available)");
+  }
+});
+
 service.onInstruction(CoordinatorInstruction.UPSERT_MODEL, (payload) => {
   const signature = payload.transaction.signatures[0];
   console.log("Model upserted:", signature);
 
-  // Access decoded instruction data
   if (payload.decodedInstruction) {
     const { data } = payload.decodedInstruction;
-    console.log("  Model ID:", data.modelId);
-    if (data.submissionId) console.log("  Submission ID:", data.submissionId);
-    if (data.resourceId) console.log("  Resource ID:", data.resourceId);
-    if (data.hardwareType) console.log("  Hardware Type:", data.hardwareType);
-    if (data.desiredState) console.log("  Desired State:", data.desiredState);
+    console.log("  Crunch Name:", data._crunch_name);
+    console.log("  Model ID:", data.model_id);
+    console.log("  Signature:", data.signature);
+    if (data.submission_id) console.log("  Submission ID:", data.submission_id);
+    if (data.resource_id) console.log("  Resource ID:", data.resource_id);
+    if (data.hardware_type) console.log("  Hardware Type:", data.hardware_type);
+    if (data.desired_state) console.log("  Desired State:", data.desired_state);
+    if (data.metadata) console.log("  Metadata:", data.metadata);
+  } else {
+    console.log("  (No decoded data available)");
   }
 });
 
@@ -61,8 +85,8 @@ service.onInstruction(CoordinatorInstruction.CREATE_CRUNCH, (payload) => {
   if (payload.decodedInstruction) {
     const { data } = payload.decodedInstruction;
     console.log("  Crunch Name:", data.name);
-    console.log("  Payout Amount:", data.payoutAmount);
-    console.log("  Max Models:", data.maxModelsPerCruncher);
+    console.log("  Payout Amount:", data.payout_amount);
+    console.log("  Max Models:", data.max_models_per_cruncher);
   }
 });
 
