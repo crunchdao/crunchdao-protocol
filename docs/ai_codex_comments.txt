@@ -1,0 +1,66 @@
+Architecture
+
+  - The diagram + flow in docs/Crunchdao blockchain indexer.md:16-24 shows realtime/backfill feeds
+    converging directly on a single “CCI ingestion manager”. Consider splitting decode/persist/event
+    responsibilities into separate workers so backfill doesn’t starve realtime and to enable independent
+    autoscaling; otherwise catch-up could delay event delivery to Tournament Hub/Model Orchestrator.
+  - The text says “only finalized transactions and account changes should be propagated” (docs/Crunchdao
+    blockchain indexer.md:16-18), but Triton/Helius can still deliver forked slots. Persist the
+    slot+write_version and implement rollback handling (e.g., compare new bank slot ≤ highest finalized,
+    delete/mark reverted rows) to avoid stale state.
+  - Introduce an ingestion checkpoint per source (one for realtime, one per backfill job) rather than the
+    single slots_processed table in the DB diagram. This avoids a single cursor being overwritten when you
+    temporarily replay history or when you support additional programs later.
+  - The architecture diagram (docs/CCI Architecture.jpg) sends events and storage writes from the same
+    process. Make events transactional by writing them to the DB, committing, and only then publishing via
+    RabbitMQ with the DB row id to ensure at-least-once delivery and recovery if Rabbit goes down.
+
+  Eventing
+
+  - Only two event types are defined (docs/Crunchdao blockchain indexer.md:57-90). Add a version,
+    block_time, and slot field so downstream services can evolve payloads and correlate events with DB
+    snapshots.
+  - Tournament Hub and Model Orchestrator both consume the same queue per the diagram; give them dedicated
+    queues bound to an exchange so they can acknowledge independently and replay without affecting each
+    other.
+  - Define an “unknown instruction” or “schema mismatch” dead-letter path; otherwise malformed
+    instructions will either drop silently or block the pipeline.
+
+  Database model
+
+  - Domain modelling rules (docs/Crunchdao blockchain indexer.md:31-35) say every account table must store
+    the last blocktime, but the ERD in docs/CrunchDAO DB.jpg doesn’t show block_time, write_version, or
+    updated_at. Add those columns plus composite unique keys such as (address, slot) so you can rebuild
+    history or reconcile forks.
+  - checkpoint_prize lacks an explicit FK to checkpoint; add it plus an index on (checkpoint_address,
+    prize_wallet) to dedupe prize entries.
+  - model references crunch_models only through model_id; include the owning crunch/cruncher pubkeys to
+    support queries like “all models for a crunch” without extra joins.
+  - events currently has only transaction_signature, slot, name, and data. Store crunch_address,
+    checkpoint_index, etc., redundantly so you can build REST endpoints without re-deserializing the BSON
+    blob. Consider table partitioning by slot or date to make retention and pruning easier.
+  - slots_processed is a single row with from_slot/to_slot. Track ingestion progress per (program, data
+    set, source) to enable partial replays and parallelization; also store last_updated so you can alert
+    if a stream stalls.
+
+  - Choosing “one TypeScript service” for everything (docs/Crunchdao blockchain indexer.md:95-105)
+    simplifies deployment, but decoding/parsing Solana data is CPU-heavy; running ingestion, REST, and
+    event streaming in one NestJS process risks noisy-neighbor issues. Consider separating ingestion
+    workers from the API (still TS/Nest) or at least using Nest microservice workers.
+  - ORM is undecided (docs/Crunchdao blockchain indexer.md:101-105). For heavy upserts and conflict
+    handling you’ll likely need fine-grained SQL (e.g., INSERT … ON CONFLICT) and logical decoding for
+    rollback; ensure whatever ORM you choose doesn’t hide Postgres-specific features needed for slot
+    reconciliation. Prisma or objection.js provide better typed schema evolution than TypeORM.
+  - Triton pros/cons (docs/Crunchdao blockchain indexer.md:167-179) emphasize swappability. To actually
+    make providers swappable, define an internal ingestion interface (e.g., gRPC → internal Kafka topic →
+    ingestion manager) instead of wiring provider SDKs throughout the code. Include integration tests per
+  Additional considerations
+
+  - Add observability: per-component metrics (slots per second, lag vs. tip, event queue depth) and
+    structured logs tagged by slot. Without that it’ll be hard to detect when realtime slips behind during
+    large backfills.
+  - Document failure/recovery flows: if Postgres is unavailable the ingestion manager should pause rather
+    than drop data; if RabbitMQ is down events should accumulate in the DB and publish later.
+  - Security: the architecture doesn’t mention secrets management or access control; ensure the ingestion
+    manager stores Solana RPC keys securely and that the REST API layers enforce tenancy (e.g., not every
+    client should see every cruncher).

@@ -1,0 +1,35 @@
+name: model-upserts-transaction-tracker
+resource_size: s
+sources:
+  solana_instructions:
+    dataset_name: solana.transactions_with_instructions
+    start_at: null
+    start_block: latest
+    type: dataset
+    version: 1.0.0
+transforms:
+  decoded_coordinator_program_instructions:
+    primary_key: id
+    sql: |
+      SELECT 
+        id, 
+        program_id,
+        _gs_decode_instruction_data(
+          _gs_fetch_abi('https://cdn.jsdelivr.net/npm/@crunchdao/programs/src/coordinator.json', 'raw'),
+          data
+        ) as decoded,
+        accounts,
+        block_slot,
+        block_timestamp
+      FROM solana_instructions 
+      WHERE program_id = 'CRGhjZGv6ttKt8AiqEZd2ZBW7Kp14zXUKjUykoR29LbN'
+    type: sql
+sinks:
+  coordinator_program_sink:
+    batch_flush_interval: null
+    batch_size: null
+    from: decoded_coordinator_program_instructions
+    schema: goldsky
+    secret_name: POSTGRESQL_COORDINATOR_SINK_SECRET_2
+    table: coordinator_instructions
+    type: postgres
