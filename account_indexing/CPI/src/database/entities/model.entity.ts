@@ -8,7 +8,6 @@ import {
   OneToMany,
   JoinColumn,
 } from 'typeorm';
-import { CrunchEntity } from './crunch.entity';
 import { CruncherEntity } from './cruncher.entity';
 import { CrunchModelsEntity } from './crunch-models.entity';
 

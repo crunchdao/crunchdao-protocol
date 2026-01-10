@@ -362,7 +362,7 @@ export class StorageService {
    * Store CrunchModels account - extracts models[] array into crunch_models table
    * Note: The CrunchModels account itself is not stored, only the models[] array
    */
-  private async storeCrunchModels(address: string, data: any, blocktime: string | null): Promise<void> {
+  private async storeCrunchModels(address: string, data: any): Promise<void> {
     const crunchAddress = data.crunchId || data.crunch;
     const models = data.models || [];
 
@@ -426,7 +426,7 @@ export class StorageService {
    * Store CheckpointPrize account (deprecated - should not be called)
    * CheckpointPrize is nested in Checkpoint.prizes[], not a separate account
    */
-  private async storeCheckpointPrize(data: any): Promise<void> {
+  private async storeCheckpointPrize(): Promise<void> {
     this.logger.warn('storeCheckpointPrize called - CheckpointPrize should be extracted from Checkpoint.prizes[]');
     // Legacy method - prizes should be extracted from Checkpoint account
   }
