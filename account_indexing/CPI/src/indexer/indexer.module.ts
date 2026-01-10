@@ -3,7 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 // Services
-import { IngestionService } from './services/ingestion.service';
+import { IngestionBackfillService } from './services/ingestion.backfill.service';
 import { DecodeService } from './services/decode.service';
 import { StorageService } from './services/storage.service';
 import { IndexerService } from './services/indexer.service';
@@ -41,7 +41,7 @@ import { IndexerController } from './indexer.controller';
   ],
   controllers: [IndexerController],
   providers: [
-    IngestionService,
+    IngestionBackfillService,
     DecodeService,
     StorageService,
     IndexerService,

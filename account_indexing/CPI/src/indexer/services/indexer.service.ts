@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Cron, CronExpression } from '@nestjs/schedule';
-import { IngestionService } from './ingestion.service';
+import { IngestionBackfillService } from './ingestion.backfill.service';
 import { DecodeService } from './decode.service';
 import { StorageService } from './storage.service';
 
@@ -32,7 +32,7 @@ export class IndexerService {
 
   constructor(
     private configService: ConfigService,
-    private ingestionService: IngestionService,
+    private ingestionService: IngestionBackfillService,
     private decodeService: DecodeService,
     private storageService: StorageService,
   ) {}

@@ -4,10 +4,18 @@
   "main": "index.js",
   "license": "MIT",
   "scripts": {
-    "start": "tsx triton.ts"
+    "start": "tsx triton.ts",
+    "fetch": "tsx fetch-transaction.ts",
+    "fetch-historical": "tsx fetch-historical-tx.ts",
+    "fetch-slots": "tsx fetch-with-slots.ts",
+    "old-faithful": "tsx grpcurl/old-faithful-example.ts",
+    "old-faithful-client": "tsx grpcurl/old-faithful-client.ts"
   },
   "dependencies": {
     "@coral-xyz/anchor": "^0.32.1",
+    "@grpc/grpc-js": "^1.14.3",
+    "@grpc/proto-loader": "^0.8.0",
+    "@solana/web3.js": "^1.98.4",
     "@triton-one/yellowstone-grpc": "^5.0.1",
     "bs58": "^6.0.0",
     "dotenv": "^17.2.3"

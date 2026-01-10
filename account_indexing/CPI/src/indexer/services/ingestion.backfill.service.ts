@@ -25,12 +25,13 @@ interface HeliusV2Response {
 }
 
 /**
- * IngestionService - Fetches raw account data from Helius API
+ * IngestionBackfillService - Fetches raw account data from Helius API for historical backfill
  * This service handles historical backfill using getProgramAccountsV2
+ * For real-time ingestion, see IngestionRealtimeService
  */
 @Injectable()
-export class IngestionService {
-  private readonly logger = new Logger(IngestionService.name);
+export class IngestionBackfillService {
+  private readonly logger = new Logger(IngestionBackfillService.name);
   private readonly heliusEndpoint: string;
   private readonly programId: string;
 

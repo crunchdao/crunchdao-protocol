@@ -79,7 +79,7 @@ export class StorageService {
           break;
         case 'CrunchRegistrationState':
         case 'SmpHotkey':
-        case 'CheckpointClaimRecord':
+        case 'CheckpointClaimRecord': // Tracks last claimed checkpoint per cruncher - not needed in our schema
         case 'CoordinatorConfig':
         case 'CrunchModelsConfig':
         case 'CrunchModelsZeroCopy':
@@ -212,7 +212,7 @@ export class StorageService {
     const hardwareType = this.mapHardwareType(data.hardwareType);
     const modelHost = this.mapModelHost(data.modelHost);
     const metadata = data.metadata || null;
-    const crunchAddress = data.crunch || data.crunchAddress;
+    const crunchAddress = data.crunch || data.crunchAddress || null; // Allow NULL for orphaned models
 
     await this.dataSource.query(
       `
