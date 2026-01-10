@@ -77,7 +77,7 @@ export class StorageService {
           await this.storeCheckpoint(address, data, blocktime);
           break;
         case 'CrunchModels':
-          await this.storeCrunchModels(address, data, blocktime);
+          await this.storeCrunchModels(address, data);
           break;
         case 'CheckpointPrize':
           // CheckpointPrize is nested in Checkpoint.prizes[], not a separate account

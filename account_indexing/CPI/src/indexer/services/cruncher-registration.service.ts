@@ -181,6 +181,15 @@ export class CruncherRegistrationService {
         continue;
       }
 
+      // Validate cruncherIndex is a valid number
+      if (claimRecord.cruncherIndex === undefined || claimRecord.cruncherIndex === null ||  typeof claimRecord.cruncherIndex !== 'number') {
+        this.logger.warn(
+          `Invalid cruncher_index for ${cruncherAddress} in crunch ${crunch.address}: ${claimRecord.cruncherIndex}`,
+        );
+        skipped++;
+        continue;
+      }
+
       // Look up cruncher UUID from address
       const cruncher = await this.cruncherRepo.findOne({
         where: { address: cruncherAddress },
