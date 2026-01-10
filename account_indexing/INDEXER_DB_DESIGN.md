@@ -28,7 +28,7 @@ These tables do NOT represent separate Solana accounts. They are derived from ne
 |---|---|---|---|
 | **checkpoint_prize** | `Checkpoint.prizes: Vec<CheckpointPrize>` | Nested array in `Checkpoint` account | Extract from `prizes` array when indexing Checkpoint |
 | **crunch_models** | `CrunchModels.models: Vec<ActiveModel>` | Nested array in `CrunchModels` account | Extract from `models` array when indexing CrunchModels |
-| **cruncher_crunch** | Registration events | Transaction logs | Parse `register_cruncher` instruction calls |
+| **cruncher_crunch** | `CheckpointClaimRecord` account (backfill) + `register_cruncher` transactions (real-time) | PDA derived from cruncher+crunch addresses | **Backfill:** Derive PDA and fetch CheckpointClaimRecord for each cruncher+crunch pair<br>**Real-time:** Parse `register_cruncher` instruction calls |
 | **slots_processed** | Indexer metadata | Indexer process state | Written by indexer for progress tracking |
 | **events** | Transactional outbox | Application events | Written by indexer for event publishing |
 
@@ -176,17 +176,33 @@ pub struct CrunchRegistrationState {
 
 **Source:** `programs_shared/src/checkpoint.rs`
 ```rust
+#[account]
 pub struct CheckpointClaimRecord {
-    pub cruncher_index: u16,
+    pub cruncher_index: u16,       // ⭐ Critical for indexer!
     pub crunch: Pubkey,
-    pub checkpoint_index: u16,  // Pointer to last claimed checkpoint
+    pub checkpoint_index: u16,     // Pointer to last claimed checkpoint
     pub bump: u8,
 }
+
+// PDA seeds: ["payout_checkpoint_claim_record", crunch_address, cruncher_address]
 ```
 
 **Purpose:** Tracks which checkpoint a cruncher has claimed up to (cursor/pointer)
-**Indexed:** ❌ No - operational state
-**Reason:** This is a pointer/cursor for on-chain claim logic, not prize distribution history
+
+**Indexed:** ✅ **YES - but indirectly for `cruncher_crunch` table!**
+
+**Dual Purpose:**
+1. **On-chain:** Stores the last claimed checkpoint index (operational cursor)
+2. **For indexer:** Provides `cruncher_index` ↔ `cruncher_address` mapping
+
+**Why we use it:**
+- Created during `register_cruncher` for every cruncher registration
+- PDA is **derivable** from `[seed, crunch_address, cruncher_address]`
+- Contains the `cruncher_index` field needed to populate `cruncher_crunch` table
+- Perfect for **historical backfill** - no need to parse transaction logs!
+- Exists for all registered crunchers on-chain
+
+**Usage:** See section 4.1 for detailed migration strategy
 
 #### 3.3 CoordinatorConfig
 
@@ -214,56 +230,102 @@ pub struct CheckpointClaimRecord {
 
 #### 4.1 cruncher_crunch (Cruncher ↔ Crunch Registration)
 
-**Source:** Derived from `CrunchRegistrationState.next_index` + registration events
+**Data Source:** `CheckpointClaimRecord` account (for historical backfill) + `register_cruncher` transactions (for real-time updates)
 
-**Database Purpose:** Track which crunchers are registered for which crunches
+**Database Purpose:** Track which crunchers are registered for which crunches, including the cruncher_index mapping
 
-**Schema:**
-```sql
-CREATE TABLE cruncher_crunch (
-  id UUID PRIMARY KEY,
-  cruncher_address VARCHAR(44) REFERENCES cruncher(address),
-  crunch_address VARCHAR(44) REFERENCES crunch(address),
-  cruncher_index INTEGER NOT NULL,  -- Index within this crunch
-  registered_at TIMESTAMP,
-  UNIQUE(crunch_address, cruncher_index)
-);
+**CheckpointClaimRecord Structure:**
+```rust
+#[account]
+pub struct CheckpointClaimRecord {
+    pub cruncher_index: u16,      // Index we need for mapping!
+    pub crunch: Pubkey,            // Which crunch
+    pub checkpoint_index: u16,     // Last claimed checkpoint (cursor)
+    pub bump: u8,
+}
+
+// PDA seeds: ["payout_checkpoint_claim_record", crunch_address, cruncher_address]
 ```
+
+**Why CheckpointClaimRecord?**
+- Created during `register_cruncher` instruction for every cruncher registration
+- PDA derivable from known data: `[seed, crunch_address, cruncher_address]`
+- Contains the critical `cruncher_index` field that maps index ↔ address
+- Exists for all historical registrations (perfect for backfill!)
 
 **Migration Strategy:**
-Since there's no single account type that directly stores this relationship, we need to derive it:
 
-**Option A: From CheckpointPrize**
+**For Historical Backfill: Use CheckpointClaimRecord PDA**
 ```typescript
-// Infer cruncher participation from checkpoint prizes
-const checkpointPrizes = await fetchAllCheckpointPrizes();
-checkpointPrizes.forEach(prize => {
-  // Prize has cruncher_index but NOT cruncher address
-  // We need to maintain a separate mapping:
-  // crunch_address + cruncher_index → cruncher_address
-  db.cruncher_crunch.upsert({
-    crunch_address: prize.checkpoint.crunch_address,
-    cruncher_index: prize.cruncher_index,
-    cruncher_address: lookupCruncherByIndex(crunch, prize.cruncher_index),
+// When indexing a Cruncher account during backfill:
+async function indexCruncherWithRegistrations(cruncherAccount: Account) {
+  // 1. Store the Cruncher account
+  const cruncherEntity = await db.cruncher.upsert({
+    address: cruncherAccount.address,
+    wallet: cruncher.wallet,
+    name: cruncher.name,
   });
-});
+
+  // 2. For each Crunch, derive and fetch CheckpointClaimRecord PDA
+  const crunches = await db.crunch.findAll();
+
+  for (const crunch of crunches) {
+    // Derive PDA using known seeds
+    const [claimRecordAddress] = PublicKey.findProgramAddressSync(
+      [
+        Buffer.from("payout_checkpoint_claim_record"),  // seed constant
+        crunch.address.toBuffer(),                      // crunch address
+        cruncherAccount.address.toBuffer(),             // cruncher address (we know this!)
+      ],
+      COORDINATOR_PROGRAM_ID
+    );
+
+    // Fetch the account (will be null if cruncher not registered for this crunch)
+    const claimRecordAccount = await connection.getAccountInfo(claimRecordAddress);
+
+    if (claimRecordAccount) {
+      // Decode to get cruncher_index
+      const claimRecord = decode<CheckpointClaimRecord>(claimRecordAccount.data);
+
+      // Store the registration mapping
+      await db.cruncher_crunch.upsert({
+        cruncher_id: cruncherEntity.id,              // FK to cruncher.id
+        crunch_id: crunch.id,                        // FK to crunch.id
+        cruncher_index: claimRecord.cruncher_index,  // u16 index from account
+      });
+    }
+  }
+}
 ```
 
-**Option B: From transaction logs**
-- Parse `register_cruncher` instruction calls
-- Extract cruncher address + assigned index
-- Build cruncher_crunch mapping
-
-**Challenge:** On-chain data uses **indexes** (u16) but database needs **addresses** (Pubkey)
-
-**Solution:** Maintain address→index mapping:
+**For Real-Time Updates: Parse register_cruncher Transactions**
 ```typescript
-// CrunchRegistrationState tells us the NEXT index, not historical assignments
-// We need to either:
-// 1. Parse all registration transactions chronologically
-// 2. Store index assignments when we see them in CheckpointPrize
-// 3. Use a separate index mapping account (if it exists)
+// When processing new transactions in real-time:
+async function handleRegisterCruncherTransaction(tx: Transaction) {
+  // Parse instruction accounts and data
+  const { cruncher, crunch, checkpointClaimRecord } = parseAccounts(tx);
+  const { cruncher_index } = parseInstructionData(tx);
+
+  // Or fetch the newly created CheckpointClaimRecord account
+  const claimRecord = await connection.getAccountInfo(checkpointClaimRecord);
+  const decoded = decode<CheckpointClaimRecord>(claimRecord.data);
+
+  // Store the registration
+  await db.cruncher_crunch.upsert({
+    cruncher_id: await getCruncherIdByAddress(cruncher),
+    crunch_id: await getCrunchIdByAddress(crunch),
+    cruncher_index: decoded.cruncher_index,
+    registered_at: tx.blockTime,
+  });
+}
 ```
+
+**Key Insight:**
+CheckpointClaimRecord serves a **dual purpose**:
+1. **On-chain:** Tracks last claimed checkpoint (operational state)
+2. **For indexer:** Provides cruncher_index ↔ cruncher_address mapping through PDA derivation!
+
+This eliminates the need to parse all historical transactions for backfill!
 
 ## Database Schema Corrections Needed
 
@@ -418,16 +480,18 @@ CREATE TABLE cruncher_index_mapping (
   - [ ] Use `(crunch_models_address, model_address, cruncher_index)` composite key
 
 - [ ] **Cruncher-Crunch registration mapping:**
-  - [ ] Parse `register_cruncher` transactions OR
-  - [ ] Build from CheckpointClaimRecord observations
-  - [ ] Populate `cruncher_crunch` junction table with index→address mapping
+  - [ ] **Historical backfill:** Derive CheckpointClaimRecord PDA for each cruncher+crunch pair
+  - [ ] **Real-time updates:** Parse `register_cruncher` transactions
+  - [ ] Populate `cruncher_crunch` junction table with cruncher_index mapping
 
-- [ ] **Skip these account types:**
+- [ ] **Skip these account types (not needed in database):**
   - [x] CrunchRegistrationState (counter only)
-  - [x] CheckpointClaimRecord (claim pointer only)
   - [x] CoordinatorConfig (config only)
   - [x] CrunchModelsConfig (config only)
   - [x] SmpHotkey (unknown purpose)
+
+- [ ] **Use these accounts indirectly:**
+  - [x] CheckpointClaimRecord (used for deriving cruncher_crunch mapping, not stored directly)
 
 - [ ] **Schema updates:**
   - [ ] Update `checkpoint_prize` to use `cruncher_index` instead of `cruncher_address`
@@ -495,9 +559,9 @@ private async storeCrunchModels(address: string, data: any, blocktime: string | 
 | **Checkpoint.prizes[]** | ❌ No | `checkpoint_prize` | Extract array from Checkpoint account |
 | **CrunchModels account** | ✅ Yes | *(not stored)* | Extract `models[]` array only |
 | **CrunchModels.models[]** | ❌ No | `crunch_models` | Extract array from CrunchModels account |
-| **register_cruncher tx** | ❌ No | `cruncher_crunch` | Parse transaction logs |
+| **CheckpointClaimRecord** | ✅ Yes | `cruncher_crunch` | **Backfill:** Derive PDA from cruncher+crunch, fetch and decode<br>**Real-time:** Parse `register_cruncher` transactions |
+| **register_cruncher tx** | ❌ No | `cruncher_crunch` | Real-time updates only |
 | **CrunchRegistrationState** | ✅ Yes | *(skip)* | Operational counter only |
-| **CheckpointClaimRecord** | ✅ Yes | *(skip)* | Claim cursor only |
 
 ### Key Design Principles
 
