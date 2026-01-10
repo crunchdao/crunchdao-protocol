@@ -7,6 +7,7 @@ import { IngestionBackfillService } from './services/ingestion.backfill.service'
 import { DecodeService } from './services/decode.service';
 import { StorageService } from './services/storage.service';
 import { IndexerService } from './services/indexer.service';
+import { CruncherRegistrationService } from './services/cruncher-registration.service';
 
 // Entities
 import { CoordinatorEntity } from '../database/entities/coordinator.entity';
@@ -44,6 +45,7 @@ import { IndexerController } from './indexer.controller';
     IngestionBackfillService,
     DecodeService,
     StorageService,
+    CruncherRegistrationService,
     IndexerService,
   ],
   exports: [IndexerService],

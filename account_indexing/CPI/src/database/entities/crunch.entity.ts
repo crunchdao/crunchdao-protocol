@@ -9,7 +9,6 @@ import {
   JoinColumn,
 } from 'typeorm';
 import { CoordinatorEntity } from './coordinator.entity';
-import { ModelEntity } from './model.entity';
 import { CheckpointEntity } from './checkpoint.entity';
 import { CruncherCrunchEntity } from './cruncher-crunch.entity';
 import { CrunchModelsEntity } from './crunch-models.entity';
@@ -49,8 +48,8 @@ export class CrunchEntity {
   @Column({ type: 'varchar', length: 44, name: 'reward_vault' })
   rewardVault: string;
 
-  @Column({ type: 'varchar', length: 44, name: 'coordinator_address' })
-  coordinatorAddress: string;
+  @Column({ type: 'uuid', name: 'coordinator_id' })
+  coordinatorId: string;
 
   @Column({ type: 'bigint', nullable: true })
   blocktime: string | null;
@@ -65,11 +64,8 @@ export class CrunchEntity {
   @ManyToOne(() => CoordinatorEntity, (coordinator) => coordinator.crunches, {
     onDelete: 'CASCADE',
   })
-  @JoinColumn({ name: 'coordinator_address', referencedColumnName: 'address' })
+  @JoinColumn({ name: 'coordinator_id', referencedColumnName: 'id' })
   coordinator: CoordinatorEntity;
-
-  @OneToMany(() => ModelEntity, (model) => model.crunch)
-  models: ModelEntity[];
 
   @OneToMany(() => CheckpointEntity, (checkpoint) => checkpoint.crunch)
   checkpoints: CheckpointEntity[];

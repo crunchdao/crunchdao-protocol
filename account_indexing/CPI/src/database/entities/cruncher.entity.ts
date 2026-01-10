@@ -8,6 +8,7 @@ import {
 } from 'typeorm';
 import { CruncherCrunchEntity } from './cruncher-crunch.entity';
 import { CheckpointPrizeEntity } from './checkpoint-prize.entity';
+import { ModelEntity } from './model.entity';
 
 @Entity('cruncher')
 export class CruncherEntity {
@@ -41,4 +42,7 @@ export class CruncherEntity {
 
   @OneToMany(() => CheckpointPrizeEntity, (prize) => prize.cruncher)
   prizes: CheckpointPrizeEntity[];
+
+  @OneToMany(() => ModelEntity, (model) => model.cruncher)
+  models: ModelEntity[];
 }

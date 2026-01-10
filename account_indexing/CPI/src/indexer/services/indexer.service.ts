@@ -4,6 +4,7 @@ import { Cron, CronExpression } from '@nestjs/schedule';
 import { IngestionBackfillService } from './ingestion.backfill.service';
 import { DecodeService } from './decode.service';
 import { StorageService } from './storage.service';
+import { CruncherRegistrationService } from './cruncher-registration.service';
 
 export interface IndexerStats {
   startTime: number;
@@ -35,6 +36,7 @@ export class IndexerService {
     private ingestionService: IngestionBackfillService,
     private decodeService: DecodeService,
     private storageService: StorageService,
+    private cruncherRegistrationService: CruncherRegistrationService,
   ) {}
 
   /**
@@ -84,7 +86,7 @@ export class IndexerService {
       this.logger.log(`Fetched ${rawAccounts.length} accounts`);
 
       // Step 2: Decode - Decode all accounts using Anchor IDL
-      this.logger.log('Step 2/3: Decode - Decoding accounts...');
+      this.logger.log('Step 2/4: Decode - Decoding accounts...');
       const decodeResult = this.decodeService.decodeAll(rawAccounts);
       stats.decoded = decodeResult.decoded.length;
       stats.failed.decode = decodeResult.failed;
@@ -92,13 +94,20 @@ export class IndexerService {
         `Decoded ${decodeResult.decoded.length} accounts, ${decodeResult.failed} failed`,
       );
 
-      // Step 3: Storage - Store all decoded accounts in database
-      this.logger.log('Step 3/3: Storage - Storing accounts in database...');
-      const storageResult = await this.storageService.storeAll(decodeResult.decoded);
+      // Step 3: Storage - Store accounts in correct dependency order
+      this.logger.log('Step 3/4: Storage - Storing accounts in dependency order...');
+      const storageResult = await this.storeAccountsInOrder(decodeResult.decoded);
       stats.stored = storageResult.stored;
       stats.failed.storage = storageResult.failed;
       this.logger.log(
         `Stored ${storageResult.stored} accounts, ${storageResult.failed} failed`,
+      );
+
+      // Step 4: Build cruncher_crunch mappings via CheckpointClaimRecord PDAs
+      this.logger.log('Step 4/4: Building cruncher_crunch mappings...');
+      const registrationResult = await this.cruncherRegistrationService.buildAllRegistrations();
+      this.logger.log(
+        `Built cruncher_crunch mappings: ${registrationResult.totalAdded} added, ${registrationResult.totalSkipped} skipped`,
       );
 
       // Update progress tracking
@@ -119,6 +128,88 @@ export class IndexerService {
     } finally {
       this.isRunning = false;
     }
+  }
+
+  /**
+   * Store accounts in correct dependency order
+   * Order is critical for foreign key relationships and cruncher_index resolution
+   */
+  private async storeAccountsInOrder(
+    decodedAccounts: any[],
+  ): Promise<{ stored: number; failed: number }> {
+    // Define processing order based on dependencies
+    const processingOrder = [
+      // Phase 1: Base accounts (no dependencies)
+      ['Coordinator', 'Cruncher', 'Crunch'],
+      // Phase 2: Accounts with base dependencies
+      ['Model'], // Depends on Crunch + Cruncher (via Model.owner)
+      // Phase 3: Accounts that need cruncher_crunch mappings
+      // Note: cruncher_crunch is built AFTER all accounts are stored
+      ['Checkpoint'], // Will extract prizes[] which need cruncher_index resolution
+      ['CrunchModels'], // Will extract models[] but doesn't need cruncher_index resolution
+    ];
+
+    let stored = 0;
+    let failed = 0;
+
+    // Group accounts by type
+    const byType = this.groupByAccountType(decodedAccounts);
+
+    // Process in order
+    for (const phase of processingOrder) {
+      for (const accountType of phase) {
+        const accounts = byType[accountType] || [];
+        if (accounts.length === 0) continue;
+
+        this.logger.log(`  Processing ${accounts.length} ${accountType} accounts...`);
+
+        for (const account of accounts) {
+          try {
+            await this.storageService.store(account);
+            stored++;
+          } catch (error) {
+            this.logger.error(`Failed to store ${account.address}:`, error);
+            failed++;
+          }
+        }
+      }
+    }
+
+    // Store any remaining account types not in the ordered list
+    const processedTypes = new Set(processingOrder.flat());
+    for (const [accountType, accounts] of Object.entries(byType)) {
+      if (processedTypes.has(accountType)) continue;
+
+      this.logger.log(
+        `  Processing ${accounts.length} ${accountType} accounts (unordered)...`,
+      );
+
+      for (const account of accounts as any[]) {
+        try {
+          await this.storageService.store(account);
+          stored++;
+        } catch (error) {
+          this.logger.error(`Failed to store ${account.address}:`, error);
+          failed++;
+        }
+      }
+    }
+
+    return { stored, failed };
+  }
+
+  /**
+   * Helper: Group accounts by type
+   */
+  private groupByAccountType(accounts: any[]): Record<string, any[]> {
+    const grouped: Record<string, any[]> = {};
+    for (const account of accounts) {
+      if (!grouped[account.accountType]) {
+        grouped[account.accountType] = [];
+      }
+      grouped[account.accountType].push(account);
+    }
+    return grouped;
   }
 
   /**

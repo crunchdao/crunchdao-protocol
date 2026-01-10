@@ -27,11 +27,11 @@ export class CrunchModelsEntity {
   })
   desiredState: DesiredState;
 
-  @Column({ type: 'varchar', length: 44, name: 'crunch_address' })
-  crunchAddress: string;
+  @Column({ type: 'uuid', name: 'crunch_id' })
+  crunchId: string;
 
-  @Column({ type: 'varchar', length: 44, name: 'model_address' })
-  modelAddress: string;
+  @Column({ type: 'uuid', name: 'model_id' })
+  modelId: string;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
@@ -43,12 +43,12 @@ export class CrunchModelsEntity {
   @ManyToOne(() => CrunchEntity, (crunch) => crunch.crunchModels, {
     onDelete: 'CASCADE',
   })
-  @JoinColumn({ name: 'crunch_address', referencedColumnName: 'address' })
+  @JoinColumn({ name: 'crunch_id', referencedColumnName: 'id' })
   crunch: CrunchEntity;
 
   @ManyToOne(() => ModelEntity, (model) => model.crunchModels, {
     onDelete: 'CASCADE',
   })
-  @JoinColumn({ name: 'model_address', referencedColumnName: 'address' })
+  @JoinColumn({ name: 'model_id', referencedColumnName: 'id' })
   model: ModelEntity;
 }

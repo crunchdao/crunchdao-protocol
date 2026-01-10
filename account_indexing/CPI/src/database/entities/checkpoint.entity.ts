@@ -35,8 +35,8 @@ export class CheckpointEntity {
   })
   checkpointStatus: CheckpointStatus;
 
-  @Column({ type: 'varchar', length: 44, name: 'crunch_address' })
-  crunchAddress: string;
+  @Column({ type: 'uuid', name: 'crunch_id' })
+  crunchId: string;
 
   @Column({ type: 'bigint', nullable: true })
   blocktime: string | null;
@@ -51,7 +51,7 @@ export class CheckpointEntity {
   @ManyToOne(() => CrunchEntity, (crunch) => crunch.checkpoints, {
     onDelete: 'CASCADE',
   })
-  @JoinColumn({ name: 'crunch_address', referencedColumnName: 'address' })
+  @JoinColumn({ name: 'crunch_id', referencedColumnName: 'id' })
   crunch: CrunchEntity;
 
   @OneToMany(() => CheckpointPrizeEntity, (prize) => prize.checkpoint)

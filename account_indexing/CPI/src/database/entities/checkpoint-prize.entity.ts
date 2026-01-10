@@ -21,11 +21,11 @@ export class CheckpointPrizeEntity {
   @Column({ type: 'boolean', default: false })
   claimed: boolean;
 
-  @Column({ type: 'varchar', length: 44, name: 'checkpoint_address' })
-  checkpointAddress: string;
+  @Column({ type: 'uuid', name: 'checkpoint_id' })
+  checkpointId: string;
 
-  @Column({ type: 'varchar', length: 44, name: 'cruncher_address' })
-  cruncherAddress: string;
+  @Column({ type: 'uuid', name: 'cruncher_id' })
+  cruncherId: string;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
@@ -37,12 +37,12 @@ export class CheckpointPrizeEntity {
   @ManyToOne(() => CheckpointEntity, (checkpoint) => checkpoint.prizes, {
     onDelete: 'CASCADE',
   })
-  @JoinColumn({ name: 'checkpoint_address', referencedColumnName: 'address' })
+  @JoinColumn({ name: 'checkpoint_id', referencedColumnName: 'id' })
   checkpoint: CheckpointEntity;
 
   @ManyToOne(() => CruncherEntity, (cruncher) => cruncher.prizes, {
     onDelete: 'CASCADE',
   })
-  @JoinColumn({ name: 'cruncher_address', referencedColumnName: 'address' })
+  @JoinColumn({ name: 'cruncher_id', referencedColumnName: 'id' })
   cruncher: CruncherEntity;
 }

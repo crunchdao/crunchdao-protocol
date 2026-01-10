@@ -9,6 +9,7 @@ import {
   JoinColumn,
 } from 'typeorm';
 import { CrunchEntity } from './crunch.entity';
+import { CruncherEntity } from './cruncher.entity';
 import { CrunchModelsEntity } from './crunch-models.entity';
 
 export enum HardwareType {
@@ -55,8 +56,8 @@ export class ModelEntity {
   @Column({ type: 'jsonb', nullable: true })
   metadata: any;
 
-  @Column({ type: 'varchar', length: 44, name: 'crunch_address' })
-  crunchAddress: string;
+  @Column({ type: 'uuid', name: 'cruncher_id' })
+  cruncherId: string;
 
   @Column({ type: 'bigint', nullable: true })
   blocktime: string | null;
@@ -68,11 +69,11 @@ export class ModelEntity {
   updatedAt: Date;
 
   // Relations
-  @ManyToOne(() => CrunchEntity, (crunch) => crunch.models, {
+  @ManyToOne(() => CruncherEntity, (cruncher) => cruncher.models, {
     onDelete: 'CASCADE',
   })
-  @JoinColumn({ name: 'crunch_address', referencedColumnName: 'address' })
-  crunch: CrunchEntity;
+  @JoinColumn({ name: 'cruncher_id', referencedColumnName: 'id' })
+  cruncher: CruncherEntity;
 
   @OneToMany(() => CrunchModelsEntity, (crunchModels) => crunchModels.model)
   crunchModels: CrunchModelsEntity[];

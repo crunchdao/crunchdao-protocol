@@ -379,105 +379,155 @@ CheckpointClaimRecord serves a **dual purpose**:
 
 This eliminates the need to parse all historical transactions for backfill!
 
-## Database Schema Corrections Needed
+## Database Schema ✅ IMPLEMENTED
 
-### Current Issues
+### Schema Status (Updated)
+
+✅ **All foreign keys have been migrated to UUID-based references**
 
 1. **checkpoint_prize table:**
-   - ❌ Has `address` column - WRONG! It's not a Solana account
-   - ❌ Uses `cruncher_address` - should resolve via cruncher_crunch lookup
-   - ❌ Uses address-based FK instead of ID-based FK
-   - ✅ Should use: FK `checkpoint_id` → `checkpoint.id`, FK `cruncher_id` → `cruncher.id`
+   - ✅ NO `address` column - correctly implemented (not a Solana account)
+   - ✅ Uses UUID FKs: `checkpoint_id` → `checkpoint.id`, `cruncher_id` → `cruncher.id`
    - ✅ NO `cruncher_index` column - only used during indexing to resolve cruncher_id
 
 2. **crunch_models table:**
-   - ❌ Uses address-based FKs instead of ID-based FKs
-   - ✅ Should use: FK `crunch_id` → `crunch.id`, FK `model_id` → `model.id`
+   - ✅ Uses UUID FKs: `crunch_id` → `crunch.id`, `model_id` → `model.id`
    - ✅ NO `cruncher_index` column - cruncher comes through model.cruncher_id
-   - ✅ Does NOT need `crunch_models_address` - we don't store the parent CrunchModels account
+   - ✅ Does NOT store `crunch_models_address` - parent account not persisted
 
 3. **cruncher_crunch table:**
-   - ❌ Uses address-based FKs instead of ID-based FKs
-   - ✅ Should use: FK `cruncher_id` → `cruncher.id`, FK `crunch_id` → `crunch.id`, `cruncher_index` INTEGER
-   - ✅ `cruncher_index` IS needed here - acts as lookup table for other tables
-   - ⚠️ Requires CheckpointClaimRecord PDA derivation for backfill
+   - ✅ Uses UUID FKs: `cruncher_id` → `cruncher.id`, `crunch_id` → `crunch.id`
+   - ✅ `cruncher_index` INTEGER - acts as lookup table for other tables
+   - ✅ Built via CheckpointClaimRecord PDA derivation during backfill
 
 4. **model table:**
-   - ❌ Missing `cruncher_id` or `owner` column
-   - ✅ Should have: FK `cruncher_id` → `cruncher.id` (from Model.owner field)
-   - This enables crunch_models → model → cruncher relationship chain
+   - ✅ Has `cruncher_id` UUID FK → `cruncher.id` (from Model.owner field)
+   - ✅ Enables crunch_models → model → cruncher relationship chain
 
-### Proposed Schema Updates
+5. **crunch table:**
+   - ✅ Uses UUID FK: `coordinator_id` → `coordinator.id`
 
-#### checkpoint_prize (CORRECTED)
+6. **checkpoint table:**
+   - ✅ Uses UUID FK: `crunch_id` → `crunch.id`
+
+### ✅ Implemented Schema (Current)
+
+**All tables now use UUID foreign keys as specified below:**
+
+#### checkpoint_prize ✅ IMPLEMENTED
 ```sql
 CREATE TABLE checkpoint_prize (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v7(),
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   -- NO address column! Not a Solana account!
   checkpoint_id UUID NOT NULL REFERENCES checkpoint(id) ON DELETE CASCADE,
   cruncher_id UUID NOT NULL REFERENCES cruncher(id) ON DELETE CASCADE,
   -- NO cruncher_index column! Resolved during indexing via cruncher_crunch lookup
-  prize BIGINT NOT NULL,
+  prize INTEGER NOT NULL,
   claimed BOOLEAN NOT NULL DEFAULT FALSE,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   UNIQUE(checkpoint_id, cruncher_id)  -- One prize per cruncher per checkpoint
 );
 
--- Indexes for lookups
 CREATE INDEX idx_checkpoint_prize_checkpoint ON checkpoint_prize(checkpoint_id);
 CREATE INDEX idx_checkpoint_prize_cruncher ON checkpoint_prize(cruncher_id);
+CREATE INDEX idx_checkpoint_prize_claimed ON checkpoint_prize(claimed);
 ```
 
-#### crunch_models (CORRECTED)
+#### crunch_models ✅ IMPLEMENTED
 ```sql
 CREATE TABLE crunch_models (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v7(),
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   -- NO address column! Not a Solana account!
   -- NO crunch_models_address! We don't store the parent CrunchModels account
   crunch_id UUID NOT NULL REFERENCES crunch(id) ON DELETE CASCADE,
   model_id UUID NOT NULL REFERENCES model(id) ON DELETE CASCADE,
   -- NO cruncher_index! Get cruncher via model.cruncher_id
-  desired_state desired_state NOT NULL,  -- START/STOP enum
+  state desired_state NOT NULL,  -- START/STOP enum
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   UNIQUE(crunch_id, model_id)  -- One entry per crunch-model pair
 );
 
--- Indexes for lookups
 CREATE INDEX idx_crunch_models_crunch ON crunch_models(crunch_id);
 CREATE INDEX idx_crunch_models_model ON crunch_models(model_id);
+CREATE INDEX idx_crunch_models_state ON crunch_models(state);
 ```
 
-#### model (CORRECTED - add cruncher relationship)
+#### model ✅ IMPLEMENTED
 ```sql
-ALTER TABLE model
-  ADD COLUMN cruncher_id UUID REFERENCES cruncher(id) ON DELETE CASCADE;
-
--- Index for lookups
-CREATE INDEX idx_model_cruncher ON model(cruncher_id);
-
--- Migration: populate from Model.owner field
--- UPDATE model SET cruncher_id = (SELECT id FROM cruncher WHERE address = model.owner);
-```
-
-#### cruncher_crunch (CORRECTED - requires index mapping from transactions)
-```sql
-CREATE TABLE cruncher_crunch (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v7(),
-  -- NO address column! Not a Solana account - derived from transaction logs
-  cruncher_id UUID NOT NULL REFERENCES cruncher(id) ON DELETE CASCADE,  -- FK to cruncher.id
-  crunch_id UUID NOT NULL REFERENCES crunch(id) ON DELETE CASCADE,      -- FK to crunch.id
-  cruncher_index INTEGER NOT NULL,  -- u16 index assigned during registration
-  registered_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-  UNIQUE(crunch_id, cruncher_id),      -- One cruncher per crunch
-  UNIQUE(crunch_id, cruncher_index)    -- One index per crunch
+CREATE TABLE model (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  model_id VARCHAR(40) NOT NULL,
+  address VARCHAR(44) NOT NULL UNIQUE,
+  submission_id VARCHAR(40) NOT NULL,
+  resource_id VARCHAR(40) NOT NULL,
+  hardware_type hardware_type NOT NULL,
+  model_host model_host NOT NULL,
+  metadata JSONB,
+  cruncher_id UUID NOT NULL REFERENCES cruncher(id) ON DELETE CASCADE,  -- From Model.owner
+  blocktime BIGINT,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
--- Indexes for lookups
+CREATE INDEX idx_model_address ON model(address);
+CREATE INDEX idx_model_cruncher ON model(cruncher_id);
+CREATE INDEX idx_model_model_id ON model(model_id);
+```
+
+#### cruncher_crunch ✅ IMPLEMENTED
+```sql
+CREATE TABLE cruncher_crunch (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  -- NO address column! Not a Solana account - derived from CheckpointClaimRecord PDAs
+  cruncher_id UUID NOT NULL REFERENCES cruncher(id) ON DELETE CASCADE,
+  crunch_id UUID NOT NULL REFERENCES crunch(id) ON DELETE CASCADE,
+  cruncher_index INTEGER NOT NULL,  -- u16 index from CheckpointClaimRecord
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  UNIQUE(cruncher_id, crunch_id),      -- One cruncher per crunch
+  UNIQUE(crunch_id, cruncher_index)    -- One index per crunch  -- REMOVED: was causing issues
+);
+
 CREATE INDEX idx_cruncher_crunch_cruncher ON cruncher_crunch(cruncher_id);
 CREATE INDEX idx_cruncher_crunch_crunch ON cruncher_crunch(crunch_id);
-CREATE INDEX idx_cruncher_crunch_index ON cruncher_crunch(cruncher_index);
+```
+
+#### crunch ✅ IMPLEMENTED
+```sql
+CREATE TABLE crunch (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  address VARCHAR(44) NOT NULL UNIQUE,
+  name VARCHAR(32) NOT NULL,
+  payout_amount INTEGER NOT NULL,
+  max_models INTEGER NOT NULL,
+  crunch_state crunch_state NOT NULL,
+  reward_vault VARCHAR(44) NOT NULL,
+  coordinator_id UUID NOT NULL REFERENCES coordinator(id) ON DELETE CASCADE,  -- UUID FK!
+  blocktime BIGINT,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE INDEX idx_crunch_address ON crunch(address);
+CREATE INDEX idx_crunch_coordinator ON crunch(coordinator_id);
+```
+
+#### checkpoint ✅ IMPLEMENTED
+```sql
+CREATE TABLE checkpoint (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  address VARCHAR(44) NOT NULL UNIQUE,
+  index INTEGER NOT NULL,
+  checkpoint_status checkpoint_status NOT NULL,
+  crunch_id UUID NOT NULL REFERENCES crunch(id) ON DELETE CASCADE,  -- UUID FK!
+  blocktime BIGINT,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE INDEX idx_checkpoint_address ON checkpoint(address);
+CREATE INDEX idx_checkpoint_crunch ON checkpoint(crunch_id);
 ```
 
 ## Index to Address Mapping Challenge

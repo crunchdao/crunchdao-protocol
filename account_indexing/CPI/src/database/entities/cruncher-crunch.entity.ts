@@ -14,14 +14,14 @@ export class CruncherCrunchEntity {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ type: 'varchar', name: 'cruncher_index' })
-  cruncherIndex: string;
+  @Column({ type: 'integer', name: 'cruncher_index' })
+  cruncherIndex: number;
 
-  @Column({ type: 'varchar', length: 44, name: 'cruncher_address' })
-  cruncherAddress: string;
+  @Column({ type: 'uuid', name: 'cruncher_id' })
+  cruncherId: string;
 
-  @Column({ type: 'varchar', length: 44, name: 'crunch_address' })
-  crunchAddress: string;
+  @Column({ type: 'uuid', name: 'crunch_id' })
+  crunchId: string;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
@@ -30,12 +30,12 @@ export class CruncherCrunchEntity {
   @ManyToOne(() => CruncherEntity, (cruncher) => cruncher.cruncherCrunches, {
     onDelete: 'CASCADE',
   })
-  @JoinColumn({ name: 'cruncher_address', referencedColumnName: 'address' })
+  @JoinColumn({ name: 'cruncher_id', referencedColumnName: 'id' })
   cruncher: CruncherEntity;
 
   @ManyToOne(() => CrunchEntity, (crunch) => crunch.cruncherCrunches, {
     onDelete: 'CASCADE',
   })
-  @JoinColumn({ name: 'crunch_address', referencedColumnName: 'address' })
+  @JoinColumn({ name: 'crunch_id', referencedColumnName: 'id' })
   crunch: CrunchEntity;
 }

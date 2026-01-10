@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import * as anchor from '@coral-xyz/anchor';
 import * as fs from 'fs';
 import * as path from 'path';
-import { RawAccountData } from './ingestion.service';
+import { RawAccountData } from './ingestion.backfill.service';
 
 export interface DecodedAccount {
   address: string;
