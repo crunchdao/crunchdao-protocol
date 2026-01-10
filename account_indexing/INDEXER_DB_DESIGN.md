@@ -6,6 +6,32 @@ This document describes the mapping between Solana program accounts (on-chain da
 
 **Program ID:** `CRGhjZGv6ttKt8AiqEZd2ZBW7Kp14zXUKjUykoR29LbN`
 
+## Database Table to Data Source Mapping
+
+### Tables WITH address field (Direct Solana Accounts)
+
+These tables represent Solana accounts that have their own on-chain addresses. The `address` column stores the account's Pubkey.
+
+| Table | Solana Account Type | Source File | Data Source |
+|---|---|---|---|
+| **coordinator** | `Coordinator` | `programs/coordinator/src/state/coordinator.rs` | Direct account indexing |
+| **cruncher** | `Cruncher` | `programs/coordinator/src/state/cruncher.rs` | Direct account indexing |
+| **crunch** | `Crunch` | `programs/coordinator/src/state/crunch.rs` | Direct account indexing |
+| **model** | `Model` | `programs/coordinator/src/state/model.rs` | Direct account indexing |
+| **checkpoint** | `Checkpoint` | `programs_shared/src/checkpoint.rs` | Direct account indexing |
+
+### Tables WITHOUT address field (Derived/Nested Data)
+
+These tables do NOT represent separate Solana accounts. They are derived from nested data structures or transaction events.
+
+| Table | Data Source | Parent/Source | Extraction Method |
+|---|---|---|---|
+| **checkpoint_prize** | `Checkpoint.prizes: Vec<CheckpointPrize>` | Nested array in `Checkpoint` account | Extract from `prizes` array when indexing Checkpoint |
+| **crunch_models** | `CrunchModels.models: Vec<ActiveModel>` | Nested array in `CrunchModels` account | Extract from `models` array when indexing CrunchModels |
+| **cruncher_crunch** | Registration events | Transaction logs | Parse `register_cruncher` instruction calls |
+| **slots_processed** | Indexer metadata | Indexer process state | Written by indexer for progress tracking |
+| **events** | Transactional outbox | Application events | Written by indexer for event publishing |
+
 ## Account Type Classifications
 
 ### 1. Top-Level Accounts (Direct Indexing)
@@ -19,6 +45,7 @@ These account types exist as independent Solana accounts with their own addresse
 | **Crunch** | ✅ Yes | ✅ Yes | `crunch` | Competition instance |
 | **Model** | ✅ Yes | ✅ Yes | `model` | Submitted model |
 | **Checkpoint** | ✅ Yes | ✅ Yes | `checkpoint` | Checkpoint for prize distribution |
+| **CrunchModels** | ✅ Yes | ⚠️ Partial | Extract `models` array → `crunch_models` table | Container account for active models list |
 
 ### 2. Nested Data Structures (Array Elements)
 
@@ -41,26 +68,38 @@ pub struct CheckpointPrize {
 ```
 
 **Database Mapping:**
-- **Table:** `checkpoint_prize`
+- **Table:** `checkpoint_prize` (**NO address column** - not a Solana account!)
 - **Parent Account:** `Checkpoint` (has address)
 - **Relationship:** One Checkpoint → Many CheckpointPrizes
 - **Key Strategy:**
-  - Use composite key: `(checkpoint_address, cruncher_index)`
-  - **NO** separate Solana address (it's part of Checkpoint account data)
+  - Primary key: UUID (auto-generated)
+  - Foreign key: `checkpoint_id` (references `checkpoint.id`, NOT address)
+  - Unique composite: `(checkpoint_id, cruncher_index)`
+  - **IMPORTANT:** CheckpointPrize is NOT a Solana account - it's an array element
   - Need to **extract** prizes array from decoded Checkpoint account
 
 **Migration Strategy:**
 ```typescript
 // When indexing a Checkpoint account:
 const checkpoint = decode(checkpointAccount);
-checkpoint.prizes.forEach(prize => {
-  db.checkpoint_prize.upsert({
-    checkpoint_address: checkpointAccount.address,
-    cruncher_index: prize.cruncher_index,
+
+// 1. Store the Checkpoint account (has address)
+const checkpointEntity = await db.checkpoint.upsert({
+  address: checkpointAccount.address,
+  index: checkpoint.index,
+  status: checkpoint.status,
+  crunch_id: crunchEntity.id, // FK to crunch.id
+});
+
+// 2. Extract and store prizes array (NO address - nested data)
+for (const prize of checkpoint.prizes || []) {
+  await db.checkpoint_prize.upsert({
+    checkpoint_id: checkpointEntity.id,  // FK to checkpoint.id
+    cruncher_index: prize.cruncher_index, // u16 index
     prize: prize.prize,
     claimed: prize.claimed,
   });
-});
+}
 ```
 
 #### 2.2 CrunchModels (ActiveModel Array)
@@ -81,27 +120,37 @@ pub struct ActiveModel {
 ```
 
 **Database Mapping:**
-- **Table:** `crunch_models`
-- **Parent Account:** `CrunchModels` (has address)
-- **Relationship:** Tracks which models are active in which crunch
+- **Table:** `crunch_models` (**NO address column** - not a Solana account!)
+- **Parent Account:** `CrunchModels` (has address - but we don't store it in crunch_models table)
+- **Relationship:** Tracks which models are active in which crunch (many-to-many)
 - **Key Strategy:**
-  - Use composite key: `(crunch_models_address, model_address, cruncher_index)`
-  - Parent account HAS address (the CrunchModels account itself)
+  - Primary key: UUID (auto-generated)
+  - Foreign keys: `crunch_id` (references `crunch.id`), `model_id` (references `model.id`)
+  - Unique composite: `(crunch_id, model_id, cruncher_index)`
+  - **IMPORTANT:** ActiveModel is NOT a Solana account - it's an array element from `CrunchModels.models`
   - Array elements extracted from `models` field
 
 **Migration Strategy:**
 ```typescript
 // When indexing a CrunchModels account:
 const crunchModels = decode(crunchModelsAccount);
-crunchModels.models.forEach(activeModel => {
-  db.crunch_models.upsert({
-    crunch_models_address: crunchModelsAccount.address, // Parent account address
-    crunch_address: crunchModels.crunch_id,
-    model_address: activeModel.model_key,
-    cruncher_index: activeModel.cruncher_index,
-    desired_state: activeModel.desired_state, // START or STOP
+
+// CrunchModels IS a Solana account (has address)
+// But we don't create a table for it - we only extract the models array
+
+// Extract and store models array (NO address - nested data)
+for (const activeModel of crunchModels.models || []) {
+  // Look up entity IDs from addresses
+  const crunchEntity = await db.crunch.findByAddress(crunchModels.crunch_id);
+  const modelEntity = await db.model.findByAddress(activeModel.model_key);
+
+  await db.crunch_models.upsert({
+    crunch_id: crunchEntity.id,              // FK to crunch.id
+    model_id: modelEntity.id,                // FK to model.id
+    cruncher_index: activeModel.cruncher_index, // u16 index
+    desired_state: activeModel.desired_state,   // START or STOP
   });
-});
+}
 ```
 
 ### 3. Registry/Counter Accounts (Skip Indexing)
@@ -221,72 +270,82 @@ checkpointPrizes.forEach(prize => {
 ### Current Issues
 
 1. **checkpoint_prize table:**
-   - ✅ Correctly has NO address column (it's not a separate account)
-   - ❌ Currently uses `cruncher_address` but should use `cruncher_index`
-   - ❌ Needs composite key: `(checkpoint_address, cruncher_index)`
+   - ❌ Has `address` column - WRONG! It's not a Solana account
+   - ❌ Uses `cruncher_address` but should use `cruncher_index`
+   - ❌ Uses address-based FK instead of ID-based FK
+   - ✅ Should use: FK `checkpoint_id` → `checkpoint.id`, `cruncher_index` INTEGER
 
 2. **crunch_models table:**
-   - ✅ Needs to track the parent `CrunchModels` account address
-   - ❌ May be missing parent account address column
-   - ❌ Needs composite key: `(crunch_models_address, model_address, cruncher_index)`
+   - ❌ Missing `cruncher_index` column
+   - ❌ Uses address-based FKs instead of ID-based FKs
+   - ✅ Should use: FK `crunch_id` → `crunch.id`, FK `model_id` → `model.id`, `cruncher_index` INTEGER
+   - ❌ Does NOT need `crunch_models_address` - we don't store the parent CrunchModels account
 
 3. **cruncher_crunch table:**
-   - ❌ No direct account source - needs derived migration
-   - ✅ Correctly models many-to-many relationship
-   - ⚠️ Requires index→address mapping logic
+   - ❌ No direct account source - needs derived migration from transaction logs
+   - ❌ Uses address-based FKs instead of ID-based FKs
+   - ✅ Should use: FK `cruncher_id` → `cruncher.id`, FK `crunch_id` → `crunch.id`, `cruncher_index` INTEGER
+   - ⚠️ Requires index→address mapping logic from `register_cruncher` transactions
 
 ### Proposed Schema Updates
 
-#### checkpoint_prize
+#### checkpoint_prize (CORRECTED)
 ```sql
 CREATE TABLE checkpoint_prize (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v7(),
-  checkpoint_address VARCHAR(44) NOT NULL REFERENCES checkpoint(address) ON DELETE CASCADE,
-  cruncher_index INTEGER NOT NULL,  -- Changed from cruncher_address!
+  -- NO address column! Not a Solana account!
+  checkpoint_id UUID NOT NULL REFERENCES checkpoint(id) ON DELETE CASCADE,  -- FK to checkpoint.id
+  cruncher_index INTEGER NOT NULL,  -- u16 from CheckpointPrize struct
   prize BIGINT NOT NULL,
   claimed BOOLEAN NOT NULL DEFAULT FALSE,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-  UNIQUE(checkpoint_address, cruncher_index)  -- Composite key
+  UNIQUE(checkpoint_id, cruncher_index)  -- Composite unique constraint
 );
 
--- Index for lookups
-CREATE INDEX idx_checkpoint_prize_checkpoint ON checkpoint_prize(checkpoint_address);
+-- Indexes for lookups
+CREATE INDEX idx_checkpoint_prize_checkpoint ON checkpoint_prize(checkpoint_id);
+CREATE INDEX idx_checkpoint_prize_cruncher_index ON checkpoint_prize(cruncher_index);
 ```
 
-#### crunch_models
+#### crunch_models (CORRECTED)
 ```sql
 CREATE TABLE crunch_models (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v7(),
-  crunch_models_address VARCHAR(44) NOT NULL,  -- Parent CrunchModels account address
-  crunch_address VARCHAR(44) NOT NULL REFERENCES crunch(address) ON DELETE CASCADE,
-  model_address VARCHAR(44) NOT NULL REFERENCES model(address) ON DELETE CASCADE,
-  cruncher_index INTEGER NOT NULL,
-  desired_state desired_state NOT NULL,  -- START/STOP enum
-  blocktime BIGINT,  -- For concurrent update protection
+  -- NO address column! Not a Solana account!
+  -- NO crunch_models_address! We don't store the parent CrunchModels account
+  crunch_id UUID NOT NULL REFERENCES crunch(id) ON DELETE CASCADE,      -- FK to crunch.id
+  model_id UUID NOT NULL REFERENCES model(id) ON DELETE CASCADE,        -- FK to model.id
+  cruncher_index INTEGER NOT NULL,                                      -- u16 from ActiveModel struct
+  desired_state desired_state NOT NULL,                                 -- START/STOP enum
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-  UNIQUE(crunch_models_address, model_address, cruncher_index)
+  UNIQUE(crunch_id, model_id, cruncher_index)  -- Composite unique constraint
 );
 
-CREATE INDEX idx_crunch_models_crunch ON crunch_models(crunch_address);
-CREATE INDEX idx_crunch_models_model ON crunch_models(model_address);
+-- Indexes for lookups
+CREATE INDEX idx_crunch_models_crunch ON crunch_models(crunch_id);
+CREATE INDEX idx_crunch_models_model ON crunch_models(model_id);
+CREATE INDEX idx_crunch_models_cruncher_index ON crunch_models(cruncher_index);
 ```
 
-#### cruncher_crunch (requires index mapping)
+#### cruncher_crunch (CORRECTED - requires index mapping from transactions)
 ```sql
 CREATE TABLE cruncher_crunch (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v7(),
-  cruncher_address VARCHAR(44) NOT NULL REFERENCES cruncher(address) ON DELETE CASCADE,
-  crunch_address VARCHAR(44) NOT NULL REFERENCES crunch(address) ON DELETE CASCADE,
-  cruncher_index INTEGER NOT NULL,  -- Index within this specific crunch
+  -- NO address column! Not a Solana account - derived from transaction logs
+  cruncher_id UUID NOT NULL REFERENCES cruncher(id) ON DELETE CASCADE,  -- FK to cruncher.id
+  crunch_id UUID NOT NULL REFERENCES crunch(id) ON DELETE CASCADE,      -- FK to crunch.id
+  cruncher_index INTEGER NOT NULL,  -- u16 index assigned during registration
   registered_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-  UNIQUE(crunch_address, cruncher_address),
-  UNIQUE(crunch_address, cruncher_index)
+  UNIQUE(crunch_id, cruncher_id),      -- One cruncher per crunch
+  UNIQUE(crunch_id, cruncher_index)    -- One index per crunch
 );
 
-CREATE INDEX idx_cruncher_crunch_cruncher ON cruncher_crunch(cruncher_address);
-CREATE INDEX idx_cruncher_crunch_crunch ON cruncher_crunch(crunch_address);
+-- Indexes for lookups
+CREATE INDEX idx_cruncher_crunch_cruncher ON cruncher_crunch(cruncher_id);
+CREATE INDEX idx_cruncher_crunch_crunch ON cruncher_crunch(crunch_id);
+CREATE INDEX idx_cruncher_crunch_index ON cruncher_crunch(cruncher_index);
 ```
 
 ## Index to Address Mapping Challenge
@@ -424,20 +483,35 @@ private async storeCrunchModels(address: string, data: any, blocktime: string | 
 
 ## Summary
 
-| Account Type | Storage Strategy | Key Fields |
-|---|---|---|
-| **Checkpoint** | Direct indexing + extract prizes array | `address`, `prizes[]` |
-| **CheckpointPrize** | Nested in Checkpoint | `(checkpoint_address, cruncher_index)` |
-| **CrunchModels** | Direct indexing + extract models array | `address`, `models[]` |
-| **ActiveModel** | Nested in CrunchModels | `(crunch_models_address, model_address, cruncher_index)` |
-| **cruncher_crunch** | Derived from transactions | Parse `register_cruncher` calls |
-| **CrunchRegistrationState** | ❌ Skip | Operational counter only |
-| **CheckpointClaimRecord** | ❌ Skip | Claim cursor only |
+### Data Source to Table Mapping
+
+| Data Source (On-Chain) | Has Address? | Table | Storage Strategy |
+|---|---|---|---|
+| **Coordinator account** | ✅ Yes | `coordinator` | Direct indexing |
+| **Cruncher account** | ✅ Yes | `cruncher` | Direct indexing |
+| **Crunch account** | ✅ Yes | `crunch` | Direct indexing |
+| **Model account** | ✅ Yes | `model` | Direct indexing |
+| **Checkpoint account** | ✅ Yes | `checkpoint` | Direct indexing |
+| **Checkpoint.prizes[]** | ❌ No | `checkpoint_prize` | Extract array from Checkpoint account |
+| **CrunchModels account** | ✅ Yes | *(not stored)* | Extract `models[]` array only |
+| **CrunchModels.models[]** | ❌ No | `crunch_models` | Extract array from CrunchModels account |
+| **register_cruncher tx** | ❌ No | `cruncher_crunch` | Parse transaction logs |
+| **CrunchRegistrationState** | ✅ Yes | *(skip)* | Operational counter only |
+| **CheckpointClaimRecord** | ✅ Yes | *(skip)* | Claim cursor only |
+
+### Key Design Principles
+
+1. **Tables WITH address column** = Solana accounts with their own on-chain address
+2. **Tables WITHOUT address column** = Nested data (arrays) or derived data (transactions)
+3. **Use ID-based foreign keys**, not address-based (e.g., `checkpoint_id` → `checkpoint.id`)
+4. **Extract nested arrays** when indexing parent accounts (Checkpoint.prizes, CrunchModels.models)
+5. **Parse transactions** to build junction tables (cruncher_crunch from register_cruncher events)
 
 ---
 
 **Next Steps:**
-1. Update database schema for `checkpoint_prize` and `crunch_models`
-2. Implement array extraction in storage service
-3. Build cruncher→index mapping from registration transactions
-4. Update entity files to match new schema
+1. Update database schema for `checkpoint_prize` and `crunch_models` (remove address columns, use ID-based FKs)
+2. Update entity files to match corrected schema
+3. Implement array extraction in storage service
+4. Build cruncher→index mapping from registration transactions
+5. Update all address-based foreign keys to use UUIDs instead
