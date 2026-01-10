@@ -141,9 +141,9 @@ export class CruncherRegistrationService {
       }
 
       return {
-        cruncherIndex: decoded.cruncherIndex?.toNumber ? decoded.cruncherIndex.toNumber() : decoded.cruncherIndex,
+        cruncherIndex: decoded.cruncher_index?.toNumber ? decoded.cruncher_index.toNumber() : decoded.cruncher_index,
         crunch: decoded.crunch?.toBase58 ? decoded.crunch.toBase58() : decoded.crunch,
-        checkpointIndex: decoded.checkpointIndex?.toNumber ? decoded.checkpointIndex.toNumber() : decoded.checkpointIndex,
+        checkpointIndex: decoded.checkpoint_index?.toNumber ? decoded.checkpoint_index.toNumber() : decoded.checkpoint_index,
         bump: decoded.bump,
       };
     } catch (error) {
