@@ -73,34 +73,68 @@ pub struct CheckpointPrize {
 - **Relationship:** One Checkpoint → Many CheckpointPrizes
 - **Key Strategy:**
   - Primary key: UUID (auto-generated)
-  - Foreign key: `checkpoint_id` (references `checkpoint.id`, NOT address)
-  - Unique composite: `(checkpoint_id, cruncher_index)`
+  - Foreign keys: `checkpoint_id` → `checkpoint.id`, `cruncher_id` → `cruncher.id`
+  - Unique composite: `(checkpoint_id, cruncher_id)`
   - **IMPORTANT:** CheckpointPrize is NOT a Solana account - it's an array element
+  - **NO cruncher_index column** - only used during indexing to resolve cruncher_id
   - Need to **extract** prizes array from decoded Checkpoint account
+
+**The cruncher_index Resolution Challenge:**
+
+CheckpointPrize only has `cruncher_index` (u16), not the cruncher address. We need to resolve:
+```
+(crunch_address, cruncher_index) → cruncher_id
+```
+
+**Solution:** Use the `cruncher_crunch` junction table as a lookup!
 
 **Migration Strategy:**
 ```typescript
 // When indexing a Checkpoint account:
-const checkpoint = decode(checkpointAccount);
+async function storeCheckpoint(checkpointAccount: Account) {
+  const checkpoint = decode(checkpointAccount);
 
-// 1. Store the Checkpoint account (has address)
-const checkpointEntity = await db.checkpoint.upsert({
-  address: checkpointAccount.address,
-  index: checkpoint.index,
-  status: checkpoint.status,
-  crunch_id: crunchEntity.id, // FK to crunch.id
-});
-
-// 2. Extract and store prizes array (NO address - nested data)
-for (const prize of checkpoint.prizes || []) {
-  await db.checkpoint_prize.upsert({
-    checkpoint_id: checkpointEntity.id,  // FK to checkpoint.id
-    cruncher_index: prize.cruncher_index, // u16 index
-    prize: prize.prize,
-    claimed: prize.claimed,
+  // 1. Store the Checkpoint account (has address)
+  const checkpointEntity = await db.checkpoint.upsert({
+    address: checkpointAccount.address,
+    index: checkpoint.index,
+    status: checkpoint.status,
   });
+
+  // 2. Get the crunch for this checkpoint
+  const crunchEntity = await db.crunch.findByAddress(checkpoint.crunch);
+
+  // 3. Extract prizes and resolve cruncher_index → cruncher_id
+  for (const prize of checkpoint.prizes || []) {
+    // Look up cruncher via cruncher_crunch junction table
+    const cruncherCrunch = await db.cruncher_crunch.findOne({
+      where: {
+        crunch_id: crunchEntity.id,
+        cruncher_index: prize.cruncher_index,  // Use index to find cruncher
+      }
+    });
+
+    if (cruncherCrunch) {
+      await db.checkpoint_prize.upsert({
+        checkpoint_id: checkpointEntity.id,
+        cruncher_id: cruncherCrunch.cruncher_id,  // Resolved from index!
+        prize: prize.prize,
+        claimed: prize.claimed,
+      });
+    } else {
+      logger.warn(
+        `Cannot resolve cruncher_index ${prize.cruncher_index} ` +
+        `for crunch ${checkpoint.crunch} - cruncher not registered?`
+      );
+    }
+  }
 }
 ```
+
+**Indexing Order Dependency:**
+⚠️ **CRITICAL:** Crunchers and cruncher_crunch mappings MUST be indexed BEFORE Checkpoints!
+1. First: Index Cruncher accounts → build cruncher_crunch table (via CheckpointClaimRecord PDAs)
+2. Then: Index Checkpoint accounts → resolve cruncher_index via cruncher_crunch lookup
 
 #### 2.2 CrunchModels (ActiveModel Array)
 
@@ -125,10 +159,18 @@ pub struct ActiveModel {
 - **Relationship:** Tracks which models are active in which crunch (many-to-many)
 - **Key Strategy:**
   - Primary key: UUID (auto-generated)
-  - Foreign keys: `crunch_id` (references `crunch.id`), `model_id` (references `model.id`)
-  - Unique composite: `(crunch_id, model_id, cruncher_index)`
+  - Foreign keys: `crunch_id` → `crunch.id`, `model_id` → `model.id`
+  - Unique composite: `(crunch_id, model_id)`
   - **IMPORTANT:** ActiveModel is NOT a Solana account - it's an array element from `CrunchModels.models`
+  - **NO cruncher_index column** - cruncher relationship comes through Model.owner
   - Array elements extracted from `models` field
+
+**The Cruncher Relationship:**
+
+ActiveModel has `cruncher_index`, but we **don't need it** in the database because:
+- Model account has `owner` field (the cruncher who created the model)
+- Relationship chain: `crunch_models.model_id` → `model.cruncher_id` → `cruncher.id`
+- The cruncher_index is redundant - used only for on-chain efficiency
 
 **Migration Strategy:**
 ```typescript
@@ -145,12 +187,22 @@ for (const activeModel of crunchModels.models || []) {
   const modelEntity = await db.model.findByAddress(activeModel.model_key);
 
   await db.crunch_models.upsert({
-    crunch_id: crunchEntity.id,              // FK to crunch.id
-    model_id: modelEntity.id,                // FK to model.id
-    cruncher_index: activeModel.cruncher_index, // u16 index
-    desired_state: activeModel.desired_state,   // START or STOP
+    crunch_id: crunchEntity.id,                   // FK to crunch.id
+    model_id: modelEntity.id,                     // FK to model.id
+    desired_state: activeModel.desired_state,     // START or STOP
+    // NO cruncher_index - get cruncher via model.cruncher_id
   });
 }
+```
+
+**Querying the Cruncher:**
+```sql
+-- Get cruncher for a crunch_models entry:
+SELECT c.*
+FROM crunch_models cm
+JOIN model m ON cm.model_id = m.id
+JOIN cruncher c ON m.cruncher_id = c.id
+WHERE cm.id = ?;
 ```
 
 ### 3. Registry/Counter Accounts (Skip Indexing)
@@ -333,21 +385,27 @@ This eliminates the need to parse all historical transactions for backfill!
 
 1. **checkpoint_prize table:**
    - ❌ Has `address` column - WRONG! It's not a Solana account
-   - ❌ Uses `cruncher_address` but should use `cruncher_index`
+   - ❌ Uses `cruncher_address` - should resolve via cruncher_crunch lookup
    - ❌ Uses address-based FK instead of ID-based FK
-   - ✅ Should use: FK `checkpoint_id` → `checkpoint.id`, `cruncher_index` INTEGER
+   - ✅ Should use: FK `checkpoint_id` → `checkpoint.id`, FK `cruncher_id` → `cruncher.id`
+   - ✅ NO `cruncher_index` column - only used during indexing to resolve cruncher_id
 
 2. **crunch_models table:**
-   - ❌ Missing `cruncher_index` column
    - ❌ Uses address-based FKs instead of ID-based FKs
-   - ✅ Should use: FK `crunch_id` → `crunch.id`, FK `model_id` → `model.id`, `cruncher_index` INTEGER
-   - ❌ Does NOT need `crunch_models_address` - we don't store the parent CrunchModels account
+   - ✅ Should use: FK `crunch_id` → `crunch.id`, FK `model_id` → `model.id`
+   - ✅ NO `cruncher_index` column - cruncher comes through model.cruncher_id
+   - ✅ Does NOT need `crunch_models_address` - we don't store the parent CrunchModels account
 
 3. **cruncher_crunch table:**
-   - ❌ No direct account source - needs derived migration from transaction logs
    - ❌ Uses address-based FKs instead of ID-based FKs
    - ✅ Should use: FK `cruncher_id` → `cruncher.id`, FK `crunch_id` → `crunch.id`, `cruncher_index` INTEGER
-   - ⚠️ Requires index→address mapping logic from `register_cruncher` transactions
+   - ✅ `cruncher_index` IS needed here - acts as lookup table for other tables
+   - ⚠️ Requires CheckpointClaimRecord PDA derivation for backfill
+
+4. **model table:**
+   - ❌ Missing `cruncher_id` or `owner` column
+   - ✅ Should have: FK `cruncher_id` → `cruncher.id` (from Model.owner field)
+   - This enables crunch_models → model → cruncher relationship chain
 
 ### Proposed Schema Updates
 
@@ -356,18 +414,19 @@ This eliminates the need to parse all historical transactions for backfill!
 CREATE TABLE checkpoint_prize (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v7(),
   -- NO address column! Not a Solana account!
-  checkpoint_id UUID NOT NULL REFERENCES checkpoint(id) ON DELETE CASCADE,  -- FK to checkpoint.id
-  cruncher_index INTEGER NOT NULL,  -- u16 from CheckpointPrize struct
+  checkpoint_id UUID NOT NULL REFERENCES checkpoint(id) ON DELETE CASCADE,
+  cruncher_id UUID NOT NULL REFERENCES cruncher(id) ON DELETE CASCADE,
+  -- NO cruncher_index column! Resolved during indexing via cruncher_crunch lookup
   prize BIGINT NOT NULL,
   claimed BOOLEAN NOT NULL DEFAULT FALSE,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-  UNIQUE(checkpoint_id, cruncher_index)  -- Composite unique constraint
+  UNIQUE(checkpoint_id, cruncher_id)  -- One prize per cruncher per checkpoint
 );
 
 -- Indexes for lookups
 CREATE INDEX idx_checkpoint_prize_checkpoint ON checkpoint_prize(checkpoint_id);
-CREATE INDEX idx_checkpoint_prize_cruncher_index ON checkpoint_prize(cruncher_index);
+CREATE INDEX idx_checkpoint_prize_cruncher ON checkpoint_prize(cruncher_id);
 ```
 
 #### crunch_models (CORRECTED)
@@ -376,19 +435,30 @@ CREATE TABLE crunch_models (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v7(),
   -- NO address column! Not a Solana account!
   -- NO crunch_models_address! We don't store the parent CrunchModels account
-  crunch_id UUID NOT NULL REFERENCES crunch(id) ON DELETE CASCADE,      -- FK to crunch.id
-  model_id UUID NOT NULL REFERENCES model(id) ON DELETE CASCADE,        -- FK to model.id
-  cruncher_index INTEGER NOT NULL,                                      -- u16 from ActiveModel struct
-  desired_state desired_state NOT NULL,                                 -- START/STOP enum
+  crunch_id UUID NOT NULL REFERENCES crunch(id) ON DELETE CASCADE,
+  model_id UUID NOT NULL REFERENCES model(id) ON DELETE CASCADE,
+  -- NO cruncher_index! Get cruncher via model.cruncher_id
+  desired_state desired_state NOT NULL,  -- START/STOP enum
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-  UNIQUE(crunch_id, model_id, cruncher_index)  -- Composite unique constraint
+  UNIQUE(crunch_id, model_id)  -- One entry per crunch-model pair
 );
 
 -- Indexes for lookups
 CREATE INDEX idx_crunch_models_crunch ON crunch_models(crunch_id);
 CREATE INDEX idx_crunch_models_model ON crunch_models(model_id);
-CREATE INDEX idx_crunch_models_cruncher_index ON crunch_models(cruncher_index);
+```
+
+#### model (CORRECTED - add cruncher relationship)
+```sql
+ALTER TABLE model
+  ADD COLUMN cruncher_id UUID REFERENCES cruncher(id) ON DELETE CASCADE;
+
+-- Index for lookups
+CREATE INDEX idx_model_cruncher ON model(cruncher_id);
+
+-- Migration: populate from Model.owner field
+-- UPDATE model SET cruncher_id = (SELECT id FROM cruncher WHERE address = model.owner);
 ```
 
 #### cruncher_crunch (CORRECTED - requires index mapping from transactions)
@@ -573,9 +643,67 @@ private async storeCrunchModels(address: string, data: any, blocktime: string | 
 
 ---
 
+## Critical Indexing Order and Dependencies
+
+### The cruncher_index Resolution Problem
+
+On-chain accounts use `cruncher_index` (u16) for efficiency, but our database needs proper foreign key relationships. Here's how we resolve this:
+
+### Resolution Strategy by Table
+
+| Table | Has cruncher_index in on-chain data? | How to resolve to cruncher_id | Store cruncher_index? |
+|---|---|---|---|
+| **cruncher_crunch** | ✅ Yes (in CheckpointClaimRecord) | Direct from CheckpointClaimRecord PDA | ✅ YES - acts as lookup table |
+| **checkpoint_prize** | ✅ Yes (in CheckpointPrize) | Lookup via cruncher_crunch table | ❌ NO - redundant |
+| **crunch_models** | ✅ Yes (in ActiveModel) | Through model.cruncher_id (Model.owner) | ❌ NO - redundant |
+| **model** | ✅ Yes (Model.owner is cruncher address) | Direct - store as cruncher_id FK | ❌ NO - has cruncher_id FK |
+
+### Required Indexing Order
+
+**CRITICAL:** Must follow this order for correct cruncher_index resolution:
+
+```
+1. Coordinator accounts
+   └─> No dependencies
+
+2. Crunch accounts
+   └─> Depends on: Coordinator
+
+3. Cruncher accounts
+   └─> No dependencies
+
+4. Build cruncher_crunch junction table
+   └─> Depends on: Cruncher + Crunch
+   └─> Method: Derive CheckpointClaimRecord PDAs
+   └─> Output: (cruncher_id, crunch_id, cruncher_index) mappings
+
+5. Model accounts
+   └─> Depends on: Crunch + Cruncher (via Model.owner)
+   └─> Store Model.owner → cruncher_id FK
+
+6. Checkpoint accounts + checkpoint_prize extraction
+   └─> Depends on: Crunch + cruncher_crunch (for cruncher_index resolution)
+   └─> Resolve: (crunch_id, cruncher_index) → cruncher_id via cruncher_crunch
+
+7. CrunchModels accounts + crunch_models extraction
+   └─> Depends on: Crunch + Model
+   └─> Cruncher comes through: model.cruncher_id (no resolution needed)
+```
+
+### Key Insights
+
+1. **cruncher_crunch is the lookup table** for all cruncher_index → cruncher_id resolutions
+2. **Must index Crunchers first** to build cruncher_crunch mappings
+3. **checkpoint_prize cannot be indexed** until cruncher_crunch exists
+4. **Model.owner provides direct cruncher relationship** - no index lookup needed for crunch_models
+5. **Only cruncher_crunch stores cruncher_index** - all other tables use cruncher_id FK
+
+---
+
 **Next Steps:**
 1. Update database schema for `checkpoint_prize` and `crunch_models` (remove address columns, use ID-based FKs)
-2. Update entity files to match corrected schema
-3. Implement array extraction in storage service
-4. Build cruncher→index mapping from registration transactions
-5. Update all address-based foreign keys to use UUIDs instead
+2. Add `cruncher_id` FK to `model` table (from Model.owner field)
+3. Update entity files to match corrected schema
+4. Implement array extraction in storage service with cruncher_index resolution
+5. Build cruncher_crunch mappings via CheckpointClaimRecord PDAs (backfill) or transactions (real-time)
+6. Enforce indexing order in backfill process
