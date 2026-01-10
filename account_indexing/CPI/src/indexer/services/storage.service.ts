@@ -43,7 +43,19 @@ export class StorageService {
    */
   async store(decodedAccount: DecodedAccount): Promise<void> {
     const { accountType, address, data, raw } = decodedAccount;
-    const blocktime = raw.rentEpoch?.toString() || null; // Using rentEpoch as blocktime proxy
+
+    // Handle blocktime: rentEpoch can be u64::MAX when account is rent-exempt
+    // PostgreSQL bigint max is 2^63-1 (9223372036854775807)
+    // Rust u64::MAX is 2^64-1 (18446744073709551615)
+    let blocktime: string | null = null;
+    if (raw.rentEpoch) {
+      const rentEpoch = BigInt(raw.rentEpoch);
+      const PG_BIGINT_MAX = BigInt('9223372036854775807');
+      if (rentEpoch <= PG_BIGINT_MAX) {
+        blocktime = rentEpoch.toString();
+      }
+      // else: value too large (likely u64::MAX), treat as NULL
+    }
 
     try {
       switch (accountType) {
@@ -64,6 +76,15 @@ export class StorageService {
           break;
         case 'CheckpointPrize':
           await this.storeCheckpointPrize(data);
+          break;
+        case 'CrunchRegistrationState':
+        case 'SmpHotkey':
+        case 'CheckpointClaimRecord':
+        case 'CoordinatorConfig':
+        case 'CrunchModelsConfig':
+        case 'CrunchModelsZeroCopy':
+          // Account types not in our indexing scope (not in diagram/schema)
+          this.logger.debug(`Skipping account type: ${accountType} for address ${address}`);
           break;
         default:
           this.logger.warn(`Unknown account type: ${accountType} for address ${address}`);
