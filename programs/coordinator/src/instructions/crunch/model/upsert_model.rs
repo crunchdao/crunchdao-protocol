@@ -22,7 +22,7 @@ pub struct UpsertModel<'info> {
     #[account(mut)]
     pub payer: Signer<'info>,
 
-    #[account(mut,
+    #[account(
         seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()],
         bump = crunch.bump,
         constraint = crunch.state == CrunchState::Started @ ErrorCode::CrunchMustBeStarted
@@ -102,7 +102,7 @@ pub fn upsert_model(
         ErrorCode::CruncherNotRegisteredForCrunch
     );
 
-    let crunch = &mut ctx.accounts.crunch;
+    let crunch = &ctx.accounts.crunch;
     if !model.initialized {
         let code_submission_id = code_submission_id_option.unwrap_or("".to_string());
         let resource_id = resource_id_option.unwrap_or("".to_string());
