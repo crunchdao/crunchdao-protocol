@@ -1,6 +1,6 @@
 {
   "name": "@crunchdao/admin-cli",
-  "version": "3.3.0",
+  "version": "3.3.1",
   "description": "CrunchDAO Admin CLI",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -20,8 +20,8 @@
     "prepublishOnly": "npm run build"
   },
   "dependencies": {
-    "@crunchdao/sdk": "^8.3.0",
-    "@crunchdao/programs": "^9.0.0",
+    "@crunchdao/sdk": "^8.3.3",
+    "@crunchdao/programs": "^9.1.1",
     "@crunchdao/shared-cli": "^1.1.14",
     "@coral-xyz/anchor": "^0.31.1",
     "@metaplex-foundation/mpl-token-metadata": "^2.13.0",
