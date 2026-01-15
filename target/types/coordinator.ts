@@ -2386,6 +2386,33 @@ export type Coordinator = {
           }
         },
         {
+          "name": "smpHotkey",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  109,
+                  112,
+                  95,
+                  104,
+                  111,
+                  116,
+                  107,
+                  101,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ]
+          }
+        },
+        {
           "name": "crunch",
           "writable": true,
           "pda": {
@@ -2421,6 +2448,10 @@ export type Coordinator = {
         {
           "name": "name",
           "type": "string"
+        },
+        {
+          "name": "smpHotkey",
+          "type": "pubkey"
         }
       ]
     },

@@ -2380,6 +2380,33 @@
           }
         },
         {
+          "name": "smp_hotkey",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  109,
+                  112,
+                  95,
+                  104,
+                  111,
+                  116,
+                  107,
+                  101,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ]
+          }
+        },
+        {
           "name": "crunch",
           "writable": true,
           "pda": {
@@ -2415,6 +2442,10 @@
         {
           "name": "name",
           "type": "string"
+        },
+        {
+          "name": "smp_hotkey",
+          "type": "pubkey"
         }
       ]
     },
