@@ -157,9 +157,10 @@ describe("Checkpoint Emission with Address Index Mapping", () => {
       // Airdrop SOL to cruncher wallet for registration
       await requestAirdrop(provider.connection, cruncherWallet.publicKey, 1);
 
+      const hotkey = Keypair.generate().publicKey;
       // Register cruncher
       await coordinatorProgram.methods
-        .registerCruncher(crunchName, cruncherName)
+        .registerCruncher(crunchName, cruncherName, hotkey)
         .accountsPartial({
           signer: cruncherWallet.publicKey,
           payer: cruncherWallet.publicKey,
