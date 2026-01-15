@@ -58,29 +58,49 @@ pub async fn advance_epoch_until_current(
     coordinator_pool_reward_custody: &Pubkey,
 ) -> Result<(), Box<dyn std::error::Error>> {
     const MAX_ATTEMPTS: usize = 32;
+    const MAX_RETRIES_PER_ATTEMPT: usize = 3;
 
     for _ in 0..MAX_ATTEMPTS {
-        match advance_epoch(
-            banks_client,
-            signer,
-            pool_data_pubkey,
-            emission_checkpoints_buffer,
-            coordinator_pool_reward_custody,
-        )
-        .await
-        {
-            Ok(_) => continue,
-            Err(e) => {
-                let msg = e.to_string();
-                if msg.contains("PoolDataAlreadyUpToDate")
-                    || msg.contains("0x1771")
-                    || msg.contains("0x1776")
-                    || msg.contains("6006")
-                {
-                    return Ok(());
+        let mut last_error = None;
+
+        for retry in 0..MAX_RETRIES_PER_ATTEMPT {
+            match advance_epoch(
+                banks_client,
+                signer,
+                pool_data_pubkey,
+                emission_checkpoints_buffer,
+                coordinator_pool_reward_custody,
+            )
+            .await
+            {
+                Ok(_) => {
+                    last_error = None;
+                    break;
                 }
-                return Err(e);
+                Err(e) => {
+                    let msg = e.to_string();
+                    if msg.contains("PoolDataAlreadyUpToDate")
+                        || msg.contains("0x1771")
+                        || msg.contains("0x1776")
+                        || msg.contains("6006")
+                    {
+                        return Ok(());
+                    }
+
+                    // Retry on deadline exceeded errors
+                    if msg.contains("DeadlineExceeded") && retry < MAX_RETRIES_PER_ATTEMPT - 1 {
+                        last_error = Some(e);
+                        continue;
+                    }
+
+                    return Err(e);
+                }
             }
+        }
+
+        // If all retries failed with DeadlineExceeded, return the error
+        if let Some(e) = last_error {
+            return Err(e);
         }
     }
 
