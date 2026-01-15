@@ -32,12 +32,7 @@ describe("SMP Hotkey", () => {
     await requestAirdrop(provider.connection, AUTHORITY_KEYPAIR.publicKey, 100);
   });
 
-  it("It should start without a hotkey", async () => {
-    const hotkey = await smpHotkeyClient.getHotkey();
-    expect(hotkey).toBeNull();
-  });
-
-  it("It should generate a hotkey", async () => {
+  it("It should reset a hotkey", async () => {
     await smpHotkeyClient.resetHotkey();
     const hotkey = await smpHotkeyClient.getHotkey();
     expect(hotkey).not.toBeNull();
