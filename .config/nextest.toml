@@ -4,5 +4,5 @@
 [profile.default]
 
 [profile.default.junit]
-path = "junit.xml"
-report-name = "Cargo Tests"
+path = "target/nextest/default/junit.xml"
+report-name = "Integration Tests"
