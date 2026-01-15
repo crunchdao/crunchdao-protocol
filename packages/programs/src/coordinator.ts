@@ -82,7 +82,6 @@ export type Coordinator = {
         },
         {
           "name": "crunch",
-          "writable": true,
           "pda": {
             "seeds": [
               {
@@ -342,7 +341,6 @@ export type Coordinator = {
         },
         {
           "name": "crunch",
-          "writable": true,
           "pda": {
             "seeds": [
               {
@@ -3292,7 +3290,6 @@ export type Coordinator = {
         },
         {
           "name": "crunch",
-          "writable": true,
           "pda": {
             "seeds": [
               {

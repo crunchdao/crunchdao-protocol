@@ -76,7 +76,6 @@
         },
         {
           "name": "crunch",
-          "writable": true,
           "pda": {
             "seeds": [
               {
@@ -336,7 +335,6 @@
         },
         {
           "name": "crunch",
-          "writable": true,
           "pda": {
             "seeds": [
               {
@@ -3286,7 +3284,6 @@
         },
         {
           "name": "crunch",
-          "writable": true,
           "pda": {
             "seeds": [
               {
