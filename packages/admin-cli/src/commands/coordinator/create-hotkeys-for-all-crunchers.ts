@@ -25,7 +25,9 @@ export class CreateHotkeysForAllCrunchersCommand extends BaseCommand {
         allCrunchers.map(async (cruncher) => {
           const hotkey = Keypair.generate().publicKey;
           log.info(
-            `Creating hotkey for cruncher: ${cruncher.account.name} (wallet: ${cruncher.account.wallet.toBase58()})`
+            `Creating hotkey for cruncher: ${
+              cruncher.account.name
+            } (wallet: ${cruncher.account.wallet.toBase58()})`
           );
           log.info(`  Generated hotkey: ${hotkey.toBase58()}`);
 
@@ -48,9 +50,7 @@ export class CreateHotkeysForAllCrunchersCommand extends BaseCommand {
         this.isMultisigMode()
       );
 
-      log.info(
-        `✅ Successfully created/proposed hotkeys for ${allCrunchers.length} cruncher(s)`
-      );
+      log.info(`✅ Successfully created/proposed hotkeys for ${allCrunchers.length} cruncher(s)`);
     } catch (error) {
       log.error("❌ Error creating hotkeys for crunchers:", error);
       throw error;
