@@ -21,37 +21,57 @@ export class CreateHotkeysForAllCoordinatorsCommand extends BaseCommand {
 
       this.displayAction(`Creating hotkeys for ${allCoordinators.length} coordinator(s)`);
 
-      const instructions = await Promise.all(
-        allCoordinators.map(async (coordinator) => {
-          const hotkey = Keypair.generate().publicKey;
-          log.info(
-            `Creating hotkey for coordinator: ${
-              coordinator.account.name
-            } (owner: ${coordinator.account.owner.toBase58()})`
-          );
-          log.info(`  Generated hotkey: ${hotkey.toBase58()}`);
+      // Batch size to avoid transaction size limits (1232 byte limit for legacy transactions)
+      // Each createHotkeyForCoordinator instruction requires multiple accounts, so keep batch small
+      const BATCH_SIZE = 4;
+      const batches = [];
 
-          return await createHotkeyForCoordinatorInstruction(
-            program,
-            coordinator.publicKey,
-            hotkey,
-            signer.publicKey
-          );
-        })
-      );
+      for (let i = 0; i < allCoordinators.length; i += BATCH_SIZE) {
+        batches.push(allCoordinators.slice(i, i + BATCH_SIZE));
+      }
 
-      await this.executeOrProposeInstructions(
-        async () => instructions,
-        `Create hotkeys for ${allCoordinators.length} coordinator(s)`
-      );
+      log.info(`Processing ${batches.length} batch(es) of up to ${BATCH_SIZE} coordinators each`);
 
-      this.displayActionComplete(
-        `Creating hotkeys for ${allCoordinators.length} coordinator(s)`,
-        this.isMultisigMode()
-      );
+      for (let batchIndex = 0; batchIndex < batches.length; batchIndex++) {
+        const batch = batches[batchIndex];
+        log.info(
+          `\nProcessing batch ${batchIndex + 1}/${batches.length} (${batch.length} coordinators)`
+        );
+
+        const instructions = await Promise.all(
+          batch.map(async (coordinator) => {
+            const hotkey = Keypair.generate().publicKey;
+            log.info(
+              `Creating hotkey for coordinator: ${
+                coordinator.account.name
+              } (owner: ${coordinator.account.owner.toBase58()})`
+            );
+            log.info(`  Generated hotkey: ${hotkey.toBase58()}`);
+
+            return await createHotkeyForCoordinatorInstruction(
+              program,
+              coordinator.publicKey,
+              hotkey,
+              signer.publicKey
+            );
+          })
+        );
+
+        await this.executeOrProposeInstructions(
+          async () => instructions,
+          `Create hotkeys for batch ${batchIndex + 1}/${batches.length} (${
+            batch.length
+          } coordinator(s))`
+        );
+
+        this.displayActionComplete(
+          `Batch ${batchIndex + 1}/${batches.length} completed`,
+          this.isMultisigMode()
+        );
+      }
 
       log.info(
-        `✅ Successfully created/proposed hotkeys for ${allCoordinators.length} coordinator(s)`
+        `\n✅ Successfully created/proposed hotkeys for all ${allCoordinators.length} coordinator(s)`
       );
     } catch (error) {
       log.error("❌ Error creating hotkeys for coordinators:", error);
