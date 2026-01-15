@@ -1,8 +1,5 @@
 import { Keypair } from "@solana/web3.js";
-import {
-  getAllCoordinators,
-  createHotkeyForCoordinatorInstruction,
-} from "@crunchdao/sdk";
+import { getAllCoordinators, createHotkeyForCoordinatorInstruction } from "@crunchdao/sdk";
 import { log } from "@crunchdao/sdk";
 import { BaseCommand } from "@crunchdao/shared-cli";
 
@@ -22,15 +19,15 @@ export class CreateHotkeysForAllCoordinatorsCommand extends BaseCommand {
         return;
       }
 
-      this.displayAction(
-        `Creating hotkeys for ${allCoordinators.length} coordinator(s)`
-      );
+      this.displayAction(`Creating hotkeys for ${allCoordinators.length} coordinator(s)`);
 
       const instructions = await Promise.all(
         allCoordinators.map(async (coordinator) => {
           const hotkey = Keypair.generate().publicKey;
           log.info(
-            `Creating hotkey for coordinator: ${coordinator.account.name} (owner: ${coordinator.account.owner.toBase58()})`
+            `Creating hotkey for coordinator: ${
+              coordinator.account.name
+            } (owner: ${coordinator.account.owner.toBase58()})`
           );
           log.info(`  Generated hotkey: ${hotkey.toBase58()}`);
 
