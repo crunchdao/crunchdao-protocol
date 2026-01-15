@@ -1,5 +1,13 @@
 # @crunchdao/admin-cli
 
+## 3.3.2
+
+### Patch Changes
+
+- Updated dependencies [[`0fd5d8c`](https://github.com/crunchdao/crunchdao-protocol/commit/0fd5d8c6ca081def93aa981627531f25cf8f8a40)]:
+  - @crunchdao/programs@10.0.0
+  - @crunchdao/sdk@8.3.4
+
 ## 3.3.1
 
 ### Patch Changes
