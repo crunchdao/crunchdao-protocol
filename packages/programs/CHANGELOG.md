@@ -1,5 +1,11 @@
 # @crunchdao/programs
 
+## 10.0.0
+
+### Major Changes
+
+- [#337](https://github.com/crunchdao/crunchdao-protocol/pull/337) [`0fd5d8c`](https://github.com/crunchdao/crunchdao-protocol/commit/0fd5d8c6ca081def93aa981627531f25cf8f8a40) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - New version and include the smp instrucitons
+
 ## 9.1.1
 
 ### Patch Changes
