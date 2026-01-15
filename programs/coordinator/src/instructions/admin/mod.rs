@@ -9,3 +9,9 @@ pub use init_crunch_registration_state::*;
 
 pub mod reset_crunch_crunchers;
 pub use reset_crunch_crunchers::*;
+
+pub mod create_hotkey_for_cruncher;
+pub use create_hotkey_for_cruncher::*;
+
+pub mod create_hotkey_for_coordinator;
+pub use create_hotkey_for_coordinator::*;

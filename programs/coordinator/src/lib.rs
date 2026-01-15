@@ -14,7 +14,6 @@ declare_id!("CRGhjZGv6ttKt8AiqEZd2ZBW7Kp14zXUKjUykoR29LbN");
 
 #[program]
 pub mod coordinator {
-
     use super::*;
 
     ////////////////////////////////////////////////////////////
@@ -85,11 +84,29 @@ pub mod coordinator {
         instructions::reset_crunch_crunchers(ctx, crunch_name)
     }
 
+    pub fn create_hotkey_for_cruncher(
+        ctx: Context<CreateHotkeyForCruncher>,
+        hotkey: Pubkey,
+    ) -> Result<()> {
+        instructions::create_hotkey_for_cruncher(ctx, hotkey)
+    }
+
+    pub fn create_hotkey_for_coordinator(
+        ctx: Context<CreateHotkeyForCoordinator>,
+        hotkey: Pubkey,
+    ) -> Result<()> {
+        instructions::create_hotkey_for_coordinator(ctx, hotkey)
+    }
+
     ////////////////////////////////////////////////////////////
     // Coordinator Instructions
     ////////////////////////////////////////////////////////////
-    pub fn register_coordinator(ctx: Context<RegisterCoordinator>, name: String) -> Result<()> {
-        instructions::register_coordinator(ctx, name)
+    pub fn register_coordinator(
+        ctx: Context<RegisterCoordinator>,
+        name: String,
+        hotkey: Pubkey,
+    ) -> Result<()> {
+        instructions::register_coordinator(ctx, name, hotkey)
     }
 
     pub fn approve_coordinator(ctx: Context<ApproveCoordinator>) -> Result<()> {
@@ -222,8 +239,9 @@ pub mod coordinator {
         ctx: Context<RegisterCruncher>,
         _crunch_name: String,
         name: String,
+        smp_hotkey: Pubkey,
     ) -> Result<()> {
-        instructions::register_cruncher(ctx, name)
+        instructions::register_cruncher(ctx, name, smp_hotkey)
     }
 
     pub fn payout_margin(

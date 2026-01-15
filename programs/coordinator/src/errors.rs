@@ -70,4 +70,6 @@ pub enum ErrorCode {
     CrunchModelsConfigMismatch,
     #[msg("Crunch models account mismatch")]
     CrunchModelsMismatch,
+    #[msg("Invalid hotkey")]
+    InvalidHotkey,
 }

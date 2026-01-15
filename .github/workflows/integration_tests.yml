@@ -102,8 +102,8 @@ jobs:
           BPF_OUT_DIR=../target/deploy cargo nextest run --tests --no-fail-fast
 
           # Copy JUnit report if it exists
-          if [ -f target/nextest/default/junit.xml ]; then
-            cp target/nextest/default/junit.xml ../integration-junit.xml
+          if [ -f junit.xml ]; then
+            cp junit.xml ../integration-junit.xml
             echo "✅ JUnit XML copied"
           fi
 
