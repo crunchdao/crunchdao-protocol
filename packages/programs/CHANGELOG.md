@@ -1,5 +1,13 @@
 # @crunchdao/programs
 
+## 9.1.1
+
+### Patch Changes
+
+- [#333](https://github.com/crunchdao/crunchdao-protocol/pull/333) [`143673b`](https://github.com/crunchdao/crunchdao-protocol/commit/143673be753f73c8a2d25fe0c9f96cecc5b6e892) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Added migration instruction and admin command for hotkeys
+
+- [#333](https://github.com/crunchdao/crunchdao-protocol/pull/333) [`143673b`](https://github.com/crunchdao/crunchdao-protocol/commit/143673be753f73c8a2d25fe0c9f96cecc5b6e892) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Create hotkey on cruncher register
+
 ## 9.1.0
 
 ### Minor Changes
