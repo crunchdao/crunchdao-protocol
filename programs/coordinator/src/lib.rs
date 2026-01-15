@@ -85,6 +85,13 @@ pub mod coordinator {
         instructions::reset_crunch_crunchers(ctx, crunch_name)
     }
 
+    pub fn create_hotkey_for_cruncher(
+        ctx: Context<CreateHotkeyForCruncher>,
+        hotkey: Pubkey,
+    ) -> Result<()> {
+        instructions::create_hotkey_for_cruncher(ctx, hotkey)
+    }
+
     ////////////////////////////////////////////////////////////
     // Coordinator Instructions
     ////////////////////////////////////////////////////////////

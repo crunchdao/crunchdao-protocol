@@ -357,3 +357,22 @@ export const getActiveCoordinator = async (program: anchor.Program<Coordinator>)
 export const getAllCoordinators = async (program: anchor.Program<Coordinator>) => {
   return await program.account.coordinator.all();
 };
+
+export async function createHotkeyForCruncherInstruction(
+  coordinatorProgram: anchor.Program<Coordinator>,
+  cruncherAddress: PublicKey,
+  hotkey: PublicKey,
+  signer: PublicKey
+): Promise<TransactionInstruction> {
+  return await coordinatorProgram.methods
+    .createHotkeyForCruncher(hotkey)
+    .accounts({
+      signer: signer,
+      cruncher: cruncherAddress,
+    })
+    .instruction();
+}
+
+export const getAllCrunchers = async (program: anchor.Program<Coordinator>) => {
+  return await program.account.cruncher.all();
+};

@@ -103,11 +103,12 @@ pub fn register_cruncher(
             crunch_registration_state.next_index.checked_add(1).unwrap();
     }
 
-    let smp_hotkey = &mut ctx.accounts.smp_hotkey;
+    require!(hotkey != Pubkey::default(), ErrorCode::InvalidHotkey);
 
-    if smp_hotkey.owner == Pubkey::default() {
-        smp_hotkey.owner = ctx.accounts.signer.key();
-        smp_hotkey.hotkey = hotkey;
+    let smp_hotkey_account = &mut ctx.accounts.smp_hotkey;
+    if smp_hotkey_account.owner == Pubkey::default() {
+        smp_hotkey_account.owner = ctx.accounts.signer.key();
+        smp_hotkey_account.hotkey = hotkey;
     }
 
     if !cruncher.initialized {

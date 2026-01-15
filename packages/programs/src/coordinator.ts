@@ -1507,6 +1507,85 @@ export type Coordinator = {
       ]
     },
     {
+      "name": "createHotkeyForCruncher",
+      "discriminator": [
+        222,
+        28,
+        253,
+        68,
+        43,
+        218,
+        123,
+        54
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "coordinatorConfig",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "smpHotkey",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  109,
+                  112,
+                  95,
+                  104,
+                  111,
+                  116,
+                  107,
+                  101,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "cruncher.wallet",
+                "account": "cruncher"
+              }
+            ]
+          }
+        },
+        {
+          "name": "cruncher"
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "hotkey",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
       "name": "drainUsdc",
       "discriminator": [
         28,
@@ -3975,6 +4054,11 @@ export type Coordinator = {
       "code": 6033,
       "name": "crunchModelsMismatch",
       "msg": "Crunch models account mismatch"
+    },
+    {
+      "code": 6034,
+      "name": "invalidHotkey",
+      "msg": "Invalid hotkey"
     }
   ],
   "types": [

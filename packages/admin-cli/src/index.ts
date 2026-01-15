@@ -21,6 +21,7 @@ import { ResetCrunchCrunchersCommand } from "./commands/coordinator/reset-crunch
 import { InitCrunchRegistrationStateCommand } from "./commands/coordinator/init-crunch-registration-state";
 import { ExportCrunchersCommand } from "./commands/coordinator/export-crunchers";
 import { ShowClaimRecordCommand } from "./commands/coordinator/show-claim-record";
+import { CreateHotkeysForAllCrunchersCommand } from "./commands/coordinator/create-hotkeys-for-all-crunchers";
 import { createRealmCommand, getRealmCommand, createGovernanceCommand } from "./commands/realms";
 import { addAdminConfigCommands } from "./commands/config/admin-config-commands";
 
@@ -317,6 +318,15 @@ coordinatorCommand
     const opts = program.opts();
     const cmd = new ShowClaimRecordCommand(opts);
     await cmd.execute(crunch, wallet);
+  });
+
+coordinatorCommand
+  .command("create-hotkeys-for-all-crunchers")
+  .description("Create SMP hotkeys for all existing cruncher accounts owned by admin")
+  .action(async () => {
+    const opts = program.opts();
+    const cmd = new CreateHotkeysForAllCrunchersCommand(opts);
+    await cmd.execute();
   });
 
 // Staking pool management commands
