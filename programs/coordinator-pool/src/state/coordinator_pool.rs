@@ -779,7 +779,7 @@ impl CoordinatorPoolData {
 
         del_state.delta_delegation = del_state
             .delta_delegation
-            .checked_sub(preunlock_i64)
+            .checked_add(preunlock_i64)
             .ok_or(CoordinatorPoolError::GenericUnderflow)?;
 
         Ok(())
