@@ -1,7 +1,7 @@
 use {
     crate::utils::helpers::submit_transaction,
     anchor_lang::{InstructionData, ToAccountMetas},
-    coordinator::constants::{CONFIG_SEED, COORDINATOR_SEED},
+    coordinator::constants::{CONFIG_SEED, COORDINATOR_SEED, SMP_HOTKEY},
     solana_program_test::BanksClient,
     solana_sdk::{
         instruction::Instruction,
@@ -18,6 +18,7 @@ use {
 /// Account structure:
 /// - signer: The coordinator owner (payer)
 /// - coordinator: Coordinator PDA (to be created)
+/// - smp_hotkey: SMP hotkey PDA (to be created)
 /// - config: Coordinator config PDA
 /// - system_program: System program
 pub async fn register_coordinator(
@@ -34,16 +35,26 @@ pub async fn register_coordinator(
     )
     .0;
 
+    let smp_hotkey = Pubkey::find_program_address(
+        &[SMP_HOTKEY.as_bytes(), signer.pubkey().as_ref()],
+        &coordinator::ID,
+    )
+    .0;
+
+    // Generate a new hotkey
+    let hotkey = Pubkey::new_unique();
+
     // Build the accounts using Anchor's ToAccountMetas trait
     let accounts = coordinator::accounts::RegisterCoordinator {
         signer: signer.pubkey(),
         coordinator,
+        smp_hotkey,
         config,
         system_program: system_program::ID,
     };
 
     // Use Anchor's InstructionData trait to get the correct discriminator and data
-    let data = coordinator::instruction::RegisterCoordinator { name }.data();
+    let data = coordinator::instruction::RegisterCoordinator { name, hotkey }.data();
 
     // Build the instruction
     let instruction = Instruction {
