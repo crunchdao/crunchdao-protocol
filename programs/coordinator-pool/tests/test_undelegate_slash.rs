@@ -3,7 +3,7 @@ use anchor_lang::prelude::Pubkey;
 use helpers::init_pool_data;
 
 #[test]
-fn test_undelegate_and_slash() {
+fn test_undelegate_and_slash_of_preunlocking_amount() {
     let current_epoch = 0;
     let coordinator = Pubkey::new_unique();
     let stake_account = Pubkey::new_unique();
