@@ -22,6 +22,7 @@ import { InitCrunchRegistrationStateCommand } from "./commands/coordinator/init-
 import { ExportCrunchersCommand } from "./commands/coordinator/export-crunchers";
 import { ShowClaimRecordCommand } from "./commands/coordinator/show-claim-record";
 import { CreateHotkeysForAllCrunchersCommand } from "./commands/coordinator/create-hotkeys-for-all-crunchers";
+import { CreateHotkeysForAllCoordinatorsCommand } from "./commands/coordinator/create-hotkeys-for-all-coordinators";
 import { createRealmCommand, getRealmCommand, createGovernanceCommand } from "./commands/realms";
 import { addAdminConfigCommands } from "./commands/config/admin-config-commands";
 
@@ -326,6 +327,15 @@ coordinatorCommand
   .action(async () => {
     const opts = program.opts();
     const cmd = new CreateHotkeysForAllCrunchersCommand(opts);
+    await cmd.execute();
+  });
+
+coordinatorCommand
+  .command("create-hotkeys-for-all-coordinators")
+  .description("Create SMP hotkeys for all existing coordinator accounts")
+  .action(async () => {
+    const opts = program.opts();
+    const cmd = new CreateHotkeysForAllCoordinatorsCommand(opts);
     await cmd.execute();
   });
 
