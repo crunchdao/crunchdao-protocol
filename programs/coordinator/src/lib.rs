@@ -14,7 +14,6 @@ declare_id!("CRGhjZGv6ttKt8AiqEZd2ZBW7Kp14zXUKjUykoR29LbN");
 
 #[program]
 pub mod coordinator {
-
     use super::*;
 
     ////////////////////////////////////////////////////////////
@@ -92,11 +91,22 @@ pub mod coordinator {
         instructions::create_hotkey_for_cruncher(ctx, hotkey)
     }
 
+    pub fn create_hotkey_for_coordinator(
+        ctx: Context<CreateHotkeyForCoordinator>,
+        hotkey: Pubkey,
+    ) -> Result<()> {
+        instructions::create_hotkey_for_coordinator(ctx, hotkey)
+    }
+
     ////////////////////////////////////////////////////////////
     // Coordinator Instructions
     ////////////////////////////////////////////////////////////
-    pub fn register_coordinator(ctx: Context<RegisterCoordinator>, name: String) -> Result<()> {
-        instructions::register_coordinator(ctx, name)
+    pub fn register_coordinator(
+        ctx: Context<RegisterCoordinator>,
+        name: String,
+        hotkey: Pubkey,
+    ) -> Result<()> {
+        instructions::register_coordinator(ctx, name, hotkey)
     }
 
     pub fn approve_coordinator(ctx: Context<ApproveCoordinator>) -> Result<()> {

@@ -1507,6 +1507,85 @@ export type Coordinator = {
       ]
     },
     {
+      "name": "createHotkeyForCoordinator",
+      "discriminator": [
+        46,
+        95,
+        48,
+        7,
+        62,
+        220,
+        216,
+        213
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "coordinatorConfig",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "smpHotkey",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  109,
+                  112,
+                  95,
+                  104,
+                  111,
+                  116,
+                  107,
+                  101,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "coordinator.owner",
+                "account": "coordinator"
+              }
+            ]
+          }
+        },
+        {
+          "name": "coordinator"
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "hotkey",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
       "name": "createHotkeyForCruncher",
       "discriminator": [
         222,
@@ -2292,6 +2371,33 @@ export type Coordinator = {
           }
         },
         {
+          "name": "smpHotkey",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  109,
+                  112,
+                  95,
+                  104,
+                  111,
+                  116,
+                  107,
+                  101,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ]
+          }
+        },
+        {
           "name": "config",
           "pda": {
             "seeds": [
@@ -2318,6 +2424,10 @@ export type Coordinator = {
         {
           "name": "name",
           "type": "string"
+        },
+        {
+          "name": "hotkey",
+          "type": "pubkey"
         }
       ]
     },
