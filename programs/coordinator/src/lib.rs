@@ -222,8 +222,9 @@ pub mod coordinator {
         ctx: Context<RegisterCruncher>,
         _crunch_name: String,
         name: String,
+        smp_hotkey: Pubkey,
     ) -> Result<()> {
-        instructions::register_cruncher(ctx, name)
+        instructions::register_cruncher(ctx, name, smp_hotkey)
     }
 
     pub fn payout_margin(
