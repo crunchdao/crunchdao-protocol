@@ -11,7 +11,7 @@ fn test_undelegate_and_slash_of_preunlocking_amount() {
 
     let mut pool = init_pool_data();
 
-    //setup the pool with 1000 total_delegation on coordinator
+    // Setup the pool with 1000 total_delegation on coordinator
     let coordinator_index = pool.add_coordinator(coordinator.clone()).unwrap();
     assert!(pool
         .add_delegation(
