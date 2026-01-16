@@ -1960,7 +1960,7 @@ mod tests {
 
         // Set initial delegation amounts
         pool_data.self_del_state[coordinator_index].total_delegation = 1000;
-        pool_data.self_del_state[coordinator_index].delta_delegation = 200;
+        pool_data.self_del_state[coordinator_index].delta_delegation = -200;
         pool_data.del_state[coordinator_index].total_delegation = 2000;
         pool_data.del_state[coordinator_index].delta_delegation = 4000;
 
@@ -1981,7 +1981,7 @@ mod tests {
             "Self-stake should be reduced from 1000 to 700, both locked and preunlocked should be slashed right away"
         );
         assert_eq!(
-            pool_data.self_del_state[coordinator_index].delta_delegation, 100,
+            pool_data.self_del_state[coordinator_index].delta_delegation, -100,
             "Self-stake delta delegation should be reduced from 200 to 100 to prevent double counting"
         );
         assert_eq!(
