@@ -23,6 +23,7 @@ import { ExportCrunchersCommand } from "./commands/coordinator/export-crunchers"
 import { ShowClaimRecordCommand } from "./commands/coordinator/show-claim-record";
 import { CreateHotkeysForAllCrunchersCommand } from "./commands/coordinator/create-hotkeys-for-all-crunchers";
 import { CreateHotkeysForAllCoordinatorsCommand } from "./commands/coordinator/create-hotkeys-for-all-coordinators";
+import { SetupCrunchModelsCommand } from "./commands/coordinator/setup-crunch-models";
 import { createRealmCommand, getRealmCommand, createGovernanceCommand } from "./commands/realms";
 import { addAdminConfigCommands } from "./commands/config/admin-config-commands";
 
@@ -336,6 +337,15 @@ coordinatorCommand
   .action(async () => {
     const opts = program.opts();
     const cmd = new CreateHotkeysForAllCoordinatorsCommand(opts);
+    await cmd.execute();
+  });
+
+coordinatorCommand
+  .command("setup-crunch-models")
+  .description("Setup CrunchModelsConfig for all existing crunches that don't have it")
+  .action(async () => {
+    const opts = program.opts();
+    const cmd = new SetupCrunchModelsCommand(opts);
     await cmd.execute();
   });
 
