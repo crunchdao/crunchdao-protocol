@@ -34,7 +34,7 @@ pub async fn close_position(
         stake_account,
         config,
         target_account: None,
-        pool_authority: Some(ctx.payer.pubkey()),
+        pool_authority: Some(ctx.pool_config_pubkey),
         system_program: solana_sdk::system_program::ID,
     };
 

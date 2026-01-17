@@ -197,3 +197,80 @@ async fn test_delegate_withdraw_cooldown_and_merge() {
         fetch_account_data(&mut ctx.banks_client, &stake_account_pubkey).await;
     assert_eq!(staking_account.next_index, 0);
 }
+
+/// Test that verifies stake_account.next_index is correctly updated
+/// when a new position is created during partial position closure.
+///
+/// This test validates the fix for AUDIT-5 where the mut constraint
+/// was missing on stake_account in the ClosePosition instruction.
+#[tokio::test]
+async fn test_close_position_updates_next_index() {
+    use {
+        integration_tests::{
+            staking_helpers::{instructions::close_position, positions::setup_stake_position},
+            utils::clock::advance_epochs,
+        },
+        staking::{constants::STAKING_ACCOUNT_SEED, state::TargetWithParameters},
+    };
+
+    let mut ctx = setup(SetupProps {
+        init_coordinator_pool: true,
+        init_coordinator: true,
+        init_staking: true,
+        init_mint: true,
+    })
+    .await;
+
+    // Use pre-funded keypair from context (not Keypair::new() which has no SOL!)
+    // Use coordinator as the staker since it's pre-funded and different from payer
+    let staker =
+        Keypair::try_from(&ctx.coordinator.to_bytes()[..]).expect("failed to clone keypair");
+    let amount = 500_000u64;
+
+    // Setup: Create a stake position (this creates position at index 0)
+    let position = setup_stake_position(&mut ctx, &staker, amount).await;
+
+    // Verify initial state: next_index should be 1 after creating first position
+    let stake_account_pubkey = Pubkey::find_program_address(
+        &[STAKING_ACCOUNT_SEED.as_bytes(), staker.pubkey().as_ref()],
+        &staking::ID,
+    )
+    .0;
+    let stake_account: StakingAccount =
+        fetch_account_data(&mut ctx.banks_client, &stake_account_pubkey).await;
+    assert_eq!(
+        stake_account.next_index, 1,
+        "next_index should be 1 after creating first position"
+    );
+
+    // Advance epoch to make the position LOCKED
+    advance_epochs(&mut ctx, 2).await;
+
+    // Close position partially - this should:
+    // 1. Reduce the original position amount
+    // 2. Create a NEW unlocking position at index 1
+    // 3. Update next_index from 1 to 2
+    let coordinator_pubkey = ctx.coordinator_pubkey;
+    close_position(
+        &mut ctx,
+        &staker,
+        &position.stake_positions,
+        0, // index
+        TargetWithParameters::CoordinatorPool {
+            coordinator: coordinator_pubkey,
+        },
+        100_000, // Close 100k out of 500k
+    )
+    .await
+    .expect("close_position should succeed");
+
+    // Verify that next_index was properly updated
+    let stake_account_after: StakingAccount =
+        fetch_account_data(&mut ctx.banks_client, &stake_account_pubkey).await;
+
+    // With the fix (mut constraint on stake_account), next_index should be updated to 2
+    assert_eq!(
+        stake_account_after.next_index, 2,
+        "next_index should be 2 after creating a new unlocking position"
+    );
+}

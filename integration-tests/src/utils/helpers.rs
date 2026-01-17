@@ -56,6 +56,7 @@ pub async fn fetch_zero_copy_account<T: ZeroCopy>(
 /// 2. Creating a signed transaction
 /// 3. Processing the transaction
 /// 4. Formatting errors with context
+/// 5. Retrying on transient DeadlineExceeded errors
 ///
 /// # Arguments
 /// * `banks_client` - The banks client to submit the transaction to
@@ -70,14 +71,48 @@ pub async fn submit_transaction(
     signers: &[&Keypair],
     operation_name: &str,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let recent_blockhash = banks_client.get_latest_blockhash().await?;
-    let transaction =
-        Transaction::new_signed_with_payer(instructions, Some(payer), signers, recent_blockhash);
+    const MAX_RETRIES: usize = 5;
 
-    banks_client
-        .process_transaction(transaction)
-        .await
-        .map_err(|e| format!("{} failed: {:?}", operation_name, e).into())
+    let mut last_error = None;
+
+    for retry in 0..MAX_RETRIES {
+        let recent_blockhash = banks_client.get_latest_blockhash().await?;
+        let transaction = Transaction::new_signed_with_payer(
+            instructions,
+            Some(payer),
+            signers,
+            recent_blockhash,
+        );
+
+        match banks_client.process_transaction(transaction).await {
+            Ok(_) => return Ok(()),
+            Err(e) => {
+                let error_msg = format!("{:?}", e);
+
+                if error_msg.contains("DeadlineExceeded") && retry < MAX_RETRIES - 1 {
+                    eprintln!(
+                        "Retrying {} (attempt {}/{}) due to DeadlineExceeded",
+                        operation_name,
+                        retry + 1,
+                        MAX_RETRIES
+                    );
+                    last_error = Some(e);
+                    tokio::time::sleep(tokio::time::Duration::from_millis(100)).await;
+                    continue;
+                }
+
+                return Err(format!("{} failed: {:?}", operation_name, e).into());
+            }
+        }
+    }
+
+    Err(format!(
+        "{} failed after {} retries: {:?}",
+        operation_name,
+        MAX_RETRIES,
+        last_error.unwrap()
+    )
+    .into())
 }
 
 /// Create a ProgramTest context preloaded with the coordinator program and the provided wallets.
