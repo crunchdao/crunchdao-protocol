@@ -6,6 +6,7 @@ use crate::constants::{
     EMISSION_PCT_STAKER_MIN, SEASONS_SEED,
 };
 use crate::errors::CoordinatorPoolError;
+use crate::get_current_epoch;
 use crate::state::config::CoordinatorPoolConfig;
 use crate::state::coordinator_pool::{CoordinatorEmissionConfig, CoordinatorPoolData};
 use crate::state::season::Seasons;
@@ -45,9 +46,11 @@ pub fn set_coordinator_emission_config(
     let mut pool_data = ctx.accounts.coordinator_pool_data.load_mut()?;
 
     let coordinator_index = pool_data.get_coordinator_index(&coordinator)?;
+    let current_epoch = get_current_epoch()?;
+    pool_data.assert_up_to_date(current_epoch)?;
 
     // Check if there's an active season, and if so, ensure it's not locked
-    if let Some(active_season) = seasons.get_active_season(pool_data.last_updated_epoch) {
+    if let Some(active_season) = seasons.get_active_season(current_epoch) {
         require!(
             !active_season
                 .coordinators
