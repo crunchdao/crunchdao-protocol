@@ -49,7 +49,6 @@ fn test_effective_stake_on_season_boundary() {
     let rewards_during_season = pool.claimable_rewards - rewards_before_season;
 
     // Exact calculation for epoch 1 rewards (with season active):
-    // From helpers.rs via advance_pool_epoch:
     // - base_emission: 100,000 CRUNCH
     // - season_emission: 200,000 CRUNCH
     // Total: 300,000 CRUNCH
@@ -57,7 +56,7 @@ fn test_effective_stake_on_season_boundary() {
     // After emission splits (from CoordinatorEmissionConfig default):
     // - Coordinator (20%): 300,000 * 0.20 = 60,000 CRUNCH
     // - Staker (30%): 300,000 * 0.30 = 90,000 CRUNCH
-    // - Crunch fund (50%): 300,000 * 0.50 = 150,000 CRUNCH (not claimable)
+    // - Crunch fund (50%): 300,000 * 0.50 = 150,000 CRUNCH
     //
     // After fund deductions (10% of coordinator and staker portions):
     // - Coordinator claimable: 60,000 * 0.90 = 54,000 CRUNCH
