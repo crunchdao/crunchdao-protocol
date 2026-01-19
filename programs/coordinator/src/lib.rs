@@ -281,12 +281,11 @@ pub mod coordinator {
         instructions::reset_hotkey(ctx, hotkey)
     }
 
-    pub fn recover_tokens(
-        ctx: Context<RecoverTokens>,
-        amount: u64,
-        recover_all: bool,
+    pub fn recover_tokens<'info>(
+        ctx: Context<'_, '_, 'info, 'info, RecoverTokens<'info>>,
+        crunch_name: String,
     ) -> Result<()> {
-        instructions::recover_tokens::recover_tokens(ctx, amount, recover_all)
+        instructions::recover_tokens::recover_tokens(ctx, crunch_name)
     }
 }
 

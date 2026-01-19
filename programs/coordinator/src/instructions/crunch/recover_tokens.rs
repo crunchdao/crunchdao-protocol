@@ -48,14 +48,18 @@ pub struct RecoverTokens<'info> {
     pub token_program: Program<'info, Token>,
 }
 
-pub fn recover_tokens(ctx: Context<RecoverTokens>, _crunch_name: String) -> Result<()> {
-    let reward_vault_authority = &ctx.accounts.reward_vault_authority;
-    let destination_token_account = &ctx.accounts.reward_vault;
-    let token_program = &ctx.accounts.token_program;
-    let crunch = &ctx.accounts.crunch;
+pub fn recover_tokens<'info>(
+    ctx: Context<'_, '_, 'info, 'info, RecoverTokens<'info>>,
+    _crunch_name: String,
+) -> Result<()> {
+    let reward_vault_authority_key = ctx.accounts.reward_vault_authority.key();
+    let destination_mint = ctx.accounts.reward_vault.mint;
+    let crunch_key = ctx.accounts.crunch.key();
+    let reward_vault_authority_bump = ctx.accounts.crunch.reward_vault_authority_bump;
+
     let decimals = ctx.accounts.usdc_mint.decimals;
 
-    for source_account_info in ctx.remaining_accounts.iter_mut() {
+    for source_account_info in ctx.remaining_accounts.iter() {
         // Deserialize and validate that it's a TokenAccount
         let source_token_account = Account::<TokenAccount>::try_from(source_account_info)
             .map_err(|_| ErrorCode::RecoverTokenInvalidTokenAccount)?;
@@ -63,14 +67,14 @@ pub fn recover_tokens(ctx: Context<RecoverTokens>, _crunch_name: String) -> Resu
         // Validate that the token account is owned by reward_vault_authority
         require_keys_eq!(
             source_token_account.owner,
-            reward_vault_authority.key(),
+            reward_vault_authority_key,
             ErrorCode::RecoverTokenInvalidTokenAccountOwner
         );
 
         // Validate that it's the same mint as the destination
         require_keys_eq!(
             source_token_account.mint,
-            destination_token_account.mint,
+            destination_mint,
             ErrorCode::RecoverTokenMintMismatch
         );
 
@@ -84,19 +88,21 @@ pub fn recover_tokens(ctx: Context<RecoverTokens>, _crunch_name: String) -> Resu
         let cpi_accounts = TransferChecked {
             from: source_account_info.to_account_info(),
             to: ctx.accounts.reward_vault.to_account_info(),
-            authority: reward_vault_authority.to_account_info(),
+            authority: ctx.accounts.reward_vault_authority.to_account_info(),
             mint: ctx.accounts.usdc_mint.to_account_info(),
         };
 
-        let crunch_key = &ctx.accounts.crunch.key();
         let signer_seeds: &[&[&[u8]]] = &[&[
             CRUNCH_AUTHORITY_SEED.as_bytes(),
             crunch_key.as_ref(),
-            &[crunch.reward_vault_authority_bump],
+            &[reward_vault_authority_bump],
         ]];
 
-        let transfer_ctx = CpiContext::new(token_program.to_account_info(), cpi_accounts)
-            .with_signer(signer_seeds);
+        let transfer_ctx = CpiContext::new_with_signer(
+            ctx.accounts.token_program.to_account_info(),
+            cpi_accounts,
+            signer_seeds,
+        );
 
         anchor_spl::token::transfer_checked(transfer_ctx, amount_to_transfer, decimals)?;
 
@@ -104,7 +110,7 @@ pub fn recover_tokens(ctx: Context<RecoverTokens>, _crunch_name: String) -> Resu
             "Recovered {} tokens from {} to {}",
             amount_to_transfer,
             source_account_info.key(),
-            destination_token_account.key()
+            ctx.accounts.reward_vault.key()
         );
     }
     Ok(())
