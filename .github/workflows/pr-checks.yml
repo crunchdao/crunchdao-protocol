@@ -135,7 +135,7 @@ jobs:
 
   integration-tests:
     name: Integration Tests
-    needs: build
+    needs: [build, unit-tests]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
