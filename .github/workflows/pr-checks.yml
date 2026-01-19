@@ -171,15 +171,13 @@ jobs:
           echo "Verifying program binaries..."
           ls -lh target/deploy/*.so
 
-          cd integration-tests
-
-          # Run integration tests with JUnit output
-          # Use --message-format with junit output
-          BPF_OUT_DIR=../target/deploy cargo nextest run --tests --no-fail-fast --profile default
+          # Run integration tests from workspace root to leverage cache
+          # Only run tests from integration-tests package
+          BPF_OUT_DIR=target/deploy cargo nextest run --package integration-tests --no-fail-fast --profile default
 
           # Nextest automatically generates JUnit in target/nextest/default/junit.xml
           if [ -f target/nextest/default/junit.xml ]; then
-            cp target/nextest/default/junit.xml ../integration-junit.xml
+            cp target/nextest/default/junit.xml integration-junit.xml
             echo "✅ JUnit XML copied from target/nextest/default/junit.xml"
           else
             echo "❌ Warning: JUnit XML not found at target/nextest/default/junit.xml"
