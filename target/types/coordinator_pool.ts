@@ -2298,6 +2298,88 @@ export type CoordinatorPool = {
       ]
     },
     {
+      "name": "recoverTokens",
+      "discriminator": [
+        156,
+        18,
+        205,
+        212,
+        197,
+        254,
+        126,
+        142
+      ],
+      "accounts": [
+        {
+          "name": "rewardProgramAuthority",
+          "signer": true,
+          "relations": [
+            "poolConfig"
+          ]
+        },
+        {
+          "name": "poolConfig",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  51
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "sourceTokenAccount",
+          "writable": true
+        },
+        {
+          "name": "destinationTokenAccount",
+          "writable": true
+        },
+        {
+          "name": "tokenProgram",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        },
+        {
+          "name": "recoverAll",
+          "type": "bool"
+        }
+      ]
+    },
+    {
       "name": "setCoordinatorEmissionConfig",
       "discriminator": [
         152,
