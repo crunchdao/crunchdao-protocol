@@ -7,7 +7,7 @@ use crate::state::{Coordinator, CoordinatorConfig, CoordinatorState, Crunch, Cru
 
 #[derive(Accounts)]
 #[instruction(crunch_name: String)]
-pub struct RecoverTokens<'info> {
+pub struct SweepTokenAccounts<'info> {
     #[account(mut)]
     pub signer: Signer<'info>,
 
@@ -48,7 +48,7 @@ pub struct RecoverTokens<'info> {
 }
 
 pub fn sweep_token_accounts<'info>(
-    ctx: Context<'_, '_, 'info, 'info, RecoverTokens<'info>>,
+    ctx: Context<'_, '_, 'info, 'info, SweepTokenAccounts<'info>>,
     _crunch_name: String,
 ) -> Result<()> {
     let reward_vault_authority_key = ctx.accounts.reward_vault_authority.key();

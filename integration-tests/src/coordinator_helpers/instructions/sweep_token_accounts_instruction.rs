@@ -34,7 +34,7 @@ pub async fn sweep_token_accounts(
     )
     .0;
 
-    let mut accounts = coordinator::accounts::RecoverTokens {
+    let mut accounts = coordinator::accounts::SweepTokenAccounts {
         signer: signer.pubkey(),
         coordinator: coordinator_pda(&signer.pubkey()),
         config: config_pda(),
