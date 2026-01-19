@@ -49,10 +49,6 @@ jobs:
         with:
           workspaces: |
             . -> target
-          # Share cache across all jobs in this PR/branch
-          shared-key: "rust-${{ github.head_ref || github.ref_name }}"
-          # Only this job saves the cache to avoid race conditions
-          save-if: true
 
       - uses: solana-developers/github-actions/extract-versions@v0.2.5
         id: versions
@@ -67,12 +63,6 @@ jobs:
         uses: taiki-e/install-action@v2
         with:
           tool: cargo-nextest
-
-      - name: Cache diagnostics
-        run: |
-          echo "### Rust Cache Info"
-          echo "Cache key: rust-${{ github.head_ref || github.ref_name }}"
-          echo "Cache will be saved by this job for use by integration-tests and e2e-tests"
 
       - name: Run cargo tests
         run: |
@@ -161,10 +151,6 @@ jobs:
         with:
           workspaces: |
             . -> target
-          # Use same cache as unit-tests job
-          shared-key: "rust-${{ github.head_ref || github.ref_name }}"
-          # Don't save cache to avoid race conditions (unit-tests saves it)
-          save-if: false
 
       - uses: solana-developers/github-actions/extract-versions@v0.2.5
         id: versions
@@ -179,13 +165,6 @@ jobs:
         uses: taiki-e/install-action@v2
         with:
           tool: cargo-nextest
-
-      - name: Cache diagnostics
-        run: |
-          echo "### Rust Cache Info"
-          echo "Cache key: rust-${{ github.head_ref || github.ref_name }}"
-          echo "This job will RESTORE cache from unit-tests job (not save)"
-          echo "Expected: Dependencies already compiled, only workspace crates need compilation"
 
       - name: Run integration tests
         run: |

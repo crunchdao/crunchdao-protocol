@@ -55,10 +55,6 @@ jobs:
         with:
           workspaces: |
             . -> target
-          # Share cache with test jobs
-          shared-key: "rust-${{ github.head_ref || github.ref_name }}"
-          # Build job can save cache for dependencies
-          save-if: ${{ steps.cache.outputs.cache-hit != 'true' }}
 
       - name: Cache sccache
         if: steps.cache.outputs.cache-hit != 'true'
