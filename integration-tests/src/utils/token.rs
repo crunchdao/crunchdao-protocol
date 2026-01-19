@@ -145,3 +145,42 @@ pub async fn get_token_balance(banks_client: &mut BanksClient, account: &Pubkey)
     let token_account = TokenAccount::unpack(&account_data.data).unwrap();
     token_account.amount
 }
+
+/// Create a manual (non-ATA) token account with a specific owner
+/// Useful for testing recovery scenarios
+pub async fn create_manual_token_account(
+    banks_client: &mut BanksClient,
+    payer: &Keypair,
+    mint: &Pubkey,
+    owner: &Pubkey,
+) -> Pubkey {
+    let account = Keypair::new();
+    let rent = banks_client
+        .get_rent()
+        .await
+        .unwrap()
+        .minimum_balance(TokenAccount::LEN);
+
+    let create_account_ix = system_instruction::create_account(
+        &payer.pubkey(),
+        &account.pubkey(),
+        rent,
+        TokenAccount::LEN as u64,
+        &spl_token::ID,
+    );
+
+    let init_account_ix =
+        spl_token::instruction::initialize_account(&spl_token::ID, &account.pubkey(), mint, owner)
+            .unwrap();
+
+    let recent_blockhash = banks_client.get_latest_blockhash().await.unwrap();
+    let transaction = Transaction::new_signed_with_payer(
+        &[create_account_ix, init_account_ix],
+        Some(&payer.pubkey()),
+        &[payer, &account],
+        recent_blockhash,
+    );
+
+    banks_client.process_transaction(transaction).await.unwrap();
+    account.pubkey()
+}

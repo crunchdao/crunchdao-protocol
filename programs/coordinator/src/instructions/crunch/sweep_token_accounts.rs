@@ -29,8 +29,7 @@ pub struct RecoverTokens<'info> {
         seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()],
         bump = crunch.bump,
         has_one = reward_vault,
-        has_one = coordinator,
-        constraint = crunch.state == CrunchState::Ended @ ErrorCode::InvalidCrunchStateToPayoutMargin
+        has_one = coordinator
     )]
     pub crunch: Account<'info, Crunch>,
 
@@ -40,8 +39,8 @@ pub struct RecoverTokens<'info> {
 
     #[account(
         mut,
-        associated_token::mint = config.usdc_mint,
-        associated_token::authority = reward_vault_authority
+        token::mint = config.usdc_mint,
+        token::authority = reward_vault_authority
     )]
     pub reward_vault: Account<'info, TokenAccount>,
 
