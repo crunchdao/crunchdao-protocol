@@ -607,15 +607,12 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     sourceAccounts: PublicKey[]
   ): Promise<TransactionInstruction> {
     const config = await crunchAccountService.getCoordinatorConfig();
-    const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
-    const crunch = await crunchAccountService.getCrunch(crunchAddress);
 
     return await program.methods
       .sweepTokenAccounts(crunchName)
       .accounts({
         signer: signer,
         usdcMint: config.usdcMint,
-        rewardVault: crunch.rewardVault,
       })
       .remainingAccounts(
         sourceAccounts.map((pubkey) => ({
