@@ -280,6 +280,14 @@ pub mod coordinator {
     pub fn reset_hotkey(ctx: Context<ResetHotkey>, hotkey: Pubkey) -> Result<()> {
         instructions::reset_hotkey(ctx, hotkey)
     }
+
+    pub fn recover_tokens(
+        ctx: Context<RecoverTokens>,
+        amount: u64,
+        recover_all: bool,
+    ) -> Result<()> {
+        instructions::recover_tokens::recover_tokens(ctx, amount, recover_all)
+    }
 }
 
 #[cfg(test)]
