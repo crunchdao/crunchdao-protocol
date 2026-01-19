@@ -3,7 +3,7 @@ use anchor_spl::token::{Mint, Token, TokenAccount, TransferChecked};
 
 use crate::constants::*;
 use crate::errors::ErrorCode;
-use crate::state::{Coordinator, CoordinatorConfig, CoordinatorState, Crunch, CrunchState};
+use crate::state::{Coordinator, CoordinatorConfig, CoordinatorState, Crunch};
 
 #[derive(Accounts)]
 #[instruction(crunch_name: String)]
