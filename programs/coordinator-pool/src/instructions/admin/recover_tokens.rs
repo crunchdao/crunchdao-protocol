@@ -24,8 +24,8 @@ pub struct RecoverTokens<'info> {
 
     #[account(
         mut,
-        token::mint = pool_config.crnch_mint,
-        token::authority = pool_config.key(),
+        associated_token::mint = pool_config.crnch_mint,
+        associated_token::authority = pool_config.key(),
     )]
     pub destination_token_account: Account<'info, TokenAccount>,
 
