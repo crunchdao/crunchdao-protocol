@@ -12,3 +12,6 @@ pub use add_coordinator_to_pool_data::*;
 
 pub mod create_slash_event;
 pub use create_slash_event::*;
+
+pub mod recover_tokens;
+pub use recover_tokens::*;

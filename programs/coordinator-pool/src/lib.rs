@@ -113,6 +113,10 @@ pub mod coordinator_pool {
         instructions::admin::update_config::update_slash_custody(ctx)
     }
 
+    pub fn recover_tokens(ctx: Context<RecoverTokens>, amount: u64, recover_all: bool) -> Result<()> {
+        instructions::admin::recover_tokens::recover_tokens(ctx, amount, recover_all)
+    }
+
     pub fn create_slash_event(
         ctx: Context<CreateSlashEvent>,
         index: u64,
