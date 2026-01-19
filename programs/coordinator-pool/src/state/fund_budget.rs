@@ -424,16 +424,8 @@ mod tests {
 
         // Add 100 events (wraps around twice)
         for i in 0..100 {
-            let expired = budget.expire_old_emissions(i);
-            match expired {
-                Ok(expired_amount) => {
-                    budget.add_emissions(i, 100, 200, 300);
-                }
-                Err(e) => panic!(
-                    "Expected expire_old_emissions to succeed, got error: {:?}",
-                    e
-                ),
-            }
+            let _expired = budget.expire_old_emissions(i).unwrap();
+            budget.add_emissions(i, 100, 200, 300).unwrap();
         }
 
         assert_eq!(budget.num_events, 100);
