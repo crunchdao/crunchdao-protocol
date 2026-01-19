@@ -1,5 +1,13 @@
 # @crunchdao/staker-cli
 
+## 2.0.11
+
+### Patch Changes
+
+- Updated dependencies [[`66fa1dd`](https://github.com/crunchdao/crunchdao-protocol/commit/66fa1dd3245798e0a23a7c24ca34296827fa078b)]:
+  - @crunchdao/programs@11.0.0
+  - @crunchdao/sdk@8.3.5
+
 ## 2.0.10
 
 ### Patch Changes
