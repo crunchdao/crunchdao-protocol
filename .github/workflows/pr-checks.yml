@@ -173,7 +173,8 @@ jobs:
 
           # Run integration tests from workspace root to leverage cache
           # Only run tests from integration-tests package
-          BPF_OUT_DIR=target/deploy cargo nextest run --package integration-tests --no-fail-fast --profile default
+          # Use absolute path for BPF_OUT_DIR so solana-program-test can find .so files
+          BPF_OUT_DIR=$(pwd)/target/deploy cargo nextest run --package integration-tests --no-fail-fast --profile default
 
           # Nextest automatically generates JUnit in target/nextest/default/junit.xml
           if [ -f target/nextest/default/junit.xml ]; then
