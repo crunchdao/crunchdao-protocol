@@ -150,7 +150,7 @@ jobs:
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: |
-            integration-tests -> integration-tests/target
+            . -> target
 
       - uses: solana-developers/github-actions/extract-versions@v0.2.5
         id: versions
