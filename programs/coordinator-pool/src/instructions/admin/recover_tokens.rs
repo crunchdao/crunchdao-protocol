@@ -54,10 +54,11 @@ pub fn recover_tokens(ctx: Context<RecoverTokens>, amount: u64, recover_all: boo
         authority: pool_config.to_account_info(),
     };
 
-    let signer_seeds: &[&[&[u8]]] = &[&[COORDINATOR_POOL_CONFIG.as_bytes(), &[ctx.bumps.pool_config]]];
+    let signer_seeds: &[&[&[u8]]] =
+        &[&[COORDINATOR_POOL_CONFIG.as_bytes(), &[ctx.bumps.pool_config]]];
 
-    let transfer_ctx = CpiContext::new(token_program.to_account_info(), cpi_accounts)
-        .with_signer(signer_seeds);
+    let transfer_ctx =
+        CpiContext::new(token_program.to_account_info(), cpi_accounts).with_signer(signer_seeds);
 
     anchor_spl::token::transfer(transfer_ctx, amount_to_transfer)?;
 
