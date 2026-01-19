@@ -449,7 +449,7 @@ impl CoordinatorPoolData {
             {
                 // Expire old emissions from fund budget that haven't been spent
                 let expired =
-                    self.fund_budget[coordinator_index].expire_old_emissions(epoch_advance_from)?;
+                    self.fund_budget[coordinator_index].expire_old_emissions(epoch_advance_to)?;
                 total_expired += expired;
 
                 let checkpoints = &params
