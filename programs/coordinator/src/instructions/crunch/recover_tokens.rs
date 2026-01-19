@@ -50,7 +50,7 @@ pub struct RecoverTokens<'info> {
 
 pub fn recover_tokens<'info>(
     ctx: Context<'_, '_, 'info, 'info, RecoverTokens<'info>>,
-    crunch_name: String,
+    _crunch_name: String,
 ) -> Result<()> {
     let reward_vault_authority_key = ctx.accounts.reward_vault_authority.key();
     let destination_mint = ctx.accounts.reward_vault.mint;
