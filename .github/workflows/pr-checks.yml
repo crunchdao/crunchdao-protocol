@@ -1,0 +1,207 @@
+name: PR Checks
+
+on:
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build:
+    name: Build Programs
+    uses: ./.github/workflows/build.yml
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: yarn
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Run Prettier check
+        run: yarn format:check
+
+      - name: Run ESLint
+        run: yarn lint
+
+  unit-tests:
+    name: Unit Tests (Cargo)
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: program-builds-${{ github.sha }}
+          path: target/
+
+      - name: Cache cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            . -> target
+
+      - uses: solana-developers/github-actions/extract-versions@v0.2.5
+        id: versions
+
+      - uses: solana-developers/github-actions/setup-all@v0.2.5
+        with:
+          solana_version: ${{ steps.versions.outputs.solana_version }}
+          anchor_version: ${{ steps.versions.outputs.anchor_version }}
+          node_version: 20
+
+      - name: Install cargo-nextest
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-nextest
+
+      - name: Run cargo tests
+        run: |
+          cargo nextest run --workspace --no-fail-fast
+
+          # Verify JUnit XML was generated
+          if [ -f target/nextest/default/junit.xml ]; then
+            cp target/nextest/default/junit.xml cargo-junit.xml
+            echo "✅ JUnit XML copied"
+          else
+            echo "❌ Warning: JUnit XML not found"
+            exit 1
+          fi
+        env:
+          CARGO_TERM_COLOR: always
+
+      - name: Publish test results
+        uses: EnricoMi/publish-unit-test-result-action@v2
+        if: always()
+        with:
+          files: cargo-junit.xml
+          check_name: "Unit Test Results"
+
+  e2e-tests:
+    name: E2E Tests (Anchor)
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: program-builds-${{ github.sha }}
+          path: target/
+
+      - uses: solana-developers/github-actions/extract-versions@v0.2.5
+        id: versions
+
+      - uses: solana-developers/github-actions/setup-all@v0.2.5
+        with:
+          solana_version: ${{ steps.versions.outputs.solana_version }}
+          anchor_version: ${{ steps.versions.outputs.anchor_version }}
+          node_version: 20
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Run Anchor tests
+        run: |
+          # Verify .so files are present
+          echo "Verifying program binaries..."
+          ls -lh target/deploy/*.so
+
+          # Run tests with skip build since we already have the .so files
+          anchor test --skip-build
+        env:
+          ANCHOR_SKIP_BUILD: "1"
+          ANCHOR_TEST_USE_SBF_CACHE: "1"
+          JEST_JUNIT_OUTPUT_DIR: "./"
+          JEST_JUNIT_OUTPUT_NAME: "junit.xml"
+
+      - name: Publish test results
+        uses: EnricoMi/publish-unit-test-result-action@v2
+        if: always()
+        with:
+          files: ./junit.xml
+          check_name: "E2E Test Results"
+
+  integration-tests:
+    name: Integration Tests
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: program-builds-${{ github.sha }}
+          path: target/
+
+      - name: Cache cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            integration-tests -> integration-tests/target
+
+      - uses: solana-developers/github-actions/extract-versions@v0.2.5
+        id: versions
+
+      - uses: solana-developers/github-actions/setup-all@v0.2.5
+        with:
+          solana_version: ${{ steps.versions.outputs.solana_version }}
+          anchor_version: ${{ steps.versions.outputs.anchor_version }}
+          node_version: 20
+
+      - name: Install cargo-nextest
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-nextest
+
+      - name: Run integration tests
+        run: |
+          echo "Verifying program binaries..."
+          ls -lh target/deploy/*.so
+
+          cd integration-tests
+
+          # Create nextest config with JUnit output
+          mkdir -p .config
+          cat > .config/nextest.toml <<EOF
+          [profile.ci]
+          test-threads = 4
+          success-output = "never"
+          failure-output = "immediate"
+
+          [profile.ci.junit]
+          path = "junit.xml"
+          EOF
+
+          # Run integration tests
+          BPF_OUT_DIR=../target/deploy cargo nextest run --profile ci --tests --no-fail-fast
+
+          # Copy JUnit report
+          if [ -f junit.xml ]; then
+            cp junit.xml ../integration-junit.xml
+            echo "✅ JUnit XML copied"
+          else
+            echo "❌ Warning: JUnit XML not found"
+            exit 1
+          fi
+        env:
+          CARGO_TERM_COLOR: always
+          RUST_LOG: debug
+
+      - name: Publish test results
+        uses: EnricoMi/publish-unit-test-result-action@v2
+        if: always()
+        with:
+          files: integration-junit.xml
+          check_name: "Integration Test Results"
