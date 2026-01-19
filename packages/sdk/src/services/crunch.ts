@@ -136,6 +136,11 @@ export type CrunchService = {
     crunchName: string,
     signer: PublicKey
   ) => Promise<TransactionInstruction>;
+  recoverTokensInstruction: (
+    crunchName: string,
+    signer: PublicKey,
+    sourceAccounts: PublicKey[]
+  ) => Promise<TransactionInstruction>;
   getCrunch: (crunchName: string) => Promise<CrunchGetData>;
   createTokenAccounts: (crunchers: Set<PublicKey>) => Promise<void>;
 };
@@ -596,6 +601,32 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       .instruction();
   }
 
+  async function recoverTokensInstruction(
+    crunchName: string,
+    signer: PublicKey,
+    sourceAccounts: PublicKey[]
+  ): Promise<TransactionInstruction> {
+    const config = await crunchAccountService.getCoordinatorConfig();
+    const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
+    const crunch = await crunchAccountService.getCrunch(crunchAddress);
+
+    return await program.methods
+      .recoverTokens(crunchName)
+      .accounts({
+        signer: signer,
+        usdcMint: config.usdcMint,
+        rewardVault: crunch.rewardVault,
+      })
+      .remainingAccounts(
+        sourceAccounts.map((pubkey) => ({
+          pubkey,
+          isSigner: false,
+          isWritable: true,
+        }))
+      )
+      .instruction();
+  }
+
   async function payoutMargin(crunchName: string): Promise<string> {
     const config = await crunchAccountService.getCoordinatorConfig();
 
@@ -640,6 +671,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     payoutMargin,
     depositRewardUsdcInstruction,
     drainUsdcFromCrunchInstruction,
+    recoverTokensInstruction,
     getCrunch,
     createTokenAccounts,
   };

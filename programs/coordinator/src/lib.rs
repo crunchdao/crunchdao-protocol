@@ -285,7 +285,7 @@ pub mod coordinator {
         ctx: Context<'_, '_, 'info, 'info, RecoverTokens<'info>>,
         crunch_name: String,
     ) -> Result<()> {
-        instructions::recover_tokens::recover_tokens(ctx, crunch_name)
+        instructions::recover_tokens::sweep_token_accounts(ctx, crunch_name)
     }
 }
 

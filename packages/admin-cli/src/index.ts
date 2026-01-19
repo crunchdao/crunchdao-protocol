@@ -73,7 +73,6 @@ import { CoordinatorPoolDeployProgramCommand } from "./commands/coordinator-pool
 import { ShowCoordinatorStatusCommand } from "./commands/coordinator-pool/show-coordinator-status";
 import { CreateSlashEventCommand } from "./commands/coordinator-pool/create-slash-event";
 import { SlashDelegationsCommand } from "./commands/coordinator-pool/slash-delegations";
-import { RecoverTokensCommand } from "./commands/coordinator-pool/recover-tokens";
 
 const program = new Command();
 
@@ -726,25 +725,6 @@ coordinatorPoolCommand
     const opts = program.opts();
     const cmd = new MintRewardsCommand(opts);
     await cmd.execute(parseFloat(amount));
-  });
-
-coordinatorPoolCommand
-  .command("recover-tokens")
-  .description("Recover tokens from a manual token account to the correct ATA")
-  .argument("<source-account>", "Source token account address to recover from (Base58)")
-  .option(
-    "-a, --amount <amount>",
-    "Amount to recover (in whole tokens). Required if --all is not set"
-  )
-  .option("--all", "Recover all tokens from the source account")
-  .action(async (sourceAccount, cmdOptions) => {
-    const opts = program.opts();
-    const cmd = new RecoverTokensCommand(opts);
-    await cmd.execute(
-      sourceAccount,
-      cmdOptions.all || false,
-      cmdOptions.amount ? parseFloat(cmdOptions.amount) : undefined
-    );
   });
 
 coordinatorPoolCommand
