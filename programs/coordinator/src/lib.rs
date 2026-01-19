@@ -282,7 +282,7 @@ pub mod coordinator {
     }
 
     pub fn sweep_token_accounts<'info>(
-        ctx: Context<'_, '_, 'info, 'info, RecoverTokens<'info>>,
+        ctx: Context<'_, '_, 'info, 'info, SweepTokenAccounts<'info>>,
         crunch_name: String,
     ) -> Result<()> {
         instructions::sweep_token_accounts::sweep_token_accounts(ctx, crunch_name)
