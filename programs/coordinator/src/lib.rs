@@ -281,11 +281,11 @@ pub mod coordinator {
         instructions::reset_hotkey(ctx, hotkey)
     }
 
-    pub fn recover_tokens<'info>(
+    pub fn sweep_token_accounts<'info>(
         ctx: Context<'_, '_, 'info, 'info, RecoverTokens<'info>>,
         crunch_name: String,
     ) -> Result<()> {
-        instructions::recover_tokens::sweep_token_accounts(ctx, crunch_name)
+        instructions::sweep_token_accounts::sweep_token_accounts(ctx, crunch_name)
     }
 }
 

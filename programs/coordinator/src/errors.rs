@@ -72,10 +72,10 @@ pub enum ErrorCode {
     CrunchModelsMismatch,
     #[msg("Invalid hotkey")]
     InvalidHotkey,
-    #[msg("Invalid token account in recover_tokens")]
-    RecoverTokenInvalidTokenAccount,
-    #[msg("Invalid token account owner in recover_tokens")]
-    RecoverTokenInvalidTokenAccountOwner,
-    #[msg("Invalid mint in recover_tokens")]
-    RecoverTokenMintMismatch,
+    #[msg("Invalid token account in sweep_token_accounts")]
+    SweepTokenAccountsInvalidTokenAccount,
+    #[msg("Invalid token account owner in sweep_token_accounts")]
+    SweepTokenAccountsInvalidTokenAccountOwner,
+    #[msg("Invalid mint in sweep_token_accounts")]
+    SweepTokenAccountsMintMismatch,
 }

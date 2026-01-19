@@ -48,7 +48,7 @@ pub struct RecoverTokens<'info> {
     pub token_program: Program<'info, Token>,
 }
 
-pub fn recover_tokens<'info>(
+pub fn sweep_token_accounts<'info>(
     ctx: Context<'_, '_, 'info, 'info, RecoverTokens<'info>>,
     _crunch_name: String,
 ) -> Result<()> {
@@ -62,20 +62,20 @@ pub fn recover_tokens<'info>(
     for source_account_info in ctx.remaining_accounts.iter() {
         // Deserialize and validate that it's a TokenAccount
         let source_token_account = Account::<TokenAccount>::try_from(source_account_info)
-            .map_err(|_| ErrorCode::RecoverTokenInvalidTokenAccount)?;
+            .map_err(|_| ErrorCode::SweepTokenAccountsInvalidTokenAccount)?;
 
         // Validate that the token account is owned by reward_vault_authority
         require_keys_eq!(
             source_token_account.owner,
             reward_vault_authority_key,
-            ErrorCode::RecoverTokenInvalidTokenAccountOwner
+            ErrorCode::SweepTokenAccountsInvalidTokenAccountOwner
         );
 
         // Validate that it's the same mint as the destination
         require_keys_eq!(
             source_token_account.mint,
             destination_mint,
-            ErrorCode::RecoverTokenMintMismatch
+            ErrorCode::SweepTokenAccountsMintMismatch
         );
 
         let amount_to_transfer = source_token_account.amount;

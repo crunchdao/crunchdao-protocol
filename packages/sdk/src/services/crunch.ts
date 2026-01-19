@@ -136,7 +136,7 @@ export type CrunchService = {
     crunchName: string,
     signer: PublicKey
   ) => Promise<TransactionInstruction>;
-  recoverTokensInstruction: (
+  sweepTokenAccountsInstruction: (
     crunchName: string,
     signer: PublicKey,
     sourceAccounts: PublicKey[]
@@ -601,7 +601,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       .instruction();
   }
 
-  async function recoverTokensInstruction(
+  async function sweepTokenAccountsInstruction(
     crunchName: string,
     signer: PublicKey,
     sourceAccounts: PublicKey[]
@@ -611,7 +611,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
 
     return await program.methods
-      .recoverTokens(crunchName)
+      .sweepTokenAccounts(crunchName)
       .accounts({
         signer: signer,
         usdcMint: config.usdcMint,
@@ -671,7 +671,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     payoutMargin,
     depositRewardUsdcInstruction,
     drainUsdcFromCrunchInstruction,
-    recoverTokensInstruction,
+    sweepTokenAccountsInstruction,
     getCrunch,
     createTokenAccounts,
   };

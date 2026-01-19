@@ -14,7 +14,7 @@ interface TokenAccountInfo {
   amountFormatted: string;
 }
 
-export class RecoverTokensCommand extends EnhancedBaseCommand {
+export class SweepTokenAccountsCommand extends EnhancedBaseCommand {
   private getCrunchService() {
     return CrunchServiceWithContext({
       program: this.coordinatorProgram,
@@ -73,7 +73,7 @@ export class RecoverTokensCommand extends EnhancedBaseCommand {
       await this.executeOrProposeInstructions(async () => {
         const crunchService = this.getCrunchService();
         return [
-          await crunchService.recoverTokensInstruction(
+          await crunchService.sweepTokenAccountsInstruction(
             crunchName,
             this.getSigner(),
             sourceAccounts.map((acc) => acc.pubkey)
