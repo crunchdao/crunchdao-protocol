@@ -172,27 +172,17 @@ jobs:
 
           cd integration-tests
 
-          # Create nextest config with JUnit output
-          mkdir -p .config
-          cat > .config/nextest.toml <<EOF
-          [profile.ci]
-          test-threads = 4
-          success-output = "never"
-          failure-output = "immediate"
+          # Run integration tests with JUnit output
+          # Use --message-format with junit output
+          BPF_OUT_DIR=../target/deploy cargo nextest run --tests --no-fail-fast --profile default
 
-          [profile.ci.junit]
-          path = "junit.xml"
-          EOF
-
-          # Run integration tests
-          BPF_OUT_DIR=../target/deploy cargo nextest run --profile ci --tests --no-fail-fast
-
-          # Copy JUnit report
-          if [ -f junit.xml ]; then
-            cp junit.xml ../integration-junit.xml
-            echo "✅ JUnit XML copied"
+          # Nextest automatically generates JUnit in target/nextest/default/junit.xml
+          if [ -f target/nextest/default/junit.xml ]; then
+            cp target/nextest/default/junit.xml ../integration-junit.xml
+            echo "✅ JUnit XML copied from target/nextest/default/junit.xml"
           else
-            echo "❌ Warning: JUnit XML not found"
+            echo "❌ Warning: JUnit XML not found at target/nextest/default/junit.xml"
+            ls -la target/nextest/default/ || echo "Directory does not exist"
             exit 1
           fi
         env:
