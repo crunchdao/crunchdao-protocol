@@ -65,7 +65,6 @@ export class ListCrunchesCommand extends BaseCommand {
   async execute(ownerWallet?: string): Promise<void> {
     try {
       const walletAddress = ownerWallet ? new PublicKey(ownerWallet) : this.getSigner();
-      log.info(`Fetching crunches for coordinator wallet: ${walletAddress.toBase58()}`);
 
       const crunches = await getCrunchesForCoordinatorWallet(
         this.coordinatorProgram,
@@ -123,9 +122,6 @@ export class ListCrunchesCommand extends BaseCommand {
           console.log(chalk.yellow("\nNo crunches found for this coordinator"));
           console.log(chalk.gray(`Coordinator: ${walletAddress.toBase58()}`));
         } else {
-          log.info(
-            `Found ${crunchList.length} crunch(es) for coordinator: ${walletAddress.toBase58()}`
-          );
           this.displayCrunchesInfo(crunchList, walletAddress.toBase58());
         }
       }
