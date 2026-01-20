@@ -1,18 +1,12 @@
-name: Anchor Tests
+# NOTE: This workflow is replaced by pr-checks.yml for PR validation
+# It's kept for manual dispatch and main branch pushes only
+name: Anchor Tests (Legacy)
 
 on:
-  pull_request:
-    branches:
-      - main
-    paths:
-      - "programs/**"
-      - "tests/**"
-      - "Anchor.toml"
-      - "Cargo.toml"
-      - "Cargo.lock"
-      - "packages/sdk/**"
-      - "packages/programs/**"
-      - "package.json"
+  # Disabled for PRs - use pr-checks.yml instead
+  # pull_request:
+  #   branches:
+  #     - main
   push:
     branches: [main]
     paths:

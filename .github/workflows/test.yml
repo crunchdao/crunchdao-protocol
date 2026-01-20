@@ -166,6 +166,8 @@ jobs:
         env:
           ANCHOR_SKIP_BUILD: "1"
           ANCHOR_TEST_USE_SBF_CACHE: "1"
+          JEST_JUNIT_OUTPUT_DIR: "./"
+          JEST_JUNIT_OUTPUT_NAME: "junit.xml"
         with:
           solana_version: ${{ steps.versions.outputs.solana_version }}
           anchor_version: ${{ steps.versions.outputs.anchor_version }}

@@ -1,0 +1,142 @@
+name: Build Programs
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "programs/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "Anchor.toml"
+  push:
+    branches:
+      - main
+    paths:
+      - "programs/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "Anchor.toml"
+  workflow_dispatch:
+  workflow_call:
+    outputs:
+      cache-key:
+        description: "Cache key for build artifacts"
+        value: ${{ jobs.build.outputs.cache-key }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      cache-key: ${{ steps.cache-key.outputs.key }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate cache key
+        id: cache-key
+        run: |
+          KEY="build-${{ runner.os }}-${{ hashFiles('programs/**/*.rs', 'Cargo.lock', 'Anchor.toml') }}"
+          echo "key=$KEY" >> $GITHUB_OUTPUT
+          echo "Generated cache key: $KEY"
+
+      - name: Cache build artifacts
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            target/deploy/*.so
+            target/idl/*.json
+            target/types/*.ts
+          key: ${{ steps.cache-key.outputs.key }}
+
+      - name: Cache cargo artifacts
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            . -> target
+
+      - name: Cache sccache
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/sccache
+          key: ${{ runner.os }}-sccache-build-${{ hashFiles('Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-sccache-build-
+            ${{ runner.os }}-sccache-
+
+      - uses: solana-developers/github-actions/extract-versions@v0.2.5
+        if: steps.cache.outputs.cache-hit != 'true'
+        id: versions
+
+      - uses: solana-developers/github-actions/setup-all@v0.2.5
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          solana_version: ${{ steps.versions.outputs.solana_version }}
+          anchor_version: ${{ steps.versions.outputs.anchor_version }}
+          node_version: 20
+
+      - name: Free up disk space
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          echo "Disk space before cleanup:"
+          df -h
+          sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /opt/ghc
+          sudo rm -rf /usr/local/share/boost
+          sudo rm -rf "$AGENT_TOOLSDIRECTORY"
+          echo "Disk space after cleanup:"
+          df -h
+
+      - name: Install sccache
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y sccache
+
+      - name: Build programs
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          export SCCACHE_DIR="${RUNNER_TEMP}/sccache"
+          export RUSTC_WRAPPER="$(which sccache)"
+          mkdir -p "$SCCACHE_DIR"
+
+          echo "Building Anchor programs..."
+          anchor build
+
+          echo "Verifying .so files..."
+          ls -lh target/deploy/*.so
+
+          echo "Verifying IDL files..."
+          ls -lh target/idl/*.json
+
+          echo "Verifying TypeScript types..."
+          ls -lh target/types/*.ts
+
+          sccache --show-stats || true
+        env:
+          CARGO_TERM_COLOR: always
+          SCCACHE_DIR: ${{ runner.temp }}/sccache
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: program-builds-${{ github.sha }}
+          path: |
+            target/deploy/*.so
+            target/idl/*.json
+            target/types/*.ts
+          retention-days: 1
+          if-no-files-found: error
+
+      - name: Display build summary
+        run: |
+          echo "### Build Summary :rocket:" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Cache Status:** ${{ steps.cache.outputs.cache-hit == 'true' && '✅ Cache Hit' || '🔨 Built from source' }}" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Built Programs:**" >> $GITHUB_STEP_SUMMARY
+          echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
+          ls -lh target/deploy/*.so >> $GITHUB_STEP_SUMMARY
+          echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
