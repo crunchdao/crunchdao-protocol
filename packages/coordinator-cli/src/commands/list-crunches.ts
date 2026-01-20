@@ -5,6 +5,7 @@ import { log, formatMicroUsdcToUsdc } from "@crunchdao/sdk";
 import { formatAddressWithLink } from "@crunchdao/shared-cli";
 import { createTable } from "@crunchdao/shared-cli";
 import { BaseCommand } from "@crunchdao/shared-cli";
+import { getAccount } from "@solana/spl-token";
 
 export class ListCrunchesCommand extends BaseCommand {
   private formatStatus(status: string): string {
@@ -31,12 +32,13 @@ export class ListCrunchesCommand extends BaseCommand {
     }
 
     // Main crunches table
-    const crunchesTable = createTable({ colWidths: [5, 20, 15, 15, 10, 20, 20, 20] });
+    const crunchesTable = createTable({ colWidths: [5, 20, 15, 15, 15, 10, 20, 20, 20] });
     crunchesTable.push([
       chalk.yellow("#"),
       chalk.yellow("Name"),
       chalk.yellow("Status"),
       chalk.yellow("Payout"),
+      chalk.yellow("Vault Balance"),
       chalk.yellow("Max Models"),
       chalk.yellow("Crunch Address"),
       chalk.yellow("Reward Vault"),
@@ -49,6 +51,7 @@ export class ListCrunchesCommand extends BaseCommand {
         chalk.cyan(crunch.name),
         this.formatStatus(crunch.state),
         chalk.green(`${crunch.payoutAmount} USDC`),
+        chalk.magenta(`${crunch.vaultBalance} USDC`),
         chalk.white(crunch.maxModels.toString()),
         formatAddressWithLink(crunch.crunchAddress, this.network),
         formatAddressWithLink(crunch.rewardVault, this.network),
@@ -69,26 +72,41 @@ export class ListCrunchesCommand extends BaseCommand {
         walletAddress
       );
 
-      const crunchList = crunches.map((crunch) => {
-        // Derive reward vault authority PDA
-        const [rewardVaultAuthority] = PublicKey.findProgramAddressSync(
-          [Buffer.from("crunch_deposit_authority"), crunch.publicKey.toBuffer()],
-          this.coordinatorProgram.programId
-        );
+      const crunchList = await Promise.all(
+        crunches.map(async (crunch) => {
+          // Derive reward vault authority PDA
+          const [rewardVaultAuthority] = PublicKey.findProgramAddressSync(
+            [Buffer.from("crunch_deposit_authority"), crunch.publicKey.toBuffer()],
+            this.coordinatorProgram.programId
+          );
 
-        return {
-          name: crunch.account.name,
-          state: Object.keys(crunch.account.state)[0],
-          payoutAmount: formatMicroUsdcToUsdc(crunch.account.payoutAmount.toNumber(), 0, false),
-          maxModels: crunch.account.maxModelsPerCruncher,
-          coordinatorAddress: crunch.account.coordinator.toBase58(),
-          crunchAddress: crunch.publicKey.toBase58(),
-          rewardVault: crunch.account.rewardVault.toBase58(),
-          rewardVaultAuthority: rewardVaultAuthority.toBase58(),
-          // Enhanced data for JSON output
-          coordinator: formatAddressWithLink(crunch.account.coordinator.toBase58(), this.network),
-        };
-      });
+          // Fetch vault balance
+          let vaultBalance = "0";
+          try {
+            const vaultAccount = await getAccount(
+              this.provider.connection,
+              crunch.account.rewardVault
+            );
+            vaultBalance = formatMicroUsdcToUsdc(Number(vaultAccount.amount), 0, false);
+          } catch (error) {
+            log.debug(`Failed to fetch vault balance for ${crunch.account.name}:`, error);
+          }
+
+          return {
+            name: crunch.account.name,
+            state: Object.keys(crunch.account.state)[0],
+            payoutAmount: formatMicroUsdcToUsdc(crunch.account.payoutAmount.toNumber(), 0, false),
+            vaultBalance,
+            maxModels: crunch.account.maxModelsPerCruncher,
+            coordinatorAddress: crunch.account.coordinator.toBase58(),
+            crunchAddress: crunch.publicKey.toBase58(),
+            rewardVault: crunch.account.rewardVault.toBase58(),
+            rewardVaultAuthority: rewardVaultAuthority.toBase58(),
+            // Enhanced data for JSON output
+            coordinator: formatAddressWithLink(crunch.account.coordinator.toBase58(), this.network),
+          };
+        })
+      );
 
       const enhancedOutput = {
         coordinatorAddress: walletAddress.toBase58(),
