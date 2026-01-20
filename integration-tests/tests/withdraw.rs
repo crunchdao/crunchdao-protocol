@@ -207,10 +207,11 @@ async fn test_delegate_withdraw_cooldown_and_merge() {
 async fn test_close_position_updates_next_index() {
     use {
         integration_tests::{
-            staking_helpers::{instructions::close_position, positions::setup_stake_position},
+            coordinator_pool::instructions::{advance_epoch_until_current, remove_delegation},
+            staking_helpers::positions::setup_stake_position,
             utils::clock::advance_epochs,
         },
-        staking::{constants::STAKING_ACCOUNT_SEED, state::TargetWithParameters},
+        staking::constants::STAKING_ACCOUNT_SEED,
     };
 
     let mut ctx = setup(SetupProps {
@@ -221,11 +222,10 @@ async fn test_close_position_updates_next_index() {
     })
     .await;
 
-    // Use pre-funded keypair from context (not Keypair::new() which has no SOL!)
-    // Use coordinator as the staker since it's pre-funded and different from payer
-    let staker =
-        Keypair::try_from(&ctx.coordinator.to_bytes()[..]).expect("failed to clone keypair");
     let amount = 500_000u64;
+
+    // Clone the payer keypair to avoid borrow checker issues
+    let staker = Keypair::from_bytes(&ctx.payer.to_bytes()).expect("failed to clone keypair");
 
     // Setup: Create a stake position (this creates position at index 0)
     let position = setup_stake_position(&mut ctx, &staker, amount).await;
@@ -246,23 +246,31 @@ async fn test_close_position_updates_next_index() {
     // Advance epoch to make the position LOCKED
     advance_epochs(&mut ctx, 2).await;
 
-    // Close position partially - this should:
+    // Sync coordinator pool epoch with current epoch
+    advance_epoch_until_current(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        &ctx.pool_data_pubkey,
+        &ctx.emission_checkpoints_buffer.pubkey(),
+        &ctx.reward_custody,
+    )
+    .await
+    .unwrap();
+
+    // Close position partially using remove_delegation - this should:
     // 1. Reduce the original position amount
     // 2. Create a NEW unlocking position at index 1
     // 3. Update next_index from 1 to 2
-    let coordinator_pubkey = ctx.coordinator_pubkey;
-    close_position(
-        &mut ctx,
+    remove_delegation(
+        &mut ctx.banks_client,
         &staker,
-        &position.stake_positions,
-        0, // index
-        TargetWithParameters::CoordinatorPool {
-            coordinator: coordinator_pubkey,
-        },
+        &ctx.pool_data_pubkey,
+        &ctx.coordinator_pubkey,
+        0,       // position index
         100_000, // Close 100k out of 500k
     )
     .await
-    .expect("close_position should succeed");
+    .expect("remove_delegation should succeed");
 
     // Verify that next_index was properly updated
     let stake_account_after: StakingAccount =
