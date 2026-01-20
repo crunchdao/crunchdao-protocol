@@ -47,8 +47,9 @@ pub struct MapAddressToNextIndex<'info> {
     #[account(mut)]
     pub address_index_map: AccountLoader<'info, AddressIndexMapper>,
 
+    //this will be called per coordinator, cruncher needs one address index map
     #[account(
-        init,
+        init_if_needed,
         payer = payer,
         space = ANCHOR_DISCRIMINATOR + AddressIndexMapItem::INIT_SPACE,
         seeds = [ADDRESS_INDEX_MAP_ITEM_SEED.as_bytes(), address.key().as_ref()],
@@ -56,6 +57,7 @@ pub struct MapAddressToNextIndex<'info> {
     )]
     pub address_index_map_item: Account<'info, AddressIndexMapItem>,
 
+    //claim record exists per coordinator, so cruncher needs one per coordinator
     #[account(
         init,
         payer = payer,
@@ -93,14 +95,16 @@ pub fn map_address_to_next_index(
     let mut address_index_map = ctx.accounts.address_index_map.load_mut()?;
     let address_index_map_item = &mut ctx.accounts.address_index_map_item;
 
-    let next_index = address_index_map.next_index as usize;
-    address_index_map.index[next_index] = next_index as u32;
-    address_index_map.address[next_index] = address;
-    address_index_map.next_index += 1;
+    if address_index_map_item.address == Pubkey::default() {
+        let next_index = address_index_map.next_index as usize;
+        address_index_map.index[next_index] = next_index as u32;
+        address_index_map.address[next_index] = address;
+        address_index_map.next_index += 1;
 
-    address_index_map_item.bump = ctx.bumps.address_index_map_item;
-    address_index_map_item.index = next_index as u32;
-    address_index_map_item.address = address;
+        address_index_map_item.bump = ctx.bumps.address_index_map_item;
+        address_index_map_item.index = next_index as u32;
+        address_index_map_item.address = address;
+    }
 
     let epoch_claim_record = &mut ctx.accounts.epoch_claim_record;
     epoch_claim_record.claimer = address;
