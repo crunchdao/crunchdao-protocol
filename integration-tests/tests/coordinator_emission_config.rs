@@ -4,8 +4,8 @@ use coordinator_pool::{
 use integration_tests::{
     assert_anchor_error,
     coordinator_pool::instructions::{
-        add_coordinator_to_pool, create_season, initialise_seasons, lock_season,
-        set_coordinator_emission_config,
+        add_coordinator_to_pool, advance_epoch_until_current, create_season, initialise_seasons,
+        lock_season, set_coordinator_emission_config,
     },
     setup::{setup, SetupProps, TestContext},
     staking_helpers::instructions::create_stake_account,
@@ -64,6 +64,17 @@ async fn setup_emission_config_test() -> TestContext {
 async fn test_update_coordinator_emission_config_invalid_sum() {
     let mut ctx = setup_emission_config_test().await;
 
+    // Advance pool to current epoch
+    advance_epoch_until_current(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        &ctx.pool_data_pubkey,
+        &ctx.emission_checkpoints_buffer.pubkey(),
+        &ctx.reward_custody,
+    )
+    .await
+    .unwrap();
+
     // Test case 1: Try to update with percentages that sum to less than 100%
     let coordinator_pct = 500_000_000; // 50%
     let staker_pct = 400_000_000; // 40%
@@ -118,6 +129,17 @@ fn valid_emission_config() -> (u64, u64, u64) {
 #[tokio::test]
 async fn test_update_coordinator_emission_config_correct_split() {
     let mut ctx = setup_emission_config_test().await;
+
+    // Advance pool to current epoch
+    advance_epoch_until_current(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        &ctx.pool_data_pubkey,
+        &ctx.emission_checkpoints_buffer.pubkey(),
+        &ctx.reward_custody,
+    )
+    .await
+    .unwrap();
 
     let (coordinator_pct, staker_pct, crunch_fund_pct) = valid_emission_config();
 
@@ -187,7 +209,18 @@ async fn test_update_coordinator_emission_config_coordinator_not_in_pool() {
 async fn test_update_coordinator_emission_config_season_locked() {
     let mut ctx = setup_emission_config_test().await;
 
-    // Get the pool's current epoch
+    // Advance pool to current epoch
+    advance_epoch_until_current(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        &ctx.pool_data_pubkey,
+        &ctx.emission_checkpoints_buffer.pubkey(),
+        &ctx.reward_custody,
+    )
+    .await
+    .unwrap();
+
+    // Get the pool's current epoch (after advancing)
     let pool_data = fetch_zero_copy_account::<CoordinatorPoolData>(
         &mut ctx.banks_client,
         &ctx.pool_data_pubkey,
@@ -255,6 +288,17 @@ async fn test_update_coordinator_emission_config_season_locked() {
 #[tokio::test]
 async fn test_update_coordinator_emission_config_edge_case_100_0_0() {
     let mut ctx = setup_emission_config_test().await;
+
+    // Advance pool to current epoch
+    advance_epoch_until_current(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        &ctx.pool_data_pubkey,
+        &ctx.emission_checkpoints_buffer.pubkey(),
+        &ctx.reward_custody,
+    )
+    .await
+    .unwrap();
 
     // Edge case: give 100% to coordinator, 0% to others
     let coordinator_pct = FRAC_64_MULTIPLIER; // 100%
