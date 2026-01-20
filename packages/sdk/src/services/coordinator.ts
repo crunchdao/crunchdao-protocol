@@ -61,7 +61,7 @@ export async function acceptCoordinatorAuthorityInstruction(
 export async function getCrunchesForCoordinator(
   coordinatorProgram: anchor.Program<Coordinator>,
   coordinatorAddress: PublicKey
-): Promise<CrunchAccount[]> {
+): Promise<Array<{ publicKey: PublicKey; account: CrunchAccount }>> {
   const crunches = await coordinatorProgram.account.crunch.all([
     {
       memcmp: {
@@ -70,13 +70,13 @@ export async function getCrunchesForCoordinator(
       },
     },
   ]);
-  return crunches.map((crunch) => crunch.account);
+  return crunches;
 }
 
 export async function getCrunchesForCoordinatorWallet(
   coordinatorProgram: anchor.Program<Coordinator>,
   ownerWallet: PublicKey
-): Promise<CrunchAccount[]> {
+): Promise<Array<{ publicKey: PublicKey; account: CrunchAccount }>> {
   const coordinatorAddress = getCoordinatorAddress(ownerWallet);
   return await getCrunchesForCoordinator(coordinatorProgram, coordinatorAddress);
 }
@@ -172,9 +172,9 @@ export async function rejectCoordinator(
   tx.add(rejectCoordinatorInstruction);
   for (const crunch of crunches) {
     //not sure what the max amount of slash instructions I can add to a single tx
-    log.info("Foundation takeover coordinator for crunch", crunch.name);
+    log.info("Foundation takeover coordinator for crunch", crunch.account.name);
     const takeoverInstruction = await coordinatorProgram.methods
-      .coordinatorFoundationTakeover(crunch.name)
+      .coordinatorFoundationTakeover(crunch.account.name)
       .instruction();
     tx.add(takeoverInstruction);
   }
