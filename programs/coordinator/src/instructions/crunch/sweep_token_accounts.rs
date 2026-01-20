@@ -84,6 +84,10 @@ pub fn sweep_token_accounts<'info>(
             continue;
         }
 
+        // Skip if the source account is the same as the reward_vault to avoid redundant transfers
+        if source_account_info.key() == ctx.accounts.reward_vault.key() {
+            continue;
+        }
         let cpi_accounts = TransferChecked {
             from: source_account_info.to_account_info(),
             to: ctx.accounts.reward_vault.to_account_info(),
