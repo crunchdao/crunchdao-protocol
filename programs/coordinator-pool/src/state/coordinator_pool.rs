@@ -435,6 +435,10 @@ impl CoordinatorPoolData {
                 params.max_effective_stake,
             );
 
+            // Expire old emissions from fund budget that haven't been spent
+            let expired = self.fund_budget[coordinator_index].expire_old_emissions()?;
+            total_expired += expired;
+
             // Calculate combined emission bucket (base + season) for this coordinator
             if let Some(coordinator_emission) =
                 emission_bucket::calculate_coordinator_emission_bucket(
@@ -447,10 +451,6 @@ impl CoordinatorPoolData {
                     &params,
                 )?
             {
-                // Expire old emissions from fund budget that haven't been spent
-                let expired = self.fund_budget[coordinator_index].expire_old_emissions()?;
-                total_expired += expired;
-
                 let checkpoints = &params
                     .emission_checkpoints_buffer
                     .checkpoint_events
@@ -534,7 +534,12 @@ impl CoordinatorPoolData {
 
         params.emission_checkpoints_buffer.last_processed_epoch = epoch_advance_from;
 
-        self.claimable_rewards += total_epoch_emissions - total_expired;
+        self.claimable_rewards = self
+            .claimable_rewards
+            .checked_add(total_epoch_emissions)
+            .ok_or(CoordinatorPoolError::GenericOverflow)?
+            .checked_sub(total_expired)
+            .ok_or(CoordinatorPoolError::GenericUnderflow)?;
         self.num_events += 1;
         self.last_updated_epoch = epoch_advance_to;
 
