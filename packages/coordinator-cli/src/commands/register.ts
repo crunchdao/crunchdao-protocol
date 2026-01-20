@@ -1,20 +1,30 @@
-import { registerCoordinatorInstruction } from "@crunchdao/sdk";
-import { EnhancedBaseCommand } from "@crunchdao/shared-cli";
+import chalk from "chalk";
+import { registerCoordinatorInstruction, getCoordinatorAddress } from "@crunchdao/sdk";
+import { EnhancedBaseCommand, createTableWithoutBorders, formatAddressWithLink } from "@crunchdao/shared-cli";
 
 export class RegisterCommand extends EnhancedBaseCommand {
   async execute(name: string): Promise<void> {
     try {
+      const signer = this.getSigner();
       await this.executeOrProposeInstructions(async () => {
-        return [
-          await registerCoordinatorInstruction(this.coordinatorProgram, name, this.getSigner()),
-        ];
-      }, `Registering coordinator ${name}`);
+        return [await registerCoordinatorInstruction(this.coordinatorProgram, name, signer)];
+      }, `Register coordinator "${name}"`);
 
       if (!this.isMultisigMode()) {
-        this.success("Coordinator registered successfully", {
-          coordinatorName: name,
-          ownerAddress: this.provider.wallet.publicKey.toBase58(),
-        });
+        const coordinatorAddress = getCoordinatorAddress(signer);
+
+        console.log(chalk.green.bold("\n✅ Coordinator Registered Successfully\n"));
+
+        const table = createTableWithoutBorders();
+        table.push(
+          [chalk.yellow("Name:"), chalk.white(name)],
+          [chalk.yellow("State:"), chalk.blue("Pending Approval")],
+          [chalk.yellow("Address:"), formatAddressWithLink(coordinatorAddress.toBase58(), this.network)],
+          [chalk.yellow("Owner:"), formatAddressWithLink(signer.toBase58(), this.network)]
+        );
+        console.log(table.toString());
+
+        console.log(chalk.gray("\nOnce approved by admin, this coordinator can create and manage crunches."));
       }
     } catch (error) {
       this.handleRegisterError(name, error);

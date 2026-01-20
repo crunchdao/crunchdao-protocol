@@ -73,6 +73,8 @@ import { CoordinatorPoolDeployProgramCommand } from "./commands/coordinator-pool
 import { ShowCoordinatorStatusCommand } from "./commands/coordinator-pool/show-coordinator-status";
 import { CreateSlashEventCommand } from "./commands/coordinator-pool/create-slash-event";
 import { SlashDelegationsCommand } from "./commands/coordinator-pool/slash-delegations";
+import { ProposePoolAuthorityCommand } from "./commands/propose-pool-authority";
+import { AcceptPoolAuthorityCommand } from "./commands/accept-pool-authority";
 
 const program = new Command();
 
@@ -849,6 +851,25 @@ coordinatorPoolCommand
       bufferWallet: cmdOptions.bufferWallet,
       build: cmdOptions.build,
     });
+  });
+
+coordinatorPoolCommand
+  .command("propose-authority")
+  .description("Propose a new reward program authority for the coordinator pool")
+  .argument("<key>", "Public key of the proposed authority (Base58)")
+  .action(async (key) => {
+    const opts = program.opts();
+    const cmd = new ProposePoolAuthorityCommand(opts);
+    await cmd.execute(key);
+  });
+
+coordinatorPoolCommand
+  .command("accept-authority")
+  .description("Accept the reward program authority for the coordinator pool")
+  .action(async () => {
+    const opts = program.opts();
+    const cmd = new AcceptPoolAuthorityCommand(opts);
+    await cmd.execute();
   });
 
 addAdminConfigCommands(program);
