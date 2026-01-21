@@ -423,6 +423,13 @@ impl CoordinatorPoolData {
         let mut total_crunch_emissions = 0;
         let mut total_expired = 0u64;
 
+        let event_index: usize = self.num_events.try_into()?;
+        let event = self.get_event_mut(event_index);
+
+        //reset current event
+        *event = Event::default();
+        event.epoch = epoch_advance_from;
+
         // Process each coordinator iteratively to avoid large heap allocations
         for coordinator_index in 0..MAX_COORDINATORS {
             if self.coordinators[coordinator_index] == Pubkey::default() {
@@ -528,11 +535,7 @@ impl CoordinatorPoolData {
             total_expired
         );
 
-        let event = self.get_event_mut((self.num_events).try_into()?);
-
-        *event = Event::default();
-
-        event.epoch = epoch_advance_from;
+        let event = self.get_event_mut(event_index);
         event.total_emission = total_epoch_emissions;
 
         params.emission_checkpoints_buffer.last_processed_epoch = epoch_advance_from;
