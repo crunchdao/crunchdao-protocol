@@ -28,7 +28,21 @@ pub struct InitStakingConfig<'info> {
     )]
     pub voting_target_metadata: Account<'info, TargetMetadata>,
 
+    /// The staking program itself
+    #[account(constraint = program.programdata_address()? == Some(program_data.key()))]
+    pub program: Program<'info, crate::program::Staking>,
+
+    /// The program data account containing the upgrade authority
+    #[account(constraint = program_data.upgrade_authority_address == Some(signer.key()))]
+    pub program_data: Account<'info, ProgramData>,
+
     pub system_program: Program<'info, System>,
+}
+
+#[account]
+pub struct ProgramData {
+    pub slot: u64,
+    pub upgrade_authority_address: Option<Pubkey>,
 }
 
 pub fn init_config(ctx: Context<InitStakingConfig>, config: StakingConfig) -> Result<()> {

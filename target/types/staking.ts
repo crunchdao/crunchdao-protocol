@@ -1023,6 +1023,19 @@ export type Staking = {
           }
         },
         {
+          "name": "program",
+          "docs": [
+            "The staking program itself"
+          ],
+          "address": "CRnpuDB2r5FBd9Yufh4MTUbEYEetkVspS7BTRF9Vcz7C"
+        },
+        {
+          "name": "programData",
+          "docs": [
+            "The program data account containing the upgrade authority"
+          ]
+        },
+        {
           "name": "systemProgram",
           "address": "11111111111111111111111111111111"
         }
@@ -1115,6 +1128,19 @@ export type Staking = {
               }
             ]
           }
+        },
+        {
+          "name": "program",
+          "docs": [
+            "The staking program itself"
+          ],
+          "address": "CRnpuDB2r5FBd9Yufh4MTUbEYEetkVspS7BTRF9Vcz7C"
+        },
+        {
+          "name": "programData",
+          "docs": [
+            "The program data account containing the upgrade authority"
+          ]
         },
         {
           "name": "systemProgram",
@@ -1879,6 +1905,19 @@ export type Staking = {
       ]
     },
     {
+      "name": "programData",
+      "discriminator": [
+        211,
+        243,
+        91,
+        186,
+        23,
+        190,
+        190,
+        4
+      ]
+    },
+    {
       "name": "stakingAccount",
       "discriminator": [
         52,
@@ -2186,6 +2225,24 @@ export type Staking = {
           {
             "name": "owner",
             "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "programData",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "slot",
+            "type": "u64"
+          },
+          {
+            "name": "upgradeAuthorityAddress",
+            "type": {
+              "option": "pubkey"
+            }
           }
         ]
       }
