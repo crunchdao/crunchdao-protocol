@@ -14,6 +14,7 @@ import {
   getDepositAddress,
   advanceEpoch,
   PoolConfigAnchor,
+  approveCoordinator,
 } from "@crunchdao/sdk";
 import { CoordinatorPoolIDL, Staking } from "@crunchdao/programs";
 import {
@@ -27,6 +28,7 @@ import {
   initializeTestAccounts,
   STAKING_ADMIN_KEYPAIR,
   mintCrnchTo,
+  AUTHORITY_KEYPAIR,
 } from "./spec.accounts.initialize";
 
 const COORDINATOR_POOL_PROGRAM_ID = new PublicKey(CoordinatorPoolIDL.address);
@@ -40,7 +42,6 @@ describe("Slash Event Creation E2E Test", () => {
   let provider: AnchorProvider;
   let slashCustody: PublicKey;
   let poolConfig: PoolConfigAnchor;
-
   beforeAll(async () => {
     try {
       provider = anchor.AnchorProvider.env();
@@ -97,8 +98,25 @@ describe("Slash Event Creation E2E Test", () => {
 
         if (!coordinatorStakingExists) {
           log.info("Adding coordinator to pool...");
+          try {
+            let coordinatorProgram = await setupProgram(COORDINATOR_KEYPAIR);
+            await registerCoordinator(coordinatorProgram, "coordinator_staking");
+          } catch (error: any) {
+            // Coordinator might already be registered, which is fine
+            if (!error.message?.includes("already exists")) {
+              throw error;
+            }
+          }
+          let coordinatorProgram = await setupProgram(AUTHORITY_KEYPAIR);
+          await approveCoordinator(coordinatorProgram, COORDINATOR_KEYPAIR.publicKey);
           await addCoordinatorToPoolData(poolProgram, COORDINATOR_KEYPAIR.publicKey);
           log.info("Coordinator added successfully");
+          //need to advance before we can stake now
+          try {
+            await advanceEpoch(poolProgram);
+          } catch {
+            //assume we advanced already and just continue
+          }
         } else {
           log.info("Coordinator already in pool");
         }
@@ -107,19 +125,6 @@ describe("Slash Event Creation E2E Test", () => {
         throw error;
       }
     }, 30000);
-
-    it("should register as a coordinator", async () => {
-      // Register COORDINATOR_STAKING_KEYPAIR in the coordinator program (if not already registered)
-      const coordinatorProgram = await setupProgram(COORDINATOR_KEYPAIR);
-      try {
-        await registerCoordinator(coordinatorProgram, "coordinator_slash_e2e_test");
-      } catch (error: any) {
-        // Coordinator might already be registered, which is fine
-        if (!error.message?.includes("already exists")) {
-          throw error;
-        }
-      }
-    });
 
     it("stakes some self stake positions for the coordinator", async () => {
       const connection = stakingProgram.provider.connection;

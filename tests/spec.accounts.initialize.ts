@@ -357,6 +357,7 @@ export async function initializeTestAccounts(params: {
 
 export async function preparePoolForCoordinator(coordinatorKeypair: Keypair): Promise<void> {
   const poolProgram = await setupCoordinatorPoolProgram(AUTHORITY_KEYPAIR);
+
   await addCoordinatorToPoolData(poolProgram, coordinatorKeypair.publicKey);
 
   const wallet = new anchor.Wallet(coordinatorKeypair);
