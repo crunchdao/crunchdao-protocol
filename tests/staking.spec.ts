@@ -19,10 +19,12 @@ import {
   StakingClient,
   registerCoordinator,
   setCoordinatorEmissionConfigInstruction,
+  approveCoordinator,
+  advanceEpoch,
 } from "@crunchdao/sdk";
 import { getStakingAccountAddress } from "@crunchdao/sdk/pdas";
 
-import { CoordinatorPool, Staking, StakingIDL } from "@crunchdao/programs";
+import { Coordinator, CoordinatorPool, Staking, StakingIDL } from "@crunchdao/programs";
 type StakingConfig = IdlAccounts<Staking>["stakingConfig"];
 
 import {
@@ -174,6 +176,7 @@ describe("Staking admin", () => {
 describe("the stakingpool admin should setup the staking pool", () => {
   let poolProgram: Program<CoordinatorPool>;
   let stakingProgram: Program<Staking>;
+  let coordinatorProgram: Program<Coordinator>;
   let provider: AnchorProvider;
   let customProvider: AnchorProvider;
   let stakingClient: StakingClient;
@@ -184,6 +187,7 @@ describe("the stakingpool admin should setup the staking pool", () => {
     customProvider = new AnchorProvider(provider.connection, wallet, provider.opts);
     stakingProgram = new Program<Staking>(StakingIDL, customProvider);
 
+    coordinatorProgram = await setupProgram(AUTHORITY_KEYPAIR);
     poolProgram = await setupCoordinatorPoolProgram(AUTHORITY_KEYPAIR);
     await requestAirdrop(provider.connection, COORDINATOR_STAKING_KEYPAIR.publicKey, 1);
 
@@ -249,7 +253,15 @@ describe("the stakingpool admin should setup the staking pool", () => {
     );
 
     if (!coordinatorStakingExists) {
+      await approveCoordinator(coordinatorProgram, COORDINATOR_STAKING_KEYPAIR.publicKey);
       await addCoordinatorToPoolData(poolProgram, COORDINATOR_STAKING_KEYPAIR.publicKey);
+
+      //need to advance before we can stake now
+      try {
+        await advanceEpoch(poolProgram);
+      } catch {
+        //assume we advanced already and just continue
+      }
     }
 
     const coordinatorPoolData = await poolProgram.account.coordinatorPoolData.all();

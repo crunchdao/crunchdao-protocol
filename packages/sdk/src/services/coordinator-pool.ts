@@ -15,6 +15,7 @@ import { log } from "../utils";
 import { CoordinatorPoolDataProxy } from "./coordinator-pool/coordinator-pool-proxy";
 import { CoordinatorPoolData } from "../types";
 import { STAKING_POSITIONS_SEED } from "./staking";
+import { getCoordinatorAddress } from "../pdas";
 
 export {
   getCoordinatorPoolConfigPDA,
@@ -388,7 +389,13 @@ export async function addCoordinatorToPoolData(
   coordinatorPoolProgram: Program<CoordinatorPool>,
   coordinator: PublicKey
 ): Promise<string> {
-  const tx = await coordinatorPoolProgram.methods.addCoordinator(coordinator).rpc();
+  const coordinatorAddress = getCoordinatorAddress(coordinator);
+  const tx = await coordinatorPoolProgram.methods
+    .addCoordinator(coordinator)
+    .accountsPartial({
+      coordinator: coordinatorAddress,
+    })
+    .rpc();
 
   return tx;
 }
