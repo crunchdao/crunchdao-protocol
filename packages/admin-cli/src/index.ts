@@ -41,6 +41,8 @@ import { StakingDeployProgramCommand } from "./commands/staking/deploy-program";
 import { UpdateStakingConfigCommand } from "./commands/staking/update-config";
 import { ShowStakingConfigCommand } from "./commands/staking/show-config";
 import { GetEpochRewardsCommand } from "./commands/staking/get-epoch-rewards";
+import { ProposeStakingAuthorityCommand } from "./commands/staking/propose-authority";
+import { AcceptStakingAuthorityCommand } from "./commands/staking/accept-authority";
 
 // Token commands
 import { SetupTokenCommand } from "./commands/token/setup";
@@ -463,6 +465,25 @@ stakingPoolCommands
     const opts = program.opts();
     const cmd = new GetEpochRewardsCommand(opts);
     await cmd.execute(epoch);
+  });
+
+stakingPoolCommands
+  .command("propose-authority")
+  .description("Propose a new admin authority for the staking program")
+  .argument("<key>", "Public key of the proposed authority (Base58)")
+  .action(async (key) => {
+    const opts = program.opts();
+    const cmd = new ProposeStakingAuthorityCommand(opts);
+    await cmd.execute(key);
+  });
+
+stakingPoolCommands
+  .command("accept-authority")
+  .description("Accept the admin authority for the staking program")
+  .action(async () => {
+    const opts = program.opts();
+    const cmd = new AcceptStakingAuthorityCommand(opts);
+    await cmd.execute();
   });
 
 // CRNCH token management commands
