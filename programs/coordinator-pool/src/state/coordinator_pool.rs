@@ -529,6 +529,9 @@ impl CoordinatorPoolData {
         );
 
         let event = self.get_event_mut((self.num_events).try_into()?);
+
+        *event = Event::default();
+
         event.epoch = epoch_advance_from;
         event.total_emission = total_epoch_emissions;
 
