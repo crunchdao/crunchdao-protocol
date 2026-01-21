@@ -641,23 +641,26 @@ impl CoordinatorPoolData {
 
         // Drain delegator and coordinator emissions first from the respective fund budget
         let coordinator_emission = if checkpoints_in_epoch_count > 0 {
-            self.fund_budget[coordinator_index].coordinator_balance * EPOCH_DRAIN_RATE
-                / FRAC_64_MULTIPLIER
+            ((self.fund_budget[coordinator_index].coordinator_balance as u128)
+                * (EPOCH_DRAIN_RATE as u128)
+                / FRAC_64_MULTIPLIER as u128) as u64
         } else {
             0
         };
 
         let staker_emission = if checkpoints_in_epoch_count > 0 {
-            self.fund_budget[coordinator_index].delegator_balance * EPOCH_DRAIN_RATE
-                / FRAC_64_MULTIPLIER
+            ((self.fund_budget[coordinator_index].delegator_balance) as u128
+                * (EPOCH_DRAIN_RATE as u128)
+                / (FRAC_64_MULTIPLIER as u128)) as u64
         } else {
             0
         };
 
         // Drain crunch fund using the same drain rate mechanism
         let crunch_fund_drained = if checkpoints_in_epoch_count > 0 {
-            self.fund_budget[coordinator_index].crunch_balance * EPOCH_DRAIN_RATE
-                / FRAC_64_MULTIPLIER
+            ((self.fund_budget[coordinator_index].crunch_balance as u128)
+                * (EPOCH_DRAIN_RATE as u128)
+                / (FRAC_64_MULTIPLIER as u128)) as u64
         } else {
             0
         };
