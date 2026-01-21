@@ -18,13 +18,19 @@ import {
   CoordinatorPoolConfigOptions,
   CoordinatorConfig,
   advanceEpoch,
+  registerCoordinator,
+  approveCoordinator,
 } from "@crunchdao/sdk";
 
 import { CoordinatorPool, CoordinatorPoolIDL, Staking } from "@crunchdao/programs";
 import type { IdlAccounts } from "@coral-xyz/anchor";
 import { loadKeypair } from "@crunchdao/shared-cli";
 import { getSeasonsAddress } from "@crunchdao/sdk";
-import { convert_to_smallest_crunch_unit, setupCoordinatorPoolProgram } from "./spec.utils";
+import {
+  convert_to_smallest_crunch_unit,
+  setupCoordinatorPoolProgram,
+  setupProgram,
+} from "./spec.utils";
 import {
   ASSOCIATED_TOKEN_PROGRAM_ID,
   getOrCreateAssociatedTokenAccount,
@@ -356,6 +362,19 @@ export async function initializeTestAccounts(params: {
 }
 
 export async function preparePoolForCoordinator(coordinatorKeypair: Keypair): Promise<void> {
+  try {
+    let coordinatorProgram_1 = await setupProgram(coordinatorKeypair);
+    await registerCoordinator(coordinatorProgram_1, "coordinator_staking");
+  } catch (error: any) {
+    // Coordinator might already be registered, which is fine
+    if (!error.message?.includes("already exists")) {
+      throw error;
+    }
+  }
+
+  let coordinatorProgram_2 = await setupProgram(AUTHORITY_KEYPAIR);
+  await approveCoordinator(coordinatorProgram_2, coordinatorKeypair.publicKey);
+
   const poolProgram = await setupCoordinatorPoolProgram(AUTHORITY_KEYPAIR);
 
   await addCoordinatorToPoolData(poolProgram, coordinatorKeypair.publicKey);
