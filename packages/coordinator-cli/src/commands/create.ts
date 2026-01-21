@@ -1,5 +1,7 @@
+import chalk from "chalk";
+import { PublicKey } from "@solana/web3.js";
 import { CrunchServiceWithContext, CrunchAccountServiceWithContext } from "@crunchdao/sdk";
-import { EnhancedBaseCommand } from "@crunchdao/shared-cli";
+import { EnhancedBaseCommand, createTableWithoutBorders, formatAddressWithLink } from "@crunchdao/shared-cli";
 
 export class CreateCommand extends EnhancedBaseCommand {
   async execute(name: string, payoutAmount: string, maxModelsPerCruncher: string): Promise<void> {
@@ -25,12 +27,26 @@ export class CreateCommand extends EnhancedBaseCommand {
       if (!this.isMultisigMode()) {
         const crunchAddress = crunchAccountService.getCrunchAddress(name);
 
-        this.success("Crunch created successfully", {
-          crunchName: name,
-          crunchAddress: crunchAddress.toBase58(),
-          payoutAmount: crunchData.payoutAmount,
-          maxModelsPerCruncher: crunchData.maxModelsPerCruncher,
-        });
+        // Derive reward vault PDA: seeds = ["crunch_vault", crunch.key()]
+        const [rewardVault] = PublicKey.findProgramAddressSync(
+          [Buffer.from("crunch_vault"), crunchAddress.toBuffer()],
+          this.coordinatorProgram.programId
+        );
+
+        console.log(chalk.green.bold("\n✅ Crunch Created Successfully\n"));
+
+        const table = createTableWithoutBorders();
+        table.push(
+          [chalk.yellow("Name:"), chalk.white(name)],
+          [chalk.yellow("State:"), chalk.blue("Created")],
+          [chalk.yellow("Address:"), formatAddressWithLink(crunchAddress.toBase58(), this.network)],
+          [chalk.yellow("Reward Vault:"), formatAddressWithLink(rewardVault.toBase58(), this.network)],
+          [chalk.yellow("Payout:"), chalk.white(`${crunchData.payoutAmount} USDC`)],
+          [chalk.yellow("Max Models:"), chalk.white(`${crunchData.maxModelsPerCruncher} per cruncher`)]
+        );
+        console.log(table.toString());
+
+        console.log(chalk.gray("\nUse 'crunch start " + name + "' to start accepting submissions."));
       }
     } catch (error) {
       this.handleCreateError(error, name);

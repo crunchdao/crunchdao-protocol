@@ -1,5 +1,6 @@
-import { CrunchServiceWithContext } from "@crunchdao/sdk";
-import { EnhancedBaseCommand } from "@crunchdao/shared-cli";
+import chalk from "chalk";
+import { CrunchServiceWithContext, CrunchAccountServiceWithContext } from "@crunchdao/sdk";
+import { EnhancedBaseCommand, createTableWithoutBorders, formatAddressWithLink, formatTransactionWithLink } from "@crunchdao/shared-cli";
 
 export class MarginCommand extends EnhancedBaseCommand {
   private getCrunchService() {
@@ -8,16 +9,31 @@ export class MarginCommand extends EnhancedBaseCommand {
     });
   }
 
+  private getCrunchAccountService() {
+    return CrunchAccountServiceWithContext({
+      program: this.coordinatorProgram,
+    });
+  }
+
   async payout(crunchName: string): Promise<void> {
     try {
       const crunchService = this.getCrunchService();
+      const crunchAccountService = this.getCrunchAccountService();
 
       const tx = await crunchService.payoutMargin(crunchName);
+      const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
 
-      this.success("Margin payout completed successfully", {
-        crunchName,
-        transaction: tx,
-      });
+      console.log(chalk.green.bold("\n✅ Margin Payout Completed Successfully\n"));
+
+      const table = createTableWithoutBorders();
+      table.push(
+        [chalk.yellow("Crunch:"), chalk.white(crunchName)],
+        [chalk.yellow("Address:"), formatAddressWithLink(crunchAddress.toBase58(), this.network)],
+        [chalk.yellow("Transaction:"), formatTransactionWithLink(tx, this.network)]
+      );
+      console.log(table.toString());
+
+      console.log(chalk.gray("\nBurn and foundation margins have been distributed."));
     } catch (error) {
       this.handleMarginPayoutError(error, crunchName);
     }

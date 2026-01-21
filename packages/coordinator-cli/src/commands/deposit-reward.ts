@@ -1,4 +1,5 @@
-import { EnhancedBaseCommand } from "@crunchdao/shared-cli";
+import chalk from "chalk";
+import { EnhancedBaseCommand, createTableWithoutBorders, formatAddressWithLink } from "@crunchdao/shared-cli";
 import { CrunchServiceWithContext, CrunchAccountServiceWithContext } from "@crunchdao/sdk";
 
 export class DepositRewardCommand extends EnhancedBaseCommand {
@@ -20,22 +21,29 @@ export class DepositRewardCommand extends EnhancedBaseCommand {
       const crunchAccountService = this.getCrunchAccountService();
 
       const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
+      const parsedAmount = parseFloat(amount);
 
       await this.executeOrProposeInstructions(async () => {
         const instruction = await crunchService.depositRewardUsdcInstruction(
           crunchAddress,
-          parseFloat(amount),
+          parsedAmount,
           this.getSigner()
         );
         return [instruction];
       }, `Deposit ${amount} USDC rewards to "${crunchName}"`);
 
       if (!this.isMultisigMode()) {
-        this.success("USDC reward deposited successfully", {
-          crunchName,
-          crunchAddress: crunchAddress.toBase58(),
-          amount: parseFloat(amount),
-        });
+        console.log(chalk.green.bold("\n✅ USDC Reward Deposited Successfully\n"));
+
+        const table = createTableWithoutBorders();
+        table.push(
+          [chalk.yellow("Crunch:"), chalk.white(crunchName)],
+          [chalk.yellow("Amount:"), chalk.white(`${parsedAmount} USDC`)],
+          [chalk.yellow("Address:"), formatAddressWithLink(crunchAddress.toBase58(), this.network)]
+        );
+        console.log(table.toString());
+
+        console.log(chalk.gray("\nThe reward has been added to the crunch's reward vault."));
       }
     } catch (error) {
       this.handleDepositError(error, crunchName);

@@ -219,12 +219,11 @@ crunchCommand
   .command("drain")
   .description("Drain USDC from a crunch")
   .argument("<crunchName>", "Name of the crunch")
-  .option("--show-solscan", "Show Solscan links")
   .action(
-    handleAsyncCommand(async (crunchName, options) => {
+    handleAsyncCommand(async (crunchName) => {
       const opts = program.opts();
       const cmd = new DrainCommand(opts);
-      await cmd.execute(crunchName, opts.network, options.showSolscan);
+      await cmd.execute(crunchName);
     })
   );
 

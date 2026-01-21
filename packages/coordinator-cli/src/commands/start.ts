@@ -1,9 +1,14 @@
-import { CrunchServiceWithContext } from "@crunchdao/sdk";
-import { EnhancedBaseCommand } from "@crunchdao/shared-cli";
+import chalk from "chalk";
+import { CrunchServiceWithContext, CrunchAccountServiceWithContext } from "@crunchdao/sdk";
+import { EnhancedBaseCommand, createTableWithoutBorders, formatAddressWithLink } from "@crunchdao/shared-cli";
 
 export class StartCommand extends EnhancedBaseCommand {
   async execute(crunchName: string): Promise<void> {
     const crunchService = CrunchServiceWithContext({
+      program: this.coordinatorProgram,
+    });
+
+    const crunchAccountService = CrunchAccountServiceWithContext({
       program: this.coordinatorProgram,
     });
 
@@ -17,9 +22,19 @@ export class StartCommand extends EnhancedBaseCommand {
       }, `Start crunch "${crunchName}"`);
 
       if (!this.isMultisigMode()) {
-        this.success("Crunch started successfully", {
-          crunchName: crunchName,
-        });
+        const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
+
+        console.log(chalk.green.bold("\n✅ Crunch Started Successfully\n"));
+
+        const table = createTableWithoutBorders();
+        table.push(
+          [chalk.yellow("Name:"), chalk.white(crunchName)],
+          [chalk.yellow("State:"), chalk.cyan("Started")],
+          [chalk.yellow("Address:"), formatAddressWithLink(crunchAddress.toBase58(), this.network)]
+        );
+        console.log(table.toString());
+
+        console.log(chalk.gray("\nThe crunch is now active and accepting model submissions."));
       }
     } catch (error) {
       this.handleStartError(error, crunchName);
