@@ -44,77 +44,62 @@ pub struct SweepTokenAccounts<'info> {
     )]
     pub reward_vault: Account<'info, TokenAccount>,
 
+    #[account(
+        mut,
+        token::mint = config.usdc_mint,
+        token::authority = reward_vault_authority
+    )]
+    pub source_token_account: Account<'info, TokenAccount>,
+
     pub token_program: Program<'info, Token>,
 }
 
-pub fn sweep_token_accounts<'info>(
-    ctx: Context<'_, '_, 'info, 'info, SweepTokenAccounts<'info>>,
-    _crunch_name: String,
-) -> Result<()> {
-    let reward_vault_authority_key = ctx.accounts.reward_vault_authority.key();
-    let destination_mint = ctx.accounts.reward_vault.mint;
+pub fn sweep_token_accounts(ctx: Context<SweepTokenAccounts>, _crunch_name: String) -> Result<()> {
     let crunch_key = ctx.accounts.crunch.key();
     let reward_vault_authority_bump = ctx.accounts.crunch.reward_vault_authority_bump;
-
     let decimals = ctx.accounts.usdc_mint.decimals;
 
-    for source_account_info in ctx.remaining_accounts.iter() {
-        // Deserialize and validate that it's a TokenAccount
-        let source_token_account = Account::<TokenAccount>::try_from(source_account_info)
-            .map_err(|_| ErrorCode::SweepTokenAccountsInvalidTokenAccount)?;
+    let amount_to_transfer = ctx.accounts.source_token_account.amount;
 
-        // Validate that the token account is owned by reward_vault_authority
-        require_keys_eq!(
-            source_token_account.owner,
-            reward_vault_authority_key,
-            ErrorCode::SweepTokenAccountsInvalidTokenAccountOwner
-        );
+    require_neq!(
+        amount_to_transfer,
+        0,
+        ErrorCode::SweepTokenAccountsInvalidTokenAccount
+    );
 
-        // Validate that it's the same mint as the destination
-        require_keys_eq!(
-            source_token_account.mint,
-            destination_mint,
-            ErrorCode::SweepTokenAccountsMintMismatch
-        );
+    require_keys_neq!(
+        ctx.accounts.source_token_account.key(),
+        ctx.accounts.reward_vault.key(),
+        ErrorCode::SweepTokenAccountsInvalidTokenAccount
+    );
 
-        let amount_to_transfer = source_token_account.amount;
+    let cpi_accounts = TransferChecked {
+        from: ctx.accounts.source_token_account.to_account_info(),
+        to: ctx.accounts.reward_vault.to_account_info(),
+        authority: ctx.accounts.reward_vault_authority.to_account_info(),
+        mint: ctx.accounts.usdc_mint.to_account_info(),
+    };
 
-        // Skip if no tokens to transfer
-        if amount_to_transfer == 0 {
-            continue;
-        }
+    let signer_seeds: &[&[&[u8]]] = &[&[
+        CRUNCH_AUTHORITY_SEED.as_bytes(),
+        crunch_key.as_ref(),
+        &[reward_vault_authority_bump],
+    ]];
 
-        // Skip if the source account is the same as the reward_vault to avoid redundant transfers
-        if source_account_info.key() == ctx.accounts.reward_vault.key() {
-            continue;
-        }
-        let cpi_accounts = TransferChecked {
-            from: source_account_info.to_account_info(),
-            to: ctx.accounts.reward_vault.to_account_info(),
-            authority: ctx.accounts.reward_vault_authority.to_account_info(),
-            mint: ctx.accounts.usdc_mint.to_account_info(),
-        };
+    let transfer_ctx = CpiContext::new_with_signer(
+        ctx.accounts.token_program.to_account_info(),
+        cpi_accounts,
+        signer_seeds,
+    );
 
-        let signer_seeds: &[&[&[u8]]] = &[&[
-            CRUNCH_AUTHORITY_SEED.as_bytes(),
-            crunch_key.as_ref(),
-            &[reward_vault_authority_bump],
-        ]];
+    anchor_spl::token::transfer_checked(transfer_ctx, amount_to_transfer, decimals)?;
 
-        let transfer_ctx = CpiContext::new_with_signer(
-            ctx.accounts.token_program.to_account_info(),
-            cpi_accounts,
-            signer_seeds,
-        );
+    msg!(
+        "Recovered {} tokens from {} to {}",
+        amount_to_transfer,
+        ctx.accounts.source_token_account.key(),
+        ctx.accounts.reward_vault.key()
+    );
 
-        anchor_spl::token::transfer_checked(transfer_ctx, amount_to_transfer, decimals)?;
-
-        msg!(
-            "Recovered {} tokens from {} to {}",
-            amount_to_transfer,
-            source_account_info.key(),
-            ctx.accounts.reward_vault.key()
-        );
-    }
     Ok(())
 }
