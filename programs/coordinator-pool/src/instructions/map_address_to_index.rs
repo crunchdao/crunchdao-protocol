@@ -3,6 +3,7 @@ use crate::constants::{
 };
 use crate::errors::CoordinatorPoolError;
 
+use crate::state::address_index_map::MAX_ADDRESS_INDICES;
 use crate::state::epoch_claim_record::EpochClaimRecord;
 use crate::state::{
     address_index_map::{AddressIndexMapItem, AddressIndexMapper},
@@ -94,6 +95,10 @@ pub fn map_address_to_next_index(
     let address_index_map_item = &mut ctx.accounts.address_index_map_item;
 
     let next_index = address_index_map.next_index as usize;
+    require!(
+        next_index < MAX_ADDRESS_INDICES,
+        CoordinatorPoolError::InvalidAddressIndexOverflow
+    );
     address_index_map.index[next_index] = next_index as u32;
     address_index_map.address[next_index] = address;
     address_index_map.next_index += 1;
