@@ -19,6 +19,7 @@ import { ListCrunchesCommand } from "./commands/list-crunches";
 import { CheckPrizeAtasCommand } from "./commands/check-prize-atas";
 import { EmissionCheckpointCommand } from "./commands/emission-checkpoint";
 import { MapCruncherAddressesCommand } from "./commands/map-cruncher-addresses";
+import { ResetHotkeyCommand } from "./commands/reset-hotkey";
 import packageJson from "../package.json";
 import chalk from "chalk";
 
@@ -81,6 +82,17 @@ program
       const opts = program.opts();
       const cmd = new GetCommand(opts);
       await cmd.execute(owner);
+    })
+  );
+
+program
+  .command("reset-hotkey")
+  .description("Reset/regenerate the SMP hotkey for this coordinator")
+  .action(
+    handleAsyncCommand(async () => {
+      const opts = program.opts();
+      const cmd = new ResetHotkeyCommand(opts);
+      await cmd.execute();
     })
   );
 
