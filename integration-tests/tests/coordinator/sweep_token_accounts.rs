@@ -69,13 +69,24 @@ async fn test_sweep_token_accounts_success() {
     assert_eq!(manual_1_balance_before, amount_1);
     assert_eq!(manual_2_balance_before, amount_2);
 
-    // Sweep tokens
+    // Sweep tokens from first account
     sweep_token_accounts(
         &mut ctx.banks_client,
         &ctx.coordinator,
         "test-crunch",
         ctx.crnch_mint.pubkey(),
-        vec![manual_account_1, manual_account_2],
+        manual_account_1,
+    )
+    .await
+    .unwrap();
+
+    // Sweep tokens from second account
+    sweep_token_accounts(
+        &mut ctx.banks_client,
+        &ctx.coordinator,
+        "test-crunch",
+        ctx.crnch_mint.pubkey(),
+        manual_account_2,
     )
     .await
     .unwrap();
@@ -115,15 +126,15 @@ async fn test_sweep_token_accounts_skips_zero_balance() {
     )
     .await;
 
-    // Sweep should succeed even with zero balance account
+    // Sweep should fail with zero balance account
     let result = sweep_token_accounts(
         &mut ctx.banks_client,
         &ctx.coordinator,
         "test-crunch",
         ctx.crnch_mint.pubkey(),
-        vec![manual_account_empty],
+        manual_account_empty,
     )
     .await;
 
-    assert!(result.is_ok());
+    assert!(result.is_err());
 }

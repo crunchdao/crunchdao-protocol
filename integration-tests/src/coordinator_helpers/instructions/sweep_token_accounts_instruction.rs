@@ -18,7 +18,7 @@ pub async fn sweep_token_accounts(
     signer: &Keypair,
     crunch_name: &str,
     usdc_mint: Pubkey,
-    source_accounts: Vec<Pubkey>,
+    source_account: Pubkey,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let crunch = crunch_pda(crunch_name);
 
@@ -34,7 +34,7 @@ pub async fn sweep_token_accounts(
     )
     .0;
 
-    let mut accounts = coordinator::accounts::SweepTokenAccounts {
+    let accounts = coordinator::accounts::SweepTokenAccounts {
         signer: signer.pubkey(),
         coordinator: coordinator_pda(&signer.pubkey()),
         config: config_pda(),
@@ -42,17 +42,10 @@ pub async fn sweep_token_accounts(
         crunch,
         reward_vault_authority,
         reward_vault,
+        source_token_account: source_account,
         token_program: spl_token::ID,
     }
     .to_account_metas(None);
-
-    for source_account in source_accounts {
-        accounts.push(AccountMeta {
-            pubkey: source_account,
-            is_signer: false,
-            is_writable: true,
-        });
-    }
 
     let data = coordinator::instruction::SweepTokenAccounts {
         crunch_name: crunch_name.to_string(),
@@ -70,7 +63,7 @@ pub async fn sweep_token_accounts(
         &[instruction],
         &signer.pubkey(),
         &[signer],
-        "Sweep token accounts",
+        "Sweep token account",
     )
     .await
 }
