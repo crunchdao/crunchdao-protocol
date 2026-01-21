@@ -3374,6 +3374,10 @@
           ]
         },
         {
+          "name": "source_token_account",
+          "writable": true
+        },
+        {
           "name": "token_program",
           "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
         }

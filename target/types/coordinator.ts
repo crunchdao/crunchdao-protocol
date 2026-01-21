@@ -3380,6 +3380,10 @@ export type Coordinator = {
           ]
         },
         {
+          "name": "sourceTokenAccount",
+          "writable": true
+        },
+        {
           "name": "tokenProgram",
           "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
         }
