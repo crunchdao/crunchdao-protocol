@@ -1,6 +1,10 @@
 import chalk from "chalk";
 import { registerCoordinatorInstruction, getCoordinatorAddress } from "@crunchdao/sdk";
-import { EnhancedBaseCommand, createTableWithoutBorders, formatAddressWithLink } from "@crunchdao/shared-cli";
+import {
+  EnhancedBaseCommand,
+  createTableWithoutBorders,
+  formatAddressWithLink,
+} from "@crunchdao/shared-cli";
 
 export class RegisterCommand extends EnhancedBaseCommand {
   async execute(name: string): Promise<void> {
@@ -19,12 +23,17 @@ export class RegisterCommand extends EnhancedBaseCommand {
         table.push(
           [chalk.yellow("Name:"), chalk.white(name)],
           [chalk.yellow("State:"), chalk.blue("Pending Approval")],
-          [chalk.yellow("Address:"), formatAddressWithLink(coordinatorAddress.toBase58(), this.network)],
+          [
+            chalk.yellow("Address:"),
+            formatAddressWithLink(coordinatorAddress.toBase58(), this.network),
+          ],
           [chalk.yellow("Owner:"), formatAddressWithLink(signer.toBase58(), this.network)]
         );
         console.log(table.toString());
 
-        console.log(chalk.gray("\nOnce approved by admin, this coordinator can create and manage crunches."));
+        console.log(
+          chalk.gray("\nOnce approved by admin, this coordinator can create and manage crunches.")
+        );
       }
     } catch (error) {
       this.handleRegisterError(name, error);

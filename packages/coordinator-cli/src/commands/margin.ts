@@ -1,6 +1,11 @@
 import chalk from "chalk";
 import { CrunchServiceWithContext, CrunchAccountServiceWithContext } from "@crunchdao/sdk";
-import { EnhancedBaseCommand, createTableWithoutBorders, formatAddressWithLink, formatTransactionWithLink } from "@crunchdao/shared-cli";
+import {
+  EnhancedBaseCommand,
+  createTableWithoutBorders,
+  formatAddressWithLink,
+  formatTransactionWithLink,
+} from "@crunchdao/shared-cli";
 
 export class MarginCommand extends EnhancedBaseCommand {
   private getCrunchService() {

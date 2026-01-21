@@ -6,7 +6,11 @@ import {
   getCoordinatorConfig,
   formatMicroUsdcToUsdc,
 } from "@crunchdao/sdk";
-import { EnhancedBaseCommand, createTableWithoutBorders, formatAddressWithLink } from "@crunchdao/shared-cli";
+import {
+  EnhancedBaseCommand,
+  createTableWithoutBorders,
+  formatAddressWithLink,
+} from "@crunchdao/shared-cli";
 
 export class DrainCommand extends EnhancedBaseCommand {
   private getCrunchService() {
@@ -43,7 +47,10 @@ export class DrainCommand extends EnhancedBaseCommand {
         table.push(
           [chalk.yellow("Crunch:"), chalk.white(crunchName)],
           [chalk.yellow("Amount:"), chalk.white(`${drainAmount} USDC`)],
-          [chalk.yellow("Vault:"), formatAddressWithLink(crunch.rewardVault.toBase58(), this.network)]
+          [
+            chalk.yellow("Vault:"),
+            formatAddressWithLink(crunch.rewardVault.toBase58(), this.network),
+          ]
         );
         console.log(table.toString());
 

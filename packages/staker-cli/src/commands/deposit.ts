@@ -1,5 +1,10 @@
 import chalk from "chalk";
-import { BaseCommand, createTableWithoutBorders, formatTransactionWithLink, formatAddressWithLink } from "@crunchdao/shared-cli";
+import {
+  BaseCommand,
+  createTableWithoutBorders,
+  formatTransactionWithLink,
+  formatAddressWithLink,
+} from "@crunchdao/shared-cli";
 import { StakingClient, formatCrunch, parseCrunch } from "@crunchdao/sdk";
 import { Network } from "@crunchdao/sdk/staking-client";
 
@@ -12,7 +17,9 @@ export class DepositCommand extends BaseCommand {
       // Validate amount is not over 1 billion
       if (amount > ONE_BILLION) {
         console.error(chalk.red.bold("\n❌ Error: Deposit amount exceeds maximum allowed\n"));
-        console.error(chalk.red(`  Maximum deposit: ${formatCrunch(parseCrunch(ONE_BILLION))} CRNCH`));
+        console.error(
+          chalk.red(`  Maximum deposit: ${formatCrunch(parseCrunch(ONE_BILLION))} CRNCH`)
+        );
         console.error(chalk.red(`  Requested:       ${formatCrunch(parseCrunch(amount))} CRNCH\n`));
         throw new Error(`Deposit amount ${amount} exceeds maximum of 1 billion CRNCH`);
       }
@@ -20,8 +27,12 @@ export class DepositCommand extends BaseCommand {
       // Warn for large amounts (over 1 million)
       if (amount >= ONE_MILLION) {
         console.log(chalk.yellow.bold("\n⚠️  Large Deposit Warning\n"));
-        console.log(chalk.yellow(`  You are about to deposit ${formatCrunch(parseCrunch(amount))} CRNCH`));
-        console.log(chalk.yellow(`  This is a significant amount. Please verify this is correct.\n`));
+        console.log(
+          chalk.yellow(`  You are about to deposit ${formatCrunch(parseCrunch(amount))} CRNCH`)
+        );
+        console.log(
+          chalk.yellow(`  This is a significant amount. Please verify this is correct.\n`)
+        );
       }
 
       this.displayAction(`Depositing ${formatCrunch(parseCrunch(amount))} CRNCH`);
@@ -39,7 +50,10 @@ export class DepositCommand extends BaseCommand {
       const table = createTableWithoutBorders();
       table.push(
         [chalk.yellow("Amount:"), chalk.white(`${formatCrunch(parseCrunch(amount))} CRNCH`)],
-        [chalk.yellow("Wallet:"), formatAddressWithLink(this.provider.wallet.publicKey.toBase58(), this.network)],
+        [
+          chalk.yellow("Wallet:"),
+          formatAddressWithLink(this.provider.wallet.publicKey.toBase58(), this.network),
+        ],
         [chalk.yellow("Transaction:"), formatTransactionWithLink(signature, this.network)]
       );
       console.log(table.toString());

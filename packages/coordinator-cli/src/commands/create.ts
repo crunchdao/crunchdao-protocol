@@ -1,7 +1,11 @@
 import chalk from "chalk";
 import { PublicKey } from "@solana/web3.js";
 import { CrunchServiceWithContext, CrunchAccountServiceWithContext } from "@crunchdao/sdk";
-import { EnhancedBaseCommand, createTableWithoutBorders, formatAddressWithLink } from "@crunchdao/shared-cli";
+import {
+  EnhancedBaseCommand,
+  createTableWithoutBorders,
+  formatAddressWithLink,
+} from "@crunchdao/shared-cli";
 
 export class CreateCommand extends EnhancedBaseCommand {
   async execute(name: string, payoutAmount: string, maxModelsPerCruncher: string): Promise<void> {
@@ -40,13 +44,21 @@ export class CreateCommand extends EnhancedBaseCommand {
           [chalk.yellow("Name:"), chalk.white(name)],
           [chalk.yellow("State:"), chalk.blue("Created")],
           [chalk.yellow("Address:"), formatAddressWithLink(crunchAddress.toBase58(), this.network)],
-          [chalk.yellow("Reward Vault:"), formatAddressWithLink(rewardVault.toBase58(), this.network)],
+          [
+            chalk.yellow("Reward Vault:"),
+            formatAddressWithLink(rewardVault.toBase58(), this.network),
+          ],
           [chalk.yellow("Payout:"), chalk.white(`${crunchData.payoutAmount} USDC`)],
-          [chalk.yellow("Max Models:"), chalk.white(`${crunchData.maxModelsPerCruncher} per cruncher`)]
+          [
+            chalk.yellow("Max Models:"),
+            chalk.white(`${crunchData.maxModelsPerCruncher} per cruncher`),
+          ]
         );
         console.log(table.toString());
 
-        console.log(chalk.gray("\nUse 'crunch start " + name + "' to start accepting submissions."));
+        console.log(
+          chalk.gray("\nUse 'crunch start " + name + "' to start accepting submissions.")
+        );
       }
     } catch (error) {
       this.handleCreateError(error, name);

@@ -1,6 +1,10 @@
 import chalk from "chalk";
 import { CrunchServiceWithContext, CrunchAccountServiceWithContext } from "@crunchdao/sdk";
-import { EnhancedBaseCommand, createTableWithoutBorders, formatAddressWithLink } from "@crunchdao/shared-cli";
+import {
+  EnhancedBaseCommand,
+  createTableWithoutBorders,
+  formatAddressWithLink,
+} from "@crunchdao/shared-cli";
 
 export class EndCommand extends EnhancedBaseCommand {
   private getCrunchService() {
@@ -37,7 +41,9 @@ export class EndCommand extends EnhancedBaseCommand {
         );
         console.log(table.toString());
 
-        console.log(chalk.gray("\nMargin distribution has been processed. Use 'margin payout' if needed."));
+        console.log(
+          chalk.gray("\nMargin distribution has been processed. Use 'margin payout' if needed.")
+        );
       }
     } catch (error) {
       this.handleEndError(error, crunchName);
