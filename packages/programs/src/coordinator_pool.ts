@@ -4161,10 +4161,15 @@ export type CoordinatorPool = {
     },
     {
       "code": 6081,
-      "name": "delegationUnderflow"
+      "name": "missingCruncherClaimRecord",
+      "msg": "Cruncher claim record is missing"
     },
     {
       "code": 6082,
+      "name": "delegationUnderflow"
+    },
+    {
+      "code": 6083,
       "name": "delegationOverflow"
     }
   ],

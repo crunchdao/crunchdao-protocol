@@ -4155,10 +4155,15 @@
     },
     {
       "code": 6081,
-      "name": "DelegationUnderflow"
+      "name": "MissingCruncherClaimRecord",
+      "msg": "Cruncher claim record is missing"
     },
     {
       "code": 6082,
+      "name": "DelegationUnderflow"
+    },
+    {
+      "code": 6083,
       "name": "DelegationOverflow"
     }
   ],
