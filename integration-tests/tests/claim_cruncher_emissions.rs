@@ -1,7 +1,10 @@
 use {
     anchor_lang::AccountSerialize,
     coordinator_pool::{
-        constants::{ADDRESS_INDEX_MAP_ITEM_SEED, EPOCH_CLAIM_RECORD, MAX_EVENTS},
+        constants::{
+            ADDRESS_INDEX_MAP_ITEM_SEED, EPOCH_CLAIM_RECORD, EPOCH_CLAIM_RECORD_PROVIDER,
+            MAX_EVENTS,
+        },
         state::{
             address_index_map::AddressIndexMapItem,
             coordinator_pool::CoordinatorPoolData,
@@ -158,6 +161,15 @@ async fn test_claim_crunch_emissions_transfers_cruncher_rewards() {
     let current_epoch = (clock.unix_timestamp.max(0) as u64) / EPOCH_DURATION;
     assert!(current_epoch > REWARD_EPOCH);
 
+    let (epoch_claim_record_provider_pubkey, _) = Pubkey::find_program_address(
+        &[
+            EPOCH_CLAIM_RECORD_PROVIDER.as_bytes(),
+            coordinator_owner.as_ref(),
+            cruncher_pubkey.as_ref(),
+        ],
+        &coordinator_pool::ID,
+    );
+
     claim_cruncher_emissions(
         &mut ctx.banks_client,
         &cruncher,
@@ -167,6 +179,7 @@ async fn test_claim_crunch_emissions_transfers_cruncher_rewards() {
         &cruncher_ata,
         &coordinator_owner,
         &epoch_claim_record,
+        &epoch_claim_record_provider_pubkey,
         Some(address_index_map_item),
     )
     .await
@@ -229,14 +242,22 @@ async fn test_claim_crunch_emissions_transfers_provider_rewards() {
     )
     .await;
 
-    let (epoch_claim_record_pubkey, _, shared_bump) =
-        derive_epoch_and_map_addresses(&coordinator_owner, &provider_pubkey);
-    let epoch_claim_record = create_epoch_claim_record(
+    let (epoch_claim_record_provider_pubkey, epoch_claim_record_provider_bump) =
+        Pubkey::find_program_address(
+            &[
+                EPOCH_CLAIM_RECORD_PROVIDER.as_bytes(),
+                coordinator_owner.as_ref(),
+                provider_pubkey.as_ref(),
+            ],
+            &coordinator_pool::ID,
+        );
+    let epoch_claim_record_provider = create_epoch_claim_record_provider(
         &mut ctx,
         &coordinator_owner,
         &provider_pubkey,
         REWARD_EPOCH,
-        Some((epoch_claim_record_pubkey, shared_bump)),
+        epoch_claim_record_provider_pubkey,
+        epoch_claim_record_provider_bump,
     )
     .await;
 
@@ -309,6 +330,15 @@ async fn test_claim_crunch_emissions_transfers_provider_rewards() {
     let current_epoch = (clock.unix_timestamp.max(0) as u64) / EPOCH_DURATION;
     assert!(current_epoch > REWARD_EPOCH);
 
+    let (epoch_claim_record_pubkey, _) = Pubkey::find_program_address(
+        &[
+            EPOCH_CLAIM_RECORD.as_bytes(),
+            coordinator_owner.as_ref(),
+            provider_pubkey.as_ref(),
+        ],
+        &coordinator_pool::ID,
+    );
+
     claim_cruncher_emissions(
         &mut ctx.banks_client,
         &provider,
@@ -317,7 +347,8 @@ async fn test_claim_crunch_emissions_transfers_provider_rewards() {
         &ctx.reward_custody,
         &provider_ata,
         &coordinator_owner,
-        &epoch_claim_record,
+        &epoch_claim_record_pubkey,
+        &epoch_claim_record_provider,
         None,
     )
     .await
@@ -378,6 +409,36 @@ async fn create_epoch_claim_record(
         ),
     };
 
+    let record = EpochClaimRecord {
+        claimer: *claimer,
+        last_epoch: epoch,
+        bump,
+    };
+    let mut data = Vec::new();
+    record.try_serialize(&mut data).unwrap();
+
+    let rent = ctx.banks_client.get_rent().await.unwrap();
+    let account = Account {
+        lamports: rent.minimum_balance(data.len()),
+        data,
+        owner: coordinator_pool::ID,
+        executable: false,
+        rent_epoch: 0,
+    };
+
+    ctx.program_context
+        .set_account(&record_pubkey, &AccountSharedData::from(account));
+    record_pubkey
+}
+
+async fn create_epoch_claim_record_provider(
+    ctx: &mut TestContext,
+    _coordinator: &Pubkey,
+    claimer: &Pubkey,
+    epoch: u64,
+    record_pubkey: Pubkey,
+    bump: u8,
+) -> Pubkey {
     let record = EpochClaimRecord {
         claimer: *claimer,
         last_epoch: epoch,
