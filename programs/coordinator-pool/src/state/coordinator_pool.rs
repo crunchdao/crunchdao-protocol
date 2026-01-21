@@ -412,7 +412,7 @@ impl CoordinatorPoolData {
             season_tes = self.calculate_season_total_effective_stake(
                 params.max_effective_stake,
                 season,
-                epoch_advance_to,
+                epoch_advance_from,
                 params.coordinator_min_active_stake,
                 params.coordinator_min_activation_selfstake,
             );
