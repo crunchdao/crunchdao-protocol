@@ -7,7 +7,11 @@ import {
   CoordinatorPoolDataProxy,
   formatCrunch,
 } from "@crunchdao/sdk";
-import { BaseCommand, createTableWithoutBorders, formatAddressWithLink } from "@crunchdao/shared-cli";
+import {
+  BaseCommand,
+  createTableWithoutBorders,
+  formatAddressWithLink,
+} from "@crunchdao/shared-cli";
 
 // FRAC_64_MULTIPLIER from the coordinator pool program (9 decimal places)
 const FRAC_64_MULTIPLIER = 1_000_000_000n;
@@ -47,10 +51,10 @@ export class GetCommand extends BaseCommand {
         stateStr === "approved"
           ? chalk.green("Approved")
           : stateStr === "pending"
-            ? chalk.yellow("Pending")
-            : stateStr === "rejected"
-              ? chalk.red("Rejected")
-              : chalk.gray(stateStr);
+          ? chalk.yellow("Pending")
+          : stateStr === "rejected"
+          ? chalk.red("Rejected")
+          : chalk.gray(stateStr);
 
       console.log(chalk.bold("\nCoordinator Details\n"));
 
@@ -58,7 +62,10 @@ export class GetCommand extends BaseCommand {
       table.push(
         [chalk.yellow("Name:"), chalk.white(coordinator.name)],
         [chalk.yellow("State:"), stateFormatted],
-        [chalk.yellow("Address:"), formatAddressWithLink(coordinatorAddress.toBase58(), this.network)],
+        [
+          chalk.yellow("Address:"),
+          formatAddressWithLink(coordinatorAddress.toBase58(), this.network),
+        ],
         [chalk.yellow("Owner:"), formatAddressWithLink(ownerPubkey.toBase58(), this.network)]
       );
       console.log(table.toString());

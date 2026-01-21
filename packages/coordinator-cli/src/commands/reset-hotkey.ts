@@ -1,6 +1,11 @@
 import chalk from "chalk";
 import { Keypair, PublicKey } from "@solana/web3.js";
-import { BaseCommand, createTableWithoutBorders, formatAddressWithLink, formatTransactionWithLink } from "@crunchdao/shared-cli";
+import {
+  BaseCommand,
+  createTableWithoutBorders,
+  formatAddressWithLink,
+  formatTransactionWithLink,
+} from "@crunchdao/shared-cli";
 
 // Hotkey seed constant (matches the program)
 const SMP_HOTKEY_SEED = "smp_hotkey";
@@ -39,7 +44,9 @@ export class ResetHotkeyCommand extends BaseCommand {
       );
       console.log(table.toString());
 
-      console.log(chalk.gray("\nYour hotkey has been updated. Use this new hotkey for SMP operations."));
+      console.log(
+        chalk.gray("\nYour hotkey has been updated. Use this new hotkey for SMP operations.")
+      );
     } catch (error) {
       console.error(chalk.red.bold("\n❌ Error resetting hotkey:"), error);
       throw error;
