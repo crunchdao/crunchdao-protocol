@@ -22,6 +22,7 @@ pub struct ClosePosition<'info> {
     pub stake_positions: AccountLoader<'info, PositionData>,
 
     #[account(
+        mut,
         seeds = [
             STAKING_ACCOUNT_SEED.as_bytes(),
             user_key.key().as_ref()
