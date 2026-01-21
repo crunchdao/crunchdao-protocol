@@ -86,7 +86,7 @@ pub fn claim_crunch_emissions(ctx: Context<ClaimCrunchEmissions>) -> Result<u64>
     if let Some(address_index_map_item) = address_index_map_item_maybe {
         require!(
             epoch_claim_record_maybe.is_some(),
-            CoordinatorPoolError::InsufficientRewards
+            CoordinatorPoolError::MissingCruncherClaimRecord
         );
         let epoch_claim_record = epoch_claim_record_maybe.as_mut().unwrap();
         let target = CruncherClaimTarget {
