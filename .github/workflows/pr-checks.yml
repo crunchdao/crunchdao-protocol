@@ -119,7 +119,7 @@ jobs:
 
   unit-tests:
     name: Unit Tests (Cargo)
-    needs: build
+    needs: [build, check-idl]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
