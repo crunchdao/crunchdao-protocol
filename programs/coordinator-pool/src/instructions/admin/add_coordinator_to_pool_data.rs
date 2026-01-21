@@ -1,4 +1,6 @@
 use anchor_lang::prelude::*;
+use shared::constants::COORDINATOR_SEED_CONSTANT;
+use shared::coordinator::Coordinator;
 
 use crate::errors::CoordinatorPoolError;
 use crate::state::coordinator_pool::CoordinatorEmissionConfig;
@@ -9,6 +11,7 @@ use crate::{
 use staking::constants::STAKING_CONFIG_SEED;
 
 #[derive(Accounts)]
+#[instruction(coordinator_wallet: Pubkey)]
 pub struct AddCoordinatorToPoolData<'info> {
     #[account(
         constraint = staking_admin_authority.key() == config_account.staking_admin_authority @ CoordinatorPoolError::StakingAdminAuthorityRequired
@@ -29,26 +32,39 @@ pub struct AddCoordinatorToPoolData<'info> {
     )]
     pub pool_config: Account<'info, CoordinatorPoolConfig>,
 
+    #[account (
+        seeds = [COORDINATOR_SEED_CONSTANT.as_bytes(), coordinator_wallet.key().as_ref()],
+        bump,
+        seeds::program = shared::ID,
+    )]
+    pub coordinator: Account<'info, Coordinator>,
+
     #[account(mut)]
     pub coordinator_pool_data: AccountLoader<'info, CoordinatorPoolData>,
 }
 
 pub fn add_coordinator_to_pool_data(
     ctx: Context<AddCoordinatorToPoolData>,
-    coordinator: Pubkey,
+    coordinator_wallet: Pubkey,
 ) -> Result<()> {
     require!(
-        coordinator != Pubkey::default(),
+        coordinator_wallet != Pubkey::default(),
         CoordinatorPoolError::InvalidCoordinator
+    );
+
+    let coordinator = &ctx.accounts.coordinator;
+    require!(
+        coordinator.is_approved(),
+        CoordinatorPoolError::NeedsApprovedCoordinator,
     );
 
     let mut coordinator_pool_data = ctx.accounts.coordinator_pool_data.load_mut()?;
 
     let coordinator_does_not_exist = coordinator_pool_data
-        .get_coordinator_index(&coordinator)
+        .get_coordinator_index(&coordinator_wallet)
         .is_err();
 
-    let coordinator_index = coordinator_pool_data.add_coordinator(coordinator)?;
+    let coordinator_index = coordinator_pool_data.add_coordinator(coordinator_wallet)?;
 
     if coordinator_does_not_exist {
         coordinator_pool_data.coordinator_emissions_config[coordinator_index] =
