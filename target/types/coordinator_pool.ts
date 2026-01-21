@@ -4051,70 +4051,75 @@ export type CoordinatorPool = {
     },
     {
       "code": 6069,
+      "name": "invalidAddressIndexOverflow",
+      "msg": "Ran out of address index space"
+    },
+    {
+      "code": 6070,
       "name": "invalidCruncherIndex",
       "msg": "Invalid cruncher index"
     },
     {
-      "code": 6070,
+      "code": 6071,
       "name": "unmappedCruncherIndex",
       "msg": "Unmapped cruncher index"
     },
     {
-      "code": 6071,
+      "code": 6072,
       "name": "invalidDataProviderIndex",
       "msg": "Invalid data provider index"
     },
     {
-      "code": 6072,
+      "code": 6073,
       "name": "unmappedDataProviderIndex",
       "msg": "Unmapped data provider index"
     },
     {
-      "code": 6073,
+      "code": 6074,
       "name": "invalidComputeProviderIndex",
       "msg": "Invalid compute provider index"
     },
     {
-      "code": 6074,
+      "code": 6075,
       "name": "unmappedComputeProviderIndex",
       "msg": "Unmapped compute provider index"
     },
     {
-      "code": 6075,
+      "code": 6076,
       "name": "invalidClaimRecord",
       "msg": "Invalid checkpoint claim record"
     },
     {
-      "code": 6076,
+      "code": 6077,
       "name": "invalidClaimRecordOwner",
       "msg": "Invalid checkpoint claim record owner"
     },
     {
-      "code": 6077,
+      "code": 6078,
       "name": "cruncherNotRegisteredForCrunch",
       "msg": "Cruncher not registered for this crunch"
     },
     {
-      "code": 6078,
+      "code": 6079,
       "name": "dataProviderNotRegisteredForCrunch",
       "msg": "Data provider not registered for this crunch"
     },
     {
-      "code": 6079,
+      "code": 6080,
       "name": "computeProviderNotRegisteredForCrunch",
       "msg": "Compute provider not registered for this crunch"
     },
     {
-      "code": 6080,
+      "code": 6081,
       "name": "epochClaimNeedsAdvance",
       "msg": "Cannot claim future epoch"
     },
     {
-      "code": 6081,
+      "code": 6082,
       "name": "delegationUnderflow"
     },
     {
-      "code": 6082,
+      "code": 6083,
       "name": "delegationOverflow"
     }
   ],
