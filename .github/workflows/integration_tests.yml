@@ -1,14 +1,12 @@
-name: Integration Tests
+# NOTE: This workflow is replaced by pr-checks.yml for PR validation
+# It's kept for manual dispatch and main branch pushes only
+name: Integration Tests (Legacy)
 
 on:
-  pull_request:
-    branches:
-      - main
-    paths:
-      - "integration-tests/**"
-      - "programs/**"
-      - "Cargo.toml"
-      - "Cargo.lock"
+  # Disabled for PRs - use pr-checks.yml instead
+  # pull_request:
+  #   branches:
+  #     - main
   push:
     branches:
       - main
@@ -98,13 +96,28 @@ jobs:
           echo "Running integration tests..."
           cd integration-tests
 
-          # Run only integration tests (--tests flag excludes unit tests and doc tests)
-          BPF_OUT_DIR=../target/deploy cargo nextest run --tests --no-fail-fast
+          # Create nextest config with JUnit output
+          mkdir -p .config
+          cat > .config/nextest.toml <<EOF
+          [profile.ci]
+          test-threads = 4
+          success-output = "never"
+          failure-output = "immediate"
 
-          # Copy JUnit report if it exists
+          [profile.ci.junit]
+          path = "junit.xml"
+          EOF
+
+          # Run only integration tests (--tests flag excludes unit tests and doc tests)
+          BPF_OUT_DIR=../target/deploy cargo nextest run --profile ci --tests --no-fail-fast
+
+          # Copy JUnit report
           if [ -f junit.xml ]; then
             cp junit.xml ../integration-junit.xml
-            echo "✅ JUnit XML copied"
+            echo "✅ JUnit XML copied to ../integration-junit.xml"
+          else
+            echo "❌ Warning: junit.xml not found"
+            exit 1
           fi
 
           sccache --show-stats || true

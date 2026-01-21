@@ -64,32 +64,37 @@ pub async fn create_stake_account(
     let positions_pubkey =
         Pubkey::create_with_seed(&payer.pubkey(), STAKING_POSITIONS_SEED, &staking::ID)?;
 
-    // First, create the positions account (zero-initialized)
-    // Size needs to match what the program expects for PositionData
-    let initial_capacity: usize = 8;
-    let positions_size =
-        PositionData::LEN + staking::state::POSITION_BUFFER_SIZE * initial_capacity;
-    let rent = banks_client.get_rent().await?;
-    let lamports = rent.minimum_balance(positions_size);
+    // Check if positions account already exists
+    let positions_exists = banks_client.get_account(positions_pubkey).await?.is_some();
 
-    let create_positions_ix = system_instruction::create_account_with_seed(
-        &payer.pubkey(),
-        &positions_pubkey,
-        &payer.pubkey(),
-        STAKING_POSITIONS_SEED,
-        lamports,
-        positions_size as u64,
-        &staking::ID,
-    );
+    if !positions_exists {
+        // First, create the positions account (zero-initialized)
+        // Size needs to match what the program expects for PositionData
+        let initial_capacity: usize = 8;
+        let positions_size =
+            PositionData::LEN + staking::state::POSITION_BUFFER_SIZE * initial_capacity;
+        let rent = banks_client.get_rent().await?;
+        let lamports = rent.minimum_balance(positions_size);
 
-    submit_transaction(
-        banks_client,
-        &[create_positions_ix],
-        &payer.pubkey(),
-        &[payer],
-        "Create positions account",
-    )
-    .await?;
+        let create_positions_ix = system_instruction::create_account_with_seed(
+            &payer.pubkey(),
+            &positions_pubkey,
+            &payer.pubkey(),
+            STAKING_POSITIONS_SEED,
+            lamports,
+            positions_size as u64,
+            &staking::ID,
+        );
+
+        submit_transaction(
+            banks_client,
+            &[create_positions_ix],
+            &payer.pubkey(),
+            &[payer],
+            "Create positions account",
+        )
+        .await?;
+    }
 
     // Build the accounts using Anchor's ToAccountMetas trait
     let accounts = staking::accounts::CreateStakeAccount {
