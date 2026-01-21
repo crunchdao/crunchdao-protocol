@@ -70,16 +70,17 @@ export class SweepTokenAccountsCommand extends EnhancedBaseCommand {
         totalToRecover: totalRecoveredFormatted,
       });
 
-      await this.executeOrProposeInstructions(async () => {
-        const crunchService = this.getCrunchService();
-        return [
-          await crunchService.sweepTokenAccountsInstruction(
-            crunchName,
-            this.getSigner(),
-            sourceAccounts.map((acc) => acc.pubkey)
-          ),
-        ];
-      }, `Recover ${totalRecoveredFormatted} USDC from ${sourceAccounts.length} account(s) to reward vault`);
+      const crunchService = this.getCrunchService();
+
+      for (const sourceAccount of sourceAccounts) {
+        await this.executeOrProposeInstructions(async () => {
+          return [
+            await crunchService.sweepTokenAccountsInstruction(crunchName, this.getSigner(), [
+              sourceAccount.pubkey,
+            ]),
+          ];
+        }, `Recover ${sourceAccount.amountFormatted} USDC from ${sourceAccount.pubkey.toBase58()}`);
+      }
 
       if (!this.isMultisigMode()) {
         this.success("Tokens recovered successfully", {

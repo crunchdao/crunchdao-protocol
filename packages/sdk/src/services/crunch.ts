@@ -608,19 +608,17 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
   ): Promise<TransactionInstruction> {
     const config = await crunchAccountService.getCoordinatorConfig();
 
+    if (sourceAccounts.length !== 1) {
+      throw new Error("sweepTokenAccountsInstruction expects exactly one source account");
+    }
+
     return await program.methods
       .sweepTokenAccounts(crunchName)
       .accounts({
         signer: signer,
         usdcMint: config.usdcMint,
+        sourceTokenAccount: sourceAccounts[0],
       })
-      .remainingAccounts(
-        sourceAccounts.map((pubkey) => ({
-          pubkey,
-          isSigner: false,
-          isWritable: true,
-        }))
-      )
       .instruction();
   }
 
