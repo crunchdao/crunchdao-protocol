@@ -957,8 +957,9 @@ export type CoordinatorPool = {
           ]
         },
         {
-          "name": "epochClaimRecord",
+          "name": "epochClaimRecordMaybe",
           "writable": true,
+          "optional": true,
           "pda": {
             "seeds": [
               {
@@ -982,6 +983,55 @@ export type CoordinatorPool = {
                   111,
                   114,
                   100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "coordinator"
+              },
+              {
+                "kind": "account",
+                "path": "payer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "epochClaimRecordProviderMaybe",
+          "writable": true,
+          "optional": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  101,
+                  112,
+                  111,
+                  99,
+                  104,
+                  95,
+                  99,
+                  108,
+                  97,
+                  105,
+                  109,
+                  95,
+                  114,
+                  101,
+                  99,
+                  111,
+                  114,
+                  100,
+                  95,
+                  112,
+                  114,
+                  111,
+                  118,
+                  105,
+                  100,
+                  101,
+                  114
                 ]
               },
               {
@@ -5218,6 +5268,11 @@ export type CoordinatorPool = {
       "name": "epochClaimRecord",
       "type": "string",
       "value": "\"epoch_claim_record\""
+    },
+    {
+      "name": "epochClaimRecordProvider",
+      "type": "string",
+      "value": "\"epoch_claim_record_provider\""
     },
     {
       "name": "slashEventSeed",

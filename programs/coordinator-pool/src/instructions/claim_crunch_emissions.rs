@@ -44,9 +44,20 @@ pub struct ClaimCrunchEmissions<'info> {
             coordinator.key().as_ref(),
             payer.key().as_ref()
         ],
-        bump = epoch_claim_record.bump,
+        bump = epoch_claim_record_maybe.bump,
     )]
-    pub epoch_claim_record: Account<'info, EpochClaimRecord>,
+    pub epoch_claim_record_maybe: Option<Account<'info, EpochClaimRecord>>,
+
+    #[account(
+        mut,
+        seeds = [
+            EPOCH_CLAIM_RECORD_PROVIDER.as_bytes(),
+            coordinator.key().as_ref(),
+            payer.key().as_ref()
+        ],
+        bump = epoch_claim_record_provider_maybe.bump,
+    )]
+    pub epoch_claim_record_provider_maybe: Option<Account<'info, EpochClaimRecord>>,
 
     #[account(
         mut,
@@ -59,7 +70,6 @@ pub struct ClaimCrunchEmissions<'info> {
 }
 
 pub fn claim_crunch_emissions(ctx: Context<ClaimCrunchEmissions>) -> Result<u64> {
-    let epoch_claim_record = &mut ctx.accounts.epoch_claim_record;
     let coordinator_pool_data = &mut ctx.accounts.coordinator_pool_data.load_mut()?;
 
     let address_index_map_item_maybe = &ctx.accounts.address_index_map_item;
@@ -69,33 +79,43 @@ pub fn claim_crunch_emissions(ctx: Context<ClaimCrunchEmissions>) -> Result<u64>
     let token_program = &ctx.accounts.token_program;
     let coordinator = &ctx.accounts.coordinator;
 
-    // Now we are claiming either cruncher rewards
-    // or the total provider rewards. Maybe we should combine that completely if a cruncher can also be a provider
-    // Need to decide
-    let reward = if let Some(address_index_map_item) = address_index_map_item_maybe {
+    let epoch_claim_record_maybe = &mut ctx.accounts.epoch_claim_record_maybe;
+    let epoch_claim_record_provider_maybe = &mut ctx.accounts.epoch_claim_record_provider_maybe;
+
+    let mut total_reward = 0;
+    if let Some(address_index_map_item) = address_index_map_item_maybe {
+        require!(
+            epoch_claim_record_maybe.is_some(),
+            CoordinatorPoolError::InsufficientRewards
+        );
+        let epoch_claim_record = epoch_claim_record_maybe.as_mut().unwrap();
         let target = CruncherClaimTarget {
             cruncher_index: address_index_map_item.index,
         };
-        coordinator_pool_data.claim_emission_rewards(
+        total_reward += coordinator_pool_data.claim_emission_rewards(
             &coordinator.key(),
             &target,
             epoch_claim_record.last_epoch,
             get_current_epoch()?,
-        )?
-    } else {
-        let target = ProviderClaimTarget {
-            wallet: epoch_claim_record.claimer,
-        };
-        coordinator_pool_data.claim_emission_rewards(
-            &coordinator.key(),
-            &target,
-            epoch_claim_record.last_epoch,
-            get_current_epoch()?,
-        )?
+        )?;
+
+        epoch_claim_record.advance(get_current_epoch()?)?;
     };
 
-    if reward == 0 {
-        epoch_claim_record.advance(coordinator_pool_data.last_updated_epoch)?;
+    if let Some(epoch_claim_record_provider) = epoch_claim_record_provider_maybe {
+        let target = ProviderClaimTarget {
+            wallet: epoch_claim_record_provider.claimer,
+        };
+        total_reward += coordinator_pool_data.claim_emission_rewards(
+            &coordinator.key(),
+            &target,
+            epoch_claim_record_provider.last_epoch,
+            get_current_epoch()?,
+        )?;
+        epoch_claim_record_provider.advance(get_current_epoch()?)?;
+    };
+
+    if total_reward == 0 {
         return Ok(0);
     }
 
@@ -111,8 +131,7 @@ pub fn claim_crunch_emissions(ctx: Context<ClaimCrunchEmissions>) -> Result<u64>
     let transfer_ctx =
         CpiContext::new(token_program.to_account_info(), cpi_accounts).with_signer(signer_seeds);
 
-    anchor_spl::token::transfer(transfer_ctx, reward)?;
+    anchor_spl::token::transfer(transfer_ctx, total_reward)?;
 
-    epoch_claim_record.advance(get_current_epoch()?)?;
-    Ok(reward)
+    Ok(total_reward)
 }
