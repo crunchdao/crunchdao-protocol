@@ -54,10 +54,24 @@ export async function createStakingConfig(
   signer: Keypair,
   config: StakingConfig
 ): Promise<string> {
+  // Derive the ProgramData account address
+  // For BPF upgradeable loader programs, the ProgramData PDA is derived as:
+  // seeds: [program_id], program: BPF_UPGRADEABLE_LOADER_PROGRAM_ID
+  const BPF_UPGRADEABLE_LOADER_PROGRAM_ID = new PublicKey(
+    "BPFLoaderUpgradeab1e11111111111111111111111"
+  );
+
+  const [programDataAddress] = PublicKey.findProgramAddressSync(
+    [program.programId.toBuffer()],
+    BPF_UPGRADEABLE_LOADER_PROGRAM_ID
+  );
+
   return await program.methods
     .initConfig(config)
-    .accounts({
+    .accountsPartial({
       signer: signer.publicKey,
+      program: program.programId,
+      programData: programDataAddress,
     })
     .signers([signer])
     .rpc();
