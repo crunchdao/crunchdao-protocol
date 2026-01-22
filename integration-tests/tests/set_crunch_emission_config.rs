@@ -1,6 +1,7 @@
 use coordinator_pool::state::coordinator_pool::CoordinatorPoolData;
 use integration_tests::{
     assert_anchor_error,
+    coordinator_helpers::instructions::approve_coordinator,
     coordinator_pool::{
         crunch_helper::create_started_crunch,
         instructions::{add_coordinator_to_pool, set_crunch_emission_config},
@@ -25,7 +26,10 @@ async fn setup_crunch_emission_config_test() -> TestContext {
 async fn test_set_crunch_emission_config_success() {
     let mut ctx = setup_crunch_emission_config_test().await;
 
-    // Add the coordinator to the pool first
+    // Approve and add the coordinator to the pool first
+    approve_coordinator(&mut ctx.banks_client, &ctx.payer, &ctx.coordinator.pubkey())
+        .await
+        .unwrap();
     add_coordinator_to_pool(
         &mut ctx.banks_client,
         &ctx.payer,
@@ -86,7 +90,10 @@ async fn test_set_crunch_emission_config_success() {
 async fn test_set_crunch_emission_config_update_existing() {
     let mut ctx = setup_crunch_emission_config_test().await;
 
-    // Add the coordinator to the pool
+    // Approve and add the coordinator to the pool
+    approve_coordinator(&mut ctx.banks_client, &ctx.payer, &ctx.coordinator.pubkey())
+        .await
+        .unwrap();
     add_coordinator_to_pool(
         &mut ctx.banks_client,
         &ctx.payer,
@@ -156,7 +163,10 @@ async fn test_set_crunch_emission_config_update_existing() {
 async fn test_set_crunch_emission_config_multiple_crunches() {
     let mut ctx = setup_crunch_emission_config_test().await;
 
-    // Add the coordinator to the pool
+    // Approve and add the coordinator to the pool
+    approve_coordinator(&mut ctx.banks_client, &ctx.payer, &ctx.coordinator.pubkey())
+        .await
+        .unwrap();
     add_coordinator_to_pool(
         &mut ctx.banks_client,
         &ctx.payer,
@@ -246,7 +256,10 @@ async fn test_set_crunch_emission_config_multiple_crunches() {
 async fn test_set_crunch_emission_config_max_slots_reached() {
     let mut ctx = setup_crunch_emission_config_test().await;
 
-    // Add the coordinator to the pool
+    // Approve and add the coordinator to the pool
+    approve_coordinator(&mut ctx.banks_client, &ctx.payer, &ctx.coordinator.pubkey())
+        .await
+        .unwrap();
     add_coordinator_to_pool(
         &mut ctx.banks_client,
         &ctx.payer,
@@ -320,7 +333,10 @@ async fn test_set_crunch_emission_config_coordinator_not_found() {
 async fn test_set_crunch_emission_config_invalid_crunch_pubkey() {
     let mut ctx = setup_crunch_emission_config_test().await;
 
-    // Add the coordinator to the pool
+    // Approve and add the coordinator to the pool
+    approve_coordinator(&mut ctx.banks_client, &ctx.payer, &ctx.coordinator.pubkey())
+        .await
+        .unwrap();
     add_coordinator_to_pool(
         &mut ctx.banks_client,
         &ctx.payer,
@@ -352,7 +368,10 @@ async fn test_set_crunch_emission_config_invalid_crunch_pubkey() {
 async fn test_set_crunch_emission_config_wrong_percentages() {
     let mut ctx = setup_crunch_emission_config_test().await;
 
-    // Add the coordinator to the pool
+    // Approve and add the coordinator to the pool
+    approve_coordinator(&mut ctx.banks_client, &ctx.payer, &ctx.coordinator.pubkey())
+        .await
+        .unwrap();
     add_coordinator_to_pool(
         &mut ctx.banks_client,
         &ctx.payer,

@@ -40,11 +40,11 @@ pub mod coordinator_pool {
 
     pub fn add_coordinator(
         ctx: Context<AddCoordinatorToPoolData>,
-        coordinator: Pubkey,
+        coordinator_wallet: Pubkey,
     ) -> Result<()> {
         instructions::admin::add_coordinator_to_pool_data::add_coordinator_to_pool_data(
             ctx,
-            coordinator,
+            coordinator_wallet,
         )
     }
 

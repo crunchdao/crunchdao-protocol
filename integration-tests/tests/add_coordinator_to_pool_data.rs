@@ -1,6 +1,7 @@
 use {
     coordinator_pool::state::coordinator_pool::{CoordinatorEmissionConfig, CoordinatorPoolData},
     integration_tests::{
+        coordinator_helpers::instructions::approve_coordinator,
         coordinator_pool::instructions::add_coordinator_to_pool,
         setup::{setup, SetupProps},
         utils::helpers::fetch_zero_copy_account,
@@ -17,6 +18,10 @@ async fn test_add_coordinator_sets_default_emission_config() {
         init_mint: true,
     })
     .await;
+
+    approve_coordinator(&mut ctx.banks_client, &ctx.payer, &ctx.coordinator.pubkey())
+        .await
+        .expect("approve coordinator succeeds");
 
     add_coordinator_to_pool(
         &mut ctx.banks_client,

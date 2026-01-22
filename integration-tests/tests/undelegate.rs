@@ -2,6 +2,7 @@ use {
     coordinator_pool::state::coordinator_pool::CoordinatorPoolData,
     integration_tests::{
         assert_anchor_error,
+        coordinator_helpers::instructions::approve_coordinator,
         coordinator_pool::{
             crunch_helper::create_started_crunch,
             instructions::{
@@ -63,7 +64,10 @@ async fn test_undelegate_below_min_with_active_crunch() {
     )
     .await;
 
-    // Add coordinator owner to pool (coordinators array stores owner addresses, not PDAs)
+    // Approve and add coordinator owner to pool (coordinators array stores owner addresses, not PDAs)
+    approve_coordinator(&mut ctx.banks_client, &ctx.payer, &ctx.coordinator.pubkey())
+        .await
+        .unwrap();
     add_coordinator_to_pool(
         &mut ctx.banks_client,
         &ctx.payer,
@@ -176,7 +180,10 @@ async fn test_undelegate_below_min_without_active_crunch() {
     )
     .await;
 
-    // Add coordinator owner to pool (coordinators array stores owner addresses, not PDAs)
+    // Approve and add coordinator owner to pool (coordinators array stores owner addresses, not PDAs)
+    approve_coordinator(&mut ctx.banks_client, &ctx.payer, &ctx.coordinator.pubkey())
+        .await
+        .unwrap();
     add_coordinator_to_pool(
         &mut ctx.banks_client,
         &ctx.payer,
@@ -279,7 +286,10 @@ async fn test_undelegate_with_mixed_total_and_delta() {
     )
     .await;
 
-    // Add coordinator owner to pool (coordinators array stores owner addresses, not PDAs)
+    // Approve and add coordinator owner to pool (coordinators array stores owner addresses, not PDAs)
+    approve_coordinator(&mut ctx.banks_client, &ctx.payer, &ctx.coordinator.pubkey())
+        .await
+        .unwrap();
     add_coordinator_to_pool(
         &mut ctx.banks_client,
         &ctx.payer,
@@ -423,6 +433,9 @@ async fn test_undelegate_stops_rewards_after_next_epoch() {
     )
     .await;
 
+    approve_coordinator(&mut ctx.banks_client, &ctx.payer, &ctx.coordinator.pubkey())
+        .await
+        .unwrap();
     add_coordinator_to_pool(
         &mut ctx.banks_client,
         &ctx.payer,

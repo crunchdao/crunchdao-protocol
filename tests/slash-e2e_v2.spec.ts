@@ -6,27 +6,20 @@ import {
   requestAirdrop,
   waitForConfirmation,
   getCoordinatorPoolConfig,
-  addCoordinatorToPoolData,
   StakingClient,
-  registerCoordinator,
   getStakingConfig,
   getStakingAccountAddress,
   getDepositAddress,
-  advanceEpoch,
   PoolConfigAnchor,
 } from "@crunchdao/sdk";
 import { CoordinatorPoolIDL, Staking } from "@crunchdao/programs";
-import {
-  convert_to_smallest_crunch_unit,
-  setupCoordinatorPoolProgram,
-  setupProgram,
-  setupStakingProgram,
-} from "./spec.utils";
+import { setupCoordinatorPoolProgram, setupStakingProgram } from "./spec.utils";
 import {
   REWARD_AUTHORITY_KEYPAIR,
   initializeTestAccounts,
   STAKING_ADMIN_KEYPAIR,
   mintCrnchTo,
+  preparePoolForCoordinator,
 } from "./spec.accounts.initialize";
 
 const COORDINATOR_POOL_PROGRAM_ID = new PublicKey(CoordinatorPoolIDL.address);
@@ -40,7 +33,6 @@ describe("Slash Event Creation E2E Test", () => {
   let provider: AnchorProvider;
   let slashCustody: PublicKey;
   let poolConfig: PoolConfigAnchor;
-
   beforeAll(async () => {
     try {
       provider = anchor.AnchorProvider.env();
@@ -67,7 +59,7 @@ describe("Slash Event Creation E2E Test", () => {
 
       const stakingConfig = await getStakingConfig(stakingProgram);
 
-      mintCrnchTo(provider.connection, COORDINATOR_KEYPAIR, stakingConfig, 1000);
+      await mintCrnchTo(provider.connection, COORDINATOR_KEYPAIR, stakingConfig, 1000);
 
       // Get pool config to retrieve slash custody and pool data
       log.info("Getting pool config...");
@@ -96,9 +88,7 @@ describe("Slash Event Creation E2E Test", () => {
         );
 
         if (!coordinatorStakingExists) {
-          log.info("Adding coordinator to pool...");
-          await addCoordinatorToPoolData(poolProgram, COORDINATOR_KEYPAIR.publicKey);
-          log.info("Coordinator added successfully");
+          await preparePoolForCoordinator(COORDINATOR_KEYPAIR);
         } else {
           log.info("Coordinator already in pool");
         }
@@ -107,53 +97,6 @@ describe("Slash Event Creation E2E Test", () => {
         throw error;
       }
     }, 30000);
-
-    it("should register as a coordinator", async () => {
-      // Register COORDINATOR_STAKING_KEYPAIR in the coordinator program (if not already registered)
-      const coordinatorProgram = await setupProgram(COORDINATOR_KEYPAIR);
-      try {
-        await registerCoordinator(coordinatorProgram, "coordinator_slash_e2e_test");
-      } catch (error: any) {
-        // Coordinator might already be registered, which is fine
-        if (!error.message?.includes("already exists")) {
-          throw error;
-        }
-      }
-    });
-
-    it("stakes some self stake positions for the coordinator", async () => {
-      const connection = stakingProgram.provider.connection;
-      const stakingClient = new StakingClient({
-        wallet: new Wallet(COORDINATOR_KEYPAIR),
-        connection,
-      });
-
-      const depositAmount = await convert_to_smallest_crunch_unit(connection, 1_000); // 1,000 CRNCH
-      try {
-        const tx = await stakingClient.depositAmount(depositAmount);
-        await waitForConfirmation(tx, connection);
-        log.info("Self-stake positions created successfully");
-      } catch (error) {
-        log.error("Error depositing", error);
-        throw error;
-      }
-
-      try {
-        await stakingClient.stakeToCoordinator(COORDINATOR_KEYPAIR.publicKey, depositAmount / 2n);
-      } catch (error) {
-        log.error("Error staking to coordinator:", error);
-        throw error;
-      }
-    });
-
-    it("should adance before things are claimable", async () => {
-      try {
-        let poolProgram = await setupCoordinatorPoolProgram(STAKING_ADMIN_KEYPAIR);
-        await advanceEpoch(poolProgram);
-      } catch {
-        //assume the epoch was already advanced
-      }
-    });
 
     it("should claim for the coordinator before slashing to create the DelegationRecord", async () => {
       let poolProgram = await setupCoordinatorPoolProgram(COORDINATOR_KEYPAIR);

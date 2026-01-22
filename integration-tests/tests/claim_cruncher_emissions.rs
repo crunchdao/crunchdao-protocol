@@ -14,6 +14,7 @@ use {
         utils::clock::EPOCH_DURATION,
     },
     integration_tests::{
+        coordinator_helpers::instructions::approve_coordinator,
         coordinator_pool::instructions::{add_coordinator_to_pool, claim_cruncher_emissions},
         setup::{setup, SetupProps, TestContext},
         utils::{
@@ -53,6 +54,9 @@ async fn test_claim_crunch_emissions_transfers_cruncher_rewards() {
     let coordinator_owner = ctx.coordinator.pubkey();
     let mint_pubkey = ctx.crnch_mint.pubkey();
 
+    approve_coordinator(&mut ctx.banks_client, &ctx.payer, &coordinator_owner)
+        .await
+        .unwrap();
     add_coordinator_to_pool(
         &mut ctx.banks_client,
         &ctx.payer,
@@ -210,6 +214,9 @@ async fn test_claim_crunch_emissions_transfers_provider_rewards() {
     let coordinator_owner = ctx.coordinator.pubkey();
     let mint_pubkey = ctx.crnch_mint.pubkey();
 
+    approve_coordinator(&mut ctx.banks_client, &ctx.payer, &coordinator_owner)
+        .await
+        .unwrap();
     add_coordinator_to_pool(
         &mut ctx.banks_client,
         &ctx.payer,

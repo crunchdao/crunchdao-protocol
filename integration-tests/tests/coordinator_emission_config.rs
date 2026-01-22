@@ -3,6 +3,7 @@ use coordinator_pool::{
 };
 use integration_tests::{
     assert_anchor_error,
+    coordinator_helpers::instructions::approve_coordinator,
     coordinator_pool::instructions::{
         add_coordinator_to_pool, advance_epoch_until_current, create_season, initialise_seasons,
         lock_season, set_coordinator_emission_config,
@@ -32,7 +33,10 @@ async fn setup_emission_config_test() -> TestContext {
     .await
     .unwrap();
 
-    // Add coordinator to pool
+    // Approve and add coordinator to pool
+    approve_coordinator(&mut ctx.banks_client, &ctx.payer, &ctx.coordinator.pubkey())
+        .await
+        .unwrap();
     add_coordinator_to_pool(
         &mut ctx.banks_client,
         &ctx.payer,
@@ -42,7 +46,14 @@ async fn setup_emission_config_test() -> TestContext {
     .await
     .unwrap();
 
-    // Add coordinator to pool
+    // Approve and add coordinator_2 to pool
+    approve_coordinator(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        &ctx.coordinator_2.pubkey(),
+    )
+    .await
+    .unwrap();
     add_coordinator_to_pool(
         &mut ctx.banks_client,
         &ctx.payer,

@@ -1,6 +1,7 @@
 use {
     integration_tests::{
         assert_anchor_error,
+        coordinator_helpers::instructions::approve_coordinator,
         coordinator_pool::instructions::{
             add_coordinator_to_pool, add_delegation, advance_epoch_until_current, claim,
             initialise_seasons, merge_delegation_positions, remove_delegation,
@@ -69,6 +70,9 @@ async fn test_delegate_withdraw_cooldown_and_merge() {
     )
     .await;
 
+    approve_coordinator(&mut ctx.banks_client, &ctx.payer, &ctx.coordinator.pubkey())
+        .await
+        .unwrap();
     add_coordinator_to_pool(
         &mut ctx.banks_client,
         &ctx.payer,

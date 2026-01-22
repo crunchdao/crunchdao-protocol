@@ -9,13 +9,7 @@ import {
 } from "@solana/spl-token/";
 import { Coordinator, CoordinatorPool } from "@crunchdao/programs";
 import {
-  CrunchServiceWithContext,
-  CrunchService,
   CrunchAccountService,
-  approveCoordinator,
-  registerCoordinator,
-  getCoordinator,
-  getCoordinatorAddress,
   requestAirdrop,
   log,
   setLevel,
@@ -85,7 +79,6 @@ describe("Crunch with zero copy crunch models", () => {
 
   let crunchAddress: PublicKey;
   let crunchServiceWithCoordinatorWallet: CrunchDirectExecutionWrapper;
-  let crunchServiceWithAuthorityWallet: CrunchService;
   let cruncherServiceWithUserWallet: CruncherService;
 
   let crunchAccountService: CrunchAccountService;
@@ -105,12 +98,6 @@ describe("Crunch with zero copy crunch models", () => {
     crunchServiceWithCoordinatorWallet = CrunchDirectExecutionWrapper.createForKeypair(
       COORDINATOR_KEYPAIR_FOR_CRUNCH
     );
-
-    // ***** SETUP AUTHORITY WALLET AND PROGRAM *****
-
-    crunchServiceWithAuthorityWallet = CrunchServiceWithContext({
-      program: await setupProgram(AUTHORITY_KEYPAIR),
-    });
 
     //let currentSignRemotePayer = createRemoteSigner("http://localhost:3000");
     let currentSignRemotePayer = signRemotePayer;
@@ -176,42 +163,6 @@ describe("Crunch with zero copy crunch models", () => {
 
     const stakingAdminPoolProgram = await setupCoordinatorPoolProgram(FOUNDATION_KEYPAIR);
     await initializeSeasons(stakingAdminPoolProgram);
-  });
-
-  it("creates a registered coordinator", async () => {
-    const coordinatorTx = await registerCoordinator(
-      crunchServiceWithCoordinatorWallet.getProgram(),
-      "coordinator for crunch spec"
-    );
-    log.info("coordinator transaction", coordinatorTx);
-
-    const coordinator = await getCoordinator(
-      crunchServiceWithAuthorityWallet.getProgram(),
-      COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey
-    );
-
-    const coordinatorAddress = getCoordinatorAddress(COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey);
-    log.info(
-      "coordinator registered",
-      coordinatorAddress.toBase58(),
-      coordinator.name,
-      coordinator.owner.toBase58()
-    );
-    expect(coordinator.name).toBe("coordinator for crunch spec");
-  });
-
-  it("will approve a coordinator registration with the correct authority", async () => {
-    const program = crunchServiceWithAuthorityWallet.getProgram();
-    log.info(
-      "approving coordinator with authority wallet",
-      (program.provider as AnchorProvider).wallet.publicKey.toBase58()
-    );
-
-    const approvedTx = await approveCoordinator(
-      crunchServiceWithAuthorityWallet.getProgram(),
-      COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey
-    );
-    log.info("approved coordinator tx", approvedTx);
   });
 
   it("will register the coordinator in the coordinator pool and stake enough to pass the min self stake requirement", async () => {

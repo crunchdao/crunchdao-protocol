@@ -86,7 +86,7 @@ const signModelWithApiDataSigner = (
 describe("Crunch lifecycle", () => {
   const crunchName = "mid-one-for-payout";
   const crunchName2 = `${crunchName}_2`;
-  const DEPOSIT_AMOUNT = 20_000;
+  const DEPOSIT_AMOUNT = 2_000;
   const DEPOSIT_AMOUNT_IN_LOWEST_DENOMINATION = DEPOSIT_AMOUNT * 10 ** 6;
   const CRUNCHER_NAME = "boris";
 
