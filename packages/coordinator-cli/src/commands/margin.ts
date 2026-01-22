@@ -1,3 +1,4 @@
+import chalk from "chalk";
 import { CrunchServiceWithContext } from "@crunchdao/sdk";
 import { EnhancedBaseCommand } from "@crunchdao/shared-cli";
 
@@ -12,12 +13,10 @@ export class MarginCommand extends EnhancedBaseCommand {
     try {
       const crunchService = this.getCrunchService();
 
-      const tx = await crunchService.payoutMargin(crunchName);
+      await crunchService.payoutMargin(crunchName);
 
-      this.success("Margin payout completed successfully", {
-        crunchName,
-        transaction: tx,
-      });
+      this.displayActionComplete(`Margin payout for crunch "${crunchName}" completed`, false);
+      console.log(chalk.gray("Burn and foundation margins have been distributed.\n"));
     } catch (error) {
       this.handleMarginPayoutError(error, crunchName);
     }

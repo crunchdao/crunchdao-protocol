@@ -44,7 +44,14 @@ pub struct CreateStakeAccount<'info> {
     )]
     pub staking_account: Account<'info, StakingAccount>,
 
-    #[account(zero)]
+    #[account(
+        zero,
+        address = Pubkey::create_with_seed(
+            &payer.key(),
+            STAKING_POSITIONS_SEED,
+            &crate::ID
+        ).unwrap()
+    )]
     pub stake_account_positions: AccountLoader<'info, staking_positions_dynamic::PositionData>,
 
     pub rent: Sysvar<'info, Rent>,

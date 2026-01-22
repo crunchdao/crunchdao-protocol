@@ -558,3 +558,34 @@ export async function getAllDelegationRecordsForCoordinator(
 
   return delegationRecords;
 }
+
+/**
+ * Propose a new reward program authority for the coordinator pool
+ */
+export async function proposeRewardProgramAuthorityInstruction(
+  coordinatorPoolProgram: Program<CoordinatorPool>,
+  proposedAuthority: PublicKey,
+  signer: PublicKey
+): Promise<TransactionInstruction> {
+  return await coordinatorPoolProgram.methods
+    .proposeRewardProgramAuthority(proposedAuthority)
+    .accounts({
+      rewardProgramAuthority: signer,
+    })
+    .instruction();
+}
+
+/**
+ * Accept the reward program authority for the coordinator pool
+ */
+export async function acceptRewardProgramAuthorityInstruction(
+  coordinatorPoolProgram: Program<CoordinatorPool>,
+  signer: PublicKey
+): Promise<TransactionInstruction> {
+  return await coordinatorPoolProgram.methods
+    .acceptRewardProgramAuthority()
+    .accounts({
+      proposedAuthority: signer,
+    })
+    .instruction();
+}
