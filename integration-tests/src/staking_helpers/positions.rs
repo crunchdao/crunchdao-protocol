@@ -1,5 +1,6 @@
 use {
     crate::{
+        coordinator_helpers::instructions::approve_coordinator,
         coordinator_pool::instructions::{
             add_coordinator_to_pool, add_delegation, advance_epoch_until_current,
             initialise_seasons,
@@ -90,6 +91,10 @@ pub async fn setup_stake_position(
     .await;
 
     sync_pool_epoch(ctx).await;
+
+    approve_coordinator(&mut ctx.banks_client, &ctx.payer, &ctx.coordinator.pubkey())
+        .await
+        .expect("failed to approve coordinator");
 
     add_coordinator_to_pool(
         &mut ctx.banks_client,
