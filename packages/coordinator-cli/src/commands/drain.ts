@@ -6,7 +6,11 @@ import {
   getCoordinatorConfig,
   formatMicroUsdcToUsdc,
 } from "@crunchdao/sdk";
-import { EnhancedBaseCommand, createTableWithoutBorders, formatAddressWithLink } from "@crunchdao/shared-cli";
+import {
+  EnhancedBaseCommand,
+  createTableWithoutBorders,
+  formatAddressWithLink,
+} from "@crunchdao/shared-cli";
 
 export class DrainCommand extends EnhancedBaseCommand {
   private getCrunchService() {
@@ -37,13 +41,22 @@ export class DrainCommand extends EnhancedBaseCommand {
       }, `Drain ${drainAmount} from crunch "${crunchName}"`);
 
       if (!this.isMultisigMode()) {
-        this.displayActionComplete(`${drainAmount} USDC drained from crunch "${crunchName}"`, false);
+        this.displayActionComplete(
+          `${drainAmount} USDC drained from crunch "${crunchName}"`,
+          false
+        );
 
         // Display additional info
         const table = createTableWithoutBorders();
         table.push(
-          [chalk.gray("Crunch Address:"), formatAddressWithLink(crunchAddress.toBase58(), this.network)],
-          [chalk.gray("Reward Vault:"), formatAddressWithLink(crunch.rewardVault.toBase58(), this.network)],
+          [
+            chalk.gray("Crunch Address:"),
+            formatAddressWithLink(crunchAddress.toBase58(), this.network),
+          ],
+          [
+            chalk.gray("Reward Vault:"),
+            formatAddressWithLink(crunch.rewardVault.toBase58(), this.network),
+          ],
           [chalk.gray("Amount Drained:"), chalk.white(`${drainAmount} USDC`)]
         );
         console.log(table.toString());

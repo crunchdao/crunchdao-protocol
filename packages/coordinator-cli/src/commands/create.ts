@@ -1,6 +1,10 @@
 import chalk from "chalk";
 import { CrunchServiceWithContext, CrunchAccountServiceWithContext } from "@crunchdao/sdk";
-import { EnhancedBaseCommand, createTableWithoutBorders, formatAddressWithLink } from "@crunchdao/shared-cli";
+import {
+  EnhancedBaseCommand,
+  createTableWithoutBorders,
+  formatAddressWithLink,
+} from "@crunchdao/shared-cli";
 
 export class CreateCommand extends EnhancedBaseCommand {
   async execute(name: string, payoutAmount: string, maxModelsPerCruncher: string): Promise<void> {
@@ -31,9 +35,15 @@ export class CreateCommand extends EnhancedBaseCommand {
 
         const table = createTableWithoutBorders();
         table.push(
-          [chalk.gray("Crunch Address:"), formatAddressWithLink(crunchAddress.toBase58(), this.network)],
+          [
+            chalk.gray("Crunch Address:"),
+            formatAddressWithLink(crunchAddress.toBase58(), this.network),
+          ],
           [chalk.gray("Payout Amount:"), chalk.white(`${crunchData.payoutAmount} USDC`)],
-          [chalk.gray("Max Models:"), chalk.white(`${crunchData.maxModelsPerCruncher} per cruncher`)]
+          [
+            chalk.gray("Max Models:"),
+            chalk.white(`${crunchData.maxModelsPerCruncher} per cruncher`),
+          ]
         );
         console.log(table.toString());
 

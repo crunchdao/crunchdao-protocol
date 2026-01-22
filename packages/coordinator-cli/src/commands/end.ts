@@ -19,7 +19,9 @@ export class EndCommand extends EnhancedBaseCommand {
 
       if (!this.isMultisigMode()) {
         this.displayActionComplete(`Crunch "${crunchName}" ended`, false);
-        console.log(chalk.gray("Margin distribution has been processed. You can now drain remaining funds.\n"));
+        console.log(
+          chalk.gray("Margin distribution has been processed. You can now drain remaining funds.\n")
+        );
       }
     } catch (error) {
       this.handleEndError(error, crunchName);

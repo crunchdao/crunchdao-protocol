@@ -1,5 +1,9 @@
 import chalk from "chalk";
-import { EnhancedBaseCommand, createTableWithoutBorders, formatAddressWithLink } from "@crunchdao/shared-cli";
+import {
+  EnhancedBaseCommand,
+  createTableWithoutBorders,
+  formatAddressWithLink,
+} from "@crunchdao/shared-cli";
 import { CrunchServiceWithContext, CrunchAccountServiceWithContext } from "@crunchdao/sdk";
 
 export class DepositRewardCommand extends EnhancedBaseCommand {
@@ -37,7 +41,10 @@ export class DepositRewardCommand extends EnhancedBaseCommand {
         // Display additional info
         const table = createTableWithoutBorders();
         table.push(
-          [chalk.gray("Crunch Address:"), formatAddressWithLink(crunchAddress.toBase58(), this.network)],
+          [
+            chalk.gray("Crunch Address:"),
+            formatAddressWithLink(crunchAddress.toBase58(), this.network),
+          ],
           [chalk.gray("Amount Deposited:"), chalk.white(`${amount} USDC`)]
         );
         console.log(table.toString());
