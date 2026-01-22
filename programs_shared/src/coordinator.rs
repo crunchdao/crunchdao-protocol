@@ -21,6 +21,6 @@ pub struct Coordinator {
 
 impl Coordinator {
     pub fn is_approved(&self) -> bool {
-        return self.state == CoordinatorState::Approved;
+        self.state == CoordinatorState::Approved
     }
 }
