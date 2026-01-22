@@ -94,17 +94,18 @@ pub fn map_address_to_next_index(
     );
 
     let mut address_index_map = ctx.accounts.address_index_map.load_mut()?;
-    let next_index = address_index_map.next_index as usize;
-    require!(
-        next_index < MAX_ADDRESS_INDICES,
-        CoordinatorPoolError::InvalidAddressIndexOverflow
-    );
-    address_index_map.index[next_index] = next_index as u32;
-    address_index_map.address[next_index] = address;
-    address_index_map.next_index += 1;
-
     let address_index_map_item = &mut ctx.accounts.address_index_map_item;
+
     if address_index_map_item.address == Pubkey::default() {
+        let next_index = address_index_map.next_index as usize;
+        require!(
+            next_index < MAX_ADDRESS_INDICES,
+            CoordinatorPoolError::InvalidAddressIndexOverflow
+        );
+        address_index_map.index[next_index] = next_index as u32;
+        address_index_map.address[next_index] = address;
+        address_index_map.next_index += 1;
+
         address_index_map_item.bump = ctx.bumps.address_index_map_item;
         address_index_map_item.index = next_index as u32;
         address_index_map_item.address = address;
