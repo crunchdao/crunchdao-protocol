@@ -1,12 +1,7 @@
 import * as anchor from "@coral-xyz/anchor";
 import { AnchorProvider, Program } from "@coral-xyz/anchor";
 import { PublicKey } from "@solana/web3.js";
-import {
-  log,
-  waitForConfirmation,
-  addCoordinatorToPoolData,
-  getCoordinatorPoolConfig,
-} from "@crunchdao/sdk";
+import { log, waitForConfirmation, getCoordinatorPoolConfig } from "@crunchdao/sdk";
 
 import { CoordinatorPool, Staking, StakingIDL } from "@crunchdao/programs";
 
@@ -15,11 +10,11 @@ import { getSeasonsAddress } from "@crunchdao/sdk";
 
 import {
   REWARD_AUTHORITY_KEYPAIR,
-  STAKING_ADMIN_KEYPAIR,
   COORDINATOR_KEYPAIR,
   COORDINATOR_2_KEYPAIR,
   initializeTestAccounts,
   createSeason,
+  preparePoolForCoordinator,
 } from "./spec.accounts.initialize";
 
 // Season instructions check pool_config.reward_program_authority (foundation_wallet)
@@ -31,7 +26,6 @@ describe("Seasons Management", () => {
   let stakingProgram: Program<Staking>;
   let provider: AnchorProvider;
   let rewardAuthorityProgram: Program<CoordinatorPool>; // For season operations
-  let stakingAdminProgram: Program<CoordinatorPool>; // For add coordinator
   let seasonsAddress: PublicKey;
 
   beforeAll(async () => {
@@ -39,7 +33,6 @@ describe("Seasons Management", () => {
     stakingProgram = new Program<Staking>(StakingIDL, provider);
     poolProgram = await setupCoordinatorPoolProgram(COORDINATOR_KEYPAIR);
     rewardAuthorityProgram = await setupCoordinatorPoolProgram(REWARD_AUTHORITY_KEYPAIR);
-    stakingAdminProgram = await setupCoordinatorPoolProgram(STAKING_ADMIN_KEYPAIR);
     seasonsAddress = getSeasonsAddress();
 
     // Initialize all test accounts with standard configuration
@@ -176,11 +169,7 @@ describe("Seasons Management", () => {
 
     if (!coordinatorExists) {
       log.info("Adding coordinator to pool:", COORDINATOR_KEYPAIR.publicKey.toBase58());
-      const addTx = await addCoordinatorToPoolData(
-        stakingAdminProgram,
-        COORDINATOR_KEYPAIR.publicKey
-      );
-      await waitForConfirmation(addTx, provider.connection);
+      await preparePoolForCoordinator(COORDINATOR_KEYPAIR);
     }
 
     // Add second coordinator
@@ -190,11 +179,7 @@ describe("Seasons Management", () => {
 
     if (!coordinator2Exists) {
       log.info("Adding second coordinator to pool:", COORDINATOR_2_KEYPAIR.publicKey.toBase58());
-      const addTx2 = await addCoordinatorToPoolData(
-        stakingAdminProgram,
-        COORDINATOR_2_KEYPAIR.publicKey
-      );
-      await waitForConfirmation(addTx2, provider.connection);
+      await preparePoolForCoordinator(COORDINATOR_2_KEYPAIR);
     }
 
     // Check if season 0 is already locked
