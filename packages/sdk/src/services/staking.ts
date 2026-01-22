@@ -311,3 +311,34 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
 export const getStakingProgram = (provider: AnchorProvider) => {
   return new Program(StakingIDL as Staking, provider);
 };
+
+/**
+ * Propose a new staking admin authority
+ */
+export async function proposeStakingAdminAuthorityInstruction(
+  stakingProgram: Program<Staking>,
+  proposedAdmin: PublicKey,
+  signer: PublicKey
+): Promise<TransactionInstruction> {
+  return await stakingProgram.methods
+    .proposeStakingAdminAuthority(proposedAdmin)
+    .accounts({
+      signer: signer,
+    })
+    .instruction();
+}
+
+/**
+ * Accept the staking admin authority
+ */
+export async function acceptStakingAdminAuthorityInstruction(
+  stakingProgram: Program<Staking>,
+  signer: PublicKey
+): Promise<TransactionInstruction> {
+  return await stakingProgram.methods
+    .acceptStakingAdminAuthority()
+    .accounts({
+      signer: signer,
+    })
+    .instruction();
+}

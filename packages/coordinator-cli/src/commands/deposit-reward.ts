@@ -1,4 +1,9 @@
-import { EnhancedBaseCommand } from "@crunchdao/shared-cli";
+import chalk from "chalk";
+import {
+  EnhancedBaseCommand,
+  createTableWithoutBorders,
+  formatAddressWithLink,
+} from "@crunchdao/shared-cli";
 import { CrunchServiceWithContext, CrunchAccountServiceWithContext } from "@crunchdao/sdk";
 
 export class DepositRewardCommand extends EnhancedBaseCommand {
@@ -31,11 +36,19 @@ export class DepositRewardCommand extends EnhancedBaseCommand {
       }, `Deposit ${amount} USDC rewards to "${crunchName}"`);
 
       if (!this.isMultisigMode()) {
-        this.success("USDC reward deposited successfully", {
-          crunchName,
-          crunchAddress: crunchAddress.toBase58(),
-          amount: parseFloat(amount),
-        });
+        this.displayActionComplete(`${amount} USDC deposited to crunch "${crunchName}"`, false);
+
+        // Display additional info
+        const table = createTableWithoutBorders();
+        table.push(
+          [
+            chalk.gray("Crunch Address:"),
+            formatAddressWithLink(crunchAddress.toBase58(), this.network),
+          ],
+          [chalk.gray("Amount Deposited:"), chalk.white(`${amount} USDC`)]
+        );
+        console.log(table.toString());
+        console.log(chalk.gray("Rewards have been added to the crunch's reward vault.\n"));
       }
     } catch (error) {
       this.handleDepositError(error, crunchName);

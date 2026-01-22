@@ -31,7 +31,7 @@ program
 program
   .command("deposit")
   .description("Deposit CRNCH tokens into staking account")
-  .argument("<amount>", "Amount of CRNCH to deposit")
+  .argument("<amount>", "Amount of CRNCH to deposit (human-readable e.g., '100' for 100 CRNCH)")
   .action(async (amount) => {
     const opts = program.opts();
     const cmd = new DepositCommand(opts);

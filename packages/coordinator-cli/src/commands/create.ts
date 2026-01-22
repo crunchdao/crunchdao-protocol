@@ -1,5 +1,10 @@
+import chalk from "chalk";
 import { CrunchServiceWithContext, CrunchAccountServiceWithContext } from "@crunchdao/sdk";
-import { EnhancedBaseCommand } from "@crunchdao/shared-cli";
+import {
+  EnhancedBaseCommand,
+  createTableWithoutBorders,
+  formatAddressWithLink,
+} from "@crunchdao/shared-cli";
 
 export class CreateCommand extends EnhancedBaseCommand {
   async execute(name: string, payoutAmount: string, maxModelsPerCruncher: string): Promise<void> {
@@ -23,14 +28,30 @@ export class CreateCommand extends EnhancedBaseCommand {
       }, `Create crunch "${name}" (payout: ${crunchData.payoutAmount} USDC, max models: ${crunchData.maxModelsPerCruncher})`);
 
       if (!this.isMultisigMode()) {
+        this.displayActionComplete(`Crunch "${name}" created`, false);
+
+        // Display additional info
         const crunchAddress = crunchAccountService.getCrunchAddress(name);
 
-        this.success("Crunch created successfully", {
-          crunchName: name,
-          crunchAddress: crunchAddress.toBase58(),
-          payoutAmount: crunchData.payoutAmount,
-          maxModelsPerCruncher: crunchData.maxModelsPerCruncher,
-        });
+        const table = createTableWithoutBorders();
+        table.push(
+          [
+            chalk.gray("Crunch Address:"),
+            formatAddressWithLink(crunchAddress.toBase58(), this.network),
+          ],
+          [chalk.gray("Payout Amount:"), chalk.white(`${crunchData.payoutAmount} USDC`)],
+          [
+            chalk.gray("Max Models:"),
+            chalk.white(`${crunchData.maxModelsPerCruncher} per cruncher`),
+          ]
+        );
+        console.log(table.toString());
+
+        console.log(chalk.yellow("\nNext steps:"));
+        console.log(chalk.gray(`  1. Fund the crunch with USDC rewards:`));
+        console.log(chalk.white(`     crunch-coordinator deposit-reward ${name} <amount>`));
+        console.log(chalk.gray(`  2. Start accepting submissions:`));
+        console.log(chalk.white(`     crunch-coordinator start ${name}\n`));
       }
     } catch (error) {
       this.handleCreateError(error, name);
