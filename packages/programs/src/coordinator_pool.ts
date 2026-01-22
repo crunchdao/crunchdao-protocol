@@ -271,7 +271,7 @@ export type CoordinatorPool = {
       ],
       "args": [
         {
-          "name": "coordinator",
+          "name": "coordinatorWallet",
           "type": "pubkey"
         }
       ]

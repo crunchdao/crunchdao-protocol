@@ -9,6 +9,7 @@ use {
     },
     integration_tests::{
         assert_anchor_error,
+        coordinator_helpers::instructions::approve_coordinator,
         coordinator_pool::instructions::{
             add_coordinator_to_pool, advance_epoch_until_current, claim, create_slash_event,
             initialise_seasons, slash,
@@ -69,7 +70,10 @@ async fn test_create_slash_event() {
     })
     .await;
 
-    // Add coordinator to the pool first (using coordinator owner, not PDA)
+    // Approve and add coordinator to the pool first (using coordinator owner, not PDA)
+    approve_coordinator(&mut ctx.banks_client, &ctx.payer, &ctx.coordinator.pubkey())
+        .await
+        .unwrap();
     add_coordinator_to_pool(
         &mut ctx.banks_client,
         &ctx.payer,
@@ -141,7 +145,10 @@ async fn test_slash_validates_actual_amounts() {
     })
     .await;
 
-    // Add coordinator to the pool
+    // Approve and add coordinator to the pool
+    approve_coordinator(&mut ctx.banks_client, &ctx.payer, &ctx.coordinator.pubkey())
+        .await
+        .unwrap();
     add_coordinator_to_pool(
         &mut ctx.banks_client,
         &ctx.payer,

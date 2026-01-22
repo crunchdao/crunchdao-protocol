@@ -2,6 +2,7 @@ use {
     anchor_lang::{InstructionData, ToAccountMetas},
     anchor_spl::token::spl_token,
     integration_tests::{
+        coordinator_helpers::instructions::approve_coordinator,
         coordinator_pool::instructions::{add_coordinator_to_pool, claim},
         setup::{setup, SetupProps},
         staking_helpers::positions::setup_stake_position,
@@ -23,6 +24,10 @@ async fn test_claim_rejects_invalid_pool_reward_custody() {
         init_mint: true,
     })
     .await;
+
+    approve_coordinator(&mut ctx.banks_client, &ctx.payer, &ctx.coordinator.pubkey())
+        .await
+        .unwrap();
 
     add_coordinator_to_pool(
         &mut ctx.banks_client,
@@ -68,6 +73,10 @@ async fn test_claim_rejects_invalid_stake_account_custody() {
         init_mint: true,
     })
     .await;
+
+    approve_coordinator(&mut ctx.banks_client, &ctx.payer, &ctx.coordinator.pubkey())
+        .await
+        .unwrap();
 
     add_coordinator_to_pool(
         &mut ctx.banks_client,

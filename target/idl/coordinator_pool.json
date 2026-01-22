@@ -265,7 +265,7 @@
       ],
       "args": [
         {
-          "name": "coordinator",
+          "name": "coordinator_wallet",
           "type": "pubkey"
         }
       ]
