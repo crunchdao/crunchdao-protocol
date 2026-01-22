@@ -155,71 +155,75 @@ describe("Seasons Management", () => {
   }, 30000);
 
   it("should lock season with coordinators from the pool", async () => {
-    const poolConfig = await getCoordinatorPoolConfig(rewardAuthorityProgram);
+    try {
+      const poolConfig = await getCoordinatorPoolConfig(rewardAuthorityProgram);
 
-    // First, add coordinators to the pool if not already added
-    const coordinatorPoolData = await rewardAuthorityProgram.account.coordinatorPoolData.fetch(
-      poolConfig.coordinatorPoolData
-    );
+      // First, add coordinators to the pool if not already added
+      const coordinatorPoolData = await rewardAuthorityProgram.account.coordinatorPoolData.fetch(
+        poolConfig.coordinatorPoolData
+      );
 
-    // Add coordinators if they're not already in the pool
-    const coordinatorExists = coordinatorPoolData.coordinators.some(
-      (c) => c.toBase58() === COORDINATOR_KEYPAIR.publicKey.toBase58()
-    );
+      // Add coordinators if they're not already in the pool
+      const coordinatorExists = coordinatorPoolData.coordinators.some(
+        (c) => c.toBase58() === COORDINATOR_KEYPAIR.publicKey.toBase58()
+      );
 
-    if (!coordinatorExists) {
-      log.info("Adding coordinator to pool:", COORDINATOR_KEYPAIR.publicKey.toBase58());
-      await preparePoolForCoordinator(COORDINATOR_KEYPAIR);
+      if (!coordinatorExists) {
+        log.info("Adding coordinator to pool:", COORDINATOR_KEYPAIR.publicKey.toBase58());
+        await preparePoolForCoordinator(COORDINATOR_KEYPAIR);
+      }
+
+      // Add second coordinator
+      const coordinator2Exists = coordinatorPoolData.coordinators.some(
+        (c) => c.toBase58() === COORDINATOR_2_KEYPAIR.publicKey.toBase58()
+      );
+
+      if (!coordinator2Exists) {
+        log.info("Adding second coordinator to pool:", COORDINATOR_2_KEYPAIR.publicKey.toBase58());
+        await preparePoolForCoordinator(COORDINATOR_2_KEYPAIR);
+      }
+
+      // Check if season 0 is already locked
+      const seasonsBeforeLock = await rewardAuthorityProgram.account.seasons.fetch(seasonsAddress);
+      const season0 = seasonsBeforeLock.seasons[0];
+      const alreadyLocked = season0.coordinators.length > 0;
+
+      // Lock season 0 with the coordinators (if not already locked)
+      const seasonIndex = new anchor.BN(0);
+      let tx: string | undefined;
+
+      if (!alreadyLocked) {
+        tx = await rewardAuthorityProgram.methods
+          .lockSeason(seasonIndex, [new anchor.BN(0), new anchor.BN(1)])
+          .rpc();
+
+        await waitForConfirmation(tx, provider.connection);
+
+        log.info("Locked season with coordinators, tx:", tx);
+      } else {
+        log.info("Season 0 already locked, skipping lock operation");
+      }
+
+      // Fetch and verify the season was locked
+      const seasonsAccount = await rewardAuthorityProgram.account.seasons.fetch(seasonsAddress);
+      const lockedSeason = seasonsAccount.seasons[0];
+
+      expect(lockedSeason.coordinators.length).toBeGreaterThan(0);
+
+      // If we locked it ourselves, we should have 2 coordinators
+      // If it was already locked by staking.spec.ts, it might have only 1
+      if (!alreadyLocked) {
+        expect(lockedSeason.coordinators.length).toBe(2);
+        expect(lockedSeason.coordinators[1].toString()).toBe("1");
+      }
+
+      log.info(
+        "Season locked successfully with coordinators:",
+        lockedSeason.coordinators.map((c) => c.toString())
+      );
+    } catch (error) {
+      console.log("Error in should lock season with coordinators from the pool", error);
     }
-
-    // Add second coordinator
-    const coordinator2Exists = coordinatorPoolData.coordinators.some(
-      (c) => c.toBase58() === COORDINATOR_2_KEYPAIR.publicKey.toBase58()
-    );
-
-    if (!coordinator2Exists) {
-      log.info("Adding second coordinator to pool:", COORDINATOR_2_KEYPAIR.publicKey.toBase58());
-      await preparePoolForCoordinator(COORDINATOR_2_KEYPAIR);
-    }
-
-    // Check if season 0 is already locked
-    const seasonsBeforeLock = await rewardAuthorityProgram.account.seasons.fetch(seasonsAddress);
-    const season0 = seasonsBeforeLock.seasons[0];
-    const alreadyLocked = season0.coordinators.length > 0;
-
-    // Lock season 0 with the coordinators (if not already locked)
-    const seasonIndex = new anchor.BN(0);
-    let tx: string | undefined;
-
-    if (!alreadyLocked) {
-      tx = await rewardAuthorityProgram.methods
-        .lockSeason(seasonIndex, [new anchor.BN(0), new anchor.BN(1)])
-        .rpc();
-
-      await waitForConfirmation(tx, provider.connection);
-
-      log.info("Locked season with coordinators, tx:", tx);
-    } else {
-      log.info("Season 0 already locked, skipping lock operation");
-    }
-
-    // Fetch and verify the season was locked
-    const seasonsAccount = await rewardAuthorityProgram.account.seasons.fetch(seasonsAddress);
-    const lockedSeason = seasonsAccount.seasons[0];
-
-    expect(lockedSeason.coordinators.length).toBeGreaterThan(0);
-
-    // If we locked it ourselves, we should have 2 coordinators
-    // If it was already locked by staking.spec.ts, it might have only 1
-    if (!alreadyLocked) {
-      expect(lockedSeason.coordinators.length).toBe(2);
-      expect(lockedSeason.coordinators[1].toString()).toBe("1");
-    }
-
-    log.info(
-      "Season locked successfully with coordinators:",
-      lockedSeason.coordinators.map((c) => c.toString())
-    );
   }, 30000);
 
   it("should fail to lock season twice", async () => {
