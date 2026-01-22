@@ -25,7 +25,7 @@ export class DrainCommand extends EnhancedBaseCommand {
     });
   }
 
-  async execute(crunchName: string, network?: string, showSolscan?: boolean): Promise<void> {
+  async execute(crunchName: string): Promise<void> {
     try {
       const crunchService = this.getCrunchService();
       const crunchAccountService = this.getCrunchAccountService();
