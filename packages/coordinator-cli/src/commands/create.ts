@@ -1,11 +1,6 @@
 import chalk from "chalk";
-import { PublicKey } from "@solana/web3.js";
 import { CrunchServiceWithContext, CrunchAccountServiceWithContext } from "@crunchdao/sdk";
-import {
-  EnhancedBaseCommand,
-  createTableWithoutBorders,
-  formatAddressWithLink,
-} from "@crunchdao/shared-cli";
+import { EnhancedBaseCommand, createTableWithoutBorders, formatAddressWithLink } from "@crunchdao/shared-cli";
 
 export class CreateCommand extends EnhancedBaseCommand {
   async execute(name: string, payoutAmount: string, maxModelsPerCruncher: string): Promise<void> {
@@ -29,36 +24,24 @@ export class CreateCommand extends EnhancedBaseCommand {
       }, `Create crunch "${name}" (payout: ${crunchData.payoutAmount} USDC, max models: ${crunchData.maxModelsPerCruncher})`);
 
       if (!this.isMultisigMode()) {
+        this.displayActionComplete(`Crunch "${name}" created`, false);
+
+        // Display additional info
         const crunchAddress = crunchAccountService.getCrunchAddress(name);
-
-        // Derive reward vault PDA: seeds = ["crunch_vault", crunch.key()]
-        const [rewardVault] = PublicKey.findProgramAddressSync(
-          [Buffer.from("crunch_vault"), crunchAddress.toBuffer()],
-          this.coordinatorProgram.programId
-        );
-
-        console.log(chalk.green.bold("\n✅ Crunch Created Successfully\n"));
 
         const table = createTableWithoutBorders();
         table.push(
-          [chalk.yellow("Name:"), chalk.white(name)],
-          [chalk.yellow("State:"), chalk.blue("Created")],
-          [chalk.yellow("Address:"), formatAddressWithLink(crunchAddress.toBase58(), this.network)],
-          [
-            chalk.yellow("Reward Vault:"),
-            formatAddressWithLink(rewardVault.toBase58(), this.network),
-          ],
-          [chalk.yellow("Payout:"), chalk.white(`${crunchData.payoutAmount} USDC`)],
-          [
-            chalk.yellow("Max Models:"),
-            chalk.white(`${crunchData.maxModelsPerCruncher} per cruncher`),
-          ]
+          [chalk.gray("Crunch Address:"), formatAddressWithLink(crunchAddress.toBase58(), this.network)],
+          [chalk.gray("Payout Amount:"), chalk.white(`${crunchData.payoutAmount} USDC`)],
+          [chalk.gray("Max Models:"), chalk.white(`${crunchData.maxModelsPerCruncher} per cruncher`)]
         );
         console.log(table.toString());
 
-        console.log(
-          chalk.gray("\nUse 'crunch start " + name + "' to start accepting submissions.")
-        );
+        console.log(chalk.yellow("\nNext steps:"));
+        console.log(chalk.gray(`  1. Fund the crunch with USDC rewards:`));
+        console.log(chalk.white(`     crunch-coordinator deposit-reward ${name} <amount>`));
+        console.log(chalk.gray(`  2. Start accepting submissions:`));
+        console.log(chalk.white(`     crunch-coordinator start ${name}\n`));
       }
     } catch (error) {
       this.handleCreateError(error, name);

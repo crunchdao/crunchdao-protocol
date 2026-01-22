@@ -6,11 +6,7 @@ import {
   getCoordinatorConfig,
   formatMicroUsdcToUsdc,
 } from "@crunchdao/sdk";
-import {
-  EnhancedBaseCommand,
-  createTableWithoutBorders,
-  formatAddressWithLink,
-} from "@crunchdao/shared-cli";
+import { EnhancedBaseCommand, createTableWithoutBorders, formatAddressWithLink } from "@crunchdao/shared-cli";
 
 export class DrainCommand extends EnhancedBaseCommand {
   private getCrunchService() {
@@ -25,7 +21,7 @@ export class DrainCommand extends EnhancedBaseCommand {
     });
   }
 
-  async execute(crunchName: string): Promise<void> {
+  async execute(crunchName: string, network?: string, showSolscan?: boolean): Promise<void> {
     try {
       const crunchService = this.getCrunchService();
       const crunchAccountService = this.getCrunchAccountService();
@@ -41,20 +37,17 @@ export class DrainCommand extends EnhancedBaseCommand {
       }, `Drain ${drainAmount} from crunch "${crunchName}"`);
 
       if (!this.isMultisigMode()) {
-        console.log(chalk.green.bold("\n✅ USDC Drained Successfully\n"));
+        this.displayActionComplete(`${drainAmount} USDC drained from crunch "${crunchName}"`, false);
 
+        // Display additional info
         const table = createTableWithoutBorders();
         table.push(
-          [chalk.yellow("Crunch:"), chalk.white(crunchName)],
-          [chalk.yellow("Amount:"), chalk.white(`${drainAmount} USDC`)],
-          [
-            chalk.yellow("Vault:"),
-            formatAddressWithLink(crunch.rewardVault.toBase58(), this.network),
-          ]
+          [chalk.gray("Crunch Address:"), formatAddressWithLink(crunchAddress.toBase58(), this.network)],
+          [chalk.gray("Reward Vault:"), formatAddressWithLink(crunch.rewardVault.toBase58(), this.network)],
+          [chalk.gray("Amount Drained:"), chalk.white(`${drainAmount} USDC`)]
         );
         console.log(table.toString());
-
-        console.log(chalk.gray("\nFunds have been transferred back to the coordinator wallet."));
+        console.log(chalk.gray("Funds have been transferred back to the coordinator wallet.\n"));
       }
     } catch (error) {
       await this.handleDrainError(error, crunchName);

@@ -1,39 +1,31 @@
 import chalk from "chalk";
 import { registerCoordinatorInstruction, getCoordinatorAddress } from "@crunchdao/sdk";
-import {
-  EnhancedBaseCommand,
-  createTableWithoutBorders,
-  formatAddressWithLink,
-} from "@crunchdao/shared-cli";
+import { EnhancedBaseCommand, createTableWithoutBorders, formatAddressWithLink } from "@crunchdao/shared-cli";
 
 export class RegisterCommand extends EnhancedBaseCommand {
   async execute(name: string): Promise<void> {
     try {
-      const signer = this.getSigner();
       await this.executeOrProposeInstructions(async () => {
-        return [await registerCoordinatorInstruction(this.coordinatorProgram, name, signer)];
-      }, `Register coordinator "${name}"`);
+        return [
+          await registerCoordinatorInstruction(this.coordinatorProgram, name, this.getSigner()),
+        ];
+      }, `Registering coordinator ${name}`);
 
       if (!this.isMultisigMode()) {
-        const coordinatorAddress = getCoordinatorAddress(signer);
+        this.displayActionComplete(`Coordinator "${name}" registered`, false);
 
-        console.log(chalk.green.bold("\n✅ Coordinator Registered Successfully\n"));
+        // Display additional info
+        const signer = this.getSigner();
+        const coordinatorAddress = getCoordinatorAddress(signer);
 
         const table = createTableWithoutBorders();
         table.push(
-          [chalk.yellow("Name:"), chalk.white(name)],
-          [chalk.yellow("State:"), chalk.blue("Pending Approval")],
-          [
-            chalk.yellow("Address:"),
-            formatAddressWithLink(coordinatorAddress.toBase58(), this.network),
-          ],
-          [chalk.yellow("Owner:"), formatAddressWithLink(signer.toBase58(), this.network)]
+          [chalk.gray("Coordinator Address:"), formatAddressWithLink(coordinatorAddress.toBase58(), this.network)],
+          [chalk.gray("Owner:"), formatAddressWithLink(signer.toBase58(), this.network)],
+          [chalk.gray("Status:"), chalk.yellow("Pending Approval")]
         );
         console.log(table.toString());
-
-        console.log(
-          chalk.gray("\nOnce approved by admin, this coordinator can create and manage crunches.")
-        );
+        console.log(chalk.gray("The coordinator must be approved by admin before it can create crunches.\n"));
       }
     } catch (error) {
       this.handleRegisterError(name, error);
