@@ -1023,6 +1023,19 @@ export type Staking = {
           }
         },
         {
+          "name": "program",
+          "docs": [
+            "The staking program itself"
+          ],
+          "address": "CRnpuDB2r5FBd9Yufh4MTUbEYEetkVspS7BTRF9Vcz7C"
+        },
+        {
+          "name": "programData",
+          "docs": [
+            "The program data account containing the upgrade authority"
+          ]
+        },
+        {
           "name": "systemProgram",
           "address": "11111111111111111111111111111111"
         }
@@ -1115,6 +1128,19 @@ export type Staking = {
               }
             ]
           }
+        },
+        {
+          "name": "program",
+          "docs": [
+            "The staking program itself"
+          ],
+          "address": "CRnpuDB2r5FBd9Yufh4MTUbEYEetkVspS7BTRF9Vcz7C"
+        },
+        {
+          "name": "programData",
+          "docs": [
+            "The program data account containing the upgrade authority"
+          ]
         },
         {
           "name": "systemProgram",
@@ -2132,6 +2158,21 @@ export type Staking = {
       "code": 6035,
       "name": "invalidSlashAmount",
       "msg": "To slash amount is larger than position amount"
+    },
+    {
+      "code": 6036,
+      "name": "invalidProgramData",
+      "msg": "Invalid program data account"
+    },
+    {
+      "code": 6037,
+      "name": "noUpgradeAuthority",
+      "msg": "Program has no upgrade authority"
+    },
+    {
+      "code": 6038,
+      "name": "unauthorizedInitializer",
+      "msg": "Only the program upgrade authority can initialize the config"
     }
   ],
   "types": [
