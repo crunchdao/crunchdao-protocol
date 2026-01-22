@@ -1899,19 +1899,6 @@
       ]
     },
     {
-      "name": "ProgramData",
-      "discriminator": [
-        211,
-        243,
-        91,
-        186,
-        23,
-        190,
-        190,
-        4
-      ]
-    },
-    {
       "name": "StakingAccount",
       "discriminator": [
         52,
@@ -2165,6 +2152,21 @@
       "code": 6035,
       "name": "InvalidSlashAmount",
       "msg": "To slash amount is larger than position amount"
+    },
+    {
+      "code": 6036,
+      "name": "InvalidProgramData",
+      "msg": "Invalid program data account"
+    },
+    {
+      "code": 6037,
+      "name": "NoUpgradeAuthority",
+      "msg": "Program has no upgrade authority"
+    },
+    {
+      "code": 6038,
+      "name": "UnauthorizedInitializer",
+      "msg": "Only the program upgrade authority can initialize the config"
     }
   ],
   "types": [
@@ -2219,24 +2221,6 @@
           {
             "name": "owner",
             "type": "pubkey"
-          }
-        ]
-      }
-    },
-    {
-      "name": "ProgramData",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "slot",
-            "type": "u64"
-          },
-          {
-            "name": "upgrade_authority_address",
-            "type": {
-              "option": "pubkey"
-            }
           }
         ]
       }

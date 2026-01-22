@@ -3,6 +3,7 @@ use anchor_lang::prelude::*;
 use crate::constants::{
     ANCHOR_DISCRIMINATOR, STAKING_CONFIG_SEED, TARGET_SEED, VOTING_TARGET_SEED,
 };
+use crate::errors::ErrorCode;
 use crate::state::{target::TargetMetadata, StakingConfig};
 
 #[derive(Accounts)]
@@ -33,16 +34,19 @@ pub struct InitStakingConfig<'info> {
     pub program: Program<'info, crate::program::Staking>,
 
     /// The program data account containing the upgrade authority
-    #[account(constraint = program_data.upgrade_authority_address == Some(signer.key()))]
-    pub program_data: Account<'info, ProgramData>,
+    /// CHECK: ProgramData account validated via constraint
+    #[account(constraint = {
+        let data = program_data.try_borrow_data()?;
+        // ProgramData layout: [4 bytes program data discriminator][8 bytes slot][1 byte option][32 bytes pubkey if Some]
+        require!(data.len() >= 45, ErrorCode::InvalidProgramData);
+        let option_byte = data[12];
+        require!(option_byte == 1, ErrorCode::NoUpgradeAuthority);
+        let authority = Pubkey::try_from(&data[13..45]).map_err(|_| ErrorCode::InvalidProgramData)?;
+        authority == signer.key()
+    } @ ErrorCode::UnauthorizedInitializer)]
+    pub program_data: AccountInfo<'info>,
 
     pub system_program: Program<'info, System>,
-}
-
-#[account]
-pub struct ProgramData {
-    pub slot: u64,
-    pub upgrade_authority_address: Option<Pubkey>,
 }
 
 pub fn init_config(ctx: Context<InitStakingConfig>, config: StakingConfig) -> Result<()> {

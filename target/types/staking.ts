@@ -1905,19 +1905,6 @@ export type Staking = {
       ]
     },
     {
-      "name": "programData",
-      "discriminator": [
-        211,
-        243,
-        91,
-        186,
-        23,
-        190,
-        190,
-        4
-      ]
-    },
-    {
       "name": "stakingAccount",
       "discriminator": [
         52,
@@ -2171,6 +2158,21 @@ export type Staking = {
       "code": 6035,
       "name": "invalidSlashAmount",
       "msg": "To slash amount is larger than position amount"
+    },
+    {
+      "code": 6036,
+      "name": "invalidProgramData",
+      "msg": "Invalid program data account"
+    },
+    {
+      "code": 6037,
+      "name": "noUpgradeAuthority",
+      "msg": "Program has no upgrade authority"
+    },
+    {
+      "code": 6038,
+      "name": "unauthorizedInitializer",
+      "msg": "Only the program upgrade authority can initialize the config"
     }
   ],
   "types": [
@@ -2225,24 +2227,6 @@ export type Staking = {
           {
             "name": "owner",
             "type": "pubkey"
-          }
-        ]
-      }
-    },
-    {
-      "name": "programData",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "slot",
-            "type": "u64"
-          },
-          {
-            "name": "upgradeAuthorityAddress",
-            "type": {
-              "option": "pubkey"
-            }
           }
         ]
       }
