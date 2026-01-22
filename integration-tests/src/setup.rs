@@ -55,12 +55,10 @@ pub async fn setup(props: SetupProps) -> TestContext {
 
     let mut program_test = ProgramTest::default();
 
-    // Add programs - they will be loaded from SBF_OUT_DIR
-    program_test.add_program("coordinator_pool", coordinator_pool::ID, None);
-
-    program_test.add_program("staking", staking::ID, None);
-
-    program_test.add_program("coordinator", coordinator::ID, None);
+    // Add programs as upgradeable so they have ProgramData accounts
+    program_test.add_upgradeable_program_to_genesis("coordinator_pool", &coordinator_pool::ID);
+    program_test.add_upgradeable_program_to_genesis("staking", &staking::ID);
+    program_test.add_upgradeable_program_to_genesis("coordinator", &coordinator::ID);
 
     program_test.prefer_bpf(true);
 
@@ -141,6 +139,7 @@ pub async fn setup(props: SetupProps) -> TestContext {
 
     if init_staking {
         // Initialize staking config
+        // Use payer as it's set as the upgrade authority in the ProgramData account
         crate::staking_helpers::instructions::init_staking_config(
             &mut banks_client,
             &payer,

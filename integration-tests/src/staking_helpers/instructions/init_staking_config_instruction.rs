@@ -3,6 +3,7 @@ use {
     anchor_lang::AnchorSerialize,
     solana_program_test::BanksClient,
     solana_sdk::{
+        bpf_loader_upgradeable,
         instruction::{AccountMeta, Instruction},
         pubkey::Pubkey,
         signature::{Keypair, Signer},
@@ -41,6 +42,10 @@ pub async fn init_staking_config(
     // In production, this would be the actual Solana governance realm
     let crnch_governance_realm = Pubkey::new_unique();
 
+    // Derive the program data account (for upgradeable programs)
+    let program_data =
+        Pubkey::find_program_address(&[staking::ID.as_ref()], &bpf_loader_upgradeable::id()).0;
+
     // Build the StakingConfig parameter
     let config_data = staking::state::StakingConfig {
         bump: 0, // Will be set by the program
@@ -56,6 +61,8 @@ pub async fn init_staking_config(
         AccountMeta::new(payer.pubkey(), true),
         AccountMeta::new(staking_config, false),
         AccountMeta::new(voting_target_metadata, false),
+        AccountMeta::new_readonly(staking::ID, false), // program
+        AccountMeta::new_readonly(program_data, false), // program_data
         AccountMeta::new_readonly(system_program::ID, false),
     ];
 
