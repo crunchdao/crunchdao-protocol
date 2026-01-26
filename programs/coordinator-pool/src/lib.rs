@@ -228,4 +228,31 @@ pub mod coordinator_pool {
     pub fn claim_crunch_emissions(ctx: Context<ClaimCrunchEmissions>) -> Result<u64> {
         instructions::claim_crunch_emissions(ctx)
     }
+
+    pub fn initialize_small_model_pool(
+        ctx: Context<InitializeSmallModelPool>,
+        staking_threshold: u64,
+        c_fac: u64,
+        mm_fuc: u64,
+    ) -> Result<()> {
+        instructions::initialize_small_model_pool(ctx, staking_threshold, c_fac, mm_fuc)
+    }
+
+    pub fn initialize_medium_model_pool(
+        ctx: Context<InitializeMediumModelPool>,
+        staking_threshold: u64,
+        c_fac: u64,
+        mm_fuc: u64,
+    ) -> Result<()> {
+        instructions::initialize_medium_model_pool(ctx, staking_threshold, c_fac, mm_fuc)
+    }
+
+    pub fn initialize_big_model_pool(
+        ctx: Context<InitializeBigModelPool>,
+        staking_threshold: u64,
+        c_fac: u64,
+        mm_fuc: u64,
+    ) -> Result<()> {
+        instructions::initialize_big_model_pool(ctx, staking_threshold, c_fac, mm_fuc)
+    }
 }
