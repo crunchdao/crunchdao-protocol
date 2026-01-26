@@ -229,30 +229,25 @@ pub mod coordinator_pool {
         instructions::claim_crunch_emissions(ctx)
     }
 
-    pub fn initialize_small_model_pool(
-        ctx: Context<InitializeSmallModelPool>,
+    pub fn initialize_pool_header(
+        ctx: Context<InitializePoolHeader>,
         staking_threshold: u64,
         c_fac: u64,
         mm_fuc: u64,
     ) -> Result<()> {
-        instructions::initialize_small_model_pool(ctx, staking_threshold, c_fac, mm_fuc)
+        instructions::initialize_pool_header(ctx, staking_threshold, c_fac, mm_fuc)
     }
 
-    pub fn initialize_medium_model_pool(
-        ctx: Context<InitializeMediumModelPool>,
-        staking_threshold: u64,
-        c_fac: u64,
-        mm_fuc: u64,
-    ) -> Result<()> {
-        instructions::initialize_medium_model_pool(ctx, staking_threshold, c_fac, mm_fuc)
+    pub fn add_model(ctx: Context<AddModel>, model: Pubkey, total_stake: u64) -> Result<()> {
+        instructions::add_model(ctx, model, total_stake)
     }
 
-    pub fn initialize_big_model_pool(
-        ctx: Context<InitializeBigModelPool>,
-        staking_threshold: u64,
-        c_fac: u64,
-        mm_fuc: u64,
+    pub fn update_model_stake(
+        ctx: Context<UpdateModelStake>,
+        model: Pubkey,
+        hint_shard_index: u32,
+        new_stake: u64,
     ) -> Result<()> {
-        instructions::initialize_big_model_pool(ctx, staking_threshold, c_fac, mm_fuc)
+        instructions::update_model_stake(ctx, model, hint_shard_index, new_stake)
     }
 }
