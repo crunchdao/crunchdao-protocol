@@ -182,7 +182,7 @@ impl FundBudget {
         for num_event in 0..MAX_EVENTS {
             // The next event to be written will overwrite the oldest one
             // So we need to subtract that oldest event's UNSPENT emissions from balances
-            let event_to_epire = *self.get_event(num_event as u64);
+            let event_to_expire = *self.get_event(num_event as u64);
 
             if event_to_epire.is_expired(epoch) {
                 // Calculate unspent amounts for this event
