@@ -121,6 +121,8 @@ pub enum CoordinatorPoolError {
     OnlyValidCrunchersAllowed,
     #[msg("Invalid address index map")]
     InvalidAddressIndexMap,
+    #[msg("Ran out of address index space")]
+    InvalidAddressIndexOverflow,
     #[msg("Invalid cruncher index")]
     InvalidCruncherIndex,
     #[msg("Unmapped cruncher index")]

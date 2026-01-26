@@ -4095,75 +4095,80 @@
     },
     {
       "code": 6069,
+      "name": "InvalidAddressIndexOverflow",
+      "msg": "Ran out of address index space"
+    },
+    {
+      "code": 6070,
       "name": "InvalidCruncherIndex",
       "msg": "Invalid cruncher index"
     },
     {
-      "code": 6070,
+      "code": 6071,
       "name": "UnmappedCruncherIndex",
       "msg": "Unmapped cruncher index"
     },
     {
-      "code": 6071,
+      "code": 6072,
       "name": "InvalidDataProviderIndex",
       "msg": "Invalid data provider index"
     },
     {
-      "code": 6072,
+      "code": 6073,
       "name": "UnmappedDataProviderIndex",
       "msg": "Unmapped data provider index"
     },
     {
-      "code": 6073,
+      "code": 6074,
       "name": "InvalidComputeProviderIndex",
       "msg": "Invalid compute provider index"
     },
     {
-      "code": 6074,
+      "code": 6075,
       "name": "UnmappedComputeProviderIndex",
       "msg": "Unmapped compute provider index"
     },
     {
-      "code": 6075,
+      "code": 6076,
       "name": "InvalidClaimRecord",
       "msg": "Invalid checkpoint claim record"
     },
     {
-      "code": 6076,
+      "code": 6077,
       "name": "InvalidClaimRecordOwner",
       "msg": "Invalid checkpoint claim record owner"
     },
     {
-      "code": 6077,
+      "code": 6078,
       "name": "CruncherNotRegisteredForCrunch",
       "msg": "Cruncher not registered for this crunch"
     },
     {
-      "code": 6078,
+      "code": 6079,
       "name": "DataProviderNotRegisteredForCrunch",
       "msg": "Data provider not registered for this crunch"
     },
     {
-      "code": 6079,
+      "code": 6080,
       "name": "ComputeProviderNotRegisteredForCrunch",
       "msg": "Compute provider not registered for this crunch"
     },
     {
-      "code": 6080,
+      "code": 6081,
       "name": "EpochClaimNeedsAdvance",
       "msg": "Cannot claim future epoch"
     },
     {
-      "code": 6081,
+      "code": 6082,
       "name": "MissingCruncherClaimRecord",
       "msg": "Cruncher claim record is missing"
     },
     {
-      "code": 6082,
+      "code": 6083,
       "name": "DelegationUnderflow"
     },
     {
-      "code": 6083,
+      "code": 6084,
       "name": "DelegationOverflow"
     }
   ],

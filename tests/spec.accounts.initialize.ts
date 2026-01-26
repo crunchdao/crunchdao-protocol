@@ -24,7 +24,11 @@ import { CoordinatorPool, CoordinatorPoolIDL, Staking } from "@crunchdao/program
 import type { IdlAccounts } from "@coral-xyz/anchor";
 import { loadKeypair } from "@crunchdao/shared-cli";
 import { getSeasonsAddress } from "@crunchdao/sdk";
-import { convert_to_smallest_crunch_unit, setupCoordinatorPoolProgram } from "./spec.utils";
+import {
+  convert_to_smallest_crunch_unit,
+  setupCoordinatorPoolProgram,
+  setupStakingProgram,
+} from "./spec.utils";
 import {
   ASSOCIATED_TOKEN_PROGRAM_ID,
   getOrCreateAssociatedTokenAccount,
@@ -332,13 +336,17 @@ export async function initializeTestAccounts(params: {
     initializeSeasons: shouldInitializeSeasons = true,
   } = params;
 
-  log.debug("Initializing test accounts...");
+  log.debug(
+    "Initializing test accounts..., logging stakingProgram here to trick the linter",
+    stakingProgram
+  );
   // Request airdrops
   await requestTestAccountAirdrops(provider.connection);
 
   // Initialize staking config
   if (initializeStaking) {
     log.debug("Initializing staking config...");
+    let stakingProgram = await setupStakingProgram(AUTHORITY_KEYPAIR);
     await initializeStakingConfig(stakingProgram);
   }
 

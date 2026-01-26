@@ -26,11 +26,6 @@ pub fn update_config(ctx: Context<UpdateConfig>, config: StakingConfig) -> Resul
 
     staking_config.crnch_mint = config.crnch_mint;
 
-    // We might want to break this out into a separate instruction
-    if config.staking_admin_authority != Pubkey::default() {
-        staking_config.staking_admin_authority = config.staking_admin_authority;
-    }
-
     if config.pool_authority != Pubkey::default() {
         staking_config.pool_authority = config.pool_authority;
     }

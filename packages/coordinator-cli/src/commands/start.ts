@@ -1,3 +1,4 @@
+import chalk from "chalk";
 import { CrunchServiceWithContext } from "@crunchdao/sdk";
 import { EnhancedBaseCommand } from "@crunchdao/shared-cli";
 
@@ -9,13 +10,16 @@ export class StartCommand extends EnhancedBaseCommand {
 
     try {
       await this.executeOrProposeInstructions(async () => {
-        return [await crunchService.startCrunchInstruction(crunchName, this.getSigner())];
+        const { instructions } = await crunchService.startCrunchInstruction(
+          crunchName,
+          this.getSigner()
+        );
+        return instructions;
       }, `Start crunch "${crunchName}"`);
 
       if (!this.isMultisigMode()) {
-        this.success("Crunch started successfully", {
-          crunchName: crunchName,
-        });
+        this.displayActionComplete(`Crunch "${crunchName}" started`, false);
+        console.log(chalk.gray("The crunch is now accepting model submissions.\n"));
       }
     } catch (error) {
       this.handleStartError(error, crunchName);

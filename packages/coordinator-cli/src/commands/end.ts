@@ -1,3 +1,4 @@
+import chalk from "chalk";
 import { CrunchServiceWithContext } from "@crunchdao/sdk";
 import { EnhancedBaseCommand } from "@crunchdao/shared-cli";
 
@@ -17,9 +18,10 @@ export class EndCommand extends EnhancedBaseCommand {
       }, `End crunch "${crunchName}" (includes payout margin distribution)`);
 
       if (!this.isMultisigMode()) {
-        this.success("Crunch ended successfully", {
-          crunchName,
-        });
+        this.displayActionComplete(`Crunch "${crunchName}" ended`, false);
+        console.log(
+          chalk.gray("Margin distribution has been processed. You can now drain remaining funds.\n")
+        );
       }
     } catch (error) {
       this.handleEndError(error, crunchName);
