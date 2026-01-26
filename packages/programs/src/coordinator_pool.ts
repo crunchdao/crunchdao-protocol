@@ -1554,30 +1554,7 @@ export type CoordinatorPool = {
       "accounts": [
         {
           "name": "pool",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  109,
-                  111,
-                  100,
-                  101,
-                  108,
-                  45,
-                  112,
-                  111,
-                  111,
-                  108
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "crunch"
-              }
-            ]
-          }
+          "writable": true
         },
         {
           "name": "crunch"
@@ -1622,30 +1599,7 @@ export type CoordinatorPool = {
       "accounts": [
         {
           "name": "pool",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  109,
-                  111,
-                  100,
-                  101,
-                  108,
-                  45,
-                  112,
-                  111,
-                  111,
-                  108
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "crunch"
-              }
-            ]
-          }
+          "writable": true
         },
         {
           "name": "crunch"
@@ -1864,30 +1818,7 @@ export type CoordinatorPool = {
       "accounts": [
         {
           "name": "pool",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  109,
-                  111,
-                  100,
-                  101,
-                  108,
-                  45,
-                  112,
-                  111,
-                  111,
-                  108
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "crunch"
-              }
-            ]
-          }
+          "writable": true
         },
         {
           "name": "crunch"

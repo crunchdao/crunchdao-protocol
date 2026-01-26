@@ -1540,6 +1540,96 @@ export type CoordinatorPool = {
       "args": []
     },
     {
+      "name": "initializeBigModelPool",
+      "discriminator": [
+        82,
+        39,
+        66,
+        68,
+        27,
+        174,
+        29,
+        125
+      ],
+      "accounts": [
+        {
+          "name": "pool",
+          "writable": true
+        },
+        {
+          "name": "crunch"
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "stakingThreshold",
+          "type": "u64"
+        },
+        {
+          "name": "cFac",
+          "type": "u64"
+        },
+        {
+          "name": "mmFuc",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "initializeMediumModelPool",
+      "discriminator": [
+        232,
+        231,
+        130,
+        255,
+        153,
+        192,
+        168,
+        179
+      ],
+      "accounts": [
+        {
+          "name": "pool",
+          "writable": true
+        },
+        {
+          "name": "crunch"
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "stakingThreshold",
+          "type": "u64"
+        },
+        {
+          "name": "cFac",
+          "type": "u64"
+        },
+        {
+          "name": "mmFuc",
+          "type": "u64"
+        }
+      ]
+    },
+    {
       "name": "initializePool",
       "discriminator": [
         95,
@@ -1709,6 +1799,51 @@ export type CoordinatorPool = {
         },
         {
           "name": "stakerFundPct",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "initializeSmallModelPool",
+      "discriminator": [
+        166,
+        233,
+        170,
+        238,
+        247,
+        115,
+        198,
+        135
+      ],
+      "accounts": [
+        {
+          "name": "pool",
+          "writable": true
+        },
+        {
+          "name": "crunch"
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "stakingThreshold",
+          "type": "u64"
+        },
+        {
+          "name": "cFac",
+          "type": "u64"
+        },
+        {
+          "name": "mmFuc",
           "type": "u64"
         }
       ]
@@ -3619,6 +3754,45 @@ export type CoordinatorPool = {
       ]
     },
     {
+      "name": "crunchModelPoolBig",
+      "discriminator": [
+        201,
+        109,
+        69,
+        195,
+        240,
+        74,
+        110,
+        173
+      ]
+    },
+    {
+      "name": "crunchModelPoolMedium",
+      "discriminator": [
+        6,
+        213,
+        124,
+        101,
+        9,
+        104,
+        20,
+        253
+      ]
+    },
+    {
+      "name": "crunchModelPoolSmall",
+      "discriminator": [
+        118,
+        44,
+        202,
+        249,
+        1,
+        161,
+        245,
+        30
+      ]
+    },
+    {
       "name": "delegationRecord",
       "discriminator": [
         203,
@@ -4374,7 +4548,7 @@ export type CoordinatorPool = {
               "array": [
                 {
                   "defined": {
-                    "name": "delegationState"
+                    "name": "coordinator_pool::state::coordinator_pool::DelegationState"
                   }
                 },
                 30
@@ -4387,7 +4561,7 @@ export type CoordinatorPool = {
               "array": [
                 {
                   "defined": {
-                    "name": "delegationState"
+                    "name": "coordinator_pool::state::coordinator_pool::DelegationState"
                   }
                 },
                 30
@@ -4507,6 +4681,153 @@ export type CoordinatorPool = {
           {
             "name": "crunch",
             "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "crunchModelPoolBig",
+      "serialization": "bytemuck",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "crunch",
+            "type": "pubkey"
+          },
+          {
+            "name": "stakingThreshold",
+            "type": "u64"
+          },
+          {
+            "name": "cFac",
+            "type": "u64"
+          },
+          {
+            "name": "mmFuc",
+            "type": "u64"
+          },
+          {
+            "name": "numModels",
+            "type": "u32"
+          },
+          {
+            "name": "padding",
+            "type": "u32"
+          },
+          {
+            "name": "modelStake",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "coordinator_pool::state::crunch_model_pool::DelegationState"
+                  }
+                },
+                1000
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "crunchModelPoolMedium",
+      "serialization": "bytemuck",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "crunch",
+            "type": "pubkey"
+          },
+          {
+            "name": "stakingThreshold",
+            "type": "u64"
+          },
+          {
+            "name": "cFac",
+            "type": "u64"
+          },
+          {
+            "name": "mmFuc",
+            "type": "u64"
+          },
+          {
+            "name": "numModels",
+            "type": "u32"
+          },
+          {
+            "name": "padding",
+            "type": "u32"
+          },
+          {
+            "name": "modelStake",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "coordinator_pool::state::crunch_model_pool::DelegationState"
+                  }
+                },
+                500
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "crunchModelPoolSmall",
+      "serialization": "bytemuck",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "crunch",
+            "type": "pubkey"
+          },
+          {
+            "name": "stakingThreshold",
+            "type": "u64"
+          },
+          {
+            "name": "cFac",
+            "type": "u64"
+          },
+          {
+            "name": "mmFuc",
+            "type": "u64"
+          },
+          {
+            "name": "numModels",
+            "type": "u32"
+          },
+          {
+            "name": "padding",
+            "type": "u32"
+          },
+          {
+            "name": "modelStake",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "coordinator_pool::state::crunch_model_pool::DelegationState"
+                  }
+                },
+                100
+              ]
+            }
           }
         ]
       }
@@ -4649,25 +4970,6 @@ export type CoordinatorPool = {
           {
             "name": "nextSlashEventIndex",
             "type": "u64"
-          }
-        ]
-      }
-    },
-    {
-      "name": "delegationState",
-      "repr": {
-        "kind": "c"
-      },
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "totalDelegation",
-            "type": "u64"
-          },
-          {
-            "name": "deltaDelegation",
-            "type": "i64"
           }
         ]
       }
@@ -5198,6 +5500,48 @@ export type CoordinatorPool = {
           {
             "name": "crnchGovernanceRealm",
             "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "coordinator_pool::state::coordinator_pool::DelegationState",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "totalDelegation",
+            "type": "u64"
+          },
+          {
+            "name": "deltaDelegation",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "coordinator_pool::state::crunch_model_pool::DelegationState",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "model",
+            "type": "pubkey"
+          },
+          {
+            "name": "totalStake",
+            "type": "u64"
+          },
+          {
+            "name": "deltaStake",
+            "type": "i64"
           }
         ]
       }

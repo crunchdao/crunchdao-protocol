@@ -40,11 +40,5 @@ pub use add_emission_checkpoint::*;
 pub mod map_address_to_index;
 pub use map_address_to_index::*;
 
-pub mod initialize_small_model_pool;
-pub use initialize_small_model_pool::*;
-
-pub mod initialize_medium_model_pool;
-pub use initialize_medium_model_pool::*;
-
-pub mod initialize_big_model_pool;
-pub use initialize_big_model_pool::*;
+pub mod initialize_model_pool;
+pub use initialize_model_pool::*;

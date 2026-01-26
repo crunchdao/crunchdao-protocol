@@ -1534,6 +1534,96 @@
       "args": []
     },
     {
+      "name": "initialize_big_model_pool",
+      "discriminator": [
+        82,
+        39,
+        66,
+        68,
+        27,
+        174,
+        29,
+        125
+      ],
+      "accounts": [
+        {
+          "name": "pool",
+          "writable": true
+        },
+        {
+          "name": "crunch"
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "staking_threshold",
+          "type": "u64"
+        },
+        {
+          "name": "c_fac",
+          "type": "u64"
+        },
+        {
+          "name": "mm_fuc",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "initialize_medium_model_pool",
+      "discriminator": [
+        232,
+        231,
+        130,
+        255,
+        153,
+        192,
+        168,
+        179
+      ],
+      "accounts": [
+        {
+          "name": "pool",
+          "writable": true
+        },
+        {
+          "name": "crunch"
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "staking_threshold",
+          "type": "u64"
+        },
+        {
+          "name": "c_fac",
+          "type": "u64"
+        },
+        {
+          "name": "mm_fuc",
+          "type": "u64"
+        }
+      ]
+    },
+    {
       "name": "initialize_pool",
       "discriminator": [
         95,
@@ -1703,6 +1793,51 @@
         },
         {
           "name": "staker_fund_pct",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "initialize_small_model_pool",
+      "discriminator": [
+        166,
+        233,
+        170,
+        238,
+        247,
+        115,
+        198,
+        135
+      ],
+      "accounts": [
+        {
+          "name": "pool",
+          "writable": true
+        },
+        {
+          "name": "crunch"
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "staking_threshold",
+          "type": "u64"
+        },
+        {
+          "name": "c_fac",
+          "type": "u64"
+        },
+        {
+          "name": "mm_fuc",
           "type": "u64"
         }
       ]
@@ -3613,6 +3748,45 @@
       ]
     },
     {
+      "name": "CrunchModelPoolBig",
+      "discriminator": [
+        201,
+        109,
+        69,
+        195,
+        240,
+        74,
+        110,
+        173
+      ]
+    },
+    {
+      "name": "CrunchModelPoolMedium",
+      "discriminator": [
+        6,
+        213,
+        124,
+        101,
+        9,
+        104,
+        20,
+        253
+      ]
+    },
+    {
+      "name": "CrunchModelPoolSmall",
+      "discriminator": [
+        118,
+        44,
+        202,
+        249,
+        1,
+        161,
+        245,
+        30
+      ]
+    },
+    {
       "name": "DelegationRecord",
       "discriminator": [
         203,
@@ -4368,7 +4542,7 @@
               "array": [
                 {
                   "defined": {
-                    "name": "DelegationState"
+                    "name": "coordinator_pool::state::coordinator_pool::DelegationState"
                   }
                 },
                 30
@@ -4381,7 +4555,7 @@
               "array": [
                 {
                   "defined": {
-                    "name": "DelegationState"
+                    "name": "coordinator_pool::state::coordinator_pool::DelegationState"
                   }
                 },
                 30
@@ -4501,6 +4675,153 @@
           {
             "name": "crunch",
             "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CrunchModelPoolBig",
+      "serialization": "bytemuck",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "crunch",
+            "type": "pubkey"
+          },
+          {
+            "name": "staking_threshold",
+            "type": "u64"
+          },
+          {
+            "name": "c_fac",
+            "type": "u64"
+          },
+          {
+            "name": "mm_fuc",
+            "type": "u64"
+          },
+          {
+            "name": "num_models",
+            "type": "u32"
+          },
+          {
+            "name": "_padding",
+            "type": "u32"
+          },
+          {
+            "name": "model_stake",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "coordinator_pool::state::crunch_model_pool::DelegationState"
+                  }
+                },
+                1000
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "CrunchModelPoolMedium",
+      "serialization": "bytemuck",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "crunch",
+            "type": "pubkey"
+          },
+          {
+            "name": "staking_threshold",
+            "type": "u64"
+          },
+          {
+            "name": "c_fac",
+            "type": "u64"
+          },
+          {
+            "name": "mm_fuc",
+            "type": "u64"
+          },
+          {
+            "name": "num_models",
+            "type": "u32"
+          },
+          {
+            "name": "_padding",
+            "type": "u32"
+          },
+          {
+            "name": "model_stake",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "coordinator_pool::state::crunch_model_pool::DelegationState"
+                  }
+                },
+                500
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "CrunchModelPoolSmall",
+      "serialization": "bytemuck",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "crunch",
+            "type": "pubkey"
+          },
+          {
+            "name": "staking_threshold",
+            "type": "u64"
+          },
+          {
+            "name": "c_fac",
+            "type": "u64"
+          },
+          {
+            "name": "mm_fuc",
+            "type": "u64"
+          },
+          {
+            "name": "num_models",
+            "type": "u32"
+          },
+          {
+            "name": "_padding",
+            "type": "u32"
+          },
+          {
+            "name": "model_stake",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "coordinator_pool::state::crunch_model_pool::DelegationState"
+                  }
+                },
+                100
+              ]
+            }
           }
         ]
       }
@@ -4643,25 +4964,6 @@
           {
             "name": "next_slash_event_index",
             "type": "u64"
-          }
-        ]
-      }
-    },
-    {
-      "name": "DelegationState",
-      "repr": {
-        "kind": "c"
-      },
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "total_delegation",
-            "type": "u64"
-          },
-          {
-            "name": "delta_delegation",
-            "type": "i64"
           }
         ]
       }
@@ -5192,6 +5494,48 @@
           {
             "name": "crnch_governance_realm",
             "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "coordinator_pool::state::coordinator_pool::DelegationState",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "total_delegation",
+            "type": "u64"
+          },
+          {
+            "name": "delta_delegation",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "coordinator_pool::state::crunch_model_pool::DelegationState",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "model",
+            "type": "pubkey"
+          },
+          {
+            "name": "total_stake",
+            "type": "u64"
+          },
+          {
+            "name": "delta_stake",
+            "type": "i64"
           }
         ]
       }

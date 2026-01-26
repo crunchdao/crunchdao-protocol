@@ -137,6 +137,15 @@ define_model_pool!(CrunchModelPoolSmall, MAX_MODELS_IN_SMALL_POOL);
 define_model_pool!(CrunchModelPoolMedium, MAX_MODELS_IN_MEDIUM_POOL);
 define_model_pool!(CrunchModelPoolBig, MAX_MODELS_IN_BIG_POOL);
 
+pub fn get_pool_size_from_account(account_data_len: usize) -> Option<PoolSize> {
+    match account_data_len {
+        len if len == CrunchModelPoolSmall::SIZE => Some(PoolSize::Small),
+        len if len == CrunchModelPoolMedium::SIZE => Some(PoolSize::Medium),
+        len if len == CrunchModelPoolBig::SIZE => Some(PoolSize::Big),
+        _ => None,
+    }
+}
+
 #[error_code]
 pub enum CrunchModelPoolError {
     #[msg("Pool is full, cannot add more models")]
