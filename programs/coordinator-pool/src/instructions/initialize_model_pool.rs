@@ -1,7 +1,11 @@
-use crate::state::{CrunchModelPoolBig, CrunchModelPoolMedium, CrunchModelPoolSmall, PoolSize};
+use crate::state::{
+    CrunchModelPoolBig, CrunchModelPoolError, CrunchModelPoolMedium, CrunchModelPoolSmall, PoolSize,
+};
 use anchor_lang::prelude::*;
 
-// Small pool
+// We keep three separate contexts but in one file for organization
+// Client chooses which one to call based on desired pool size
+
 #[derive(Accounts)]
 pub struct InitializeSmallModelPool<'info> {
     #[account(
@@ -22,7 +26,6 @@ pub struct InitializeSmallModelPool<'info> {
     pub system_program: Program<'info, System>,
 }
 
-// Medium pool
 #[derive(Accounts)]
 pub struct InitializeMediumModelPool<'info> {
     #[account(
@@ -43,7 +46,6 @@ pub struct InitializeMediumModelPool<'info> {
     pub system_program: Program<'info, System>,
 }
 
-// Big pool
 #[derive(Accounts)]
 pub struct InitializeBigModelPool<'info> {
     #[account(
