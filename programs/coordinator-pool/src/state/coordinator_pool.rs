@@ -412,7 +412,7 @@ impl CoordinatorPoolData {
             season_tes = self.calculate_season_total_effective_stake(
                 params.max_effective_stake,
                 season,
-                epoch_advance_to,
+                epoch_advance_from,
                 params.coordinator_min_active_stake,
                 params.coordinator_min_activation_selfstake,
             );
@@ -422,6 +422,13 @@ impl CoordinatorPoolData {
         let mut total_other_emission = 0;
         let mut total_crunch_emissions = 0;
         let mut total_expired = 0u64;
+
+        let event_index: usize = self.num_events.try_into()?;
+        let event = self.get_event_mut(event_index);
+
+        //reset current event
+        *event = Event::default();
+        event.epoch = epoch_advance_from;
 
         // Process each coordinator iteratively to avoid large heap allocations
         for coordinator_index in 0..MAX_COORDINATORS {
@@ -435,6 +442,10 @@ impl CoordinatorPoolData {
                 params.max_effective_stake,
             );
 
+            // Expire old emissions from fund budget that haven't been spent
+            let expired = self.fund_budget[coordinator_index].expire_old_emissions(epoch_advance_to)?;
+            total_expired += expired;
+
             // Calculate combined emission bucket (base + season) for this coordinator
             if let Some(coordinator_emission) =
                 emission_bucket::calculate_coordinator_emission_bucket(
@@ -447,10 +458,6 @@ impl CoordinatorPoolData {
                     &params,
                 )?
             {
-                // Expire old emissions from fund budget that haven't been spent
-                let expired =
-                    self.fund_budget[coordinator_index].expire_old_emissions(epoch_advance_to)?;
-                total_expired += expired;
 
                 let checkpoints = &params
                     .emission_checkpoints_buffer
@@ -529,13 +536,17 @@ impl CoordinatorPoolData {
             total_expired
         );
 
-        let event = self.get_event_mut((self.num_events).try_into()?);
-        event.epoch = epoch_advance_from;
+        let event = self.get_event_mut(event_index);
         event.total_emission = total_epoch_emissions;
 
         params.emission_checkpoints_buffer.last_processed_epoch = epoch_advance_from;
 
-        self.claimable_rewards += total_epoch_emissions - total_expired;
+        self.claimable_rewards = self
+            .claimable_rewards
+            .checked_add(total_epoch_emissions)
+            .ok_or(CoordinatorPoolError::GenericOverflow)?
+            .checked_sub(total_expired)
+            .ok_or(CoordinatorPoolError::GenericUnderflow)?;
         self.num_events += 1;
         self.last_updated_epoch = epoch_advance_to;
 
@@ -642,23 +653,26 @@ impl CoordinatorPoolData {
 
         // Drain delegator and coordinator emissions first from the respective fund budget
         let coordinator_emission = if checkpoints_in_epoch_count > 0 {
-            self.fund_budget[coordinator_index].coordinator_balance * EPOCH_DRAIN_RATE
-                / FRAC_64_MULTIPLIER
+            ((self.fund_budget[coordinator_index].coordinator_balance as u128)
+                * (EPOCH_DRAIN_RATE as u128)
+                / FRAC_64_MULTIPLIER as u128) as u64
         } else {
             0
         };
 
         let staker_emission = if checkpoints_in_epoch_count > 0 {
-            self.fund_budget[coordinator_index].delegator_balance * EPOCH_DRAIN_RATE
-                / FRAC_64_MULTIPLIER
+            ((self.fund_budget[coordinator_index].delegator_balance) as u128
+                * (EPOCH_DRAIN_RATE as u128)
+                / (FRAC_64_MULTIPLIER as u128)) as u64
         } else {
             0
         };
 
         // Drain crunch fund using the same drain rate mechanism
         let crunch_fund_drained = if checkpoints_in_epoch_count > 0 {
-            self.fund_budget[coordinator_index].crunch_balance * EPOCH_DRAIN_RATE
-                / FRAC_64_MULTIPLIER
+            ((self.fund_budget[coordinator_index].crunch_balance as u128)
+                * (EPOCH_DRAIN_RATE as u128)
+                / (FRAC_64_MULTIPLIER as u128)) as u64
         } else {
             0
         };
@@ -780,7 +794,7 @@ impl CoordinatorPoolData {
 
         del_state.delta_delegation = del_state
             .delta_delegation
-            .checked_sub(preunlock_i64)
+            .checked_add(preunlock_i64)
             .ok_or(CoordinatorPoolError::GenericUnderflow)?;
 
         Ok(())
@@ -1961,7 +1975,7 @@ mod tests {
 
         // Set initial delegation amounts
         pool_data.self_del_state[coordinator_index].total_delegation = 1000;
-        pool_data.self_del_state[coordinator_index].delta_delegation = 200;
+        pool_data.self_del_state[coordinator_index].delta_delegation = -200;
         pool_data.del_state[coordinator_index].total_delegation = 2000;
         pool_data.del_state[coordinator_index].delta_delegation = 4000;
 
@@ -1982,7 +1996,7 @@ mod tests {
             "Self-stake should be reduced from 1000 to 700, both locked and preunlocked should be slashed right away"
         );
         assert_eq!(
-            pool_data.self_del_state[coordinator_index].delta_delegation, 100,
+            pool_data.self_del_state[coordinator_index].delta_delegation, -100,
             "Self-stake delta delegation should be reduced from 200 to 100 to prevent double counting"
         );
         assert_eq!(

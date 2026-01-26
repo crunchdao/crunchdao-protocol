@@ -1049,7 +1049,7 @@ checksum = "7c74b8349d32d297c9134b8c88677813a227df8f779daa29bfc29c183fe3dca6"
 
 [[package]]
 name = "coordinator"
-version = "1.0.7"
+version = "1.0.8"
 dependencies = [
  "anchor-lang",
  "anchor-spl",
@@ -2270,6 +2270,7 @@ version = "0.1.0"
 dependencies = [
  "anchor-lang",
  "anchor-spl",
+ "bincode",
  "bytemuck",
  "coordinator",
  "coordinator-pool",

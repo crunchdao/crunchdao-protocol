@@ -1,3 +1,4 @@
+import chalk from "chalk";
 import { getAccount } from "@solana/spl-token";
 import {
   CrunchServiceWithContext,
@@ -5,7 +6,11 @@ import {
   getCoordinatorConfig,
   formatMicroUsdcToUsdc,
 } from "@crunchdao/sdk";
-import { EnhancedBaseCommand } from "@crunchdao/shared-cli";
+import {
+  EnhancedBaseCommand,
+  createTableWithoutBorders,
+  formatAddressWithLink,
+} from "@crunchdao/shared-cli";
 
 export class DrainCommand extends EnhancedBaseCommand {
   private getCrunchService() {
@@ -20,7 +25,7 @@ export class DrainCommand extends EnhancedBaseCommand {
     });
   }
 
-  async execute(crunchName: string, network?: string, showSolscan?: boolean): Promise<void> {
+  async execute(crunchName: string): Promise<void> {
     try {
       const crunchService = this.getCrunchService();
       const crunchAccountService = this.getCrunchAccountService();
@@ -36,22 +41,26 @@ export class DrainCommand extends EnhancedBaseCommand {
       }, `Drain ${drainAmount} from crunch "${crunchName}"`);
 
       if (!this.isMultisigMode()) {
-        const successData: any = {
-          crunchName,
-          rewardVaultAddress: crunch.rewardVault.toBase58(),
-          drainedAmount: tokenAccount.amount.toString(),
-        };
+        this.displayActionComplete(
+          `${drainAmount} USDC drained from crunch "${crunchName}"`,
+          false
+        );
 
-        if (showSolscan) {
-          const solScanAddressLink = (address: string) =>
-            `https://solscan.io/address/${address}?cluster=${network}`;
-
-          successData.solscanLinks = {
-            tokenAccount: solScanAddressLink(crunch.rewardVault.toBase58()),
-          };
-        }
-
-        this.success("USDC drained from crunch successfully", successData);
+        // Display additional info
+        const table = createTableWithoutBorders();
+        table.push(
+          [
+            chalk.gray("Crunch Address:"),
+            formatAddressWithLink(crunchAddress.toBase58(), this.network),
+          ],
+          [
+            chalk.gray("Reward Vault:"),
+            formatAddressWithLink(crunch.rewardVault.toBase58(), this.network),
+          ],
+          [chalk.gray("Amount Drained:"), chalk.white(`${drainAmount} USDC`)]
+        );
+        console.log(table.toString());
+        console.log(chalk.gray("Funds have been transferred back to the coordinator wallet.\n"));
       }
     } catch (error) {
       await this.handleDrainError(error, crunchName);

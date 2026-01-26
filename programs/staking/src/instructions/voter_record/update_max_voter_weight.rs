@@ -1,4 +1,5 @@
 use anchor_lang::prelude::*;
+use shared::constants::ANCHOR_DISCRIMINATOR_CONSTANT;
 
 use crate::state::{max_voter_weight_record, StakingConfig};
 
@@ -16,7 +17,7 @@ pub struct UpdateMaxVoterWeight<'info> {
 
     #[account(init,
         payer = payer,
-        space = max_voter_weight_record::MaxVoterWeightRecord::INIT_SPACE ,
+        space = ANCHOR_DISCRIMINATOR_CONSTANT + max_voter_weight_record::MaxVoterWeightRecord::INIT_SPACE ,
         seeds = [MAX_VOTER_RECORD_SEED.as_bytes()], bump)]
     pub max_voter_record: Account<'info, max_voter_weight_record::MaxVoterWeightRecord>,
 

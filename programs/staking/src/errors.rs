@@ -75,4 +75,10 @@ pub enum ErrorCode {
     InvalidPositionLockingState,
     #[msg("To slash amount is larger than position amount")]
     InvalidSlashAmount,
+    #[msg("Invalid program data account")]
+    InvalidProgramData,
+    #[msg("Program has no upgrade authority")]
+    NoUpgradeAuthority,
+    #[msg("Only the program upgrade authority can initialize the config")]
+    UnauthorizedInitializer,
 }

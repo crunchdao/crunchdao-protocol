@@ -19,6 +19,7 @@ import { ListCrunchesCommand } from "./commands/list-crunches";
 import { CheckPrizeAtasCommand } from "./commands/check-prize-atas";
 import { EmissionCheckpointCommand } from "./commands/emission-checkpoint";
 import { MapCruncherAddressesCommand } from "./commands/map-cruncher-addresses";
+import { ResetHotkeyCommand } from "./commands/reset-hotkey";
 import packageJson from "../package.json";
 import chalk from "chalk";
 
@@ -81,6 +82,17 @@ program
       const opts = program.opts();
       const cmd = new GetCommand(opts);
       await cmd.execute(owner);
+    })
+  );
+
+program
+  .command("reset-hotkey")
+  .description("Reset/regenerate the SMP hotkey for this coordinator")
+  .action(
+    handleAsyncCommand(async () => {
+      const opts = program.opts();
+      const cmd = new ResetHotkeyCommand(opts);
+      await cmd.execute();
     })
   );
 
@@ -219,12 +231,11 @@ crunchCommand
   .command("drain")
   .description("Drain USDC from a crunch")
   .argument("<crunchName>", "Name of the crunch")
-  .option("--show-solscan", "Show Solscan links")
   .action(
-    handleAsyncCommand(async (crunchName, options) => {
+    handleAsyncCommand(async (crunchName) => {
       const opts = program.opts();
       const cmd = new DrainCommand(opts);
-      await cmd.execute(crunchName, opts.network, options.showSolscan);
+      await cmd.execute(crunchName);
     })
   );
 

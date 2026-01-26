@@ -89,6 +89,7 @@
         },
         {
           "name": "stake_account",
+          "writable": true,
           "pda": {
             "seeds": [
               {
@@ -1016,6 +1017,19 @@
           }
         },
         {
+          "name": "program",
+          "docs": [
+            "The staking program itself"
+          ],
+          "address": "CRnpuDB2r5FBd9Yufh4MTUbEYEetkVspS7BTRF9Vcz7C"
+        },
+        {
+          "name": "program_data",
+          "docs": [
+            "The program data account containing the upgrade authority"
+          ]
+        },
+        {
           "name": "system_program",
           "address": "11111111111111111111111111111111"
         }
@@ -1108,6 +1122,19 @@
               }
             ]
           }
+        },
+        {
+          "name": "program",
+          "docs": [
+            "The staking program itself"
+          ],
+          "address": "CRnpuDB2r5FBd9Yufh4MTUbEYEetkVspS7BTRF9Vcz7C"
+        },
+        {
+          "name": "program_data",
+          "docs": [
+            "The program data account containing the upgrade authority"
+          ]
         },
         {
           "name": "system_program",
@@ -2125,6 +2152,21 @@
       "code": 6035,
       "name": "InvalidSlashAmount",
       "msg": "To slash amount is larger than position amount"
+    },
+    {
+      "code": 6036,
+      "name": "InvalidProgramData",
+      "msg": "Invalid program data account"
+    },
+    {
+      "code": 6037,
+      "name": "NoUpgradeAuthority",
+      "msg": "Program has no upgrade authority"
+    },
+    {
+      "code": 6038,
+      "name": "UnauthorizedInitializer",
+      "msg": "Only the program upgrade authority can initialize the config"
     }
   ],
   "types": [

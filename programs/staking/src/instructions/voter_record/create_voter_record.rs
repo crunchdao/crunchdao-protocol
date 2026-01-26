@@ -1,4 +1,5 @@
 use anchor_lang::prelude::*;
+use shared::constants::ANCHOR_DISCRIMINATOR_CONSTANT;
 
 use crate::constants::{STAKING_ACCOUNT_SEED, STAKING_CONFIG_SEED, VOTER_RECORD_SEED};
 use crate::state::{StakingAccount, StakingConfig, VoterWeightRecord};
@@ -18,7 +19,7 @@ pub struct CreateVoterRecord<'info> {
     #[account(
         init,
         payer = signer,
-        space = VoterWeightRecord::INIT_SPACE,
+        space = ANCHOR_DISCRIMINATOR_CONSTANT + VoterWeightRecord::INIT_SPACE,
         seeds = [VOTER_RECORD_SEED.as_bytes(), staking_account.key().as_ref()],
         bump)]
     pub voter_record: Box<Account<'info, VoterWeightRecord>>,
