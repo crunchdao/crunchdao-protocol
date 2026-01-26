@@ -1,6 +1,7 @@
 pub mod address_index_map;
 pub mod config;
 pub mod coordinator_pool;
+pub mod crunch_model_pool;
 pub mod delegation_record;
 pub mod emission_bucket;
 pub mod emission_checkpoint;
