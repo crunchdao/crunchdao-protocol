@@ -20,6 +20,7 @@ pub async fn claim_cruncher_emissions(
     epoch_emission_custody: &Pubkey,
     coordinator: &Pubkey,
     epoch_claim_record: &Pubkey,
+    epoch_claim_record_provider: &Pubkey,
     address_index_map_item_override: Option<Pubkey>,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let (derived_map_item_pubkey, _) = Pubkey::find_program_address(
@@ -31,6 +32,26 @@ pub async fn claim_cruncher_emissions(
     );
 
     let target_map_item_pubkey = address_index_map_item_override.unwrap_or(derived_map_item_pubkey);
+
+    let epoch_claim_record_maybe = if banks_client
+        .get_account(*epoch_claim_record)
+        .await?
+        .is_some()
+    {
+        Some(*epoch_claim_record)
+    } else {
+        None
+    };
+
+    let epoch_claim_record_provider_maybe = if banks_client
+        .get_account(*epoch_claim_record_provider)
+        .await?
+        .is_some()
+    {
+        Some(*epoch_claim_record_provider)
+    } else {
+        None
+    };
 
     let address_index_map_item = if banks_client
         .get_account(target_map_item_pubkey)
@@ -49,7 +70,8 @@ pub async fn claim_cruncher_emissions(
         pool_reward_custody: *pool_reward_custody,
         epoch_emission_custody: *epoch_emission_custody,
         coordinator: *coordinator,
-        epoch_claim_record: *epoch_claim_record,
+        epoch_claim_record_maybe,
+        epoch_claim_record_provider_maybe,
         address_index_map_item,
         token_program: spl_token::ID,
     };
