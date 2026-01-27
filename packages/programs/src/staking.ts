@@ -2384,6 +2384,19 @@ export type Staking = {
             ]
           },
           {
+            "name": "crunchModel",
+            "fields": [
+              {
+                "name": "model",
+                "type": "pubkey"
+              },
+              {
+                "name": "crunch",
+                "type": "pubkey"
+              }
+            ]
+          },
+          {
             "name": "voting"
           }
         ]

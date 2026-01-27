@@ -157,4 +157,6 @@ pub enum CoordinatorPoolError {
     ShardFull,
     #[msg("Wrong shard index")]
     WrongShardIndex,
+    #[msg("Outdated crunch model accounting, needs advance")]
+    OutdatedCrunchModelAccounting,
 }

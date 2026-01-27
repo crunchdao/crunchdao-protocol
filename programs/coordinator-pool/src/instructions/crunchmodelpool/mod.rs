@@ -3,3 +3,6 @@ pub use add_model::*;
 
 pub mod initialize_crunch_model_pool;
 pub use initialize_crunch_model_pool::*;
+
+pub mod stake_on_model;
+pub use stake_on_model::*;

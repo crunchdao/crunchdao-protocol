@@ -2378,6 +2378,19 @@
             ]
           },
           {
+            "name": "CrunchModel",
+            "fields": [
+              {
+                "name": "model",
+                "type": "pubkey"
+              },
+              {
+                "name": "crunch",
+                "type": "pubkey"
+              }
+            ]
+          },
+          {
             "name": "Voting"
           }
         ]

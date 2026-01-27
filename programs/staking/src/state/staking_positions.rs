@@ -26,6 +26,7 @@ impl std::fmt::Display for PositionState {
 pub enum Target {
     Voting,
     Coordinator,
+    CrunchModel,
 }
 
 #[derive(
@@ -37,6 +38,12 @@ pub enum TargetWithParameters {
         #[allow(dead_code)] //this attribute is used from other crates, so it is not really unused
         coordinator: Pubkey,
     },
+    CrunchModel {
+        #[allow(dead_code)]
+        model: Pubkey,
+        #[allow(dead_code)]
+        crunch: Pubkey,
+    },
     Voting,
 }
 
@@ -44,6 +51,7 @@ impl TargetWithParameters {
     pub fn get_target(&self) -> Target {
         match *self {
             TargetWithParameters::CoordinatorPool { .. } => Target::Coordinator,
+            TargetWithParameters::CrunchModel { .. } => Target::CrunchModel,
             TargetWithParameters::Voting => Target::Voting,
         }
     }
