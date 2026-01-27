@@ -1909,9 +1909,6 @@
               {
                 "kind": "const",
                 "value": [
-                  0,
-                  0,
-                  0,
                   0
                 ]
               }
@@ -4837,10 +4834,6 @@
           },
           {
             "name": "total_stake",
-            "type": "u64"
-          },
-          {
-            "name": "total_effective_stake",
             "type": "u64"
           },
           {

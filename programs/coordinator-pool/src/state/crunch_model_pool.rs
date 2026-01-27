@@ -11,7 +11,6 @@ pub struct CrunchModelPool {
     pub mm_fuc: u64,
     pub num_models: u16,
     pub total_stake: u64,
-    pub total_effective_stake: u64,
     pub bump: u8,
 }
 

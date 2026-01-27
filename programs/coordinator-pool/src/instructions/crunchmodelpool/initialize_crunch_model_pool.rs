@@ -53,7 +53,6 @@ pub fn initialize_crunch_model_pool(
     crunch_model_pool.mm_fuc = mm_fuc;
     crunch_model_pool.num_models = 0;
     crunch_model_pool.total_stake = 0;
-    crunch_model_pool.total_effective_stake = 0;
     crunch_model_pool.bump = ctx.bumps.crunch_model_pool;
 
     first_shard.pool = crunch_model_pool.key();
