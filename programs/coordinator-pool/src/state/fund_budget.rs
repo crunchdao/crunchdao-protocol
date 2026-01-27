@@ -184,11 +184,11 @@ impl FundBudget {
             // So we need to subtract that oldest event's UNSPENT emissions from balances
             let event_to_expire = *self.get_event(num_event as u64);
 
-            if event_to_epire.is_expired(epoch) {
+            if event_to_expire.is_expired(epoch) {
                 // Calculate unspent amounts for this event
-                let crunch_unspent = event_to_epire.crunch_unspent();
-                let coordinator_unspent = event_to_epire.coordinator_unspent();
-                let delegator_unspent = event_to_epire.delegator_unspent();
+                let crunch_unspent = event_to_expire.crunch_unspent();
+                let coordinator_unspent = event_to_expire.coordinator_unspent();
+                let delegator_unspent = event_to_expire.delegator_unspent();
 
                 // Subtract only the UNSPENT portions from balances
                 self.crunch_balance = self
@@ -207,7 +207,8 @@ impl FundBudget {
                     .ok_or(ProgramError::ArithmeticOverflow)?;
 
                 // Calculate total expired
-                total_expired = crunch_unspent
+                total_expired = total_expired
+                    .saturating_add(crunch_unspent)
                     .saturating_add(coordinator_unspent)
                     .saturating_add(delegator_unspent);
             }

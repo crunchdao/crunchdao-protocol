@@ -31,6 +31,7 @@ fn test_expire_inactive_coordinators() {
     fund_budget_event.delegator_emission = EVENT_0_DELEGATOR_EMISSIION;
 
     fund_budget.events[0] = fund_budget_event;
+    fund_budget.events[1] = fund_budget_event;
 
     pool.fund_budget[coordinator_index] = fund_budget;
 
@@ -42,13 +43,17 @@ fn test_expire_inactive_coordinators() {
         advance_pool_epoch(&mut pool, epoch, &season, &mut emission_checkpoints_buffer).unwrap();
     }
 
+    let claimable_after_2_expire =
+        INITIAL_CLAIMABLE - 2 * (EVENT_0_COORDINATOR_EMISSIION + EVENT_0_DELEGATOR_EMISSIION);
+    assert_eq!(pool.claimable_rewards, claimable_after_2_expire);
+
     assert_eq!(
         pool.fund_budget[coordinator_index].coordinator_balance,
-        INITIAL_BALANCE - EVENT_0_COORDINATOR_EMISSIION
+        INITIAL_BALANCE - 2 * EVENT_0_COORDINATOR_EMISSIION
     );
 
     assert_eq!(
         pool.fund_budget[coordinator_index].delegator_balance,
-        INITIAL_BALANCE - EVENT_0_DELEGATOR_EMISSIION
+        INITIAL_BALANCE - 2 * EVENT_0_DELEGATOR_EMISSIION
     );
 }
