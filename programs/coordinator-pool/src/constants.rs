@@ -25,6 +25,12 @@ pub const SLASH_EVENT_SEED: &str = "slash-event";
 #[constant]
 pub const DEPOSIT_SEED: &str = "deposit";
 
+#[constant]
+pub const CRUNCH_MODEL_POOL_SEED: &str = "crunch_model_pool";
+
+#[constant]
+pub const CRUNCH_MODEL_POOL_SHARD_SEED: &str = "crunch_model_pool_shard";
+
 pub const ANCHOR_DISCRIMINATOR: usize = 8;
 
 pub const SEASONS_SEED: &str = "seasons";

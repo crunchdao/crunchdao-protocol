@@ -230,24 +230,24 @@ pub mod coordinator_pool {
     }
 
     pub fn initialize_pool_header(
-        ctx: Context<InitializePoolHeader>,
+        ctx: Context<InitializeCrunchModelPool>,
         staking_threshold: u64,
         c_fac: u64,
         mm_fuc: u64,
     ) -> Result<()> {
-        instructions::initialize_pool_header(ctx, staking_threshold, c_fac, mm_fuc)
+        instructions::crunchmodelpool::initialize_crunch_model_pool(
+            ctx,
+            staking_threshold,
+            c_fac,
+            mm_fuc,
+        )
     }
 
-    pub fn add_model(ctx: Context<AddModel>, model: Pubkey, total_stake: u64) -> Result<()> {
-        instructions::add_model(ctx, model, total_stake)
-    }
-
-    pub fn update_model_stake(
-        ctx: Context<UpdateModelStake>,
+    pub fn add_model(
+        ctx: Context<AddCrunchModel>,
+        model_shard_index: u8,
         model: Pubkey,
-        hint_shard_index: u32,
-        new_stake: u64,
     ) -> Result<()> {
-        instructions::update_model_stake(ctx, model, hint_shard_index, new_stake)
+        instructions::crunchmodelpool::add_crunch_model(ctx, model_shard_index, model)
     }
 }

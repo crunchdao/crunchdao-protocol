@@ -340,17 +340,90 @@ export type CoordinatorPool = {
       ],
       "accounts": [
         {
-          "name": "header",
-          "writable": true
-        },
-        {
-          "name": "currentShard",
-          "writable": true
-        },
-        {
           "name": "payer",
           "writable": true,
           "signer": true
+        },
+        {
+          "name": "crunch"
+        },
+        {
+          "name": "crunchModelPool",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  109,
+                  111,
+                  100,
+                  101,
+                  108,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              }
+            ]
+          }
+        },
+        {
+          "name": "currentShard",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  109,
+                  111,
+                  100,
+                  101,
+                  108,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  115,
+                  104,
+                  97,
+                  114,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunchModelPool"
+              },
+              {
+                "kind": "arg",
+                "path": "modelShardIndex"
+              }
+            ]
+          }
         },
         {
           "name": "systemProgram",
@@ -359,12 +432,12 @@ export type CoordinatorPool = {
       ],
       "args": [
         {
-          "name": "model",
-          "type": "pubkey"
+          "name": "modelShardIndex",
+          "type": "u8"
         },
         {
-          "name": "totalStake",
-          "type": "u64"
+          "name": "model",
+          "type": "pubkey"
         }
       ]
     },
@@ -1769,24 +1842,30 @@ export type CoordinatorPool = {
       ],
       "accounts": [
         {
-          "name": "header",
+          "name": "crunchModelPool",
           "writable": true,
           "pda": {
             "seeds": [
               {
                 "kind": "const",
                 "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  109,
+                  111,
+                  100,
+                  101,
+                  108,
+                  95,
                   112,
                   111,
                   111,
-                  108,
-                  45,
-                  104,
-                  101,
-                  97,
-                  100,
-                  101,
-                  114
+                  108
                 ]
               },
               {
@@ -1804,12 +1883,24 @@ export type CoordinatorPool = {
               {
                 "kind": "const",
                 "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
                   109,
                   111,
                   100,
                   101,
                   108,
-                  45,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
                   115,
                   104,
                   97,
@@ -1819,7 +1910,7 @@ export type CoordinatorPool = {
               },
               {
                 "kind": "account",
-                "path": "header"
+                "path": "crunchModelPool"
               },
               {
                 "kind": "const",
@@ -3473,71 +3564,6 @@ export type CoordinatorPool = {
       ]
     },
     {
-      "name": "updateModelStake",
-      "discriminator": [
-        169,
-        94,
-        238,
-        252,
-        167,
-        204,
-        255,
-        202
-      ],
-      "accounts": [
-        {
-          "name": "header",
-          "writable": true
-        },
-        {
-          "name": "shard",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  109,
-                  111,
-                  100,
-                  101,
-                  108,
-                  45,
-                  115,
-                  104,
-                  97,
-                  114,
-                  100
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "header"
-              },
-              {
-                "kind": "arg",
-                "path": "hintShardIndex"
-              }
-            ]
-          }
-        }
-      ],
-      "args": [
-        {
-          "name": "model",
-          "type": "pubkey"
-        },
-        {
-          "name": "hintShardIndex",
-          "type": "u32"
-        },
-        {
-          "name": "newStake",
-          "type": "u64"
-        }
-      ]
-    },
-    {
       "name": "updateSlashCustody",
       "discriminator": [
         107,
@@ -3832,6 +3858,32 @@ export type CoordinatorPool = {
       ]
     },
     {
+      "name": "crunchModelPool",
+      "discriminator": [
+        101,
+        230,
+        62,
+        125,
+        47,
+        85,
+        234,
+        30
+      ]
+    },
+    {
+      "name": "crunchModelShard",
+      "discriminator": [
+        187,
+        118,
+        75,
+        72,
+        85,
+        220,
+        173,
+        96
+      ]
+    },
+    {
       "name": "delegationRecord",
       "discriminator": [
         203,
@@ -3868,32 +3920,6 @@ export type CoordinatorPool = {
         184,
         170,
         16
-      ]
-    },
-    {
-      "name": "modelShard",
-      "discriminator": [
-        21,
-        198,
-        235,
-        161,
-        14,
-        61,
-        6,
-        75
-      ]
-    },
-    {
-      "name": "poolHeader",
-      "discriminator": [
-        32,
-        25,
-        192,
-        62,
-        20,
-        72,
-        107,
-        217
       ]
     },
     {
@@ -4360,6 +4386,26 @@ export type CoordinatorPool = {
     {
       "code": 6083,
       "name": "delegationOverflow"
+    },
+    {
+      "code": 6084,
+      "name": "modelNotFound",
+      "msg": "Model not found in shard"
+    },
+    {
+      "code": 6085,
+      "name": "wrongShardAddress",
+      "msg": "Wrong Shard address"
+    },
+    {
+      "code": 6086,
+      "name": "shardFull",
+      "msg": "Shard is full"
+    },
+    {
+      "code": 6087,
+      "name": "wrongShardIndex",
+      "msg": "Wrong shard index"
     }
   ],
   "types": [
@@ -4613,7 +4659,7 @@ export type CoordinatorPool = {
               "array": [
                 {
                   "defined": {
-                    "name": "coordinator_pool::state::coordinator_pool::DelegationState"
+                    "name": "delegationState"
                   }
                 },
                 30
@@ -4626,7 +4672,7 @@ export type CoordinatorPool = {
               "array": [
                 {
                   "defined": {
-                    "name": "coordinator_pool::state::coordinator_pool::DelegationState"
+                    "name": "delegationState"
                   }
                 },
                 30
@@ -4746,6 +4792,96 @@ export type CoordinatorPool = {
           {
             "name": "crunch",
             "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "crunchModelDelegationState",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "model",
+            "type": "pubkey"
+          },
+          {
+            "name": "totalStake",
+            "type": "u64"
+          },
+          {
+            "name": "deltaStake",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "crunchModelPool",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "crunch",
+            "type": "pubkey"
+          },
+          {
+            "name": "stakingThreshold",
+            "type": "u64"
+          },
+          {
+            "name": "cFac",
+            "type": "u64"
+          },
+          {
+            "name": "mmFuc",
+            "type": "u64"
+          },
+          {
+            "name": "numModels",
+            "type": "u16"
+          },
+          {
+            "name": "totalStake",
+            "type": "u64"
+          },
+          {
+            "name": "totalEffectiveStake",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "crunchModelShard",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "shardIndex",
+            "type": "u8"
+          },
+          {
+            "name": "models",
+            "type": {
+              "vec": {
+                "defined": {
+                  "name": "crunchModelDelegationState"
+                }
+              }
+            }
+          },
+          {
+            "name": "bump",
+            "type": "u8"
           }
         ]
       }
@@ -4888,6 +5024,25 @@ export type CoordinatorPool = {
           {
             "name": "nextSlashEventIndex",
             "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "delegationState",
+      "repr": {
+        "kind": "c"
+      },
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "totalDelegation",
+            "type": "u64"
+          },
+          {
+            "name": "deltaDelegation",
+            "type": "i64"
           }
         ]
       }
@@ -5195,68 +5350,6 @@ export type CoordinatorPool = {
       }
     },
     {
-      "name": "modelShard",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "pool",
-            "type": "pubkey"
-          },
-          {
-            "name": "shardIndex",
-            "type": "u32"
-          },
-          {
-            "name": "models",
-            "type": {
-              "vec": {
-                "defined": {
-                  "name": "coordinator_pool::state::crunch_model_pool::DelegationState"
-                }
-              }
-            }
-          }
-        ]
-      }
-    },
-    {
-      "name": "poolHeader",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "crunch",
-            "type": "pubkey"
-          },
-          {
-            "name": "stakingThreshold",
-            "type": "u64"
-          },
-          {
-            "name": "cFac",
-            "type": "u64"
-          },
-          {
-            "name": "mmFuc",
-            "type": "u64"
-          },
-          {
-            "name": "numModels",
-            "type": "u32"
-          },
-          {
-            "name": "totalStake",
-            "type": "u64"
-          },
-          {
-            "name": "totalEffectiveStake",
-            "type": "u64"
-          }
-        ]
-      }
-    },
-    {
       "name": "positionData",
       "docs": [
         "The header of DynamicPositionArray"
@@ -5483,45 +5576,6 @@ export type CoordinatorPool = {
           }
         ]
       }
-    },
-    {
-      "name": "coordinator_pool::state::coordinator_pool::DelegationState",
-      "repr": {
-        "kind": "c"
-      },
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "totalDelegation",
-            "type": "u64"
-          },
-          {
-            "name": "deltaDelegation",
-            "type": "i64"
-          }
-        ]
-      }
-    },
-    {
-      "name": "coordinator_pool::state::crunch_model_pool::DelegationState",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "model",
-            "type": "pubkey"
-          },
-          {
-            "name": "totalStake",
-            "type": "u64"
-          },
-          {
-            "name": "deltaStake",
-            "type": "i64"
-          }
-        ]
-      }
     }
   ],
   "constants": [
@@ -5529,6 +5583,16 @@ export type CoordinatorPool = {
       "name": "coordinatorPoolConfig",
       "type": "string",
       "value": "\"coordinator_pool_config_v3\""
+    },
+    {
+      "name": "crunchModelPoolSeed",
+      "type": "string",
+      "value": "\"crunch_model_pool\""
+    },
+    {
+      "name": "crunchModelPoolShardSeed",
+      "type": "string",
+      "value": "\"crunch_model_pool_shard\""
     },
     {
       "name": "delegationRecord",

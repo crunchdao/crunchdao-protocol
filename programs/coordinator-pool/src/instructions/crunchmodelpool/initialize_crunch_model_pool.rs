@@ -1,0 +1,71 @@
+use crate::constants::{
+    ANCHOR_DISCRIMINATOR, CRUNCH_MODEL_POOL_SEED, CRUNCH_MODEL_POOL_SHARD_SEED,
+};
+use crate::state::{CrunchModelPool, CrunchModelShard};
+use anchor_lang::prelude::*;
+
+#[derive(Accounts)]
+pub struct InitializeCrunchModelPool<'info> {
+    #[account(
+        init,
+        payer = payer,
+        space = ANCHOR_DISCRIMINATOR + CrunchModelPool::INIT_SPACE,
+        seeds = [CRUNCH_MODEL_POOL_SEED.as_bytes(), crunch.key().as_ref()],
+        bump
+    )]
+    pub crunch_model_pool: Account<'info, CrunchModelPool>,
+
+    #[account(
+        init,
+        payer = payer,
+        space = ANCHOR_DISCRIMINATOR + CrunchModelShard::INIT_SPACE,
+        seeds = [
+            CRUNCH_MODEL_POOL_SHARD_SEED.as_bytes(),
+            crunch_model_pool.key().as_ref(),
+            &0u32.to_le_bytes()
+        ],
+        bump
+    )]
+    pub first_shard: Account<'info, CrunchModelShard>,
+
+    /// CHECK: The crunch this pool belongs to
+    #[account()]
+    pub crunch: UncheckedAccount<'info>,
+
+    #[account(mut)]
+    pub payer: Signer<'info>,
+
+    pub system_program: Program<'info, System>,
+}
+
+pub fn initialize_crunch_model_pool(
+    ctx: Context<InitializeCrunchModelPool>,
+    staking_threshold: u64,
+    c_fac: u64,
+    mm_fuc: u64,
+) -> Result<()> {
+    let crunch_model_pool = &mut ctx.accounts.crunch_model_pool;
+    let first_shard = &mut ctx.accounts.first_shard;
+
+    crunch_model_pool.crunch = ctx.accounts.crunch.key();
+    crunch_model_pool.staking_threshold = staking_threshold;
+    crunch_model_pool.c_fac = c_fac;
+    crunch_model_pool.mm_fuc = mm_fuc;
+    crunch_model_pool.num_models = 0;
+    crunch_model_pool.total_stake = 0;
+    crunch_model_pool.total_effective_stake = 0;
+    crunch_model_pool.bump = ctx.bumps.crunch_model_pool;
+
+    first_shard.pool = crunch_model_pool.key();
+    first_shard.shard_index = 0;
+    first_shard.bump = ctx.bumps.first_shard;
+    first_shard.models = Vec::new();
+
+    msg!(
+        "Initialized pool header for crunch: {}",
+        crunch_model_pool.crunch
+    );
+    msg!("Initialized first shard (index 0)");
+
+    Ok(())
+}

@@ -1,0 +1,100 @@
+use crate::constants::{
+    ANCHOR_DISCRIMINATOR, CRUNCH_MODEL_POOL_SEED, CRUNCH_MODEL_POOL_SHARD_SEED,
+};
+use crate::errors::CoordinatorPoolError;
+use crate::state::{get_shard_index, CrunchModelPool, CrunchModelShard, MODELS_PER_SHARD};
+use anchor_lang::prelude::*;
+
+#[derive(Accounts)]
+#[instruction(model_shard_index: u8)]
+pub struct AddCrunchModel<'info> {
+    #[account(mut)]
+    pub payer: Signer<'info>,
+
+    /// CHECK: The crunch this pool belongs to
+    #[account()]
+    pub crunch: UncheckedAccount<'info>,
+
+    #[account(
+        mut,
+        seeds = [CRUNCH_MODEL_POOL_SEED.as_bytes(), crunch.key().as_ref()],
+        bump = crunch_model_pool.bump,
+    )]
+    pub crunch_model_pool: Account<'info, CrunchModelPool>,
+
+    #[account(
+        init_if_needed,
+        payer = payer,
+        space = ANCHOR_DISCRIMINATOR + CrunchModelShard::INIT_SPACE,
+        seeds = [
+            CRUNCH_MODEL_POOL_SHARD_SEED.as_bytes(),
+            crunch_model_pool.key().as_ref(),
+            &model_shard_index.to_le_bytes()
+        ],
+        bump
+    )]
+    pub current_shard: Account<'info, CrunchModelShard>,
+
+    pub system_program: Program<'info, System>,
+}
+
+pub fn add_crunch_model(
+    ctx: Context<AddCrunchModel>,
+    model_shard_index: u8,
+    model: Pubkey,
+) -> Result<()> {
+    let crunch_model_pool = &mut ctx.accounts.crunch_model_pool;
+
+    let expected_shard_index = get_shard_index(crunch_model_pool.num_models + 1);
+    require_eq!(
+        expected_shard_index,
+        model_shard_index,
+        CoordinatorPoolError::WrongShardIndex
+    );
+
+    let expected_shard_key = Pubkey::find_program_address(
+        &[
+            CRUNCH_MODEL_POOL_SHARD_SEED.as_bytes(),
+            crunch_model_pool.key().as_ref(),
+            &expected_shard_index.to_le_bytes(),
+        ],
+        ctx.program_id,
+    )
+    .0;
+
+    require_keys_eq!(
+        ctx.accounts.current_shard.key(),
+        expected_shard_key,
+        CoordinatorPoolError::WrongShardAddress
+    );
+
+    let shard = &mut ctx.accounts.current_shard;
+
+    require!(
+        shard.models.len() < MODELS_PER_SHARD as usize,
+        CoordinatorPoolError::ShardFull
+    );
+
+    if shard.pool == Pubkey::default() {
+        shard.pool = crunch_model_pool.key();
+        shard.shard_index = expected_shard_index;
+        shard.bump = ctx.bumps.current_shard;
+    }
+
+    shard.models.push(crate::state::CrunchModelDelegationState {
+        model,
+        total_stake: 0,
+        delta_stake: 0,
+    });
+
+    crunch_model_pool.num_models += 1;
+
+    msg!(
+        "Added model {} to shard {} (total models: {})",
+        model,
+        shard.shard_index,
+        crunch_model_pool.num_models
+    );
+
+    Ok(())
+}

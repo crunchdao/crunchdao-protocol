@@ -149,4 +149,12 @@ pub enum CoordinatorPoolError {
     EpochClaimNeedsAdvance,
     DelegationUnderflow,
     DelegationOverflow,
+    #[msg("Model not found in shard")]
+    ModelNotFound,
+    #[msg("Wrong Shard address")]
+    WrongShardAddress,
+    #[msg("Shard is full")]
+    ShardFull,
+    #[msg("Wrong shard index")]
+    WrongShardIndex,
 }
