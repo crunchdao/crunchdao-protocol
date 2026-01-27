@@ -1915,9 +1915,6 @@ export type CoordinatorPool = {
               {
                 "kind": "const",
                 "value": [
-                  0,
-                  0,
-                  0,
                   0
                 ]
               }
@@ -4843,10 +4840,6 @@ export type CoordinatorPool = {
           },
           {
             "name": "totalStake",
-            "type": "u64"
-          },
-          {
-            "name": "totalEffectiveStake",
             "type": "u64"
           },
           {
