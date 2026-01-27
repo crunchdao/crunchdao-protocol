@@ -3,6 +3,7 @@ use crate::constants::{
 };
 use crate::state::{CrunchModelPool, CrunchModelShard};
 use anchor_lang::prelude::*;
+use staking::utils::get_current_epoch;
 
 #[derive(Accounts)]
 pub struct InitializeCrunchModelPool<'info> {
@@ -47,6 +48,7 @@ pub fn initialize_crunch_model_pool(
     let crunch_model_pool = &mut ctx.accounts.crunch_model_pool;
     let first_shard = &mut ctx.accounts.first_shard;
 
+    crunch_model_pool.last_updated_epoch = get_current_epoch()?;
     crunch_model_pool.crunch = ctx.accounts.crunch.key();
     crunch_model_pool.staking_threshold = staking_threshold;
     crunch_model_pool.c_fac = c_fac;

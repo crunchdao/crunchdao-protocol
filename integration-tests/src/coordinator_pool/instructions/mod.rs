@@ -14,6 +14,7 @@ pub mod remove_delegation_instruction;
 pub mod set_coordinator_emission_config_instruction;
 pub mod set_crunch_emission_config_instruction;
 pub mod slash_instruction;
+pub mod stake_on_model_instruction;
 pub mod update_pool_config_instruction;
 
 pub use add_coordinator_to_pool_instruction::add_coordinator_to_pool;
@@ -31,3 +32,4 @@ pub use remove_delegation_instruction::remove_delegation;
 pub use set_coordinator_emission_config_instruction::set_coordinator_emission_config;
 pub use set_crunch_emission_config_instruction::set_crunch_emission_config;
 pub use slash_instruction::slash;
+pub use stake_on_model_instruction::stake_on_model;

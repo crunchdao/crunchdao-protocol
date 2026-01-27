@@ -9,7 +9,7 @@ use staking::constants::{STAKING_ACCOUNT_SEED, STAKING_CONFIG_SEED};
 use staking::program::Staking;
 
 #[derive(Accounts)]
-#[instruction(model_shard_index: u64)]
+#[instruction(model_shard_index: u8)]
 pub struct StakeOnModel<'info> {
     #[account(mut)]
     pub signer: Signer<'info>,

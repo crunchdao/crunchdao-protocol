@@ -78,9 +78,7 @@ pub fn create_position(
             maybe_target_account.is_some(),
             ErrorCode::MissingTargetAccount,
         )
-    }
-
-    if let TargetWithParameters::CoordinatorPool { .. } = target_with_parameters {
+    } else {
         require!(
             maybe_target_account.is_none(),
             ErrorCode::UnexpectedTargetAccount
