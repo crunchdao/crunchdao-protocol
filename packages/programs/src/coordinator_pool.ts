@@ -348,6 +348,9 @@ export type CoordinatorPool = {
           "name": "crunch"
         },
         {
+          "name": "crunchModels"
+        },
+        {
           "name": "crunchModelPool",
           "writable": true,
           "pda": {
@@ -4151,6 +4154,19 @@ export type CoordinatorPool = {
       ]
     },
     {
+      "name": "crunchModels",
+      "discriminator": [
+        242,
+        169,
+        218,
+        113,
+        199,
+        15,
+        159,
+        109
+      ]
+    },
+    {
       "name": "delegationRecord",
       "discriminator": [
         203,
@@ -4661,26 +4677,55 @@ export type CoordinatorPool = {
     },
     {
       "code": 6085,
+      "name": "modelNotFoundInCrunch",
+      "msg": "Model not found in crunch"
+    },
+    {
+      "code": 6086,
       "name": "wrongShardAddress",
       "msg": "Wrong Shard address"
     },
     {
-      "code": 6086,
+      "code": 6087,
       "name": "shardFull",
       "msg": "Shard is full"
     },
     {
-      "code": 6087,
+      "code": 6088,
       "name": "wrongShardIndex",
       "msg": "Wrong shard index"
     },
     {
-      "code": 6088,
+      "code": 6089,
       "name": "outdatedCrunchModelAccounting",
       "msg": "Outdated crunch model accounting, needs advance"
     }
   ],
   "types": [
+    {
+      "name": "activeModel",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "modelKey",
+            "type": "pubkey"
+          },
+          {
+            "name": "desiredState",
+            "type": {
+              "defined": {
+                "name": "desiredState"
+              }
+            }
+          },
+          {
+            "name": "cruncherIndex",
+            "type": "u16"
+          }
+        ]
+      }
+    },
     {
       "name": "addressIndexMapItem",
       "type": {
@@ -5159,6 +5204,36 @@ export type CoordinatorPool = {
       }
     },
     {
+      "name": "crunchModels",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "initialized",
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "crunchId",
+            "type": "pubkey"
+          },
+          {
+            "name": "models",
+            "type": {
+              "vec": {
+                "defined": {
+                  "name": "activeModel"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
       "name": "crunchRewards",
       "repr": {
         "kind": "c"
@@ -5315,6 +5390,20 @@ export type CoordinatorPool = {
           {
             "name": "deltaDelegation",
             "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "desiredState",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "start"
+          },
+          {
+            "name": "stop"
           }
         ]
       }

@@ -342,6 +342,9 @@
           "name": "crunch"
         },
         {
+          "name": "crunch_models"
+        },
+        {
           "name": "crunch_model_pool",
           "writable": true,
           "pda": {
@@ -4145,6 +4148,19 @@
       ]
     },
     {
+      "name": "CrunchModels",
+      "discriminator": [
+        242,
+        169,
+        218,
+        113,
+        199,
+        15,
+        159,
+        109
+      ]
+    },
+    {
       "name": "DelegationRecord",
       "discriminator": [
         203,
@@ -4655,26 +4671,55 @@
     },
     {
       "code": 6085,
+      "name": "ModelNotFoundInCrunch",
+      "msg": "Model not found in crunch"
+    },
+    {
+      "code": 6086,
       "name": "WrongShardAddress",
       "msg": "Wrong Shard address"
     },
     {
-      "code": 6086,
+      "code": 6087,
       "name": "ShardFull",
       "msg": "Shard is full"
     },
     {
-      "code": 6087,
+      "code": 6088,
       "name": "WrongShardIndex",
       "msg": "Wrong shard index"
     },
     {
-      "code": 6088,
+      "code": 6089,
       "name": "OutdatedCrunchModelAccounting",
       "msg": "Outdated crunch model accounting, needs advance"
     }
   ],
   "types": [
+    {
+      "name": "ActiveModel",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "model_key",
+            "type": "pubkey"
+          },
+          {
+            "name": "desired_state",
+            "type": {
+              "defined": {
+                "name": "DesiredState"
+              }
+            }
+          },
+          {
+            "name": "cruncher_index",
+            "type": "u16"
+          }
+        ]
+      }
+    },
     {
       "name": "AddressIndexMapItem",
       "type": {
@@ -5153,6 +5198,36 @@
       }
     },
     {
+      "name": "CrunchModels",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "initialized",
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "crunch_id",
+            "type": "pubkey"
+          },
+          {
+            "name": "models",
+            "type": {
+              "vec": {
+                "defined": {
+                  "name": "ActiveModel"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
       "name": "CrunchRewards",
       "repr": {
         "kind": "c"
@@ -5309,6 +5384,20 @@
           {
             "name": "delta_delegation",
             "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DesiredState",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "START"
+          },
+          {
+            "name": "STOP"
           }
         ]
       }

@@ -4,6 +4,7 @@ use crate::constants::{
 use crate::errors::CoordinatorPoolError;
 use crate::state::{get_shard_index, CrunchModelPool, CrunchModelShard, MODELS_PER_SHARD};
 use anchor_lang::prelude::*;
+use shared::crunch_models::CrunchModels;
 
 #[derive(Accounts)]
 #[instruction(model_shard_index: u8)]
@@ -14,6 +15,9 @@ pub struct AddCrunchModel<'info> {
     /// CHECK: The crunch this pool belongs to
     #[account()]
     pub crunch: UncheckedAccount<'info>,
+
+    #[account()]
+    pub crunch_models: Account<'info, CrunchModels>,
 
     #[account(
         mut,
@@ -44,6 +48,13 @@ pub fn add_crunch_model(
     model: Pubkey,
 ) -> Result<()> {
     let crunch_model_pool = &mut ctx.accounts.crunch_model_pool;
+    let crunch_models = &ctx.accounts.crunch_models;
+
+    let model_exists = crunch_models
+        .models
+        .iter()
+        .any(|active_model| active_model.model_key == model);
+    require!(model_exists, CoordinatorPoolError::ModelNotFoundInCrunch);
 
     let expected_shard_index = get_shard_index(crunch_model_pool.num_models);
     require_eq!(

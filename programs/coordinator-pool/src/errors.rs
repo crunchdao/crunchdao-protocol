@@ -151,6 +151,8 @@ pub enum CoordinatorPoolError {
     DelegationOverflow,
     #[msg("Model not found in shard")]
     ModelNotFound,
+    #[msg("Model not found in crunch")]
+    ModelNotFoundInCrunch,
     #[msg("Wrong Shard address")]
     WrongShardAddress,
     #[msg("Shard is full")]
