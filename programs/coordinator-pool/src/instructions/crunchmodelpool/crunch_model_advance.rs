@@ -1,5 +1,7 @@
 use crate::{
-    constants::CRUNCH_MODEL_POOL_SEED, state::CrunchModelPool,
+    constants::{CRUNCH_MODEL_POOL_SEED, CRUNCH_MODEL_POOL_SHARD_SEED},
+    errors::CoordinatorPoolError,
+    state::{CrunchModelPool, CrunchModelShard},
     utils::utils::require_crunch_from_coordinator,
 };
 use anchor_lang::prelude::*;
@@ -21,17 +23,23 @@ pub struct CrunchModelAdvance<'info> {
     pub crunch_model_pool: Account<'info, CrunchModelPool>,
 }
 
-#[derive(AnchorSerialize, AnchorDeserialize, Clone)]
+#[derive(AnchorSerialize, AnchorDeserialize, Clone, Debug)]
 pub struct CruncherModelAdvanceRequest {
     pub model: Pubkey,
     pub model_shard_index: u8,
-    pub corr: u64,
-    pub mmc: u64,
+    pub corr: i64,
+    pub mmc: i64, // Changed to i64 to support negative values (poor novelty)
+}
+
+#[derive(Debug)]
+pub struct ModelReward {
+    pub model: Pubkey,
+    pub payout: i64,
 }
 
 pub fn crunch_model_advance(
     ctx: Context<CrunchModelAdvance>,
-    _crunch_model_input: Vec<CruncherModelAdvanceRequest>,
+    crunch_model_input: Vec<CruncherModelAdvanceRequest>,
 ) -> Result<()> {
     require_crunch_from_coordinator(&ctx.accounts.crunch, &ctx.accounts.coordinator.key())?;
 
@@ -39,9 +47,88 @@ pub fn crunch_model_advance(
     let last_updated_epoch = crunch_model_pool.last_updated_epoch;
 
     msg!(
-        "Crunch model advanced for cruncn {}, advance last updated {}",
-        &ctx.accounts.crunch.key,
-        last_updated_epoch
+        "Crunch model advance for crunch {}, last_updated_epoch: {}, processing {} models",
+        ctx.accounts.crunch.key(),
+        last_updated_epoch,
+        crunch_model_input.len()
+    );
+
+    // Cache deserialized shards to avoid redundant deserializations
+    let mut rewards: Vec<ModelReward> = Vec::new();
+    let mut shard_cache: std::collections::HashMap<u8, CrunchModelShard> =
+        std::collections::HashMap::new();
+
+    for request in crunch_model_input.iter() {
+        msg!(
+            "Processing model: {}, shard: {}, corr: {}, mmc: {}",
+            request.model,
+            request.model_shard_index,
+            request.corr,
+            request.mmc
+        );
+
+        // Get or load the shard (only deserialize once per unique shard)
+        let shard = if let Some(cached_shard) = shard_cache.get(&request.model_shard_index) {
+            cached_shard
+        } else {
+            // Find and deserialize the shard
+            let expected_shard_address = Pubkey::find_program_address(
+                &[
+                    CRUNCH_MODEL_POOL_SHARD_SEED.as_bytes(),
+                    crunch_model_pool.key().as_ref(),
+                    &request.model_shard_index.to_le_bytes(),
+                ],
+                ctx.program_id,
+            )
+            .0;
+
+            let shard_account = ctx
+                .remaining_accounts
+                .iter()
+                .find(|acc| acc.key() == expected_shard_address)
+                .ok_or(CoordinatorPoolError::ShardAccountNotProvided)?;
+
+            let mut shard_data: &[u8] = &shard_account.try_borrow_data()?[8..]; // Skip discriminator
+            let deserialized_shard = CrunchModelShard::deserialize(&mut shard_data)
+                .map_err(|_| CoordinatorPoolError::FailedToDeserializeShard)?;
+
+            shard_cache.insert(request.model_shard_index, deserialized_shard);
+            shard_cache.get(&request.model_shard_index).unwrap()
+        };
+
+        // Find the model in the shard
+        let model_state = shard
+            .models
+            .iter()
+            .find(|m| m.model == request.model)
+            .ok_or(CoordinatorPoolError::ModelNotFoundInShard)?;
+
+        // Calculate reward
+        let payout = crunch_model_pool.calculate_model_reward(
+            model_state.total_stake,
+            request.corr,
+            request.mmc,
+        )?;
+
+        msg!(
+            "Model {} reward calculated: stake={}, payout={}",
+            request.model,
+            model_state.total_stake,
+            payout
+        );
+
+        rewards.push(ModelReward {
+            model: request.model,
+            payout,
+        });
+    }
+
+    // Log summary
+    let total_rewards: i64 = rewards.iter().map(|r| r.payout).sum();
+    msg!(
+        "Crunch model advance complete. Total rewards: {} (across {} models)",
+        total_rewards,
+        rewards.len()
     );
 
     Ok(())

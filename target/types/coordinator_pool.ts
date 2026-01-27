@@ -4721,6 +4721,21 @@ export type CoordinatorPool = {
       "code": 6091,
       "name": "notModelOwner",
       "msg": "Non model owner cannot stake on model"
+    },
+    {
+      "code": 6092,
+      "name": "shardAccountNotProvided",
+      "msg": "Shard account not provided in remaining accounts"
+    },
+    {
+      "code": 6093,
+      "name": "failedToDeserializeShard",
+      "msg": "Failed to deserialize shard account"
+    },
+    {
+      "code": 6094,
+      "name": "modelNotFoundInShard",
+      "msg": "Model not found in shard"
     }
   ],
   "types": [
@@ -5177,7 +5192,7 @@ export type CoordinatorPool = {
             "type": "u64"
           },
           {
-            "name": "mmFuc",
+            "name": "mmFac",
             "type": "u64"
           },
           {

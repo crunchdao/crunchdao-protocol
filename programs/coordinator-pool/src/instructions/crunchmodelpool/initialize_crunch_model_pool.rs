@@ -52,7 +52,7 @@ pub fn initialize_crunch_model_pool(
     crunch_model_pool.crunch = ctx.accounts.crunch.key();
     crunch_model_pool.staking_threshold = staking_threshold;
     crunch_model_pool.c_fac = c_fac;
-    crunch_model_pool.mm_fuc = mm_fuc;
+    crunch_model_pool.mm_fac = mm_fuc;
     crunch_model_pool.num_models = 0;
     crunch_model_pool.total_stake = 0;
     crunch_model_pool.bump = ctx.bumps.crunch_model_pool;

@@ -165,4 +165,10 @@ pub enum CoordinatorPoolError {
     InvalidCrunchModels,
     #[msg("Non model owner cannot stake on model")]
     NotModelOwner,
+    #[msg("Shard account not provided in remaining accounts")]
+    ShardAccountNotProvided,
+    #[msg("Failed to deserialize shard account")]
+    FailedToDeserializeShard,
+    #[msg("Model not found in shard")]
+    ModelNotFoundInShard,
 }
