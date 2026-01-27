@@ -45,7 +45,7 @@ pub fn add_crunch_model(
 ) -> Result<()> {
     let crunch_model_pool = &mut ctx.accounts.crunch_model_pool;
 
-    let expected_shard_index = get_shard_index(crunch_model_pool.num_models + 1);
+    let expected_shard_index = get_shard_index(crunch_model_pool.num_models);
     require_eq!(
         expected_shard_index,
         model_shard_index,

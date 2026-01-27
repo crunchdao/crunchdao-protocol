@@ -22,7 +22,7 @@ pub struct InitializeCrunchModelPool<'info> {
         seeds = [
             CRUNCH_MODEL_POOL_SHARD_SEED.as_bytes(),
             crunch_model_pool.key().as_ref(),
-            &0u32.to_le_bytes()
+            &0u8.to_le_bytes()
         ],
         bump
     )]
