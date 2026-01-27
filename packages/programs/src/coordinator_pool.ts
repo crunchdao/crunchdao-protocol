@@ -3002,6 +3002,9 @@ export type CoordinatorPool = {
           "name": "crunch"
         },
         {
+          "name": "model"
+        },
+        {
           "name": "crunchModelPool",
           "writable": true,
           "pda": {
@@ -3239,10 +3242,6 @@ export type CoordinatorPool = {
         {
           "name": "modelShardIndex",
           "type": "u8"
-        },
-        {
-          "name": "model",
-          "type": "pubkey"
         },
         {
           "name": "amount",
@@ -4206,6 +4205,19 @@ export type CoordinatorPool = {
       ]
     },
     {
+      "name": "model",
+      "discriminator": [
+        152,
+        221,
+        247,
+        122,
+        185,
+        125,
+        223,
+        151
+      ]
+    },
+    {
       "name": "positionData",
       "discriminator": [
         85,
@@ -4699,6 +4711,16 @@ export type CoordinatorPool = {
       "code": 6089,
       "name": "outdatedCrunchModelAccounting",
       "msg": "Outdated crunch model accounting, needs advance"
+    },
+    {
+      "code": 6090,
+      "name": "invalidCrunchModels",
+      "msg": "Crunch does not own the models"
+    },
+    {
+      "code": 6091,
+      "name": "notModelOwner",
+      "msg": "Non model owner cannot stake on model"
     }
   ],
   "types": [
@@ -5706,6 +5728,90 @@ export type CoordinatorPool = {
               "Amount spent from delegator emissions"
             ],
             "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "hardwareType",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "cpu"
+          },
+          {
+            "name": "gpu"
+          }
+        ]
+      }
+    },
+    {
+      "name": "model",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "initialized",
+            "type": "bool"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "modelHost",
+            "type": {
+              "defined": {
+                "name": "modelHost"
+              }
+            }
+          },
+          {
+            "name": "hardwareType",
+            "type": {
+              "defined": {
+                "name": "hardwareType"
+              }
+            }
+          },
+          {
+            "name": "submissionId",
+            "type": "string"
+          },
+          {
+            "name": "resourceId",
+            "type": "string"
+          },
+          {
+            "name": "id",
+            "type": "string"
+          },
+          {
+            "name": "signature",
+            "type": "string"
+          },
+          {
+            "name": "metadata",
+            "type": "bytes"
+          }
+        ]
+      }
+    },
+    {
+      "name": "modelHost",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "phala"
+          },
+          {
+            "name": "awsecs"
           }
         ]
       }

@@ -3,6 +3,7 @@ use crate::constants::{
 };
 use crate::errors::CoordinatorPoolError;
 use crate::state::{get_shard_index, CrunchModelPool, CrunchModelShard, MODELS_PER_SHARD};
+use crate::utils::utils::require_crunch_from_coordinator;
 use anchor_lang::prelude::*;
 use shared::crunch_models::CrunchModels;
 
@@ -49,6 +50,16 @@ pub fn add_crunch_model(
 ) -> Result<()> {
     let crunch_model_pool = &mut ctx.accounts.crunch_model_pool;
     let crunch_models = &ctx.accounts.crunch_models;
+    let payer = &ctx.accounts.payer;
+
+    let crunch = &ctx.accounts.crunch;
+    require_crunch_from_coordinator(crunch, &payer.key).unwrap();
+
+    require_eq!(
+        crunch_models.crunch_id,
+        crunch.key(),
+        CoordinatorPoolError::InvalidCrunchModels
+    );
 
     let model_exists = crunch_models
         .models

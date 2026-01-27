@@ -161,4 +161,8 @@ pub enum CoordinatorPoolError {
     WrongShardIndex,
     #[msg("Outdated crunch model accounting, needs advance")]
     OutdatedCrunchModelAccounting,
+    #[msg("Crunch does not own the models")]
+    InvalidCrunchModels,
+    #[msg("Non model owner cannot stake on model")]
+    NotModelOwner,
 }

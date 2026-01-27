@@ -66,6 +66,7 @@ pub async fn stake_on_model(
     let accounts = coordinator_pool::accounts::StakeOnModel {
         signer: signer.pubkey(),
         crunch: *crunch,
+        model: *model,
         crunch_model_pool,
         crunch_model_shard,
         pool_config,

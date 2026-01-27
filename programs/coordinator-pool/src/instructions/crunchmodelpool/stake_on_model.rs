@@ -1,8 +1,11 @@
 use anchor_lang::prelude::*;
+use shared::constants::CRUNCHER_SEED_CONSTANT;
+use shared::model::Model;
 use staking::state::StakingConfig;
 use staking::utils::get_current_epoch;
 
 use crate::constants::*;
+use crate::errors::CoordinatorPoolError;
 use crate::state::config::CoordinatorPoolConfig;
 use crate::state::{CrunchModelPool, CrunchModelShard};
 use staking::constants::{STAKING_ACCOUNT_SEED, STAKING_CONFIG_SEED};
@@ -17,6 +20,9 @@ pub struct StakeOnModel<'info> {
     /// CHECK: The crunch this pool belongs to
     #[account()]
     pub crunch: UncheckedAccount<'info>,
+
+    #[account()]
+    pub model: Account<'info, Model>,
 
     #[account(
         mut,
@@ -77,14 +83,30 @@ pub struct StakeOnModel<'info> {
 pub fn stake_on_model(
     ctx: Context<StakeOnModel>,
     _model_shard_index: u8,
-    model: Pubkey,
     amount: u64,
 ) -> Result<()> {
     let signer = ctx.accounts.signer.clone();
     let crunch_model_pool = &mut ctx.accounts.crunch_model_pool;
     let crunch_model_shard = &mut ctx.accounts.crunch_model_shard;
+    let model = &mut ctx.accounts.model;
 
-    crunch_model_pool.add_model_stake(crunch_model_shard, &model, amount, get_current_epoch()?)?;
+    let cruncher_address = Pubkey::find_program_address(
+        &[CRUNCHER_SEED_CONSTANT.as_bytes(), signer.key().as_ref()],
+        ctx.program_id,
+    )
+    .0;
+    require_eq!(
+        model.owner,
+        cruncher_address,
+        CoordinatorPoolError::NotModelOwner
+    );
+
+    crunch_model_pool.add_model_stake(
+        crunch_model_shard,
+        &model.key(),
+        amount,
+        get_current_epoch()?,
+    )?;
 
     let pool_config = &ctx.accounts.pool_config;
     let config_account = ctx.accounts.config_account.to_account_info();
@@ -96,7 +118,7 @@ pub fn stake_on_model(
 
     let target_with_parameters = staking::state::TargetWithParameters::CrunchModel {
         crunch: crunch_model_pool.crunch,
-        model: model,
+        model: model.key(),
     };
 
     // Create staking position using CPI here

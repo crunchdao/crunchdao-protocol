@@ -2996,6 +2996,9 @@
           "name": "crunch"
         },
         {
+          "name": "model"
+        },
+        {
           "name": "crunch_model_pool",
           "writable": true,
           "pda": {
@@ -3233,10 +3236,6 @@
         {
           "name": "model_shard_index",
           "type": "u8"
-        },
-        {
-          "name": "model",
-          "type": "pubkey"
         },
         {
           "name": "amount",
@@ -4200,6 +4199,19 @@
       ]
     },
     {
+      "name": "Model",
+      "discriminator": [
+        152,
+        221,
+        247,
+        122,
+        185,
+        125,
+        223,
+        151
+      ]
+    },
+    {
       "name": "PositionData",
       "discriminator": [
         85,
@@ -4693,6 +4705,16 @@
       "code": 6089,
       "name": "OutdatedCrunchModelAccounting",
       "msg": "Outdated crunch model accounting, needs advance"
+    },
+    {
+      "code": 6090,
+      "name": "InvalidCrunchModels",
+      "msg": "Crunch does not own the models"
+    },
+    {
+      "code": 6091,
+      "name": "NotModelOwner",
+      "msg": "Non model owner cannot stake on model"
     }
   ],
   "types": [
@@ -5700,6 +5722,90 @@
               "Amount spent from delegator emissions"
             ],
             "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "HardwareType",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "CPU"
+          },
+          {
+            "name": "GPU"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Model",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "initialized",
+            "type": "bool"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "model_host",
+            "type": {
+              "defined": {
+                "name": "ModelHost"
+              }
+            }
+          },
+          {
+            "name": "hardware_type",
+            "type": {
+              "defined": {
+                "name": "HardwareType"
+              }
+            }
+          },
+          {
+            "name": "submission_id",
+            "type": "string"
+          },
+          {
+            "name": "resource_id",
+            "type": "string"
+          },
+          {
+            "name": "id",
+            "type": "string"
+          },
+          {
+            "name": "signature",
+            "type": "string"
+          },
+          {
+            "name": "metadata",
+            "type": "bytes"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ModelHost",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "PHALA"
+          },
+          {
+            "name": "AWSECS"
           }
         ]
       }

@@ -254,9 +254,8 @@ pub mod coordinator_pool {
     pub fn stake_on_model(
         ctx: Context<StakeOnModel>,
         model_shard_index: u8,
-        model: Pubkey,
         amount: u64,
     ) -> Result<()> {
-        instructions::crunchmodelpool::stake_on_model(ctx, model_shard_index, model, amount)
+        instructions::crunchmodelpool::stake_on_model(ctx, model_shard_index, amount)
     }
 }

@@ -12,4 +12,5 @@ pub mod constants;
 pub mod coordinator;
 pub mod crunch;
 pub mod crunch_models;
+pub mod model;
 pub mod utils;
