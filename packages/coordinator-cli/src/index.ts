@@ -14,6 +14,7 @@ import { DepositRewardCommand } from "./commands/deposit-reward";
 import { EndCommand } from "./commands/end";
 import { MarginCommand } from "./commands/margin";
 import { DrainCommand } from "./commands/drain";
+import { SweepTokenAccountsCommand } from "./commands/sweep-token-accounts";
 import { CheckpointCommand } from "./commands/checkpoint";
 import { ListCrunchesCommand } from "./commands/list-crunches";
 import { CheckPrizeAtasCommand } from "./commands/check-prize-atas";
@@ -235,6 +236,18 @@ crunchCommand
     handleAsyncCommand(async (crunchName) => {
       const opts = program.opts();
       const cmd = new DrainCommand(opts);
+      await cmd.execute(crunchName);
+    })
+  );
+
+crunchCommand
+  .command("sweep-token-accounts")
+  .description("Sweep tokens from incorrect accounts to the reward vault")
+  .argument("<crunchName>", "Name of the crunch")
+  .action(
+    handleAsyncCommand(async (crunchName) => {
+      const opts = program.opts();
+      const cmd = new SweepTokenAccountsCommand(opts);
       await cmd.execute(crunchName);
     })
   );

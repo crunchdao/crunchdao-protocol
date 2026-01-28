@@ -280,6 +280,13 @@ pub mod coordinator {
     pub fn reset_hotkey(ctx: Context<ResetHotkey>, hotkey: Pubkey) -> Result<()> {
         instructions::reset_hotkey(ctx, hotkey)
     }
+
+    pub fn sweep_token_accounts<'info>(
+        ctx: Context<'_, '_, 'info, 'info, SweepTokenAccounts<'info>>,
+        crunch_name: String,
+    ) -> Result<()> {
+        instructions::sweep_token_accounts::sweep_token_accounts(ctx, crunch_name)
+    }
 }
 
 #[cfg(test)]
