@@ -288,6 +288,17 @@ pub async fn setup_map_address_env() -> MapAddressTestEnv {
 pub async fn invoke_map_address(
     env: &mut MapAddressTestEnv,
 ) -> Result<(), Box<dyn std::error::Error>> {
+    // Fetch the coordinator_pool_data pubkey from pool_config
+    let pool_config_pubkey = env.pool_config_pubkey;
+    let pool_config_account = env
+        .banks_client()
+        .get_account(pool_config_pubkey)
+        .await
+        .unwrap()
+        .expect("pool_config");
+    let mut pool_config_data_slice = pool_config_account.data.as_slice();
+    let pool_config = CoordinatorPoolConfig::try_deserialize(&mut pool_config_data_slice).unwrap();
+
     let ix = {
         let accounts = MapAddressToNextIndex {
             payer: env.payer.pubkey(),
@@ -295,6 +306,7 @@ pub async fn invoke_map_address(
             payout_claim_record: env.claim_record_pubkey,
             coordinator: env.coordinator_pubkey,
             pool_config: env.pool_config_pubkey,
+            coordinator_pool_data: pool_config.coordinator_pool_data,
             address_index_map: env.address_index_map_pubkey,
             address_index_map_item: env.address_index_map_item_pubkey,
             epoch_claim_record: env.epoch_claim_record_pubkey,

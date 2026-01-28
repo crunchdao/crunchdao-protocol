@@ -1980,6 +1980,12 @@
           }
         },
         {
+          "name": "coordinator_pool_data",
+          "relations": [
+            "pool_config"
+          ]
+        },
+        {
           "name": "address_index_map",
           "writable": true,
           "relations": [
@@ -4165,10 +4171,15 @@
     },
     {
       "code": 6083,
-      "name": "DelegationUnderflow"
+      "name": "CoordinatorNotActive",
+      "msg": "Coordinator must be active"
     },
     {
       "code": 6084,
+      "name": "DelegationUnderflow"
+    },
+    {
+      "code": 6085,
       "name": "DelegationOverflow"
     }
   ],

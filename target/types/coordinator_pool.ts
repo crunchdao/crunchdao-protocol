@@ -1986,6 +1986,12 @@ export type CoordinatorPool = {
           }
         },
         {
+          "name": "coordinatorPoolData",
+          "relations": [
+            "poolConfig"
+          ]
+        },
+        {
           "name": "addressIndexMap",
           "writable": true,
           "relations": [
@@ -4171,10 +4177,15 @@ export type CoordinatorPool = {
     },
     {
       "code": 6083,
-      "name": "delegationUnderflow"
+      "name": "coordinatorNotActive",
+      "msg": "Coordinator must be active"
     },
     {
       "code": 6084,
+      "name": "delegationUnderflow"
+    },
+    {
+      "code": 6085,
       "name": "delegationOverflow"
     }
   ],
