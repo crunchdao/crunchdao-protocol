@@ -20,6 +20,7 @@ import {
   registerCoordinator,
   setCoordinatorEmissionConfigInstruction,
   advanceEpoch,
+  approveCoordinator,
 } from "@crunchdao/sdk";
 import { getStakingAccountAddress } from "@crunchdao/sdk/pdas";
 
@@ -538,6 +539,10 @@ describe("test the poolprogram with coordinator wallet", () => {
     let coordinatorProgram = await setupProgram(COORDINATOR_STAKING_KEYPAIR);
 
     await registerCoordinator(coordinatorProgram, "coordinator for staking spec");
+
+    // Approve the coordinator (admin action)
+    const authorityProgram = await setupProgram(AUTHORITY_KEYPAIR);
+    await approveCoordinator(authorityProgram, COORDINATOR_STAKING_KEYPAIR.publicKey);
 
     //need to advance before we can stake now
     try {
