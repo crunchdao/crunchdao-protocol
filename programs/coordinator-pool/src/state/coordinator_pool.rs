@@ -443,8 +443,7 @@ impl CoordinatorPoolData {
             );
 
             // Expire old emissions from fund budget that haven't been spent
-            let expired =
-                self.fund_budget[coordinator_index].expire_old_emissions(epoch_advance_to)?;
+            let expired = self.fund_budget[coordinator_index].expire_old_emissions()?;
             total_expired += expired;
 
             // Calculate combined emission bucket (base + season) for this coordinator
