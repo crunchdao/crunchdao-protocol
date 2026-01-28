@@ -124,18 +124,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Download build artifacts
-        uses: actions/download-artifact@v4
-        with:
-          name: program-builds-${{ github.sha }}
-          path: target/
-
       - name: Cache cargo artifacts
         uses: Swatinem/rust-cache@v2
         with:
           shared-key: "rust-build"
           workspaces: |
             . -> target
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: program-builds-${{ github.sha }}
+          path: _artifacts/
+
+      - name: Copy artifacts to target directory
+        run: |
+          mkdir -p target/deploy target/idl target/types
+          cp -r _artifacts/target/deploy/*.so target/deploy/
+          cp -r _artifacts/target/idl/*.json target/idl/
+          cp -r _artifacts/target/types/*.ts target/types/
+          ls -lh target/deploy/*.so
 
       - uses: solana-developers/github-actions/extract-versions@v0.2.5
         id: versions
@@ -227,18 +235,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Download build artifacts
-        uses: actions/download-artifact@v4
-        with:
-          name: program-builds-${{ github.sha }}
-          path: target/
-
       - name: Cache cargo artifacts
         uses: Swatinem/rust-cache@v2
         with:
           shared-key: "rust-build"
           workspaces: |
             . -> target
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: program-builds-${{ github.sha }}
+          path: _artifacts/
+
+      - name: Copy artifacts to target directory
+        run: |
+          mkdir -p target/deploy target/idl target/types
+          cp -r _artifacts/target/deploy/*.so target/deploy/
+          cp -r _artifacts/target/idl/*.json target/idl/
+          cp -r _artifacts/target/types/*.ts target/types/
+          ls -lh target/deploy/*.so
 
       - uses: solana-developers/github-actions/extract-versions@v0.2.5
         id: versions
