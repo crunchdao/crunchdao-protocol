@@ -243,12 +243,8 @@ pub mod coordinator_pool {
         )
     }
 
-    pub fn add_model(
-        ctx: Context<AddCrunchModel>,
-        model_shard_index: u8,
-        model: Pubkey,
-    ) -> Result<()> {
-        instructions::crunchmodelpool::add_crunch_model(ctx, model_shard_index, model)
+    pub fn add_model(ctx: Context<AddCrunchModel>, model_shard_index: u8) -> Result<()> {
+        instructions::crunchmodelpool::add_crunch_model(ctx, model_shard_index)
     }
 
     pub fn stake_on_model(

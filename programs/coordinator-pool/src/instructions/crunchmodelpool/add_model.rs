@@ -5,7 +5,10 @@ use crate::errors::CoordinatorPoolError;
 use crate::state::{get_shard_index, CrunchModelPool, CrunchModelShard, MODELS_PER_SHARD};
 use crate::utils::utils::require_crunch_from_coordinator;
 use anchor_lang::prelude::*;
+use shared::checkpoint::CheckpointClaimRecord;
+use shared::constants::CHECKPOINT_CLAIM_RECORD_SEED_CONSTANT;
 use shared::crunch_models::CrunchModels;
+use shared::model::Model;
 
 #[derive(Accounts)]
 #[instruction(model_shard_index: u8)]
@@ -19,6 +22,15 @@ pub struct AddCrunchModel<'info> {
 
     #[account()]
     pub crunch_models: Account<'info, CrunchModels>,
+
+    #[account()]
+    pub model: Account<'info, Model>,
+
+    #[account(
+        seeds = [CHECKPOINT_CLAIM_RECORD_SEED_CONSTANT.as_bytes(), crunch.key().as_ref(), model.owner.key().as_ref()],
+        bump,
+    )]
+    pub payout_claim_record: Account<'info, CheckpointClaimRecord>,
 
     #[account(
         mut,
@@ -43,14 +55,12 @@ pub struct AddCrunchModel<'info> {
     pub system_program: Program<'info, System>,
 }
 
-pub fn add_crunch_model(
-    ctx: Context<AddCrunchModel>,
-    model_shard_index: u8,
-    model: Pubkey,
-) -> Result<()> {
+pub fn add_crunch_model(ctx: Context<AddCrunchModel>, model_shard_index: u8) -> Result<()> {
     let crunch_model_pool = &mut ctx.accounts.crunch_model_pool;
     let crunch_models = &ctx.accounts.crunch_models;
     let payer = &ctx.accounts.payer;
+    let model = &ctx.accounts.model;
+    let payout_claim_record = &ctx.accounts.payout_claim_record;
 
     let crunch = &ctx.accounts.crunch;
     require_crunch_from_coordinator(crunch, &payer.key).unwrap();
@@ -64,7 +74,7 @@ pub fn add_crunch_model(
     let model_exists = crunch_models
         .models
         .iter()
-        .any(|active_model| active_model.model_key == model);
+        .any(|active_model| active_model.model_key == model.key());
     require!(model_exists, CoordinatorPoolError::ModelNotFoundInCrunch);
 
     let expected_shard_index = get_shard_index(crunch_model_pool.num_models);
@@ -104,7 +114,8 @@ pub fn add_crunch_model(
     }
 
     shard.models.push(crate::state::CrunchModelDelegationState {
-        model,
+        cruncher_index: payout_claim_record.cruncher_index,
+        model: model.key(),
         total_stake: 0,
         delta_stake: 0,
     });
@@ -113,7 +124,7 @@ pub fn add_crunch_model(
 
     msg!(
         "Added model {} to shard {} (total models: {})",
-        model,
+        model.key(),
         shard.shard_index,
         crunch_model_pool.num_models
     );

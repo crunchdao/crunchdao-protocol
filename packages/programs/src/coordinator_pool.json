@@ -345,6 +345,60 @@
           "name": "crunch_models"
         },
         {
+          "name": "model"
+        },
+        {
+          "name": "payout_claim_record",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  97,
+                  121,
+                  111,
+                  117,
+                  116,
+                  95,
+                  99,
+                  104,
+                  101,
+                  99,
+                  107,
+                  112,
+                  111,
+                  105,
+                  110,
+                  116,
+                  95,
+                  99,
+                  108,
+                  97,
+                  105,
+                  109,
+                  95,
+                  114,
+                  101,
+                  99,
+                  111,
+                  114,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              },
+              {
+                "kind": "account",
+                "path": "model.owner",
+                "account": "Model"
+              }
+            ]
+          }
+        },
+        {
           "name": "crunch_model_pool",
           "writable": true,
           "pda": {
@@ -431,10 +485,6 @@
         {
           "name": "model_shard_index",
           "type": "u8"
-        },
-        {
-          "name": "model",
-          "type": "pubkey"
         }
       ]
     },
@@ -5152,6 +5202,10 @@
           {
             "name": "model",
             "type": "pubkey"
+          },
+          {
+            "name": "cruncher_index",
+            "type": "u16"
           },
           {
             "name": "total_stake",

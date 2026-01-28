@@ -36,10 +36,7 @@ impl CrunchModelPool {
     ) -> Result<()> {
         self.assert_up_to_date(current_epoch)?;
         self.total_stake = self.total_stake.saturating_add(amount);
-        let is_new_model = model_shard.add_model_stake(model, amount)?;
-        if is_new_model {
-            self.num_models = self.num_models.saturating_add(1);
-        }
+        model_shard.add_model_stake(model, amount)?;
         Ok(())
     }
 
@@ -128,25 +125,18 @@ pub struct CrunchModelShard {
 }
 
 impl CrunchModelShard {
-    pub fn add_model_stake(&mut self, model: &Pubkey, amount: u64) -> Result<bool> {
+    pub fn add_model_stake(&mut self, model: &Pubkey, amount: u64) -> Result<()> {
         let model_option = self.models.iter_mut().find(|m| m.model == *model);
-        if let Some(model) = model_option {
-            model.delta_stake = model.delta_stake.saturating_add(amount.try_into()?);
-            Ok(false)
-        } else {
-            self.models.push(CrunchModelDelegationState {
-                total_stake: 0,
-                delta_stake: amount.try_into()?,
-                model: *model,
-            });
-            Ok(true)
-        }
+        let model = model_option.ok_or(CoordinatorPoolError::ModelNotFoundInShard)?;
+        model.delta_stake = model.delta_stake.saturating_add(amount.try_into()?);
+        Ok(())
     }
 }
 
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Debug, PartialEq, Eq, InitSpace)]
 pub struct CrunchModelDelegationState {
     pub model: Pubkey,
+    pub cruncher_index: u16,
     pub total_stake: u64,
     pub delta_stake: i64,
 }

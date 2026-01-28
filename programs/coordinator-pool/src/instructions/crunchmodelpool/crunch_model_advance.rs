@@ -1,14 +1,14 @@
 use crate::{
-    constants::{CRUNCH_MODEL_POOL_SEED, CRUNCH_MODEL_POOL_SHARD_SEED},
+    constants::{ANCHOR_DISCRIMINATOR, CRUNCH_MODEL_POOL_SEED, CRUNCH_MODEL_POOL_SHARD_SEED},
     errors::CoordinatorPoolError,
-    state::{CrunchModelPool, CrunchModelShard},
+    state::{CrunchModelPool, CrunchModelReward, CrunchModelRewards, CrunchModelShard},
     utils::utils::require_crunch_from_coordinator,
 };
 use anchor_lang::prelude::*;
 
 #[derive(Accounts)]
 pub struct CrunchModelAdvance<'info> {
-    /// The coordinator creating the emission checkpoint (must be a signer)
+    #[account(mut)]
     pub coordinator: Signer<'info>,
 
     /// CHECK: Manual deserialization to extract and verify coordinator field
@@ -21,6 +21,17 @@ pub struct CrunchModelAdvance<'info> {
         bump = crunch_model_pool.bump,
     )]
     pub crunch_model_pool: Account<'info, CrunchModelPool>,
+
+    #[account(
+        init,
+        payer = coordinator,
+        space = ANCHOR_DISCRIMINATOR + CrunchModelRewards::INIT_SPACE,
+        seeds = [CRUNCH_MODEL_POOL_SEED.as_bytes(), crunch.key().as_ref()],
+        bump
+    )]
+    pub crunch_model_rewards: Account<'info, CrunchModelRewards>,
+
+    pub system_program: Program<'info, System>,
 }
 
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Debug)]
@@ -43,9 +54,15 @@ pub fn crunch_model_advance(
 ) -> Result<()> {
     require_crunch_from_coordinator(&ctx.accounts.crunch, &ctx.accounts.coordinator.key())?;
 
-    let crunch_model_pool = &ctx.accounts.crunch_model_pool;
-    let last_updated_epoch = crunch_model_pool.last_updated_epoch;
+    let crunch_model_pool = &mut ctx.accounts.crunch_model_pool;
+    let crunch_model_rewards = &mut ctx.accounts.crunch_model_rewards;
 
+    crunch_model_rewards.bump = ctx.bumps.crunch_model_rewards;
+    crunch_model_rewards.epoch = crunch_model_pool.last_updated_epoch;
+    crunch_model_rewards.crunch = ctx.accounts.crunch.key();
+    crunch_model_rewards.rewards = Vec::new();
+
+    let last_updated_epoch = crunch_model_pool.last_updated_epoch;
     msg!(
         "Crunch model advance for crunch {}, last_updated_epoch: {}, processing {} models",
         ctx.accounts.crunch.key(),
@@ -54,10 +71,10 @@ pub fn crunch_model_advance(
     );
 
     // Cache deserialized shards to avoid redundant deserializations
-    let mut rewards: Vec<ModelReward> = Vec::new();
     let mut shard_cache: std::collections::HashMap<u8, CrunchModelShard> =
         std::collections::HashMap::new();
 
+    let mut total_rewards: i64 = 0;
     for request in crunch_model_input.iter() {
         msg!(
             "Processing model: {}, shard: {}, corr: {}, mmc: {}",
@@ -104,7 +121,7 @@ pub fn crunch_model_advance(
             .ok_or(CoordinatorPoolError::ModelNotFoundInShard)?;
 
         // Calculate reward
-        let payout = crunch_model_pool.calculate_model_reward(
+        let reward = crunch_model_pool.calculate_model_reward(
             model_state.total_stake,
             request.corr,
             request.mmc,
@@ -114,22 +131,24 @@ pub fn crunch_model_advance(
             "Model {} reward calculated: stake={}, payout={}",
             request.model,
             model_state.total_stake,
-            payout
+            reward
         );
 
-        rewards.push(ModelReward {
-            model: request.model,
-            payout,
+        crunch_model_rewards.rewards.push(CrunchModelReward {
+            claimed: false,
+            reward,
+            cruncher_index: model_state.cruncher_index,
         });
+        total_rewards = total_rewards.saturating_add(reward);
     }
 
     // Log summary
-    let total_rewards: i64 = rewards.iter().map(|r| r.payout).sum();
     msg!(
         "Crunch model advance complete. Total rewards: {} (across {} models)",
         total_rewards,
-        rewards.len()
+        crunch_model_rewards.rewards.len()
     );
 
+    crunch_model_pool.last_updated_epoch = crunch_model_pool.last_updated_epoch.saturating_add(1);
     Ok(())
 }

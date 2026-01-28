@@ -351,6 +351,60 @@ export type CoordinatorPool = {
           "name": "crunchModels"
         },
         {
+          "name": "model"
+        },
+        {
+          "name": "payoutClaimRecord",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  97,
+                  121,
+                  111,
+                  117,
+                  116,
+                  95,
+                  99,
+                  104,
+                  101,
+                  99,
+                  107,
+                  112,
+                  111,
+                  105,
+                  110,
+                  116,
+                  95,
+                  99,
+                  108,
+                  97,
+                  105,
+                  109,
+                  95,
+                  114,
+                  101,
+                  99,
+                  111,
+                  114,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              },
+              {
+                "kind": "account",
+                "path": "model.owner",
+                "account": "model"
+              }
+            ]
+          }
+        },
+        {
           "name": "crunchModelPool",
           "writable": true,
           "pda": {
@@ -437,10 +491,6 @@ export type CoordinatorPool = {
         {
           "name": "modelShardIndex",
           "type": "u8"
-        },
-        {
-          "name": "model",
-          "type": "pubkey"
         }
       ]
     },
@@ -5158,6 +5208,10 @@ export type CoordinatorPool = {
           {
             "name": "model",
             "type": "pubkey"
+          },
+          {
+            "name": "cruncherIndex",
+            "type": "u16"
           },
           {
             "name": "totalStake",
