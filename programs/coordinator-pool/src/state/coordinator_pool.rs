@@ -543,7 +543,9 @@ impl CoordinatorPoolData {
         self.claimable_rewards = self
             .claimable_rewards
             .checked_add(total_epoch_emissions)
-            .ok_or(CoordinatorPoolError::GenericOverflow)?;
+            .ok_or(CoordinatorPoolError::GenericOverflow)?
+            .checked_sub(total_expired)
+            .ok_or(CoordinatorPoolError::GenericUnderflow)?;
         self.num_events += 1;
         self.last_updated_epoch = epoch_advance_to;
 
@@ -2329,7 +2331,7 @@ mod tests {
     }
 
     #[test]
-    fn test_advance_does_not_deduct_expired_from_claimable_rewards() {
+    fn test_advance_deducts_expired_from_claimable_rewards() {
         let mut pool_data = unsafe {
             let layout = std::alloc::Layout::new::<CoordinatorPoolData>();
             let ptr = std::alloc::alloc_zeroed(layout) as *mut CoordinatorPoolData;
@@ -2384,16 +2386,13 @@ mod tests {
         };
         let _ = pool_data.advance(params);
 
-        // AUDIT-33 FIX: Each advance adds 610 to claimable_rewards and 390 to fund_budget
-        // On 53rd advance: +610 claimable (expired funds do NOT reduce claimable_rewards)
-        // The 390 expired from fund_budget, but those funds were never added to claimable_rewards
-        // because they never drained (expiration happens before draining)
-        // Expected: 31720 + 610 = 32330
-        assert_eq!(pool_data.claimable_rewards, 32330);
-        assert_eq!(
-            pool_data.claimable_rewards,
-            claimable_after_52 + 610,
-            "claimable_rewards should increase by emissions, expired funds should NOT be subtracted"
+        // Each advance adds 610 to claimable_rewards and 390 to fund_budget
+        // On 53rd advance: +610 claimable, -390 expired from fund_budget
+        // Expected: 31720 + 610 - 390 = 31940
+        assert_eq!(pool_data.claimable_rewards, 31940);
+        assert!(
+            pool_data.claimable_rewards < claimable_after_52 + 610,
+            "claimable_rewards should be less than if no expiration occurred"
         );
     }
 }
