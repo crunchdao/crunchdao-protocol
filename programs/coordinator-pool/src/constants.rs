@@ -20,6 +20,10 @@ pub const COORDINATOR_POOL_CONFIG: &str = "coordinator_pool_config_v3";
 pub const DELEGATION_RECORD: &str = "delegation_record";
 #[constant]
 pub const EPOCH_CLAIM_RECORD: &str = "epoch_claim_record";
+
+#[constant]
+pub const EPOCH_CLAIM_RECORD_PROVIDER: &str = "epoch_claim_record_provider";
+
 #[constant]
 pub const SLASH_EVENT_SEED: &str = "slash-event";
 #[constant]

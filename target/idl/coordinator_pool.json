@@ -1119,8 +1119,9 @@
           ]
         },
         {
-          "name": "epoch_claim_record",
+          "name": "epoch_claim_record_maybe",
           "writable": true,
+          "optional": true,
           "pda": {
             "seeds": [
               {
@@ -1144,6 +1145,55 @@
                   111,
                   114,
                   100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "coordinator"
+              },
+              {
+                "kind": "account",
+                "path": "payer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "epoch_claim_record_provider_maybe",
+          "writable": true,
+          "optional": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  101,
+                  112,
+                  111,
+                  99,
+                  104,
+                  95,
+                  99,
+                  108,
+                  97,
+                  105,
+                  109,
+                  95,
+                  114,
+                  101,
+                  99,
+                  111,
+                  114,
+                  100,
+                  95,
+                  112,
+                  114,
+                  111,
+                  118,
+                  105,
+                  100,
+                  101,
+                  114
                 ]
               },
               {
@@ -4720,10 +4770,15 @@
     },
     {
       "code": 6082,
-      "name": "DelegationUnderflow"
+      "name": "MissingCruncherClaimRecord",
+      "msg": "Cruncher claim record is missing"
     },
     {
       "code": 6083,
+      "name": "DelegationUnderflow"
+    },
+    {
+      "code": 6084,
       "name": "DelegationOverflow"
     },
     {
@@ -6138,6 +6193,11 @@
       "name": "EPOCH_CLAIM_RECORD",
       "type": "string",
       "value": "\"epoch_claim_record\""
+    },
+    {
+      "name": "EPOCH_CLAIM_RECORD_PROVIDER",
+      "type": "string",
+      "value": "\"epoch_claim_record_provider\""
     },
     {
       "name": "SLASH_EVENT_SEED",

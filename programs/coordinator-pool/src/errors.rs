@@ -147,6 +147,8 @@ pub enum CoordinatorPoolError {
     ComputeProviderNotRegisteredForCrunch,
     #[msg("Cannot claim future epoch")]
     EpochClaimNeedsAdvance,
+    #[msg("Cruncher claim record is missing")]
+    MissingCruncherClaimRecord,
     DelegationUnderflow,
     DelegationOverflow,
     #[msg("Model not found in shard")]

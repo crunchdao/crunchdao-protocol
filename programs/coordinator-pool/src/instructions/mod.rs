@@ -42,3 +42,5 @@ pub use map_address_to_index::*;
 
 pub mod crunchmodelpool;
 pub use crunchmodelpool::*;
+pub mod register_provider;
+pub use register_provider::*;
