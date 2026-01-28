@@ -14,6 +14,7 @@ pub struct CrunchModelPool {
     pub mm_fac: u64,
     pub num_models: u16,
     pub total_stake: u64,
+    pub delta_stake: i64,
     pub bump: u8,
 }
 
@@ -27,6 +28,30 @@ impl CrunchModelPool {
         Ok(())
     }
 
+    pub fn advance_delta_delegation(&mut self) -> Result<()> {
+        let total_stake = self.total_stake as i128;
+        let delta_stake = self.delta_stake as i128;
+
+        let total_new_stake = total_stake
+            .checked_add(delta_stake)
+            .ok_or(CoordinatorPoolError::DelegationOverflow)?;
+
+        require!(
+            total_new_stake >= 0,
+            CoordinatorPoolError::DelegationUnderflow
+        );
+
+        require!(
+            total_new_stake <= u64::MAX as i128,
+            CoordinatorPoolError::DelegationOverflow
+        );
+
+        self.total_stake = total_new_stake.try_into()?;
+        self.delta_stake = 0;
+
+        Ok(())
+    }
+
     pub fn add_model_stake(
         &mut self,
         model_shard: &mut CrunchModelShard,
@@ -35,7 +60,17 @@ impl CrunchModelPool {
         current_epoch: u64,
     ) -> Result<()> {
         self.assert_up_to_date(current_epoch)?;
-        self.total_stake = self.total_stake.saturating_add(amount);
+        let total_del_stake = self.delta_stake as i128;
+        let stake_amount = amount as i128;
+        let total_new_del_stake = total_del_stake
+            .checked_add(stake_amount)
+            .ok_or(CoordinatorPoolError::DelegationOverflow)?;
+        require!(
+            total_new_del_stake <= i64::MAX as i128,
+            CoordinatorPoolError::DelegationOverflow
+        );
+
+        self.delta_stake = total_new_del_stake as i64;
         model_shard.add_model_stake(model, amount)?;
         Ok(())
     }
@@ -129,6 +164,32 @@ impl CrunchModelShard {
         let model_option = self.models.iter_mut().find(|m| m.model == *model);
         let model = model_option.ok_or(CoordinatorPoolError::ModelNotFoundInShard)?;
         model.delta_stake = model.delta_stake.saturating_add(amount.try_into()?);
+        Ok(())
+    }
+
+    pub fn advance_delta_delegation(&mut self) -> Result<()> {
+        for model in self.models.iter_mut() {
+            let total_stake = model.total_stake as i128;
+            let delta_stake = model.delta_stake as i128;
+
+            let total_new_stake = total_stake
+                .checked_add(delta_stake)
+                .ok_or(CoordinatorPoolError::DelegationOverflow)?;
+
+            require!(
+                total_new_stake >= 0,
+                CoordinatorPoolError::DelegationUnderflow
+            );
+
+            require!(
+                total_new_stake <= u64::MAX as i128,
+                CoordinatorPoolError::DelegationOverflow
+            );
+
+            model.total_stake = total_new_stake.try_into()?;
+            model.delta_stake = 0;
+        }
+
         Ok(())
     }
 }

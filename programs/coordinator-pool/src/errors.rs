@@ -171,6 +171,8 @@ pub enum CoordinatorPoolError {
     ShardAccountNotProvided,
     #[msg("Failed to deserialize shard account")]
     FailedToDeserializeShard,
+    #[msg("Failed to serialize shard account")]
+    FailedToSerializeShard,
     #[msg("Model not found in shard")]
     ModelNotFoundInShard,
 }

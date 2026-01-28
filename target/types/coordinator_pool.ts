@@ -4788,57 +4788,62 @@ export type CoordinatorPool = {
       "name": "delegationOverflow"
     },
     {
-      "code": 6084,
+      "code": 6085,
       "name": "modelNotFound",
       "msg": "Model not found in shard"
     },
     {
-      "code": 6085,
+      "code": 6086,
       "name": "modelNotFoundInCrunch",
       "msg": "Model not found in crunch"
     },
     {
-      "code": 6086,
+      "code": 6087,
       "name": "wrongShardAddress",
       "msg": "Wrong Shard address"
     },
     {
-      "code": 6087,
+      "code": 6088,
       "name": "shardFull",
       "msg": "Shard is full"
     },
     {
-      "code": 6088,
+      "code": 6089,
       "name": "wrongShardIndex",
       "msg": "Wrong shard index"
     },
     {
-      "code": 6089,
+      "code": 6090,
       "name": "outdatedCrunchModelAccounting",
       "msg": "Outdated crunch model accounting, needs advance"
     },
     {
-      "code": 6090,
+      "code": 6091,
       "name": "invalidCrunchModels",
       "msg": "Crunch does not own the models"
     },
     {
-      "code": 6091,
+      "code": 6092,
       "name": "notModelOwner",
       "msg": "Non model owner cannot stake on model"
     },
     {
-      "code": 6092,
+      "code": 6093,
       "name": "shardAccountNotProvided",
       "msg": "Shard account not provided in remaining accounts"
     },
     {
-      "code": 6093,
+      "code": 6094,
       "name": "failedToDeserializeShard",
       "msg": "Failed to deserialize shard account"
     },
     {
-      "code": 6094,
+      "code": 6095,
+      "name": "failedToSerializeShard",
+      "msg": "Failed to serialize shard account"
+    },
+    {
+      "code": 6096,
       "name": "modelNotFoundInShard",
       "msg": "Model not found in shard"
     }
@@ -5311,6 +5316,10 @@ export type CoordinatorPool = {
           {
             "name": "totalStake",
             "type": "u64"
+          },
+          {
+            "name": "deltaStake",
+            "type": "i64"
           },
           {
             "name": "bump",
