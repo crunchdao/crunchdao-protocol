@@ -124,17 +124,36 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Cache cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: "rust-build"
+          workspaces: |
+            . -> target
+
       - name: Download build artifacts
         uses: actions/download-artifact@v4
         with:
           name: program-builds-${{ github.sha }}
-          path: target/
+          path: _artifacts/
 
-      - name: Cache cargo artifacts
-        uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: |
-            . -> target
+      - name: Copy artifacts to target directory
+        run: |
+          echo "Contents of _artifacts:"
+          find _artifacts -type f
+          mkdir -p target/deploy target/idl target/types
+          # Try with preserved paths first, fallback to flat structure
+          if [ -d "_artifacts/target" ]; then
+            cp _artifacts/target/deploy/*.so target/deploy/
+            cp _artifacts/target/idl/*.json target/idl/
+            cp _artifacts/target/types/*.ts target/types/
+          else
+            cp _artifacts/*.so target/deploy/
+            cp _artifacts/*.json target/idl/
+            cp _artifacts/*.ts target/types/
+          fi
+          echo "Copied artifacts:"
+          ls -lh target/deploy/*.so
 
       - uses: solana-developers/github-actions/extract-versions@v0.2.5
         id: versions
@@ -226,17 +245,36 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Cache cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: "rust-build"
+          workspaces: |
+            . -> target
+
       - name: Download build artifacts
         uses: actions/download-artifact@v4
         with:
           name: program-builds-${{ github.sha }}
-          path: target/
+          path: _artifacts/
 
-      - name: Cache cargo artifacts
-        uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: |
-            . -> target
+      - name: Copy artifacts to target directory
+        run: |
+          echo "Contents of _artifacts:"
+          find _artifacts -type f
+          mkdir -p target/deploy target/idl target/types
+          # Try with preserved paths first, fallback to flat structure
+          if [ -d "_artifacts/target" ]; then
+            cp _artifacts/target/deploy/*.so target/deploy/
+            cp _artifacts/target/idl/*.json target/idl/
+            cp _artifacts/target/types/*.ts target/types/
+          else
+            cp _artifacts/*.so target/deploy/
+            cp _artifacts/*.json target/idl/
+            cp _artifacts/*.ts target/types/
+          fi
+          echo "Copied artifacts:"
+          ls -lh target/deploy/*.so
 
       - uses: solana-developers/github-actions/extract-versions@v0.2.5
         id: versions
