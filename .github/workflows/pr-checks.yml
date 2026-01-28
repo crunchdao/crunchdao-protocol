@@ -139,10 +139,20 @@ jobs:
 
       - name: Copy artifacts to target directory
         run: |
+          echo "Contents of _artifacts:"
+          find _artifacts -type f
           mkdir -p target/deploy target/idl target/types
-          cp -r _artifacts/target/deploy/*.so target/deploy/
-          cp -r _artifacts/target/idl/*.json target/idl/
-          cp -r _artifacts/target/types/*.ts target/types/
+          # Try with preserved paths first, fallback to flat structure
+          if [ -d "_artifacts/target" ]; then
+            cp _artifacts/target/deploy/*.so target/deploy/
+            cp _artifacts/target/idl/*.json target/idl/
+            cp _artifacts/target/types/*.ts target/types/
+          else
+            cp _artifacts/*.so target/deploy/
+            cp _artifacts/*.json target/idl/
+            cp _artifacts/*.ts target/types/
+          fi
+          echo "Copied artifacts:"
           ls -lh target/deploy/*.so
 
       - uses: solana-developers/github-actions/extract-versions@v0.2.5
@@ -250,10 +260,20 @@ jobs:
 
       - name: Copy artifacts to target directory
         run: |
+          echo "Contents of _artifacts:"
+          find _artifacts -type f
           mkdir -p target/deploy target/idl target/types
-          cp -r _artifacts/target/deploy/*.so target/deploy/
-          cp -r _artifacts/target/idl/*.json target/idl/
-          cp -r _artifacts/target/types/*.ts target/types/
+          # Try with preserved paths first, fallback to flat structure
+          if [ -d "_artifacts/target" ]; then
+            cp _artifacts/target/deploy/*.so target/deploy/
+            cp _artifacts/target/idl/*.json target/idl/
+            cp _artifacts/target/types/*.ts target/types/
+          else
+            cp _artifacts/*.so target/deploy/
+            cp _artifacts/*.json target/idl/
+            cp _artifacts/*.ts target/types/
+          fi
+          echo "Copied artifacts:"
           ls -lh target/deploy/*.so
 
       - uses: solana-developers/github-actions/extract-versions@v0.2.5
