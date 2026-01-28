@@ -1,6 +1,9 @@
 use {
     crate::{
-        coordinator_pool::crunch_helper::started_crunch_account_data,
+        coordinator_pool::{
+            crunch_helper::started_crunch_account_data,
+            helpers::create_coordinator_pool_data_with_active_coordinator,
+        },
         utils::helpers::submit_transaction,
     },
     anchor_lang::{
@@ -223,10 +226,17 @@ pub async fn setup_map_address_env() -> MapAddressTestEnv {
         },
     );
 
+    // Create coordinator pool data account with the coordinator registered and active
+    let coordinator_pool_data_keypair = create_coordinator_pool_data_with_active_coordinator(
+        &mut program_test,
+        &rent,
+        payer.pubkey(),
+    );
+
     let (pool_config_pubkey, _) =
         Pubkey::find_program_address(&[COORDINATOR_POOL_CONFIG.as_bytes()], &coordinator_pool::ID);
     let pool_config = CoordinatorPoolConfig {
-        coordinator_pool_data: Pubkey::new_unique(),
+        coordinator_pool_data: coordinator_pool_data_keypair.pubkey(),
         emission_checkpoints_buffer: Pubkey::new_unique(),
         address_index_map: address_index_map.pubkey(),
         reward_program_authority: payer.pubkey(),
