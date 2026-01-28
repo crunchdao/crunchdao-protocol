@@ -264,7 +264,7 @@ pub async fn setup_map_address_env() -> MapAddressTestEnv {
     let (epoch_claim_record_pubkey, _) = Pubkey::find_program_address(
         &[
             EPOCH_CLAIM_RECORD.as_bytes(),
-            coordinator_pubkey.as_ref(),
+            payer.pubkey().as_ref(),
             cruncher_wallet.pubkey().as_ref(),
         ],
         &coordinator_pool::ID,
