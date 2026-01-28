@@ -133,6 +133,7 @@ jobs:
       - name: Cache cargo artifacts
         uses: Swatinem/rust-cache@v2
         with:
+          shared-key: "rust-build"
           workspaces: |
             . -> target
 
@@ -235,6 +236,7 @@ jobs:
       - name: Cache cargo artifacts
         uses: Swatinem/rust-cache@v2
         with:
+          shared-key: "rust-build"
           workspaces: |
             . -> target
 
