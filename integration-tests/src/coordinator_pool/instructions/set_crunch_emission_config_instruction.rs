@@ -1,6 +1,7 @@
 use {
     crate::utils::helpers::submit_transaction,
     anchor_lang::{InstructionData, ToAccountMetas},
+    shared::constants::COORDINATOR_SEED_CONSTANT,
     solana_program_test::BanksClient,
     solana_sdk::{
         instruction::Instruction,
@@ -23,8 +24,18 @@ pub async fn set_crunch_emission_config(
     dataprovider_pct: u64,
     compute_provider_pct: u64,
 ) -> Result<(), Box<dyn std::error::Error>> {
+    let coordinator_pda = Pubkey::find_program_address(
+        &[
+            COORDINATOR_SEED_CONSTANT.as_bytes(),
+            coordinator.pubkey().as_ref(),
+        ],
+        &shared::ID,
+    )
+    .0;
+
     let accounts = coordinator_pool::accounts::SetCrunchFundConfig {
-        coordinator: coordinator.pubkey(),
+        signer: coordinator.pubkey(),
+        coordinator: coordinator_pda,
         crunch: *crunch,
         pool_data: *pool_data_pubkey,
     };

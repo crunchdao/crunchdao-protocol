@@ -49,8 +49,13 @@ pub async fn setup(props: SetupProps) -> TestContext {
 
     // Create a new program test
     // Set the SBF_OUT_DIR to point to the correct deploy directory
+    // Respect CARGO_TARGET_DIR if set (for shared build cache)
     let manifest_dir = env!("CARGO_MANIFEST_DIR");
-    let deploy_dir = format!("{}/../target/deploy", manifest_dir);
+    let deploy_dir = if let Ok(cargo_target_dir) = std::env::var("CARGO_TARGET_DIR") {
+        format!("{}/deploy", cargo_target_dir)
+    } else {
+        format!("{}/../target/deploy", manifest_dir)
+    };
     std::env::set_var("SBF_OUT_DIR", &deploy_dir);
 
     let mut program_test = ProgramTest::default();
@@ -123,7 +128,7 @@ pub async fn setup(props: SetupProps) -> TestContext {
     .0;
 
     let coordinator_2_pubkey = Pubkey::find_program_address(
-        &[COORDINATOR_SEED.as_bytes(), coordinator.pubkey().as_ref()],
+        &[COORDINATOR_SEED.as_bytes(), coordinator_2.pubkey().as_ref()],
         &coordinator::ID,
     )
     .0;
@@ -169,10 +174,28 @@ pub async fn setup(props: SetupProps) -> TestContext {
         .await
         .unwrap();
 
+        // Approve the coordinator
+        crate::coordinator_helpers::instructions::approve_coordinator(
+            &mut banks_client,
+            &payer,
+            &coordinator.pubkey(),
+        )
+        .await
+        .unwrap();
+
         crate::coordinator_helpers::instructions::register_coordinator(
             &mut banks_client,
             &coordinator_2,
             "Test Coordinator 2".to_string(),
+        )
+        .await
+        .unwrap();
+
+        // Approve the second coordinator
+        crate::coordinator_helpers::instructions::approve_coordinator(
+            &mut banks_client,
+            &payer,
+            &coordinator_2.pubkey(),
         )
         .await
         .unwrap();
