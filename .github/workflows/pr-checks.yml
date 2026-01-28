@@ -142,16 +142,10 @@ jobs:
           echo "Contents of _artifacts:"
           find _artifacts -type f
           mkdir -p target/deploy target/idl target/types
-          # Try with preserved paths first, fallback to flat structure
-          if [ -d "_artifacts/target" ]; then
-            cp _artifacts/target/deploy/*.so target/deploy/
-            cp _artifacts/target/idl/*.json target/idl/
-            cp _artifacts/target/types/*.ts target/types/
-          else
-            cp _artifacts/*.so target/deploy/
-            cp _artifacts/*.json target/idl/
-            cp _artifacts/*.ts target/types/
-          fi
+          # Artifacts are extracted with their subdirectories (deploy/, idl/, types/)
+          cp _artifacts/deploy/*.so target/deploy/
+          cp _artifacts/idl/*.json target/idl/
+          cp _artifacts/types/*.ts target/types/
           echo "Copied artifacts:"
           ls -lh target/deploy/*.so
 
@@ -263,16 +257,10 @@ jobs:
           echo "Contents of _artifacts:"
           find _artifacts -type f
           mkdir -p target/deploy target/idl target/types
-          # Try with preserved paths first, fallback to flat structure
-          if [ -d "_artifacts/target" ]; then
-            cp _artifacts/target/deploy/*.so target/deploy/
-            cp _artifacts/target/idl/*.json target/idl/
-            cp _artifacts/target/types/*.ts target/types/
-          else
-            cp _artifacts/*.so target/deploy/
-            cp _artifacts/*.json target/idl/
-            cp _artifacts/*.ts target/types/
-          fi
+          # Artifacts are extracted with their subdirectories (deploy/, idl/, types/)
+          cp _artifacts/deploy/*.so target/deploy/
+          cp _artifacts/idl/*.json target/idl/
+          cp _artifacts/types/*.ts target/types/
           echo "Copied artifacts:"
           ls -lh target/deploy/*.so
 
