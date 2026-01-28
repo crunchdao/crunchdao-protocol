@@ -5,6 +5,7 @@ use crate::constants::*;
 use crate::errors::CoordinatorPoolError;
 use crate::state::config::CoordinatorPoolConfig;
 use crate::state::coordinator_pool::CoordinatorPoolData;
+use crate::utils::utils::require_valid_coordinator;
 use shared::coordinator::Coordinator;
 use staking::constants::{STAKING_ACCOUNT_SEED, STAKING_CONFIG_SEED};
 use staking::program::Staking;
@@ -64,6 +65,8 @@ pub fn delegate(ctx: Context<Delegate>, amount: u64) -> Result<()> {
     let signer = ctx.accounts.signer.clone();
     let pool_config = &ctx.accounts.pool_config;
     let coordinator = &ctx.accounts.coordinator;
+    require_valid_coordinator(&coordinator)?;
+
     let coordinator_pool_data = &mut ctx.accounts.coordinator_pool_data.load_mut()?;
 
     require_keys_eq!(

@@ -1,6 +1,7 @@
 use crate::{errors::CoordinatorPoolError, utils::types::FRAC_64_MULTIPLIER_U128};
 use anchor_lang::prelude::*;
 use shared::constants::COORDINATOR_SEED_CONSTANT;
+use shared::coordinator::{Coordinator, CoordinatorState};
 use shared::crunch::CrunchState;
 use shared::CRUNCH_DISCRIMINATOR;
 
@@ -16,6 +17,14 @@ pub fn ratio_scaled(numer: u64, denom: u64) -> u64 {
         .checked_mul(FRAC_64_MULTIPLIER_U128)
         .unwrap_or(u128::MAX);
     (n / (denom as u128)) as u64
+}
+
+pub fn require_valid_coordinator(coordinator: &Coordinator) -> Result<()> {
+    require!(
+        coordinator.state == CoordinatorState::Approved,
+        CoordinatorPoolError::InvalidCoordinator
+    );
+    Ok(())
 }
 
 pub fn require_crunch_from_coordinator(

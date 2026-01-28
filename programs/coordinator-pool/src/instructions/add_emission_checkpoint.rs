@@ -1,5 +1,8 @@
 use anchor_lang::prelude::*;
-use shared::constants::{CHECKPOINT_CLAIM_RECORD_SEED_CONSTANT, CRUNCHER_SEED_CONSTANT};
+use shared::constants::{
+    CHECKPOINT_CLAIM_RECORD_SEED_CONSTANT, COORDINATOR_SEED_CONSTANT, CRUNCHER_SEED_CONSTANT,
+};
+use shared::coordinator::{Coordinator, CoordinatorState};
 
 use crate::constants::*;
 use crate::errors::CoordinatorPoolError;
@@ -19,7 +22,15 @@ use shared::checkpoint::CheckpointClaimRecord;
 #[derive(Accounts)]
 pub struct AddEmissionCheckpoint<'info> {
     /// The coordinator creating the emission checkpoint (must be a signer)
-    pub coordinator: Signer<'info>,
+    pub signer: Signer<'info>,
+
+    #[account(
+        seeds = [COORDINATOR_SEED_CONSTANT.as_bytes(), signer.key().as_ref()],
+        bump = coordinator.bump,
+        constraint = coordinator.state == CoordinatorState::Approved @ CoordinatorPoolError::OnlyApprovedCoordinatorsAllowed,
+        seeds::program = shared::ID,
+    )]
+    pub coordinator: Account<'info, Coordinator>,
 
     /// CHECK: Manual deserialization to extract and verify coordinator field
     #[account()]
@@ -63,7 +74,6 @@ pub fn add_emission_checkpoint(
     data_provider_rewards: Vec<ProviderRewardRequest>,
 ) -> Result<()> {
     require_crunch_from_coordinator(&ctx.accounts.crunch, &ctx.accounts.coordinator.key())?;
-
     let total_cruncher_rewards: u64 = cruncher_rewards.iter().map(|c| c.reward_pct).sum();
     require_eq!(
         total_cruncher_rewards,
