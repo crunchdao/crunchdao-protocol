@@ -73,7 +73,7 @@ pub fn add_emission_checkpoint(
     compute_provider_rewards: Vec<ProviderRewardRequest>,
     data_provider_rewards: Vec<ProviderRewardRequest>,
 ) -> Result<()> {
-    require_crunch_from_coordinator(&ctx.accounts.crunch, &ctx.accounts.coordinator.key())?;
+    require_crunch_from_coordinator(&ctx.accounts.crunch, &ctx.accounts.signer.key())?;
     let total_cruncher_rewards: u64 = cruncher_rewards.iter().map(|c| c.reward_pct).sum();
     require_eq!(
         total_cruncher_rewards,
