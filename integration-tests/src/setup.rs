@@ -49,8 +49,13 @@ pub async fn setup(props: SetupProps) -> TestContext {
 
     // Create a new program test
     // Set the SBF_OUT_DIR to point to the correct deploy directory
+    // Respect CARGO_TARGET_DIR if set (for shared build cache)
     let manifest_dir = env!("CARGO_MANIFEST_DIR");
-    let deploy_dir = format!("{}/../target/deploy", manifest_dir);
+    let deploy_dir = if let Ok(cargo_target_dir) = std::env::var("CARGO_TARGET_DIR") {
+        format!("{}/deploy", cargo_target_dir)
+    } else {
+        format!("{}/../target/deploy", manifest_dir)
+    };
     std::env::set_var("SBF_OUT_DIR", &deploy_dir);
 
     let mut program_test = ProgramTest::default();

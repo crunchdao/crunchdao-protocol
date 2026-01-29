@@ -1,12 +1,12 @@
 use {
-    crate::utils::helpers::submit_transaction,
+    crate::{
+        coordinator_pool::pda as pool_pda, staking_helpers::pda as staking_pda,
+        utils::helpers::submit_transaction,
+    },
     anchor_lang::{AnchorSerialize, ToAccountMetas},
-    coordinator_pool::{
-        constants::COORDINATOR_POOL_CONFIG,
-        state::{
-            address_index_map::AddressIndexMapper, coordinator_pool::CoordinatorPoolData,
-            emission_checkpoint::EmissionCheckpointsBuffer,
-        },
+    coordinator_pool::state::{
+        address_index_map::AddressIndexMapper, coordinator_pool::CoordinatorPoolData,
+        emission_checkpoint::EmissionCheckpointsBuffer,
     },
     solana_program_test::BanksClient,
     solana_sdk::{
@@ -15,7 +15,6 @@ use {
         signature::{Keypair, Signer},
         system_instruction, system_program,
     },
-    staking::constants::STAKING_CONFIG_SEED,
 };
 
 /// Initialize the coordinator pool
@@ -44,12 +43,8 @@ pub async fn init_coordinator_pool(
     coordinator_fund_pct: u64,
     staker_fund_pct: u64,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let pool_config =
-        Pubkey::find_program_address(&[COORDINATOR_POOL_CONFIG.as_bytes()], &coordinator_pool::ID)
-            .0;
-
-    let staking_config =
-        Pubkey::find_program_address(&[STAKING_CONFIG_SEED.as_bytes()], &staking::ID).0;
+    let pool_config = pool_pda::pool_config_pda();
+    let staking_config = staking_pda::staking_config_pda();
 
     // Create the zeroed data accounts required by InitializePool
     // This account must exist and be zeroed before calling initialize_pool

@@ -10,15 +10,16 @@ use {
             },
         },
         setup::{setup, SetupProps},
-        staking_helpers::{instructions::create_stake_account, positions::sync_pool_epoch},
+        staking_helpers::{
+            instructions::create_stake_account, pda as staking_pda, positions::sync_pool_epoch,
+        },
         utils::{
             clock::advance_epochs,
             helpers::fetch_zero_copy_account,
             token::{create_associated_token_account, mint_to},
         },
     },
-    solana_sdk::{pubkey::Pubkey, signature::Signer},
-    staking::constants::DEPOSIT_SEED,
+    solana_sdk::signature::Signer,
 };
 
 /// Test that coordinators cannot undelegate below the minimum activation amount
@@ -49,11 +50,7 @@ async fn test_undelegate_below_min_with_active_crunch() {
     .unwrap();
 
     // Mint CRNCH to the coordinator's deposit account
-    let user_deposit = Pubkey::find_program_address(
-        &[DEPOSIT_SEED.as_bytes(), ctx.coordinator.pubkey().as_ref()],
-        &staking::ID,
-    )
-    .0;
+    let (user_deposit, _) = staking_pda::deposit_pda(&ctx.coordinator.pubkey());
     mint_to(
         &mut ctx.banks_client,
         &ctx.payer,
@@ -162,11 +159,7 @@ async fn test_undelegate_below_min_without_active_crunch() {
         .unwrap();
 
     // Mint CRNCH to the payer's deposit account
-    let user_deposit = Pubkey::find_program_address(
-        &[DEPOSIT_SEED.as_bytes(), ctx.payer.pubkey().as_ref()],
-        &staking::ID,
-    )
-    .0;
+    let (user_deposit, _) = staking_pda::deposit_pda(&ctx.payer.pubkey());
     mint_to(
         &mut ctx.banks_client,
         &ctx.payer,
@@ -265,11 +258,7 @@ async fn test_undelegate_with_mixed_total_and_delta() {
         .unwrap();
 
     // Mint CRNCH to the payer's deposit account
-    let user_deposit = Pubkey::find_program_address(
-        &[DEPOSIT_SEED.as_bytes(), ctx.payer.pubkey().as_ref()],
-        &staking::ID,
-    )
-    .0;
+    let (user_deposit, _) = staking_pda::deposit_pda(&ctx.payer.pubkey());
     mint_to(
         &mut ctx.banks_client,
         &ctx.payer,
@@ -391,16 +380,8 @@ async fn test_undelegate_stops_rewards_after_next_epoch() {
         .await
         .unwrap();
 
-    let coordinator_deposit = Pubkey::find_program_address(
-        &[DEPOSIT_SEED.as_bytes(), ctx.coordinator.pubkey().as_ref()],
-        &staking::ID,
-    )
-    .0;
-    let delegator_deposit = Pubkey::find_program_address(
-        &[DEPOSIT_SEED.as_bytes(), ctx.payer.pubkey().as_ref()],
-        &staking::ID,
-    )
-    .0;
+    let (coordinator_deposit, _) = staking_pda::deposit_pda(&ctx.coordinator.pubkey());
+    let (delegator_deposit, _) = staking_pda::deposit_pda(&ctx.payer.pubkey());
 
     let self_stake_amount: u64 = 200_000_000;
     let delegator_amount: u64 = 200_000_000;

@@ -1,8 +1,10 @@
 use {
-    crate::utils::helpers::submit_transaction,
+    crate::{
+        coordinator_pool::pda as pool_pda, staking_helpers::pda as staking_pda,
+        utils::helpers::submit_transaction,
+    },
     anchor_lang::{InstructionData, ToAccountMetas},
     anchor_spl::token::spl_token,
-    coordinator_pool::constants::{COORDINATOR_POOL_CONFIG, DELEGATION_RECORD, SLASH_EVENT_SEED},
     solana_program_test::BanksClient,
     solana_sdk::{
         instruction::Instruction,
@@ -10,10 +12,7 @@ use {
         signature::{Keypair, Signer},
         system_program,
     },
-    staking::constants::{
-        DEPOSIT_AUTHORITY_SEED, DEPOSIT_SEED, STAKING_ACCOUNT_SEED, STAKING_CONFIG_SEED,
-        STAKING_POSITIONS_SEED,
-    },
+    staking::constants::STAKING_POSITIONS_SEED,
 };
 
 pub async fn slash(
@@ -26,56 +25,17 @@ pub async fn slash(
     slash_custody: &Pubkey,
     index: u64,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let pool_config =
-        Pubkey::find_program_address(&[COORDINATOR_POOL_CONFIG.as_bytes()], &coordinator_pool::ID)
-            .0;
-
-    let staking_config =
-        Pubkey::find_program_address(&[STAKING_CONFIG_SEED.as_bytes()], &staking::ID).0;
-
-    let stake_account = Pubkey::find_program_address(
-        &[
-            STAKING_ACCOUNT_SEED.as_bytes(),
-            stake_account_owner.as_ref(),
-        ],
-        &staking::ID,
-    )
-    .0;
+    let pool_config = pool_pda::pool_config_pda();
+    let staking_config = staking_pda::staking_config_pda();
+    let (stake_account, _) = staking_pda::staking_account_pda(stake_account_owner);
 
     let stake_positions =
         Pubkey::create_with_seed(stake_account_owner, STAKING_POSITIONS_SEED, &staking::ID)?;
 
-    let slash_event = Pubkey::find_program_address(
-        &[
-            SLASH_EVENT_SEED.as_bytes(),
-            coordinator_owner.as_ref(),
-            index.to_be_bytes().as_ref(),
-        ],
-        &coordinator_pool::ID,
-    )
-    .0;
-
-    let delegation_record = Pubkey::find_program_address(
-        &[
-            DELEGATION_RECORD.as_bytes(),
-            coordinator_owner.as_ref(),
-            stake_account.as_ref(),
-        ],
-        &coordinator_pool::ID,
-    )
-    .0;
-
-    let deposit_authority = Pubkey::find_program_address(
-        &[DEPOSIT_AUTHORITY_SEED.as_bytes(), stake_account.as_ref()],
-        &staking::ID,
-    )
-    .0;
-
-    let deposit_custody = Pubkey::find_program_address(
-        &[DEPOSIT_SEED.as_bytes(), stake_account_owner.as_ref()],
-        &staking::ID,
-    )
-    .0;
+    let (slash_event, _) = pool_pda::slash_event_pda(coordinator_owner, index);
+    let (delegation_record, _) = pool_pda::delegation_record_pda(coordinator_owner, &stake_account);
+    let (deposit_authority, _) = staking_pda::deposit_authority_pda(&stake_account);
+    let (deposit_custody, _) = staking_pda::deposit_pda(stake_account_owner);
 
     let accounts = coordinator_pool::accounts::Slash {
         executor: executor.pubkey(),

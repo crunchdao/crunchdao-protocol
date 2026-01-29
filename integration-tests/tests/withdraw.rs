@@ -8,6 +8,7 @@ use {
         setup::{setup, SetupProps},
         staking_helpers::{
             instructions::{create_stake_account, withdraw},
+            pda as staking_pda,
             positions::sync_pool_epoch,
         },
         utils::{
@@ -16,12 +17,8 @@ use {
             token::{create_token_account, get_token_balance, mint_to},
         },
     },
-    solana_sdk::{pubkey::Pubkey, signature::Keypair, signer::Signer},
-    staking::{
-        constants::{DEPOSIT_SEED, STAKING_ACCOUNT_SEED},
-        errors::ErrorCode,
-        state::StakingAccount,
-    },
+    solana_sdk::{signature::Keypair, signer::Signer},
+    staking::{errors::ErrorCode, state::StakingAccount},
 };
 
 #[tokio::test]
@@ -44,11 +41,7 @@ async fn test_delegate_withdraw_cooldown_and_merge() {
         .await
         .unwrap();
 
-    let user_deposit = Pubkey::find_program_address(
-        &[DEPOSIT_SEED.as_bytes(), ctx.payer.pubkey().as_ref()],
-        &staking::ID,
-    )
-    .0;
+    let (user_deposit, _) = staking_pda::deposit_pda(&ctx.payer.pubkey());
 
     mint_to(
         &mut ctx.banks_client,
@@ -89,11 +82,7 @@ async fn test_delegate_withdraw_cooldown_and_merge() {
     .await
     .unwrap();
 
-    let stake_account_pubkey = Pubkey::find_program_address(
-        &[STAKING_ACCOUNT_SEED.as_bytes(), ctx.payer.pubkey().as_ref()],
-        &staking::ID,
-    )
-    .0;
+    let (stake_account_pubkey, _) = staking_pda::staking_account_pda(&ctx.payer.pubkey());
     let staking_account: StakingAccount =
         fetch_account_data(&mut ctx.banks_client, &stake_account_pubkey).await;
     assert_eq!(staking_account.next_index, 1);
@@ -205,13 +194,10 @@ async fn test_delegate_withdraw_cooldown_and_merge() {
 /// was missing on stake_account in the ClosePosition instruction.
 #[tokio::test]
 async fn test_close_position_updates_next_index() {
-    use {
-        integration_tests::{
-            coordinator_pool::instructions::{advance_epoch_until_current, remove_delegation},
-            staking_helpers::positions::setup_stake_position,
-            utils::clock::advance_epochs,
-        },
-        staking::constants::STAKING_ACCOUNT_SEED,
+    use integration_tests::{
+        coordinator_pool::instructions::{advance_epoch_until_current, remove_delegation},
+        staking_helpers::positions::setup_stake_position,
+        utils::clock::advance_epochs,
     };
 
     let mut ctx = setup(SetupProps {
@@ -225,17 +211,13 @@ async fn test_close_position_updates_next_index() {
     let amount = 500_000u64;
 
     // Clone the payer keypair to avoid borrow checker issues
-    let staker = Keypair::from_bytes(&ctx.payer.to_bytes()).expect("failed to clone keypair");
+    let staker = Keypair::try_from(&ctx.payer.to_bytes()[..]).expect("failed to clone keypair");
 
     // Setup: Create a stake position (this creates position at index 0)
-    let position = setup_stake_position(&mut ctx, &staker, amount).await;
+    let _position = setup_stake_position(&mut ctx, &staker, amount).await;
 
     // Verify initial state: next_index should be 1 after creating first position
-    let stake_account_pubkey = Pubkey::find_program_address(
-        &[STAKING_ACCOUNT_SEED.as_bytes(), staker.pubkey().as_ref()],
-        &staking::ID,
-    )
-    .0;
+    let (stake_account_pubkey, _) = staking_pda::staking_account_pda(&staker.pubkey());
     let stake_account: StakingAccount =
         fetch_account_data(&mut ctx.banks_client, &stake_account_pubkey).await;
     assert_eq!(

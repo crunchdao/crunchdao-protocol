@@ -2,15 +2,15 @@ use {
     anchor_lang::{InstructionData, ToAccountMetas},
     anchor_spl::token::spl_token,
     integration_tests::{
-        coordinator_pool::instructions::{add_coordinator_to_pool, claim},
+        coordinator_pool::{
+            instructions::{add_coordinator_to_pool, claim},
+            pda as pool_pda,
+        },
         setup::{setup, SetupProps},
         staking_helpers::positions::setup_stake_position,
         utils::{helpers::submit_transaction, token::create_token_account},
     },
-    solana_sdk::{
-        pubkey::Pubkey,
-        signature::{Keypair, Signer},
-    },
+    solana_sdk::signature::{Keypair, Signer},
     std::convert::TryFrom,
 };
 
@@ -92,15 +92,8 @@ async fn test_claim_rejects_invalid_stake_account_custody() {
     .await;
     let wrong_custody = wrong_custody_account.pubkey();
 
-    let delegation_record = Pubkey::find_program_address(
-        &[
-            coordinator_pool::constants::DELEGATION_RECORD.as_bytes(),
-            ctx.coordinator.pubkey().as_ref(),
-            position.stake_account.as_ref(),
-        ],
-        &coordinator_pool::ID,
-    )
-    .0;
+    let (delegation_record, _) =
+        pool_pda::delegation_record_pda(&ctx.coordinator.pubkey(), &position.stake_account);
 
     let accounts = coordinator_pool::accounts::Claim {
         payer: ctx.payer.pubkey(),
