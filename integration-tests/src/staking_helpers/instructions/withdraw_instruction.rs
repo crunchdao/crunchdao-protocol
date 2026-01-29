@@ -1,5 +1,5 @@
 use {
-    crate::utils::helpers::submit_transaction,
+    crate::{staking_helpers::pda as staking_pda, utils::helpers::submit_transaction},
     anchor_lang::{InstructionData, ToAccountMetas},
     anchor_spl::token::spl_token,
     solana_program_test::BanksClient,
@@ -9,10 +9,7 @@ use {
         pubkey::Pubkey,
         signature::{Keypair, Signer},
     },
-    staking::constants::{
-        DEPOSIT_AUTHORITY_SEED, DEPOSIT_SEED, STAKING_ACCOUNT_SEED, STAKING_CONFIG_SEED,
-        STAKING_POSITIONS_SEED,
-    },
+    staking::constants::STAKING_POSITIONS_SEED,
 };
 
 pub async fn withdraw(
@@ -22,26 +19,10 @@ pub async fn withdraw(
     user_wallet: &Pubkey,
     amount: u64,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let staking_config =
-        Pubkey::find_program_address(&[STAKING_CONFIG_SEED.as_bytes()], &staking::ID).0;
-
-    let staking_account = Pubkey::find_program_address(
-        &[STAKING_ACCOUNT_SEED.as_bytes(), payer.pubkey().as_ref()],
-        &staking::ID,
-    )
-    .0;
-
-    let deposit_authority = Pubkey::find_program_address(
-        &[DEPOSIT_AUTHORITY_SEED.as_bytes(), staking_account.as_ref()],
-        &staking::ID,
-    )
-    .0;
-
-    let user_deposit = Pubkey::find_program_address(
-        &[DEPOSIT_SEED.as_bytes(), payer.pubkey().as_ref()],
-        &staking::ID,
-    )
-    .0;
+    let staking_config = staking_pda::staking_config_pda();
+    let (staking_account, _) = staking_pda::staking_account_pda(&payer.pubkey());
+    let (deposit_authority, _) = staking_pda::deposit_authority_pda(&staking_account);
+    let (user_deposit, _) = staking_pda::deposit_pda(&payer.pubkey());
 
     let stake_positions =
         Pubkey::create_with_seed(&payer.pubkey(), STAKING_POSITIONS_SEED, &staking::ID)?;

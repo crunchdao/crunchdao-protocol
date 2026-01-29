@@ -1,6 +1,7 @@
 use {
+    crate::{coordinator_pool::pda as pool_pda, shared_helpers::pda as shared_pda},
     coordinator_pool::constants::EPOCH_CLAIM_RECORD_PROVIDER,
-    shared::constants::COORDINATOR_SEED_CONSTANT, solana_sdk::pubkey::Pubkey,
+    solana_sdk::pubkey::Pubkey,
 };
 
 /// Helper to setup the test environment for register_provider
@@ -12,23 +13,21 @@ pub struct RegisterProviderTestSetup {
 }
 
 /// Derives PDAs using the ACTUAL register_provider logic (coordinator PDA in seeds)
+///
+/// WARNING: This is the BUGGY derivation! register_provider uses coordinator_pda
+/// in the seed, but claim_crunch_emissions expects coordinator_wallet.
 pub fn derive_register_provider_pdas(
     coordinator_wallet: &Pubkey,
     provider_wallet: &Pubkey,
 ) -> RegisterProviderTestSetup {
-    let (coordinator_pda, _) = Pubkey::find_program_address(
-        &[
-            COORDINATOR_SEED_CONSTANT.as_bytes(),
-            coordinator_wallet.as_ref(),
-        ],
-        &shared::ID,
-    );
+    let (coordinator_pda, _) = shared_pda::coordinator_pda(coordinator_wallet);
 
-    // This uses coordinator_pda as register_provider does
+    // BUG: This uses coordinator_pda as register_provider does (line 34 in the actual instruction)
+    // But claim_crunch_emissions expects coordinator_wallet instead!
     let (epoch_claim_record_pda, _) = Pubkey::find_program_address(
         &[
             EPOCH_CLAIM_RECORD_PROVIDER.as_bytes(),
-            coordinator_pda.as_ref(),
+            coordinator_pda.as_ref(), // BUG: Should be coordinator_wallet!
             provider_wallet.as_ref(),
         ],
         &coordinator_pool::ID,
@@ -45,27 +44,17 @@ pub fn derive_register_provider_pdas(
 /// This helper demonstrates the INCONSISTENCY. If claim_crunch_emissions uses
 /// coordinator.key() where coordinator is passed as the wallet (not PDA), then
 /// this derivation will produce a DIFFERENT address than derive_register_provider_pdas.
+///
+/// This is the CORRECT derivation that matches the centralized PDA function.
 pub fn derive_provider_claim_pdas(
     coordinator_wallet: &Pubkey,
     provider_wallet: &Pubkey,
 ) -> RegisterProviderTestSetup {
-    let (coordinator_pda, _) = Pubkey::find_program_address(
-        &[
-            COORDINATOR_SEED_CONSTANT.as_bytes(),
-            coordinator_wallet.as_ref(),
-        ],
-        &shared::ID,
-    );
+    let (coordinator_pda, _) = shared_pda::coordinator_pda(coordinator_wallet);
 
-    // This uses coordinator_wallet as claim_crunch_emissions might expect
-    let (epoch_claim_record_pda, _) = Pubkey::find_program_address(
-        &[
-            EPOCH_CLAIM_RECORD_PROVIDER.as_bytes(),
-            coordinator_wallet.as_ref(), // ← Using WALLET instead of PDA!
-            provider_wallet.as_ref(),
-        ],
-        &coordinator_pool::ID,
-    );
+    // CORRECT: This uses coordinator_wallet as claim_crunch_emissions expects
+    let (epoch_claim_record_pda, _) =
+        pool_pda::epoch_claim_record_provider_pda(coordinator_wallet, provider_wallet);
 
     RegisterProviderTestSetup {
         coordinator_pda,

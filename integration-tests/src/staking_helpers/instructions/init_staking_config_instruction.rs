@@ -1,5 +1,5 @@
 use {
-    crate::utils::helpers::submit_transaction,
+    crate::{staking_helpers::pda as staking_pda, utils::helpers::submit_transaction},
     anchor_lang::AnchorSerialize,
     solana_program_test::BanksClient,
     solana_sdk::{
@@ -9,7 +9,6 @@ use {
         signature::{Keypair, Signer},
         system_program,
     },
-    staking::constants::{STAKING_CONFIG_SEED, TARGET_SEED, VOTING_TARGET_SEED},
 };
 
 /// Initialize staking config
@@ -29,14 +28,8 @@ pub async fn init_staking_config(
     pool_authority: Pubkey,
 ) -> Result<(), Box<dyn std::error::Error>> {
     // Derive PDAs
-    let staking_config =
-        Pubkey::find_program_address(&[STAKING_CONFIG_SEED.as_bytes()], &staking::ID).0;
-
-    let voting_target_metadata = Pubkey::find_program_address(
-        &[TARGET_SEED.as_bytes(), VOTING_TARGET_SEED.as_bytes()],
-        &staking::ID,
-    )
-    .0;
+    let staking_config = staking_pda::staking_config_pda();
+    let (voting_target_metadata, _) = staking_pda::voting_target_metadata_pda();
 
     // Create a dummy governance realm for testing
     // In production, this would be the actual Solana governance realm

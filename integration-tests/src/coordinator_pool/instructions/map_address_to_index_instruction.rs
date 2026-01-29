@@ -1,11 +1,10 @@
 use {
-    crate::utils::helpers::submit_transaction,
-    anchor_lang::{InstructionData, ToAccountMetas},
-    coordinator_pool::{
-        accounts::MapAddressToNextIndex,
-        constants::{ADDRESS_INDEX_MAP_ITEM_SEED, EPOCH_CLAIM_RECORD},
+    crate::{
+        coordinator_pool::pda as pool_pda, shared_helpers::pda as shared_pda,
+        utils::helpers::submit_transaction,
     },
-    shared::constants::COORDINATOR_SEED_CONSTANT,
+    anchor_lang::{InstructionData, ToAccountMetas},
+    coordinator_pool::accounts::MapAddressToNextIndex,
     solana_program_test::BanksClient,
     solana_sdk::{
         instruction::Instruction,
@@ -45,32 +44,14 @@ pub async fn map_address_to_index(
     address_index_map: &Pubkey,
 ) -> Result<(), Box<dyn std::error::Error>> {
     // Derive the Coordinator PDA (from shared program)
-    let (coordinator_pda, _) = Pubkey::find_program_address(
-        &[
-            COORDINATOR_SEED_CONSTANT.as_bytes(),
-            payer.pubkey().as_ref(),
-        ],
-        &shared::ID,
-    );
+    let (coordinator_pda, _) = shared_pda::coordinator_pda(&payer.pubkey());
 
     // Derive the EpochClaimRecord PDA - uses coordinator WALLET, not PDA!
-    let (epoch_claim_record_pda, _) = Pubkey::find_program_address(
-        &[
-            EPOCH_CLAIM_RECORD.as_bytes(),
-            payer.pubkey().as_ref(), // ← Coordinator WALLET (not PDA!)
-            cruncher_wallet.as_ref(),
-        ],
-        &coordinator_pool::ID,
-    );
+    let (epoch_claim_record_pda, _) =
+        pool_pda::epoch_claim_record_cruncher_pda(&payer.pubkey(), cruncher_wallet);
 
     // Derive the AddressIndexMapItem PDA
-    let (address_index_map_item_pda, _) = Pubkey::find_program_address(
-        &[
-            ADDRESS_INDEX_MAP_ITEM_SEED.as_bytes(),
-            cruncher_wallet.as_ref(),
-        ],
-        &coordinator_pool::ID,
-    );
+    let (address_index_map_item_pda, _) = pool_pda::address_index_map_item_pda(cruncher_wallet);
 
     let accounts = MapAddressToNextIndex {
         payer: payer.pubkey(),
