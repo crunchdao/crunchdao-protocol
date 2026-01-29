@@ -1256,6 +1256,290 @@
       "returns": "u64"
     },
     {
+      "name": "claim_model_rewards",
+      "discriminator": [
+        157,
+        101,
+        190,
+        188,
+        23,
+        60,
+        18,
+        214
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "crunch"
+        },
+        {
+          "name": "crunch_model_rewards"
+        },
+        {
+          "name": "model_rewards_claim_record",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  109,
+                  111,
+                  100,
+                  101,
+                  108,
+                  95,
+                  99,
+                  108,
+                  97,
+                  105,
+                  109,
+                  95,
+                  114,
+                  101,
+                  99,
+                  111,
+                  114,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "cruncher",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "payout_claim_record",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  97,
+                  121,
+                  111,
+                  117,
+                  116,
+                  95,
+                  99,
+                  104,
+                  101,
+                  99,
+                  107,
+                  112,
+                  111,
+                  105,
+                  110,
+                  116,
+                  95,
+                  99,
+                  108,
+                  97,
+                  105,
+                  109,
+                  95,
+                  114,
+                  101,
+                  99,
+                  111,
+                  114,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              },
+              {
+                "kind": "account",
+                "path": "cruncher"
+              }
+            ]
+          }
+        },
+        {
+          "name": "pool_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  51
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "pool_reward_custody",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "pool_config"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool_config.crnch_mint",
+                "account": "CoordinatorPoolConfig"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "epoch_emission_custody",
+          "writable": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": [],
+      "returns": "i64"
+    },
+    {
       "name": "create_season",
       "discriminator": [
         38,
@@ -4234,6 +4518,32 @@
       ]
     },
     {
+      "name": "CrunchModelRewards",
+      "discriminator": [
+        224,
+        69,
+        38,
+        108,
+        17,
+        165,
+        223,
+        76
+      ]
+    },
+    {
+      "name": "CrunchModelRewardsClaimRecord",
+      "discriminator": [
+        97,
+        114,
+        234,
+        205,
+        179,
+        107,
+        207,
+        219
+      ]
+    },
+    {
       "name": "CrunchModelShard",
       "discriminator": [
         187,
@@ -4257,6 +4567,19 @@
         15,
         159,
         109
+      ]
+    },
+    {
+      "name": "Cruncher",
+      "discriminator": [
+        11,
+        79,
+        234,
+        93,
+        197,
+        78,
+        203,
+        37
       ]
     },
     {
@@ -5323,6 +5646,76 @@
       }
     },
     {
+      "name": "CrunchModelReward",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "claimed",
+            "type": "bool"
+          },
+          {
+            "name": "reward",
+            "type": "i64"
+          },
+          {
+            "name": "cruncher_index",
+            "type": "u16"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CrunchModelRewards",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "epoch",
+            "type": "u64"
+          },
+          {
+            "name": "crunch",
+            "type": "pubkey"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "rewards",
+            "type": {
+              "vec": {
+                "defined": {
+                  "name": "CrunchModelReward"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "CrunchModelRewardsClaimRecord",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "cruncher_index",
+            "type": "u16"
+          },
+          {
+            "name": "last_epoch",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
       "name": "CrunchModelShard",
       "type": {
         "kind": "struct",
@@ -5428,6 +5821,34 @@
                 2
               ]
             }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Cruncher",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "initialized",
+            "type": "bool"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "wallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "name",
+            "type": "string"
           }
         ]
       }
@@ -6177,6 +6598,11 @@
       "name": "COORDINATOR_POOL_CONFIG",
       "type": "string",
       "value": "\"coordinator_pool_config_v3\""
+    },
+    {
+      "name": "CRUNCH_MODEL_CLAIM_RECORD_SEED",
+      "type": "string",
+      "value": "\"crunch_model_claim_record\""
     },
     {
       "name": "CRUNCH_MODEL_POOL_SEED",
