@@ -100,30 +100,12 @@ pub fn derive_map_address_pdas(
     coordinator_wallet: &Pubkey,
     cruncher_wallet: &Pubkey,
 ) -> MapAddressTestSetup {
-    let (coordinator_pda, _) = Pubkey::find_program_address(
-        &[
-            COORDINATOR_SEED_CONSTANT.as_bytes(),
-            coordinator_wallet.as_ref(),
-        ],
-        &shared::ID,
-    );
+    let (coordinator_pda, _) = shared_pda::coordinator_pda(coordinator_wallet);
 
-    let (epoch_claim_record_pda, _) = Pubkey::find_program_address(
-        &[
-            EPOCH_CLAIM_RECORD.as_bytes(),
-            coordinator_wallet.as_ref(),
-            cruncher_wallet.as_ref(),
-        ],
-        &coordinator_pool::ID,
-    );
+    let (epoch_claim_record_pda, _) =
+        pool_pda::epoch_claim_record_cruncher_pda(coordinator_wallet, cruncher_wallet);
 
-    let (address_index_map_item_pda, _) = Pubkey::find_program_address(
-        &[
-            ADDRESS_INDEX_MAP_ITEM_SEED.as_bytes(),
-            cruncher_wallet.as_ref(),
-        ],
-        &coordinator_pool::ID,
-    );
+    let (address_index_map_item_pda, _) = pool_pda::address_index_map_item_pda(cruncher_wallet);
 
     MapAddressTestSetup {
         coordinator_pda,

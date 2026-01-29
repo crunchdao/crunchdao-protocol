@@ -11,7 +11,7 @@
 ///! - Provider flow: Should FAIL due to PDA mismatch
 use {
     coordinator_pool::{
-        constants::{ADDRESS_INDEX_MAP_ITEM_SEED, EPOCH_CLAIM_RECORD, EPOCH_CLAIM_RECORD_PROVIDER},
+        constants::EPOCH_CLAIM_RECORD_PROVIDER,
         state::{
             coordinator_pool::CoordinatorPoolData,
             event::{CoordinatorEventData, CrunchReward},
@@ -25,18 +25,17 @@ use {
                 add_coordinator_to_pool, claim_cruncher_emissions, derive_map_address_pdas,
                 init_coordinator_pool, map_address_to_index, set_coordinator_emission_config,
             },
+            pda as pool_pda,
         },
         setup::{setup, SetupProps, TestContext},
+        shared_helpers::pda as shared_pda,
         staking_helpers::instructions::init_staking_config,
         utils::{
             helpers::fetch_zero_copy_account,
             token::{create_associated_token_account, get_token_balance, mint_to},
         },
     },
-    shared::{
-        checkpoint::CheckpointClaimRecord,
-        constants::{CHECKPOINT_CLAIM_RECORD_SEED_CONSTANT, COORDINATOR_SEED_CONSTANT},
-    },
+    shared::{checkpoint::CheckpointClaimRecord, constants::CHECKPOINT_CLAIM_RECORD_SEED_CONSTANT},
     solana_program_test::*,
     solana_sdk::{
         account::Account, pubkey::Pubkey, signature::Keypair, signer::Signer, system_program,
@@ -64,10 +63,7 @@ fn create_checkpoint_claim_record_account(
     cruncher_wallet: &Pubkey,
 ) -> (Pubkey, Account) {
     // Derive cruncher PDA
-    let (cruncher_pda, _) = Pubkey::find_program_address(
-        &["cruncher".as_bytes(), cruncher_wallet.as_ref()],
-        &shared::ID,
-    );
+    let (cruncher_pda, _) = shared_pda::cruncher_pda(cruncher_wallet);
 
     // Derive CheckpointClaimRecord PDA
     let (claim_record_pda, bump) = Pubkey::find_program_address(
@@ -277,14 +273,8 @@ async fn test_full_cruncher_lifecycle() {
     println!("  This MATCHES the PDA created in Step 4!");
 
     // Derive provider claim record (not used for cruncher, but required by instruction)
-    let (provider_claim_record, _) = Pubkey::find_program_address(
-        &[
-            EPOCH_CLAIM_RECORD_PROVIDER.as_bytes(),
-            coordinator_wallet.as_ref(),
-            cruncher_wallet.as_ref(),
-        ],
-        &coordinator_pool::ID,
-    );
+    let (provider_claim_record, _) =
+        pool_pda::epoch_claim_record_provider_pda(&coordinator_wallet, &cruncher_wallet);
 
     // Note: Would actually call claim_cruncher_emissions here
     /*
@@ -360,13 +350,7 @@ async fn test_full_provider_lifecycle() {
     println!("\n[Step 4] Calling register_provider...");
 
     // Derive coordinator PDA
-    let (coordinator_pda, _) = Pubkey::find_program_address(
-        &[
-            COORDINATOR_SEED_CONSTANT.as_bytes(),
-            coordinator_wallet.as_ref(),
-        ],
-        &shared::ID,
-    );
+    let (coordinator_pda, _) = shared_pda::coordinator_pda(&coordinator_wallet);
 
     // Derive what register_provider will create
     let (created_pda, _) = Pubkey::find_program_address(
@@ -440,14 +424,8 @@ async fn test_full_provider_lifecycle() {
     println!("  These are DIFFERENT!");
 
     // Derive cruncher claim record (not used, but required by instruction)
-    let (cruncher_claim_record, _) = Pubkey::find_program_address(
-        &[
-            EPOCH_CLAIM_RECORD.as_bytes(),
-            coordinator_wallet.as_ref(),
-            provider_wallet.as_ref(),
-        ],
-        &coordinator_pool::ID,
-    );
+    let (cruncher_claim_record, _) =
+        pool_pda::epoch_claim_record_cruncher_pda(&coordinator_wallet, &provider_wallet);
 
     // Note: This call would FAIL with "Account not found"
     /*

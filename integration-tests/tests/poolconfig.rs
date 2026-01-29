@@ -1,10 +1,13 @@
-use coordinator_pool::{constants::COORDINATOR_POOL_CONFIG, state::config::CoordinatorPoolConfig};
+use coordinator_pool::state::config::CoordinatorPoolConfig;
 use integration_tests::{
     assert_anchor_error,
-    coordinator_pool::instructions::update_pool_config_instruction::{
-        update_base_emission, update_coordinator_fund_pct, update_coordinator_max_effective_stake,
-        update_coordinator_min_activation_selfstake, update_coordinator_min_active_stake,
-        update_slash_custody, update_staker_fund_pct,
+    coordinator_pool::{
+        instructions::update_pool_config_instruction::{
+            update_base_emission, update_coordinator_fund_pct,
+            update_coordinator_max_effective_stake, update_coordinator_min_activation_selfstake,
+            update_coordinator_min_active_stake, update_slash_custody, update_staker_fund_pct,
+        },
+        pda as pool_pda,
     },
     setup::{setup, SetupProps, TestContext},
     utils::{
@@ -31,9 +34,7 @@ async fn setup_pool_config_test() -> TestContext {
 
 /// Helper to fetch the pool config PDA and account data
 async fn fetch_pool_config(banks_client: &mut BanksClient) -> CoordinatorPoolConfig {
-    let pool_config_pda =
-        Pubkey::find_program_address(&[COORDINATOR_POOL_CONFIG.as_bytes()], &coordinator_pool::ID)
-            .0;
+    let pool_config_pda = pool_pda::pool_config_pda();
     fetch_account_data::<CoordinatorPoolConfig>(banks_client, &pool_config_pda).await
 }
 

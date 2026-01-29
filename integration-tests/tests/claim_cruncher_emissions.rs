@@ -1,10 +1,7 @@
 use {
     anchor_lang::AccountSerialize,
     coordinator_pool::{
-        constants::{
-            ADDRESS_INDEX_MAP_ITEM_SEED, EPOCH_CLAIM_RECORD, EPOCH_CLAIM_RECORD_PROVIDER,
-            MAX_EVENTS,
-        },
+        constants::MAX_EVENTS,
         state::{
             address_index_map::AddressIndexMapItem,
             coordinator_pool::CoordinatorPoolData,
@@ -17,7 +14,10 @@ use {
         utils::clock::EPOCH_DURATION,
     },
     integration_tests::{
-        coordinator_pool::instructions::{add_coordinator_to_pool, claim_cruncher_emissions},
+        coordinator_pool::{
+            instructions::{add_coordinator_to_pool, claim_cruncher_emissions},
+            pda as pool_pda,
+        },
         setup::{setup, SetupProps, TestContext},
         utils::{
             helpers::fetch_zero_copy_account,
@@ -161,14 +161,8 @@ async fn test_claim_crunch_emissions_transfers_cruncher_rewards() {
     let current_epoch = (clock.unix_timestamp.max(0) as u64) / EPOCH_DURATION;
     assert!(current_epoch > REWARD_EPOCH);
 
-    let (epoch_claim_record_provider_pubkey, _) = Pubkey::find_program_address(
-        &[
-            EPOCH_CLAIM_RECORD_PROVIDER.as_bytes(),
-            coordinator_owner.as_ref(),
-            cruncher_pubkey.as_ref(),
-        ],
-        &coordinator_pool::ID,
-    );
+    let (epoch_claim_record_provider_pubkey, _) =
+        pool_pda::epoch_claim_record_provider_pda(&coordinator_owner, &cruncher_pubkey);
 
     claim_cruncher_emissions(
         &mut ctx.banks_client,
@@ -243,14 +237,7 @@ async fn test_claim_crunch_emissions_transfers_provider_rewards() {
     .await;
 
     let (epoch_claim_record_provider_pubkey, epoch_claim_record_provider_bump) =
-        Pubkey::find_program_address(
-            &[
-                EPOCH_CLAIM_RECORD_PROVIDER.as_bytes(),
-                coordinator_owner.as_ref(),
-                provider_pubkey.as_ref(),
-            ],
-            &coordinator_pool::ID,
-        );
+        pool_pda::epoch_claim_record_provider_pda(&coordinator_owner, &provider_pubkey);
     let epoch_claim_record_provider = create_epoch_claim_record_provider(
         &mut ctx,
         &coordinator_owner,
@@ -330,14 +317,8 @@ async fn test_claim_crunch_emissions_transfers_provider_rewards() {
     let current_epoch = (clock.unix_timestamp.max(0) as u64) / EPOCH_DURATION;
     assert!(current_epoch > REWARD_EPOCH);
 
-    let (epoch_claim_record_pubkey, _) = Pubkey::find_program_address(
-        &[
-            EPOCH_CLAIM_RECORD.as_bytes(),
-            coordinator_owner.as_ref(),
-            provider_pubkey.as_ref(),
-        ],
-        &coordinator_pool::ID,
-    );
+    let (epoch_claim_record_pubkey, _) =
+        pool_pda::epoch_claim_record_cruncher_pda(&coordinator_owner, &provider_pubkey);
 
     claim_cruncher_emissions(
         &mut ctx.banks_client,
@@ -399,14 +380,7 @@ async fn create_epoch_claim_record(
 ) -> Pubkey {
     let (record_pubkey, bump) = match forced {
         Some(tuple) => tuple,
-        None => Pubkey::find_program_address(
-            &[
-                EPOCH_CLAIM_RECORD.as_bytes(),
-                coordinator.as_ref(),
-                claimer.as_ref(),
-            ],
-            &coordinator_pool::ID,
-        ),
+        None => pool_pda::epoch_claim_record_cruncher_pda(coordinator, claimer),
     };
 
     let record = EpochClaimRecord {
@@ -500,6 +474,8 @@ enum RewardTarget {
 }
 
 fn derive_epoch_and_map_addresses(coordinator: &Pubkey, claimer: &Pubkey) -> (Pubkey, Pubkey, u8) {
+    use coordinator_pool::constants::{ADDRESS_INDEX_MAP_ITEM_SEED, EPOCH_CLAIM_RECORD};
+
     for bump in (0u8..=255).rev() {
         let bump_seed = [bump];
         let epoch_address = Pubkey::create_program_address(
