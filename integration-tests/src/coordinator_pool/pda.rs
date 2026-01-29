@@ -59,8 +59,9 @@ pub fn epoch_claim_record_cruncher_pda(
 /// how claim_crunch_emissions derives the PDA.
 ///
 /// # Bug Note (AUDIT-31)
-/// Currently, register_provider.rs uses coordinator_pda instead of coordinator_wallet,
-/// causing a PDA mismatch. This helper uses the CORRECT derivation (coordinator_wallet).
+/// Previously, register_provider.rs used coordinator_pda instead of coordinator_wallet,
+/// causing a PDA mismatch. This was fixed in PR #367; this helper matches the corrected
+/// derivation (coordinator_wallet).
 pub fn epoch_claim_record_provider_pda(
     coordinator_wallet: &Pubkey,
     provider_wallet: &Pubkey,
