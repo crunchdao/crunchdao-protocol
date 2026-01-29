@@ -19,7 +19,7 @@ use {
             token::{create_associated_token_account, mint_to},
         },
     },
-    solana_sdk::{pubkey::Pubkey, signature::Signer},
+    solana_sdk::signature::Signer,
 };
 
 /// Test that coordinators cannot undelegate below the minimum activation amount

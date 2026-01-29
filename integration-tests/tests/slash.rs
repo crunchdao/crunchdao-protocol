@@ -23,10 +23,7 @@ use {
             token::get_token_balance,
         },
     },
-    solana_sdk::{
-        pubkey::Pubkey,
-        signature::{Keypair, Signer},
-    },
+    solana_sdk::signature::{Keypair, Signer},
     std::convert::TryFrom,
 };
 

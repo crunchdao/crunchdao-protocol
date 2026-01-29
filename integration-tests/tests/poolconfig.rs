@@ -16,10 +16,7 @@ use integration_tests::{
     },
 };
 use solana_program_test::BanksClient;
-use solana_sdk::{
-    pubkey::Pubkey,
-    signature::{Keypair, Signer},
-};
+use solana_sdk::signature::{Keypair, Signer};
 
 /// Helper to setup test context for pool config tests
 async fn setup_pool_config_test() -> TestContext {

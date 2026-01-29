@@ -17,7 +17,7 @@ use {
             token::{create_token_account, get_token_balance, mint_to},
         },
     },
-    solana_sdk::{pubkey::Pubkey, signature::Keypair, signer::Signer},
+    solana_sdk::{signature::Keypair, signer::Signer},
     staking::{errors::ErrorCode, state::StakingAccount},
 };
 
@@ -194,13 +194,10 @@ async fn test_delegate_withdraw_cooldown_and_merge() {
 /// was missing on stake_account in the ClosePosition instruction.
 #[tokio::test]
 async fn test_close_position_updates_next_index() {
-    use {
-        integration_tests::{
-            coordinator_pool::instructions::{advance_epoch_until_current, remove_delegation},
-            staking_helpers::positions::setup_stake_position,
-            utils::clock::advance_epochs,
-        },
-        staking::constants::STAKING_ACCOUNT_SEED,
+    use integration_tests::{
+        coordinator_pool::instructions::{advance_epoch_until_current, remove_delegation},
+        staking_helpers::positions::setup_stake_position,
+        utils::clock::advance_epochs,
     };
 
     let mut ctx = setup(SetupProps {
@@ -214,10 +211,10 @@ async fn test_close_position_updates_next_index() {
     let amount = 500_000u64;
 
     // Clone the payer keypair to avoid borrow checker issues
-    let staker = Keypair::from_bytes(&ctx.payer.to_bytes()).expect("failed to clone keypair");
+    let staker = Keypair::try_from(&ctx.payer.to_bytes()[..]).expect("failed to clone keypair");
 
     // Setup: Create a stake position (this creates position at index 0)
-    let position = setup_stake_position(&mut ctx, &staker, amount).await;
+    let _position = setup_stake_position(&mut ctx, &staker, amount).await;
 
     // Verify initial state: next_index should be 1 after creating first position
     let (stake_account_pubkey, _) = staking_pda::staking_account_pda(&staker.pubkey());

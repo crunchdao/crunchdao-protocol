@@ -10,10 +10,7 @@ use {
         staking_helpers::positions::setup_stake_position,
         utils::{helpers::submit_transaction, token::create_token_account},
     },
-    solana_sdk::{
-        pubkey::Pubkey,
-        signature::{Keypair, Signer},
-    },
+    solana_sdk::signature::{Keypair, Signer},
     std::convert::TryFrom,
 };
 
