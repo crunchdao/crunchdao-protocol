@@ -1,7 +1,11 @@
 import chalk from "chalk";
 import { PublicKey } from "@solana/web3.js";
 import { getCoordinator, getCoordinatorPoolData, getCoordinatorAddress } from "@crunchdao/sdk";
-import { BaseCommand, createTableWithoutBorders, formatAddressWithLink } from "@crunchdao/shared-cli";
+import {
+  BaseCommand,
+  createTableWithoutBorders,
+  formatAddressWithLink,
+} from "@crunchdao/shared-cli";
 
 // FRAC_64_MULTIPLIER from the coordinator pool program (9 decimal places)
 const FRAC_64_MULTIPLIER = 1_000_000_000n;
@@ -44,13 +48,15 @@ export class GetCommand extends BaseCommand {
           pool: {
             registered: isRegistered,
           },
-          hotkey: hotkey ? {
-            configured: true,
-            hotkey: hotkey.hotkey.toBase58(),
-            account: hotkeyPDA.toBase58(),
-          } : {
-            configured: false,
-          },
+          hotkey: hotkey
+            ? {
+                configured: true,
+                hotkey: hotkey.hotkey.toBase58(),
+                account: hotkeyPDA.toBase58(),
+              }
+            : {
+                configured: false,
+              },
         };
 
         // If registered, add emission config
@@ -97,7 +103,10 @@ export class GetCommand extends BaseCommand {
         table.push(
           [chalk.gray("Name:"), chalk.white(coordinator.name)],
           [chalk.gray("State:"), stateFormatted],
-          [chalk.gray("Address:"), formatAddressWithLink(coordinatorAddress.toBase58(), this.network)],
+          [
+            chalk.gray("Address:"),
+            formatAddressWithLink(coordinatorAddress.toBase58(), this.network),
+          ],
           [chalk.gray("Owner:"), formatAddressWithLink(ownerPubkey.toBase58(), this.network)]
         );
         console.log(table.toString());

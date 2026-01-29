@@ -403,8 +403,7 @@ export class MultisigService {
    * @returns true if the wallet is a member, false otherwise
    */
   async isMember(walletAddress: PublicKey | string): Promise<boolean> {
-    const pubkey =
-      typeof walletAddress === "string" ? new PublicKey(walletAddress) : walletAddress;
+    const pubkey = typeof walletAddress === "string" ? new PublicKey(walletAddress) : walletAddress;
     const members = await this.getMembers();
     return members.some((m) => m.key.equals(pubkey));
   }
@@ -415,8 +414,7 @@ export class MultisigService {
    * @returns MultisigMember if found, null otherwise
    */
   async getMember(walletAddress: PublicKey | string): Promise<MultisigMember | null> {
-    const pubkey =
-      typeof walletAddress === "string" ? new PublicKey(walletAddress) : walletAddress;
+    const pubkey = typeof walletAddress === "string" ? new PublicKey(walletAddress) : walletAddress;
     const members = await this.getMembers();
     return members.find((m) => m.key.equals(pubkey)) || null;
   }
