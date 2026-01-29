@@ -254,4 +254,8 @@ pub mod coordinator_pool {
     ) -> Result<()> {
         instructions::crunchmodelpool::stake_on_model(ctx, model_shard_index, amount)
     }
+
+    pub fn claim_model_rewards(ctx: Context<ClaimModelRewards>) -> Result<i64> {
+        instructions::crunchmodelpool::claim_model_rewards(ctx)
+    }
 }

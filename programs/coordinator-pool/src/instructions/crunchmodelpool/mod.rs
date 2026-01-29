@@ -9,3 +9,6 @@ pub use stake_on_model::*;
 
 pub mod crunch_model_advance;
 pub use crunch_model_advance::*;
+
+pub mod claim_model_rewards;
+pub use claim_model_rewards::*;

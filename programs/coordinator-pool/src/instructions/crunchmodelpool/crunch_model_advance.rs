@@ -28,7 +28,7 @@ pub struct CrunchModelAdvance<'info> {
         init,
         payer = coordinator,
         space = ANCHOR_DISCRIMINATOR + CrunchModelRewards::INIT_SPACE,
-        seeds = [CRUNCH_MODEL_POOL_SEED.as_bytes(), crunch.key().as_ref()],
+        seeds = [CRUNCH_MODEL_POOL_SEED.as_bytes(), crunch.key().as_ref(), &(crunch_model_pool.last_updated_epoch + 1).to_le_bytes()],
         bump
     )]
     pub crunch_model_rewards: Account<'info, CrunchModelRewards>,

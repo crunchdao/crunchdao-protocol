@@ -25,6 +25,9 @@ pub const EPOCH_CLAIM_RECORD: &str = "epoch_claim_record";
 pub const EPOCH_CLAIM_RECORD_PROVIDER: &str = "epoch_claim_record_provider";
 
 #[constant]
+pub const CRUNCH_MODEL_CLAIM_RECORD_SEED: &str = "crunch_model_claim_record";
+
+#[constant]
 pub const SLASH_EVENT_SEED: &str = "slash-event";
 #[constant]
 pub const DEPOSIT_SEED: &str = "deposit";
