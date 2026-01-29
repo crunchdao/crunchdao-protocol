@@ -1,14 +1,11 @@
 ///! Full lifecycle integration test for cruncher flow with map_address_to_index
 ///!
-///! This test executes the COMPLETE cruncher lifecycle:
+///! This test executes the complete cruncher lifecycle:
 ///! 1. Create mock crunch and checkpoint claim record
 ///! 2. Call map_address_to_index instruction (creates EpochClaimRecord)
 ///! 3. Inject rewards into pool
 ///! 4. Call claim_crunch_emissions instruction
 ///! 5. Verify successful claim
-///!
-///! Expected: This test should PASS because PR #367 fixed the PDA derivation
-///! to use coordinator_wallet consistently in both instructions.
 use {
     anchor_lang::AnchorSerialize,
     coordinator_pool::{
@@ -55,8 +52,7 @@ const TOTAL_REWARD_AMOUNT: u64 = REWARD_AMOUNT * 2;
 #[tokio::test]
 async fn test_cruncher_full_lifecycle_with_map_address_to_index() {
     println!("\n=== CRUNCHER FULL LIFECYCLE TEST ===\n");
-    println!("This test executes map_address_to_index then claims emissions");
-    println!("Expected: PASS (PDA derivation is consistent after PR #367)\n");
+    println!("This test executes map_address_to_index then claims emissions\n");
 
     // Setup
     let mut ctx = setup(SetupProps {
@@ -256,9 +252,9 @@ async fn test_cruncher_full_lifecycle_with_map_address_to_index() {
     assert_eq!(pool_balance, 0, "Pool should be empty after claim");
 
     println!("\n=== TEST PASSED ===");
-    println!("Cruncher lifecycle works correctly!");
-    println!("Reason: Both map_address_to_index and claim_crunch_emissions");
-    println!("        use coordinator_wallet for PDA derivation");
+    println!("Cruncher successfully claimed all epoch rewards!");
+    println!("Both map_address_to_index and claim_crunch_emissions use");
+    println!("coordinator_wallet for consistent PDA derivation");
 }
 
 //

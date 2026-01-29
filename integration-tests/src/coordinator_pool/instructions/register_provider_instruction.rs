@@ -25,8 +25,7 @@ use {
 /// # PDA Derivations
 /// This instruction creates/uses the following PDAs:
 /// - Coordinator PDA: [COORDINATOR_SEED_CONSTANT, payer.pubkey()] @ shared::ID
-/// - EpochClaimRecord: [EPOCH_CLAIM_RECORD_PROVIDER, coordinator.key(), provider_wallet] @ coordinator_pool::ID
-///   ⚠️  BUG: Uses coordinator.key() which is the Coordinator PDA, not wallet!
+/// - EpochClaimRecord: [EPOCH_CLAIM_RECORD_PROVIDER, payer.key(), provider_wallet] @ coordinator_pool::ID
 pub async fn register_provider(
     banks_client: &mut BanksClient,
     payer: &Keypair,
@@ -35,8 +34,7 @@ pub async fn register_provider(
 ) -> Result<(), Box<dyn std::error::Error>> {
     let (coordinator_pda, _) = shared_pda::coordinator_pda(&payer.pubkey());
 
-    // FIXED: Use payer wallet (not coordinator PDA) to match register_provider.rs line 34
-    // This matches the corrected seed derivation: [EPOCH_CLAIM_RECORD_PROVIDER, payer.key(), provider_wallet]
+    // Use payer wallet for PDA derivation: [EPOCH_CLAIM_RECORD_PROVIDER, payer.key(), provider_wallet]
     let (epoch_claim_record_pda, _) =
         pool_pda::epoch_claim_record_provider_pda(&payer.pubkey(), provider_wallet);
 
@@ -78,47 +76,16 @@ pub struct RegisterProviderTestSetup {
     pub epoch_claim_record_pda: Pubkey,
 }
 
-/// Derives PDAs using the ACTUAL register_provider logic (coordinator PDA in seeds)
+/// Derives PDAs for testing register_provider
 ///
-/// WARNING: This is the BUGGY derivation! register_provider uses coordinator_pda
-/// in the seed, but claim_crunch_emissions expects coordinator_wallet.
+/// Uses coordinator wallet for the epoch claim record derivation.
 pub fn derive_register_provider_pdas(
     coordinator_wallet: &Pubkey,
     provider_wallet: &Pubkey,
 ) -> RegisterProviderTestSetup {
     let (coordinator_pda, _) = shared_pda::coordinator_pda(coordinator_wallet);
 
-    // BUG: This uses coordinator_pda as register_provider does (line 34 in the actual instruction)
-    // But claim_crunch_emissions expects coordinator_wallet instead!
-    let (epoch_claim_record_pda, _) = Pubkey::find_program_address(
-        &[
-            EPOCH_CLAIM_RECORD_PROVIDER.as_bytes(),
-            coordinator_pda.as_ref(), // BUG: Should be coordinator_wallet!
-            provider_wallet.as_ref(),
-        ],
-        &coordinator_pool::ID,
-    );
-
-    RegisterProviderTestSetup {
-        coordinator_pda,
-        epoch_claim_record_pda,
-    }
-}
-
-/// Derives PDAs using what claim_crunch_emissions EXPECTS (coordinator wallet in seeds)
-///
-/// This helper demonstrates the INCONSISTENCY. If claim_crunch_emissions uses
-/// coordinator.key() where coordinator is passed as the wallet (not PDA), then
-/// this derivation will produce a DIFFERENT address than derive_register_provider_pdas.
-///
-/// This is the CORRECT derivation that matches the centralized PDA function.
-pub fn derive_provider_claim_pdas(
-    coordinator_wallet: &Pubkey,
-    provider_wallet: &Pubkey,
-) -> RegisterProviderTestSetup {
-    let (coordinator_pda, _) = shared_pda::coordinator_pda(coordinator_wallet);
-
-    // CORRECT: This uses coordinator_wallet as claim_crunch_emissions expects
+    // Uses coordinator_wallet for PDA derivation
     let (epoch_claim_record_pda, _) =
         pool_pda::epoch_claim_record_provider_pda(coordinator_wallet, provider_wallet);
 
@@ -133,31 +100,21 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_pda_derivation_inconsistency() {
+    fn test_pda_derivation_consistency() {
         let coordinator_wallet = Pubkey::new_unique();
         let provider_wallet = Pubkey::new_unique();
 
-        // What register_provider creates
-        let created_pdas = derive_register_provider_pdas(&coordinator_wallet, &provider_wallet);
+        // Verify PDA derivation is deterministic
+        let pdas1 = derive_register_provider_pdas(&coordinator_wallet, &provider_wallet);
+        let pdas2 = derive_register_provider_pdas(&coordinator_wallet, &provider_wallet);
 
-        // What claim_crunch_emissions might expect
-        let expected_pdas = derive_provider_claim_pdas(&coordinator_wallet, &provider_wallet);
-
-        // These should be DIFFERENT, demonstrating the bug
-        assert_ne!(
-            created_pdas.epoch_claim_record_pda, expected_pdas.epoch_claim_record_pda,
-            "PDAs match - no inconsistency detected. Bug may be fixed or test logic is wrong."
+        assert_eq!(
+            pdas1.epoch_claim_record_pda, pdas2.epoch_claim_record_pda,
+            "PDA derivation should be deterministic"
         );
-
-        println!("\n=== PDA Derivation Inconsistency Detected ===");
-        println!(
-            "Created by register_provider: {}",
-            created_pdas.epoch_claim_record_pda
+        assert_eq!(
+            pdas1.coordinator_pda, pdas2.coordinator_pda,
+            "Coordinator PDA should be deterministic"
         );
-        println!(
-            "Expected by claim (with wallet): {}",
-            expected_pdas.epoch_claim_record_pda
-        );
-        println!("\nThis proves the provider flow has a PDA mismatch bug!");
     }
 }

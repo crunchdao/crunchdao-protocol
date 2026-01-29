@@ -34,7 +34,6 @@ pub fn seasons_pda() -> Pubkey {
 ///
 /// # Important
 /// This uses the coordinator WALLET (not PDA) as the second seed.
-/// This was fixed in PR #367 for the cruncher flow.
 pub fn epoch_claim_record_cruncher_pda(
     coordinator_wallet: &Pubkey,
     cruncher_wallet: &Pubkey,
@@ -55,12 +54,8 @@ pub fn epoch_claim_record_cruncher_pda(
 /// Program: coordinator_pool::ID
 ///
 /// # Important
-/// This should use the coordinator WALLET (not PDA) as the second seed to match
+/// This uses the coordinator WALLET (not PDA) as the second seed to match
 /// how claim_crunch_emissions derives the PDA.
-///
-/// # Bug Note (AUDIT-31)
-/// Currently, register_provider.rs uses coordinator_pda instead of coordinator_wallet,
-/// causing a PDA mismatch. This helper uses the CORRECT derivation (coordinator_wallet).
 pub fn epoch_claim_record_provider_pda(
     coordinator_wallet: &Pubkey,
     provider_wallet: &Pubkey,
