@@ -126,7 +126,7 @@ describe("Slash Event Creation E2E Test", () => {
       await approveCoordinator(authorityProgram, COORDINATOR_KEYPAIR.publicKey);
     });
 
-    it("should adance before things are claimable", async () => {
+    it("should advance before things are claimable", async () => {
       try {
         let poolProgram = await setupCoordinatorPoolProgram(STAKING_ADMIN_KEYPAIR);
         await advanceEpoch(poolProgram);
