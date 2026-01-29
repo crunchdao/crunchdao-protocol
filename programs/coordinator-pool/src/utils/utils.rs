@@ -14,7 +14,7 @@ pub fn ratio_scaled(numer: u64, denom: u64) -> Result<u64> {
     // (numer * SCALE) / denom, all in u128 to avoid overflow
     let n = (numer as u128)
         .checked_mul(FRAC_64_MULTIPLIER_U128)
-        .unwrap_or(u128::MAX);
+        .ok_or(CoordinatorPoolError::GenericOverflow)?;
     let result = n / (denom as u128);
 
     u64::try_from(result).map_err(|_| CoordinatorPoolError::GenericOverflow.into())
