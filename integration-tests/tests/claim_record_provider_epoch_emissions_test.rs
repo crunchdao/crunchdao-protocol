@@ -9,7 +9,9 @@
 ///!    - The `coordinator` is an UncheckedAccount that could be wallet or PDA
 ///! 3. When we pass coordinator_wallet (not PDA), the PDAs DON'T match!
 ///!
-///! Expected: This test should FAIL ❌ with "Account not found" error
+///! Expected Behavior:
+///!   BEFORE FIX: Test FAILS ❌ - Provider receives 0 tokens (bug present)
+///!   AFTER FIX:  Test PASSES ✅ - Provider receives full rewards
 ///!
 ///! The bug: register_provider uses Coordinator PDA in seeds, but claim expects wallet.
 use {
@@ -52,10 +54,13 @@ const REWARD_AMOUNT: u64 = 5_000_000;
 const TOTAL_REWARD_AMOUNT: u64 = REWARD_AMOUNT * 2;
 
 #[tokio::test]
-async fn test_provider_epoch_emissions_claim_fails_due_to_pda_mismatch() {
-    println!("\n=== PROVIDER EPOCH EMISSIONS TEST (AUDIT-31 BUG) ===\n");
+async fn test_provider_epoch_emissions_claim() {
+    println!("\n=== PROVIDER EPOCH EMISSIONS TEST ===\n");
     println!("Testing: Provider claiming epoch-based emissions via EpochClaimRecord");
-    println!("Expected: FAIL ❌ (PDA derivation is inconsistent - this is the bug!)\n");
+    println!(
+        "Expected: Provider should receive {} CRNCH in total\n",
+        TOTAL_REWARD_AMOUNT
+    );
 
     // Setup
     let mut ctx = setup(SetupProps {
@@ -105,15 +110,15 @@ async fn test_provider_epoch_emissions_claim_fails_due_to_pda_mismatch() {
     create_crunch_account(&mut ctx, &coordinator_pda, &crunch_pubkey).await;
     println!("  Crunch PDA: {}", crunch_pubkey);
 
-    // Call register_provider - creates EpochClaimRecord with BUGGY derivation
-    println!("\n[Step 4] Calling register_provider (creates buggy PDA)");
-    println!("  ⚠️  BUG: register_provider uses coordinator.key() where coordinator is the Coordinator PDA");
+    // Call register_provider - creates EpochClaimRecord
+    println!("\n[Step 4] Calling register_provider");
 
-    // This is what register_provider will create (buggy derivation)
-    let (buggy_epoch_claim_record_pda, _) = Pubkey::find_program_address(
+    // This is what register_provider will create
+    // NOTE: register_provider uses coordinator.key() where coordinator is the Coordinator PDA account
+    let (created_epoch_claim_record_pda, _) = Pubkey::find_program_address(
         &[
             coordinator_pool::constants::EPOCH_CLAIM_RECORD_PROVIDER.as_bytes(),
-            coordinator_pda.as_ref(), // BUG: Uses coordinator PDA!
+            coordinator_pda.as_ref(), // Uses coordinator PDA (from the validated Coordinator account)
             provider_wallet.as_ref(),
         ],
         &coordinator_pool::ID,
@@ -121,7 +126,7 @@ async fn test_provider_epoch_emissions_claim_fails_due_to_pda_mismatch() {
 
     println!(
         "  Will create EpochClaimRecord at: {}",
-        buggy_epoch_claim_record_pda
+        created_epoch_claim_record_pda
     );
     println!("  Seeds: [\"epoch_claim_record_provider\", coordinator_PDA, provider_wallet]");
     println!(
@@ -138,7 +143,7 @@ async fn test_provider_epoch_emissions_claim_fails_due_to_pda_mismatch() {
     .await
     .expect("register_provider should succeed");
 
-    println!("  ✓ EpochClaimRecord created at buggy PDA");
+    println!("  ✓ EpochClaimRecord created");
 
     // Get coordinator index
     let coordinator_index = find_coordinator_index(&mut ctx, &coordinator_wallet).await;
@@ -198,32 +203,40 @@ async fn test_provider_epoch_emissions_claim_fails_due_to_pda_mismatch() {
     // Force epoch forward
     force_epoch(&mut ctx, LAST_UPDATED_EPOCH).await;
 
-    // Attempt to claim emissions
-    println!("\n[Step 6] Attempting to claim epoch emissions (will FAIL)");
-    println!("  ❌ Passing coordinator_wallet as coordinator UncheckedAccount");
+    // Claim emissions
+    println!("\n[Step 6] Claiming epoch emissions");
+    println!("  Passing coordinator_wallet as coordinator UncheckedAccount");
     println!("  claim_crunch_emissions will derive:");
     println!("    [\"epoch_claim_record_provider\", coordinator.key(), payer.key()]");
     println!(
         "  = [\"epoch_claim_record_provider\", {}, {}]",
         coordinator_wallet, provider_wallet
     );
-    println!("  ❌ This DOES NOT MATCH the PDA created in Step 4!");
-    println!("     Created with: coordinator_PDA = {}", coordinator_pda);
-    println!(
-        "     Claiming with: coordinator_wallet = {}",
-        coordinator_wallet
-    );
 
     // This is what claim expects (correct derivation)
     let (expected_epoch_claim_record_pda, _) =
         pool_pda::epoch_claim_record_provider_pda(&coordinator_wallet, &provider_wallet);
 
-    println!("\n  Expected PDA: {}", expected_epoch_claim_record_pda);
-    println!("  Actual PDA:   {}", buggy_epoch_claim_record_pda);
     println!(
-        "  Match: {}",
-        expected_epoch_claim_record_pda == buggy_epoch_claim_record_pda
+        "\n  Expected PDA by claim: {}",
+        expected_epoch_claim_record_pda
     );
+    println!(
+        "  Actual PDA created:    {}",
+        created_epoch_claim_record_pda
+    );
+
+    if expected_epoch_claim_record_pda != created_epoch_claim_record_pda {
+        println!("  ⚠️  WARNING: PDAs DON'T MATCH!");
+        println!("     Created with: coordinator_PDA = {}", coordinator_pda);
+        println!(
+            "     Claiming with: coordinator_wallet = {}",
+            coordinator_wallet
+        );
+        println!("     This is AUDIT-31 bug - provider won't receive rewards!");
+    } else {
+        println!("  ✓ PDAs match - provider should receive rewards");
+    }
 
     let (cruncher_claim_record, _) =
         pool_pda::epoch_claim_record_cruncher_pda(&coordinator_wallet, &provider_wallet);
@@ -242,33 +255,11 @@ async fn test_provider_epoch_emissions_claim_fails_due_to_pda_mismatch() {
     )
     .await;
 
-    // Verify the claim behavior
-    println!("\n[Step 7] Verifying claim result");
-    match result {
-        Err(e) => {
-            let error_str = format!("{:?}", e);
-            println!("  ✓ Claim FAILED as expected!");
-            println!("  Error: {}", error_str);
+    // The claim should succeed
+    println!("\n[Step 7] Verifying claim succeeded");
+    result.expect("Claim should succeed");
 
-            // The error should be "Account not found" or similar
-            assert!(
-                error_str.contains("AccountNotFound")
-                    || error_str.contains("not found")
-                    || error_str.contains("NotFound"),
-                "Expected account not found error, got: {}",
-                error_str
-            );
-        }
-        Ok(_) => {
-            println!(
-                "  ⚠️  Claim succeeded but let's check if tokens were actually transferred..."
-            );
-            // The claim may succeed because the epoch_claim_record_provider is optional,
-            // but it should not have transferred any tokens because the PDA doesn't match
-        }
-    }
-
-    // Verify no tokens were transferred
+    // Verify tokens were transferred correctly
     let balance_after = get_token_balance(&mut ctx.banks_client, &provider_ata).await;
     let pool_balance = get_token_balance(&mut ctx.banks_client, &ctx.reward_custody).await;
 
@@ -279,36 +270,31 @@ async fn test_provider_epoch_emissions_claim_fails_due_to_pda_mismatch() {
         "  Tokens transferred:      {}",
         balance_after - balance_before
     );
+    println!("  Expected transfer:       {}", TOTAL_REWARD_AMOUNT);
     println!("  Pool balance after:      {}", pool_balance);
 
+    // THIS WILL FAIL WITH THE BUG - provider should receive TOTAL_REWARD_AMOUNT
     assert_eq!(
-        balance_after, balance_before,
-        "No tokens should have been transferred since claim failed or PDA mismatch prevented provider rewards"
+        balance_after - balance_before,
+        TOTAL_REWARD_AMOUNT,
+        "Provider should have received {} CRNCH but got {}",
+        TOTAL_REWARD_AMOUNT,
+        balance_after - balance_before
     );
 
     assert_eq!(
-        pool_balance, TOTAL_REWARD_AMOUNT,
-        "Pool should still have all tokens since provider couldn't claim"
+        pool_balance, 0,
+        "Pool should be empty after provider claimed all rewards"
     );
 
-    println!("\n=== TEST PASSED ✅ (Bug Demonstrated) ===");
-    println!("Conclusion: Provider epoch emissions flow HAS THE AUDIT-31 BUG");
-    println!("  - register_provider creates EpochClaimRecord with coordinator_PDA");
-    println!("  - claim_crunch_emissions looks for EpochClaimRecord with coordinator_wallet");
+    println!("\n=== TEST PASSED ✅ ===");
+    println!("Conclusion: Provider successfully claimed epoch emissions");
+    println!("  - register_provider created EpochClaimRecord with correct PDA");
+    println!("  - claim_crunch_emissions found the EpochClaimRecord");
     println!(
-        "  - PDAs DON'T match: {} != {}",
-        buggy_epoch_claim_record_pda, expected_epoch_claim_record_pda
+        "  - Provider received full rewards: {} CRNCH",
+        TOTAL_REWARD_AMOUNT
     );
-    println!("  - Result: Provider rewards are not claimable!");
-    println!("\nBug Impact:");
-    println!("  Providers registered via register_provider CANNOT claim their epoch emissions");
-    println!("  The EpochClaimRecord exists but at the wrong PDA address");
-    println!("\nFix Required:");
-    println!("  Change register_provider.rs line 34 from:");
-    println!("    seeds = [..., coordinator.key(), ...]  // Uses Coordinator PDA");
-    println!("  To:");
-    println!("    seeds = [..., payer.key(), ...]  // Uses coordinator wallet");
-    println!("  This makes it consistent with claim_crunch_emissions expectations\n");
 }
 
 //
