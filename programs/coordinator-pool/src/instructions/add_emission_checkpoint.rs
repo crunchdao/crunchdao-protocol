@@ -72,8 +72,7 @@ pub fn add_emission_checkpoint(
     require!(
         coordinator_pool_data.coordinator_crunch_fund_config[coordinator_index]
             .iter()
-            .find(|config| config.crunch == ctx.accounts.crunch.key())
-            .is_some(),
+            .any(|config| config.crunch == ctx.accounts.crunch.key()),
         CoordinatorPoolError::MissingCrunchFundConfig
     );
     let total_cruncher_rewards: u64 = cruncher_rewards.iter().map(|c| c.reward_pct).sum();
