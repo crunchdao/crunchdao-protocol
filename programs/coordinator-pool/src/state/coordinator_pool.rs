@@ -486,11 +486,11 @@ impl CoordinatorPoolData {
                 let self_ratio = ratio_scaled(
                     coordinator_self_emission,
                     self.self_del_state[coordinator_index].total_delegation,
-                );
+                )?;
                 let other_ratio = ratio_scaled(
                     coordinator_other_emission,
                     self.del_state[coordinator_index].total_delegation,
-                );
+                )?;
 
                 // Create reward event data for this coordinator's epoch emissions
                 self.create_reward_events_for_coordinator(
