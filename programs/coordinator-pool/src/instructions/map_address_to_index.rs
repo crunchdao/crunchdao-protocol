@@ -80,7 +80,7 @@ pub fn map_address_to_next_index(
     ctx: Context<MapAddressToNextIndex>,
     address: Pubkey,
 ) -> Result<()> {
-    let coordinator_pool_data = &mut ctx.accounts.coordinator_pool_data.load()?;
+    let coordinator_pool_data = ctx.accounts.coordinator_pool_data.load()?;
     let pool_config = &ctx.accounts.pool_config;
     let coordinator_wallet = ctx.accounts.payer.key();
 
