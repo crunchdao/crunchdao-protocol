@@ -1,8 +1,82 @@
 use {
-    crate::{coordinator_pool::pda as pool_pda, shared_helpers::pda as shared_pda},
+    crate::{
+        coordinator_pool::pda as pool_pda, shared_helpers::pda as shared_pda,
+        utils::helpers::submit_transaction,
+    },
+    anchor_lang::{prelude::AccountMeta, solana_program::hash::hash, AnchorSerialize},
     coordinator_pool::constants::EPOCH_CLAIM_RECORD_PROVIDER,
-    solana_sdk::pubkey::Pubkey,
+    solana_program_test::BanksClient,
+    solana_sdk::{
+        instruction::Instruction,
+        pubkey::Pubkey,
+        signature::{Keypair, Signer},
+        system_program,
+    },
 };
+
+/// Calls the register_provider instruction to register a data provider
+///
+/// # Arguments
+/// * `banks_client` - The test banks client
+/// * `payer` - The coordinator's wallet keypair (signer, pays for accounts)
+/// * `provider_wallet` - The provider's wallet address to register
+/// * `crunch` - The crunch account pubkey
+///
+/// # PDA Derivations
+/// This instruction creates/uses the following PDAs:
+/// - Coordinator PDA: [COORDINATOR_SEED_CONSTANT, payer.pubkey()] @ shared::ID
+/// - EpochClaimRecord: [EPOCH_CLAIM_RECORD_PROVIDER, coordinator.key(), provider_wallet] @ coordinator_pool::ID
+///   ⚠️  BUG: Uses coordinator.key() which is the Coordinator PDA, not wallet!
+pub async fn register_provider(
+    banks_client: &mut BanksClient,
+    payer: &Keypair,
+    provider_wallet: &Pubkey,
+    crunch: &Pubkey,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let (coordinator_pda, _) = shared_pda::coordinator_pda(&payer.pubkey());
+
+    // BUG: This is the actual buggy PDA derivation from the instruction
+    // It uses coordinator_pda (line 34 in programs/coordinator-pool/src/instructions/register_provider.rs)
+    let (epoch_claim_record_pda, _) = Pubkey::find_program_address(
+        &[
+            EPOCH_CLAIM_RECORD_PROVIDER.as_bytes(),
+            coordinator_pda.as_ref(), // BUG: Should be payer.pubkey() to match claim!
+            provider_wallet.as_ref(),
+        ],
+        &coordinator_pool::ID,
+    );
+
+    // Manually construct the accounts vector since RegisterProvider is in accounts module
+    let accounts = vec![
+        AccountMeta::new(payer.pubkey(), true),               // payer
+        AccountMeta::new_readonly(*crunch, false),            // crunch
+        AccountMeta::new(coordinator_pda, false),             // coordinator
+        AccountMeta::new(epoch_claim_record_pda, false),      // epoch_claim_record
+        AccountMeta::new_readonly(system_program::ID, false), // system_program
+    ];
+
+    // Manually construct instruction data: discriminator + address
+    let mut data = Vec::new();
+    // Use the instruction discriminator for register_provider (sighash of "global:register_provider")
+    let discriminator = &hash(format!("global:register_provider").as_bytes()).to_bytes()[..8];
+    data.extend_from_slice(discriminator);
+    provider_wallet.serialize(&mut data).unwrap();
+
+    let instruction = Instruction {
+        program_id: coordinator_pool::ID,
+        accounts,
+        data,
+    };
+
+    submit_transaction(
+        banks_client,
+        &[instruction],
+        &payer.pubkey(),
+        &[payer],
+        "RegisterProvider",
+    )
+    .await
+}
 
 /// Helper to setup the test environment for register_provider
 ///

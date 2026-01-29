@@ -30,7 +30,7 @@ pub use lock_season_instruction::lock_season;
 pub use map_address_to_index_instruction::{derive_map_address_pdas, map_address_to_index};
 pub use merge_delegation_positions_instruction::merge_delegation_positions;
 pub use register_provider_instruction::{
-    derive_provider_claim_pdas, derive_register_provider_pdas,
+    derive_provider_claim_pdas, derive_register_provider_pdas, register_provider,
 };
 pub use remove_delegation_instruction::remove_delegation;
 pub use set_coordinator_emission_config_instruction::set_coordinator_emission_config;
