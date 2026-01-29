@@ -3,8 +3,8 @@ use {
         coordinator_pool::pda as pool_pda, shared_helpers::pda as shared_pda,
         utils::helpers::submit_transaction,
     },
-    anchor_lang::{prelude::AccountMeta, solana_program::hash::hash, AnchorSerialize},
-    coordinator_pool::constants::EPOCH_CLAIM_RECORD_PROVIDER,
+    anchor_lang::{InstructionData, ToAccountMetas},
+    coordinator_pool::{accounts::RegisterProvider, constants::EPOCH_CLAIM_RECORD_PROVIDER},
     solana_program_test::BanksClient,
     solana_sdk::{
         instruction::Instruction,
@@ -46,26 +46,24 @@ pub async fn register_provider(
         &coordinator_pool::ID,
     );
 
-    // Manually construct the accounts vector since RegisterProvider is in accounts module
-    let accounts = vec![
-        AccountMeta::new(payer.pubkey(), true),               // payer
-        AccountMeta::new_readonly(*crunch, false),            // crunch
-        AccountMeta::new(coordinator_pda, false),             // coordinator
-        AccountMeta::new(epoch_claim_record_pda, false),      // epoch_claim_record
-        AccountMeta::new_readonly(system_program::ID, false), // system_program
-    ];
+    let accounts = RegisterProvider {
+        payer: payer.pubkey(),
+        crunch: *crunch,
+        coordinator: coordinator_pda,
+        epoch_claim_record: epoch_claim_record_pda,
+        system_program: system_program::ID,
+    };
 
-    // Manually construct instruction data: discriminator + address
-    let mut data = Vec::new();
-    // Use the instruction discriminator for register_provider (sighash of "global:register_provider")
-    let discriminator = &hash(format!("global:register_provider").as_bytes()).to_bytes()[..8];
-    data.extend_from_slice(discriminator);
-    provider_wallet.serialize(&mut data).unwrap();
+    let data = coordinator_pool::instruction::RegisterProvider {
+        address: *provider_wallet,
+    };
+
+    let account_metas = accounts.to_account_metas(None);
 
     let instruction = Instruction {
         program_id: coordinator_pool::ID,
-        accounts,
-        data,
+        accounts: account_metas,
+        data: data.data(),
     };
 
     submit_transaction(
