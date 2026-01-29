@@ -7,11 +7,10 @@
 ///!
 ///! Expected behavior based on analysis:
 ///! - Cruncher flow: SHOULD PASS (fixed by PR #367)
-///! - Provider flow: SHOULD FAIL (inconsistency remains)
+///! - Provider flow: SHOULD FAIL (inconsistency remains - AUDIT-31)
 use {
-    integration_tests::coordinator_pool::instructions::{
-        derive_map_address_pdas, derive_provider_claim_pdas, derive_register_provider_pdas,
-    },
+    coordinator_pool::constants::EPOCH_CLAIM_RECORD_PROVIDER,
+    integration_tests::{coordinator_pool::pda as pool_pda, shared_helpers::pda as shared_pda},
     solana_sdk::pubkey::Pubkey,
 };
 
@@ -31,9 +30,11 @@ fn test_cruncher_pda_derivation_consistency() {
 
     // Step 1: Derive PDAs as map_address_to_index does
     println!("\n[Step 1] PDA derivation by map_address_to_index:");
-    let pdas = derive_map_address_pdas(&coordinator_wallet, &cruncher_wallet);
-    println!("  Coordinator PDA: {}", pdas.coordinator_pda);
-    println!("  EpochClaimRecord PDA: {}", pdas.epoch_claim_record_pda);
+    let (coordinator_pda, _) = shared_pda::coordinator_pda(&coordinator_wallet);
+    let (epoch_claim_record_created, _) =
+        pool_pda::epoch_claim_record_cruncher_pda(&coordinator_wallet, &cruncher_wallet);
+    println!("  Coordinator PDA: {}", coordinator_pda);
+    println!("  EpochClaimRecord PDA: {}", epoch_claim_record_created);
     println!("  Seeds: [EPOCH_CLAIM_RECORD, coordinator_wallet, cruncher_wallet]");
 
     // Step 2: Derive PDAs as claim_crunch_emissions does
@@ -42,9 +43,17 @@ fn test_cruncher_pda_derivation_consistency() {
     println!("  When calling claim_crunch_emissions:");
     println!("    coordinator parameter = {}", coordinator_wallet);
     println!("    (This is the wallet, not the PDA!)");
+    let (epoch_claim_record_expected, _) =
+        pool_pda::epoch_claim_record_cruncher_pda(&coordinator_wallet, &cruncher_wallet);
     println!("  Seeds: [EPOCH_CLAIM_RECORD, coordinator.key(), payer.key()]");
     println!("  where coordinator.key() = {}", coordinator_wallet);
-    println!("  Result: Same PDA = {}", pdas.epoch_claim_record_pda);
+    println!("  Result: Same PDA = {}", epoch_claim_record_expected);
+
+    // Verify consistency
+    assert_eq!(
+        epoch_claim_record_created, epoch_claim_record_expected,
+        "Cruncher PDAs must be consistent"
+    );
 
     println!("\nRESULT: Cruncher PDAs are CONSISTENT");
     println!("   Both map_address_to_index and claim_crunch_emissions use coordinator_wallet");
@@ -65,26 +74,37 @@ fn test_provider_pda_derivation_inconsistency() {
     println!("Coordinator wallet: {}", coordinator_wallet);
     println!("Provider wallet: {}", provider_wallet);
 
-    // Step 1: Derive PDAs as register_provider does
-    println!("\n[Step 1] PDA derivation by register_provider:");
-    let created_pdas = derive_register_provider_pdas(&coordinator_wallet, &provider_wallet);
-    println!("  Coordinator PDA: {}", created_pdas.coordinator_pda);
+    // Step 1: Derive PDAs as register_provider.rs currently does (BUGGY)
+    // Bug: register_provider.rs uses coordinator_pda in the seed
+    println!("\n[Step 1] PDA derivation by register_provider (CURRENT - BUGGY):");
+    let (coordinator_pda, _) = shared_pda::coordinator_pda(&coordinator_wallet);
+    // Replicate the BUGGY derivation from register_provider.rs line 34
+    let (epoch_claim_record_created, _) = Pubkey::find_program_address(
+        &[
+            EPOCH_CLAIM_RECORD_PROVIDER.as_bytes(),
+            coordinator_pda.as_ref(), // BUG: uses PDA instead of wallet!
+            provider_wallet.as_ref(),
+        ],
+        &coordinator_pool::ID,
+    );
+    println!("  Coordinator PDA: {}", coordinator_pda);
     println!(
         "  EpochClaimRecord PDA (CREATED): {}",
-        created_pdas.epoch_claim_record_pda
+        epoch_claim_record_created
     );
     println!("  Seeds: [EPOCH_CLAIM_RECORD_PROVIDER, coordinator_pda, provider_wallet]");
-    println!("  coordinator_pda = {}", created_pdas.coordinator_pda);
+    println!("  coordinator_pda = {}", coordinator_pda);
 
-    // Step 2: Derive PDAs as claim_crunch_emissions expects
-    println!("\n[Step 2] PDA derivation by claim_crunch_emissions:");
+    // Step 2: Derive PDAs as claim_crunch_emissions expects (CORRECT)
+    println!("\n[Step 2] PDA derivation by claim_crunch_emissions (EXPECTED - CORRECT):");
     println!("  When calling claim_crunch_emissions:");
     println!("    coordinator parameter = {}", coordinator_wallet);
     println!("    (This is the wallet, not the PDA!)");
-    let expected_pdas = derive_provider_claim_pdas(&coordinator_wallet, &provider_wallet);
+    let (epoch_claim_record_expected, _) =
+        pool_pda::epoch_claim_record_provider_pda(&coordinator_wallet, &provider_wallet);
     println!(
         "  EpochClaimRecord PDA (EXPECTED): {}",
-        expected_pdas.epoch_claim_record_pda
+        epoch_claim_record_expected
     );
     println!("  Seeds: [EPOCH_CLAIM_RECORD_PROVIDER, coordinator.key(), payer.key()]");
     println!("  where coordinator.key() = {}", coordinator_wallet);
@@ -93,14 +113,14 @@ fn test_provider_pda_derivation_inconsistency() {
     println!("\n[Step 3] Comparison:");
     println!(
         "  PDA Created by register_provider: {}",
-        created_pdas.epoch_claim_record_pda
+        epoch_claim_record_created
     );
     println!(
         "  PDA Expected by claim_crunch_emissions: {}",
-        expected_pdas.epoch_claim_record_pda
+        epoch_claim_record_expected
     );
 
-    if created_pdas.epoch_claim_record_pda != expected_pdas.epoch_claim_record_pda {
+    if epoch_claim_record_created != epoch_claim_record_expected {
         println!("\nINCONSISTENCY DETECTED!");
         println!("   The PDAs are DIFFERENT!");
         println!("   register_provider creates PDA with: coordinator_pda");
@@ -136,40 +156,48 @@ fn test_combined_cruncher_and_provider_pda_comparison() {
     // Derive PDAs for both flows
     println!("\n[PDA Analysis]");
 
-    // Cruncher flow
-    let cruncher_pdas = derive_map_address_pdas(&coordinator_wallet, &cruncher_wallet);
-    println!(
-        "\nCruncher EpochClaimRecord: {}",
-        cruncher_pdas.epoch_claim_record_pda
-    );
+    // Cruncher flow (CONSISTENT)
+    let (cruncher_claim_record, _) =
+        pool_pda::epoch_claim_record_cruncher_pda(&coordinator_wallet, &cruncher_wallet);
+    println!("\nCruncher EpochClaimRecord: {}", cruncher_claim_record);
     println!("  Created by map_address_to_index with seeds:");
     println!("    [EPOCH_CLAIM_RECORD, coordinator_wallet, cruncher_wallet]");
     println!("  Expected by claim_crunch_emissions with seeds:");
     println!("    [EPOCH_CLAIM_RECORD, coordinator_wallet, cruncher_wallet]");
     println!("  CONSISTENT");
 
-    // Provider flow
-    let provider_created = derive_register_provider_pdas(&coordinator_wallet, &provider_wallet);
-    let provider_expected = derive_provider_claim_pdas(&coordinator_wallet, &provider_wallet);
+    // Provider flow (INCONSISTENT)
+    let (coordinator_pda, _) = shared_pda::coordinator_pda(&coordinator_wallet);
+
+    // What register_provider.rs creates (BUGGY)
+    let (provider_created, _) = Pubkey::find_program_address(
+        &[
+            EPOCH_CLAIM_RECORD_PROVIDER.as_bytes(),
+            coordinator_pda.as_ref(), // BUG: uses PDA
+            provider_wallet.as_ref(),
+        ],
+        &coordinator_pool::ID,
+    );
+
+    // What claim_crunch_emissions expects (CORRECT)
+    let (provider_expected, _) =
+        pool_pda::epoch_claim_record_provider_pda(&coordinator_wallet, &provider_wallet);
 
     println!("\nProvider EpochClaimRecord:");
-    println!(
-        "  Created by register_provider: {}",
-        provider_created.epoch_claim_record_pda
-    );
+    println!("  Created by register_provider: {}", provider_created);
     println!("    Seeds: [EPOCH_CLAIM_RECORD_PROVIDER, coordinator_pda, provider_wallet]");
-    println!("    coordinator_pda = {}", provider_created.coordinator_pda);
+    println!("    coordinator_pda = {}", coordinator_pda);
 
     println!(
         "\n  Expected by claim_crunch_emissions: {}",
-        provider_expected.epoch_claim_record_pda
+        provider_expected
     );
     println!("    Seeds: [EPOCH_CLAIM_RECORD_PROVIDER, coordinator_wallet, provider_wallet]");
     println!("    coordinator_wallet = {}", coordinator_wallet);
 
     // Verify the inconsistency
     println!("\n[Result]");
-    if provider_created.epoch_claim_record_pda == provider_expected.epoch_claim_record_pda {
+    if provider_created == provider_expected {
         println!("Both cruncher and provider PDAs are consistent - bug may be fixed");
     } else {
         println!("Cruncher: PDAs are CONSISTENT");
