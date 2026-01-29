@@ -142,7 +142,7 @@ pub fn crunch_model_advance(
                     // Find the model in the shard
                     let model_state = shard
                         .models
-                        .iter()
+                        .iter_mut()
                         .find(|m| m.model == request.model)
                         .ok_or(CoordinatorPoolError::ModelNotFoundInShard)?;
 
@@ -160,12 +160,16 @@ pub fn crunch_model_advance(
                         reward
                     );
 
-                    crunch_model_rewards.rewards.push(CrunchModelReward {
-                        claimed: false,
-                        reward,
-                        cruncher_index: model_state.cruncher_index,
-                    });
-                    total_rewards = total_rewards.saturating_add(reward);
+                    if reward > 0 {
+                        crunch_model_rewards.rewards.push(CrunchModelReward {
+                            claimed: false,
+                            reward,
+                            cruncher_index: model_state.cruncher_index,
+                        });
+                        total_rewards = total_rewards.saturating_add(reward);
+                    } else {
+                        model_state.delta_stake = model_state.delta_stake
+                    }
                 }
             }
 
