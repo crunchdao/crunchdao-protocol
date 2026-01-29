@@ -2472,7 +2472,8 @@ export type CoordinatorPool = {
               },
               {
                 "kind": "account",
-                "path": "coordinator"
+                "path": "coordinator.owner",
+                "account": "coordinator"
               },
               {
                 "kind": "arg",

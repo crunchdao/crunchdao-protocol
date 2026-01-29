@@ -37,14 +37,8 @@ pub async fn register_provider(
 
     // BUG: This is the actual buggy PDA derivation from the instruction
     // It uses coordinator_pda (line 34 in programs/coordinator-pool/src/instructions/register_provider.rs)
-    let (epoch_claim_record_pda, _) = Pubkey::find_program_address(
-        &[
-            EPOCH_CLAIM_RECORD_PROVIDER.as_bytes(),
-            coordinator_pda.as_ref(), // BUG: Should be payer.pubkey() to match claim!
-            provider_wallet.as_ref(),
-        ],
-        &coordinator_pool::ID,
-    );
+    let (epoch_claim_record_pda, _) =
+        pool_pda::epoch_claim_record_provider_pda(&payer.pubkey(), provider_wallet);
 
     let accounts = RegisterProvider {
         payer: payer.pubkey(),

@@ -2466,7 +2466,8 @@
               },
               {
                 "kind": "account",
-                "path": "coordinator"
+                "path": "coordinator.owner",
+                "account": "Coordinator"
               },
               {
                 "kind": "arg",
