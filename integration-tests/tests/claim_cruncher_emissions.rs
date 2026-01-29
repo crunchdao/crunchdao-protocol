@@ -20,6 +20,7 @@ use {
         },
         setup::{setup, SetupProps, TestContext},
         utils::{
+            clock::set_epoch,
             helpers::fetch_zero_copy_account,
             token::{create_associated_token_account, get_token_balance, mint_to},
         },
@@ -156,7 +157,7 @@ async fn test_claim_crunch_emissions_transfers_cruncher_rewards() {
         0
     );
 
-    force_epoch(&mut ctx, LAST_UPDATED_EPOCH).await;
+    set_epoch(&mut ctx, LAST_UPDATED_EPOCH).await;
     let clock = ctx.banks_client.get_sysvar::<Clock>().await.unwrap();
     let current_epoch = (clock.unix_timestamp.max(0) as u64) / EPOCH_DURATION;
     assert!(current_epoch > REWARD_EPOCH);
@@ -312,7 +313,7 @@ async fn test_claim_crunch_emissions_transfers_provider_rewards() {
         0
     );
 
-    force_epoch(&mut ctx, LAST_UPDATED_EPOCH).await;
+    set_epoch(&mut ctx, LAST_UPDATED_EPOCH).await;
     let clock = ctx.banks_client.get_sysvar::<Clock>().await.unwrap();
     let current_epoch = (clock.unix_timestamp.max(0) as u64) / EPOCH_DURATION;
     assert!(current_epoch > REWARD_EPOCH);
@@ -594,14 +595,4 @@ fn fund_signer(ctx: &mut TestContext, signer: &Pubkey, lamports: u64) {
     };
     ctx.program_context
         .set_account(signer, &AccountSharedData::from(account));
-}
-
-async fn force_epoch(ctx: &mut TestContext, target_epoch: u64) {
-    let mut clock = ctx.banks_client.get_sysvar::<Clock>().await.unwrap();
-    let seconds = (target_epoch * EPOCH_DURATION) as i64;
-    clock.epoch = target_epoch;
-    clock.slot = target_epoch;
-    clock.unix_timestamp = seconds;
-    clock.epoch_start_timestamp = seconds;
-    ctx.program_context.set_sysvar(&clock);
 }

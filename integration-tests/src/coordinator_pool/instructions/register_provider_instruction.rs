@@ -35,8 +35,8 @@ pub async fn register_provider(
 ) -> Result<(), Box<dyn std::error::Error>> {
     let (coordinator_pda, _) = shared_pda::coordinator_pda(&payer.pubkey());
 
-    // BUG: This is the actual buggy PDA derivation from the instruction
-    // It uses coordinator_pda (line 34 in programs/coordinator-pool/src/instructions/register_provider.rs)
+    // FIXED: Use payer wallet (not coordinator PDA) to match register_provider.rs line 34
+    // This matches the corrected seed derivation: [EPOCH_CLAIM_RECORD_PROVIDER, payer.key(), provider_wallet]
     let (epoch_claim_record_pda, _) =
         pool_pda::epoch_claim_record_provider_pda(&payer.pubkey(), provider_wallet);
 

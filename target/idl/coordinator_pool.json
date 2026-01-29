@@ -2466,8 +2466,7 @@
               },
               {
                 "kind": "account",
-                "path": "coordinator.owner",
-                "account": "Coordinator"
+                "path": "payer"
               },
               {
                 "kind": "arg",

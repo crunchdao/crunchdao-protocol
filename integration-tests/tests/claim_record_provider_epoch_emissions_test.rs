@@ -21,7 +21,6 @@ use {
             coordinator_pool::CoordinatorPoolData,
             event::{Event, ProviderRewardClaim},
         },
-        utils::clock::EPOCH_DURATION,
     },
     integration_tests::{
         coordinator_helpers::instructions::{approve_coordinator, crunch_pda},
@@ -33,13 +32,13 @@ use {
         setup::{setup, SetupProps, TestContext},
         shared_helpers::pda as shared_pda,
         utils::{
+            clock::set_epoch,
             helpers::fetch_zero_copy_account,
             token::{create_associated_token_account, get_token_balance, mint_to},
         },
     },
     solana_sdk::{
         account::{Account, AccountSharedData},
-        clock::Clock,
         pubkey::Pubkey,
         signature::{Keypair, Signer},
         system_program,
@@ -80,6 +79,10 @@ async fn test_provider_epoch_emissions_claim() {
     println!("  Coordinator wallet: {}", coordinator_wallet);
     println!("  Provider wallet: {}", provider_wallet);
 
+    // Ensure the claim record starts from a low epoch so it can claim the injected rewards.
+    // register_provider sets last_epoch = get_current_epoch(), so we need to control the clock.
+    set_epoch(&mut ctx, 0).await;
+
     // Derive coordinator PDA for reference
     let (coordinator_pda, _) = shared_pda::coordinator_pda(&coordinator_wallet);
     println!("  Coordinator PDA: {}", coordinator_pda);
@@ -113,12 +116,12 @@ async fn test_provider_epoch_emissions_claim() {
     // Call register_provider - creates EpochClaimRecord
     println!("\n[Step 4] Calling register_provider");
 
-    // This is what register_provider will create
-    // NOTE: register_provider uses coordinator.key() where coordinator is the Coordinator PDA account
+    // This is what register_provider will create (FIXED)
+    // NOTE: register_provider uses payer.key() where payer is the coordinator wallet (Signer)
     let (created_epoch_claim_record_pda, _) = Pubkey::find_program_address(
         &[
             coordinator_pool::constants::EPOCH_CLAIM_RECORD_PROVIDER.as_bytes(),
-            coordinator_pda.as_ref(), // Uses coordinator PDA (from the validated Coordinator account)
+            coordinator_wallet.as_ref(), // FIXED: Uses coordinator wallet (payer), not PDA
             provider_wallet.as_ref(),
         ],
         &coordinator_pool::ID,
@@ -128,10 +131,10 @@ async fn test_provider_epoch_emissions_claim() {
         "  Will create EpochClaimRecord at: {}",
         created_epoch_claim_record_pda
     );
-    println!("  Seeds: [\"epoch_claim_record_provider\", coordinator_PDA, provider_wallet]");
+    println!("  Seeds: [\"epoch_claim_record_provider\", coordinator_wallet, provider_wallet]");
     println!(
         "       = [\"epoch_claim_record_provider\", {}, {}]",
-        coordinator_pda, provider_wallet
+        coordinator_wallet, provider_wallet
     );
 
     register_provider(
@@ -143,7 +146,19 @@ async fn test_provider_epoch_emissions_claim() {
     .await
     .expect("register_provider should succeed");
 
-    println!("  ✓ EpochClaimRecord created");
+    // Verify the account was actually created
+    let account_check = ctx
+        .banks_client
+        .get_account(created_epoch_claim_record_pda)
+        .await
+        .unwrap();
+    if account_check.is_none() {
+        panic!(
+            "ERROR: EpochClaimRecord was not created at {}",
+            created_epoch_claim_record_pda
+        );
+    }
+    println!("  ✓ EpochClaimRecord created and verified");
 
     // Get coordinator index
     let coordinator_index = find_coordinator_index(&mut ctx, &coordinator_wallet).await;
@@ -201,7 +216,7 @@ async fn test_provider_epoch_emissions_claim() {
     let balance_before = get_token_balance(&mut ctx.banks_client, &provider_ata).await;
 
     // Force epoch forward
-    force_epoch(&mut ctx, LAST_UPDATED_EPOCH).await;
+    set_epoch(&mut ctx, LAST_UPDATED_EPOCH).await;
 
     // Claim emissions
     println!("\n[Step 6] Claiming epoch emissions");
@@ -227,19 +242,33 @@ async fn test_provider_epoch_emissions_claim() {
     );
 
     if expected_epoch_claim_record_pda != created_epoch_claim_record_pda {
-        println!("  ⚠️  WARNING: PDAs DON'T MATCH!");
-        println!("     Created with: coordinator_PDA = {}", coordinator_pda);
-        println!(
-            "     Claiming with: coordinator_wallet = {}",
-            coordinator_wallet
-        );
-        println!("     This is AUDIT-31 bug - provider won't receive rewards!");
+        println!("  ⚠️  ERROR: PDAs DON'T MATCH!");
+        println!("     Created: {}", created_epoch_claim_record_pda);
+        println!("     Expected: {}", expected_epoch_claim_record_pda);
+        println!("     This means the fix didn't work - provider won't receive rewards!");
+        panic!("PDA mismatch indicates bug is still present");
     } else {
         println!("  ✓ PDAs match - provider should receive rewards");
+        println!("  Created: {}", created_epoch_claim_record_pda);
+        println!("  Expected: {}", expected_epoch_claim_record_pda);
     }
 
     let (cruncher_claim_record, _) =
         pool_pda::epoch_claim_record_cruncher_pda(&coordinator_wallet, &provider_wallet);
+
+    // Double-check the provider account still exists right before claim
+    let account_recheck = ctx
+        .banks_client
+        .get_account(expected_epoch_claim_record_pda)
+        .await
+        .unwrap();
+    println!("\\n  Provider claim record before claim:");
+    println!("    Address: {}", expected_epoch_claim_record_pda);
+    println!("    Exists: {}", account_recheck.is_some());
+    if let Some(acc) = account_recheck {
+        println!("    Data length: {}", acc.data.len());
+        println!("    Owner: {}", acc.owner);
+    }
 
     let result = claim_cruncher_emissions(
         &mut ctx.banks_client,
@@ -404,14 +433,4 @@ fn fund_signer(ctx: &mut TestContext, signer: &Pubkey, lamports: u64) {
     };
     ctx.program_context
         .set_account(signer, &AccountSharedData::from(account));
-}
-
-async fn force_epoch(ctx: &mut TestContext, target_epoch: u64) {
-    let mut clock = ctx.banks_client.get_sysvar::<Clock>().await.unwrap();
-    let seconds = (target_epoch * EPOCH_DURATION) as i64;
-    clock.epoch = target_epoch;
-    clock.slot = target_epoch;
-    clock.unix_timestamp = seconds;
-    clock.epoch_start_timestamp = seconds;
-    ctx.program_context.set_sysvar(&clock);
 }

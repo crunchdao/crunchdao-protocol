@@ -17,7 +17,6 @@ use {
             coordinator_pool::CoordinatorPoolData,
             event::{CoordinatorEventData, CruncherRewardClaim, Event},
         },
-        utils::clock::EPOCH_DURATION,
     },
     integration_tests::{
         coordinator_helpers::instructions::{approve_coordinator, crunch_pda},
@@ -31,6 +30,7 @@ use {
         setup::{setup, SetupProps, TestContext},
         shared_helpers::pda as shared_pda,
         utils::{
+            clock::set_epoch,
             helpers::fetch_zero_copy_account,
             token::{create_associated_token_account, get_token_balance, mint_to},
         },
@@ -38,7 +38,6 @@ use {
     shared::checkpoint::CheckpointClaimRecord,
     solana_sdk::{
         account::{Account, AccountSharedData},
-        clock::Clock,
         pubkey::Pubkey,
         signature::{Keypair, Signer},
         system_program,
@@ -205,7 +204,7 @@ async fn test_cruncher_full_lifecycle_with_map_address_to_index() {
     println!("  Cruncher balance before: {}", balance_before);
 
     // Force epoch forward
-    force_epoch(&mut ctx, LAST_UPDATED_EPOCH).await;
+    set_epoch(&mut ctx, LAST_UPDATED_EPOCH).await;
 
     // Claim emissions
     println!("\n[Step 6] Claiming emissions");
@@ -405,13 +404,4 @@ fn fund_signer(ctx: &mut TestContext, signer: &Pubkey, lamports: u64) {
     };
     ctx.program_context
         .set_account(signer, &AccountSharedData::from(account));
-}
-
-async fn force_epoch(ctx: &mut TestContext, target_epoch: u64) {
-    let mut clock = ctx.banks_client.get_sysvar::<Clock>().await.unwrap();
-    let seconds = (target_epoch * EPOCH_DURATION) as i64;
-    clock.epoch = target_epoch;
-    clock.slot = target_epoch;
-    clock.unix_timestamp = seconds;
-    ctx.program_context.set_sysvar(&clock);
 }
