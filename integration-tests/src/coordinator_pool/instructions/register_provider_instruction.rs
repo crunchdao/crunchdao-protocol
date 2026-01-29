@@ -4,7 +4,7 @@ use {
         utils::helpers::submit_transaction,
     },
     anchor_lang::{InstructionData, ToAccountMetas},
-    coordinator_pool::{accounts::RegisterProvider, constants::EPOCH_CLAIM_RECORD_PROVIDER},
+    coordinator_pool::accounts::RegisterProvider,
     solana_program_test::BanksClient,
     solana_sdk::{
         instruction::Instruction,

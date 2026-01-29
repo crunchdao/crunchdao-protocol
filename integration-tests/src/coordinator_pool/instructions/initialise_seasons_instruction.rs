@@ -4,7 +4,6 @@ use {
     solana_program_test::BanksClient,
     solana_sdk::{
         instruction::Instruction,
-        pubkey::Pubkey,
         signature::{Keypair, Signer},
         system_program,
     },
