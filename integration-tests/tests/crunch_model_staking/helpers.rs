@@ -337,6 +337,32 @@ pub async fn add_models_to_pool(
     Ok(())
 }
 
+/// Create stake account for a single cruncher and fund with CRNCH
+pub async fn setup_single_stake_account_and_fund(
+    ctx: &mut TestContext,
+    cruncher: &Keypair,
+    amount: u64,
+) -> Result<Pubkey, Box<dyn std::error::Error>> {
+    println!("\n[Step 7.5] Creating stake account for cruncher");
+    create_stake_account(&mut ctx.banks_client, cruncher, ctx.crnch_mint.pubkey()).await?;
+    println!("  Created stake account");
+
+    // Fund cruncher with CRNCH
+    let (cruncher_deposit_pda, _) = staking_pda::deposit_pda(&cruncher.pubkey());
+
+    mint_to(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        &ctx.crnch_mint.pubkey(),
+        &cruncher_deposit_pda,
+        amount,
+    )
+    .await;
+    println!("  Minted {} CRNCH to cruncher", amount);
+
+    Ok(cruncher_deposit_pda)
+}
+
 /// Create stake accounts for crunchers and fund them with CRNCH
 pub async fn setup_stake_accounts_and_fund(
     ctx: &mut TestContext,
@@ -665,3 +691,181 @@ pub async fn stake_on_multi_shard_models(
     Ok(())
 }
 */
+
+/// Create N model accounts with sequential IDs
+/// Returns a Vec of model Pubkeys
+pub async fn create_models_batch(
+    ctx: &mut TestContext,
+    num_models: u16,
+    crunch_pubkey: &Pubkey,
+    crunch_name: &str,
+    cruncher_pda: &Pubkey,
+    cruncher: &Keypair,
+) -> Result<Vec<Pubkey>, Box<dyn std::error::Error>> {
+    use integration_tests::coordinator_helpers::instructions::{
+        setup_crunch_models_instruction, upsert_model_instruction,
+    };
+    use integration_tests::shared_helpers::pda as shared_pda;
+
+    println!("\n[Batch Model Creation] Creating {} models", num_models);
+
+    let mut models = Vec::new();
+
+    // Get checkpoint claim record
+    let (cruncher_claim_record, _) =
+        shared_pda::checkpoint_claim_record_pda(crunch_pubkey, cruncher_pda);
+
+    // Derive necessary accounts
+    let (crunch_models_pubkey, _) =
+        Pubkey::find_program_address(&[b"crunch_models", crunch_pubkey.as_ref()], &shared::ID);
+
+    let (crunch_models_config_pubkey, _) = Pubkey::find_program_address(
+        &[b"crunch_models_config", crunch_pubkey.as_ref()],
+        &shared::ID,
+    );
+
+    // Initialize crunch_models account first (required before upserting models)
+    setup_crunch_models_instruction(
+        &mut ctx.banks_client,
+        &ctx.coordinator,
+        crunch_name,
+        *crunch_pubkey,
+        crunch_models_config_pubkey,
+        crunch_models_pubkey,
+    )
+    .await?;
+    println!("  CrunchModels account initialized");
+
+    for i in 0..num_models {
+        let model_id = format!("model{}", i);
+
+        // Derive model PDA
+        let (model_pda, _) = Pubkey::find_program_address(
+            &[b"model", cruncher_pda.as_ref(), model_id.as_bytes()],
+            &coordinator::ID,
+        );
+
+        // Create model using upsert_model instruction
+        upsert_model_instruction(
+            &mut ctx.banks_client,
+            &ctx.payer,
+            cruncher,
+            *crunch_pubkey,
+            *cruncher_pda,
+            cruncher_claim_record,
+            model_pda,
+            Some(crunch_models_pubkey), // Pass initialized crunch_models
+            None,
+            crunch_models_config_pubkey,
+            crunch_name.to_string(),
+            model_id.clone(),
+            format!("sig{}", i),
+            Some(format!("submission{}", i)),
+            Some(format!("resource{}", i)),
+            Some("CPU".to_string()),
+            Some("START".to_string()),
+            None,
+        )
+        .await?;
+
+        models.push(model_pda);
+
+        // Log progress every 20 models
+        if (i + 1) % 20 == 0 {
+            println!("  Created {} / {} models", i + 1, num_models);
+        }
+    }
+
+    println!("  All {} models created successfully", num_models);
+    Ok(models)
+}
+
+/// Add multiple models to pool in a loop
+pub async fn add_models_to_pool_batch(
+    ctx: &mut TestContext,
+    crunch_pubkey: &Pubkey,
+    crunch_models_pubkey: &Pubkey,
+    models: &[Pubkey],
+    cruncher_pda: &Pubkey,
+) -> Result<(), Box<dyn std::error::Error>> {
+    use integration_tests::coordinator_pool::instructions::add_model;
+
+    println!(
+        "\n[Batch Add to Pool] Adding {} models to pool",
+        models.len()
+    );
+
+    for (i, model) in models.iter().enumerate() {
+        // Calculate expected shard index based on current model count
+        let model_shard_index = (i as u16) / 120; // MODELS_PER_SHARD = 120
+
+        add_model(
+            &mut ctx.banks_client,
+            &ctx.coordinator,
+            crunch_pubkey,
+            crunch_models_pubkey,
+            model,
+            cruncher_pda,
+            model_shard_index as u8,
+        )
+        .await?;
+
+        // Log progress every 20 models
+        if (i + 1) % 20 == 0 {
+            println!("  Added {} / {} models to pool", i + 1, models.len());
+        }
+    }
+
+    println!("  All {} models added to pool successfully", models.len());
+    Ok(())
+}
+
+/// Stake on specific models by index
+pub async fn stake_on_models_by_index(
+    ctx: &mut TestContext,
+    crunch_pubkey: &Pubkey,
+    all_models: &[Pubkey],
+    indices: &[usize],
+    cruncher: &Keypair,
+    stake_amount: u64,
+) -> Result<(), Box<dyn std::error::Error>> {
+    use integration_tests::coordinator_pool::instructions::stake_on_model;
+
+    println!(
+        "\n[Stake on Models] Staking on {} specific models",
+        indices.len()
+    );
+
+    let mint_pubkey = ctx.crnch_mint.pubkey();
+
+    for &index in indices {
+        if index >= all_models.len() {
+            return Err(format!(
+                "Model index {} out of range (max {})",
+                index,
+                all_models.len() - 1
+            )
+            .into());
+        }
+
+        let model = all_models[index];
+        let model_shard_index = (index as u16) / 120; // MODELS_PER_SHARD = 120
+
+        stake_on_model(
+            &mut ctx.banks_client,
+            cruncher,
+            crunch_pubkey,
+            &model,
+            model_shard_index as u8,
+            stake_amount,
+        )
+        .await?;
+
+        println!(
+            "  Staked {} on model {} (index {}, shard {})",
+            stake_amount, model, index, model_shard_index
+        );
+    }
+
+    Ok(())
+}
