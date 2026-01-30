@@ -119,13 +119,24 @@ async fn test_single_shard_negative_rewards() {
 
     fund_pool_reward_custody(&mut ctx, &mint_pubkey).await;
 
+    // Get cruncher1's deposit custody PDA
+    let (cruncher1_deposit_custody, _) =
+        Pubkey::find_program_address(&[b"deposit", cruncher1_wallet.as_ref()], &staking::ID);
+
     let pool_balance_before = get_token_balance(&mut ctx.banks_client, &ctx.reward_custody).await;
     let slash_custody_balance_before =
         get_token_balance(&mut ctx.banks_client, &ctx.slash_custody).await;
+    let cruncher1_deposit_balance_before =
+        get_token_balance(&mut ctx.banks_client, &cruncher1_deposit_custody).await;
+
     println!("  Pool balance before claim: {}", pool_balance_before);
     println!(
         "  Slash custody balance before claim: {}",
         slash_custody_balance_before
+    );
+    println!(
+        "  Cruncher1 deposit balance before claim: {}",
+        cruncher1_deposit_balance_before
     );
 
     // NOTE: Positions need to be LOCKED for at least one epoch to be eligible for slashing
@@ -316,11 +327,17 @@ async fn test_single_shard_negative_rewards() {
     let pool_balance_after = get_token_balance(&mut ctx.banks_client, &ctx.reward_custody).await;
     let slash_custody_balance_after =
         get_token_balance(&mut ctx.banks_client, &ctx.slash_custody).await;
+    let cruncher1_deposit_balance_after =
+        get_token_balance(&mut ctx.banks_client, &cruncher1_deposit_custody).await;
 
     println!("  Pool balance after: {}", pool_balance_after);
     println!(
         "  Slash custody balance after: {}",
         slash_custody_balance_after
+    );
+    println!(
+        "  Cruncher1 deposit balance after: {}",
+        cruncher1_deposit_balance_after
     );
 
     let tokens_distributed = if pool_balance_before >= pool_balance_after {
@@ -331,33 +348,64 @@ async fn test_single_shard_negative_rewards() {
     println!("  Tokens distributed from pool: {}", tokens_distributed);
 
     // With negative correlations, no rewards are distributed from the pool
-    // The system attempts to slash, but newly staked positions may not be slashable yet
     assert_eq!(
         tokens_distributed, 0,
         "With negative performance, no rewards should be distributed from pool. Got: {}",
         tokens_distributed
     );
 
-    // Check if any tokens were slashed to custody
+    // Calculate expected slash amounts
+    // Slashing only occurs in epoch 20485 (3rd claim) when positions are LOCKED with prev LOCKED
+    // Formula: slash_amount = (active_stake * abs(reward_fraction) / 1000) / 1_000_000
+    // Model1: 30M * 900M / 1000 / 1M = 27M slashed (90% of stake)
+    // Model2: 20M * 800M / 1000 / 1M = 16M slashed (80% of stake)
+    // Total expected: 43M tokens slashed from cruncher1
+    let expected_slash_cruncher1 = 43_000_000u64;
+
     let tokens_slashed = if slash_custody_balance_after > slash_custody_balance_before {
         slash_custody_balance_after - slash_custody_balance_before
     } else {
         0
     };
-    println!("  Tokens slashed to custody: {}", tokens_slashed);
+    println!("\n[Slash Verification]");
+    println!("  Expected slash amount: {}", expected_slash_cruncher1);
+    println!("  Actual slash amount: {}", tokens_slashed);
+    println!(
+        "  Cruncher1 deposit decrease: {}",
+        cruncher1_deposit_balance_before.saturating_sub(cruncher1_deposit_balance_after)
+    );
 
-    // Note: Stakes that were just created may not be in a slashable state yet
-    // (they need to be locked for a period before they can be slashed)
-    // This test verifies the negative reward claim path works without errors
+    // Verify exact slash amount
+    assert_eq!(
+        tokens_slashed, expected_slash_cruncher1,
+        "Expected {} tokens slashed to custody (90% of 30M + 80% of 20M), got: {}",
+        expected_slash_cruncher1, tokens_slashed
+    );
+
+    // Verify tokens were deducted from cruncher1's deposit
+    let deposit_decrease =
+        cruncher1_deposit_balance_before.saturating_sub(cruncher1_deposit_balance_after);
+    assert_eq!(
+        deposit_decrease, expected_slash_cruncher1,
+        "Expected {} tokens deducted from cruncher1 deposit, got: {}",
+        expected_slash_cruncher1, deposit_decrease
+    );
+
+    // Verify slash custody received exactly what was deducted
+    assert_eq!(
+        tokens_slashed, deposit_decrease,
+        "Slash custody received {} but deposit decreased by {}",
+        tokens_slashed, deposit_decrease
+    );
 
     println!("\n=== TEST PASSED ===");
     println!("Successfully completed full lifecycle test with negative rewards!");
+    println!("Verified:");
+    println!("  ✓ No rewards distributed from pool");
     println!(
-        "Verified: No rewards distributed with negative correlations ({} slashed)",
-        if tokens_slashed > 0 {
-            format!("{} tokens", tokens_slashed)
-        } else {
-            "positions not yet slashable".to_string()
-        }
+        "  ✓ Exact slash amount: {} tokens (90% of 30M + 80% of 20M)",
+        tokens_slashed
     );
+    println!("  ✓ Tokens transferred from deposit to slash custody");
+    println!("  ✓ Deposit balance decreased by exact slash amount");
 }
