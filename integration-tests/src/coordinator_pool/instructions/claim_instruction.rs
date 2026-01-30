@@ -1,8 +1,10 @@
 use {
-    crate::utils::helpers::submit_transaction,
+    crate::{
+        coordinator_pool::pda as pool_pda, staking_helpers::pda as staking_pda,
+        utils::helpers::submit_transaction,
+    },
     anchor_lang::{InstructionData, ToAccountMetas},
     anchor_spl::token::spl_token,
-    coordinator_pool::constants::DELEGATION_RECORD,
     solana_program_test::BanksClient,
     solana_sdk::{
         instruction::Instruction,
@@ -10,7 +12,7 @@ use {
         signature::{Keypair, Signer},
         system_program,
     },
-    staking::constants::{DEPOSIT_SEED, STAKING_ACCOUNT_SEED, STAKING_POSITIONS_SEED},
+    staking::constants::STAKING_POSITIONS_SEED,
 };
 
 pub async fn claim(
@@ -22,33 +24,13 @@ pub async fn claim(
     coordinator_owner: &Pubkey,
     stake_account_owner: &Pubkey,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let stake_account = Pubkey::find_program_address(
-        &[
-            STAKING_ACCOUNT_SEED.as_bytes(),
-            stake_account_owner.as_ref(),
-        ],
-        &staking::ID,
-    )
-    .0;
+    let (stake_account, _) = staking_pda::staking_account_pda(stake_account_owner);
 
     let stake_positions =
         Pubkey::create_with_seed(stake_account_owner, STAKING_POSITIONS_SEED, &staking::ID)?;
 
-    let stake_account_custody = Pubkey::find_program_address(
-        &[DEPOSIT_SEED.as_bytes(), stake_account_owner.as_ref()],
-        &staking::ID,
-    )
-    .0;
-
-    let delegation_record = Pubkey::find_program_address(
-        &[
-            DELEGATION_RECORD.as_bytes(),
-            coordinator_owner.as_ref(),
-            stake_account.as_ref(),
-        ],
-        &coordinator_pool::ID,
-    )
-    .0;
+    let (stake_account_custody, _) = staking_pda::deposit_pda(stake_account_owner);
+    let (delegation_record, _) = pool_pda::delegation_record_pda(coordinator_owner, &stake_account);
 
     let accounts = coordinator_pool::accounts::Claim {
         payer: payer.pubkey(),

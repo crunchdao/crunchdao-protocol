@@ -1,6 +1,7 @@
 use {
     anchor_lang::{InstructionData, ToAccountMetas},
     integration_tests::{
+        coordinator_helpers::instructions::smp_hotkey_pda,
         setup::{setup, SetupProps, TestContext},
         utils::helpers::submit_transaction,
     },
@@ -78,7 +79,7 @@ async fn invoke_reset_hotkey(
 ) -> Result<(), Box<dyn std::error::Error>> {
     let signer = ctx.signer();
     let payer = ctx.payer();
-    let smp_hotkey_pubkey = derive_smp_hotkey_address(&signer.pubkey());
+    let (smp_hotkey_pubkey, _) = smp_hotkey_pda(&signer.pubkey());
 
     let accounts = coordinator::accounts::ResetHotkey {
         signer: signer.pubkey(),
@@ -107,7 +108,7 @@ async fn invoke_reset_hotkey(
 
 async fn fetch_hotkey_state(ctx: &mut ResetHotkeyTestContext) -> HotkeyState {
     let signer_pubkey = ctx.signer_pubkey();
-    let smp_hotkey = derive_smp_hotkey_address(&signer_pubkey);
+    let (smp_hotkey, _) = smp_hotkey_pda(&signer_pubkey);
     let account = ctx
         .banks_client()
         .get_account(smp_hotkey)
@@ -120,7 +121,7 @@ async fn fetch_hotkey_state(ctx: &mut ResetHotkeyTestContext) -> HotkeyState {
 
 async fn corrupt_hotkey_owner(ctx: &mut ResetHotkeyTestContext, new_owner: Pubkey) {
     let signer_pubkey = ctx.signer_pubkey();
-    let smp_hotkey_pubkey = derive_smp_hotkey_address(&signer_pubkey);
+    let (smp_hotkey_pubkey, _) = smp_hotkey_pda(&signer_pubkey);
 
     let mut account = ctx
         .banks_client()
@@ -133,17 +134,6 @@ async fn corrupt_hotkey_owner(ctx: &mut ResetHotkeyTestContext, new_owner: Pubke
 
     ctx.program_context()
         .set_account(&smp_hotkey_pubkey, &AccountSharedData::from(account));
-}
-
-fn derive_smp_hotkey_address(signer: &Pubkey) -> Pubkey {
-    Pubkey::find_program_address(
-        &[
-            coordinator::constants::SMP_HOTKEY.as_bytes(),
-            signer.as_ref(),
-        ],
-        &coordinator::ID,
-    )
-    .0
 }
 
 #[derive(Clone, Copy)]

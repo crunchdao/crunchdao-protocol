@@ -87,7 +87,7 @@ pub fn calculate_coordinator_emission_bucket(
 }
 
 pub fn calculate_coordinator_emission(tes: u64, ces: u64, emission: u64) -> Result<u64> {
-    let coordinator_ratio = ratio_scaled(ces, tes);
+    let coordinator_ratio = ratio_scaled(ces, tes)?;
 
     let result = (emission as u128)
         .checked_mul(coordinator_ratio as u128)

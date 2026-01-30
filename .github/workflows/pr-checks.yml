@@ -124,17 +124,30 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Cache cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: "rust-build"
+          workspaces: |
+            . -> target
+
       - name: Download build artifacts
         uses: actions/download-artifact@v4
         with:
           name: program-builds-${{ github.sha }}
-          path: target/
+          path: _artifacts/
 
-      - name: Cache cargo artifacts
-        uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: |
-            . -> target
+      - name: Copy artifacts to target directory
+        run: |
+          echo "Contents of _artifacts:"
+          find _artifacts -type f
+          mkdir -p target/deploy target/idl target/types
+          # Artifacts are extracted with their subdirectories (deploy/, idl/, types/)
+          cp _artifacts/deploy/*.so target/deploy/
+          cp _artifacts/idl/*.json target/idl/
+          cp _artifacts/types/*.ts target/types/
+          echo "Copied artifacts:"
+          ls -lh target/deploy/*.so
 
       - uses: solana-developers/github-actions/extract-versions@v0.2.5
         id: versions
@@ -226,17 +239,30 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Cache cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: "rust-build"
+          workspaces: |
+            . -> target
+
       - name: Download build artifacts
         uses: actions/download-artifact@v4
         with:
           name: program-builds-${{ github.sha }}
-          path: target/
+          path: _artifacts/
 
-      - name: Cache cargo artifacts
-        uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: |
-            . -> target
+      - name: Copy artifacts to target directory
+        run: |
+          echo "Contents of _artifacts:"
+          find _artifacts -type f
+          mkdir -p target/deploy target/idl target/types
+          # Artifacts are extracted with their subdirectories (deploy/, idl/, types/)
+          cp _artifacts/deploy/*.so target/deploy/
+          cp _artifacts/idl/*.json target/idl/
+          cp _artifacts/types/*.ts target/types/
+          echo "Copied artifacts:"
+          ls -lh target/deploy/*.so
 
       - uses: solana-developers/github-actions/extract-versions@v0.2.5
         id: versions

@@ -63,7 +63,7 @@ pub struct MapAddressToNextIndex<'info> {
         init,
         payer = payer,
         space = ANCHOR_DISCRIMINATOR + EpochClaimRecord::INIT_SPACE,
-        seeds = [EPOCH_CLAIM_RECORD.as_bytes(), coordinator.key().as_ref(), address.key().as_ref()],
+        seeds = [EPOCH_CLAIM_RECORD.as_bytes(), payer.key().as_ref(), address.key().as_ref()],
         bump,
     )]
     pub epoch_claim_record: Account<'info, EpochClaimRecord>,

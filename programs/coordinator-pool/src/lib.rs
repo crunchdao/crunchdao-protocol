@@ -229,6 +229,10 @@ pub mod coordinator_pool {
         instructions::claim_crunch_emissions(ctx)
     }
 
+    pub fn register_provider(ctx: Context<RegisterProvider>, address: Pubkey) -> Result<()> {
+        instructions::register_provider::register_provider(ctx, address)
+    }
+
     pub fn initialize_pool_header(
         ctx: Context<InitializeCrunchModelPool>,
         staking_threshold: u64,

@@ -103,15 +103,23 @@ pub fn claim_crunch_emissions(ctx: Context<ClaimCrunchEmissions>) -> Result<u64>
     };
 
     if let Some(epoch_claim_record_provider) = epoch_claim_record_provider_maybe {
+        msg!(
+            "Provider claim: claimer={}, coordinator={}, last_epoch={}",
+            epoch_claim_record_provider.claimer,
+            coordinator.key(),
+            epoch_claim_record_provider.last_epoch
+        );
         let target = ProviderClaimTarget {
             wallet: epoch_claim_record_provider.claimer,
         };
-        total_reward += coordinator_pool_data.claim_emission_rewards(
+        let provider_reward = coordinator_pool_data.claim_emission_rewards(
             &coordinator.key(),
             &target,
             epoch_claim_record_provider.last_epoch,
             get_current_epoch()?,
         )?;
+        msg!("Provider reward claimed: {}", provider_reward);
+        total_reward += provider_reward;
         epoch_claim_record_provider.advance(get_current_epoch()?)?;
     };
 

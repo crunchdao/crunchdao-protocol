@@ -1,7 +1,7 @@
 use {
-    crate::utils::helpers::submit_transaction,
+    crate::{coordinator_pool::pda as pool_pda, utils::helpers::submit_transaction},
     anchor_lang::{AccountDeserialize, InstructionData, ToAccountMetas},
-    coordinator_pool::{constants::COORDINATOR_POOL_CONFIG, state::config::CoordinatorPoolConfig},
+    coordinator_pool::state::config::CoordinatorPoolConfig,
     solana_program_test::BanksClient,
     solana_sdk::{
         instruction::Instruction,
@@ -24,9 +24,7 @@ async fn execute_pool_config_update<T: InstructionData>(
     instruction_name: &str,
     account_overrides: Option<UpdateConfigAccountOverrides>,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let pool_config =
-        Pubkey::find_program_address(&[COORDINATOR_POOL_CONFIG.as_bytes()], &coordinator_pool::ID)
-            .0;
+    let pool_config = pool_pda::pool_config_pda();
 
     // Fetch pool config to get slash_custody and crnch_mint
     let config = {
