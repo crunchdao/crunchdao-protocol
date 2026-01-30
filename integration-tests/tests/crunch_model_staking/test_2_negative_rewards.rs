@@ -355,12 +355,24 @@ async fn test_single_shard_negative_rewards() {
     );
 
     // Calculate expected slash amounts
+    // NOTE: Reward fractions are clipped to [-0.05, +0.05] (±50_000_000 in FRAC_64)
+    // Even though we submitted -0.9, -0.8, etc., they're all clipped to -0.05
     // Slashing only occurs in epoch 20485 (3rd claim) when positions are LOCKED with prev LOCKED
     // Formula: slash_amount = (active_stake * abs(reward_fraction) / 1000) / 1_000_000
-    // Model1: 30M * 900M / 1000 / 1M = 27M slashed (90% of stake)
-    // Model2: 20M * 800M / 1000 / 1M = 16M slashed (80% of stake)
-    // Total expected: 43M tokens slashed from cruncher1
-    let expected_slash_cruncher1 = 43_000_000u64;
+    // With clipping: slash_amount = active_stake * 0.05 (5% of stake)
+    //
+    // Cruncher1:
+    //   Model1: 30M * 0.05 = 1.5M slashed
+    //   Model2: 20M * 0.05 = 1.0M slashed
+    //   Total: 2.5M
+    // Cruncher2:
+    //   Model3: 40M * 0.05 = 2.0M slashed
+    //   Model4: 25M * 0.05 = 1.25M slashed
+    //   Model5: 15M * 0.05 = 0.75M slashed
+    //   Total: 4.0M
+    // Grand total: 6.5M tokens slashed
+    let expected_slash_cruncher1 = 2_500_000u64;
+    let expected_slash_total = 6_500_000u64;
 
     let tokens_slashed = if slash_custody_balance_after > slash_custody_balance_before {
         slash_custody_balance_after - slash_custody_balance_before
@@ -375,11 +387,11 @@ async fn test_single_shard_negative_rewards() {
         cruncher1_deposit_balance_before.saturating_sub(cruncher1_deposit_balance_after)
     );
 
-    // Verify exact slash amount
+    // Verify exact total slash amount (all crunchers)
     assert_eq!(
-        tokens_slashed, expected_slash_cruncher1,
-        "Expected {} tokens slashed to custody (90% of 30M + 80% of 20M), got: {}",
-        expected_slash_cruncher1, tokens_slashed
+        tokens_slashed, expected_slash_total,
+        "Expected {} tokens slashed total (5% of all stakes due to clipping), got: {}",
+        expected_slash_total, tokens_slashed
     );
 
     // Verify tokens were deducted from cruncher1's deposit
@@ -387,15 +399,16 @@ async fn test_single_shard_negative_rewards() {
         cruncher1_deposit_balance_before.saturating_sub(cruncher1_deposit_balance_after);
     assert_eq!(
         deposit_decrease, expected_slash_cruncher1,
-        "Expected {} tokens deducted from cruncher1 deposit, got: {}",
+        "Expected {} tokens deducted from cruncher1 deposit (5% of 50M), got: {}",
         expected_slash_cruncher1, deposit_decrease
     );
 
-    // Verify slash custody received exactly what was deducted
-    assert_eq!(
-        tokens_slashed, deposit_decrease,
-        "Slash custody received {} but deposit decreased by {}",
-        tokens_slashed, deposit_decrease
+    // Verify cruncher1's slash was part of total
+    assert!(
+        tokens_slashed >= deposit_decrease,
+        "Total slash {} should include cruncher1's slash {}",
+        tokens_slashed,
+        deposit_decrease
     );
 
     println!("\n=== TEST PASSED ===");
@@ -403,9 +416,13 @@ async fn test_single_shard_negative_rewards() {
     println!("Verified:");
     println!("  ✓ No rewards distributed from pool");
     println!(
-        "  ✓ Exact slash amount: {} tokens (90% of 30M + 80% of 20M)",
+        "  ✓ Total slash: {} tokens (5% of all stakes)",
         tokens_slashed
     );
-    println!("  ✓ Tokens transferred from deposit to slash custody");
-    println!("  ✓ Deposit balance decreased by exact slash amount");
+    println!(
+        "  ✓ Cruncher1 slash: {} tokens (5% of 50M)",
+        deposit_decrease
+    );
+    println!("  ✓ Reward fractions clipped to -0.05 (from -0.9, -0.8, etc.)");
+    println!("  ✓ Tokens transferred from deposits to slash custody");
 }
