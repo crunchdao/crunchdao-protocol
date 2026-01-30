@@ -239,7 +239,7 @@ pub mod coordinator_pool {
         c_fac: u64,
         mm_fac: u64,
     ) -> Result<()> {
-        instructions::crunchmodelpool::initialize_crunch_model_pool(
+        instructions::crunch_model_staking::initialize_crunch_model_pool(
             ctx,
             staking_threshold,
             c_fac,
@@ -248,7 +248,7 @@ pub mod coordinator_pool {
     }
 
     pub fn add_model(ctx: Context<AddCrunchModel>, model_shard_index: u8) -> Result<()> {
-        instructions::crunchmodelpool::add_crunch_model(ctx, model_shard_index)
+        instructions::crunch_model_staking::add_crunch_model(ctx, model_shard_index)
     }
 
     pub fn stake_on_model(
@@ -256,17 +256,17 @@ pub mod coordinator_pool {
         model_shard_index: u8,
         amount: u64,
     ) -> Result<()> {
-        instructions::crunchmodelpool::stake_on_model(ctx, model_shard_index, amount)
+        instructions::crunch_model_staking::stake_on_model(ctx, model_shard_index, amount)
     }
 
     pub fn claim_model_rewards(ctx: Context<ClaimModelRewards>) -> Result<()> {
-        instructions::crunchmodelpool::claim_model_rewards(ctx)
+        instructions::crunch_model_staking::claim_model_rewards(ctx)
     }
 
     pub fn crunch_model_advance(
         ctx: Context<CrunchModelAdvance>,
         crunch_model_input: Vec<CruncherModelAdvanceRequest>,
     ) -> Result<()> {
-        instructions::crunchmodelpool::crunch_model_advance(ctx, crunch_model_input)
+        instructions::crunch_model_staking::crunch_model_advance(ctx, crunch_model_input)
     }
 }

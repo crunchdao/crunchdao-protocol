@@ -40,7 +40,7 @@ pub use add_emission_checkpoint::*;
 pub mod map_address_to_index;
 pub use map_address_to_index::*;
 
-pub mod crunchmodelpool;
-pub use crunchmodelpool::*;
+pub mod crunch_model_staking;
+pub use crunch_model_staking::*;
 pub mod register_provider;
 pub use register_provider::*;

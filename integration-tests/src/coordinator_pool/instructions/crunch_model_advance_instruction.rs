@@ -3,7 +3,7 @@ use {
     anchor_lang::{InstructionData, ToAccountMetas},
     coordinator_pool::{
         constants::{CRUNCH_MODEL_POOL_SEED, CRUNCH_MODEL_POOL_SHARD_SEED},
-        instructions::crunchmodelpool::CruncherModelAdvanceRequest,
+        instructions::crunch_model_staking::CruncherModelAdvanceRequest,
     },
     solana_program_test::BanksClient,
     solana_sdk::{

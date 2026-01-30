@@ -9,7 +9,7 @@
 ///! 6. Verify token transfers and state updates
 use {
     anchor_lang::{AnchorSerialize, Discriminator},
-    coordinator_pool::instructions::crunchmodelpool::CruncherModelAdvanceRequest,
+    coordinator_pool::instructions::crunch_model_staking::CruncherModelAdvanceRequest,
     integration_tests::{
         coordinator_helpers::instructions::{
             approve_coordinator, create_crunch, register_cruncher, start_crunch,
