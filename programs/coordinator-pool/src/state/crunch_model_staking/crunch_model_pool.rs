@@ -2,7 +2,7 @@ use crate::errors::CoordinatorPoolError;
 use crate::utils::types::FRAC_64_MULTIPLIER;
 use anchor_lang::prelude::*;
 
-pub const MODELS_PER_SHARD: u8 = 200;
+pub const MODELS_PER_SHARD: u8 = 120;
 
 #[account]
 #[derive(InitSpace)]
