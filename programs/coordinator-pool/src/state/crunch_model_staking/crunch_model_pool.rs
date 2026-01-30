@@ -78,14 +78,18 @@ impl CrunchModelPool {
     /// Calculate payout_factor = min(1, staking_threshold / total_staked)
     /// Returns value in FRAC_64 format (0 to FRAC_64_MULTIPLIER)
     pub fn calculate_payout_factor(&self) -> Result<u64> {
-        if self.total_stake == 0 {
+        self.calculate_payout_factor_for_total(self.total_stake)
+    }
+
+    pub fn calculate_payout_factor_for_total(&self, total_stake: u64) -> Result<u64> {
+        if total_stake == 0 {
             return Ok(FRAC_64_MULTIPLIER);
         }
 
         let payout_factor = (self.staking_threshold as u128)
             .checked_mul(FRAC_64_MULTIPLIER as u128)
             .ok_or(CoordinatorPoolError::GenericOverflow)?
-            .checked_div(self.total_stake as u128)
+            .checked_div(total_stake as u128)
             .ok_or(CoordinatorPoolError::GenericOverflow)?;
 
         Ok(payout_factor.min(FRAC_64_MULTIPLIER as u128) as u64)
@@ -100,7 +104,25 @@ impl CrunchModelPool {
     /// Returns the payout fraction (can be negative for slashing)
     pub fn calculate_model_reward_fraction(&self, corr: i64, mmc: i64) -> Result<i64> {
         let payout_factor = self.calculate_payout_factor()?;
+        self.calculate_model_reward_fraction_with_payout_factor(corr, mmc, payout_factor)
+    }
 
+    pub fn calculate_model_reward_fraction_with_total(
+        &self,
+        corr: i64,
+        mmc: i64,
+        total_stake: u64,
+    ) -> Result<i64> {
+        let payout_factor = self.calculate_payout_factor_for_total(total_stake)?;
+        self.calculate_model_reward_fraction_with_payout_factor(corr, mmc, payout_factor)
+    }
+
+    fn calculate_model_reward_fraction_with_payout_factor(
+        &self,
+        corr: i64,
+        mmc: i64,
+        payout_factor: u64,
+    ) -> Result<i64> {
         // Calculate: corr * c_fac + mmc * mm_fac (using signed arithmetic)
         let corr_signed = corr;
         let mmc_signed = mmc;

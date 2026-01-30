@@ -61,13 +61,11 @@ pub async fn claim_model_rewards(
         claim_record_data.data[47],
     ]);
 
-    let next_epoch = last_epoch + 1;
-
     let crunch_model_rewards = Pubkey::find_program_address(
         &[
             CRUNCH_MODEL_POOL_SEED.as_bytes(),
             crunch.as_ref(),
-            &next_epoch.to_le_bytes(),
+            &last_epoch.to_le_bytes(),
         ],
         &coordinator_pool::ID,
     )

@@ -39,7 +39,7 @@ pub struct ClaimModelRewards<'info> {
 
     #[account(
         mut,
-        seeds = [CRUNCH_MODEL_POOL_SEED.as_bytes(), crunch.key().as_ref(), &(model_rewards_claim_record.last_epoch + 1).to_le_bytes()],
+        seeds = [CRUNCH_MODEL_POOL_SEED.as_bytes(), crunch.key().as_ref(), &(model_rewards_claim_record.last_epoch).to_le_bytes()],
         bump = crunch_model_rewards.bump
     )]
     pub crunch_model_rewards: Account<'info, CrunchModelRewards>,
@@ -134,7 +134,7 @@ pub fn claim_model_rewards(ctx: Context<ClaimModelRewards>) -> Result<()> {
     let crunch = &ctx.accounts.crunch;
 
     let epoch_claim_record = &mut ctx.accounts.model_rewards_claim_record;
-    let epoch_to_claim = epoch_claim_record.last_epoch.saturating_add(1);
+    let epoch_to_claim = epoch_claim_record.last_epoch;
 
     for model_reward in crunch_model_rewards.rewards.iter_mut().filter(|reward| {
         !reward.claimed && reward.cruncher_index == payout_claim_record.cruncher_index
@@ -190,7 +190,7 @@ pub fn claim_model_rewards(ctx: Context<ClaimModelRewards>) -> Result<()> {
         model_reward.claimed = true;
     }
 
-    epoch_claim_record.last_epoch = epoch_to_claim;
+    epoch_claim_record.last_epoch = epoch_to_claim.saturating_add(1);
 
     Ok(())
 }

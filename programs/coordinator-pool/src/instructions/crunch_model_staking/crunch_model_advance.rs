@@ -7,6 +7,7 @@ use crate::{
     utils::utils::require_crunch_from_coordinator,
 };
 use anchor_lang::prelude::*;
+use staking::utils::get_current_epoch;
 
 #[derive(Accounts)]
 pub struct CrunchModelAdvance<'info> {
@@ -28,7 +29,7 @@ pub struct CrunchModelAdvance<'info> {
         init,
         payer = coordinator,
         space = ANCHOR_DISCRIMINATOR + CrunchModelRewards::INIT_SPACE,
-        seeds = [CRUNCH_MODEL_POOL_SEED.as_bytes(), crunch.key().as_ref(), &(crunch_model_pool.last_updated_epoch + 1).to_le_bytes()],
+        seeds = [CRUNCH_MODEL_POOL_SEED.as_bytes(), crunch.key().as_ref(), &(crunch_model_pool.last_updated_epoch).to_le_bytes()],
         bump
     )]
     pub crunch_model_rewards: Account<'info, CrunchModelRewards>,
@@ -59,6 +60,13 @@ pub fn crunch_model_advance(
     let crunch_model_pool = &mut ctx.accounts.crunch_model_pool;
     let crunch_model_rewards = &mut ctx.accounts.crunch_model_rewards;
 
+    let current_epoch = get_current_epoch()?;
+    require_gt!(
+        current_epoch,
+        crunch_model_pool.last_updated_epoch,
+        CoordinatorPoolError::PoolDataAlreadyUpToDate
+    );
+
     crunch_model_rewards.bump = ctx.bumps.crunch_model_rewards;
     crunch_model_rewards.epoch = crunch_model_pool.last_updated_epoch;
     crunch_model_rewards.crunch = ctx.accounts.crunch.key();
@@ -85,6 +93,22 @@ pub fn crunch_model_advance(
 
     let mut total_rewards: i64 = 0;
     let mut total_delta_stake_change: i64 = 0;
+    let effective_total_stake = {
+        let total_stake = crunch_model_pool.total_stake as i128;
+        let delta_stake = crunch_model_pool.delta_stake as i128;
+        let total_new_stake = total_stake
+            .checked_add(delta_stake)
+            .ok_or(CoordinatorPoolError::DelegationOverflow)?;
+        require!(
+            total_new_stake >= 0,
+            CoordinatorPoolError::DelegationUnderflow
+        );
+        require!(
+            total_new_stake <= u64::MAX as i128,
+            CoordinatorPoolError::DelegationOverflow
+        );
+        total_new_stake as u64
+    };
 
     // Calculate total number of shards that exist (based on num_models)
     if crunch_model_pool.num_models > 0 {
@@ -150,7 +174,11 @@ pub fn crunch_model_advance(
 
                     // Calculate reward
                     let reward_fraction = crunch_model_pool
-                        .calculate_model_reward_fraction(request.corr, request.mmc)?;
+                        .calculate_model_reward_fraction_with_total(
+                            request.corr,
+                            request.mmc,
+                            effective_total_stake,
+                        )?;
 
                     msg!(
                         "Model reward fraction calculated: model={}, reward_fraction={}",
@@ -195,7 +223,7 @@ pub fn crunch_model_advance(
         msg!("No models in pool, skipping shard processing");
     }
 
-    // Update pool's total delegated stake
+    // Update pool's total delegated stake (prepare for next epoch)
     crunch_model_pool.advance_delta_delegation()?;
 
     // Log summary
