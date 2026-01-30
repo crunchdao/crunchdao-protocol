@@ -1,13 +1,11 @@
 use anchor_lang::prelude::*;
 use anchor_spl::token::{Token, TokenAccount};
 use shared::{
-    checkpoint::CheckpointClaimRecord,
-    constants::{CHECKPOINT_CLAIM_RECORD_SEED_CONSTANT, CRUNCHER_SEED_CONSTANT},
+    checkpoint::CheckpointClaimRecord, constants::CHECKPOINT_CLAIM_RECORD_SEED_CONSTANT,
     cruncher::Cruncher,
 };
 use staking::{
     constants::{STAKING_ACCOUNT_SEED, STAKING_CONFIG_SEED},
-    instructions::create_stake_account,
     program::Staking,
     state::{DynamicPositionArray, StakingConfig, TargetWithParameters},
 };
@@ -39,12 +37,13 @@ pub struct ClaimModelRewards<'info> {
 
     #[account(
         mut,
-        seeds = [CRUNCH_MODEL_POOL_SEED.as_bytes(), crunch.key().as_ref(), &(model_rewards_claim_record.last_epoch).to_le_bytes()],
+        seeds = [CRUNCH_MODEL_POOL_SEED.as_bytes(), crunch.key().as_ref(), &model_rewards_claim_record.last_epoch.to_le_bytes()],
         bump = crunch_model_rewards.bump
     )]
     pub crunch_model_rewards: Account<'info, CrunchModelRewards>,
 
     #[account(
+        mut,
         seeds = [CRUNCH_MODEL_CLAIM_RECORD_SEED.as_bytes(), crunch.key().as_ref(), cruncher.key().as_ref()],
         bump,
     )]
@@ -135,6 +134,7 @@ pub fn claim_model_rewards(ctx: Context<ClaimModelRewards>) -> Result<()> {
 
     let epoch_claim_record = &mut ctx.accounts.model_rewards_claim_record;
     let epoch_to_claim = epoch_claim_record.last_epoch;
+    msg!("Claiming rewards for epoch: {}", epoch_to_claim);
 
     for model_reward in crunch_model_rewards.rewards.iter_mut().filter(|reward| {
         !reward.claimed && reward.cruncher_index == payout_claim_record.cruncher_index
@@ -143,9 +143,21 @@ pub fn claim_model_rewards(ctx: Context<ClaimModelRewards>) -> Result<()> {
             model: model_reward.model,
             crunch: crunch.key(),
         };
+        msg!(
+            "Processing model: {}, reward_fraction: {}, cruncher_index: {}",
+            model_reward.model,
+            model_reward.reward_fraction,
+            model_reward.cruncher_index
+        );
         if model_reward.reward_fraction > 0 {
             let stake_positions = &DynamicPositionArray::load(&ctx.accounts.stake_positions)?;
             let active_stake = stake_positions.get_target_active_total(&target, epoch_to_claim)?;
+            msg!(
+                "Active stake for model {} at epoch {}: {}",
+                model_reward.model,
+                epoch_to_claim,
+                active_stake
+            );
 
             let payout: u64 = u64::try_from(
                 (active_stake as u128)
@@ -155,6 +167,7 @@ pub fn claim_model_rewards(ctx: Context<ClaimModelRewards>) -> Result<()> {
                     .ok_or(CoordinatorPoolError::GenericOverflow)?,
             )
             .map_err(|_| CoordinatorPoolError::GenericOverflow)?;
+            msg!("Calculated payout: {}", payout);
 
             transfer_model_reward(
                 payout,
@@ -190,7 +203,13 @@ pub fn claim_model_rewards(ctx: Context<ClaimModelRewards>) -> Result<()> {
         model_reward.claimed = true;
     }
 
-    epoch_claim_record.last_epoch = epoch_to_claim.saturating_add(1);
+    let new_epoch = epoch_to_claim.saturating_add(1);
+    msg!(
+        "Advancing claim record from epoch {} to {}",
+        epoch_to_claim,
+        new_epoch
+    );
+    epoch_claim_record.last_epoch = new_epoch;
 
     Ok(())
 }
@@ -254,7 +273,7 @@ pub fn slash_model_reward<'info>(
     let slash_fraction: u64 = (crunch_model_reward.reward_fraction.abs() / 1000)
         .try_into()
         .map_err(|_| CoordinatorPoolError::GenericOverflow)?;
-    let (locked_slashed, preunlocking_slashed) =
+    let (_locked_slashed, _preunlocking_slashed) =
         staking::cpi::slash_account(cpi_ctx, target_with_parameters, slash_fraction)?.get();
 
     Ok(())

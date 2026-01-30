@@ -1324,10 +1324,46 @@ export type CoordinatorPool = {
         },
         {
           "name": "crunchModelRewards",
-          "writable": true
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  109,
+                  111,
+                  100,
+                  101,
+                  108,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              },
+              {
+                "kind": "account",
+                "path": "model_rewards_claim_record.last_epoch",
+                "account": "crunchModelRewardsClaimRecord"
+              }
+            ]
+          }
         },
         {
           "name": "modelRewardsClaimRecord",
+          "writable": true,
           "pda": {
             "seeds": [
               {
@@ -1949,7 +1985,42 @@ export type CoordinatorPool = {
         },
         {
           "name": "crunchModelRewards",
-          "writable": true
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  109,
+                  111,
+                  100,
+                  101,
+                  108,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              },
+              {
+                "kind": "account",
+                "path": "crunch_model_pool.last_updated_epoch",
+                "account": "crunchModelPool"
+              }
+            ]
+          }
         },
         {
           "name": "systemProgram",

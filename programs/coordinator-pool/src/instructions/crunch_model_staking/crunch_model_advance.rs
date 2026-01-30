@@ -29,7 +29,7 @@ pub struct CrunchModelAdvance<'info> {
         init,
         payer = coordinator,
         space = ANCHOR_DISCRIMINATOR + CrunchModelRewards::INIT_SPACE,
-        seeds = [CRUNCH_MODEL_POOL_SEED.as_bytes(), crunch.key().as_ref(), &(crunch_model_pool.last_updated_epoch).to_le_bytes()],
+        seeds = [CRUNCH_MODEL_POOL_SEED.as_bytes(), crunch.key().as_ref(), &crunch_model_pool.last_updated_epoch.to_le_bytes()],
         bump
     )]
     pub crunch_model_rewards: Account<'info, CrunchModelRewards>,
@@ -91,7 +91,6 @@ pub fn crunch_model_advance(
             .push(request);
     }
 
-    let mut total_rewards: i64 = 0;
     let mut total_delta_stake_change: i64 = 0;
     let effective_total_stake = {
         let total_stake = crunch_model_pool.total_stake as i128;
@@ -228,8 +227,7 @@ pub fn crunch_model_advance(
 
     // Log summary
     msg!(
-        "Crunch model advance complete. Total rewards: {} (across {} models), total delta stake {}, new total_stake: {}",
-        total_rewards,
+        "Crunch model advance complete. Total models: {}, total delta stake {}, new total_stake: {}",
         crunch_model_rewards.rewards.len(),
         total_delta_stake_change,
         crunch_model_pool.total_stake

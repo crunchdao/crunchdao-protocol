@@ -121,6 +121,40 @@ async fn test_single_shard_positive_rewards() {
     let pool_balance_before = get_token_balance(&mut ctx.banks_client, &ctx.reward_custody).await;
     println!("  Pool balance before claim: {}", pool_balance_before);
 
+    // NOTE: Positions need to be LOCKED for at least one epoch to be eligible for rewards
+    // Position state timeline:
+    // - Epoch 20483 (staking epoch): Positions are LOCKING (activation_epoch = 20484)
+    // - Epoch 20484: Positions become LOCKED (but prev state was LOCKING - not eligible yet)
+    // - Epoch 20485: Positions are LOCKED (prev state was LOCKED - now eligible!)
+
+    println!("\n[Step 9.5] Advancing epoch to transition positions LOCKING → LOCKED");
+    advance_epochs(&mut ctx, 1).await;
+    // Submit zero performance data for epoch 20484 to create rewards PDA
+    let empty_performance_data = vec![];
+    crunch_model_advance(
+        &mut ctx.banks_client,
+        &ctx.coordinator,
+        &crunch_pubkey,
+        empty_performance_data,
+        1,
+    )
+    .await
+    .expect("Failed to advance model pool epoch 20484");
+
+    println!("\n[Step 9.6] Advancing epoch again so positions are LOCKED with prev LOCKED");
+    advance_epochs(&mut ctx, 1).await;
+    // Submit zero performance data for epoch 20485 to create rewards PDA
+    let empty_performance_data = vec![];
+    crunch_model_advance(
+        &mut ctx.banks_client,
+        &ctx.coordinator,
+        &crunch_pubkey,
+        empty_performance_data,
+        1,
+    )
+    .await
+    .expect("Failed to advance model pool epoch 20485");
+
     // NOTE: crunch_model_advance is gated on current epoch, so advance the clock
     advance_epochs(&mut ctx, 1).await;
     println!("\n[Step 10] Advancing epoch with performance data");
@@ -170,8 +204,11 @@ async fn test_single_shard_positive_rewards() {
 
     // Model Rewards Claim Records are now created automatically during stake_on_model
 
-    // Claim rewards for cruncher1
-    println!("\n[Step 11] Claiming rewards for cruncher1");
+    // Claim rewards for cruncher1 - need to claim sequentially through epochs
+    // Epoch 20483: LOCKING - active_stake = 0
+    // Epoch 20484: LOCKED but prev LOCKING - active_stake = 0
+    // Epoch 20485: LOCKED with prev LOCKED - active_stake > 0, rewards distributed!
+    println!("\n[Step 11] Claiming rewards for cruncher1 (3 sequential claims)");
     let stake_positions1 = Pubkey::create_with_seed(
         &cruncher1_wallet,
         staking::constants::STAKING_POSITIONS_SEED,
@@ -179,6 +216,7 @@ async fn test_single_shard_positive_rewards() {
     )
     .expect("Failed to create stake positions pubkey");
 
+    println!("  Claim 1 - epoch 20483 (positions LOCKING, expect 0 rewards)");
     claim_model_rewards(
         &mut ctx.banks_client,
         &cruncher1,
@@ -189,11 +227,37 @@ async fn test_single_shard_positive_rewards() {
         &stake_positions1,
     )
     .await
-    .expect("Failed to claim rewards for cruncher1");
-    println!("  Cruncher1 claimed rewards");
+    .expect("Failed to claim rewards for cruncher1 epoch 1");
+
+    println!("  Claim 2 - epoch 20484 (positions LOCKED but prev LOCKING, expect 0 rewards)");
+    claim_model_rewards(
+        &mut ctx.banks_client,
+        &cruncher1,
+        &crunch_pubkey,
+        &cruncher1_wallet,
+        &mint_pubkey,
+        &ctx.slash_custody,
+        &stake_positions1,
+    )
+    .await
+    .expect("Failed to claim rewards for cruncher1 epoch 2");
+
+    println!("  Claim 3 - epoch 20485 (positions eligible, expect rewards!)");
+    claim_model_rewards(
+        &mut ctx.banks_client,
+        &cruncher1,
+        &crunch_pubkey,
+        &cruncher1_wallet,
+        &mint_pubkey,
+        &ctx.slash_custody,
+        &stake_positions1,
+    )
+    .await
+    .expect("Failed to claim rewards for cruncher1 epoch 3");
+    println!("  Cruncher1 claimed rewards for all 3 epochs");
 
     // Claim rewards for cruncher2
-    println!("\n[Step 12] Claiming rewards for cruncher2");
+    println!("\n[Step 12] Claiming rewards for cruncher2 (3 sequential claims)");
     let stake_positions2 = Pubkey::create_with_seed(
         &cruncher2_wallet,
         staking::constants::STAKING_POSITIONS_SEED,
@@ -201,6 +265,7 @@ async fn test_single_shard_positive_rewards() {
     )
     .expect("Failed to create stake positions pubkey");
 
+    println!("  Claim 1 - epoch 20483 (positions LOCKING, expect 0 rewards)");
     claim_model_rewards(
         &mut ctx.banks_client,
         &cruncher2,
@@ -211,8 +276,34 @@ async fn test_single_shard_positive_rewards() {
         &stake_positions2,
     )
     .await
-    .expect("Failed to claim rewards for cruncher2");
-    println!("  Cruncher2 claimed rewards");
+    .expect("Failed to claim rewards for cruncher2 epoch 1");
+
+    println!("  Claim 2 - epoch 20484 (positions LOCKED but prev LOCKING, expect 0 rewards)");
+    claim_model_rewards(
+        &mut ctx.banks_client,
+        &cruncher2,
+        &crunch_pubkey,
+        &cruncher2_wallet,
+        &mint_pubkey,
+        &ctx.slash_custody,
+        &stake_positions2,
+    )
+    .await
+    .expect("Failed to claim rewards for cruncher2 epoch 2");
+
+    println!("  Claim 3 - epoch 20485 (positions eligible, expect rewards!)");
+    claim_model_rewards(
+        &mut ctx.banks_client,
+        &cruncher2,
+        &crunch_pubkey,
+        &cruncher2_wallet,
+        &mint_pubkey,
+        &ctx.slash_custody,
+        &stake_positions2,
+    )
+    .await
+    .expect("Failed to claim rewards for cruncher2 epoch 3");
+    println!("  Cruncher2 claimed rewards for all 3 epochs");
 
     // Verify final balances
     println!("\n[Step 13] Verifying final state");
