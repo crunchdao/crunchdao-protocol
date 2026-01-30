@@ -29,6 +29,7 @@ pub struct AddCrunchModel<'info> {
     #[account(
         seeds = [CHECKPOINT_CLAIM_RECORD_SEED_CONSTANT.as_bytes(), crunch.key().as_ref(), model.owner.key().as_ref()],
         bump,
+        seeds::program = shared::ID,
     )]
     pub payout_claim_record: Account<'info, CheckpointClaimRecord>,
 

@@ -1,9 +1,11 @@
 use {
-    crate::utils::helpers::submit_transaction,
+    crate::{shared_helpers::pda as shared_pda, utils::helpers::submit_transaction},
     anchor_lang::{InstructionData, ToAccountMetas},
     coordinator_pool::constants::{
-        COORDINATOR_POOL_CONFIG, CRUNCH_MODEL_POOL_SEED, CRUNCH_MODEL_POOL_SHARD_SEED,
+        COORDINATOR_POOL_CONFIG, CRUNCH_MODEL_CLAIM_RECORD_SEED, CRUNCH_MODEL_POOL_SEED,
+        CRUNCH_MODEL_POOL_SHARD_SEED,
     },
+    shared::constants::CRUNCHER_SEED_CONSTANT,
     solana_program_test::BanksClient,
     solana_sdk::{
         compute_budget::ComputeBudgetInstruction,
@@ -63,14 +65,28 @@ pub async fn stake_on_model(
     )
     .0;
 
+    let (cruncher, _) = shared_pda::cruncher_pda(&signer.pubkey());
+
+    let model_rewards_claim_record = Pubkey::find_program_address(
+        &[
+            CRUNCH_MODEL_CLAIM_RECORD_SEED.as_bytes(),
+            crunch.as_ref(),
+            cruncher.as_ref(),
+        ],
+        &coordinator_pool::ID,
+    )
+    .0;
+
     let accounts = coordinator_pool::accounts::StakeOnModel {
         signer: signer.pubkey(),
         crunch: *crunch,
+        cruncher,
         model: *model,
         crunch_model_pool,
         crunch_model_shard,
         pool_config,
         config_account,
+        model_rewards_claim_record,
         stake_positions,
         stake_account,
         stake_account_custody,
@@ -80,7 +96,6 @@ pub async fn stake_on_model(
 
     let data = coordinator_pool::instruction::StakeOnModel {
         model_shard_index,
-        model: *model,
         amount,
     };
 

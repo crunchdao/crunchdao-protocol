@@ -22,7 +22,7 @@ pub struct CrunchModelRewards {
 #[account]
 #[derive(InitSpace)]
 pub struct CrunchModelRewardsClaimRecord {
-    pub cruncher_index: u16,
+    pub cruncher_wallet: Pubkey,
     pub last_epoch: u64,
     pub bump: u8,
 }

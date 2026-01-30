@@ -26,7 +26,6 @@ use crate::{
 };
 
 #[derive(Accounts)]
-#[instruction(model_shard_index: u8)]
 pub struct ClaimModelRewards<'info> {
     #[account(mut)]
     pub signer: Signer<'info>,
@@ -54,6 +53,7 @@ pub struct ClaimModelRewards<'info> {
     #[account(
         seeds = [CHECKPOINT_CLAIM_RECORD_SEED_CONSTANT.as_bytes(), crunch.key().as_ref(), cruncher.key().as_ref()],
         bump,
+        seeds::program = anchor_lang::solana_program::pubkey!("CRGhjZGv6ttKt8AiqEZd2ZBW7Kp14zXUKjUykoR29LbN"),
     )]
     pub payout_claim_record: Account<'info, CheckpointClaimRecord>,
 
@@ -134,7 +134,7 @@ pub fn claim_model_rewards(ctx: Context<ClaimModelRewards>) -> Result<()> {
     let crunch = &ctx.accounts.crunch;
 
     let epoch_claim_record = &mut ctx.accounts.model_rewards_claim_record;
-    let epoch_to_claim = epoch_claim_record.last_epoch;
+    let epoch_to_claim = epoch_claim_record.last_epoch.saturating_add(1);
 
     for model_reward in crunch_model_rewards.rewards.iter_mut().filter(|reward| {
         !reward.claimed && reward.cruncher_index == payout_claim_record.cruncher_index
@@ -190,7 +190,7 @@ pub fn claim_model_rewards(ctx: Context<ClaimModelRewards>) -> Result<()> {
         model_reward.claimed = true;
     }
 
-    epoch_claim_record.last_epoch = epoch_claim_record.last_epoch.saturating_add(1);
+    epoch_claim_record.last_epoch = epoch_to_claim;
 
     Ok(())
 }

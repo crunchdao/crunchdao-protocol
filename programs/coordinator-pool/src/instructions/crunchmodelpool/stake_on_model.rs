@@ -1,5 +1,6 @@
 use anchor_lang::prelude::*;
 use shared::constants::CRUNCHER_SEED_CONSTANT;
+use shared::cruncher::Cruncher;
 use shared::model::Model;
 use staking::state::StakingConfig;
 use staking::utils::get_current_epoch;
@@ -7,7 +8,7 @@ use staking::utils::get_current_epoch;
 use crate::constants::*;
 use crate::errors::CoordinatorPoolError;
 use crate::state::config::CoordinatorPoolConfig;
-use crate::state::{CrunchModelPool, CrunchModelShard};
+use crate::state::{CrunchModelPool, CrunchModelRewardsClaimRecord, CrunchModelShard};
 use staking::constants::{STAKING_ACCOUNT_SEED, STAKING_CONFIG_SEED};
 use staking::program::Staking;
 
@@ -20,6 +21,13 @@ pub struct StakeOnModel<'info> {
     /// CHECK: The crunch this pool belongs to
     #[account()]
     pub crunch: UncheckedAccount<'info>,
+
+    #[account(
+        seeds = [CRUNCHER_SEED_CONSTANT.as_bytes(), signer.key().as_ref()],
+        bump,
+        seeds::program = shared::ID,
+    )]
+    pub cruncher: Account<'info, Cruncher>,
 
     #[account()]
     pub model: Account<'info, Model>,
@@ -55,6 +63,15 @@ pub struct StakeOnModel<'info> {
     )]
     pub config_account: Account<'info, StakingConfig>,
 
+    #[account(
+        init_if_needed,
+        payer = signer,
+        space = ANCHOR_DISCRIMINATOR + CrunchModelRewardsClaimRecord::INIT_SPACE,
+        seeds = [CRUNCH_MODEL_CLAIM_RECORD_SEED.as_bytes(), crunch.key().as_ref(), cruncher.key().as_ref()],
+        bump
+    )]
+    pub model_rewards_claim_record: Account<'info, CrunchModelRewardsClaimRecord>,
+
     /// CHECK : This AccountInfo is safe because it will checked in staking program
     #[account(mut)]
     pub stake_positions: AccountInfo<'info>,
@@ -89,10 +106,11 @@ pub fn stake_on_model(
     let crunch_model_pool = &mut ctx.accounts.crunch_model_pool;
     let crunch_model_shard = &mut ctx.accounts.crunch_model_shard;
     let model = &mut ctx.accounts.model;
+    let model_rewards_claim_record = &mut ctx.accounts.model_rewards_claim_record;
 
     let cruncher_address = Pubkey::find_program_address(
         &[CRUNCHER_SEED_CONSTANT.as_bytes(), signer.key().as_ref()],
-        ctx.program_id,
+        &shared::ID,
     )
     .0;
     require_eq!(
@@ -107,6 +125,12 @@ pub fn stake_on_model(
         amount,
         get_current_epoch()?,
     )?;
+
+    if model_rewards_claim_record.last_epoch == 0 {
+        model_rewards_claim_record.last_epoch = get_current_epoch()?;
+        model_rewards_claim_record.cruncher_wallet = signer.key();
+        model_rewards_claim_record.bump = ctx.bumps.model_rewards_claim_record;
+    }
 
     let pool_config = &ctx.accounts.pool_config;
     let config_account = ctx.accounts.config_account.to_account_info();

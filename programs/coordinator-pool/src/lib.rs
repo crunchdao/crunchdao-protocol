@@ -237,13 +237,13 @@ pub mod coordinator_pool {
         ctx: Context<InitializeCrunchModelPool>,
         staking_threshold: u64,
         c_fac: u64,
-        mm_fuc: u64,
+        mm_fac: u64,
     ) -> Result<()> {
         instructions::crunchmodelpool::initialize_crunch_model_pool(
             ctx,
             staking_threshold,
             c_fac,
-            mm_fuc,
+            mm_fac,
         )
     }
 
@@ -261,5 +261,12 @@ pub mod coordinator_pool {
 
     pub fn claim_model_rewards(ctx: Context<ClaimModelRewards>) -> Result<()> {
         instructions::crunchmodelpool::claim_model_rewards(ctx)
+    }
+
+    pub fn crunch_model_advance(
+        ctx: Context<CrunchModelAdvance>,
+        crunch_model_input: Vec<CruncherModelAdvanceRequest>,
+    ) -> Result<()> {
+        instructions::crunchmodelpool::crunch_model_advance(ctx, crunch_model_input)
     }
 }

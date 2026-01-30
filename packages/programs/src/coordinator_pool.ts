@@ -401,7 +401,44 @@ export type CoordinatorPool = {
                 "path": "model.owner",
                 "account": "model"
               }
-            ]
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                169,
+                168,
+                64,
+                17,
+                32,
+                236,
+                229,
+                232,
+                159,
+                68,
+                110,
+                254,
+                208,
+                135,
+                241,
+                45,
+                163,
+                104,
+                128,
+                72,
+                85,
+                242,
+                41,
+                236,
+                200,
+                5,
+                13,
+                7,
+                71,
+                177,
+                7,
+                197
+              ]
+            }
           }
         },
         {
@@ -1335,54 +1372,7 @@ export type CoordinatorPool = {
           }
         },
         {
-          "name": "payoutClaimRecord",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  112,
-                  97,
-                  121,
-                  111,
-                  117,
-                  116,
-                  95,
-                  99,
-                  104,
-                  101,
-                  99,
-                  107,
-                  112,
-                  111,
-                  105,
-                  110,
-                  116,
-                  95,
-                  99,
-                  108,
-                  97,
-                  105,
-                  109,
-                  95,
-                  114,
-                  101,
-                  99,
-                  111,
-                  114,
-                  100
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "crunch"
-              },
-              {
-                "kind": "account",
-                "path": "cruncher"
-              }
-            ]
-          }
+          "name": "payoutClaimRecord"
         },
         {
           "name": "poolConfig",
@@ -1899,6 +1889,83 @@ export type CoordinatorPool = {
         {
           "name": "delegateSlashRatio",
           "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "crunchModelAdvance",
+      "discriminator": [
+        107,
+        17,
+        90,
+        2,
+        23,
+        166,
+        106,
+        183
+      ],
+      "accounts": [
+        {
+          "name": "coordinator",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "crunch"
+        },
+        {
+          "name": "crunchModelPool",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  109,
+                  111,
+                  100,
+                  101,
+                  108,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              }
+            ]
+          }
+        },
+        {
+          "name": "crunchModelRewards",
+          "writable": true
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "crunchModelInput",
+          "type": {
+            "vec": {
+              "defined": {
+                "name": "cruncherModelAdvanceRequest"
+              }
+            }
+          }
         }
       ]
     },
@@ -2466,7 +2533,7 @@ export type CoordinatorPool = {
           "type": "u64"
         },
         {
-          "name": "mmFuc",
+          "name": "mmFac",
           "type": "u64"
         }
       ]
@@ -3667,6 +3734,67 @@ export type CoordinatorPool = {
           "name": "crunch"
         },
         {
+          "name": "cruncher",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                169,
+                168,
+                64,
+                17,
+                32,
+                236,
+                229,
+                232,
+                159,
+                68,
+                110,
+                254,
+                208,
+                135,
+                241,
+                45,
+                163,
+                104,
+                128,
+                72,
+                85,
+                242,
+                41,
+                236,
+                200,
+                5,
+                13,
+                7,
+                71,
+                177,
+                7,
+                197
+              ]
+            }
+          }
+        },
+        {
           "name": "model"
         },
         {
@@ -3816,6 +3944,52 @@ export type CoordinatorPool = {
               "kind": "account",
               "path": "stakingProgram"
             }
+          }
+        },
+        {
+          "name": "modelRewardsClaimRecord",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  109,
+                  111,
+                  100,
+                  101,
+                  108,
+                  95,
+                  99,
+                  108,
+                  97,
+                  105,
+                  109,
+                  95,
+                  114,
+                  101,
+                  99,
+                  111,
+                  114,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              },
+              {
+                "kind": "account",
+                "path": "cruncher"
+              }
+            ]
           }
         },
         {
@@ -5992,8 +6166,8 @@ export type CoordinatorPool = {
         "kind": "struct",
         "fields": [
           {
-            "name": "cruncherIndex",
-            "type": "u16"
+            "name": "cruncherWallet",
+            "type": "pubkey"
           },
           {
             "name": "lastEpoch",
@@ -6140,6 +6314,30 @@ export type CoordinatorPool = {
           {
             "name": "name",
             "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "cruncherModelAdvanceRequest",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "model",
+            "type": "pubkey"
+          },
+          {
+            "name": "modelShardIndex",
+            "type": "u8"
+          },
+          {
+            "name": "corr",
+            "type": "i64"
+          },
+          {
+            "name": "mmc",
+            "type": "i64"
           }
         ]
       }

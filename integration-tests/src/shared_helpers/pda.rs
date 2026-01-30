@@ -34,7 +34,7 @@ pub fn cruncher_pda(wallet: &Pubkey) -> (Pubkey, u8) {
 /// Derives the Checkpoint Claim Record PDA.
 ///
 /// Seeds: `[CHECKPOINT_CLAIM_RECORD_SEED_CONSTANT, crunch, cruncher_pda]`
-/// Program: shared::ID
+/// Program: coordinator::ID
 ///
 /// # Important
 /// Note that the third seed is the cruncher PDA (not the cruncher wallet).
@@ -47,7 +47,7 @@ pub fn checkpoint_claim_record_pda(crunch: &Pubkey, cruncher_pda: &Pubkey) -> (P
             crunch.as_ref(),
             cruncher_pda.as_ref(),
         ],
-        &shared::ID,
+        &coordinator::ID,
     )
 }
 

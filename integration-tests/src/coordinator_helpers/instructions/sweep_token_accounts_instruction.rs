@@ -1,6 +1,6 @@
 use {
     crate::{
-        coordinator_helpers::instructions::helpers::{config_pda, coordinator_pda, crunch_pda},
+        coordinator_helpers::pda::{config_pda, coordinator_pda, crunch_pda},
         utils::helpers::submit_transaction,
     },
     anchor_lang::{InstructionData, ToAccountMetas},

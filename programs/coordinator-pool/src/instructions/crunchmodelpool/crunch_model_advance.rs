@@ -124,10 +124,12 @@ pub fn crunch_model_advance(
                 .find(|acc| acc.key() == expected_shard_address)
                 .ok_or(CoordinatorPoolError::ShardAccountNotProvided)?;
 
-            // Deserialize the shard (mutable)
-            let mut shard_data: &[u8] = &shard_account.try_borrow_data()?[8..]; // Skip discriminator
-            let mut shard = CrunchModelShard::deserialize(&mut shard_data)
-                .map_err(|_| CoordinatorPoolError::FailedToDeserializeShard)?;
+            // Deserialize the shard (use scope to drop immutable borrow)
+            let mut shard = {
+                let shard_account_data = shard_account.try_borrow_data()?;
+                CrunchModelShard::deserialize(&mut &shard_account_data[8..])
+                    .map_err(|_| CoordinatorPoolError::FailedToDeserializeShard)?
+            };
 
             // Process models with performance data (if any)
             if let Some(requests) = requests_opt {

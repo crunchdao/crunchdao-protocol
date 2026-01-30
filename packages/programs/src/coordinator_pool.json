@@ -395,7 +395,44 @@
                 "path": "model.owner",
                 "account": "Model"
               }
-            ]
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                169,
+                168,
+                64,
+                17,
+                32,
+                236,
+                229,
+                232,
+                159,
+                68,
+                110,
+                254,
+                208,
+                135,
+                241,
+                45,
+                163,
+                104,
+                128,
+                72,
+                85,
+                242,
+                41,
+                236,
+                200,
+                5,
+                13,
+                7,
+                71,
+                177,
+                7,
+                197
+              ]
+            }
           }
         },
         {
@@ -1329,54 +1366,7 @@
           }
         },
         {
-          "name": "payout_claim_record",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  112,
-                  97,
-                  121,
-                  111,
-                  117,
-                  116,
-                  95,
-                  99,
-                  104,
-                  101,
-                  99,
-                  107,
-                  112,
-                  111,
-                  105,
-                  110,
-                  116,
-                  95,
-                  99,
-                  108,
-                  97,
-                  105,
-                  109,
-                  95,
-                  114,
-                  101,
-                  99,
-                  111,
-                  114,
-                  100
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "crunch"
-              },
-              {
-                "kind": "account",
-                "path": "cruncher"
-              }
-            ]
-          }
+          "name": "payout_claim_record"
         },
         {
           "name": "pool_config",
@@ -1893,6 +1883,83 @@
         {
           "name": "delegate_slash_ratio",
           "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "crunch_model_advance",
+      "discriminator": [
+        107,
+        17,
+        90,
+        2,
+        23,
+        166,
+        106,
+        183
+      ],
+      "accounts": [
+        {
+          "name": "coordinator",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "crunch"
+        },
+        {
+          "name": "crunch_model_pool",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  109,
+                  111,
+                  100,
+                  101,
+                  108,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              }
+            ]
+          }
+        },
+        {
+          "name": "crunch_model_rewards",
+          "writable": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "crunch_model_input",
+          "type": {
+            "vec": {
+              "defined": {
+                "name": "CruncherModelAdvanceRequest"
+              }
+            }
+          }
         }
       ]
     },
@@ -2460,7 +2527,7 @@
           "type": "u64"
         },
         {
-          "name": "mm_fuc",
+          "name": "mm_fac",
           "type": "u64"
         }
       ]
@@ -3661,6 +3728,67 @@
           "name": "crunch"
         },
         {
+          "name": "cruncher",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                169,
+                168,
+                64,
+                17,
+                32,
+                236,
+                229,
+                232,
+                159,
+                68,
+                110,
+                254,
+                208,
+                135,
+                241,
+                45,
+                163,
+                104,
+                128,
+                72,
+                85,
+                242,
+                41,
+                236,
+                200,
+                5,
+                13,
+                7,
+                71,
+                177,
+                7,
+                197
+              ]
+            }
+          }
+        },
+        {
           "name": "model"
         },
         {
@@ -3810,6 +3938,52 @@
               "kind": "account",
               "path": "staking_program"
             }
+          }
+        },
+        {
+          "name": "model_rewards_claim_record",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  109,
+                  111,
+                  100,
+                  101,
+                  108,
+                  95,
+                  99,
+                  108,
+                  97,
+                  105,
+                  109,
+                  95,
+                  114,
+                  101,
+                  99,
+                  111,
+                  114,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              },
+              {
+                "kind": "account",
+                "path": "cruncher"
+              }
+            ]
           }
         },
         {
@@ -5986,8 +6160,8 @@
         "kind": "struct",
         "fields": [
           {
-            "name": "cruncher_index",
-            "type": "u16"
+            "name": "cruncher_wallet",
+            "type": "pubkey"
           },
           {
             "name": "last_epoch",
@@ -6134,6 +6308,30 @@
           {
             "name": "name",
             "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CruncherModelAdvanceRequest",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "model",
+            "type": "pubkey"
+          },
+          {
+            "name": "model_shard_index",
+            "type": "u8"
+          },
+          {
+            "name": "corr",
+            "type": "i64"
+          },
+          {
+            "name": "mmc",
+            "type": "i64"
           }
         ]
       }

@@ -1,7 +1,5 @@
 use {
-    crate::{
-        coordinator_helpers::instructions::helpers::config_pda, utils::helpers::submit_transaction,
-    },
+    crate::{coordinator_helpers::pda::config_pda, utils::helpers::submit_transaction},
     anchor_lang::{InstructionData, ToAccountMetas},
     solana_program_test::BanksClient,
     solana_sdk::{
