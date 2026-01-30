@@ -32,6 +32,7 @@ const NUM_MODELS: u16 = 121; // Test shard boundary: 120 in shard 0, 1 in shard 
 const STAKE_AMOUNT: u64 = 10_000_000; // 10M per model
 
 #[tokio::test]
+#[serial_test::serial]
 async fn test_max_models_per_shard_boundary() {
     // Validate NUM_MODELS doesn't exceed cruncher limit
     assert!(

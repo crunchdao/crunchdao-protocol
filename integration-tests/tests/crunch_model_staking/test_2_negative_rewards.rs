@@ -24,6 +24,7 @@ use {
 };
 
 #[tokio::test]
+#[serial_test::serial]
 async fn test_single_shard_negative_rewards() {
     println!("\n=== CRUNCH MODEL STAKING TEST 2: NEGATIVE REWARDS ===\n");
 
