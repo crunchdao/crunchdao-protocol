@@ -249,7 +249,11 @@ pub fn slash_model_reward<'info>(
 
     let target_with_parameters = target.clone();
 
-    let slash_fraction: u64 = crunch_model_reward.reward_fraction.abs().try_into()?;
+    // Convert from FRAC_64 (1_000_000_000) to slash_ratio format (1_000_000)
+    // by dividing by 1000 to scale from 9 decimals to 6 decimals
+    let slash_fraction: u64 = (crunch_model_reward.reward_fraction.abs() / 1000)
+        .try_into()
+        .map_err(|_| CoordinatorPoolError::GenericOverflow)?;
     let (locked_slashed, preunlocking_slashed) =
         staking::cpi::slash_account(cpi_ctx, target_with_parameters, slash_fraction)?.get();
 

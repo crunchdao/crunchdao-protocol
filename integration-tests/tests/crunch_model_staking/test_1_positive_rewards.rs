@@ -11,19 +11,16 @@ use {
     anchor_lang::{AnchorSerialize, Discriminator},
     coordinator_pool::instructions::crunch_model_staking::CruncherModelAdvanceRequest,
     integration_tests::{
-        coordinator_helpers::instructions::{
-            approve_coordinator, create_crunch, register_cruncher, start_crunch,
-        },
         coordinator_pool::instructions::{
-            add_coordinator_to_pool, add_delegation, add_model, claim_model_rewards,
-            crunch_model_advance, initialize_pool_header, stake_on_model,
+            add_model, claim_model_rewards, crunch_model_advance, initialize_pool_header,
+            stake_on_model,
         },
         setup::{setup, SetupProps, TestContext},
-        shared_helpers::pda as shared_pda,
+        shared_helpers::{crunch_setup::setup_crunch_with_crunchers, pda as shared_pda},
         staking_helpers::{
             instructions::create_stake_account, pda as staking_pda, positions::sync_pool_epoch,
         },
-        utils::token::{create_associated_token_account, get_token_balance, mint_to},
+        utils::token::{get_token_balance, mint_to},
     },
     shared::{
         crunch_models::{ActiveModel, CrunchModels, DesiredState},
@@ -60,148 +57,39 @@ async fn test_single_shard_positive_rewards() {
     })
     .await;
 
-    let coordinator_wallet = ctx.coordinator.pubkey();
     let mint_pubkey = ctx.crnch_mint.pubkey();
-
-    // Create two crunchers
-    let cruncher1 = Keypair::new();
-    let cruncher2 = Keypair::new();
-    let cruncher1_wallet = cruncher1.pubkey();
-    let cruncher2_wallet = cruncher2.pubkey();
-
-    println!("[Step 1] Test Setup");
-    println!("  Coordinator: {}", coordinator_wallet);
-    println!("  Cruncher1: {}", cruncher1_wallet);
-    println!("  Cruncher2: {}", cruncher2_wallet);
-
-    // Fund crunchers for transaction fees and account rent
-    fund_account(&mut ctx, &cruncher1_wallet, 50_000_000); // 0.05 SOL
-    fund_account(&mut ctx, &cruncher2_wallet, 50_000_000); // 0.05 SOL
-
-    // Add coordinator to pool and approve
-    println!("\n[Step 2] Approving coordinator and adding self-stake");
-    add_coordinator_to_pool(
-        &mut ctx.banks_client,
-        &ctx.payer,
-        &ctx.pool_data_pubkey,
-        &coordinator_wallet,
-    )
-    .await
-    .expect("Failed to add coordinator to pool");
-
-    approve_coordinator(&mut ctx.banks_client, &ctx.payer, &coordinator_wallet)
-        .await
-        .expect("Failed to approve coordinator");
-    println!("  Coordinator approved: {}", coordinator_wallet);
-
-    // Create stake account for coordinator and add self-stake
-    create_stake_account(
-        &mut ctx.banks_client,
-        &ctx.coordinator,
-        ctx.crnch_mint.pubkey(),
-    )
-    .await
-    .expect("Failed to create stake account");
-
-    let (coordinator_deposit, _) = staking_pda::deposit_pda(&coordinator_wallet);
-    mint_to(
-        &mut ctx.banks_client,
-        &ctx.payer,
-        &mint_pubkey,
-        &coordinator_deposit,
-        150_000_000, // 150M tokens (more than 100M minimum)
-    )
-    .await;
-    println!("  Minted 150M CRNCH to coordinator deposit");
 
     // Sync pool epoch before delegating
     sync_pool_epoch(&mut ctx).await;
 
-    add_delegation(
+    // Setup crunch and crunchers using helper
+    println!("[Step 1-4] Setting up crunch with crunchers");
+    let crunch_setup = setup_crunch_with_crunchers(
         &mut ctx.banks_client,
+        &ctx.payer,
         &ctx.coordinator,
-        &ctx.pool_data_pubkey,
         &ctx.coordinator_pubkey,
-        150_000_000,
-    )
-    .await
-    .expect("Failed to add coordinator self-stake");
-    println!("  Coordinator self-staked 150M CRNCH");
-
-    // Create and start crunch
-    println!("\n[Step 3] Creating and starting crunch");
-    let crunch_name = "test_model_crunch";
-
-    let crunch_pubkey = create_crunch(
-        &mut ctx.banks_client,
-        &ctx.coordinator,
         &ctx.pool_data_pubkey,
-        mint_pubkey,
-        crunch_name.to_string(),
+        &mint_pubkey,
+        "test_model_crunch",
         1_000_000, // payout_amount
         10,        // max_models_per_cruncher
     )
     .await
-    .expect("Failed to create crunch");
-    println!("  Crunch created: {}", crunch_pubkey);
+    .expect("Failed to setup crunch");
 
-    // Fund the crunch reward vault (PDA created by create_crunch)
-    let crunch_reward_vault = Pubkey::find_program_address(
-        &[
-            coordinator::constants::CRUNCH_VAULT_SEED.as_bytes(),
-            crunch_pubkey.as_ref(),
-        ],
-        &coordinator::ID,
-    )
-    .0;
-    mint_to(
-        &mut ctx.banks_client,
-        &ctx.payer,
-        &mint_pubkey,
-        &crunch_reward_vault,
-        200_000, // Fund with at least total_margins (10% of 1M = 100K, use 200K to be safe)
-    )
-    .await;
-    println!("  Funded crunch reward vault with 200K CRNCH");
+    let crunch_pubkey = crunch_setup.crunch_pubkey;
+    let _crunch_name = crunch_setup.crunch_name.as_str();
+    let cruncher1 = crunch_setup.cruncher1;
+    let cruncher2 = crunch_setup.cruncher2;
+    let cruncher1_wallet = crunch_setup.cruncher1_wallet;
+    let cruncher2_wallet = crunch_setup.cruncher2_wallet;
+    let cruncher1_pda = crunch_setup.cruncher1_pda;
+    let cruncher2_pda = crunch_setup.cruncher2_pda;
 
-    start_crunch(
-        &mut ctx.banks_client,
-        &ctx.coordinator,
-        crunch_name,
-        mint_pubkey,
-    )
-    .await
-    .expect("Failed to start crunch");
-    println!("  Crunch started");
-
-    // Register crunchers (this creates Cruncher + CheckpointClaimRecord)
-    println!("\n[Step 4] Registering crunchers");
-    register_cruncher(
-        &mut ctx.banks_client,
-        &cruncher1,
-        &ctx.payer,
-        crunch_name,
-        "cruncher1".to_string(),
-        cruncher1_wallet,
-    )
-    .await
-    .expect("Failed to register cruncher1");
-    println!("  Cruncher1 registered");
-
-    register_cruncher(
-        &mut ctx.banks_client,
-        &cruncher2,
-        &ctx.payer,
-        crunch_name,
-        "cruncher2".to_string(),
-        cruncher2_wallet,
-    )
-    .await
-    .expect("Failed to register cruncher2");
-    println!("  Cruncher2 registered");
-
-    let (cruncher1_pda, _) = shared_pda::cruncher_pda(&cruncher1_wallet);
-    let (cruncher2_pda, _) = shared_pda::cruncher_pda(&cruncher2_wallet);
+    // Fund crunchers for transaction fees and account rent
+    fund_account(&mut ctx, &cruncher1_wallet, 50_000_000); // 0.05 SOL
+    fund_account(&mut ctx, &cruncher2_wallet, 50_000_000); // 0.05 SOL
 
     // Create 5 models (2 for cruncher1, 3 for cruncher2)
     println!("\n[Step 5] Creating model accounts");
