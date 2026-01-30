@@ -17,6 +17,7 @@ use {
         setup::{setup, SetupProps},
         shared_helpers::crunch_setup::setup_crunch_with_crunchers,
         staking_helpers::positions::sync_pool_epoch,
+        utils::clock::advance_epochs,
         utils::token::get_token_balance,
     },
     solana_sdk::{pubkey::Pubkey, signature::Signer},
@@ -106,7 +107,8 @@ async fn test_single_shard_negative_rewards() {
         slash_custody_balance_before
     );
 
-    // Advance epoch with NEGATIVE performance data
+    // NOTE: We don't need to advance the clock because crunch_model_advance
+    // manages its own epoch counter independent of the clock
     println!("\n[Step 10] Advancing epoch with NEGATIVE performance data");
     // NEGATIVE PERFORMANCE: All models have negative correlations
     let performance_data = vec![

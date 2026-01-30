@@ -17,6 +17,7 @@ use {
         setup::{setup, SetupProps},
         shared_helpers::crunch_setup::setup_crunch_with_crunchers,
         staking_helpers::positions::sync_pool_epoch,
+        utils::clock::advance_epochs,
         utils::token::get_token_balance,
     },
     solana_sdk::{pubkey::Pubkey, signature::Signer},
@@ -100,7 +101,8 @@ async fn test_single_shard_positive_rewards() {
     let pool_balance_before = get_token_balance(&mut ctx.banks_client, &ctx.reward_custody).await;
     println!("  Pool balance before claim: {}", pool_balance_before);
 
-    // Advance epoch with positive performance data
+    // NOTE: We don't need to advance the clock because crunch_model_advance
+    // manages its own epoch counter independent of the clock
     println!("\n[Step 10] Advancing epoch with performance data");
     let performance_data = vec![
         CruncherModelAdvanceRequest {
