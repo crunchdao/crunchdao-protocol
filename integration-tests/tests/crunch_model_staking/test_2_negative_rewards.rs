@@ -328,10 +328,16 @@ async fn test_single_shard_negative_rewards() {
     println!("  Minted {} CRNCH to pool reward custody", POOL_FUNDING);
 
     let pool_balance_before = get_token_balance(&mut ctx.banks_client, &ctx.reward_custody).await;
+    let slash_custody_balance_before =
+        get_token_balance(&mut ctx.banks_client, &ctx.slash_custody).await;
     println!("  Pool balance before claim: {}", pool_balance_before);
+    println!(
+        "  Slash custody balance before claim: {}",
+        slash_custody_balance_before
+    );
 
-    // Advance epoch with positive performance data
-    println!("\n[Step 10] Advancing epoch with performance data");
+    // Advance epoch with NEGATIVE performance data
+    println!("\n[Step 10] Advancing epoch with NEGATIVE performance data");
     // NEGATIVE PERFORMANCE: All models have negative correlations
     let performance_data = vec![
         CruncherModelAdvanceRequest {
@@ -423,26 +429,55 @@ async fn test_single_shard_negative_rewards() {
     .expect("Failed to claim rewards for cruncher2");
     println!("  Cruncher2 claimed rewards");
 
-    // Verify final balances - with negative rewards, pool should remain mostly unchanged
+    // Verify final state - with negative correlations, stakes are slashed
     println!("\n[Step 13] Verifying final state");
     let pool_balance_after = get_token_balance(&mut ctx.banks_client, &ctx.reward_custody).await;
+    let slash_custody_balance_after =
+        get_token_balance(&mut ctx.banks_client, &ctx.slash_custody).await;
+
     println!("  Pool balance after: {}", pool_balance_after);
+    println!(
+        "  Slash custody balance after: {}",
+        slash_custody_balance_after
+    );
+
     let tokens_distributed = if pool_balance_before >= pool_balance_after {
         pool_balance_before - pool_balance_after
     } else {
         0
     };
-    println!("  Tokens distributed: {}", tokens_distributed);
+    println!("  Tokens distributed from pool: {}", tokens_distributed);
 
-    // With all negative correlations, minimal or no rewards should be distributed
-    assert!(
-        tokens_distributed == 0 || tokens_distributed < 100_000,
-        "With negative performance, little to no rewards should be distributed. Got: {}",
+    // With negative correlations, no rewards are distributed from the pool
+    // The system attempts to slash, but newly staked positions may not be slashable yet
+    assert_eq!(
+        tokens_distributed, 0,
+        "With negative performance, no rewards should be distributed from pool. Got: {}",
         tokens_distributed
     );
 
+    // Check if any tokens were slashed to custody
+    let tokens_slashed = if slash_custody_balance_after > slash_custody_balance_before {
+        slash_custody_balance_after - slash_custody_balance_before
+    } else {
+        0
+    };
+    println!("  Tokens slashed to custody: {}", tokens_slashed);
+
+    // Note: Stakes that were just created may not be in a slashable state yet
+    // (they need to be locked for a period before they can be slashed)
+    // This test verifies the negative reward claim path works without errors
+
     println!("\n=== TEST PASSED ===");
     println!("Successfully completed full lifecycle test with negative rewards!");
+    println!(
+        "Verified: No rewards distributed with negative correlations ({} slashed)",
+        if tokens_slashed > 0 {
+            format!("{} tokens", tokens_slashed)
+        } else {
+            "positions not yet slashable".to_string()
+        }
+    );
 }
 
 //
