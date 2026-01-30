@@ -1,22 +1,17 @@
 ///! Shared helper functions for Crunch model staking tests
 use {
-    anchor_lang::{AnchorSerialize, Discriminator},
     integration_tests::{
         coordinator_pool::instructions::{add_model, initialize_pool_header, stake_on_model},
         setup::TestContext,
-        shared_helpers::pda as shared_pda,
         staking_helpers::{instructions::create_stake_account, pda as staking_pda},
         utils::token::mint_to,
-    },
-    shared::{
-        crunch_models::{ActiveModel, CrunchModels, DesiredState},
-        model::Model,
     },
     solana_sdk::{
         account::{Account, AccountSharedData},
         pubkey::Pubkey,
         signature::{Keypair, Signer},
         system_program,
+        transaction::Transaction,
     },
 };
 
@@ -33,86 +28,217 @@ pub const STAKE_AMOUNT_6: u64 = 35_000_000; // 35M
 pub const POOL_FUNDING: u64 = 10_000_000; // 10M CRNCH for rewards
 
 pub struct TestModels {
-    pub model1: Keypair,
-    pub model2: Keypair,
-    pub model3: Keypair,
-    pub model4: Keypair,
-    pub model5: Keypair,
+    pub model1: Pubkey,
+    pub model2: Pubkey,
+    pub model3: Pubkey,
+    pub model4: Pubkey,
+    pub model5: Pubkey,
 }
 
 pub struct TestModelsMultiShard {
-    pub model1: Keypair,
-    pub model2: Keypair,
-    pub model3: Keypair,
-    pub model4: Keypair,
-    pub model5: Keypair,
-    pub model6: Keypair,
+    pub model1: Pubkey,
+    pub model2: Pubkey,
+    pub model3: Pubkey,
+    pub model4: Pubkey,
+    pub model5: Pubkey,
+    pub model6: Pubkey,
 }
 
-impl TestModelsMultiShard {
-    pub fn new() -> Self {
-        Self {
-            model1: Keypair::new(),
-            model2: Keypair::new(),
-            model3: Keypair::new(),
-            model4: Keypair::new(),
-            model5: Keypair::new(),
-            model6: Keypair::new(),
-        }
-    }
-}
-
-impl TestModels {
-    pub fn new() -> Self {
-        Self {
-            model1: Keypair::new(),
-            model2: Keypair::new(),
-            model3: Keypair::new(),
-            model4: Keypair::new(),
-            model5: Keypair::new(),
-        }
-    }
-}
-
-/// Creates 5 model accounts and adds them to the pool
+/// Creates 5 model accounts using upsert_model instruction
 pub async fn setup_models_and_pool(
     ctx: &mut TestContext,
     crunch_pubkey: &Pubkey,
     cruncher1_pda: &Pubkey,
     cruncher2_pda: &Pubkey,
-) -> (TestModels, Pubkey) {
-    println!("\n[Step 5] Creating model accounts");
-    let models = TestModels::new();
+    cruncher1: &Keypair,
+    cruncher2: &Keypair,
+    crunch_name: &str,
+) -> Result<(TestModels, Pubkey), Box<dyn std::error::Error>> {
+    use integration_tests::coordinator_helpers::instructions::{
+        setup_crunch_models_instruction, upsert_model_instruction,
+    };
+    use integration_tests::shared_helpers::pda as shared_pda;
 
-    // Create Model accounts
-    create_model_account(ctx, &models.model1.pubkey(), cruncher1_pda).await;
-    create_model_account(ctx, &models.model2.pubkey(), cruncher1_pda).await;
-    create_model_account(ctx, &models.model3.pubkey(), cruncher2_pda).await;
-    create_model_account(ctx, &models.model4.pubkey(), cruncher2_pda).await;
-    create_model_account(ctx, &models.model5.pubkey(), cruncher2_pda).await;
+    println!("\n[Step 5] Setting up crunch_models account");
 
-    println!("  Model1 (cruncher1): {}", models.model1.pubkey());
-    println!("  Model2 (cruncher1): {}", models.model2.pubkey());
-    println!("  Model3 (cruncher2): {}", models.model3.pubkey());
-    println!("  Model4 (cruncher2): {}", models.model4.pubkey());
-    println!("  Model5 (cruncher2): {}", models.model5.pubkey());
+    // Derive model PDAs (models are seeded by: "model", cruncher_pda, model_id)
+    let (model1, _) = Pubkey::find_program_address(
+        &[b"model", cruncher1_pda.as_ref(), b"model1"],
+        &coordinator::ID,
+    );
+    let (model2, _) = Pubkey::find_program_address(
+        &[b"model", cruncher1_pda.as_ref(), b"model2"],
+        &coordinator::ID,
+    );
+    let (model3, _) = Pubkey::find_program_address(
+        &[b"model", cruncher2_pda.as_ref(), b"model3"],
+        &coordinator::ID,
+    );
+    let (model4, _) = Pubkey::find_program_address(
+        &[b"model", cruncher2_pda.as_ref(), b"model4"],
+        &coordinator::ID,
+    );
+    let (model5, _) = Pubkey::find_program_address(
+        &[b"model", cruncher2_pda.as_ref(), b"model5"],
+        &coordinator::ID,
+    );
 
-    // Create CrunchModels account with all 5 models
-    let crunch_models_pubkey = create_crunch_models_account(
-        ctx,
-        crunch_pubkey,
-        &[
-            (models.model1.pubkey(), *cruncher1_pda),
-            (models.model2.pubkey(), *cruncher1_pda),
-            (models.model3.pubkey(), *cruncher2_pda),
-            (models.model4.pubkey(), *cruncher2_pda),
-            (models.model5.pubkey(), *cruncher2_pda),
-        ],
+    let models = TestModels {
+        model1,
+        model2,
+        model3,
+        model4,
+        model5,
+    };
+
+    // Derive necessary accounts
+    let (crunch_models_pubkey, _) =
+        Pubkey::find_program_address(&[b"crunch_models", crunch_pubkey.as_ref()], &shared::ID);
+
+    let (crunch_models_config_pubkey, _) = Pubkey::find_program_address(
+        &[b"crunch_models_config", crunch_pubkey.as_ref()],
+        &shared::ID,
+    );
+
+    // Initialize crunch_models account first
+    setup_crunch_models_instruction(
+        &mut ctx.banks_client,
+        &ctx.coordinator,
+        crunch_name,
+        *crunch_pubkey,
+        crunch_models_config_pubkey,
+        crunch_models_pubkey,
     )
-    .await;
-    println!("  CrunchModels created: {}", crunch_models_pubkey);
+    .await?;
+    println!("  CrunchModels account initialized");
 
-    (models, crunch_models_pubkey)
+    // Use the centralized PDA derivation function for checkpoint_claim_record
+    let (cruncher1_claim_record, _) =
+        shared_pda::checkpoint_claim_record_pda(crunch_pubkey, cruncher1_pda);
+    let (cruncher2_claim_record, _) =
+        shared_pda::checkpoint_claim_record_pda(crunch_pubkey, cruncher2_pda);
+
+    println!("\n[Step 6] Creating model accounts via upsert_model");
+
+    // Create models using upsert_model instruction
+    upsert_model_instruction(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        cruncher1,
+        *crunch_pubkey,
+        *cruncher1_pda,
+        cruncher1_claim_record,
+        models.model1,
+        Some(crunch_models_pubkey),
+        None,
+        crunch_models_config_pubkey,
+        crunch_name.to_string(),
+        "model1".to_string(),
+        "sig1".to_string(),
+        Some("submission1".to_string()),
+        Some("resource1".to_string()),
+        Some("CPU".to_string()),
+        Some("START".to_string()),
+        None,
+    )
+    .await?;
+    println!("  Model1 (cruncher1): {}", models.model1);
+
+    upsert_model_instruction(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        cruncher1,
+        *crunch_pubkey,
+        *cruncher1_pda,
+        cruncher1_claim_record,
+        models.model2,
+        Some(crunch_models_pubkey),
+        None,
+        crunch_models_config_pubkey,
+        crunch_name.to_string(),
+        "model2".to_string(),
+        "sig2".to_string(),
+        Some("submission2".to_string()),
+        Some("resource2".to_string()),
+        Some("CPU".to_string()),
+        Some("START".to_string()),
+        None,
+    )
+    .await?;
+    println!("  Model2 (cruncher1): {}", models.model2);
+
+    upsert_model_instruction(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        cruncher2,
+        *crunch_pubkey,
+        *cruncher2_pda,
+        cruncher2_claim_record,
+        models.model3,
+        Some(crunch_models_pubkey),
+        None,
+        crunch_models_config_pubkey,
+        crunch_name.to_string(),
+        "model3".to_string(),
+        "sig3".to_string(),
+        Some("submission3".to_string()),
+        Some("resource3".to_string()),
+        Some("CPU".to_string()),
+        Some("START".to_string()),
+        None,
+    )
+    .await?;
+    println!("  Model3 (cruncher2): {}", models.model3);
+
+    upsert_model_instruction(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        cruncher2,
+        *crunch_pubkey,
+        *cruncher2_pda,
+        cruncher2_claim_record,
+        models.model4,
+        Some(crunch_models_pubkey),
+        None,
+        crunch_models_config_pubkey,
+        crunch_name.to_string(),
+        "model4".to_string(),
+        "sig4".to_string(),
+        Some("submission4".to_string()),
+        Some("resource4".to_string()),
+        Some("CPU".to_string()),
+        Some("START".to_string()),
+        None,
+    )
+    .await?;
+    println!("  Model4 (cruncher2): {}", models.model4);
+
+    upsert_model_instruction(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        cruncher2,
+        *crunch_pubkey,
+        *cruncher2_pda,
+        cruncher2_claim_record,
+        models.model5,
+        Some(crunch_models_pubkey),
+        None,
+        crunch_models_config_pubkey,
+        crunch_name.to_string(),
+        "model5".to_string(),
+        "sig5".to_string(),
+        Some("submission5".to_string()),
+        Some("resource5".to_string()),
+        Some("CPU".to_string()),
+        Some("START".to_string()),
+        None,
+    )
+    .await?;
+    println!("  Model5 (cruncher2): {}", models.model5);
+
+    println!("  CrunchModels: {}", crunch_models_pubkey);
+
+    Ok((models, crunch_models_pubkey))
 }
 
 /// Initialize CrunchModelPool with standard parameters
@@ -153,7 +279,7 @@ pub async fn add_models_to_pool(
         &ctx.coordinator,
         crunch_pubkey,
         crunch_models_pubkey,
-        &models.model1.pubkey(),
+        &models.model1,
         cruncher1_pda,
         0,
     )
@@ -165,7 +291,7 @@ pub async fn add_models_to_pool(
         &ctx.coordinator,
         crunch_pubkey,
         crunch_models_pubkey,
-        &models.model2.pubkey(),
+        &models.model2,
         cruncher1_pda,
         0,
     )
@@ -177,7 +303,7 @@ pub async fn add_models_to_pool(
         &ctx.coordinator,
         crunch_pubkey,
         crunch_models_pubkey,
-        &models.model3.pubkey(),
+        &models.model3,
         cruncher2_pda,
         0,
     )
@@ -189,7 +315,7 @@ pub async fn add_models_to_pool(
         &ctx.coordinator,
         crunch_pubkey,
         crunch_models_pubkey,
-        &models.model4.pubkey(),
+        &models.model4,
         cruncher2_pda,
         0,
     )
@@ -201,7 +327,7 @@ pub async fn add_models_to_pool(
         &ctx.coordinator,
         crunch_pubkey,
         crunch_models_pubkey,
-        &models.model5.pubkey(),
+        &models.model5,
         cruncher2_pda,
         0,
     )
@@ -271,7 +397,7 @@ pub async fn stake_on_all_models(
         &mut ctx.banks_client,
         cruncher1,
         crunch_pubkey,
-        &models.model1.pubkey(),
+        &models.model1,
         0,
         STAKE_AMOUNT_1,
     )
@@ -282,7 +408,7 @@ pub async fn stake_on_all_models(
         &mut ctx.banks_client,
         cruncher1,
         crunch_pubkey,
-        &models.model2.pubkey(),
+        &models.model2,
         0,
         STAKE_AMOUNT_2,
     )
@@ -293,7 +419,7 @@ pub async fn stake_on_all_models(
         &mut ctx.banks_client,
         cruncher2,
         crunch_pubkey,
-        &models.model3.pubkey(),
+        &models.model3,
         0,
         STAKE_AMOUNT_3,
     )
@@ -304,7 +430,7 @@ pub async fn stake_on_all_models(
         &mut ctx.banks_client,
         cruncher2,
         crunch_pubkey,
-        &models.model4.pubkey(),
+        &models.model4,
         0,
         STAKE_AMOUNT_4,
     )
@@ -315,7 +441,7 @@ pub async fn stake_on_all_models(
         &mut ctx.banks_client,
         cruncher2,
         crunch_pubkey,
-        &models.model5.pubkey(),
+        &models.model5,
         0,
         STAKE_AMOUNT_5,
     )
@@ -343,141 +469,28 @@ pub async fn fund_pool_reward_custody(ctx: &mut TestContext, mint_pubkey: &Pubke
 // Low-level helper functions
 //
 
-pub async fn create_crunch_models_account(
-    ctx: &mut TestContext,
-    crunch: &Pubkey,
-    models: &[(Pubkey, Pubkey)],
-) -> Pubkey {
-    let (crunch_models_pda, bump) =
-        Pubkey::find_program_address(&[b"crunch_models", crunch.as_ref()], &shared::ID);
+pub async fn fund_account(ctx: &mut TestContext, account: &Pubkey, lamports: u64) {
+    use solana_sdk::system_instruction;
 
-    let mut active_models = Vec::new();
-    for (model_key, owner) in models {
-        let (_, _) = shared_pda::cruncher_pda(owner);
-        let (claim_record, _) = shared_pda::checkpoint_claim_record_pda(crunch, owner);
+    let transfer_ix = system_instruction::transfer(&ctx.payer.pubkey(), account, lamports);
 
-        let claim_record_account = ctx
-            .banks_client
-            .get_account(claim_record)
-            .await
-            .unwrap()
-            .expect("Checkpoint claim record should exist");
+    let mut transaction = Transaction::new_with_payer(&[transfer_ix], Some(&ctx.payer.pubkey()));
+    transaction.sign(
+        &[&ctx.payer],
+        ctx.banks_client.get_latest_blockhash().await.unwrap(),
+    );
 
-        let cruncher_index =
-            u16::from_le_bytes([claim_record_account.data[8], claim_record_account.data[9]]);
-
-        active_models.push(ActiveModel {
-            model_key: *model_key,
-            desired_state: DesiredState::START,
-            cruncher_index,
-        });
-    }
-
-    let crunch_models = CrunchModels {
-        initialized: true,
-        bump,
-        crunch_id: *crunch,
-        models: active_models,
-    };
-
-    let mut data = Vec::new();
-    data.extend_from_slice(&CrunchModels::DISCRIMINATOR);
-    crunch_models.serialize(&mut data).unwrap();
-
-    let rent = ctx.banks_client.get_rent().await.unwrap();
-    let account = Account {
-        lamports: rent.minimum_balance(data.len()),
-        data,
-        owner: shared::ID,
-        executable: false,
-        rent_epoch: 0,
-    };
-
-    ctx.program_context
-        .set_account(&crunch_models_pda, &AccountSharedData::from(account));
-
-    crunch_models_pda
+    ctx.banks_client
+        .process_transaction(transaction)
+        .await
+        .expect("Failed to fund account");
 }
 
-pub async fn create_model_account(ctx: &mut TestContext, model_pubkey: &Pubkey, owner: &Pubkey) {
-    use shared::model::{HardwareType, ModelHost};
+// NOTE: Multi-shard functions not yet updated to use upsert_model instruction
+// pub async fn setup_multi_shard_models_and_pool(...) { ... }
 
-    let model = Model {
-        bump: 0,
-        initialized: true,
-        owner: *owner,
-        model_host: ModelHost::PHALA,
-        hardware_type: HardwareType::CPU,
-        submission_id: "test_submission".to_string(),
-        resource_id: "test_resource".to_string(),
-        id: "test_model".to_string(),
-        signature: "test_sig".to_string(),
-        metadata: vec![],
-    };
-
-    let mut data = Vec::new();
-    data.extend_from_slice(&Model::DISCRIMINATOR);
-    model.serialize(&mut data).unwrap();
-
-    let rent = ctx.banks_client.get_rent().await.unwrap();
-    let account = Account {
-        lamports: rent.minimum_balance(data.len()),
-        data,
-        owner: shared::ID,
-        executable: false,
-        rent_epoch: 0,
-    };
-
-    ctx.program_context
-        .set_account(model_pubkey, &AccountSharedData::from(account));
-}
-
-pub fn fund_account(ctx: &mut TestContext, account: &Pubkey, lamports: u64) {
-    let account_data = Account {
-        lamports,
-        data: vec![],
-        owner: system_program::ID,
-        executable: false,
-        rent_epoch: 0,
-    };
-    ctx.program_context
-        .set_account(account, &AccountSharedData::from(account_data));
-}
-
-/// Setup 6 models for multi-shard testing (shard 0: models 1-3, shard 1: models 4-6)
-pub async fn setup_multi_shard_models_and_pool(
-    ctx: &mut TestContext,
-    crunch_pubkey: &Pubkey,
-    cruncher1_pda: &Pubkey,
-    cruncher2_pda: &Pubkey,
-) -> (TestModelsMultiShard, Pubkey) {
-    let models = TestModelsMultiShard::new();
-
-    create_model_account(ctx, &models.model1.pubkey(), cruncher1_pda).await;
-    create_model_account(ctx, &models.model2.pubkey(), cruncher1_pda).await;
-    create_model_account(ctx, &models.model3.pubkey(), cruncher2_pda).await;
-    create_model_account(ctx, &models.model4.pubkey(), cruncher1_pda).await;
-    create_model_account(ctx, &models.model5.pubkey(), cruncher2_pda).await;
-    create_model_account(ctx, &models.model6.pubkey(), cruncher2_pda).await;
-
-    let crunch_models_pda = create_crunch_models_account(
-        ctx,
-        crunch_pubkey,
-        &[
-            (models.model1.pubkey(), *cruncher1_pda),
-            (models.model2.pubkey(), *cruncher1_pda),
-            (models.model3.pubkey(), *cruncher2_pda),
-            (models.model4.pubkey(), *cruncher1_pda),
-            (models.model5.pubkey(), *cruncher2_pda),
-            (models.model6.pubkey(), *cruncher2_pda),
-        ],
-    )
-    .await;
-
-    (models, crunch_models_pda)
-}
-
-/// Add 6 models to pool (all on shard 0)
+// NOTE: Multi-shard functions not yet updated to use upsert_model instruction
+/*
 pub async fn add_models_to_multi_shard_pool(
     ctx: &mut TestContext,
     crunch_pubkey: &Pubkey,
@@ -493,7 +506,7 @@ pub async fn add_models_to_multi_shard_pool(
         &ctx.coordinator,
         crunch_pubkey,
         crunch_models_pubkey,
-        &models.model1.pubkey(),
+        &models.model1,
         cruncher1_pda,
         0,
     )
@@ -505,7 +518,7 @@ pub async fn add_models_to_multi_shard_pool(
         &ctx.coordinator,
         crunch_pubkey,
         crunch_models_pubkey,
-        &models.model2.pubkey(),
+        &models.model2,
         cruncher1_pda,
         0,
     )
@@ -517,7 +530,7 @@ pub async fn add_models_to_multi_shard_pool(
         &ctx.coordinator,
         crunch_pubkey,
         crunch_models_pubkey,
-        &models.model3.pubkey(),
+        &models.model3,
         cruncher2_pda,
         0,
     )
@@ -529,7 +542,7 @@ pub async fn add_models_to_multi_shard_pool(
         &ctx.coordinator,
         crunch_pubkey,
         crunch_models_pubkey,
-        &models.model4.pubkey(),
+        &models.model4,
         cruncher1_pda,
         0,
     )
@@ -541,7 +554,7 @@ pub async fn add_models_to_multi_shard_pool(
         &ctx.coordinator,
         crunch_pubkey,
         crunch_models_pubkey,
-        &models.model5.pubkey(),
+        &models.model5,
         cruncher2_pda,
         0,
     )
@@ -553,7 +566,7 @@ pub async fn add_models_to_multi_shard_pool(
         &ctx.coordinator,
         crunch_pubkey,
         crunch_models_pubkey,
-        &models.model6.pubkey(),
+        &models.model6,
         cruncher2_pda,
         0,
     )
@@ -577,7 +590,7 @@ pub async fn stake_on_multi_shard_models(
         &mut ctx.banks_client,
         cruncher1,
         crunch_pubkey,
-        &models.model1.pubkey(),
+        &models.model1,
         0,
         STAKE_AMOUNT_1,
     )
@@ -588,7 +601,7 @@ pub async fn stake_on_multi_shard_models(
         &mut ctx.banks_client,
         cruncher1,
         crunch_pubkey,
-        &models.model2.pubkey(),
+        &models.model2,
         0,
         STAKE_AMOUNT_2,
     )
@@ -599,7 +612,7 @@ pub async fn stake_on_multi_shard_models(
         &mut ctx.banks_client,
         cruncher2,
         crunch_pubkey,
-        &models.model3.pubkey(),
+        &models.model3,
         0,
         STAKE_AMOUNT_3,
     )
@@ -610,7 +623,7 @@ pub async fn stake_on_multi_shard_models(
         &mut ctx.banks_client,
         cruncher1,
         crunch_pubkey,
-        &models.model4.pubkey(),
+        &models.model4,
         0,
         STAKE_AMOUNT_4,
     )
@@ -621,7 +634,7 @@ pub async fn stake_on_multi_shard_models(
         &mut ctx.banks_client,
         cruncher2,
         crunch_pubkey,
-        &models.model5.pubkey(),
+        &models.model5,
         0,
         STAKE_AMOUNT_5,
     )
@@ -632,7 +645,7 @@ pub async fn stake_on_multi_shard_models(
         &mut ctx.banks_client,
         cruncher2,
         crunch_pubkey,
-        &models.model6.pubkey(),
+        &models.model6,
         0,
         STAKE_AMOUNT_6,
     )
@@ -651,3 +664,4 @@ pub async fn stake_on_multi_shard_models(
 
     Ok(())
 }
+*/

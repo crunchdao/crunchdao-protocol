@@ -67,11 +67,20 @@ async fn test_single_shard_negative_rewards() {
     let cruncher2_pda = crunch_setup.cruncher2_pda;
 
     // Fund crunchers for transaction fees and account rent
-    fund_account(&mut ctx, &cruncher1_wallet, 50_000_000); // 0.05 SOL
-    fund_account(&mut ctx, &cruncher2_wallet, 50_000_000); // 0.05 SOL
+    fund_account(&mut ctx, &cruncher1_wallet, 50_000_000).await; // 0.05 SOL
+    fund_account(&mut ctx, &cruncher2_wallet, 50_000_000).await; // 0.05 SOL
 
-    let (models, crunch_models_pubkey) =
-        setup_models_and_pool(&mut ctx, &crunch_pubkey, &cruncher1_pda, &cruncher2_pda).await;
+    let (models, crunch_models_pubkey) = setup_models_and_pool(
+        &mut ctx,
+        &crunch_pubkey,
+        &cruncher1_pda,
+        &cruncher2_pda,
+        &cruncher1,
+        &cruncher2,
+        _crunch_name,
+    )
+    .await
+    .expect("Failed to setup models and pool");
 
     initialize_model_pool(&mut ctx, &crunch_pubkey)
         .await
@@ -87,6 +96,17 @@ async fn test_single_shard_negative_rewards() {
     )
     .await
     .expect("Failed to add models to pool");
+
+    // Bring model pool up to date before staking
+    crunch_model_advance(
+        &mut ctx.banks_client,
+        &ctx.coordinator,
+        &crunch_pubkey,
+        Vec::new(),
+        1,
+    )
+    .await
+    .expect("Failed to advance model pool to current epoch");
 
     setup_stake_accounts_and_fund(&mut ctx, &cruncher1, &cruncher2)
         .await
@@ -107,37 +127,37 @@ async fn test_single_shard_negative_rewards() {
         slash_custody_balance_before
     );
 
-    // NOTE: We don't need to advance the clock because crunch_model_advance
-    // manages its own epoch counter independent of the clock
+    // NOTE: crunch_model_advance is gated on current epoch, so advance the clock
+    advance_epochs(&mut ctx, 1).await;
     println!("\n[Step 10] Advancing epoch with NEGATIVE performance data");
     // NEGATIVE PERFORMANCE: All models have negative correlations
     let performance_data = vec![
         CruncherModelAdvanceRequest {
-            model: models.model1.pubkey(),
+            model: models.model1,
             model_shard_index: 0,
             corr: -900_000_000, // -0.9 (negative correlation)
             mmc: -700_000_000,  // -0.7
         },
         CruncherModelAdvanceRequest {
-            model: models.model2.pubkey(),
+            model: models.model2,
             model_shard_index: 0,
             corr: -800_000_000, // -0.8
             mmc: -600_000_000,  // -0.6
         },
         CruncherModelAdvanceRequest {
-            model: models.model3.pubkey(),
+            model: models.model3,
             model_shard_index: 0,
             corr: -500_000_000, // -0.5
             mmc: -300_000_000,  // -0.3
         },
         CruncherModelAdvanceRequest {
-            model: models.model4.pubkey(),
+            model: models.model4,
             model_shard_index: 0,
             corr: -600_000_000, // -0.6
             mmc: -400_000_000,  // -0.4
         },
         CruncherModelAdvanceRequest {
-            model: models.model5.pubkey(),
+            model: models.model5,
             model_shard_index: 0,
             corr: -700_000_000, // -0.7
             mmc: -500_000_000,  // -0.5

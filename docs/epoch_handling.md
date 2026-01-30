@@ -27,6 +27,10 @@ This ensures rewards correspond to the epoch that just concluded and that the sy
 4. **Fold:** advance delegations after rewards are computed.
 5. **Advance:** increment `last_updated_epoch` to `last_updated_epoch + 1`.
 
+### Initialization
+
+`initialize_crunch_model_pool` sets `last_updated_epoch` to **current_epoch - 1** so the pool must be advanced once before staking. This mirrors coordinator pool behavior and keeps `assert_up_to_date` consistent.
+
 ### Rewards PDA and Claim Epoch
 
 Rewards are stored under the PDA seeded by the epoch that was just processed (`last_updated_epoch`). Claims read that same epoch and advance the claim record afterward.
@@ -43,4 +47,3 @@ This mirrors coordinator pool behavior and avoids off-by-one mismatches.
 
 - Callers must ensure time has advanced before calling `crunch_model_advance`.
 - In tests, you may need to warp the clock or otherwise advance the epoch before running `crunch_model_advance`.
-
