@@ -4,7 +4,8 @@ use anchor_lang::prelude::*;
 #[derive(InitSpace)]
 pub struct CrunchModelReward {
     pub claimed: bool,
-    pub reward: i64,
+    pub model: Pubkey,
+    pub reward_fraction: i64,
     pub cruncher_index: u16,
 }
 

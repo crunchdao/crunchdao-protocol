@@ -147,29 +147,21 @@ pub fn crunch_model_advance(
                         .ok_or(CoordinatorPoolError::ModelNotFoundInShard)?;
 
                     // Calculate reward
-                    let reward = crunch_model_pool.calculate_model_reward(
-                        model_state.total_stake,
-                        request.corr,
-                        request.mmc,
-                    )?;
+                    let reward_fraction = crunch_model_pool
+                        .calculate_model_reward_fraction(request.corr, request.mmc)?;
 
                     msg!(
-                        "Model {} reward calculated: stake={}, payout={}",
+                        "Model reward fraction calculated: model={}, reward_fraction={}",
                         request.model,
-                        model_state.total_stake,
-                        reward
+                        reward_fraction
                     );
 
-                    if reward > 0 {
-                        crunch_model_rewards.rewards.push(CrunchModelReward {
-                            claimed: false,
-                            reward,
-                            cruncher_index: model_state.cruncher_index,
-                        });
-                        total_rewards = total_rewards.saturating_add(reward);
-                    } else {
-                        model_state.delta_stake = model_state.delta_stake
-                    }
+                    crunch_model_rewards.rewards.push(CrunchModelReward {
+                        claimed: false,
+                        reward_fraction,
+                        model: request.model,
+                        cruncher_index: model_state.cruncher_index,
+                    });
                 }
             }
 

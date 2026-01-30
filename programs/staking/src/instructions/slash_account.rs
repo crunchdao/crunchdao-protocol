@@ -6,7 +6,7 @@ use anchor_lang::prelude::*;
 use anchor_spl::token::{self, Token, TokenAccount, Transfer};
 
 #[derive(Accounts)]
-#[instruction(coordinator: Pubkey)]
+#[instruction(target_with_parameters: TargetWithParameters)]
 pub struct SlashAccount<'info> {
     /// Pool authority (coordinator pool config PDA) - required to authorize slashing
     pub pool_authority: Signer<'info>,
@@ -62,7 +62,7 @@ pub struct SlashAccount<'info> {
 
 pub fn slash_account(
     ctx: Context<SlashAccount>,
-    coordinator: Pubkey,
+    target_with_parameters: TargetWithParameters,
     slash_ratio: u64,
 ) -> Result<(u64, u64)> {
     require!(slash_ratio <= 1_000_000, ErrorCode::InvalidSlashRatio);
@@ -79,7 +79,12 @@ pub fn slash_account(
         total_slashed,
         locked_slashed,
         preunlocking_slashed,
-    } = stake_positions.slash_positions(current_epoch, next_index, &coordinator, slash_ratio)?;
+    } = stake_positions.slash_positions(
+        current_epoch,
+        next_index,
+        &target_with_parameters,
+        slash_ratio,
+    )?;
 
     let stake_account = &ctx.accounts.stake_account.key();
 
@@ -108,9 +113,8 @@ pub fn slash_account(
         token::transfer(cpi_ctx, total_slashed)?;
 
         msg!(
-            "Transferred {} slashed tokens to slash custody for coordinator {}",
-            total_slashed,
-            coordinator
+            "Transferred {} slashed tokens to slash custody",
+            total_slashed
         );
     }
 

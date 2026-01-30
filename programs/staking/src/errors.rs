@@ -22,6 +22,8 @@ pub enum ErrorCode {
 
     #[msg("An arithmetic operation unexpectedly overflowed")]
     GenericOverflow,
+    #[msg("An arithmetic operation unexpectedly underflowed")]
+    GenericUnderflow,
     #[msg("Epoch duration is 0")] //6011
     ZeroEpochDuration,
     #[msg("Checkpoint staking rewards has already been paid out")]

@@ -1546,8 +1546,12 @@ export type Staking = {
       ],
       "args": [
         {
-          "name": "coordinator",
-          "type": "pubkey"
+          "name": "targetWithParameters",
+          "type": {
+            "defined": {
+              "name": "targetWithParameters"
+            }
+          }
         },
         {
           "name": "slashRatio",
@@ -2021,156 +2025,161 @@ export type Staking = {
     },
     {
       "code": 6007,
+      "name": "genericUnderflow",
+      "msg": "An arithmetic operation unexpectedly underflowed"
+    },
+    {
+      "code": 6008,
       "name": "zeroEpochDuration",
       "msg": "Epoch duration is 0"
     },
     {
-      "code": 6008,
+      "code": 6009,
       "name": "checkpointAlreadyPaidOut",
       "msg": "Checkpoint staking rewards has already been paid out"
     },
     {
-      "code": 6009,
+      "code": 6010,
       "name": "checkpointCoordinatorMismatch",
       "msg": "Checkpoint coordinator does not match staking pool coordinator"
     },
     {
-      "code": 6010,
+      "code": 6011,
       "name": "noStakersInPool",
       "msg": "No stakers in pool to distribute rewards"
     },
     {
-      "code": 6011,
+      "code": 6012,
       "name": "streamflowAddressMismatch",
       "msg": "Streamflow address in the metadata does not match the provided account"
     },
     {
-      "code": 6012,
+      "code": 6013,
       "name": "streamflowMetadataRequired",
       "msg": "Streamflow metadata account is required when providing a streamflow address"
     },
     {
-      "code": 6013,
+      "code": 6014,
       "name": "invalidStreamDataSize",
       "msg": "Stream metadata account has an unexpected size"
     },
     {
-      "code": 6014,
+      "code": 6015,
       "name": "borrowFailed",
       "msg": "Failed to borrow account data"
     },
     {
-      "code": 6015,
+      "code": 6016,
       "name": "invalidStreamData",
       "msg": "Stream metadata data is malformed"
     },
     {
-      "code": 6016,
+      "code": 6017,
       "name": "positionSerDe",
       "msg": "Error deserializing position"
     },
     {
-      "code": 6017,
+      "code": 6018,
       "name": "positionOutOfBounds",
       "msg": "Position out of bounds"
     },
     {
-      "code": 6018,
+      "code": 6019,
       "name": "tooManyPositions",
       "msg": "Number of position limit reached"
     },
     {
-      "code": 6019,
+      "code": 6020,
       "name": "invalidSlashRatio",
       "msg": "The slash ratio should be between 0 and 1"
     },
     {
-      "code": 6020,
+      "code": 6021,
       "name": "createEmptyPosition",
       "msg": "You cannot create an empty position"
     },
     {
-      "code": 6021,
+      "code": 6022,
       "name": "missingTargetAccount",
       "msg": "The target account is missing"
     },
     {
-      "code": 6022,
+      "code": 6023,
       "name": "onlyCoordinatorTargetAccountSupported",
       "msg": "Only coordinator target accounts are supported"
     },
     {
-      "code": 6023,
+      "code": 6024,
       "name": "invalidPoolAuthority",
       "msg": "The pool authority hasn't been passed or doesn't match the target"
     },
     {
-      "code": 6024,
+      "code": 6025,
       "name": "tooMuchExposure",
       "msg": "Too much exposure"
     },
     {
-      "code": 6025,
+      "code": 6026,
       "name": "insufficientWithdrawableBalance",
       "msg": "Insufficient withdrawable balance"
     },
     {
-      "code": 6026,
+      "code": 6027,
       "name": "closePositionWithZero"
     },
     {
-      "code": 6027,
+      "code": 6028,
       "name": "unexpectedTargetAccount"
     },
     {
-      "code": 6028,
+      "code": 6029,
       "name": "amountBiggerThanPosition"
     },
     {
-      "code": 6029,
+      "code": 6030,
       "name": "positionNotInUse"
     },
     {
-      "code": 6030,
+      "code": 6031,
       "name": "wrongTarget"
     },
     {
-      "code": 6031,
+      "code": 6032,
       "name": "noProposedAdmin",
       "msg": "No proposed admin authority has been set"
     },
     {
-      "code": 6032,
+      "code": 6033,
       "name": "onlyProposedAdminCanAccept",
       "msg": "Only the proposed admin can accept the authority"
     },
     {
-      "code": 6033,
+      "code": 6034,
       "name": "alreadyUnlocking",
       "msg": "Position already unlocking"
     },
     {
-      "code": 6034,
+      "code": 6035,
       "name": "invalidPositionLockingState",
       "msg": "Invalid position locking state"
     },
     {
-      "code": 6035,
+      "code": 6036,
       "name": "invalidSlashAmount",
       "msg": "To slash amount is larger than position amount"
     },
     {
-      "code": 6036,
+      "code": 6037,
       "name": "invalidProgramData",
       "msg": "Invalid program data account"
     },
     {
-      "code": 6037,
+      "code": 6038,
       "name": "noUpgradeAuthority",
       "msg": "Program has no upgrade authority"
     },
     {
-      "code": 6038,
+      "code": 6039,
       "name": "unauthorizedInitializer",
       "msg": "Only the program upgrade authority can initialize the config"
     }

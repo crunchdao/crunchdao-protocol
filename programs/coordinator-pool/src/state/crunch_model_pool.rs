@@ -92,13 +92,13 @@ impl CrunchModelPool {
     }
 
     /// Calculate model reward based on performance metrics
-    /// payout = stake * clip(payout_factor * (corr * c_fac + mmc * mm_fac), -0.05, 0.05)
+    /// payout_fraction = clip(payout_factor * (corr * c_fac + mmc * mm_fac), -0.05, 0.05)
     ///
     /// corr and mmc are signed FRAC_64 values representing -1.0 to 1.0
     /// as -1_000_000_000 to 1_000_000_000
     ///
-    /// Returns the payout amount (can be negative for slashing)
-    pub fn calculate_model_reward(&self, model_stake: u64, corr: i64, mmc: i64) -> Result<i64> {
+    /// Returns the payout fraction (can be negative for slashing)
+    pub fn calculate_model_reward_fraction(&self, corr: i64, mmc: i64) -> Result<i64> {
         let payout_factor = self.calculate_payout_factor()?;
 
         // Calculate: corr * c_fac + mmc * mm_fac (using signed arithmetic)
@@ -136,14 +136,7 @@ impl CrunchModelPool {
 
         let clipped_score = adjusted_score.max(MIN_SCORE).min(MAX_SCORE);
 
-        // Calculate payout: stake * clipped_score
-        let payout = (model_stake as i128)
-            .checked_mul(clipped_score)
-            .ok_or(CoordinatorPoolError::GenericOverflow)?
-            .checked_div(FRAC_64_MULTIPLIER as i128)
-            .ok_or(CoordinatorPoolError::GenericOverflow)?;
-
-        payout
+        clipped_score
             .try_into()
             .map_err(|_| CoordinatorPoolError::GenericOverflow.into())
     }
