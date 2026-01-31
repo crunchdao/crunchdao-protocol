@@ -1,4 +1,6 @@
 use anchor_lang::prelude::*;
+use shared::constants::COORDINATOR_SEED_CONSTANT;
+use shared::coordinator::{Coordinator, CoordinatorState};
 
 use crate::constants::{
     COORDINATOR_POOL_CONFIG, EMISSION_PCT_COORDINATOR_MAX, EMISSION_PCT_COORDINATOR_MIN,
@@ -14,7 +16,15 @@ use crate::utils::types::FRAC_64_MULTIPLIER;
 
 #[derive(Accounts)]
 pub struct SetCoordinatorEmissionConfig<'info> {
-    pub coordinator: Signer<'info>,
+    pub signer: Signer<'info>,
+
+    #[account(
+        seeds = [COORDINATOR_SEED_CONSTANT.as_bytes(), signer.key().as_ref()],
+        bump = coordinator.bump,
+        constraint = coordinator.state == CoordinatorState::Approved @ CoordinatorPoolError::OnlyApprovedCoordinatorsAllowed,
+        seeds::program = shared::ID,
+    )]
+    pub coordinator: Account<'info, Coordinator>,
 
     #[account(
         seeds = [COORDINATOR_POOL_CONFIG.as_bytes()],
@@ -39,7 +49,7 @@ pub fn set_coordinator_emission_config(
     staker_pct: u64,
     crunch_fund_pct: u64,
 ) -> Result<()> {
-    let coordinator = ctx.accounts.coordinator.key();
+    let coordinator = ctx.accounts.signer.key();
     let seasons = &ctx.accounts.seasons;
 
     // Load pool data once with mutable access
