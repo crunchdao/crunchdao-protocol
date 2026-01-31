@@ -333,6 +333,29 @@ describe("Checkpoint Emission with Address Index Mapping", () => {
     log.info("Emission checkpoints buffer:", emissionCheckpointsBuffer.toBase58());
     log.info("Coordinator pool data:", coordinatorPoolData.toBase58());
 
+    const toFrac64Percentage = (value: string) => {
+      const numeric = parseFloat(value);
+      if (isNaN(numeric) || numeric < 0 || numeric > 100) {
+        throw new Error(`Invalid percentage "${value}". Provide a value between 0 and 100.`);
+      }
+      // Convert percentage to FRAC_64 format: percentage * 1_000_000_000 / 100
+      return new BN(Math.round((numeric * 1_000_000_000) / 100));
+    };
+
+    await poolProgram.methods
+      .setCrunchFundConfig(
+        toFrac64Percentage("50"),
+        toFrac64Percentage("30"),
+        toFrac64Percentage("20")
+      )
+      .accountsPartial({
+        coordinator: COORDINATOR_KEYPAIR.publicKey, // The signing wallet
+        crunch: crunchAddress,
+        poolData: coordinatorPoolData,
+      })
+      .signers([COORDINATOR_KEYPAIR])
+      .rpc();
+
     // Call add_emission_checkpoint with CheckpointClaimRecord PDAs for validation
     await poolProgram.methods
       .addEmissionCheckpoint(
