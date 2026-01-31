@@ -32,7 +32,10 @@
 //! ```
 
 use {
-    coordinator_pool::{constants::MAX_COORDINATORS, state::coordinator_pool::CoordinatorPoolData},
+    coordinator_pool::{
+        constants::MAX_COORDINATORS,
+        state::coordinator_pool::{CoordinatorPoolData, DelegationState},
+    },
     solana_program_test::ProgramTest,
     solana_sdk::{
         account::Account,
@@ -114,41 +117,27 @@ pub fn create_coordinator_pool_data_account(
     let pool_data_discriminator = solana_sdk::hash::hashv(&[b"account:CoordinatorPoolData"]);
     pool_data_bytes[..8].copy_from_slice(&pool_data_discriminator.to_bytes()[..8]);
 
-    let data_offset = 8;
+    // SAFETY: We've allocated the correct size for CoordinatorPoolData and the struct
+    // implements Pod + Zeroable, so casting from zero-initialized bytes is safe.
+    // The struct uses #[repr(C)] so the layout is well-defined and stable.
+    let pool_data: &mut CoordinatorPoolData =
+        bytemuck::from_bytes_mut(&mut pool_data_bytes[8..pool_data_size]);
 
-    // Write last_updated_epoch (u64) = 0
-    pool_data_bytes[data_offset..data_offset + 8].copy_from_slice(&0u64.to_le_bytes());
-
-    // Write claimable_rewards (u64) = 0
-    pool_data_bytes[data_offset + 8..data_offset + 16].copy_from_slice(&0u64.to_le_bytes());
-
-    // Write coordinators array (32 bytes per pubkey)
-    let coordinators_offset = data_offset + 16;
+    // Populate with coordinator data using the typed struct interface
     for (i, coordinator) in coordinators.iter().enumerate() {
-        let coord_offset = coordinators_offset + i * 32;
-        pool_data_bytes[coord_offset..coord_offset + 32]
-            .copy_from_slice(coordinator.pubkey.as_ref());
+        pool_data.coordinators[i] = coordinator.pubkey;
+        pool_data.del_state[i] = DelegationState {
+            total_delegation: coordinator.delegated_stake,
+            delta_delegation: 0,
+        };
+        pool_data.self_del_state[i] = DelegationState {
+            total_delegation: coordinator.self_stake,
+            delta_delegation: 0,
+        };
     }
 
-    // Write del_state array - each DelegationState is 16 bytes (u64 total_delegation + i64 delta_delegation)
-    let del_state_offset = coordinators_offset + 32 * MAX_COORDINATORS;
-    for (i, coordinator) in coordinators.iter().enumerate() {
-        let state_offset = del_state_offset + i * 16;
-        pool_data_bytes[state_offset..state_offset + 8]
-            .copy_from_slice(&coordinator.delegated_stake.to_le_bytes());
-        pool_data_bytes[state_offset + 8..state_offset + 16].copy_from_slice(&0i64.to_le_bytes());
-    }
-
-    // Write self_del_state array - same structure as del_state
-    let self_del_state_offset = del_state_offset + 16 * MAX_COORDINATORS;
-    for (i, coordinator) in coordinators.iter().enumerate() {
-        let state_offset = self_del_state_offset + i * 16;
-        pool_data_bytes[state_offset..state_offset + 8]
-            .copy_from_slice(&coordinator.self_stake.to_le_bytes());
-        pool_data_bytes[state_offset + 8..state_offset + 16].copy_from_slice(&0i64.to_le_bytes());
-    }
-
-    // Rest of the account remains zeros (coordinator_emissions_config, fund_budget, events, etc.)
+    // The modifications to pool_data are already reflected in pool_data_bytes
+    // because pool_data is a mutable reference to that memory
 
     program_test.add_account(
         coordinator_pool_data_keypair.pubkey(),
