@@ -8,7 +8,11 @@ use {
     },
     anchor_lang::{AnchorSerialize, Discriminator, InstructionData, ToAccountMetas},
     coordinator_pool::{
-        accounts::MapAddressToNextIndex, state::address_index_map::AddressIndexMapItem,
+        accounts::MapAddressToNextIndex,
+        state::{
+            address_index_map::AddressIndexMapItem,
+            coordinator_pool::{CoordinatorPoolData, DelegationState},
+        },
     },
     shared::checkpoint::CheckpointClaimRecord,
     solana_program_test::BanksClient,
@@ -215,6 +219,10 @@ pub async fn setup_map_address_env() -> MapAddressEnv {
     .await
     .unwrap();
 
+    // Add coordinator to pool and inject stake to make them "active"
+    // This is required by the CoordinatorNotActive check in map_address_to_index
+    inject_coordinator_into_pool(&mut ctx, &coordinator_wallet, 200_000_000, 200_000_000).await;
+
     let cruncher_wallet = Keypair::new();
     let coordinator_wallet = ctx.coordinator.pubkey();
     let (coordinator_pda, _) = shared_pda::coordinator_pda(&coordinator_wallet);
@@ -304,4 +312,55 @@ pub async fn fetch_mapper_snapshot(env: &mut MapAddressEnv) -> MapperSnapshot {
         stored_address: map_item.address,
         map_item,
     }
+}
+
+/// Injects a coordinator into the pool data account with the specified stake amounts.
+/// This directly modifies the pool data account to add the coordinator and set their stake.
+async fn inject_coordinator_into_pool(
+    ctx: &mut TestContext,
+    coordinator: &Pubkey,
+    delegated_stake: u64,
+    self_stake: u64,
+) {
+    let mut account = ctx
+        .banks_client
+        .get_account(ctx.pool_data_pubkey)
+        .await
+        .unwrap()
+        .expect("pool data account should exist");
+
+    let offset = 8; // Skip discriminator
+    let size = std::mem::size_of::<CoordinatorPoolData>();
+    assert!(
+        account.data.len() >= offset + size,
+        "unexpected pool data size"
+    );
+
+    let slice = &mut account.data[offset..offset + size];
+    let pool_data: &mut CoordinatorPoolData =
+        unsafe { &mut *(slice.as_mut_ptr() as *mut CoordinatorPoolData) };
+
+    // Find the first empty slot or add at the end
+    let mut coordinator_index = None;
+    for (i, existing) in pool_data.coordinators.iter().enumerate() {
+        if *existing == Pubkey::default() {
+            coordinator_index = Some(i);
+            break;
+        }
+    }
+    let idx = coordinator_index.expect("no empty coordinator slot available");
+
+    // Add the coordinator
+    pool_data.coordinators[idx] = *coordinator;
+    pool_data.del_state[idx] = DelegationState {
+        total_delegation: delegated_stake,
+        delta_delegation: 0,
+    };
+    pool_data.self_del_state[idx] = DelegationState {
+        total_delegation: self_stake,
+        delta_delegation: 0,
+    };
+
+    ctx.program_context
+        .set_account(&ctx.pool_data_pubkey, &AccountSharedData::from(account));
 }
