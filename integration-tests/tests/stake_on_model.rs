@@ -49,7 +49,7 @@ async fn setup_crunch_model_pool(
     let data = coordinator_pool::instruction::InitializePoolHeader {
         staking_threshold: 100_000_000,
         c_fac: 1_000_000_000,
-        mm_fuc: 500_000_000,
+        mm_fac: 500_000_000,
     };
 
     let instruction = solana_sdk::instruction::Instruction {

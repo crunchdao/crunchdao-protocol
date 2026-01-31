@@ -5,7 +5,6 @@ use {
         COORDINATOR_POOL_CONFIG, CRUNCH_MODEL_CLAIM_RECORD_SEED, CRUNCH_MODEL_POOL_SEED,
         CRUNCH_MODEL_POOL_SHARD_SEED,
     },
-    shared::constants::CRUNCHER_SEED_CONSTANT,
     solana_program_test::BanksClient,
     solana_sdk::{
         compute_budget::ComputeBudgetInstruction,

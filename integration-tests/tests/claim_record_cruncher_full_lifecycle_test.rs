@@ -16,7 +16,7 @@ use {
         },
     },
     integration_tests::{
-        coordinator_helpers::instructions::{approve_coordinator, crunch_pda},
+        coordinator_helpers::{instructions::approve_coordinator, pda::crunch_pda},
         coordinator_pool::{
             crunch_helper::started_crunch_account_data,
             instructions::{

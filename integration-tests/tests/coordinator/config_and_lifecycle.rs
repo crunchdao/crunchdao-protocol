@@ -3,12 +3,15 @@ use {
     coordinator::errors::ErrorCode,
     integration_tests::{
         assert_anchor_error,
-        coordinator_helpers::instructions::{
-            accept_coordinator_authority, approve_coordinator, config_pda,
-            coordinator_foundation_takeover, create_crunch, crunch_pda, init_coordinator_config,
-            propose_coordinator_authority, register_coordinator, reject_coordinator, start_crunch,
-            update_burn_margin_percentage, update_burn_wallet, update_foundation_margin_percentage,
-            update_foundation_wallet,
+        coordinator_helpers::{
+            instructions::{
+                accept_coordinator_authority, approve_coordinator, coordinator_foundation_takeover,
+                create_crunch, init_coordinator_config, propose_coordinator_authority,
+                register_coordinator, reject_coordinator, start_crunch,
+                update_burn_margin_percentage, update_burn_wallet,
+                update_foundation_margin_percentage, update_foundation_wallet,
+            },
+            pda::{config_pda, crunch_pda},
         },
         coordinator_pool::instructions::{add_coordinator_to_pool, add_delegation},
         setup::{setup, SetupProps, TestContext},
