@@ -2119,7 +2119,7 @@
               },
               {
                 "kind": "account",
-                "path": "coordinator"
+                "path": "payer"
               },
               {
                 "kind": "arg",
@@ -2401,6 +2401,152 @@
       "args": [
         {
           "name": "proposed_authority",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "register_provider",
+      "discriminator": [
+        254,
+        209,
+        54,
+        184,
+        46,
+        197,
+        109,
+        78
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "crunch"
+        },
+        {
+          "name": "coordinator",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "payer"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                169,
+                168,
+                64,
+                17,
+                32,
+                236,
+                229,
+                232,
+                159,
+                68,
+                110,
+                254,
+                208,
+                135,
+                241,
+                45,
+                163,
+                104,
+                128,
+                72,
+                85,
+                242,
+                41,
+                236,
+                200,
+                5,
+                13,
+                7,
+                71,
+                177,
+                7,
+                197
+              ]
+            }
+          }
+        },
+        {
+          "name": "epoch_claim_record",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  101,
+                  112,
+                  111,
+                  99,
+                  104,
+                  95,
+                  99,
+                  108,
+                  97,
+                  105,
+                  109,
+                  95,
+                  114,
+                  101,
+                  99,
+                  111,
+                  114,
+                  100,
+                  95,
+                  112,
+                  114,
+                  111,
+                  118,
+                  105,
+                  100,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "payer"
+              },
+              {
+                "kind": "arg",
+                "path": "address"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "address",
           "type": "pubkey"
         }
       ]
@@ -4212,155 +4358,160 @@
     },
     {
       "code": 6054,
+      "name": "MissingCrunchFundConfig",
+      "msg": "Crunch needs fund config"
+    },
+    {
+      "code": 6055,
       "name": "InvalidCoordinatorInSlashEvent",
       "msg": "Invalid coordinator in slash event"
     },
     {
-      "code": 6055,
+      "code": 6056,
       "name": "TooManyCrunchers",
       "msg": "Too many crunchers for checkpoint"
     },
     {
-      "code": 6056,
+      "code": 6057,
       "name": "TooManyComputeProviders",
       "msg": "Too many compute providers for checkpoint"
     },
     {
-      "code": 6057,
+      "code": 6058,
       "name": "TooManyDataProviders",
       "msg": "Too many data providers for checkpoint"
     },
     {
-      "code": 6058,
+      "code": 6059,
       "name": "RewardProgramAuthorityRequired",
       "msg": "Only reward program authority can perform this action"
     },
     {
-      "code": 6059,
+      "code": 6060,
       "name": "InvalidEmissionCheckpointsAccount",
       "msg": "Invalid emission checkpoints account"
     },
     {
-      "code": 6060,
+      "code": 6061,
       "name": "InvalidCrunchState",
       "msg": "Crunch must be in Started state"
     },
     {
-      "code": 6061,
+      "code": 6062,
       "name": "MismatchedCruncherArrayLengths",
       "msg": "Cruncher pubkeys and rewards arrays must have the same length"
     },
     {
-      "code": 6062,
+      "code": 6063,
       "name": "MismatchedComputeProviderArrayLengths",
       "msg": "Compute provider pubkeys and rewards arrays must have the same length"
     },
     {
-      "code": 6063,
+      "code": 6064,
       "name": "MismatchedDataProviderArrayLengths",
       "msg": "Data provider pubkeys and rewards arrays must have the same length"
     },
     {
-      "code": 6064,
+      "code": 6065,
       "name": "InvalidCoordinatorForCrunch",
       "msg": "The coordinator does not own this crunch"
     },
     {
-      "code": 6065,
+      "code": 6066,
       "name": "CheckpointBufferNeedsAdvancing",
       "msg": "Advance epoch before adding more emission checkpoints"
     },
     {
-      "code": 6066,
+      "code": 6067,
       "name": "OnlyApprovedCoordinatorsAllowed",
       "msg": "Only Approved Coordinators are allowed"
     },
     {
-      "code": 6067,
+      "code": 6068,
       "name": "OnlyValidCrunchersAllowed",
       "msg": "Only valid crunchers are allowed"
     },
     {
-      "code": 6068,
+      "code": 6069,
       "name": "InvalidAddressIndexMap",
       "msg": "Invalid address index map"
     },
     {
-      "code": 6069,
+      "code": 6070,
       "name": "InvalidAddressIndexOverflow",
       "msg": "Ran out of address index space"
     },
     {
-      "code": 6070,
+      "code": 6071,
       "name": "InvalidCruncherIndex",
       "msg": "Invalid cruncher index"
     },
     {
-      "code": 6071,
+      "code": 6072,
       "name": "UnmappedCruncherIndex",
       "msg": "Unmapped cruncher index"
     },
     {
-      "code": 6072,
+      "code": 6073,
       "name": "InvalidDataProviderIndex",
       "msg": "Invalid data provider index"
     },
     {
-      "code": 6073,
+      "code": 6074,
       "name": "UnmappedDataProviderIndex",
       "msg": "Unmapped data provider index"
     },
     {
-      "code": 6074,
+      "code": 6075,
       "name": "InvalidComputeProviderIndex",
       "msg": "Invalid compute provider index"
     },
     {
-      "code": 6075,
+      "code": 6076,
       "name": "UnmappedComputeProviderIndex",
       "msg": "Unmapped compute provider index"
     },
     {
-      "code": 6076,
+      "code": 6077,
       "name": "InvalidClaimRecord",
       "msg": "Invalid checkpoint claim record"
     },
     {
-      "code": 6077,
+      "code": 6078,
       "name": "InvalidClaimRecordOwner",
       "msg": "Invalid checkpoint claim record owner"
     },
     {
-      "code": 6078,
+      "code": 6079,
       "name": "CruncherNotRegisteredForCrunch",
       "msg": "Cruncher not registered for this crunch"
     },
     {
-      "code": 6079,
+      "code": 6080,
       "name": "DataProviderNotRegisteredForCrunch",
       "msg": "Data provider not registered for this crunch"
     },
     {
-      "code": 6080,
+      "code": 6081,
       "name": "ComputeProviderNotRegisteredForCrunch",
       "msg": "Compute provider not registered for this crunch"
     },
     {
-      "code": 6081,
+      "code": 6082,
       "name": "EpochClaimNeedsAdvance",
       "msg": "Cannot claim future epoch"
     },
     {
-      "code": 6082,
+      "code": 6083,
       "name": "MissingCruncherClaimRecord",
       "msg": "Cruncher claim record is missing"
     },
     {
-      "code": 6083,
+      "code": 6084,
       "name": "DelegationUnderflow"
     },
     {
-      "code": 6084,
+      "code": 6085,
       "name": "DelegationOverflow"
     }
   ],

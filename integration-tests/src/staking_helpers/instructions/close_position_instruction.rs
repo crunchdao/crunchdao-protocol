@@ -1,15 +1,14 @@
 use {
-    crate::{setup::TestContext, utils::helpers::submit_transaction},
+    crate::{
+        setup::TestContext, staking_helpers::pda as staking_pda, utils::helpers::submit_transaction,
+    },
     anchor_lang::{InstructionData, ToAccountMetas},
     solana_sdk::{
         instruction::Instruction,
         pubkey::Pubkey,
         signature::{Keypair, Signer},
     },
-    staking::{
-        constants::{STAKING_ACCOUNT_SEED, STAKING_CONFIG_SEED},
-        state::TargetWithParameters,
-    },
+    staking::state::TargetWithParameters,
 };
 
 pub async fn close_position(
@@ -20,13 +19,8 @@ pub async fn close_position(
     target_with_parameters: TargetWithParameters,
     amount: u64,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let stake_account = Pubkey::find_program_address(
-        &[STAKING_ACCOUNT_SEED.as_bytes(), user.pubkey().as_ref()],
-        &staking::ID,
-    )
-    .0;
-
-    let config = Pubkey::find_program_address(&[STAKING_CONFIG_SEED.as_bytes()], &staking::ID).0;
+    let (stake_account, _) = staking_pda::staking_account_pda(&user.pubkey());
+    let config = staking_pda::staking_config_pda();
 
     let accounts = staking::accounts::ClosePosition {
         user_key: user.pubkey(),

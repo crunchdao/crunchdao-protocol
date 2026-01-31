@@ -1,14 +1,15 @@
 use {
-    crate::utils::helpers::submit_transaction,
+    crate::{
+        coordinator_pool::pda as pool_pda, staking_helpers::pda as staking_pda,
+        utils::helpers::submit_transaction,
+    },
     anchor_lang::{InstructionData, ToAccountMetas},
-    coordinator_pool::constants::COORDINATOR_POOL_CONFIG,
     solana_program_test::BanksClient,
     solana_sdk::{
         instruction::Instruction,
         pubkey::Pubkey,
         signature::{Keypair, Signer},
     },
-    staking::constants::STAKING_CONFIG_SEED,
 };
 
 /// Add a coordinator to the pool
@@ -24,12 +25,8 @@ pub async fn add_coordinator_to_pool(
     pool_data_pubkey: &Pubkey,
     coordinator: &Pubkey,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let pool_config =
-        Pubkey::find_program_address(&[COORDINATOR_POOL_CONFIG.as_bytes()], &coordinator_pool::ID)
-            .0;
-
-    let staking_config =
-        Pubkey::find_program_address(&[STAKING_CONFIG_SEED.as_bytes()], &staking::ID).0;
+    let pool_config = pool_pda::pool_config_pda();
+    let staking_config = staking_pda::staking_config_pda();
 
     let accounts = coordinator_pool::accounts::AddCoordinatorToPoolData {
         staking_admin_authority: payer.pubkey(),

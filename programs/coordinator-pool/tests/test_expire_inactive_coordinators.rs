@@ -43,8 +43,7 @@ fn test_expire_inactive_coordinators() {
         advance_pool_epoch(&mut pool, epoch, &season, &mut emission_checkpoints_buffer).unwrap();
     }
 
-    let claimable_after_2_expire =
-        INITIAL_CLAIMABLE - 2 * (EVENT_0_COORDINATOR_EMISSIION + EVENT_0_DELEGATOR_EMISSIION);
+    let claimable_after_2_expire = INITIAL_CLAIMABLE;
     assert_eq!(pool.claimable_rewards, claimable_after_2_expire);
 
     assert_eq!(

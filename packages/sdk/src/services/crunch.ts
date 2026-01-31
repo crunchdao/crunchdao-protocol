@@ -136,6 +136,11 @@ export type CrunchService = {
     crunchName: string,
     signer: PublicKey
   ) => Promise<TransactionInstruction>;
+  sweepTokenAccountsInstruction: (
+    crunchName: string,
+    signer: PublicKey,
+    sourceAccounts: PublicKey[]
+  ) => Promise<TransactionInstruction>;
   getCrunch: (crunchName: string) => Promise<CrunchGetData>;
   createTokenAccounts: (crunchers: Set<PublicKey>) => Promise<void>;
 };
@@ -596,6 +601,27 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
       .instruction();
   }
 
+  async function sweepTokenAccountsInstruction(
+    crunchName: string,
+    signer: PublicKey,
+    sourceAccounts: PublicKey[]
+  ): Promise<TransactionInstruction> {
+    const config = await crunchAccountService.getCoordinatorConfig();
+
+    if (sourceAccounts.length !== 1) {
+      throw new Error("sweepTokenAccountsInstruction expects exactly one source account");
+    }
+
+    return await program.methods
+      .sweepTokenAccounts(crunchName)
+      .accounts({
+        signer: signer,
+        usdcMint: config.usdcMint,
+        sourceTokenAccount: sourceAccounts[0],
+      })
+      .instruction();
+  }
+
   async function payoutMargin(crunchName: string): Promise<string> {
     const config = await crunchAccountService.getCoordinatorConfig();
 
@@ -640,6 +666,7 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     payoutMargin,
     depositRewardUsdcInstruction,
     drainUsdcFromCrunchInstruction,
+    sweepTokenAccountsInstruction,
     getCrunch,
     createTokenAccounts,
   };

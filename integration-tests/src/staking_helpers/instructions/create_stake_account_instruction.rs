@@ -1,5 +1,5 @@
 use {
-    crate::utils::helpers::submit_transaction,
+    crate::{staking_helpers::pda as staking_pda, utils::helpers::submit_transaction},
     anchor_lang::{InstructionData, ToAccountMetas},
     anchor_spl::token::spl_token,
     solana_program_test::BanksClient,
@@ -9,13 +9,7 @@ use {
         signature::{Keypair, Signer},
         system_instruction,
     },
-    staking::{
-        constants::{
-            DEPOSIT_AUTHORITY_SEED, DEPOSIT_SEED, STAKING_ACCOUNT_SEED, STAKING_CONFIG_SEED,
-            STAKING_POSITIONS_SEED,
-        },
-        state::PositionData,
-    },
+    staking::{constants::STAKING_POSITIONS_SEED, state::PositionData},
 };
 
 /// Create a stake account for a user
@@ -39,26 +33,10 @@ pub async fn create_stake_account(
     crnch_mint: Pubkey,
 ) -> Result<(), Box<dyn std::error::Error>> {
     // Derive PDAs
-    let staking_config =
-        Pubkey::find_program_address(&[STAKING_CONFIG_SEED.as_bytes()], &staking::ID).0;
-
-    let staking_account = Pubkey::find_program_address(
-        &[STAKING_ACCOUNT_SEED.as_bytes(), payer.pubkey().as_ref()],
-        &staking::ID,
-    )
-    .0;
-
-    let deposit_authority = Pubkey::find_program_address(
-        &[DEPOSIT_AUTHORITY_SEED.as_bytes(), staking_account.as_ref()],
-        &staking::ID,
-    )
-    .0;
-
-    let user_deposit = Pubkey::find_program_address(
-        &[DEPOSIT_SEED.as_bytes(), payer.pubkey().as_ref()],
-        &staking::ID,
-    )
-    .0;
+    let staking_config = staking_pda::staking_config_pda();
+    let (staking_account, _) = staking_pda::staking_account_pda(&payer.pubkey());
+    let (deposit_authority, _) = staking_pda::deposit_authority_pda(&staking_account);
+    let (user_deposit, _) = staking_pda::deposit_pda(&payer.pubkey());
 
     // This matches what the staking program expects
     let positions_pubkey =

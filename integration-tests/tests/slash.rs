@@ -1,6 +1,5 @@
 use {
     coordinator_pool::{
-        constants::{DELEGATION_RECORD, SLASH_EVENT_SEED},
         errors::CoordinatorPoolError,
         state::{
             coordinator_pool::CoordinatorPoolData, delegation_record::DelegationRecord,
@@ -9,9 +8,12 @@ use {
     },
     integration_tests::{
         assert_anchor_error,
-        coordinator_pool::instructions::{
-            add_coordinator_to_pool, advance_epoch_until_current, claim, create_slash_event,
-            initialise_seasons, slash,
+        coordinator_pool::{
+            instructions::{
+                add_coordinator_to_pool, advance_epoch_until_current, claim, create_slash_event,
+                initialise_seasons, slash,
+            },
+            pda as pool_pda,
         },
         setup::{setup, SetupProps},
         staking_helpers::positions::setup_stake_position,
@@ -21,10 +23,7 @@ use {
             token::get_token_balance,
         },
     },
-    solana_sdk::{
-        pubkey::Pubkey,
-        signature::{Keypair, Signer},
-    },
+    solana_sdk::signature::{Keypair, Signer},
     std::convert::TryFrom,
 };
 
@@ -106,15 +105,7 @@ async fn test_create_slash_event() {
     assert_eq!(pool_data.num_slash_events[0], 1);
 
     // Derive the slash event PDA (using coordinator owner, not PDA)
-    let slash_event_pda = Pubkey::find_program_address(
-        &[
-            SLASH_EVENT_SEED.as_bytes(),
-            ctx.coordinator.pubkey().as_ref(),
-            index.to_be_bytes().as_ref(),
-        ],
-        &coordinator_pool::ID,
-    )
-    .0;
+    let (slash_event_pda, _) = pool_pda::slash_event_pda(&ctx.coordinator.pubkey(), index);
 
     // Fetch and verify the slash event account
     let slash_event =
@@ -302,25 +293,15 @@ async fn test_slash_validates_actual_amounts() {
     );
 
     // Validate delegation records were updated
-    let coordinator_delegation_record_pda = Pubkey::find_program_address(
-        &[
-            DELEGATION_RECORD.as_bytes(),
-            ctx.coordinator.pubkey().as_ref(),
-            coordinator_position.stake_account.as_ref(),
-        ],
-        &coordinator_pool::ID,
-    )
-    .0;
+    let (coordinator_delegation_record_pda, _) = pool_pda::delegation_record_pda(
+        &ctx.coordinator.pubkey(),
+        &coordinator_position.stake_account,
+    );
 
-    let delegate_delegation_record_pda = Pubkey::find_program_address(
-        &[
-            DELEGATION_RECORD.as_bytes(),
-            ctx.coordinator.pubkey().as_ref(),
-            delegate_position.stake_account.as_ref(),
-        ],
-        &coordinator_pool::ID,
-    )
-    .0;
+    let (delegate_delegation_record_pda, _) = pool_pda::delegation_record_pda(
+        &ctx.coordinator.pubkey(),
+        &delegate_position.stake_account,
+    );
 
     let coordinator_record: DelegationRecord =
         fetch_account_data(&mut ctx.banks_client, &coordinator_delegation_record_pda).await;

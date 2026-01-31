@@ -8,15 +8,17 @@ use shared::CRUNCH_DISCRIMINATOR;
 const CRUNCH_STATE_OFFSET: usize = 8 + 32 + 1 + 1 + 32 + 1;
 
 #[inline]
-pub fn ratio_scaled(numer: u64, denom: u64) -> u64 {
+pub fn ratio_scaled(numer: u64, denom: u64) -> Result<u64> {
     if denom == 0 {
-        return 0;
+        return Ok(0);
     }
     // (numer * SCALE) / denom, all in u128 to avoid overflow
     let n = (numer as u128)
         .checked_mul(FRAC_64_MULTIPLIER_U128)
-        .unwrap_or(u128::MAX);
-    (n / (denom as u128)) as u64
+        .ok_or(CoordinatorPoolError::GenericOverflow)?;
+    let result = n / (denom as u128);
+
+    u64::try_from(result).map_err(|_| CoordinatorPoolError::GenericOverflow.into())
 }
 
 pub fn require_valid_coordinator(coordinator: &Coordinator) -> Result<()> {
