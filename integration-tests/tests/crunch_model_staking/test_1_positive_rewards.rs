@@ -14,10 +14,11 @@ use {
     helpers::*,
     integration_tests::{
         coordinator_pool::instructions::{claim_model_rewards, crunch_model_advance},
+        setup::STARTING_EPOCH,
         setup::{setup, SetupProps},
         shared_helpers::crunch_setup::setup_crunch_with_crunchers,
         staking_helpers::positions::sync_pool_epoch,
-        utils::clock::advance_epochs,
+        utils::clock::{advance_epochs, set_epoch},
         utils::token::get_token_balance,
     },
     solana_sdk::{pubkey::Pubkey, signature::Signer},
@@ -38,6 +39,9 @@ async fn test_single_shard_positive_rewards() {
     .await;
 
     let mint_pubkey = ctx.crnch_mint.pubkey();
+
+    // Freeze clock to keep epoch sync deterministic.
+    set_epoch(&mut ctx, STARTING_EPOCH).await;
 
     // Sync pool epoch before delegating
     sync_pool_epoch(&mut ctx).await;

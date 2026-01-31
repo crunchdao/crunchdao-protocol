@@ -4,11 +4,13 @@ use {
     solana_program_test::{BanksClient, ProgramTest, ProgramTestContext},
     solana_sdk::{
         account::Account,
+        clock::Clock,
         pubkey::Pubkey,
         signature::{Keypair, Signer},
     },
     spl_associated_token_account::get_associated_token_address,
     staking::constants::STAKING_CONFIG_SEED,
+    staking::utils::clock::EPOCH_DURATION,
 };
 
 pub const STARTING_EPOCH: u64 = 1;
@@ -136,6 +138,15 @@ pub async fn setup(props: SetupProps) -> TestContext {
     // Start the test runtime
     let program_context = program_test.start_with_context().await;
     let mut banks_client = program_context.banks_client.clone();
+
+    // Freeze clock at a deterministic starting epoch for all tests.
+    let mut clock: Clock = banks_client.get_sysvar::<Clock>().await.unwrap();
+    let seconds = (STARTING_EPOCH * EPOCH_DURATION) as i64;
+    clock.epoch = STARTING_EPOCH;
+    clock.slot = STARTING_EPOCH;
+    clock.unix_timestamp = seconds;
+    clock.epoch_start_timestamp = seconds;
+    program_context.set_sysvar(&clock);
 
     if init_mint {
         // Initialize CRNCH mint

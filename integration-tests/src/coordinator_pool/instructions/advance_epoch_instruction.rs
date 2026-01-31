@@ -3,10 +3,12 @@ use {
     anchor_lang::{InstructionData, ToAccountMetas},
     solana_program_test::BanksClient,
     solana_sdk::{
+        clock::Clock,
         instruction::Instruction,
         pubkey::Pubkey,
         signature::{Keypair, Signer},
     },
+    staking::utils::clock::time_to_epoch,
 };
 
 pub async fn advance_epoch(
@@ -56,6 +58,28 @@ pub async fn advance_epoch_until_current(
     const MAX_RETRIES_PER_ATTEMPT: usize = 3;
 
     for _ in 0..MAX_ATTEMPTS {
+        let pool_account = banks_client
+            .get_account(*pool_data_pubkey)
+            .await?
+            .ok_or("CoordinatorPoolData account not found")?;
+        let last_updated_epoch = u64::from_le_bytes([
+            pool_account.data[8],
+            pool_account.data[9],
+            pool_account.data[10],
+            pool_account.data[11],
+            pool_account.data[12],
+            pool_account.data[13],
+            pool_account.data[14],
+            pool_account.data[15],
+        ]);
+
+        let clock: Clock = banks_client.get_sysvar().await?;
+        let current_epoch = time_to_epoch(clock.unix_timestamp)?;
+
+        if last_updated_epoch >= current_epoch {
+            return Ok(());
+        }
+
         let mut last_error = None;
 
         for retry in 0..MAX_RETRIES_PER_ATTEMPT {
