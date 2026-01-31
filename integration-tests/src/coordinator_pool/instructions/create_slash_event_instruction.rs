@@ -1,10 +1,7 @@
 use {
-    crate::utils::helpers::submit_transaction,
+    crate::{coordinator_pool::pda as pool_pda, utils::helpers::submit_transaction},
     anchor_lang::{AccountDeserialize, InstructionData, ToAccountMetas},
-    coordinator_pool::{
-        constants::{COORDINATOR_POOL_CONFIG, SLASH_EVENT_SEED},
-        state::config::CoordinatorPoolConfig,
-    },
+    coordinator_pool::state::config::CoordinatorPoolConfig,
     solana_program_test::BanksClient,
     solana_sdk::{
         instruction::Instruction,
@@ -24,19 +21,8 @@ pub async fn create_slash_event(
     slash_ratio: u64,
     delegate_slash_ratio: u64,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let pool_config =
-        Pubkey::find_program_address(&[COORDINATOR_POOL_CONFIG.as_bytes()], &coordinator_pool::ID)
-            .0;
-
-    let slash_event = Pubkey::find_program_address(
-        &[
-            SLASH_EVENT_SEED.as_bytes(),
-            coordinator_owner.as_ref(),
-            index.to_be_bytes().as_ref(),
-        ],
-        &coordinator_pool::ID,
-    )
-    .0;
+    let pool_config = pool_pda::pool_config_pda();
+    let (slash_event, _) = pool_pda::slash_event_pda(coordinator_owner, index);
 
     let slash_custody = {
         let account = banks_client

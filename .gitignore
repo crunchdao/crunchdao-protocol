@@ -55,3 +55,4 @@ target/sbpf-solana-solana
 sbf_trace_dir
 
 modeling/**/*.png
+crunchdao-protocol-shared-target/

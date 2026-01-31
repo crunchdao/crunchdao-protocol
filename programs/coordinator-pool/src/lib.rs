@@ -228,4 +228,8 @@ pub mod coordinator_pool {
     pub fn claim_crunch_emissions(ctx: Context<ClaimCrunchEmissions>) -> Result<u64> {
         instructions::claim_crunch_emissions(ctx)
     }
+
+    pub fn register_provider(ctx: Context<RegisterProvider>, address: Pubkey) -> Result<()> {
+        instructions::register_provider::register_provider(ctx, address)
+    }
 }

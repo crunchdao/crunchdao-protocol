@@ -1,348 +1,136 @@
 use {
     crate::{
-        coordinator_pool::{
-            crunch_helper::started_crunch_account_data,
-            helpers::create_coordinator_pool_data_with_active_coordinator,
-        },
-        utils::helpers::submit_transaction,
+        coordinator_helpers::instructions::crunch_pda,
+        coordinator_pool::{crunch_helper::started_crunch_account_data, pda as pool_pda},
+        setup::{setup, SetupProps, TestContext},
+        shared_helpers::pda as shared_pda,
+        utils::helpers::{fetch_account_data, submit_transaction},
     },
-    anchor_lang::{
-        solana_program::hash::hashv, AccountDeserialize, AccountSerialize, InstructionData,
-        ToAccountMetas,
-    },
+    anchor_lang::{AnchorSerialize, Discriminator, InstructionData, ToAccountMetas},
     coordinator_pool::{
-        accounts::MapAddressToNextIndex,
-        constants::{ADDRESS_INDEX_MAP_ITEM_SEED, COORDINATOR_POOL_CONFIG, EPOCH_CLAIM_RECORD},
-        state::{
-            address_index_map::{AddressIndexMapItem, AddressIndexMapper, MAX_ADDRESS_INDICES},
-            config::CoordinatorPoolConfig,
-        },
+        accounts::MapAddressToNextIndex, state::address_index_map::AddressIndexMapItem,
     },
-    shared::{
-        checkpoint::CheckpointClaimRecord,
-        constants::{
-            CHECKPOINT_CLAIM_RECORD_SEED_CONSTANT, COORDINATOR_SEED_CONSTANT,
-            CRUNCHER_SEED_CONSTANT,
-        },
-        coordinator::{Coordinator, CoordinatorState},
-        ID as SHARED_ID,
-    },
-    solana_program_test::{ProgramTest, ProgramTestContext},
+    shared::checkpoint::CheckpointClaimRecord,
+    solana_program_test::BanksClient,
     solana_sdk::{
         account::{Account, AccountSharedData},
+        instruction::Instruction,
         pubkey::Pubkey,
         signature::{Keypair, Signer},
         system_program,
     },
-    std::{convert::TryFrom, mem::size_of},
 };
 
-pub struct MapAddressTestEnv {
-    pub context: ProgramTestContext,
-    pub payer: Keypair,
+/// Calls the map_address_to_index instruction to register a cruncher
+///
+/// # Arguments
+/// * `banks_client` - The test banks client
+/// * `payer` - The coordinator's wallet keypair (signer, pays for accounts)
+/// * `cruncher_wallet` - The cruncher's wallet address to map
+/// * `crunch` - The crunch account pubkey
+/// * `claim_record` - The CheckpointClaimRecord PDA (from shared program)
+/// * `pool_config` - The CoordinatorPoolConfig PDA
+/// * `coordinator_pool_data` - The CoordinatorPoolData account
+/// * `address_index_map` - The AddressIndexMapper account
+///
+/// # PDA Derivations
+/// This instruction creates/uses the following PDAs:
+/// - Coordinator PDA: [COORDINATOR_SEED_CONSTANT, payer.pubkey()] @ shared::ID
+/// - EpochClaimRecord: [EPOCH_CLAIM_RECORD, payer.pubkey(), cruncher_wallet] @ coordinator_pool::ID
+/// - AddressIndexMapItem: [ADDRESS_INDEX_MAP_ITEM_SEED, cruncher_wallet] @ coordinator_pool::ID
+///
+/// # Note
+/// The key insight is that EpochClaimRecord uses `payer.pubkey()` (coordinator wallet)
+/// as the second seed, NOT the Coordinator PDA.
+pub async fn map_address_to_index(
+    banks_client: &mut BanksClient,
+    payer: &Keypair,
+    cruncher_wallet: &Pubkey,
+    crunch: &Pubkey,
+    claim_record: &Pubkey,
+    pool_config: &Pubkey,
+    coordinator_pool_data: &Pubkey,
+    address_index_map: &Pubkey,
+) -> Result<(), Box<dyn std::error::Error>> {
+    // Derive the Coordinator PDA (from shared program)
+    let (coordinator_pda, _) = shared_pda::coordinator_pda(&payer.pubkey());
+
+    // Derive the EpochClaimRecord PDA - uses coordinator WALLET, not PDA!
+    let (epoch_claim_record_pda, _) =
+        pool_pda::epoch_claim_record_cruncher_pda(&payer.pubkey(), cruncher_wallet);
+
+    // Derive the AddressIndexMapItem PDA
+    let (address_index_map_item_pda, _) = pool_pda::address_index_map_item_pda(cruncher_wallet);
+
+    let accounts = MapAddressToNextIndex {
+        payer: payer.pubkey(),
+        crunch: *crunch,
+        payout_claim_record: *claim_record,
+        coordinator: coordinator_pda,
+        pool_config: *pool_config,
+        coordinator_pool_data: *coordinator_pool_data,
+        address_index_map: *address_index_map,
+        address_index_map_item: address_index_map_item_pda,
+        epoch_claim_record: epoch_claim_record_pda,
+        system_program: system_program::ID,
+    };
+
+    let data = coordinator_pool::instruction::MapAddressToNextIndex {
+        address: *cruncher_wallet,
+    };
+
+    let account_metas = accounts.to_account_metas(None);
+
+    let instruction = Instruction {
+        program_id: coordinator_pool::ID,
+        accounts: account_metas,
+        data: data.data(),
+    };
+
+    submit_transaction(
+        banks_client,
+        &[instruction],
+        &payer.pubkey(),
+        &[payer],
+        "Map address to index",
+    )
+    .await
+}
+
+/// Helper to setup the test environment for map_address_to_index
+///
+/// This is used in integration tests to prepare all necessary accounts
+pub struct MapAddressTestSetup {
+    pub coordinator_pda: Pubkey,
+    pub epoch_claim_record_pda: Pubkey,
+    pub address_index_map_item_pda: Pubkey,
+}
+
+pub fn derive_map_address_pdas(
+    coordinator_wallet: &Pubkey,
+    cruncher_wallet: &Pubkey,
+) -> MapAddressTestSetup {
+    let (coordinator_pda, _) = shared_pda::coordinator_pda(coordinator_wallet);
+
+    let (epoch_claim_record_pda, _) =
+        pool_pda::epoch_claim_record_cruncher_pda(coordinator_wallet, cruncher_wallet);
+
+    let (address_index_map_item_pda, _) = pool_pda::address_index_map_item_pda(cruncher_wallet);
+
+    MapAddressTestSetup {
+        coordinator_pda,
+        epoch_claim_record_pda,
+        address_index_map_item_pda,
+    }
+}
+
+// Test helper structures and functions for map_address_to_next_index tests
+
+pub struct MapAddressEnv {
+    pub ctx: TestContext,
     pub cruncher_wallet: Keypair,
     pub crunch_pubkey: Pubkey,
     pub claim_record_pubkey: Pubkey,
-    pub claim_record_lamports: u64,
-    pub coordinator_pubkey: Pubkey,
-    pub pool_config_pubkey: Pubkey,
-    pub address_index_map_pubkey: Pubkey,
-    pub address_index_map_item_pubkey: Pubkey,
-    pub epoch_claim_record_pubkey: Pubkey,
-}
-
-impl MapAddressTestEnv {
-    pub fn banks_client(&mut self) -> &mut solana_program_test::BanksClient {
-        &mut self.context.banks_client
-    }
-
-    pub fn set_crunch_owner(&mut self, coordinator: &Pubkey) {
-        let account = started_crunch_account_data(&coordinator);
-        self.context
-            .set_account(&self.crunch_pubkey, &AccountSharedData::from(account));
-    }
-
-    pub fn set_claim_record(&mut self, cruncher_wallet: Pubkey, crunch: Pubkey) {
-        // Derive the cruncher PDA from the cruncher wallet
-        let (cruncher_address, _) = Pubkey::find_program_address(
-            &[CRUNCHER_SEED_CONSTANT.as_bytes(), cruncher_wallet.as_ref()],
-            &SHARED_ID,
-        );
-
-        // Derive the claim record PDA
-        let (claim_record_pubkey, _) = Pubkey::find_program_address(
-            &[
-                CHECKPOINT_CLAIM_RECORD_SEED_CONSTANT.as_bytes(),
-                crunch.as_ref(),
-                cruncher_address.as_ref(),
-            ],
-            &SHARED_ID,
-        );
-
-        let claim_record = CheckpointClaimRecord {
-            cruncher_index: 0,
-            crunch,
-            checkpoint_index: 0,
-            bump: 0,
-        };
-        let mut data = Vec::new();
-        claim_record.try_serialize(&mut data).unwrap();
-        let account = Account {
-            lamports: self.claim_record_lamports,
-            data,
-            owner: SHARED_ID,
-            executable: false,
-            rent_epoch: 0,
-        };
-        self.context
-            .set_account(&claim_record_pubkey, &AccountSharedData::from(account));
-
-        // Update the stored claim_record_pubkey so tests use the new one
-        self.claim_record_pubkey = claim_record_pubkey;
-    }
-}
-
-pub async fn setup_map_address_env() -> MapAddressTestEnv {
-    let manifest_dir = env!("CARGO_MANIFEST_DIR");
-    let deploy_dir = format!("{}/../target/deploy", manifest_dir);
-    std::env::set_var("SBF_OUT_DIR", &deploy_dir);
-
-    let mut program_test = ProgramTest::default();
-    program_test.prefer_bpf(true);
-    program_test.add_program("coordinator_pool", coordinator_pool::ID, None);
-
-    let rent = solana_sdk::rent::Rent::default();
-
-    let payer = Keypair::new();
-    program_test.add_account(
-        payer.pubkey(),
-        Account {
-            lamports: 10_000_000_000,
-            data: vec![],
-            owner: system_program::ID,
-            executable: false,
-            rent_epoch: 0,
-        },
-    );
-
-    let cruncher_wallet = Keypair::new();
-    program_test.add_account(
-        cruncher_wallet.pubkey(),
-        Account {
-            lamports: 10_000_000_000,
-            data: vec![],
-            owner: system_program::ID,
-            executable: false,
-            rent_epoch: 0,
-        },
-    );
-
-    let (coordinator_pubkey, coordinator_bump) = Pubkey::find_program_address(
-        &[
-            COORDINATOR_SEED_CONSTANT.as_bytes(),
-            payer.pubkey().as_ref(),
-        ],
-        &SHARED_ID,
-    );
-    let coordinator_account = Coordinator {
-        state: CoordinatorState::Approved,
-        owner: payer.pubkey(),
-        bump: coordinator_bump,
-        name: "test-coordinator".to_string(),
-    };
-    let mut coordinator_data = Vec::new();
-    coordinator_account
-        .try_serialize(&mut coordinator_data)
-        .unwrap();
-    program_test.add_account(
-        coordinator_pubkey,
-        Account {
-            lamports: rent.minimum_balance(coordinator_data.len()),
-            data: coordinator_data,
-            owner: SHARED_ID,
-            executable: false,
-            rent_epoch: 0,
-        },
-    );
-
-    let crunch = Keypair::new();
-    let account = started_crunch_account_data(&coordinator_pubkey);
-    program_test.add_account(crunch.pubkey(), account);
-
-    // Derive the cruncher PDA from the cruncher wallet
-    let (cruncher_address, _cruncher_bump) = Pubkey::find_program_address(
-        &[
-            CRUNCHER_SEED_CONSTANT.as_bytes(),
-            cruncher_wallet.pubkey().as_ref(),
-        ],
-        &SHARED_ID,
-    );
-
-    // Derive the claim record PDA
-    let (claim_record_pubkey, _claim_record_bump) = Pubkey::find_program_address(
-        &[
-            CHECKPOINT_CLAIM_RECORD_SEED_CONSTANT.as_bytes(),
-            crunch.pubkey().as_ref(),
-            cruncher_address.as_ref(),
-        ],
-        &SHARED_ID,
-    );
-
-    let checkpoint_claim_record = CheckpointClaimRecord {
-        cruncher_index: 0,
-        crunch: crunch.pubkey(),
-        checkpoint_index: 0,
-        bump: 0,
-    };
-    let mut claim_record_data = Vec::new();
-    checkpoint_claim_record
-        .try_serialize(&mut claim_record_data)
-        .unwrap();
-    let claim_record_lamports = rent.minimum_balance(claim_record_data.len());
-    program_test.add_account(
-        claim_record_pubkey,
-        Account {
-            lamports: claim_record_lamports,
-            data: claim_record_data,
-            owner: SHARED_ID,
-            executable: false,
-            rent_epoch: 0,
-        },
-    );
-
-    let address_index_map = Keypair::new();
-    let mapper_size = 8 + size_of::<AddressIndexMapper>();
-    let mut mapper_data = vec![0u8; mapper_size];
-    let discriminator = hashv(&[b"account:AddressIndexMapper"]);
-    mapper_data[..8].copy_from_slice(&discriminator.to_bytes()[..8]);
-    program_test.add_account(
-        address_index_map.pubkey(),
-        Account {
-            lamports: rent.minimum_balance(mapper_size),
-            data: mapper_data,
-            owner: coordinator_pool::ID,
-            executable: false,
-            rent_epoch: 0,
-        },
-    );
-
-    // Create coordinator pool data account with the coordinator registered and active
-    let coordinator_pool_data_keypair = create_coordinator_pool_data_with_active_coordinator(
-        &mut program_test,
-        &rent,
-        payer.pubkey(),
-    );
-
-    let (pool_config_pubkey, _) =
-        Pubkey::find_program_address(&[COORDINATOR_POOL_CONFIG.as_bytes()], &coordinator_pool::ID);
-    let pool_config = CoordinatorPoolConfig {
-        coordinator_pool_data: coordinator_pool_data_keypair.pubkey(),
-        emission_checkpoints_buffer: Pubkey::new_unique(),
-        address_index_map: address_index_map.pubkey(),
-        reward_program_authority: payer.pubkey(),
-        proposed_reward_program_authority: None,
-        crnch_mint: Pubkey::new_unique(),
-        base_emission: 0,
-        slash_custody: Pubkey::new_unique(),
-        coordinator_min_activation_selfstake: 0,
-        coordinator_min_active_stake: 0,
-        coordinator_max_effective_stake: 0,
-        coordinator_fund_pct: 0,
-        staker_fund_pct: 0,
-    };
-    let mut pool_config_data = Vec::new();
-    pool_config.try_serialize(&mut pool_config_data).unwrap();
-    program_test.add_account(
-        pool_config_pubkey,
-        Account {
-            lamports: rent.minimum_balance(pool_config_data.len()),
-            data: pool_config_data,
-            owner: coordinator_pool::ID,
-            executable: false,
-            rent_epoch: 0,
-        },
-    );
-
-    let context = program_test.start_with_context().await;
-    let (address_index_map_item_pubkey, _) = Pubkey::find_program_address(
-        &[
-            ADDRESS_INDEX_MAP_ITEM_SEED.as_bytes(),
-            cruncher_wallet.pubkey().as_ref(),
-        ],
-        &coordinator_pool::ID,
-    );
-    let (epoch_claim_record_pubkey, _) = Pubkey::find_program_address(
-        &[
-            EPOCH_CLAIM_RECORD.as_bytes(),
-            coordinator_pubkey.as_ref(),
-            cruncher_wallet.pubkey().as_ref(),
-        ],
-        &coordinator_pool::ID,
-    );
-
-    MapAddressTestEnv {
-        context,
-        payer,
-        cruncher_wallet,
-        crunch_pubkey: crunch.pubkey(),
-        claim_record_pubkey,
-        claim_record_lamports,
-        coordinator_pubkey,
-        pool_config_pubkey,
-        address_index_map_pubkey: address_index_map.pubkey(),
-        address_index_map_item_pubkey,
-        epoch_claim_record_pubkey,
-    }
-}
-
-pub async fn invoke_map_address(
-    env: &mut MapAddressTestEnv,
-) -> Result<(), Box<dyn std::error::Error>> {
-    // Fetch the coordinator_pool_data pubkey from pool_config
-    let pool_config_pubkey = env.pool_config_pubkey;
-    let pool_config_account = env
-        .banks_client()
-        .get_account(pool_config_pubkey)
-        .await
-        .unwrap()
-        .expect("pool_config");
-    let mut pool_config_data_slice = pool_config_account.data.as_slice();
-    let pool_config = CoordinatorPoolConfig::try_deserialize(&mut pool_config_data_slice).unwrap();
-
-    let ix = {
-        let accounts = MapAddressToNextIndex {
-            payer: env.payer.pubkey(),
-            crunch: env.crunch_pubkey,
-            payout_claim_record: env.claim_record_pubkey,
-            coordinator: env.coordinator_pubkey,
-            pool_config: env.pool_config_pubkey,
-            coordinator_pool_data: pool_config.coordinator_pool_data,
-            address_index_map: env.address_index_map_pubkey,
-            address_index_map_item: env.address_index_map_item_pubkey,
-            epoch_claim_record: env.epoch_claim_record_pubkey,
-            system_program: system_program::ID,
-        };
-        let data = coordinator_pool::instruction::MapAddressToNextIndex {
-            address: env.cruncher_wallet.pubkey(),
-        }
-        .data();
-        solana_sdk::instruction::Instruction {
-            program_id: coordinator_pool::ID,
-            accounts: accounts.to_account_metas(None),
-            data,
-        }
-    };
-
-    let payer_clone = Keypair::try_from(env.payer.to_bytes().as_slice()).unwrap();
-    let payer_pubkey = payer_clone.pubkey();
-    submit_transaction(
-        env.banks_client(),
-        &[ix],
-        &payer_pubkey,
-        &[&payer_clone],
-        "map_address_to_next_index",
-    )
-    .await
 }
 
 pub struct MapperSnapshot {
@@ -352,41 +140,168 @@ pub struct MapperSnapshot {
     pub map_item: AddressIndexMapItem,
 }
 
-pub async fn fetch_mapper_snapshot(env: &mut MapAddressTestEnv) -> MapperSnapshot {
-    let mapper_pubkey = env.address_index_map_pubkey;
-    let mapper_account = env
-        .banks_client()
-        .get_account(mapper_pubkey)
-        .await
-        .unwrap()
-        .expect("address index mapper");
-    let data = mapper_account.data;
-    let offset = 8;
-    let next_index = u32::from_le_bytes(data[offset..offset + 4].try_into().unwrap());
-    let indices_start = offset + 4;
-    let stored_index =
-        u32::from_le_bytes(data[indices_start..indices_start + 4].try_into().unwrap());
-    let addresses_start = indices_start + 4 * MAX_ADDRESS_INDICES;
-    let stored_address = Pubkey::new_from_array(
-        data[addresses_start..addresses_start + 32]
-            .try_into()
-            .unwrap(),
-    );
+impl MapAddressEnv {
+    pub fn set_crunch_owner(&mut self, owner: &Pubkey) {
+        let account = started_crunch_account_data(owner);
+        self.ctx
+            .program_context
+            .set_account(&self.crunch_pubkey, &AccountSharedData::from(account));
+    }
 
-    let map_item_pubkey = env.address_index_map_item_pubkey;
-    let item_account_data = env
-        .banks_client()
-        .get_account(map_item_pubkey)
+    pub fn set_claim_record(&mut self, cruncher: Pubkey, crunch: Pubkey) {
+        let (cruncher_pda, _cruncher_bump) = shared_pda::cruncher_pda(&cruncher);
+        let (claim_record_pda, claim_record_bump) =
+            shared_pda::checkpoint_claim_record_pda(&crunch, &cruncher_pda);
+
+        let record = CheckpointClaimRecord {
+            crunch,
+            cruncher_index: 0,
+            checkpoint_index: 0,
+            bump: claim_record_bump,
+        };
+
+        let mut data = Vec::new();
+        data.extend_from_slice(&CheckpointClaimRecord::DISCRIMINATOR);
+        record.serialize(&mut data).unwrap();
+
+        let account = Account {
+            lamports: 1_000_000,
+            data,
+            owner: shared::ID,
+            executable: false,
+            rent_epoch: 0,
+        };
+
+        self.ctx
+            .program_context
+            .set_account(&claim_record_pda, &AccountSharedData::from(account));
+        self.claim_record_pubkey = claim_record_pda;
+    }
+}
+
+pub async fn setup_map_address_env() -> MapAddressEnv {
+    let mut ctx = setup(SetupProps {
+        init_coordinator_pool: true,
+        init_coordinator: false,
+        init_staking: true, // Need staking config for coordinator pool initialization
+        init_mint: true,    // Need mint for coordinator pool token accounts
+    })
+    .await;
+
+    // Initialize coordinator config, register, and approve the coordinator
+    let coordinator_wallet = ctx.coordinator.pubkey();
+    crate::coordinator_helpers::instructions::init_coordinator_config(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        ctx.crnch_mint.pubkey(),
+    )
+    .await
+    .unwrap();
+
+    crate::coordinator_helpers::instructions::register_coordinator(
+        &mut ctx.banks_client,
+        &ctx.coordinator,
+        "test_coordinator".to_string(),
+    )
+    .await
+    .unwrap();
+
+    // Approve the coordinator so it can be used in the pool
+    crate::coordinator_helpers::instructions::approve_coordinator(
+        &mut ctx.banks_client,
+        &ctx.payer,
+        &coordinator_wallet,
+    )
+    .await
+    .unwrap();
+
+    let cruncher_wallet = Keypair::new();
+    let coordinator_wallet = ctx.coordinator.pubkey();
+    let (coordinator_pda, _) = shared_pda::coordinator_pda(&coordinator_wallet);
+
+    // Create crunch account
+    let crunch_name = "test_crunch";
+    let crunch_pubkey = crunch_pda(crunch_name);
+    let crunch_account = started_crunch_account_data(&coordinator_pda);
+    ctx.program_context
+        .set_account(&crunch_pubkey, &AccountSharedData::from(crunch_account));
+
+    // Create checkpoint claim record
+    let (cruncher_pda, _) = shared_pda::cruncher_pda(&cruncher_wallet.pubkey());
+    let (claim_record_pda, claim_record_bump) =
+        shared_pda::checkpoint_claim_record_pda(&crunch_pubkey, &cruncher_pda);
+
+    let record = CheckpointClaimRecord {
+        crunch: crunch_pubkey,
+        cruncher_index: 0,
+        checkpoint_index: 0,
+        bump: claim_record_bump,
+    };
+
+    let mut data = Vec::new();
+    data.extend_from_slice(&CheckpointClaimRecord::DISCRIMINATOR);
+    record.serialize(&mut data).unwrap();
+
+    let account = Account {
+        lamports: 1_000_000,
+        data,
+        owner: shared::ID,
+        executable: false,
+        rent_epoch: 0,
+    };
+
+    ctx.program_context
+        .set_account(&claim_record_pda, &AccountSharedData::from(account));
+
+    MapAddressEnv {
+        ctx,
+        cruncher_wallet,
+        crunch_pubkey,
+        claim_record_pubkey: claim_record_pda,
+    }
+}
+
+pub async fn invoke_map_address(env: &mut MapAddressEnv) -> Result<(), Box<dyn std::error::Error>> {
+    map_address_to_index(
+        &mut env.ctx.banks_client,
+        &env.ctx.coordinator,
+        &env.cruncher_wallet.pubkey(),
+        &env.crunch_pubkey,
+        &env.claim_record_pubkey,
+        &env.ctx.pool_config_pubkey,
+        &env.ctx.coordinator_pool_data.pubkey(),
+        &env.ctx.address_index_map.pubkey(),
+    )
+    .await
+}
+
+pub async fn fetch_mapper_snapshot(env: &mut MapAddressEnv) -> MapperSnapshot {
+    // AddressIndexMapper is too large for stack allocation, so we read the account
+    // data manually and only extract the next_index field
+    let mapper_account = env
+        .ctx
+        .banks_client
+        .get_account(env.ctx.address_index_map.pubkey())
         .await
         .unwrap()
-        .expect("map item");
-    let mut data_slice = item_account_data.data.as_slice();
-    let map_item = AddressIndexMapItem::try_deserialize(&mut data_slice).unwrap();
+        .expect("AddressIndexMapper account should exist");
+
+    // Skip 8-byte discriminator and read the next_index (u32)
+    let next_index = u32::from_le_bytes([
+        mapper_account.data[8],
+        mapper_account.data[9],
+        mapper_account.data[10],
+        mapper_account.data[11],
+    ]);
+
+    let (map_item_pda, _) = pool_pda::address_index_map_item_pda(&env.cruncher_wallet.pubkey());
+    let map_item: AddressIndexMapItem =
+        fetch_account_data(&mut env.ctx.banks_client, &map_item_pda).await;
 
     MapperSnapshot {
         next_index,
-        stored_index,
-        stored_address,
+        stored_index: map_item.index,
+        stored_address: map_item.address,
         map_item,
     }
 }

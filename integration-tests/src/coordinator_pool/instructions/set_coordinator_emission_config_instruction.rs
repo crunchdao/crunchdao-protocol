@@ -1,7 +1,8 @@
 use {
-    crate::utils::helpers::submit_transaction,
+    crate::{coordinator_pool::pda as pool_pda, utils::helpers::submit_transaction},
     anchor_lang::{InstructionData, ToAccountMetas},
     coordinator_pool::constants::{COORDINATOR_POOL_CONFIG, SEASONS_SEED},
+    shared::constants::COORDINATOR_SEED_CONSTANT,
     solana_program_test::BanksClient,
     solana_sdk::{
         instruction::Instruction,
@@ -18,15 +19,21 @@ pub async fn set_coordinator_emission_config(
     staker_pct: u64,
     crunch_fund_pct: u64,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let pool_config =
-        Pubkey::find_program_address(&[COORDINATOR_POOL_CONFIG.as_bytes()], &coordinator_pool::ID)
-            .0;
+    let pool_config = pool_pda::pool_config_pda();
+    let seasons_pda = pool_pda::seasons_pda();
 
-    let seasons_pda =
-        Pubkey::find_program_address(&[SEASONS_SEED.as_bytes()], &coordinator_pool::ID).0;
+    let coordinator_pda = Pubkey::find_program_address(
+        &[
+            COORDINATOR_SEED_CONSTANT.as_bytes(),
+            coordinator.pubkey().as_ref(),
+        ],
+        &shared::ID,
+    )
+    .0;
 
     let accounts = coordinator_pool::accounts::SetCoordinatorEmissionConfig {
-        coordinator: coordinator.pubkey(),
+        signer: coordinator.pubkey(),
+        coordinator: coordinator_pda,
         pool_config,
         coordinator_pool_data: *pool_data_pubkey,
         seasons: seasons_pda,

@@ -1,8 +1,8 @@
 use {
-    crate::utils::helpers::submit_transaction,
+    crate::{coordinator_pool::pda as pool_pda, utils::helpers::submit_transaction},
     anchor_lang::{InstructionData, ToAccountMetas},
     anchor_spl::token::spl_token,
-    coordinator_pool::{accounts::ClaimCrunchEmissions, constants::ADDRESS_INDEX_MAP_ITEM_SEED},
+    coordinator_pool::accounts::ClaimCrunchEmissions,
     solana_program_test::BanksClient,
     solana_sdk::{
         instruction::Instruction,
@@ -23,13 +23,7 @@ pub async fn claim_cruncher_emissions(
     epoch_claim_record_provider: &Pubkey,
     address_index_map_item_override: Option<Pubkey>,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let (derived_map_item_pubkey, _) = Pubkey::find_program_address(
-        &[
-            ADDRESS_INDEX_MAP_ITEM_SEED.as_bytes(),
-            payer.pubkey().as_ref(),
-        ],
-        &coordinator_pool::ID,
-    );
+    let (derived_map_item_pubkey, _) = pool_pda::address_index_map_item_pda(&payer.pubkey());
 
     let target_map_item_pubkey = address_index_map_item_override.unwrap_or(derived_map_item_pubkey);
 

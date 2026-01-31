@@ -3241,6 +3241,161 @@ export type Coordinator = {
       ]
     },
     {
+      "name": "sweepTokenAccounts",
+      "discriminator": [
+        42,
+        177,
+        103,
+        23,
+        222,
+        245,
+        203,
+        41
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "coordinator",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ]
+          },
+          "relations": [
+            "crunch"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "usdcMint"
+        },
+        {
+          "name": "crunch",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "crunchName"
+              }
+            ]
+          }
+        },
+        {
+          "name": "rewardVaultAuthority",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  114,
+                  117,
+                  110,
+                  99,
+                  104,
+                  95,
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  95,
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              }
+            ]
+          }
+        },
+        {
+          "name": "rewardVault",
+          "writable": true,
+          "relations": [
+            "crunch"
+          ]
+        },
+        {
+          "name": "sourceTokenAccount",
+          "writable": true
+        },
+        {
+          "name": "tokenProgram",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": [
+        {
+          "name": "crunchName",
+          "type": "string"
+        }
+      ]
+    },
+    {
       "name": "updateBurnMarginPercentage",
       "discriminator": [
         121,
@@ -4166,6 +4321,21 @@ export type Coordinator = {
       "code": 6034,
       "name": "invalidHotkey",
       "msg": "Invalid hotkey"
+    },
+    {
+      "code": 6035,
+      "name": "sweepTokenAccountsInvalidTokenAccount",
+      "msg": "Invalid token account in sweep_token_accounts"
+    },
+    {
+      "code": 6036,
+      "name": "sweepTokenAccountsInvalidTokenAccountOwner",
+      "msg": "Invalid token account owner in sweep_token_accounts"
+    },
+    {
+      "code": 6037,
+      "name": "sweepTokenAccountsMintMismatch",
+      "msg": "Invalid mint in sweep_token_accounts"
     }
   ],
   "types": [
