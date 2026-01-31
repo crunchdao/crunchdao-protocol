@@ -151,6 +151,8 @@ pub enum CoordinatorPoolError {
     EpochClaimNeedsAdvance,
     #[msg("Cruncher claim record is missing")]
     MissingCruncherClaimRecord,
+    #[msg("Coordinator must be active")]
+    CoordinatorNotActive,
     DelegationUnderflow,
     DelegationOverflow,
 }

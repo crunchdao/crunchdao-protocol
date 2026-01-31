@@ -4,6 +4,7 @@ use crate::constants::{
 use crate::errors::CoordinatorPoolError;
 
 use crate::state::address_index_map::MAX_ADDRESS_INDICES;
+use crate::state::coordinator_pool::CoordinatorPoolData;
 use crate::state::epoch_claim_record::EpochClaimRecord;
 use crate::state::{
     address_index_map::{AddressIndexMapItem, AddressIndexMapper},
@@ -41,9 +42,13 @@ pub struct MapAddressToNextIndex<'info> {
     #[account(
         seeds = [COORDINATOR_POOL_CONFIG.as_bytes()],
         bump,
-        has_one = address_index_map
+        has_one = address_index_map,
+        has_one = coordinator_pool_data
     )]
     pub pool_config: Account<'info, CoordinatorPoolConfig>,
+
+    #[account()]
+    pub coordinator_pool_data: AccountLoader<'info, CoordinatorPoolData>,
 
     #[account(mut)]
     pub address_index_map: AccountLoader<'info, AddressIndexMapper>,
@@ -75,7 +80,21 @@ pub fn map_address_to_next_index(
     ctx: Context<MapAddressToNextIndex>,
     address: Pubkey,
 ) -> Result<()> {
-    require_crunch_from_coordinator(&ctx.accounts.crunch, &ctx.accounts.payer.key())?;
+    let coordinator_pool_data = ctx.accounts.coordinator_pool_data.load()?;
+    let pool_config = &ctx.accounts.pool_config;
+    let coordinator_wallet = ctx.accounts.payer.key();
+
+    let coordinator_index = coordinator_pool_data.get_coordinator_index(&coordinator_wallet)?;
+    require!(
+        coordinator_pool_data.is_active_coordinator(
+            coordinator_index,
+            pool_config.coordinator_min_active_stake,
+            pool_config.coordinator_min_activation_selfstake
+        ),
+        CoordinatorPoolError::CoordinatorNotActive
+    );
+
+    require_crunch_from_coordinator(&ctx.accounts.crunch, &coordinator_wallet)?;
     require_eq!(
         ctx.accounts.payout_claim_record.crunch,
         ctx.accounts.crunch.key(),
