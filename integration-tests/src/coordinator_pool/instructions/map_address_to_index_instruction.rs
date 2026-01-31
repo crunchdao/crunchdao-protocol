@@ -269,7 +269,7 @@ pub async fn invoke_map_address(env: &mut MapAddressEnv) -> Result<(), Box<dyn s
         &env.crunch_pubkey,
         &env.claim_record_pubkey,
         &env.ctx.pool_config_pubkey,
-        &env.ctx.coordinator_pool_data.pubkey(),
+        &env.ctx.pool_data.pubkey(),
         &env.ctx.address_index_map.pubkey(),
     )
     .await
