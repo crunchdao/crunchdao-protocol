@@ -146,6 +146,10 @@ pub fn crunch_model_advance(
                 .iter()
                 .find(|acc| acc.key() == expected_shard_address)
                 .ok_or(CoordinatorPoolError::ShardAccountNotProvided)?;
+            require!(
+                *shard_account.owner == crate::ID,
+                CoordinatorPoolError::InvalidAccountOwner
+            );
 
             // Deserialize the shard (use scope to drop immutable borrow)
             let mut shard = {
