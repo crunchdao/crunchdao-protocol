@@ -90,8 +90,11 @@ pub struct ClaimModelRewards<'info> {
     #[account(mut, owner = staking::id())]
     pub stake_positions: AccountLoader<'info, staking::state::PositionData>,
 
-    /// Owner of the stake account being slashed
-    /// CHECK: Derived from stake account PDA
+    /// Owner of the stake account - must match the cruncher wallet from the claim record
+    #[account(
+        constraint = stake_account_owner.key() == model_rewards_claim_record.cruncher_wallet
+            @ CoordinatorPoolError::InvalidStakeAccountOwner
+    )]
     pub stake_account_owner: UncheckedAccount<'info>,
 
     /// CHECK: Validated as PDA by staking program

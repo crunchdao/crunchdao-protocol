@@ -177,4 +177,6 @@ pub enum CoordinatorPoolError {
     FailedToSerializeShard,
     #[msg("Model not found in shard")]
     ModelNotFoundInShard,
+    #[msg("Stake account owner does not match the cruncher wallet")]
+    InvalidStakeAccountOwner,
 }
