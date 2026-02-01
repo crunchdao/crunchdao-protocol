@@ -1,12 +1,28 @@
 use crate::constants::{
     ANCHOR_DISCRIMINATOR, CRUNCH_MODEL_POOL_SEED, CRUNCH_MODEL_POOL_SHARD_SEED,
 };
+use crate::errors::CoordinatorPoolError;
 use crate::state::{CrunchModelPool, CrunchModelShard};
+use crate::utils::utils::require_crunch_from_coordinator;
 use anchor_lang::prelude::*;
+use shared::constants::COORDINATOR_SEED_CONSTANT;
+use shared::coordinator::{Coordinator, CoordinatorState};
 use staking::utils::get_current_epoch;
 
 #[derive(Accounts)]
 pub struct InitializeCrunchModelPool<'info> {
+    #[account(mut)]
+    pub payer: Signer<'info>,
+
+    #[account(
+        mut,
+        seeds = [COORDINATOR_SEED_CONSTANT.as_bytes(), payer.key().as_ref()],
+        bump = coordinator.bump,
+        constraint = coordinator.state == CoordinatorState::Approved @ CoordinatorPoolError::OnlyApprovedCoordinatorsAllowed,
+        seeds::program = shared::ID,
+    )]
+    pub coordinator: Account<'info, Coordinator>,
+
     #[account(
         init,
         payer = payer,
@@ -33,9 +49,6 @@ pub struct InitializeCrunchModelPool<'info> {
     #[account()]
     pub crunch: UncheckedAccount<'info>,
 
-    #[account(mut)]
-    pub payer: Signer<'info>,
-
     pub system_program: Program<'info, System>,
 }
 
@@ -45,6 +58,11 @@ pub fn initialize_crunch_model_pool(
     c_fac: u64,
     mm_fac: u64,
 ) -> Result<()> {
+    let payer = &ctx.accounts.payer;
+    let crunch = &ctx.accounts.crunch;
+
+    require_crunch_from_coordinator(crunch, &payer.key).unwrap();
+
     let crunch_model_pool = &mut ctx.accounts.crunch_model_pool;
     let first_shard = &mut ctx.accounts.first_shard;
 

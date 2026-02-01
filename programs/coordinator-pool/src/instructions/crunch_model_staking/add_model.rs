@@ -6,7 +6,8 @@ use crate::state::{get_shard_index, CrunchModelPool, CrunchModelShard, MODELS_PE
 use crate::utils::utils::require_crunch_from_coordinator;
 use anchor_lang::prelude::*;
 use shared::checkpoint::CheckpointClaimRecord;
-use shared::constants::CHECKPOINT_CLAIM_RECORD_SEED_CONSTANT;
+use shared::constants::{CHECKPOINT_CLAIM_RECORD_SEED_CONSTANT, COORDINATOR_SEED_CONSTANT};
+use shared::coordinator::{Coordinator, CoordinatorState};
 use shared::crunch_models::CrunchModels;
 use shared::model::Model;
 
@@ -15,6 +16,15 @@ use shared::model::Model;
 pub struct AddCrunchModel<'info> {
     #[account(mut)]
     pub payer: Signer<'info>,
+
+    #[account(
+        mut,
+        seeds = [COORDINATOR_SEED_CONSTANT.as_bytes(), payer.key().as_ref()],
+        bump = coordinator.bump,
+        constraint = coordinator.state == CoordinatorState::Approved @ CoordinatorPoolError::OnlyApprovedCoordinatorsAllowed,
+        seeds::program = shared::ID,
+    )]
+    pub coordinator: Account<'info, Coordinator>,
 
     /// CHECK: The crunch this pool belongs to
     #[account()]
@@ -59,10 +69,10 @@ pub struct AddCrunchModel<'info> {
 pub fn add_crunch_model(ctx: Context<AddCrunchModel>, model_shard_index: u8) -> Result<()> {
     let crunch_model_pool = &mut ctx.accounts.crunch_model_pool;
     let crunch_models = &ctx.accounts.crunch_models;
-    let payer = &ctx.accounts.payer;
     let model = &ctx.accounts.model;
     let payout_claim_record = &ctx.accounts.payout_claim_record;
 
+    let payer = &ctx.accounts.payer;
     let crunch = &ctx.accounts.crunch;
     require_crunch_from_coordinator(crunch, &payer.key).unwrap();
 
