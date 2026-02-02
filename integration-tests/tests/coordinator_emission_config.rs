@@ -175,7 +175,7 @@ async fn test_update_coordinator_emission_config_correct_split() {
 async fn test_update_coordinator_emission_config_coordinator_not_in_pool() {
     let mut ctx = setup(SetupProps {
         init_coordinator_pool: true,
-        init_coordinator: false,
+        init_coordinator: true,
         init_staking: true,
         init_mint: true,
     })
@@ -185,6 +185,8 @@ async fn test_update_coordinator_emission_config_coordinator_not_in_pool() {
     initialise_seasons(&mut ctx.banks_client, &ctx.payer)
         .await
         .unwrap();
+
+    // Note: coordinator is registered and approved, but NOT added to the pool
 
     let (coordinator_pct, staker_pct, crunch_fund_pct) = valid_emission_config();
 

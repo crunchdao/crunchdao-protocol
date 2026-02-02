@@ -91,6 +91,10 @@ async fn test_cruncher_epoch_emissions_claim_succeeds() {
         .await
         .unwrap();
 
+    // Inject stake for coordinator to make them "active"
+    // (required by the CoordinatorNotActive check in map_address_to_index)
+    inject_coordinator_stake(&mut ctx, &coordinator_wallet, 200_000_000, 200_000_000).await;
+
     // Fund cruncher for transaction fees
     fund_signer(&mut ctx, &cruncher_wallet, 10_000_000);
 
@@ -128,6 +132,7 @@ async fn test_cruncher_epoch_emissions_claim_succeeds() {
         &crunch_pubkey,
         &claim_record_pda,
         &ctx.pool_config_pubkey,
+        &ctx.pool_data.pubkey(),
         &ctx.address_index_map.pubkey(),
     )
     .await
@@ -398,4 +403,18 @@ fn fund_signer(ctx: &mut TestContext, signer: &Pubkey, lamports: u64) {
     };
     ctx.program_context
         .set_account(signer, &AccountSharedData::from(account));
+}
+
+async fn inject_coordinator_stake(
+    ctx: &mut TestContext,
+    coordinator: &Pubkey,
+    delegated_stake: u64,
+    self_stake: u64,
+) {
+    let coordinator_index = find_coordinator_index(ctx, coordinator).await;
+    mutate_pool_data(ctx, |pool_data| {
+        pool_data.del_state[coordinator_index].total_delegation = delegated_stake;
+        pool_data.self_del_state[coordinator_index].total_delegation = self_stake;
+    })
+    .await;
 }

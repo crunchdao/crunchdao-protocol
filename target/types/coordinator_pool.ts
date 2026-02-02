@@ -226,11 +226,75 @@ export type CoordinatorPool = {
       ],
       "accounts": [
         {
-          "name": "coordinator",
+          "name": "signer",
           "docs": [
             "The coordinator creating the emission checkpoint (must be a signer)"
           ],
           "signer": true
+        },
+        {
+          "name": "coordinator",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                169,
+                168,
+                64,
+                17,
+                32,
+                236,
+                229,
+                232,
+                159,
+                68,
+                110,
+                254,
+                208,
+                135,
+                241,
+                45,
+                163,
+                104,
+                128,
+                72,
+                85,
+                242,
+                41,
+                236,
+                200,
+                5,
+                13,
+                7,
+                71,
+                177,
+                7,
+                197
+              ]
+            }
+          }
         },
         {
           "name": "crunch"
@@ -3043,6 +3107,12 @@ export type CoordinatorPool = {
           }
         },
         {
+          "name": "coordinatorPoolData",
+          "relations": [
+            "poolConfig"
+          ]
+        },
+        {
           "name": "addressIndexMap",
           "writable": true,
           "relations": [
@@ -3564,8 +3634,72 @@ export type CoordinatorPool = {
       ],
       "accounts": [
         {
-          "name": "coordinator",
+          "name": "signer",
           "signer": true
+        },
+        {
+          "name": "coordinator",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                169,
+                168,
+                64,
+                17,
+                32,
+                236,
+                229,
+                232,
+                159,
+                68,
+                110,
+                254,
+                208,
+                135,
+                241,
+                45,
+                163,
+                104,
+                128,
+                72,
+                85,
+                242,
+                41,
+                236,
+                200,
+                5,
+                13,
+                7,
+                71,
+                177,
+                7,
+                197
+              ]
+            }
+          }
         },
         {
           "name": "poolConfig",
@@ -3661,8 +3795,72 @@ export type CoordinatorPool = {
       ],
       "accounts": [
         {
-          "name": "coordinator",
+          "name": "signer",
           "signer": true
+        },
+        {
+          "name": "coordinator",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                169,
+                168,
+                64,
+                17,
+                32,
+                236,
+                229,
+                232,
+                159,
+                68,
+                110,
+                254,
+                208,
+                135,
+                241,
+                45,
+                163,
+                104,
+                128,
+                72,
+                85,
+                242,
+                41,
+                236,
+                200,
+                5,
+                13,
+                7,
+                71,
+                177,
+                7,
+                197
+              ]
+            }
+          }
         },
         {
           "name": "crunch"
@@ -6000,83 +6198,83 @@ export type CoordinatorPool = {
     },
     {
       "code": 6054,
+      "name": "missingCrunchFundConfig",
+      "msg": "Crunch needs fund config"
+    },
+    {
+      "code": 6055,
       "name": "invalidCoordinatorInSlashEvent",
       "msg": "Invalid coordinator in slash event"
     },
     {
-      "code": 6055,
+      "code": 6056,
       "name": "tooManyCrunchers",
       "msg": "Too many crunchers for checkpoint"
     },
     {
-      "code": 6056,
+      "code": 6057,
       "name": "tooManyComputeProviders",
       "msg": "Too many compute providers for checkpoint"
     },
     {
-      "code": 6057,
+      "code": 6058,
       "name": "tooManyDataProviders",
       "msg": "Too many data providers for checkpoint"
     },
     {
-      "code": 6058,
+      "code": 6059,
       "name": "rewardProgramAuthorityRequired",
       "msg": "Only reward program authority can perform this action"
     },
     {
-      "code": 6059,
+      "code": 6060,
       "name": "invalidEmissionCheckpointsAccount",
       "msg": "Invalid emission checkpoints account"
     },
     {
-      "code": 6060,
+      "code": 6061,
       "name": "invalidCrunchState",
       "msg": "Crunch must be in Started state"
     },
     {
-      "code": 6061,
+      "code": 6062,
       "name": "mismatchedCruncherArrayLengths",
       "msg": "Cruncher pubkeys and rewards arrays must have the same length"
     },
     {
-      "code": 6062,
+      "code": 6063,
       "name": "mismatchedComputeProviderArrayLengths",
       "msg": "Compute provider pubkeys and rewards arrays must have the same length"
     },
     {
-      "code": 6063,
+      "code": 6064,
       "name": "mismatchedDataProviderArrayLengths",
       "msg": "Data provider pubkeys and rewards arrays must have the same length"
     },
     {
-      "code": 6064,
+      "code": 6065,
       "name": "invalidCoordinatorForCrunch",
       "msg": "The coordinator does not own this crunch"
     },
     {
-      "code": 6065,
+      "code": 6066,
       "name": "checkpointBufferNeedsAdvancing",
       "msg": "Advance epoch before adding more emission checkpoints"
     },
     {
-      "code": 6066,
+      "code": 6067,
       "name": "onlyApprovedCoordinatorsAllowed",
       "msg": "Only Approved Coordinators are allowed"
     },
     {
-      "code": 6067,
+      "code": 6068,
       "name": "onlyValidCrunchersAllowed",
       "msg": "Only valid crunchers are allowed"
     },
     {
-      "code": 6068,
+      "code": 6069,
       "name": "invalidAddressIndexMap",
       "msg": "Invalid address index map"
-    },
-    {
-      "code": 6069,
-      "name": "invalidAccountOwner",
-      "msg": "Invalid owner of account"
     },
     {
       "code": 6070,
@@ -6150,10 +6348,15 @@ export type CoordinatorPool = {
     },
     {
       "code": 6084,
-      "name": "delegationUnderflow"
+      "name": "coordinatorNotActive",
+      "msg": "Coordinator must be active"
     },
     {
       "code": 6085,
+      "name": "delegationUnderflow"
+    },
+    {
+      "code": 6086,
       "name": "delegationOverflow"
     },
     {

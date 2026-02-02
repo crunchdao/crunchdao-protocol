@@ -14,6 +14,7 @@ import {
   getDepositAddress,
   advanceEpoch,
   PoolConfigAnchor,
+  approveCoordinator,
 } from "@crunchdao/sdk";
 import { CoordinatorPoolIDL, Staking } from "@crunchdao/programs";
 import {
@@ -27,6 +28,7 @@ import {
   initializeTestAccounts,
   STAKING_ADMIN_KEYPAIR,
   mintCrnchTo,
+  AUTHORITY_KEYPAIR,
 } from "./spec.accounts.initialize";
 
 const COORDINATOR_POOL_PROGRAM_ID = new PublicKey(CoordinatorPoolIDL.address);
@@ -119,6 +121,18 @@ describe("Slash Event Creation E2E Test", () => {
           throw error;
         }
       }
+      // Approve the coordinator (admin action)
+      const authorityProgram = await setupProgram(AUTHORITY_KEYPAIR);
+      await approveCoordinator(authorityProgram, COORDINATOR_KEYPAIR.publicKey);
+    });
+
+    it("should advance before things are claimable", async () => {
+      try {
+        let poolProgram = await setupCoordinatorPoolProgram(STAKING_ADMIN_KEYPAIR);
+        await advanceEpoch(poolProgram);
+      } catch {
+        //assume the epoch was already advanced
+      }
     });
 
     it("stakes some self stake positions for the coordinator", async () => {
@@ -143,15 +157,6 @@ describe("Slash Event Creation E2E Test", () => {
       } catch (error) {
         log.error("Error staking to coordinator:", error);
         throw error;
-      }
-    });
-
-    it("should adance before things are claimable", async () => {
-      try {
-        let poolProgram = await setupCoordinatorPoolProgram(STAKING_ADMIN_KEYPAIR);
-        await advanceEpoch(poolProgram);
-      } catch {
-        //assume the epoch was already advanced
       }
     });
 

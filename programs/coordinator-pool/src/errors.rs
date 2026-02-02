@@ -91,6 +91,8 @@ pub enum CoordinatorPoolError {
     InvalidEmissionPercentage,
     #[msg("Season is locked")]
     SeasonIsLocked,
+    #[msg("Crunch needs fund config")]
+    MissingCrunchFundConfig,
     #[msg("Invalid coordinator in slash event")]
     InvalidCoordinatorInSlashEvent,
     #[msg("Too many crunchers for checkpoint")]
@@ -151,6 +153,8 @@ pub enum CoordinatorPoolError {
     EpochClaimNeedsAdvance,
     #[msg("Cruncher claim record is missing")]
     MissingCruncherClaimRecord,
+    #[msg("Coordinator must be active")]
+    CoordinatorNotActive,
     DelegationUnderflow,
     DelegationOverflow,
     #[msg("Model not found in shard")]
