@@ -233,7 +233,7 @@ pub mod coordinator_pool {
         instructions::register_provider::register_provider(ctx, address)
     }
 
-    pub fn initialize_pool_header(
+    pub fn initialize_crunch_model_pool(
         ctx: Context<InitializeCrunchModelPool>,
         staking_threshold: u64,
         c_fac: u64,
@@ -247,7 +247,7 @@ pub mod coordinator_pool {
         )
     }
 
-    pub fn add_model(ctx: Context<AddCrunchModel>, model_shard_index: u8) -> Result<()> {
+    pub fn add_crunch_model(ctx: Context<AddCrunchModel>, model_shard_index: u8) -> Result<()> {
         instructions::crunch_model_staking::add_crunch_model(ctx, model_shard_index)
     }
 

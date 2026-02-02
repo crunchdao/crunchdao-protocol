@@ -213,194 +213,16 @@ export type CoordinatorPool = {
       ]
     },
     {
-      "name": "addEmissionCheckpoint",
+      "name": "addCrunchModel",
       "discriminator": [
-        199,
-        71,
-        38,
-        40,
-        156,
-        223,
-        249,
-        223
-      ],
-      "accounts": [
-        {
-          "name": "signer",
-          "docs": [
-            "The coordinator creating the emission checkpoint (must be a signer)"
-          ],
-          "signer": true
-        },
-        {
-          "name": "coordinator",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  111,
-                  114,
-                  100,
-                  105,
-                  110,
-                  97,
-                  116,
-                  111,
-                  114
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "signer"
-              }
-            ],
-            "program": {
-              "kind": "const",
-              "value": [
-                169,
-                168,
-                64,
-                17,
-                32,
-                236,
-                229,
-                232,
-                159,
-                68,
-                110,
-                254,
-                208,
-                135,
-                241,
-                45,
-                163,
-                104,
-                128,
-                72,
-                85,
-                242,
-                41,
-                236,
-                200,
-                5,
-                13,
-                7,
-                71,
-                177,
-                7,
-                197
-              ]
-            }
-          }
-        },
-        {
-          "name": "crunch"
-        },
-        {
-          "name": "poolConfig",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  111,
-                  114,
-                  100,
-                  105,
-                  110,
-                  97,
-                  116,
-                  111,
-                  114,
-                  95,
-                  112,
-                  111,
-                  111,
-                  108,
-                  95,
-                  99,
-                  111,
-                  110,
-                  102,
-                  105,
-                  103,
-                  95,
-                  118,
-                  51
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "coordinatorPoolData",
-          "relations": [
-            "poolConfig"
-          ]
-        },
-        {
-          "name": "emissionCheckpointsBuffer",
-          "writable": true,
-          "relations": [
-            "poolConfig"
-          ]
-        },
-        {
-          "name": "addressIndexMap",
-          "relations": [
-            "poolConfig"
-          ]
-        }
-      ],
-      "args": [
-        {
-          "name": "cruncherRewards",
-          "type": {
-            "vec": {
-              "defined": {
-                "name": "cruncherRewardRequest"
-              }
-            }
-          }
-        },
-        {
-          "name": "computeProviderRewards",
-          "type": {
-            "vec": {
-              "defined": {
-                "name": "providerRewardRequest"
-              }
-            }
-          }
-        },
-        {
-          "name": "dataProviderRewards",
-          "type": {
-            "vec": {
-              "defined": {
-                "name": "providerRewardRequest"
-              }
-            }
-          }
-        }
-      ]
-    },
-    {
-      "name": "addModel",
-      "discriminator": [
-        229,
-        104,
-        246,
-        12,
-        52,
-        255,
-        70,
-        192
+        212,
+        25,
+        119,
+        210,
+        100,
+        93,
+        81,
+        140
       ],
       "accounts": [
         {
@@ -657,6 +479,184 @@ export type CoordinatorPool = {
         {
           "name": "modelShardIndex",
           "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "addEmissionCheckpoint",
+      "discriminator": [
+        199,
+        71,
+        38,
+        40,
+        156,
+        223,
+        249,
+        223
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "docs": [
+            "The coordinator creating the emission checkpoint (must be a signer)"
+          ],
+          "signer": true
+        },
+        {
+          "name": "coordinator",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                169,
+                168,
+                64,
+                17,
+                32,
+                236,
+                229,
+                232,
+                159,
+                68,
+                110,
+                254,
+                208,
+                135,
+                241,
+                45,
+                163,
+                104,
+                128,
+                72,
+                85,
+                242,
+                41,
+                236,
+                200,
+                5,
+                13,
+                7,
+                71,
+                177,
+                7,
+                197
+              ]
+            }
+          }
+        },
+        {
+          "name": "crunch"
+        },
+        {
+          "name": "poolConfig",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  51
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "coordinatorPoolData",
+          "relations": [
+            "poolConfig"
+          ]
+        },
+        {
+          "name": "emissionCheckpointsBuffer",
+          "writable": true,
+          "relations": [
+            "poolConfig"
+          ]
+        },
+        {
+          "name": "addressIndexMap",
+          "relations": [
+            "poolConfig"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "cruncherRewards",
+          "type": {
+            "vec": {
+              "defined": {
+                "name": "cruncherRewardRequest"
+              }
+            }
+          }
+        },
+        {
+          "name": "computeProviderRewards",
+          "type": {
+            "vec": {
+              "defined": {
+                "name": "providerRewardRequest"
+              }
+            }
+          }
+        },
+        {
+          "name": "dataProviderRewards",
+          "type": {
+            "vec": {
+              "defined": {
+                "name": "providerRewardRequest"
+              }
+            }
+          }
         }
       ]
     },
@@ -2525,190 +2525,16 @@ export type CoordinatorPool = {
       "args": []
     },
     {
-      "name": "initializePool",
+      "name": "initializeCrunchModelPool",
       "discriminator": [
-        95,
-        180,
-        10,
-        172,
-        84,
-        174,
-        232,
-        40
-      ],
-      "accounts": [
-        {
-          "name": "payer",
-          "writable": true,
-          "signer": true
-        },
-        {
-          "name": "configAccount",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  115,
-                  116,
-                  97,
-                  107,
-                  105,
-                  110,
-                  103,
-                  95,
-                  99,
-                  111,
-                  110,
-                  102,
-                  105,
-                  103,
-                  95,
-                  118,
-                  52
-                ]
-              }
-            ],
-            "program": {
-              "kind": "const",
-              "value": [
-                169,
-                202,
-                79,
-                162,
-                214,
-                0,
-                103,
-                140,
-                93,
-                112,
-                225,
-                254,
-                194,
-                108,
-                113,
-                202,
-                248,
-                183,
-                255,
-                110,
-                86,
-                23,
-                64,
-                127,
-                228,
-                48,
-                80,
-                185,
-                69,
-                252,
-                94,
-                35
-              ]
-            }
-          }
-        },
-        {
-          "name": "coordinatorPoolData",
-          "writable": true
-        },
-        {
-          "name": "emissionCheckpointsBuffer",
-          "writable": true
-        },
-        {
-          "name": "addressIndexMap",
-          "writable": true
-        },
-        {
-          "name": "poolConfig",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  111,
-                  114,
-                  100,
-                  105,
-                  110,
-                  97,
-                  116,
-                  111,
-                  114,
-                  95,
-                  112,
-                  111,
-                  111,
-                  108,
-                  95,
-                  99,
-                  111,
-                  110,
-                  102,
-                  105,
-                  103,
-                  95,
-                  118,
-                  51
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "slashCustody"
-        },
-        {
-          "name": "systemProgram",
-          "address": "11111111111111111111111111111111"
-        }
-      ],
-      "args": [
-        {
-          "name": "rewardProgramAuthority",
-          "type": "pubkey"
-        },
-        {
-          "name": "baseEmission",
-          "type": "u64"
-        },
-        {
-          "name": "coordinatorMinActivationSelfstake",
-          "type": "u64"
-        },
-        {
-          "name": "coordinatorMinActiveStake",
-          "type": "u64"
-        },
-        {
-          "name": "coordinatorMaxEffectiveStake",
-          "type": "u64"
-        },
-        {
-          "name": "coordinatorFundPct",
-          "type": "u64"
-        },
-        {
-          "name": "stakerFundPct",
-          "type": "u64"
-        }
-      ]
-    },
-    {
-      "name": "initializePoolHeader",
-      "discriminator": [
-        199,
-        35,
-        252,
-        70,
-        40,
-        126,
-        223,
-        152
+        250,
+        179,
+        122,
+        193,
+        28,
+        23,
+        197,
+        162
       ],
       "accounts": [
         {
@@ -2880,6 +2706,180 @@ export type CoordinatorPool = {
         },
         {
           "name": "mmFac",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "initializePool",
+      "discriminator": [
+        95,
+        180,
+        10,
+        172,
+        84,
+        174,
+        232,
+        40
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "configAccount",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  52
+                ]
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                169,
+                202,
+                79,
+                162,
+                214,
+                0,
+                103,
+                140,
+                93,
+                112,
+                225,
+                254,
+                194,
+                108,
+                113,
+                202,
+                248,
+                183,
+                255,
+                110,
+                86,
+                23,
+                64,
+                127,
+                228,
+                48,
+                80,
+                185,
+                69,
+                252,
+                94,
+                35
+              ]
+            }
+          }
+        },
+        {
+          "name": "coordinatorPoolData",
+          "writable": true
+        },
+        {
+          "name": "emissionCheckpointsBuffer",
+          "writable": true
+        },
+        {
+          "name": "addressIndexMap",
+          "writable": true
+        },
+        {
+          "name": "poolConfig",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  51
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "slashCustody"
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "rewardProgramAuthority",
+          "type": "pubkey"
+        },
+        {
+          "name": "baseEmission",
+          "type": "u64"
+        },
+        {
+          "name": "coordinatorMinActivationSelfstake",
+          "type": "u64"
+        },
+        {
+          "name": "coordinatorMinActiveStake",
+          "type": "u64"
+        },
+        {
+          "name": "coordinatorMaxEffectiveStake",
+          "type": "u64"
+        },
+        {
+          "name": "coordinatorFundPct",
+          "type": "u64"
+        },
+        {
+          "name": "stakerFundPct",
           "type": "u64"
         }
       ]

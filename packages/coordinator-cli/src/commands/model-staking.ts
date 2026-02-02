@@ -1,0 +1,396 @@
+import chalk from "chalk";
+import { PublicKey } from "@solana/web3.js";
+import {
+  EnhancedBaseCommand,
+  createTableWithoutBorders,
+  formatAddressWithLink,
+} from "@crunchdao/shared-cli";
+import {
+  initializeCrunchModelPoolInstruction,
+  addModelInstruction,
+  updateStakingThresholdInstruction,
+  updateCFacInstruction,
+  updateMmFacInstruction,
+  crunchModelAdvanceInstruction,
+  getCrunchModelPool,
+  getCrunchModelShard,
+  getCrunchModelPoolAddress,
+  getCrunchModelShardAddress,
+  CruncherModelAdvanceRequest,
+} from "@crunchdao/sdk";
+import { CrunchAccountServiceWithContext } from "@crunchdao/sdk";
+import * as fs from "fs";
+
+export class InitializeModelPoolCommand extends EnhancedBaseCommand {
+  async execute(
+    crunchName: string,
+    stakingThreshold: string,
+    cFac: string,
+    mmFac: string
+  ): Promise<void> {
+    const crunchAccountService = CrunchAccountServiceWithContext({
+      program: this.coordinatorProgram,
+    });
+
+    const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
+
+    try {
+      await this.executeOrProposeInstructions(async () => {
+        return [
+          await initializeCrunchModelPoolInstruction(
+            this.coordinatorPoolProgram,
+            crunchAddress,
+            BigInt(stakingThreshold),
+            BigInt(cFac),
+            BigInt(mmFac),
+            this.getSigner()
+          ),
+        ];
+      }, `Initialize model pool for crunch "${crunchName}"`);
+
+      if (!this.isMultisigMode()) {
+        this.displayActionComplete(`Model pool initialized for "${crunchName}"`, false);
+
+        const poolAddress = getCrunchModelPoolAddress(crunchAddress);
+        const table = createTableWithoutBorders();
+        table.push(
+          [chalk.gray("Crunch:"), formatAddressWithLink(crunchAddress.toBase58(), this.network)],
+          [chalk.gray("Model Pool:"), formatAddressWithLink(poolAddress.toBase58(), this.network)],
+          [chalk.gray("Staking Threshold:"), chalk.white(stakingThreshold)],
+          [chalk.gray("C Factor:"), chalk.white(cFac)],
+          [chalk.gray("MM Factor:"), chalk.white(mmFac)]
+        );
+        console.log(table.toString());
+      }
+    } catch (error) {
+      this.handleTransactionError(error, crunchName);
+    }
+  }
+}
+
+export class AddModelCommand extends EnhancedBaseCommand {
+  async execute(crunchName: string, modelId: string): Promise<void> {
+    const crunchAccountService = CrunchAccountServiceWithContext({
+      program: this.coordinatorProgram,
+    });
+
+    const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
+
+    // Get crunch models to find the model by ID
+    const crunchModels = await crunchAccountService.getCrunchModels(crunchAddress);
+    const crunchModelsAddress = crunchModels.address;
+
+    // Fetch all models to find the one with matching ID
+    let foundModel: { address: PublicKey; cruncherIndex: number } | null = null;
+    for (const activeModel of crunchModels.account.models) {
+      try {
+        const modelAccount = await crunchAccountService.getModelByAddress(activeModel.modelKey);
+        if (modelAccount && modelAccount.id === modelId) {
+          foundModel = {
+            address: activeModel.modelKey,
+            cruncherIndex: activeModel.cruncherIndex,
+          };
+          break;
+        }
+      } catch {
+        // Skip models that can't be fetched
+      }
+    }
+
+    if (!foundModel) {
+      console.error(chalk.red(`Model with ID "${modelId}" not found in crunch "${crunchName}"`));
+      process.exit(1);
+    }
+
+    // Get the cruncher to find the owner wallet
+    // The cruncher PDA is stored in the model.owner field
+    const modelAccount = await crunchAccountService.getModelByAddress(foundModel.address);
+    let ownerWallet: PublicKey | null = null;
+
+    if (modelAccount) {
+      // model.owner is the cruncher PDA, fetch the cruncher to get the wallet
+      const cruncherAccount = await this.coordinatorProgram.account.cruncher.fetch(
+        modelAccount.owner
+      );
+      ownerWallet = cruncherAccount.owner;
+    }
+
+    if (!ownerWallet) {
+      console.error(chalk.red(`Could not find owner wallet for model "${modelId}"`));
+      process.exit(1);
+    }
+
+    // Get current pool to determine shard index
+    const pool = await getCrunchModelPool(this.coordinatorPoolProgram, crunchAddress);
+    const shardIndexNum = Math.floor(Number(pool.numModels) / 100);
+
+    try {
+      await this.executeOrProposeInstructions(async () => {
+        return [
+          await addModelInstruction(
+            this.coordinatorPoolProgram,
+            crunchAddress,
+            crunchModelsAddress,
+            foundModel!.address,
+            ownerWallet!,
+            shardIndexNum,
+            this.getSigner()
+          ),
+        ];
+      }, `Add model "${modelId}" to crunch "${crunchName}"`);
+
+      if (!this.isMultisigMode()) {
+        this.displayActionComplete(`Model added to "${crunchName}"`, false);
+
+        const table = createTableWithoutBorders();
+        table.push(
+          [chalk.gray("Model ID:"), chalk.white(modelId)],
+          [
+            chalk.gray("Model Address:"),
+            formatAddressWithLink(foundModel.address.toBase58(), this.network),
+          ],
+          [
+            chalk.gray("Owner Wallet:"),
+            formatAddressWithLink(ownerWallet.toBase58(), this.network),
+          ],
+          [chalk.gray("Shard Index:"), chalk.white(shardIndexNum.toString())]
+        );
+        console.log(table.toString());
+      }
+    } catch (error) {
+      this.handleTransactionError(error, crunchName);
+    }
+  }
+}
+
+export class UpdateModelPoolCommand extends EnhancedBaseCommand {
+  async executeStakingThreshold(crunchName: string, stakingThreshold: string): Promise<void> {
+    const crunchAccountService = CrunchAccountServiceWithContext({
+      program: this.coordinatorProgram,
+    });
+
+    const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
+
+    try {
+      await this.executeOrProposeInstructions(async () => {
+        return [
+          await updateStakingThresholdInstruction(
+            this.coordinatorPoolProgram,
+            crunchAddress,
+            BigInt(stakingThreshold),
+            this.getSigner()
+          ),
+        ];
+      }, `Update staking threshold to ${stakingThreshold} for crunch "${crunchName}"`);
+
+      if (!this.isMultisigMode()) {
+        this.displayActionComplete(`Staking threshold updated for "${crunchName}"`, false);
+      }
+    } catch (error) {
+      this.handleTransactionError(error, crunchName);
+    }
+  }
+
+  async executeCFac(crunchName: string, cFac: string): Promise<void> {
+    const crunchAccountService = CrunchAccountServiceWithContext({
+      program: this.coordinatorProgram,
+    });
+
+    const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
+
+    try {
+      await this.executeOrProposeInstructions(async () => {
+        return [
+          await updateCFacInstruction(
+            this.coordinatorPoolProgram,
+            crunchAddress,
+            BigInt(cFac),
+            this.getSigner()
+          ),
+        ];
+      }, `Update c_fac to ${cFac} for crunch "${crunchName}"`);
+
+      if (!this.isMultisigMode()) {
+        this.displayActionComplete(`C factor updated for "${crunchName}"`, false);
+      }
+    } catch (error) {
+      this.handleTransactionError(error, crunchName);
+    }
+  }
+
+  async executeMmFac(crunchName: string, mmFac: string): Promise<void> {
+    const crunchAccountService = CrunchAccountServiceWithContext({
+      program: this.coordinatorProgram,
+    });
+
+    const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
+
+    try {
+      await this.executeOrProposeInstructions(async () => {
+        return [
+          await updateMmFacInstruction(
+            this.coordinatorPoolProgram,
+            crunchAddress,
+            BigInt(mmFac),
+            this.getSigner()
+          ),
+        ];
+      }, `Update mm_fac to ${mmFac} for crunch "${crunchName}"`);
+
+      if (!this.isMultisigMode()) {
+        this.displayActionComplete(`MM factor updated for "${crunchName}"`, false);
+      }
+    } catch (error) {
+      this.handleTransactionError(error, crunchName);
+    }
+  }
+}
+
+export class ModelAdvanceCommand extends EnhancedBaseCommand {
+  async execute(crunchName: string, performanceFile: string): Promise<void> {
+    const crunchAccountService = CrunchAccountServiceWithContext({
+      program: this.coordinatorProgram,
+    });
+
+    const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
+
+    // Read and parse the performance file
+    const fileContent = fs.readFileSync(performanceFile, "utf-8");
+    const performanceData = JSON.parse(fileContent) as Array<{
+      model: string;
+      shardIndex: number;
+      corr: string;
+      mmc: string;
+    }>;
+
+    // Convert to CruncherModelAdvanceRequest format
+    const modelInputs: CruncherModelAdvanceRequest[] = performanceData.map((item) => ({
+      model: new PublicKey(item.model),
+      modelShardIndex: item.shardIndex,
+      corr: BigInt(item.corr),
+      mmc: BigInt(item.mmc),
+    }));
+
+    // Get unique shard indices and derive their addresses
+    const pool = await getCrunchModelPool(this.coordinatorPoolProgram, crunchAddress);
+    const poolAddress = getCrunchModelPoolAddress(crunchAddress);
+
+    // Get all shards that need to be included (0 to max shard)
+    const maxShardIndex = pool.numModels > 0 ? Math.floor((Number(pool.numModels) - 1) / 100) : 0;
+    const shardAddresses: PublicKey[] = [];
+    for (let i = 0; i <= maxShardIndex; i++) {
+      shardAddresses.push(getCrunchModelShardAddress(poolAddress, i));
+    }
+
+    try {
+      await this.executeOrProposeInstructions(async () => {
+        return [
+          await crunchModelAdvanceInstruction(
+            this.coordinatorPoolProgram,
+            crunchAddress,
+            modelInputs,
+            shardAddresses,
+            this.getSigner()
+          ),
+        ];
+      }, `Advance model pool for crunch "${crunchName}" with ${modelInputs.length} models`);
+
+      if (!this.isMultisigMode()) {
+        this.displayActionComplete(
+          `Model pool advanced for "${crunchName}" (${modelInputs.length} models)`,
+          false
+        );
+      }
+    } catch (error) {
+      this.handleTransactionError(error, crunchName);
+    }
+  }
+}
+
+export class GetModelPoolCommand extends EnhancedBaseCommand {
+  async execute(crunchName: string): Promise<void> {
+    const crunchAccountService = CrunchAccountServiceWithContext({
+      program: this.coordinatorProgram,
+    });
+
+    const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
+    const poolAddress = getCrunchModelPoolAddress(crunchAddress);
+
+    try {
+      const pool = await getCrunchModelPool(this.coordinatorPoolProgram, crunchAddress);
+
+      const table = createTableWithoutBorders();
+      table.push(
+        [chalk.gray("Crunch:"), formatAddressWithLink(crunchAddress.toBase58(), this.network)],
+        [chalk.gray("Model Pool:"), formatAddressWithLink(poolAddress.toBase58(), this.network)],
+        [chalk.gray("Last Updated Epoch:"), chalk.white(pool.lastUpdatedEpoch.toString())],
+        [chalk.gray("Number of Models:"), chalk.white(pool.numModels.toString())],
+        [chalk.gray("Total Stake:"), chalk.white(pool.totalStake.toString())],
+        [chalk.gray("Delta Stake:"), chalk.white(pool.deltaStake.toString())],
+        [chalk.gray("Staking Threshold:"), chalk.white(pool.stakingThreshold.toString())],
+        [chalk.gray("C Factor:"), chalk.white(pool.cFac.toString())],
+        [chalk.gray("MM Factor:"), chalk.white(pool.mmFac.toString())]
+      );
+      console.log(table.toString());
+    } catch (error: any) {
+      if (error.message?.includes("Account does not exist")) {
+        console.log(chalk.yellow(`No model pool found for crunch "${crunchName}"`));
+      } else {
+        throw error;
+      }
+    }
+  }
+}
+
+export class GetModelShardCommand extends EnhancedBaseCommand {
+  async execute(crunchName: string, shardIndex: string): Promise<void> {
+    const crunchAccountService = CrunchAccountServiceWithContext({
+      program: this.coordinatorProgram,
+    });
+
+    const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
+    const shardIndexNum = parseInt(shardIndex);
+
+    try {
+      const shard = await getCrunchModelShard(
+        this.coordinatorPoolProgram,
+        crunchAddress,
+        shardIndexNum
+      );
+
+      const poolAddress = getCrunchModelPoolAddress(crunchAddress);
+      const shardAddress = getCrunchModelShardAddress(poolAddress, shardIndexNum);
+
+      console.log(chalk.bold(`\nShard ${shardIndex} for crunch "${crunchName}":`));
+      console.log(
+        chalk.gray(`Address: ${formatAddressWithLink(shardAddress.toBase58(), this.network)}`)
+      );
+      console.log(
+        chalk.gray(`Pool: ${formatAddressWithLink(shard.pool.toBase58(), this.network)}`)
+      );
+      console.log(chalk.gray(`Models: ${shard.models.length}`));
+      console.log();
+
+      if (shard.models.length > 0) {
+        console.log(chalk.bold("Models:"));
+        for (const model of shard.models) {
+          const table = createTableWithoutBorders();
+          table.push(
+            [chalk.gray("  Model:"), formatAddressWithLink(model.model.toBase58(), this.network)],
+            [chalk.gray("  Cruncher Index:"), chalk.white(model.cruncherIndex.toString())],
+            [chalk.gray("  Total Stake:"), chalk.white(model.totalStake.toString())],
+            [chalk.gray("  Delta Stake:"), chalk.white(model.deltaStake.toString())]
+          );
+          console.log(table.toString());
+          console.log();
+        }
+      }
+    } catch (error: any) {
+      if (error.message?.includes("Account does not exist")) {
+        console.log(chalk.yellow(`No shard ${shardIndex} found for crunch "${crunchName}"`));
+      } else {
+        throw error;
+      }
+    }
+  }
+}

@@ -15,6 +15,12 @@ import { GetRewardsCommand } from "./commands/get-rewards";
 import { ClaimCommand } from "./commands/claim";
 import { ListStakeAccountsCommand } from "./commands/list-stake-accounts";
 import { ListPositionsAccountsCommand } from "./commands/list-positions-accounts";
+import {
+  StakeOnModelCommand,
+  UnstakeOnModelCommand,
+  ClaimModelRewardsCommand,
+  GetModelStakeCommand,
+} from "./commands/model-staking";
 
 const program = new Command();
 
@@ -131,6 +137,62 @@ program
     const opts = program.opts();
     const cmd = new ListPositionsAccountsCommand(opts);
     await cmd.execute();
+  });
+
+// Model staking commands
+const modelCommand = program.command("model").description("Model staking commands");
+
+modelCommand
+  .command("stake")
+  .description("Stake CRNCH on a model")
+  .argument("<crunchAddress>", "Crunch address (Pubkey)")
+  .argument("<modelAddress>", "Model address (Pubkey)")
+  .argument("<shardIndex>", "Shard index where the model is located")
+  .argument("<amount>", "Amount of CRNCH to stake (human-readable)")
+  .action(async (crunchAddress, modelAddress, shardIndex, amount) => {
+    const opts = program.opts();
+    const cmd = new StakeOnModelCommand(opts);
+    await cmd.execute(crunchAddress, modelAddress, parseInt(shardIndex), parseFloat(amount));
+  });
+
+modelCommand
+  .command("unstake")
+  .description("Unstake CRNCH from a model")
+  .argument("<crunchAddress>", "Crunch address (Pubkey)")
+  .argument("<modelAddress>", "Model address (Pubkey)")
+  .argument("<shardIndex>", "Shard index where the model is located")
+  .argument("<positionIndex>", "Position index in stake positions")
+  .argument("<amount>", "Amount of CRNCH to unstake (human-readable)")
+  .action(async (crunchAddress, modelAddress, shardIndex, positionIndex, amount) => {
+    const opts = program.opts();
+    const cmd = new UnstakeOnModelCommand(opts);
+    await cmd.execute(
+      crunchAddress,
+      modelAddress,
+      parseInt(shardIndex),
+      parseInt(positionIndex),
+      parseFloat(amount)
+    );
+  });
+
+modelCommand
+  .command("claim")
+  .description("Claim model staking rewards")
+  .argument("<crunchAddress>", "Crunch address (Pubkey)")
+  .action(async (crunchAddress) => {
+    const opts = program.opts();
+    const cmd = new ClaimModelRewardsCommand(opts);
+    await cmd.execute(crunchAddress);
+  });
+
+modelCommand
+  .command("info")
+  .description("Get model staking info for a crunch")
+  .argument("<crunchAddress>", "Crunch address (Pubkey)")
+  .action(async (crunchAddress) => {
+    const opts = program.opts();
+    const cmd = new GetModelStakeCommand(opts);
+    await cmd.execute(crunchAddress);
   });
 
 // Add config commands

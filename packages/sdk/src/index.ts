@@ -15,6 +15,7 @@ export * from "./services/crunch-account";
 export * from "./services/cruncher";
 export * from "./services/multisig";
 export * from "./services/crunch-models";
+export * from "./services/crunch-model-staking";
 export * from "./types";
 export * from "./services/priorityfee";
 export { createRemoteSigner } from "./services/transaction-remote";
@@ -33,5 +34,10 @@ export {
   getDelegationRecordAddress,
   getPayoutClaimRecordAddress,
   getSeasonsAddress,
+  getCrunchModelPoolAddress,
+  getCrunchModelShardAddress,
+  getCrunchModelRewardsAddress,
+  getCrunchModelClaimRecordAddress,
+  getCruncherAddress,
 } from "./pdas";
 export * from "./staking_statistics";

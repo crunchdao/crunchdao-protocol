@@ -21,6 +21,14 @@ import { CheckPrizeAtasCommand } from "./commands/check-prize-atas";
 import { EmissionCheckpointCommand } from "./commands/emission-checkpoint";
 import { MapCruncherAddressesCommand } from "./commands/map-cruncher-addresses";
 import { ResetHotkeyCommand } from "./commands/reset-hotkey";
+import {
+  InitializeModelPoolCommand,
+  AddModelCommand,
+  UpdateModelPoolCommand,
+  ModelAdvanceCommand,
+  GetModelPoolCommand,
+  GetModelShardCommand,
+} from "./commands/model-staking";
 import packageJson from "../package.json";
 import chalk from "chalk";
 
@@ -359,6 +367,116 @@ crunchCommand
       const opts = program.opts();
       const cmd = new MapCruncherAddressesCommand(opts);
       await cmd.execute(crunchAddress, wallets);
+    })
+  );
+
+// Model staking commands
+const modelStakingCommand = program
+  .command("model-staking")
+  .description("Model staking management for crunches");
+
+modelStakingCommand
+  .command("init")
+  .description("Initialize a model staking pool for a crunch")
+  .argument("<crunchName>", "Name of the crunch")
+  .argument("<stakingThreshold>", "Minimum stake threshold")
+  .argument("<cFac>", "Correlation factor (FRAC_64 format)")
+  .argument("<mmFac>", "MMC factor (FRAC_64 format)")
+  .action(
+    handleAsyncCommand(async (crunchName, stakingThreshold, cFac, mmFac) => {
+      const opts = program.opts();
+      const cmd = new InitializeModelPoolCommand(opts);
+      await cmd.execute(crunchName, stakingThreshold, cFac, mmFac);
+    })
+  );
+
+modelStakingCommand
+  .command("add-model")
+  .description("Add a model to the staking pool by model ID")
+  .argument("<crunchName>", "Name of the crunch")
+  .argument("<modelId>", "Model ID (e.g., '9650' or 'model_user_1')")
+  .action(
+    handleAsyncCommand(async (crunchName, modelId) => {
+      const opts = program.opts();
+      const cmd = new AddModelCommand(opts);
+      await cmd.execute(crunchName, modelId);
+    })
+  );
+
+modelStakingCommand
+  .command("update-staking-threshold")
+  .description("Update the staking threshold for a model pool")
+  .argument("<crunchName>", "Name of the crunch")
+  .argument("<stakingThreshold>", "New staking threshold")
+  .action(
+    handleAsyncCommand(async (crunchName, stakingThreshold) => {
+      const opts = program.opts();
+      const cmd = new UpdateModelPoolCommand(opts);
+      await cmd.executeStakingThreshold(crunchName, stakingThreshold);
+    })
+  );
+
+modelStakingCommand
+  .command("update-c-fac")
+  .description("Update the correlation factor for a model pool")
+  .argument("<crunchName>", "Name of the crunch")
+  .argument("<cFac>", "New correlation factor (FRAC_64 format)")
+  .action(
+    handleAsyncCommand(async (crunchName, cFac) => {
+      const opts = program.opts();
+      const cmd = new UpdateModelPoolCommand(opts);
+      await cmd.executeCFac(crunchName, cFac);
+    })
+  );
+
+modelStakingCommand
+  .command("update-mm-fac")
+  .description("Update the MMC factor for a model pool")
+  .argument("<crunchName>", "Name of the crunch")
+  .argument("<mmFac>", "New MMC factor (FRAC_64 format)")
+  .action(
+    handleAsyncCommand(async (crunchName, mmFac) => {
+      const opts = program.opts();
+      const cmd = new UpdateModelPoolCommand(opts);
+      await cmd.executeMmFac(crunchName, mmFac);
+    })
+  );
+
+modelStakingCommand
+  .command("advance")
+  .description("Advance the model pool epoch with performance data")
+  .argument("<crunchName>", "Name of the crunch")
+  .argument("<performanceFile>", "Path to JSON file with model performance data")
+  .action(
+    handleAsyncCommand(async (crunchName, performanceFile) => {
+      const opts = program.opts();
+      const cmd = new ModelAdvanceCommand(opts);
+      await cmd.execute(crunchName, performanceFile);
+    })
+  );
+
+modelStakingCommand
+  .command("get-pool")
+  .description("Get model staking pool details")
+  .argument("<crunchName>", "Name of the crunch")
+  .action(
+    handleAsyncCommand(async (crunchName) => {
+      const opts = program.opts();
+      const cmd = new GetModelPoolCommand(opts);
+      await cmd.execute(crunchName);
+    })
+  );
+
+modelStakingCommand
+  .command("get-shard")
+  .description("Get model staking shard details")
+  .argument("<crunchName>", "Name of the crunch")
+  .argument("<shardIndex>", "Shard index")
+  .action(
+    handleAsyncCommand(async (crunchName, shardIndex) => {
+      const opts = program.opts();
+      const cmd = new GetModelShardCommand(opts);
+      await cmd.execute(crunchName, shardIndex);
     })
   );
 

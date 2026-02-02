@@ -207,194 +207,16 @@
       ]
     },
     {
-      "name": "add_emission_checkpoint",
+      "name": "add_crunch_model",
       "discriminator": [
-        199,
-        71,
-        38,
-        40,
-        156,
-        223,
-        249,
-        223
-      ],
-      "accounts": [
-        {
-          "name": "signer",
-          "docs": [
-            "The coordinator creating the emission checkpoint (must be a signer)"
-          ],
-          "signer": true
-        },
-        {
-          "name": "coordinator",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  111,
-                  114,
-                  100,
-                  105,
-                  110,
-                  97,
-                  116,
-                  111,
-                  114
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "signer"
-              }
-            ],
-            "program": {
-              "kind": "const",
-              "value": [
-                169,
-                168,
-                64,
-                17,
-                32,
-                236,
-                229,
-                232,
-                159,
-                68,
-                110,
-                254,
-                208,
-                135,
-                241,
-                45,
-                163,
-                104,
-                128,
-                72,
-                85,
-                242,
-                41,
-                236,
-                200,
-                5,
-                13,
-                7,
-                71,
-                177,
-                7,
-                197
-              ]
-            }
-          }
-        },
-        {
-          "name": "crunch"
-        },
-        {
-          "name": "pool_config",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  111,
-                  114,
-                  100,
-                  105,
-                  110,
-                  97,
-                  116,
-                  111,
-                  114,
-                  95,
-                  112,
-                  111,
-                  111,
-                  108,
-                  95,
-                  99,
-                  111,
-                  110,
-                  102,
-                  105,
-                  103,
-                  95,
-                  118,
-                  51
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "coordinator_pool_data",
-          "relations": [
-            "pool_config"
-          ]
-        },
-        {
-          "name": "emission_checkpoints_buffer",
-          "writable": true,
-          "relations": [
-            "pool_config"
-          ]
-        },
-        {
-          "name": "address_index_map",
-          "relations": [
-            "pool_config"
-          ]
-        }
-      ],
-      "args": [
-        {
-          "name": "cruncher_rewards",
-          "type": {
-            "vec": {
-              "defined": {
-                "name": "CruncherRewardRequest"
-              }
-            }
-          }
-        },
-        {
-          "name": "compute_provider_rewards",
-          "type": {
-            "vec": {
-              "defined": {
-                "name": "ProviderRewardRequest"
-              }
-            }
-          }
-        },
-        {
-          "name": "data_provider_rewards",
-          "type": {
-            "vec": {
-              "defined": {
-                "name": "ProviderRewardRequest"
-              }
-            }
-          }
-        }
-      ]
-    },
-    {
-      "name": "add_model",
-      "discriminator": [
-        229,
-        104,
-        246,
-        12,
-        52,
-        255,
-        70,
-        192
+        212,
+        25,
+        119,
+        210,
+        100,
+        93,
+        81,
+        140
       ],
       "accounts": [
         {
@@ -651,6 +473,184 @@
         {
           "name": "model_shard_index",
           "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "add_emission_checkpoint",
+      "discriminator": [
+        199,
+        71,
+        38,
+        40,
+        156,
+        223,
+        249,
+        223
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "docs": [
+            "The coordinator creating the emission checkpoint (must be a signer)"
+          ],
+          "signer": true
+        },
+        {
+          "name": "coordinator",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                169,
+                168,
+                64,
+                17,
+                32,
+                236,
+                229,
+                232,
+                159,
+                68,
+                110,
+                254,
+                208,
+                135,
+                241,
+                45,
+                163,
+                104,
+                128,
+                72,
+                85,
+                242,
+                41,
+                236,
+                200,
+                5,
+                13,
+                7,
+                71,
+                177,
+                7,
+                197
+              ]
+            }
+          }
+        },
+        {
+          "name": "crunch"
+        },
+        {
+          "name": "pool_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  51
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "coordinator_pool_data",
+          "relations": [
+            "pool_config"
+          ]
+        },
+        {
+          "name": "emission_checkpoints_buffer",
+          "writable": true,
+          "relations": [
+            "pool_config"
+          ]
+        },
+        {
+          "name": "address_index_map",
+          "relations": [
+            "pool_config"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "cruncher_rewards",
+          "type": {
+            "vec": {
+              "defined": {
+                "name": "CruncherRewardRequest"
+              }
+            }
+          }
+        },
+        {
+          "name": "compute_provider_rewards",
+          "type": {
+            "vec": {
+              "defined": {
+                "name": "ProviderRewardRequest"
+              }
+            }
+          }
+        },
+        {
+          "name": "data_provider_rewards",
+          "type": {
+            "vec": {
+              "defined": {
+                "name": "ProviderRewardRequest"
+              }
+            }
+          }
         }
       ]
     },
@@ -2519,190 +2519,16 @@
       "args": []
     },
     {
-      "name": "initialize_pool",
+      "name": "initialize_crunch_model_pool",
       "discriminator": [
-        95,
-        180,
-        10,
-        172,
-        84,
-        174,
-        232,
-        40
-      ],
-      "accounts": [
-        {
-          "name": "payer",
-          "writable": true,
-          "signer": true
-        },
-        {
-          "name": "config_account",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  115,
-                  116,
-                  97,
-                  107,
-                  105,
-                  110,
-                  103,
-                  95,
-                  99,
-                  111,
-                  110,
-                  102,
-                  105,
-                  103,
-                  95,
-                  118,
-                  52
-                ]
-              }
-            ],
-            "program": {
-              "kind": "const",
-              "value": [
-                169,
-                202,
-                79,
-                162,
-                214,
-                0,
-                103,
-                140,
-                93,
-                112,
-                225,
-                254,
-                194,
-                108,
-                113,
-                202,
-                248,
-                183,
-                255,
-                110,
-                86,
-                23,
-                64,
-                127,
-                228,
-                48,
-                80,
-                185,
-                69,
-                252,
-                94,
-                35
-              ]
-            }
-          }
-        },
-        {
-          "name": "coordinator_pool_data",
-          "writable": true
-        },
-        {
-          "name": "emission_checkpoints_buffer",
-          "writable": true
-        },
-        {
-          "name": "address_index_map",
-          "writable": true
-        },
-        {
-          "name": "pool_config",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  111,
-                  114,
-                  100,
-                  105,
-                  110,
-                  97,
-                  116,
-                  111,
-                  114,
-                  95,
-                  112,
-                  111,
-                  111,
-                  108,
-                  95,
-                  99,
-                  111,
-                  110,
-                  102,
-                  105,
-                  103,
-                  95,
-                  118,
-                  51
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "slash_custody"
-        },
-        {
-          "name": "system_program",
-          "address": "11111111111111111111111111111111"
-        }
-      ],
-      "args": [
-        {
-          "name": "reward_program_authority",
-          "type": "pubkey"
-        },
-        {
-          "name": "base_emission",
-          "type": "u64"
-        },
-        {
-          "name": "coordinator_min_activation_selfstake",
-          "type": "u64"
-        },
-        {
-          "name": "coordinator_min_active_stake",
-          "type": "u64"
-        },
-        {
-          "name": "coordinator_max_effective_stake",
-          "type": "u64"
-        },
-        {
-          "name": "coordinator_fund_pct",
-          "type": "u64"
-        },
-        {
-          "name": "staker_fund_pct",
-          "type": "u64"
-        }
-      ]
-    },
-    {
-      "name": "initialize_pool_header",
-      "discriminator": [
-        199,
-        35,
-        252,
-        70,
-        40,
-        126,
-        223,
-        152
+        250,
+        179,
+        122,
+        193,
+        28,
+        23,
+        197,
+        162
       ],
       "accounts": [
         {
@@ -2874,6 +2700,180 @@
         },
         {
           "name": "mm_fac",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "initialize_pool",
+      "discriminator": [
+        95,
+        180,
+        10,
+        172,
+        84,
+        174,
+        232,
+        40
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config_account",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  107,
+                  105,
+                  110,
+                  103,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  52
+                ]
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                169,
+                202,
+                79,
+                162,
+                214,
+                0,
+                103,
+                140,
+                93,
+                112,
+                225,
+                254,
+                194,
+                108,
+                113,
+                202,
+                248,
+                183,
+                255,
+                110,
+                86,
+                23,
+                64,
+                127,
+                228,
+                48,
+                80,
+                185,
+                69,
+                252,
+                94,
+                35
+              ]
+            }
+          }
+        },
+        {
+          "name": "coordinator_pool_data",
+          "writable": true
+        },
+        {
+          "name": "emission_checkpoints_buffer",
+          "writable": true
+        },
+        {
+          "name": "address_index_map",
+          "writable": true
+        },
+        {
+          "name": "pool_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  51
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "slash_custody"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "reward_program_authority",
+          "type": "pubkey"
+        },
+        {
+          "name": "base_emission",
+          "type": "u64"
+        },
+        {
+          "name": "coordinator_min_activation_selfstake",
+          "type": "u64"
+        },
+        {
+          "name": "coordinator_min_active_stake",
+          "type": "u64"
+        },
+        {
+          "name": "coordinator_max_effective_stake",
+          "type": "u64"
+        },
+        {
+          "name": "coordinator_fund_pct",
+          "type": "u64"
+        },
+        {
+          "name": "staker_fund_pct",
           "type": "u64"
         }
       ]
