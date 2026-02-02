@@ -222,6 +222,15 @@ crunch-admin token airdrop <recipient-wallet> <amount>  # Mint and airdrop CRNCH
 - Test accounts are stored in `accounts/` directory
 - Use `anchor test` which automatically starts a test validator
 
+### Integration Test PDA Derivations
+All PDA derivations in integration tests must use centralized helper functions:
+- **Coordinator Pool PDAs**: `integration-tests/src/coordinator_pool/pda.rs`
+- **Staking PDAs**: `integration-tests/src/staking_helpers/pda.rs`
+- **Shared PDAs**: `integration-tests/src/shared_helpers/pda.rs`
+
+**Do NOT** derive PDAs inline with `Pubkey::find_program_address()` in instruction helpers.
+Instead, add new PDA functions to the appropriate `pda.rs` file and import them.
+
 ### Release Process
 1. Create changeset: `yarn changeset`
 2. Update versions: `yarn version-packages`
