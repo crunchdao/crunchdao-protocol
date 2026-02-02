@@ -75,6 +75,29 @@ impl CrunchModelPool {
         Ok(())
     }
 
+    pub fn remove_model_stake(
+        &mut self,
+        model_shard: &mut CrunchModelShard,
+        model: &Pubkey,
+        amount: u64,
+        current_epoch: u64,
+    ) -> Result<()> {
+        self.assert_up_to_date(current_epoch)?;
+        let total_del_stake = self.delta_stake as i128;
+        let stake_amount = amount as i128;
+        let total_new_del_stake = total_del_stake
+            .checked_sub(stake_amount)
+            .ok_or(CoordinatorPoolError::DelegationUnderflow)?;
+        require!(
+            total_new_del_stake <= i64::MAX as i128,
+            CoordinatorPoolError::DelegationOverflow
+        );
+
+        self.delta_stake = total_new_del_stake as i64;
+        model_shard.remove_model_stake(model, amount)?;
+        Ok(())
+    }
+
     /// Calculate payout_factor = min(1, staking_threshold / total_staked)
     /// Returns value in FRAC_64 format (0 to FRAC_64_MULTIPLIER)
     pub fn calculate_payout_factor(&self) -> Result<u64> {
@@ -181,6 +204,16 @@ impl CrunchModelShard {
         model.delta_stake = model
             .delta_stake
             .checked_add(amount.try_into()?)
+            .ok_or(CoordinatorPoolError::DelegationOverflow)?;
+        Ok(())
+    }
+
+    pub fn remove_model_stake(&mut self, model: &Pubkey, amount: u64) -> Result<()> {
+        let model_option = self.models.iter_mut().find(|m| m.model == *model);
+        let model = model_option.ok_or(CoordinatorPoolError::ModelNotFoundInShard)?;
+        model.delta_stake = model
+            .delta_stake
+            .checked_sub(amount.try_into()?)
             .ok_or(CoordinatorPoolError::DelegationOverflow)?;
         Ok(())
     }

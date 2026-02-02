@@ -259,6 +259,20 @@ pub mod coordinator_pool {
         instructions::crunch_model_staking::stake_on_model(ctx, model_shard_index, amount)
     }
 
+    pub fn unstake_on_model(
+        ctx: Context<UnstakeOnModel>,
+        position_index: u8,
+        model_shard_index: u8,
+        amount: u64,
+    ) -> Result<()> {
+        instructions::crunch_model_staking::unstake_on_model(
+            ctx,
+            position_index,
+            model_shard_index,
+            amount,
+        )
+    }
+
     pub fn claim_model_rewards(ctx: Context<ClaimModelRewards>) -> Result<()> {
         instructions::crunch_model_staking::claim_model_rewards(ctx)
     }

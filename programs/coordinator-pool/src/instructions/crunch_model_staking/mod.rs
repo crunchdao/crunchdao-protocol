@@ -7,6 +7,9 @@ pub use initialize_crunch_model_pool::*;
 pub mod stake_on_model;
 pub use stake_on_model::*;
 
+pub mod unstake_on_model;
+pub use unstake_on_model::*;
+
 pub mod crunch_model_advance;
 pub use crunch_model_advance::*;
 
