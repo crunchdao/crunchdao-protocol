@@ -52,7 +52,7 @@ pub struct ClaimModelRewards<'info> {
     #[account(
         seeds = [CHECKPOINT_CLAIM_RECORD_SEED_CONSTANT.as_bytes(), crunch.key().as_ref(), cruncher.key().as_ref()],
         bump,
-        seeds::program = anchor_lang::solana_program::pubkey!("CRGhjZGv6ttKt8AiqEZd2ZBW7Kp14zXUKjUykoR29LbN"),
+        seeds::program = shared::ID
     )]
     pub payout_claim_record: Account<'info, CheckpointClaimRecord>,
 
