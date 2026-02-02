@@ -23,7 +23,7 @@ const STAKING_CONFIG_SEED = "staking_config_v4";
 const STAKING_ACCOUNT_SEED = "staking_account";
 const DEPOSIT_SEED = "deposit";
 const DEPOSIT_AUTHORITY_SEED = "deposit_authority";
-const STAKING_POSITIONS_SEED = "staking_positions";
+const STAKING_POSITIONS_SEED = "staking_positions-2";
 
 const STAKING_PROGRAM_ADDRESS = new PublicKey(StakingIDL.address);
 
