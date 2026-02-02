@@ -6272,159 +6272,164 @@
     },
     {
       "code": 6070,
+      "name": "InvalidAccountOwner",
+      "msg": "Invalid owner of account"
+    },
+    {
+      "code": 6071,
       "name": "InvalidAddressIndexOverflow",
       "msg": "Ran out of address index space"
     },
     {
-      "code": 6071,
+      "code": 6072,
       "name": "InvalidCruncherIndex",
       "msg": "Invalid cruncher index"
     },
     {
-      "code": 6072,
+      "code": 6073,
       "name": "UnmappedCruncherIndex",
       "msg": "Unmapped cruncher index"
     },
     {
-      "code": 6073,
+      "code": 6074,
       "name": "InvalidDataProviderIndex",
       "msg": "Invalid data provider index"
     },
     {
-      "code": 6074,
+      "code": 6075,
       "name": "UnmappedDataProviderIndex",
       "msg": "Unmapped data provider index"
     },
     {
-      "code": 6075,
+      "code": 6076,
       "name": "InvalidComputeProviderIndex",
       "msg": "Invalid compute provider index"
     },
     {
-      "code": 6076,
+      "code": 6077,
       "name": "UnmappedComputeProviderIndex",
       "msg": "Unmapped compute provider index"
     },
     {
-      "code": 6077,
+      "code": 6078,
       "name": "InvalidClaimRecord",
       "msg": "Invalid checkpoint claim record"
     },
     {
-      "code": 6078,
+      "code": 6079,
       "name": "InvalidClaimRecordOwner",
       "msg": "Invalid checkpoint claim record owner"
     },
     {
-      "code": 6079,
+      "code": 6080,
       "name": "CruncherNotRegisteredForCrunch",
       "msg": "Cruncher not registered for this crunch"
     },
     {
-      "code": 6080,
+      "code": 6081,
       "name": "DataProviderNotRegisteredForCrunch",
       "msg": "Data provider not registered for this crunch"
     },
     {
-      "code": 6081,
+      "code": 6082,
       "name": "ComputeProviderNotRegisteredForCrunch",
       "msg": "Compute provider not registered for this crunch"
     },
     {
-      "code": 6082,
+      "code": 6083,
       "name": "EpochClaimNeedsAdvance",
       "msg": "Cannot claim future epoch"
     },
     {
-      "code": 6083,
+      "code": 6084,
       "name": "MissingCruncherClaimRecord",
       "msg": "Cruncher claim record is missing"
     },
     {
-      "code": 6084,
+      "code": 6085,
       "name": "CoordinatorNotActive",
       "msg": "Coordinator must be active"
     },
     {
-      "code": 6085,
+      "code": 6086,
       "name": "DelegationUnderflow"
     },
     {
-      "code": 6086,
+      "code": 6087,
       "name": "DelegationOverflow"
     },
     {
-      "code": 6086,
+      "code": 6088,
       "name": "ModelNotFound",
       "msg": "Model not found in shard"
     },
     {
-      "code": 6087,
+      "code": 6089,
       "name": "ModelNotFoundInCrunch",
       "msg": "Model not found in crunch"
     },
     {
-      "code": 6088,
+      "code": 6090,
       "name": "WrongShardAddress",
       "msg": "Wrong Shard address"
     },
     {
-      "code": 6089,
+      "code": 6091,
       "name": "ShardFull",
       "msg": "Shard is full"
     },
     {
-      "code": 6090,
+      "code": 6092,
       "name": "WrongShardIndex",
       "msg": "Wrong shard index"
     },
     {
-      "code": 6091,
+      "code": 6093,
       "name": "OutdatedCrunchModelAccounting",
       "msg": "Outdated crunch model accounting, needs advance"
     },
     {
-      "code": 6092,
+      "code": 6094,
       "name": "InvalidCrunchModels",
       "msg": "Crunch does not own the models"
     },
     {
-      "code": 6093,
+      "code": 6095,
       "name": "NotModelOwner",
       "msg": "Non model owner cannot stake on model"
     },
     {
-      "code": 6094,
+      "code": 6096,
       "name": "ShardAccountNotProvided",
       "msg": "Shard account not provided in remaining accounts"
     },
     {
-      "code": 6095,
+      "code": 6097,
       "name": "FailedToDeserializeShard",
       "msg": "Failed to deserialize shard account"
     },
     {
-      "code": 6096,
+      "code": 6098,
       "name": "FailedToSerializeShard",
       "msg": "Failed to serialize shard account"
     },
     {
-      "code": 6097,
+      "code": 6099,
       "name": "ModelNotFoundInShard",
       "msg": "Model not found in shard"
     },
     {
-      "code": 6098,
+      "code": 6100,
       "name": "InvalidStakeAccountOwner",
       "msg": "Stake account owner does not match the cruncher wallet"
     },
     {
-      "code": 6099,
+      "code": 6101,
       "name": "InvalidCrunchRewards",
       "msg": "invalid crunch rewards combination"
     },
     {
-      "code": 6100,
+      "code": 6102,
       "name": "TooManyModels",
       "msg": "Too many models in advance request"
     }
