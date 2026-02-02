@@ -82,7 +82,8 @@ pub struct ClaimModelRewards<'info> {
         mut,
         seeds = [STAKING_ACCOUNT_SEED.as_bytes(), stake_account_owner.key().as_ref()],
         bump,
-        seeds::program = staking_program.key(),
+        seeds::program = staking_program.key()
+        ,
     )]
     pub stake_account: AccountInfo<'info>,
 
@@ -90,7 +91,7 @@ pub struct ClaimModelRewards<'info> {
     #[account(mut, owner = staking::id())]
     pub stake_positions: AccountLoader<'info, staking::state::PositionData>,
 
-    /// Owner of the stake account - must match the cruncher wallet from the claim record
+    /// CHECK: Validated by constraint - must match the cruncher wallet from the claim record
     #[account(
         constraint = stake_account_owner.key() == model_rewards_claim_record.cruncher_wallet
             @ CoordinatorPoolError::InvalidStakeAccountOwner
@@ -134,6 +135,17 @@ pub fn claim_model_rewards(ctx: Context<ClaimModelRewards>) -> Result<()> {
     let crunch_model_rewards = &mut ctx.accounts.crunch_model_rewards;
     let payout_claim_record = &ctx.accounts.payout_claim_record;
     let crunch = &ctx.accounts.crunch;
+
+    require!(
+        *crunch.owner == shared::ID,
+        CoordinatorPoolError::InvalidAccountOwner
+    );
+
+    require_eq!(
+        crunch_model_rewards.crunch,
+        crunch.key(),
+        CoordinatorPoolError::InvalidCrunchRewards
+    );
 
     let epoch_claim_record = &mut ctx.accounts.model_rewards_claim_record;
     let epoch_to_claim = epoch_claim_record.last_epoch;
