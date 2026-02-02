@@ -178,7 +178,10 @@ impl CrunchModelShard {
     pub fn add_model_stake(&mut self, model: &Pubkey, amount: u64) -> Result<()> {
         let model_option = self.models.iter_mut().find(|m| m.model == *model);
         let model = model_option.ok_or(CoordinatorPoolError::ModelNotFoundInShard)?;
-        model.delta_stake = model.delta_stake.saturating_add(amount.try_into()?);
+        model.delta_stake = model
+            .delta_stake
+            .checked_add(amount.try_into()?)
+            .ok_or(CoordinatorPoolError::DelegationOverflow)?;
         Ok(())
     }
 
