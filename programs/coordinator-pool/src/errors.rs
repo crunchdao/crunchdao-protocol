@@ -181,4 +181,6 @@ pub enum CoordinatorPoolError {
     InvalidStakeAccountOwner,
     #[msg("invalid crunch rewards combination")]
     InvalidCrunchRewards,
+    #[msg("Too many models in advance request")]
+    TooManyModels,
 }

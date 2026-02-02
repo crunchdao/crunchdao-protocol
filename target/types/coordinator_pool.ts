@@ -1473,7 +1473,91 @@ export type CoordinatorPool = {
           }
         },
         {
-          "name": "payoutClaimRecord"
+          "name": "payoutClaimRecord",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  97,
+                  121,
+                  111,
+                  117,
+                  116,
+                  95,
+                  99,
+                  104,
+                  101,
+                  99,
+                  107,
+                  112,
+                  111,
+                  105,
+                  110,
+                  116,
+                  95,
+                  99,
+                  108,
+                  97,
+                  105,
+                  109,
+                  95,
+                  114,
+                  101,
+                  99,
+                  111,
+                  114,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "crunch"
+              },
+              {
+                "kind": "account",
+                "path": "cruncher"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                169,
+                168,
+                64,
+                17,
+                32,
+                236,
+                229,
+                232,
+                159,
+                68,
+                110,
+                254,
+                208,
+                135,
+                241,
+                45,
+                163,
+                104,
+                128,
+                72,
+                85,
+                242,
+                41,
+                236,
+                200,
+                5,
+                13,
+                7,
+                71,
+                177,
+                7,
+                197
+              ]
+            }
+          }
         },
         {
           "name": "poolConfig",
@@ -5837,6 +5921,11 @@ export type CoordinatorPool = {
       "code": 6099,
       "name": "invalidCrunchRewards",
       "msg": "invalid crunch rewards combination"
+    },
+    {
+      "code": 6100,
+      "name": "tooManyModels",
+      "msg": "Too many models in advance request"
     }
   ],
   "types": [

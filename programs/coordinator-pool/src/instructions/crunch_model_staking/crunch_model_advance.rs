@@ -1,5 +1,8 @@
 use crate::{
-    constants::{ANCHOR_DISCRIMINATOR, CRUNCH_MODEL_POOL_SEED, CRUNCH_MODEL_POOL_SHARD_SEED},
+    constants::{
+        ANCHOR_DISCRIMINATOR, CRUNCH_MODEL_POOL_SEED, CRUNCH_MODEL_POOL_SHARD_SEED,
+        MAX_MODELS_PER_ADVANCE,
+    },
     errors::CoordinatorPoolError,
     state::{
         get_shard_index, CrunchModelPool, CrunchModelReward, CrunchModelRewards, CrunchModelShard,
@@ -56,6 +59,11 @@ pub fn crunch_model_advance(
     crunch_model_input: Vec<CruncherModelAdvanceRequest>,
 ) -> Result<()> {
     require_crunch_from_coordinator(&ctx.accounts.crunch, &ctx.accounts.coordinator.key())?;
+
+    require!(
+        crunch_model_input.len() <= MAX_MODELS_PER_ADVANCE,
+        CoordinatorPoolError::TooManyModels
+    );
 
     let crunch_model_pool = &mut ctx.accounts.crunch_model_pool;
     let crunch_model_rewards = &mut ctx.accounts.crunch_model_rewards;

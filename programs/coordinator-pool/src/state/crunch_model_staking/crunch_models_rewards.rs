@@ -1,5 +1,7 @@
 use anchor_lang::prelude::*;
 
+use crate::constants::MAX_MODELS_PER_ADVANCE;
+
 #[account]
 #[derive(InitSpace)]
 pub struct CrunchModelReward {
@@ -15,7 +17,7 @@ pub struct CrunchModelRewards {
     pub epoch: u64,
     pub crunch: Pubkey,
     pub bump: u8,
-    #[max_len(50)]
+    #[max_len(MAX_MODELS_PER_ADVANCE)]
     pub rewards: Vec<CrunchModelReward>,
 }
 

@@ -59,3 +59,5 @@ pub const EMISSION_PCT_STAKER_MAX: u8 = 40;
 
 pub const EMISSION_PCT_CRUNCH_MIN: u8 = 20;
 pub const EMISSION_PCT_CRUNCH_MAX: u8 = 100;
+
+pub const MAX_MODELS_PER_ADVANCE: usize = 50;
