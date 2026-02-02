@@ -249,7 +249,7 @@ pub async fn initialize_model_pool(
     println!("\n[Step 6] Initializing CrunchModelPool");
     initialize_pool_header(
         &mut ctx.banks_client,
-        &ctx.payer,
+        &ctx.coordinator,
         crunch_pubkey,
         STAKING_THRESHOLD,
         C_FAC,

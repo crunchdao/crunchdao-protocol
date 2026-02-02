@@ -5,9 +5,11 @@
 /// should use these functions instead of deriving PDAs inline.
 use {
     coordinator_pool::constants::{
-        ADDRESS_INDEX_MAP_ITEM_SEED, COORDINATOR_POOL_CONFIG, DELEGATION_RECORD,
+        ADDRESS_INDEX_MAP_ITEM_SEED, COORDINATOR_POOL_CONFIG, CRUNCH_MODEL_CLAIM_RECORD_SEED,
+        CRUNCH_MODEL_POOL_SEED, CRUNCH_MODEL_POOL_SHARD_SEED, DELEGATION_RECORD,
         EPOCH_CLAIM_RECORD, EPOCH_CLAIM_RECORD_PROVIDER, SEASONS_SEED, SLASH_EVENT_SEED,
     },
+    shared::constants::COORDINATOR_SEED_CONSTANT,
     solana_sdk::pubkey::Pubkey,
 };
 
@@ -106,6 +108,77 @@ pub fn slash_event_pda(coordinator: &Pubkey, index: u64) -> (Pubkey, u8) {
             SLASH_EVENT_SEED.as_bytes(),
             coordinator.as_ref(),
             index.to_be_bytes().as_ref(),
+        ],
+        &coordinator_pool::ID,
+    )
+}
+
+// =============================================================================
+// Crunch Model Staking PDAs
+// =============================================================================
+
+/// Derives the Coordinator PDA for a wallet.
+///
+/// Seeds: `[COORDINATOR_SEED_CONSTANT, wallet]`
+/// Program: shared::ID
+pub fn coordinator_pda(wallet: &Pubkey) -> (Pubkey, u8) {
+    Pubkey::find_program_address(
+        &[COORDINATOR_SEED_CONSTANT.as_bytes(), wallet.as_ref()],
+        &shared::ID,
+    )
+}
+
+/// Derives the CrunchModelPool PDA.
+///
+/// Seeds: `[CRUNCH_MODEL_POOL_SEED, crunch]`
+/// Program: coordinator_pool::ID
+pub fn crunch_model_pool_pda(crunch: &Pubkey) -> (Pubkey, u8) {
+    Pubkey::find_program_address(
+        &[CRUNCH_MODEL_POOL_SEED.as_bytes(), crunch.as_ref()],
+        &coordinator_pool::ID,
+    )
+}
+
+/// Derives the CrunchModelShard PDA.
+///
+/// Seeds: `[CRUNCH_MODEL_POOL_SHARD_SEED, crunch_model_pool, shard_index]`
+/// Program: coordinator_pool::ID
+pub fn crunch_model_shard_pda(crunch_model_pool: &Pubkey, shard_index: u8) -> (Pubkey, u8) {
+    Pubkey::find_program_address(
+        &[
+            CRUNCH_MODEL_POOL_SHARD_SEED.as_bytes(),
+            crunch_model_pool.as_ref(),
+            &shard_index.to_le_bytes(),
+        ],
+        &coordinator_pool::ID,
+    )
+}
+
+/// Derives the CrunchModelRewards PDA for a specific epoch.
+///
+/// Seeds: `[CRUNCH_MODEL_POOL_SEED, crunch, epoch]`
+/// Program: coordinator_pool::ID
+pub fn crunch_model_rewards_pda(crunch: &Pubkey, epoch: u64) -> (Pubkey, u8) {
+    Pubkey::find_program_address(
+        &[
+            CRUNCH_MODEL_POOL_SEED.as_bytes(),
+            crunch.as_ref(),
+            &epoch.to_le_bytes(),
+        ],
+        &coordinator_pool::ID,
+    )
+}
+
+/// Derives the CrunchModelRewardsClaimRecord PDA.
+///
+/// Seeds: `[CRUNCH_MODEL_CLAIM_RECORD_SEED, crunch, cruncher]`
+/// Program: coordinator_pool::ID
+pub fn model_rewards_claim_record_pda(crunch: &Pubkey, cruncher: &Pubkey) -> (Pubkey, u8) {
+    Pubkey::find_program_address(
+        &[
+            CRUNCH_MODEL_CLAIM_RECORD_SEED.as_bytes(),
+            crunch.as_ref(),
+            cruncher.as_ref(),
         ],
         &coordinator_pool::ID,
     )

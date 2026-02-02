@@ -1,10 +1,14 @@
 use {
-    crate::{shared_helpers::pda as shared_pda, utils::helpers::submit_transaction},
-    anchor_lang::{InstructionData, ToAccountMetas},
-    coordinator_pool::constants::{
-        COORDINATOR_POOL_CONFIG, CRUNCH_MODEL_CLAIM_RECORD_SEED, CRUNCH_MODEL_POOL_SEED,
-        CRUNCH_MODEL_POOL_SHARD_SEED,
+    crate::{
+        coordinator_pool::pda::{
+            crunch_model_pool_pda, crunch_model_shard_pda, model_rewards_claim_record_pda,
+            pool_config_pda,
+        },
+        shared_helpers::pda as shared_pda,
+        staking_helpers::pda as staking_pda,
+        utils::helpers::submit_transaction,
     },
+    anchor_lang::{InstructionData, ToAccountMetas},
     solana_program_test::BanksClient,
     solana_sdk::{
         compute_budget::ComputeBudgetInstruction,
@@ -13,9 +17,7 @@ use {
         signature::{Keypair, Signer},
         system_program,
     },
-    staking::constants::{
-        DEPOSIT_SEED, STAKING_ACCOUNT_SEED, STAKING_CONFIG_SEED, STAKING_POSITIONS_SEED,
-    },
+    staking::constants::STAKING_POSITIONS_SEED,
 };
 
 pub async fn stake_on_model(
@@ -26,55 +28,16 @@ pub async fn stake_on_model(
     model_shard_index: u8,
     amount: u64,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let crunch_model_pool = Pubkey::find_program_address(
-        &[CRUNCH_MODEL_POOL_SEED.as_bytes(), crunch.as_ref()],
-        &coordinator_pool::ID,
-    )
-    .0;
-
-    let crunch_model_shard = Pubkey::find_program_address(
-        &[
-            CRUNCH_MODEL_POOL_SHARD_SEED.as_bytes(),
-            crunch_model_pool.as_ref(),
-            &model_shard_index.to_le_bytes(),
-        ],
-        &coordinator_pool::ID,
-    )
-    .0;
-
-    let pool_config =
-        Pubkey::find_program_address(&[COORDINATOR_POOL_CONFIG.as_bytes()], &coordinator_pool::ID)
-            .0;
-
-    let config_account =
-        Pubkey::find_program_address(&[STAKING_CONFIG_SEED.as_bytes()], &staking::ID).0;
-
+    let crunch_model_pool = crunch_model_pool_pda(crunch).0;
+    let crunch_model_shard = crunch_model_shard_pda(&crunch_model_pool, model_shard_index).0;
+    let pool_config = pool_config_pda();
+    let config_account = staking_pda::staking_config_pda();
     let stake_positions =
         Pubkey::create_with_seed(&signer.pubkey(), STAKING_POSITIONS_SEED, &staking::ID)?;
-
-    let stake_account = Pubkey::find_program_address(
-        &[STAKING_ACCOUNT_SEED.as_bytes(), signer.pubkey().as_ref()],
-        &staking::ID,
-    )
-    .0;
-
-    let stake_account_custody = Pubkey::find_program_address(
-        &[DEPOSIT_SEED.as_bytes(), signer.pubkey().as_ref()],
-        &staking::ID,
-    )
-    .0;
-
+    let stake_account = staking_pda::staking_account_pda(&signer.pubkey()).0;
+    let stake_account_custody = staking_pda::deposit_pda(&signer.pubkey()).0;
     let (cruncher, _) = shared_pda::cruncher_pda(&signer.pubkey());
-
-    let model_rewards_claim_record = Pubkey::find_program_address(
-        &[
-            CRUNCH_MODEL_CLAIM_RECORD_SEED.as_bytes(),
-            crunch.as_ref(),
-            cruncher.as_ref(),
-        ],
-        &coordinator_pool::ID,
-    )
-    .0;
+    let model_rewards_claim_record = model_rewards_claim_record_pda(crunch, &cruncher).0;
 
     let accounts = coordinator_pool::accounts::StakeOnModel {
         signer: signer.pubkey(),

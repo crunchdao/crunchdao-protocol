@@ -1,7 +1,10 @@
 use {
-    crate::{shared_helpers::pda as shared_pda, utils::helpers::submit_transaction},
+    crate::{
+        coordinator_pool::pda::{coordinator_pda, crunch_model_pool_pda, crunch_model_shard_pda},
+        shared_helpers::pda as shared_pda,
+        utils::helpers::submit_transaction,
+    },
     anchor_lang::{InstructionData, ToAccountMetas},
-    coordinator_pool::constants::{CRUNCH_MODEL_POOL_SEED, CRUNCH_MODEL_POOL_SHARD_SEED},
     solana_program_test::BanksClient,
     solana_sdk::{
         compute_budget::ComputeBudgetInstruction,
@@ -21,26 +24,15 @@ pub async fn add_model(
     model_owner: &Pubkey,
     model_shard_index: u8,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let crunch_model_pool = Pubkey::find_program_address(
-        &[CRUNCH_MODEL_POOL_SEED.as_bytes(), crunch.as_ref()],
-        &coordinator_pool::ID,
-    )
-    .0;
-
-    let current_shard = Pubkey::find_program_address(
-        &[
-            CRUNCH_MODEL_POOL_SHARD_SEED.as_bytes(),
-            crunch_model_pool.as_ref(),
-            &model_shard_index.to_le_bytes(),
-        ],
-        &coordinator_pool::ID,
-    )
-    .0;
+    let coordinator = coordinator_pda(&payer.pubkey()).0;
+    let crunch_model_pool = crunch_model_pool_pda(crunch).0;
+    let current_shard = crunch_model_shard_pda(&crunch_model_pool, model_shard_index).0;
 
     let payout_claim_record = shared_pda::checkpoint_claim_record_pda(crunch, model_owner).0;
 
     let accounts = coordinator_pool::accounts::AddCrunchModel {
         payer: payer.pubkey(),
+        coordinator,
         crunch: *crunch,
         crunch_models: *crunch_models,
         model: *model,

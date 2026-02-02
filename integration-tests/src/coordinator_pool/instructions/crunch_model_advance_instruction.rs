@@ -1,10 +1,12 @@
 use {
-    crate::utils::helpers::submit_transaction,
-    anchor_lang::{InstructionData, ToAccountMetas},
-    coordinator_pool::{
-        constants::{CRUNCH_MODEL_POOL_SEED, CRUNCH_MODEL_POOL_SHARD_SEED},
-        instructions::crunch_model_staking::CruncherModelAdvanceRequest,
+    crate::{
+        coordinator_pool::pda::{
+            crunch_model_pool_pda, crunch_model_rewards_pda, crunch_model_shard_pda,
+        },
+        utils::helpers::submit_transaction,
     },
+    anchor_lang::{InstructionData, ToAccountMetas},
+    coordinator_pool::instructions::crunch_model_staking::CruncherModelAdvanceRequest,
     solana_program_test::BanksClient,
     solana_sdk::{
         compute_budget::ComputeBudgetInstruction,
@@ -22,11 +24,7 @@ pub async fn crunch_model_advance(
     crunch_model_input: Vec<CruncherModelAdvanceRequest>,
     num_shards: u8,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let crunch_model_pool = Pubkey::find_program_address(
-        &[CRUNCH_MODEL_POOL_SEED.as_bytes(), crunch.as_ref()],
-        &coordinator_pool::ID,
-    )
-    .0;
+    let crunch_model_pool = crunch_model_pool_pda(crunch).0;
 
     let crunch_model_pool_account = banks_client
         .get_account(crunch_model_pool)
@@ -44,15 +42,7 @@ pub async fn crunch_model_advance(
         crunch_model_pool_account.data[15],
     ]);
 
-    let crunch_model_rewards = Pubkey::find_program_address(
-        &[
-            CRUNCH_MODEL_POOL_SEED.as_bytes(),
-            crunch.as_ref(),
-            &last_updated_epoch.to_le_bytes(),
-        ],
-        &coordinator_pool::ID,
-    )
-    .0;
+    let crunch_model_rewards = crunch_model_rewards_pda(crunch, last_updated_epoch).0;
 
     let accounts = coordinator_pool::accounts::CrunchModelAdvance {
         coordinator: coordinator.pubkey(),
@@ -65,15 +55,7 @@ pub async fn crunch_model_advance(
     let mut account_metas = accounts.to_account_metas(None);
 
     for shard_index in 0..num_shards {
-        let shard = Pubkey::find_program_address(
-            &[
-                CRUNCH_MODEL_POOL_SHARD_SEED.as_bytes(),
-                crunch_model_pool.as_ref(),
-                &shard_index.to_le_bytes(),
-            ],
-            &coordinator_pool::ID,
-        )
-        .0;
+        let shard = crunch_model_shard_pda(&crunch_model_pool, shard_index).0;
         account_metas.push(AccountMeta::new(shard, false));
     }
 

@@ -1,7 +1,9 @@
 use {
-    crate::utils::helpers::submit_transaction,
+    crate::{
+        coordinator_pool::pda::{coordinator_pda, crunch_model_pool_pda, crunch_model_shard_pda},
+        utils::helpers::submit_transaction,
+    },
     anchor_lang::{InstructionData, ToAccountMetas},
-    coordinator_pool::constants::{CRUNCH_MODEL_POOL_SEED, CRUNCH_MODEL_POOL_SHARD_SEED},
     solana_program_test::BanksClient,
     solana_sdk::{
         compute_budget::ComputeBudgetInstruction,
@@ -20,27 +22,16 @@ pub async fn initialize_pool_header(
     c_fac: u64,
     mm_fac: u64,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let crunch_model_pool = Pubkey::find_program_address(
-        &[CRUNCH_MODEL_POOL_SEED.as_bytes(), crunch.as_ref()],
-        &coordinator_pool::ID,
-    )
-    .0;
-
-    let first_shard = Pubkey::find_program_address(
-        &[
-            CRUNCH_MODEL_POOL_SHARD_SEED.as_bytes(),
-            crunch_model_pool.as_ref(),
-            &0u8.to_le_bytes(),
-        ],
-        &coordinator_pool::ID,
-    )
-    .0;
+    let coordinator = coordinator_pda(&payer.pubkey()).0;
+    let crunch_model_pool = crunch_model_pool_pda(crunch).0;
+    let first_shard = crunch_model_shard_pda(&crunch_model_pool, 0).0;
 
     let accounts = coordinator_pool::accounts::InitializeCrunchModelPool {
+        payer: payer.pubkey(),
+        coordinator,
         crunch_model_pool,
         first_shard,
         crunch: *crunch,
-        payer: payer.pubkey(),
         system_program: system_program::ID,
     };
 
