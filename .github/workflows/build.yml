@@ -53,6 +53,7 @@ jobs:
         if: steps.cache.outputs.cache-hit != 'true'
         uses: Swatinem/rust-cache@v2
         with:
+          shared-key: "rust-build"
           workspaces: |
             . -> target
 
@@ -113,6 +114,9 @@ jobs:
 
           echo "Verifying TypeScript types..."
           ls -lh target/types/*.ts
+
+          echo "Pre-compiling integration-tests dependencies for cache..."
+          cargo build --package integration-tests --tests
 
           sccache --show-stats || true
         env:
