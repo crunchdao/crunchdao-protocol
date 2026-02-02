@@ -283,4 +283,22 @@ pub mod coordinator_pool {
     ) -> Result<()> {
         instructions::crunch_model_staking::crunch_model_advance(ctx, crunch_model_input)
     }
+
+    pub fn update_model_pool_staking_threshold(
+        ctx: Context<UpdateCrunchModelPool>,
+        staking_threshold: u64,
+    ) -> Result<()> {
+        instructions::crunch_model_staking::update_staking_threshold(ctx, staking_threshold)
+    }
+
+    pub fn update_model_pool_c_fac(ctx: Context<UpdateCrunchModelPool>, c_fac: u64) -> Result<()> {
+        instructions::crunch_model_staking::update_c_fac(ctx, c_fac)
+    }
+
+    pub fn update_model_pool_mm_fac(
+        ctx: Context<UpdateCrunchModelPool>,
+        mm_fac: u64,
+    ) -> Result<()> {
+        instructions::crunch_model_staking::update_mm_fac(ctx, mm_fac)
+    }
 }

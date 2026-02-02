@@ -15,3 +15,6 @@ pub use crunch_model_advance::*;
 
 pub mod claim_model_rewards;
 pub use claim_model_rewards::*;
+
+pub mod update_crunch_model_pool;
+pub use update_crunch_model_pool::*;
