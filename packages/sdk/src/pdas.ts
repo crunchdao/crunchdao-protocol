@@ -11,6 +11,7 @@ const COORDINATOR_PROGRAM_ADDRESS = new PublicKey(CoordinatorIDL.address);
 
 const STAKING_ACCOUNT_SEED = "staking_account";
 const DEPOSIT_SEED = "deposit";
+const DEPOSIT_AUTHORITY_SEED = "deposit_authority";
 const STAKING_POSITIONS_SEED = "staking_positions";
 const DELEGATION_RECORD_SEED = "delegation_record";
 const PAYOUT_CHECKPOINT_CLAIM_RECORD_SEED = "payout_checkpoint_claim_record";
@@ -72,6 +73,13 @@ export const getStakingPositionsAddress = (stakingAccountAddress: PublicKey) => 
 export const getDepositAddress = (walletAddress: PublicKey) => {
   return PublicKey.findProgramAddressSync(
     [Buffer.from(DEPOSIT_SEED), walletAddress.toBuffer()],
+    STAKING_PROGRAM_ADDRESS
+  )[0];
+};
+
+export const getDepositAuthorityAddress = (stakeAccountAddress: PublicKey) => {
+  return PublicKey.findProgramAddressSync(
+    [Buffer.from(DEPOSIT_AUTHORITY_SEED), stakeAccountAddress.toBuffer()],
     STAKING_PROGRAM_ADDRESS
   )[0];
 };

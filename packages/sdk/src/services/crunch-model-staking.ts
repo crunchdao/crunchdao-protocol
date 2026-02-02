@@ -9,21 +9,16 @@ import {
   getCoordinatorAddress,
   getCruncherAddress,
   getPayoutClaimRecordAddress,
+  getStakingAccountAddress,
+  getDepositAddress,
+  getDepositAuthorityAddress,
 } from "../pdas";
 import {
   getCoordinatorPoolConfigPDA,
   getCoordinatorPoolConfig,
 } from "./coordinator-pool/coordinator-pool-proxy";
+import { STAKING_CONFIG_SEED, STAKING_POSITIONS_SEED } from "./staking";
 import { getAssociatedTokenAddressSync } from "@solana/spl-token";
-
-// Seed constants
-//const CRUNCH_MODEL_POOL_SEED = "crunch_model_pool";
-//const CRUNCH_MODEL_POOL_SHARD_SEED = "crunch_model_pool_shard";
-const STAKING_CONFIG_SEED = "staking_config_v4";
-const STAKING_ACCOUNT_SEED = "staking_account";
-const DEPOSIT_SEED = "deposit";
-const DEPOSIT_AUTHORITY_SEED = "deposit_authority";
-const STAKING_POSITIONS_SEED = "staking_positions-2";
 
 const STAKING_PROGRAM_ADDRESS = new PublicKey(StakingIDL.address);
 
@@ -247,14 +242,8 @@ export async function stakeOnModelInstruction(
     [Buffer.from(STAKING_CONFIG_SEED)],
     stakingProgram.programId
   );
-  const [stakeAccountAddress] = PublicKey.findProgramAddressSync(
-    [Buffer.from(STAKING_ACCOUNT_SEED), signer.toBuffer()],
-    stakingProgram.programId
-  );
-  const [depositAddress] = PublicKey.findProgramAddressSync(
-    [Buffer.from(DEPOSIT_SEED), signer.toBuffer()],
-    stakingProgram.programId
-  );
+  const stakeAccountAddress = getStakingAccountAddress(signer);
+  const depositAddress = getDepositAddress(signer);
   const stakePositionsAddress = await PublicKey.createWithSeed(
     signer,
     STAKING_POSITIONS_SEED,
@@ -316,18 +305,9 @@ export async function claimModelRewardsInstruction(
     [Buffer.from(STAKING_CONFIG_SEED)],
     stakingProgram.programId
   );
-  const [stakeAccountAddress] = PublicKey.findProgramAddressSync(
-    [Buffer.from(STAKING_ACCOUNT_SEED), signer.toBuffer()],
-    stakingProgram.programId
-  );
-  const [depositAddress] = PublicKey.findProgramAddressSync(
-    [Buffer.from(DEPOSIT_SEED), signer.toBuffer()],
-    stakingProgram.programId
-  );
-  const [depositAuthorityAddress] = PublicKey.findProgramAddressSync(
-    [Buffer.from(DEPOSIT_AUTHORITY_SEED), stakeAccountAddress.toBuffer()],
-    stakingProgram.programId
-  );
+  const stakeAccountAddress = getStakingAccountAddress(signer);
+  const depositAddress = getDepositAddress(signer);
+  const depositAuthorityAddress = getDepositAuthorityAddress(stakeAccountAddress);
   const stakePositionsAddress = await PublicKey.createWithSeed(
     signer,
     STAKING_POSITIONS_SEED,
@@ -440,10 +420,7 @@ export async function unstakeOnModelInstruction(
     [Buffer.from(STAKING_CONFIG_SEED)],
     stakingProgram.programId
   );
-  const [stakeAccountAddress] = PublicKey.findProgramAddressSync(
-    [Buffer.from(STAKING_ACCOUNT_SEED), signer.toBuffer()],
-    stakingProgram.programId
-  );
+  const stakeAccountAddress = getStakingAccountAddress(signer);
   const stakePositionsAddress = await PublicKey.createWithSeed(
     signer,
     STAKING_POSITIONS_SEED,
