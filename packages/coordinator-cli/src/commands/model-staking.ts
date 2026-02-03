@@ -257,29 +257,87 @@ export class ModelAdvanceCommand extends EnhancedBaseCommand {
     // Read and parse the performance file
     const fileContent = fs.readFileSync(performanceFile, "utf-8");
     const performanceData = JSON.parse(fileContent) as Array<{
-      model: string;
-      shardIndex: number;
+      modelId: string;
       corr: string;
       mmc: string;
     }>;
 
-    // Convert to CruncherModelAdvanceRequest format
-    const modelInputs: CruncherModelAdvanceRequest[] = performanceData.map((item) => ({
-      model: new PublicKey(item.model),
-      modelShardIndex: item.shardIndex,
-      corr: BigInt(item.corr),
-      mmc: BigInt(item.mmc),
-    }));
+    // Get crunch models to resolve model IDs to addresses
+    const crunchModels = await crunchAccountService.getCrunchModels(crunchAddress);
 
-    // Get unique shard indices and derive their addresses
+    // Build a map of modelId -> { address, cruncherIndex }
+    const modelIdToInfo: Map<string, { address: PublicKey; cruncherIndex: number }> = new Map();
+    for (const activeModel of crunchModels.account.models) {
+      try {
+        const modelAccount = await crunchAccountService.getModelByAddress(activeModel.modelKey);
+        if (modelAccount) {
+          modelIdToInfo.set(modelAccount.id, {
+            address: activeModel.modelKey,
+            cruncherIndex: activeModel.cruncherIndex,
+          });
+        }
+      } catch {
+        // Skip models that can't be fetched
+      }
+    }
+
+    // Get pool to determine shard indices
     const pool = await getCrunchModelPool(this.coordinatorPoolProgram, crunchAddress);
     const poolAddress = getCrunchModelPoolAddress(crunchAddress);
 
-    // Get all shards that need to be included (0 to max shard)
+    // Get all shards to build model -> shardIndex mapping
     const maxShardIndex = pool.numModels > 0 ? Math.floor((Number(pool.numModels) - 1) / 100) : 0;
     const shardAddresses: PublicKey[] = [];
+    const modelToShardIndex: Map<string, number> = new Map();
+
     for (let i = 0; i <= maxShardIndex; i++) {
       shardAddresses.push(getCrunchModelShardAddress(poolAddress, i));
+      try {
+        const shard = await getCrunchModelShard(this.coordinatorPoolProgram, crunchAddress, i);
+        for (const model of shard.models) {
+          modelToShardIndex.set(model.model.toBase58(), i);
+        }
+      } catch {
+        // Shard may not exist yet
+      }
+    }
+
+    // Convert to CruncherModelAdvanceRequest format, resolving model IDs
+    const modelInputs: CruncherModelAdvanceRequest[] = [];
+    const notFoundIds: string[] = [];
+
+    for (const item of performanceData) {
+      const modelInfo = modelIdToInfo.get(item.modelId);
+      if (!modelInfo) {
+        notFoundIds.push(item.modelId);
+        continue;
+      }
+
+      const shardIndex = modelToShardIndex.get(modelInfo.address.toBase58());
+      if (shardIndex === undefined) {
+        console.log(
+          chalk.yellow(`Warning: Model "${item.modelId}" not found in any shard, skipping`)
+        );
+        continue;
+      }
+
+      modelInputs.push({
+        model: modelInfo.address,
+        modelShardIndex: shardIndex,
+        corr: BigInt(item.corr),
+        mmc: BigInt(item.mmc),
+      });
+    }
+
+    if (notFoundIds.length > 0) {
+      console.log(
+        chalk.yellow(`Warning: The following model IDs were not found: ${notFoundIds.join(", ")}`)
+      );
+    }
+
+    if (modelInputs.length === 0) {
+      console.log(chalk.red("No valid models to advance"));
+      process.exit(1);
     }
 
     try {
