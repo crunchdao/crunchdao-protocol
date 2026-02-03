@@ -100,22 +100,6 @@ pub fn crunch_model_advance(
     }
 
     let mut total_delta_stake_change: i64 = 0;
-    let effective_total_stake = {
-        let total_stake = crunch_model_pool.total_stake as i128;
-        let delta_stake = crunch_model_pool.delta_stake as i128;
-        let total_new_stake = total_stake
-            .checked_add(delta_stake)
-            .ok_or(CoordinatorPoolError::DelegationOverflow)?;
-        require!(
-            total_new_stake >= 0,
-            CoordinatorPoolError::DelegationUnderflow
-        );
-        require!(
-            total_new_stake <= u64::MAX as i128,
-            CoordinatorPoolError::DelegationOverflow
-        );
-        total_new_stake as u64
-    };
 
     // Calculate total number of shards that exist (based on num_models)
     if crunch_model_pool.num_models > 0 {
@@ -188,7 +172,7 @@ pub fn crunch_model_advance(
                         .calculate_model_reward_fraction_with_total(
                             request.corr,
                             request.mmc,
-                            effective_total_stake,
+                            crunch_model_pool.total_stake,
                         )?;
 
                     msg!(
