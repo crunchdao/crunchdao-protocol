@@ -173,25 +173,28 @@ pub fn claim_model_rewards(ctx: Context<ClaimModelRewards>) -> Result<()> {
                 epoch_to_claim,
                 active_stake
             );
+            if active_stake > 0 {
+                let payout: u64 = u64::try_from(
+                    (active_stake as u128)
+                        .checked_mul(model_reward.reward_fraction as u128)
+                        .ok_or(CoordinatorPoolError::GenericOverflow)?
+                        .checked_div(FRAC_64_MULTIPLIER as u128)
+                        .ok_or(CoordinatorPoolError::GenericOverflow)?,
+                )
+                .map_err(|_| CoordinatorPoolError::GenericOverflow)?;
+                msg!("Calculated payout: {}", payout);
 
-            let payout: u64 = u64::try_from(
-                (active_stake as u128)
-                    .checked_mul(model_reward.reward_fraction as u128)
-                    .ok_or(CoordinatorPoolError::GenericOverflow)?
-                    .checked_div(FRAC_64_MULTIPLIER as u128)
-                    .ok_or(CoordinatorPoolError::GenericOverflow)?,
-            )
-            .map_err(|_| CoordinatorPoolError::GenericOverflow)?;
-            msg!("Calculated payout: {}", payout);
-
-            transfer_model_reward(
-                payout,
-                pool_reward_custody.to_account_info(),
-                epoch_emission_custody.to_account_info(),
-                pool_config.to_account_info(),
-                token_program.to_account_info(),
-                ctx.bumps.pool_config,
-            )?;
+                if payout > 0 {
+                    transfer_model_reward(
+                        payout,
+                        pool_reward_custody.to_account_info(),
+                        epoch_emission_custody.to_account_info(),
+                        pool_config.to_account_info(),
+                        token_program.to_account_info(),
+                        ctx.bumps.pool_config,
+                    )?;
+                }
+            }
         } else {
             let deposit_authority = &ctx.accounts.deposit_authority;
             let deposit_custody = &ctx.accounts.deposit_custody;
