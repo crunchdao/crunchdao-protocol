@@ -42,7 +42,7 @@ pub async fn add_model(
         system_program: system_program::ID,
     };
 
-    let data = coordinator_pool::instruction::AddModel { model_shard_index };
+    let data = coordinator_pool::instruction::AddCrunchModel { model_shard_index };
 
     let instruction = Instruction {
         program_id: coordinator_pool::ID,

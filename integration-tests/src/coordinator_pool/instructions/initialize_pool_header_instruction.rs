@@ -35,7 +35,7 @@ pub async fn initialize_pool_header(
         system_program: system_program::ID,
     };
 
-    let data = coordinator_pool::instruction::InitializePoolHeader {
+    let data = coordinator_pool::instruction::InitializeCrunchModelPool {
         staking_threshold,
         c_fac,
         mm_fac,
