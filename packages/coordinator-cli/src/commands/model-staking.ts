@@ -452,3 +452,105 @@ export class GetModelShardCommand extends EnhancedBaseCommand {
     }
   }
 }
+
+export class ListPoolModelsCommand extends EnhancedBaseCommand {
+  async execute(crunchName: string): Promise<void> {
+    const crunchAccountService = CrunchAccountServiceWithContext({
+      program: this.coordinatorProgram,
+    });
+
+    const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
+
+    try {
+      // Get pool info
+      const pool = await getCrunchModelPool(this.coordinatorPoolProgram, crunchAddress);
+
+      if (pool.numModels === 0) {
+        console.log(chalk.yellow(`No models in pool for crunch "${crunchName}"`));
+        return;
+      }
+
+      // Build model address -> model ID mapping from CrunchModels
+      const crunchModels = await crunchAccountService.getCrunchModels(crunchAddress);
+      const modelAddressToId: Map<string, string> = new Map();
+
+      for (const activeModel of crunchModels.account.models) {
+        try {
+          const modelAccount = await crunchAccountService.getModelByAddress(activeModel.modelKey);
+          if (modelAccount) {
+            modelAddressToId.set(activeModel.modelKey.toBase58(), modelAccount.id);
+          }
+        } catch {
+          // Skip models that can't be fetched
+        }
+      }
+
+      // Get all shards and list models
+      const maxShardIndex = Math.floor((Number(pool.numModels) - 1) / 100);
+
+      console.log(chalk.bold(`\nModels in pool for crunch "${crunchName}":`));
+      console.log(chalk.gray(`Total models: ${pool.numModels}`));
+      console.log();
+
+      const allModels: Array<{
+        modelId: string;
+        address: string;
+        shardIndex: number;
+        totalStake: string;
+        deltaStake: string;
+      }> = [];
+
+      for (let shardIndex = 0; shardIndex <= maxShardIndex; shardIndex++) {
+        try {
+          const shard = await getCrunchModelShard(
+            this.coordinatorPoolProgram,
+            crunchAddress,
+            shardIndex
+          );
+
+          for (const model of shard.models) {
+            const modelId = modelAddressToId.get(model.model.toBase58()) || "unknown";
+            allModels.push({
+              modelId,
+              address: model.model.toBase58(),
+              shardIndex,
+              totalStake: model.totalStake.toString(),
+              deltaStake: model.deltaStake.toString(),
+            });
+          }
+        } catch {
+          // Shard may not exist
+        }
+      }
+
+      // Display as table
+      for (const model of allModels) {
+        const table = createTableWithoutBorders();
+        table.push(
+          [chalk.gray("Model ID:"), chalk.white(model.modelId)],
+          [chalk.gray("Address:"), formatAddressWithLink(model.address, this.network)],
+          [chalk.gray("Shard:"), chalk.white(model.shardIndex.toString())],
+          [chalk.gray("Total Stake:"), chalk.white(model.totalStake)],
+          [chalk.gray("Delta Stake:"), chalk.white(model.deltaStake)]
+        );
+        console.log(table.toString());
+        console.log();
+      }
+
+      // Also output JSON format hint for advance command
+      console.log(chalk.bold("Example performance file for advance command:"));
+      const exampleJson = allModels.slice(0, 3).map((m) => ({
+        modelId: m.modelId,
+        corr: "500000000",
+        mmc: "300000000",
+      }));
+      console.log(chalk.cyan(JSON.stringify(exampleJson, null, 2)));
+    } catch (error: any) {
+      if (error.message?.includes("Account does not exist")) {
+        console.log(chalk.yellow(`No model pool found for crunch "${crunchName}"`));
+      } else {
+        throw error;
+      }
+    }
+  }
+}

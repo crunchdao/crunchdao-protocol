@@ -28,6 +28,7 @@ import {
   ModelAdvanceCommand,
   GetModelPoolCommand,
   GetModelShardCommand,
+  ListPoolModelsCommand,
 } from "./commands/model-staking";
 import packageJson from "../package.json";
 import chalk from "chalk";
@@ -477,6 +478,18 @@ modelStakingCommand
       const opts = program.opts();
       const cmd = new GetModelShardCommand(opts);
       await cmd.execute(crunchName, shardIndex);
+    })
+  );
+
+modelStakingCommand
+  .command("list-models")
+  .description("List all models in the staking pool with their IDs")
+  .argument("<crunchName>", "Name of the crunch")
+  .action(
+    handleAsyncCommand(async (crunchName) => {
+      const opts = program.opts();
+      const cmd = new ListPoolModelsCommand(opts);
+      await cmd.execute(crunchName);
     })
   );
 
