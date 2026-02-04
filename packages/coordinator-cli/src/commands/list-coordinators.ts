@@ -1,5 +1,4 @@
 import chalk from "chalk";
-import { PublicKey } from "@solana/web3.js";
 import { getAllCoordinators, getCoordinatorPoolData } from "@crunchdao/sdk";
 import { formatAddressWithLink } from "@crunchdao/shared-cli";
 import { createTable } from "@crunchdao/shared-cli";
@@ -91,25 +90,28 @@ export class ListCoordinatorsCommand extends BaseCommand {
       const coordinatorsWithPoolInfo = coordinatorAccounts.map((coordinatorAccount) => {
         const authority = coordinatorAccount.account.authority?.toBase58() || "Unknown";
         const status = Object.keys(coordinatorAccount.account.status || {})[0] || "Unknown";
-        
+
         // Check if coordinator is registered in pool
         let poolRegistered = false;
         let emissionConfig = null;
-        
+
         if (poolData && coordinatorAccount.account.authority) {
-          const coordinatorIndex = poolData.coordinators.findIndex((c) => 
+          const coordinatorIndex = poolData.coordinators.findIndex((c) =>
             c.equals(coordinatorAccount.account.authority)
           );
           poolRegistered = coordinatorIndex !== -1;
-          
+
           if (poolRegistered) {
             const rawEmissionConfig = poolData.coordinatorEmissionsConfig[coordinatorIndex];
-            
+
             // Convert to percentages for display
-            const coordinatorPct = (Number(rawEmissionConfig.coordinatorPct) / Number(FRAC_64_MULTIPLIER)) * 100;
-            const stakerPct = (Number(rawEmissionConfig.stakerPct) / Number(FRAC_64_MULTIPLIER)) * 100;
-            const crunchFundPct = (Number(rawEmissionConfig.crunchFundPct) / Number(FRAC_64_MULTIPLIER)) * 100;
-            
+            const coordinatorPct =
+              (Number(rawEmissionConfig.coordinatorPct) / Number(FRAC_64_MULTIPLIER)) * 100;
+            const stakerPct =
+              (Number(rawEmissionConfig.stakerPct) / Number(FRAC_64_MULTIPLIER)) * 100;
+            const crunchFundPct =
+              (Number(rawEmissionConfig.crunchFundPct) / Number(FRAC_64_MULTIPLIER)) * 100;
+
             emissionConfig = {
               coordinatorPct: `${coordinatorPct.toFixed(1)}%`,
               stakerPct: `${stakerPct.toFixed(1)}%`,
