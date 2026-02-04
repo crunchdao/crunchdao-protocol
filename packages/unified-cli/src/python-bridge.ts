@@ -1,6 +1,6 @@
 /**
  * Bridge to Python CLI commands.
- * 
+ *
  * This module handles delegation of Python-implemented commands
  * to the crunch-py CLI.
  */
