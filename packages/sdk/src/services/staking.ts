@@ -36,6 +36,9 @@ export type StakingService = {
 type StakingContext = {
   program: Program<Staking>;
   CRNCH_TOKEN: PublicKey;
+  /** Override the owner identity for PDA derivation (e.g., multisig vault).
+   *  If not set, defaults to the wallet's publicKey from the program provider. */
+  owner?: PublicKey;
 };
 
 // declare WalletTokenAccountDoesNotExistError
@@ -154,27 +157,25 @@ export async function createStakingGovernancePool(program: Program<Staking>): Pr
 }
 
 export const StakingServiceWithContext = function (context: StakingContext): StakingService {
-  const { program, CRNCH_TOKEN } = context;
+  const { program, CRNCH_TOKEN, owner } = context;
 
   const getUserCrnchATA = async () => {
-    const wallet = requireWallet();
-    const walletPublicKey = wallet.publicKey!;
-    const fromTokenAccount = getAssociatedTokenAddressSync(CRNCH_TOKEN, walletPublicKey, false);
+    const publicKey = getUserPublicKey();
+    const fromTokenAccount = getAssociatedTokenAddressSync(CRNCH_TOKEN, publicKey, !!owner);
     return getAccount(program.provider.connection, fromTokenAccount);
   };
 
   const getDepositCrnchAccount = async () => {
-    const wallet = requireWallet();
-    const walletPublicKey = wallet.publicKey!;
+    const publicKey = getUserPublicKey();
     const connection = program.provider.connection;
-    const userDepositPDAAddress = getDepositAddress(walletPublicKey);
+    const userDepositPDAAddress = getDepositAddress(publicKey);
     return await getAccount(connection, userDepositPDAAddress);
   };
 
   function getUserPublicKey(): PublicKey {
+    if (owner) return owner;
     const wallet = requireWallet();
-    const walletPublicKey = wallet.publicKey!;
-    return walletPublicKey;
+    return wallet.publicKey!;
   }
 
   async function getDynamicPositionsAccountAddressWithSeed(): Promise<[string, PublicKey]> {
@@ -196,9 +197,8 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
   }
 
   async function getUserStakingAccount(): Promise<PublicKey> {
-    const wallet = requireWallet();
-    const walletPublicKey = wallet.publicKey!;
-    return getStakingAccountAddress(walletPublicKey);
+    const publicKey = getUserPublicKey();
+    return getStakingAccountAddress(publicKey);
   }
 
   async function withCreateStakeAccount(
