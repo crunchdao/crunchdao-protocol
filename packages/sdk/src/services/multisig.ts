@@ -65,7 +65,8 @@ export class MultisigService {
   async proposeTransaction(
     instructions: TransactionInstruction[],
     memo: string,
-    vaultIndex: number = 0
+    vaultIndex: number = 0,
+    options?: { createProposal?: boolean }
   ): Promise<MultisigProposalResult> {
     try {
       // Get the multisig account to get the current transaction index
@@ -95,6 +96,19 @@ export class MultisigService {
 
       // Create and send the proposal transaction
       const proposalTx = new Transaction().add(createVaultTransactionIx);
+
+      // Optionally create an on-chain proposal account (Active status)
+      // so the proposal status can be polled programmatically.
+      // When not set, the proposal can still be approved/executed via the Squads UI.
+      if (options?.createProposal) {
+        const proposalCreateIx = multisig.instructions.proposalCreate({
+          multisigPda: this.multisigPDA,
+          transactionIndex: nextTransactionIndex,
+          creator: this.wallet.publicKey,
+          isDraft: false,
+        });
+        proposalTx.add(proposalCreateIx);
+      }
 
       // Set transaction properties
       proposalTx.feePayer = this.wallet.publicKey;
