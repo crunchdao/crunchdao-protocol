@@ -188,6 +188,29 @@ impl<'a> DynamicPositionArray<'a> {
         )
     }
 
+    pub fn get_target_active_total(
+        &self,
+        target: &TargetWithParameters,
+        current_epoch: u64,
+    ) -> Result<u64> {
+        let mut exposure: u64 = 0;
+        for i in 0..self.get_position_capacity() {
+            if let Some(position) = self.read_position(i)? {
+                if position.target_with_parameters == *target
+                    && !matches!(
+                        position.get_current_position(current_epoch)?,
+                        PositionState::UNLOCKED | PositionState::LOCKING | PositionState::UNLOCKING
+                    )
+                {
+                    exposure = exposure
+                        .checked_add(position.amount)
+                        .ok_or_else(|| error!(ErrorCode::GenericOverflow))?;
+                }
+            }
+        }
+        Ok(exposure)
+    }
+
     pub fn has_target_with_parameters_exposure(
         &self,
         target_with_parameters: TargetWithParameters,
@@ -288,16 +311,16 @@ impl<'a> DynamicPositionArray<'a> {
         Ok(())
     }
 
-    /// Slash all positions matching the specified coordinator
+    /// Slash all positions matching the specified target
     ///
-    /// Iterates through all positions and for each position targeting the coordinator:
+    /// Iterates through all positions and for each position targeting the given target:
     /// - Calculates slash amount: (amount * slash_ratio) / 1,000,000
     /// - Reduces position amount or deletes position if fully slashed
     pub fn slash_positions(
         &mut self,
         current_epoch: u64,
         next_index: &mut u8,
-        coordinator: &Pubkey,
+        target_with_parameters: &TargetWithParameters,
         slash_ratio: u64,
     ) -> Result<SlashedAmounts> {
         require!(slash_ratio <= 1_000_000, ErrorCode::InvalidSlashRatio);
@@ -314,11 +337,9 @@ impl<'a> DynamicPositionArray<'a> {
                 let prev_state = position_data.get_current_position(current_epoch - 1)?;
                 let current_state = position_data.get_current_position(current_epoch)?;
 
-                if matches!(
-                    position_data.target_with_parameters,
-                    TargetWithParameters::CoordinatorPool { coordinator: coordinator_pubkey } if coordinator_pubkey == *coordinator,
-                ) && (prev_state == PositionState::LOCKED
-                    || prev_state == PositionState::PREUNLOCKING)
+                if position_data.target_with_parameters == *target_with_parameters
+                    && (prev_state == PositionState::LOCKED
+                        || prev_state == PositionState::PREUNLOCKING)
                 {
                     let to_slash: u64 =
                         ((u128::from(position_data.amount) * u128::from(slash_ratio)) / 1_000_000)

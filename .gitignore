@@ -56,3 +56,5 @@ sbf_trace_dir
 
 modeling/**/*.png
 crunchdao-protocol-shared-target/
+
+accounts/jeremy-coordinator.json

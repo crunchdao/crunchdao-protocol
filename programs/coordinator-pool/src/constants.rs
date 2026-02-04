@@ -25,9 +25,18 @@ pub const EPOCH_CLAIM_RECORD: &str = "epoch_claim_record";
 pub const EPOCH_CLAIM_RECORD_PROVIDER: &str = "epoch_claim_record_provider";
 
 #[constant]
+pub const CRUNCH_MODEL_CLAIM_RECORD_SEED: &str = "crunch_model_claim_record";
+
+#[constant]
 pub const SLASH_EVENT_SEED: &str = "slash-event";
 #[constant]
 pub const DEPOSIT_SEED: &str = "deposit";
+
+#[constant]
+pub const CRUNCH_MODEL_POOL_SEED: &str = "crunch_model_pool";
+
+#[constant]
+pub const CRUNCH_MODEL_POOL_SHARD_SEED: &str = "crunch_model_pool_shard";
 
 pub const ANCHOR_DISCRIMINATOR: usize = 8;
 
@@ -50,3 +59,5 @@ pub const EMISSION_PCT_STAKER_MAX: u8 = 40;
 
 pub const EMISSION_PCT_CRUNCH_MIN: u8 = 20;
 pub const EMISSION_PCT_CRUNCH_MAX: u8 = 100;
+
+pub const MAX_MODELS_PER_ADVANCE: usize = 50;

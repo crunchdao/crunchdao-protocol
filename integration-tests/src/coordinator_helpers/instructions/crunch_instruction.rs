@@ -1,8 +1,5 @@
 use {
-    crate::{
-        coordinator_helpers::instructions::helpers::{config_pda, coordinator_pda, crunch_pda},
-        utils::helpers::submit_transaction,
-    },
+    crate::{coordinator_helpers::pda, utils::helpers::submit_transaction},
     anchor_lang::{InstructionData, ToAccountMetas},
     coordinator::constants::{CRUNCH_AUTHORITY_SEED, CRUNCH_VAULT_SEED},
     coordinator_pool::constants::COORDINATOR_POOL_CONFIG,
@@ -24,7 +21,7 @@ pub async fn create_crunch(
     payout_amount: u64,
     max_models_per_cruncher: u8,
 ) -> Result<Pubkey, Box<dyn std::error::Error>> {
-    let crunch = crunch_pda(&crunch_name);
+    let crunch = pda::crunch_pda(&crunch_name);
     let reward_vault = Pubkey::find_program_address(
         &[CRUNCH_VAULT_SEED.as_bytes(), crunch.as_ref()],
         &coordinator::ID,
@@ -41,12 +38,12 @@ pub async fn create_crunch(
 
     let accounts = coordinator::accounts::CreateCrunch {
         signer: signer.pubkey(),
-        coordinator: coordinator_pda(&signer.pubkey()),
+        coordinator: pda::coordinator_pda(&signer.pubkey()),
         coordinator_pool_config_account: pool_config,
         coordinator_pool_data: *pool_data,
         crunch,
         reward_vault,
-        config: config_pda(),
+        config: pda::config_pda(),
         usdc_mint,
         reward_vault_authority,
         coordinator_pool_program: coordinator_pool::ID,
@@ -85,7 +82,7 @@ pub async fn start_crunch(
     crunch_name: &str,
     usdc_mint: Pubkey,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let crunch = crunch_pda(crunch_name);
+    let crunch = pda::crunch_pda(crunch_name);
 
     let reward_vault = Pubkey::find_program_address(
         &[CRUNCH_VAULT_SEED.as_bytes(), crunch.as_ref()],
@@ -101,8 +98,8 @@ pub async fn start_crunch(
     let accounts = coordinator::accounts::StartCrunch {
         signer: signer.pubkey(),
         crunch,
-        coordinator: coordinator_pda(&signer.pubkey()),
-        config: config_pda(),
+        coordinator: pda::coordinator_pda(&signer.pubkey()),
+        config: pda::config_pda(),
         reward_vault,
         reward_vault_authority,
         usdc_mint,

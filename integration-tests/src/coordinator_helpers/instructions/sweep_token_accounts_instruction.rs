@@ -1,13 +1,13 @@
 use {
     crate::{
-        coordinator_helpers::instructions::helpers::{config_pda, coordinator_pda, crunch_pda},
+        coordinator_helpers::pda::{config_pda, coordinator_pda, crunch_pda},
         utils::helpers::submit_transaction,
     },
     anchor_lang::{InstructionData, ToAccountMetas},
     coordinator::constants::{CRUNCH_AUTHORITY_SEED, CRUNCH_VAULT_SEED},
     solana_program_test::BanksClient,
     solana_sdk::{
-        instruction::{AccountMeta, Instruction},
+        instruction::Instruction,
         pubkey::Pubkey,
         signature::{Keypair, Signer},
     },

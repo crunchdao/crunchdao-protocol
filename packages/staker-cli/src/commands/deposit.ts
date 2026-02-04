@@ -43,7 +43,7 @@ export class DepositCommand extends BaseCommand {
         network: this.network as Network,
       });
 
-      const signature = await stakingClient.depositAmount(amount);
+      const signature = await stakingClient.depositAmount(parseCrunch(amount));
 
       console.log(chalk.green.bold("\n✅ Deposit Successful\n"));
 

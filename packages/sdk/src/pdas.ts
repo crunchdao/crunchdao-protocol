@@ -11,6 +11,7 @@ const COORDINATOR_PROGRAM_ADDRESS = new PublicKey(CoordinatorIDL.address);
 
 const STAKING_ACCOUNT_SEED = "staking_account";
 const DEPOSIT_SEED = "deposit";
+const DEPOSIT_AUTHORITY_SEED = "deposit_authority";
 const STAKING_POSITIONS_SEED = "staking_positions";
 const DELEGATION_RECORD_SEED = "delegation_record";
 const PAYOUT_CHECKPOINT_CLAIM_RECORD_SEED = "payout_checkpoint_claim_record";
@@ -76,6 +77,13 @@ export const getDepositAddress = (walletAddress: PublicKey) => {
   )[0];
 };
 
+export const getDepositAuthorityAddress = (stakeAccountAddress: PublicKey) => {
+  return PublicKey.findProgramAddressSync(
+    [Buffer.from(DEPOSIT_AUTHORITY_SEED), stakeAccountAddress.toBuffer()],
+    STAKING_PROGRAM_ADDRESS
+  )[0];
+};
+
 export const getDelegationRecordAddress = (coordinator: PublicKey, stakingAccount: PublicKey) => {
   return PublicKey.findProgramAddressSync(
     [Buffer.from(DELEGATION_RECORD_SEED), coordinator.toBuffer(), stakingAccount.toBuffer()],
@@ -103,4 +111,61 @@ export const getSeasonsAddress = () => {
     COORDINATOR_POOL_PROGRAM_ADDRESS
   );
   return seasonsPda;
+};
+
+// Crunch Model Staking PDAs
+const CRUNCH_MODEL_POOL_SEED = "crunch_model_pool";
+const CRUNCH_MODEL_POOL_SHARD_SEED = "crunch_model_pool_shard";
+const CRUNCH_MODEL_CLAIM_RECORD_SEED = "crunch_model_claim_record";
+const CRUNCHER_SEED = "cruncher";
+
+export const getCrunchModelPoolAddress = (crunchAddress: PublicKey) => {
+  return PublicKey.findProgramAddressSync(
+    [Buffer.from(CRUNCH_MODEL_POOL_SEED), crunchAddress.toBuffer()],
+    COORDINATOR_POOL_PROGRAM_ADDRESS
+  )[0];
+};
+
+export const getCrunchModelShardAddress = (
+  crunchModelPoolAddress: PublicKey,
+  shardIndex: number
+) => {
+  return PublicKey.findProgramAddressSync(
+    [
+      Buffer.from(CRUNCH_MODEL_POOL_SHARD_SEED),
+      crunchModelPoolAddress.toBuffer(),
+      Buffer.from([shardIndex]),
+    ],
+    COORDINATOR_POOL_PROGRAM_ADDRESS
+  )[0];
+};
+
+export const getCrunchModelRewardsAddress = (crunchAddress: PublicKey, epoch: bigint) => {
+  const epochBuffer = Buffer.alloc(8);
+  epochBuffer.writeBigUInt64LE(epoch);
+  return PublicKey.findProgramAddressSync(
+    [Buffer.from(CRUNCH_MODEL_POOL_SEED), crunchAddress.toBuffer(), epochBuffer],
+    COORDINATOR_POOL_PROGRAM_ADDRESS
+  )[0];
+};
+
+export const getCrunchModelClaimRecordAddress = (
+  crunchAddress: PublicKey,
+  cruncherAddress: PublicKey
+) => {
+  return PublicKey.findProgramAddressSync(
+    [
+      Buffer.from(CRUNCH_MODEL_CLAIM_RECORD_SEED),
+      crunchAddress.toBuffer(),
+      cruncherAddress.toBuffer(),
+    ],
+    COORDINATOR_POOL_PROGRAM_ADDRESS
+  )[0];
+};
+
+export const getCruncherAddress = (walletAddress: PublicKey) => {
+  return PublicKey.findProgramAddressSync(
+    [Buffer.from(CRUNCHER_SEED), walletAddress.toBuffer()],
+    COORDINATOR_PROGRAM_ADDRESS
+  )[0];
 };

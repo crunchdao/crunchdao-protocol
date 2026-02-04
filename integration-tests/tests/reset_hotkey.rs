@@ -1,7 +1,7 @@
 use {
     anchor_lang::{InstructionData, ToAccountMetas},
     integration_tests::{
-        coordinator_helpers::instructions::smp_hotkey_pda,
+        coordinator_helpers::pda::smp_hotkey_pda,
         setup::{setup, SetupProps, TestContext},
         utils::helpers::submit_transaction,
     },

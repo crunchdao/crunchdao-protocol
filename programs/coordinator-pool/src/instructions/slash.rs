@@ -10,7 +10,7 @@ use crate::state::slash::SlashEvent;
 use crate::utils::get_current_epoch;
 use staking::constants::{STAKING_ACCOUNT_SEED, STAKING_CONFIG_SEED};
 use staking::program::Staking;
-use staking::state::StakingConfig;
+use staking::state::{StakingConfig, TargetWithParameters};
 
 #[derive(Accounts)]
 #[instruction(index: u64)]
@@ -174,8 +174,10 @@ pub fn slash(ctx: Context<Slash>, index: u64) -> Result<()> {
         slash_event.delegate_slash_ratio
     };
 
+    let target_with_parameters = TargetWithParameters::CoordinatorPool { coordinator };
+
     let (locked_slashed, preunlocking_slashed) =
-        staking::cpi::slash_account(cpi_ctx, coordinator, slash_ratio)?.get();
+        staking::cpi::slash_account(cpi_ctx, target_with_parameters, slash_ratio)?.get();
 
     msg!(
         "Slashed {} tokens from stake account {} for coordinator {}",

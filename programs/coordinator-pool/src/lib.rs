@@ -232,4 +232,73 @@ pub mod coordinator_pool {
     pub fn register_provider(ctx: Context<RegisterProvider>, address: Pubkey) -> Result<()> {
         instructions::register_provider::register_provider(ctx, address)
     }
+
+    pub fn initialize_crunch_model_pool(
+        ctx: Context<InitializeCrunchModelPool>,
+        staking_threshold: u64,
+        c_fac: u64,
+        mm_fac: u64,
+    ) -> Result<()> {
+        instructions::crunch_model_staking::initialize_crunch_model_pool(
+            ctx,
+            staking_threshold,
+            c_fac,
+            mm_fac,
+        )
+    }
+
+    pub fn add_crunch_model(ctx: Context<AddCrunchModel>, model_shard_index: u8) -> Result<()> {
+        instructions::crunch_model_staking::add_crunch_model(ctx, model_shard_index)
+    }
+
+    pub fn stake_on_model(
+        ctx: Context<StakeOnModel>,
+        model_shard_index: u8,
+        amount: u64,
+    ) -> Result<()> {
+        instructions::crunch_model_staking::stake_on_model(ctx, model_shard_index, amount)
+    }
+
+    pub fn unstake_on_model(
+        ctx: Context<UnstakeOnModel>,
+        position_index: u8,
+        model_shard_index: u8,
+        amount: u64,
+    ) -> Result<()> {
+        instructions::crunch_model_staking::unstake_on_model(
+            ctx,
+            position_index,
+            model_shard_index,
+            amount,
+        )
+    }
+
+    pub fn claim_model_rewards(ctx: Context<ClaimModelRewards>) -> Result<()> {
+        instructions::crunch_model_staking::claim_model_rewards(ctx)
+    }
+
+    pub fn crunch_model_advance(
+        ctx: Context<CrunchModelAdvance>,
+        crunch_model_input: Vec<CruncherModelAdvanceRequest>,
+    ) -> Result<()> {
+        instructions::crunch_model_staking::crunch_model_advance(ctx, crunch_model_input)
+    }
+
+    pub fn update_model_pool_staking_threshold(
+        ctx: Context<UpdateCrunchModelPool>,
+        staking_threshold: u64,
+    ) -> Result<()> {
+        instructions::crunch_model_staking::update_staking_threshold(ctx, staking_threshold)
+    }
+
+    pub fn update_model_pool_c_fac(ctx: Context<UpdateCrunchModelPool>, c_fac: u64) -> Result<()> {
+        instructions::crunch_model_staking::update_c_fac(ctx, c_fac)
+    }
+
+    pub fn update_model_pool_mm_fac(
+        ctx: Context<UpdateCrunchModelPool>,
+        mm_fac: u64,
+    ) -> Result<()> {
+        instructions::crunch_model_staking::update_mm_fac(ctx, mm_fac)
+    }
 }

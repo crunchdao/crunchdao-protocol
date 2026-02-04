@@ -1,6 +1,6 @@
 use {
     crate::{
-        coordinator_helpers::instructions::crunch_pda,
+        coordinator_helpers::pda::crunch_pda,
         coordinator_pool::{crunch_helper::started_crunch_account_data, pda as pool_pda},
         setup::{setup, SetupProps, TestContext},
         shared_helpers::pda as shared_pda,

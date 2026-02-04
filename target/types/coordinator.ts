@@ -4657,7 +4657,7 @@ export type Coordinator = {
             "type": {
               "vec": {
                 "defined": {
-                  "name": "coordinator::state::crunch_models::ActiveModel"
+                  "name": "shared::crunch_models::ActiveModel"
                 }
               }
             }
@@ -4962,30 +4962,6 @@ export type Coordinator = {
       }
     },
     {
-      "name": "coordinator::state::crunch_models::ActiveModel",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "modelKey",
-            "type": "pubkey"
-          },
-          {
-            "name": "desiredState",
-            "type": {
-              "defined": {
-                "name": "desiredState"
-              }
-            }
-          },
-          {
-            "name": "cruncherIndex",
-            "type": "u16"
-          }
-        ]
-      }
-    },
-    {
       "name": "coordinator::state::crunch_models_zerocopy::ActiveModel",
       "repr": {
         "kind": "c"
@@ -5011,6 +4987,30 @@ export type Coordinator = {
           },
           {
             "name": "padding2",
+            "type": "u16"
+          }
+        ]
+      }
+    },
+    {
+      "name": "shared::crunch_models::ActiveModel",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "modelKey",
+            "type": "pubkey"
+          },
+          {
+            "name": "desiredState",
+            "type": {
+              "defined": {
+                "name": "desiredState"
+              }
+            }
+          },
+          {
+            "name": "cruncherIndex",
             "type": "u16"
           }
         ]

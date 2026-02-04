@@ -11,7 +11,7 @@ export class WithdrawCommand extends BaseCommand {
         wallet: this.provider.wallet,
       });
 
-      const signature = await stakingClient.withdrawAmount(amount);
+      const signature = await stakingClient.withdrawAmount(parseCrunch(amount));
 
       this.displayActionComplete(`Withdrew ${formatCrunch(parseCrunch(amount))} CRNCH`);
       console.log(`Transaction: ${signature}`);

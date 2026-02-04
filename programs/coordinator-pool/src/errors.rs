@@ -123,6 +123,8 @@ pub enum CoordinatorPoolError {
     OnlyValidCrunchersAllowed,
     #[msg("Invalid address index map")]
     InvalidAddressIndexMap,
+    #[msg("Invalid owner of account")]
+    InvalidAccountOwner,
     #[msg("Ran out of address index space")]
     InvalidAddressIndexOverflow,
     #[msg("Invalid cruncher index")]
@@ -155,4 +157,34 @@ pub enum CoordinatorPoolError {
     CoordinatorNotActive,
     DelegationUnderflow,
     DelegationOverflow,
+    #[msg("Model not found in shard")]
+    ModelNotFound,
+    #[msg("Model not found in crunch")]
+    ModelNotFoundInCrunch,
+    #[msg("Wrong Shard address")]
+    WrongShardAddress,
+    #[msg("Shard is full")]
+    ShardFull,
+    #[msg("Wrong shard index")]
+    WrongShardIndex,
+    #[msg("Outdated crunch model accounting, needs advance")]
+    OutdatedCrunchModelAccounting,
+    #[msg("Crunch does not own the models")]
+    InvalidCrunchModels,
+    #[msg("Non model owner cannot stake on model")]
+    NotModelOwner,
+    #[msg("Shard account not provided in remaining accounts")]
+    ShardAccountNotProvided,
+    #[msg("Failed to deserialize shard account")]
+    FailedToDeserializeShard,
+    #[msg("Failed to serialize shard account")]
+    FailedToSerializeShard,
+    #[msg("Model not found in shard")]
+    ModelNotFoundInShard,
+    #[msg("Stake account owner does not match the cruncher wallet")]
+    InvalidStakeAccountOwner,
+    #[msg("invalid crunch rewards combination")]
+    InvalidCrunchRewards,
+    #[msg("Too many models in advance request")]
+    TooManyModels,
 }

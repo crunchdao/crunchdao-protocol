@@ -4651,7 +4651,7 @@
             "type": {
               "vec": {
                 "defined": {
-                  "name": "coordinator::state::crunch_models::ActiveModel"
+                  "name": "shared::crunch_models::ActiveModel"
                 }
               }
             }
@@ -4956,30 +4956,6 @@
       }
     },
     {
-      "name": "coordinator::state::crunch_models::ActiveModel",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "model_key",
-            "type": "pubkey"
-          },
-          {
-            "name": "desired_state",
-            "type": {
-              "defined": {
-                "name": "DesiredState"
-              }
-            }
-          },
-          {
-            "name": "cruncher_index",
-            "type": "u16"
-          }
-        ]
-      }
-    },
-    {
       "name": "coordinator::state::crunch_models_zerocopy::ActiveModel",
       "repr": {
         "kind": "c"
@@ -5005,6 +4981,30 @@
           },
           {
             "name": "_padding2",
+            "type": "u16"
+          }
+        ]
+      }
+    },
+    {
+      "name": "shared::crunch_models::ActiveModel",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "model_key",
+            "type": "pubkey"
+          },
+          {
+            "name": "desired_state",
+            "type": {
+              "defined": {
+                "name": "DesiredState"
+              }
+            }
+          },
+          {
+            "name": "cruncher_index",
             "type": "u16"
           }
         ]

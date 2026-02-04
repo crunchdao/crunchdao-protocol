@@ -21,3 +21,4 @@ shared = { path = "../programs_shared" }
 bincode = "1.3"
 
 [dev-dependencies]
+serial_test = "3.2"

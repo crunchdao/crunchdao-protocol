@@ -10,3 +10,6 @@ pub mod event;
 pub mod fund_budget;
 pub mod season;
 pub mod slash;
+
+pub mod crunch_model_staking;
+pub use crunch_model_staking::*;
