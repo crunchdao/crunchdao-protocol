@@ -1,5 +1,11 @@
 # @crunchdao/sdk
 
+## 8.4.0
+
+### Minor Changes
+
+- [#375](https://github.com/crunchdao/crunchdao-protocol/pull/375) [`ea41267`](https://github.com/crunchdao/crunchdao-protocol/commit/ea4126782a8b80821059e5b7bdea8b13092e20f3) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Added multisig support to staking client
+
 ## 8.3.5
 
 ### Patch Changes
