@@ -161,11 +161,7 @@ export const StakingServiceWithContext = function (context: StakingContext): Sta
 
   const getUserCrnchATA = async () => {
     const publicKey = getUserPublicKey();
-    const fromTokenAccount = getAssociatedTokenAddressSync(
-      CRNCH_TOKEN,
-      publicKey,
-      owner ? true : false
-    );
+    const fromTokenAccount = getAssociatedTokenAddressSync(CRNCH_TOKEN, publicKey, !!owner);
     return getAccount(program.provider.connection, fromTokenAccount);
   };
 
