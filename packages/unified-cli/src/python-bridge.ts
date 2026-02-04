@@ -41,6 +41,7 @@ export async function executePythonCommand(args: string[]): Promise<number> {
   }
 
   return new Promise((resolve) => {
+    console.log("Executing:", ["crunch-py", ...args].join(" "));
     const child = spawn("crunch-py", args, {
       stdio: "inherit",
     });
