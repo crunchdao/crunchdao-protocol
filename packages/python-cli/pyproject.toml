@@ -1,0 +1,77 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "crunch-cli"
+version = "0.1.0"
+description = "Python extensions for CrunchDAO Protocol CLI"
+authors = [
+    {name = "CrunchDAO", email = "team@crunchdao.com"}
+]
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.8"
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Environment :: Console",
+]
+keywords = ["crunchdao", "cli", "solana", "protocol", "extensions"]
+dependencies = [
+    "click>=8.0.0",
+    "rich>=13.0.0",
+    "pyyaml>=6.0",
+    "httpx>=0.24.0",
+    "solana>=0.30.0",
+    "solders>=0.18.0",
+    "anchorpy>=0.18.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "pytest-asyncio>=0.21.0",
+    "black>=23.0.0",
+    "ruff>=0.1.0",
+    "mypy>=1.0.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/crunchdao/crunchdao-protocol"
+Documentation = "https://protocol.crunchdao.com/cli"
+Repository = "https://github.com/crunchdao/crunchdao-protocol"
+Issues = "https://github.com/crunchdao/crunchdao-protocol/issues"
+
+# Entry points that create crunch-* executables in PATH
+# This enables the git-style extension discovery
+[project.scripts]
+crunch-simulate = "crunch_cli.commands.simulate:main"
+crunch-analyze = "crunch_cli.commands.analyze:main"
+crunch-model = "crunch_cli.commands.model:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["crunch_cli"]
+
+[tool.black]
+line-length = 100
+target-version = ["py38", "py39", "py310", "py311", "py312"]
+
+[tool.ruff]
+line-length = 100
+select = ["E", "F", "I", "N", "W", "UP"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.8"
+strict = true
+ignore_missing_imports = true

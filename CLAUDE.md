@@ -165,19 +165,54 @@ See `modeling/docs/mathematical_formulas.md` for all formulas with full implemen
 
 ## Working with CLI Tools
 
-The project includes comprehensive CLI tools for all operations via published npm packages:
+The project includes comprehensive CLI tools for all operations via published npm packages.
+
+### Unified CLI (Recommended)
+
+The new unified CLI provides a single entry point with git-style extension support:
 
 ```bash
-# Install CLI packages globally
+# Install the unified CLI
+npm install -g @crunchdao/cli
+
+# Use unified commands
+crunch coordinator list-crunches
+crunch staking positions
+crunch config show
+
+# Install Python extensions (optional)
+pip install crunch-cli
+
+# Python extensions are automatically available
+crunch simulate run scenarios/baseline.yaml
+crunch analyze apr --weeks 52
+crunch model validate my_model.pkl
+
+# List available extensions
+crunch extensions list
+```
+
+### Git-Style Extensions
+
+The unified CLI supports a git-style extension system. Any executable named `crunch-<command>` in PATH is automatically available as `crunch <command>`.
+
+### Legacy CLIs
+
+The legacy CLIs are still available and also work as extensions to the unified CLI:
+
+```bash
+# Install legacy CLI packages globally (optional)
 npm install -g @crunchdao/admin-cli@latest
 npm install -g @crunchdao/coordinator-cli@latest
 npm install -g @crunchdao/cruncher-cli@latest
 
 # Admin operations (multisig required for most)
 crunch-admin [command]
+crunch admin [command]  # via unified CLI
 
 # Coordinator management
 crunch-coordinator [command]
+crunch coordinator [command]  # via unified CLI
 
 # Cruncher competition management
 crunch-cruncher [command]

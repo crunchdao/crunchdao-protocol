@@ -117,6 +117,99 @@ crunch config show
 crunch config validate
 ```
 
+## Git-style Extensions
+
+The CLI supports a git-style extension system. Any executable named `crunch-<command>` in your PATH will be automatically available as `crunch <command>`.
+
+### Installing Python Extensions
+
+Python extensions are available via pip:
+
+```bash
+pip install crunch-cli
+```
+
+This installs the following extensions:
+- `crunch simulate` - Run tokenomics simulations
+- `crunch analyze` - Analyze protocol data
+- `crunch model` - Model management utilities
+
+### Using Extensions
+
+```bash
+# List available extensions
+crunch extensions list
+
+# Get info about an extension
+crunch extensions info simulate
+
+# Use an extension (automatically discovered)
+crunch simulate run scenarios/baseline.yaml --weeks 52
+crunch analyze apr --coordinator ABC123...
+crunch model validate my_model.pkl
+```
+
+### Extension Discovery
+
+Extensions are discovered from:
+1. **npm packages** - Any package that installs a `crunch-<name>` executable
+2. **pip packages** - Python packages like `crunch-cli` that provide entry points
+3. **PATH executables** - Any `crunch-<name>` executable in your system PATH
+
+### Creating Custom Extensions
+
+You can create your own extensions in any language. The extension just needs to:
+1. Be named `crunch-<command>` (e.g., `crunch-myext`)
+2. Be executable and in PATH
+3. Optionally support `--crunch-extension-info` to provide metadata
+
+#### Node.js Extension Example
+
+```javascript
+#!/usr/bin/env node
+// crunch-hello
+console.log('Hello from my extension!');
+```
+
+#### Python Extension Example
+
+```python
+#!/usr/bin/env python3
+# crunch-hello
+import click
+
+@click.command()
+def main():
+    """My custom crunch extension."""
+    click.echo('Hello from Python!')
+
+if __name__ == '__main__':
+    main()
+```
+
+#### Shell Script Example
+
+```bash
+#!/bin/bash
+# crunch-hello
+echo "Hello from shell!"
+```
+
+### Extension Environment Variables
+
+When the CLI executes an extension, it sets environment variables for context:
+
+| Variable | Description |
+|----------|-------------|
+| `CRUNCH_PARENT=1` | Indicates running as an extension |
+| `CRUNCH_NETWORK` | Selected network (mainnet-beta/devnet/etc) |
+| `CRUNCH_WALLET` | Wallet path if specified |
+| `CRUNCH_URL` | RPC URL if specified |
+| `CRUNCH_OUTPUT` | Output format (json/table/yaml) |
+| `CRUNCH_VERBOSE` | "1" if verbose mode |
+| `CRUNCH_QUIET` | "1" if quiet mode |
+| `CRUNCH_DRY_RUN` | "1" if dry-run mode |
+
 ## Migration from Legacy CLIs
 
 For users migrating from the old CLI structure, here's a mapping of common commands:
