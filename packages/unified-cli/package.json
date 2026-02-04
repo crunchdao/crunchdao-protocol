@@ -1,0 +1,67 @@
+{
+  "name": "@crunchdao/cli",
+  "version": "1.0.0",
+  "description": "Unified CrunchDAO Protocol CLI",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/crunchdao/crunchdao-protocol.git"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "bin": {
+    "crunch": "./bin/crunch"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "prepublishOnly": "npm run build",
+    "test": "jest",
+    "lint": "eslint src/**/*.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@crunchdao/sdk": "^8.3.5",
+    "@crunchdao/programs": "^11.0.0",
+    "@crunchdao/shared-cli": "^1.1.14",
+    "@coral-xyz/anchor": "^0.31.1",
+    "commander": "^12.0.0",
+    "chalk": "^4.1.2",
+    "cli-table3": "^0.6.5",
+    "ora": "^5.4.1",
+    "inquirer": "^8.2.6",
+    "yaml": "^2.3.4",
+    "bigint-buffer": "^1.1.5",
+    "bs58": "^5.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/inquirer": "^9.0.7",
+    "jest": "^29.7.0",
+    "@types/jest": "^29.5.8",
+    "eslint": "^8.55.0",
+    "@typescript-eslint/eslint-plugin": "^6.12.0",
+    "tsup": "^8.3.6",
+    "typescript": "^5.0.0"
+  },
+  "files": [
+    "dist/",
+    "bin/"
+  ],
+  "keywords": [
+    "crunchdao",
+    "solana",
+    "cli",
+    "unified",
+    "coordinator",
+    "cruncher",
+    "staking"
+  ],
+  "author": "CrunchDAO",
+  "license": "MIT",
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}

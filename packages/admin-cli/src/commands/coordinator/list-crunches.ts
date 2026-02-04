@@ -1,4 +1,9 @@
-import { BaseCommand, createTable, formatAddressWithLink } from "@crunchdao/shared-cli";
+import {
+  BaseCommand,
+  createTable,
+  formatAddressWithLink,
+  tableHeader,
+} from "@crunchdao/shared-cli";
 import { PublicKey } from "@solana/web3.js";
 import chalk from "chalk";
 
@@ -96,13 +101,13 @@ export class ListCrunchesCommand extends BaseCommand {
     const table = createTable({
       colWidths: [25, 50, 12, 12, 12, 12, 50],
       head: [
-        chalk.yellow("Name"),
-        chalk.yellow("Coordinator"),
-        chalk.yellow("State"),
-        chalk.yellow("Crunchers"),
-        chalk.yellow("Checkpoint"),
-        chalk.yellow("Max Models"),
-        chalk.yellow("Address"),
+        tableHeader("Name"),
+        tableHeader("Coordinator"),
+        tableHeader("State"),
+        tableHeader("Crunchers"),
+        tableHeader("Checkpoint"),
+        tableHeader("Max Models"),
+        tableHeader("Address"),
       ],
     });
 

@@ -3,7 +3,7 @@ import * as fs from "fs";
 import * as readline from "readline";
 import { PublicKey, SystemProgram, TransactionInstruction } from "@solana/web3.js";
 import { BN } from "@coral-xyz/anchor";
-import { EnhancedBaseCommand } from "@crunchdao/shared-cli";
+import { EnhancedBaseCommand, tableHeader, orange } from "@crunchdao/shared-cli";
 import { createTable, formatAddressWithLink } from "@crunchdao/shared-cli";
 import { COORDINATOR_POOL_CONFIG, getCoordinatorAddress } from "@crunchdao/sdk";
 
@@ -91,17 +91,17 @@ export class EmissionCheckpointCommand extends EnhancedBaseCommand {
     console.log(chalk.gray("═".repeat(80)));
 
     // Crunch info
-    console.log(chalk.yellow.bold("\nCrunch:"));
+    console.log(orange.bold("\nCrunch:"));
     console.log(`  ${formatAddressWithLink(data.crunch, this.network)}`);
 
     // Cruncher emissions
     if (Object.keys(data.crunchEmission).length > 0) {
-      console.log(chalk.yellow.bold("\nCruncher Emissions:"));
+      console.log(orange.bold("\nCruncher Emissions:"));
       const cruncherTable = createTable({ colWidths: [5, 50, 15] });
       cruncherTable.push([
-        chalk.yellow("#"),
-        chalk.yellow("Cruncher Wallet"),
-        chalk.yellow("Percentage"),
+        tableHeader("#"),
+        tableHeader("Cruncher Wallet"),
+        tableHeader("Percentage"),
       ]);
 
       Object.entries(data.crunchEmission).forEach(([walletAddress, percentage], i) => {
@@ -117,9 +117,9 @@ export class EmissionCheckpointCommand extends EnhancedBaseCommand {
 
     // Compute provider emissions
     if (Object.keys(data.computeProvider).length > 0) {
-      console.log(chalk.yellow.bold("\nCompute Provider Emissions:"));
+      console.log(orange.bold("\nCompute Provider Emissions:"));
       const computeTable = createTable({ colWidths: [5, 50, 15] });
-      computeTable.push([chalk.yellow("#"), chalk.yellow("Provider"), chalk.yellow("Percentage")]);
+      computeTable.push([tableHeader("#"), tableHeader("Provider"), tableHeader("Percentage")]);
 
       Object.entries(data.computeProvider).forEach(([address, percentage], i) => {
         computeTable.push([
@@ -134,9 +134,9 @@ export class EmissionCheckpointCommand extends EnhancedBaseCommand {
 
     // Data provider emissions
     if (Object.keys(data.dataProvider).length > 0) {
-      console.log(chalk.yellow.bold("\nData Provider Emissions:"));
+      console.log(orange.bold("\nData Provider Emissions:"));
       const dataTable = createTable({ colWidths: [5, 50, 15] });
-      dataTable.push([chalk.yellow("#"), chalk.yellow("Provider"), chalk.yellow("Percentage")]);
+      dataTable.push([tableHeader("#"), tableHeader("Provider"), tableHeader("Percentage")]);
 
       Object.entries(data.dataProvider).forEach(([address, percentage], i) => {
         dataTable.push([

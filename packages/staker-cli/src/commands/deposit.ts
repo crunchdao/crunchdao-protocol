@@ -4,6 +4,7 @@ import {
   createTableWithoutBorders,
   formatTransactionWithLink,
   formatAddressWithLink,
+  tableHeader,
 } from "@crunchdao/shared-cli";
 import { StakingClient, formatCrunch, parseCrunch } from "@crunchdao/sdk";
 import { Network } from "@crunchdao/sdk/staking-client";
@@ -49,12 +50,12 @@ export class DepositCommand extends BaseCommand {
 
       const table = createTableWithoutBorders();
       table.push(
-        [chalk.yellow("Amount:"), chalk.white(`${formatCrunch(parseCrunch(amount))} CRNCH`)],
+        [tableHeader("Amount:"), chalk.white(`${formatCrunch(parseCrunch(amount))} CRNCH`)],
         [
-          chalk.yellow("Wallet:"),
+          tableHeader("Wallet:"),
           formatAddressWithLink(this.provider.wallet.publicKey.toBase58(), this.network),
         ],
-        [chalk.yellow("Transaction:"), formatTransactionWithLink(signature, this.network)]
+        [tableHeader("Transaction:"), formatTransactionWithLink(signature, this.network)]
       );
       console.log(table.toString());
 

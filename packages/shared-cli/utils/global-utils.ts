@@ -1,4 +1,3 @@
-import chalk from "chalk";
 import {
   getCoordinatorConfig,
   getCoordinatorConfigAddress,
@@ -10,6 +9,7 @@ import { log } from "@crunchdao/sdk";
 import { formatAddressWithLink } from "./address-utils";
 import { createTable } from "./table-utils";
 import { PublicKey } from "@solana/web3.js";
+import { tableHeader } from "./colors";
 
 export async function displayCoordinatorConfig(program: any, network: string): Promise<void> {
   try {
@@ -20,32 +20,29 @@ export async function displayCoordinatorConfig(program: any, network: string): P
     // Display as a table
     mainTable.push(
       [
-        chalk.yellow("Config Address"),
+        tableHeader("Config Address"),
         formatAddressWithLink(getCoordinatorConfigAddress(program).toBase58(), network),
       ],
-      [chalk.yellow("Bump"), coordinatorConfig.bump.toString()],
+      [tableHeader("Bump"), coordinatorConfig.bump.toString()],
       [
-        chalk.yellow("Admin Authority"),
+        tableHeader("Admin Authority"),
         formatAddressWithLink(coordinatorConfig.coordinatorAdminAuthority.toBase58(), network),
       ],
-      //[chalk.yellow("Reward Program Authority"), formatAddressWithLink(coordinatorConfig.rewardProgramAuthority.toBase58(), network)],
-      //[chalk.yellow("Slash Custody"), formatAddressWithLink(coordinatorConfig.slashCustody.toBase58(), network)],
+      //[tableHeader("Reward Program Authority"), formatAddressWithLink(coordinatorConfig.rewardProgramAuthority.toBase58(), network)],
+      //[tableHeader("Slash Custody"), formatAddressWithLink(coordinatorConfig.slashCustody.toBase58(), network)],
       [
-        chalk.yellow("USDC Mint"),
+        tableHeader("USDC Mint"),
         formatAddressWithLink(coordinatorConfig.usdcMint.toBase58(), network),
       ],
-      [chalk.yellow("Burn Margin %"), coordinatorConfig.burnMarginPercentage.toString()],
+      [tableHeader("Burn Margin %"), coordinatorConfig.burnMarginPercentage.toString()],
+      [tableHeader("Foundation Margin %"), coordinatorConfig.foundationMarginPercentage.toString()],
+      [tableHeader("Claim Expiry Seconds"), coordinatorConfig.claimExpirySeconds.toString()],
       [
-        chalk.yellow("Foundation Margin %"),
-        coordinatorConfig.foundationMarginPercentage.toString(),
-      ],
-      [chalk.yellow("Claim Expiry Seconds"), coordinatorConfig.claimExpirySeconds.toString()],
-      [
-        chalk.yellow("Foundation Wallet"),
+        tableHeader("Foundation Wallet"),
         formatAddressWithLink(coordinatorConfig.foundationWallet.toBase58(), network),
       ],
       [
-        chalk.yellow("Proposed Admin Authority"),
+        tableHeader("Proposed Admin Authority"),
         coordinatorConfig.proposedCoordinatorAdminAuthority
           ? formatAddressWithLink(
               coordinatorConfig.proposedCoordinatorAdminAuthority.toBase58(),
@@ -76,28 +73,28 @@ export async function displayStakingConfig(program: any, network: string): Promi
 
     // Display as a table
     mainTable.push(
-      [chalk.yellow("Config Address"), formatAddressWithLink(configAddress.toBase58(), network)],
-      [chalk.yellow("Bump"), stakingConfig.bump.toString()],
+      [tableHeader("Config Address"), formatAddressWithLink(configAddress.toBase58(), network)],
+      [tableHeader("Bump"), stakingConfig.bump.toString()],
       [
-        chalk.yellow("CRNCH Mint"),
+        tableHeader("CRNCH Mint"),
         formatAddressWithLink(stakingConfig.crnchMint.toBase58(), network),
       ],
       [
-        chalk.yellow("Staking Admin Authority"),
+        tableHeader("Staking Admin Authority"),
         formatAddressWithLink(stakingConfig.stakingAdminAuthority.toBase58(), network),
       ],
       [
-        chalk.yellow("Proposed Staking Admin Authority"),
+        tableHeader("Proposed Staking Admin Authority"),
         stakingConfig.proposedStakingAdminAuthority
           ? formatAddressWithLink(stakingConfig.proposedStakingAdminAuthority.toBase58(), network)
           : "None",
       ],
       [
-        chalk.yellow("Pool Authority"),
+        tableHeader("Pool Authority"),
         formatAddressWithLink(stakingConfig.poolAuthority.toBase58(), network),
       ],
       [
-        chalk.yellow("CRNCH Governance Realm"),
+        tableHeader("CRNCH Governance Realm"),
         formatAddressWithLink(stakingConfig.crnchGovernanceRealm.toBase58(), network),
       ]
     );
@@ -123,37 +120,37 @@ export async function displayCoordinatorPoolConfig(program: any, network: string
 
     // Display as a table
     mainTable.push(
-      [chalk.yellow("Config Address"), formatAddressWithLink(configAddress.toBase58(), network)],
+      [tableHeader("Config Address"), formatAddressWithLink(configAddress.toBase58(), network)],
       [
-        chalk.yellow("Coordinator Pool Data"),
+        tableHeader("Coordinator Pool Data"),
         formatAddressWithLink(poolConfig.coordinatorPoolData.toBase58(), network),
       ],
       [
-        chalk.yellow("Reward Program Authority"),
+        tableHeader("Reward Program Authority"),
         formatAddressWithLink(poolConfig.rewardProgramAuthority.toBase58(), network),
       ],
       [
-        chalk.yellow("Proposed Reward Program Authority"),
+        tableHeader("Proposed Reward Program Authority"),
         poolConfig.proposedRewardProgramAuthority
           ? formatAddressWithLink(poolConfig.proposedRewardProgramAuthority.toBase58(), network)
           : "None",
       ],
-      [chalk.yellow("CRNCH Mint"), formatAddressWithLink(poolConfig.crnchMint.toBase58(), network)],
-      [chalk.yellow("Base Emission"), poolConfig.baseEmission.toString()],
+      [tableHeader("CRNCH Mint"), formatAddressWithLink(poolConfig.crnchMint.toBase58(), network)],
+      [tableHeader("Base Emission"), poolConfig.baseEmission.toString()],
       [
-        chalk.yellow("Coordinator Min Activation Selfstake"),
+        tableHeader("Coordinator Min Activation Selfstake"),
         poolConfig.coordinatorMinActivationSelfstake.toString(),
       ],
       [
-        chalk.yellow("Coordinator Min Active Stake"),
+        tableHeader("Coordinator Min Active Stake"),
         poolConfig.coordinatorMinActiveStake.toString(),
       ],
       [
-        chalk.yellow("Coordinator Max Effective Stake"),
+        tableHeader("Coordinator Max Effective Stake"),
         poolConfig.coordinatorMaxEffectiveStake.toString(),
       ],
-      [chalk.yellow("Coordinator Fund Pct"), poolConfig.coordinatorFundPct.toString()],
-      [chalk.yellow("Staker Fund Pct"), poolConfig.stakerFundPct.toString()]
+      [tableHeader("Coordinator Fund Pct"), poolConfig.coordinatorFundPct.toString()],
+      [tableHeader("Staker Fund Pct"), poolConfig.stakerFundPct.toString()]
     );
 
     console.log(mainTable.toString());
