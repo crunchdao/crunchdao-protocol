@@ -8,7 +8,7 @@ import {
   CrunchAccountServiceWithContext,
   formatMicroUsdcToUsdc,
 } from "@crunchdao/sdk";
-import { readPrizeJsonFile, formatAddressWithLink } from "@crunchdao/shared-cli";
+import { readPrizeJsonFile, formatAddressWithLink, tableHeader } from "@crunchdao/shared-cli";
 import { createTable } from "@crunchdao/shared-cli";
 import { EnhancedBaseCommand } from "@crunchdao/shared-cli";
 
@@ -39,11 +39,11 @@ export class CheckpointCommand extends EnhancedBaseCommand {
 
     const previewTable = createTable({ colWidths: [5, 15, 12, 18, 25] });
     previewTable.push([
-      chalk.yellow("#"),
-      chalk.yellow("Amount (USDC)"),
-      chalk.yellow("Cruncher Idx"),
-      chalk.yellow("Cruncher Name"),
-      chalk.yellow("Status"),
+      tableHeader("#"),
+      tableHeader("Amount (USDC)"),
+      tableHeader("Cruncher Idx"),
+      tableHeader("Cruncher Name"),
+      tableHeader("Status"),
     ]);
 
     let totalPayout = 0;
@@ -91,15 +91,15 @@ export class CheckpointCommand extends EnhancedBaseCommand {
     const groupingReduction = originalPrizes.length - preparedPrizes.length;
 
     summaryTable.push(
-      [chalk.yellow("Original Prizes"), chalk.white(originalPrizes.length.toString())],
-      [chalk.yellow("Prepared Prizes"), chalk.white(preparedPrizes.length.toString())],
-      [chalk.yellow("Unique Crunchers"), chalk.white(uniqueCrunchers.toString())],
+      [tableHeader("Original Prizes"), chalk.white(originalPrizes.length.toString())],
+      [tableHeader("Prepared Prizes"), chalk.white(preparedPrizes.length.toString())],
+      [tableHeader("Unique Crunchers"), chalk.white(uniqueCrunchers.toString())],
       [
-        chalk.yellow("Grouping Reduction"),
+        tableHeader("Grouping Reduction"),
         groupingReduction > 0 ? chalk.green(`-${groupingReduction}`) : chalk.gray("0"),
       ],
-      [chalk.yellow("Total Payout"), chalk.green(formatMicroUsdcToUsdc(totalPayout, 6))],
-      [chalk.yellow("Token Accounts"), chalk.green("✓ Created")]
+      [tableHeader("Total Payout"), chalk.green(formatMicroUsdcToUsdc(totalPayout, 6))],
+      [tableHeader("Token Accounts"), chalk.green("✓ Created")]
     );
     console.log(summaryTable.toString());
 
@@ -118,14 +118,14 @@ export class CheckpointCommand extends EnhancedBaseCommand {
     const mainTable = createTable({ colWidths: [25, 55] });
 
     mainTable.push(
-      [chalk.yellow("Address"), formatAddressWithLink(data.address, this.network)],
-      [chalk.yellow("Index"), chalk.white(data.account.index.toString())],
-      [chalk.yellow("Status"), this.formatCheckpointStatus(data.account.status)],
-      [chalk.yellow("Created"), chalk.white(data.account.timestampDate)],
-      [chalk.yellow("Timestamp"), chalk.gray(data.account.timestamp.toString())],
-      [chalk.yellow("Total Prizes"), chalk.green(data.account.prizes.length.toString())],
-      [chalk.yellow("Crunch"), formatAddressWithLink(data.account.crunch, this.network)],
-      [chalk.yellow("Coordinator"), formatAddressWithLink(data.account.coordinator, this.network)]
+      [tableHeader("Address"), formatAddressWithLink(data.address, this.network)],
+      [tableHeader("Index"), chalk.white(data.account.index.toString())],
+      [tableHeader("Status"), this.formatCheckpointStatus(data.account.status)],
+      [tableHeader("Created"), chalk.white(data.account.timestampDate)],
+      [tableHeader("Timestamp"), chalk.gray(data.account.timestamp.toString())],
+      [tableHeader("Total Prizes"), chalk.green(data.account.prizes.length.toString())],
+      [tableHeader("Crunch"), formatAddressWithLink(data.account.crunch, this.network)],
+      [tableHeader("Coordinator"), formatAddressWithLink(data.account.coordinator, this.network)]
     );
 
     console.log(mainTable.toString());
@@ -137,10 +137,10 @@ export class CheckpointCommand extends EnhancedBaseCommand {
 
       const prizesTable = createTable({ colWidths: [5, 15, 15, 10] });
       prizesTable.push([
-        chalk.yellow("#"),
-        chalk.yellow("Amount"),
-        chalk.yellow("Cruncher Index"),
-        chalk.yellow("Claimed"),
+        tableHeader("#"),
+        tableHeader("Amount"),
+        tableHeader("Cruncher Index"),
+        tableHeader("Claimed"),
       ]);
 
       // Show up to 10 prizes
@@ -178,9 +178,9 @@ export class CheckpointCommand extends EnhancedBaseCommand {
 
       const summaryTable = createTable({ colWidths: [20, 30] });
       summaryTable.push(
-        [chalk.yellow("Total Amount"), chalk.green(formatMicroUsdcToUsdc(totalAmount))],
-        [chalk.yellow("Claimed"), chalk.white(`${claimedCount}/${data.account.prizes.length}`)],
-        [chalk.yellow("Remaining"), chalk.white(`${data.account.prizes.length - claimedCount}`)]
+        [tableHeader("Total Amount"), chalk.green(formatMicroUsdcToUsdc(totalAmount))],
+        [tableHeader("Claimed"), chalk.white(`${claimedCount}/${data.account.prizes.length}`)],
+        [tableHeader("Remaining"), chalk.white(`${data.account.prizes.length - claimedCount}`)]
       );
 
       console.log(summaryTable.toString());

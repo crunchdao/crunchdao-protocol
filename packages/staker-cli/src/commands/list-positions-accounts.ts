@@ -1,4 +1,4 @@
-import { BaseCommand, createTable } from "@crunchdao/shared-cli";
+import { BaseCommand, createTable, tableHeader } from "@crunchdao/shared-cli";
 import { formatCrunch } from "@crunchdao/sdk";
 import chalk from "chalk";
 
@@ -69,10 +69,10 @@ export class ListPositionsAccountsCommand extends BaseCommand {
         });
 
         table.push([
-          chalk.yellow("Account Address"),
-          chalk.yellow("Stake Account"),
-          chalk.yellow("Total Staked"),
-          chalk.yellow("Positions"),
+          tableHeader("Account Address"),
+          tableHeader("Stake Account"),
+          tableHeader("Total Staked"),
+          tableHeader("Positions"),
         ]);
 
         positionsAccounts.forEach((account) => {

@@ -3,7 +3,7 @@ import {
   formatMicroUsdcToUsdc,
   getPayoutClaimRecordAddress,
 } from "@crunchdao/sdk";
-import { BaseCommand } from "@crunchdao/shared-cli";
+import { BaseCommand, tableHeader, orange } from "@crunchdao/shared-cli";
 import { formatAddressWithLink } from "@crunchdao/shared-cli";
 import { createTable } from "@crunchdao/shared-cli";
 import { isAccountDoesNotExistError } from "@crunchdao/sdk";
@@ -206,36 +206,36 @@ export class GetCruncherCommand extends BaseCommand {
     console.log(chalk.gray("═".repeat(80)));
 
     // Crunch info
-    console.log(chalk.yellow("\nCrunch:"));
+    console.log(orange("\nCrunch:"));
     console.log(`  Name: ${chalk.white(data.crunch)}`);
     console.log(`  Address: ${formatAddressWithLink(data.crunchAddress, this.network)}`);
 
     // Cruncher info
-    console.log(chalk.yellow("\nCruncher:"));
+    console.log(orange("\nCruncher:"));
     const cruncherTable = createTable({ colWidths: [20, 60] });
     cruncherTable.push(
-      [chalk.yellow("Name"), chalk.white(data.cruncher.name)],
+      [tableHeader("Name"), chalk.white(data.cruncher.name)],
       [
-        chalk.yellow("Wallet Address"),
+        tableHeader("Wallet Address"),
         formatAddressWithLink(data.cruncher.walletAddress, this.network),
       ],
-      [chalk.yellow("PDA Address"), formatAddressWithLink(data.cruncher.pdaAddress, this.network)],
-      [chalk.yellow("Index"), chalk.cyan(data.cruncher.index.toString())]
+      [tableHeader("PDA Address"), formatAddressWithLink(data.cruncher.pdaAddress, this.network)],
+      [tableHeader("Index"), chalk.cyan(data.cruncher.index.toString())]
     );
     console.log(cruncherTable.toString());
 
     // Claim record info
-    console.log(chalk.yellow("\nPayout Claim Record:"));
+    console.log(orange("\nPayout Claim Record:"));
     const claimRecordTable = createTable({ colWidths: [20, 60] });
     claimRecordTable.push(
-      [chalk.yellow("Address"), formatAddressWithLink(data.claimRecord.address, this.network)],
-      [chalk.yellow("Cruncher Index"), chalk.cyan(data.claimRecord.cruncherIndex.toString())],
-      [chalk.yellow("Bump"), chalk.white(data.claimRecord.bump.toString())]
+      [tableHeader("Address"), formatAddressWithLink(data.claimRecord.address, this.network)],
+      [tableHeader("Cruncher Index"), chalk.cyan(data.claimRecord.cruncherIndex.toString())],
+      [tableHeader("Bump"), chalk.white(data.claimRecord.bump.toString())]
     );
     console.log(claimRecordTable.toString());
 
     // Models info
-    console.log(chalk.yellow("\nModels:"));
+    console.log(orange("\nModels:"));
     if (data.models.count === 0) {
       console.log(chalk.gray("  No models registered"));
     } else {
@@ -244,10 +244,10 @@ export class GetCruncherCommand extends BaseCommand {
 
       const modelsTable = createTable({ colWidths: [20, 30, 15, 15] });
       modelsTable.push([
-        chalk.yellow("Model ID"),
-        chalk.yellow("Address"),
-        chalk.yellow("State"),
-        chalk.yellow("Submission ID"),
+        tableHeader("Model ID"),
+        tableHeader("Address"),
+        tableHeader("State"),
+        tableHeader("Submission ID"),
       ]);
 
       for (const model of data.models.details) {
@@ -264,7 +264,7 @@ export class GetCruncherCommand extends BaseCommand {
     }
 
     // Prizes info
-    console.log(chalk.yellow("\nPrizes from Checkpoints:"));
+    console.log(orange("\nPrizes from Checkpoints:"));
     if (data.prizes.count === 0) {
       console.log(chalk.gray("  No prizes assigned yet"));
     } else {
@@ -279,10 +279,10 @@ export class GetCruncherCommand extends BaseCommand {
 
       const prizesTable = createTable({ colWidths: [10, 30, 15, 20] });
       prizesTable.push([
-        chalk.yellow("CP #"),
-        chalk.yellow("Checkpoint Address"),
-        chalk.yellow("Prize"),
-        chalk.yellow("Date"),
+        tableHeader("CP #"),
+        tableHeader("Checkpoint Address"),
+        tableHeader("Prize"),
+        tableHeader("Date"),
       ]);
 
       for (const prize of data.prizes.details) {

@@ -1,6 +1,6 @@
 import { getAllCoordinators } from "@crunchdao/sdk";
 import { log } from "@crunchdao/sdk";
-import { formatAddressWithLink, createTable } from "@crunchdao/shared-cli";
+import { formatAddressWithLink, createTable, tableHeader } from "@crunchdao/shared-cli";
 import { BaseCommand } from "@crunchdao/shared-cli";
 import chalk from "chalk";
 
@@ -31,11 +31,11 @@ export class ListCoordinatorsCommand extends BaseCommand {
     // Create table with proper headers
     const table = createTable({
       head: [
-        chalk.yellow("#"),
-        chalk.yellow("Name"),
-        chalk.yellow("State"),
-        chalk.yellow("Authority Address"),
-        chalk.yellow("Coordinator Address"),
+        tableHeader("#"),
+        tableHeader("Name"),
+        tableHeader("State"),
+        tableHeader("Authority Address"),
+        tableHeader("Coordinator Address"),
       ],
       colWidths: [4, 25, 12, 30, 30],
     });

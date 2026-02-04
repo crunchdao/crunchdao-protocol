@@ -2,7 +2,7 @@ import chalk from "chalk";
 import { PublicKey } from "@solana/web3.js";
 import { getCrunchesForCoordinatorWallet } from "@crunchdao/sdk";
 import { log, formatMicroUsdcToUsdc } from "@crunchdao/sdk";
-import { formatAddressWithLink } from "@crunchdao/shared-cli";
+import { formatAddressWithLink, tableHeader } from "@crunchdao/shared-cli";
 import { createTable } from "@crunchdao/shared-cli";
 import { BaseCommand } from "@crunchdao/shared-cli";
 import { getAccount } from "@solana/spl-token";
@@ -39,15 +39,15 @@ export class ListCrunchesCommand extends BaseCommand {
     // Main crunches table
     const crunchesTable = createTable({ colWidths: [5, 20, 15, 15, 15, 10, 20, 20, 20] });
     crunchesTable.push([
-      chalk.yellow("#"),
-      chalk.yellow("Name"),
-      chalk.yellow("Status"),
-      chalk.yellow("Payout"),
-      chalk.yellow("Vault Balance"),
-      chalk.yellow("Max Models"),
-      chalk.yellow("Crunch Address"),
-      chalk.yellow("Reward Vault"),
-      chalk.yellow("Vault Authority"),
+      tableHeader("#"),
+      tableHeader("Name"),
+      tableHeader("Status"),
+      tableHeader("Payout"),
+      tableHeader("Vault Balance"),
+      tableHeader("Max Models"),
+      tableHeader("Crunch Address"),
+      tableHeader("Reward Vault"),
+      tableHeader("Vault Authority"),
     ]);
 
     crunches.forEach((crunch, index) => {
@@ -79,13 +79,13 @@ export class ListCrunchesCommand extends BaseCommand {
     const table = createTable({
       colWidths: [25, 50, 12, 12, 12, 12, 50],
       head: [
-        chalk.yellow("Name"),
-        chalk.yellow("Coordinator"),
-        chalk.yellow("State"),
-        chalk.yellow("Crunchers"),
-        chalk.yellow("Checkpoint"),
-        chalk.yellow("Max Models"),
-        chalk.yellow("Address"),
+        tableHeader("Name"),
+        tableHeader("Coordinator"),
+        tableHeader("State"),
+        tableHeader("Crunchers"),
+        tableHeader("Checkpoint"),
+        tableHeader("Max Models"),
+        tableHeader("Address"),
       ],
     });
 

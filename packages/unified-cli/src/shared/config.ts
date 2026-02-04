@@ -1,13 +1,13 @@
-import fs from 'fs';
-import path from 'path';
-import os from 'os';
-import chalk from 'chalk';
+import fs from "fs";
+import path from "path";
+import os from "os";
+import chalk from "chalk";
 
 export interface GlobalOptions {
   network?: string;
   wallet?: string;
   url?: string;
-  output?: 'json' | 'table' | 'yaml';
+  output?: "json" | "table" | "yaml";
   verbose?: boolean;
   quiet?: boolean;
   config?: string;
@@ -19,7 +19,7 @@ export interface CliConfig {
   network: string;
   wallet?: string;
   rpcUrl?: string;
-  output: 'json' | 'table' | 'yaml';
+  output: "json" | "table" | "yaml";
   timeout: number;
   verbose: boolean;
 }
@@ -29,7 +29,7 @@ export class GlobalConfig {
   private configPath: string;
 
   constructor() {
-    this.configPath = path.join(os.homedir(), '.crunch', 'config.json');
+    this.configPath = path.join(os.homedir(), ".crunch", "config.json");
     this.config = this.loadConfig();
   }
 
@@ -45,7 +45,7 @@ export class GlobalConfig {
     return this.config.rpcUrl;
   }
 
-  get outputFormat(): 'json' | 'table' | 'yaml' {
+  get outputFormat(): "json" | "table" | "yaml" {
     return this.config.output;
   }
 
@@ -59,15 +59,15 @@ export class GlobalConfig {
 
   private loadConfig(): CliConfig {
     const defaultConfig: CliConfig = {
-      network: 'devnet',
-      output: 'table',
+      network: "devnet",
+      output: "table",
       timeout: 60,
       verbose: false,
     };
 
     try {
       if (fs.existsSync(this.configPath)) {
-        const fileConfig = JSON.parse(fs.readFileSync(this.configPath, 'utf8'));
+        const fileConfig = JSON.parse(fs.readFileSync(this.configPath, "utf8"));
         return { ...defaultConfig, ...fileConfig };
       }
     } catch {
@@ -100,25 +100,25 @@ export class GlobalConfig {
 
   public set(key: string, value: string): void {
     switch (key) {
-      case 'network':
-        if (!['mainnet-beta', 'testnet', 'devnet', 'localhost'].includes(value)) {
+      case "network":
+        if (!["mainnet-beta", "testnet", "devnet", "localhost"].includes(value)) {
           throw new Error(`Invalid network: ${value}`);
         }
         this.config.network = value;
         break;
-      case 'wallet':
+      case "wallet":
         this.config.wallet = value;
         break;
-      case 'rpc-url':
+      case "rpc-url":
         this.config.rpcUrl = value;
         break;
-      case 'output':
-        if (!['json', 'table', 'yaml'].includes(value)) {
+      case "output":
+        if (!["json", "table", "yaml"].includes(value)) {
           throw new Error(`Invalid output format: ${value}`);
         }
-        this.config.output = value as 'json' | 'table' | 'yaml';
+        this.config.output = value as "json" | "table" | "yaml";
         break;
-      case 'timeout':
+      case "timeout":
         this.config.timeout = parseInt(value);
         break;
       default:
@@ -128,10 +128,10 @@ export class GlobalConfig {
 
   public unset(key: string): void {
     switch (key) {
-      case 'wallet':
+      case "wallet":
         delete this.config.wallet;
         break;
-      case 'rpc-url':
+      case "rpc-url":
         delete this.config.rpcUrl;
         break;
       default:
@@ -147,7 +147,7 @@ export class GlobalConfig {
     }
 
     if (this.config.timeout <= 0) {
-      errors.push('Timeout must be a positive number');
+      errors.push("Timeout must be a positive number");
     }
 
     return errors;

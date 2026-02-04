@@ -1,4 +1,4 @@
-import { BaseCommand, createTable } from "@crunchdao/shared-cli";
+import { BaseCommand, createTable, tableHeader } from "@crunchdao/shared-cli";
 import chalk from "chalk";
 
 export class ListStakeAccountsCommand extends BaseCommand {
@@ -59,7 +59,7 @@ export class ListStakeAccountsCommand extends BaseCommand {
           colWidths: [50, 50, 15],
         });
 
-        table.push([chalk.yellow("User"), chalk.yellow("Coordinator"), chalk.yellow("Next Index")]);
+        table.push([tableHeader("User"), tableHeader("Coordinator"), tableHeader("Next Index")]);
 
         stakingAccounts.forEach((account) => {
           table.push([
