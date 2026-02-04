@@ -1,4 +1,3 @@
-import { PublicKey } from "@solana/web3.js";
 import { getAccount } from "@solana/spl-token";
 import chalk from "chalk";
 import {

@@ -1,4 +1,4 @@
-import { Command, Help } from "commander";
+import { Command } from "commander";
 import chalk from "chalk";
 
 // Brand colors
