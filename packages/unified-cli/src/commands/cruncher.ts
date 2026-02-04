@@ -1,13 +1,17 @@
 import { Command } from 'commander';
 import chalk from 'chalk';
+import { applyStyledHelp, helpStyles, formatExample } from '../shared/help-formatter';
 
-export const cruncherCommand = new Command('cruncher')
-  .description('Participant/cruncher operations')
+export const cruncherCommand = applyStyledHelp(new Command('cruncher'))
+  .description('Cruncher operations')
   .addHelpText('after', `
-${chalk.bold('EXAMPLES:')}
-  crunch cruncher register <coordinator> "MyBot"
-  crunch cruncher model add "DataSci2024" "bot1" "sub123" "res456" "gpu" "start"
-`);
+${helpStyles.heading('Examples:')}
+  ${formatExample('crunch cruncher register <coordinator> "MyBot"', 'Register as cruncher')}
+  ${formatExample('crunch cruncher model add "DataSci2024" "bot1"', 'Add a model')}
+`)
+  .action(() => {
+    cruncherCommand.outputHelp();
+  });
 
 // Placeholder implementation
 cruncherCommand

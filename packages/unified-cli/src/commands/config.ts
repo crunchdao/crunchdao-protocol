@@ -2,45 +2,40 @@ import { Command } from 'commander';
 import chalk from 'chalk';
 import { handleCommand } from '../shared/command-handler';
 import { formatOutput } from '../shared/output';
+import { applyStyledHelp, helpStyles, formatExample } from '../shared/help-formatter';
 
-export const configCommand = new Command('config')
-  .description('Global configuration management')
+export const configCommand = applyStyledHelp(new Command('config'))
+  .description('Manage CLI configuration')
   .addHelpText('before', `
-${chalk.bold('DESCRIPTION:')}
+${helpStyles.heading('Description:')}
   Manage global CLI configuration settings. Configuration is stored in ~/.crunch/config.json
   and applies to all crunch commands unless overridden by command-line options.
 `)
   .addHelpText('after', `
-${chalk.bold('CONFIGURATION KEYS:')}
-  network                Default Solana network (mainnet-beta|testnet|devnet|localhost)
-  wallet                 Default wallet keypair file path  
-  rpc-url               Custom RPC endpoint URL
-  output                Default output format (json|table|yaml)
-  timeout               Default timeout in seconds
+${helpStyles.heading('Configuration Keys:')}
+  ${chalk.cyan('network')}     Default Solana network (mainnet-beta|testnet|devnet|localhost)
+  ${chalk.cyan('wallet')}      Default wallet keypair file path  
+  ${chalk.cyan('rpc-url')}     Custom RPC endpoint URL
+  ${chalk.cyan('output')}      Default output format (json|table|yaml)
+  ${chalk.cyan('timeout')}     Default timeout in seconds
 
-${chalk.bold('EXAMPLES:')}
-  # Set default network
-  crunch config set network devnet
-  
-  # Set default wallet
-  crunch config set wallet ~/.config/solana/devnet.json
-  
-  # Set custom RPC endpoint
-  crunch config set rpc-url https://api.devnet.solana.com
-  
-  # View current configuration  
-  crunch config show
-  
-  # Reset to defaults
-  crunch config reset
+${helpStyles.heading('Examples:')}
+  ${formatExample('crunch config set network devnet', 'Set default network')}
+  ${formatExample('crunch config set wallet ~/.config/solana/devnet.json', 'Set default wallet')}
+  ${formatExample('crunch config show', 'View current configuration')}
+  ${formatExample('crunch config reset', 'Reset to defaults')}
 
-${chalk.bold('For more information:')} https://docs.crunchdao.com/cli/config
-`);
+${helpStyles.heading('Documentation:')}
+  ${helpStyles.url('https://protocol.crunchdao.com/cli/config')}
+`)
+  .action(() => {
+    configCommand.outputHelp();
+  });
 
 // Show command
 configCommand
   .command('show')
-  .description('Show current configuration')
+  .description('Show current config')
   .action(handleCommand(async (options, globalConfig) => {
     const config = globalConfig.toObject();
     
@@ -60,7 +55,7 @@ configCommand
 // Set command
 configCommand
   .command('set')
-  .description('Set configuration value')
+  .description('Set a config value')
   .argument('<key>', 'Configuration key to set')
   .argument('<value>', 'Value to set')
   .action(handleCommand(async (key: string, value: string, options, globalConfig) => {
@@ -85,7 +80,7 @@ configCommand
 // Unset command
 configCommand
   .command('unset')
-  .description('Remove configuration value')
+  .description('Remove a config value')
   .argument('<key>', 'Configuration key to remove')
   .action(handleCommand(async (key: string, options, globalConfig) => {
     try {
@@ -102,7 +97,7 @@ configCommand
 // Reset command
 configCommand
   .command('reset')
-  .description('Reset to default configuration')
+  .description('Reset to defaults')
   .option('--confirm', 'Skip confirmation prompt')
   .action(handleCommand(async (options, globalConfig) => {
     if (!options.confirm) {
@@ -134,7 +129,7 @@ configCommand
 // Validate command
 configCommand
   .command('validate')
-  .description('Validate current configuration')
+  .description('Validate config')
   .action(handleCommand(async (options, globalConfig) => {
     const errors = globalConfig.validate();
     

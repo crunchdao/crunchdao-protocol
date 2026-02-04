@@ -1,13 +1,17 @@
 import { Command } from 'commander';
 import chalk from 'chalk';
+import { applyStyledHelp, helpStyles, formatExample } from '../shared/help-formatter';
 
-export const coordinatorCommand = new Command('coordinator')
-  .description('Coordinator-specific operations')
+export const coordinatorCommand = applyStyledHelp(new Command('coordinator'))
+  .description('Coordinator operations')
   .addHelpText('after', `
-${chalk.bold('EXAMPLES:')}
-  crunch coordinator register "MyCoordinator"
-  crunch coordinator competition create "Q1-2024" 10000
-`);
+${helpStyles.heading('Examples:')}
+  ${formatExample('crunch coordinator register "MyCoordinator"', 'Register as coordinator')}
+  ${formatExample('crunch coordinator competition create "Q1-2024" 10000', 'Create competition')}
+`)
+  .action(() => {
+    coordinatorCommand.outputHelp();
+  });
 
 // Placeholder implementation
 coordinatorCommand

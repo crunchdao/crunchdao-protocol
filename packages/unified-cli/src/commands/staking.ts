@@ -3,39 +3,38 @@ import chalk from 'chalk';
 import { handleCommand } from '../shared/command-handler';
 import { StakingClient } from '../clients/staking-client';
 import { formatOutput } from '../shared/output';
+import { applyStyledHelp, helpStyles, formatExample } from '../shared/help-formatter';
 
-export const stakingCommand = new Command('staking')
+export const stakingCommand = applyStyledHelp(new Command('staking'))
   .description('Token staking and delegation')
   .addHelpText('before', `
-${chalk.bold('DESCRIPTION:')}
+${helpStyles.heading('Description:')}
   Manage CRNCH token staking, delegation, and reward claiming.
   Staking allows you to earn rewards by delegating tokens to coordinators.
 `)
   .addHelpText('after', `
-${chalk.bold('EXAMPLES:')}
-  # Deposit tokens to start staking
-  crunch staking deposit 1000
+${helpStyles.heading('Examples:')}
+  ${formatExample('crunch staking deposit 1000', 'Deposit tokens to start staking')}
   
-  # Delegate to a coordinator
-  crunch staking delegate 7x8yF...3k9L 500
+  ${formatExample('crunch staking delegate 7x8yF...3k9L 500', 'Delegate to a coordinator')}
   
-  # Check your positions and rewards
-  crunch staking positions
-  crunch staking rewards
+  ${formatExample('crunch staking positions', 'Check your positions')}
+  ${formatExample('crunch staking rewards', 'Check claimable rewards')}
   
-  # Claim rewards
-  crunch staking claim
-  
-  # Withdraw tokens
-  crunch staking withdraw 200
+  ${formatExample('crunch staking claim', 'Claim rewards')}
+  ${formatExample('crunch staking withdraw 200', 'Withdraw tokens')}
 
-${chalk.bold('For more information:')} https://docs.crunchdao.com/cli/staking
-`);
+${helpStyles.heading('Documentation:')}
+  ${helpStyles.url('https://protocol.crunchdao.com/cli/staking')}
+`)
+  .action(() => {
+    stakingCommand.outputHelp();
+  });
 
 // Deposit command
 stakingCommand
   .command('deposit')
-  .description('Deposit CRNCH tokens to staking account')
+  .description('Deposit CRNCH tokens to stake')
   .argument('<amount>', 'Amount of CRNCH tokens to deposit')
   .action(handleCommand(async (amount: string, options, globalConfig) => {
     const client = new StakingClient(globalConfig);
@@ -48,7 +47,7 @@ stakingCommand
 // Withdraw command
 stakingCommand
   .command('withdraw')
-  .description('Withdraw CRNCH tokens from staking account')
+  .description('Withdraw CRNCH tokens from stake')
   .argument('<amount>', 'Amount of CRNCH tokens to withdraw')
   .action(handleCommand(async (amount: string, options, globalConfig) => {
     const client = new StakingClient(globalConfig);
@@ -75,7 +74,7 @@ stakingCommand
 // Undelegate command
 stakingCommand
   .command('undelegate')
-  .description('Remove delegation from a coordinator')
+  .description('Undelegate tokens from a coordinator')
   .argument('<coordinator>', 'Coordinator address to undelegate from')
   .argument('<amount>', 'Amount of tokens to undelegate')
   .action(handleCommand(async (coordinator: string, amount: string, options, globalConfig) => {
@@ -89,7 +88,7 @@ stakingCommand
 // Positions command
 stakingCommand
   .command('positions')
-  .description('Show all your staking positions')
+  .description('Show your staking positions')
   .action(handleCommand(async (options, globalConfig) => {
     const client = new StakingClient(globalConfig);
     const positions = await client.getPositions();
@@ -106,7 +105,7 @@ stakingCommand
 // Available command  
 stakingCommand
   .command('available')
-  .description('Show available balance to stake')
+  .description('Show available balance')
   .action(handleCommand(async (options, globalConfig) => {
     const client = new StakingClient(globalConfig);
     const available = await client.getAvailableBalance();
@@ -118,7 +117,7 @@ stakingCommand
 // Rewards command
 stakingCommand
   .command('rewards')
-  .description('Show claimable rewards from all coordinators')
+  .description('Show claimable rewards')
   .action(handleCommand(async (options, globalConfig) => {
     const client = new StakingClient(globalConfig);
     const rewards = await client.getRewards();
@@ -135,7 +134,7 @@ stakingCommand
 // Claim command
 stakingCommand
   .command('claim')
-  .description('Claim all pending rewards')
+  .description('Claim pending rewards')
   .action(handleCommand(async (options, globalConfig) => {
     const client = new StakingClient(globalConfig);
     const result = await client.claimRewards();
@@ -147,7 +146,7 @@ stakingCommand
 // Accounts command
 stakingCommand
   .command('accounts')
-  .description('List all staking account addresses')
+  .description('Show staking account addresses')
   .action(handleCommand(async (options, globalConfig) => {
     const client = new StakingClient(globalConfig);
     const accounts = await client.getStakingAccounts();
@@ -159,7 +158,7 @@ stakingCommand
 // Positions accounts command
 stakingCommand
   .command('positions-accounts')
-  .description('List all staking positions account addresses')
+  .description('Show position account addresses')
   .action(handleCommand(async (options, globalConfig) => {
     const client = new StakingClient(globalConfig);
     const accounts = await client.getPositionAccounts();

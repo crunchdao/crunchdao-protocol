@@ -8,16 +8,30 @@ export type CommandHandler<T extends any[] = any[]> = (
 
 /**
  * Wraps command handlers with common error handling and loading indicators
+ * 
+ * Commander.js action callbacks receive: (...commandArgs, options, command)
+ * - For commands with arguments: (arg1, arg2, ..., options, command)
+ * - For commands without arguments: (options, command)
+ * 
+ * We extract the options and pass a GlobalConfig as the last argument to the handler.
  */
 export function handleCommand<T extends any[]>(
   handler: CommandHandler<T>
-): (...args: [...T, any]) => Promise<void> {
-  return async (...args: [...T, any]) => {
+): (...args: any[]) => Promise<void> {
+  return async (...args: any[]) => {
     const globalConfig = new GlobalConfig();
-    const options = args[args.length - 1];
     
-    // Apply any runtime options
-    globalConfig.applyOptions(options.parent?.opts() || {});
+    // Commander passes: (...commandArgs, options, command)
+    // The last argument is always the Command object
+    // The second-to-last is always the options object
+    const command = args[args.length - 1];
+    const options = args.length > 1 ? args[args.length - 2] : {};
+    const commandArgs = args.slice(0, Math.max(0, args.length - 2));
+    
+    // Apply any runtime options (from parent command or current command)
+    const parentOpts = command?.parent?.opts?.() || {};
+    const currentOpts = typeof options === 'object' && options !== null ? options : {};
+    globalConfig.applyOptions({ ...parentOpts, ...currentOpts });
     
     let spinner: ora.Ora | undefined;
     
@@ -35,8 +49,8 @@ export function handleCommand<T extends any[]>(
         spinner = ora('Processing...').start();
       }
       
-      // Execute the command
-      await handler(...args, globalConfig);
+      // Execute the command with: (...commandArgs, options, globalConfig)
+      await handler(...commandArgs, options, globalConfig);
       
       if (spinner) {
         spinner.succeed();
