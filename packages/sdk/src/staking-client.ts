@@ -231,6 +231,7 @@ export class StakingClient {
     const instruction = await this.coordinatorPoolProgram.methods
       .delegate(convertBigIntToBN(amount))
       .accounts({
+        signer: this.owner,
         coordinator: coordinatorPDA,
         stakePositions: stakePositionsAddress,
       })
@@ -275,6 +276,7 @@ export class StakingClient {
       instructionPromises,
       coordinator: coordinatorPDA,
       coordinatorPoolProgram: this.coordinatorPoolProgram,
+      signer: this.owner,
     });
 
     // If amount is still remaining, unstake from ACTIVE positions
@@ -295,6 +297,7 @@ export class StakingClient {
         instructionPromises,
         coordinator: coordinatorPDA,
         coordinatorPoolProgram: this.coordinatorPoolProgram,
+        signer: this.owner,
       });
     }
 
@@ -437,6 +440,7 @@ export class StakingClient {
       amountToUnstake: remainingAmount,
       instructionPromises,
       stakingProgram: this.stakingProgram,
+      signer: this.owner,
     });
 
     // If there is still remaining amount, process LOCKED positions
@@ -448,6 +452,7 @@ export class StakingClient {
         amountToUnstake: remainingAmount,
         instructionPromises,
         stakingProgram: this.stakingProgram,
+        signer: this.owner,
       });
     }
     const instructions = await Promise.all(instructionPromises);
@@ -530,6 +535,7 @@ export class StakingClient {
     const instruction = await this.stakingProgram.methods
       .withdraw(new BN(amount))
       .accounts({
+        payer: this.owner,
         userWallet: toTokenAccountAddress,
         userDeposit: userDepositPDAAddress,
         crunchMint: crunchMint,
