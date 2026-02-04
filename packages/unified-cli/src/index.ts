@@ -125,6 +125,9 @@ const args = process.argv.slice(2);
 const firstArg = args[0];
 
 if (firstArg && isPythonCommand(firstArg)) {
+  // Remove index action
+  args.shift();
+
   // Delegate to Python CLI
   executePythonCommand(args)
     .then((code) => process.exit(code))

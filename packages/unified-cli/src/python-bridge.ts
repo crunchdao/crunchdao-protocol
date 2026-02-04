@@ -7,6 +7,7 @@
 
 import { spawn, spawnSync } from "child_process";
 import chalk from "chalk";
+const CRUNCH_PY_COMMAND = "crunch";
 
 // Commands that are implemented in Python
 export const PYTHON_COMMANDS = ["model"];
@@ -16,7 +17,7 @@ export const PYTHON_COMMANDS = ["model"];
  */
 export function isPythonCliInstalled(): boolean {
   try {
-    const result = spawnSync("crunch-py", ["--version"], {
+    const result = spawnSync(CRUNCH_PY_COMMAND, ["--version"], {
       stdio: "pipe",
       encoding: "utf-8",
     });
@@ -41,8 +42,8 @@ export async function executePythonCommand(args: string[]): Promise<number> {
   }
 
   return new Promise((resolve) => {
-    console.log("Executing:", ["crunch-py", ...args].join(" "));
-    const child = spawn("crunch-py", args, {
+    console.log("Executing:", [CRUNCH_PY_COMMAND, ...args].join(" "));
+    const child = spawn(CRUNCH_PY_COMMAND, args, {
       stdio: "inherit",
     });
 
