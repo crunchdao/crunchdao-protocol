@@ -40,7 +40,7 @@ export async function executePythonCommand(args: string[]): Promise<number> {
     return 1;
   }
 
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve) => {
     const child = spawn("crunch-py", args, {
       stdio: "inherit",
     });

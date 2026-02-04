@@ -9,7 +9,7 @@ import { cruncherCommand } from "./commands/cruncher";
 import { stakingCommand } from "./commands/staking";
 import { GlobalConfig } from "./shared/config";
 import { applyStyledHelp, helpStyles } from "./shared/help-formatter";
-import { isPythonCommand, executePythonCommand, PYTHON_COMMANDS } from "./python-bridge";
+import { isPythonCommand, executePythonCommand } from "./python-bridge";
 import { version } from "../package.json";
 
 // ASCII Art Banner
