@@ -47,6 +47,9 @@ export { Network };
 export class StakingClient {
   private connection: Connection;
   private wallet: AnchorWallet;
+  /** The owner/staker identity for PDA derivation. In multisig mode this is the vault,
+   *  otherwise it defaults to wallet.publicKey. */
+  private owner: PublicKey;
   private provider: AnchorProvider;
   private network: Network;
   private stakingProgram: Program<Staking>;
@@ -81,10 +84,11 @@ export class StakingClient {
     return new StakingStatistics(this.stakingProgram, this.coordinatorPoolProgram);
   }
   constructor(config: ClientConfig) {
-    const { connection, network, wallet } = config;
+    const { connection, network, wallet, owner } = config;
 
     this.connection = connection;
     this.wallet = wallet;
+    this.owner = owner ?? wallet.publicKey;
     this.network = network || "localnet";
 
     this.provider = new AnchorProvider(this.connection, this.wallet, {
@@ -96,6 +100,7 @@ export class StakingClient {
     this.stakingService = StakingServiceWithContext({
       program: this.stakingProgram,
       CRNCH_TOKEN: getNetworkConstants(this.network).CRNCH_TOKEN,
+      owner: this.owner !== wallet.publicKey ? this.owner : undefined,
     });
   }
 
@@ -138,9 +143,7 @@ export class StakingClient {
     const stakingPositions = await this.getStakingPositions();
 
     if (!stakingPositions) {
-      log.debug(
-        `No staking positions account found for wallet ${this.wallet.publicKey.toBase58()}`
-      );
+      log.debug(`No staking positions account found for wallet ${this.owner.toBase58()}`);
       return new Map();
     }
 
@@ -182,9 +185,7 @@ export class StakingClient {
     const amountsMap: Map<PositionState, bigint> = new Map();
 
     if (!stakingPositions) {
-      log.debug(
-        `No staking positions account found for wallet ${this.wallet.publicKey.toBase58()}`
-      );
+      log.debug(`No staking positions account found for wallet ${this.owner.toBase58()}`);
       return amountsMap;
     }
 
@@ -218,33 +219,41 @@ export class StakingClient {
     }
   }
 
-  async stakeToCoordinator(coordinatorWallet: PublicKey, amount: bigint): Promise<string> {
+  async stakeToCoordinatorInstructions(
+    coordinatorWallet: PublicKey,
+    amount: bigint
+  ): Promise<TransactionInstruction[]> {
     const stakePositionsAddress = await this.stakingService.getDynamicPositionsAccountAddress();
 
     // Derive the coordinator PDA from the wallet address
     const coordinatorPDA = getCoordinatorAddress(coordinatorWallet);
 
-    const signature = await this.coordinatorPoolProgram.methods
+    const instruction = await this.coordinatorPoolProgram.methods
       .delegate(convertBigIntToBN(amount))
       .accounts({
+        signer: this.owner,
         coordinator: coordinatorPDA,
         stakePositions: stakePositionsAddress,
       })
-      .rpc();
+      .instruction();
 
-    return signature;
+    return [instruction];
   }
 
-  async unstakeFromCoordinator(
+  async stakeToCoordinator(coordinatorWallet: PublicKey, amount: bigint): Promise<string> {
+    const instructions = await this.stakeToCoordinatorInstructions(coordinatorWallet, amount);
+    return sendTransaction(this.connection, this.wallet, instructions);
+  }
+
+  async unstakeFromCoordinatorInstructions(
     coordinatorWallet: PublicKey,
     amount: bigint
-  ): Promise<string | null> {
+  ): Promise<TransactionInstruction[]> {
     const stakeAccountPositions = await this.getStakingPositions();
     if (!stakeAccountPositions) {
-      return null;
+      return [];
     }
-    const connection = this.connection;
-    const currentEpoch = await getCurrentEpoch(connection);
+    const currentEpoch = await getCurrentEpoch(this.connection);
 
     // Derive the coordinator PDA from the wallet address
     const coordinatorPDA = getCoordinatorAddress(coordinatorWallet);
@@ -267,6 +276,7 @@ export class StakingClient {
       instructionPromises,
       coordinator: coordinatorPDA,
       coordinatorPoolProgram: this.coordinatorPoolProgram,
+      signer: this.owner,
     });
 
     // If amount is still remaining, unstake from ACTIVE positions
@@ -287,13 +297,14 @@ export class StakingClient {
         instructionPromises,
         coordinator: coordinatorPDA,
         coordinatorPoolProgram: this.coordinatorPoolProgram,
+        signer: this.owner,
       });
     }
 
     const instructions = await Promise.all(instructionPromises);
     if (instructions.length === 0) {
       log.info("No eligible positions found for undelegation");
-      return null;
+      return [];
     }
 
     const totalUnstaked = amount - remainingAmount;
@@ -309,7 +320,16 @@ export class StakingClient {
       );
     }
 
-    return sendTransaction(connection, this.wallet, instructions);
+    return instructions;
+  }
+
+  async unstakeFromCoordinator(
+    coordinatorWallet: PublicKey,
+    amount: bigint
+  ): Promise<string | null> {
+    const instructions = await this.unstakeFromCoordinatorInstructions(coordinatorWallet, amount);
+    if (instructions.length === 0) return null;
+    return sendTransaction(this.connection, this.wallet, instructions);
   }
 
   public async hasGovernanceRecord(config: StakingConfig): Promise<boolean> {
@@ -317,7 +337,7 @@ export class StakingClient {
       GOVERNANCE_ADDRESS,
       config.crnchGovernanceRealm,
       config.crnchMint,
-      this.wallet.publicKey
+      this.owner
     );
     const voterAccountInfo = await this.stakingProgram.provider.connection.getAccountInfo(
       tokenOwnerRecordAddress
@@ -326,12 +346,12 @@ export class StakingClient {
     return Boolean(voterAccountInfo);
   }
 
-  public async stakeToGovernance(
+  public async stakeToGovernanceInstructions(
     amount: bigint,
     options?: {
       createVoterRecordIfMissing: boolean;
     }
-  ): Promise<string> {
+  ): Promise<TransactionInstruction[]> {
     options = options || { createVoterRecordIfMissing: true };
 
     const globalConfig = await getStakingConfig(this.stakingProgram);
@@ -343,9 +363,9 @@ export class StakingClient {
         GOVERNANCE_ADDRESS,
         PROGRAM_VERSION_V2,
         globalConfig.crnchGovernanceRealm,
-        this.wallet.publicKey,
+        this.owner,
         globalConfig.crnchMint,
-        this.wallet.publicKey
+        this.owner
       );
     }
 
@@ -368,20 +388,32 @@ export class StakingClient {
       await this.stakingProgram.methods
         .mergeTargetPositions({ voting: {} })
         .accountsPartial({
-          userKey: this.wallet.publicKey,
+          userKey: this.owner,
           stakePositions: stakeAccountPositionsAddress,
         })
         .instruction()
     );
 
+    return instructions;
+  }
+
+  public async stakeToGovernance(
+    amount: bigint,
+    options?: {
+      createVoterRecordIfMissing: boolean;
+    }
+  ): Promise<string> {
+    const instructions = await this.stakeToGovernanceInstructions(amount, options);
     return sendTransaction(this.connection, this.wallet, instructions);
   }
 
-  public async unstakeFromGovernance(amount: bigint) {
+  public async unstakeFromGovernanceInstructions(
+    amount: bigint
+  ): Promise<TransactionInstruction[]> {
     const positionsData = await this.getStakingPositions();
     if (!positionsData) {
       log.info("No staking positions found for governance unstake");
-      return "";
+      return [];
     }
     const currentEpoch = await getCurrentEpoch(this.connection);
 
@@ -408,6 +440,7 @@ export class StakingClient {
       amountToUnstake: remainingAmount,
       instructionPromises,
       stakingProgram: this.stakingProgram,
+      signer: this.owner,
     });
 
     // If there is still remaining amount, process LOCKED positions
@@ -419,12 +452,13 @@ export class StakingClient {
         amountToUnstake: remainingAmount,
         instructionPromises,
         stakingProgram: this.stakingProgram,
+        signer: this.owner,
       });
     }
     const instructions = await Promise.all(instructionPromises);
     if (instructions.length === 0) {
       log.info("No governance positions available to close");
-      return "";
+      return [];
     }
 
     if (remainingAmount > 0n) {
@@ -433,11 +467,17 @@ export class StakingClient {
       );
     }
 
+    return instructions;
+  }
+
+  public async unstakeFromGovernance(amount: bigint): Promise<string> {
+    const instructions = await this.unstakeFromGovernanceInstructions(amount);
+    if (instructions.length === 0) return "";
     return sendTransaction(this.connection, this.wallet, instructions);
   }
 
-  async depositAmount(amount: bigint): Promise<string> {
-    const userStakingAccountPDA = getStakingAccountAddress(this.wallet.publicKey);
+  async depositAmountInstructions(amount: bigint): Promise<TransactionInstruction[]> {
+    const userStakingAccountPDA = getStakingAccountAddress(this.owner);
     const stakingAccount = await this.stakingProgram.account.stakingAccount.fetchNullable(
       userStakingAccountPDA
     );
@@ -446,17 +486,17 @@ export class StakingClient {
     const instructions: TransactionInstruction[] = [];
     if (!stakingAccount) {
       await this.stakingService.withCreateStakeAccount(instructions);
-      log.debug(`creating a staking account for ${this.wallet.publicKey.toBase58()}`);
+      log.debug(`creating a staking account for ${this.owner.toBase58()}`);
     }
 
-    const userDepositCrnchPDA = getDepositAddress(this.wallet.publicKey);
+    const userDepositCrnchPDA = getDepositAddress(this.owner);
     log.info(
-      `getting token account address for ${this.wallet.publicKey.toBase58()} and ${crunchMint.toBase58()}`
+      `getting token account address for ${this.owner.toBase58()} and ${crunchMint.toBase58()}`
     );
     const fromTokenAccount = await getAssociatedTokenAddressSync(
       crunchMint,
-      this.wallet.publicKey,
-      false
+      this.owner,
+      this.owner !== this.wallet.publicKey // allowOwnerOffCurve for PDA owners (multisig vault)
     );
 
     log.info(
@@ -465,43 +505,50 @@ export class StakingClient {
 
     // Add token transfer instructions to transaction
     instructions.push(
-      createTransferInstruction(
-        fromTokenAccount,
-        userDepositCrnchPDA,
-        this.wallet.publicKey,
-        amount
-      )
+      createTransferInstruction(fromTokenAccount, userDepositCrnchPDA, this.owner, amount)
     );
 
+    return instructions;
+  }
+
+  async depositAmount(amount: bigint): Promise<string> {
+    const instructions = await this.depositAmountInstructions(amount);
     return sendTransaction(this.connection, this.wallet, instructions);
   }
 
-  async withdrawAmount(amount: bigint): Promise<string> {
-    const walletPublicKey = this.wallet.publicKey!;
-
+  async withdrawAmountInstructions(amount: bigint): Promise<TransactionInstruction[]> {
     //the user's deposit PDA token account is the source account for the withdraw
-    const userDepositPDAAddress = getDepositAddress(this.wallet.publicKey);
+    const userDepositPDAAddress = getDepositAddress(this.owner);
 
     const crunchMint = getNetworkConstants(this.network).CRNCH_TOKEN;
+
     //the user's token account is the destination account for the withdraw
-    //this account is owned by the user's wallet
+    //this account is owned by the owner
     const toTokenAccountAddress = await getAssociatedTokenAddressSync(
       crunchMint,
-      walletPublicKey,
-      false
+      this.owner,
+      this.owner !== this.wallet.publicKey
     );
 
     const stakePositionsAddress = await this.stakingService.getDynamicPositionsAccountAddress();
 
-    return await this.stakingProgram.methods
+    const instruction = await this.stakingProgram.methods
       .withdraw(new BN(amount))
       .accounts({
+        payer: this.owner,
         userWallet: toTokenAccountAddress,
         userDeposit: userDepositPDAAddress,
         crunchMint: crunchMint,
         stakePositions: stakePositionsAddress,
       })
-      .rpc();
+      .instruction();
+
+    return [instruction];
+  }
+
+  async withdrawAmount(amount: bigint): Promise<string> {
+    const instructions = await this.withdrawAmountInstructions(amount);
+    return sendTransaction(this.connection, this.wallet, instructions);
   }
 
   public async getDelegationRecord(coordinator: PublicKey, stakeAccountPositions: PublicKey) {
@@ -566,8 +613,8 @@ export class StakingClient {
     // therefore we need to manually calculate the pdas
     const advanceDelegationRecordInstructions = await Promise.all(
       filteredCoordinators.map(({ pubkey }) => {
-        const stakeAccountAddress = getStakingAccountAddress(this.wallet.publicKey);
-        const stakeAccountCustodyAddress = getDepositAddress(this.wallet.publicKey);
+        const stakeAccountAddress = getStakingAccountAddress(this.owner);
+        const stakeAccountCustodyAddress = getDepositAddress(this.owner);
         return this.coordinatorPoolProgram.methods
           .claim()
           .accountsPartial({
@@ -591,7 +638,7 @@ export class StakingClient {
           mergeDelegationPositionsFn
             .call(this.coordinatorPoolProgram.methods)
             .accounts({
-              owner: this.wallet.publicKey,
+              owner: this.owner,
               coordinator: pubkey,
               stakeAccountPositions: stakePositionAccountAddress,
             })
@@ -645,7 +692,7 @@ export class StakingClient {
     };
   }
 
-  public async claimRewards(): Promise<string> {
+  public async claimRewardsInstructions(): Promise<TransactionInstruction[]> {
     const instructions = await this.getAdvanceDelegationRecordInstructions();
 
     const instructionsToSend = [
@@ -655,13 +702,19 @@ export class StakingClient {
 
     if (instructionsToSend.length === 0) {
       log.info("No rewards to claim");
-      return "";
+      return [];
     }
 
     log.info(
       `Claiming rewards from ${instructions.advanceDelegationRecordInstructions.length} coordinator(s) and merging positions for ${instructions.mergePositionsInstructions.length} coordinator(s)`
     );
 
-    return sendTransaction(this.connection, this.wallet, instructionsToSend);
+    return instructionsToSend;
+  }
+
+  public async claimRewards(): Promise<string> {
+    const instructions = await this.claimRewardsInstructions();
+    if (instructions.length === 0) return "";
+    return sendTransaction(this.connection, this.wallet, instructions);
   }
 }
