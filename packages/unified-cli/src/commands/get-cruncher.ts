@@ -251,7 +251,9 @@ export class GetCruncherCommand extends EnhancedBaseCommand {
     } else {
       console.log(
         chalk.white(
-          `  Total: ${chalk.green(data.prizes.totalAmountFormatted)} USDC (${data.prizes.count} checkpoint${data.prizes.count > 1 ? "s" : ""})`
+          `  Total: ${chalk.green(data.prizes.totalAmountFormatted)} USDC (${
+            data.prizes.count
+          } checkpoint${data.prizes.count > 1 ? "s" : ""})`
         )
       );
 

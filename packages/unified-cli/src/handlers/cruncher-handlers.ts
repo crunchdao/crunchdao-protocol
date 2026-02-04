@@ -90,7 +90,10 @@ export class CruncherRegisterHandler extends EnhancedBaseCommand {
           signature,
         });
       } else {
-        this.displayActionComplete(`Cruncher "${cruncherName}" registered for "${crunchName}"`, false);
+        this.displayActionComplete(
+          `Cruncher "${cruncherName}" registered for "${crunchName}"`,
+          false
+        );
         console.log(chalk.gray(`Signature: ${signature}\n`));
       }
     } catch (error) {
@@ -195,8 +198,14 @@ export class CruncherGetClaimRecordHandler extends EnhancedBaseCommand {
         table.push(
           [tableHeader("Crunch:"), chalk.white(crunchName)],
           [tableHeader("Cruncher:"), formatAddressWithLink(cruncherWalletAddress, this.network)],
-          [tableHeader("Record Address:"), formatAddressWithLink(claimRecord.address.toBase58(), this.network)],
-          [tableHeader("Cruncher Index:"), chalk.white(claimRecord.account.cruncherIndex.toString())]
+          [
+            tableHeader("Record Address:"),
+            formatAddressWithLink(claimRecord.address.toBase58(), this.network),
+          ],
+          [
+            tableHeader("Cruncher Index:"),
+            chalk.white(claimRecord.account.cruncherIndex.toString()),
+          ]
         );
         console.log(table.toString());
       }
@@ -435,7 +444,12 @@ export class ModelGetCrunchModelsHandler extends EnhancedBaseCommand {
         }
 
         const table = createTable({ colWidths: [5, 50, 15, 15] });
-        table.push([tableHeader("#"), tableHeader("Model Key"), tableHeader("Cruncher Idx"), tableHeader("State")]);
+        table.push([
+          tableHeader("#"),
+          tableHeader("Model Key"),
+          tableHeader("Cruncher Idx"),
+          tableHeader("State"),
+        ]);
 
         crunchModels.account.models.forEach((model: any, index: number) => {
           const state = Object.keys(model.desiredState)[0] || "unknown";

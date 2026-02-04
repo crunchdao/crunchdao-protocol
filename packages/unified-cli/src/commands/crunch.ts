@@ -8,11 +8,7 @@ import {
   formatAddressWithLink,
   tableHeader,
 } from "@crunchdao/shared-cli";
-import {
-  getCrunchesForCoordinatorWallet,
-  formatMicroUsdcToUsdc,
-  log,
-} from "@crunchdao/sdk";
+import { getCrunchesForCoordinatorWallet, formatMicroUsdcToUsdc, log } from "@crunchdao/sdk";
 import { applyStyledHelp, helpStyles, addGlobalOptions } from "../shared/help-formatter";
 import {
   CrunchCreateHandler,
@@ -52,9 +48,7 @@ class ListCrunchesCommand extends EnhancedBaseCommand {
   }
 
   private displayCrunchesInfo(crunches: any[], coordinatorAddress: string) {
-    console.log(
-      chalk.cyan.bold(`\nCrunches for Coordinator: ${coordinatorAddress}`)
-    );
+    console.log(chalk.cyan.bold(`\nCrunches for Coordinator: ${coordinatorAddress}`));
     console.log(chalk.gray("═".repeat(80)));
 
     if (crunches.length === 0) {
@@ -149,10 +143,7 @@ class ListCrunchesCommand extends EnhancedBaseCommand {
     const crunchesWithRegistration = await Promise.all(
       crunchAccounts.map(async (crunchAccount) => {
         const [registrationStatePda] = PublicKey.findProgramAddressSync(
-          [
-            Buffer.from(CRUNCH_REGISTRATION_STATE_SEED),
-            crunchAccount.publicKey.toBuffer(),
-          ],
+          [Buffer.from(CRUNCH_REGISTRATION_STATE_SEED), crunchAccount.publicKey.toBuffer()],
           this.coordinatorProgram.programId
         );
 
@@ -197,9 +188,7 @@ class ListCrunchesCommand extends EnhancedBaseCommand {
     }
 
     try {
-      const walletAddress = ownerWallet
-        ? new PublicKey(ownerWallet)
-        : this.getSigner();
+      const walletAddress = ownerWallet ? new PublicKey(ownerWallet) : this.getSigner();
 
       const crunches = await getCrunchesForCoordinatorWallet(
         this.coordinatorProgram,
@@ -209,10 +198,7 @@ class ListCrunchesCommand extends EnhancedBaseCommand {
       const crunchList = await Promise.all(
         crunches.map(async (crunch) => {
           const [rewardVaultAuthority] = PublicKey.findProgramAddressSync(
-            [
-              Buffer.from("crunch_deposit_authority"),
-              crunch.publicKey.toBuffer(),
-            ],
+            [Buffer.from("crunch_deposit_authority"), crunch.publicKey.toBuffer()],
             this.coordinatorProgram.programId
           );
 
@@ -222,36 +208,22 @@ class ListCrunchesCommand extends EnhancedBaseCommand {
               this.provider.connection,
               crunch.account.rewardVault
             );
-            vaultBalance = formatMicroUsdcToUsdc(
-              Number(vaultAccount.amount),
-              0,
-              false
-            );
+            vaultBalance = formatMicroUsdcToUsdc(Number(vaultAccount.amount), 0, false);
           } catch (error) {
-            log.debug(
-              `Failed to fetch vault balance for ${crunch.account.name}:`,
-              error
-            );
+            log.debug(`Failed to fetch vault balance for ${crunch.account.name}:`, error);
           }
 
           return {
             name: crunch.account.name,
             state: Object.keys(crunch.account.state)[0],
-            payoutAmount: formatMicroUsdcToUsdc(
-              crunch.account.payoutAmount.toNumber(),
-              0,
-              false
-            ),
+            payoutAmount: formatMicroUsdcToUsdc(crunch.account.payoutAmount.toNumber(), 0, false),
             vaultBalance,
             maxModels: crunch.account.maxModelsPerCruncher,
             coordinatorAddress: crunch.account.coordinator.toBase58(),
             crunchAddress: crunch.publicKey.toBase58(),
             rewardVault: crunch.account.rewardVault.toBase58(),
             rewardVaultAuthority: rewardVaultAuthority.toBase58(),
-            coordinator: formatAddressWithLink(
-              crunch.account.coordinator.toBase58(),
-              this.network
-            ),
+            coordinator: formatAddressWithLink(crunch.account.coordinator.toBase58(), this.network),
           };
         })
       );

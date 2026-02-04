@@ -77,11 +77,16 @@ export class CoordinatorListHandler extends EnhancedBaseCommand {
 
   private formatState(state: string): string {
     switch (state.toLowerCase()) {
-      case "active": return chalk.green("🟢 Active");
-      case "pending": return chalk.yellow("🟡 Pending");
-      case "approved": return chalk.green("✅ Approved");
-      case "inactive": return chalk.red("🔴 Inactive");
-      default: return chalk.white(`⚪ ${state}`);
+      case "active":
+        return chalk.green("🟢 Active");
+      case "pending":
+        return chalk.yellow("🟡 Pending");
+      case "approved":
+        return chalk.green("✅ Approved");
+      case "inactive":
+        return chalk.red("🔴 Inactive");
+      default:
+        return chalk.white(`⚪ ${state}`);
     }
   }
 }
@@ -90,7 +95,9 @@ export class CoordinatorRegisterHandler extends EnhancedBaseCommand {
   async execute(name: string): Promise<void> {
     try {
       await this.executeOrProposeInstructions(async () => {
-        return [await registerCoordinatorInstruction(this.coordinatorProgram, name, this.getSigner())];
+        return [
+          await registerCoordinatorInstruction(this.coordinatorProgram, name, this.getSigner()),
+        ];
       }, `Register coordinator "${name}"`);
 
       if (!this.isMultisigMode()) {
@@ -100,12 +107,17 @@ export class CoordinatorRegisterHandler extends EnhancedBaseCommand {
 
         const table = createTableWithoutBorders();
         table.push(
-          [chalk.gray("Coordinator Address:"), formatAddressWithLink(coordinatorAddress.toBase58(), this.network)],
+          [
+            chalk.gray("Coordinator Address:"),
+            formatAddressWithLink(coordinatorAddress.toBase58(), this.network),
+          ],
           [chalk.gray("Owner:"), formatAddressWithLink(this.getSigner().toBase58(), this.network)],
           [chalk.gray("Status:"), chalk.yellow("Pending Approval")]
         );
         console.log(table.toString());
-        console.log(chalk.gray("\nThe coordinator must be approved by admin before it can create crunches.\n"));
+        console.log(
+          chalk.gray("\nThe coordinator must be approved by admin before it can create crunches.\n")
+        );
       }
     } catch (error) {
       this.handleRegisterError(name, error);
@@ -150,9 +162,15 @@ export class CoordinatorGetHandler extends EnhancedBaseCommand {
             registered: true,
             index: coordinatorIndex,
             emissionConfig: {
-              coordinatorPct: `${(Number(emissionConfig.coordinatorPct) / Number(FRAC_64_MULTIPLIER)) * 100}%`,
-              stakerPct: `${(Number(emissionConfig.stakerPct) / Number(FRAC_64_MULTIPLIER)) * 100}%`,
-              crunchFundPct: `${(Number(emissionConfig.crunchFundPct) / Number(FRAC_64_MULTIPLIER)) * 100}%`,
+              coordinatorPct: `${
+                (Number(emissionConfig.coordinatorPct) / Number(FRAC_64_MULTIPLIER)) * 100
+              }%`,
+              stakerPct: `${
+                (Number(emissionConfig.stakerPct) / Number(FRAC_64_MULTIPLIER)) * 100
+              }%`,
+              crunchFundPct: `${
+                (Number(emissionConfig.crunchFundPct) / Number(FRAC_64_MULTIPLIER)) * 100
+              }%`,
             },
           };
         }
@@ -172,7 +190,10 @@ export class CoordinatorGetHandler extends EnhancedBaseCommand {
           [tableHeader("Address:"), formatAddressWithLink(coordinator.address, this.network)],
           [tableHeader("Owner:"), formatAddressWithLink(coordinator.owner, this.network)],
           [tableHeader("State:"), chalk.white(coordinator.state)],
-          [tableHeader("Pool Registered:"), poolInfo.registered ? chalk.green("Yes") : chalk.yellow("No")]
+          [
+            tableHeader("Pool Registered:"),
+            poolInfo.registered ? chalk.green("Yes") : chalk.yellow("No"),
+          ]
         );
 
         if (poolInfo.registered && poolInfo.emissionConfig) {
@@ -206,7 +227,8 @@ export class CoordinatorGetConfigHandler extends EnhancedBaseCommand {
           foundationMarginPercentage: config.foundationMarginPercentage,
           claimExpirySeconds: config.claimExpirySeconds,
           foundationWallet: config.foundationWallet.toBase58(),
-          proposedCoordinatorAdminAuthority: config.proposedCoordinatorAdminAuthority?.toBase58() || null,
+          proposedCoordinatorAdminAuthority:
+            config.proposedCoordinatorAdminAuthority?.toBase58() || null,
         });
       } else {
         console.log(chalk.cyan.bold("\n⚙️  Coordinator Config"));
@@ -214,13 +236,28 @@ export class CoordinatorGetConfigHandler extends EnhancedBaseCommand {
 
         const table = createTableWithoutBorders();
         table.push(
-          [tableHeader("Config Address:"), formatAddressWithLink(configAddress.toBase58(), this.network)],
-          [tableHeader("Admin Authority:"), formatAddressWithLink(config.coordinatorAdminAuthority.toBase58(), this.network)],
-          [tableHeader("USDC Mint:"), formatAddressWithLink(config.usdcMint.toBase58(), this.network)],
+          [
+            tableHeader("Config Address:"),
+            formatAddressWithLink(configAddress.toBase58(), this.network),
+          ],
+          [
+            tableHeader("Admin Authority:"),
+            formatAddressWithLink(config.coordinatorAdminAuthority.toBase58(), this.network),
+          ],
+          [
+            tableHeader("USDC Mint:"),
+            formatAddressWithLink(config.usdcMint.toBase58(), this.network),
+          ],
           [tableHeader("Burn Margin %:"), chalk.white(config.burnMarginPercentage.toString())],
-          [tableHeader("Foundation Margin %:"), chalk.white(config.foundationMarginPercentage.toString())],
+          [
+            tableHeader("Foundation Margin %:"),
+            chalk.white(config.foundationMarginPercentage.toString()),
+          ],
           [tableHeader("Claim Expiry (sec):"), chalk.white(config.claimExpirySeconds.toString())],
-          [tableHeader("Foundation Wallet:"), formatAddressWithLink(config.foundationWallet.toBase58(), this.network)]
+          [
+            tableHeader("Foundation Wallet:"),
+            formatAddressWithLink(config.foundationWallet.toBase58(), this.network),
+          ]
         );
 
         console.log(table.toString());
@@ -260,18 +297,22 @@ export class CoordinatorSetEmissionConfigHandler extends EnhancedBaseCommand {
 
     try {
       await this.executeOrProposeInstructions(async () => {
-        return [await setEmissionConfigInstruction(
-          this.coordinatorPoolProgram,
-          this.getSigner(),
-          coordPct,
-          stakePct,
-          fundPct
-        )];
+        return [
+          await setEmissionConfigInstruction(
+            this.coordinatorPoolProgram,
+            this.getSigner(),
+            coordPct,
+            stakePct,
+            fundPct
+          ),
+        ];
       }, `Set emission config: ${coordPct}% / ${stakePct}% / ${fundPct}%`);
 
       if (!this.isMultisigMode()) {
         this.displayActionComplete("Emission config set successfully", false);
-        console.log(chalk.gray(`Coordinator: ${coordPct}%, Staker: ${stakePct}%, Crunch Fund: ${fundPct}%\n`));
+        console.log(
+          chalk.gray(`Coordinator: ${coordPct}%, Staker: ${stakePct}%, Crunch Fund: ${fundPct}%\n`)
+        );
       }
     } catch (error) {
       this.handleTransactionError(error);

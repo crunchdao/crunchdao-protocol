@@ -111,7 +111,9 @@ function styleHelpText(text: string): string {
 
     // Style and align command lines - match command name followed by any args and description
     // Pattern: 2-space indent, command-name, optional args (<arg> or [arg]), whitespace, description
-    const cmdMatch = processed.match(/^( {2})([\w-]+)((?:\s+(?:<[\w-]+>|\[[\w-]+\]))*)(\s{2,})(.+)$/);
+    const cmdMatch = processed.match(
+      /^( {2})([\w-]+)((?:\s+(?:<[\w-]+>|\[[\w-]+\]))*)(\s{2,})(.+)$/
+    );
     if (cmdMatch) {
       const [, indent, name, args, , desc] = cmdMatch;
       const styledName = lightOrange(name);

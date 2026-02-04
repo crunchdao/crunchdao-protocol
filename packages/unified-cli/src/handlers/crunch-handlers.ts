@@ -16,7 +16,11 @@ import {
 } from "@crunchdao/shared-cli";
 
 export class CrunchCreateHandler extends EnhancedBaseCommand {
-  async execute(name: string, payoutAmount: string, maxModelsPerCruncher: string = "2"): Promise<void> {
+  async execute(
+    name: string,
+    payoutAmount: string,
+    maxModelsPerCruncher: string = "2"
+  ): Promise<void> {
     const crunchService = CrunchServiceWithContext({
       program: this.coordinatorProgram,
     });
@@ -43,14 +47,22 @@ export class CrunchCreateHandler extends EnhancedBaseCommand {
 
         const table = createTableWithoutBorders();
         table.push(
-          [chalk.gray("Crunch Address:"), formatAddressWithLink(crunchAddress.toBase58(), this.network)],
+          [
+            chalk.gray("Crunch Address:"),
+            formatAddressWithLink(crunchAddress.toBase58(), this.network),
+          ],
           [chalk.gray("Payout Amount:"), chalk.white(`${crunchData.payoutAmount} USDC`)],
-          [chalk.gray("Max Models:"), chalk.white(`${crunchData.maxModelsPerCruncher} per cruncher`)]
+          [
+            chalk.gray("Max Models:"),
+            chalk.white(`${crunchData.maxModelsPerCruncher} per cruncher`),
+          ]
         );
         console.log(table.toString());
 
         console.log(chalk.yellow("\nNext steps:"));
-        console.log(chalk.gray(`  1. Fund the crunch: crunch crunch deposit-reward ${name} <amount>`));
+        console.log(
+          chalk.gray(`  1. Fund the crunch: crunch crunch deposit-reward ${name} <amount>`)
+        );
         console.log(chalk.gray(`  2. Start the crunch: crunch crunch start ${name}\n`));
       }
     } catch (error) {
@@ -86,7 +98,10 @@ export class CrunchStartHandler extends EnhancedBaseCommand {
 
     try {
       await this.executeOrProposeInstructions(async () => {
-        const { instructions } = await crunchService.startCrunchInstruction(crunchName, this.getSigner());
+        const { instructions } = await crunchService.startCrunchInstruction(
+          crunchName,
+          this.getSigner()
+        );
         return instructions;
       }, `Start crunch "${crunchName}"`);
 
@@ -155,13 +170,22 @@ export class CrunchGetHandler extends EnhancedBaseCommand {
         const table = createTableWithoutBorders();
         table.push(
           [tableHeader("Address:"), formatAddressWithLink(crunchAddress.toBase58(), this.network)],
-          [tableHeader("Coordinator:"), formatAddressWithLink(crunch.coordinator.toBase58(), this.network)],
+          [
+            tableHeader("Coordinator:"),
+            formatAddressWithLink(crunch.coordinator.toBase58(), this.network),
+          ],
           [tableHeader("State:"), this.formatState(state)],
-          [tableHeader("Payout Amount:"), chalk.green(formatMicroUsdcToUsdc(crunch.payoutAmount.toNumber(), 6) + " USDC")],
+          [
+            tableHeader("Payout Amount:"),
+            chalk.green(formatMicroUsdcToUsdc(crunch.payoutAmount.toNumber(), 6) + " USDC"),
+          ],
           [tableHeader("Vault Balance:"), chalk.cyan(vaultBalance + " USDC")],
           [tableHeader("Max Models:"), chalk.white(crunch.maxModelsPerCruncher.toString())],
           [tableHeader("Checkpoints:"), chalk.white(crunch.lastCheckpointIndex.toString())],
-          [tableHeader("Reward Vault:"), formatAddressWithLink(crunch.rewardVault.toBase58(), this.network)]
+          [
+            tableHeader("Reward Vault:"),
+            formatAddressWithLink(crunch.rewardVault.toBase58(), this.network),
+          ]
         );
         console.log(table.toString());
       }
@@ -172,11 +196,16 @@ export class CrunchGetHandler extends EnhancedBaseCommand {
 
   private formatState(state: string): string {
     switch (state.toLowerCase()) {
-      case "created": return chalk.blue("🔵 Created");
-      case "started": return chalk.green("🟢 Started");
-      case "ended": return chalk.red("🔴 Ended");
-      case "drained": return chalk.gray("🔘 Drained");
-      default: return chalk.white(`⚪ ${state}`);
+      case "created":
+        return chalk.blue("🔵 Created");
+      case "started":
+        return chalk.green("🟢 Started");
+      case "ended":
+        return chalk.red("🔴 Ended");
+      case "drained":
+        return chalk.gray("🔘 Drained");
+      default:
+        return chalk.white(`⚪ ${state}`);
     }
   }
 }
@@ -208,7 +237,10 @@ export class CrunchDepositRewardHandler extends EnhancedBaseCommand {
 
         const table = createTableWithoutBorders();
         table.push(
-          [chalk.gray("Crunch Address:"), formatAddressWithLink(crunchAddress.toBase58(), this.network)],
+          [
+            chalk.gray("Crunch Address:"),
+            formatAddressWithLink(crunchAddress.toBase58(), this.network),
+          ],
           [chalk.gray("Amount Deposited:"), chalk.white(`${amount} USDC`)]
         );
         console.log(table.toString());
@@ -221,8 +253,12 @@ export class CrunchDepositRewardHandler extends EnhancedBaseCommand {
 
   private handleDepositError(error: any, crunchName?: string): never {
     const isUsdcAtaError =
-      error.transactionLogs?.some((log: string) => log.includes("Program log: Error: InvalidAccountData")) &&
-      error.transactionLogs?.some((log: string) => log.includes("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"));
+      error.transactionLogs?.some((log: string) =>
+        log.includes("Program log: Error: InvalidAccountData")
+      ) &&
+      error.transactionLogs?.some((log: string) =>
+        log.includes("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA")
+      );
 
     if (isUsdcAtaError) {
       const customError = this.createEnhancedError(
@@ -236,8 +272,12 @@ export class CrunchDepositRewardHandler extends EnhancedBaseCommand {
     }
 
     const isInsufficientUsdcFunds =
-      error.transactionLogs?.some((log: string) => log.includes("Program log: Error: insufficient funds")) &&
-      error.transactionLogs?.some((log: string) => log.includes("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"));
+      error.transactionLogs?.some((log: string) =>
+        log.includes("Program log: Error: insufficient funds")
+      ) &&
+      error.transactionLogs?.some((log: string) =>
+        log.includes("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA")
+      );
 
     if (isInsufficientUsdcFunds) {
       const customError = this.createEnhancedError(
@@ -262,7 +302,10 @@ export class CrunchEndHandler extends EnhancedBaseCommand {
 
     try {
       await this.executeOrProposeInstructions(async () => {
-        const { instructions } = await crunchService.endCrunchInstruction(crunchName, this.getSigner());
+        const { instructions } = await crunchService.endCrunchInstruction(
+          crunchName,
+          this.getSigner()
+        );
         return instructions;
       }, `End crunch "${crunchName}"`);
 
@@ -284,7 +327,10 @@ export class CrunchMarginHandler extends EnhancedBaseCommand {
 
     try {
       await this.executeOrProposeInstructions(async () => {
-        const instruction = await crunchService.marginPayoutInstruction(crunchName, this.getSigner());
+        const instruction = await crunchService.marginPayoutInstruction(
+          crunchName,
+          this.getSigner()
+        );
         return [instruction];
       }, `Process margin payout for "${crunchName}"`);
 
@@ -305,7 +351,10 @@ export class CrunchDrainHandler extends EnhancedBaseCommand {
 
     try {
       await this.executeOrProposeInstructions(async () => {
-        const instruction = await crunchService.drainCrunchInstruction(crunchName, this.getSigner());
+        const instruction = await crunchService.drainCrunchInstruction(
+          crunchName,
+          this.getSigner()
+        );
         return [instruction];
       }, `Drain crunch "${crunchName}"`);
 
@@ -339,7 +388,9 @@ export class CrunchCheckpointCreateHandler extends EnhancedBaseCommand {
       }
 
       const totalPayout = preparedPrizes.reduce((sum, p) => sum + p.prize, 0);
-      const detailedMemo = `Create checkpoint for "${crunchName}" with ${preparedPrizes.length} prizes (${formatMicroUsdcToUsdc(totalPayout)} total)`;
+      const detailedMemo = `Create checkpoint for "${crunchName}" with ${
+        preparedPrizes.length
+      } prizes (${formatMicroUsdcToUsdc(totalPayout)} total)`;
 
       await this.executeOrProposeInstructions(
         async () => {
@@ -402,7 +453,9 @@ export class CrunchCheckpointGetCurrentHandler extends EnhancedBaseCommand {
   }
 
   private displayCheckpoint(data: any, crunchName: string, isCurrent: boolean) {
-    const title = isCurrent ? `Current Checkpoint for: ${crunchName}` : `Checkpoint #${data.index} for: ${crunchName}`;
+    const title = isCurrent
+      ? `Current Checkpoint for: ${crunchName}`
+      : `Checkpoint #${data.index} for: ${crunchName}`;
     console.log(chalk.cyan.bold(`\n📋 ${title}`));
     console.log(chalk.gray("═".repeat(60)));
 
@@ -419,7 +472,12 @@ export class CrunchCheckpointGetCurrentHandler extends EnhancedBaseCommand {
     if (data.prizes.length > 0) {
       console.log(chalk.cyan.bold("\nPrizes (first 10):"));
       const prizesTable = createTable({ colWidths: [5, 15, 15, 10] });
-      prizesTable.push([tableHeader("#"), tableHeader("Amount"), tableHeader("Cruncher Idx"), tableHeader("Claimed")]);
+      prizesTable.push([
+        tableHeader("#"),
+        tableHeader("Amount"),
+        tableHeader("Cruncher Idx"),
+        tableHeader("Claimed"),
+      ]);
 
       data.prizes.slice(0, 10).forEach((p: any, i: number) => {
         prizesTable.push([
@@ -431,7 +489,12 @@ export class CrunchCheckpointGetCurrentHandler extends EnhancedBaseCommand {
       });
 
       if (data.prizes.length > 10) {
-        prizesTable.push([chalk.gray("..."), chalk.gray(`+${data.prizes.length - 10} more`), "", ""]);
+        prizesTable.push([
+          chalk.gray("..."),
+          chalk.gray(`+${data.prizes.length - 10} more`),
+          "",
+          "",
+        ]);
       }
 
       console.log(prizesTable.toString());
@@ -452,7 +515,9 @@ export class CrunchCheckpointGetHandler extends EnhancedBaseCommand {
         parseInt(checkpointIndex)
       );
 
-      const checkpointAccount = await this.coordinatorProgram.account.checkpoint.fetch(checkpointAddress);
+      const checkpointAccount = await this.coordinatorProgram.account.checkpoint.fetch(
+        checkpointAddress
+      );
 
       const data = {
         address: checkpointAddress.toBase58(),
@@ -513,13 +578,21 @@ export class CrunchSetFundConfigHandler extends EnhancedBaseCommand {
 
     try {
       await this.executeOrProposeInstructions(async () => {
-        const instruction = await crunchService.setFundConfigInstruction(crunchName, config, this.getSigner());
+        const instruction = await crunchService.setFundConfigInstruction(
+          crunchName,
+          config,
+          this.getSigner()
+        );
         return [instruction];
       }, `Set fund config for "${crunchName}" (${config.cruncherPct}/${config.dataproviderPct}/${config.computeProviderPct})`);
 
       if (!this.isMultisigMode()) {
         this.displayActionComplete(`Fund config set for "${crunchName}"`, false);
-        console.log(chalk.gray(`Cruncher: ${config.cruncherPct}%, Data: ${config.dataproviderPct}%, Compute: ${config.computeProviderPct}%\n`));
+        console.log(
+          chalk.gray(
+            `Cruncher: ${config.cruncherPct}%, Data: ${config.dataproviderPct}%, Compute: ${config.computeProviderPct}%\n`
+          )
+        );
       }
     } catch (error) {
       this.handleTransactionError(error, crunchName);
