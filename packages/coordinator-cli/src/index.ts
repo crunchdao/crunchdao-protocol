@@ -17,6 +17,7 @@ import { DrainCommand } from "./commands/drain";
 import { SweepTokenAccountsCommand } from "./commands/sweep-token-accounts";
 import { CheckpointCommand } from "./commands/checkpoint";
 import { ListCrunchesCommand } from "./commands/list-crunches";
+import { ListCoordinatorsCommand } from "./commands/list-coordinators";
 import { CheckPrizeAtasCommand } from "./commands/check-prize-atas";
 import { EmissionCheckpointCommand } from "./commands/emission-checkpoint";
 import { MapCruncherAddressesCommand } from "./commands/map-cruncher-addresses";
@@ -83,6 +84,17 @@ program
       const opts = program.opts();
       const cmd = new GetCommand(opts);
       await cmd.execute(owner);
+    })
+  );
+
+program
+  .command("list")
+  .description("List all coordinators")
+  .action(
+    handleAsyncCommand(async () => {
+      const opts = program.opts();
+      const cmd = new ListCoordinatorsCommand(opts);
+      await cmd.execute();
     })
   );
 
