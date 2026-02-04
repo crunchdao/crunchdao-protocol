@@ -42,6 +42,7 @@ program
   .option("-c, --config <path>", "Path to config file")
   .option("--dry-run", "Preview without executing")
   .option("--timeout <seconds>", "Command timeout in seconds", "60")
+  .helpOption("-h, --help", "Display help for command")
   .configureHelp({
     sortSubcommands: true,
     subcommandTerm: (cmd) => cmd.name() + " " + cmd.usage(),

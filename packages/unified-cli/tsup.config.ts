@@ -3,7 +3,7 @@ import { defineConfig } from "tsup";
 export default defineConfig({
   entry: ["src/index.ts"],
   format: ["cjs"],
-  dts: true,
+  dts: false, // Disabled due to commander version mismatch between local and root
   splitting: false,
   sourcemap: true,
   clean: true,

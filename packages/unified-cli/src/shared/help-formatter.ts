@@ -193,5 +193,6 @@ export function addGlobalOptions(cmd: Command): Command {
     .option("-u, --url <url>", "Custom RPC URL")
     .option("-o, --output <format>", "Output format (json|table|yaml)", "table")
     .option("-v, --verbose", "Show verbose output")
-    .option("-q, --quiet", "Suppress non-essential output");
+    .option("-q, --quiet", "Suppress non-essential output")
+    .helpOption("-h, --help", "Display help for command");
 }

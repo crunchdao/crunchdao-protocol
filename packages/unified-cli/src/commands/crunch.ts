@@ -1,23 +1,41 @@
 import { Command } from "commander";
-import chalk from "chalk";
 import { PublicKey } from "@solana/web3.js";
 import { getAccount } from "@solana/spl-token";
+import chalk from "chalk";
 import {
-  BaseCommand,
+  EnhancedBaseCommand,
   createTable,
   formatAddressWithLink,
   tableHeader,
 } from "@crunchdao/shared-cli";
-import { getCrunchesForCoordinatorWallet, formatMicroUsdcToUsdc, log } from "@crunchdao/sdk";
-import { applyStyledHelp, colors, helpStyles, addGlobalOptions } from "../shared/help-formatter";
+import {
+  getCrunchesForCoordinatorWallet,
+  formatMicroUsdcToUsdc,
+  log,
+} from "@crunchdao/sdk";
+import { applyStyledHelp, helpStyles, addGlobalOptions } from "../shared/help-formatter";
+import {
+  CrunchCreateHandler,
+  CrunchStartHandler,
+  CrunchGetHandler,
+  CrunchDepositRewardHandler,
+  CrunchEndHandler,
+  CrunchMarginHandler,
+  CrunchDrainHandler,
+  CrunchCheckpointCreateHandler,
+  CrunchCheckpointGetCurrentHandler,
+  CrunchCheckpointGetHandler,
+  CrunchSetFundConfigHandler,
+} from "../handlers/crunch-handlers";
+import { GetCruncherCommand } from "./get-cruncher";
 
 // Seed from the coordinator program for registration state
 const CRUNCH_REGISTRATION_STATE_SEED = "crunch_registration_state_2";
 
 /**
- * List Crunches Command - uses BaseCommand for proper SDK integration
+ * List Crunches Command - uses EnhancedBaseCommand for proper SDK integration
  */
-class ListCrunchesCommand extends BaseCommand {
+class ListCrunchesCommand extends EnhancedBaseCommand {
   private formatStatus(status: string): string {
     switch (status.toLowerCase()) {
       case "created":
@@ -34,7 +52,9 @@ class ListCrunchesCommand extends BaseCommand {
   }
 
   private displayCrunchesInfo(crunches: any[], coordinatorAddress: string) {
-    console.log(chalk.cyan.bold(`\nCrunches for Coordinator: ${coordinatorAddress}`));
+    console.log(
+      chalk.cyan.bold(`\nCrunches for Coordinator: ${coordinatorAddress}`)
+    );
     console.log(chalk.gray("═".repeat(80)));
 
     if (crunches.length === 0) {
@@ -42,7 +62,9 @@ class ListCrunchesCommand extends BaseCommand {
       return;
     }
 
-    const crunchesTable = createTable({ colWidths: [5, 20, 15, 15, 15, 10, 20, 20, 20] });
+    const crunchesTable = createTable({
+      colWidths: [5, 20, 15, 15, 15, 10, 20, 20, 20],
+    });
     crunchesTable.push([
       tableHeader("#"),
       tableHeader("Name"),
@@ -127,7 +149,10 @@ class ListCrunchesCommand extends BaseCommand {
     const crunchesWithRegistration = await Promise.all(
       crunchAccounts.map(async (crunchAccount) => {
         const [registrationStatePda] = PublicKey.findProgramAddressSync(
-          [Buffer.from(CRUNCH_REGISTRATION_STATE_SEED), crunchAccount.publicKey.toBuffer()],
+          [
+            Buffer.from(CRUNCH_REGISTRATION_STATE_SEED),
+            crunchAccount.publicKey.toBuffer(),
+          ],
           this.coordinatorProgram.programId
         );
 
@@ -172,7 +197,9 @@ class ListCrunchesCommand extends BaseCommand {
     }
 
     try {
-      const walletAddress = ownerWallet ? new PublicKey(ownerWallet) : this.getSigner();
+      const walletAddress = ownerWallet
+        ? new PublicKey(ownerWallet)
+        : this.getSigner();
 
       const crunches = await getCrunchesForCoordinatorWallet(
         this.coordinatorProgram,
@@ -182,7 +209,10 @@ class ListCrunchesCommand extends BaseCommand {
       const crunchList = await Promise.all(
         crunches.map(async (crunch) => {
           const [rewardVaultAuthority] = PublicKey.findProgramAddressSync(
-            [Buffer.from("crunch_deposit_authority"), crunch.publicKey.toBuffer()],
+            [
+              Buffer.from("crunch_deposit_authority"),
+              crunch.publicKey.toBuffer(),
+            ],
             this.coordinatorProgram.programId
           );
 
@@ -192,22 +222,36 @@ class ListCrunchesCommand extends BaseCommand {
               this.provider.connection,
               crunch.account.rewardVault
             );
-            vaultBalance = formatMicroUsdcToUsdc(Number(vaultAccount.amount), 0, false);
+            vaultBalance = formatMicroUsdcToUsdc(
+              Number(vaultAccount.amount),
+              0,
+              false
+            );
           } catch (error) {
-            log.debug(`Failed to fetch vault balance for ${crunch.account.name}:`, error);
+            log.debug(
+              `Failed to fetch vault balance for ${crunch.account.name}:`,
+              error
+            );
           }
 
           return {
             name: crunch.account.name,
             state: Object.keys(crunch.account.state)[0],
-            payoutAmount: formatMicroUsdcToUsdc(crunch.account.payoutAmount.toNumber(), 0, false),
+            payoutAmount: formatMicroUsdcToUsdc(
+              crunch.account.payoutAmount.toNumber(),
+              0,
+              false
+            ),
             vaultBalance,
             maxModels: crunch.account.maxModelsPerCruncher,
             coordinatorAddress: crunch.account.coordinator.toBase58(),
             crunchAddress: crunch.publicKey.toBase58(),
             rewardVault: crunch.account.rewardVault.toBase58(),
             rewardVaultAuthority: rewardVaultAuthority.toBase58(),
-            coordinator: formatAddressWithLink(crunch.account.coordinator.toBase58(), this.network),
+            coordinator: formatAddressWithLink(
+              crunch.account.coordinator.toBase58(),
+              this.network
+            ),
           };
         })
       );
@@ -249,20 +293,25 @@ ${helpStyles.heading("Documentation:")}
   crunchCommand.outputHelp();
 });
 
+// Helper function to get options from command context
+function getOpts(cmd: Command) {
+  const opts = cmd.optsWithGlobals();
+  return {
+    url: opts.url || opts.network,
+    wallet: opts.wallet,
+    output: opts.output,
+    quiet: opts.quiet,
+  };
+}
+
 // List command - fully implemented
 crunchCommand
   .command("list")
   .description("List crunches")
   .argument("[wallet]", "Coordinator wallet address")
   .option("--all", "List all crunches system-wide")
-  .action(async (wallet: string | undefined, options: any, command: any) => {
-    const parentOpts = command.parent?.parent?.opts() || {};
-    const cmd = new ListCrunchesCommand({
-      url: parentOpts.url || parentOpts.network,
-      wallet: parentOpts.wallet,
-      output: parentOpts.output,
-      quiet: parentOpts.quiet,
-    });
+  .action(async function (this: Command, wallet: string | undefined, options: any) {
+    const cmd = new ListCrunchesCommand(getOpts(this));
     await cmd.execute(wallet, options);
   });
 
@@ -273,9 +322,14 @@ crunchCommand
   .argument("<name>", "Name of the crunch")
   .argument("<payoutAmount>", "Payout amount in USDC")
   .argument("[maxModelsPerCruncher]", "Maximum models per cruncher", "2")
-  .action(async (name: string, payoutAmount: string, maxModelsPerCruncher: string) => {
-    console.log(colors.success(`✅ Created crunch: ${name} with payout ${payoutAmount} USDC`));
-    console.log(chalk.dim("(Full implementation requires SDK integration)"));
+  .action(async function (
+    this: Command,
+    name: string,
+    payoutAmount: string,
+    maxModelsPerCruncher: string
+  ) {
+    const cmd = new CrunchCreateHandler(getOpts(this));
+    await cmd.execute(name, payoutAmount, maxModelsPerCruncher);
   });
 
 // Start command
@@ -283,9 +337,9 @@ crunchCommand
   .command("start")
   .description("Start a crunch competition")
   .argument("<crunchName>", "Name of the crunch")
-  .action(async (crunchName: string) => {
-    console.log(colors.success(`✅ Started crunch: ${crunchName}`));
-    console.log(chalk.dim("(Full implementation requires SDK integration)"));
+  .action(async function (this: Command, crunchName: string) {
+    const cmd = new CrunchStartHandler(getOpts(this));
+    await cmd.execute(crunchName);
   });
 
 // Get command
@@ -293,9 +347,9 @@ crunchCommand
   .command("get")
   .description("Get crunch competition details")
   .argument("<name>", "Name of the crunch")
-  .action(async (name: string) => {
-    console.log(chalk.bold(`Crunch: ${name}`));
-    console.log(chalk.dim("(Full implementation requires SDK integration)"));
+  .action(async function (this: Command, name: string) {
+    const cmd = new CrunchGetHandler(getOpts(this));
+    await cmd.execute(name);
   });
 
 // Get cruncher command
@@ -304,9 +358,9 @@ crunchCommand
   .description("Get cruncher details for a crunch")
   .argument("<crunchName>", "Name of the crunch")
   .argument("<cruncherWallet>", "Cruncher wallet address")
-  .action(async (crunchName: string, cruncherWallet: string) => {
-    console.log(chalk.bold(`Cruncher in ${crunchName}:`));
-    console.log(chalk.dim("(Full implementation requires SDK integration)"));
+  .action(async function (this: Command, crunchName: string, cruncherWallet: string) {
+    const cmd = new GetCruncherCommand(getOpts(this));
+    await cmd.execute(crunchName, cruncherWallet);
   });
 
 // Deposit reward command
@@ -315,9 +369,9 @@ crunchCommand
   .description("Deposit reward USDC to a crunch")
   .argument("<crunchName>", "Name of the crunch")
   .argument("<amount>", "Amount in USDC")
-  .action(async (crunchName: string, amount: string) => {
-    console.log(colors.success(`✅ Deposited ${amount} USDC to ${crunchName}`));
-    console.log(chalk.dim("(Full implementation requires SDK integration)"));
+  .action(async function (this: Command, crunchName: string, amount: string) {
+    const cmd = new CrunchDepositRewardHandler(getOpts(this));
+    await cmd.execute(crunchName, amount);
   });
 
 // End command
@@ -325,9 +379,9 @@ crunchCommand
   .command("end")
   .description("End a crunch competition")
   .argument("<crunchName>", "Name of the crunch")
-  .action(async (crunchName: string) => {
-    console.log(colors.success(`✅ Ended crunch: ${crunchName}`));
-    console.log(chalk.dim("(Full implementation requires SDK integration)"));
+  .action(async function (this: Command, crunchName: string) {
+    const cmd = new CrunchEndHandler(getOpts(this));
+    await cmd.execute(crunchName);
   });
 
 // Margin command
@@ -335,9 +389,9 @@ crunchCommand
   .command("margin")
   .description("Payout margin for a crunch")
   .argument("<crunchName>", "Name of the crunch")
-  .action(async (crunchName: string) => {
-    console.log(colors.success(`✅ Margin payout for: ${crunchName}`));
-    console.log(chalk.dim("(Full implementation requires SDK integration)"));
+  .action(async function (this: Command, crunchName: string) {
+    const cmd = new CrunchMarginHandler(getOpts(this));
+    await cmd.execute(crunchName);
   });
 
 // Drain command
@@ -345,9 +399,9 @@ crunchCommand
   .command("drain")
   .description("Drain USDC from a crunch")
   .argument("<crunchName>", "Name of the crunch")
-  .action(async (crunchName: string) => {
-    console.log(colors.success(`✅ Drained: ${crunchName}`));
-    console.log(chalk.dim("(Full implementation requires SDK integration)"));
+  .action(async function (this: Command, crunchName: string) {
+    const cmd = new CrunchDrainHandler(getOpts(this));
+    await cmd.execute(crunchName);
   });
 
 // Checkpoint create command
@@ -357,9 +411,14 @@ crunchCommand
   .argument("<crunchName>", "Name of the crunch")
   .argument("<prizeFileName>", "Path to prize JSON file")
   .option("--dryrun", "Perform a dry run")
-  .action(async (crunchName: string, prizeFileName: string, options?: any) => {
-    console.log(colors.success(`✅ Checkpoint created for: ${crunchName}`));
-    console.log(chalk.dim("(Full implementation requires SDK integration)"));
+  .action(async function (
+    this: Command,
+    crunchName: string,
+    prizeFileName: string,
+    options: { dryrun?: boolean }
+  ) {
+    const cmd = new CrunchCheckpointCreateHandler(getOpts(this));
+    await cmd.execute(crunchName, prizeFileName, options.dryrun);
   });
 
 // Checkpoint get current command
@@ -367,9 +426,9 @@ crunchCommand
   .command("checkpoint-get-current")
   .description("Get current checkpoint")
   .argument("<crunchName>", "Name of the crunch")
-  .action(async (crunchName: string) => {
-    console.log(chalk.bold(`Current checkpoint for ${crunchName}:`));
-    console.log(chalk.dim("(Full implementation requires SDK integration)"));
+  .action(async function (this: Command, crunchName: string) {
+    const cmd = new CrunchCheckpointGetCurrentHandler(getOpts(this));
+    await cmd.execute(crunchName);
   });
 
 // Checkpoint get command
@@ -378,27 +437,26 @@ crunchCommand
   .description("Get checkpoint by index")
   .argument("<crunchName>", "Name of the crunch")
   .argument("<checkpointIndex>", "Checkpoint index")
-  .action(async (crunchName: string, checkpointIndex: string) => {
-    console.log(chalk.bold(`Checkpoint ${checkpointIndex} for ${crunchName}:`));
-    console.log(chalk.dim("(Full implementation requires SDK integration)"));
+  .action(async function (this: Command, crunchName: string, checkpointIndex: string) {
+    const cmd = new CrunchCheckpointGetHandler(getOpts(this));
+    await cmd.execute(crunchName, checkpointIndex);
   });
 
 // Set fund config command
 crunchCommand
   .command("set-fund-config")
-  .description("Set crunch fund configuration")
+  .description("Set crunch fund configuration (percentages must sum to 100)")
   .argument("<crunchName>", "Name of the crunch")
   .argument("<cruncherPct>", "Cruncher percentage")
   .argument("<dataproviderPct>", "Data provider percentage")
   .argument("<computeProviderPct>", "Compute provider percentage")
-  .action(
-    async (
-      crunchName: string,
-      cruncherPct: string,
-      dataproviderPct: string,
-      computeProviderPct: string
-    ) => {
-      console.log(colors.success(`✅ Fund config set for ${crunchName}`));
-      console.log(chalk.dim("(Full implementation requires SDK integration)"));
-    }
-  );
+  .action(async function (
+    this: Command,
+    crunchName: string,
+    cruncherPct: string,
+    dataproviderPct: string,
+    computeProviderPct: string
+  ) {
+    const cmd = new CrunchSetFundConfigHandler(getOpts(this));
+    await cmd.execute(crunchName, cruncherPct, dataproviderPct, computeProviderPct);
+  });
