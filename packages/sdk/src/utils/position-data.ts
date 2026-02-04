@@ -18,11 +18,15 @@ export type ProcessDelegatePositionsParams = BaseProcessPositionsParams & {
   stakePositionsAddress: PublicKey;
   coordinator: PublicKey;
   coordinatorPoolProgram: Program<CoordinatorPool>;
+  /** Override signer for PDA derivation (e.g., multisig vault) */
+  signer?: PublicKey;
 };
 
 export type ProcessVotingPositionsParams = BaseProcessPositionsParams & {
   stakePositionsAddress: PublicKey;
   stakingProgram: Program<Staking>;
+  /** Override signer for PDA derivation (e.g., multisig vault) */
+  signer?: PublicKey;
 };
 
 type HandlePositionsParams = BaseProcessPositionsParams & {
@@ -73,6 +77,7 @@ export const processDelegatePositions = ({
   instructionPromises,
   coordinator,
   coordinatorPoolProgram,
+  signer,
 }: ProcessDelegatePositionsParams): bigint =>
   handlePositions({
     positions,
@@ -83,6 +88,7 @@ export const processDelegatePositions = ({
       coordinatorPoolProgram.methods
         .undelegate(index, convertBigIntToBN(unstakeAmount))
         .accounts({
+          ...(signer ? { signer } : {}),
           coordinator,
           stakePositions: stakePositionsAddress,
         })
@@ -96,6 +102,7 @@ export const processVotingPositions = ({
   amountToUnstake,
   instructionPromises,
   stakingProgram,
+  signer,
 }: ProcessVotingPositionsParams): bigint =>
   handlePositions({
     positions,
@@ -106,6 +113,7 @@ export const processVotingPositions = ({
       stakingProgram.methods
         .closePosition(index, { voting: {} }, convertBigIntToBN(unstakeAmount))
         .accounts({
+          ...(signer ? { userKey: signer } : {}),
           stakePositions: stakePositionsAddress,
         })
         .instruction(),
