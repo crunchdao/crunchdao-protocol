@@ -1,7 +1,7 @@
 {
   "name": "@crunchdao/cli",
   "version": "1.1.0",
-  "description": "Unified CrunchDAO Protocol CLI",
+  "description": "Crunch Protocol CLI",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "repository": {
@@ -54,7 +54,6 @@
     "crunchdao",
     "solana",
     "cli",
-    "unified",
     "coordinator",
     "cruncher",
     "staking"

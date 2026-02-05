@@ -84,7 +84,7 @@ const modelCommand = applyStyledHelp(
 program.addCommand(modelCommand);
 
 // Add shared config commands (includes profiles support)
-addConfigCommands(program);
+addConfigCommands(program as any);
 
 // Apply styled help to the config command from shared-cli
 const configCmd = program.commands.find((cmd) => cmd.name() === "config");
