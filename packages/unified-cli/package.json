@@ -12,7 +12,7 @@
     "access": "public"
   },
   "bin": {
-    "crunch-cli": "./bin/crunch.js"
+    "crunch-cli": "./bin/crunch-cli"
   },
   "scripts": {
     "build": "tsup",
