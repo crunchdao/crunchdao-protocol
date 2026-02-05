@@ -27,6 +27,7 @@ export * from "./solana";
 export * from "./constants";
 export {
   getCoordinatorAddress,
+  getCoordinatorCertificateAddress,
   getStakingAccountAddress,
   getStakingPositionsAddress,
   getDepositAddress,

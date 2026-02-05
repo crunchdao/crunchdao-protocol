@@ -12,6 +12,8 @@ import {
   CoordinatorGetConfigHandler,
   CoordinatorResetHotkeyHandler,
   CoordinatorSetEmissionConfigHandler,
+  CoordinatorSetCertificateHandler,
+  CoordinatorGetCertificateHandler,
 } from "../handlers/coordinator-handlers";
 
 export const coordinatorCommand = addGlobalOptions(
@@ -102,6 +104,27 @@ coordinatorCommand
   ) {
     const cmd = new CoordinatorSetEmissionConfigHandler(getOpts(this));
     await cmd.execute(coordinatorPct, stakerPct, crunchFundPct);
+  });
+
+// Set certificate command
+coordinatorCommand
+  .command("set-certificate")
+  .description("Set coordinator certificate public key hash")
+  .argument("<certPubkeyDer>", "Base64-encoded DER public key of the certificate")
+  .option("-s, --slot <slot>", "Certificate slot: 0 (primary) or 1 (secondary)", "0")
+  .action(async function (this: Command, certPubkeyDer: string, options: { slot: string }) {
+    const cmd = new CoordinatorSetCertificateHandler(getOpts(this));
+    await cmd.execute(certPubkeyDer, options.slot);
+  });
+
+// Get certificate command
+coordinatorCommand
+  .command("get-certificate")
+  .description("Get coordinator certificate details")
+  .argument("[owner]", "Owner address (defaults to current wallet)")
+  .action(async function (this: Command, owner?: string) {
+    const cmd = new CoordinatorGetCertificateHandler(getOpts(this));
+    await cmd.execute(owner);
   });
 
 propagateGlobalOptions(coordinatorCommand);
