@@ -1,4 +1,4 @@
-import { BaseCommand, createTable } from "@crunchdao/shared-cli";
+import { BaseCommand, createTable, tableHeader } from "@crunchdao/shared-cli";
 import {
   StakingClient,
   epochToDate,
@@ -51,11 +51,11 @@ export class GetPositionsCommand extends BaseCommand {
         });
 
         table.push([
-          chalk.yellow("Index"),
-          chalk.yellow("Amount (CRNCH)"),
-          chalk.yellow("State"),
-          chalk.yellow("Coordinator"),
-          chalk.yellow("Activation (Epoch)"),
+          tableHeader("Index"),
+          tableHeader("Amount (CRNCH)"),
+          tableHeader("State"),
+          tableHeader("Coordinator"),
+          tableHeader("Activation (Epoch)"),
         ]);
 
         positions.forEach((position, index) => {

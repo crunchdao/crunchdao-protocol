@@ -1,6 +1,6 @@
 import chalk from "chalk";
 import { Command } from "commander";
-import { CrunchConfig } from "@crunchdao/shared-cli";
+import { CrunchConfig, tableHeader } from "@crunchdao/shared-cli";
 import { getNetworkFromUrl } from "@crunchdao/sdk";
 import { createTable } from "@crunchdao/shared-cli";
 import { AdminConfigManager } from "../../config/admin-config-manager";
@@ -24,12 +24,12 @@ export function addAdminConfigCommands(program: Command) {
         // Show API key with special formatting if it exists
         let displayValue = value;
         if (key === "apiKey" && value) {
-          displayValue = chalk.yellow(value) + chalk.gray(" (masked)");
+          displayValue = tableHeader(value) + chalk.gray(" (masked)");
         } else {
           displayValue = chalk.grey(value);
         }
 
-        settingTable.push([chalk.yellow(key), displayValue]);
+        settingTable.push([tableHeader(key), displayValue]);
       });
       console.log(settingTable.toString());
 
@@ -44,7 +44,7 @@ export function addAdminConfigCommands(program: Command) {
           displayProfile.apiKey = displayProfile.apiKey + " (masked)";
         }
 
-        profileTable.push([chalk.yellow(key), chalk.grey(JSON.stringify(displayProfile, null, 2))]);
+        profileTable.push([tableHeader(key), chalk.grey(JSON.stringify(displayProfile, null, 2))]);
       });
       console.log(profileTable.toString());
 

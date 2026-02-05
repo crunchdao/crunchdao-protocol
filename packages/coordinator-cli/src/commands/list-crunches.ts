@@ -2,10 +2,13 @@ import chalk from "chalk";
 import { PublicKey } from "@solana/web3.js";
 import { getCrunchesForCoordinatorWallet } from "@crunchdao/sdk";
 import { log, formatMicroUsdcToUsdc } from "@crunchdao/sdk";
-import { formatAddressWithLink } from "@crunchdao/shared-cli";
+import { formatAddressWithLink, tableHeader } from "@crunchdao/shared-cli";
 import { createTable } from "@crunchdao/shared-cli";
 import { BaseCommand } from "@crunchdao/shared-cli";
 import { getAccount } from "@solana/spl-token";
+
+// Seed from the coordinator program for registration state
+const CRUNCH_REGISTRATION_STATE_SEED = "crunch_registration_state_2";
 
 export class ListCrunchesCommand extends BaseCommand {
   private formatStatus(status: string): string {
@@ -16,6 +19,8 @@ export class ListCrunchesCommand extends BaseCommand {
         return chalk.green("🟢 Started");
       case "ended":
         return chalk.red("🔴 Ended");
+      case "drained":
+        return chalk.gray("🔘 Drained");
       default:
         return chalk.white(`⚪ ${status}`);
     }
@@ -34,15 +39,15 @@ export class ListCrunchesCommand extends BaseCommand {
     // Main crunches table
     const crunchesTable = createTable({ colWidths: [5, 20, 15, 15, 15, 10, 20, 20, 20] });
     crunchesTable.push([
-      chalk.yellow("#"),
-      chalk.yellow("Name"),
-      chalk.yellow("Status"),
-      chalk.yellow("Payout"),
-      chalk.yellow("Vault Balance"),
-      chalk.yellow("Max Models"),
-      chalk.yellow("Crunch Address"),
-      chalk.yellow("Reward Vault"),
-      chalk.yellow("Vault Authority"),
+      tableHeader("#"),
+      tableHeader("Name"),
+      tableHeader("Status"),
+      tableHeader("Payout"),
+      tableHeader("Vault Balance"),
+      tableHeader("Max Models"),
+      tableHeader("Crunch Address"),
+      tableHeader("Reward Vault"),
+      tableHeader("Vault Authority"),
     ]);
 
     crunches.forEach((crunch, index) => {
@@ -62,7 +67,118 @@ export class ListCrunchesCommand extends BaseCommand {
     console.log(crunchesTable.toString());
   }
 
-  async execute(ownerWallet?: string): Promise<void> {
+  private displayAllCrunchesTable(crunches: any[]): void {
+    console.log(chalk.cyan.bold(`\n📋 All Crunches System-wide`));
+    console.log(chalk.gray("═".repeat(140)));
+
+    if (crunches.length === 0) {
+      console.log(chalk.yellow("No crunches found in the system"));
+      return;
+    }
+
+    const table = createTable({
+      colWidths: [25, 50, 12, 12, 12, 12, 50],
+      head: [
+        tableHeader("Name"),
+        tableHeader("Coordinator"),
+        tableHeader("State"),
+        tableHeader("Crunchers"),
+        tableHeader("Checkpoint"),
+        tableHeader("Max Models"),
+        tableHeader("Address"),
+      ],
+    });
+
+    for (const crunch of crunches) {
+      table.push([
+        chalk.white(crunch.name),
+        formatAddressWithLink(crunch.coordinator, this.network),
+        this.formatStatus(crunch.state),
+        crunch.registeredCrunchers !== null
+          ? chalk.white(crunch.registeredCrunchers.toString())
+          : chalk.gray("N/A"),
+        chalk.white(crunch.lastCheckpointIndex.toString()),
+        chalk.white(crunch.maxModelsPerCruncher.toString()),
+        formatAddressWithLink(crunch.address, this.network),
+      ]);
+    }
+
+    console.log(table.toString());
+    console.log(chalk.gray(`\nTotal: ${crunches.length} crunches`));
+  }
+
+  private async executeAllCrunches(): Promise<void> {
+    try {
+      log.info("Fetching all Crunch accounts...");
+
+      // Fetch all crunch accounts
+      const crunchAccounts = await this.coordinatorProgram.account.crunch.all();
+
+      if (crunchAccounts.length === 0) {
+        console.log(chalk.yellow("\nNo crunch accounts found."));
+        return;
+      }
+
+      // Sort crunch accounts by name
+      crunchAccounts.sort((a, b) => a.account.name.localeCompare(b.account.name));
+
+      // For each crunch, try to fetch its CrunchRegistrationState
+      const crunchesWithRegistration = await Promise.all(
+        crunchAccounts.map(async (crunchAccount) => {
+          // Derive CrunchRegistrationState PDA
+          const [registrationStatePda] = PublicKey.findProgramAddressSync(
+            [Buffer.from(CRUNCH_REGISTRATION_STATE_SEED), crunchAccount.publicKey.toBuffer()],
+            this.coordinatorProgram.programId
+          );
+
+          let nextIndex: number | null = null;
+          try {
+            const registrationState =
+              await this.coordinatorProgram.account.crunchRegistrationState.fetch(
+                registrationStatePda
+              );
+            nextIndex = registrationState.nextIndex;
+          } catch {
+            // Registration state may not exist for older crunches
+            nextIndex = null;
+          }
+
+          return {
+            address: crunchAccount.publicKey.toBase58(),
+            name: crunchAccount.account.name,
+            coordinator: crunchAccount.account.coordinator.toBase58(),
+            state: Object.keys(crunchAccount.account.state)[0],
+            lastCheckpointIndex: crunchAccount.account.lastCheckpointIndex,
+            maxModelsPerCruncher: crunchAccount.account.maxModelsPerCruncher,
+            registeredCrunchers: nextIndex,
+          };
+        })
+      );
+
+      if (this.resolvedOptions.output === "json") {
+        // JSON output
+        this.output({
+          totalCrunches: crunchesWithRegistration.length,
+          crunches: crunchesWithRegistration,
+        });
+      } else {
+        // Table display
+        this.displayAllCrunchesTable(crunchesWithRegistration);
+      }
+
+      log.info(`Found ${crunchesWithRegistration.length} crunch accounts`);
+    } catch (error) {
+      log.error("Error fetching all crunches:", error);
+      this.handleError(error);
+    }
+  }
+
+  async execute(ownerWallet?: string, options?: { all?: boolean }): Promise<void> {
+    // If --all flag is provided, list all crunches system-wide
+    if (options?.all) {
+      return this.executeAllCrunches();
+    }
+
     try {
       const walletAddress = ownerWallet ? new PublicKey(ownerWallet) : this.getSigner();
 

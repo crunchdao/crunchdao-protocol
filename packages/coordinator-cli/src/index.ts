@@ -139,13 +139,14 @@ const crunchesCommand = program.command("crunches").description("Crunches manage
 
 crunchesCommand
   .command("list")
-  .description("List all crunches for a coordinator")
+  .description("List crunches for a coordinator or all crunches system-wide")
   .argument("[wallet]", "Coordinator wallet address (optional, defaults to current wallet)")
+  .option("--all", "List all crunches across all coordinators (system-wide)")
   .action(
-    handleAsyncCommand(async (wallet) => {
+    handleAsyncCommand(async (wallet, options) => {
       const opts = program.opts();
       const cmd = new ListCrunchesCommand(opts);
-      await cmd.execute(wallet);
+      await cmd.execute(wallet, options);
     })
   );
 

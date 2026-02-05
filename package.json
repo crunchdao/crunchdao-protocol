@@ -26,6 +26,7 @@
     "staking-cli": "npx tsx ./packages/staker-cli/src/index.ts",
     "coordinator-cli": "npx tsx ./packages/coordinator-cli/src/index.ts",
     "cruncher-cli": "npx tsx ./packages/cruncher-cli/src/index.ts",
+    "crunch-cli": "yarn tsx ./packages/unified-cli/src/index.ts",
     "bt": "yarn build:anchor && yarn build:packages && anchor test tests/staking.spec.ts --skip-build"
   },
   "dependencies": {
@@ -54,6 +55,7 @@
     "jest-junit": "^16.0.0",
     "ts-jest": "^29.0.2",
     "tsup": "^8.3.6",
+    "tsx": "^4.21.0",
     "turbo": "^2.5.8",
     "tweetnacl": "^1.0.3",
     "tweetnacl-util": "^0.15.1",
