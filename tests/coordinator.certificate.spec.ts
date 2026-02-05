@@ -123,8 +123,11 @@ describe("Coordinator Certificate", () => {
 
     // Admin program has AUTHORITY_KEYPAIR as signer, not the coordinator owner.
     // The constraint check on coordinator PDA will fail.
+    const randomKeypair = Keypair.generate();
+    await requestAirdrop(adminProgram.provider.connection, randomKeypair.publicKey, 100);
+    const randomProgram = await setupProgram(randomKeypair);
     await expect(
-      adminProgram.methods.setCoordinatorCertificate(certHash, 0).rpc()
+      randomProgram.methods.setCoordinatorCertificate(certHash, 0).rpc()
     ).rejects.toThrow();
   });
 
