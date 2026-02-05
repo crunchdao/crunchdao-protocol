@@ -9,6 +9,7 @@ import { cruncherCommand } from "./commands/cruncher";
 import { stakingCommand } from "./commands/staking";
 import { GlobalConfig } from "./shared/config";
 import { applyStyledHelp, helpStyles } from "./shared/help-formatter";
+import { isPythonCommand, executePythonCommand } from "./python-bridge";
 import { version } from "../package.json";
 
 // ASCII Art Banner
@@ -30,7 +31,7 @@ const globalConfig = new GlobalConfig();
 
 // Configure main program
 program
-  .name("crunch")
+  .name("crunch-cli")
   .description("Crunch Protocol CLI")
   .version(version)
   .option("-n, --network <network>", "Solana network to use", "devnet")
@@ -68,8 +69,22 @@ program.addCommand(crunchCommand);
 program.addCommand(cruncherCommand);
 program.addCommand(stakingCommand);
 
+// Add placeholder for Python commands (shows in help)
+const modelCommand = applyStyledHelp(
+  new Command("model")
+    .description("Model & simulation tools (requires: pip install crunch-cli)")
+    .allowUnknownOption()
+    .action(() => {
+      // This won't be called - Python bridge handles it
+      // But provide fallback just in case
+      console.log(chalk.yellow("This command requires the Python CLI."));
+      console.log("Install with: " + chalk.cyan("pip install crunch-cli"));
+    })
+);
+program.addCommand(modelCommand);
+
 // Add shared config commands (includes profiles support)
-addConfigCommands(program);
+addConfigCommands(program as any);
 
 // Apply styled help to the config command from shared-cli
 const configCmd = program.commands.find((cmd) => cmd.name() === "config");
@@ -105,5 +120,22 @@ if (!process.argv.slice(2).length) {
   process.exit(0);
 }
 
-// Parse command line arguments
-program.parse(process.argv);
+// Check if this is a Python command and delegate
+const args = process.argv.slice(2);
+const firstArg = args[0];
+
+if (firstArg && isPythonCommand(firstArg)) {
+  // Remove index action
+  args.shift();
+
+  // Delegate to Python CLI
+  executePythonCommand(args)
+    .then((code) => process.exit(code))
+    .catch((err) => {
+      console.error(chalk.red("Error:"), err.message);
+      process.exit(1);
+    });
+} else {
+  // Parse command line arguments with Commander
+  program.parse(process.argv);
+}

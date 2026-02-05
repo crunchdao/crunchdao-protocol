@@ -1,7 +1,7 @@
 {
   "name": "@crunchdao/cli",
-  "version": "1.0.0",
-  "description": "Unified CrunchDAO Protocol CLI",
+  "version": "1.1.7",
+  "description": "Crunch Protocol CLI",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "repository": {
@@ -12,7 +12,7 @@
     "access": "public"
   },
   "bin": {
-    "crunch": "./bin/crunch"
+    "crunch-cli": "./bin/crunch-cli"
   },
   "scripts": {
     "build": "tsup",
@@ -52,14 +52,15 @@
   ],
   "keywords": [
     "crunchdao",
+    "crunch",
     "solana",
     "cli",
-    "unified",
     "coordinator",
     "cruncher",
     "staking"
   ],
-  "author": "CrunchDAO",
+  "homepage": "https://protocol.crunchdao.com/cli/",
+  "author": "Crunch Labs",
   "license": "MIT",
   "engines": {
     "node": ">=16.0.0"
