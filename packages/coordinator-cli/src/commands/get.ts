@@ -1,6 +1,12 @@
 import chalk from "chalk";
 import { PublicKey } from "@solana/web3.js";
-import { getCoordinator, getCoordinatorPoolData, getCoordinatorAddress } from "@crunchdao/sdk";
+import {
+  getCoordinator,
+  getCoordinatorPoolData,
+  getCoordinatorAddress,
+  getCoordinatorCertificate,
+  getCoordinatorCertificateAddress,
+} from "@crunchdao/sdk";
 import {
   BaseCommand,
   createTableWithoutBorders,
@@ -12,6 +18,8 @@ const FRAC_64_MULTIPLIER = 1_000_000_000n;
 
 // Hotkey seed constant (matches the program)
 const SMP_HOTKEY_SEED = "smp_hotkey";
+
+const ZERO_HASH = Buffer.alloc(32).toString("hex");
 
 export class GetCommand extends BaseCommand {
   async execute(owner?: string): Promise<void> {
@@ -39,6 +47,10 @@ export class GetCommand extends BaseCommand {
       );
       const hotkey = await this.coordinatorProgram.account.smpHotkey.fetchNullable(hotkeyPDA);
 
+      // Get certificate info
+      const cert = await getCoordinatorCertificate(this.coordinatorProgram, ownerPubkey);
+      const certAccountAddress = getCoordinatorCertificateAddress(ownerPubkey);
+
       // Check if output format is JSON
       if (this.resolvedOptions.output === "json") {
         // Build output object for JSON
@@ -56,6 +68,24 @@ export class GetCommand extends BaseCommand {
               }
             : {
                 configured: false,
+              },
+          certificate: cert
+            ? (() => {
+                const primaryHash = Buffer.from(cert.certHash).toString("hex");
+                const secondaryHash = Buffer.from(cert.certHashSecondary).toString("hex");
+                return {
+                  configured: true,
+                  account: certAccountAddress.toBase58(),
+                  primaryCertHash: primaryHash,
+                  primaryUpdatedAt: cert.primaryUpdatedAt.toString(),
+                  secondaryCertHash: secondaryHash !== ZERO_HASH ? secondaryHash : null,
+                  secondaryUpdatedAt:
+                    secondaryHash !== ZERO_HASH ? cert.secondaryUpdatedAt.toString() : null,
+                };
+              })()
+            : {
+                configured: false,
+                account: certAccountAddress.toBase58(),
               },
         };
 
@@ -124,6 +154,42 @@ export class GetCommand extends BaseCommand {
           hotkeyTable.push([chalk.gray("Status:"), chalk.yellow("Not configured")]);
         }
         console.log(hotkeyTable.toString());
+
+        // Certificate info
+        console.log(chalk.bold("\n🔐 Certificate\n"));
+        const certTable = createTableWithoutBorders();
+        if (cert) {
+          const primaryHash = Buffer.from(cert.certHash).toString("hex");
+          const secondaryHash = Buffer.from(cert.certHashSecondary).toString("hex");
+          const hasSecondary = secondaryHash !== ZERO_HASH;
+
+          certTable.push(
+            [chalk.gray("Status:"), chalk.green("Configured")],
+            [
+              chalk.gray("Account:"),
+              formatAddressWithLink(certAccountAddress.toBase58(), this.network),
+            ],
+            [chalk.gray("Primary Hash:"), chalk.white(primaryHash)],
+            [
+              chalk.gray("Primary Updated:"),
+              chalk.white(new Date(cert.primaryUpdatedAt.toNumber() * 1000).toISOString()),
+            ]
+          );
+          if (hasSecondary) {
+            certTable.push(
+              [chalk.gray("Secondary Hash:"), chalk.white(secondaryHash)],
+              [
+                chalk.gray("Secondary Updated:"),
+                chalk.white(new Date(cert.secondaryUpdatedAt.toNumber() * 1000).toISOString()),
+              ]
+            );
+          } else {
+            certTable.push([chalk.gray("Secondary Cert:"), chalk.yellow("Not set")]);
+          }
+        } else {
+          certTable.push([chalk.gray("Status:"), chalk.yellow("Not configured")]);
+        }
+        console.log(certTable.toString());
 
         // Pool registration info
         console.log(chalk.bold("\n🏊 Pool Registration\n"));

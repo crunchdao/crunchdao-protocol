@@ -11,6 +11,9 @@ use shared::constants::{
 pub const SMP_HOTKEY: &str = "smp_hotkey";
 
 #[constant]
+pub const COORDINATOR_CERTIFICATE_SEED: &str = "coordinator_certificate";
+
+#[constant]
 pub const COORDINATOR_SEED: &str = COORDINATOR_SEED_CONSTANT;
 
 #[constant]

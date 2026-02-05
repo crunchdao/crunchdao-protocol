@@ -6,11 +6,15 @@ import {
   getCoordinatorPoolData,
   registerCoordinatorInstruction,
   getCoordinatorAddress,
+  getCoordinatorCertificateAddress,
   getCoordinatorConfig,
   getCoordinatorConfigAddress,
+  getCoordinatorCertificate,
   resetHotkeyInstruction,
   setEmissionConfigInstruction,
+  setCoordinatorCertificateInstruction,
 } from "@crunchdao/sdk";
+import { createHash } from "crypto";
 import {
   EnhancedBaseCommand,
   createTable,
@@ -316,6 +320,150 @@ export class CoordinatorSetEmissionConfigHandler extends EnhancedBaseCommand {
       }
     } catch (error) {
       this.handleTransactionError(error);
+    }
+  }
+}
+
+const ZERO_HASH = Buffer.alloc(32).toString("hex");
+
+export class CoordinatorSetCertificateHandler extends EnhancedBaseCommand {
+  async execute(certPubkeyDer: string, slotStr?: string): Promise<void> {
+    try {
+      const slot = slotStr ? parseInt(slotStr) : 0;
+      if (slot !== 0 && slot !== 1) {
+        console.log(chalk.red("Error: Slot must be 0 (primary) or 1 (secondary)"));
+        return;
+      }
+
+      let certBuffer: Buffer;
+      try {
+        certBuffer = Buffer.from(certPubkeyDer, "base64");
+      } catch {
+        console.log(
+          chalk.red(
+            "Error: Invalid base64 input. Provide the certificate public key in base64 DER format."
+          )
+        );
+        return;
+      }
+
+      if (certBuffer.length === 0) {
+        console.log(chalk.red("Error: Certificate public key cannot be empty"));
+        return;
+      }
+
+      const hash = createHash("sha256").update(certBuffer).digest();
+      const certHash = Array.from(hash);
+      const signer = this.getSigner();
+      const slotLabel = slot === 0 ? "primary" : "secondary";
+
+      await this.executeOrProposeInstructions(async () => {
+        return [
+          await setCoordinatorCertificateInstruction(
+            this.coordinatorProgram,
+            signer,
+            certHash,
+            slot
+          ),
+        ];
+      }, `Set coordinator certificate (${slotLabel})`);
+
+      if (!this.isMultisigMode()) {
+        this.displayActionComplete(`Coordinator certificate (${slotLabel}) set`, false);
+        console.log(chalk.gray(`Cert Hash: ${hash.toString("hex")}\n`));
+      }
+    } catch (error) {
+      this.handleTransactionError(error);
+    }
+  }
+}
+
+export class CoordinatorGetCertificateHandler extends EnhancedBaseCommand {
+  async execute(owner?: string): Promise<void> {
+    try {
+      const ownerAddress = owner || this.getSigner().toBase58();
+      const ownerPubkey = new PublicKey(ownerAddress);
+
+      const certAccountAddress = getCoordinatorCertificateAddress(ownerPubkey);
+      const cert = await getCoordinatorCertificate(this.coordinatorProgram, ownerPubkey);
+
+      if (this.resolvedOptions.output === "json") {
+        if (!cert) {
+          this.output({
+            configured: false,
+            address: certAccountAddress.toBase58(),
+            coordinator: ownerAddress,
+          });
+        } else {
+          const primaryHash = Buffer.from(cert.certHash).toString("hex");
+          const secondaryHash = Buffer.from(cert.certHashSecondary).toString("hex");
+
+          this.output({
+            configured: true,
+            address: certAccountAddress.toBase58(),
+            coordinator: cert.coordinator.toBase58(),
+            primaryCertHash: primaryHash,
+            primaryUpdatedAt: cert.primaryUpdatedAt.toString(),
+            secondaryCertHash: secondaryHash !== ZERO_HASH ? secondaryHash : null,
+            secondaryUpdatedAt:
+              secondaryHash !== ZERO_HASH ? cert.secondaryUpdatedAt.toString() : null,
+          });
+        }
+      } else {
+        console.log(chalk.cyan.bold("\n🔐 Coordinator Certificate"));
+        console.log(chalk.gray("═".repeat(60)));
+
+        if (!cert) {
+          const table = createTableWithoutBorders();
+          table.push(
+            [tableHeader("Status:"), chalk.yellow("Not configured")],
+            [
+              tableHeader("Account:"),
+              formatAddressWithLink(certAccountAddress.toBase58(), this.network),
+            ],
+            [tableHeader("Coordinator:"), formatAddressWithLink(ownerAddress, this.network)]
+          );
+          console.log(table.toString());
+        } else {
+          const primaryHash = Buffer.from(cert.certHash).toString("hex");
+          const secondaryHash = Buffer.from(cert.certHashSecondary).toString("hex");
+          const hasSecondary = secondaryHash !== ZERO_HASH;
+
+          const table = createTableWithoutBorders();
+          table.push(
+            [tableHeader("Status:"), chalk.green("Configured")],
+            [
+              tableHeader("Account:"),
+              formatAddressWithLink(certAccountAddress.toBase58(), this.network),
+            ],
+            [
+              tableHeader("Coordinator:"),
+              formatAddressWithLink(cert.coordinator.toBase58(), this.network),
+            ],
+            [tableHeader("Primary Hash:"), chalk.white(primaryHash)],
+            [
+              tableHeader("Primary Updated:"),
+              chalk.white(new Date(cert.primaryUpdatedAt.toNumber() * 1000).toISOString()),
+            ]
+          );
+
+          if (hasSecondary) {
+            table.push(
+              [tableHeader("Secondary Hash:"), chalk.white(secondaryHash)],
+              [
+                tableHeader("Secondary Updated:"),
+                chalk.white(new Date(cert.secondaryUpdatedAt.toNumber() * 1000).toISOString()),
+              ]
+            );
+          } else {
+            table.push([tableHeader("Secondary Cert:"), chalk.yellow("Not set")]);
+          }
+
+          console.log(table.toString());
+        }
+      }
+    } catch (error) {
+      this.handleError(error);
     }
   }
 }

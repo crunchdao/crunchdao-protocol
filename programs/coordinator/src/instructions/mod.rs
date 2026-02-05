@@ -21,3 +21,6 @@ pub use coordinator_foundation_takeover::*;
 
 pub mod reset_hotkey;
 pub use reset_hotkey::*;
+
+pub mod set_coordinator_certificate;
+pub use set_coordinator_certificate::*;

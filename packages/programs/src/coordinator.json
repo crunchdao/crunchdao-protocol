@@ -2839,6 +2839,121 @@
       ]
     },
     {
+      "name": "set_coordinator_certificate",
+      "discriminator": [
+        223,
+        56,
+        79,
+        68,
+        15,
+        68,
+        146,
+        20
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "docs": [
+            "The coordinator owner who must sign"
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "coordinator",
+          "docs": [
+            "The coordinator account — must be owned by the signer and approved"
+          ],
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "coordinator_certificate",
+          "docs": [
+            "The certificate account, derived from coordinator owner"
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  99,
+                  101,
+                  114,
+                  116,
+                  105,
+                  102,
+                  105,
+                  99,
+                  97,
+                  116,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "cert_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "slot",
+          "type": "u8"
+        }
+      ]
+    },
+    {
       "name": "setup_crunch_models",
       "discriminator": [
         137,
@@ -3943,6 +4058,19 @@
       ]
     },
     {
+      "name": "CoordinatorCertificate",
+      "discriminator": [
+        220,
+        64,
+        8,
+        146,
+        23,
+        171,
+        158,
+        0
+      ]
+    },
+    {
       "name": "CoordinatorConfig",
       "discriminator": [
         172,
@@ -4330,6 +4458,21 @@
       "code": 6037,
       "name": "SweepTokenAccountsMintMismatch",
       "msg": "Invalid mint in sweep_token_accounts"
+    },
+    {
+      "code": 6038,
+      "name": "OnlyCoordinatorOwnerCanSetCertificate",
+      "msg": "Only the coordinator owner can set the certificate"
+    },
+    {
+      "code": 6039,
+      "name": "InvalidCertificateSlot",
+      "msg": "Invalid certificate slot (must be 0 or 1)"
+    },
+    {
+      "code": 6040,
+      "name": "InvalidCertificateHash",
+      "msg": "Invalid certificate hash (must not be all zeros)"
     }
   ],
   "types": [
@@ -4480,6 +4623,66 @@
           {
             "name": "name",
             "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CoordinatorCertificate",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "coordinator",
+            "docs": [
+              "The coordinator's wallet (owner)"
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "cert_hash",
+            "docs": [
+              "SHA-256 hash of the primary certificate's DER-encoded public key"
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "cert_hash_secondary",
+            "docs": [
+              "SHA-256 hash of the secondary certificate (for rotation). All zeros if not set."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "primary_updated_at",
+            "docs": [
+              "Timestamp when the primary cert was last updated"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "secondary_updated_at",
+            "docs": [
+              "Timestamp when the secondary cert was last updated"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "docs": [
+              "PDA bump"
+            ],
+            "type": "u8"
           }
         ]
       }
@@ -5026,6 +5229,11 @@
       "name": "CONFIG_SEED",
       "type": "string",
       "value": "\"config\""
+    },
+    {
+      "name": "COORDINATOR_CERTIFICATE_SEED",
+      "type": "string",
+      "value": "\"coordinator_certificate\""
     },
     {
       "name": "COORDINATOR_SEED",

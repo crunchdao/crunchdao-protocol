@@ -27,6 +27,15 @@ export const getHotkeyAddress = (
   )[0];
 };
 
+const COORDINATOR_CERTIFICATE_SEED = "coordinator_certificate";
+
+export const getCoordinatorCertificateAddress = (walletAddress: PublicKey) => {
+  return PublicKey.findProgramAddressSync(
+    [Buffer.from(COORDINATOR_CERTIFICATE_SEED), walletAddress.toBuffer()],
+    COORDINATOR_PROGRAM_ADDRESS
+  )[0];
+};
+
 export const getCoordinatorAddress = (walletAddress: PublicKey) => {
   return PublicKey.findProgramAddressSync(
     [Buffer.from(COORDINATOR_SEED), walletAddress.toBuffer()],

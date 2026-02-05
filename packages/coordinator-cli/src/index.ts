@@ -22,6 +22,8 @@ import { CheckPrizeAtasCommand } from "./commands/check-prize-atas";
 import { EmissionCheckpointCommand } from "./commands/emission-checkpoint";
 import { MapCruncherAddressesCommand } from "./commands/map-cruncher-addresses";
 import { ResetHotkeyCommand } from "./commands/reset-hotkey";
+import { SetCertificateCommand } from "./commands/set-certificate";
+import { GetCertificateCommand } from "./commands/get-certificate";
 import packageJson from "../package.json";
 import chalk from "chalk";
 
@@ -106,6 +108,36 @@ program
       const opts = program.opts();
       const cmd = new ResetHotkeyCommand(opts);
       await cmd.execute();
+    })
+  );
+
+// Certificate subcommand group: crunch-coordinator cert get|set
+const certCommand = program.command("cert").description("Manage coordinator certificate");
+
+certCommand
+  .command("set")
+  .description(
+    "Set the coordinator certificate public key hash (SHA-256 of DER-encoded public key)"
+  )
+  .argument("<certPubkeyDer>", "Base64-encoded DER public key of the certificate")
+  .option("-s, --slot <slot>", "Certificate slot: 0 for primary, 1 for secondary (default: 0)", "0")
+  .action(
+    handleAsyncCommand(async (certPubkeyDer, options) => {
+      const opts = program.opts();
+      const cmd = new SetCertificateCommand(opts);
+      await cmd.execute(certPubkeyDer, options.slot);
+    })
+  );
+
+certCommand
+  .command("get")
+  .description("Get the coordinator certificate details")
+  .argument("[owner]", "Owner address (optional, defaults to current wallet)")
+  .action(
+    handleAsyncCommand(async (owner) => {
+      const opts = program.opts();
+      const cmd = new GetCertificateCommand(opts);
+      await cmd.execute(owner);
     })
   );
 
