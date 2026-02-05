@@ -1,6 +1,6 @@
-# CrunchDAO Unified CLI
+# Crunch Protocol CLI
 
-A unified command-line interface for the CrunchDAO Protocol, replacing the fragmented `admin-cli`, `coordinator-cli`, `cruncher-cli`, and `staker-cli` packages.
+A command-line interface for the Crunch Protocol, allowing for Coordinator Management, Crunch Management and Staking Operations.
 
 ## Installation
 
@@ -30,7 +30,7 @@ The CLI is organized by functional domains rather than user roles:
 - `crunch coordinator` - Coordinator-specific operations
 - `crunch cruncher` - Participant/cruncher operations
 - `crunch staking` - All staking-related operations
-- `crunch competition` - Competition management and participation
+- `crunch crunch` - Crunch competition management and participation
 - `crunch config` - Global configuration management
 
 ## Global Options

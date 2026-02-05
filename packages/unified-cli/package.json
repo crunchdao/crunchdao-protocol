@@ -1,6 +1,6 @@
 {
   "name": "@crunchdao/cli",
-  "version": "1.1.0",
+  "version": "1.1.3",
   "description": "Crunch Protocol CLI",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -12,7 +12,7 @@
     "access": "public"
   },
   "bin": {
-    "crunch": "./bin/crunch.js"
+    "crunch-cli": "./bin/crunch.js"
   },
   "scripts": {
     "build": "tsup",
