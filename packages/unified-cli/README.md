@@ -2,7 +2,7 @@
 
 A command-line interface for the Crunch Protocol, allowing for Coordinator Management, Crunch Management and Staking Operations.
 
-📖 **Documentation:** [https://protocol.crunchdao.com/cli/](https://protocol.crunchdao.com/cli/)
+**Documentation:** [https://protocol.crunchdao.com/cli/](https://protocol.crunchdao.com/cli/)
 
 ## Installation
 
