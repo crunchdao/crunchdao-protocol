@@ -34,6 +34,7 @@ function getOpts(cmd: Command) {
   return {
     url: opts.url || opts.network,
     wallet: opts.wallet,
+    multisig: opts.multisig,
     output: opts.output,
     quiet: opts.quiet,
   };

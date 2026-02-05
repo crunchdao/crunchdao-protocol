@@ -37,6 +37,7 @@ program
   .option("-n, --network <network>", "Solana network to use", "devnet")
   .option("-w, --wallet <path>", "Path to wallet keypair")
   .option("-u, --url <url>", "Custom RPC URL")
+  .option("-m, --multisig <address>", "Squads multisig address")
   .option("-o, --output <format>", "Output format (json|table|yaml)", "table")
   .option("-v, --verbose", "Show verbose output")
   .option("-q, --quiet", "Suppress non-essential output")

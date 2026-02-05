@@ -23,18 +23,24 @@ ${helpStyles.heading("Documentation:")}
   coordinatorCommand.outputHelp();
 });
 
+// Helper function to get options from command context
+function getOpts(cmd: Command) {
+  const opts = cmd.optsWithGlobals();
+  return {
+    url: opts.url || opts.network,
+    wallet: opts.wallet,
+    multisig: opts.multisig,
+    output: opts.output,
+    quiet: opts.quiet,
+  };
+}
+
 // List command
 coordinatorCommand
   .command("list")
   .description("List all coordinators")
   .action(async function (this: Command) {
-    const opts = this.optsWithGlobals();
-    const cmd = new CoordinatorListHandler({
-      url: opts.url || opts.network,
-      wallet: opts.wallet,
-      output: opts.output,
-      quiet: opts.quiet,
-    });
+    const cmd = new CoordinatorListHandler(getOpts(this));
     await cmd.execute();
   });
 
@@ -44,13 +50,7 @@ coordinatorCommand
   .description("Register as a coordinator")
   .argument("<name>", "Coordinator name")
   .action(async function (this: Command, name: string) {
-    const opts = this.optsWithGlobals();
-    const cmd = new CoordinatorRegisterHandler({
-      url: opts.url || opts.network,
-      wallet: opts.wallet,
-      output: opts.output,
-      quiet: opts.quiet,
-    });
+    const cmd = new CoordinatorRegisterHandler(getOpts(this));
     await cmd.execute(name);
   });
 
@@ -60,13 +60,7 @@ coordinatorCommand
   .description("Get coordinator details")
   .argument("[owner]", "Owner address (defaults to current wallet)")
   .action(async function (this: Command, owner?: string) {
-    const opts = this.optsWithGlobals();
-    const cmd = new CoordinatorGetHandler({
-      url: opts.url || opts.network,
-      wallet: opts.wallet,
-      output: opts.output,
-      quiet: opts.quiet,
-    });
+    const cmd = new CoordinatorGetHandler(getOpts(this));
     await cmd.execute(owner);
   });
 
@@ -75,13 +69,7 @@ coordinatorCommand
   .command("get-config")
   .description("Get coordinator config")
   .action(async function (this: Command) {
-    const opts = this.optsWithGlobals();
-    const cmd = new CoordinatorGetConfigHandler({
-      url: opts.url || opts.network,
-      wallet: opts.wallet,
-      output: opts.output,
-      quiet: opts.quiet,
-    });
+    const cmd = new CoordinatorGetConfigHandler(getOpts(this));
     await cmd.execute();
   });
 
@@ -90,13 +78,7 @@ coordinatorCommand
   .command("reset-hotkey")
   .description("Reset/regenerate the SMP hotkey")
   .action(async function (this: Command) {
-    const opts = this.optsWithGlobals();
-    const cmd = new CoordinatorResetHotkeyHandler({
-      url: opts.url || opts.network,
-      wallet: opts.wallet,
-      output: opts.output,
-      quiet: opts.quiet,
-    });
+    const cmd = new CoordinatorResetHotkeyHandler(getOpts(this));
     await cmd.execute();
   });
 
@@ -113,12 +95,6 @@ coordinatorCommand
     stakerPct: string,
     crunchFundPct: string
   ) {
-    const opts = this.optsWithGlobals();
-    const cmd = new CoordinatorSetEmissionConfigHandler({
-      url: opts.url || opts.network,
-      wallet: opts.wallet,
-      output: opts.output,
-      quiet: opts.quiet,
-    });
+    const cmd = new CoordinatorSetEmissionConfigHandler(getOpts(this));
     await cmd.execute(coordinatorPct, stakerPct, crunchFundPct);
   });
