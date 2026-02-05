@@ -12,14 +12,14 @@ npm install -g @crunchdao/cli
 
 ```bash
 # Configure your environment
-crunch config set network devnet
-crunch config set wallet ~/.config/solana/devnet.json
+crunch-cli config set network devnet
+crunch-cli config set wallet ~/.config/solana/devnet.json
 
 # Check your setup
-crunch config show
+crunch-cli config show
 
 # Register as a coordinator
-crunch coordinator register "MyCoordinator"
+crunch-cli coordinator register "MyCoordinator"
 
 ```
 
@@ -27,11 +27,12 @@ crunch coordinator register "MyCoordinator"
 
 The CLI is organized by functional domains rather than user roles:
 
-- `crunch coordinator` - Coordinator-specific operations
-- `crunch cruncher` - Participant/cruncher operations
-- `crunch staking` - All staking-related operations
-- `crunch crunch` - Crunch competition management and participation
-- `crunch config` - Global configuration management
+- `crunch-cli coordinator` - Coordinator-specific operations
+- `crunch-cli cruncher` - Participant/cruncher operations
+- `crunch-cli staking` - All staking-related operations
+- `crunch-cli crunch` - Crunch competition management and participation
+- `crunch-cli model` - Model & simulation tools (requires: `pip install crunch-cli`)
+- `crunch-cli config` - Global configuration management
 
 ## Global Options
 
@@ -52,30 +53,42 @@ All commands support these global options:
 
 ```bash
 # Deposit tokens for staking
-crunch staking deposit 1000
+crunch-cli staking deposit 1000
 
 # Delegate to a coordinator
-crunch staking delegate 7x8yF...3k9L 500
+crunch-cli staking delegate 7x8yF...3k9L 500
 
 # Check positions and rewards
-crunch staking positions
-crunch staking rewards
+crunch-cli staking positions
+crunch-cli staking rewards
 
 # Claim rewards
-crunch staking claim
+crunch-cli staking claim
 ```
 
 ### Model Management
 
 ```bash
 # Add a model to a competition
-crunch cruncher model add "DataSci2024" "bot1" "submission123" "resource456" "gpu" "start"
+crunch-cli cruncher model add "DataSci2024" "bot1" "submission123" "resource456" "gpu" "start"
 
 # List models in a competition
-crunch cruncher model list "DataSci2024"
+crunch-cli cruncher model list "DataSci2024"
 
 # Update model
-crunch cruncher model update "DataSci2024" "bot1" '{"state": "stop"}'
+crunch-cli cruncher model update "DataSci2024" "bot1" '{"state": "stop"}'
+```
+
+### Python Model & Simulation Tools
+
+```bash
+# Install Python companion
+pip install crunch-cli
+
+# Run simulations
+crunch-cli model list
+crunch-cli model run baseline
+crunch-cli model validate scenario.yaml
 ```
 
 ## Configuration
@@ -84,16 +97,16 @@ The CLI uses a global configuration file stored at `~/.crunch/config.json`:
 
 ```bash
 # Set default network
-crunch config set network devnet
+crunch-cli config set network devnet
 
 # Set default wallet
-crunch config set wallet ~/.config/solana/devnet.json
+crunch-cli config set wallet ~/.config/solana/devnet.json
 
 # View current configuration
-crunch config show
+crunch-cli config show
 
 # Validate configuration
-crunch config validate
+crunch-cli config validate
 ```
 
 ## Contributing
