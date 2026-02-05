@@ -1,5 +1,5 @@
 import { Command } from "commander";
-import { applyStyledHelp, helpStyles, addGlobalOptions } from "../shared/help-formatter";
+import { applyStyledHelp, helpStyles, addGlobalOptions, propagateGlobalOptions } from "../shared/help-formatter";
 import {
   CruncherCreateHandler,
   CruncherRegisterHandler,
@@ -188,3 +188,5 @@ modelCommand
   });
 
 cruncherCommand.addCommand(modelCommand);
+
+propagateGlobalOptions(cruncherCommand);

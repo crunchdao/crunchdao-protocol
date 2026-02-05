@@ -199,3 +199,15 @@ export function addGlobalOptions(cmd: Command): Command {
     .option("-q, --quiet", "Suppress non-essential output")
     .helpOption("-h, --help", "Display help for command");
 }
+
+/**
+ * Recursively add global options to all subcommands so they
+ * appear in each subcommand's --help output.
+ */
+export function propagateGlobalOptions(cmd: Command): Command {
+  for (const sub of cmd.commands) {
+    addGlobalOptions(sub);
+    propagateGlobalOptions(sub);
+  }
+  return cmd;
+}

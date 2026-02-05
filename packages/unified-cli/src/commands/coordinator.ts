@@ -1,5 +1,5 @@
 import { Command } from "commander";
-import { applyStyledHelp, helpStyles, addGlobalOptions } from "../shared/help-formatter";
+import { applyStyledHelp, helpStyles, addGlobalOptions, propagateGlobalOptions } from "../shared/help-formatter";
 import {
   CoordinatorListHandler,
   CoordinatorRegisterHandler,
@@ -98,3 +98,5 @@ coordinatorCommand
     const cmd = new CoordinatorSetEmissionConfigHandler(getOpts(this));
     await cmd.execute(coordinatorPct, stakerPct, crunchFundPct);
   });
+
+propagateGlobalOptions(coordinatorCommand);
