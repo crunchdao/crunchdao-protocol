@@ -6,6 +6,9 @@ use anchor_lang::prelude::*;
 pub const SMP_HOTKEY: &str = "smp_hotkey";
 
 #[constant]
+pub const COORDINATOR_CERTIFICATE_SEED: &str = "coordinator_certificate";
+
+#[constant]
 pub const COORDINATOR_SEED: &str = "coordinator";
 
 #[constant]

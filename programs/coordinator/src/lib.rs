@@ -302,4 +302,12 @@ pub mod coordinator {
     pub fn reset_hotkey(ctx: Context<ResetHotkey>, hotkey: Pubkey) -> Result<()> {
         instructions::reset_hotkey(ctx, hotkey)
     }
+
+    pub fn set_coordinator_certificate(
+        ctx: Context<SetCoordinatorCertificate>,
+        cert_hash: [u8; 32],
+        slot: u8,
+    ) -> Result<()> {
+        instructions::set_coordinator_certificate(ctx, cert_hash, slot)
+    }
 }

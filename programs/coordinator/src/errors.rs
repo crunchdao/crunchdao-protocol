@@ -60,4 +60,10 @@ pub enum ErrorCode {
     InvalidCheckpointIndex,
     #[msg("Invalid hotkey")]
     InvalidHotkey,
+    #[msg("Only the coordinator owner can set the certificate")]
+    OnlyCoordinatorOwnerCanSetCertificate,
+    #[msg("Invalid certificate slot (must be 0 or 1)")]
+    InvalidCertificateSlot,
+    #[msg("Invalid certificate hash (must not be all zeros)")]
+    InvalidCertificateHash,
 }

@@ -18,3 +18,6 @@ pub use checkpoint::*;
 
 pub mod smp_hotkey;
 pub use smp_hotkey::*;
+
+pub mod coordinator_certificate;
+pub use coordinator_certificate::*;
