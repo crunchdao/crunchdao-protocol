@@ -1,5 +1,5 @@
 import { AnchorProvider, Program } from "@coral-xyz/anchor";
-import { Commitment, ComputeBudgetProgram, PublicKey, Transaction } from "@solana/web3.js";
+import { Commitment, ComputeBudgetProgram, Keypair, PublicKey, Transaction } from "@solana/web3.js";
 import {
   getAssociatedTokenAddressSync,
   TOKEN_PROGRAM_ID,
@@ -303,9 +303,9 @@ export const CruncherServiceWithContext = function (context: CruncherContext): C
     const payer = CRUNCH_FEE_RELAYER_WALLET || provider.wallet.publicKey;
 
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
-
+    const hotkey = Keypair.generate().publicKey;
     const transaction = await program.methods
-      .registerCruncher(crunch.name, name)
+      .registerCruncher(crunch.name, name, hotkey)
       .accounts({
         payer,
       })

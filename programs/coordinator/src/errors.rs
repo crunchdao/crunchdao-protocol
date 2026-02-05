@@ -58,4 +58,6 @@ pub enum ErrorCode {
     OneClaimablePrizePerCheckpointPerCruncher,
     #[msg("Invalid checkpoint index")]
     InvalidCheckpointIndex,
+    #[msg("Invalid hotkey")]
+    InvalidHotkey,
 }

@@ -18,6 +18,8 @@ import { PurgeUnusedCrunchersCommand } from "./commands/coordinator/purge-unused
 import { CompactUnusedCrunchersCommand } from "./commands/coordinator/compact-unused-crunchers";
 import { ResetCrunchCrunchersCommand } from "./commands/coordinator/reset-crunch-crunchers";
 import { InitCrunchRegistrationStateCommand } from "./commands/coordinator/init-crunch-registration-state";
+import { CreateHotkeysForAllCrunchersCommand } from "./commands/coordinator/create-hotkeys-for-all-crunchers";
+import { CreateHotkeysForAllCoordinatorsCommand } from "./commands/coordinator/create-hotkeys-for-all-coordinators";
 import { createRealmCommand, getRealmCommand, createGovernanceCommand } from "./commands/realms";
 import { addAdminConfigCommands } from "./commands/config/admin-config-commands";
 
@@ -179,6 +181,24 @@ coordinatorCommand
     const opts = program.opts();
     const cmd = new ResetCrunchCrunchersCommand(opts);
     await cmd.execute(crunch);
+  });
+
+coordinatorCommand
+  .command("create-hotkeys-for-all-crunchers")
+  .description("Create SMP hotkeys for all existing cruncher accounts owned by admin")
+  .action(async () => {
+    const opts = program.opts();
+    const cmd = new CreateHotkeysForAllCrunchersCommand(opts);
+    await cmd.execute();
+  });
+
+coordinatorCommand
+  .command("create-hotkeys-for-all-coordinators")
+  .description("Create SMP hotkeys for all existing coordinator accounts")
+  .action(async () => {
+    const opts = program.opts();
+    const cmd = new CreateHotkeysForAllCoordinatorsCommand(opts);
+    await cmd.execute();
   });
 
 // Staking pool management commands

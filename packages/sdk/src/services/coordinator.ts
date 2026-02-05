@@ -1,7 +1,7 @@
 import * as anchor from "@coral-xyz/anchor";
 import { IdlAccounts } from "@coral-xyz/anchor";
 import { ASSOCIATED_TOKEN_PROGRAM_ID, TOKEN_PROGRAM_ID } from "@solana/spl-token";
-import { PublicKey, TransactionInstruction } from "@solana/web3.js";
+import { Keypair, PublicKey, TransactionInstruction } from "@solana/web3.js";
 import { bs58 } from "@coral-xyz/anchor/dist/cjs/utils/bytes";
 import { Coordinator } from "@crunchdao/programs";
 import { log, getConstantIntValue } from "../utils";
@@ -92,13 +92,16 @@ export async function registerCoordinator(
   if (name.length > maxCoordinatorNameLength) {
     throw new Error(`Coordinator name can be maximal ${maxCoordinatorNameLength} characters`);
   }
-  return await coordinatorProgram.methods.registerCoordinator(name).rpc();
+  const hotkey = Keypair.generate().publicKey;
+  log.info(`Generated hotkey for coordinator: ${hotkey.toBase58()}`);
+  return await coordinatorProgram.methods.registerCoordinator(name, hotkey).rpc();
 }
 
 export async function registerCoordinatorInstruction(
   coordinatorProgram: anchor.Program<Coordinator>,
   name: string,
-  signer: PublicKey
+  signer: PublicKey,
+  hotkey?: PublicKey
 ): Promise<TransactionInstruction> {
   const maxCoordinatorNameLength = getConstantIntValue(
     coordinatorProgram,
@@ -107,8 +110,9 @@ export async function registerCoordinatorInstruction(
   if (name.length > maxCoordinatorNameLength) {
     throw new Error(`Coordinator name can be maximal ${maxCoordinatorNameLength} characters`);
   }
+  const hotkeyToUse = hotkey || Keypair.generate().publicKey;
   return await coordinatorProgram.methods
-    .registerCoordinator(name)
+    .registerCoordinator(name, hotkeyToUse)
     .accounts({
       signer: signer,
     })
@@ -360,3 +364,37 @@ export const getActiveCoordinator = async (program: anchor.Program<Coordinator>)
 export const getAllCoordinators = async (program: anchor.Program<Coordinator>) => {
   return await program.account.coordinator.all();
 };
+
+export async function createHotkeyForCruncherInstruction(
+  coordinatorProgram: anchor.Program<Coordinator>,
+  cruncherAddress: PublicKey,
+  hotkey: PublicKey,
+  signer: PublicKey
+): Promise<TransactionInstruction> {
+  return await coordinatorProgram.methods
+    .createHotkeyForCruncher(hotkey)
+    .accounts({
+      signer: signer,
+      cruncher: cruncherAddress,
+    })
+    .instruction();
+}
+
+export const getAllCrunchers = async (program: anchor.Program<Coordinator>) => {
+  return await program.account.cruncher.all();
+};
+
+export async function createHotkeyForCoordinatorInstruction(
+  coordinatorProgram: anchor.Program<Coordinator>,
+  coordinatorAddress: PublicKey,
+  hotkey: PublicKey,
+  signer: PublicKey
+): Promise<TransactionInstruction> {
+  return await coordinatorProgram.methods
+    .createHotkeyForCoordinator(hotkey)
+    .accounts({
+      signer: signer,
+      coordinator: coordinatorAddress,
+    })
+    .instruction();
+}

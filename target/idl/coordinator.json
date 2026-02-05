@@ -1658,6 +1658,164 @@
       ]
     },
     {
+      "name": "create_hotkey_for_coordinator",
+      "discriminator": [
+        46,
+        95,
+        48,
+        7,
+        62,
+        220,
+        216,
+        213
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "coordinator_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "smp_hotkey",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  109,
+                  112,
+                  95,
+                  104,
+                  111,
+                  116,
+                  107,
+                  101,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "coordinator.owner",
+                "account": "Coordinator"
+              }
+            ]
+          }
+        },
+        {
+          "name": "coordinator"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "hotkey",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "create_hotkey_for_cruncher",
+      "discriminator": [
+        222,
+        28,
+        253,
+        68,
+        43,
+        218,
+        123,
+        54
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "coordinator_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "smp_hotkey",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  109,
+                  112,
+                  95,
+                  104,
+                  111,
+                  116,
+                  107,
+                  101,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "cruncher.wallet",
+                "account": "Cruncher"
+              }
+            ]
+          }
+        },
+        {
+          "name": "cruncher"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "hotkey",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
       "name": "drain_usdc",
       "discriminator": [
         28,
@@ -2503,6 +2661,33 @@
           }
         },
         {
+          "name": "smp_hotkey",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  109,
+                  112,
+                  95,
+                  104,
+                  111,
+                  116,
+                  107,
+                  101,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ]
+          }
+        },
+        {
           "name": "config",
           "pda": {
             "seeds": [
@@ -2529,6 +2714,10 @@
         {
           "name": "name",
           "type": "string"
+        },
+        {
+          "name": "hotkey",
+          "type": "pubkey"
         }
       ]
     },
@@ -2676,6 +2865,33 @@
           }
         },
         {
+          "name": "smp_hotkey",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  109,
+                  112,
+                  95,
+                  104,
+                  111,
+                  116,
+                  107,
+                  101,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ]
+          }
+        },
+        {
           "name": "crunch",
           "writable": true,
           "pda": {
@@ -2711,6 +2927,10 @@
         {
           "name": "name",
           "type": "string"
+        },
+        {
+          "name": "smp_hotkey",
+          "type": "pubkey"
         }
       ]
     },
@@ -3886,6 +4106,11 @@
       "code": 6027,
       "name": "InvalidCheckpointIndex",
       "msg": "Invalid checkpoint index"
+    },
+    {
+      "code": 6028,
+      "name": "InvalidHotkey",
+      "msg": "Invalid hotkey"
     }
   ],
   "types": [
