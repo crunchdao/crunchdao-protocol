@@ -31,7 +31,7 @@ const globalConfig = new GlobalConfig();
 
 // Configure main program
 program
-  .name("crunch")
+  .name("crunch-cli")
   .description("Crunch Protocol CLI")
   .version(version)
   .option("-n, --network <network>", "Solana network to use", "devnet")
