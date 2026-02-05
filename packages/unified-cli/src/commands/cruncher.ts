@@ -1,5 +1,10 @@
 import { Command } from "commander";
-import { applyStyledHelp, helpStyles, addGlobalOptions, propagateGlobalOptions } from "../shared/help-formatter";
+import {
+  applyStyledHelp,
+  helpStyles,
+  addGlobalOptions,
+  propagateGlobalOptions,
+} from "../shared/help-formatter";
 import {
   CruncherCreateHandler,
   CruncherRegisterHandler,

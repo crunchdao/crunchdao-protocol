@@ -9,7 +9,12 @@ import {
   tableHeader,
 } from "@crunchdao/shared-cli";
 import { getCrunchesForCoordinatorWallet, formatMicroUsdcToUsdc, log } from "@crunchdao/sdk";
-import { applyStyledHelp, helpStyles, addGlobalOptions, propagateGlobalOptions } from "../shared/help-formatter";
+import {
+  applyStyledHelp,
+  helpStyles,
+  addGlobalOptions,
+  propagateGlobalOptions,
+} from "../shared/help-formatter";
 import {
   CrunchCreateHandler,
   CrunchStartHandler,
