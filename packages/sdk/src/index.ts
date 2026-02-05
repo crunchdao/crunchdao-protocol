@@ -24,6 +24,7 @@ export * from "./utils";
 export * from "./constants";
 export {
   getCoordinatorAddress,
+  getCoordinatorCertificateAddress,
   getStakingAccountAddress,
   getStakingPositionsAddress,
   getDepositAddress,

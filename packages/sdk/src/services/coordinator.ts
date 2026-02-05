@@ -7,7 +7,7 @@ import { Coordinator } from "@crunchdao/programs";
 import { log, getConstantIntValue } from "../utils";
 import { getOrCreateAssociatedTokenAccountWithWallet } from "./crunch-token";
 import { CrunchAccount } from "../types";
-import { getCoordinatorAddress } from "../pdas";
+import { getCoordinatorAddress, getCoordinatorCertificateAddress } from "../pdas";
 
 const COORDINATOR_CONFIG_SEED = "config";
 
@@ -357,3 +357,77 @@ export const getActiveCoordinator = async (program: anchor.Program<Coordinator>)
 export const getAllCoordinators = async (program: anchor.Program<Coordinator>) => {
   return await program.account.coordinator.all();
 };
+
+export async function createHotkeyForCruncherInstruction(
+  coordinatorProgram: anchor.Program<Coordinator>,
+  cruncherAddress: PublicKey,
+  hotkey: PublicKey,
+  signer: PublicKey
+): Promise<TransactionInstruction> {
+  return await coordinatorProgram.methods
+    .createHotkeyForCruncher(hotkey)
+    .accounts({
+      signer: signer,
+      cruncher: cruncherAddress,
+    })
+    .instruction();
+}
+
+export const getAllCrunchers = async (program: anchor.Program<Coordinator>) => {
+  return await program.account.cruncher.all();
+};
+
+export async function createHotkeyForCoordinatorInstruction(
+  coordinatorProgram: anchor.Program<Coordinator>,
+  coordinatorAddress: PublicKey,
+  hotkey: PublicKey,
+  signer: PublicKey
+): Promise<TransactionInstruction> {
+  return await coordinatorProgram.methods
+    .createHotkeyForCoordinator(hotkey)
+    .accounts({
+      signer: signer,
+      coordinator: coordinatorAddress,
+    })
+    .instruction();
+}
+
+// ============================================================
+// Coordinator Certificate
+// ============================================================
+
+export async function setCoordinatorCertificateInstruction(
+  coordinatorProgram: anchor.Program<Coordinator>,
+  signer: PublicKey,
+  certHash: number[],
+  slot: number
+): Promise<TransactionInstruction> {
+  return await coordinatorProgram.methods
+    .setCoordinatorCertificate(certHash, slot)
+    .accounts({
+      signer: signer,
+    })
+    .instruction();
+}
+
+export async function setCoordinatorCertificate(
+  coordinatorProgram: anchor.Program<Coordinator>,
+  certHash: number[],
+  slot: number
+): Promise<string> {
+  return await coordinatorProgram.methods.setCoordinatorCertificate(certHash, slot).rpc();
+}
+
+export async function getCoordinatorCertificate(
+  coordinatorProgram: anchor.Program<Coordinator>,
+  ownerWallet: PublicKey
+) {
+  const address = getCoordinatorCertificateAddress(ownerWallet);
+  return await coordinatorProgram.account.coordinatorCertificate.fetchNullable(address);
+}
+
+export async function getCoordinatorCertificateAddress_fromProgram(
+  ownerWallet: PublicKey
+): Promise<PublicKey> {
+  return getCoordinatorCertificateAddress(ownerWallet);
+}

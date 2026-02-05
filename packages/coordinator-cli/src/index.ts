@@ -14,11 +14,16 @@ import { DepositRewardCommand } from "./commands/deposit-reward";
 import { EndCommand } from "./commands/end";
 import { MarginCommand } from "./commands/margin";
 import { DrainCommand } from "./commands/drain";
+import { SweepTokenAccountsCommand } from "./commands/sweep-token-accounts";
 import { CheckpointCommand } from "./commands/checkpoint";
 import { ListCrunchesCommand } from "./commands/list-crunches";
+import { ListCoordinatorsCommand } from "./commands/list-coordinators";
 import { CheckPrizeAtasCommand } from "./commands/check-prize-atas";
 import { EmissionCheckpointCommand } from "./commands/emission-checkpoint";
 import { MapCruncherAddressesCommand } from "./commands/map-cruncher-addresses";
+import { ResetHotkeyCommand } from "./commands/reset-hotkey";
+import { SetCertificateCommand } from "./commands/set-certificate";
+import { GetCertificateCommand } from "./commands/get-certificate";
 import packageJson from "../package.json";
 import chalk from "chalk";
 
@@ -85,6 +90,58 @@ program
   );
 
 program
+  .command("list")
+  .description("List all coordinators")
+  .action(
+    handleAsyncCommand(async () => {
+      const opts = program.opts();
+      const cmd = new ListCoordinatorsCommand(opts);
+      await cmd.execute();
+    })
+  );
+
+program
+  .command("reset-hotkey")
+  .description("Reset/regenerate the SMP hotkey for this coordinator")
+  .action(
+    handleAsyncCommand(async () => {
+      const opts = program.opts();
+      const cmd = new ResetHotkeyCommand(opts);
+      await cmd.execute();
+    })
+  );
+
+// Certificate subcommand group: crunch-coordinator cert get|set
+const certCommand = program.command("cert").description("Manage coordinator certificate");
+
+certCommand
+  .command("set")
+  .description(
+    "Set the coordinator certificate public key hash (SHA-256 of DER-encoded public key)"
+  )
+  .argument("<certPubkeyDer>", "Base64-encoded DER public key of the certificate")
+  .option("-s, --slot <slot>", "Certificate slot: 0 for primary, 1 for secondary (default: 0)", "0")
+  .action(
+    handleAsyncCommand(async (certPubkeyDer, options) => {
+      const opts = program.opts();
+      const cmd = new SetCertificateCommand(opts);
+      await cmd.execute(certPubkeyDer, options.slot);
+    })
+  );
+
+certCommand
+  .command("get")
+  .description("Get the coordinator certificate details")
+  .argument("[owner]", "Owner address (optional, defaults to current wallet)")
+  .action(
+    handleAsyncCommand(async (owner) => {
+      const opts = program.opts();
+      const cmd = new GetCertificateCommand(opts);
+      await cmd.execute(owner);
+    })
+  );
+
+program
   .command("get-config")
   .description("Get coordinator config")
   .action(
@@ -114,13 +171,14 @@ const crunchesCommand = program.command("crunches").description("Crunches manage
 
 crunchesCommand
   .command("list")
-  .description("List all crunches for a coordinator")
+  .description("List crunches for a coordinator or all crunches system-wide")
   .argument("[wallet]", "Coordinator wallet address (optional, defaults to current wallet)")
+  .option("--all", "List all crunches across all coordinators (system-wide)")
   .action(
-    handleAsyncCommand(async (wallet) => {
+    handleAsyncCommand(async (wallet, options) => {
       const opts = program.opts();
       const cmd = new ListCrunchesCommand(opts);
-      await cmd.execute(wallet);
+      await cmd.execute(wallet, options);
     })
   );
 
@@ -219,12 +277,23 @@ crunchCommand
   .command("drain")
   .description("Drain USDC from a crunch")
   .argument("<crunchName>", "Name of the crunch")
-  .option("--show-solscan", "Show Solscan links")
   .action(
-    handleAsyncCommand(async (crunchName, options) => {
+    handleAsyncCommand(async (crunchName) => {
       const opts = program.opts();
       const cmd = new DrainCommand(opts);
-      await cmd.execute(crunchName, opts.network, options.showSolscan);
+      await cmd.execute(crunchName);
+    })
+  );
+
+crunchCommand
+  .command("sweep-token-accounts")
+  .description("Sweep tokens from incorrect accounts to the reward vault")
+  .argument("<crunchName>", "Name of the crunch")
+  .action(
+    handleAsyncCommand(async (crunchName) => {
+      const opts = program.opts();
+      const cmd = new SweepTokenAccountsCommand(opts);
+      await cmd.execute(crunchName);
     })
   );
 
