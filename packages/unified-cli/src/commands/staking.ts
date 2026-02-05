@@ -3,7 +3,12 @@ import chalk from "chalk";
 import { handleCommand } from "../shared/command-handler";
 import { StakingClient } from "../clients/staking-client";
 import { formatOutput } from "../shared/output";
-import { applyStyledHelp, helpStyles, addGlobalOptions } from "../shared/help-formatter";
+import {
+  applyStyledHelp,
+  helpStyles,
+  addGlobalOptions,
+  propagateGlobalOptions,
+} from "../shared/help-formatter";
 
 export const stakingCommand = addGlobalOptions(
   applyStyledHelp(new Command("staking"))
@@ -174,3 +179,5 @@ stakingCommand
       console.log(formatOutput(accounts, globalConfig.outputFormat));
     })
   );
+
+propagateGlobalOptions(stakingCommand);

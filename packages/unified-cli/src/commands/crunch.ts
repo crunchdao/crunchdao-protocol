@@ -9,7 +9,12 @@ import {
   tableHeader,
 } from "@crunchdao/shared-cli";
 import { getCrunchesForCoordinatorWallet, formatMicroUsdcToUsdc, log } from "@crunchdao/sdk";
-import { applyStyledHelp, helpStyles, addGlobalOptions } from "../shared/help-formatter";
+import {
+  applyStyledHelp,
+  helpStyles,
+  addGlobalOptions,
+  propagateGlobalOptions,
+} from "../shared/help-formatter";
 import {
   CrunchCreateHandler,
   CrunchStartHandler,
@@ -24,6 +29,11 @@ import {
   CrunchSetFundConfigHandler,
 } from "../handlers/crunch-handlers";
 import { GetCruncherCommand } from "./get-cruncher";
+import { SweepTokenAccountsCommand } from "../../../coordinator-cli/src/commands/sweep-token-accounts";
+import { CheckPrizeAtasCommand } from "../../../coordinator-cli/src/commands/check-prize-atas";
+import { EmissionCheckpointCommand } from "../../../coordinator-cli/src/commands/emission-checkpoint";
+import { MapCruncherAddressesCommand } from "../../../coordinator-cli/src/commands/map-cruncher-addresses";
+import { CheckpointCommand as CheckpointFullCommand } from "../../../coordinator-cli/src/commands/checkpoint";
 
 // Seed from the coordinator program for registration state
 const CRUNCH_REGISTRATION_STATE_SEED = "crunch_registration_state_2";
@@ -271,6 +281,7 @@ function getOpts(cmd: Command) {
   return {
     url: opts.url || opts.network,
     wallet: opts.wallet,
+    multisig: opts.multisig,
     output: opts.output,
     quiet: opts.quiet,
   };
@@ -432,3 +443,64 @@ crunchCommand
     const cmd = new CrunchSetFundConfigHandler(getOpts(this));
     await cmd.execute(crunchName, cruncherPct, dataproviderPct, computeProviderPct);
   });
+
+// Sweep token accounts command
+crunchCommand
+  .command("sweep-token-accounts")
+  .description("Sweep tokens from incorrect accounts to the reward vault")
+  .argument("<crunchName>", "Name of the crunch")
+  .action(async function (this: Command, crunchName: string) {
+    const cmd = new SweepTokenAccountsCommand(getOpts(this));
+    await cmd.execute(crunchName);
+  });
+
+// Checkpoint get address command
+crunchCommand
+  .command("checkpoint-get-address")
+  .description("Get checkpoint address")
+  .argument("<crunchName>", "Name of the crunch")
+  .argument("<checkpointIndex>", "Checkpoint index")
+  .action(async function (this: Command, crunchName: string, checkpointIndex: string) {
+    const cmd = new CheckpointFullCommand(getOpts(this));
+    await cmd.getAddress(crunchName, checkpointIndex);
+  });
+
+// Check prize ATAs command
+crunchCommand
+  .command("check-prize-atas")
+  .description("Check if crunchers in prize file have USDC Associated Token Accounts")
+  .argument("<crunchName>", "Name of the crunch")
+  .argument("<prizeFileName>", "Path to prize JSON file")
+  .option("-c, --create", "Create missing USDC Associated Token Accounts")
+  .action(async function (
+    this: Command,
+    crunchName: string,
+    prizeFileName: string,
+    options: { create?: boolean }
+  ) {
+    const cmd = new CheckPrizeAtasCommand(getOpts(this));
+    await cmd.execute(crunchName, prizeFileName, options.create || false);
+  });
+
+// Emission checkpoint add command
+crunchCommand
+  .command("emission-checkpoint-add")
+  .description("Add an emission checkpoint to the coordinator pool")
+  .argument("<emissionFile>", "Path to emission JSON file")
+  .action(async function (this: Command, emissionFile: string) {
+    const cmd = new EmissionCheckpointCommand(getOpts(this));
+    await cmd.add(emissionFile);
+  });
+
+// Map cruncher addresses command
+crunchCommand
+  .command("map-cruncher-addresses")
+  .description("Map cruncher wallets into the coordinator pool address index")
+  .argument("<crunchAddress>", "Crunch address (Pubkey)")
+  .argument("<wallets...>", "Cruncher wallet addresses in mapping order")
+  .action(async function (this: Command, crunchAddress: string, wallets: string[]) {
+    const cmd = new MapCruncherAddressesCommand(getOpts(this));
+    await cmd.execute(crunchAddress, wallets);
+  });
+
+propagateGlobalOptions(crunchCommand);

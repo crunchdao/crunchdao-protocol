@@ -1,5 +1,10 @@
 import { Command } from "commander";
-import { applyStyledHelp, helpStyles, addGlobalOptions } from "../shared/help-formatter";
+import {
+  applyStyledHelp,
+  helpStyles,
+  addGlobalOptions,
+  propagateGlobalOptions,
+} from "../shared/help-formatter";
 import {
   CruncherCreateHandler,
   CruncherRegisterHandler,
@@ -34,6 +39,7 @@ function getOpts(cmd: Command) {
   return {
     url: opts.url || opts.network,
     wallet: opts.wallet,
+    multisig: opts.multisig,
     output: opts.output,
     quiet: opts.quiet,
   };
@@ -187,3 +193,5 @@ modelCommand
   });
 
 cruncherCommand.addCommand(modelCommand);
+
+propagateGlobalOptions(cruncherCommand);
