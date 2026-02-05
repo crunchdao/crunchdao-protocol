@@ -1,5 +1,16 @@
 # @crunchdao/sdk
 
+## 8.5.0
+
+### Minor Changes
+
+- [#385](https://github.com/crunchdao/crunchdao-protocol/pull/385) [`f61c55c`](https://github.com/crunchdao/crunchdao-protocol/commit/f61c55c63d35cb8f817f7aed43d456e6e3c7408f) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Added SetCoordinatorCertificate instructions cli
+
+### Patch Changes
+
+- Updated dependencies [[`f61c55c`](https://github.com/crunchdao/crunchdao-protocol/commit/f61c55c63d35cb8f817f7aed43d456e6e3c7408f)]:
+  - @crunchdao/programs@11.1.0
+
 ## 8.4.0
 
 ### Minor Changes
