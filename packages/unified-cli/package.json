@@ -1,6 +1,6 @@
 {
   "name": "@crunchdao/cli",
-  "version": "1.1.6",
+  "version": "1.1.7",
   "description": "Crunch Protocol CLI",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -58,6 +58,7 @@
     "cruncher",
     "staking"
   ],
+  "homepage": "https://protocol.crunchdao.com/cli/",
   "author": "CrunchDAO",
   "license": "MIT",
   "engines": {
