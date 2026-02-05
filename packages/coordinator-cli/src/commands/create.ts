@@ -1,4 +1,5 @@
 import chalk from "chalk";
+import { PublicKey } from "@solana/web3.js";
 import { CrunchServiceWithContext, CrunchAccountServiceWithContext } from "@crunchdao/sdk";
 import {
   EnhancedBaseCommand,
@@ -33,6 +34,12 @@ export class CreateCommand extends EnhancedBaseCommand {
         // Display additional info
         const crunchAddress = crunchAccountService.getCrunchAddress(name);
 
+        // Derive reward vault PDA: seeds = ["crunch_vault", crunch.key()]
+        const [rewardVault] = PublicKey.findProgramAddressSync(
+          [Buffer.from("crunch_vault"), crunchAddress.toBuffer()],
+          this.coordinatorProgram.programId
+        );
+
         const table = createTableWithoutBorders();
         table.push(
           [
@@ -50,6 +57,7 @@ export class CreateCommand extends EnhancedBaseCommand {
         console.log(chalk.yellow("\nNext steps:"));
         console.log(chalk.gray(`  1. Fund the crunch with USDC rewards:`));
         console.log(chalk.white(`     crunch-coordinator deposit-reward ${name} <amount>`));
+        console.log(chalk.gray(`     or send USDC directly to: ${rewardVault.toBase58()}`));
         console.log(chalk.gray(`  2. Start accepting submissions:`));
         console.log(chalk.white(`     crunch-coordinator start ${name}\n`));
       }

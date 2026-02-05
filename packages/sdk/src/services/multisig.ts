@@ -8,6 +8,52 @@ import {
 import * as multisig from "@sqds/multisig";
 import { shortenAddress, log } from "../utils";
 
+// Import Member type from squads multisig types namespace
+type SquadsMember = {
+  key: PublicKey;
+  permissions: { mask: number };
+};
+
+/**
+ * Permission types for multisig members
+ */
+export const MultisigPermission = {
+  Initiate: 1,
+  Vote: 2,
+  Execute: 4,
+} as const;
+
+export type MultisigPermissionType = (typeof MultisigPermission)[keyof typeof MultisigPermission];
+
+/**
+ * Multisig member with parsed permissions
+ */
+export interface MultisigMember {
+  /** The member's wallet public key */
+  key: PublicKey;
+  /** Raw permissions mask */
+  permissionsMask: number;
+  /** Whether the member can initiate transactions */
+  canInitiate: boolean;
+  /** Whether the member can vote on transactions */
+  canVote: boolean;
+  /** Whether the member can execute transactions */
+  canExecute: boolean;
+}
+
+/**
+ * Full multisig details including members
+ */
+export interface MultisigDetails {
+  address: string;
+  vaultAddress: string;
+  threshold: number;
+  members: MultisigMember[];
+  transactionIndex: number;
+  timeLock: number;
+  configAuthority: string;
+}
+
 export interface MultisigProposalResult {
   transactionIndex: bigint;
   multisigPda: PublicKey;
@@ -334,6 +380,103 @@ export class MultisigService {
       }
     }
   }
+
+  /**
+   * Get all members of the multisig with their permissions
+   * @returns Array of MultisigMember objects with parsed permissions
+   */
+  async getMembers(): Promise<MultisigMember[]> {
+    try {
+      const multisigAccount = await multisig.accounts.Multisig.fromAccountAddress(
+        this.connection,
+        this.multisigPDA
+      );
+
+      return parseMultisigMembers(multisigAccount.members);
+    } catch (error) {
+      if (error instanceof Error) {
+        throw new Error(`Unable to fetch multisig members: ${error.message}`);
+      } else {
+        throw new Error(`Unable to fetch multisig members: ${error}`);
+      }
+    }
+  }
+
+  /**
+   * Get the public keys of all multisig members
+   * @returns Array of PublicKey objects for each member
+   */
+  async getMemberKeys(): Promise<PublicKey[]> {
+    const members = await this.getMembers();
+    return members.map((m) => m.key);
+  }
+
+  /**
+   * Check if a wallet is a member of this multisig
+   * @param walletAddress The wallet address to check (PublicKey or string)
+   * @returns true if the wallet is a member, false otherwise
+   */
+  async isMember(walletAddress: PublicKey | string): Promise<boolean> {
+    const pubkey = typeof walletAddress === "string" ? new PublicKey(walletAddress) : walletAddress;
+    const members = await this.getMembers();
+    return members.some((m) => m.key.equals(pubkey));
+  }
+
+  /**
+   * Get member details for a specific wallet if they are a member
+   * @param walletAddress The wallet address to look up (PublicKey or string)
+   * @returns MultisigMember if found, null otherwise
+   */
+  async getMember(walletAddress: PublicKey | string): Promise<MultisigMember | null> {
+    const pubkey = typeof walletAddress === "string" ? new PublicKey(walletAddress) : walletAddress;
+    const members = await this.getMembers();
+    return members.find((m) => m.key.equals(pubkey)) || null;
+  }
+
+  /**
+   * Get full multisig details including all members
+   * @returns MultisigDetails object with complete multisig information
+   */
+  async getMultisigDetails(): Promise<MultisigDetails> {
+    try {
+      const multisigAccount = await multisig.accounts.Multisig.fromAccountAddress(
+        this.connection,
+        this.multisigPDA
+      );
+
+      return {
+        address: this.multisigPDA.toBase58(),
+        vaultAddress: this.vaultPDA.toBase58(),
+        threshold: multisigAccount.threshold,
+        members: parseMultisigMembers(multisigAccount.members),
+        transactionIndex: Number(multisigAccount.transactionIndex),
+        timeLock: multisigAccount.timeLock,
+        configAuthority: multisigAccount.configAuthority.toBase58(),
+      };
+    } catch (error) {
+      if (error instanceof Error) {
+        throw new Error(`Unable to fetch multisig details: ${error.message}`);
+      } else {
+        throw new Error(`Unable to fetch multisig details: ${error}`);
+      }
+    }
+  }
+}
+
+/**
+ * Parse raw squads members into MultisigMember format with parsed permissions
+ */
+function parseMultisigMembers(members: SquadsMember[]): MultisigMember[] {
+  return members.map((member) => {
+    const mask = member.permissions.mask;
+    return {
+      key: member.key,
+      permissionsMask: mask,
+      canInitiate: (mask & MultisigPermission.Initiate) !== 0,
+      canVote: (mask & MultisigPermission.Vote) !== 0,
+      canExecute: (mask & MultisigPermission.Execute) !== 0,
+    };
+  });
 }
 
 /**
@@ -345,4 +488,114 @@ export function createMultisigService(
   wallet: any
 ): MultisigService {
   return new MultisigService(connection, new PublicKey(multisigAddress), wallet);
+}
+
+/**
+ * Get the vault PDA for a multisig address
+ * @param multisigAddress The multisig PDA address
+ * @param vaultIndex The vault index (default: 0)
+ * @returns The vault PDA public key
+ */
+export function getMultisigVaultPda(
+  multisigAddress: PublicKey | string,
+  vaultIndex: number = 0
+): PublicKey {
+  const multisigPda =
+    typeof multisigAddress === "string" ? new PublicKey(multisigAddress) : multisigAddress;
+  const [vaultPda] = multisig.getVaultPda({
+    multisigPda,
+    index: vaultIndex,
+  });
+  return vaultPda;
+}
+
+/**
+ * Fetch multisig members directly without creating a full service
+ * Useful for checking membership without needing to sign transactions
+ *
+ * @param connection Solana connection
+ * @param multisigAddress The multisig PDA address (PublicKey or string)
+ * @returns Array of MultisigMember objects
+ */
+export async function fetchMultisigMembers(
+  connection: Connection,
+  multisigAddress: PublicKey | string
+): Promise<MultisigMember[]> {
+  const multisigPda =
+    typeof multisigAddress === "string" ? new PublicKey(multisigAddress) : multisigAddress;
+
+  try {
+    const multisigAccount = await multisig.accounts.Multisig.fromAccountAddress(
+      connection,
+      multisigPda
+    );
+
+    return parseMultisigMembers(multisigAccount.members);
+  } catch (error) {
+    if (error instanceof Error) {
+      throw new Error(`Unable to fetch multisig members: ${error.message}`);
+    } else {
+      throw new Error(`Unable to fetch multisig members: ${error}`);
+    }
+  }
+}
+
+/**
+ * Check if a wallet is a member of a multisig
+ * Standalone function that doesn't require creating a MultisigService
+ *
+ * @param connection Solana connection
+ * @param multisigAddress The multisig PDA address (PublicKey or string)
+ * @param walletAddress The wallet to check (PublicKey or string)
+ * @returns true if the wallet is a member, false otherwise
+ */
+export async function isMultisigMember(
+  connection: Connection,
+  multisigAddress: PublicKey | string,
+  walletAddress: PublicKey | string
+): Promise<boolean> {
+  const walletPubkey =
+    typeof walletAddress === "string" ? new PublicKey(walletAddress) : walletAddress;
+  const members = await fetchMultisigMembers(connection, multisigAddress);
+  return members.some((m) => m.key.equals(walletPubkey));
+}
+
+/**
+ * Fetch full multisig details including all members
+ * Standalone function that doesn't require creating a MultisigService
+ *
+ * @param connection Solana connection
+ * @param multisigAddress The multisig PDA address (PublicKey or string)
+ * @returns MultisigDetails object with complete multisig information
+ */
+export async function fetchMultisigDetails(
+  connection: Connection,
+  multisigAddress: PublicKey | string
+): Promise<MultisigDetails> {
+  const multisigPda =
+    typeof multisigAddress === "string" ? new PublicKey(multisigAddress) : multisigAddress;
+  const vaultPda = getMultisigVaultPda(multisigPda);
+
+  try {
+    const multisigAccount = await multisig.accounts.Multisig.fromAccountAddress(
+      connection,
+      multisigPda
+    );
+
+    return {
+      address: multisigPda.toBase58(),
+      vaultAddress: vaultPda.toBase58(),
+      threshold: multisigAccount.threshold,
+      members: parseMultisigMembers(multisigAccount.members),
+      transactionIndex: Number(multisigAccount.transactionIndex),
+      timeLock: multisigAccount.timeLock,
+      configAuthority: multisigAccount.configAuthority.toBase58(),
+    };
+  } catch (error) {
+    if (error instanceof Error) {
+      throw new Error(`Unable to fetch multisig details: ${error.message}`);
+    } else {
+      throw new Error(`Unable to fetch multisig details: ${error}`);
+    }
+  }
 }
