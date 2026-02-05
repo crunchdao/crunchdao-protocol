@@ -111,8 +111,11 @@ program
     })
   );
 
-program
-  .command("set-certificate")
+// Certificate subcommand group: crunch-coordinator cert get|set
+const certCommand = program.command("cert").description("Manage coordinator certificate");
+
+certCommand
+  .command("set")
   .description(
     "Set the coordinator certificate public key hash (SHA-256 of DER-encoded public key)"
   )
@@ -126,8 +129,8 @@ program
     })
   );
 
-program
-  .command("get-certificate")
+certCommand
+  .command("get")
   .description("Get the coordinator certificate details")
   .argument("[owner]", "Owner address (optional, defaults to current wallet)")
   .action(
