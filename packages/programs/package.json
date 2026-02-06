@@ -1,6 +1,6 @@
 {
   "name": "@crunchdao/programs",
-  "version": "5.0.1",
+  "version": "5.0.1-coordinator-certificate",
   "description": "Generated types and IDL for CrunchDAO Protocol programs",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

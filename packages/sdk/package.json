@@ -1,6 +1,6 @@
 {
   "name": "@crunchdao/sdk",
-  "version": "5.0.1",
+  "version": "5.0.1-coordinator-certificate",
   "publishConfig": {
     "access": "public"
   },
