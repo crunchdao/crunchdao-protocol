@@ -3143,6 +3143,121 @@ export type Coordinator = {
       ]
     },
     {
+      "name": "setCoordinatorCertificate",
+      "discriminator": [
+        223,
+        56,
+        79,
+        68,
+        15,
+        68,
+        146,
+        20
+      ],
+      "accounts": [
+        {
+          "name": "signer",
+          "docs": [
+            "The coordinator owner who must sign"
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "coordinator",
+          "docs": [
+            "The coordinator account — must be owned by the signer and approved"
+          ],
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "coordinatorCertificate",
+          "docs": [
+            "The certificate account, derived from coordinator owner"
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  99,
+                  101,
+                  114,
+                  116,
+                  105,
+                  102,
+                  105,
+                  99,
+                  97,
+                  116,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "certHash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "slot",
+          "type": "u8"
+        }
+      ]
+    },
+    {
       "name": "startCrunch",
       "discriminator": [
         156,
@@ -3801,6 +3916,19 @@ export type Coordinator = {
       ]
     },
     {
+      "name": "coordinatorCertificate",
+      "discriminator": [
+        220,
+        64,
+        8,
+        146,
+        23,
+        171,
+        158,
+        0
+      ]
+    },
+    {
       "name": "coordinatorConfig",
       "discriminator": [
         172,
@@ -4117,6 +4245,21 @@ export type Coordinator = {
       "code": 6028,
       "name": "invalidHotkey",
       "msg": "Invalid hotkey"
+    },
+    {
+      "code": 6029,
+      "name": "onlyCoordinatorOwnerCanSetCertificate",
+      "msg": "Only the coordinator owner can set the certificate"
+    },
+    {
+      "code": 6030,
+      "name": "invalidCertificateSlot",
+      "msg": "Invalid certificate slot (must be 0 or 1)"
+    },
+    {
+      "code": 6031,
+      "name": "invalidCertificateHash",
+      "msg": "Invalid certificate hash (must not be all zeros)"
     }
   ],
   "types": [
@@ -4291,6 +4434,66 @@ export type Coordinator = {
           {
             "name": "name",
             "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "coordinatorCertificate",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "coordinator",
+            "docs": [
+              "The coordinator's wallet (owner)"
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "certHash",
+            "docs": [
+              "SHA-256 hash of the primary certificate's DER-encoded public key"
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "certHashSecondary",
+            "docs": [
+              "SHA-256 hash of the secondary certificate (for rotation). All zeros if not set."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "primaryUpdatedAt",
+            "docs": [
+              "Timestamp when the primary cert was last updated"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "secondaryUpdatedAt",
+            "docs": [
+              "Timestamp when the secondary cert was last updated"
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "docs": [
+              "PDA bump"
+            ],
+            "type": "u8"
           }
         ]
       }
@@ -4731,6 +4934,11 @@ export type Coordinator = {
       "name": "configSeed",
       "type": "string",
       "value": "\"config\""
+    },
+    {
+      "name": "coordinatorCertificateSeed",
+      "type": "string",
+      "value": "\"coordinator_certificate\""
     },
     {
       "name": "coordinatorSeed",
