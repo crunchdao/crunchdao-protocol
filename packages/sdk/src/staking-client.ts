@@ -363,14 +363,6 @@ export class StakingClient {
         .accounts({
           stakePositions: stakeAccountPositionsAddress,
         })
-        .instruction(),
-
-      await this.stakingProgram.methods
-        .mergeTargetPositions({ voting: {} })
-        .accountsPartial({
-          userKey: this.wallet.publicKey,
-          stakePositions: stakeAccountPositionsAddress,
-        })
         .instruction()
     );
 
