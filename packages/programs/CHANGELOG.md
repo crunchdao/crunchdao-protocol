@@ -1,5 +1,11 @@
 # @crunchdao/programs
 
+## 12.0.0
+
+### Major Changes
+
+- [#387](https://github.com/crunchdao/crunchdao-protocol/pull/387) [`192c3ef`](https://github.com/crunchdao/crunchdao-protocol/commit/192c3eff077349221f994f537d9f623702400ca3) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Coordinator deploy mainnet, without pool dependency
+
 ## 11.1.0
 
 ### Minor Changes
