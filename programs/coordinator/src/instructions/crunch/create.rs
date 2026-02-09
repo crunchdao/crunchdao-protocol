@@ -1,11 +1,9 @@
 use anchor_lang::prelude::*;
 use anchor_spl::token::{Mint, Token, TokenAccount};
-use coordinator_pool::constants::COORDINATOR_POOL_CONFIG;
 
 use crate::errors::ErrorCode;
 use crate::state::{Coordinator, CoordinatorConfig, Crunch, CrunchState};
 use crate::{constants::*, CoordinatorState};
-use coordinator_pool::program::CoordinatorPool;
 
 #[derive(Accounts)]
 #[instruction(name: String)]
@@ -19,14 +17,6 @@ pub struct CreateCrunch<'info> {
         constraint = coordinator.state == CoordinatorState::Approved @ ErrorCode::OnlyApprovedCoordinatorsAllowed
     )]
     pub coordinator: Account<'info, Coordinator>,
-
-    /// CHECK : This AccountInfo is safe because it's a checked PDA
-    #[account(
-        seeds = [COORDINATOR_POOL_CONFIG.as_bytes()],
-        bump,
-        seeds::program = coordinator_pool_program.key(),
-    )]
-    pub coordinator_pool_config_account: AccountInfo<'info>,
 
     #[account(mut)]
     /// CHECK: This AccountInfo is safe because it's used for CPI and will be checked there
@@ -65,7 +55,6 @@ pub struct CreateCrunch<'info> {
     #[account(seeds = [CRUNCH_AUTHORITY_SEED.as_bytes(), crunch.key().as_ref()], bump)]
     pub reward_vault_authority: AccountInfo<'info>,
 
-    pub coordinator_pool_program: Program<'info, CoordinatorPool>,
     pub token_program: Program<'info, Token>,
     pub system_program: Program<'info, System>,
 }
@@ -80,23 +69,6 @@ pub fn create_crunch(
         name.len() <= MAX_CRUNCH_NAME_LENGTH as usize,
         ErrorCode::NameTooLong
     );
-
-    //for this to work the coordinator needs to be registered on the coordinator pool(error 600 CoordinatorNotFound)
-    //and have sufficient stake(error 6041 InsufficientSelfStakeForCoordinator)
-    let coordinator_pool_program = &ctx.accounts.coordinator_pool_program;
-    coordinator_pool::cpi::validate_min_stake(
-        CpiContext::new(
-            coordinator_pool_program.to_account_info(),
-            coordinator_pool::cpi::accounts::ValidateMinStake {
-                coordinator_pool_data: ctx.accounts.coordinator_pool_data.clone(),
-                pool_config: ctx
-                    .accounts
-                    .coordinator_pool_config_account
-                    .to_account_info(),
-            },
-        ),
-        ctx.accounts.signer.key(), //it is the coordinator wallet the is registered on the pool
-    )?;
 
     let crunch = &mut ctx.accounts.crunch;
     crunch.name = name;
