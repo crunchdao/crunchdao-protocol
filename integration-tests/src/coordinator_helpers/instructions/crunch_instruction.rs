@@ -5,7 +5,6 @@ use {
     },
     anchor_lang::{InstructionData, ToAccountMetas},
     coordinator::constants::{CRUNCH_AUTHORITY_SEED, CRUNCH_VAULT_SEED},
-    coordinator_pool::constants::COORDINATOR_POOL_CONFIG,
     solana_program_test::BanksClient,
     solana_sdk::{
         instruction::Instruction,
@@ -35,21 +34,15 @@ pub async fn create_crunch(
         &coordinator::ID,
     )
     .0;
-    let pool_config =
-        Pubkey::find_program_address(&[COORDINATOR_POOL_CONFIG.as_bytes()], &coordinator_pool::ID)
-            .0;
-
     let accounts = coordinator::accounts::CreateCrunch {
         signer: signer.pubkey(),
         coordinator: coordinator_pda(&signer.pubkey()),
-        coordinator_pool_config_account: pool_config,
         coordinator_pool_data: *pool_data,
         crunch,
         reward_vault,
         config: config_pda(),
         usdc_mint,
         reward_vault_authority,
-        coordinator_pool_program: coordinator_pool::ID,
         token_program: spl_token::ID,
         system_program: system_program::ID,
     };
