@@ -1,5 +1,11 @@
 # @crunchdao/sdk
 
+## 9.0.0
+
+### Major Changes
+
+- [#389](https://github.com/crunchdao/crunchdao-protocol/pull/389) [`ec296fa`](https://github.com/crunchdao/crunchdao-protocol/commit/ec296fa51402f671486ad7ee652d9e6407d9edd3) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Coordinator 2.0.0 mainnet deploy
+
 ## 8.5.1
 
 ### Patch Changes
