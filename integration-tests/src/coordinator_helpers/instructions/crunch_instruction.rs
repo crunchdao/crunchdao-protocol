@@ -17,7 +17,7 @@ use {
 pub async fn create_crunch(
     banks_client: &mut BanksClient,
     signer: &Keypair,
-    pool_data: &Pubkey,
+    _pool_data: &Pubkey,
     usdc_mint: Pubkey,
     crunch_name: String,
     payout_amount: u64,
@@ -37,7 +37,6 @@ pub async fn create_crunch(
     let accounts = coordinator::accounts::CreateCrunch {
         signer: signer.pubkey(),
         coordinator: coordinator_pda(&signer.pubkey()),
-        coordinator_pool_data: *pool_data,
         crunch,
         reward_vault,
         config: config_pda(),
