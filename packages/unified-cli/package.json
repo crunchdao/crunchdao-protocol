@@ -1,6 +1,6 @@
 {
   "name": "@crunchdao/cli",
-  "version": "1.1.7",
+  "version": "1.1.8",
   "description": "Crunch Protocol CLI",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -23,8 +23,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@crunchdao/sdk": "^8.3.5",
-    "@crunchdao/programs": "^11.0.0",
+    "@crunchdao/sdk": "^8.5.1",
+    "@crunchdao/programs": "^12.0.0",
     "@crunchdao/shared-cli": "^1.1.14",
     "@coral-xyz/anchor": "^0.31.1",
     "commander": "^12.0.0",
