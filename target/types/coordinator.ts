@@ -1255,10 +1255,6 @@ export type Coordinator = {
           }
         },
         {
-          "name": "coordinatorPoolData",
-          "writable": true
-        },
-        {
           "name": "crunch",
           "writable": true,
           "pda": {

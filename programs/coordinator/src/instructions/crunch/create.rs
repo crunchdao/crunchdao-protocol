@@ -18,10 +18,6 @@ pub struct CreateCrunch<'info> {
     )]
     pub coordinator: Account<'info, Coordinator>,
 
-    #[account(mut)]
-    /// CHECK: This AccountInfo is safe because it's used for CPI and will be checked there
-    pub coordinator_pool_data: AccountInfo<'info>,
-
     #[account(
         init,
         payer = signer,

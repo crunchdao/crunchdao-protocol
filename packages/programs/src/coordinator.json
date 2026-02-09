@@ -1249,10 +1249,6 @@
           }
         },
         {
-          "name": "coordinator_pool_data",
-          "writable": true
-        },
-        {
           "name": "crunch",
           "writable": true,
           "pda": {
