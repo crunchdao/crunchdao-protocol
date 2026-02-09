@@ -8,7 +8,7 @@ export type CoordinatorPool = {
   "address": "CR5swbhX9CQQG59Bs9No2UEM7nqgTWW9LYKb8dtbHSvS",
   "metadata": {
     "name": "coordinatorPool",
-    "version": "1.0.3",
+    "version": "2.0.0",
     "spec": "0.1.0",
     "description": "Created with Anchor"
   },
