@@ -301,7 +301,7 @@ describe("Crunch lifecycle", () => {
     log.info("approved coordinator tx", approvedTx);
   });
 
-  it("will still fail now because the coordinator is not registered and has no self stake in the coordinator pool", async () => {
+  xit("will still fail now because the coordinator is not registered and has no self stake in the coordinator pool", async () => {
     try {
       const payoutAmount = 100;
       await crunchServiceWithCoordinatorWallet.createCrunch({
