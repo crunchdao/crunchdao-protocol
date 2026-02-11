@@ -3,6 +3,9 @@ name = "integration-tests"
 version = "0.1.0"
 edition = "2021"
 
+[features]
+test-epoch = ["coordinator-pool/test-epoch", "staking/test-epoch"]
+
 [dependencies]
 coordinator-pool = { path = "../programs/coordinator-pool" }
 coordinator = { path = "../programs/coordinator", features = ["no-entrypoint"] }

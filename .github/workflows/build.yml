@@ -103,8 +103,8 @@ jobs:
           export RUSTC_WRAPPER="$(which sccache)"
           mkdir -p "$SCCACHE_DIR"
 
-          echo "Building Anchor programs..."
-          anchor build
+          echo "Building Anchor programs (with test-epoch for 1-day epoch duration)..."
+          anchor build -- --features test-epoch
 
           echo "Verifying .so files..."
           ls -lh target/deploy/*.so
@@ -116,7 +116,7 @@ jobs:
           ls -lh target/types/*.ts
 
           echo "Pre-compiling integration-tests dependencies for cache..."
-          cargo build --package integration-tests --tests
+          cargo build --package integration-tests --features test-epoch --tests
 
           sccache --show-stats || true
         env:

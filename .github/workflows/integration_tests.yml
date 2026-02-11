@@ -79,8 +79,8 @@ jobs:
           export RUSTC_WRAPPER="$(which sccache)"
           mkdir -p "$SCCACHE_DIR"
 
-          echo "Building Anchor programs..."
-          anchor build
+          echo "Building Anchor programs (with test-epoch for 1-day epoch duration)..."
+          anchor build -- --features test-epoch
 
           echo "Verifying .so files..."
           ls -lh target/deploy/*.so
@@ -109,7 +109,7 @@ jobs:
           EOF
 
           # Run only integration tests (--tests flag excludes unit tests and doc tests)
-          BPF_OUT_DIR=../target/deploy cargo nextest run --profile ci --tests --no-fail-fast
+          BPF_OUT_DIR=../target/deploy cargo nextest run --profile ci --features test-epoch --tests --no-fail-fast
 
           # Copy JUnit report
           if [ -f junit.xml ]; then

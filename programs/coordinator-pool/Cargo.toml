@@ -14,6 +14,7 @@ no-log-ix-name = []
 anchor-debug = []
 cpi = ["no-entrypoint"]
 default = []
+test-epoch = ["staking/test-epoch"]
 
 [lib]
 crate-type = ["cdylib", "lib"]
