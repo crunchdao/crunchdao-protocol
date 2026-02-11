@@ -1,7 +1,7 @@
 use anchor_lang::prelude::*;
 
-use crate::state::address_index_map::AddressIndexMapper;
 use crate::errors::CoordinatorPoolError;
+use crate::state::address_index_map::AddressIndexMapper;
 use crate::utils::clock::get_current_epoch;
 use crate::{
     constants::*, state::config::CoordinatorPoolConfig,

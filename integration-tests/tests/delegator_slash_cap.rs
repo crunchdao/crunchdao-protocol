@@ -54,7 +54,10 @@ async fn test_create_slash_event_rejects_delegate_ratio_above_cap() {
     )
     .await;
 
-    assert_anchor_error!(result, CoordinatorPoolError::DelegatorSlashRatioExceedsProtocolMax);
+    assert_anchor_error!(
+        result,
+        CoordinatorPoolError::DelegatorSlashRatioExceedsProtocolMax
+    );
 }
 
 #[tokio::test]
@@ -154,5 +157,8 @@ async fn test_lowered_cap_blocks_previously_valid_slash() {
     )
     .await;
 
-    assert_anchor_error!(result, CoordinatorPoolError::DelegatorSlashRatioExceedsProtocolMax);
+    assert_anchor_error!(
+        result,
+        CoordinatorPoolError::DelegatorSlashRatioExceedsProtocolMax
+    );
 }
