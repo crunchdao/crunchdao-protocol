@@ -23,7 +23,7 @@ export class GetPositionsCommand extends BaseCommand {
         return;
       }
       const positions = positionsData.getPositions();
-      const currentEpoch = await getCurrentEpoch(this.provider.connection);
+      const currentEpoch = await getCurrentEpoch(this.provider.connection, this.network);
 
       if (this.resolvedOptions.output === "json") {
         this.output({
@@ -36,7 +36,7 @@ export class GetPositionsCommand extends BaseCommand {
               state: getPositionStateName(state),
               stateValue: state,
               activationEpoch: p.activationEpoch.toString(),
-              activationDate: epochToDate(p.activationEpoch).toISOString(),
+              activationDate: epochToDate(p.activationEpoch, this.network).toISOString(),
             };
           }),
           currentEpoch: currentEpoch.toString(),
@@ -66,7 +66,10 @@ export class GetPositionsCommand extends BaseCommand {
           const amount = formatCrunch(position.amount);
           const coordinator =
             position.targetWithParameters.coordinatorPool?.coordinator?.toBase58() || "N/A";
-          const activationDate = epochToDate(position.activationEpoch).toLocaleDateString();
+          const activationDate = epochToDate(
+            position.activationEpoch,
+            this.network
+          ).toLocaleDateString();
           const activationDisplay = `${activationDate} (${position.activationEpoch})`;
 
           table.push([

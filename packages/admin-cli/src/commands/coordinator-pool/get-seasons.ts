@@ -1,6 +1,6 @@
 import { BaseCommand } from "@crunchdao/shared-cli";
 import { PublicKey } from "@solana/web3.js";
-import { SEASONS_SEED } from "@crunchdao/sdk";
+import { SEASONS_SEED, getNetworkConstants } from "@crunchdao/sdk";
 
 /**
  * Get and display all seasons from the seasons account
@@ -25,10 +25,10 @@ export class GetSeasonsCommand extends BaseCommand {
       console.log(`Total Seasons: ${seasonsAccount.seasons.length}\n`);
 
       // Get current epoch for comparison (same logic as the program)
-      const EPOCH_DURATION = 60 * 60 * 24; // 1 day in seconds
+      const { EPOCH_DURATION } = getNetworkConstants(this.network);
       const slot = await this.provider.connection.getSlot();
       const blockTime = await this.provider.connection.getBlockTime(slot);
-      const currentEpoch = blockTime ? Math.floor(blockTime / EPOCH_DURATION) : 0;
+      const currentEpoch = blockTime ? Math.floor(blockTime / Number(EPOCH_DURATION)) : 0;
 
       console.log(`Current Epoch: ${currentEpoch}\n`);
 
