@@ -14,6 +14,7 @@ const DEPOSIT_SEED = "deposit";
 const STAKING_POSITIONS_SEED = "staking_positions";
 const DELEGATION_RECORD_SEED = "delegation_record";
 const PAYOUT_CHECKPOINT_CLAIM_RECORD_SEED = "payout_checkpoint_claim_record";
+const CRUNCH_DEPOSIT_AUTHORITY_SEED = "crunch_deposit_authority";
 const COORDINATOR_SEED = "coordinator";
 const COORDINATOR_CRUNCHES_SEED = "coordinator_crunches";
 
@@ -102,6 +103,13 @@ export const getPayoutClaimRecordAddress = (
       crunchAddress.toBuffer(),
       cruncherAddress.toBuffer(),
     ],
+    COORDINATOR_PROGRAM_ADDRESS
+  )[0];
+};
+
+export const getRewardVaultAuthorityAddress = (crunchAddress: PublicKey) => {
+  return PublicKey.findProgramAddressSync(
+    [Buffer.from(CRUNCH_DEPOSIT_AUTHORITY_SEED), crunchAddress.toBuffer()],
     COORDINATOR_PROGRAM_ADDRESS
   )[0];
 };

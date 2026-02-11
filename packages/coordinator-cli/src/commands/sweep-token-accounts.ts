@@ -1,9 +1,11 @@
+import * as readline from "readline";
 import { TOKEN_PROGRAM_ID } from "@solana/spl-token";
 import { PublicKey } from "@solana/web3.js";
 import {
   CrunchServiceWithContext,
   CrunchAccountServiceWithContext,
   getCoordinatorConfig,
+  getRewardVaultAuthorityAddress,
   formatMicroUsdcToUsdc,
 } from "@crunchdao/sdk";
 import { EnhancedBaseCommand } from "@crunchdao/shared-cli";
@@ -35,10 +37,7 @@ export class SweepTokenAccountsCommand extends EnhancedBaseCommand {
       const crunch = await crunchAccountService.getCrunch(crunchAddress);
       const config = await getCoordinatorConfig(this.coordinatorProgram);
 
-      const rewardVaultAuthority = PublicKey.findProgramAddressSync(
-        [Buffer.from("crunch_authority"), crunchAddress.toBuffer()],
-        this.coordinatorProgram.programId
-      )[0];
+      const rewardVaultAuthority = getRewardVaultAuthorityAddress(crunchAddress);
 
       const sourceAccounts = await this.findSourceAccounts(
         rewardVaultAuthority,
@@ -58,7 +57,8 @@ export class SweepTokenAccountsCommand extends EnhancedBaseCommand {
       const totalRecovered = sourceAccounts.reduce((sum, acc) => sum + acc.amount, BigInt(0));
       const totalRecoveredFormatted = formatMicroUsdcToUsdc(Number(totalRecovered));
 
-      this.info("Found token accounts to recover", {
+      this.output({
+        message: "Found token accounts to recover",
         crunchName,
         rewardVaultAuthority: rewardVaultAuthority.toBase58(),
         destinationVault: crunch.rewardVault.toBase58(),
@@ -69,6 +69,12 @@ export class SweepTokenAccountsCommand extends EnhancedBaseCommand {
         })),
         totalToRecover: totalRecoveredFormatted,
       });
+
+      const confirmed = await this.confirm("Proceed with sweep?");
+      if (!confirmed) {
+        this.warn("Sweep cancelled by user");
+        return;
+      }
 
       const crunchService = this.getCrunchService();
 
@@ -94,6 +100,16 @@ export class SweepTokenAccountsCommand extends EnhancedBaseCommand {
     } catch (error) {
       this.handleTransactionError(error, crunchName);
     }
+  }
+
+  private async confirm(message: string): Promise<boolean> {
+    const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+    return new Promise((resolve) => {
+      rl.question(`${message} [y/N] `, (answer) => {
+        rl.close();
+        resolve(answer.trim().toLowerCase() === "y");
+      });
+    });
   }
 
   private async findSourceAccounts(

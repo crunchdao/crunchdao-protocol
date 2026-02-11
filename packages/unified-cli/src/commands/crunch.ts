@@ -8,7 +8,12 @@ import {
   formatAddressWithLink,
   tableHeader,
 } from "@crunchdao/shared-cli";
-import { getCrunchesForCoordinatorWallet, formatMicroUsdcToUsdc, log } from "@crunchdao/sdk";
+import {
+  getCrunchesForCoordinatorWallet,
+  formatMicroUsdcToUsdc,
+  getRewardVaultAuthorityAddress,
+  log,
+} from "@crunchdao/sdk";
 import {
   applyStyledHelp,
   helpStyles,
@@ -207,10 +212,7 @@ class ListCrunchesCommand extends EnhancedBaseCommand {
 
       const crunchList = await Promise.all(
         crunches.map(async (crunch) => {
-          const [rewardVaultAuthority] = PublicKey.findProgramAddressSync(
-            [Buffer.from("crunch_deposit_authority"), crunch.publicKey.toBuffer()],
-            this.coordinatorProgram.programId
-          );
+          const rewardVaultAuthority = getRewardVaultAuthorityAddress(crunch.publicKey);
 
           let vaultBalance = "0";
           try {

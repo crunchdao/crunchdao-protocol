@@ -1,7 +1,7 @@
 import chalk from "chalk";
 import { PublicKey } from "@solana/web3.js";
 import { getCrunchesForCoordinatorWallet } from "@crunchdao/sdk";
-import { log, formatMicroUsdcToUsdc } from "@crunchdao/sdk";
+import { log, formatMicroUsdcToUsdc, getRewardVaultAuthorityAddress } from "@crunchdao/sdk";
 import { formatAddressWithLink, tableHeader } from "@crunchdao/shared-cli";
 import { createTable } from "@crunchdao/shared-cli";
 import { BaseCommand } from "@crunchdao/shared-cli";
@@ -190,10 +190,7 @@ export class ListCrunchesCommand extends BaseCommand {
       const crunchList = await Promise.all(
         crunches.map(async (crunch) => {
           // Derive reward vault authority PDA
-          const [rewardVaultAuthority] = PublicKey.findProgramAddressSync(
-            [Buffer.from("crunch_deposit_authority"), crunch.publicKey.toBuffer()],
-            this.coordinatorProgram.programId
-          );
+          const rewardVaultAuthority = getRewardVaultAuthorityAddress(crunch.publicKey);
 
           // Fetch vault balance
           let vaultBalance = "0";

@@ -33,6 +33,7 @@ export {
   getDepositAddress,
   getDelegationRecordAddress,
   getPayoutClaimRecordAddress,
+  getRewardVaultAuthorityAddress,
   getSeasonsAddress,
 } from "./pdas";
 export * from "./staking_statistics";
