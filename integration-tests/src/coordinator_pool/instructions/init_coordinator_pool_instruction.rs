@@ -42,6 +42,7 @@ pub async fn init_coordinator_pool(
     coordinator_max_effective_stake: u64,
     coordinator_fund_pct: u64,
     staker_fund_pct: u64,
+    max_delegator_slash_ratio: u64,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let pool_config = pool_pda::pool_config_pda();
     let staking_config = staking_pda::staking_config_pda();
@@ -143,6 +144,9 @@ pub async fn init_coordinator_pool(
     staker_fund_pct
         .serialize(&mut data)
         .expect("Failed to serialize staker_fund_pct");
+    max_delegator_slash_ratio
+        .serialize(&mut data)
+        .expect("Failed to serialize max_delegator_slash_ratio");
 
     let instruction = Instruction {
         program_id: coordinator_pool::ID,

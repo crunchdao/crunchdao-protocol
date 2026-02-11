@@ -165,3 +165,21 @@ pub async fn update_staker_fund_pct(
     let data = coordinator_pool::instruction::UpdateStakerFundPct { staker_fund_pct };
     execute_pool_config_update(banks_client, signer, data, "UpdateStakerFundPct", None).await
 }
+
+pub async fn update_max_delegator_slash_ratio(
+    banks_client: &mut BanksClient,
+    signer: &Keypair,
+    max_delegator_slash_ratio: u64,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let data = coordinator_pool::instruction::UpdateMaxDelegatorSlashRatio {
+        max_delegator_slash_ratio,
+    };
+    execute_pool_config_update(
+        banks_client,
+        signer,
+        data,
+        "UpdateMaxDelegatorSlashRatio",
+        None,
+    )
+    .await
+}

@@ -242,6 +242,7 @@ pub async fn setup(props: SetupProps) -> TestContext {
             500_000_000,
             50,
             50,
+            300_000, // max_delegator_slash_ratio: 30%
         )
         .await
         .unwrap();
