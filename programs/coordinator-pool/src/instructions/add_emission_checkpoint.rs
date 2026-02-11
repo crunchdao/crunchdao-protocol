@@ -86,7 +86,10 @@ pub fn add_emission_checkpoint(
             .any(|config| config.crunch == ctx.accounts.crunch.key()),
         CoordinatorPoolError::MissingCrunchFundConfig
     );
-    let total_cruncher_rewards: u64 = cruncher_rewards.iter().map(|c| c.reward_pct).sum();
+    let total_cruncher_rewards: u64 = cruncher_rewards
+        .iter()
+        .try_fold(0u64, |acc, c| acc.checked_add(c.reward_pct))
+        .ok_or(CoordinatorPoolError::GenericOverflow)?;
 
     require_eq!(
         total_cruncher_rewards,
@@ -94,15 +97,20 @@ pub fn add_emission_checkpoint(
         CoordinatorPoolError::InvalidEmissionConfig,
     );
 
-    let total_compute_provider_rewards: u64 =
-        compute_provider_rewards.iter().map(|p| p.reward_pct).sum();
+    let total_compute_provider_rewards: u64 = compute_provider_rewards
+        .iter()
+        .try_fold(0u64, |acc, p| acc.checked_add(p.reward_pct))
+        .ok_or(CoordinatorPoolError::GenericOverflow)?;
     require_eq!(
         total_compute_provider_rewards,
         FRAC_64_MULTIPLIER,
         CoordinatorPoolError::InvalidEmissionConfig,
     );
 
-    let total_data_provider_rewards: u64 = data_provider_rewards.iter().map(|p| p.reward_pct).sum();
+    let total_data_provider_rewards: u64 = data_provider_rewards
+        .iter()
+        .try_fold(0u64, |acc, p| acc.checked_add(p.reward_pct))
+        .ok_or(CoordinatorPoolError::GenericOverflow)?;
     require_eq!(
         total_data_provider_rewards,
         FRAC_64_MULTIPLIER,
