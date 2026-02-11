@@ -5,8 +5,11 @@ use {
 
 pub const UNLOCKING_DURATION: u64 = 1; // 1 epoch
 
-//pub const EPOCH_DURATION: u64 = 60 * 60 * 24 * 7; // 1 week
-pub const EPOCH_DURATION: u64 = 60 * 60 * 24; // 1 day for testing
+pub const EPOCH_DURATION: u64 = if cfg!(feature = "test-epoch") {
+    60 * 60 * 24 // 1 day
+} else {
+    60 * 60 * 24 * 7 // 1 week
+};
 
 /// Computes clock.
 /// Right now it's just the current Unix timestamp divided by the epoch duration.
