@@ -5739,6 +5739,11 @@ export type CoordinatorPool = {
       "value": "\"epoch_claim_record_provider\""
     },
     {
+      "name": "maxDelegatorSlashRatio",
+      "type": "u64",
+      "value": "300000"
+    },
+    {
       "name": "slashEventSeed",
       "type": "string",
       "value": "\"slash-event\""

@@ -1,6 +1,7 @@
 use anchor_lang::prelude::*;
 
 use crate::state::address_index_map::AddressIndexMapper;
+use crate::errors::CoordinatorPoolError;
 use crate::utils::clock::get_current_epoch;
 use crate::{
     constants::*, state::config::CoordinatorPoolConfig,
@@ -58,6 +59,11 @@ pub fn initialize_pool(
     staker_fund_pct: u64,
     max_delegator_slash_ratio: u64,
 ) -> Result<()> {
+    require!(
+        max_delegator_slash_ratio <= 1_000_000,
+        CoordinatorPoolError::InvalidMaxDelegatorSlashRatio
+    );
+
     let global_config: &Account<'_, staking::state::StakingConfig> = &ctx.accounts.config_account;
     let pool_config = &mut ctx.accounts.pool_config;
 

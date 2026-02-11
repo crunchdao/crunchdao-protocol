@@ -5733,6 +5733,11 @@
       "value": "\"epoch_claim_record_provider\""
     },
     {
+      "name": "MAX_DELEGATOR_SLASH_RATIO",
+      "type": "u64",
+      "value": "300000"
+    },
+    {
       "name": "SLASH_EVENT_SEED",
       "type": "string",
       "value": "\"slash-event\""
