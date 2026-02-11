@@ -25,6 +25,7 @@ pub mod coordinator_pool {
         coordinator_max_effective_stake: u64,
         coordinator_fund_pct: u64,
         staker_fund_pct: u64,
+        max_delegator_slash_ratio: u64,
     ) -> Result<()> {
         instructions::admin::initialize_pool::initialize_pool(
             ctx,
@@ -35,6 +36,7 @@ pub mod coordinator_pool {
             coordinator_max_effective_stake,
             coordinator_fund_pct,
             staker_fund_pct,
+            max_delegator_slash_ratio,
         )
     }
 
@@ -170,6 +172,16 @@ pub mod coordinator_pool {
 
     pub fn update_staker_fund_pct(ctx: Context<UpdateConfig>, staker_fund_pct: u64) -> Result<()> {
         instructions::admin::update_config::update_staker_fund_pct(ctx, staker_fund_pct)
+    }
+
+    pub fn update_max_delegator_slash_ratio(
+        ctx: Context<UpdateConfig>,
+        max_delegator_slash_ratio: u64,
+    ) -> Result<()> {
+        instructions::admin::update_config::update_max_delegator_slash_ratio(
+            ctx,
+            max_delegator_slash_ratio,
+        )
     }
 
     pub fn validate_min_stake(ctx: Context<ValidateMinStake>, coordinator: Pubkey) -> Result<()> {

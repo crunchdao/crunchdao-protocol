@@ -149,6 +149,7 @@ export type CoordinatorPoolConfigOptions = {
   coordinatorFundPct: BN;
   stakerFundPct: BN;
   slashCustody: PublicKey;
+  maxDelegatorSlashRatio: BN;
 };
 
 export async function initializeCoordinatorPool(
@@ -256,7 +257,8 @@ export async function initializeCoordinatorPool(
         coordinatorPoolConfigOptions.coordinatorMinActiveStake,
         coordinatorPoolConfigOptions.coordinatorMaxEffectiveStake,
         coordinatorPoolConfigOptions.coordinatorFundPct,
-        coordinatorPoolConfigOptions.stakerFundPct
+        coordinatorPoolConfigOptions.stakerFundPct,
+        coordinatorPoolConfigOptions.maxDelegatorSlashRatio
       )
       .accounts({
         payer: provider.wallet.publicKey,

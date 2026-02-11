@@ -50,3 +50,7 @@ pub const EMISSION_PCT_STAKER_MAX: u8 = 40;
 
 pub const EMISSION_PCT_CRUNCH_MIN: u8 = 20;
 pub const EMISSION_PCT_CRUNCH_MAX: u8 = 100;
+
+// Maximum delegator slash ratio: 30% (300_000 on the 1_000_000 = 100% scale)
+// This matches the highest delegator slash in the tokenomics spec (Fraud Tier: up to 30%)
+pub const MAX_DELEGATOR_SLASH_RATIO: u64 = 300_000;

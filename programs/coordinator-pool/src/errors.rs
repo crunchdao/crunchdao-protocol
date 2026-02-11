@@ -155,4 +155,8 @@ pub enum CoordinatorPoolError {
     CoordinatorNotActive,
     DelegationUnderflow,
     DelegationOverflow,
+    #[msg("Delegator slash ratio exceeds protocol maximum")]
+    DelegatorSlashRatioExceedsProtocolMax,
+    #[msg("Max delegator slash ratio cannot exceed 1,000,000 (100%)")]
+    InvalidMaxDelegatorSlashRatio,
 }

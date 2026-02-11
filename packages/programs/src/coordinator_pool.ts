@@ -1824,6 +1824,10 @@ export type CoordinatorPool = {
         {
           "name": "stakerFundPct",
           "type": "u64"
+        },
+        {
+          "name": "maxDelegatorSlashRatio",
+          "type": "u64"
         }
       ]
     },
@@ -3719,6 +3723,83 @@ export type CoordinatorPool = {
       ]
     },
     {
+      "name": "updateMaxDelegatorSlashRatio",
+      "discriminator": [
+        117,
+        244,
+        58,
+        226,
+        219,
+        79,
+        124,
+        148
+      ],
+      "accounts": [
+        {
+          "name": "rewardProgramAuthority",
+          "signer": true,
+          "relations": [
+            "poolConfig"
+          ]
+        },
+        {
+          "name": "poolConfig",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114,
+                  95,
+                  112,
+                  111,
+                  111,
+                  108,
+                  95,
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103,
+                  95,
+                  118,
+                  51
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "slashCustody"
+        },
+        {
+          "name": "crnchMint"
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "maxDelegatorSlashRatio",
+          "type": "u64"
+        }
+      ]
+    },
+    {
       "name": "updateSlashCustody",
       "discriminator": [
         107,
@@ -4530,6 +4611,16 @@ export type CoordinatorPool = {
     {
       "code": 6086,
       "name": "delegationOverflow"
+    },
+    {
+      "code": 6087,
+      "name": "delegatorSlashRatioExceedsProtocolMax",
+      "msg": "Delegator slash ratio exceeds protocol maximum"
+    },
+    {
+      "code": 6088,
+      "name": "invalidMaxDelegatorSlashRatio",
+      "msg": "Max delegator slash ratio cannot exceed 1,000,000 (100%)"
     }
   ],
   "types": [
@@ -4746,6 +4837,15 @@ export type CoordinatorPool = {
           },
           {
             "name": "stakerFundPct",
+            "type": "u64"
+          },
+          {
+            "name": "maxDelegatorSlashRatio",
+            "docs": [
+              "Maximum slash ratio that can be applied to delegator stake (on 1_000_000 = 100% scale).",
+              "Enforced in create_slash_event to protect passive delegators from disproportionate slashing.",
+              "Default: 300_000 (30%), matching the highest delegator slash tier in the tokenomics spec."
+            ],
             "type": "u64"
           }
         ]
