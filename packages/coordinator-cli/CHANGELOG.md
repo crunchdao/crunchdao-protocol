@@ -1,5 +1,11 @@
 # @crunchdao/coordinator-cli
 
+## 4.4.0
+
+### Minor Changes
+
+- [#397](https://github.com/crunchdao/crunchdao-protocol/pull/397) [`ff38158`](https://github.com/crunchdao/crunchdao-protocol/commit/ff3815843190439375774e51d15549dc91113cef) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Fix build error
+
 ## 4.3.5
 
 ### Patch Changes

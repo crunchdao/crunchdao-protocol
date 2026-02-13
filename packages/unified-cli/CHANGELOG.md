@@ -1,5 +1,13 @@
 # @crunchdao/cli
 
+## 1.2.0
+
+### Minor Changes
+
+- [#397](https://github.com/crunchdao/crunchdao-protocol/pull/397) [`ff38158`](https://github.com/crunchdao/crunchdao-protocol/commit/ff3815843190439375774e51d15549dc91113cef) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Fix build error
+
+- [#396](https://github.com/crunchdao/crunchdao-protocol/pull/396) [`19304b8`](https://github.com/crunchdao/crunchdao-protocol/commit/19304b85936f28a298d619e73e32dc8d44a7bc07) Thanks [@borisnieuwenhuis](https://github.com/borisnieuwenhuis)! - Adds crunch-coordinator init <name> — scaffolds a new coordinator workspace from the coordinator-node-starter template.
+
 ## 1.1.10
 
 ### Patch Changes
