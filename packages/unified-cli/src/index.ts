@@ -3,6 +3,7 @@
 import { Command } from "commander";
 import chalk from "chalk";
 import { addConfigCommands } from "@crunchdao/shared-cli";
+import { initWorkspaceCommand } from "./commands/init";
 import { coordinatorCommand } from "./commands/coordinator";
 import { crunchCommand } from "./commands/crunch";
 import { cruncherCommand } from "./commands/cruncher";
@@ -65,6 +66,7 @@ program.hook("preAction", (thisCommand) => {
 });
 
 // Add command groups
+program.addCommand(initWorkspaceCommand);
 program.addCommand(coordinatorCommand);
 program.addCommand(crunchCommand);
 program.addCommand(cruncherCommand);

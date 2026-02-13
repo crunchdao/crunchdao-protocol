@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { Command } from "commander";
 import { addConfigCommands } from "@crunchdao/shared-cli";
+import { initCrunch } from "./commands/init";
 import { RegisterCommand } from "./commands/register";
 import { GetCommand } from "./commands/get";
 import { GetConfigCommand } from "./commands/get-config";
@@ -64,6 +65,16 @@ program
   .option("-o, --output <format>", "Output format (json)")
   .option("-q, --quiet", "Quiet mode - minimal output")
   .option("-v, --verbose", "Verbose mode - detailed output");
+
+program
+  .command("init")
+  .description("Initialize a new crunch coordinator workspace from template")
+  .argument("<name>", "Challenge slug, e.g. btc-trader")
+  .option("-f, --force", "Overwrite existing target workspace")
+  .option("-o, --output <dir>", "Output directory (default: current directory)")
+  .action((name, options) => {
+    initCrunch(name, options);
+  });
 
 program
   .command("register")
