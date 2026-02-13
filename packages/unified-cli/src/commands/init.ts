@@ -13,8 +13,17 @@ const SLUG_TOKEN = "starter-challenge";
 const MODULE_TOKEN = "starter_challenge";
 
 const BINARY_EXTENSIONS = new Set([
-  ".pyc", ".pyo", ".so", ".dylib", ".whl",
-  ".tar", ".gz", ".zip", ".png", ".jpg", ".pdf",
+  ".pyc",
+  ".pyo",
+  ".so",
+  ".dylib",
+  ".whl",
+  ".tar",
+  ".gz",
+  ".zip",
+  ".png",
+  ".jpg",
+  ".pdf",
 ]);
 
 function isValidSlug(name: string): boolean {
@@ -56,7 +65,7 @@ function cloneTemplate(dest: string): void {
   try {
     execSync(
       `git clone --depth 1 --branch ${TEMPLATE_BRANCH} --filter=blob:none --sparse ` +
-      `https://github.com/${TEMPLATE_REPO}.git ${tmpClone}`,
+        `https://github.com/${TEMPLATE_REPO}.git ${tmpClone}`,
       { stdio: "pipe" }
     );
     execSync(`git -C ${tmpClone} sparse-checkout set ${BASE_DIR}`, { stdio: "pipe" });
@@ -127,10 +136,13 @@ ${helpStyles.heading("Documentation:")}
       }
 
       const mod = name.replace(/-/g, "_");
-      replaceInTree(dest, new Map([
-        [SLUG_TOKEN, name],
-        [MODULE_TOKEN, mod],
-      ]));
+      replaceInTree(
+        dest,
+        new Map([
+          [SLUG_TOKEN, name],
+          [MODULE_TOKEN, mod],
+        ])
+      );
 
       // Rename Python package directory
       const oldPkg = path.join(dest, "challenge", MODULE_TOKEN);
