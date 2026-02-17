@@ -4,11 +4,10 @@ import {
   formatCrunch,
   getCoordinatorPoolConfig,
   getCoordinatorPoolDataProxy,
+  getNetworkConstants,
 } from "@crunchdao/sdk";
 import { PublicKey } from "@solana/web3.js";
 import chalk from "chalk";
-
-const EPOCH_DURATION_SECONDS = 60 * 60 * 24;
 
 export class ShowCoordinatorStatusCommand extends BaseCommand {
   async execute(coordinatorAddress: string): Promise<void> {
@@ -117,7 +116,8 @@ export class ShowCoordinatorStatusCommand extends BaseCommand {
       const seasonsAccount = await this.coordinatorPoolProgram.account.seasons.fetch(seasonsPDA);
       const slot = await this.provider.connection.getSlot();
       const blockTime = await this.provider.connection.getBlockTime(slot);
-      const currentEpoch = blockTime ? Math.floor(blockTime / EPOCH_DURATION_SECONDS) : null;
+      const { EPOCH_DURATION } = getNetworkConstants(this.network);
+      const currentEpoch = blockTime ? Math.floor(blockTime / Number(EPOCH_DURATION)) : null;
 
       if (!currentEpoch) {
         return {

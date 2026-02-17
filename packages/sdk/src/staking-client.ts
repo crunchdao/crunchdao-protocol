@@ -125,7 +125,7 @@ export class StakingClient {
       const seasons = convertBNToBigInt(
         await this.coordinatorPoolProgram.account.seasons.fetch(seasonsAddress)
       );
-      const currentEpoch = await getCurrentEpoch(this.connection);
+      const currentEpoch = await getCurrentEpoch(this.connection, this.network);
       this.activeSeason =
         seasons.seasons.find(
           (season) => season.startEpoch <= currentEpoch && season.endEpoch >= currentEpoch
@@ -189,7 +189,7 @@ export class StakingClient {
       return amountsMap;
     }
 
-    const currentEpoch = await getCurrentEpoch(this.connection);
+    const currentEpoch = await getCurrentEpoch(this.connection, this.network);
 
     for (const position of stakingPositions.getPositions()) {
       const state = getPositionState(position, currentEpoch);
@@ -253,7 +253,7 @@ export class StakingClient {
     if (!stakeAccountPositions) {
       return [];
     }
-    const currentEpoch = await getCurrentEpoch(this.connection);
+    const currentEpoch = await getCurrentEpoch(this.connection, this.network);
 
     // Derive the coordinator PDA from the wallet address
     const coordinatorPDA = getCoordinatorAddress(coordinatorWallet);
@@ -415,7 +415,7 @@ export class StakingClient {
       log.info("No staking positions found for governance unstake");
       return [];
     }
-    const currentEpoch = await getCurrentEpoch(this.connection);
+    const currentEpoch = await getCurrentEpoch(this.connection, this.network);
 
     let remainingAmount = amount;
     const instructionPromises: Promise<TransactionInstruction>[] = [];
@@ -601,7 +601,7 @@ export class StakingClient {
       lowestEpoch = bigintMin(lowestEpoch, maximum);
     }
 
-    const currentEpoch = await getCurrentEpoch(this.connection);
+    const currentEpoch = await getCurrentEpoch(this.connection, this.network);
 
     // Filter out delegationRecord that are up to date
     const filteredCoordinators = coordinators.filter((_, index) => {
@@ -687,7 +687,7 @@ export class StakingClient {
       expiry:
         instructions.lowestEpoch === undefined
           ? undefined
-          : epochToDate(instructions.lowestEpoch + 53n),
+          : epochToDate(instructions.lowestEpoch + 53n, this.network),
       simulationLogs,
     };
   }

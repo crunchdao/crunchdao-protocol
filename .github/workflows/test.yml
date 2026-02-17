@@ -139,13 +139,13 @@ jobs:
           mkdir -p "$SCCACHE_DIR"
           sccache --show-stats || true
 
-          # Build all BPF programs for integration tests
+          # Build all BPF programs for integration tests (with test-epoch for 1-day epoch duration)
           # Must be done after cargo clean to ensure programs are available for integration tests
-          anchor build
+          anchor build -- --features test-epoch
 
           # Run tests with cargo-nextest (generates JUnit in target/nextest/default/)
           # This will fail the build if compilation fails or tests fail
-          cargo nextest run --workspace --no-fail-fast
+          cargo nextest run --workspace --features test-epoch --no-fail-fast
 
           # Verify JUnit XML was generated (fail if missing)
           if [ -f target/nextest/default/junit.xml ]; then

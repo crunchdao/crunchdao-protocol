@@ -1,6 +1,6 @@
 import { Connection } from "@solana/web3.js";
 
-import { EPOCH_DURATION } from "../constants";
+import { getNetworkConstants } from "../config/network-constants";
 
 export const getCurrentSolanaTimestamp = async (connection: Connection) => {
   const slot = await connection.getSlot("finalized");
@@ -11,13 +11,13 @@ export const getCurrentSolanaTimestamp = async (connection: Connection) => {
   return BigInt(blockTime);
 };
 
-export const getCurrentEpoch: (connection: Connection) => Promise<bigint> = async (
-  connection: Connection
-) => {
+export const getCurrentEpoch = async (connection: Connection, network: string): Promise<bigint> => {
   const timestamp = await getCurrentSolanaTimestamp(connection);
+  const { EPOCH_DURATION } = getNetworkConstants(network);
   return timestamp / EPOCH_DURATION;
 };
 
-export const epochToDate = (epoch: bigint): Date => {
+export const epochToDate = (epoch: bigint, network: string): Date => {
+  const { EPOCH_DURATION } = getNetworkConstants(network);
   return new Date(Number(epoch * EPOCH_DURATION * 1000n));
 };
