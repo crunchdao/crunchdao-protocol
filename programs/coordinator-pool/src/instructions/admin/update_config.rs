@@ -92,3 +92,15 @@ pub fn update_slash_custody(ctx: Context<UpdateConfig>) -> Result<()> {
     pool_config.slash_custody = ctx.accounts.slash_custody.key();
     Ok(())
 }
+
+pub fn update_max_delegator_slash_ratio(
+    ctx: Context<UpdateConfig>,
+    max_delegator_slash_ratio: u64,
+) -> Result<()> {
+    require!(
+        max_delegator_slash_ratio <= 1_000_000,
+        CoordinatorPoolError::InvalidMaxDelegatorSlashRatio
+    );
+    ctx.accounts.pool_config.max_delegator_slash_ratio = max_delegator_slash_ratio;
+    Ok(())
+}

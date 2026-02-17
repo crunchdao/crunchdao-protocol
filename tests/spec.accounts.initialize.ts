@@ -185,6 +185,7 @@ export async function initializeCoordinatorPoolIfNeeded(
         coordinatorFundPct: new BN(50),
         stakerFundPct: new BN(50),
         slashCustody: slashCustodyATA.address,
+        maxDelegatorSlashRatio: new BN(300_000), // 30% - matches tokenomics spec max
       };
       log.info("Initializing coordinator pool");
       const tx = await initializeCoordinatorPool(poolProgram, coordinatorPoolConfigOptions);

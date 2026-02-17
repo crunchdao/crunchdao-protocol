@@ -12,6 +12,7 @@ interface InitializePoolOptions {
   coordinatorFundPct: BN;
   stakerFundPct: BN;
   slashCustody: PublicKey;
+  maxDelegatorSlashRatio: BN;
 }
 
 export class SetupCoordinatorDataPool extends BaseCommand {
@@ -28,6 +29,7 @@ export class SetupCoordinatorDataPool extends BaseCommand {
         coordinatorFundPct: options.coordinatorFundPct,
         stakerFundPct: options.stakerFundPct,
         slashCustody: options.slashCustody,
+        maxDelegatorSlashRatio: options.maxDelegatorSlashRatio,
       };
 
       // Call the SDK function

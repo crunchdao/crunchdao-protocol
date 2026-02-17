@@ -66,6 +66,12 @@ pub fn create_slash_event(
         CoordinatorPoolError::InvalidSlashRatio
     );
 
+    // Enforce protocol-level delegator slash cap to protect passive delegators
+    require!(
+        delegate_slash_ratio <= ctx.accounts.pool_config.max_delegator_slash_ratio,
+        CoordinatorPoolError::DelegatorSlashRatioExceedsProtocolMax
+    );
+
     let mut pool_data = ctx.accounts.coordinator_pool_data.load_mut()?;
 
     let coordinator_index = pool_data.get_coordinator_index(&ctx.accounts.coordinator.key())?;

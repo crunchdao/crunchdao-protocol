@@ -34,3 +34,4 @@ pub use remove_delegation_instruction::remove_delegation;
 pub use set_coordinator_emission_config_instruction::set_coordinator_emission_config;
 pub use set_crunch_emission_config_instruction::set_crunch_emission_config;
 pub use slash_instruction::slash;
+pub use update_pool_config_instruction::update_max_delegator_slash_ratio;
