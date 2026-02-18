@@ -35,7 +35,7 @@ program
   .name("crunch-cli")
   .description("Crunch Protocol CLI")
   .version(version)
-  .option("-n, --network <network>", "Solana network to use", "devnet")
+  .option("-n, --network <network>", "Solana network to use")
   .option("-w, --wallet <path>", "Path to wallet keypair")
   .option("-u, --url <url>", "Custom RPC URL")
   .option("-m, --multisig <address>", "Squads multisig address")
