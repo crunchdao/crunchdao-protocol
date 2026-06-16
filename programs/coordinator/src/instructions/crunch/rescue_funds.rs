@@ -1,7 +1,7 @@
 use anchor_lang::prelude::*;
 
 use crate::errors::ErrorCode;
-use crate::{constants::CRUNCH_SEED, Crunch};
+use crate::{constants::{CRUNCH_SEED, COORDINATOR_SEED}, Crunch, Coordinator};
 use anchor_spl::token::{self, CloseAccount, Mint, Token, TokenAccount, Transfer};
 
 #[derive(Accounts)]
@@ -11,9 +11,16 @@ pub struct RescueFunds<'info> {
     pub signer: Signer<'info>,
 
     #[account(
+        seeds = [COORDINATOR_SEED.as_bytes(), signer.key().as_ref()],
+        bump = coordinator.bump,
+    )]
+    pub coordinator: Account<'info, Coordinator>,
+
+    #[account(
         seeds = [CRUNCH_SEED.as_bytes(), crunch_name.as_bytes()],
         bump = crunch.bump,
-        has_one = reward_vault
+        has_one = reward_vault,
+        has_one = coordinator @ ErrorCode::OnlyCoordinatorCanRescueFunds,
     )]
     pub crunch: Account<'info, Crunch>,
 
@@ -22,20 +29,20 @@ pub struct RescueFunds<'info> {
         seeds = [CRUNCH_SEED.as_bytes(), crunch.name.as_bytes()],
         bump = crunch.bump,
     )]
-    pub crunch_authority: AccountInfo<'info>, // J5duvei...
+    pub crunch_authority: AccountInfo<'info>, // numinous_v12:J5duvei...
 
     #[account(
         mut,
         associated_token::mint = usdc_mint,
         associated_token::authority = crunch_authority,
     )]
-    pub stray_token_account: Account<'info, TokenAccount>, // C2t3gw...
+    pub stray_token_account: Account<'info, TokenAccount>, // numinous_v12:C2t3gw...
 
     #[account(
         mut,
         address = crunch.reward_vault,
     )]
-    pub reward_vault: Account<'info, TokenAccount>, // Bc8z8y...
+    pub reward_vault: Account<'info, TokenAccount>, // numinous_v12:Bc8z8y...
 
     pub usdc_mint: Account<'info, Mint>,
     pub token_program: Program<'info, Token>,

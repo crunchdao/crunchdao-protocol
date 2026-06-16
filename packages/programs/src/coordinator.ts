@@ -2682,6 +2682,36 @@ export type Coordinator = {
           "signer": true
         },
         {
+          "name": "coordinator",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  111,
+                  114,
+                  100,
+                  105,
+                  110,
+                  97,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "signer"
+              }
+            ]
+          },
+          "relations": [
+            "crunch"
+          ]
+        },
+        {
           "name": "crunch",
           "pda": {
             "seeds": [
@@ -4610,6 +4640,11 @@ export type Coordinator = {
       "code": 6041,
       "name": "cannotRescueIntoSelf",
       "msg": "Cannot rescue funds into the same account"
+    },
+    {
+      "code": 6042,
+      "name": "onlyCoordinatorCanRescueFunds",
+      "msg": "Only the coordinator can rescue funds"
     }
   ],
   "types": [

@@ -86,4 +86,6 @@ pub enum ErrorCode {
     InvalidCertificateHash,
     #[msg("Cannot rescue funds into the same account")]
     CannotRescueIntoSelf,
+    #[msg("Only the coordinator can rescue funds")]
+    OnlyCoordinatorCanRescueFunds,
 }

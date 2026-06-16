@@ -22,7 +22,7 @@ import {
   getOrCreateAssociatedTokenAccount,
 } from "@solana/spl-token/";
 import { PublicKey, Transaction } from "@solana/web3.js";
-import { initializeSeasons, initializeTestAccounts } from "./spec.accounts.initialize";
+import { initializeSeasons, initializeTestAccounts, preparePoolForCoordinator } from "./spec.accounts.initialize";
 import { setupCoordinatorPoolProgram, setupProgram } from "./spec.utils";
 
 export const USER_WITHTOKENACCOUNTS_KEYPAIR = loadKeypair(
@@ -32,12 +32,13 @@ export const USER_WITHTOKENACCOUNTS_KEYPAIR = loadKeypair(
 setLevel("silent");
 
 const USER_HACKER_UNREGISTERED_KEYPAIR = loadKeypair("./accounts/user-unregistered.json");
+const COORDINATOR_HACKER_KEYPAIR = loadKeypair("./accounts/coordinator-hacker.json");
 const USER_KEYPAIR = loadKeypair("./accounts/user.json");
 const COORDINATOR_KEYPAIR_FOR_CRUNCH = loadKeypair("./accounts/staking_coordinator.json");
 const AUTHORITY_KEYPAIR = loadKeypair("./accounts/deploy-keypair.json");
 const FOUNDATION_KEYPAIR = loadKeypair("./accounts/foundation_wallet.json");
 
-describe("Crunch lifecycle", () => {
+describe("Crunch Rescue funds", () => {
   const crunchName = "help-me-rescue";
 
   let crunchAddress: PublicKey;
@@ -83,6 +84,8 @@ describe("Crunch lifecycle", () => {
 
     //only this user needs to have some sol, otherwise cannot create a TokenAccount
     await requestAirdrop(connection, USER_HACKER_UNREGISTERED_KEYPAIR.publicKey, 1);
+
+    await requestAirdrop(connection, COORDINATOR_HACKER_KEYPAIR.publicKey, 1);
 
     log.info(
       "KEYPAIRS:: authority, coordinator, cruncher",
@@ -135,18 +138,26 @@ describe("Crunch lifecycle", () => {
 
     const stakingAdminPoolProgram = await setupCoordinatorPoolProgram(FOUNDATION_KEYPAIR);
     await initializeSeasons(stakingAdminPoolProgram);
-  });
 
-  it("rescues USDC from a stray ATA created by Squads into the real reward vault", async () => {
-    const program = crunchServiceWithCoordinatorWallet.getProgram();
-    const connection = program.provider.connection;
-    const config = await crunchAccountService.getCoordinatorConfig();
-
-    await registerCoordinator(program, "hacker coordinator");
+    await registerCoordinator(program, "coordinator for rescue spec");
     await approveCoordinator(
       crunchServiceWithAuthorityWallet.getProgram(),
       COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey
     );
+    await preparePoolForCoordinator(COORDINATOR_KEYPAIR_FOR_CRUNCH);
+  });
+
+  it("Setup everything", async () => {
+    const program = crunchServiceWithCoordinatorWallet.getProgram();
+    const connection = program.provider.connection;
+    const config = await crunchAccountService.getCoordinatorConfig();
+
+    const coordinatorAddress = crunchAccountService.getCoordinatorAddress(
+      COORDINATOR_KEYPAIR_FOR_CRUNCH.publicKey
+    );
+    const coordinatorAccount = await program.account.coordinator.fetchNullable(coordinatorAddress);
+    log.info("coordinator account", coordinatorAccount);
+    expect(coordinatorAccount).not.toBeNull();
 
     const payoutAmount = 100;
     await crunchServiceWithCoordinatorWallet.createCrunch({
@@ -154,6 +165,40 @@ describe("Crunch lifecycle", () => {
       payoutAmount,
       maxModelsPerCruncher: 1,
     });
+
+    await getOrCreateAssociatedTokenAccount(
+      connection,
+      AUTHORITY_KEYPAIR, // payer
+      config.usdcMint,
+      crunchAddress, // owner = crunch PDA (like Squads did)
+      true, // allowOwnerOffCurve
+      undefined,
+      undefined,
+      TOKEN_PROGRAM_ID,
+      ASSOCIATED_TOKEN_PROGRAM_ID
+    );
+  });
+
+  it("fails to rescue funds with the wrong coordinator", async () => {
+    const crunchServiceWithHackerWallet = CrunchDirectExecutionWrapper.createForKeypair(
+      COORDINATOR_HACKER_KEYPAIR
+    );
+
+    await registerCoordinator(crunchServiceWithHackerWallet.getProgram(), "hacker coordinator for rescue");
+    await approveCoordinator(
+      crunchServiceWithAuthorityWallet.getProgram(),
+      COORDINATOR_HACKER_KEYPAIR.publicKey
+    );
+
+    await expect(async () => {
+      await crunchServiceWithHackerWallet.rescueFunds(crunchName, true);
+    }).rejects.toThrow("OnlyCoordinatorCanRescueFunds");
+  });
+
+  it("rescues USDC from a stray ATA created by Squads into the real reward vault", async () => {
+    const program = crunchServiceWithCoordinatorWallet.getProgram();
+    const connection = program.provider.connection;
+    const config = await crunchAccountService.getCoordinatorConfig();
 
     // Get the crunch and its intended reward vault (the custom PDA vault)
     const crunch = await crunchAccountService.getCrunch(crunchAddress);
@@ -169,18 +214,6 @@ describe("Crunch lifecycle", () => {
     );
 
     const STRAY_AMOUNT = 42_000_000; // 42 USDC
-
-    await getOrCreateAssociatedTokenAccount(
-      connection,
-      AUTHORITY_KEYPAIR, // payer
-      config.usdcMint,
-      crunchAddress, // owner = crunch PDA (like Squads did)
-      true, // allowOwnerOffCurve
-      undefined,
-      undefined,
-      TOKEN_PROGRAM_ID,
-      ASSOCIATED_TOKEN_PROGRAM_ID
-    );
 
     async function depositToTokenAccount(tokenAccount: PublicKey, amount: number) {
       const coordinatorUsdcAta = getAssociatedTokenAddressSync(
