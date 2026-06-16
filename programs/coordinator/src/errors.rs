@@ -84,4 +84,6 @@ pub enum ErrorCode {
     InvalidCertificateSlot,
     #[msg("Invalid certificate hash (must not be all zeros)")]
     InvalidCertificateHash,
+    #[msg("Cannot rescue funds into the same account")]
+    CannotRescueIntoSelf,
 }

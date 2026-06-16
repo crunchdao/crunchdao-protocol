@@ -31,5 +31,8 @@ pub use checkpoint_util::*;
 pub mod register_cruncher;
 pub use register_cruncher::*;
 
+pub mod rescue_funds;
+pub use rescue_funds::*;
+
 pub mod sweep_token_accounts;
 pub use sweep_token_accounts::*;
