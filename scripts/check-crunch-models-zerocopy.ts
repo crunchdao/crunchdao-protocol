@@ -110,7 +110,9 @@ async function main() {
       process.exit(1);
     }
   }
-  console.log(`✅ Sample models (idx ${checkpoints.join(", ")}) match between legacy and zero-copy`);
+  console.log(
+    `✅ Sample models (idx ${checkpoints.join(", ")}) match between legacy and zero-copy`
+  );
 
   console.log(`\n🎉 Migration verified for "${crunchName}". Cap is now 5000 models.`);
 }

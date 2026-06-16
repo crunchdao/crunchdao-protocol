@@ -18,13 +18,7 @@
 // The keypair must be a Squads member with proposal permission, and have ~1.4 SOL
 // to cover the zero-copy account rent.
 
-import {
-  Connection,
-  Keypair,
-  PublicKey,
-  SystemProgram,
-  Transaction,
-} from "@solana/web3.js";
+import { Connection, Keypair, PublicKey, SystemProgram, Transaction } from "@solana/web3.js";
 import { AnchorProvider, Program, Wallet } from "@coral-xyz/anchor";
 import { MultisigService } from "@crunchdao/sdk";
 import * as fs from "fs";
@@ -38,8 +32,7 @@ const CRUNCH_MODELS_ZEROCOPY_SPACE = 200_000;
 async function main() {
   const crunchName = process.argv[2];
   const multisigAddressStr = process.argv[3];
-  const keypairPath =
-    process.argv[4] || path.join(os.homedir(), ".config/solana/id-mainnet.json");
+  const keypairPath = process.argv[4] || path.join(os.homedir(), ".config/solana/id-mainnet.json");
   const network = process.argv[5] || "mainnet";
 
   if (!crunchName || !multisigAddressStr) {
@@ -52,10 +45,10 @@ async function main() {
   const rpcUrl = network.startsWith("http")
     ? network
     : network === "mainnet"
-      ? "https://api.mainnet-beta.solana.com"
-      : network === "devnet"
-        ? "https://api.devnet.solana.com"
-        : "http://127.0.0.1:8899";
+    ? "https://api.mainnet-beta.solana.com"
+    : network === "devnet"
+    ? "https://api.devnet.solana.com"
+    : "http://127.0.0.1:8899";
 
   const connection = new Connection(rpcUrl, {
     commitment: "confirmed",
@@ -110,9 +103,7 @@ async function main() {
   // Abort if already migrated.
   const cfgInfo = await connection.getAccountInfo(crunchModelsConfigPda);
   if (cfgInfo) {
-    const cfg = await (program.account as any).crunchModelsConfig.fetch(
-      crunchModelsConfigPda
-    );
+    const cfg = await (program.account as any).crunchModelsConfig.fetch(crunchModelsConfigPda);
     if (cfg.crunchModelsZerocopyAddress) {
       console.error(
         `\nAborting: zero-copy already set up at ${cfg.crunchModelsZerocopyAddress.toBase58()}`
@@ -132,17 +123,19 @@ async function main() {
   fs.writeFileSync(backupPath, JSON.stringify(Array.from(zeroCopyKp.secretKey)));
   console.log(`\nZero-copy account:       ${zeroCopyKp.publicKey.toBase58()}`);
   console.log(`Keypair backup saved to: ${backupPath}`);
-  console.log(`   (keep it until the Squads proposal is executed — needed if phase 2 needs replay)`);
-
-  const lamports = await connection.getMinimumBalanceForRentExemption(
-    CRUNCH_MODELS_ZEROCOPY_SPACE
+  console.log(
+    `   (keep it until the Squads proposal is executed — needed if phase 2 needs replay)`
   );
+
+  const lamports = await connection.getMinimumBalanceForRentExemption(CRUNCH_MODELS_ZEROCOPY_SPACE);
   console.log(`Rent (lamports):         ${lamports}  (≈ ${(lamports / 1e9).toFixed(3)} SOL)`);
 
   const proposerBalance = await connection.getBalance(proposer.publicKey);
   if (proposerBalance < lamports + 10_000_000) {
     console.error(
-      `\nAborting: proposer balance ${proposerBalance / 1e9} SOL < required ${(lamports + 10_000_000) / 1e9} SOL`
+      `\nAborting: proposer balance ${proposerBalance / 1e9} SOL < required ${
+        (lamports + 10_000_000) / 1e9
+      } SOL`
     );
     process.exit(1);
   }
