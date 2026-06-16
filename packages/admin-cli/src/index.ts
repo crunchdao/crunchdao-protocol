@@ -639,6 +639,7 @@ tournamentCommand
 const coordinatorPoolCommand = program
   .command("coordinator-pool")
   .description("Coordinator Pool Management");
+
 coordinatorPoolCommand
   .command("initialize-pool-data")
   .description("Initialize Coordinator Pool Data")
@@ -656,6 +657,10 @@ coordinatorPoolCommand
   .requiredOption("--max-effective-stake <amount>", "Max effective stake (in whole CRNCH tokens)")
   .requiredOption("--coordinator-fund-pct <percentage>", "Coordinator fund percentage (0-100)")
   .requiredOption("--staker-fund-pct <percentage>", "Staker fund percentage (0-100)")
+  .requiredOption(
+    "--max-delegator-slash-ratio <ratio>",
+    "Max delegator slash ratio (0-1, scaled by 1,000,000)"
+  )
   .action(async (cmdOptions) => {
     const opts = program.opts();
     const cmd = new SetupCoordinatorDataPool(opts);
@@ -681,6 +686,9 @@ coordinatorPoolCommand
       coordinatorFundPct: new BN(cmdOptions.coordinatorFundPct).mul(new BN(PERCENTAGE_MULTIPLIER)),
       stakerFundPct: new BN(cmdOptions.stakerFundPct).mul(new BN(PERCENTAGE_MULTIPLIER)),
       slashCustody: new PublicKey(cmdOptions.slashCustody),
+      maxDelegatorSlashRatio: new BN(cmdOptions.maxDelegatorSlashRatio).mul(
+        new BN(PERCENTAGE_MULTIPLIER)
+      ),
     });
   });
 
