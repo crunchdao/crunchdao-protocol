@@ -22,7 +22,11 @@ import {
   getOrCreateAssociatedTokenAccount,
 } from "@solana/spl-token/";
 import { PublicKey, Transaction } from "@solana/web3.js";
-import { initializeSeasons, initializeTestAccounts, preparePoolForCoordinator } from "./spec.accounts.initialize";
+import {
+  initializeSeasons,
+  initializeTestAccounts,
+  preparePoolForCoordinator,
+} from "./spec.accounts.initialize";
 import { setupCoordinatorPoolProgram, setupProgram } from "./spec.utils";
 
 export const USER_WITHTOKENACCOUNTS_KEYPAIR = loadKeypair(
@@ -184,7 +188,10 @@ describe("Crunch Rescue funds", () => {
       COORDINATOR_HACKER_KEYPAIR
     );
 
-    await registerCoordinator(crunchServiceWithHackerWallet.getProgram(), "hacker coordinator for rescue");
+    await registerCoordinator(
+      crunchServiceWithHackerWallet.getProgram(),
+      "hacker coordinator for rescue"
+    );
     await approveCoordinator(
       crunchServiceWithAuthorityWallet.getProgram(),
       COORDINATOR_HACKER_KEYPAIR.publicKey

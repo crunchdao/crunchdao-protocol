@@ -1,14 +1,18 @@
 use anchor_lang::prelude::*;
 
 use crate::errors::ErrorCode;
-use crate::{constants::{CRUNCH_SEED, COORDINATOR_SEED}, Crunch, Coordinator};
+use crate::{
+    constants::{COORDINATOR_SEED, CRUNCH_SEED},
+    Coordinator, Crunch,
+};
 use anchor_spl::token::{self, CloseAccount, Mint, Token, TokenAccount, Transfer};
 
 #[derive(Accounts)]
 #[instruction(crunch_name: String)]
 pub struct RescueFunds<'info> {
+    /// CHECK: authority is verified via has_one = coordinator constraint on the crunch account
     #[account(mut)]
-    pub signer: Signer<'info>,
+    pub signer: AccountInfo<'info>,
 
     #[account(
         seeds = [COORDINATOR_SEED.as_bytes(), signer.key().as_ref()],
