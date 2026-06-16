@@ -124,6 +124,30 @@ crunch-cruncher --help
 
 5. Run deployment workflow in GitHub Actions
 
+### Backup the Mainnet version
+
+To make a backup:
+
+```bash
+mkdir ./backups/
+solana program dump <PROGRAM_ID> ./backups/coordinator-backup-$(date +%Y%m%d).so --url mainnet-beta
+```
+
+To restore it:
+
+```bash
+# Write the backup binary to a new buffer
+solana program write-buffer ./backups/coordinator-backup-YYYYMMDD.so \
+  --keypair ./accounts/deploy-keypair.json \
+  --url mainnet-beta
+
+# Transfer buffer authority to Squads vault
+solana program set-buffer-authority <BUFFER_ADDRESS> \
+  --new-buffer-authority <SQUADS_VAULT_ADDRESS> \
+  --keypair ./accounts/deploy-keypair.json \
+  --url mainnet-beta
+```
+
 ## Setup the fee relayers
 We use TurnKey for fee relaying.
 Basically, the cruncher’s transactions get paid from the foundation’s wallet.
