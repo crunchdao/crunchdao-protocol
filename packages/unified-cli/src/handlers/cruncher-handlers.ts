@@ -3,6 +3,8 @@ import chalk from "chalk";
 import {
   CruncherServiceWithContext,
   CrunchAccountServiceWithContext,
+  CrunchModelsService,
+  clientConfigFromProgram,
   DesiredState,
   HardwareType,
   formatMicroUsdcToUsdc,
@@ -426,19 +428,26 @@ export class ModelGetCrunchModelsHandler extends EnhancedBaseCommand {
       });
 
       const crunchAddress = crunchAccountService.getCrunchAddress(crunchName);
-      const crunchModels = await crunchAccountService.getCrunchModels(crunchAddress);
+      const crunchModelsService = new CrunchModelsService(
+        crunchAddress,
+        clientConfigFromProgram(this.coordinatorProgram)
+      );
+      const models = await crunchModelsService.getCrunchModels();
 
       if (this.resolvedOptions.output === "json") {
         this.output({
           crunchName,
-          address: crunchModels.address.toBase58(),
-          models: crunchModels.account.models,
+          models: models.map((m) => ({
+            modelKey: m.modelKey.toBase58(),
+            cruncherIndex: m.cruncherIndex,
+            desiredState: m.desiredState,
+          })),
         });
       } else {
         console.log(chalk.cyan.bold(`\n📋 Models in "${crunchName}"`));
         console.log(chalk.gray("═".repeat(80)));
 
-        if (crunchModels.account.models.length === 0) {
+        if (models.length === 0) {
           console.log(chalk.yellow("No models registered yet.\n"));
           return;
         }
@@ -451,18 +460,17 @@ export class ModelGetCrunchModelsHandler extends EnhancedBaseCommand {
           tableHeader("State"),
         ]);
 
-        crunchModels.account.models.forEach((model: any, index: number) => {
-          const state = Object.keys(model.desiredState)[0] || "unknown";
+        models.forEach((model, index) => {
           table.push([
             chalk.white((index + 1).toString()),
             formatAddressWithLink(model.modelKey.toBase58(), this.network),
             chalk.white(model.cruncherIndex.toString()),
-            chalk.cyan(state),
+            chalk.cyan(model.desiredState),
           ]);
         });
 
         console.log(table.toString());
-        console.log(chalk.gray(`\nTotal: ${crunchModels.account.models.length} models\n`));
+        console.log(chalk.gray(`\nTotal: ${models.length} models\n`));
       }
     } catch (error) {
       this.handleError(error);

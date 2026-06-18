@@ -2,6 +2,8 @@ import { PublicKey } from "@solana/web3.js";
 import chalk from "chalk";
 import {
   CrunchAccountServiceWithContext,
+  CrunchModelsService,
+  clientConfigFromProgram,
   formatMicroUsdcToUsdc,
   getPayoutClaimRecordAddress,
   isAccountDoesNotExistError,
@@ -86,8 +88,11 @@ export class GetCruncherCommand extends EnhancedBaseCommand {
       // Fetch crunch models to find models for this cruncher
       let cruncherModels: any[] = [];
       try {
-        const crunchModelsAccount = await crunchAccountService.getCrunchModels(crunchAddress);
-        const allModels = crunchModelsAccount.account.models;
+        const crunchModelsService = new CrunchModelsService(
+          crunchAddress,
+          clientConfigFromProgram(this.coordinatorProgram)
+        );
+        const allModels = await crunchModelsService.getCrunchModels();
         cruncherModels = allModels.filter((model: any) => model.cruncherIndex === cruncherIndex);
       } catch (error) {
         if (!isAccountDoesNotExistError(error)) {
@@ -104,7 +109,7 @@ export class GetCruncherCommand extends EnhancedBaseCommand {
             modelDetails.push({
               id: modelAccount.id,
               address: activeModel.modelKey.toString(),
-              desiredState: Object.keys(activeModel.desiredState)[0] || "unknown",
+              desiredState: activeModel.desiredState,
               submissionId: modelAccount.submissionId,
             });
           }
@@ -112,7 +117,7 @@ export class GetCruncherCommand extends EnhancedBaseCommand {
           modelDetails.push({
             id: "Unknown",
             address: activeModel.modelKey.toString(),
-            desiredState: Object.keys(activeModel.desiredState)[0] || "unknown",
+            desiredState: activeModel.desiredState,
             submissionId: "",
           });
         }
