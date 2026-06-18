@@ -151,6 +151,9 @@ describe("Crunch Rescue funds", () => {
     await preparePoolForCoordinator(COORDINATOR_KEYPAIR_FOR_CRUNCH);
   });
 
+  const CRUNCH_AUTHORITY_SEED = "crunch_deposit_authority";
+  let rewardVaultAuthority: PublicKey;
+
   it("Setup everything", async () => {
     const program = crunchServiceWithCoordinatorWallet.getProgram();
     const connection = program.provider.connection;
@@ -170,11 +173,26 @@ describe("Crunch Rescue funds", () => {
       maxModelsPerCruncher: 1,
     });
 
+    [rewardVaultAuthority] = PublicKey.findProgramAddressSync(
+      [Buffer.from(CRUNCH_AUTHORITY_SEED), crunchAddress.toBuffer()],
+      program.programId
+    );
+
+    console.log("crunchAddress:", crunchAddress.toBase58());
+    console.log("rewardVaultAuthority:", rewardVaultAuthority.toBase58());
+
+    const strayAta = getAssociatedTokenAddressSync(
+      config.usdcMint,
+      rewardVaultAuthority,
+      true
+    );
+    console.log("expected strayAta:", strayAta.toBase58());
+
     await getOrCreateAssociatedTokenAccount(
       connection,
       AUTHORITY_KEYPAIR, // payer
       config.usdcMint,
-      crunchAddress, // owner = crunch PDA (like Squads did)
+      rewardVaultAuthority, // owner = crunch PDA (like Squads did)
       true, // allowOwnerOffCurve
       undefined,
       undefined,
@@ -216,7 +234,7 @@ describe("Crunch Rescue funds", () => {
     // then send USDC to it instead of to the real reward vault
     const strayAtaAddress = getAssociatedTokenAddressSync(
       config.usdcMint,
-      crunchAddress, // the crunch PDA is the "wallet" here
+      rewardVaultAuthority, // the crunch PDA is the "wallet" here
       true // allowOwnerOffCurve = true since it's a PDA
     );
 
@@ -249,6 +267,11 @@ describe("Crunch Rescue funds", () => {
 
     const strayAtaBefore = await getAccount(connection, strayAtaAddress);
     expect(Number(strayAtaBefore.amount)).toBe(STRAY_AMOUNT);
+
+    console.log("crunch key:", crunchAddress.toBase58());
+    console.log("reward_vault:", crunch.rewardVault.toBase58());
+
+    console.log("reward_vault_authority:", rewardVaultAuthority.toBase58());
 
     // Now call the rescue instruction
     await crunchServiceWithCoordinatorWallet.rescueFunds(crunchName, true);

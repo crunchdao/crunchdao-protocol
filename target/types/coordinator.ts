@@ -2733,7 +2733,7 @@ export type Coordinator = {
           }
         },
         {
-          "name": "crunchAuthority",
+          "name": "rewardVaultAuthority",
           "pda": {
             "seeds": [
               {
@@ -2744,13 +2744,30 @@ export type Coordinator = {
                   117,
                   110,
                   99,
-                  104
+                  104,
+                  95,
+                  100,
+                  101,
+                  112,
+                  111,
+                  115,
+                  105,
+                  116,
+                  95,
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121
                 ]
               },
               {
                 "kind": "account",
-                "path": "crunch.name",
-                "account": "crunch"
+                "path": "crunch"
               }
             ]
           }
@@ -2762,7 +2779,7 @@ export type Coordinator = {
             "seeds": [
               {
                 "kind": "account",
-                "path": "crunchAuthority"
+                "path": "rewardVaultAuthority"
               },
               {
                 "kind": "const",

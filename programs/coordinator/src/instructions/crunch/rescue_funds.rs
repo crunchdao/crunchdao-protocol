@@ -1,5 +1,6 @@
 use anchor_lang::prelude::*;
 
+use crate::constants::CRUNCH_AUTHORITY_SEED;
 use crate::errors::ErrorCode;
 use crate::{
     constants::{COORDINATOR_SEED, CRUNCH_SEED},
@@ -28,25 +29,25 @@ pub struct RescueFunds<'info> {
     )]
     pub crunch: Account<'info, Crunch>,
 
-    /// CHECK: The crunch PDA itself, acts as authority of the stray ATA
+    /// CHECK: This AccountInfo is safe because it's a checked PDA
     #[account(
-        seeds = [CRUNCH_SEED.as_bytes(), crunch.name.as_bytes()],
-        bump = crunch.bump,
+        seeds = [CRUNCH_AUTHORITY_SEED.as_bytes(), crunch.key().as_ref()],
+        bump = crunch.reward_vault_authority_bump
     )]
-    pub crunch_authority: AccountInfo<'info>, // numinous_v12:J5duvei...
+    pub reward_vault_authority: AccountInfo<'info>, // numinous_v12:J5duvei...
 
     #[account(
         mut,
         associated_token::mint = usdc_mint,
-        associated_token::authority = crunch_authority,
+        associated_token::authority = reward_vault_authority,
     )]
-    pub stray_token_account: Account<'info, TokenAccount>, // numinous_v12:C2t3gw...
+    pub stray_token_account: Account<'info, TokenAccount>, // numinous_v12:Bc8z8y...
 
     #[account(
         mut,
         address = crunch.reward_vault,
     )]
-    pub reward_vault: Account<'info, TokenAccount>, // numinous_v12:Bc8z8y...
+    pub reward_vault: Account<'info, TokenAccount>, // numinous_v12:C2t3gw...
 
     pub usdc_mint: Account<'info, Mint>,
     pub token_program: Program<'info, Token>,
@@ -60,11 +61,11 @@ pub fn rescue_funds(ctx: Context<RescueFunds>, close_stray_account: bool) -> Res
 
     let amount = ctx.accounts.stray_token_account.amount;
 
-    let crunch_name = ctx.accounts.crunch.name.clone();
+    let crunch_key = ctx.accounts.crunch.key();
     let seeds = &[
-        CRUNCH_SEED.as_bytes(),
-        crunch_name.as_bytes(),
-        &[ctx.accounts.crunch.bump],
+        CRUNCH_AUTHORITY_SEED.as_bytes(),
+        crunch_key.as_ref(),
+        &[ctx.accounts.crunch.reward_vault_authority_bump],
     ];
     let signer_seeds = &[&seeds[..]];
 
@@ -74,7 +75,7 @@ pub fn rescue_funds(ctx: Context<RescueFunds>, close_stray_account: bool) -> Res
             Transfer {
                 from: ctx.accounts.stray_token_account.to_account_info(),
                 to: ctx.accounts.reward_vault.to_account_info(),
-                authority: ctx.accounts.crunch_authority.to_account_info(),
+                authority: ctx.accounts.reward_vault_authority.to_account_info(),
             },
             signer_seeds,
         ),
@@ -82,14 +83,12 @@ pub fn rescue_funds(ctx: Context<RescueFunds>, close_stray_account: bool) -> Res
     )?;
 
     if close_stray_account {
-        // close the stray account to recover SOL rent
-
         token::close_account(CpiContext::new_with_signer(
             ctx.accounts.token_program.to_account_info(),
             CloseAccount {
                 account: ctx.accounts.stray_token_account.to_account_info(),
                 destination: ctx.accounts.signer.to_account_info(),
-                authority: ctx.accounts.crunch_authority.to_account_info(),
+                authority: ctx.accounts.reward_vault_authority.to_account_info(),
             },
             signer_seeds,
         ))?;
