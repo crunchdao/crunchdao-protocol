@@ -181,11 +181,7 @@ describe("Crunch Rescue funds", () => {
     console.log("crunchAddress:", crunchAddress.toBase58());
     console.log("rewardVaultAuthority:", rewardVaultAuthority.toBase58());
 
-    const strayAta = getAssociatedTokenAddressSync(
-      config.usdcMint,
-      rewardVaultAuthority,
-      true
-    );
+    const strayAta = getAssociatedTokenAddressSync(config.usdcMint, rewardVaultAuthority, true);
     console.log("expected strayAta:", strayAta.toBase58());
 
     await getOrCreateAssociatedTokenAccount(
