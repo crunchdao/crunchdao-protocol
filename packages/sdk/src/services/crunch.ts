@@ -142,6 +142,11 @@ export type CrunchService = {
   ) => Promise<TransactionInstruction>;
   getCrunch: (crunchName: string) => Promise<CrunchGetData>;
   createTokenAccounts: (crunchers: Set<PublicKey>) => Promise<void>;
+  rescueFunds: (
+    crunchName: string,
+    closeStrayAccount: boolean,
+    signer: PublicKey
+  ) => Promise<TransactionInstruction>;
 };
 
 type CrunchContext = {
@@ -390,6 +395,22 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
         );
       })
     );
+  }
+
+  async function rescueFunds(
+    crunchName: string,
+    closeStrayAccount: boolean,
+    signer: PublicKey
+  ): Promise<TransactionInstruction> {
+    const config = await crunchAccountService.getCoordinatorConfig();
+
+    return await program.methods
+      .rescueFunds(crunchName, closeStrayAccount)
+      .accounts({
+        usdcMint: config.usdcMint,
+        signer: signer,
+      })
+      .instruction();
   }
 
   async function getCruncherAddressToNameMap(
@@ -667,5 +688,6 @@ export const CrunchServiceWithContext = function (context: CrunchContext): Crunc
     sweepTokenAccountsInstruction,
     getCrunch,
     createTokenAccounts,
+    rescueFunds,
   };
 };

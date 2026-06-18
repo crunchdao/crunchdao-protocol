@@ -128,4 +128,14 @@ export class CrunchDirectExecutionWrapper {
   public async createTokenAccounts(crunchers: Set<PublicKey>) {
     return await this.crunchService.createTokenAccounts(crunchers);
   }
+
+  public async rescueFunds(crunchName: string, closeStrayAccount: boolean) {
+    const instruction = await this.crunchService.rescueFunds(
+      crunchName,
+      closeStrayAccount,
+      this.provider.wallet.publicKey
+    );
+    const tx = new Transaction().add(instruction);
+    return await this.provider.sendAndConfirm(tx);
+  }
 }

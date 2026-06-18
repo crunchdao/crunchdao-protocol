@@ -1,44 +1,45 @@
-import { Command } from "commander";
-import { PublicKey } from "@solana/web3.js";
-import { getAccount } from "@solana/spl-token";
-import chalk from "chalk";
+import {
+  formatMicroUsdcToUsdc,
+  getCrunchesForCoordinatorWallet,
+  getRewardVaultAuthorityAddress,
+  log,
+} from "@crunchdao/sdk";
 import {
   EnhancedBaseCommand,
   createTable,
   formatAddressWithLink,
   tableHeader,
 } from "@crunchdao/shared-cli";
+import { getAccount } from "@solana/spl-token";
+import { PublicKey } from "@solana/web3.js";
+import chalk from "chalk";
+import { Command } from "commander";
+import { CheckPrizeAtasCommand } from "../../../coordinator-cli/src/commands/check-prize-atas";
+import { CheckpointCommand as CheckpointFullCommand } from "../../../coordinator-cli/src/commands/checkpoint";
+import { EmissionCheckpointCommand } from "../../../coordinator-cli/src/commands/emission-checkpoint";
+import { MapCruncherAddressesCommand } from "../../../coordinator-cli/src/commands/map-cruncher-addresses";
+import { RescueFundsCommand } from "../../../coordinator-cli/src/commands/rescue-funds";
+import { SweepTokenAccountsCommand } from "../../../coordinator-cli/src/commands/sweep-token-accounts";
 import {
-  getCrunchesForCoordinatorWallet,
-  formatMicroUsdcToUsdc,
-  getRewardVaultAuthorityAddress,
-  log,
-} from "@crunchdao/sdk";
-import {
-  applyStyledHelp,
-  helpStyles,
-  addGlobalOptions,
-  propagateGlobalOptions,
-} from "../shared/help-formatter";
-import {
-  CrunchCreateHandler,
-  CrunchStartHandler,
-  CrunchGetHandler,
-  CrunchDepositRewardHandler,
-  CrunchEndHandler,
-  CrunchMarginHandler,
-  CrunchDrainHandler,
   CrunchCheckpointCreateHandler,
   CrunchCheckpointGetCurrentHandler,
   CrunchCheckpointGetHandler,
+  CrunchCreateHandler,
+  CrunchDepositRewardHandler,
+  CrunchDrainHandler,
+  CrunchEndHandler,
+  CrunchGetHandler,
+  CrunchMarginHandler,
   CrunchSetFundConfigHandler,
+  CrunchStartHandler,
 } from "../handlers/crunch-handlers";
+import {
+  addGlobalOptions,
+  applyStyledHelp,
+  helpStyles,
+  propagateGlobalOptions,
+} from "../shared/help-formatter";
 import { GetCruncherCommand } from "./get-cruncher";
-import { SweepTokenAccountsCommand } from "../../../coordinator-cli/src/commands/sweep-token-accounts";
-import { CheckPrizeAtasCommand } from "../../../coordinator-cli/src/commands/check-prize-atas";
-import { EmissionCheckpointCommand } from "../../../coordinator-cli/src/commands/emission-checkpoint";
-import { MapCruncherAddressesCommand } from "../../../coordinator-cli/src/commands/map-cruncher-addresses";
-import { CheckpointCommand as CheckpointFullCommand } from "../../../coordinator-cli/src/commands/checkpoint";
 
 // Seed from the coordinator program for registration state
 const CRUNCH_REGISTRATION_STATE_SEED = "crunch_registration_state_2";
@@ -503,6 +504,20 @@ crunchCommand
   .action(async function (this: Command, crunchAddress: string, wallets: string[]) {
     const cmd = new MapCruncherAddressesCommand(getOpts(this));
     await cmd.execute(crunchAddress, wallets);
+  });
+
+crunchCommand
+  .command("rescue-funds")
+  .description("Rescue funds from incorrect accounts to the reward vault")
+  .argument("<crunchName>", "Name of the crunch")
+  .option("-c, --close-stray-account", "Close stray USDC Associated Token Accounts")
+  .action(async function (
+    this: Command,
+    crunchName: string,
+    options: { closeStrayAccount?: boolean }
+  ) {
+    const cmd = new RescueFundsCommand(getOpts(this));
+    await cmd.execute(crunchName, options.closeStrayAccount || false);
   });
 
 propagateGlobalOptions(crunchCommand);

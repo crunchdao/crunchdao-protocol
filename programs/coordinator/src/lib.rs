@@ -244,6 +244,14 @@ pub mod coordinator {
         instructions::register_cruncher(ctx, name, smp_hotkey)
     }
 
+    pub fn rescue_funds(
+        ctx: Context<RescueFunds>,
+        _crunch_name: String,
+        close_stray_account: bool,
+    ) -> Result<()> {
+        instructions::rescue_funds(ctx, close_stray_account)
+    }
+
     pub fn payout_margin(
         ctx: Context<PayoutMargin>,
         _crunch_name: String, //just here for the instructions in the Context<PayoutMargin>
