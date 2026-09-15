@@ -284,32 +284,53 @@ export class MultisigService {
       // Split batchAdd instructions into chunks that fit within transaction limits
       const instructionChunks = this.chunkInstructionsForTransaction(batchAddInstructions);
 
-      // Send each chunk as a separate transaction
-      for (const [index, chunk] of instructionChunks.entries()) {
-        const chunkTx = new Transaction().add(...chunk);
-        chunkTx.feePayer = this.wallet.publicKey;
-        chunkTx.recentBlockhash = (await this.connection.getLatestBlockhash()).blockhash;
-
-        const signedChunkTx = await this.wallet.signTransaction(chunkTx);
-        const chunkSignature = await this.connection.sendRawTransaction(signedChunkTx.serialize());
-        const instructionTx = await this.connection.confirmTransaction(chunkSignature, "confirmed");
-        log.debug("proposeBatch:instructionTx:", index, instructionTx);
-      }
-
-      // Step 3: Activate the proposal in final transaction
+      // Step 3: Activate the proposal (built now so we can batch-sign everything)
       const proposalActivateIx = multisig.instructions.proposalActivate({
         multisigPda: this.multisigPDA,
         transactionIndex: batchIndex,
         member: this.wallet.publicKey,
       });
 
+      // Build all remaining transactions (batchAdd chunks + activate) up-front
+      // so they can be signed in a single wallet prompt via signAllTransactions.
+      const { blockhash: batchBlockhash } = await this.connection.getLatestBlockhash();
+
+      const chunkTxs: Transaction[] = [];
+      for (const chunk of instructionChunks) {
+        const tx = new Transaction().add(...chunk);
+        tx.feePayer = this.wallet.publicKey;
+        tx.recentBlockhash = batchBlockhash;
+        chunkTxs.push(tx);
+      }
+
       const activateTx = new Transaction().add(proposalActivateIx);
       activateTx.feePayer = this.wallet.publicKey;
-      activateTx.recentBlockhash = (await this.connection.getLatestBlockhash()).blockhash;
+      activateTx.recentBlockhash = batchBlockhash;
 
-      const signedActivateTx = await this.wallet.signTransaction(activateTx);
+      const allTxs = [...chunkTxs, activateTx];
+
+      // Sign all at once — single wallet popup when signAllTransactions is
+      // supported (e.g. Phantom), sequential fallback otherwise.
+      let signedTxs: Transaction[];
+      if (this.wallet.signAllTransactions) {
+        signedTxs = await this.wallet.signAllTransactions(allTxs);
+      } else {
+        signedTxs = [];
+        for (const tx of allTxs) {
+          signedTxs.push(await this.wallet.signTransaction(tx));
+        }
+      }
+
+      // Send batchAdd transactions sequentially (order matters for indices)
+      for (let i = 0; i < signedTxs.length - 1; i++) {
+        const sig = await this.connection.sendRawTransaction(signedTxs[i].serialize());
+        await this.connection.confirmTransaction(sig, "confirmed");
+        log.debug("proposeBatch:instructionTx:", i, sig);
+      }
+
+      // Send activate transaction last
       const activateSignature = await this.connection.sendRawTransaction(
-        signedActivateTx.serialize()
+        signedTxs[signedTxs.length - 1].serialize()
       );
       const finalConfirmation = await this.connection.confirmTransaction(activateSignature);
       log.debug("proposeBatch:Final confirmation:", finalConfirmation);
