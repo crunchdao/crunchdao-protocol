@@ -24,11 +24,16 @@ jobs:
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Setup Node.js 20
+      - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: 'yarn'
+          registry-url: 'https://registry.npmjs.org'
+
+      # trusted publishing (OIDC, no token) needs npm 11.5.1 or later
+      - name: Upgrade npm
+        run: npm install -g npm@^11.5.1
 
       - name: Install Dependencies
         run: yarn install --frozen-lockfile
@@ -47,13 +52,6 @@ jobs:
       - name: Run Tests
         run: yarn test || echo "Tests skipped for now"
 
-      - name: Create .npmrc
-        run: |
-          echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" > ~/.npmrc
-          echo "registry=https://registry.npmjs.org/" >> ~/.npmrc
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-
       - name: Create Release Pull Request or Publish
         id: changesets
         uses: changesets/action@v1
@@ -65,7 +63,6 @@ jobs:
           createGithubReleases: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Publish CLI binaries
         if: steps.changesets.outputs.published == 'true'

@@ -9,7 +9,7 @@
     "url": "git+https://github.com/crunchdao/crunchdao-protocol.git"
   },
   "publishConfig": {
-    "access": "restricted"
+    "access": "public"
   },
   "bin": {
     "crunch-admin": "./bin/crunch-admin"

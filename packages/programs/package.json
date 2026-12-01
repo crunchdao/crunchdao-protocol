@@ -1,6 +1,11 @@
 {
   "name": "@crunchdao/programs",
   "version": "12.1.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/crunchdao/crunchdao-protocol.git",
+    "directory": "packages/programs"
+  },
   "description": "Generated types and IDL for CrunchDAO Protocol programs",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

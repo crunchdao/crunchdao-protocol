@@ -30,8 +30,8 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/crunchdao/crunchdao-protocol.git",
-    "directory": "packages/crunch-client"
+    "url": "git+https://github.com/crunchdao/crunchdao-protocol.git",
+    "directory": "packages/sdk"
   },
   "scripts": {
     "build": "tsup",

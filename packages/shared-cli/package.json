@@ -1,6 +1,11 @@
 {
   "name": "@crunchdao/shared-cli",
   "version": "1.1.15",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/crunchdao/crunchdao-protocol.git",
+    "directory": "packages/shared-cli"
+  },
   "description": "Shared utilities for CrunchDAO CLI tools",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
