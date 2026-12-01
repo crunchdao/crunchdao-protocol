@@ -1,5 +1,11 @@
 # @crunchdao/programs
 
+## 12.1.0
+
+### Minor Changes
+
+- [#402](https://github.com/crunchdao/crunchdao-protocol/pull/402) [`4bab05d`](https://github.com/crunchdao/crunchdao-protocol/commit/4bab05d527cc9923676aa49f84e8b5660916ade8) Thanks [@Caceresenzo](https://github.com/Caceresenzo)! - feat(coordinator): add rescue-funds instruction when tokens accidentally got transfered to the ada address instead of the reward vault
+
 ## 12.0.0
 
 ### Major Changes

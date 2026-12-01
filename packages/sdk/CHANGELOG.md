@@ -1,5 +1,18 @@
 # @crunchdao/sdk
 
+## 9.1.0
+
+### Minor Changes
+
+- [`97e50af`](https://github.com/crunchdao/crunchdao-protocol/commit/97e50af6efd610dbfc525f673baa0e5b317c3453) Thanks [@Caceresenzo](https://github.com/Caceresenzo)! - feat(sdk): report the progress of `proposeBatch` before each signature, and retry its RPC errors
+
+- [#402](https://github.com/crunchdao/crunchdao-protocol/pull/402) [`4bab05d`](https://github.com/crunchdao/crunchdao-protocol/commit/4bab05d527cc9923676aa49f84e8b5660916ade8) Thanks [@Caceresenzo](https://github.com/Caceresenzo)! - feat(coordinator): add rescue-funds instruction when tokens accidentally got transfered to the ada address instead of the reward vault
+
+### Patch Changes
+
+- Updated dependencies [[`4bab05d`](https://github.com/crunchdao/crunchdao-protocol/commit/4bab05d527cc9923676aa49f84e8b5660916ade8)]:
+  - @crunchdao/programs@12.1.0
+
 ## 9.0.1
 
 ### Patch Changes
