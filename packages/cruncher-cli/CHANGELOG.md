@@ -1,5 +1,15 @@
 # @crunchdao/cruncher-cli
 
+## 5.1.22
+
+### Patch Changes
+
+- [`1975b51`](https://github.com/crunchdao/crunchdao-protocol/commit/1975b512b688052e7e91f4c65327249c88711ee0) Thanks [@Caceresenzo](https://github.com/Caceresenzo)! - chore: publish with npm trusted publishing and provenance
+
+- Updated dependencies [[`1975b51`](https://github.com/crunchdao/crunchdao-protocol/commit/1975b512b688052e7e91f4c65327249c88711ee0), [`1975b51`](https://github.com/crunchdao/crunchdao-protocol/commit/1975b512b688052e7e91f4c65327249c88711ee0)]:
+  - @crunchdao/sdk@9.1.1
+  - @crunchdao/shared-cli@1.1.16
+
 ## 5.1.21
 
 ### Patch Changes

@@ -1,6 +1,6 @@
 {
   "name": "@crunchdao/shared-cli",
-  "version": "1.1.15",
+  "version": "1.1.16",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/crunchdao/crunchdao-protocol.git",
@@ -87,7 +87,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@crunchdao/sdk": "^9.0.0",
+    "@crunchdao/sdk": "^9.1.1",
     "@coral-xyz/anchor": "^0.31.1",
     "bigint-buffer": "^1.1.5"
   },
