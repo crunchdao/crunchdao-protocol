@@ -1,5 +1,11 @@
 # @crunchdao/sdk
 
+## 9.1.1
+
+### Patch Changes
+
+- [`1975b51`](https://github.com/crunchdao/crunchdao-protocol/commit/1975b512b688052e7e91f4c65327249c88711ee0) Thanks [@Caceresenzo](https://github.com/Caceresenzo)! - fix(sdk): link the Squads proposals by the address of their account, the Squads app no longer finds them by number
+
 ## 9.1.0
 
 ### Minor Changes
