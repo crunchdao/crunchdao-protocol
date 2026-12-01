@@ -184,11 +184,7 @@ export class MultisigService {
         throw new Error("No wallet provided for signing the proposal transaction");
       }
 
-      // Create a more descriptive URL for the specific proposal
-      const proposalUrl = `https://app.squads.so/squads/${this.vaultPDA.toBase58()}/transactions/${nextTransactionIndex}`;
-      const shortUrl = `squads.so/...${shortenAddress(
-        this.vaultPDA.toBase58()
-      )}/tx-${nextTransactionIndex}`;
+      const { proposalUrl, shortUrl } = this.getProposalUrls(nextTransactionIndex);
 
       return {
         transactionIndex: nextTransactionIndex,
@@ -316,8 +312,7 @@ export class MultisigService {
         )
       );
 
-      const proposalUrl = `https://app.squads.so/squads/${this.vaultPDA.toBase58()}/transactions/${batchIndex}`;
-      const shortUrl = `squads.so/...${shortenAddress(this.vaultPDA.toBase58())}/tx-${batchIndex}`;
+      const { proposalUrl, shortUrl } = this.getProposalUrls(batchIndex);
 
       return {
         batchIndex,
@@ -344,6 +339,22 @@ export class MultisigService {
 
       throw new Error(`Multisig batch proposal failed${location}: ${message}`);
     }
+  }
+
+  /** The Squads app finds a proposal by the address of its account, no longer by its number. */
+  private getProposalUrls(transactionIndex: bigint): { proposalUrl: string; shortUrl: string } {
+    const [proposalPda] = multisig.getProposalPda({
+      multisigPda: this.multisigPDA,
+      transactionIndex,
+    });
+
+    const vault = this.vaultPDA.toBase58();
+    const proposal = proposalPda.toBase58();
+
+    return {
+      proposalUrl: `https://app.squads.so/squads/${vault}/transactions/${proposal}`,
+      shortUrl: `squads.so/...${shortenAddress(vault)}/tx-${shortenAddress(proposal)}`,
+    };
   }
 
   /**
